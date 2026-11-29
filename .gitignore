@@ -8,8 +8,8 @@
 **/local.properties
 **/upload-keystore.jks
 **/.dart_tool/
-**/build/
+/clients/native/build/
 **/node_modules/
-**/target/
+/platform/target/
 **/__pycache__/
 *.log
