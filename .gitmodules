@@ -1,0 +1,7 @@
+[submodule "native-dart-sdk"]
+	path = clients/native/dart_sdk
+	url = https://github.com/fluxerapp/dart_sdk.git
+[submodule "native-fluxer-core"]
+	path = clients/native/fluxer
+	url = https://github.com/fluxerapp/fluxer.git
+	shallow = true

@@ -1,0 +1,15 @@
+/.private/
+/research/
+/preparation/
+/artifacts/
+/deploy/fluxer.env
+/deploy/.env
+**/key.properties
+**/local.properties
+**/upload-keystore.jks
+**/.dart_tool/
+**/build/
+**/node_modules/
+**/target/
+**/__pycache__/
+*.log

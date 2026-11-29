@@ -1,0 +1,10 @@
+{
+  "product": "Party",
+  "repository": "amirX01/party-platform",
+  "platform": {"repository": "fluxerapp/fluxer", "commit": "872ed5d0543317412e9d2a22a224fddd8089ce52"},
+  "native": {"repository": "fluxerapp/flutter_client", "commit": "eae8bd1a741d24133b9554af34b4b1c8ad48b980"},
+  "native_dart_sdk": {"repository": "fluxerapp/dart_sdk", "commit": "d8c14063b1214c2ac4393cd10db99b0280940a73"},
+  "native_fluxer_core": {"repository": "fluxerapp/fluxer", "commit": "95b3f206238d382366b2c6eafa1375a75e257597"},
+  "initial_server_release": {"tag": "fluxer-release@2026.1128.174943", "commit": "2e002dd7ba0d14d1f2225a7c0dd5d2673b0bbe4a"},
+  "notes": "The initial deployment uses the pinned upstream server image with Party instance configuration. Platform source is a newer pinned development snapshot; native build tools use their own required submodule commit. No claim of identical commits or rebuilding the server image is made."
+}

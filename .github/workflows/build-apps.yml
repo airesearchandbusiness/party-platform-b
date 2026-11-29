@@ -1,0 +1,168 @@
+name: Build Party apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: App version
+        default: 0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: party-app-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Android signed APK
+    runs-on: macos-26
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: clients/native
+        shell: bash
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+      - name: Prepare OSS profile and native toolchains
+        run: |
+          set -euo pipefail
+          dart tool/configure_build.dart --profile=oss
+          rustup show active-toolchain || rustup toolchain install stable
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          (cd fluxer && rustup toolchain install && rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android)
+          flutter config --enable-native-assets
+          bash tool/apply_macos_pub_overrides.sh
+          flutter pub get
+          dart run build_runner build
+      - name: Test project defaults
+        run: flutter test test/party/party_defaults_test.dart
+      - name: Configure private Android signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os, base64
+          from pathlib import Path
+          target = Path(os.environ['RUNNER_TEMP']) / 'party-upload.jks'
+          target.write_bytes(base64.b64decode(os.environ['ANDROID_KEYSTORE_BASE64']))
+          target.chmod(0o600)
+          Path('android/key.properties').write_text('\n'.join([
+              'storeFile=' + str(target),
+              'storePassword=' + os.environ['ANDROID_KEYSTORE_PASSWORD'],
+              'keyAlias=' + os.environ['ANDROID_KEY_ALIAS'],
+              'keyPassword=' + os.environ['ANDROID_KEY_PASSWORD'],
+          ]) + '\n')
+          PY
+      - name: Build APK
+        env:
+          PARTY_VERSION: ${{ inputs.version }}
+        run: |
+          flutter build apk --release --flavor stableUnifiedpush \
+            --build-name "$PARTY_VERSION" --build-number "$GITHUB_RUN_NUMBER" \
+            --dart-define=APP_ENVIRONMENT=stable --dart-define=PUSH_PROVIDER=unifiedpush \
+            --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1
+          mkdir -p ../../artifacts/android
+          cp build/app/outputs/flutter-apk/app-stableunifiedpush-release.apk ../../artifacts/android/Party-Android.apk
+          shasum -a 256 ../../artifacts/android/Party-Android.apk > ../../artifacts/android/SHA256SUMS.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: party-android
+          path: artifacts/android/
+          if-no-files-found: error
+      - name: Remove signing material
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          for p in [Path('android/key.properties'), Path(os.environ['RUNNER_TEMP'])/'party-upload.jks']:
+              p.unlink(missing_ok=True)
+          PY
+
+  windows:
+    name: Windows installer and portable app
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: clients/native
+        shell: bash
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+      - uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 9.0.x
+      - name: Prepare native build
+        run: |
+          set -euo pipefail
+          dart tool/configure_build.dart --profile=oss
+          rustup show active-toolchain || rustup toolchain install stable
+          rustup target add x86_64-pc-windows-msvc
+          (cd fluxer && rustup toolchain install && rustup target add x86_64-pc-windows-msvc)
+          flutter config --enable-native-assets
+          flutter pub get
+          bash tool/prefetch_native_rust_toolchains.sh
+          dart run build_runner build
+      - name: Test project defaults
+        run: flutter test test/party/party_defaults_test.dart
+      - name: Build Windows app
+        env:
+          PARTY_VERSION: ${{ inputs.version }}
+        run: |
+          flutter build windows --release --build-name "$PARTY_VERSION" --build-number "$GITHUB_RUN_NUMBER" \
+            --dart-define=APP_ENVIRONMENT=stable \
+            --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1
+      - name: Package installer and portable app
+        env:
+          PARTY_VERSION: ${{ inputs.version }}
+        run: |
+          dotnet tool install -g vpk --version 1.2.161
+          export PATH="$PATH:/c/Users/runneradmin/.dotnet/tools"
+          vpk pack --packId io.github.amirx01.party --packVersion "$PARTY_VERSION" \
+            --packDir build/windows/x64/runner/Release --packTitle Party \
+            --packAuthors "Party contributors" --mainExe Party.exe \
+            --icon windows/runner/resources/app_icon.ico --shortcuts Desktop,StartMenu \
+            --framework vcredist143-x64 --outputDir ../../artifacts/windows
+      - name: Launch packaged application smoke test
+        shell: pwsh
+        run: |
+          $app = Resolve-Path build/windows/x64/runner/Release/Party.exe
+          $process = Start-Process -FilePath $app -PassThru
+          Start-Sleep -Seconds 15
+          $process.Refresh()
+          if ($process.HasExited) { throw "Party exited during startup with code $($process.ExitCode)" }
+          $result = @{startup = 'process remained running'; working_set_bytes = $process.WorkingSet64; real_voice_test = $false}
+          $result | ConvertTo-Json | Set-Content ../../artifacts/windows/startup-smoke.json
+          Stop-Process -Id $process.Id
+      - name: Calculate checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem ../../artifacts/windows -File | Where-Object { $_.Extension -in '.exe','.zip','.nupkg' } | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content ../../artifacts/windows/SHA256SUMS.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: party-windows
+          path: artifacts/windows/
+          if-no-files-found: error
