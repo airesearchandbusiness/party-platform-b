@@ -6,13 +6,12 @@ services:
     stop_grace_period: 130s
     mem_limit: 1536m
     cpus: 1.0
+    # The pilot host has existing Docker/firewall configuration. Bind the edge
+    # explicitly to loopback and use a separate loopback IP for internal services.
+    network_mode: host
     env_file: fluxer.env
     environment:
       FLUXER_INSTALL_METHOD: compose
-    ports:
-      - "127.0.0.1:19080:8080"
-      - "7881:7881/tcp"
-      - "7882:7882/udp"
     volumes:
       - party-data:/var/lib/fluxer
     logging:
