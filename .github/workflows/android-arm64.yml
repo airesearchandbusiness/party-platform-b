@@ -1,0 +1,56 @@
+name: Package reviewed Android ARM64 alpha
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: amirX01/party-platform
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Download reviewed Android build
+        run: gh run download 46230621309 --name party-android --dir incoming
+      - name: Reduce to ARM64 and sign with original project key
+        env:
+          KEY_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          PRIVATE_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          python3 - <<'PY'
+          import os,base64,hashlib
+          from pathlib import Path
+          digest=Path('incoming/SHA256SUMS.txt').read_text().split()[0]
+          assert hashlib.sha256(Path('incoming/Party-Android.apk').read_bytes()).hexdigest()==digest
+          k=Path(os.environ['RUNNER_TEMP'])/'party.jks'
+          k.write_bytes(base64.b64decode(os.environ['KEY_BASE64']));k.chmod(0o600)
+          PY
+          python3 scripts/arm64_apk.py incoming/Party-Android.apk unsigned.apk
+          SIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          ALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -1)
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
+          "$ALIGN" -P 16 -f 4 unsigned.apk aligned.apk
+          "$SIGNER" sign --ks "$RUNNER_TEMP/party.jks" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEY_PASSWORD --key-pass env:PRIVATE_PASSWORD \
+            --out release/Party-Android-arm64.apk aligned.apk
+          "$ALIGN" -c -P 16 4 release/Party-Android-arm64.apk
+          "$SIGNER" verify --verbose --print-certs release/Party-Android-arm64.apk > release/android-arm64-signature.txt
+          "$SIGNER" verify --print-certs incoming/Party-Android.apk > original-signature.txt
+          diff <(grep 'certificate SHA-256 digest' original-signature.txt) <(grep 'certificate SHA-256 digest' release/android-arm64-signature.txt)
+          "$AAPT" dump badging release/Party-Android-arm64.apk > release/android-arm64-package.txt
+          grep -q "native-code: 'arm64-v8a'$" release/android-arm64-package.txt
+          grep -q "name='io.github.amirx01.party'" release/android-arm64-package.txt
+          (cd release && sha256sum Party-Android-arm64.apk > SHA256SUMS-arm64.txt)
+          ls -lh release/Party-Android-arm64.apk
+      - name: Add ARM64 files to prerelease
+        run: gh release upload v0.1.0-alpha.1 release/Party-Android-arm64.apk release/android-arm64-signature.txt release/android-arm64-package.txt release/SHA256SUMS-arm64.txt
+      - name: Remove private signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/party.jks"
