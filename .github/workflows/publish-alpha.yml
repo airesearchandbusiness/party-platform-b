@@ -1,0 +1,68 @@
+name: Publish reviewed alpha
+on:
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publish-party-alpha-1
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: amirX01/party-platform
+      BUILD_RUN: '46230621309'
+      BUILD_SHA: 1c3a80f0295d6f3ef60bb6bbab49ae7cb6143d8e
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Verify reviewed build and download its artifacts
+        run: |
+          set -euo pipefail
+          gh run view "$BUILD_RUN" --json conclusion,headSha > build.json
+          python3 - <<'PY'
+          import json, os
+          b=json.load(open('build.json'))
+          assert b['conclusion']=='success' and b['headSha']==os.environ['BUILD_SHA']
+          PY
+          gh run download "$BUILD_RUN" --dir incoming
+      - name: Verify packages and prepare public filenames
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,shutil,zipfile
+          from pathlib import Path
+          root=Path('incoming');out=Path('release');out.mkdir()
+          for folder in root.iterdir():
+              for line in (folder/'SHA256SUMS.txt').read_text(encoding='utf-8-sig').splitlines():
+                  digest,filename=line.split(None,1)
+                  f=folder/Path(filename.strip()).name
+                  assert hashlib.sha256(f.read_bytes()).hexdigest()==digest.lower(),f
+          smoke=json.loads((root/'party-windows/startup-smoke.json').read_text(encoding='utf-8-sig'))
+          assert smoke['startup']=='process remained running'
+          print('Windows startup evidence:',json.dumps(smoke))
+          win=root/'party-windows'
+          def one(pattern):
+              files=list(win.glob(pattern));assert len(files)==1,(pattern,files);return files[0]
+          mapping=[(root/'party-android/Party-Android.apk','Party-Android.apk'),(one('*Setup.exe'),'Party-Windows-Setup.exe'),(one('*Portable.zip'),'Party-Windows-Portable.zip')]
+          for src,name in mapping:
+              if src.suffix in ('.zip','.apk'):
+                  with zipfile.ZipFile(src) as z: assert z.testzip() is None
+              shutil.copyfile(src,out/name)
+              print(name,src.stat().st_size,'bytes')
+          (out/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.name+'\n' for f in sorted(out.iterdir())))
+          shutil.copyfile(root/'party-windows/startup-smoke.json',out/'windows-startup-smoke.json')
+          PY
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --verbose --print-certs release/Party-Android.apk > release/android-signature.txt
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
+          "$AAPT" dump badging release/Party-Android.apk > release/android-package.txt
+          grep -q "name='io.github.amirx01.party'" release/android-package.txt
+          grep -E "package:|sdkVersion:|targetSdkVersion:|native-code:" release/android-package.txt
+      - name: Publish prerelease
+        run: |
+          gh release create v0.1.0-alpha.1 release/* --target "$BUILD_SHA" \
+            --title "Party 0.1.0 — first Windows and Android alpha" \
+            --notes-file docs/RELEASE-v0.1.0-alpha.1.md --prerelease
