@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/desktop/notifications/desktop_message_notification_content.dart';
 import 'package:fluxer_app/core/desktop/window/desktop_main_window.dart';
+import 'package:fluxer_app/core/desktop/window/desktop_window_focus_provider.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
@@ -112,9 +113,18 @@ class PartyTriageEngine {
       viewingChannel: viewing,
       isTeamChannel: isTeamChannel,
     );
+    // The player wrote here or is looking at it: the next direct message in
+    // this conversation is an answer they wait for, not part of an old burst.
+    if (message.author.id == uid || viewing) {
+      window.forget(message.channelId);
+    }
     // Messages that would not alert anyway (own, blocked, muted, below the
-    // notification level) neither use up a conversation's alert nor count.
+    // notification level, system messages such as call or pin notices)
+    // neither use up a conversation's alert nor count. The type filter
+    // matches the desktop toast's.
     final bool wouldAlert =
+        (message.type == MessageType.valueDefault ||
+            message.type == MessageType.reply) &&
         isNotifiableMessageAuthor(
           message: message,
           currentUserId: uid,
@@ -161,12 +171,43 @@ class PartyTriageEngine {
   }
 }
 
+/// Starts [engine]'s conversation pacing afresh when it should: every time
+/// Game mode turns on, and for a conversation the player opens (selects it,
+/// or brings the window to the front with it open).
+void _resetPacingOnUserIntent(Ref ref, PartyTriageEngine engine) {
+  void forgetActive() {
+    final String? channelId = ref.read(activeChannelIdProvider);
+    if (channelId != null) {
+      engine.window.forget(channelId);
+    }
+  }
+
+  ref
+    ..listen<bool>(
+      gameModeStateProvider.select((GameModeState s) => s.active),
+      (bool? previous, bool next) {
+        if (next && !(previous ?? false)) {
+          engine.window.clear();
+        }
+      },
+    )
+    ..listen<String?>(activeChannelIdProvider, (String? _, String? _) {
+      forgetActive();
+    })
+    ..listen<bool>(desktopWindowFocusedProvider, (bool? _, bool focused) {
+      if (focused) {
+        forgetActive();
+      }
+    });
+}
+
 /// The triage engine for this session.
 final Provider<PartyTriageEngine> partyTriageEngineProvider =
-    Provider<PartyTriageEngine>(
-      PartyTriageEngine.new,
-      name: 'partyTriageEngine',
-    );
+    Provider<PartyTriageEngine>((Ref ref) {
+      final PartyTriageEngine engine = PartyTriageEngine(ref);
+      _resetPacingOnUserIntent(ref, engine);
+      return engine;
+    }, name: 'partyTriageEngine');
 
 /// The triage decision for [evt]; hook for alert outputs that need more
 /// than a yes or no (the desktop toast needs [TriageDecision.redactToast]).

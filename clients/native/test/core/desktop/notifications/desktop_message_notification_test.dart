@@ -1,30 +1,38 @@
+import 'dart:convert';
 import 'dart:ui' as ui;
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+    hide Message;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart'
-    show FluxerDatabase;
+import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
 import 'package:fluxer_app/core/desktop/notifications/desktop_message_notification_binding.dart';
 import 'package:fluxer_app/core/desktop/notifications/desktop_message_notification_content.dart';
 import 'package:fluxer_app/core/desktop/notifications/desktop_notification_tracker.dart';
+import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/push/notification/path_resolver.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
+import 'package:fluxer_app/features/chat/providers/messages/message_realtime_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
-import 'package:fluxer_app/party/triage/message_urgency.dart';
-import 'package:fluxer_app/party/triage/triage_binding.dart';
-import 'package:fluxer_app/party/triage/triage_policy.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart';
-import 'package:fluxer_dart/gateway.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../helpers/instance_runtime_config_override.dart';
+import '../../../party/triage/support/triage_test_support.dart';
 
 const String _messageId = '1234567890123456789';
 
@@ -90,26 +98,70 @@ bool _should({
   );
 }
 
-/// What the desktop binding decides for [event] with streamer mode on (its
-/// defaults hide notifications and mute sounds): whether a toast shows, and
-/// the content and payload it shows.
-Future<
-  ({
-    bool shown,
-    DesktopMessageNotificationContent? content,
-    Map<String, String> payload,
-  })
->
-_streamerToast(
-  MessageCreated event, {
+/// One toast the desktop binding showed.
+typedef _Shown = ({String? title, String? body, Map<String, Object?> payload});
+
+/// Stands in for the Linux notification server (tests run on Linux, where
+/// the binding is active) and records what the binding shows.
+class _FakeLinuxNotifications extends LinuxFlutterLocalNotificationsPlugin {
+  final List<_Shown> shown = <_Shown>[];
+
+  @override
+  Future<bool?> initialize({
+    required LinuxInitializationSettings settings,
+    DidReceiveNotificationResponseCallback? onDidReceiveNotificationResponse,
+  }) async => true;
+
+  @override
+  Future<NotificationAppLaunchDetails?>
+  getNotificationAppLaunchDetails() async => null;
+
+  @override
+  Future<void> show({
+    required int id,
+    String? title,
+    String? body,
+    LinuxNotificationDetails? notificationDetails,
+    String? payload,
+  }) async {
+    shown.add((
+      title: title,
+      body: body,
+      payload: jsonDecode(payload ?? '{}') as Map<String, Object?>,
+    ));
+  }
+
+  @override
+  Future<void> cancel({required int id}) async {}
+}
+
+/// Runs the real [desktopMessageNotificationBinding] against an in-memory
+/// database holding guild g1 with channel c1 and DM dm1.
+Future<ProviderContainer> _startBinding({
+  bool streamer = false,
   bool breakthrough = true,
   bool gameMode = false,
 }) async {
   final FluxerDatabase db = FluxerDatabase.forTesting(NativeDatabase.memory());
+  await db.guildDao.upsertServer(
+    ServersCompanion.insert(
+      id: 'g1',
+      name: 'Secret Server',
+      ownerId: const Value('owner'),
+    ),
+  );
+  await db.channelDao.upsertChannel(
+    ChannelsCompanion.insert(id: 'c1', guildId: 'g1', name: 'general'),
+  );
+  await db.dmChannelDao.upsertDmChannels(<DmChannelsCompanion>[
+    DmChannelsCompanion.insert(id: 'dm1', recipientId: 'other'),
+  ]);
   final ProviderContainer container = ProviderContainer(
     overrides: [
       fluxerDatabaseProvider.overrideWithValue(db),
       blockedUserIdsProvider.overrideWithValue(const <String>{}),
+      voiceSessionProvider.overrideWith(FakeVoiceSession.new),
+      instanceRuntimeConfigOverride(),
     ],
   );
   addTearDown(() async {
@@ -117,60 +169,33 @@ _streamerToast(
     await db.close();
   });
   await container.read(localSettingsStoreProvider).load();
-  await container
-      .read(streamerModeProvider.notifier)
-      .setManualEnabled(value: true);
+  if (streamer) {
+    await container
+        .read(streamerModeProvider.notifier)
+        .setManualEnabled(value: true);
+  }
   container
     ..read(
       partySettingProvider(kStreamerBreakthrough).notifier,
     ).set(breakthrough)
-    ..read(partySettingProvider(kGameModeManual).notifier).set(gameMode);
-  final Provider<TriageDecision> decision = Provider<TriageDecision>(
-    (Ref ref) => partyTriageDecide(ref, evt: event, uid: 'me'),
-  );
-  final TriageDecision triage = container.read(decision);
-  final bool shown = shouldShowDesktopMessageNotification(
-    message: event.event.message,
-    snapshot: event.snapshot,
-    currentUserId: 'me',
-    blockedUserIds: const <String>{},
-    selfIsDnd: false,
-    popupsEnabled: partyDesktopPopupsEnabled(
-      notificationsEnabled: true,
-      streamerDisablesNotifications: container
-          .read(streamerModeProvider)
-          .shouldDisableNotifications,
-      triage: triage,
-    ),
-    windowFocused: false,
-    activeChannelId: null,
-  );
-  const DesktopMessageNotificationContent full =
-      DesktopMessageNotificationContent(
-        title: 'Alice (#general)',
-        subtitle: 'Secret Server',
-        body: 'meet at my place, 12 Some Street',
-        guildId: 'g1',
-        avatarUrl: 'https://example.invalid/alice.png',
-      );
-  final DesktopMessageNotificationContent content = triage.redactToast
-      ? partyRedactedToastContent(
-          full,
-          l10n: lookupFluxerLocalizations(const ui.Locale('en')),
-          productName: 'Party',
-          isDm: event.snapshot.isDm,
-        )
-      : full;
-  return (
-    shown: shown,
-    content: shown ? content : null,
-    payload: buildDesktopNotificationPayload(
-      channelId: event.event.message.channelId,
-      messageId: event.event.message.id,
-      guildId: content.guildId,
-      currentUserId: 'me',
-    ),
-  );
+    ..read(partySettingProvider(kGameModeManual).notifier).set(gameMode)
+    ..read(currentUserIdProvider.notifier).set('me')
+    ..read(desktopMessageNotificationBindingProvider);
+  return container;
+}
+
+/// Emits [events] and waits until [fake] has shown [count] toasts.
+Future<void> _emitAndWait(
+  ProviderContainer container,
+  _FakeLinuxNotifications fake,
+  List<MessageCreated> events, {
+  required int count,
+}) async {
+  events.forEach(container.read(messageRealtimeBusProvider).emit);
+  for (int i = 0; i < 500 && fake.shown.length < count; i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  expect(fake.shown, hasLength(count));
 }
 
 void main() {
@@ -457,70 +482,87 @@ void main() {
     });
   });
 
-  group('streamer mode breakthrough', () {
-    setUpAll(TestWidgetsFlutterBinding.ensureInitialized);
-    setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+  group('desktop binding under streamer and Game mode', () {
+    final _FakeLinuxNotifications fake = _FakeLinuxNotifications();
+    final String product = InstanceRuntimeConfig.defaults.productName;
 
-    MessageCreated mention() => MessageCreated(
-      event: MessageCreateEvent(
-        message: _message(mentions: <UserPartialResponse>[_user('me')]),
-      ),
-      snapshot: const MessagePersistSnapshot(
-        mentionsCurrentUser: true,
-        isDm: false,
-        acknowledgedByGateway: false,
-        notificationLevel: UserNotificationSettings.allMessages,
-      ),
-    );
-
-    test('by default a direct mention shows a redacted toast', () async {
-      final result = await _streamerToast(mention());
-      expect(result.shown, isTrue);
-      expect(result.content!.title, 'Party');
-      expect(result.content!.body, l10n.partyStreamerMentionAlert);
-      expect(result.content!.subtitle, isNull);
-      expect(result.content!.avatarUrl, isNull);
-      // A click still opens the right channel.
-      expect(result.payload['guild_id'], 'g1');
-      expect(result.payload['channel_id'], 'c1');
+    setUpAll(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      FlutterLocalNotificationsPlatform.instance = fake;
+    });
+    setUp(() {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      debugSetFluxerRuntimeMobileFormFactor(value: false);
+      fake.shown.clear();
+    });
+    tearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      debugSetFluxerRuntimeMobileFormFactor(value: null);
     });
 
-    test('a normal message shows nothing', () async {
-      final result = await _streamerToast(
-        MessageCreated(
-          event: MessageCreateEvent(message: _message()),
-          snapshot: _all,
-        ),
+    // A message that always alerts under streamer defaults, sent after a
+    // message expected to show nothing: once it has shown, the earlier one
+    // has been handled.
+    MessageCreated sentinelMention() =>
+        triageMessage('100000000000000099', mentions: <String>['me']);
+
+    test('streamer defaults show a redacted toast for a mention', () async {
+      expect(isFluxerDesktopOs, isTrue);
+      final ProviderContainer c = await _startBinding(streamer: true);
+      await _emitAndWait(c, fake, <MessageCreated>[
+        triageMessage('100000000000000001', mentions: <String>['me']),
+      ], count: 1);
+      final _Shown toast = fake.shown.single;
+      expect(toast.title, product);
+      expect(toast.body, l10n.partyStreamerMentionAlert);
+      expect(toast.title, isNot(contains('general')));
+      expect(toast.body, isNot(contains('hello')));
+      // A click still opens the right channel.
+      expect(toast.payload['guild_id'], 'g1');
+      expect(toast.payload['channel_id'], 'c1');
+    });
+
+    test('streamer defaults show a redacted toast for a DM', () async {
+      final ProviderContainer c = await _startBinding(streamer: true);
+      await _emitAndWait(c, fake, <MessageCreated>[
+        triageMessage('100000000000000002', channelId: 'dm1', isDm: true),
+      ], count: 1);
+      expect(fake.shown.single.title, product);
+      expect(fake.shown.single.body, l10n.partyStreamerDmAlert);
+      expect(fake.shown.single.payload['channel_id'], 'dm1');
+      expect(fake.shown.single.payload.containsKey('guild_id'), isFalse);
+    });
+
+    test('streamer mode shows nothing for a normal message', () async {
+      final ProviderContainer c = await _startBinding(streamer: true);
+      await _emitAndWait(c, fake, <MessageCreated>[
+        triageMessage('100000000000000003'),
+        sentinelMention(),
+      ], count: 1);
+      expect(
+        fake.shown.single.payload['message_id'],
+        sentinelMention().event.message.id,
       );
-      expect(result.shown, isFalse);
     });
 
     test('with the breakthrough off a mention shows nothing', () async {
-      final result = await _streamerToast(mention(), breakthrough: false);
-      expect(result.shown, isFalse);
+      final ProviderContainer c = await _startBinding(
+        streamer: true,
+        breakthrough: false,
+      );
+      c.read(messageRealtimeBusProvider).emit(sentinelMention());
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(fake.shown, isEmpty);
     });
 
-    test('Game mode holds a normal message even without streamer', () {
-      final TriageDecision held = decideTriage(
-        PartyUrgency.normal,
-        const TriageContext(gameMode: true),
-      );
-      expect(
-        partyDesktopPopupsEnabled(
-          notificationsEnabled: true,
-          streamerDisablesNotifications: false,
-          triage: held,
-        ),
-        isFalse,
-      );
-      expect(
-        partyDesktopPopupsEnabled(
-          notificationsEnabled: true,
-          streamerDisablesNotifications: false,
-          triage: TriageDecision.allowAll,
-        ),
-        isTrue,
-      );
+    test('Game mode holds a server message and lets a DM through', () async {
+      final ProviderContainer c = await _startBinding(gameMode: true);
+      await _emitAndWait(c, fake, <MessageCreated>[
+        triageMessage('100000000000000004'),
+        triageMessage('100000000000000005', channelId: 'dm1', isDm: true),
+      ], count: 1);
+      expect(fake.shown.single.payload['channel_id'], 'dm1');
     });
   });
 }

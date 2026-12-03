@@ -38,7 +38,11 @@ TriageDecision _expected(
   return TriageDecision(
     toast: toast,
     sound: !gameHoldsAll && !quietDirect && !c.streamerDisablesSounds,
-    tts: !gameHoldsAll && !c.streamerDisablesSounds && !c.selfDnd,
+    tts:
+        !gameHoldsAll &&
+        !quietDirect &&
+        !c.streamerDisablesSounds &&
+        !c.selfDnd,
     redactToast: toast && c.streamerDisablesNotifications,
   );
 }
@@ -116,24 +120,27 @@ void main() {
       );
     });
 
-    test('a quiet follow-up gets no toast or sound; an escalation alerts', () {
-      expect(
-        decideTriage(
-          PartyUrgency.direct,
-          game,
-          window: AlertWindowVerdict.quiet,
-        ),
-        const TriageDecision(toast: false, sound: false, tts: true),
-      );
-      expect(
-        decideTriage(
-          PartyUrgency.direct,
-          game,
-          window: AlertWindowVerdict.escalate,
-        ),
-        _all,
-      );
-    });
+    test(
+      'a quiet follow-up gets no toast, sound or speech; escalation alerts',
+      () {
+        expect(
+          decideTriage(
+            PartyUrgency.direct,
+            game,
+            window: AlertWindowVerdict.quiet,
+          ),
+          _none,
+        );
+        expect(
+          decideTriage(
+            PartyUrgency.direct,
+            game,
+            window: AlertWindowVerdict.escalate,
+          ),
+          _all,
+        );
+      },
+    );
 
     test('leaves the viewed channel and rings alone', () {
       expect(decideTriage(PartyUrgency.ambient, game), _all);

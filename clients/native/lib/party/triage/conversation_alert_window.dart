@@ -98,6 +98,11 @@ class ConversationAlertWindow {
   /// Forgets every conversation, for example when Game mode turns on again.
   void clear() => _states.clear();
 
+  /// Forgets [conversationId], so its next direct message alerts again. Used
+  /// when the player opens or replies in the conversation: the answer they
+  /// are now waiting for must not be paced as part of the old burst.
+  void forget(String conversationId) => _states.remove(conversationId);
+
   void _remember(String conversationId, _ConversationState state) {
     _states
       ..remove(conversationId)

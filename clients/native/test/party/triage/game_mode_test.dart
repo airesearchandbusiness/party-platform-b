@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
 import 'package:fluxer_app/party/triage/game_mode_controller.dart';
 import 'package:fluxer_app/party/triage/triage_policy.dart';
+import 'package:fluxer_app/party/triage/triage_stats.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/triage_test_support.dart';
@@ -115,5 +116,64 @@ void main() {
     // Turning on by hand works while voice stays paused.
     controller.toggleFromUser();
     expect(state(c).active, isTrue);
+  });
+
+  test('a voice reconnect is not a new join: the pause holds', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeAutoInVoice, true);
+    fakeVoice(c).connect('v1');
+    c.read(gameModeControllerProvider).toggleFromUser();
+    expect(state(c).active, isFalse);
+
+    fakeVoice(c).recover('v1');
+    expect(state(c).active, isFalse, reason: 'recovering');
+    expect(state(c).pausedSources, <GameModeSource>{GameModeSource.inVoice});
+
+    fakeVoice(c).connect('v1');
+    expect(state(c).active, isFalse, reason: 'reconnect is not a new join');
+    expect(state(c).pausedSources, <GameModeSource>{GameModeSource.inVoice});
+  });
+
+  test('a voice reconnect keeps Game mode on throughout', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeAutoInVoice, true);
+    fakeVoice(c).connect('v1');
+    final List<bool> seen = <bool>[];
+    c.listen<bool>(
+      gameModeStateProvider.select((GameModeState s) => s.active),
+      (bool? _, bool next) => seen.add(next),
+      fireImmediately: true,
+    );
+    fakeVoice(c).recover('v1');
+    expect(state(c).active, isTrue, reason: 'still in the channel');
+    fakeVoice(c).connect('v1');
+    expect(state(c).active, isTrue);
+    expect(seen, <bool>[true], reason: 'no off-on flicker');
+  });
+
+  test('a voice reconnect does not reset the held counts', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeAutoInVoice, true);
+    fakeVoice(c).connect('v1');
+    expect(state(c).active, isTrue);
+    c
+        .read(heldSinceGameModeOnProvider.notifier)
+        .recordHeld(channelId: 'c1', isDm: false, isMention: false);
+    fakeVoice(c).recover('v1');
+    c.read(heldSinceGameModeOnProvider);
+    fakeVoice(c).connect('v1');
+    expect(state(c).active, isTrue);
+    expect(c.read(heldSinceGameModeOnProvider).total, 1);
+  });
+
+  test('moving to another voice channel ends the pause', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeAutoInVoice, true);
+    fakeVoice(c).connect('v1');
+    c.read(gameModeControllerProvider).toggleFromUser();
+    expect(state(c).active, isFalse);
+    fakeVoice(c).connect('v2');
+    expect(state(c).active, isTrue);
+    expect(state(c).pausedSources, isEmpty);
   });
 }

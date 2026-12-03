@@ -3,8 +3,8 @@ import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
 
 /// The one way user actions turn Game mode on or off. The indicator, the
-/// keybind and the tray item all call [toggleFromUser], so they behave the
-/// same.
+/// keybind and the tray item call [toggleFromUser], and the settings switch
+/// calls [turnOn] and [turnOffForNow], so they all behave the same.
 class GameModeController {
   GameModeController(Ref ref) : _ref = ref;
 

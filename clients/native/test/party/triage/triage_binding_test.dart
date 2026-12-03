@@ -27,6 +27,18 @@ final Provider<TriageContext> _context = Provider<TriageContext>(
   readTriageContext,
 );
 
+/// The channel the player has open, set by the test.
+class _OpenChannel extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  // ignore: use_setters_to_change_properties, reads as an action in tests.
+  void open(String? channelId) => state = channelId;
+}
+
+final NotifierProvider<_OpenChannel, String?> _openChannel =
+    NotifierProvider<_OpenChannel, String?>(_OpenChannel.new);
+
 const TriageDecision _held = TriageDecision(
   toast: false,
   sound: false,
@@ -114,6 +126,87 @@ void main() {
     );
     expect(
       decide(c, triageMessage('reply', channelId: 'dm1', isDm: true)).sound,
+      isTrue,
+    );
+  });
+
+  test('a call notice does not use up the DM alert', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    c.read(heldSinceGameModeOnProvider);
+    // MessageType.call (3), authored by the friend who rings.
+    decide(c, triageMessage('call', channelId: 'dm1', isDm: true, type: 3));
+    expect(
+      decide(c, triageMessage('pick up', channelId: 'dm1', isDm: true)).sound,
+      isTrue,
+    );
+    expect(c.read(heldSinceGameModeOnProvider).dms, 0);
+  });
+
+  test('a burst is quiet for speech too; the escalation speaks', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    final List<bool> speech = <bool>[
+      for (int i = 0; i < 4; i++)
+        decide(c, triageMessage('t$i', channelId: 'dm1', isDm: true)).tts,
+    ];
+    expect(speech, <bool>[true, false, true, false]);
+  });
+
+  test('replying in a conversation restarts its pacing', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    expect(
+      decide(c, triageMessage('1', channelId: 'dm1', isDm: true)).sound,
+      isTrue,
+    );
+    decide(
+      c,
+      triageMessage('mine', channelId: 'dm1', isDm: true, authorId: 'me'),
+    );
+    expect(
+      decide(c, triageMessage('answer', channelId: 'dm1', isDm: true)).sound,
+      isTrue,
+      reason: 'the answer the player waits for alerts',
+    );
+  });
+
+  test('opening a conversation restarts its pacing', () async {
+    final ProviderContainer c = await startTriageContainer(
+      overrides: <Override>[
+        activeChannelIdProvider.overrideWith(
+          (Ref ref) => ref.watch(_openChannel),
+        ),
+      ],
+    );
+    setPartySetting(c, kGameModeManual, true);
+    expect(
+      decide(c, triageMessage('1', channelId: 'dm1', isDm: true)).sound,
+      isTrue,
+    );
+    c.read(_openChannel.notifier).open('dm1');
+    expect(c.read(activeChannelIdProvider), 'dm1');
+    c.read(_openChannel.notifier).open(null);
+    expect(c.read(activeChannelIdProvider), isNull);
+    expect(
+      decide(c, triageMessage('2', channelId: 'dm1', isDm: true)).sound,
+      isTrue,
+    );
+  });
+
+  test('turning Game mode on again restarts every pacing', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    expect(
+      decide(c, triageMessage('1', channelId: 'dm1', isDm: true)).sound,
+      isTrue,
+    );
+    setPartySetting(c, kGameModeManual, false);
+    expect(c.read(gameModeStateProvider).active, isFalse);
+    setPartySetting(c, kGameModeManual, true);
+    expect(c.read(gameModeStateProvider).active, isTrue);
+    expect(
+      decide(c, triageMessage('2', channelId: 'dm1', isDm: true)).sound,
       isTrue,
     );
   });

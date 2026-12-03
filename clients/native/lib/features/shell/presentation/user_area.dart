@@ -170,6 +170,8 @@ class UserArea extends ConsumerWidget {
   }) {
     final layout = context.layout;
     return <Widget>[
+      // Party: first, so its appearing never moves mute, deafen or the gear.
+      const PartyGameModeIndicator(),
       UserPanelControlButton(
         icon: PhosphorIcon(
           isMuted
@@ -202,7 +204,6 @@ class UserArea extends ConsumerWidget {
         },
       ),
       SizedBox(width: layout.s1),
-      const PartyGameModeIndicator(),
       UserPanelControlButton(
         icon: const PhosphorIcon(PhosphorIconsRegular.gear),
         tooltip: l10n.userAreaUserSettings,

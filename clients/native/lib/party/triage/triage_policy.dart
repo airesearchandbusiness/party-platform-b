@@ -160,8 +160,11 @@ TriageDecision decideTriage(
           sound = false;
           tts = false;
         } else if (window == AlertWindowVerdict.quiet) {
+          // Speech is the most intrusive output over game audio, so the
+          // pacing covers it too; an escalation still speaks.
           toast = false;
           sound = false;
+          tts = false;
         }
       case PartyUrgency.ambient:
       case PartyUrgency.ring:

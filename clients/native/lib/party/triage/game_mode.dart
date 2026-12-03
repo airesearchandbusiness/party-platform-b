@@ -114,12 +114,26 @@ class GameModeState {
       'paused: $pausedSources)';
 }
 
-bool _connectedToVoice(VoiceSessionState s) =>
-    s.isConnected && (s.channelId?.isNotEmpty ?? false);
+/// The voice channel the player is in, or null. A transport recovery
+/// (LiveKit reconnecting after a network blip) keeps the channel: the
+/// player never left, so Game mode must neither drop out for the blip nor
+/// treat the recovery as a new join.
+String? _voiceChannelOf(VoiceSessionState s) {
+  final String? channelId = s.channelId;
+  if (channelId == null || channelId.isEmpty) {
+    return null;
+  }
+  return (s.isConnected || s.isReconnecting) ? channelId : null;
+}
 
 /// Holds [GameModeState]; pauses survive rebuilds until their source stops.
 class GameModeStateNotifier extends Notifier<GameModeState> {
   Set<GameModeSource> _paused = const <GameModeSource>{};
+
+  /// The voice channel the player was in when they paused
+  /// [GameModeSource.inVoice]. The pause ends on a real leave or a move to
+  /// another channel, not on a reconnect to the same one.
+  String? _pausedVoiceChannel;
 
   @override
   GameModeState build() {
@@ -129,17 +143,26 @@ class GameModeStateNotifier extends Notifier<GameModeState> {
     );
     // Watched only while the switch is on, so Game mode never builds the
     // voice session on its own.
-    final bool inVoice =
-        autoInVoice &&
-        ref.watch(voiceSessionProvider.select(_connectedToVoice));
+    final String? voiceChannel = autoInVoice
+        ? ref.watch(voiceSessionProvider.select(_voiceChannelOf))
+        : null;
     final Set<GameModeSource> sources =
         Set<GameModeSource>.unmodifiable(<GameModeSource>{
           if (manual) GameModeSource.manual,
-          if (inVoice) GameModeSource.inVoice,
+          if (voiceChannel != null) GameModeSource.inVoice,
           ...ref.watch(gameModeAutoSourcesProvider),
         });
-    // A pause lasts until its source stops applying once.
-    _paused = Set<GameModeSource>.unmodifiable(_paused.intersection(sources));
+    // A pause lasts until its source stops applying once. For voice that
+    // means leaving the channel the pause was set in.
+    Set<GameModeSource> paused = _paused.intersection(sources);
+    if (paused.contains(GameModeSource.inVoice) &&
+        voiceChannel != _pausedVoiceChannel) {
+      paused = paused.difference(<GameModeSource>{GameModeSource.inVoice});
+    }
+    if (!paused.contains(GameModeSource.inVoice)) {
+      _pausedVoiceChannel = null;
+    }
+    _paused = Set<GameModeSource>.unmodifiable(paused);
     return GameModeState(sources: sources, pausedSources: _paused);
   }
 
@@ -151,6 +174,9 @@ class GameModeStateNotifier extends Notifier<GameModeState> {
         .toSet();
     if (toPause.difference(_paused).isEmpty) {
       return;
+    }
+    if (toPause.contains(GameModeSource.inVoice)) {
+      _pausedVoiceChannel = _voiceChannelOf(ref.read(voiceSessionProvider));
     }
     _paused = Set<GameModeSource>.unmodifiable(<GameModeSource>{
       ..._paused,

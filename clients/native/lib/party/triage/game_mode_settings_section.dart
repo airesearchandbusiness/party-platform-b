@@ -6,6 +6,7 @@ import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_setting_rows.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
+import 'package:fluxer_app/party/triage/game_mode_controller.dart';
 import 'package:fluxer_app/party/triage/triage_policy.dart';
 
 String _title(FluxerLocalizations l10n, String productName) =>
@@ -22,8 +23,7 @@ String _breakthroughTerm(FluxerLocalizations l10n, String productName) =>
 List<Widget> gameModeSettingsRows(BuildContext context, WidgetRef ref) {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
   return <Widget>[
-    PartySwitchSetting(
-      setting: kGameModeManual,
+    GameModeSwitchRow(
       label: l10n.partyGameModeTitle,
       description: l10n.partyGameModeSwitchDescription,
     ),
@@ -51,6 +51,43 @@ List<Widget> gameModeSettingsRows(BuildContext context, WidgetRef ref) {
       description: l10n.partyGameModeStreamerBreakthroughDescription,
     ),
   ];
+}
+
+/// The main Game mode switch. It shows whether Game mode is on for any
+/// reason (by hand, in voice, full screen), not only the manual setting, and
+/// changes it through the same controller as the indicator and the keybind,
+/// so switching it off in voice really turns Game mode off.
+class GameModeSwitchRow extends ConsumerWidget
+    implements PartySettingsGroupableRow {
+  const GameModeSwitchRow({required this.label, this.description, super.key});
+
+  final String label;
+  final String? description;
+
+  @override
+  bool get groupsAsMenuRow => true;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool active = ref.watch(
+      gameModeStateProvider.select((GameModeState s) => s.active),
+    );
+    return FluxerSettingsSwitchItem(
+      label: label,
+      description: description,
+      value: active,
+      onChanged: (bool next) {
+        final GameModeController controller = ref.read(
+          gameModeControllerProvider,
+        );
+        if (next) {
+          controller.turnOn();
+        } else {
+          controller.turnOffForNow();
+        }
+      },
+    );
+  }
 }
 
 /// The Game mode section of the Gaming settings page.

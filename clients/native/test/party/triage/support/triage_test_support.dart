@@ -24,6 +24,15 @@ class FakeVoiceSession extends VoiceSession {
     guildId: 'g1',
   );
 
+  /// The state LiveKit transport recovery sets while the player is still
+  /// in [channelId] (voice_session_provider's _resetRecoveryConnectAttempt).
+  void recover(String channelId) => state = VoiceSessionState(
+    isConnecting: true,
+    isReconnecting: true,
+    channelId: channelId,
+    guildId: 'g1',
+  );
+
   void disconnect() => state = const VoiceSessionState();
 }
 
@@ -69,6 +78,7 @@ MessageCreated triageMessage(
   String authorId = 'other',
   bool isDm = false,
   List<String> mentions = const <String>[],
+  int type = 0,
 }) => MessageCreated(
   event: MessageCreateEvent(
     message: MessageResponseSchema.fromJson(<String, Object?>{
@@ -82,7 +92,7 @@ MessageCreated triageMessage(
       },
       'content': 'hello',
       'timestamp': '2020-01-01T00:00:00.000Z',
-      'type': 0,
+      'type': type,
       'flags': 0,
       'pinned': false,
       'mention_everyone': false,
