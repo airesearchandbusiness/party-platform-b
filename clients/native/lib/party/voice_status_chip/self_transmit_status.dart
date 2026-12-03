@@ -250,8 +250,8 @@ String selfTransmitLabel(FluxerLocalizations l10n, SelfTransmitStatus status) =>
       SelfTransmitStatus.live => l10n.partyVoiceSelfStatusLive,
     };
 
-/// The screen reader label: the steady state, so a live region speaks when
-/// the state changes and not with every word the player says.
+/// The screen reader label: the steady state, so it is announced when the
+/// state changes and not with every word the player says.
 String selfTransmitSemanticsLabel(
   FluxerLocalizations l10n,
   SelfTransmitStatus status,

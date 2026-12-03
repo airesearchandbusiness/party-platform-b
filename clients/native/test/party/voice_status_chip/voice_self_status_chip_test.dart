@@ -131,7 +131,7 @@ void main() {
     expect(seen, hasLength(SelfTransmitStatus.values.length - 1));
   });
 
-  testWidgets('says the state to a screen reader as a live region', (
+  testWidgets('says the state to a screen reader on focus', (
     WidgetTester tester,
   ) async {
     final SemanticsHandle semantics = tester.ensureSemantics();
@@ -149,7 +149,9 @@ void main() {
       ),
     );
     expect(node, findsOneWidget);
-    expect(tester.getSemantics(node).flagsCollection.isLiveRegion, isTrue);
+    // Changes are announced by selfTransmitAnnouncerBindingProvider, not by
+    // a live region that is silent while its chip is offstage.
+    expect(tester.getSemantics(node).flagsCollection.isLiveRegion, isFalse);
     semantics.dispose();
   });
 
@@ -325,54 +327,36 @@ void main() {
   });
 
   group('screen reader', () {
-    testWidgets('only one mounted chip is a live region', (
-      WidgetTester tester,
-    ) async {
+    // This used to check that exactly one chip (the oldest mounted) was a
+    // live region. That chip is the sidebar's, which stays mounted but
+    // offstage in full-screen stream view, so nothing was spoken; changes
+    // are now announced from one binding (self_transmit_announcer_test).
+    testWidgets('no chip is a live region', (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
-      final ValueNotifier<bool> showFirst = ValueNotifier<bool>(true);
-      addTearDown(showFirst.dispose);
       await tester.pumpWidget(
         chipTestApp(
           overrides: _viewOverrides(),
-          child: ValueListenableBuilder<bool>(
-            valueListenable: showFirst,
-            builder: (BuildContext context, bool first, Widget? _) => Column(
-              children: <Widget>[
-                if (first) const VoiceSelfStatusChip(key: ValueKey<int>(1)),
-                const VoiceSelfStatusChip(key: ValueKey<int>(2)),
-                const VoiceSelfStatusChip(key: ValueKey<int>(3)),
-              ],
-            ),
+          child: const Column(
+            children: <Widget>[
+              VoiceSelfStatusChip(key: ValueKey<int>(1)),
+              VoiceSelfStatusChip(key: ValueKey<int>(2)),
+            ],
           ),
         ),
       );
       await _show(tester, SelfTransmitStatus.muted);
 
-      int liveRegions() => tester
-          .widgetList<Semantics>(
-            find.descendant(
-              of: find.byType(VoiceSelfStatusChip),
-              matching: find.byType(Semantics),
-            ),
-          )
-          .where((Semantics s) => s.properties.liveRegion ?? false)
-          .length;
-      expect(liveRegions(), 1);
-      final Finder node = find.bySemanticsLabel(
-        testL10n.partyVoiceSelfStatusSemantics(
-          testL10n.partyVoiceSelfStatusMuted,
+      final Iterable<Semantics> nodes = tester.widgetList<Semantics>(
+        find.descendant(
+          of: find.byType(VoiceSelfStatusChip),
+          matching: find.byType(Semantics),
         ),
       );
+      expect(nodes, isNotEmpty);
       expect(
-        tester.getSemantics(node.first).flagsCollection.isLiveRegion,
-        isTrue,
+        nodes.where((Semantics s) => s.properties.liveRegion ?? false),
+        isEmpty,
       );
-
-      // The live region moves to another chip when its owner goes away.
-      showFirst.value = false;
-      await tester.pump();
-      await tester.pump();
-      expect(liveRegions(), 1);
       semantics.dispose();
     });
 
