@@ -108,13 +108,13 @@ void main() {
               _ => null,
             };
           });
-      desktopHideMemoryTrim = (WidgetRef ref, {required bool aggressive}) =>
+      backgroundMemoryTrim = (WidgetRef ref, {required bool aggressive}) =>
           trims.add(aggressive);
       await desktopMainWindow.attach();
     });
 
     tearDown(() {
-      desktopHideMemoryTrim = trimFluxerAppMemory;
+      backgroundMemoryTrim = trimFluxerAppMemory;
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null);
     });
@@ -166,6 +166,24 @@ void main() {
       show();
       await tester.pump(kBackgroundMemoryTrimDelay);
       expect(trims, isEmpty);
+    });
+
+    testWidgets('a hide that also reports the hidden lifecycle trims once', (
+      WidgetTester tester,
+    ) async {
+      await pumpObserver(tester);
+      hide();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump(kBackgroundMemoryTrimDelay);
+      await tester.pump(kBackgroundMemoryTrimDelay);
+      expect(trims, <bool>[false]);
+
+      // Stop at show(): resuming would move the app to the foreground and
+      // start a real well-known refresh. The test binding resets the
+      // lifecycle state after each test, so later tests do not start hidden.
+      show();
+      await tester.pump();
     });
   });
 }

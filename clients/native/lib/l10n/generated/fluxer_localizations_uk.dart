@@ -19911,11 +19911,11 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
 
   @override
   String partyHiddenSaverSwitchLabel(String productName) {
-    return 'Save resources while $productName is minimised';
+    return 'Save resources while $productName is minimized';
   }
 
   @override
   String partyHiddenSaverSwitchDescription(String productName) {
-    return 'When $productName is in the tray or minimised, stop animations, pause video you are not seeing and let the display sleep. Voice and stream audio keep working. A window left open on another monitor is not affected.';
+    return 'When $productName is in the tray or minimized, stop animations, pause video you are not seeing and let the display sleep. Voice and stream audio keep working. A window left open on another monitor is not affected.';
   }
 }

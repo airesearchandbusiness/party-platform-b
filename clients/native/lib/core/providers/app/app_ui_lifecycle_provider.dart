@@ -59,9 +59,9 @@ class AppUiForeground extends _$AppUiForeground {
   }
 }
 
-/// Party: the trim a desktop hide schedules; tests record it instead.
+/// Party: the delayed background trim; tests record it instead.
 @visibleForTesting
-void Function(WidgetRef ref, {required bool aggressive}) desktopHideMemoryTrim =
+void Function(WidgetRef ref, {required bool aggressive}) backgroundMemoryTrim =
     trimFluxerAppMemory;
 
 class AppUiLifecycleObserver extends ConsumerStatefulWidget {
@@ -78,7 +78,6 @@ class _AppUiLifecycleObserverState extends ConsumerState<AppUiLifecycleObserver>
     with WidgetsBindingObserver {
   Timer? _localDayTimer;
   Timer? _backgroundTrimTimer;
-  Timer? _desktopHideTrimTimer;
   bool _desktopWindowHidden = false;
 
   @override
@@ -101,7 +100,6 @@ class _AppUiLifecycleObserverState extends ConsumerState<AppUiLifecycleObserver>
   void dispose() {
     _localDayTimer?.cancel();
     _backgroundTrimTimer?.cancel();
-    _desktopHideTrimTimer?.cancel();
     if (isFluxerDesktopOs) {
       desktopMainWindow.removeListener(_onDesktopWindowChanged);
     }
@@ -134,16 +132,22 @@ class _AppUiLifecycleObserverState extends ConsumerState<AppUiLifecycleObserver>
     // Party: a hide to the tray or taskbar, often just between rounds, only
     // schedules the soft trim after kBackgroundMemoryTrimDelay, so a quick
     // restore finds its caches warm. The aggressive trim runs from
-    // lib/party/background once Party has really been left alone.
+    // lib/party/background once Party has really been left alone. It shares
+    // the lifecycle's timer, so a hide that also reports
+    // AppLifecycleState.hidden trims once.
     if (!hidden) {
-      _desktopHideTrimTimer?.cancel();
-      _desktopHideTrimTimer = null;
+      _backgroundTrimTimer?.cancel();
+      _backgroundTrimTimer = null;
       return;
     }
-    _desktopHideTrimTimer ??= Timer(kBackgroundMemoryTrimDelay, () {
-      _desktopHideTrimTimer = null;
+    _scheduleBackgroundTrim();
+  }
+
+  void _scheduleBackgroundTrim() {
+    _backgroundTrimTimer ??= Timer(kBackgroundMemoryTrimDelay, () {
+      _backgroundTrimTimer = null;
       if (mounted) {
-        desktopHideMemoryTrim(ref, aggressive: false);
+        backgroundMemoryTrim(ref, aggressive: false);
       }
     });
   }
@@ -161,12 +165,7 @@ class _AppUiLifecycleObserverState extends ConsumerState<AppUiLifecycleObserver>
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
       pauseFluxerAppMedia();
-      _backgroundTrimTimer ??= Timer(kBackgroundMemoryTrimDelay, () {
-        _backgroundTrimTimer = null;
-        if (mounted) {
-          trimFluxerAppMemory(ref, aggressive: false);
-        }
-      });
+      _scheduleBackgroundTrim();
       if (Platform.isAndroid) {
         unawaited(DynamicAppIconFlutterPlus.applyPendingIcon());
       }

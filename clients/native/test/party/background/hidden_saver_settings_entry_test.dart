@@ -49,11 +49,11 @@ void main() {
   test('the strings name the product, never a literal brand', () {
     expect(
       testL10n.partyHiddenSaverSwitchLabel('Acme'),
-      'Save resources while Acme is minimised',
+      'Save resources while Acme is minimized',
     );
     expect(
       testL10n.partyHiddenSaverSwitchDescription('Acme'),
-      startsWith('When Acme is in the tray or minimised'),
+      startsWith('When Acme is in the tray or minimized'),
     );
   });
 
