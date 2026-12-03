@@ -20,6 +20,8 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/window_attention.dart';
+import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/settings/party_settings_registry.dart';
 import 'package:fluxer_app/party/voice_rejoin/last_voice_channel.dart';
@@ -32,6 +34,15 @@ import '../../helpers/test_l10n.dart';
 import 'support/rejoin_fakes.dart';
 
 const int _now = 1700000000000;
+
+class _FixedAttention extends WindowAttentionNotifier {
+  _FixedAttention(this.attention);
+
+  final WindowAttention attention;
+
+  @override
+  WindowAttention build() => attention;
+}
 
 void main() {
   test('has a label', () {
@@ -112,6 +123,8 @@ void main() {
     Future<(ProviderContainer, FakeVoiceSession, List<String>)> pump(
       WidgetTester tester, {
       required VoiceSessionState session,
+      WindowAttention attention = WindowAttention.focused,
+      List<bool>? skipConfirmations,
     }) async {
       final FluxerDatabase db = openTestDatabase();
       await tester.runAsync(() => seedSquadChannel(db));
@@ -123,8 +136,10 @@ void main() {
         required String channelId,
         BuildContext? context,
         Channel? channel,
+        bool skipConfirmation = false,
       }) async {
         joins.add(channelId);
+        skipConfirmations?.add(skipConfirmation);
         return VoiceJoinResult.succeeded;
       }
 
@@ -138,6 +153,9 @@ void main() {
             ),
             partyRejoinClockProvider.overrideWithValue(() => _now),
             partyVoiceJoinerProvider.overrideWithValue(join),
+            windowAttentionProvider.overrideWith(
+              () => _FixedAttention(attention),
+            ),
           ],
           child: Consumer(
             builder: (BuildContext context, WidgetRef ref, Widget? child) {
@@ -199,6 +217,41 @@ void main() {
       expect(joins, <String>[kTestChannelId]);
       await tester.pumpWidget(const SizedBox.shrink());
     });
+
+    testWidgets('pressed in the focused window, the join keeps the '
+        'confirmation sheet', (WidgetTester tester) async {
+      final List<bool> skips = <bool>[];
+      final (ProviderContainer c, _, _) = await pump(
+        tester,
+        session: const VoiceSessionState(),
+        skipConfirmations: skips,
+      );
+      expect(await invoke(tester, c), isTrue);
+      expect(skips, <bool>[false]);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    for (final WindowAttention attention in <WindowAttention>[
+      WindowAttention.visibleUnfocused,
+      WindowAttention.hidden,
+    ]) {
+      testWidgets('pressed while a game has focus (${attention.name}), the '
+          'key is the confirmation: no sheet opens behind the game', (
+        WidgetTester tester,
+      ) async {
+        final List<bool> skips = <bool>[];
+        final (ProviderContainer c, _, List<String> joins) = await pump(
+          tester,
+          session: const VoiceSessionState(),
+          attention: attention,
+          skipConfirmations: skips,
+        );
+        expect(await invoke(tester, c), isTrue);
+        expect(joins, <String>[kTestChannelId]);
+        expect(skips, <bool>[true]);
+        await tester.pumpWidget(const SizedBox.shrink());
+      });
+    }
 
     testWidgets('returns false with no offer (dismissed)', (
       WidgetTester tester,

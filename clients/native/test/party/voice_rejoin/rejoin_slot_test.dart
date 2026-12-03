@@ -40,7 +40,12 @@ const LastVoiceChannel _record = LastVoiceChannel(
   connectedAtMs: _now - 3600000,
 );
 
-typedef _Join = ({String guildId, String channelId, Channel? channel});
+typedef _Join = ({
+  String guildId,
+  String channelId,
+  Channel? channel,
+  bool skipConfirmation,
+});
 
 class _SlotHarness {
   _SlotHarness(this.container, this.session, this.joins);
@@ -72,8 +77,14 @@ Future<_SlotHarness> _pumpSlot(
     required String channelId,
     BuildContext? context,
     Channel? channel,
+    bool skipConfirmation = false,
   }) async {
-    joins.add((guildId: guildId, channelId: channelId, channel: channel));
+    joins.add((
+      guildId: guildId,
+      channelId: channelId,
+      channel: channel,
+      skipConfirmation: skipConfirmation,
+    ));
     return VoiceJoinResult.succeeded;
   }
 
@@ -202,6 +213,11 @@ void main() {
     expect(h.joins.single.guildId, kTestGuildId);
     expect(h.joins.single.channelId, kTestChannelId);
     expect(h.joins.single.channel?.name, kTestChannelName);
+    expect(
+      h.joins.single.skipConfirmation,
+      isFalse,
+      reason: 'a click in the focused window keeps the confirmation sheet',
+    );
   });
 
   testWidgets('Dismiss hides the offer', (WidgetTester tester) async {
