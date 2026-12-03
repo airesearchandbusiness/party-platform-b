@@ -253,27 +253,46 @@ String alignPushMediaUrlWithInstance(
     return '${endpoints.staticCdn}/avatars/$indexFile';
   }
   final Uri mediaBase = Uri.parse(endpoints.mediaBaseUrl);
-  if (_pushMediaHostsMatch(uri, mediaBase)) {
+  if (_isUnderPushMediaBase(uri, mediaBase)) {
     return raw;
   }
   final Uri defaultMedia = Uri.parse(InstanceEndpoints.defaultMedia);
   final Uri defaultStatic = Uri.parse(InstanceEndpoints.defaultStaticCdn);
-  if (_pushMediaHostsMatch(uri, defaultMedia)) {
-    return _replaceUriAuthority(uri, mediaBase).toString();
+  if (_isUnderPushMediaBase(uri, defaultMedia)) {
+    return _rebasePushMediaUri(uri, defaultMedia, mediaBase).toString();
   }
-  if (_pushMediaHostsMatch(uri, defaultStatic)) {
+  if (_isUnderPushMediaBase(uri, defaultStatic)) {
     final Uri staticBase = Uri.parse(endpoints.staticCdn);
-    return _replaceUriAuthority(uri, staticBase).toString();
+    return _rebasePushMediaUri(uri, defaultStatic, staticBase).toString();
   }
   return raw;
 }
 
-Uri _replaceUriAuthority(Uri source, Uri authority) {
+// Media and static bases may carry a path (`https://host/media`) and share an
+// origin with each other and the API, so a URL belongs to a base only when it
+// is on the same origin and below the base path.
+bool _isUnderPushMediaBase(Uri uri, Uri base) {
+  if (!_pushMediaHostsMatch(uri, base)) {
+    return false;
+  }
+  final String basePath = _pushMediaBasePath(base);
+  return basePath.isEmpty ||
+      uri.path == basePath ||
+      uri.path.startsWith('$basePath/');
+}
+
+Uri _rebasePushMediaUri(Uri source, Uri from, Uri to) {
+  final String rest = source.path.substring(_pushMediaBasePath(from).length);
   return source.replace(
-    scheme: authority.scheme,
-    host: authority.host,
-    port: authority.hasPort ? authority.port : null,
+    scheme: to.scheme,
+    host: to.host,
+    port: _pushMediaEffectivePort(to),
+    path: '${_pushMediaBasePath(to)}$rest',
   );
+}
+
+String _pushMediaBasePath(Uri base) {
+  return base.path.replaceAll(RegExp(r'/+$'), '');
 }
 
 bool _pushMediaHostsMatch(Uri left, Uri right) {
@@ -436,7 +455,7 @@ String _pushNotificationPictureUrl(
 }) {
   final Uri? uri = Uri.tryParse(raw);
   if (uri == null ||
-      !_pushMediaHostsMatch(uri, Uri.parse(endpoints.mediaBaseUrl))) {
+      !_isUnderPushMediaBase(uri, Uri.parse(endpoints.mediaBaseUrl))) {
     return raw;
   }
   final Map<String, String> query = <String, String>{

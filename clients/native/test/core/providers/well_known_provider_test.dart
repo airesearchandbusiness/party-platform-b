@@ -6,7 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
-import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
@@ -30,8 +30,8 @@ void main() {
       final Completer<void> releaseOfficial = Completer<void>();
       final _HostWellKnownAdapter adapter = _HostWellKnownAdapter(
         official: wellKnownFixture(
-          api: 'https://fluxer.com/api/v1',
-          gateway: 'wss://gateway.fluxer.com',
+          api: InstanceConstants.defaultApiBaseUrl,
+          gateway: InstanceConstants.defaultGatewayUrl,
           media: InstanceEndpoints.defaultMedia,
           staticCdn: InstanceEndpoints.defaultStaticCdn,
           selfHosted: false,
@@ -213,8 +213,10 @@ class _HostWellKnownAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    final bool isOfficial = const InstanceEndpointNormalizer()
-        .isOfficialInstanceInput(options.uri.host);
+    final Uri defaultApi = Uri.parse(InstanceConstants.defaultApiBaseUrl);
+    final bool isOfficial =
+        options.uri.host == defaultApi.host &&
+        options.uri.port == defaultApi.port;
     if (isOfficial) {
       if (!officialStarted.isCompleted) {
         officialStarted.complete();
