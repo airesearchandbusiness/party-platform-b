@@ -44,6 +44,8 @@ class GlobalInput {
   bool IsReported(int scan_code) const;
   void PostKey(int scan_code, bool down);
   void ReleaseAll();
+  void ReleaseDevice(HANDLE device);
+  void PruneReleasedModifiers(int scan_code);
   void CheckHeldKeys();
   void UpdateWatchdog();
 
@@ -61,10 +63,17 @@ class GlobalInput {
   std::set<int> filter_;
   bool report_modifiers_ = false;
 
-  // Filtered keys currently down: scan code -> virtual key for the
-  // GetAsyncKeyState watchdog, and how many watchdog reads in a row saw
-  // the key up.
-  std::map<int, UINT> down_keys_;
+  // A filtered key that is down: its virtual key for the GetAsyncKeyState
+  // watchdog, and the Raw Input device that pressed it (null for injected
+  // input), so removing one keyboard releases only its own keys.
+  struct HeldKey {
+    UINT virtual_key;
+    HANDLE device;
+  };
+
+  // Filtered keys currently down by scan code, and how many watchdog reads
+  // in a row saw each one up.
+  std::map<int, HeldKey> down_keys_;
   std::map<int, int> missed_reads_;
 
   // Modifier keys currently down (all of them, reported or not), so each

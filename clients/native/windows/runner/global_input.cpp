@@ -85,6 +85,31 @@ bool IsVirtualKeyDown(UINT virtual_key) {
          (::GetAsyncKeyState(static_cast<int>(virtual_key)) & 0x8000) != 0;
 }
 
+// The side-specific virtual key of a modifier scan code, for reading its
+// live state; 0 for other keys.
+UINT ModifierVirtualKey(int scan_code) {
+  switch (scan_code) {
+    case kControlLeft:
+      return VK_LCONTROL;
+    case kControlRight:
+      return VK_RCONTROL;
+    case kShiftLeft:
+      return VK_LSHIFT;
+    case kShiftRight:
+      return VK_RSHIFT;
+    case kAltLeft:
+      return VK_LMENU;
+    case kAltRight:
+      return VK_RMENU;
+    case kMetaLeft:
+      return VK_LWIN;
+    case kMetaRight:
+      return VK_RWIN;
+    default:
+      return 0;
+  }
+}
+
 const flutter::EncodableValue* FindArgument(const flutter::EncodableMap& map,
                                             const char* key) {
   auto it = map.find(flutter::EncodableValue(key));
@@ -269,8 +294,12 @@ void GlobalInput::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
       HandleRawInput(reinterpret_cast<HRAWINPUT>(lparam));
       break;
     case WM_INPUT_DEVICE_CHANGE:
+      // Any device with a keyboard collection (a gaming mouse, a wireless
+      // receiver, a headset) sends this, so only the keys the removed device
+      // pressed are released; releasing everything would cut a push-to-talk
+      // held on another keyboard. The watchdog covers the rest.
       if (wparam == GIDC_REMOVAL) {
-        ReleaseAll();
+        ReleaseDevice(reinterpret_cast<HANDLE>(lparam));
       }
       break;
     case WM_WTSSESSION_CHANGE:
@@ -333,6 +362,7 @@ void GlobalInput::HandleRawInput(HRAWINPUT handle) {
     return;
   }
 
+  PruneReleasedModifiers(scan_code);
   if (IsModifier(scan_code)) {
     if (down) {
       modifiers_down_.insert(scan_code);
@@ -355,7 +385,7 @@ void GlobalInput::HandleRawInput(HRAWINPUT handle) {
                                        MAPVK_VSC_TO_VK_EX,
                                        ::GetKeyboardLayout(0));
     }
-    down_keys_[scan_code] = virtual_key;
+    down_keys_[scan_code] = HeldKey{virtual_key, raw.header.hDevice};
     missed_reads_[scan_code] = 0;
     PostKey(scan_code, true);
   } else {
@@ -403,11 +433,50 @@ void GlobalInput::ReleaseAll() {
   channel_->InvokeMethod("onReleaseAll", nullptr);
 }
 
+void GlobalInput::ReleaseDevice(HANDLE device) {
+  // Keys from injected input have no device and never match; the watchdog
+  // releases them as before.
+  if (device == nullptr) {
+    return;
+  }
+  std::vector<int> released;
+  for (const auto& [scan_code, held] : down_keys_) {
+    if (held.device == device) {
+      released.push_back(scan_code);
+    }
+  }
+  for (int scan_code : released) {
+    down_keys_.erase(scan_code);
+    missed_reads_.erase(scan_code);
+    modifiers_down_.erase(scan_code);
+    PostKey(scan_code, false);
+  }
+  UpdateWatchdog();
+}
+
+void GlobalInput::PruneReleasedModifiers(int scan_code) {
+  // A modifier key-up can be lost (an elevated window such as Task Manager
+  // is in front, so UIPI keeps its input from us), and the watchdog only
+  // checks reported keys, so a lost Ctrl or Shift would stay "down" and turn
+  // a bare D or M into Ctrl+Shift+D or Ctrl+Shift+M. This input reached us,
+  // so the foreground is not elevated and on our desktop, where the live
+  // state is reliable: drop every tracked modifier it reads as up. The key
+  // of this event is left to the insert or erase that follows.
+  for (auto it = modifiers_down_.begin(); it != modifiers_down_.end();) {
+    if (*it != scan_code && !IsVirtualKeyDown(ModifierVirtualKey(*it))) {
+      it = modifiers_down_.erase(it);
+    } else {
+      ++it;
+    }
+  }
+}
+
 void GlobalInput::CheckHeldKeys() {
   // GetAsyncKeyState returns 0 in every failure case (another desktop, a
   // blocked foreground), so a lost key-up always ends in a release.
   std::vector<int> released;
-  for (const auto& [scan_code, virtual_key] : down_keys_) {
+  for (const auto& [scan_code, held] : down_keys_) {
+    const UINT virtual_key = held.virtual_key;
     const bool pressed =
         IsVirtualKeyDown(virtual_key) ||
         IsVirtualKeyDown(NumpadAlternateVirtualKey(scan_code, virtual_key));
