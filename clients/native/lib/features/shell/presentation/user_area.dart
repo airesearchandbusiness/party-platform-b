@@ -161,13 +161,15 @@ class UserArea extends ConsumerWidget {
     return <Widget>[
       // Party: first, so its appearing never moves mute, deafen or the gear.
       const PartyGameModeIndicator(),
+      // Party: the icon also shows a mute by a moderator or the server; the
+      // tooltip says why, and the button still toggles the player's choice.
       UserPanelControlButton(
         icon: PhosphorIcon(
-          isMuted
+          selfAudio.micOff
               ? PhosphorIconsFill.microphoneSlash
               : PhosphorIconsFill.microphone,
         ),
-        isActive: isMuted,
+        isActive: selfAudio.micOff,
         tooltip: selfAudioTooltip(
           l10n,
           isMuted ? l10n.userAreaUnmuteMicrophone : l10n.userAreaMuteMicrophone,
@@ -181,15 +183,16 @@ class UserArea extends ConsumerWidget {
       SizedBox(width: layout.s1),
       UserPanelControlButton(
         icon: PhosphorIcon(
-          isDeafened
+          selfAudio.speakerOff
               ? PhosphorIconsFill.speakerSlash
               : PhosphorIconsFill.speakerHigh,
         ),
-        isActive: isDeafened,
+        isActive: selfAudio.speakerOff,
         tooltip: selfAudioTooltip(
           l10n,
           isDeafened ? l10n.voiceControlUndeafen : l10n.voiceControlDeafen,
           selfAudio,
+          deafen: true,
         ),
         tooltipKeybindAction: KeybindAction.voiceToggleDeafen,
         onPressed: () {

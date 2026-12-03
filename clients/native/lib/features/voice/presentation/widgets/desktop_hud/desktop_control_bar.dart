@@ -116,11 +116,15 @@ class VoiceDesktopControlBar extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: kVoiceHudButtonGap,
           children: <Widget>[
+            // Party: icon and tone also show a mute by a moderator or the
+            // server; the tooltip says why.
             VoiceHudControlButton(
-              icon: isMuted
+              icon: selfAudio.micOff
                   ? PhosphorIconsFill.microphoneSlash
                   : PhosphorIconsFill.microphone,
-              tone: isMuted ? VoiceHudTone.danger : VoiceHudTone.neutral,
+              tone: selfAudio.micOff
+                  ? VoiceHudTone.danger
+                  : VoiceHudTone.neutral,
               tooltip: selfAudioTooltip(
                 l10n,
                 isMuted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
@@ -138,21 +142,25 @@ class VoiceDesktopControlBar extends ConsumerWidget {
               onSettingsPressed: openInputMenu,
             ),
             VoiceHudControlButton(
-              icon: isDeafened
+              icon: selfAudio.speakerOff
                   ? PhosphorIconsFill.speakerSlash
                   : PhosphorIconsFill.speakerHigh,
-              tone: isDeafened ? VoiceHudTone.danger : VoiceHudTone.neutral,
+              tone: selfAudio.speakerOff
+                  ? VoiceHudTone.danger
+                  : VoiceHudTone.neutral,
               tooltip: selfAudioTooltip(
                 l10n,
                 isDeafened
                     ? l10n.voiceControlUndeafen
                     : l10n.voiceControlDeafen,
                 selfAudio,
+                deafen: true,
               ),
               semanticLabel: selfAudioTooltip(
                 l10n,
                 l10n.voiceControlDeafen,
                 selfAudio,
+                deafen: true,
               ),
               toggled: isDeafened,
               onPressed: (_) => unawaited(session.toggleSelfDeafen()),

@@ -221,9 +221,11 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
     }
 
     final List<Widget> controlButtons = <Widget>[
+      // Party: icon and colour also show a mute by a moderator or the
+      // server; the tooltip says why, and the toggle stays the player's.
       _VoiceControlCircle(
         size: buttonSize,
-        color: isMuted
+        color: selfAudio.micOff
             ? context.colors.statusDanger
             : context.colors.backgroundTertiary,
         tooltip: selfAudioTooltip(
@@ -232,7 +234,7 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
           selfAudio,
         ),
         semanticLabel: selfAudioTooltip(l10n, l10n.voiceControlMute, selfAudio),
-        icon: isMuted
+        icon: selfAudio.micOff
             ? PhosphorIconsFill.microphoneSlash
             : PhosphorIconsFill.microphone,
         toggled: isMuted,
@@ -244,20 +246,22 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
       ),
       _VoiceControlCircle(
         size: buttonSize,
-        color: isDeafened
+        color: selfAudio.speakerOff
             ? context.colors.statusDanger
             : context.colors.backgroundTertiary,
         tooltip: selfAudioTooltip(
           l10n,
           isDeafened ? l10n.voiceControlUndeafen : l10n.voiceControlDeafen,
           selfAudio,
+          deafen: true,
         ),
         semanticLabel: selfAudioTooltip(
           l10n,
           l10n.voiceControlDeafen,
           selfAudio,
+          deafen: true,
         ),
-        icon: isDeafened
+        icon: selfAudio.speakerOff
             ? PhosphorIconsFill.speakerSlash
             : PhosphorIconsFill.speakerHigh,
         toggled: isDeafened,

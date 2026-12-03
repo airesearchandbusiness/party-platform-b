@@ -272,11 +272,12 @@ class VoiceCallBar extends ConsumerWidget {
                         if (voice.errorMessage == null &&
                             voice.isInVoice) ...<Widget>[
                           const SizedBox(width: 8),
+                          // Party: icon and colour also show a server mute.
                           _ControlIconButton(
-                            icon: isMuted
+                            icon: selfAudio.micOff
                                 ? PhosphorIconsFill.microphoneSlash
                                 : PhosphorIconsFill.microphone,
-                            color: isMuted
+                            color: selfAudio.micOff
                                 ? context.colors.statusDanger
                                 : context.colors.backgroundTertiary,
                             tooltip: selfAudioTooltip(
@@ -302,10 +303,10 @@ class VoiceCallBar extends ConsumerWidget {
                           ),
                           const SizedBox(width: 8),
                           _ControlIconButton(
-                            icon: isDeafened
+                            icon: selfAudio.speakerOff
                                 ? PhosphorIconsFill.speakerSlash
                                 : PhosphorIconsFill.speakerHigh,
-                            color: isDeafened
+                            color: selfAudio.speakerOff
                                 ? context.colors.statusDanger
                                 : context.colors.backgroundTertiary,
                             tooltip: selfAudioTooltip(
@@ -314,11 +315,13 @@ class VoiceCallBar extends ConsumerWidget {
                                   ? l10n.voiceControlUndeafen
                                   : l10n.voiceControlDeafen,
                               selfAudio,
+                              deafen: true,
                             ),
                             semanticLabel: selfAudioTooltip(
                               l10n,
                               l10n.voiceControlDeafen,
                               selfAudio,
+                              deafen: true,
                             ),
                             toggled: isDeafened,
                             onPressed: () {

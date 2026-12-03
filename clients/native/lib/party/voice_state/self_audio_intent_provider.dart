@@ -402,10 +402,27 @@ FluxerSfxClip selfAudioCueClip(SelfAudioCue cue) => switch (cue) {
   SelfAudioCue.undeaf => FluxerSfxClip.undeaf,
 };
 
-/// [base] with a "not synced yet" line when the server may still show the
-/// old state. Tooltips also feed the button's Semantics label.
+/// [base] with a line for each reason the button's own state does not tell:
+/// a mute by a moderator or the server and a microphone that could not open
+/// (on the mute button), a deafen by a moderator or the server (on the
+/// deafen button, [deafen] true), and a "not synced yet" line when the
+/// server may still show the old state. Tooltips also feed the button's
+/// Semantics label, so screen readers hear the same reasons.
 String selfAudioTooltip(
   FluxerLocalizations l10n,
   String base,
-  SelfAudioState state,
-) => state.unsynced ? '$base\n${l10n.partyVoiceSelfStateNotSynced}' : base;
+  SelfAudioState state, {
+  bool deafen = false,
+}) {
+  final List<String> lines = <String>[
+    base,
+    if (!deafen && state.serverMuted)
+      l10n.partyVoiceSelfStatusServerMutedDetail,
+    if (!deafen && state.micBlocked && state.muted)
+      l10n.partyVoiceSelfStatusMicBlockedDetail,
+    if (deafen && state.serverDeafened)
+      l10n.partyVoiceSelfStatusServerDeafenedDetail,
+    if (state.unsynced) l10n.partyVoiceSelfStateNotSynced,
+  ];
+  return lines.join('\n');
+}
