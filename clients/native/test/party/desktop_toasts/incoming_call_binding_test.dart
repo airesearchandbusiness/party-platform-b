@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -250,6 +252,87 @@ void main() {
 
       expect(_plugin.shown.single.title, testL10n.incomingVoiceCallLabel);
       expect(_plugin.shown.single.body, isNot(contains('Alex')));
+    });
+
+    Future<_Harness> startNamedStreamer() async {
+      final _Harness h = await _start(
+        streamer: true,
+        streamerNotifications: false,
+      );
+      await h.container
+          .read(streamerModeProvider.notifier)
+          .setHidePersonalInformation(value: false);
+      return h;
+    }
+
+    test('hiding personal information mid-ring redacts it in place', () async {
+      final _Harness h = await startNamedStreamer();
+      _startAlerts(h.container);
+      _ring(h.container, <String>['dm1']);
+      await _settle();
+      expect(_plugin.shown.single.title, 'Alex');
+
+      // As OBS detection or the switch outside Party's window would.
+      await h.container
+          .read(streamerModeProvider.notifier)
+          .setHidePersonalInformation(value: true);
+      await _settle();
+
+      expect(_plugin.shown, hasLength(2));
+      final FakeShown again = _plugin.shown.last;
+      expect(again.id, partyCallToastId('dm1'));
+      expect(again.title, testL10n.incomingVoiceCallLabel);
+      expect(again.body, isNot(contains('Alex')));
+      // Replaced under the same id; a cancel could race the new one away.
+      expect(_plugin.cancelled, isEmpty);
+      expect(_plugin.live, <int>{partyCallToastId('dm1')});
+
+      // Turning it back off does not name the caller again.
+      await h.container
+          .read(streamerModeProvider.notifier)
+          .setHidePersonalInformation(value: false);
+      await _settle();
+      expect(_plugin.shown, hasLength(2));
+    });
+
+    test('hiding turned on while the notification shows is caught', () async {
+      final _Harness h = await startNamedStreamer();
+      _startAlerts(h.container);
+      final Completer<void> hold = Completer<void>();
+      _plugin.holdShows = hold;
+      _ring(h.container, <String>['dm1']);
+      await _settle();
+      // The named show is still in flight when hiding turns on.
+      await h.container
+          .read(streamerModeProvider.notifier)
+          .setHidePersonalInformation(value: true);
+      await _settle();
+      hold.complete();
+      await _settle();
+
+      expect(_plugin.shown.first.title, 'Alex');
+      expect(_plugin.shown.last.id, partyCallToastId('dm1'));
+      expect(_plugin.shown.last.title, testL10n.incomingVoiceCallLabel);
+      expect(_plugin.live, <int>{partyCallToastId('dm1')});
+    });
+
+    test('a failed redacted re-show takes the named one down', () async {
+      final _Harness h = await startNamedStreamer();
+      _startAlerts(h.container);
+      _ring(h.container, <String>['dm1']);
+      await _settle();
+
+      _plugin.failShows = true;
+      await h.container
+          .read(streamerModeProvider.notifier)
+          .setHidePersonalInformation(value: true);
+      await _settle();
+
+      expect(_plugin.live, isEmpty);
+      expect(
+        h.container.read(partyIncomingCallToastBindingProvider).toasted,
+        isEmpty,
+      );
     });
 
     test('the switches turn the notification and the flash off', () async {

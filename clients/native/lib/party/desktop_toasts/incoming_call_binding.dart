@@ -210,6 +210,12 @@ class PartyIncomingCallAlerts {
   final Set<String> _toasted = <String>{};
   final Set<String> _flashedFor = <String>{};
 
+  /// Calls whose notification on screen names the caller. When "Hide
+  /// personal information" turns on mid-ring they are shown again, redacted,
+  /// under the same id: Windows replaces a notification in place, so there
+  /// is no cancel that could race the new one and leave nothing on screen.
+  final Set<String> _named = <String>{};
+
   /// Calls that rang while Party was focused: the player saw the in-window
   /// call sheet, so leaving Party does not alert them again.
   final Set<String> _seen = <String>{};
@@ -242,6 +248,13 @@ class PartyIncomingCallAlerts {
       if (!decision.toast || !pending.contains(id)) {
         _toasted.remove(id);
         unawaited(_notifications.cancelIds(<int>[partyCallToastId(id)]));
+      }
+    }
+    _named.retainAll(_toasted);
+    if (decision.toast && decision.redact) {
+      for (final String id in _named.toList()) {
+        _named.remove(id);
+        unawaited(_show(id, redact: true, replacing: true));
       }
     }
 
@@ -282,7 +295,13 @@ class PartyIncomingCallAlerts {
     }
   }
 
-  Future<void> _show(String channelId, {required bool redact}) async {
+  /// Shows the notification for [channelId]. [replacing] is true when it
+  /// re-shows, redacted, a notification that named the caller.
+  Future<void> _show(
+    String channelId, {
+    required bool redact,
+    bool replacing = false,
+  }) async {
     bool shown = false;
     try {
       final FluxerLocalizations l10n = _ref.read(appLocalizationsProvider);
@@ -308,6 +327,10 @@ class PartyIncomingCallAlerts {
     if (!shown) {
       // The ring guard never counted on it; try again on the next change.
       _toasted.remove(channelId);
+      if (replacing) {
+        // The one that names the caller must not stay up instead.
+        unawaited(_notifications.cancelIds(<int>[partyCallToastId(channelId)]));
+      }
       return;
     }
     // The call stopped ringing, or the player came back, while it showed.
@@ -317,6 +340,16 @@ class PartyIncomingCallAlerts {
     if (!stillWanted || !_toasted.contains(channelId)) {
       _toasted.remove(channelId);
       unawaited(_notifications.cancelIds(<int>[partyCallToastId(channelId)]));
+      return;
+    }
+    if (!redact) {
+      if (_currentCallAlert(_ref.read).redact) {
+        // Hiding turned on while it showed; the sync then did not know it
+        // named the caller.
+        unawaited(_show(channelId, redact: true, replacing: true));
+      } else {
+        _named.add(channelId);
+      }
     }
   }
 
