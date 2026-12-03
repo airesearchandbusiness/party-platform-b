@@ -1,14 +1,16 @@
 """Derive an unsigned ARM64-only APK from the reviewed universal APK.
 
 All resources, dex files, licenses and ARM64 libraries remain byte-identical
-and keep their compression method. The caller must zipalign and sign the result
-with the same project key before publishing.
+and keep their compression method and the exact bytes of their names. The
+caller must zipalign and sign the result with the same project key before
+publishing. Needs Python 3.11 or later.
 
 Usage: arm64_apk.py UNIVERSAL.apk UNSIGNED-ARM64.apk
 """
 from __future__ import annotations
 
 import copy
+import os
 import sys
 from collections import Counter
 from pathlib import Path, PurePosixPath
@@ -16,6 +18,11 @@ from zipfile import BadZipFile, ZipFile
 
 KEPT_LIBRARIES = 'lib/arm64-v8a/'
 V1_SIGNATURE_SUFFIXES = {'.SF', '.RSA', '.DSA', '.EC'}
+# Android's build tools store UTF-8 names without setting the UTF-8 flag, and
+# Android looks entries up by their raw name bytes. Read flagless names as UTF-8
+# (Python would assume cp437) so every name is written back unchanged, and so
+# verify() compares names that map one-to-one onto the stored bytes.
+NAME_ENCODING = 'utf-8'
 
 
 class ApkError(Exception):
@@ -39,9 +46,16 @@ def is_retained(name: str) -> bool:
     return not is_v1_signature_file(name)
 
 
+def open_apk(path: Path) -> ZipFile:
+    try:
+        return ZipFile(path, metadata_encoding=NAME_ENCODING)
+    except UnicodeDecodeError as error:
+        raise ApkError(f'{path}: an entry name is not valid UTF-8') from error
+
+
 def derive(source: Path, destination: Path) -> list[str]:
     """Write the ARM64-only archive and return the entry names it must contain."""
-    with ZipFile(source) as src:
+    with open_apk(source) as src:
         names = src.namelist()
         # Two entries with one name let different readers see different content.
         duplicates = sorted(name for name, count in Counter(names).items() if count > 1)
@@ -63,11 +77,13 @@ def derive(source: Path, destination: Path) -> list[str]:
 
 def verify(source: Path, destination: Path, expected: list[str]) -> None:
     """Fail unless the derived archive is exactly the retained part of the source."""
-    with ZipFile(source) as src, ZipFile(destination) as dst:
+    with open_apk(source) as src, open_apk(destination) as dst:
         damaged = dst.testzip()
         if damaged is not None:
             raise ApkError(f'{destination}: {damaged} fails its CRC check')
-        if dst.namelist() != expected:
+        # Recompute the list here too, so a naming mistake shared with derive() shows.
+        retained = [name for name in src.namelist() if is_retained(name)]
+        if dst.namelist() != expected or expected != retained:
             raise ApkError(f'{destination} does not contain exactly the retained entries')
         for entry in dst.infolist():
             original = src.getinfo(entry.filename)
@@ -79,13 +95,21 @@ def verify(source: Path, destination: Path, expected: list[str]) -> None:
                 raise ApkError(f'{entry.filename}: content differs from the reviewed APK')
 
 
+def same_file(first: Path, second: Path) -> bool:
+    """True for one file reached by two paths, including through links."""
+    try:
+        return os.path.samefile(first, second)
+    except OSError:
+        return first.resolve() == second.resolve()
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if len(args) != 2:
         print(__doc__.strip().splitlines()[-1], file=sys.stderr)
         return 2
     source, destination = Path(args[0]), Path(args[1])
-    if source.resolve() == destination.resolve():
+    if same_file(source, destination):
         print('error: source and destination are the same file', file=sys.stderr)
         return 2
     try:

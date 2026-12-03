@@ -35,6 +35,15 @@ jobs:
           set -euo pipefail
           gh run download "$BUILD_RUN" --name party-android --dir incoming
           gh release download "$RELEASE_TAG" --pattern SHA256SUMS.txt --dir published
+      - name: Refuse to replace a complete ARM64 package
+        run: |
+          set -euo pipefail
+          # SHA256SUMS-arm64.txt is uploaded last, so it is only there once all four files are.
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' > release-assets.txt
+          if grep -qxF SHA256SUMS-arm64.txt release-assets.txt; then
+            echo "::error::$RELEASE_TAG already has an ARM64 package; delete its four ARM64 files to replace it"
+            exit 1
+          fi
       - name: Confirm this is the universal APK published in the release
         run: |
           set -euo pipefail
@@ -80,7 +89,29 @@ jobs:
           (cd release && sha256sum Party-Android-arm64.apk > SHA256SUMS-arm64.txt)
           ls -lh release/Party-Android-arm64.apk
       - name: Add ARM64 files to prerelease
-        run: gh release upload "$RELEASE_TAG" release/Party-Android-arm64.apk release/android-arm64-signature.txt release/android-arm64-package.txt release/SHA256SUMS-arm64.txt
+        id: upload
+        run: |
+          set -euo pipefail
+          # Files left by an interrupted run belong to another signing; replace them together.
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' > release-assets.txt
+          for name in Party-Android-arm64.apk android-arm64-signature.txt android-arm64-package.txt; do
+            if grep -qxF "$name" release-assets.txt; then
+              gh release delete-asset "$RELEASE_TAG" "$name" --yes
+            fi
+          done
+          gh release upload "$RELEASE_TAG" release/Party-Android-arm64.apk release/android-arm64-signature.txt release/android-arm64-package.txt
+          # The checksum list goes last: its presence marks a complete ARM64 package.
+          gh release upload "$RELEASE_TAG" release/SHA256SUMS-arm64.txt
+      - name: Withdraw a partly uploaded ARM64 package
+        if: failure() && steps.upload.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' > release-assets.txt
+          for name in Party-Android-arm64.apk android-arm64-signature.txt android-arm64-package.txt SHA256SUMS-arm64.txt; do
+            if grep -qxF "$name" release-assets.txt; then
+              gh release delete-asset "$RELEASE_TAG" "$name" --yes
+            fi
+          done
       - name: Remove private signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/party.jks"

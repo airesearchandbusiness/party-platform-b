@@ -70,6 +70,7 @@ import 'package:fluxer_app/features/voice/services/voice_wakelock_coordinator.da
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/bindings/party_startup_bindings.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_dart/export.dart';
@@ -106,6 +107,9 @@ void authenticatedSessionBindings(Ref ref) {
     ..read(slowmodeSyncProvider)
     ..read(statusExpiryBindingProvider)
     ..read(premiumStateSyncBindingProvider);
+  for (final ProviderListenable<Object?> p in partyStartupBindings) {
+    ref.read<Object?>(p);
+  }
 }
 
 bool _isApiUnreachable(DioException error) =>

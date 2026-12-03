@@ -23,6 +23,9 @@ jobs:
           persist-credentials: false
       - name: Vendored sources match upstream.lock.json
         run: python3 scripts/check_upstream_lock.py
+      # The workflow policy tests parse YAML; the image's system python3 does not promise PyYAML.
+      - name: Install the YAML parser the tests use
+        run: python3 -m pip install --user --break-system-packages pyyaml==6.0.3
       - name: Release script and workflow policy tests
         run: python3 -m unittest discover -s tests -v
       - name: Shell scripts

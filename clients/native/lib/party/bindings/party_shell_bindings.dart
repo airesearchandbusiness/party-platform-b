@@ -1,0 +1,14 @@
+// The one file every Party package edits to keep a background listener alive
+// while the signed-in shell is on screen. Add one import and one list line;
+// nothing else lives here, so parallel additions merge cleanly (see
+// .gitattributes in this folder). Guide: lib/party/README.md, "Background
+// bindings".
+
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+
+/// Watched, in this order, on every build of the shell's route listeners,
+/// so each provider stays alive while the shell is mounted.
+final List<ProviderListenable<Object?>> partyShellBindings =
+    <ProviderListenable<Object?>>[
+      // One provider per line, with a trailing comma.
+    ];
