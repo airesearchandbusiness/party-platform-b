@@ -1,4 +1,5 @@
 """Policy checks for the project's own workflows (not the imported upstream ones)."""
+import json
 import re
 import unittest
 from pathlib import Path
@@ -87,6 +88,17 @@ class AndroidSmokeWorkflowTest(unittest.TestCase):
         check = text.index('python3 scripts/android_login_smoke.py --check-install')
         self.assertLess(check, text.index('android-emulator-runner'))
         self.assertLess(text.index('--require-hashes'), check)
+
+    def test_original_alpha_is_fetched_from_the_project_repository(self):
+        # Forks do not inherit releases, so GH_REPO (the repository the run is in)
+        # has no v0.1.0-alpha.1 there; the release lives in the project repository.
+        text = self.WORKFLOW.read_text()
+        download = next(line for line in text.splitlines() if 'gh release download v0.1.0-alpha.1' in line)
+        self.assertIn('--repo "$alpha_repo"', download)
+        self.assertIn('alpha_repo=$(jq -r .repository upstream.lock.json)', text)
+        lock = json.loads((ROOT / 'upstream.lock.json').read_text())
+        self.assertRegex(lock['repository'], r'^[\w.-]+/[\w.-]+$')
+        self.assertIn('pass build_run', text, 'a failed download names the way out')
 
 
 if __name__ == '__main__':

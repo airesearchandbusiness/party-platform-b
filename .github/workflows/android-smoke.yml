@@ -44,7 +44,13 @@ jobs:
           if [ -n "$BUILD_RUN" ]; then
             gh run download "$BUILD_RUN" --name party-android --dir incoming
           else
-            gh release download v0.1.0-alpha.1 --pattern Party-Android.apk --dir incoming
+            # Forks do not inherit releases: fetch the original alpha from the
+            # project repository named in upstream.lock.json, not from GH_REPO.
+            alpha_repo=$(jq -r .repository upstream.lock.json)
+            if ! gh release download v0.1.0-alpha.1 --repo "$alpha_repo" --pattern Party-Android.apk --dir incoming; then
+              echo "::error::Could not download Party-Android.apk of v0.1.0-alpha.1 from $alpha_repo; pass build_run to test a build of this repository"
+              exit 1
+            fi
           fi
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
