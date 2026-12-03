@@ -196,6 +196,56 @@ void main() {
       });
     });
 
+    test('a notice while Party is visible but unfocused (behind a game) shows '
+        'at once and again when Party is focused', () {
+      fakeAsync((FakeAsync async) {
+        withClock(async.getClock(DateTime(2026)), () {
+          final List<String> toasts = recordToasts(c);
+          c.read(windowFocusedHolderProvider.notifier).set(focused: false);
+          async.elapse(const Duration(milliseconds: 1));
+
+          _notices(c).post(const DeviceNotice(DeviceNoticeKind.inputLost));
+          async.elapse(kAudioDeviceNoticeSettle);
+          final String micLost = testL10n.partyAudioDeviceInputLost(
+            'the default microphone',
+          );
+          expect(toasts, <String>[micLost], reason: 'a second monitor sees it');
+
+          // Expired behind the game; later the output goes too.
+          async.elapse(const Duration(seconds: 30));
+          _notices(c).post(const DeviceNotice(DeviceNoticeKind.outputLost));
+          async
+            ..elapse(kAudioDeviceNoticeSettle)
+            ..elapse(const Duration(seconds: 30));
+          expect(_toastMessages(c), isEmpty);
+
+          c.read(windowFocusedHolderProvider.notifier).set(focused: true);
+          async.elapse(const Duration(milliseconds: 1));
+          expect(_toastMessages(c), <String>[_headset]);
+
+          // Replayed once only.
+          c.read(windowFocusedHolderProvider.notifier).set(focused: false);
+          async.elapse(const Duration(milliseconds: 1));
+          c.read(windowFocusedHolderProvider.notifier).set(focused: true);
+          async.elapse(const Duration(seconds: 6));
+          expect(toasts, <String>[micLost, _headset, _headset]);
+        });
+      });
+    });
+
+    test('a notice while Party is focused is not replayed', () {
+      fakeAsync((FakeAsync async) {
+        final List<String> toasts = recordToasts(c);
+        _notices(c).post(const DeviceNotice(DeviceNoticeKind.headsetLost));
+        async.elapse(kAudioDeviceNoticeSettle);
+        c.read(windowFocusedHolderProvider.notifier).set(focused: false);
+        async.elapse(const Duration(milliseconds: 1));
+        c.read(windowFocusedHolderProvider.notifier).set(focused: true);
+        async.elapse(const Duration(seconds: 6));
+        expect(toasts, <String>[_headset]);
+      });
+    });
+
     test('a message posted while the window is hidden waits for it', () {
       fakeAsync((FakeAsync async) {
         final List<String> toasts = recordToasts(c);

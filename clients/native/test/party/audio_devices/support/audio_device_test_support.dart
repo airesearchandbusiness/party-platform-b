@@ -36,6 +36,18 @@ class WindowShownHolder extends Notifier<bool> {
 final NotifierProvider<WindowShownHolder, bool> windowShownHolderProvider =
     NotifierProvider<WindowShownHolder, bool>(WindowShownHolder.new);
 
+/// Whether the window is focused; flip it with [WindowFocusedHolder.set].
+class WindowFocusedHolder extends Notifier<bool> {
+  @override
+  bool build() => true;
+
+  // ignore: use_setters_to_change_properties -- reads as a step in the tests
+  void set({required bool focused}) => state = focused;
+}
+
+final NotifierProvider<WindowFocusedHolder, bool> windowFocusedHolderProvider =
+    NotifierProvider<WindowFocusedHolder, bool>(WindowFocusedHolder.new);
+
 /// Every toast message shown in [container] from now on, in order (one entry
 /// per toast, however long it stays).
 List<String> recordToasts(ProviderContainer container) {
@@ -74,7 +86,8 @@ class RecordingVoiceSettings extends VoiceSettings {
 
 /// Overrides for the notices and the Android microphone state: in voice
 /// per [inVoiceHolderProvider], window shown per
-/// [windowShownHolderProvider], English text, recorded announcements.
+/// [windowShownHolderProvider], focused per [windowFocusedHolderProvider],
+/// English text, recorded announcements.
 List<Override> audioDeviceNoticeOverrides(RecordedAnnouncements announced) =>
     <Override>[
       audioDevicesInVoiceProvider.overrideWith(
@@ -82,6 +95,9 @@ List<Override> audioDeviceNoticeOverrides(RecordedAnnouncements announced) =>
       ),
       audioDevicesWindowShownProvider.overrideWith(
         (Ref ref) => ref.watch(windowShownHolderProvider),
+      ),
+      audioDevicesWindowFocusedProvider.overrideWith(
+        (Ref ref) => ref.watch(windowFocusedHolderProvider),
       ),
       audioDeviceAnnouncerProvider.overrideWithValue(announced.messages.add),
       appLocalizationsProvider.overrideWithValue(testL10n),

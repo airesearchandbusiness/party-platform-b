@@ -12,7 +12,9 @@
 //
 // While the window is hidden (minimised, in the tray, app in the background)
 // nothing would see the toast, so the latest notice is held and shown once
-// when the window is back.
+// when the window is back. While the window is visible but not focused it may
+// be on a second monitor or behind a full-screen game, so the toast shows at
+// once and the notice is also held, and shown again when Party is focused.
 
 import 'dart:async';
 
@@ -56,6 +58,19 @@ final Provider<bool> audioDevicesWindowShownProvider = Provider<bool>((
     return ref.watch(windowAttentionProvider) != WindowAttention.hidden;
   } on Object catch (e) {
     // Without an attention signal, show at once rather than hold for ever.
+    talker.warning('[Party][Audio] Window attention unavailable: $e');
+    return true;
+  }
+});
+
+/// Whether the player is looking at Party now: the focused window. A window
+/// that is only visible may be behind a full-screen game. Tests override it.
+final Provider<bool> audioDevicesWindowFocusedProvider = Provider<bool>((
+  Ref ref,
+) {
+  try {
+    return ref.watch(windowAttentionProvider) == WindowAttention.focused;
+  } on Object catch (e) {
     talker.warning('[Party][Audio] Window attention unavailable: $e');
     return true;
   }
@@ -170,6 +185,14 @@ class AudioDeviceNotices extends Notifier<DeviceNotice?> {
         if (shown) {
           _showHeld();
         }
+      })
+      ..listen<bool>(audioDevicesWindowFocusedProvider, (
+        bool? _,
+        bool focused,
+      ) {
+        if (focused) {
+          _showHeld();
+        }
       });
     return null;
   }
@@ -256,8 +279,7 @@ class AudioDeviceNotices extends Notifier<DeviceNotice?> {
     final DeviceNotice? held = _heldNotice;
     // Still unseen: a later loss joins the held one whatever the time
     // between them, so the player learns about both halves.
-    final DeviceNotice notice =
-        held != null && !ref.read(audioDevicesWindowShownProvider)
+    final DeviceNotice notice = held != null && !_focused()
         ? _merge(held, next) ?? held
         : next;
     final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
@@ -280,15 +302,25 @@ class AudioDeviceNotices extends Notifier<DeviceNotice?> {
     );
   }
 
-  /// Shows [presentation] now, or holds it (the latest wins) while the
-  /// window is hidden.
+  bool _focused() =>
+      ref.read(audioDevicesWindowShownProvider) &&
+      ref.read(audioDevicesWindowFocusedProvider);
+
+  /// Shows [presentation] now unless the window is hidden, and holds it (the
+  /// latest wins) until Party is focused unless it is focused now: a visible
+  /// but unfocused window may be behind a full-screen game.
   void _deliver(_Presentation presentation, {required DeviceNotice? notice}) {
-    if (!ref.read(audioDevicesWindowShownProvider)) {
+    final bool shown = ref.read(audioDevicesWindowShownProvider);
+    if (shown && ref.read(audioDevicesWindowFocusedProvider)) {
+      _held = null;
+      _heldNotice = null;
+    } else {
       _held = presentation;
       _heldNotice = notice;
-      return;
     }
-    _present(presentation);
+    if (shown) {
+      _present(presentation);
+    }
   }
 
   void _showHeld() {
