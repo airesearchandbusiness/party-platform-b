@@ -259,15 +259,19 @@ class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
             ),
       rightChild: widget.content,
     );
-    // The same Column > Expanded > Stack > layout path in both modes, so the
-    // content's state survives a change of mode.
+    // The same Column > Expanded > Stack > ExcludeSemantics > layout path in
+    // both modes, so the content's state survives a change of mode.
     return Column(
       children: <Widget>[
         Expanded(
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              layout,
+              // The open drawer is modal for screen readers too: the chat
+              // under its scrim leaves the semantics tree, and comes back
+              // the moment the drawer starts closing. Wrapped in both modes
+              // so the content keeps its place in the tree.
+              ExcludeSemantics(excluding: drawer && open, child: layout),
               if (drawer && (open || !_slide.isDismissed))
                 _ChannelDrawer(
                   focusArea: _drawerArea,
