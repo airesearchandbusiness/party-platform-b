@@ -429,7 +429,11 @@ class _ControlIconButton extends StatelessWidget {
               child: Center(
                 child: ExcludeSemantics(
                   child: serverMuteLock
-                      ? SelfMuteButtonGlyph(glyph: glyph, size: 18)
+                      ? SelfMuteButtonGlyph(
+                          glyph: glyph,
+                          size: 18,
+                          color: context.colors.textPrimary,
+                        )
                       : glyph,
                 ),
               ),

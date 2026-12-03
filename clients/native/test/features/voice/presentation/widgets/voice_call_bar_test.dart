@@ -122,6 +122,23 @@ void main() {
           ),
           serverMuted ? findsOneWidget : findsNothing,
         );
+        if (serverMuted) {
+          // The lock matches the button's white glyph, not the grey
+          // ambient icon colour.
+          expect(
+            tester
+                .widget<PhosphorIcon>(
+                  find.descendant(
+                    of: muteButton,
+                    matching: find.byKey(
+                      const ValueKey<String>('self-transmit-server-lock'),
+                    ),
+                  ),
+                )
+                .color,
+            buildDarkColorTheme().textPrimary,
+          );
+        }
         await _disposeBar(tester);
       });
     }
