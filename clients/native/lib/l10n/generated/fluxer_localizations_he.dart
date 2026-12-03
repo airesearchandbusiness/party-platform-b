@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -327,7 +326,8 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'בהתחברות, אתה מסכים ל<terms>תנאי השירות</terms> ול<privacy>מדיניות הפרטיות</privacy>.',
+      'both':
+          'בהתחברות, אתה מסכים ל<terms>תנאי השירות</terms> ול<privacy>מדיניות הפרטיות</privacy>.',
       'terms': 'בהתחברות, אתה מסכים ל<terms>תנאי השירות</terms>.',
       'other': 'בהתחברות, אתה מסכים ל<privacy>מדיניות הפרטיות</privacy>.',
     });
@@ -887,7 +887,8 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   @override
   String registerConsentLinks(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'אני מסכים/ה ל<terms>תנאי השירות</terms> ול<privacy>מדיניות הפרטיות</privacy>',
+      'both':
+          'אני מסכים/ה ל<terms>תנאי השירות</terms> ול<privacy>מדיניות הפרטיות</privacy>',
       'terms': 'אני מסכים/ה ל<terms>תנאי השירות</terms>',
       'other': 'אני מסכים/ה ל<privacy>מדיניות הפרטיות</privacy>',
     });
@@ -4024,8 +4025,10 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'פעולה זו תנתק את המכשירים הנבחרים מהחשבון שלך. תצטרך להתחבר שוב במכשירים אלו.',
-      one: 'פעולה זו תנתק את המכשיר הנבחר מהחשבון שלך. תצטרך להתחבר שוב במכשיר זה.',
+      other:
+          'פעולה זו תנתק את המכשירים הנבחרים מהחשבון שלך. תצטרך להתחבר שוב במכשירים אלו.',
+      one:
+          'פעולה זו תנתק את המכשיר הנבחר מהחשבון שלך. תצטרך להתחבר שוב במכשיר זה.',
     );
     return '$_temp0';
   }
@@ -10091,7 +10094,8 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'ברכישה, אתה מסכים ל<terms>תנאי השירות</terms> ול<privacy>מדיניות הפרטיות</privacy>.',
+      'both':
+          'ברכישה, אתה מסכים ל<terms>תנאי השירות</terms> ול<privacy>מדיניות הפרטיות</privacy>.',
       'terms': 'ברכישה, אתה מסכים ל<terms>תנאי השירות</terms>.',
       'other': 'ברכישה, אתה מסכים ל<privacy>מדיניות הפרטיות</privacy>.',
     });
@@ -10101,7 +10105,8 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreementPast(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'ברכישה, הסכמת ל<terms>תנאי השירות</terms> ול<privacy>מדיניות הפרטיות</privacy>.',
+      'both':
+          'ברכישה, הסכמת ל<terms>תנאי השירות</terms> ול<privacy>מדיניות הפרטיות</privacy>.',
       'terms': 'ברכישה, הסכמת ל<terms>תנאי השירות</terms>.',
       'other': 'ברכישה, הסכמת ל<privacy>מדיניות הפרטיות</privacy>.',
     });
@@ -16023,7 +16028,8 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count ערוצים עוקבים אחר ערוץ זה. המרתו לערוץ טקסט תסיר את המעקבים האלה.',
-      two: 'שני ערוצים עוקבים אחר ערוץ זה. המרתו לערוץ טקסט תסיר את המעקבים האלה.',
+      two:
+          'שני ערוצים עוקבים אחר ערוץ זה. המרתו לערוץ טקסט תסיר את המעקבים האלה.',
       one: 'ערוץ אחד עוקב אחר ערוץ זה. המרתו לערוץ טקסט תסיר את המעקב הזה.',
     );
     return '$_temp0';
@@ -19305,4 +19311,70 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   @override
   String get partyReadabilitySystemHighContrastNote =>
       'Your system\'s high contrast setting is on, so Standard works like High.';
+
+  @override
+  String partyAudioDeviceInputLost(String deviceName) {
+    return 'Microphone disconnected. Using $deviceName.';
+  }
+
+  @override
+  String partyAudioDeviceOutputLost(String deviceName) {
+    return 'Headset disconnected. Sound is now on $deviceName.';
+  }
+
+  @override
+  String partyAudioDeviceHeadsetLost(
+    String microphoneName,
+    String speakerName,
+  ) {
+    return 'Headset disconnected. Using $microphoneName and $speakerName.';
+  }
+
+  @override
+  String partyAudioDeviceReturned(String deviceName) {
+    return 'Back on $deviceName.';
+  }
+
+  @override
+  String get partyAudioDeviceOutputLostToSpeaker =>
+      'Headset disconnected. Sound is on the speaker.';
+
+  @override
+  String get partyAudioDeviceUseEarpieceAction => 'Use earpiece';
+
+  @override
+  String get partyAudioDeviceMicSilenced =>
+      'Android has paused your microphone for another app';
+
+  @override
+  String get partyAudioDeviceMicBack => 'Microphone is back';
+
+  @override
+  String get partyAudioDeviceDefaultMicrophone => 'the default microphone';
+
+  @override
+  String get partyAudioDeviceDefaultSpeakers => 'the default speakers';
+
+  @override
+  String get partyAudioDeviceYourHeadset => 'your headset';
+
+  @override
+  String partyAudioDeviceNotConnected(String deviceName) {
+    return '$deviceName (not connected)';
+  }
+
+  @override
+  String get partyAudioDeviceSavedDevice => 'Your chosen device';
+
+  @override
+  String get partyAudioDevicesTitle => 'Audio devices';
+
+  @override
+  String partyAudioDevicesDescription(String productName) {
+    return 'If your headset or microphone is unplugged during a call, $productName keeps you in the call on the default device and tells you where your sound went.';
+  }
+
+  @override
+  String get partyAudioDevicesReturnLabel =>
+      'Switch back to my headset when it is reconnected';
 }

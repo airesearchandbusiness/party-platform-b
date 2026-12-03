@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -329,7 +328,8 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
   @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Accedendo, accetti i <terms>Termini di servizio</terms> e l\'<privacy>Informativa sulla privacy</privacy>.',
+      'both':
+          'Accedendo, accetti i <terms>Termini di servizio</terms> e l\'<privacy>Informativa sulla privacy</privacy>.',
       'terms': 'Accedendo, accetti i <terms>Termini di servizio</terms>.',
       'other':
           'Accedendo, accetti l\'<privacy>Informativa sulla privacy</privacy>.',
@@ -893,7 +893,8 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
   @override
   String registerConsentLinks(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Accetto i <terms>Termini di servizio</terms> e l\'<privacy>Informativa sulla privacy</privacy>',
+      'both':
+          'Accetto i <terms>Termini di servizio</terms> e l\'<privacy>Informativa sulla privacy</privacy>',
       'terms': 'Accetto i <terms>Termini di servizio</terms>',
       'other': 'Accetto l\'<privacy>Informativa sulla privacy</privacy>',
     });
@@ -4092,8 +4093,10 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Questo disconnetterà i dispositivi selezionati dal tuo account. Dovrai accedere di nuovo su quei dispositivi.',
-      one: 'Questo disconnetterà il dispositivo selezionato dal tuo account. Dovrai accedere di nuovo su quel dispositivo.',
+      other:
+          'Questo disconnetterà i dispositivi selezionati dal tuo account. Dovrai accedere di nuovo su quei dispositivi.',
+      one:
+          'Questo disconnetterà il dispositivo selezionato dal tuo account. Dovrai accedere di nuovo su quel dispositivo.',
     );
     return '$_temp0';
   }
@@ -5237,7 +5240,8 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count community non sono temporaneamente disponibili a causa di un malfunzionamento del condensatore di flusso.',
-      one: '1 community non è temporaneamente disponibile a causa di un malfunzionamento del condensatore di flusso.',
+      one:
+          '1 community non è temporaneamente disponibile a causa di un malfunzionamento del condensatore di flusso.',
     );
     return '$_temp0';
   }
@@ -6191,7 +6195,8 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       locale: localeName,
       other:
           'Sei già connesso a questo canale vocale da $count altri dispositivi. Cosa desideri fare?',
-      one: 'Sei già connesso a questo canale vocale da 1 altro dispositivo. Cosa desideri fare?',
+      one:
+          'Sei già connesso a questo canale vocale da 1 altro dispositivo. Cosa desideri fare?',
     );
     return '$_temp0';
   }
@@ -10289,9 +10294,11 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Con l\'acquisto, accetti i <terms>Termini di servizio</terms> e l\'<privacy>Informativa sulla privacy</privacy>.',
+      'both':
+          'Con l\'acquisto, accetti i <terms>Termini di servizio</terms> e l\'<privacy>Informativa sulla privacy</privacy>.',
       'terms': 'Con l\'acquisto, accetti i <terms>Termini di servizio</terms>.',
-      'other': 'Con l\'acquisto, accetti l\'<privacy>Informativa sulla privacy</privacy>.',
+      'other':
+          'Con l\'acquisto, accetti l\'<privacy>Informativa sulla privacy</privacy>.',
     });
     return '$_temp0';
   }
@@ -10299,9 +10306,12 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreementPast(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Con l\'acquisto, hai accettato i <terms>Termini di servizio</terms> e l\'<privacy>Informativa sulla privacy</privacy>.',
-      'terms': 'Con l\'acquisto, hai accettato i <terms>Termini di servizio</terms>.',
-      'other': 'Con l\'acquisto, hai accettato l\'<privacy>Informativa sulla privacy</privacy>.',
+      'both':
+          'Con l\'acquisto, hai accettato i <terms>Termini di servizio</terms> e l\'<privacy>Informativa sulla privacy</privacy>.',
+      'terms':
+          'Con l\'acquisto, hai accettato i <terms>Termini di servizio</terms>.',
+      'other':
+          'Con l\'acquisto, hai accettato l\'<privacy>Informativa sulla privacy</privacy>.',
     });
     return '$_temp0';
   }
@@ -10309,7 +10319,8 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
   @override
   String instanceLegalLinksList(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': '<terms>Termini di servizio</terms> e <privacy>Informativa sulla privacy</privacy>',
+      'both':
+          '<terms>Termini di servizio</terms> e <privacy>Informativa sulla privacy</privacy>',
       'terms': '<terms>Termini di servizio</terms>',
       'other': '<privacy>Informativa sulla privacy</privacy>',
     });
@@ -16376,7 +16387,8 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count canali seguono questo canale. Se lo converti in un canale testuale, quei canali smetteranno di seguirlo.',
-      one: '1 canale segue questo canale. Se lo converti in un canale testuale, quel canale smetterà di seguirlo.',
+      one:
+          '1 canale segue questo canale. Se lo converti in un canale testuale, quel canale smetterà di seguirlo.',
     );
     return '$_temp0';
   }
@@ -19700,4 +19712,70 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
   @override
   String get partyReadabilitySystemHighContrastNote =>
       'Your system\'s high contrast setting is on, so Standard works like High.';
+
+  @override
+  String partyAudioDeviceInputLost(String deviceName) {
+    return 'Microphone disconnected. Using $deviceName.';
+  }
+
+  @override
+  String partyAudioDeviceOutputLost(String deviceName) {
+    return 'Headset disconnected. Sound is now on $deviceName.';
+  }
+
+  @override
+  String partyAudioDeviceHeadsetLost(
+    String microphoneName,
+    String speakerName,
+  ) {
+    return 'Headset disconnected. Using $microphoneName and $speakerName.';
+  }
+
+  @override
+  String partyAudioDeviceReturned(String deviceName) {
+    return 'Back on $deviceName.';
+  }
+
+  @override
+  String get partyAudioDeviceOutputLostToSpeaker =>
+      'Headset disconnected. Sound is on the speaker.';
+
+  @override
+  String get partyAudioDeviceUseEarpieceAction => 'Use earpiece';
+
+  @override
+  String get partyAudioDeviceMicSilenced =>
+      'Android has paused your microphone for another app';
+
+  @override
+  String get partyAudioDeviceMicBack => 'Microphone is back';
+
+  @override
+  String get partyAudioDeviceDefaultMicrophone => 'the default microphone';
+
+  @override
+  String get partyAudioDeviceDefaultSpeakers => 'the default speakers';
+
+  @override
+  String get partyAudioDeviceYourHeadset => 'your headset';
+
+  @override
+  String partyAudioDeviceNotConnected(String deviceName) {
+    return '$deviceName (not connected)';
+  }
+
+  @override
+  String get partyAudioDeviceSavedDevice => 'Your chosen device';
+
+  @override
+  String get partyAudioDevicesTitle => 'Audio devices';
+
+  @override
+  String partyAudioDevicesDescription(String productName) {
+    return 'If your headset or microphone is unplugged during a call, $productName keeps you in the call on the default device and tells you where your sound went.';
+  }
+
+  @override
+  String get partyAudioDevicesReturnLabel =>
+      'Switch back to my headset when it is reconnected';
 }

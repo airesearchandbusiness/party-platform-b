@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -327,10 +326,12 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Ved at logge ind accepterer du <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>.',
+      'both':
+          'Ved at logge ind accepterer du <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>.',
       'terms':
           'Ved at logge ind accepterer du <terms>Servicevilkårene</terms>.',
-      'other': 'Ved at logge ind accepterer du <privacy>Fortrolighedspolitikken</privacy>.',
+      'other':
+          'Ved at logge ind accepterer du <privacy>Fortrolighedspolitikken</privacy>.',
     });
     return '$_temp0';
   }
@@ -891,7 +892,8 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   @override
   String registerConsentLinks(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Jeg accepterer <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>',
+      'both':
+          'Jeg accepterer <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>',
       'terms': 'Jeg accepterer <terms>Servicevilkårene</terms>',
       'other': 'Jeg accepterer <privacy>Fortrolighedspolitikken</privacy>',
     });
@@ -4066,8 +4068,10 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Dette vil logge de valgte enheder ud af din konto. Du skal logge ind igen på de enheder.',
-      one: 'Dette vil logge den valgte enhed ud af din konto. Du skal logge ind igen på den enhed.',
+      other:
+          'Dette vil logge de valgte enheder ud af din konto. Du skal logge ind igen på de enheder.',
+      one:
+          'Dette vil logge den valgte enhed ud af din konto. Du skal logge ind igen på den enhed.',
     );
     return '$_temp0';
   }
@@ -5201,7 +5205,8 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count communities er midlertidigt utilgængelige på grund af en fejl i flux-kondensatoren.',
-      one: '1 community er midlertidigt utilgængelig på grund af en fejl i flux-kondensatoren.',
+      one:
+          '1 community er midlertidigt utilgængelig på grund af en fejl i flux-kondensatoren.',
     );
     return '$_temp0';
   }
@@ -6150,7 +6155,8 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
       locale: localeName,
       other:
           'Du er allerede forbundet til denne stemmekanal fra $count andre enheder. Hvad vil du gøre?',
-      one: 'Du er allerede forbundet til denne stemmekanal fra 1 anden enhed. Hvad vil du gøre?',
+      one:
+          'Du er allerede forbundet til denne stemmekanal fra 1 anden enhed. Hvad vil du gøre?',
     );
     return '$_temp0';
   }
@@ -10225,9 +10231,11 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Ved at købe accepterer du <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>.',
+      'both':
+          'Ved at købe accepterer du <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>.',
       'terms': 'Ved at købe accepterer du <terms>Servicevilkårene</terms>.',
-      'other': 'Ved at købe accepterer du <privacy>Fortrolighedspolitikken</privacy>.',
+      'other':
+          'Ved at købe accepterer du <privacy>Fortrolighedspolitikken</privacy>.',
     });
     return '$_temp0';
   }
@@ -10235,9 +10243,11 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreementPast(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Ved at købe accepterede du <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>.',
+      'both':
+          'Ved at købe accepterede du <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>.',
       'terms': 'Ved at købe accepterede du <terms>Servicevilkårene</terms>.',
-      'other': 'Ved at købe accepterede du <privacy>Fortrolighedspolitikken</privacy>.',
+      'other':
+          'Ved at købe accepterede du <privacy>Fortrolighedspolitikken</privacy>.',
     });
     return '$_temp0';
   }
@@ -10245,7 +10255,8 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   @override
   String instanceLegalLinksList(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': '<terms>Servicevilkår</terms> og <privacy>Fortrolighedspolitik</privacy>',
+      'both':
+          '<terms>Servicevilkår</terms> og <privacy>Fortrolighedspolitik</privacy>',
       'terms': '<terms>Servicevilkår</terms>',
       'other': '<privacy>Fortrolighedspolitik</privacy>',
     });
@@ -16271,7 +16282,8 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count kanaler følger denne kanal. Hvis du konverterer den til en tekstkanal, holder de kanaler op med at følge den.',
-      one: '1 kanal følger denne kanal. Hvis du konverterer den til en tekstkanal, holder den kanal op med at følge den.',
+      one:
+          '1 kanal følger denne kanal. Hvis du konverterer den til en tekstkanal, holder den kanal op med at følge den.',
     );
     return '$_temp0';
   }
@@ -19569,4 +19581,70 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   @override
   String get partyReadabilitySystemHighContrastNote =>
       'Your system\'s high contrast setting is on, so Standard works like High.';
+
+  @override
+  String partyAudioDeviceInputLost(String deviceName) {
+    return 'Microphone disconnected. Using $deviceName.';
+  }
+
+  @override
+  String partyAudioDeviceOutputLost(String deviceName) {
+    return 'Headset disconnected. Sound is now on $deviceName.';
+  }
+
+  @override
+  String partyAudioDeviceHeadsetLost(
+    String microphoneName,
+    String speakerName,
+  ) {
+    return 'Headset disconnected. Using $microphoneName and $speakerName.';
+  }
+
+  @override
+  String partyAudioDeviceReturned(String deviceName) {
+    return 'Back on $deviceName.';
+  }
+
+  @override
+  String get partyAudioDeviceOutputLostToSpeaker =>
+      'Headset disconnected. Sound is on the speaker.';
+
+  @override
+  String get partyAudioDeviceUseEarpieceAction => 'Use earpiece';
+
+  @override
+  String get partyAudioDeviceMicSilenced =>
+      'Android has paused your microphone for another app';
+
+  @override
+  String get partyAudioDeviceMicBack => 'Microphone is back';
+
+  @override
+  String get partyAudioDeviceDefaultMicrophone => 'the default microphone';
+
+  @override
+  String get partyAudioDeviceDefaultSpeakers => 'the default speakers';
+
+  @override
+  String get partyAudioDeviceYourHeadset => 'your headset';
+
+  @override
+  String partyAudioDeviceNotConnected(String deviceName) {
+    return '$deviceName (not connected)';
+  }
+
+  @override
+  String get partyAudioDeviceSavedDevice => 'Your chosen device';
+
+  @override
+  String get partyAudioDevicesTitle => 'Audio devices';
+
+  @override
+  String partyAudioDevicesDescription(String productName) {
+    return 'If your headset or microphone is unplugged during a call, $productName keeps you in the call on the default device and tells you where your sound went.';
+  }
+
+  @override
+  String get partyAudioDevicesReturnLabel =>
+      'Switch back to my headset when it is reconnected';
 }

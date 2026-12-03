@@ -32067,6 +32067,102 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Your system\'s high contrast setting is on, so Standard works like High.'**
   String get partyReadabilitySystemHighContrastNote;
+
+  /// Short notice shown (and read by screen readers) during a voice call when the microphone the user chose is unplugged and the app switches to another one. The placeholder is the name of the microphone now in use, or a phrase such as 'the default microphone'.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone disconnected. Using {deviceName}.'**
+  String partyAudioDeviceInputLost(String deviceName);
+
+  /// Short notice shown during a voice call when the headset or speakers the user chose are unplugged and call sound moves to another device. The placeholder is the name of that device, or a phrase such as 'the default speakers'.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected. Sound is now on {deviceName}.'**
+  String partyAudioDeviceOutputLost(String deviceName);
+
+  /// Short notice shown during a voice call when both the chosen microphone and the chosen headphones are unplugged at once (usually one headset). The placeholders are the microphone and the speakers now in use, or phrases such as 'the default microphone' and 'the default speakers'.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected. Using {microphoneName} and {speakerName}.'**
+  String partyAudioDeviceHeadsetLost(String microphoneName, String speakerName);
+
+  /// Short notice shown during a voice call when the user's preferred headset or microphone is plugged in again and the call switches back to it. The placeholder is the device name, or the phrase 'your headset'.
+  ///
+  /// In en, this message translates to:
+  /// **'Back on {deviceName}.'**
+  String partyAudioDeviceReturned(String deviceName);
+
+  /// Notice shown on a phone during a voice call when headphones are unplugged and the call sound now plays out loud through the phone's loudspeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected. Sound is on the speaker.'**
+  String get partyAudioDeviceOutputLostToSpeaker;
+
+  /// Button on the 'sound is on the speaker' notice. Moves call sound to the phone's earpiece (the small speaker held to the ear) so it is no longer played out loud.
+  ///
+  /// In en, this message translates to:
+  /// **'Use earpiece'**
+  String get partyAudioDeviceUseEarpieceAction;
+
+  /// Banner shown on the phone call screen while the Android system has taken the microphone away from the call because another app (for example a recorder or another call) is using it. Others in the call cannot hear the user meanwhile. 'Android' is the operating system name.
+  ///
+  /// In en, this message translates to:
+  /// **'Android has paused your microphone for another app'**
+  String get partyAudioDeviceMicSilenced;
+
+  /// Short notice shown when Android gives the microphone back to the call after it was paused for another app.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone is back'**
+  String get partyAudioDeviceMicBack;
+
+  /// Phrase used inside other notices in place of a device name, for the system's default microphone. Lower case because it appears mid-sentence, as in 'Microphone disconnected. Using the default microphone.'
+  ///
+  /// In en, this message translates to:
+  /// **'the default microphone'**
+  String get partyAudioDeviceDefaultMicrophone;
+
+  /// Phrase used inside other notices in place of a device name, for the system's default sound output. Lower case because it appears mid-sentence, as in 'Sound is now on the default speakers.'
+  ///
+  /// In en, this message translates to:
+  /// **'the default speakers'**
+  String get partyAudioDeviceDefaultSpeakers;
+
+  /// Phrase used inside the 'Back on ...' notice when the name of the reconnected device is not known. Lower case because it appears mid-sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'your headset'**
+  String get partyAudioDeviceYourHeadset;
+
+  /// Entry in the microphone or output device list for the device the user chose when it is currently unplugged. The placeholder is the device name.
+  ///
+  /// In en, this message translates to:
+  /// **'{deviceName} (not connected)'**
+  String partyAudioDeviceNotConnected(String deviceName);
+
+  /// Used in place of a device name in the device list when the chosen device is unplugged and its name is not known, as in 'Your chosen device (not connected)'.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chosen device'**
+  String get partyAudioDeviceSavedDevice;
+
+  /// Title of a section on the Gaming settings page about what happens when a headset or microphone is unplugged or plugged in during a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio devices'**
+  String get partyAudioDevicesTitle;
+
+  /// Description under the 'Audio devices' section title on the Gaming settings page. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'If your headset or microphone is unplugged during a call, {productName} keeps you in the call on the default device and tells you where your sound went.'**
+  String partyAudioDevicesDescription(String productName);
+
+  /// Switch on the Gaming settings page, on by default. When on, a headset or microphone that was unplugged during a call is used again as soon as it is plugged back in.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch back to my headset when it is reconnected'**
+  String get partyAudioDevicesReturnLabel;
 }
 
 class _FluxerLocalizationsDelegate

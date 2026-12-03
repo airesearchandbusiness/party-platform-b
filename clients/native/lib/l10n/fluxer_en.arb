@@ -23480,5 +23480,102 @@
   "partyReadabilitySystemHighContrastNote": "Your system's high contrast setting is on, so Standard works like High.",
   "@partyReadabilitySystemHighContrastNote": {
     "description": "Note shown at the end of the Readability section only while the operating system's high contrast setting is on and the Standard option is selected. 'Standard' and 'High' are the option names of the Color contrast choice."
+  },
+  "partyAudioDeviceInputLost": "Microphone disconnected. Using {deviceName}.",
+  "@partyAudioDeviceInputLost": {
+    "description": "Short notice shown (and read by screen readers) during a voice call when the microphone the user chose is unplugged and the app switches to another one. The placeholder is the name of the microphone now in use, or a phrase such as 'the default microphone'.",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyAudioDeviceOutputLost": "Headset disconnected. Sound is now on {deviceName}.",
+  "@partyAudioDeviceOutputLost": {
+    "description": "Short notice shown during a voice call when the headset or speakers the user chose are unplugged and call sound moves to another device. The placeholder is the name of that device, or a phrase such as 'the default speakers'.",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyAudioDeviceHeadsetLost": "Headset disconnected. Using {microphoneName} and {speakerName}.",
+  "@partyAudioDeviceHeadsetLost": {
+    "description": "Short notice shown during a voice call when both the chosen microphone and the chosen headphones are unplugged at once (usually one headset). The placeholders are the microphone and the speakers now in use, or phrases such as 'the default microphone' and 'the default speakers'.",
+    "placeholders": {
+      "microphoneName": {
+        "type": "String"
+      },
+      "speakerName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyAudioDeviceReturned": "Back on {deviceName}.",
+  "@partyAudioDeviceReturned": {
+    "description": "Short notice shown during a voice call when the user's preferred headset or microphone is plugged in again and the call switches back to it. The placeholder is the device name, or the phrase 'your headset'.",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyAudioDeviceOutputLostToSpeaker": "Headset disconnected. Sound is on the speaker.",
+  "@partyAudioDeviceOutputLostToSpeaker": {
+    "description": "Notice shown on a phone during a voice call when headphones are unplugged and the call sound now plays out loud through the phone's loudspeaker."
+  },
+  "partyAudioDeviceUseEarpieceAction": "Use earpiece",
+  "@partyAudioDeviceUseEarpieceAction": {
+    "description": "Button on the 'sound is on the speaker' notice. Moves call sound to the phone's earpiece (the small speaker held to the ear) so it is no longer played out loud."
+  },
+  "partyAudioDeviceMicSilenced": "Android has paused your microphone for another app",
+  "@partyAudioDeviceMicSilenced": {
+    "description": "Banner shown on the phone call screen while the Android system has taken the microphone away from the call because another app (for example a recorder or another call) is using it. Others in the call cannot hear the user meanwhile. 'Android' is the operating system name."
+  },
+  "partyAudioDeviceMicBack": "Microphone is back",
+  "@partyAudioDeviceMicBack": {
+    "description": "Short notice shown when Android gives the microphone back to the call after it was paused for another app."
+  },
+  "partyAudioDeviceDefaultMicrophone": "the default microphone",
+  "@partyAudioDeviceDefaultMicrophone": {
+    "description": "Phrase used inside other notices in place of a device name, for the system's default microphone. Lower case because it appears mid-sentence, as in 'Microphone disconnected. Using the default microphone.'"
+  },
+  "partyAudioDeviceDefaultSpeakers": "the default speakers",
+  "@partyAudioDeviceDefaultSpeakers": {
+    "description": "Phrase used inside other notices in place of a device name, for the system's default sound output. Lower case because it appears mid-sentence, as in 'Sound is now on the default speakers.'"
+  },
+  "partyAudioDeviceYourHeadset": "your headset",
+  "@partyAudioDeviceYourHeadset": {
+    "description": "Phrase used inside the 'Back on ...' notice when the name of the reconnected device is not known. Lower case because it appears mid-sentence."
+  },
+  "partyAudioDeviceNotConnected": "{deviceName} (not connected)",
+  "@partyAudioDeviceNotConnected": {
+    "description": "Entry in the microphone or output device list for the device the user chose when it is currently unplugged. The placeholder is the device name.",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyAudioDeviceSavedDevice": "Your chosen device",
+  "@partyAudioDeviceSavedDevice": {
+    "description": "Used in place of a device name in the device list when the chosen device is unplugged and its name is not known, as in 'Your chosen device (not connected)'."
+  },
+  "partyAudioDevicesTitle": "Audio devices",
+  "@partyAudioDevicesTitle": {
+    "description": "Title of a section on the Gaming settings page about what happens when a headset or microphone is unplugged or plugged in during a call."
+  },
+  "partyAudioDevicesDescription": "If your headset or microphone is unplugged during a call, {productName} keeps you in the call on the default device and tells you where your sound went.",
+  "@partyAudioDevicesDescription": {
+    "description": "Description under the 'Audio devices' section title on the Gaming settings page. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyAudioDevicesReturnLabel": "Switch back to my headset when it is reconnected",
+  "@partyAudioDevicesReturnLabel": {
+    "description": "Switch on the Gaming settings page, on by default. When on, a headset or microphone that was unplugged during a call is used again as soon as it is plugged back in."
   }
 }
