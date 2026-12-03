@@ -57,8 +57,11 @@ const PartyIntSetting kPartyGlobalDefaultsPromptAttempts = PartyIntSetting(
 ///
 /// It is only put up while Party is the focused window: a window that is
 /// merely visible may sit behind a full-screen game, and a hidden one cannot
-/// be seen at all. A connect while Party is not focused waits until it is,
-/// and a timeout during which Party lost focus costs no attempt.
+/// be seen at all. A connect while Party is not focused waits until it is.
+/// The first timeout in a call during which Party lost focus costs no
+/// attempt and asks once more when Party is next focused; any later one in
+/// the same call counts, so a player who keeps alt-tabbing is not asked on
+/// every focus.
 final Provider<void> globalKeysFirstJoinPromptProvider = Provider<void>((
   Ref ref,
 ) {
@@ -84,7 +87,9 @@ final Provider<void> globalKeysFirstJoinPromptProvider = Provider<void>((
         if ((previous ?? false) || !next) {
           return;
         }
-        prompt.connected();
+        prompt
+          ..newCall()
+          ..connected();
       },
     );
 }, name: 'globalKeysFirstJoinPromptProvider');
@@ -107,7 +112,13 @@ class _GlobalKeysPrompt {
   Timer? _settle;
   bool _ranFullTime = false;
   bool _lostFocusWhileShowing = false;
+  bool _freeRetryUsed = false;
   bool _disposed = false;
+
+  /// Voice connected afresh: the next focus-lost timeout is free again.
+  void newCall() {
+    _freeRetryUsed = false;
+  }
 
   void connected() {
     if (_phase != _PromptPhase.idle || !_shouldAsk()) {
@@ -246,10 +257,12 @@ class _GlobalKeysPrompt {
     _fullTime = null;
     _toast = null;
     if (_ranFullTime) {
-      if (_lostFocusWhileShowing) {
+      if (_lostFocusWhileShowing && !_freeRetryUsed) {
         // Party lost focus while it was up (the player went back to the
         // game), so it may not have been read: no attempt is used, and it
-        // asks again when Party is next focused during this call.
+        // asks again when Party is next focused during this call. Only once
+        // per call; after that a timeout counts as usual.
+        _freeRetryUsed = true;
         _phase = _focused() ? _PromptPhase.idle : _PromptPhase.waitingForFocus;
         return;
       }

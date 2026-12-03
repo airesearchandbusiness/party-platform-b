@@ -314,4 +314,49 @@ void main() {
       expect(visible(container, message: question), isTrue);
     });
   });
+
+  test('repeated focus loss during the question stays bounded by the '
+      'attempt cap', () async {
+    final ProviderContainer container = await start();
+    inFakeTime((FakeAsync async) {
+      int prompts = 0;
+      container.listen<List<ToastEntry>>(toastProvider, (
+        List<ToastEntry>? previous,
+        List<ToastEntry> next,
+      ) {
+        final bool before =
+            previous?.any((ToastEntry e) => e.toast.message == question) ??
+            false;
+        if (!before &&
+            next.any((ToastEntry e) => e.toast.message == question)) {
+          prompts++;
+        }
+      });
+
+      // A player who glances at Party and alt-tabs back while it is up,
+      // over and over, across several calls.
+      for (int call = 0; call < 4; call++) {
+        if (call == 0) {
+          connect(container);
+        } else {
+          rejoin(container);
+        }
+        for (int focus = 0; focus < 5; focus++) {
+          async
+            ..flushMicrotasks()
+            ..elapse(const Duration(seconds: 11));
+          attend(container, WindowAttention.visibleUnfocused);
+          async.elapse(const Duration(seconds: 2));
+          attend(container, WindowAttention.focused);
+          async.flushMicrotasks();
+        }
+        async.elapse(kGlobalKeysPromptDuration * 2);
+      }
+
+      expect(attempts(container), kGlobalKeysPromptMaxAttempts);
+      // One free re-ask in each call that counted an attempt.
+      expect(prompts, 2 * kGlobalKeysPromptMaxAttempts);
+      expect(setting(container, kPartyGlobalDefaultsPromptShown), isFalse);
+    });
+  });
 }
