@@ -127,15 +127,19 @@ listener with no widget of its own, registers it in one of two lists in
 `union` driver, so keep each addition on its own line and do not reorder
 others' lines.
 
-- `party_shell_bindings.dart` (`partyShellBindings`): subscribed with
-  `listenManual`, in list order, when the signed-in shell's route listeners
-  mount, next to upstream's own. The provider stays alive and active while
-  the shell is mounted, so `Provider.autoDispose` is fine. It keeps running
-  while Party is hidden: never keep a background provider alive with a
-  `ref.watch` in a widget instead, because the hidden-window saver turns
-  `TickerMode` off and that pauses every watch below it.
-  `test/party/background/hidden_shell_bindings_test.dart` checks this. A
-  change in the value rebuilds nothing; `void` is still the best value.
+- `party_shell_bindings.dart` (`partyShellBindings`): watched with
+  `ref.watch`, in list order, on every build of the signed-in shell's route
+  listeners (`shell_route_listeners.dart`), next to upstream's own. The
+  provider stays alive while the shell is mounted, so
+  `Provider.autoDispose` is fine. A change in the value rebuilds the route
+  listeners, so return `void` or a value that rarely changes.
+  Known gap at this commit: the hidden-window saver
+  (`PartyHiddenTickerMode`) turns `TickerMode` off above the shell, and
+  that pauses these watches while Party is hidden. Every shell binding,
+  including the tray and taskbar marks and the call ring, stops updating
+  until Party is shown. The fix, which subscribes them with `listenManual`
+  and adds `test/party/background/hidden_shell_bindings_test.dart`, is on
+  the branch `party/o3-background` and is not merged here.
 - `party_startup_bindings.dart` (`partyStartupBindings`): read, in list
   order, with upstream's session bindings each time a signed-in session
   starts. A read does not keep a provider alive: use a plain `Provider` or
@@ -187,8 +191,8 @@ Built on it:
 - `background/hidden_budget_provider.dart`: `partyHiddenBudgetProvider`
   says what Party may spend while `hidden` (tickers, stats polling,
   received video, wakelock, one memory trim). `PartyHiddenTickerMode`
-  turns `TickerMode` off while hidden, which is why shell bindings must not
-  rely on `ref.watch` (see above).
+  turns `TickerMode` off while hidden, which pauses the shell bindings'
+  `ref.watch` at this commit (see above).
 
 ## Add a string
 

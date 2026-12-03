@@ -35,9 +35,11 @@ your unread badges. Friends do not see that Game mode is on.
 - Your voice channel's chat keeps its sound and speech, but shows no
   notification over the game.
 - Role and @everyone mentions count as ordinary messages and wait.
-- If one person sends many DMs, only the first alerts. Further DMs from the
-  same conversation stay quiet for 2 minutes. A third message in that time,
-  or a mention after plain DMs, alerts once more.
+- If one conversation sends many DMs or mentions of you, only the first
+  alerts. Further ones from the same DM or channel stay quiet for 2 minutes.
+  A third message in that time, or a mention after plain DMs, alerts once
+  more. The 2 minutes start again when you open or write in that
+  conversation, and each time Game mode turns on.
 - Messages in the channel you are looking at are not changed.
 - Game mode never holds back a call.
 - Game mode changes Party's own alerts: desktop notifications, message
@@ -50,6 +52,10 @@ Where: **Settings > Gaming > Game mode**.
 |---|---|---|
 | Game mode | Off | All |
 | What still reaches you: "Calls, DMs and mentions" or "Calls only" | Calls, DMs and mentions | All |
+
+"Calls only" also holds DMs and mentions of you. Your voice channel's chat
+still keeps its sound and speech.
+
 | Turn on while I'm in voice | Off | All |
 | Turn on when a full-screen game is running | On | Windows |
 | Streamer mode: still alert me for DMs and mentions | On | All |
@@ -63,9 +69,11 @@ a full-screen game is running. The tooltip gives the reason. Click it to
 turn Game mode off. The tray menu has the same switch.
 
 Turning it off while a game or voice keeps it on pauses it. It stays off
-until that game stops being full screen, or until you leave voice and join
-again. While paused, the icon shows "Game mode · paused until the game
-closes". Clicking it turns Game mode back on.
+until that game stops being full screen, or until you leave voice or move
+to another voice channel. While a full-screen game is paused, the icon
+shows "Game mode · paused until the game closes", and clicking it turns
+Game mode back on. A pause while you are in voice shows no icon; turn Game
+mode on again in Settings, the tray menu or with your key.
 
 ### Full-screen game detection
 
@@ -95,16 +103,20 @@ keys too.
   when you join voice while Party is focused: "Use Ctrl+Shift+M and
   Ctrl+Shift+D to mute and deafen while a game is focused?". Choose
   **Use in games** to agree. Closing the question is an answer and it is
-  not asked again. If it disappears unanswered, Party asks again on a later
-  join, at most twice.
+  not asked again. If it disappears unanswered, Party asks once more on a
+  later join, so at most two times in all. If Party lost focus while the
+  question was up, that time does not count, and Party asks again in the
+  same call when it is next focused.
 - **Push to talk**, **Push to mute** and **Rejoin last voice channel** have
-  no default key. A key you bind yourself works in games when its
-  **Global keybind** option is on in **Settings > Shortcuts**.
-- **Settings > Shortcuts** shows next to each bind whether it works in
-  games: "Works in games", "Only while Party is focused", or a button
-  "Ask to use in games".
-- Mouse buttons are not read while a game has focus. A push-to-talk bound
-  to a mouse button still works while Party is focused.
+  no default key. A key you bind yourself to one of them works in games
+  without another step: its **Global keybind** option is on from the
+  start. On Windows, **System-wide voice keys** must also be on, which is
+  the default.
+- On Windows, **Settings > Shortcuts** shows next to each bind whether it
+  works in games: "Works in games", "Only while Party is focused", or a
+  button "Ask to use in games". Other systems do not show these labels.
+- On Windows, mouse buttons are not read while a game has focus. A
+  push-to-talk bound to a mouse button still works while Party is focused.
 - If Windows refuses the listener, the Gaming page says so, and your keys
   work only while Party is focused.
 
@@ -131,7 +143,10 @@ notification does not name the caller. With "Disable notifications" on,
 only the taskbar flash is used. With "Disable all sound effects" on and
 **Ring for calls in streamer mode** off, a call that visibly flashed the
 taskbar does not ring. It still rings when the flash cannot be seen, for
-example while Party is hidden in the tray.
+example while Party is hidden in the tray. Known gap in this build: a flash
+behind a full-screen game still counts as seen, and while Party is hidden
+the call ring and flash do not run (see "Party hidden in the tray"). The
+fixes are on the branch `party/o3-background` and are not in this build.
 
 For messages, **One notification per channel** keeps one notification per
 channel and updates its text and count ("+2 more messages") instead of
@@ -218,7 +233,9 @@ call screen's control bar. No setting. All platforms.
 - If unmuting cannot open the microphone, you hear the mute sound and the
   status says "Mic not working".
 - Unmuting while deafened also undeafens.
-- A mute or deafen set by a moderator shows as "Muted by server".
+- A mute set by a moderator shows as "Muted by server". A deafen set by a
+  moderator shows as "Deafened", with the detail "A moderator deafened
+  you."
 
 No setting. All platforms.
 
@@ -333,6 +350,14 @@ Where: **Settings > Gaming > Readability**. All platforms.
 
 ## Party hidden in the tray
 
+Known gap in this build: while Party is hidden in the tray or minimised,
+its background listeners pause. The taskbar unread badge, the
+voice-activity microphone check, the tray and taskbar voice marks, the
+call ring and taskbar flash, and the push-to-talk and connection sounds
+stop updating until Party is shown again. A fix is on the branch
+`party/o3-background` and is not in this build. The text below describes
+the behaviour with that fix.
+
 ### Save resources while minimized
 
 When Party is in the tray or minimized, it stops animations, pauses camera
@@ -353,8 +378,9 @@ title and the tray tooltip add your voice state and Game mode, for example
 "Party (Muted)". A call that was lost and not restored keeps the
 "Disconnected from voice" mark until you rejoin or dismiss the error.
 
-Turn it off if you show your taskbar or the window title on stream. Game
-mode stays in the tooltip, title and tray menu either way.
+Turn it off if you show your taskbar or the window title on stream. With
+it off, the window title is only the product name, without voice state or
+Game mode. Game mode still shows in the tray tooltip and the tray menu.
 
 Where: **Settings > Gaming > Taskbar and tray > Show voice state on the
 taskbar and tray**. Default on. Desktop; the taskbar button mark is
@@ -364,9 +390,11 @@ Windows only.
 
 ### Rejoin your last voice channel
 
-After a restart, the user area offers "Rejoin #channel" for the last
-server voice channel you were in, for up to 7 days. **Dismiss** hides it
-until you next join a channel. Direct calls are not offered.
+Whenever you are not in voice, the user area offers "Rejoin #channel" for
+the last server voice channel you were in. This includes right after you
+leave on purpose, and after a restart. The offer lasts 7 days from when
+you connected to that channel. **Dismiss** hides it until you next join a
+channel. Direct calls are not offered.
 
 If you click a voice channel or rejoin before Party has connected to the
 server, the join waits instead of failing: "Joining #channel when
@@ -382,8 +410,15 @@ in voice more than 7 days ago. If it cannot connect in time, it gives up
 without an error dialog and the offer stays.
 
 Where: **Settings > Gaming > Rejoin voice**. Key: **Rejoin last voice
-channel**, no default key. On Windows it can work while a game has focus
-if you turn on its **Global keybind** option.
+channel**, no default key. Once you bind it, it works while a game has
+focus on Windows, as long as **System-wide voice keys** is on (the
+default).
+
+Known gap in this build: if the rejoin needs a prompt (the peer-to-peer
+agreement, "channel full", or the choice of device), that prompt opens in
+Party's window behind the game, and the join waits until you switch to
+Party. A fix is on the branch `party/o3-background` and is not in this
+build.
 
 ## Catching up after a match
 
