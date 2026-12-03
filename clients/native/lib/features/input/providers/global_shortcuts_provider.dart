@@ -134,9 +134,16 @@ class GlobalShortcuts extends _$GlobalShortcuts {
     if (_listener != listener) {
       return;
     }
-    _emit(_matcher.releaseAll());
+    // The listener is cleared and the hook stop queued even if the listener
+    // throws while handling the releases: a hook left running would keep
+    // feeding a dead listener.
+    final List<GlobalShortcutTransition> transitions = _matcher.releaseAll();
     _listener = null;
-    _enqueueSync();
+    try {
+      transitions.forEach(listener);
+    } finally {
+      _enqueueSync();
+    }
   }
 
   bool get _requiresPermission => _source.kind == GlobalInputKind.macHook;
