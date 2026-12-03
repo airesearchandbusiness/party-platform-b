@@ -9,6 +9,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/limits/limit_key.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -431,7 +432,11 @@ void main() {
             );
             expect(find.text(l10n.reportFlowThankYouTitle), findsOneWidget);
             expect(
-              find.text(l10n.reportFlowThankYouBody('Fluxer')),
+              find.text(
+                l10n.reportFlowThankYouBody(
+                  InstanceConstants.defaultProductName,
+                ),
+              ),
               findsOneWidget,
             );
           case ReportFlowTestEnding.thanks:
@@ -900,7 +905,12 @@ void main() {
       await harness.option('spam_profile');
       await harness.submit();
 
-      expect(find.text(l10n.reportFlowThankYouBody('Fluxer')), findsOneWidget);
+      expect(
+        find.text(
+          l10n.reportFlowThankYouBody(InstanceConstants.defaultProductName),
+        ),
+        findsOneWidget,
+      );
       expect(find.text(l10n.reportFlowMoreYouCanDo), findsNothing);
     });
   });
@@ -939,7 +949,9 @@ void main() {
         expect(post.body['channel_id'], '111111111111111111');
         expect(post.body['message_id'], '222222222222222222');
         expect(
-          find.text(l10n.reportFlowThankYouBody('Fluxer')),
+          find.text(
+            l10n.reportFlowThankYouBody(InstanceConstants.defaultProductName),
+          ),
           findsOneWidget,
         );
         expect(find.text(l10n.reportFlowMoreYouCanDo), findsNothing);
@@ -979,7 +991,9 @@ void main() {
           '222222222222222222',
         );
         expect(
-          find.text(l10n.reportFlowThankYouBody('Fluxer')),
+          find.text(
+            l10n.reportFlowThankYouBody(InstanceConstants.defaultProductName),
+          ),
           findsOneWidget,
         );
         expect(find.text(l10n.reportFlowBlockName('Alice')), findsOneWidget);
