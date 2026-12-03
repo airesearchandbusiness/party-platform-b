@@ -32068,6 +32068,162 @@ abstract class FluxerLocalizations {
   /// **'Your system\'s high contrast setting is on, so Standard works like High.'**
   String get partyReadabilitySystemHighContrastNote;
 
+  /// Tooltip and screen reader label of the pushpin button in the desktop title bar, shown while the window is not pinned. Clicking it keeps the app's window above other windows, for example beside a windowed game. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {productName} on top'**
+  String partyWindowPinTooltipPin(String productName);
+
+  /// Tooltip of the pushpin button in the desktop title bar, shown while the window is pinned above other windows. Clicking it lets other windows cover the app again. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop keeping {productName} on top'**
+  String partyWindowPinTooltipUnpin(String productName);
+
+  /// Heading of the section of the Gaming settings page (desktop only) about how the app's window behaves next to a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get partyWindowPinSectionTitle;
+
+  /// Switch in the Window section of the Gaming settings page (desktop only). When on, the app's window stays above other windows, including a game running in a window. The same setting as the pushpin button in the title bar. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {productName} on top of other windows'**
+  String partyWindowPinSwitchLabel(String productName);
+
+  /// Help text under the 'Keep the app on top of other windows' switch. 'Windowed' and 'borderless' are game display modes in which the game does not take over the whole screen exclusively; 'exclusive full-screen' is the mode where it does, and then no other window can show above the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.'**
+  String get partyWindowPinSwitchDescription;
+
+  /// Heading of a section on the Gaming settings page about the short sounds that confirm the user's own actions in a voice call (muting, deafening, push-to-talk).
+  ///
+  /// In en, this message translates to:
+  /// **'Your own sounds'**
+  String get partySelfCueVolumeTitle;
+
+  /// Label of a volume slider (0 to 100%) for the short sounds played when the user mutes or unmutes their microphone, deafens, or presses push-to-talk.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute and push-to-talk sound volume'**
+  String get partySelfCueVolumeLabel;
+
+  /// Help text under the 'Mute and push-to-talk sound volume' slider. 'Other sounds' are message, join and leave sounds, which keep their own volume settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.'**
+  String get partySelfCueVolumeDescription;
+
+  /// Value shown next to and under the own-sounds volume slider. percent is a whole number from 0 to 100.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String partySelfCueVolumeValue(int percent);
+
+  /// Short notice shown (and read by screen readers) during a voice call when the microphone the user chose is unplugged and the app switches to another one. The placeholder is the name of the microphone now in use, or a phrase such as 'the default microphone'.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone disconnected. Using {deviceName}.'**
+  String partyAudioDeviceInputLost(String deviceName);
+
+  /// Short notice shown during a voice call when the headset or speakers the user chose are unplugged and call sound moves to another device. The placeholder is the name of that device, or a phrase such as 'the default speakers'.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected. Sound is now on {deviceName}.'**
+  String partyAudioDeviceOutputLost(String deviceName);
+
+  /// Short notice shown during a voice call when both the chosen microphone and the chosen headphones are unplugged at once (usually one headset). The placeholders are the microphone and the speakers now in use, or phrases such as 'the default microphone' and 'the default speakers'.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected. Using {microphoneName} and {speakerName}.'**
+  String partyAudioDeviceHeadsetLost(String microphoneName, String speakerName);
+
+  /// Short notice shown during a voice call when the user's preferred headset or microphone is plugged in again and the call switches back to it. The placeholder is the device name, or the phrase 'your headset'.
+  ///
+  /// In en, this message translates to:
+  /// **'Back on {deviceName}.'**
+  String partyAudioDeviceReturned(String deviceName);
+
+  /// Notice shown on a phone during a voice call when headphones are unplugged and the call sound now plays out loud through the phone's loudspeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected. Sound is on the speaker.'**
+  String get partyAudioDeviceOutputLostToSpeaker;
+
+  /// Button on the 'sound is on the speaker' notice. Moves call sound to the phone's earpiece (the small speaker held to the ear) so it is no longer played out loud.
+  ///
+  /// In en, this message translates to:
+  /// **'Use earpiece'**
+  String get partyAudioDeviceUseEarpieceAction;
+
+  /// Banner shown on the phone call screen while the Android system has taken the microphone away from the call because another app (for example a recorder or another call) is using it. Others in the call cannot hear the user meanwhile. 'Android' is the operating system name.
+  ///
+  /// In en, this message translates to:
+  /// **'Android has paused your microphone for another app'**
+  String get partyAudioDeviceMicSilenced;
+
+  /// Short notice shown when Android gives the microphone back to the call after it was paused for another app.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone is back'**
+  String get partyAudioDeviceMicBack;
+
+  /// Phrase used inside other notices in place of a device name, for the system's default microphone. Lower case because it appears mid-sentence, as in 'Microphone disconnected. Using the default microphone.'
+  ///
+  /// In en, this message translates to:
+  /// **'the default microphone'**
+  String get partyAudioDeviceDefaultMicrophone;
+
+  /// Phrase used inside other notices in place of a device name, for the system's default sound output. Lower case because it appears mid-sentence, as in 'Sound is now on the default speakers.'
+  ///
+  /// In en, this message translates to:
+  /// **'the default speakers'**
+  String get partyAudioDeviceDefaultSpeakers;
+
+  /// Phrase used inside the 'Back on ...' notice when the name of the reconnected device is not known. Lower case because it appears mid-sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'your headset'**
+  String get partyAudioDeviceYourHeadset;
+
+  /// Entry in the microphone or output device list for the device the user chose when it is currently unplugged. The placeholder is the device name.
+  ///
+  /// In en, this message translates to:
+  /// **'{deviceName} (not connected)'**
+  String partyAudioDeviceNotConnected(String deviceName);
+
+  /// Used in place of a device name in the device list when the chosen device is unplugged and its name is not known, as in 'Your chosen device (not connected)'.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chosen device'**
+  String get partyAudioDeviceSavedDevice;
+
+  /// Title of a section on the Gaming settings page about what happens when a headset or microphone is unplugged or plugged in during a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio devices'**
+  String get partyAudioDevicesTitle;
+
+  /// Description under the 'Audio devices' section title on the Gaming settings page. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'If your headset or microphone is unplugged during a call, {productName} keeps you in the call on the default device and tells you where your sound went.'**
+  String partyAudioDevicesDescription(String productName);
+
+  /// Switch on the Gaming settings page, on by default. When on, a headset or microphone that was unplugged during a call is used again as soon as it is plugged back in.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch back to my headset when it is reconnected'**
+  String get partyAudioDevicesReturnLabel;
+
+  /// Phrase used inside the 'Headset disconnected. Sound is now on ...' notice on a phone, when the call moved to a Bluetooth headset whose name is not known. Lower case because it appears mid-sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'your Bluetooth headset'**
+  String get partyAudioDeviceYourBluetoothHeadset;
+
   /// Button in the user area at the bottom of the channel list, shown when the user is not in voice. One click puts the user back in the voice channel they were last in. The placeholder is the voice channel's name; the # is part of how channel names are shown.
   ///
   /// In en, this message translates to:

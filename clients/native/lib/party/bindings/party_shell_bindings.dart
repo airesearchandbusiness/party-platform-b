@@ -5,11 +5,13 @@
 // bindings".
 
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+import 'package:fluxer_app/party/audio_devices/audio_device_binding.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_first_join_prompt.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
 import 'package:fluxer_app/party/voice_rejoin/last_voice_recorder.dart';
 import 'package:fluxer_app/party/voice_rejoin/pending_join_notice.dart';
 import 'package:fluxer_app/party/voice_transmit/ptt_cue_controller.dart';
+import 'package:fluxer_app/party/window/always_on_top.dart';
 
 /// Watched, in this order, on every build of the shell's route listeners,
 /// so each provider stays alive while the shell is mounted.
@@ -21,4 +23,6 @@ final List<ProviderListenable<Object?>> partyShellBindings =
       globalKeysFirstJoinPromptProvider,
       partyLastVoiceRecorderProvider,
       partyPendingJoinNoticeProvider,
+      audioDeviceBindingProvider,
+      partyAlwaysOnTopBindingProvider,
     ];

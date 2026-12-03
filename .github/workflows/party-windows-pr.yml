@@ -10,6 +10,7 @@ on:
       - clients/native/windows/**
       - clients/native/lib/party/**
       - clients/native/pubspec.*
+      - clients/native/packages/**
       - .github/workflows/party-windows-pr.yml
 
 permissions:

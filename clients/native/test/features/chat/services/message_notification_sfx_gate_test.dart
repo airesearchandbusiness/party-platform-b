@@ -3,6 +3,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/features/chat/services/message_notification_sfx_gate.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/utils/sound/sound_type_utils.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart';
 
@@ -77,6 +78,84 @@ Future<MessageNotificationSfxPlayRequest?> _evaluate({
 
 void main() {
   group('FluxerMessageNotificationSfxEvaluator', () {
+    test('a guild message that @mentions me plays the mention clip', () async {
+      final MessageNotificationSfxPlayRequest? request = await _evaluate(
+        message: _message(
+          id: '1000000000000000901',
+          channelId: 'channel-1',
+          authorId: 'other',
+          mentionedUserIds: const ['someone', 'me'],
+        ),
+      );
+      expect(request?.clipKind, MessageNotificationSfxClipKind.mention);
+      expect(request?.clipKind.soundSettingsKey, kSoundTypeMention);
+    });
+
+    test('a role mention stays a plain message', () async {
+      final MessageNotificationSfxPlayRequest? request = await _evaluate(
+        snapshot: const MessagePersistSnapshot(
+          mentionsCurrentUser: true,
+          isDm: false,
+          acknowledgedByGateway: false,
+          notificationLevel: UserNotificationSettings.onlyMentions,
+        ),
+        message: _message(
+          id: '1000000000000000902',
+          channelId: 'channel-1',
+          authorId: 'other',
+          mentionRoles: const ['role-1'],
+        ),
+      );
+      expect(request?.clipKind, MessageNotificationSfxClipKind.message);
+    });
+
+    test('a DM that @mentions me stays a direct message', () async {
+      final MessageNotificationSfxPlayRequest? request = await _evaluate(
+        snapshot: const MessagePersistSnapshot(
+          mentionsCurrentUser: true,
+          isDm: true,
+          acknowledgedByGateway: false,
+        ),
+        message: _message(
+          id: '1000000000000000903',
+          channelId: 'dm-1',
+          authorId: 'other',
+          mentionedUserIds: const ['me'],
+        ),
+      );
+      expect(request?.clipKind, MessageNotificationSfxClipKind.directMessage);
+    });
+
+    test('an @me in the channel I am viewing is still a mention', () async {
+      final MessageNotificationSfxPlayRequest? request = await _evaluate(
+        viewingChannel: true,
+        message: _message(
+          id: '1000000000000000904',
+          channelId: 'channel-1',
+          authorId: 'other',
+          mentionedUserIds: const ['me'],
+        ),
+      );
+      expect(request?.clipKind, MessageNotificationSfxClipKind.mention);
+    });
+
+    test('an @me in the viewed channel in DND stays quiet chatter', () async {
+      final MessageNotificationSfxPlayRequest? request = await _evaluate(
+        viewingChannel: true,
+        selfIsDnd: true,
+        message: _message(
+          id: '1000000000000000905',
+          channelId: 'channel-1',
+          authorId: 'other',
+          mentionedUserIds: const ['me'],
+        ),
+      );
+      expect(
+        request?.clipKind,
+        MessageNotificationSfxClipKind.sameChannelMessage,
+      );
+    });
+
     test('only mentions + plain guild message is silent', () async {
       final MessageNotificationSfxPlayRequest? request = await _evaluate(
         snapshot: _guildOnlyMentions,
@@ -341,7 +420,8 @@ void main() {
             hasObscuringOverlay: false,
           );
       expect(request, isNotNull);
-      expect(request!.clipKind, MessageNotificationSfxClipKind.message);
+      // Party: a direct @mention in a guild plays the mention clip.
+      expect(request!.clipKind, MessageNotificationSfxClipKind.mention);
     });
   });
 

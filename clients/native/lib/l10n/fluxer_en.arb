@@ -23481,6 +23481,163 @@
   "@partyReadabilitySystemHighContrastNote": {
     "description": "Note shown at the end of the Readability section only while the operating system's high contrast setting is on and the Standard option is selected. 'Standard' and 'High' are the option names of the Color contrast choice."
   },
+  "partyWindowPinTooltipPin": "Keep {productName} on top",
+  "@partyWindowPinTooltipPin": {
+    "description": "Tooltip and screen reader label of the pushpin button in the desktop title bar, shown while the window is not pinned. Clicking it keeps the app's window above other windows, for example beside a windowed game. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyWindowPinTooltipUnpin": "Stop keeping {productName} on top",
+  "@partyWindowPinTooltipUnpin": {
+    "description": "Tooltip of the pushpin button in the desktop title bar, shown while the window is pinned above other windows. Clicking it lets other windows cover the app again. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyWindowPinSectionTitle": "Window",
+  "@partyWindowPinSectionTitle": {
+    "description": "Heading of the section of the Gaming settings page (desktop only) about how the app's window behaves next to a game."
+  },
+  "partyWindowPinSwitchLabel": "Keep {productName} on top of other windows",
+  "@partyWindowPinSwitchLabel": {
+    "description": "Switch in the Window section of the Gaming settings page (desktop only). When on, the app's window stays above other windows, including a game running in a window. The same setting as the pushpin button in the title bar. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyWindowPinSwitchDescription": "Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.",
+  "@partyWindowPinSwitchDescription": {
+    "description": "Help text under the 'Keep the app on top of other windows' switch. 'Windowed' and 'borderless' are game display modes in which the game does not take over the whole screen exclusively; 'exclusive full-screen' is the mode where it does, and then no other window can show above the game."
+  },
+  "partySelfCueVolumeTitle": "Your own sounds",
+  "@partySelfCueVolumeTitle": {
+    "description": "Heading of a section on the Gaming settings page about the short sounds that confirm the user's own actions in a voice call (muting, deafening, push-to-talk)."
+  },
+  "partySelfCueVolumeLabel": "Mute and push-to-talk sound volume",
+  "@partySelfCueVolumeLabel": {
+    "description": "Label of a volume slider (0 to 100%) for the short sounds played when the user mutes or unmutes their microphone, deafens, or presses push-to-talk."
+  },
+  "partySelfCueVolumeDescription": "Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.",
+  "@partySelfCueVolumeDescription": {
+    "description": "Help text under the 'Mute and push-to-talk sound volume' slider. 'Other sounds' are message, join and leave sounds, which keep their own volume settings."
+  },
+  "partySelfCueVolumeValue": "{percent}%",
+  "@partySelfCueVolumeValue": {
+    "description": "Value shown next to and under the own-sounds volume slider. percent is a whole number from 0 to 100.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "partyAudioDeviceInputLost": "Microphone disconnected. Using {deviceName}.",
+  "@partyAudioDeviceInputLost": {
+    "description": "Short notice shown (and read by screen readers) during a voice call when the microphone the user chose is unplugged and the app switches to another one. The placeholder is the name of the microphone now in use, or a phrase such as 'the default microphone'.",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyAudioDeviceOutputLost": "Headset disconnected. Sound is now on {deviceName}.",
+  "@partyAudioDeviceOutputLost": {
+    "description": "Short notice shown during a voice call when the headset or speakers the user chose are unplugged and call sound moves to another device. The placeholder is the name of that device, or a phrase such as 'the default speakers'.",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyAudioDeviceHeadsetLost": "Headset disconnected. Using {microphoneName} and {speakerName}.",
+  "@partyAudioDeviceHeadsetLost": {
+    "description": "Short notice shown during a voice call when both the chosen microphone and the chosen headphones are unplugged at once (usually one headset). The placeholders are the microphone and the speakers now in use, or phrases such as 'the default microphone' and 'the default speakers'.",
+    "placeholders": {
+      "microphoneName": {
+        "type": "String"
+      },
+      "speakerName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyAudioDeviceReturned": "Back on {deviceName}.",
+  "@partyAudioDeviceReturned": {
+    "description": "Short notice shown during a voice call when the user's preferred headset or microphone is plugged in again and the call switches back to it. The placeholder is the device name, or the phrase 'your headset'.",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyAudioDeviceOutputLostToSpeaker": "Headset disconnected. Sound is on the speaker.",
+  "@partyAudioDeviceOutputLostToSpeaker": {
+    "description": "Notice shown on a phone during a voice call when headphones are unplugged and the call sound now plays out loud through the phone's loudspeaker."
+  },
+  "partyAudioDeviceUseEarpieceAction": "Use earpiece",
+  "@partyAudioDeviceUseEarpieceAction": {
+    "description": "Button on the 'sound is on the speaker' notice. Moves call sound to the phone's earpiece (the small speaker held to the ear) so it is no longer played out loud."
+  },
+  "partyAudioDeviceMicSilenced": "Android has paused your microphone for another app",
+  "@partyAudioDeviceMicSilenced": {
+    "description": "Banner shown on the phone call screen while the Android system has taken the microphone away from the call because another app (for example a recorder or another call) is using it. Others in the call cannot hear the user meanwhile. 'Android' is the operating system name."
+  },
+  "partyAudioDeviceMicBack": "Microphone is back",
+  "@partyAudioDeviceMicBack": {
+    "description": "Short notice shown when Android gives the microphone back to the call after it was paused for another app."
+  },
+  "partyAudioDeviceDefaultMicrophone": "the default microphone",
+  "@partyAudioDeviceDefaultMicrophone": {
+    "description": "Phrase used inside other notices in place of a device name, for the system's default microphone. Lower case because it appears mid-sentence, as in 'Microphone disconnected. Using the default microphone.'"
+  },
+  "partyAudioDeviceDefaultSpeakers": "the default speakers",
+  "@partyAudioDeviceDefaultSpeakers": {
+    "description": "Phrase used inside other notices in place of a device name, for the system's default sound output. Lower case because it appears mid-sentence, as in 'Sound is now on the default speakers.'"
+  },
+  "partyAudioDeviceYourHeadset": "your headset",
+  "@partyAudioDeviceYourHeadset": {
+    "description": "Phrase used inside the 'Back on ...' notice when the name of the reconnected device is not known. Lower case because it appears mid-sentence."
+  },
+  "partyAudioDeviceNotConnected": "{deviceName} (not connected)",
+  "@partyAudioDeviceNotConnected": {
+    "description": "Entry in the microphone or output device list for the device the user chose when it is currently unplugged. The placeholder is the device name.",
+    "placeholders": {
+      "deviceName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyAudioDeviceSavedDevice": "Your chosen device",
+  "@partyAudioDeviceSavedDevice": {
+    "description": "Used in place of a device name in the device list when the chosen device is unplugged and its name is not known, as in 'Your chosen device (not connected)'."
+  },
+  "partyAudioDevicesTitle": "Audio devices",
+  "@partyAudioDevicesTitle": {
+    "description": "Title of a section on the Gaming settings page about what happens when a headset or microphone is unplugged or plugged in during a call."
+  },
+  "partyAudioDevicesDescription": "If your headset or microphone is unplugged during a call, {productName} keeps you in the call on the default device and tells you where your sound went.",
+  "@partyAudioDevicesDescription": {
+    "description": "Description under the 'Audio devices' section title on the Gaming settings page. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyAudioDevicesReturnLabel": "Switch back to my headset when it is reconnected",
+  "@partyAudioDevicesReturnLabel": {
+    "description": "Switch on the Gaming settings page, on by default. When on, a headset or microphone that was unplugged during a call is used again as soon as it is plugged back in."
+  },
+  "partyAudioDeviceYourBluetoothHeadset": "your Bluetooth headset",
+  "@partyAudioDeviceYourBluetoothHeadset": {
+    "description": "Phrase used inside the 'Headset disconnected. Sound is now on ...' notice on a phone, when the call moved to a Bluetooth headset whose name is not known. Lower case because it appears mid-sentence."
+  },
   "partyVoiceRejoinLabel": "Rejoin #{channel}",
   "@partyVoiceRejoinLabel": {
     "description": "Button in the user area at the bottom of the channel list, shown when the user is not in voice. One click puts the user back in the voice channel they were last in. The placeholder is the voice channel's name; the # is part of how channel names are shown.",

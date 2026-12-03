@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/utils/media/voice_media_device_label.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/audio_devices/preferred_audio_devices.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 
 enum VoiceHudDeviceKind { input, output, camera }
@@ -77,6 +78,12 @@ class VoiceHudDeviceMenu extends ConsumerWidget {
             label: voiceMediaDeviceLabel(l10n, device),
             isSelected: device.deviceId == selectedId,
             onPressed: () {
+              recordUserDevicePick(
+                ref.read,
+                role: kind.partyAudioRole,
+                deviceId: device.deviceId,
+                connected: options,
+              );
               unawaited(select(device.deviceId));
               onClose();
             },

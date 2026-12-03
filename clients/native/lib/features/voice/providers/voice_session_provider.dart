@@ -32,6 +32,7 @@ import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/mature_content/utils/channel_gate_navigator.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/settings/utils/sound/sound_sfx_playback.dart';
 import 'package:fluxer_app/features/ui/system_permissions/media_permission_blocked_modal.dart';
@@ -85,6 +86,9 @@ import 'package:fluxer_app/features/voice/utils/screen_share/android_screen_shar
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_audio_session.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
+import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
+import 'package:fluxer_app/party/audio_devices/audio_device_binding.dart';
+import 'package:fluxer_app/party/audio_devices/device_change_plan.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
@@ -1293,6 +1297,8 @@ class VoiceSession extends _$VoiceSession {
           prefs: ref.read(soundPreferencesProvider),
           sfx: ref.read(fluxerSfxProvider),
           clip: FluxerSfxClip.userMove,
+          // Party: confirms the player's own move; never held back.
+          bypassSuppression: true,
         ),
       );
     }
@@ -1765,6 +1771,11 @@ class VoiceSession extends _$VoiceSession {
     if (prefs.allSoundsDisabled) {
       return;
     }
+    // Party: streamer mode's "Disable all sound effects" covers entrance
+    // sounds too; they are someone else's sound, not the player's own cue.
+    if (ref.read(streamerModeProvider).shouldDisableSounds) {
+      return;
+    }
     final double volume = entranceSoundPlayerVolume(
       masterVolumePercent: prefs.masterVolume,
       outputVolumePercent: ref.read(voiceSettingsProvider).outputVolume,
@@ -1889,6 +1900,8 @@ class VoiceSession extends _$VoiceSession {
           prefs: ref.read(soundPreferencesProvider),
           sfx: ref.read(fluxerSfxProvider),
           clip: FluxerSfxClip.userMove,
+          // Party: confirms the player's own move; never held back.
+          bypassSuppression: true,
         ),
       );
     }
@@ -4180,6 +4193,8 @@ class VoiceSession extends _$VoiceSession {
             prefs: ref.read(soundPreferencesProvider),
             sfx: ref.read(fluxerSfxProvider),
             clip: FluxerSfxClip.userJoin,
+            // Party: confirms the player's own join; never held back.
+            bypassSuppression: true,
           ),
         );
       });
@@ -4220,9 +4235,11 @@ class VoiceSession extends _$VoiceSession {
       _mediaDeviceChangeSubscription = nativeVoiceAudioSessionEvents().listen((
         VoiceAudioSessionEvent event,
       ) {
-        if (event.micSilenced) {
-          talker.warning('[Voice] Android silenced the microphone');
-        }
+        // Party (w1-audio-devices): micSilenced is sticky; the provider
+        // reacts to its edges (cue, banner, "Microphone is back").
+        ref
+            .read(androidMicSilencedProvider.notifier)
+            .report(silenced: event.micSilenced);
         if (event.devicesChanged) {
           _scheduleAudioRouteRecovery(const <MediaDevice>[]);
         }
@@ -4233,6 +4250,9 @@ class VoiceSession extends _$VoiceSession {
         (debugDeviceChangeStream?.call() ??
                 Hardware.instance.onDeviceChange.stream)
             .listen(_scheduleAudioRouteRecovery);
+    // Party (w1-audio-devices): without a baseline the first change of the
+    // call was only recorded, never acted on.
+    unawaited(_seedKnownDesktopDeviceIds());
   }
 
   Future<void> _seedKnownOutputRoutes() async {
@@ -4242,6 +4262,20 @@ class VoiceSession extends _$VoiceSession {
       _lastKnownOutputRoutes ??= routes;
       _lastKnownOutputDeviceIdsOnPhone ??= voiceOutputDeviceIds(devices);
     }
+  }
+
+  // Party (w1-audio-devices): the desktop devices present when the listener
+  // starts, so the first plug or unplug of the call counts as a change.
+  Future<void> _seedKnownDesktopDeviceIds() async {
+    final List<MediaDevice>? devices = await readAudioDevicesForBaseline(
+      ref,
+      deviceStreamReplaced: debugDeviceChangeStream != null,
+    );
+    if (devices == null || _mediaDeviceChangeSubscription == null) {
+      return;
+    }
+    _lastKnownInputDeviceIds ??= _audioInputDeviceIds(devices);
+    _lastKnownOutputDeviceIds ??= _audioOutputDeviceIds(devices);
   }
 
   void _detachMediaDeviceChangeListener() {
@@ -4325,6 +4359,15 @@ class VoiceSession extends _$VoiceSession {
       previous: _lastKnownOutputDeviceIds,
       current: outputIds,
     );
+    // Party (w1-audio-devices): what this change means for the player.
+    DeviceChangePlan plan = planAudioDeviceChange(
+      ref,
+      previousInputs: _lastKnownInputDeviceIds,
+      currentInputs: inputIds,
+      previousOutputs: _lastKnownOutputDeviceIds,
+      currentOutputs: outputIds,
+      settings: ref.read(voiceSettingsProvider),
+    );
     _lastKnownInputDeviceIds = inputIds;
     _lastKnownOutputDeviceIds = outputIds;
 
@@ -4350,6 +4393,15 @@ class VoiceSession extends _$VoiceSession {
       );
       final VoiceSettingsState currentSettings = ref.read(
         voiceSettingsProvider,
+      );
+      plan = plan.withNotice(
+        planAndroidOutputNotice(
+          previousRoutes: previousRoutes,
+          currentRoutes: routes,
+          preference: currentSettings.outputRoute,
+          override: currentSettings.outputRouteOverride,
+          devices: devices,
+        ),
       );
       if (connected != null && routes.contains(connected.route)) {
         await settingsNotifier.selectOutputDevice(connected);
@@ -4414,28 +4466,38 @@ class VoiceSession extends _$VoiceSession {
         });
       }
       if (inputChanged &&
-          shouldRefreshMicrophoneOnAudioRouteChange(
-            isIos: isIos,
-            isAndroid: isAndroid,
-            isForeground: ref.read(appUiForegroundProvider),
-            configuredInputDeviceId: settings.inputDeviceId,
-            availableInputDeviceIds: inputIds,
-          ) &&
+          (shouldRefreshMicrophoneOnAudioRouteChange(
+                isIos: isIos,
+                isAndroid: isAndroid,
+                isForeground: ref.read(appUiForegroundProvider),
+                configuredInputDeviceId: settings.inputDeviceId,
+                availableInputDeviceIds: inputIds,
+              ) ||
+              plan.restartInput) &&
           _shouldPublishMicrophone()) {
+        // Party (w1-audio-devices): capture from the device really present
+        // (the configured one may be unplugged).
+        final VoiceSettingsState micSettings = settings.copyWith(
+          inputDeviceId: plan.effectiveInputId,
+        );
         await _runAudioRouteRecoveryStep('refreshMicrophone', () async {
           if (mesh != null) {
             await mesh.refreshMicrophone(
-              options: applicator.buildAudioCaptureOptions(settings),
+              options: applicator.buildAudioCaptureOptions(micSettings),
               inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
             );
           } else if (room != null) {
             await applicator.refreshMicrophoneAfterRouteChange(
               room: room,
-              settings: settings,
+              settings: micSettings,
               channelBitrate: await _currentChannelBitrate(),
             );
           }
         });
+        _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+      }
+      if (ref.mounted) {
+        ref.read(audioDeviceRecoveryHookProvider)(plan);
       }
     } finally {
       _isRecoveringAudioRoute = false;
