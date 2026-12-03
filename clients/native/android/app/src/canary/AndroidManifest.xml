@@ -4,7 +4,7 @@
             android:name="${appIconAliasPrefix}.default_canary_brutalist"
             android:targetActivity=".MainActivity"
             android:exported="true"
-            android:icon="@mipmap/fluxer_icon_default_canary_brutalist"
+            android:icon="@mipmap/ic_launcher"
             android:label="${appLabel}"
             android:enabled="false">
             <intent-filter>

@@ -2,17 +2,21 @@
 // ProviderScope written inline in pumpWidget.
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/constants/assets.dart';
 import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
+import 'package:fluxer_app/core/platform/alternate_app_icon_settings.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/shell/presentation/native_titlebar.dart';
+import 'package:fluxer_app/features/shell/presentation/splash_reveal_overlay.dart';
 import 'package:fluxer_app/features/ui/icons/instance_branding_image.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -92,5 +96,37 @@ void main() {
       expect(find.text('Example Chat'), findsOneWidget);
       expect(_svgAssets(tester), isEmpty);
     });
+  });
+
+  testWidgets('the fallback brand mark is Party symbol', (tester) async {
+    await tester.pumpWidget(_wrap(const InstanceBrandMark(size: 72)));
+
+    expect(_svgAssets(tester), <String>[Assets.partySymbol]);
+  });
+
+  testWidgets('the desktop title bar names Party, not Fluxer', (tester) async {
+    await tester.pumpWidget(_wrap(const NativeTitlebar()));
+
+    expect(find.text('Party'), findsOneWidget);
+    expect(_svgAssets(tester), isNot(contains(Assets.fluxerLogoText)));
+  });
+
+  test('the splash reveal silhouette is Party symbol', () {
+    final Path path = splashRevealSymbolPath();
+
+    // The speech bubble of assets/party-icon.svg, tail included.
+    expect(path.getBounds(), const Rect.fromLTRB(112, 124, 400, 402));
+    expect(path.contains(const Offset(130, 140)), isTrue);
+    expect(path.contains(const Offset(180, 380)), isTrue);
+    // The play triangle is cut out of it.
+    expect(path.contains(const Offset(240, 230)), isFalse);
+  });
+
+  test('the App Icon page, which only offers Fluxer artwork, is not offered '
+      'on Android', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    expect(isAlternateAppIconSettingsAvailable, isFalse);
   });
 }
