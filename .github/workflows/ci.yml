@@ -1,0 +1,41 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: Release tooling, deployment and provenance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Vendored sources match upstream.lock.json
+        run: python3 scripts/check_upstream_lock.py
+      - name: Release script and workflow policy tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Shell scripts
+        run: shellcheck deploy/party-firewall.sh tests/firewall_test.sh
+      - name: Firewall rules against real iptables
+        run: sudo bash tests/firewall_test.sh
+      - name: Compose file with the example settings
+        working-directory: deploy
+        run: |
+          cp fluxer.env.example fluxer.env
+          cp .env.example .env
+          docker compose config --quiet
+      - name: Workflow syntax
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          "$(go env GOPATH)/bin/actionlint"

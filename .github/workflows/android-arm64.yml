@@ -14,19 +14,38 @@ on:
 permissions:
   contents: write
   actions: read
+concurrency:
+  group: publish-party-${{ inputs.tag }}
+  cancel-in-progress: false
 jobs:
   package:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
-      GH_REPO: amirX01/party-platform
+      GH_REPO: ${{ github.repository }}
       BUILD_RUN: ${{ inputs.build_run }}
       RELEASE_TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: Download reviewed Android build
-        run: gh run download "$BUILD_RUN" --name party-android --dir incoming
+        with:
+          persist-credentials: false
+      - name: Download reviewed Android build and the published checksums
+        run: |
+          set -euo pipefail
+          gh run download "$BUILD_RUN" --name party-android --dir incoming
+          gh release download "$RELEASE_TAG" --pattern SHA256SUMS.txt --dir published
+      - name: Confirm this is the universal APK published in the release
+        run: |
+          set -euo pipefail
+          actual=$(sha256sum incoming/Party-Android.apk | awk '{print $1}')
+          built=$(awk '{print $1; exit}' incoming/SHA256SUMS.txt)
+          published=$(awk '$2 == "Party-Android.apk" {print $1}' published/SHA256SUMS.txt)
+          printf '%-10s %s\n' downloaded "$actual" build "$built" release "$published"
+          if [[ -z $actual || $actual != "$built" || $actual != "$published" ]]; then
+            echo "::error::Run $BUILD_RUN did not produce the Party-Android.apk published in $RELEASE_TAG"
+            exit 1
+          fi
       - name: Reduce to ARM64 and sign with original project key
         env:
           KEY_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -36,15 +55,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release
-          python3 - <<'PY'
-          import os,base64,hashlib
-          from pathlib import Path
-          digest=Path('incoming/SHA256SUMS.txt').read_text().split()[0]
-          assert hashlib.sha256(Path('incoming/Party-Android.apk').read_bytes()).hexdigest()==digest
-          k=Path(os.environ['RUNNER_TEMP'])/'party.jks'
-          k.write_bytes(base64.b64decode(os.environ['KEY_BASE64']));k.chmod(0o600)
-          PY
           python3 scripts/arm64_apk.py incoming/Party-Android.apk unsigned.apk
+          python3 - <<'PY'
+          import os,base64
+          from pathlib import Path
+          k=Path(os.environ['RUNNER_TEMP'])/'party.jks'
+          k.touch(mode=0o600)
+          k.write_bytes(base64.b64decode(os.environ['KEY_BASE64']))
+          PY
           SIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           ALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -1)
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)

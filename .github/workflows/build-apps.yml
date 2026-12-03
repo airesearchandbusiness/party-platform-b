@@ -17,8 +17,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  preflight:
+    name: Check inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require a MAJOR.MINOR.PATCH version
+        env:
+          PARTY_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ ! $PARTY_VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version must be MAJOR.MINOR.PATCH, got '$PARTY_VERSION'"
+            exit 1
+          fi
+
   android:
     name: Android signed APK
+    needs: preflight
     runs-on: macos-26
     timeout-minutes: 90
     defaults:
@@ -29,6 +44,8 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           submodules: recursive
+          # The build runs third-party tooling; do not leave the token in .git/config.
+          persist-credentials: false
       - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
         with:
           distribution: temurin
@@ -98,6 +115,7 @@ jobs:
 
   windows:
     name: Windows installer and portable app
+    needs: preflight
     runs-on: windows-latest
     timeout-minutes: 90
     defaults:
@@ -108,6 +126,8 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           submodules: recursive
+          # The build runs third-party tooling; do not leave the token in .git/config.
+          persist-credentials: false
       - uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
         with:
           channel: stable
