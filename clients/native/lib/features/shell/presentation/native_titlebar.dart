@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:fluxer_app/core/constants/assets.dart';
 import 'package:fluxer_app/core/desktop/window/desktop_main_window.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/native_downloads_button.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/native_downloads_style.dart';
@@ -17,7 +17,7 @@ const double _kTitlebarGap = 8;
 const double _kMacTrafficLightInset = 78;
 const double _kControlWidth = 48;
 const double _kControlIconSize = 17;
-const double _kWordmarkHeight = 13;
+const double _kWordmarkFontSize = 15;
 const Duration _kControlTransition = Duration(milliseconds: 120);
 const Color _kCloseHoverColor = Color(0xFFE81123);
 const Color _kClosePressedColor = Color(0xFFB50D1A);
@@ -110,6 +110,8 @@ class NativeTitlebar extends StatelessWidget {
   }
 }
 
+/// The app's name, drawn as text. Upstream drew Fluxer's wordmark here; a
+/// Party build names itself instead.
 class _Wordmark extends StatelessWidget {
   const _Wordmark();
 
@@ -117,12 +119,14 @@ class _Wordmark extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color color = context.colors.textPrimaryMuted;
     return IgnorePointer(
-      child: SvgPicture.asset(
-        Assets.fluxerLogoText,
-        height: _kWordmarkHeight,
-        colorFilter: ColorFilter.mode(
-          color.withValues(alpha: color.a * 0.8),
-          BlendMode.srcIn,
+      child: Text(
+        InstanceConstants.defaultProductName,
+        maxLines: 1,
+        style: context.textStyles.heading.copyWith(
+          color: color.withValues(alpha: color.a * 0.8),
+          fontSize: _kWordmarkFontSize,
+          fontWeight: FontWeight.w700,
+          height: 1,
         ),
       ),
     );

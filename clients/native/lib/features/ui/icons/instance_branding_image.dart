@@ -2,7 +2,6 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluxer_app/core/constants/assets.dart';
-import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
@@ -157,6 +156,11 @@ bool _isSvgUrl(String url) {
   return path.toLowerCase().endsWith('.svg');
 }
 
+/// The bundled wordmark is Fluxer's lettering, so it is drawn only for an
+/// instance that calls itself Fluxer. Every other product name, Party's
+/// default included, is drawn as text.
+const String _kFluxerProductName = 'Fluxer';
+
 class _FallbackWordmark extends StatelessWidget {
   const _FallbackWordmark({
     required this.height,
@@ -170,7 +174,7 @@ class _FallbackWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (productName == InstanceConstants.defaultProductName) {
+    if (productName == _kFluxerProductName) {
       return Semantics(
         label: productName,
         image: true,

@@ -75,7 +75,19 @@ void main() {
       final String icon = name == kAndroidCanaryBrutalistAlternateIconName
           ? 'fluxer_icon_default_canary_brutalist'
           : 'fluxer_icon_$name';
-      expect(source, contains('android:icon="@mipmap/$icon"'), reason: name);
+      // Party points every alias at its own launcher icon: the alternatives
+      // are Fluxer artwork. The aliases and resources stay, so an alias
+      // picked in an earlier build still launches after an update.
+      expect(source, isNot(contains('android:icon="@mipmap/$icon"')));
+      expect(
+        RegExp(
+          '<activity-alias[^>]*'
+          '${RegExp.escape('android:name="\${appIconAliasPrefix}.$name"')}'
+          '[^>]*android:icon="@mipmap/ic_launcher"',
+        ).hasMatch(source),
+        isTrue,
+        reason: name,
+      );
       expect(
         File(
           'android/app/src/main/res/mipmap-anydpi-v26/$icon.xml',

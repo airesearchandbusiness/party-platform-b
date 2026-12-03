@@ -166,7 +166,7 @@
             android:name="${appIconAliasPrefix}.starfield"
             android:targetActivity=".MainActivity"
             android:exported="true"
-            android:icon="@mipmap/fluxer_icon_starfield"
+            android:icon="@mipmap/ic_launcher"
             android:label="${appLabel}"
             android:enabled="false">
             <intent-filter>
@@ -178,7 +178,7 @@
             android:name="${appIconAliasPrefix}.sweden"
             android:targetActivity=".MainActivity"
             android:exported="true"
-            android:icon="@mipmap/fluxer_icon_sweden"
+            android:icon="@mipmap/ic_launcher"
             android:label="${appLabel}"
             android:enabled="false">
             <intent-filter>
@@ -190,7 +190,7 @@
             android:name="${appIconAliasPrefix}.waves"
             android:targetActivity=".MainActivity"
             android:exported="true"
-            android:icon="@mipmap/fluxer_icon_waves"
+            android:icon="@mipmap/ic_launcher"
             android:label="${appLabel}"
             android:enabled="false">
             <intent-filter>
@@ -202,7 +202,7 @@
             android:name="${appIconAliasPrefix}.greyscale"
             android:targetActivity=".MainActivity"
             android:exported="true"
-            android:icon="@mipmap/fluxer_icon_greyscale"
+            android:icon="@mipmap/ic_launcher"
             android:label="${appLabel}"
             android:enabled="false">
             <intent-filter>
@@ -214,7 +214,7 @@
             android:name="${appIconAliasPrefix}.rainbow"
             android:targetActivity=".MainActivity"
             android:exported="true"
-            android:icon="@mipmap/fluxer_icon_rainbow"
+            android:icon="@mipmap/ic_launcher"
             android:label="${appLabel}"
             android:enabled="false">
             <intent-filter>
@@ -226,7 +226,7 @@
             android:name="${appIconAliasPrefix}.chromatic_aberration"
             android:targetActivity=".MainActivity"
             android:exported="true"
-            android:icon="@mipmap/fluxer_icon_chromatic_aberration"
+            android:icon="@mipmap/ic_launcher"
             android:label="${appLabel}"
             android:enabled="false">
             <intent-filter>
@@ -238,7 +238,7 @@
             android:name="${appIconAliasPrefix}.default_brutalist"
             android:targetActivity=".MainActivity"
             android:exported="true"
-            android:icon="@mipmap/fluxer_icon_default_brutalist"
+            android:icon="@mipmap/ic_launcher"
             android:label="${appLabel}"
             android:enabled="false">
             <intent-filter>
@@ -250,7 +250,7 @@
             android:name="${appIconAliasPrefix}.greyscale_brutalist"
             android:targetActivity=".MainActivity"
             android:exported="true"
-            android:icon="@mipmap/fluxer_icon_greyscale_brutalist"
+            android:icon="@mipmap/ic_launcher"
             android:label="${appLabel}"
             android:enabled="false">
             <intent-filter>
