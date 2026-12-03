@@ -31,6 +31,7 @@ import '../../../helpers/test_l10n.dart';
 List<Override> _userAreaOverrides({
   required VoiceSession Function() voiceSession,
   required LocalVoiceState Function() localVoice,
+  VoiceState echo = const VoiceState(userId: '1'),
 }) {
   return <Override>[
     userSettingsViewModelProvider.overrideWith(_FakeUserSettings.new),
@@ -44,9 +45,7 @@ List<Override> _userAreaOverrides({
       const VoiceConnectionStats(),
     ),
     voiceSettingsProvider.overrideWith(_FakeVoiceSettings.new),
-    voiceStateForConnectionProvider(
-      'conn-1',
-    ).overrideWithValue(const VoiceState(userId: '1')),
+    voiceStateForConnectionProvider('conn-1').overrideWithValue(echo),
     accountManagerProvider.overrideWith(_FakeAccountManager.new),
   ];
 }
@@ -162,6 +161,74 @@ void main() {
     );
     expect(iconTheme.data.color, colorTheme.controlButtonDangerText);
   });
+
+  // Party: a mute by a moderator or the server gets the status chip's lock
+  // on the mute button, so it does not look like the player's own mute.
+  for (final bool serverMuted in <bool>[true, false]) {
+    testWidgets('UserArea mute button ${serverMuted ? 'shows' : 'has no'} '
+        'lock ${serverMuted ? 'for' : 'without'} a server mute', (
+      WidgetTester tester,
+    ) async {
+      final colorTheme = buildDarkColorTheme();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: _userAreaOverrides(
+            voiceSession: _SpyVoiceSession.new,
+            localVoice: _FakeLocalVoiceState.new,
+            echo: VoiceState(userId: '1', mute: serverMuted),
+          ),
+          child: MaterialApp(
+            locale: kTestLocale,
+            localizationsDelegates: fluxerLocalizationsDelegates,
+            supportedLocales: FluxerLocalizations.supportedLocales,
+            theme: buildFluxerTheme(
+              colorTheme: colorTheme,
+              textTheme: FluxerTextTheme.fromColors(colorTheme),
+              layoutTheme: FluxerLayoutTheme.scaled(),
+            ),
+            home: const Scaffold(body: UserArea()),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final Finder muteButton = find.ancestor(
+        of: find.byWidgetPredicate(
+          (Widget widget) =>
+              widget is PhosphorIcon &&
+              widget.icon ==
+                  (serverMuted
+                      ? PhosphorIconsFill.microphoneSlash
+                      : PhosphorIconsFill.microphone),
+        ),
+        matching: find.byType(UserPanelControlButton),
+      );
+      expect(muteButton, findsOneWidget);
+      final Finder lock = find.descendant(
+        of: muteButton,
+        matching: find.byKey(
+          const ValueKey<String>('self-transmit-server-lock'),
+        ),
+      );
+      expect(lock, serverMuted ? findsOneWidget : findsNothing);
+      if (serverMuted) {
+        expect(
+          tester.widget<PhosphorIcon>(lock).color,
+          colorTheme.controlButtonDangerText,
+        );
+        // The lock is drawn only; the button's tooltip, which is also its
+        // screen reader label, says why.
+        expect(
+          find.ancestor(of: lock, matching: find.byType(ExcludeSemantics)),
+          findsWidgets,
+        );
+        expect(
+          tester.widget<UserPanelControlButton>(muteButton).tooltip,
+          contains(testL10n.partyVoiceSelfStatusServerMutedDetail),
+        );
+      }
+    });
+  }
 
   testWidgets('UserArea uses panel control background and divider', (
     WidgetTester tester,

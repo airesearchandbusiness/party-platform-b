@@ -30,6 +30,7 @@ import 'package:fluxer_app/party/theme/contrast.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/party/voice_status_chip/self_transmit_status.dart';
+import 'package:fluxer_app/party/voice_status_chip/server_mute_badge.dart';
 import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
@@ -398,23 +399,10 @@ class _Glyph extends StatelessWidget {
     if (status != SelfTransmitStatus.serverMuted) {
       return glyph;
     }
-    return SizedBox.square(
-      dimension: kVoiceSelfStatusGlyphSize,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: <Widget>[
-          glyph,
-          PositionedDirectional(
-            end: -4,
-            bottom: -3,
-            child: PhosphorIcon(
-              kSelfTransmitServerBadge,
-              size: 11,
-              color: color,
-            ),
-          ),
-        ],
-      ),
+    return SelfTransmitServerLock(
+      glyph: glyph,
+      size: kVoiceSelfStatusGlyphSize,
+      color: color,
     );
   }
 }

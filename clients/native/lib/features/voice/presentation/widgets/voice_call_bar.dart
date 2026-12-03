@@ -21,6 +21,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_connection/voice_reconnect_indicator.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
+import 'package:fluxer_app/party/voice_status_chip/server_mute_badge.dart';
 import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
@@ -293,6 +294,7 @@ class VoiceCallBar extends ConsumerWidget {
                               selfAudio,
                             ),
                             toggled: isMuted,
+                            serverMuteLock: true,
                             onPressed: () {
                               unawaited(
                                 ref
@@ -387,6 +389,7 @@ class _ControlIconButton extends StatelessWidget {
     required this.tooltip,
     required this.semanticLabel,
     this.toggled = false,
+    this.serverMuteLock = false,
   });
 
   final PhosphorIconData icon;
@@ -396,8 +399,17 @@ class _ControlIconButton extends StatelessWidget {
   final String semanticLabel;
   final bool toggled;
 
+  /// Party: the mute button; adds the status chip's lock while a moderator
+  /// or the server mutes the player.
+  final bool serverMuteLock;
+
   @override
   Widget build(BuildContext context) {
+    final Widget glyph = PhosphorIcon(
+      icon,
+      size: 18,
+      color: context.colors.textPrimary,
+    );
     return Semantics(
       button: true,
       label: semanticLabel,
@@ -416,11 +428,9 @@ class _ControlIconButton extends StatelessWidget {
               height: 36,
               child: Center(
                 child: ExcludeSemantics(
-                  child: PhosphorIcon(
-                    icon,
-                    size: 18,
-                    color: context.colors.textPrimary,
-                  ),
+                  child: serverMuteLock
+                      ? SelfMuteButtonGlyph(glyph: glyph, size: 18)
+                      : glyph,
                 ),
               ),
             ),

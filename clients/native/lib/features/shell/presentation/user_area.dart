@@ -22,6 +22,7 @@ import 'package:fluxer_app/party/triage/game_mode_indicator.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_slot.dart';
 import 'package:fluxer_app/party/voice_speaking/speaking_avatar_ring.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
+import 'package:fluxer_app/party/voice_status_chip/server_mute_badge.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/user_tag.dart';
@@ -164,10 +165,12 @@ class UserArea extends ConsumerWidget {
       // Party: the icon also shows a mute by a moderator or the server; the
       // tooltip says why, and the button still toggles the player's choice.
       UserPanelControlButton(
-        icon: PhosphorIcon(
-          selfAudio.micOff
-              ? PhosphorIconsFill.microphoneSlash
-              : PhosphorIconsFill.microphone,
+        icon: SelfMuteButtonGlyph(
+          glyph: PhosphorIcon(
+            selfAudio.micOff
+                ? PhosphorIconsFill.microphoneSlash
+                : PhosphorIconsFill.microphone,
+          ),
         ),
         isActive: selfAudio.micOff,
         tooltip: selfAudioTooltip(
