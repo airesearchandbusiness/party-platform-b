@@ -177,7 +177,7 @@ class _InstanceSelectorControlState
                   : l10n.instanceConnect,
               isLoading: discovering,
             ),
-            if (_shouldShowReset(viewState, isOfficial)) ...[
+            if (_shouldShowReset(viewState)) ...[
               SizedBox(height: context.layout.s2),
               Center(
                 child: FluxerButton.ghost(
@@ -208,13 +208,13 @@ class _InstanceSelectorControlState
     );
   }
 
-  bool _shouldShowReset(InstanceSelectorState selector, bool isOfficial) {
+  bool _shouldShowReset(InstanceSelectorState selector) {
     if (selector.status == InstanceDiscoveryStatus.discovering) {
       return false;
     }
     final String current = selector.instanceUrl.trim().toLowerCase();
     const String defaultUrl = InstanceConstants.defaultInstanceInputUrl;
-    return !isOfficial || current != defaultUrl || selector.requiresDiscovery;
+    return current != defaultUrl || selector.requiresDiscovery;
   }
 
   Widget? _buildStatusIcon(

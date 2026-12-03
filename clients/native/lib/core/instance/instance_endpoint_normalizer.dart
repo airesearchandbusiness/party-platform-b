@@ -49,6 +49,9 @@ class InstanceEndpointNormalizer {
     if (isOfficialInstanceInput(endpoint)) {
       return InstanceConstants.officialInstanceInputUrl;
     }
+    if (isDefaultInstanceInput(endpoint)) {
+      return InstanceConstants.defaultInstanceInputUrl;
+    }
     try {
       final String trimmed = endpoint.trim();
       final Uri url = Uri.parse(
@@ -85,6 +88,28 @@ class InstanceEndpointNormalizer {
       final String host = trimmed.split('/').first.toLowerCase();
       return InstanceConstants.officialInstanceHosts.contains(host);
     }
+  }
+
+  /// Whether [input] names the build's default instance: an official host
+  /// (which connects to the default instance) or the origin of
+  /// [InstanceConstants.defaultApiBaseUrl]. Unlike [isOfficialInstanceInput],
+  /// this also holds for a default instance outside the official host list.
+  bool isDefaultInstanceInput(String input) {
+    if (isOfficialInstanceInput(input)) {
+      return true;
+    }
+    final String trimmed = input.trim();
+    if (trimmed.isEmpty) {
+      return false;
+    }
+    final Uri? url = Uri.tryParse(
+      _schemePrefixPattern.hasMatch(trimmed) ? trimmed : 'https://$trimmed',
+    );
+    final Uri defaultUrl = Uri.parse(InstanceConstants.defaultApiBaseUrl);
+    return url != null &&
+        url.scheme == defaultUrl.scheme &&
+        url.host.toLowerCase() == defaultUrl.host.toLowerCase() &&
+        url.port == defaultUrl.port;
   }
 
   String extractDisplayDomain(String apiEndpoint) {
