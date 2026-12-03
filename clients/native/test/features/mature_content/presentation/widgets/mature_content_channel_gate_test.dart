@@ -64,6 +64,25 @@ void main() {
   testWidgets('shows web opt-in copy without proceed on iOS', (tester) async {
     await tester.pumpWidget(
       _buildTestApp(
+        overrides: webOptInOverrides('https://web.fluxer.app'),
+        child: const MatureContentChannelGate(channelId: 'channel-1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Mature channel'), findsOneWidget);
+    expect(
+      find.textContaining('channels at fluxer.com in your browser'),
+      findsOneWidget,
+    );
+    expect(find.text('Proceed'), findsNothing);
+    expect(find.text('Cancel'), findsOneWidget);
+  });
+
+  testWidgets('web opt-in copy names the default Party web app', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildTestApp(
         overrides: webOptInOverrides(InstanceEndpoints.defaultWebApp),
         child: const MatureContentChannelGate(channelId: 'channel-1'),
       ),
