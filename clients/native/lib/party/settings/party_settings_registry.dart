@@ -4,9 +4,11 @@
 // How to write a section: lib/party/README.md.
 
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
+import 'package:fluxer_app/party/triage/game_mode_settings_section.dart';
 
 /// The sections of the Gaming settings page, top to bottom.
 const List<PartySettingsEntry> partyGamingSettingsRegistry =
     <PartySettingsEntry>[
       // One const PartySettingsEntry per line, with a trailing comma.
+      kGameModeSettingsEntry,
     ];

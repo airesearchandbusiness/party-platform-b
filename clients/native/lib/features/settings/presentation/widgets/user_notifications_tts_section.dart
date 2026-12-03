@@ -107,6 +107,11 @@ class UserNotificationsTtsSection extends ConsumerWidget {
                     label: l10n.notificationsTtsModeNeverName,
                     description: l10n.notificationsTtsModeNeverDescription,
                   ),
+                  FluxerRadioItem(
+                    value: TtsNotificationMode.directMessagesAndMentions,
+                    label: l10n.partyTtsDirectAndMentionsName,
+                    description: l10n.partyTtsDirectAndMentionsDescription,
+                  ),
                 ],
               ),
             ),

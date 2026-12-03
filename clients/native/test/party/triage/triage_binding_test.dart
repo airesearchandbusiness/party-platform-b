@@ -1,0 +1,211 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/desktop/notifications/desktop_message_notification_content.dart';
+import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
+import 'package:fluxer_app/features/settings/domain/tts_notification_mode.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
+import 'package:fluxer_app/party/triage/game_mode.dart';
+import 'package:fluxer_app/party/triage/message_urgency.dart';
+import 'package:fluxer_app/party/triage/triage_binding.dart';
+import 'package:fluxer_app/party/triage/triage_policy.dart';
+import 'package:fluxer_app/party/triage/triage_stats.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/test_l10n.dart';
+import 'support/triage_test_support.dart';
+
+class _ForCurrentChannelTts extends NotificationPreferences {
+  @override
+  NotificationPreferencesState build() => const NotificationPreferencesState(
+    ttsNotificationMode: TtsNotificationMode.forCurrentChannel,
+  );
+}
+
+final Provider<TriageContext> _context = Provider<TriageContext>(
+  readTriageContext,
+);
+
+const TriageDecision _held = TriageDecision(
+  toast: false,
+  sound: false,
+  tts: false,
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
+  TriageDecision decide(ProviderContainer c, MessageCreated evt) =>
+      c.read(partyTriageEngineProvider).decide(evt: evt, uid: kTriageTestUid);
+
+  test('with Game mode off every alert goes through', () async {
+    final ProviderContainer c = await startTriageContainer();
+    expect(decide(c, triageMessage('1')), TriageDecision.allowAll);
+    expect(decide(c, triageMessage('2', isDm: true)), TriageDecision.allowAll);
+  });
+
+  test('Game mode holds a server message and counts it', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    c.read(heldSinceGameModeOnProvider);
+
+    expect(decide(c, triageMessage('1', channelId: 'busy')), _held);
+    expect(
+      c
+          .read(triageStatsProvider)
+          .count(PartyUrgency.normal, TriageOutcome.held),
+      1,
+    );
+    expect(
+      c.read(heldSinceGameModeOnProvider),
+      const GameModeHeldCounts(others: 1, firstHeldChannelId: 'busy'),
+    );
+  });
+
+  test('Game mode lets a DM and a direct mention through', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    expect(decide(c, triageMessage('1', isDm: true)), TriageDecision.allowAll);
+    expect(
+      decide(c, triageMessage('2', channelId: 'g', mentions: <String>['me'])),
+      TriageDecision.allowAll,
+    );
+  });
+
+  test('a burst of DMs alerts, goes quiet, escalates once', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    final List<bool> sounds = <bool>[
+      for (int i = 0; i < 6; i++)
+        decide(c, triageMessage('m$i', channelId: 'dm1', isDm: true)).sound,
+    ];
+    expect(sounds, <bool>[true, false, true, false, false, false]);
+    expect(c.read(heldSinceGameModeOnProvider).dms, 4);
+  });
+
+  test('outputs asking about the same message share one decision', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    final MessageCreated first = triageMessage(
+      'a',
+      channelId: 'dm1',
+      isDm: true,
+    );
+    expect(decide(c, first).sound, isTrue);
+    // Toast, sound and speech each ask; the window counts the message once.
+    expect(decide(c, first).sound, isTrue);
+    expect(decide(c, first).toast, isTrue);
+    expect(
+      decide(c, triageMessage('b', channelId: 'dm1', isDm: true)).sound,
+      isFalse,
+    );
+    expect(c.read(heldSinceGameModeOnProvider).dms, 1);
+  });
+
+  test('my own messages do not use up the conversation alert', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    decide(
+      c,
+      triageMessage('mine', channelId: 'dm1', isDm: true, authorId: 'me'),
+    );
+    expect(
+      decide(c, triageMessage('reply', channelId: 'dm1', isDm: true)).sound,
+      isTrue,
+    );
+  });
+
+  test('calls only holds DMs too', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    setPartySetting(c, kGameModeLetThrough, GameModeLetThrough.callsOnly);
+    expect(decide(c, triageMessage('1', isDm: true)), _held);
+  });
+
+  test('chat in my voice channel keeps sound and speech', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    fakeVoice(c).connect('squad');
+    expect(
+      decide(c, triageMessage('1', channelId: 'squad')),
+      const TriageDecision(toast: false, sound: true, tts: true),
+    );
+    expect(decide(c, triageMessage('2', channelId: 'other')), _held);
+  });
+
+  test('the channel read aloud keeps its speech under Game mode', () async {
+    final ProviderContainer c = await startTriageContainer(
+      overrides: <Override>[
+        notificationPreferencesProvider.overrideWith(_ForCurrentChannelTts.new),
+        // Selected but not focused: the game has focus.
+        activeChannelIdProvider.overrideWithValue('tts'),
+      ],
+    );
+    setPartySetting(c, kGameModeManual, true);
+    expect(
+      decide(c, triageMessage('1', channelId: 'tts')),
+      const TriageDecision(toast: false, sound: true, tts: true),
+    );
+    expect(decide(c, triageMessage('2', channelId: 'elsewhere')), _held);
+  });
+
+  test('streamer breakthrough is on by default', () async {
+    final ProviderContainer c = await startTriageContainer();
+    expect(c.read(_context).streamerBreakthrough, isTrue);
+    setPartySetting(c, kStreamerBreakthrough, false);
+    c.invalidate(_context);
+    expect(c.read(_context).streamerBreakthrough, isFalse);
+  });
+
+  group('desktop toast', () {
+    test('streamer default shows a redacted toast for a direct message', () {
+      final TriageDecision direct = decideTriage(
+        PartyUrgency.direct,
+        const TriageContext(streamerDisablesNotifications: true),
+      );
+      expect(
+        partyDesktopPopupsEnabled(
+          notificationsEnabled: true,
+          streamerDisablesNotifications: true,
+          triage: direct,
+        ),
+        isTrue,
+      );
+      expect(direct.redactToast, isTrue);
+    });
+
+    test('the redacted toast hides sender, text and avatar', () {
+      const DesktopMessageNotificationContent original =
+          DesktopMessageNotificationContent(
+            title: 'Alice (#general, Secret Server)',
+            subtitle: 'Secret Server',
+            body: 'my address is ...',
+            guildId: 'g1',
+            avatarUrl: 'https://example.invalid/a.png',
+          );
+      final DesktopMessageNotificationContent dm = partyRedactedToastContent(
+        original,
+        l10n: testL10n,
+        productName: 'Party',
+        isDm: true,
+      );
+      expect(dm.title, 'Party');
+      expect(dm.body, testL10n.partyStreamerDmAlert);
+      expect(dm.subtitle, isNull);
+      expect(dm.avatarUrl, isNull);
+      expect(dm.guildId, 'g1');
+      expect(
+        partyRedactedToastContent(
+          original,
+          l10n: testL10n,
+          productName: 'Party',
+          isDm: false,
+        ).body,
+        testL10n.partyStreamerMentionAlert,
+      );
+    });
+  });
+}

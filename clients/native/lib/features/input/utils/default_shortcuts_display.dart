@@ -95,6 +95,7 @@ const Map<KeybindSection, List<KeybindAction>> kShortcutSectionDisplayOrder =
         KeybindAction.miscHelp,
         KeybindAction.systemToggleDownloads,
         KeybindAction.systemOpenThemeStudioPopout,
+        KeybindAction.partyToggleGameMode,
       ],
     };
 

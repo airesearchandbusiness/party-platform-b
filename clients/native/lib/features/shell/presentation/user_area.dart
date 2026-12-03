@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/triage/game_mode_indicator.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/user_tag.dart';
@@ -201,6 +202,7 @@ class UserArea extends ConsumerWidget {
         },
       ),
       SizedBox(width: layout.s1),
+      const PartyGameModeIndicator(),
       UserPanelControlButton(
         icon: const PhosphorIcon(PhosphorIconsRegular.gear),
         tooltip: l10n.userAreaUserSettings,

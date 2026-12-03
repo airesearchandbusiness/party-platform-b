@@ -107,6 +107,7 @@ enum KeybindAction {
   systemSwitchAccountSlot7,
   systemSwitchAccountSlot8,
   systemSwitchAccountSlot9,
+  partyToggleGameMode,
 }
 
 const List<KeybindAction> kAccountSwitcherSlotActions = <KeybindAction>[

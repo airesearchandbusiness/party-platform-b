@@ -1,0 +1,169 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/triage/triage_policy.dart';
+
+/// Game mode switched on by the player (the switch, the indicator, the key).
+const PartyBoolSetting kGameModeManual = PartyBoolSetting(
+  'party_game_mode_on',
+  defaultValue: false,
+);
+
+/// What Game mode still lets through.
+const PartyEnumSetting<GameModeLetThrough> kGameModeLetThrough =
+    PartyEnumSetting<GameModeLetThrough>(
+      'party_game_mode_let_through',
+      values: GameModeLetThrough.values,
+      defaultValue: GameModeLetThrough.callsDmsMentions,
+    );
+
+/// Turn Game mode on automatically while connected to voice.
+const PartyBoolSetting kGameModeAutoInVoice = PartyBoolSetting(
+  'party_game_mode_auto_in_voice',
+  defaultValue: false,
+);
+
+/// In streamer mode, still show a redacted notification for DMs and
+/// @mentions of the player. On by default: a streamer behind a game would
+/// otherwise miss a friend's DM entirely.
+const PartyBoolSetting kStreamerBreakthrough = PartyBoolSetting(
+  'party_streamer_dm_mention_alerts',
+  defaultValue: true,
+);
+
+/// Why Game mode is on.
+enum GameModeSource {
+  /// The player turned it on.
+  manual,
+
+  /// The player is in voice and asked for Game mode while in voice.
+  inVoice,
+
+  /// A full-screen game has focus (written by the full-screen detector).
+  fullScreen,
+}
+
+/// Automatic sources that other code reports, such as [GameModeSource.
+/// fullScreen]. [GameModeSource.manual] and [GameModeSource.inVoice] are
+/// derived from settings and voice state and are ignored here.
+class GameModeAutoSources extends Notifier<Set<GameModeSource>> {
+  @override
+  Set<GameModeSource> build() => const <GameModeSource>{};
+
+  /// Reports whether [source] currently applies.
+  void setSource(GameModeSource source, {required bool active}) {
+    if (source == GameModeSource.manual || source == GameModeSource.inVoice) {
+      return;
+    }
+    if (state.contains(source) == active) {
+      return;
+    }
+    state = Set<GameModeSource>.unmodifiable(<GameModeSource>{
+      ...state.where((GameModeSource s) => s != source),
+      if (active) source,
+    });
+  }
+}
+
+/// Automatic Game mode sources reported by detectors.
+final NotifierProvider<GameModeAutoSources, Set<GameModeSource>>
+gameModeAutoSourcesProvider =
+    NotifierProvider<GameModeAutoSources, Set<GameModeSource>>(
+      GameModeAutoSources.new,
+      name: 'gameModeAutoSources',
+    );
+
+/// Whether Game mode is active, and why.
+@immutable
+class GameModeState {
+  const GameModeState({
+    this.sources = const <GameModeSource>{},
+    this.pausedSources = const <GameModeSource>{},
+  });
+
+  /// Every source that currently applies, paused or not.
+  final Set<GameModeSource> sources;
+
+  /// Automatic sources the player turned off for now. A paused source counts
+  /// again only after it has stopped applying once (for example after
+  /// leaving voice and joining again).
+  final Set<GameModeSource> pausedSources;
+
+  /// Sources that keep Game mode on.
+  Set<GameModeSource> get effectiveSources => sources.difference(pausedSources);
+
+  bool get active => effectiveSources.isNotEmpty;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GameModeState &&
+      setEquals(other.sources, sources) &&
+      setEquals(other.pausedSources, pausedSources);
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAllUnordered(sources),
+    Object.hashAllUnordered(pausedSources),
+  );
+
+  @override
+  String toString() =>
+      'GameModeState(active: $active, sources: $sources, '
+      'paused: $pausedSources)';
+}
+
+bool _connectedToVoice(VoiceSessionState s) =>
+    s.isConnected && (s.channelId?.isNotEmpty ?? false);
+
+/// Holds [GameModeState]; pauses survive rebuilds until their source stops.
+class GameModeStateNotifier extends Notifier<GameModeState> {
+  Set<GameModeSource> _paused = const <GameModeSource>{};
+
+  @override
+  GameModeState build() {
+    final bool manual = ref.watch(partySettingProvider(kGameModeManual));
+    final bool autoInVoice = ref.watch(
+      partySettingProvider(kGameModeAutoInVoice),
+    );
+    // Watched only while the switch is on, so Game mode never builds the
+    // voice session on its own.
+    final bool inVoice =
+        autoInVoice &&
+        ref.watch(voiceSessionProvider.select(_connectedToVoice));
+    final Set<GameModeSource> sources =
+        Set<GameModeSource>.unmodifiable(<GameModeSource>{
+          if (manual) GameModeSource.manual,
+          if (inVoice) GameModeSource.inVoice,
+          ...ref.watch(gameModeAutoSourcesProvider),
+        });
+    // A pause lasts until its source stops applying once.
+    _paused = Set<GameModeSource>.unmodifiable(_paused.intersection(sources));
+    return GameModeState(sources: sources, pausedSources: _paused);
+  }
+
+  /// Pauses every automatic source that applies now. Manual is turned off
+  /// through its setting instead.
+  void pauseAutomaticSources() {
+    final Set<GameModeSource> toPause = state.sources
+        .where((GameModeSource s) => s != GameModeSource.manual)
+        .toSet();
+    if (toPause.difference(_paused).isEmpty) {
+      return;
+    }
+    _paused = Set<GameModeSource>.unmodifiable(<GameModeSource>{
+      ..._paused,
+      ...toPause,
+    });
+    state = GameModeState(sources: state.sources, pausedSources: _paused);
+  }
+}
+
+/// Whether Game mode is on, and why. Read [GameModeState.active] for the
+/// triage; change it through `gameModeControllerProvider`.
+final NotifierProvider<GameModeStateNotifier, GameModeState>
+gameModeStateProvider = NotifierProvider<GameModeStateNotifier, GameModeState>(
+  GameModeStateNotifier.new,
+  name: 'gameModeState',
+);
