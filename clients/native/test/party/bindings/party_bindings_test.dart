@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
+import 'package:flutter_riverpod/misc.dart'
+    show Override, ProviderBase, ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/badge/app_icon_badge_coordinator.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
@@ -93,6 +94,25 @@ List<Override> _quietSessionBindings() => <Override>[
   premiumStateSyncBindingProvider.overrideWithValue(null),
 ];
 
+/// Why each entry of [bindings] cannot live in the startup list, one line
+/// per bad entry. A startup binding is only read, which adds no listener:
+/// an autoDispose provider would be built and disposed straight away, and a
+/// derived listenable (`.notifier`, `.select`) hides whether its provider
+/// keeps itself alive.
+List<String> _startupBindingProblems(
+  List<ProviderListenable<Object?>> bindings,
+) => <String>[
+  for (final (int i, ProviderListenable<Object?> b) in bindings.indexed)
+    if (b is! ProviderBase<Object?>)
+      'entry $i ($b) is not a provider; register the provider itself'
+    else if (b.isAutoDispose)
+      'entry $i ($b) is autoDispose and would be disposed after the read',
+];
+
+const String _startupRulesHint =
+    'partyStartupBindings takes plain Provider/NotifierProvider entries, '
+    'not autoDispose ones: see lib/party/README.md, "Background bindings".';
+
 late FluxerDatabase _database;
 
 void main() {
@@ -103,6 +123,38 @@ void main() {
   test('both lists ship empty', () {
     expect(partyShellBindings, isEmpty);
     expect(partyStartupBindings, isEmpty);
+  });
+
+  group('startup list rules', () {
+    test('every registered startup binding keeps itself alive', () {
+      expect(
+        _startupBindingProblems(partyStartupBindings),
+        isEmpty,
+        reason: _startupRulesHint,
+      );
+    });
+
+    test('the check rejects autoDispose and derived entries', () {
+      final Provider<int> keptAlive = Provider<int>((Ref ref) => 1);
+      final Provider<int> autoDisposed = Provider.autoDispose<int>(
+        (Ref ref) => 2,
+      );
+      final NotifierProvider<_Ticker, int> ticker =
+          NotifierProvider<_Ticker, int>(_Ticker.new);
+
+      expect(
+        _startupBindingProblems(<ProviderListenable<Object?>>[keptAlive]),
+        isEmpty,
+      );
+      final List<String> problems = _startupBindingProblems(
+        <ProviderListenable<Object?>>[keptAlive, autoDisposed, ticker.notifier],
+      );
+      expect(problems, hasLength(2));
+      expect(problems[0], startsWith('entry 1 '));
+      expect(problems[0], contains('autoDispose'));
+      expect(problems[1], startsWith('entry 2 '));
+      expect(problems[1], contains('not a provider'));
+    });
   });
 
   group('shell bindings', () {
@@ -198,6 +250,49 @@ void main() {
     });
   });
 
+  group('shell bindings errors', () {
+    testWidgets('a probe that throws breaks the shell build', (
+      WidgetTester tester,
+    ) async {
+      // Documents the contract in lib/party/README.md: a binding must catch
+      // its own errors, because the shell does not.
+      final Provider<int> failing = Provider.autoDispose<int>(
+        (Ref ref) => throw StateError('binding bug'),
+      );
+      _registerForTest(partyShellBindings, failing);
+      final GatewayConnection gatewayConnection = GatewayConnection(
+        token: 'test-token',
+        dio: Dio(),
+      );
+      addTearDown(gatewayConnection.dispose);
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          fluxerDatabaseProvider.overrideWithValue(_database),
+          gatewayConnectionProvider.overrideWithValue(gatewayConnection),
+          pushNotificationsCoordinatorProvider.overrideWithValue(false),
+          appIconBadgeCoordinatorProvider.overrideWithValue(null),
+          instanceRuntimeConfigProvider.overrideWithValue(
+            InstanceRuntimeConfig.defaults,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const Directionality(
+            textDirection: TextDirection.ltr,
+            child: ShellRouteListeners(child: SizedBox.shrink()),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNotNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  });
+
   group('startup bindings', () {
     ProviderContainer sessionContainer() {
       final ProviderContainer container = ProviderContainer(
@@ -235,13 +330,58 @@ void main() {
       final ProviderContainer container = sessionContainer();
 
       expect(container.read(firstProbe.exists), isFalse);
-      container
-        ..read(authenticatedSessionBindingsProvider)
-        ..read(authenticatedSessionBindingsProvider);
+      container.read(authenticatedSessionBindingsProvider);
 
       expect(order, <String>['first', 'second']);
       expect(container.read(firstProbe.exists), isTrue);
       expect(container.read(secondProbe.exists), isTrue);
+    });
+
+    test('re-reads the list on a new session without rebuilding a probe', () {
+      final List<String> order = <String>[];
+      final Provider<int> firstProbe = Provider<int>((Ref ref) {
+        order.add('first');
+        return 1;
+      });
+      final Provider<int> secondProbe = Provider<int>((Ref ref) {
+        order.add('second');
+        return 2;
+      });
+      final Provider<int> laterProbe = Provider<int>((Ref ref) {
+        order.add('later');
+        return 3;
+      });
+      _registerForTest(partyStartupBindings, firstProbe);
+      _registerForTest(partyStartupBindings, secondProbe);
+      final ProviderContainer container = sessionContainer()
+        ..read(authenticatedSessionBindingsProvider);
+      // Appears in the list only after the first session started, so it is
+      // built only if the next session start reads the list again.
+      _registerForTest(partyStartupBindings, laterProbe);
+
+      // What AppStartup does on sign-in and on an account switch.
+      container
+        ..invalidate(authenticatedSessionBindingsProvider)
+        ..read(authenticatedSessionBindingsProvider);
+
+      expect(order, <String>['first', 'second', 'later']);
+      expect(container.read(firstProbe.exists), isTrue);
+      expect(container.read(laterProbe.exists), isTrue);
+    });
+
+    test('a probe that throws fails the whole session start', () {
+      // Documents the contract in lib/party/README.md: a binding must catch
+      // its own errors, because nothing between it and sign-in does.
+      final Provider<int> failing = Provider<int>(
+        (Ref ref) => throw StateError('binding bug'),
+      );
+      _registerForTest(partyStartupBindings, failing);
+      final ProviderContainer container = sessionContainer();
+
+      expect(
+        () => container.read(authenticatedSessionBindingsProvider),
+        throwsA(anything),
+      );
     });
   });
 }

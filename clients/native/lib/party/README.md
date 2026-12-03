@@ -108,6 +108,17 @@ others' lines.
   `NotifierProvider` (not `autoDispose`), and reset per-account state
   yourself if it must not survive an account switch.
 
+A binding's build must not throw. Nothing between it and the app catches
+the error: a throwing startup binding fails the whole signed-in startup, and
+a throwing shell binding breaks the shell's build, so a bug in an optional
+listener could lock players out of voice. Wrap the risky work in
+`try { ... } on Object catch (e, st) { ... }`, log it with `talker` (`package:fluxer_app/core/talker.dart`), and
+carry on without the feature.
+
+`test/party/bindings/party_bindings_test.dart` fails if a startup entry is
+`autoDispose` or is not a provider itself (register `myProvider`, not
+`myProvider.notifier` or `myProvider.select(...)`).
+
 Keep the work done on build small; the game needs the CPU more than Party
 does. To test a binding, add your provider to the list for one test with
 `addTearDown` removing it, as in `test/party/bindings/party_bindings_test.dart`.
