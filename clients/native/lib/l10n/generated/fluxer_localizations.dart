@@ -32308,6 +32308,24 @@ abstract class FluxerLocalizations {
   /// **'Joining voice…'**
   String get partyVoiceJoinConnectingLabelNoChannel;
 
+  /// Title of a section of the Gaming settings page (desktop only) about what the app does while its window is minimized or hidden in the system tray, for example behind a game.
+  ///
+  /// In en, this message translates to:
+  /// **'In the background'**
+  String get partyHiddenSaverSectionTitle;
+
+  /// Switch in the 'In the background' section of the Gaming settings page (desktop only). When on, the app uses less of the computer (processor, graphics card, network) while its window is minimized or in the system tray, leaving more for a game. 'Minimized' also covers hidden in the tray. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Save resources while {productName} is minimized'**
+  String partyHiddenSaverSwitchLabel(String productName);
+
+  /// Help text under the 'Save resources while the app is minimized' switch. 'The tray' is the system tray (notification area) of the taskbar. 'Video you are not seeing' means other people's cameras and screen shares received in a call. 'Stream audio' is the sound of a screen share. 'Let the display sleep' means the monitor may turn off by itself as usual. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'When {productName} is in the tray or minimized, stop animations, pause video you are not seeing and let the display sleep. Voice and stream audio keep working. A window left open on another monitor is not affected.'**
+  String partyHiddenSaverSwitchDescription(String productName);
+
   /// Part of the tray icon tooltip and the window title on desktop, shown while the player is connected to a voice channel. Parts are joined with a middle dot, for example 'Party · In voice · Muted'.
   ///
   /// In en, this message translates to:

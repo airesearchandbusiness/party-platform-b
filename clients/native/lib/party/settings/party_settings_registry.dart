@@ -4,6 +4,7 @@
 // How to write a section: lib/party/README.md.
 
 import 'package:fluxer_app/party/audio_devices/audio_devices_settings_entry.dart';
+import 'package:fluxer_app/party/background/hidden_saver_settings_entry.dart';
 import 'package:fluxer_app/party/cues/self_cue_settings.dart';
 import 'package:fluxer_app/party/desktop_toasts/desktop_alerts_settings_section.dart';
 import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_settings.dart';
@@ -31,4 +32,5 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       kDesktopAlertsSettingsEntry,
       kVoiceSpeakingSettingsEntry,
       kDesktopVoiceIndicatorsSettingsEntry,
+      kHiddenSaverSettingsEntry,
     ];

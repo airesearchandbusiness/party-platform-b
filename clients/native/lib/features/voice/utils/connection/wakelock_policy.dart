@@ -8,8 +8,11 @@ bool voiceWakelockShouldBeEnabled({
   required String? watchedTileId,
   required RouteState route,
   required bool showsOverlay,
+  // Party: false while the window is in the tray or minimised with the
+  // saver on, so the display can sleep behind a game.
+  bool windowShown = true,
 }) {
-  if (!voice.isInVoice || !voice.isConnected) {
+  if (!windowShown || !voice.isInVoice || !voice.isConnected) {
     return false;
   }
   if (watchedTileId != null) {

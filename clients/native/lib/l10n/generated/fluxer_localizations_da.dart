@@ -19747,6 +19747,19 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   String get partyVoiceJoinConnectingLabelNoChannel => 'Joining voice…';
 
   @override
+  String get partyHiddenSaverSectionTitle => 'In the background';
+
+  @override
+  String partyHiddenSaverSwitchLabel(String productName) {
+    return 'Save resources while $productName is minimized';
+  }
+
+  @override
+  String partyHiddenSaverSwitchDescription(String productName) {
+    return 'When $productName is in the tray or minimized, stop animations, pause video you are not seeing and let the display sleep. Voice and stream audio keep working. A window left open on another monitor is not affected.';
+  }
+
+  @override
   String get partyVoiceGlanceInVoice => 'In voice';
 
   @override

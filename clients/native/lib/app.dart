@@ -41,6 +41,7 @@ import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/attention/window_attention_scope.dart';
+import 'package:fluxer_app/party/background/hidden_ticker_mode.dart';
 import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_binding.dart';
 import 'package:fluxer_app/party/theme/party_comfort_provider.dart';
 import 'package:fluxer_app/party/theme/party_readability_scope.dart';
@@ -264,8 +265,11 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
                       child: LegacyMaterialScope(
                         child: NativePasteShortcuts(
                           // Party: lets animated content pause while Party is
-                          // not the focused window.
-                          child: WindowAttentionBinding(child: scaled),
+                          // not the focused window, and stops every ticker
+                          // while it is hidden (lib/party/background).
+                          child: WindowAttentionBinding(
+                            child: PartyHiddenTickerMode(child: scaled),
+                          ),
                         ),
                       ),
                     ),
