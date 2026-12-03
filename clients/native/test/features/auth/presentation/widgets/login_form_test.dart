@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
@@ -90,8 +91,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Sign in to Fluxer'), findsOneWidget);
-    expect(find.text('New to Fluxer? '), findsOneWidget);
+    const String productName = InstanceConstants.defaultProductName;
+    expect(find.text('Sign in to $productName'), findsOneWidget);
+    expect(find.text('New to $productName? '), findsOneWidget);
     expect(find.text('Create an account'), findsOneWidget);
     expect(find.text('Welcome back'), findsNothing);
     expect(find.text('Register'), findsNothing);
