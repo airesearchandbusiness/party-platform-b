@@ -120,6 +120,52 @@ void main() {
       expect((allowCredentials.single as Map<String, dynamic>)['id'], 'Y3JlZA');
     });
 
+    test(
+      'SSO completion sends the client binding from SSO start back',
+      () async {
+        final List<Map<String, Object?>> bodies = <Map<String, Object?>>[];
+        final AuthRepository ssoRepository = AuthRepository(
+          FluxerClient(
+            Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
+              ..httpClientAdapter = _SsoCompleteAdapter(bodies),
+          ),
+          db,
+          tokenStorage,
+          readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
+        );
+
+        await ssoRepository.completeSso(
+          code: 'c',
+          state: 'mobile:s',
+          clientBinding: 'bind-1',
+        );
+        await ssoRepository.completeSsoReauth(
+          code: 'c',
+          state: 'mobile:s',
+          clientBinding: 'bind-2',
+        );
+        await ssoRepository.completeSso(
+          code: 'c',
+          state: 'mobile:s',
+          clientBinding: '',
+        );
+
+        expect(bodies, <Map<String, Object?>>[
+          <String, Object?>{
+            'code': 'c',
+            'state': 'mobile:s',
+            'client_binding': 'bind-1',
+          },
+          <String, Object?>{
+            'code': 'c',
+            'state': 'mobile:s',
+            'client_binding': 'bind-2',
+          },
+          <String, Object?>{'code': 'c', 'state': 'mobile:s'},
+        ]);
+      },
+    );
+
     test('login returns an MFA challenge for MFA-required responses', () async {
       final dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
         ..httpClientAdapter = const _JsonResponseAdapter(
@@ -1047,6 +1093,41 @@ class _RawResponseAdapter implements HttpClientAdapter {
       statusMessage: statusMessage,
       headers: <String, List<String>>{
         Headers.contentTypeHeader: <String>['text/html'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _SsoCompleteAdapter implements HttpClientAdapter {
+  _SsoCompleteAdapter(this.bodies);
+
+  final List<Map<String, Object?>> bodies;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    expect(options.uri.path, '/v1/auth/sso/complete');
+    bodies.add(
+      Map<String, Object?>.from(jsonDecode(jsonEncode(options.data)) as Map),
+    );
+    return ResponseBody.fromString(
+      jsonEncode(<String, Object?>{
+        'mfa': true,
+        'ticket': 'mfa-ticket',
+        'allowed_methods': <String>['totp'],
+        'totp': true,
+        'webauthn': false,
+        'backup_codes': false,
+      }),
+      200,
+      headers: <String, List<String>>{
+        Headers.contentTypeHeader: <String>[Headers.jsonContentType],
       },
     );
   }

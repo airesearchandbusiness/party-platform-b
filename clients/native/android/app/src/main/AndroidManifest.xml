@@ -279,14 +279,29 @@
             android:autoRemoveFromRecents="true"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <!-- The server only accepts fluxer://auth/sso/callback as the app SSO redirect
+                 and fluxer://handoff as the browser sign-in return, so these stay on the
+                 fluxer scheme. Another app claiming it cannot finish a browser sign-in
+                 without the poll secret, which only Party holds. Party also sends the SSO
+                 client_binding, but the server does not yet require it for this redirect
+                 (MOBILE_REQUIRES_CLIENT_BINDING), so an intercepted SSO code is still
+                 redeemable until it does. SsoCallbackActivity re-checks the full path. -->
             <intent-filter android:label="fluxer_sso_callback">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:scheme="party"
+                    android:scheme="fluxer"
                     android:host="auth"
                     android:pathPrefix="/sso/callback" />
+            </intent-filter>
+            <intent-filter android:label="fluxer_browser_sign_in_callback">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="fluxer"
+                    android:host="handoff" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

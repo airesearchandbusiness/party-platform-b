@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/auth/data/sso_auth_service.dart';
 import 'package:fluxer_app/features/auth/domain/auth_failure.dart';
 import 'package:fluxer_app/features/auth/domain/login_error.dart';
 import 'package:fluxer_app/features/auth/domain/login_result.dart';
+import 'package:fluxer_app/features/auth/domain/mfa_challenge.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/add_account_instance_guard_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_instance_runtime_config_provider.dart';
@@ -116,6 +117,47 @@ class _PendingApprovalAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+class _BindingSsoAuthRepository extends _FakeAuthRepository {
+  String? startRedirectUri;
+  final List<({String code, String state, String? clientBinding})>
+  completeCalls = <({String code, String state, String? clientBinding})>[];
+
+  @override
+  Future<SsoStartResponse> startSso({String? redirectTo, String? redirectUri}) {
+    startRedirectUri = redirectUri;
+    return Future<SsoStartResponse>.value(
+      const SsoStartResponse(
+        authorizationUrl: 'https://example.com/sso',
+        state: 'mobile:state',
+        redirectUri: 'https://example.com/callback',
+        clientBinding: 'bind-1',
+      ),
+    );
+  }
+
+  @override
+  Future<LoginResult> completeSso({
+    required String code,
+    required String state,
+    String? clientBinding,
+  }) {
+    completeCalls.add((code: code, state: state, clientBinding: clientBinding));
+    return Future<LoginResult>.value(
+      const LoginMfaRequired(
+        MfaChallenge(ticket: 'ticket', totp: true, webauthn: false),
+      ),
+    );
+  }
+}
+
+class _CallbackSsoAuthService extends SsoAuthService {
+  @override
+  Future<Uri> authenticate({required String authorizationUrl}) async =>
+      Uri.parse(
+        '${SsoAuthService.mobileCallbackUri}?code=c-1&state=mobile:state',
+      );
 }
 
 class _CancellingSsoAuthService extends SsoAuthService {
@@ -303,6 +345,31 @@ void main() {
     expect(state.isStartingSso, isFalse);
     expect(state.errorType, LoginError.ssoCancelled);
     expect(container.read(activeInstanceProvider), _originalInstance);
+  });
+
+  test('SSO sign-in returns the client binding with the code', () async {
+    final _BindingSsoAuthRepository repository = _BindingSsoAuthRepository();
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repository),
+        ssoAuthServiceProvider.overrideWithValue(_CallbackSsoAuthService()),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(loginViewModelProvider.notifier).startSsoLogin();
+
+    expect(repository.startRedirectUri, 'fluxer://auth/sso/callback');
+    expect(
+      repository.completeCalls,
+      <({String code, String state, String? clientBinding})>[
+        (code: 'c-1', state: 'mobile:state', clientBinding: 'bind-1'),
+      ],
+    );
+    expect(
+      container.read(loginViewModelProvider).mfaChallenge?.ticket,
+      'ticket',
+    );
   });
 
   test('approval-mode registration is not reported as a failure', () async {
