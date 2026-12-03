@@ -17,6 +17,14 @@ const Duration kOsQuietSampleInterval = Duration(seconds: 5);
 /// reading (an Alt-Tab, a loading screen) changes nothing.
 const int kOsQuietHysteresis = 2;
 
+/// How long Party must stay focused before the settled state clears. A
+/// glance or a click into Party between rounds (to read a message or to
+/// turn Game mode off from its indicator) keeps the game's state, so the
+/// click pauses the still-present full-screen source instead of finding
+/// Game mode already gone. Only a player who stays in Party this long, most
+/// likely because the game has closed, loses it.
+const Duration kOsQuietFocusGrace = Duration(minutes: 1);
+
 /// One raw reading of the system.
 @immutable
 class OsQuietSample {
@@ -96,10 +104,14 @@ class OsQuietState {
 /// Samples the system only while Party is not the focused window: once
 /// when focus leaves, then every [kOsQuietSampleInterval]. A state needs
 /// [kOsQuietHysteresis] readings in a row to start and as many to end. When
-/// Party gets focus again sampling stops and both states clear: the player
-/// is looking at Party, so no game is in front.
+/// Party gets focus sampling stops (Party is then the foreground window, so
+/// readings would say nothing about the game) and the settled state is
+/// kept. It clears only after Party has stayed focused for
+/// [kOsQuietFocusGrace]; when focus leaves sooner, sampling resumes and the
+/// hysteresis decides as before.
 class OsQuietSampler extends Notifier<OsQuietState> {
   Timer? _timer;
+  Timer? _graceTimer;
 
   /// Positive: readings in a row that said yes; negative: that said no.
   int _gameRun = 0;
@@ -108,7 +120,10 @@ class OsQuietSampler extends Notifier<OsQuietState> {
   @override
   OsQuietState build() {
     final OsQuietProbe? probe = ref.watch(osQuietProbeProvider);
-    ref.onDispose(_stop);
+    ref.onDispose(() {
+      _stop();
+      _cancelGrace();
+    });
     if (probe == null) {
       return OsQuietState.none;
     }
@@ -125,13 +140,28 @@ class OsQuietSampler extends Notifier<OsQuietState> {
 
   void _onAttention(WindowAttention attention, OsQuietProbe probe) {
     if (attention != WindowAttention.focused) {
+      _cancelGrace();
       _start(probe);
       return;
     }
     _stop();
-    _gameRun = 0;
-    _quietRun = 0;
-    state = OsQuietState.none;
+    if (_graceTimer != null) {
+      return;
+    }
+    _graceTimer = Timer(kOsQuietFocusGrace, () {
+      _graceTimer = null;
+      if (!ref.mounted) {
+        return;
+      }
+      _gameRun = 0;
+      _quietRun = 0;
+      state = OsQuietState.none;
+    });
+  }
+
+  void _cancelGrace() {
+    _graceTimer?.cancel();
+    _graceTimer = null;
   }
 
   void _start(OsQuietProbe probe) {

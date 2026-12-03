@@ -23511,7 +23511,7 @@
   },
   "partyQuietLabelStreamer": "Streamer mode · alerts hidden",
   "@partyQuietLabelStreamer": {
-    "description": "Short status label beside the mute and deafen buttons while streamer mode is hiding notifications or muting sounds. 'Streamer mode' is the existing feature name. Keep it short."
+    "description": "Short status label beside the mute and deafen buttons while streamer mode is hiding notifications (and possibly muting sounds). 'Streamer mode' is the existing feature name. Keep it short."
   },
   "partyQuietReasonFullScreen": "Turned on because a full-screen game is running",
   "@partyQuietReasonFullScreen": {
@@ -23609,5 +23609,9 @@
   "partyGameModeSummarySwitchDescription": "When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.",
   "@partyGameModeSummarySwitchDescription": {
     "description": "Help text under 'Show what waited for me'."
+  },
+  "partyQuietLabelStreamerSoundsMuted": "Streamer mode · sounds muted",
+  "@partyQuietLabelStreamerSoundsMuted": {
+    "description": "Short status label beside the mute and deafen buttons while streamer mode mutes message sounds but still shows notifications. 'Streamer mode' is the existing feature name. Keep it short."
   }
 }

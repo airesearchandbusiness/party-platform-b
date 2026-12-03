@@ -19981,4 +19981,8 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   @override
   String get partyGameModeSummarySwitchDescription =>
       'When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.';
+
+  @override
+  String get partyQuietLabelStreamerSoundsMuted =>
+      'Streamer mode · sounds muted';
 }

@@ -32098,7 +32098,7 @@ abstract class FluxerLocalizations {
   /// **'{status} · until {time}'**
   String partyQuietLabelDndUntil(String status, String time);
 
-  /// Short status label beside the mute and deafen buttons while streamer mode is hiding notifications or muting sounds. 'Streamer mode' is the existing feature name. Keep it short.
+  /// Short status label beside the mute and deafen buttons while streamer mode is hiding notifications (and possibly muting sounds). 'Streamer mode' is the existing feature name. Keep it short.
   ///
   /// In en, this message translates to:
   /// **'Streamer mode · alerts hidden'**
@@ -32211,6 +32211,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.'**
   String get partyGameModeSummarySwitchDescription;
+
+  /// Short status label beside the mute and deafen buttons while streamer mode mutes message sounds but still shows notifications. 'Streamer mode' is the existing feature name. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamer mode · sounds muted'**
+  String get partyQuietLabelStreamerSoundsMuted;
 }
 
 class _FluxerLocalizationsDelegate

@@ -207,6 +207,22 @@ void main() {
       expect(l.reason, testL10n.partyQuietReasonByYou);
     });
 
+    test('says sounds muted when notifications still show', () {
+      final QuietLabel l = _label(
+        streamer: const StreamerModeState(
+          manualEnabled: true,
+          disableNotifications: false,
+        ),
+      )!;
+      expect(l.kind, QuietKind.streamer);
+      expect(l.label, 'Streamer mode · sounds muted');
+      // Both held: the notifications are what the label names.
+      expect(
+        _label(streamer: _streamerByHand)!.label,
+        'Streamer mode · alerts hidden',
+      );
+    });
+
     test('turned on because streaming software runs', () {
       final QuietLabel l = _label(streamer: _streamerAuto)!;
       expect(l.reasonKind, QuietReason.streamingApp);

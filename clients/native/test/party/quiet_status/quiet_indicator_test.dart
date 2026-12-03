@@ -338,4 +338,85 @@ void main() {
       hasLength(QuietKind.values.length),
     );
   });
+
+  final Finder badge = find.byKey(
+    const ValueKey<String>('quietIndicatorBadge'),
+  );
+
+  IconData? badgeIcon(WidgetTester tester) =>
+      tester.widget<PhosphorIcon>(badge).icon;
+
+  testWidgets('automatic and by-hand Game mode differ without hover at the '
+      'default width', (WidgetTester tester) async {
+    final ProviderContainer c = await _pump(tester, desktop: true);
+    c
+        .read(gameModeAutoSourcesProvider.notifier)
+        .setSource(GameModeSource.fullScreen, active: true);
+    await tester.pump();
+    // No room for the text label at the default sidebar width...
+    expect(labelText, findsNothing);
+    // ...so the monitor badge says a full-screen game turned it on.
+    expect(_glyph(kGameModeIndicatorIcon), findsOneWidget);
+    expect(badgeIcon(tester), kQuietFullScreenBadgeIcon);
+
+    // Turned on by hand: the plain glyph, no badge.
+    c
+        .read(gameModeAutoSourcesProvider.notifier)
+        .setSource(GameModeSource.fullScreen, active: false);
+    c.read(gameModeControllerProvider).turnOn();
+    await tester.pump();
+    expect(_glyph(kGameModeIndicatorIcon), findsOneWidget);
+    expect(badge, findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('paused Game mode carries a pause badge', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await _pump(tester, desktop: true);
+    c
+        .read(gameModeAutoSourcesProvider.notifier)
+        .setSource(GameModeSource.fullScreen, active: true);
+    c.read(gameModeControllerProvider).turnOffForNow();
+    await tester.pump();
+    expect(_glyph(kGameModePausedIndicatorIcon), findsOneWidget);
+    expect(badgeIcon(tester), kQuietPausedBadgeIcon);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  test('badges: paused differs from on by more than fill style', () {
+    QuietLabel label(QuietKind kind, QuietReason reason) =>
+        QuietLabel(kind: kind, label: '', reasonKind: reason, reason: '');
+    final IconData? paused = quietIndicatorBadge(
+      label(QuietKind.gameModePaused, QuietReason.paused),
+    );
+    expect(paused, kQuietPausedBadgeIcon);
+    for (final QuietReason reason in <QuietReason>[
+      QuietReason.byYou,
+      QuietReason.fullScreen,
+      QuietReason.inVoice,
+    ]) {
+      expect(
+        quietIndicatorBadge(label(QuietKind.gameMode, reason)),
+        isNot(paused),
+        reason: reason.name,
+      );
+    }
+    expect(
+      quietIndicatorBadge(label(QuietKind.gameMode, QuietReason.inVoice)),
+      kQuietInVoiceBadgeIcon,
+    );
+    expect(
+      quietIndicatorBadge(label(QuietKind.streamer, QuietReason.streamingApp)),
+      kQuietFullScreenBadgeIcon,
+    );
+    expect(
+      quietIndicatorBadge(label(QuietKind.streamer, QuietReason.byYou)),
+      isNull,
+    );
+    expect(
+      quietIndicatorBadge(label(QuietKind.dnd, QuietReason.byYou)),
+      isNull,
+    );
+  });
 }

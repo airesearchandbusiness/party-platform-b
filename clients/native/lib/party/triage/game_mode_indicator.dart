@@ -30,10 +30,26 @@ import 'package:fluxer_dart/export.dart';
 /// page, so the two read as one feature.
 const IconData kGameModeIndicatorIcon = PhosphorIconsFill.gameController;
 
-/// The paused Game mode glyph: the same controller, outlined, so "paused"
-/// differs from "on" by shape as well as colour.
+/// The paused Game mode glyph: the same controller, outlined. It always
+/// carries the [kQuietPausedBadgeIcon] badge as well, because at glyph size
+/// in peripheral vision outlined and filled read as the same shape.
 const IconData kGameModePausedIndicatorIcon =
     PhosphorIconsRegular.gameController;
+
+/// The badge on a paused Game mode: a pause sign over the controller.
+const IconData kQuietPausedBadgeIcon = PhosphorIconsFill.pause;
+
+/// The badge on a state a full-screen app turned on (a game for Game mode,
+/// streaming software for streamer mode): a monitor, so "automatic" shows
+/// without hovering for the tooltip.
+const IconData kQuietFullScreenBadgeIcon = PhosphorIconsFill.monitor;
+
+/// The badge on Game mode turned on by being in voice.
+const IconData kQuietInVoiceBadgeIcon = PhosphorIconsFill.headphones;
+
+/// The badge's size: about half the glyph, enough to read its shape at a
+/// glance while leaving the glyph recognisable.
+const double kQuietBadgeSize = 11;
 
 /// The Do Not Disturb glyph.
 const IconData kDndIndicatorIcon = PhosphorIconsFill.moon;
@@ -62,6 +78,22 @@ IconData quietIndicatorIcon(QuietKind kind) => switch (kind) {
   QuietKind.dnd => kDndIndicatorIcon,
   QuietKind.streamer => kStreamerIndicatorIcon,
 };
+
+/// The small badge over the glyph for [label], or null when the player
+/// turned the state on (no badge, so "by you" is the plain glyph). The
+/// badge tells automatic and paused states apart from the plain one by
+/// shape, at the default sidebar width where the text label does not fit.
+IconData? quietIndicatorBadge(QuietLabel label) {
+  if (label.kind == QuietKind.gameModePaused) {
+    return kQuietPausedBadgeIcon;
+  }
+  return switch (label.reasonKind) {
+    QuietReason.fullScreen ||
+    QuietReason.streamingApp => kQuietFullScreenBadgeIcon,
+    QuietReason.inVoice => kQuietInVoiceBadgeIcon,
+    QuietReason.byYou || QuietReason.paused => null,
+  };
+}
 
 /// The surface the user panel buttons sit on.
 Color gameModeIndicatorSurface(FluxerColorTheme colors) =>
@@ -280,11 +312,15 @@ class PartyGameModeIndicator extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               UserPanelControlButton(
-                icon: PhosphorIcon(
-                  quietIndicatorIcon(quiet.kind),
+                icon: _QuietGlyph(
+                  icon: quietIndicatorIcon(quiet.kind),
+                  badge: quietIndicatorBadge(quiet),
                   color: holds
                       ? gameModeGlyphColor(colors)
                       : quietIdleGlyphColor(colors),
+                  badgeBackground: holds
+                      ? gameModeIndicatorFills(colors).$1
+                      : quietIndicatorIdleFills(colors).$1,
                 ),
                 isActive: holds,
                 tooltip: tooltip,
@@ -322,6 +358,56 @@ class PartyGameModeIndicator extends ConsumerWidget {
           ),
         ),
         SizedBox(width: context.layout.s1),
+      ],
+    );
+  }
+}
+
+/// The state glyph, with its badge (if any) at the bottom end corner on a
+/// disc of the button's fill so it stays separate from the glyph.
+class _QuietGlyph extends StatelessWidget {
+  const _QuietGlyph({
+    required this.icon,
+    required this.badge,
+    required this.color,
+    required this.badgeBackground,
+  });
+
+  final IconData icon;
+  final IconData? badge;
+  final Color color;
+  final Color badgeBackground;
+
+  @override
+  Widget build(BuildContext context) {
+    final IconData? badgeIcon = badge;
+    final Widget glyph = PhosphorIcon(icon, color: color);
+    if (badgeIcon == null) {
+      return glyph;
+    }
+    return Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        glyph,
+        PositionedDirectional(
+          end: -kQuietBadgeSize / 3,
+          bottom: -kQuietBadgeSize / 3,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: badgeBackground,
+              shape: BoxShape.circle,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(1),
+              child: PhosphorIcon(
+                badgeIcon,
+                key: const ValueKey<String>('quietIndicatorBadge'),
+                size: kQuietBadgeSize,
+                color: color,
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

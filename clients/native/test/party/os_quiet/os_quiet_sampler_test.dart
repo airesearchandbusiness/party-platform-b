@@ -99,7 +99,53 @@ void main() {
     });
   });
 
-  test('stops and clears when Party gets focus', () {
+  test('focus stops sampling but keeps the state for a grace period', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness();
+      h.probe.game();
+      h.attention(WindowAttention.visibleUnfocused);
+      async.elapse(kOsQuietSampleInterval);
+      expect(h.state.fullScreenGame, isTrue);
+
+      // A click into Party between rounds keeps the game's state.
+      h.attention(WindowAttention.focused);
+      expect(h.state.fullScreenGame, isTrue);
+      final int calls = h.probe.calls;
+      async.elapse(kOsQuietFocusGrace - const Duration(seconds: 1));
+      expect(h.probe.calls, calls);
+      expect(h.state.fullScreenGame, isTrue);
+
+      // Back in the game before the grace ends: still on, and one reading
+      // in the game keeps it on.
+      h.attention(WindowAttention.visibleUnfocused);
+      async.elapse(Duration.zero);
+      expect(h.state.fullScreenGame, isTrue);
+      async.elapse(kOsQuietFocusGrace * 2);
+      expect(h.state.fullScreenGame, isTrue);
+      h.container.dispose();
+    });
+  });
+
+  test('two readings without the game end it after a brief focus', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness();
+      h.probe.game();
+      h.attention(WindowAttention.visibleUnfocused);
+      async.elapse(kOsQuietSampleInterval);
+      h.attention(WindowAttention.focused);
+      async.elapse(const Duration(seconds: 3));
+
+      h.probe.normal();
+      h.attention(WindowAttention.visibleUnfocused);
+      async.elapse(Duration.zero);
+      expect(h.state.fullScreenGame, isTrue);
+      async.elapse(kOsQuietSampleInterval);
+      expect(h.state.fullScreenGame, isFalse);
+      h.container.dispose();
+    });
+  });
+
+  test('clears after Party stays focused for the grace period', () {
     fakeAsync((FakeAsync async) {
       final _Harness h = _Harness();
       h.probe.game();
@@ -108,9 +154,9 @@ void main() {
       expect(h.state.fullScreenGame, isTrue);
 
       h.attention(WindowAttention.focused);
-      expect(h.state, OsQuietState.none);
       final int calls = h.probe.calls;
-      async.elapse(const Duration(minutes: 1));
+      async.elapse(kOsQuietFocusGrace);
+      expect(h.state, OsQuietState.none);
       expect(h.probe.calls, calls);
 
       // Leaving again starts from scratch: two readings again.

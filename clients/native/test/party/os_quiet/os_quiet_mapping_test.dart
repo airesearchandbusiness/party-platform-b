@@ -60,6 +60,8 @@ void main() {
           monitor: monitor,
           windowClass: 'UnrealWindow',
           ownProcess: false,
+          captioned: false,
+          maximised: false,
         ),
         isTrue,
       );
@@ -70,6 +72,8 @@ void main() {
           monitor: monitor,
           windowClass: 'SDL_app',
           ownProcess: false,
+          captioned: false,
+          maximised: false,
         ),
         isTrue,
       );
@@ -82,6 +86,8 @@ void main() {
           monitor: monitor,
           windowClass: 'Chrome_WidgetWin_1',
           ownProcess: false,
+          captioned: false,
+          maximised: false,
         ),
         isFalse,
       );
@@ -92,6 +98,8 @@ void main() {
             monitor: monitor,
             windowClass: shell,
             ownProcess: false,
+            captioned: false,
+            maximised: false,
           ),
           isFalse,
           reason: shell,
@@ -103,8 +111,80 @@ void main() {
           monitor: monitor,
           windowClass: 'FLUTTER_RUNNER_WIN32_WINDOW',
           ownProcess: true,
+          captioned: false,
+          maximised: false,
         ),
         isFalse,
+      );
+    });
+
+    test('a maximised window on a monitor without a taskbar does not', () {
+      // GetWindowRect of a maximised window overhangs by the resize border.
+      const ScreenRect overhang = ScreenRect(1912, -8, 3848, 1088);
+      expect(
+        isForegroundFullScreen(
+          window: overhang,
+          monitor: monitor,
+          windowClass: 'Chrome_WidgetWin_1',
+          ownProcess: false,
+          captioned: true,
+          maximised: true,
+        ),
+        isFalse,
+      );
+      // Even without a title bar (a frameless app), a maximised window that
+      // spills over its monitor is not full screen.
+      expect(
+        isForegroundFullScreen(
+          window: overhang,
+          monitor: monitor,
+          windowClass: 'Chrome_WidgetWin_1',
+          ownProcess: false,
+          captioned: false,
+          maximised: true,
+        ),
+        isFalse,
+      );
+      // A captioned window sized over the monitor by hand is not either.
+      expect(
+        isForegroundFullScreen(
+          window: monitor,
+          monitor: monitor,
+          windowClass: 'Notepad',
+          ownProcess: false,
+          captioned: true,
+          maximised: false,
+        ),
+        isFalse,
+      );
+    });
+
+    test('a maximised window on a monitor with a taskbar does not', () {
+      // The work area stops above the taskbar, so the window falls short.
+      expect(
+        isForegroundFullScreen(
+          window: const ScreenRect(1912, -8, 3848, 1048),
+          monitor: monitor,
+          windowClass: 'Chrome_WidgetWin_1',
+          ownProcess: false,
+          captioned: true,
+          maximised: true,
+        ),
+        isFalse,
+      );
+    });
+
+    test('a borderless game that maximises itself still counts', () {
+      expect(
+        isForegroundFullScreen(
+          window: monitor,
+          monitor: monitor,
+          windowClass: 'UnityWndClass',
+          ownProcess: false,
+          captioned: false,
+          maximised: true,
+        ),
+        isTrue,
       );
     });
   });

@@ -39,22 +39,40 @@ const Set<String> kShellWindowClasses = <String>{
 };
 
 /// Whether a foreground window counts as a full-screen app: it covers its
-/// whole monitor, is not part of the shell and is not this app's own
-/// window. Pure, so it is tested on every platform.
+/// whole monitor, has no title bar, is not a maximised window spilling over
+/// its monitor, is not part of the shell and is not this app's own window.
+/// Pure, so it is tested on every platform.
+///
+/// A maximised ordinary window (a browser, an IDE) on a monitor without a
+/// taskbar also covers the monitor: Windows reports its rectangle a few
+/// pixels larger on every side (the invisible resize border). [captioned]
+/// (the `WS_CAPTION` style) and [maximised] (`IsZoomed`) rule it out. A
+/// borderless game has no title bar, and when it maximises itself its
+/// rectangle equals the monitor's exactly, so it still counts.
 bool isForegroundFullScreen({
   required ScreenRect window,
   required ScreenRect monitor,
   required String windowClass,
   required bool ownProcess,
+  required bool captioned,
+  required bool maximised,
 }) {
   if (ownProcess || kShellWindowClasses.contains(windowClass)) {
     return false;
   }
-  return window.left <= monitor.left &&
+  final bool covers =
+      window.left <= monitor.left &&
       window.top <= monitor.top &&
       window.right >= monitor.right &&
       window.bottom >= monitor.bottom;
+  if (!covers || captioned) {
+    return false;
+  }
+  return !maximised || window == monitor;
 }
+
+/// `WS_CAPTION` from winuser.h: a title bar (border plus caption).
+const int kWsCaption = 0x00C00000;
 
 final class _Rect extends Struct {
   @Int32()
@@ -85,6 +103,9 @@ final class _MonitorInfo extends Struct {
 
 /// `MONITOR_DEFAULTTONULL`: no monitor for a window that is on none.
 const int _kMonitorDefaultToNull = 0;
+
+/// `GWL_STYLE`: the index of a window's style for `GetWindowLongPtrW`.
+const int _kGwlStyle = -16;
 const int _kClassNameCapacity = 64;
 
 final class _ForegroundApi {
@@ -96,6 +117,8 @@ final class _ForegroundApi {
     required this.getClassName,
     required this.getWindowThreadProcessId,
     required this.getCurrentProcessId,
+    required this.getWindowLongPtr,
+    required this.isZoomed,
   });
 
   factory _ForegroundApi.load() {
@@ -135,6 +158,16 @@ final class _ForegroundApi {
           .lookupFunction<Uint32 Function(), int Function()>(
             'GetCurrentProcessId',
           ),
+      // Party ships 64-bit only, where this export exists.
+      getWindowLongPtr: user32
+          .lookupFunction<
+            IntPtr Function(IntPtr, Int32),
+            int Function(int, int)
+          >('GetWindowLongPtrW'),
+      isZoomed: user32
+          .lookupFunction<Int32 Function(IntPtr), int Function(int)>(
+            'IsZoomed',
+          ),
     );
   }
 
@@ -145,6 +178,8 @@ final class _ForegroundApi {
   final int Function(int, Pointer<Utf16>, int) getClassName;
   final int Function(int, Pointer<Uint32>) getWindowThreadProcessId;
   final int Function() getCurrentProcessId;
+  final int Function(int, int) getWindowLongPtr;
+  final int Function(int) isZoomed;
 }
 
 _ForegroundApi? _api;
@@ -172,8 +207,9 @@ _ForegroundApi? _loadApi() {
 ScreenRect _toScreenRect(_Rect r) =>
     ScreenRect(r.left, r.top, r.right, r.bottom);
 
-/// Whether the window in front covers its whole monitor and is another
-/// app's (see [isForegroundFullScreen]). Borderless games count; so does a
+/// Whether the window in front covers its whole monitor without a title bar
+/// and is another app's (see [isForegroundFullScreen]). Borderless games
+/// count; maximised ordinary windows do not; a
 /// video played full screen, which is a known false positive.
 ///
 /// False on every platform other than Windows (the libraries are then never
@@ -216,6 +252,9 @@ bool windowsForegroundIsFullScreen() {
       monitor: _toScreenRect(info.ref.rcMonitor),
       windowClass: classLength > 0 ? className.toDartString() : '',
       ownProcess: pid.value == api.getCurrentProcessId(),
+      captioned:
+          (api.getWindowLongPtr(hwnd, _kGwlStyle) & kWsCaption) == kWsCaption,
+      maximised: api.isZoomed(hwnd) != 0,
     );
   } on Object catch (error) {
     debugPrint('Party: foreground window check failed: $error');

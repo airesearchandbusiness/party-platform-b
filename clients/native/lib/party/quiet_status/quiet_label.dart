@@ -185,7 +185,10 @@ QuietLabel? quietLabel({
         : QuietReason.byYou;
     return QuietLabel(
       kind: QuietKind.streamer,
-      label: l10n.partyQuietLabelStreamer,
+      // Say what is actually held: notifications, or only their sounds.
+      label: streamer.shouldDisableNotifications
+          ? l10n.partyQuietLabelStreamer
+          : l10n.partyQuietLabelStreamerSoundsMuted,
       reasonKind: reason,
       reason: quietReasonText(l10n, reason),
     );
