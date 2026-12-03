@@ -16,13 +16,21 @@ The initial image is `ghcr.io/fluxerapp/fluxer:2026.1128.174943`, pinned through
 
 ## Firewall
 
-`party-firewall.service` runs `deploy/party-firewall.sh` at boot. The script manages two `ACCEPT` rules tagged `party-platform` (TCP 8443/7881 and UDP 7882) and touches nothing else. Where the `INPUT` chain has a rule that drops or rejects everything, or everything of one protocol, Party's rules are placed in front of it. Rules that block particular sources, ports or connection states stay ahead of Party's.
+`party-firewall.service` runs `deploy/party-firewall.sh` at boot. The script manages two `ACCEPT` rules tagged `party-platform` (TCP 8443/7881 and UDP 7882) and touches nothing else. It reads only the `INPUT` chain:
+
+- A rule that drops or rejects everything, or everything of one protocol, gets Party's rules in front of it, and so do `LOG` rules right before it. So does a drop limited to an interface, unless a blocklist or an unrecognised rule follows it; then the drop is reported as unrecognised. Under policy `DROP`, Party's rules go in front of a final `LOG` rule and an unconditional `RETURN`.
+- Rules that drop particular sources (`-s`, or an ipset `--match-set <set> src` as crowdsec and fail2ban use), hand them to another chain, or drop packets in state `INVALID`, stay ahead of Party's.
+- Any other rule that may drop Party's traffic stays ahead, and the script reports it: a jump to another chain (`ufw`, for example), a drop aimed at ports or connection states, or a match it does not know. A plain run still installs the rules.
 
 ```sh
-sudo bash /opt/party-platform/deploy/party-firewall.sh --check   # exit 1: a rule is missing or can never match
+sudo bash /opt/party-platform/deploy/party-firewall.sh --check   # see below
 sudo bash /opt/party-platform/deploy/party-firewall.sh           # add or reposition the rules
 sudo bash /opt/party-platform/deploy/party-firewall.sh --remove  # delete only Party's rules
 ```
+
+`--check` exits 0 when both rules are in place, 1 when a rule is missing, sits behind a rule that drops its traffic, or sits ahead of a blocklist rule or of a rule it cannot judge (a plain run moves it behind such rules), and 2 when it cannot tell because of a rule it reports. A plain run that ends in that case also exits 2, so the unit shows as failed: read the reported rules and make sure they let TCP 8443/7881 and UDP 7882 through. Any other status is an iptables error, printed above it. The script waits for the xtables lock as long as it takes. The only real test is from outside the host: a connection from the host itself goes over loopback and skips the public interface's rules.
+
+netfilter-persistent restores its saved ruleset, without Party's rules, whenever it starts or restarts; the unit follows it and runs again. After any other `iptables-restore` run `sudo systemctl restart party-firewall`, then `--check`. On a host set up with an earlier unit file, install the new one, then run `sudo systemctl daemon-reload` and `sudo systemctl reenable party-firewall` once.
 
 Run `--check` once on the pilot host. Until this version the script looked for the UDP drop rule by protocol name in `iptables -L -n`; current iptables prints the protocol number there, so the UDP 7882 rule could be appended behind the drop rule, where it never matches and media is left with the TCP 7881 fallback. A plain run moves the rule into place.
 
