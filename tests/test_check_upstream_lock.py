@@ -263,6 +263,46 @@ class UpstreamLockTest(unittest.TestCase):
                 self.git('clean', '-q', '-fd')
                 self.assertEqual(self.problems(), [])
 
+    def test_rename_in_the_work_tree_column_is_reported_by_its_new_path(self):
+        readme = self.root / 'platform' / 'README.md'
+        readme.rename(self.root / 'platform' / 'MOVED.md')
+        self.git('add', '-N', 'platform/MOVED.md')
+        status = lock_check.git(self.root, 'status', '--porcelain', '--', 'platform', strip=False)
+        self.assertEqual(status[:2], ' R', status)
+        problems = self.problems()
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn('uncommitted changes to platform/MOVED.md;', problems[0])
+
+    def check_out_submodule(self, path):
+        """Make path a real checkout whose HEAD is pinned by the gitlink and the lock."""
+        checkout = self.root / path
+        run_git(checkout, 'init', '-q')
+        (checkout / 'core.txt').write_text('core\n')
+        run_git(checkout, 'add', 'core.txt')
+        run_git(checkout, 'commit', '-q', '-m', 'pinned')
+        head = run_git(checkout, 'rev-parse', 'HEAD')
+        self.git('update-index', '--cacheinfo', f'160000,{head},{path}')
+        self.lock['native_fluxer_core']['commit'] = head
+        self.write_lock()
+        self.assertEqual(self.problems(), [])
+        return checkout
+
+    def test_files_inside_a_pinned_submodule_are_ignored(self):
+        checkout = self.check_out_submodule('clients/native/fluxer')
+        (checkout / 'core.txt').write_text('edited inside the submodule\n')
+        (checkout / 'untracked.txt').write_text('x\n')
+        self.assertEqual(self.problems(), [])
+        self.assertEqual(self.exit_code(), 0)
+
+    def test_submodule_at_an_uncommitted_commit_is_reported(self):
+        checkout = self.check_out_submodule('clients/native/fluxer')
+        (checkout / 'core.txt').write_text('a newer commit\n')
+        run_git(checkout, 'commit', '-q', '-am', 'not pinned')
+        problems = self.problems()
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn('uncommitted changes to clients/native/fluxer;', problems[0])
+        self.assertEqual(self.exit_code(), 1)
+
     def test_malformed_lock_entries_are_reported(self):
         self.lock['native_dart_sdk'] = None
         self.write_lock()

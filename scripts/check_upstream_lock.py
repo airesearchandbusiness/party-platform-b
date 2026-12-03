@@ -74,8 +74,10 @@ def uncommitted(root: Path) -> list[str]:
     for record in records:
         if len(record) > 3:
             changed.append(record[3:])
-            if record[0] in 'RC':
-                next(records, None)  # the original path of a rename or copy
+            if 'R' in record[:2] or 'C' in record[:2]:
+                # The original path of a rename or copy, in the index (X) or
+                # the work tree (Y, e.g. after `git add -N`).
+                next(records, None)
     return changed
 
 
