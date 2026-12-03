@@ -15,54 +15,151 @@ import android_login_smoke as smoke
 USER, PASSWORD = 'qa-account', 'correct horse battery'
 
 
+# The login screen as uiautomator dumps it from the client's LoginForm on Android,
+# modelled on the semantics tree of the real widget (Flutter 3.50, see
+# clients/native/lib/features/auth/presentation/widgets/login_form.dart and
+# FluxerInput's Semantics(label: name, textField: true) wrapper) mapped through
+# Flutter's AccessibilityBridge: text fields carry their value as text, other
+# nodes their label as content-desc, and only tappable nodes are clickable.
+KEYBOARD_TOP = 1400
+LOGIN_SCREEN = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<hierarchy rotation="0">
+  <node index="0" text="" class="android.widget.FrameLayout" package="{pkg}" content-desc="" clickable="false" focused="false" password="false" bounds="[0,0][1080,2400]">
+    <node index="0" text="" class="android.view.View" package="{pkg}" content-desc="Sign in to Party" clickable="false" focused="false" password="false" bounds="[100,300][980,380]" />
+    <node index="1" text="" class="android.widget.EditText" package="{pkg}" content-desc="" clickable="false" focused="false" password="false" bounds="[100,500][980,640]">
+      <node index="0" text="{user}" class="android.widget.EditText" package="{pkg}" content-desc="" clickable="true" focused="{user_focused}" password="false" bounds="[100,540][980,640]" />
+    </node>
+    <node index="2" text="" class="android.widget.EditText" package="{pkg}" content-desc="" clickable="false" focused="false" password="false" bounds="[100,700][980,840]">
+      <node index="0" text="{password}" class="android.widget.EditText" package="{pkg}" content-desc="" clickable="true" focused="{password_focused}" password="true" bounds="[100,740][900,840]" />
+      <node index="1" text="" class="android.widget.Button" package="{pkg}" content-desc="Show password" clickable="true" focused="false" password="false" bounds="[900,740][980,840]" />
+    </node>
+    <node index="3" text="" class="android.view.View" package="{pkg}" content-desc="Forgot your password?" clickable="true" focused="false" password="false" bounds="[100,860][500,900]" />
+    <node index="4" text="" class="android.widget.Button" package="{pkg}" content-desc="Log in" clickable="{can_submit}" focused="false" password="false" bounds="[100,1500][980,1600]" />
+    <node index="5" text="" class="android.view.View" package="{pkg}" content-desc="OR" clickable="false" focused="false" password="false" bounds="[500,1650][580,1690]" />
+    <node index="6" text="" class="android.widget.Button" package="{pkg}" content-desc="Log in with a passkey" clickable="true" focused="false" password="false" bounds="[100,1700][980,1800]" />
+  </node>
+</hierarchy>"""
+
+
+class Picture:
+    def __init__(self, device):
+        self.device = device
+
+    def save(self, path):
+        self.device.screenshots.append(Path(path).name)
+        Path(path).write_bytes(b'png')
+
+
 class FakeSelector:
-    def __init__(self, exists=False, count=0, on_click=None):
-        self.exists, self.count = exists, count
-        self.on_click = on_click or (lambda: None)
-        self.typed = []
+    def __init__(self, exists=False, on_set_text=None):
+        self.exists = exists
+        self.on_set_text = on_set_text
 
     def click(self):
-        self.on_click()
-
-    def __getitem__(self, index):
-        field = FakeSelector()
-        self.typed.append(field)
-        return field
+        pass
 
     def set_text(self, text):
-        self.text = text
+        if self.on_set_text is None:
+            raise AssertionError('set_text on a selector that matches nothing')
+        self.on_set_text(text)
 
 
 class FakeDevice:
-    """Enough of uiautomator2 to drive the flow: a login form, then one final screen."""
+    """Enough of uiautomator2 and the app to drive the flow: the login form, then one final screen.
 
-    def __init__(self, after_login):
+    Like Flutter, it accepts text only into the focused field, shows the
+    keyboard over the lower screen while a field has focus, and only "Log in"
+    submits the form.
+    """
+
+    def __init__(self, after_login, accepts=(USER, PASSWORD), focus_moves=True):
         self.after_login = after_login
+        self.accepts = accepts
+        self.focus_moves = focus_moves
+        self.values = {'username': '', 'password': ''}
+        self.focused = None
+        self.keyboard = False
         self.submitted = False
-        self.fields = FakeSelector(count=2)
+        self.left_app = False
+        self.clicked = []
         self.screenshots = []
 
     def __call__(self, **query):
-        if query.get('className') == 'android.widget.EditText':
-            return self.fields
-        if query.get('text') == 'Sign in' and not self.submitted:
-            return FakeSelector(exists=True, on_click=lambda: setattr(self, 'submitted', True))
+        if query == {'focused': True, 'className': 'android.widget.EditText'}:
+            return FakeSelector(exists=bool(self.focused), on_set_text=self._type)
         return FakeSelector()
+
+    def _type(self, text):
+        if self.focused:
+            self.values[self.focused] = text
 
     def app_start(self, package, use_monkey=False):
         self.started = package
 
+    def shell(self, cmd):
+        return mock.Mock(output=f'  mInputShown={str(self.keyboard).lower()}\n')
+
     def press(self, key):
-        pass
+        if key != 'back':
+            return
+        if self.keyboard:
+            self.keyboard = False
+        else:
+            self.left_app = True
+
+    def click(self, x, y):
+        if self.keyboard and y >= KEYBOARD_TOP:
+            self.clicked.append('keyboard')
+            return
+        if 100 <= x <= 980 and 540 <= y <= 640:
+            self.clicked.append('username')
+            self.focused, self.keyboard = 'username', True
+        elif 100 <= x <= 900 and 740 <= y <= 840:
+            self.clicked.append('password')
+            if self.focus_moves:
+                self.focused = 'password'
+            self.keyboard = True
+        elif 100 <= x <= 980 and 1500 <= y <= 1600:
+            self.clicked.append('Log in')
+            if self.can_submit:
+                self.submitted = (self.values['username'], self.values['password']) == self.accepts
+        else:
+            self.clicked.append((x, y))
+
+    @property
+    def can_submit(self):
+        return bool(self.values['username'] and self.values['password'])
 
     def dump_hierarchy(self):
-        if not self.submitted:
-            return '<node text="Sign in"/>'
-        return self.after_login
+        if self.left_app:
+            return '<hierarchy rotation="0"><node package="com.android.launcher" text="" /></hierarchy>'
+        if self.submitted:
+            return self.after_login
+        return LOGIN_SCREEN.format(
+            pkg=smoke.PACKAGE,
+            user=self.values['username'],
+            password='\u2022' * len(self.values['password']),
+            user_focused=str(self.focused == 'username').lower(),
+            password_focused=str(self.focused == 'password').lower(),
+            can_submit=str(self.can_submit).lower(),
+        )
 
-    def screenshot(self, path):
-        self.screenshots.append(Path(path).name)
-        Path(path).write_bytes(b'png')
+    def screenshot(self, path=None):
+        picture = Picture(self)
+        if path is None:
+            return picture
+        picture.save(path)
+
+
+class FakeClock:
+    def __init__(self):
+        self.now = 1000.0
+
+    def time(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
 
 
 class HelperTest(unittest.TestCase):
@@ -105,17 +202,17 @@ class FlowTest(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.out = Path(folder.name)
-        for target in ('time.sleep', 'subprocess.run'):
-            patcher = mock.patch(f'android_login_smoke.{target}')
+        for target, value in (('time', FakeClock()), ('subprocess.run', mock.DEFAULT)):
+            patcher = mock.patch(f'android_login_smoke.{target}', value)
             patcher.start()
             self.addCleanup(patcher.stop)
         smoke.subprocess.run.return_value = mock.Mock(stdout='I/flutter: ready\nI/flutter: password=x\n')
 
-    def run_flow(self, after_login, expect_failure, seconds=0):
-        device = FakeDevice(after_login)
+    def run_flow(self, after_login, expect_failure, device=None):
+        device = device or FakeDevice(after_login)
         flow = smoke.Smoke(device, USER, PASSWORD, out=self.out)
-        flow.wait_for_chat = lambda _seconds=100, original=flow.wait_for_chat: original(seconds)
-        with contextlib.redirect_stdout(io.StringIO()):
+        self.stdout = io.StringIO()
+        with contextlib.redirect_stdout(self.stdout):
             try:
                 flow.run(expect_failure)
             finally:
@@ -123,12 +220,38 @@ class FlowTest(unittest.TestCase):
         return device, flow
 
     def test_successful_login_types_credentials_and_passes(self):
-        device, flow = self.run_flow('<node text="Party Playtest"/>', expect_failure=False, seconds=5)
-        self.assertEqual([field.text for field in device.fields.typed], [USER, PASSWORD])
+        device, flow = self.run_flow('<node text="Party Playtest"/>', expect_failure=False)
+        self.assertEqual(device.values, {'username': USER, 'password': PASSWORD})
+        self.assertEqual(device.clicked, ['username', 'password', 'Log in'])
+        self.assertFalse(device.left_app)
         self.assertEqual(flow.result, {'authenticated_ui': True})
         self.assertEqual(device.screenshots, ['before-login.png', 'after-login.png'])
         self.assertEqual(json.loads((self.out / 'result.json').read_text()), flow.result)
         self.assertEqual((self.out / 'app-log.txt').read_text(), 'I/flutter: ready')
+        self.assertIn('Submitted QA credentials', self.stdout.getvalue())
+
+    def test_password_never_reaches_another_field(self):
+        # If tapping the password field does not move focus, typing would land in
+        # the visible username field. The run must stop before that.
+        device = FakeDevice('<node text="Party Playtest"/>', focus_moves=False)
+        with self.assertRaisesRegex(smoke.SmokeFailure, 'password field did not take focus'):
+            self.run_flow(None, expect_failure=False, device=device)
+        self.assertEqual(device.values, {'username': USER, 'password': ''})
+        self.assertNotIn('Log in', device.clicked)
+
+    def test_rejected_login_is_not_reported_as_submitted(self):
+        device = FakeDevice('<node text="Party Playtest"/>', accepts=(USER, 'another password'))
+        with self.assertRaisesRegex(smoke.SmokeFailure, 'Login form still shown after pressing "Log in"'):
+            self.run_flow(None, expect_failure=False, device=device)
+        self.assertNotIn('Submitted', self.stdout.getvalue())
+        self.assertTrue((self.out / 'after-submit.xml').is_file())
+
+    def test_login_screen_without_the_form_is_reported(self):
+        device = FakeDevice('<node text="Party Playtest"/>')
+        device.left_app = True
+        with self.assertRaisesRegex(smoke.SmokeFailure, 'Login form not found'):
+            self.run_flow(None, expect_failure=False, device=device)
+        self.assertEqual(device.clicked, [])
 
     def test_unexpected_login_failure_is_reported(self):
         with self.assertRaisesRegex(smoke.SmokeFailure, 'did not reach authenticated chat UI'):
@@ -145,11 +268,11 @@ class FlowTest(unittest.TestCase):
 
     def test_working_build_does_not_count_as_the_gateway_failure(self):
         with self.assertRaisesRegex(smoke.SmokeFailure, 'Expected the original gateway failure'):
-            self.run_flow('<node text="Party Playtest"/>', expect_failure=True, seconds=5)
+            self.run_flow('<node text="Party Playtest"/>', expect_failure=True)
 
     def test_screenshot_is_withheld_when_the_account_is_on_screen(self):
         screen = f'<node text="Party Playtest"/><node text="{USER}"/>'
-        device, flow = self.run_flow(screen, expect_failure=False, seconds=5)
+        device, flow = self.run_flow(screen, expect_failure=False)
         self.assertEqual(device.screenshots, ['before-login.png'])
         self.assertEqual(flow.result['screenshots_withheld'], ['after-login'])
         saved = (self.out / 'after-login.xml').read_text()

@@ -3,6 +3,13 @@
 Credentials come only from CI secrets. Everything written to android-smoke/ is
 uploaded as a workflow artifact, so never store unfiltered logcat, UI XML or a
 screenshot that shows the account.
+
+The login screen is the native client's LoginForm. Flutter exposes it to
+Android accessibility as a heading, two text fields that each sit inside a
+labelled wrapper EditText (FluxerInput's Semantics(textField: true)), the
+obscured password field, and a "Log in" button whose label is its
+content-desc. The script reads that structure from the UI dump rather than
+relying on positions or on the field labels, which change with the instance.
 """
 from __future__ import annotations
 
@@ -12,10 +19,16 @@ import re
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PACKAGE = 'io.github.amirx01.party'
 OUT = Path('android-smoke')
+EDIT_TEXT = 'android.widget.EditText'
+LOG_IN = 'Log in'  # clients/native/lib/l10n/fluxer_en.arb "logIn"
+OBSCURING = '\u2022'  # Flutter's default obscuringCharacter
+BOUNDS = re.compile(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]')
+KEYBOARD_SHOWN = re.compile(r'mInputShown=true|mIsInputViewShown=true')
 LONG_VALUE = re.compile(r'[A-Za-z0-9_+/=-]{70,}')
 SENSITIVE_LINE = re.compile(r'token|password|authorization|cookie|secret', re.IGNORECASE)
 GATEWAY_FAILURE_TEXTS = ('Connection lost', 'Check your internet connection', "Can't connect to")
@@ -42,6 +55,56 @@ def app_log_lines(raw: str) -> list[str]:
         line for line in raw.splitlines()
         if ('flutter' in line.lower() or PACKAGE in line) and not SENSITIVE_LINE.search(line)
     ]
+
+
+def parse_dump(xml: str) -> ET.Element | None:
+    try:
+        return ET.fromstring(xml)
+    except ET.ParseError:
+        return None
+
+
+def center(node: ET.Element) -> tuple[int, int]:
+    match = BOUNDS.fullmatch(node.get('bounds', ''))
+    if not match:
+        raise SmokeFailure(f'UI node without bounds: {node.get("class")}')
+    left, top, right, bottom = map(int, match.groups())
+    return (left + right) // 2, (top + bottom) // 2
+
+
+def utf16_length(text: str) -> int:
+    # Flutter obscures one character per UTF-16 code unit.
+    return len(text.encode('utf-16-le')) // 2
+
+
+class LoginForm:
+    """The login form's nodes in one UI dump; find() gives None when it is not on screen."""
+
+    def __init__(self, username: ET.Element, password: ET.Element, submit: ET.Element):
+        self.username, self.password, self.submit = username, password, submit
+
+    @classmethod
+    def find(cls, xml: str) -> LoginForm | None:
+        root = parse_dump(xml)
+        if root is None:
+            return None
+        nodes = [node for node in root.iter('node') if node.get('package') == PACKAGE]
+        # Each real field sits inside a labelled wrapper EditText; the real one
+        # has no EditText inside it.
+        fields = [
+            node for node in nodes
+            if node.get('class') == EDIT_TEXT
+            and not any(inner.get('class') == EDIT_TEXT for inner in node.iter('node') if inner is not node)
+        ]
+        passwords = [node for node in fields if node.get('password') == 'true']
+        if len(passwords) != 1:
+            return None
+        plain = [node for node in fields[:fields.index(passwords[0])] if node.get('password') != 'true']
+        # Exact match only: "Sign in to Party" and "Log in with a passkey" are on the same screen.
+        submits = [node for node in nodes if LOG_IN in (node.get('content-desc'), node.get('text'))]
+        if not plain or len(submits) != 1:
+            return None
+        return cls(plain[-1], passwords[0], submits[0])
 
 
 def is_logged_in(xml: str) -> bool:
@@ -74,39 +137,81 @@ class Smoke:
             return
         self.d.screenshot(str(self.out / f'{name}.png'))
 
-    def click_label(self, label: str) -> bool:
-        d = self.d
-        for selector in (d(text=label), d(description=label), d(descriptionContains=label)):
-            if selector.exists:
-                selector.click()
-                return True
-        return False
-
     def dismiss_permissions(self) -> None:
         for label in ('Allow', 'While using the app', 'Only this time'):
             button = self.d(packageName='com.android.permissioncontroller', text=label)
             if button.exists:
                 button.click()
 
+    def wait_for_form(self, seconds: float, ready=lambda form: True) -> LoginForm | None:
+        deadline = time.time() + seconds
+        while True:
+            form = LoginForm.find(self.d.dump_hierarchy())
+            if form is not None and ready(form):
+                return form
+            if time.time() >= deadline:
+                return None
+            time.sleep(1)
+
+    def type_into(self, role: str, value: str, typed) -> None:
+        """Tap the field, then type into the focused field: Flutter takes text only there."""
+        form = self.wait_for_form(10)
+        if form is None:
+            raise SmokeFailure(f'Login form went away before the {role} was typed')
+        self.d.click(*center(getattr(form, role)))
+        if self.wait_for_form(5, lambda form: getattr(form, role).get('focused') == 'true') is None:
+            raise SmokeFailure(f'The {role} field did not take focus')
+        self.d(focused=True, className=EDIT_TEXT).set_text(value)
+        if self.wait_for_form(10, typed) is None:
+            # Stop here: the value may be in the wrong field, in clear text.
+            raise SmokeFailure(f'The {role} did not land in the {role} field')
+
+    def username_typed(self, form: LoginForm) -> bool:
+        return form.username.get('text') == self.username and not form.password.get('text')
+
+    def password_typed(self, form: LoginForm) -> bool:
+        shown = form.password.get('text', '')
+        return (
+            form.username.get('text') == self.username
+            and len(shown) == utf16_length(self.password)
+            and set(shown) == {OBSCURING}
+        )
+
+    def hide_keyboard(self) -> None:
+        # The keyboard can cover "Log in". Back with no keyboard up would leave
+        # the login screen instead, so look first.
+        if KEYBOARD_SHOWN.search(self.d.shell(['dumpsys', 'input_method']).output):
+            self.d.press('back')
+            time.sleep(1)
+
+    def form_gone(self, seconds: float) -> bool:
+        deadline = time.time() + seconds
+        while LoginForm.find(self.d.dump_hierarchy()) is not None:
+            if time.time() >= deadline:
+                return False
+            time.sleep(1)
+        return True
+
     def login(self) -> None:
-        d = self.d
-        d.app_start(PACKAGE, use_monkey=True)
+        self.d.app_start(PACKAGE, use_monkey=True)
         deadline = time.time() + 100
-        while time.time() < deadline:
+        while time.time() < deadline and LoginForm.find(self.d.dump_hierarchy()) is None:
             self.dismiss_permissions()
-            if d(className='android.widget.EditText').count >= 2:
-                break
-            self.click_label('Sign in with username')
             time.sleep(2)
         self.capture('before-login')
-        fields = d(className='android.widget.EditText')
-        if fields.count < 2:
-            raise SmokeFailure('Login fields not found; inspect sanitized UI evidence')
-        fields[0].set_text(self.username)
-        fields[1].set_text(self.password)
-        d.press('back')
-        if not self.click_label('Sign in'):
-            raise SmokeFailure('Sign-in button not found')
+        if self.wait_for_form(0) is None:
+            raise SmokeFailure('Login form not found; inspect sanitized UI evidence')
+        self.type_into('username', self.username, self.username_typed)
+        self.type_into('password', self.password, self.password_typed)
+        self.hide_keyboard()
+        # "Log in" is clickable only once both fields hold text.
+        form = self.wait_for_form(10, lambda form: form.submit.get('clickable') == 'true')
+        if form is None:
+            raise SmokeFailure(f'"{LOG_IN}" button not found or not enabled')
+        self.d.click(*center(form.submit))
+        if not self.form_gone(30):
+            self.capture('after-submit')
+            raise SmokeFailure(f'Login form still shown after pressing "{LOG_IN}"; inspect sanitized UI evidence')
         print('Submitted QA credentials through Android app UI.', flush=True)
 
     def wait_for_chat(self, seconds: int = 100) -> bool:
@@ -115,8 +220,6 @@ class Smoke:
             self.dismiss_permissions()
             if is_logged_in(self.d.dump_hierarchy()):
                 return True
-            if self.click_label('Tap to continue') or self.click_label('Tap anywhere to continue'):
-                time.sleep(2)
             time.sleep(2)
         return False
 
