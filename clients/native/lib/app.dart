@@ -41,6 +41,7 @@ import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/attention/window_attention_scope.dart';
+import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_binding.dart';
 import 'package:fluxer_app/party/theme/party_comfort_provider.dart';
 import 'package:fluxer_app/party/theme/party_readability_scope.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -144,7 +145,9 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
       instanceRuntimeConfigProvider.select((config) => config.productName),
     );
     if (isFluxerDesktopOs) {
-      setDesktopMainWindowTitle(productName);
+      setDesktopMainWindowTitle(
+        ref.read(desktopVoiceWindowTitleProvider).current ?? productName,
+      );
     }
 
     return FluxerAppZoomScope(

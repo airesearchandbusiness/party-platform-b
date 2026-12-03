@@ -16,12 +16,13 @@ Menu buildDesktopTrayMenu({
   required String visibilityLabel,
   required VoidCallback onToggleWindow,
   required DesktopTrayActions actions,
+  bool gameModeOn = false,
 }) {
   final _MenuBuilder builder = _MenuBuilder();
   builder
+    ..voiceSection(state, actions, gameModeOn: gameModeOn)
     ..item(builder.root, visibilityLabel, onToggleWindow)
     ..accountSection(state, actions)
-    ..voiceSection(state, actions)
     ..appSection(state, actions);
   return Menu(items: builder.root);
 }
@@ -95,30 +96,48 @@ class _MenuBuilder {
     item(accountsMenu, l10n.accountManageTitle, actions.openAccountSwitcher);
   }
 
-  void voiceSection(DesktopTrayMenuState state, DesktopTrayActions actions) {
-    if (!state.inVoice) {
+  // Party: the voice block comes first, with constant labels and a check
+  // for the current state (also before joining, where mute and deafen
+  // apply to the next call), then a checked Game mode item.
+  void voiceSection(
+    DesktopTrayMenuState state,
+    DesktopTrayActions actions, {
+    required bool gameModeOn,
+  }) {
+    if (!state.signedIn) {
       return;
     }
     final FluxerLocalizations l10n = state.l10n;
     final String? channelLabel = state.voiceChannelLabel;
+    item(
+      root,
+      l10n.desktopTrayMuteMic,
+      actions.toggleMute,
+      checked: state.selfMute,
+    );
+    item(
+      root,
+      l10n.desktopTrayDeafen,
+      actions.toggleDeafen,
+      checked: state.selfDeaf,
+    );
+    if (state.inVoice) {
+      item(
+        root,
+        channelLabel == null
+            ? l10n.desktopTrayDisconnectVoice
+            : l10n.desktopTrayDisconnectFrom(channelLabel),
+        actions.disconnectVoice,
+      );
+    }
     separator(root);
     item(
       root,
-      state.selfMute ? l10n.desktopTrayUnmuteMic : l10n.desktopTrayMuteMic,
-      actions.toggleMute,
+      l10n.partyVoiceGlanceGameMode,
+      actions.toggleGameMode,
+      checked: gameModeOn,
     );
-    item(
-      root,
-      state.selfDeaf ? l10n.desktopTrayUndeafen : l10n.desktopTrayDeafen,
-      actions.toggleDeafen,
-    );
-    item(
-      root,
-      channelLabel == null
-          ? l10n.desktopTrayDisconnectVoice
-          : l10n.desktopTrayDisconnectFrom(channelLabel),
-      actions.disconnectVoice,
-    );
+    separator(root);
   }
 
   void appSection(DesktopTrayMenuState state, DesktopTrayActions actions) {

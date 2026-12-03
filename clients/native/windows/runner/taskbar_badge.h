@@ -23,6 +23,8 @@ class TaskbarBadge {
 
  private:
   void SetCount(int count, const std::wstring& description, bool dark);
+  void HandleSetVoiceOverlay(const flutter::EncodableMap& args);
+  void SetVoiceOverlay(int kind, const std::wstring& description);
   void Apply();
 
   HWND window_;
@@ -30,6 +32,9 @@ class TaskbarBadge {
   int count_ = 0;
   bool dark_ = false;
   std::wstring description_;
+  // Party: 0 none, 1 muted, 2 deafened, 3 reconnecting, 4 disconnected.
+  int voice_kind_ = 0;
+  std::wstring voice_description_;
   Microsoft::WRL::ComPtr<ITaskbarList3> taskbar_;
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;
 };

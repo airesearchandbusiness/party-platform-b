@@ -23732,6 +23732,66 @@
   "@partyVoiceJoinConnectingLabelNoChannel": {
     "description": "Same as 'Joining #channel…', used when the channel's name is not known (for example a direct call)."
   },
+  "partyVoiceGlanceInVoice": "In voice",
+  "@partyVoiceGlanceInVoice": {
+    "description": "Part of the tray icon tooltip and the window title on desktop, shown while the player is connected to a voice channel. Parts are joined with a middle dot, for example 'Party · In voice · Muted'."
+  },
+  "partyVoiceGlanceInVoiceChannel": "In voice: {channelName}",
+  "@partyVoiceGlanceInVoiceChannel": {
+    "description": "Part of the tray icon tooltip on desktop, shown while the player is connected to a voice channel whose name may be shown. Example: 'In voice: General'.",
+    "placeholders": {
+      "channelName": {
+        "type": "String",
+        "example": "General"
+      }
+    }
+  },
+  "partyVoiceGlanceMuted": "Muted",
+  "@partyVoiceGlanceMuted": {
+    "description": "Voice state shown in the tray icon tooltip, the window title and as the alternative text of the taskbar button's overlay icon on desktop: the player's microphone is muted."
+  },
+  "partyVoiceGlanceDeafened": "Deafened",
+  "@partyVoiceGlanceDeafened": {
+    "description": "Voice state shown in the tray icon tooltip, the window title and as the alternative text of the taskbar button's overlay icon on desktop: the player has turned off all voice audio (and their microphone)."
+  },
+  "partyVoiceGlanceReconnecting": "Reconnecting to voice",
+  "@partyVoiceGlanceReconnecting": {
+    "description": "Voice state shown in the tray icon tooltip, the window title and as the alternative text of the taskbar button's overlay icon on desktop: the voice connection dropped and the app is restoring it."
+  },
+  "partyVoiceGlanceGameMode": "Game mode",
+  "@partyVoiceGlanceGameMode": {
+    "description": "Part of the tray icon tooltip and the window title on desktop, and the label of a checkable item in the tray icon menu. Game mode is the app's quiet mode for playing a game: only calls, direct messages and mentions alert the player."
+  },
+  "partyVoiceGlanceWindowTitle": "{productName} ({state})",
+  "@partyVoiceGlanceWindowTitle": {
+    "description": "Title of the app's main window on desktop while there is a voice or Game mode state to show. It appears on the taskbar and in window pickers. Example: 'Party (Muted · Game mode)'.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      },
+      "state": {
+        "type": "String",
+        "example": "Muted · Game mode"
+      }
+    }
+  },
+  "partyVoiceGlanceSectionTitle": "Taskbar and tray",
+  "@partyVoiceGlanceSectionTitle": {
+    "description": "Heading of a section on the Gaming settings page (desktop only) about what the app shows on the Windows taskbar and in the system tray."
+  },
+  "partyVoiceGlanceSwitchLabel": "Show voice state on the taskbar and tray",
+  "@partyVoiceGlanceSwitchLabel": {
+    "description": "Label of a switch on the Gaming settings page (desktop only). When on, being in voice, muted, deafened, reconnecting or disconnected is shown on the taskbar button, the tray icon, its tooltip and the window title."
+  },
+  "partyVoiceGlanceSwitchDescription": "Marks the taskbar button and tray icon when you are muted, deafened, reconnecting or disconnected, and adds your voice state and Game mode to the window title. Turn off if you show your taskbar or this window's title on stream.",
+  "@partyVoiceGlanceSwitchDescription": {
+    "description": "Explanation under the 'Show voice state on the taskbar and tray' switch on the Gaming settings page."
+  },
+  "partyVoiceGlanceDisconnected": "Disconnected from voice",
+  "@partyVoiceGlanceDisconnected": {
+    "description": "Voice state shown in the tray icon tooltip, the window title and as the alternative text of the taskbar button's overlay icon on desktop: the voice call dropped and could not be restored, so the player is no longer in voice. Shown until they rejoin or dismiss the error."
+  },
   "partySpeakingRingsSectionTitle": "Who is talking",
   "@partySpeakingRingsSectionTitle": {
     "description": "Heading of the section of the Gaming settings page about showing which people in the voice channel are talking."
