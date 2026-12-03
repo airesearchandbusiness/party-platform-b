@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/os_quiet/os_quiet_binding.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings_page.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
@@ -57,8 +59,36 @@ void main() {
       kGameModeManual,
       kGameModeLetThrough,
       kGameModeAutoInVoice,
+      kGameModeAutoFullScreen,
       kStreamerBreakthrough,
     ]);
+  });
+
+  testWidgets('the full-screen row shows on Windows only', (
+    WidgetTester tester,
+  ) async {
+    useExampleGamingSections(
+      entries: const <PartySettingsEntry>[kGameModeSettingsEntry],
+    );
+    await _pumpPage(tester);
+    expect(find.text(testL10n.partyGameModeAutoFullScreenLabel), findsNothing);
+
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final ProviderContainer c = await _pumpPage(tester);
+    expect(
+      find.text(testL10n.partyGameModeAutoFullScreenLabel),
+      findsOneWidget,
+    );
+    expect(
+      find.text(testL10n.partyGameModeAutoFullScreenDescription),
+      findsOneWidget,
+    );
+    expect(_value(c, kGameModeAutoFullScreen), isTrue);
+    await tester.tap(find.text(testL10n.partyGameModeAutoFullScreenLabel));
+    await tester.pumpAndSettle();
+    expect(_value(c, kGameModeAutoFullScreen), isFalse);
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('shows the four rows and changes their settings', (

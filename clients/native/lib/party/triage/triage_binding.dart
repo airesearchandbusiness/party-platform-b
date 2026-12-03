@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/os_quiet/os_quiet_binding.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/triage/conversation_alert_window.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
@@ -48,6 +49,7 @@ TriageContext readTriageContext(Ref ref) {
     streamerDisablesNotifications: streamer.shouldDisableNotifications,
     streamerDisablesSounds: streamer.shouldDisableSounds,
     streamerBreakthrough: ref.read(partySettingProvider(kStreamerBreakthrough)),
+    osQuiet: readPartyOsQuietForTriage(ref),
   );
 }
 

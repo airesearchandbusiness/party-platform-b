@@ -32308,6 +32308,156 @@ abstract class FluxerLocalizations {
   /// **'Joining voice…'**
   String get partyVoiceJoinConnectingLabelNoChannel;
 
+  /// Switch in the Game mode settings, Windows only. When on, Game mode turns itself on while a game (or another app) fills the whole screen and has focus, and off again when it closes or loses focus.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on when a full-screen game is running'**
+  String get partyGameModeAutoFullScreenLabel;
+
+  /// Help text under 'Turn on when a full-screen game is running'. 'Quiet hours' is the Windows focus or do-not-disturb feature; 'presentation mode' is the Windows setting used while presenting. While either is on, ordinary message sounds are muted.
+  ///
+  /// In en, this message translates to:
+  /// **'Also follows Windows quiet hours and presentation mode.'**
+  String get partyGameModeAutoFullScreenDescription;
+
+  /// Short status label beside the mute and deafen buttons when Game mode was turned on automatically (by a full-screen game or by joining voice), not by the user. 'Game mode' is the feature name used elsewhere. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode · automatic'**
+  String get partyQuietLabelGameModeAutomatic;
+
+  /// Short status label beside the mute and deafen buttons when the user turned Game mode off while a full-screen game is still running. It turns on again by itself with the next full-screen game. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode · paused until the game closes'**
+  String get partyQuietLabelGameModePaused;
+
+  /// Short status label for the Do Not Disturb status when it ends at a set time. status is the translated name of the Do Not Disturb status; time is when it ends, for example '22:30' or '10:30 PM', with a date in front if it is not today.
+  ///
+  /// In en, this message translates to:
+  /// **'{status} · until {time}'**
+  String partyQuietLabelDndUntil(String status, String time);
+
+  /// Short status label beside the mute and deafen buttons while streamer mode is hiding notifications (and possibly muting sounds). 'Streamer mode' is the existing feature name. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamer mode · alerts hidden'**
+  String get partyQuietLabelStreamer;
+
+  /// Explains, in the tooltip of the Game mode status, why Game mode is on: a full-screen game has focus.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned on because a full-screen game is running'**
+  String get partyQuietReasonFullScreen;
+
+  /// Explains, in the tooltip of the Game mode status, why Game mode is on: the user is in a voice channel and asked for Game mode while in voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned on because you\'re in voice'**
+  String get partyQuietReasonInVoice;
+
+  /// Explains, in the tooltip of a quiet status (Game mode, Do Not Disturb or streamer mode), that the user turned it on themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned on by you'**
+  String get partyQuietReasonByYou;
+
+  /// Explains, in the tooltip of the streamer mode status, that streamer mode turned on by itself because streaming software was detected. OBS and XSplit are product names; do not translate them.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamer mode turned on because OBS or XSplit is running'**
+  String get partyQuietReasonStreamerAuto;
+
+  /// Tooltip text for the paused Game mode status: the user turned Game mode off while a full-screen game was running, and it will turn on by itself again the next time a game goes full screen.
+  ///
+  /// In en, this message translates to:
+  /// **'You turned it off. It turns on again with the next full-screen game.'**
+  String get partyQuietReasonPaused;
+
+  /// Last line of the tooltip of the paused Game mode status, saying what a click does.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to turn Game mode back on.'**
+  String get partyQuietActionResume;
+
+  /// Last line of the tooltip of the Do Not Disturb status beside the mute and deafen buttons; a click opens the status menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to change your status.'**
+  String get partyQuietActionDnd;
+
+  /// Last line of the tooltip of the streamer mode status beside the mute and deafen buttons; a click opens the streamer mode settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to open streamer mode settings.'**
+  String get partyQuietActionStreamer;
+
+  /// Spoken once by the screen reader when Game mode turns on by itself. reason is one of the sentences explaining why, for example 'Turned on because a full-screen game is running'.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode on. {reason}'**
+  String partyQuietAnnounceGameModeOn(String reason);
+
+  /// One-line in-app notice shown when the user comes back to the app after Game mode turned off, listing what waited. items is a list such as '2 DMs · 1 mention · 14 other messages'.
+  ///
+  /// In en, this message translates to:
+  /// **'While in Game mode: {items}'**
+  String partyGameModeSummaryMessage(String items);
+
+  /// Part of the 'While in Game mode' list: how many direct messages (DMs) arrived without alerting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 DM} other{{count} DMs}}'**
+  String partyGameModeSummaryDms(int count);
+
+  /// Part of the 'While in Game mode' list: how many messages mentioning the user arrived without alerting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mention} other{{count} mentions}}'**
+  String partyGameModeSummaryMentions(int count);
+
+  /// Part of the 'While in Game mode' list: how many other messages arrived without alerting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other message} other{{count} other messages}}'**
+  String partyGameModeSummaryOthers(int count);
+
+  /// Separator between the parts of the 'While in Game mode' list, including the spaces around it.
+  ///
+  /// In en, this message translates to:
+  /// **' · '**
+  String get partyGameModeSummarySeparator;
+
+  /// Button on the 'While in Game mode' notice; opens the inbox on its Mentions tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Show mentions'**
+  String get partyGameModeSummaryShowMentions;
+
+  /// Title of a settings section about what happens when Game mode turns off.
+  ///
+  /// In en, this message translates to:
+  /// **'After Game mode'**
+  String get partyGameModeSummaryTitle;
+
+  /// Switch in the 'After Game mode' settings. When on, a one-line notice says how many DMs, mentions and other messages arrived without alerting during Game mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Show what waited for me'**
+  String get partyGameModeSummarySwitchLabel;
+
+  /// Help text under 'Show what waited for me'.
+  ///
+  /// In en, this message translates to:
+  /// **'When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.'**
+  String get partyGameModeSummarySwitchDescription;
+
+  /// Short status label beside the mute and deafen buttons while streamer mode mutes message sounds but still shows notifications. 'Streamer mode' is the existing feature name. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamer mode · sounds muted'**
+  String get partyQuietLabelStreamerSoundsMuted;
+
   /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label (one or two words): the microphone is open and others hear the player whenever they speak (voice activity mode).
   ///
   /// In en, this message translates to:
