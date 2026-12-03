@@ -23865,6 +23865,128 @@
   "@partyQuietLabelStreamerSoundsMuted": {
     "description": "Short status label beside the mute and deafen buttons while streamer mode mutes message sounds but still shows notifications. 'Streamer mode' is the existing feature name. Keep it short."
   },
+  "partyVoiceSelfStatusLive": "Live",
+  "@partyVoiceSelfStatusLive": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label (one or two words): the microphone is open and others hear the player whenever they speak (voice activity mode)."
+  },
+  "partyVoiceSelfStatusTalking": "Talking",
+  "@partyVoiceSelfStatusTalking": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label (one or two words): the microphone is sending the player's voice right now."
+  },
+  "partyVoiceSelfStatusPushToTalk": "Push to talk",
+  "@partyVoiceSelfStatusPushToTalk": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: push-to-talk mode, key not held, so nobody hears the player until they hold the key."
+  },
+  "partyVoiceSelfStatusMuted": "Muted",
+  "@partyVoiceSelfStatusMuted": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: the player muted their own microphone."
+  },
+  "partyVoiceSelfStatusDeafened": "Deafened",
+  "@partyVoiceSelfStatusDeafened": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: the player deafened themselves (they hear nobody and their microphone is off)."
+  },
+  "partyVoiceSelfStatusServerMuted": "Muted by server",
+  "@partyVoiceSelfStatusServerMuted": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: a moderator or the server muted the player; they cannot unmute themselves."
+  },
+  "partyVoiceSelfStatusReconnecting": "Reconnecting",
+  "@partyVoiceSelfStatusReconnecting": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label (one word if possible): the call dropped and is being restored, so nobody hears the player meanwhile."
+  },
+  "partyVoiceSelfStatusConnecting": "Not live yet",
+  "@partyVoiceSelfStatusConnecting": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: the call is still being joined, so nobody hears the player yet."
+  },
+  "partyVoiceSelfStatusNoPttKey": "No push-to-talk key",
+  "@partyVoiceSelfStatusNoPttKey": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: push-to-talk is on but no key is bound, so the microphone stays closed."
+  },
+  "partyVoiceSelfStatusMicBlocked": "Mic not working",
+  "@partyVoiceSelfStatusMicBlocked": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: the microphone could not be opened (device error, permission denied, or the system gave it to another app)."
+  },
+  "partyVoiceSelfStatusLiveDetail": "Your mic is on. Others hear you when you speak.",
+  "@partyVoiceSelfStatusLiveDetail": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Live' state."
+  },
+  "partyVoiceSelfStatusTalkingDetail": "Others hear you now.",
+  "@partyVoiceSelfStatusTalkingDetail": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Talking' state."
+  },
+  "partyVoiceSelfStatusPushToTalkDetail": "Hold {key} to talk.",
+  "@partyVoiceSelfStatusPushToTalkDetail": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Push to talk' state. The placeholder is the bound key or mouse button as shown in the keybind settings, for example 'Ctrl+T' or 'Mouse 4'.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "partyVoiceSelfStatusPushToTalkDetailNoKeyName": "Hold your push-to-talk key to talk.",
+  "@partyVoiceSelfStatusPushToTalkDetailNoKeyName": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Push to talk' state when the key has no printable name."
+  },
+  "partyVoiceSelfStatusNoPttKeyDetail": "Nobody hears you until you bind a push-to-talk key in Keybinds settings.",
+  "@partyVoiceSelfStatusNoPttKeyDetail": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'No push-to-talk key' state. 'Keybinds' is the name of the settings page for keyboard shortcuts."
+  },
+  "partyVoiceSelfStatusMicBlockedDetail": "Your mic could not be opened, so nobody hears you. Check the input device and the microphone permission.",
+  "@partyVoiceSelfStatusMicBlockedDetail": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Mic not working' state."
+  },
+  "partyVoiceSelfStatusServerMutedDetail": "A moderator muted you. You cannot unmute yourself.",
+  "@partyVoiceSelfStatusServerMutedDetail": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Muted by server' state."
+  },
+  "partyVoiceSelfStatusDeafenedDetail": "You hear nobody, and nobody hears you.",
+  "@partyVoiceSelfStatusDeafenedDetail": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Deafened' state."
+  },
+  "partyVoiceSelfStatusServerDeafenedDetail": "A moderator deafened you.",
+  "@partyVoiceSelfStatusServerDeafenedDetail": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line added when a moderator or the server deafened the player."
+  },
+  "partyVoiceSelfStatusMutedDetail": "Nobody hears you.",
+  "@partyVoiceSelfStatusMutedDetail": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Muted' state."
+  },
+  "partyVoiceSelfStatusPushToMuteDetail": "Push to mute is held.",
+  "@partyVoiceSelfStatusPushToMuteDetail": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Muted' state while the player holds the push-to-mute key."
+  },
+  "partyVoiceSelfStatusReconnectingDetail": "The call dropped. Nobody hears you until it is back.",
+  "@partyVoiceSelfStatusReconnectingDetail": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Reconnecting' state."
+  },
+  "partyVoiceSelfStatusConnectingDetail": "Joining the call. Nobody hears you yet.",
+  "@partyVoiceSelfStatusConnectingDetail": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Not live yet' state."
+  },
+  "partyVoiceSelfStatusAlsoMuted": "You are also muted.",
+  "@partyVoiceSelfStatusAlsoMuted": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Extra tooltip line when a more urgent state (for example reconnecting) is shown but the player is muted too."
+  },
+  "partyVoiceSelfStatusAlsoDeafened": "You are also deafened.",
+  "@partyVoiceSelfStatusAlsoDeafened": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Extra tooltip line when a more urgent state is shown but the player is deafened too."
+  },
+  "partyVoiceSelfStatusAlsoServerMuted": "A moderator has also muted you.",
+  "@partyVoiceSelfStatusAlsoServerMuted": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Extra tooltip line when a more urgent state is shown but a moderator muted the player too."
+  },
+  "partyVoiceSelfStatusPending": "Waiting for the server to confirm",
+  "@partyVoiceSelfStatusPending": {
+    "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Extra tooltip line while a mute or unmute the player just made has not been confirmed yet."
+  },
+  "partyVoiceSelfStatusSemantics": "Your microphone: {status}",
+  "@partyVoiceSelfStatusSemantics": {
+    "description": "Screen reader label of the microphone status chip in a voice call, read when it changes. The placeholder is one of the short status labels, for example 'Muted' or 'Push to talk'.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "partyCallToastBody": "Voice call on {productName}",
   "@partyCallToastBody": {
     "description": "Second line of the Windows notification for an incoming voice call, under the caller's name. The placeholder is the app's name.",

@@ -19959,6 +19959,104 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
       'Streamer mode · sounds muted';
 
   @override
+  String get partyVoiceSelfStatusLive => 'Live';
+
+  @override
+  String get partyVoiceSelfStatusTalking => 'Talking';
+
+  @override
+  String get partyVoiceSelfStatusPushToTalk => 'Push to talk';
+
+  @override
+  String get partyVoiceSelfStatusMuted => 'Muted';
+
+  @override
+  String get partyVoiceSelfStatusDeafened => 'Deafened';
+
+  @override
+  String get partyVoiceSelfStatusServerMuted => 'Muted by server';
+
+  @override
+  String get partyVoiceSelfStatusReconnecting => 'Reconnecting';
+
+  @override
+  String get partyVoiceSelfStatusConnecting => 'Not live yet';
+
+  @override
+  String get partyVoiceSelfStatusNoPttKey => 'No push-to-talk key';
+
+  @override
+  String get partyVoiceSelfStatusMicBlocked => 'Mic not working';
+
+  @override
+  String get partyVoiceSelfStatusLiveDetail =>
+      'Your mic is on. Others hear you when you speak.';
+
+  @override
+  String get partyVoiceSelfStatusTalkingDetail => 'Others hear you now.';
+
+  @override
+  String partyVoiceSelfStatusPushToTalkDetail(String key) {
+    return 'Hold $key to talk.';
+  }
+
+  @override
+  String get partyVoiceSelfStatusPushToTalkDetailNoKeyName =>
+      'Hold your push-to-talk key to talk.';
+
+  @override
+  String get partyVoiceSelfStatusNoPttKeyDetail =>
+      'Nobody hears you until you bind a push-to-talk key in Keybinds settings.';
+
+  @override
+  String get partyVoiceSelfStatusMicBlockedDetail =>
+      'Your mic could not be opened, so nobody hears you. Check the input device and the microphone permission.';
+
+  @override
+  String get partyVoiceSelfStatusServerMutedDetail =>
+      'A moderator muted you. You cannot unmute yourself.';
+
+  @override
+  String get partyVoiceSelfStatusDeafenedDetail =>
+      'You hear nobody, and nobody hears you.';
+
+  @override
+  String get partyVoiceSelfStatusServerDeafenedDetail =>
+      'A moderator deafened you.';
+
+  @override
+  String get partyVoiceSelfStatusMutedDetail => 'Nobody hears you.';
+
+  @override
+  String get partyVoiceSelfStatusPushToMuteDetail => 'Push to mute is held.';
+
+  @override
+  String get partyVoiceSelfStatusReconnectingDetail =>
+      'The call dropped. Nobody hears you until it is back.';
+
+  @override
+  String get partyVoiceSelfStatusConnectingDetail =>
+      'Joining the call. Nobody hears you yet.';
+
+  @override
+  String get partyVoiceSelfStatusAlsoMuted => 'You are also muted.';
+
+  @override
+  String get partyVoiceSelfStatusAlsoDeafened => 'You are also deafened.';
+
+  @override
+  String get partyVoiceSelfStatusAlsoServerMuted =>
+      'A moderator has also muted you.';
+
+  @override
+  String get partyVoiceSelfStatusPending => 'Waiting for the server to confirm';
+
+  @override
+  String partyVoiceSelfStatusSemantics(String status) {
+    return 'Your microphone: $status';
+  }
+
+  @override
   String partyCallToastBody(String productName) {
     return 'Voice call on $productName';
   }

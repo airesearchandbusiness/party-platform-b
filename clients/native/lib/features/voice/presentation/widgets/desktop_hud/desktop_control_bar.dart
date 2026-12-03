@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/voice/utils/voice_diagnostics_report.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
+import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -102,7 +103,7 @@ class VoiceDesktopControlBar extends ConsumerWidget {
       ),
     );
 
-    return DecoratedBox(
+    final Widget bar = DecoratedBox(
       decoration: BoxDecoration(
         color: kVoiceHudSurface,
         borderRadius: BorderRadius.circular(kVoiceHudBarRadius),
@@ -207,5 +208,8 @@ class VoiceDesktopControlBar extends ConsumerWidget {
         ),
       ),
     );
+    // Party: what the player's own microphone is doing, on a row above the
+    // bar, so the bar keeps its width and is not scaled down further.
+    return VoiceHudSelfStatusChipSlot(bar: bar);
   }
 }
