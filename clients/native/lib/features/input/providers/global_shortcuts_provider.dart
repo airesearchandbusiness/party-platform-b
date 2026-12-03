@@ -164,7 +164,12 @@ class GlobalShortcuts extends _$GlobalShortcuts {
 
   void _applyPreferences(KeybindPreferencesState preferences) {
     final GlobalDefaultsConsentSplit split = _resolve(preferences);
-    _bindings = split.effective;
+    // The Windows listener reads the keyboard only: binds it cannot report
+    // (mouse buttons) stay with the in-app dispatcher, and must not start a
+    // system-wide listener on their own.
+    _bindings = _isWindowsSource
+        ? split.effective.where(windowsCanListenFor).toList()
+        : split.effective;
     _pendingDefaultConsent = split.awaitingConsent.isNotEmpty;
     _emit(_matcher.setBindings(_bindings));
     // State changes wait for the sync: attach runs during a widget build.

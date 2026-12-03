@@ -47,6 +47,44 @@ bool IsModifier(int scan_code) {
   }
 }
 
+// The other virtual key a numpad key (no E0 prefix) can have. Raw Input
+// reports the navigation key (VK_INSERT for Numpad0) whatever the NumLock
+// state, while the async key state follows NumLock (VK_NUMPAD0), so the
+// watchdog must accept either or it would cut a held push-to-talk.
+UINT NumpadAlternateVirtualKey(int scan_code, UINT virtual_key) {
+  switch (scan_code) {
+    case 0x47:
+      return virtual_key == VK_NUMPAD7 ? VK_HOME : VK_NUMPAD7;
+    case 0x48:
+      return virtual_key == VK_NUMPAD8 ? VK_UP : VK_NUMPAD8;
+    case 0x49:
+      return virtual_key == VK_NUMPAD9 ? VK_PRIOR : VK_NUMPAD9;
+    case 0x4B:
+      return virtual_key == VK_NUMPAD4 ? VK_LEFT : VK_NUMPAD4;
+    case 0x4C:
+      return virtual_key == VK_NUMPAD5 ? VK_CLEAR : VK_NUMPAD5;
+    case 0x4D:
+      return virtual_key == VK_NUMPAD6 ? VK_RIGHT : VK_NUMPAD6;
+    case 0x4F:
+      return virtual_key == VK_NUMPAD1 ? VK_END : VK_NUMPAD1;
+    case 0x50:
+      return virtual_key == VK_NUMPAD2 ? VK_DOWN : VK_NUMPAD2;
+    case 0x51:
+      return virtual_key == VK_NUMPAD3 ? VK_NEXT : VK_NUMPAD3;
+    case 0x52:
+      return virtual_key == VK_NUMPAD0 ? VK_INSERT : VK_NUMPAD0;
+    case 0x53:
+      return virtual_key == VK_DECIMAL ? VK_DELETE : VK_DECIMAL;
+    default:
+      return 0;
+  }
+}
+
+bool IsVirtualKeyDown(UINT virtual_key) {
+  return virtual_key != 0 &&
+         (::GetAsyncKeyState(static_cast<int>(virtual_key)) & 0x8000) != 0;
+}
+
 const flutter::EncodableValue* FindArgument(const flutter::EncodableMap& map,
                                             const char* key) {
   auto it = map.find(flutter::EncodableValue(key));
@@ -307,7 +345,9 @@ void GlobalInput::HandleRawInput(HRAWINPUT handle) {
   }
   if (down) {
     if (down_keys_.count(scan_code) != 0) {
-      return;  // Auto-repeat.
+      // Auto-repeat: not reported, but it proves the key is still down.
+      missed_reads_[scan_code] = 0;
+      return;
     }
     UINT virtual_key = keyboard.VKey;
     if (virtual_key == 0) {
@@ -369,8 +409,8 @@ void GlobalInput::CheckHeldKeys() {
   std::vector<int> released;
   for (const auto& [scan_code, virtual_key] : down_keys_) {
     const bool pressed =
-        virtual_key != 0 &&
-        (::GetAsyncKeyState(static_cast<int>(virtual_key)) & 0x8000) != 0;
+        IsVirtualKeyDown(virtual_key) ||
+        IsVirtualKeyDown(NumpadAlternateVirtualKey(scan_code, virtual_key));
     int& missed = missed_reads_[scan_code];
     missed = pressed ? 0 : missed + 1;
     if (missed >= kMissedReadsForRelease) {

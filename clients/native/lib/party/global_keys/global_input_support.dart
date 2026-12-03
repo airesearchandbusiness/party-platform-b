@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_controller.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
+import 'package:fluxer_app/features/input/domain/global_shortcut_binding.dart';
 import 'package:fluxer_app/features/input/domain/keybind_dom_codes.dart';
 import 'package:fluxer_app/party/global_keys/global_input_source.dart';
 import 'package:fluxer_app/party/global_keys/mac_global_input_source.dart';
@@ -48,6 +49,16 @@ bool globalInputCanReport(StoredKeybindCombo combo) {
   return combo.modifierOnly ||
       (code != null && kWindowsScanCodeForDomCode.containsKey(code));
 }
+
+/// Whether the Windows listener can report [binding]: physical keys it
+/// knows and modifier-only binds; not mouse buttons.
+bool windowsCanListenFor(GlobalShortcutBinding binding) =>
+    switch (binding.trigger) {
+      KeyShortcutTrigger(:final String code) =>
+        kWindowsScanCodeForDomCode.containsKey(code),
+      ModifierShortcutTrigger() => true,
+      MouseShortcutTrigger() => false,
+    };
 
 /// The system-wide key listener for this platform. Kept alive for the app's
 /// lifetime; the shortcut provider starts and stops it (and stops it when

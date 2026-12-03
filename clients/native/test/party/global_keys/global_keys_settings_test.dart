@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
+import 'package:fluxer_app/features/input/domain/default_keybind.dart';
+import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
@@ -37,9 +42,26 @@ class _Shortcuts extends GlobalShortcuts {
 }
 
 class _Preferences extends KeybindPreferences {
+  _Preferences([this._initial = const KeybindPreferencesState()]);
+
+  final KeybindPreferencesState _initial;
+
   @override
-  KeybindPreferencesState build() => const KeybindPreferencesState();
+  KeybindPreferencesState build() => _initial;
 }
+
+/// Preferences whose push-to-talk is one custom bind on [combo] (Global by
+/// default, as upstream).
+KeybindPreferencesState _pushToTalkOn(StoredKeybindCombo combo) =>
+    KeybindPreferencesState(
+      customKeybinds: <CustomKeybindEntry>[
+        CustomKeybindEntry(
+          id: 'ptt',
+          action: keybindActionId(KeybindAction.voicePushToTalk),
+          combo: combo,
+        ),
+      ],
+    );
 
 const GlobalShortcutsState _kRunning = GlobalShortcutsState(
   running: true,
@@ -64,6 +86,7 @@ Future<ProviderContainer> _pump(
   WidgetTester tester,
   Widget child, {
   GlobalShortcutsState shortcuts = _kRunning,
+  KeybindPreferencesState preferences = const KeybindPreferencesState(),
 }) async {
   await tester.pumpWidget(
     pumpFluxerApp(
@@ -71,7 +94,9 @@ Future<ProviderContainer> _pump(
         fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
         inputModalityOverride(touch: false),
         globalShortcutsProvider.overrideWith(() => _Shortcuts(shortcuts)),
-        keybindPreferencesProvider.overrideWith(_Preferences.new),
+        keybindPreferencesProvider.overrideWith(
+          () => _Preferences(preferences),
+        ),
       ],
       child: Scaffold(body: Center(child: child)),
     ),
@@ -132,7 +157,13 @@ void main() {
           status(builtInDefault: true, confirmed: true),
           GlobalKeybindStatus.worksInGames,
         );
-        expect(status(enabled: false), isNull);
+        // With the kill switch off, a global bind says it is app-only.
+        expect(status(enabled: false), GlobalKeybindStatus.focusedOnly);
+        expect(
+          status(enabled: false, builtInDefault: true),
+          GlobalKeybindStatus.focusedOnly,
+        );
+        expect(status(enabled: false, global: false), isNull);
         expect(status(global: false), isNull);
         expect(status(shortcuts: const GlobalShortcutsState()), isNull);
       });
@@ -240,6 +271,144 @@ void main() {
         find.text(testL10n.partyGlobalKeysStartFailed(_kProduct)),
         findsNothing,
       );
+      await releaseTestWidgetTree(tester);
+    });
+  });
+
+  group('push-to-talk description', () {
+    Future<void> pumpWith(WidgetTester tester, StoredKeybindCombo combo) =>
+        _pump(
+          tester,
+          const SingleChildScrollView(child: VoicePushToTalkSettings()),
+          preferences: _pushToTalkOn(combo),
+        );
+
+    testWidgets('says global for a Global key the listener reports', (
+      WidgetTester tester,
+    ) async {
+      await _onWindows(() async {
+        await pumpWith(
+          tester,
+          const StoredKeybindCombo(key: 'F13', code: 'F13'),
+        );
+        expect(
+          find.text(testL10n.audioAndVideoPushToTalkGlobalDescription),
+          findsOneWidget,
+        );
+        await releaseTestWidgetTree(tester);
+      });
+    });
+
+    testWidgets('says focused-only for a Global mouse button', (
+      WidgetTester tester,
+    ) async {
+      await _onWindows(() async {
+        await pumpWith(tester, const StoredKeybindCombo(mouseButton: 4));
+        expect(
+          find.text(testL10n.audioAndVideoPushToTalkDescription),
+          findsOneWidget,
+        );
+        expect(
+          find.text(testL10n.audioAndVideoPushToTalkGlobalDescription),
+          findsNothing,
+        );
+        await releaseTestWidgetTree(tester);
+      });
+    });
+  });
+
+  testWidgets('with the kill switch off, a Global bind says app-only', (
+    WidgetTester tester,
+  ) async {
+    await _onWindows(() async {
+      final KeybindPreferencesState preferences = _pushToTalkOn(
+        const StoredKeybindCombo(key: 'F13', code: 'F13'),
+      );
+      final ProviderContainer container = await _pump(
+        tester,
+        CustomKeybindGlobalStatus(entry: preferences.customKeybinds.single),
+        preferences: preferences,
+      );
+      expect(find.text(testL10n.partyGlobalKeysBadgeWorks), findsOneWidget);
+
+      container
+          .read(partySettingProvider(kPartyGlobalVoiceKeys).notifier)
+          .set(false);
+      await tester.pump();
+      expect(find.text(testL10n.partyGlobalKeysBadgeWorks), findsNothing);
+      expect(
+        find.text(testL10n.partyGlobalKeysBadgeFocusedOnly(_kProduct)),
+        findsOneWidget,
+      );
+      await releaseTestWidgetTree(tester);
+    });
+  });
+
+  testWidgets('the default row tick follows consent and asks when tapped', (
+    WidgetTester tester,
+  ) async {
+    await _onWindows(() async {
+      final DefaultKeybind mute = buildDefaultKeybinds().firstWhere(
+        (DefaultKeybind e) => e.action == KeybindAction.voiceToggleMute,
+      );
+      final ProviderContainer container = await _pump(
+        tester,
+        Consumer(
+          builder: (BuildContext context, WidgetRef ref, _) =>
+              FluxerButton.primary(
+                label: 'menu',
+                onPressed: () => unawaited(
+                  showDefaultShortcutRowMenu(
+                    context,
+                    ref,
+                    position: const Offset(100, 100),
+                    entries: <DefaultKeybind>[mute],
+                  ),
+                ),
+              ),
+        ),
+      );
+      // The menu shows as a popup or a sheet depending on the layout.
+      bool tick() => tester
+          .widgetList<Widget>(
+            find.byWidgetPredicate(
+              (Widget w) =>
+                  (w is FluxerMenuCheckboxItem &&
+                      w.label == testL10n.keybindsGlobalKeybind) ||
+                  (w is FluxerBottomSheetCheckboxItem &&
+                      w.label == testL10n.keybindsGlobalKeybind),
+            ),
+          )
+          .map(
+            (Widget w) => w is FluxerMenuCheckboxItem
+                ? w.isChecked
+                : (w as FluxerBottomSheetCheckboxItem).isChecked,
+          )
+          .single;
+
+      await tester.tap(find.text('menu'));
+      await tester.pumpAndSettle();
+      expect(tick(), isFalse);
+
+      await tester.tap(find.text(testL10n.keybindsGlobalKeybind));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.widgetWithText(FluxerButton, testL10n.partyGlobalKeysUseInGames),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        container.read(partySettingProvider(kPartyGlobalDefaultsConfirmed)),
+        isTrue,
+      );
+      // Consent only: the built-in chord was not turned into a custom bind.
+      expect(
+        container.read(keybindPreferencesProvider).customKeybinds,
+        isEmpty,
+      );
+
+      await tester.tap(find.text('menu'));
+      await tester.pumpAndSettle();
+      expect(tick(), isTrue);
       await releaseTestWidgetTree(tester);
     });
   });

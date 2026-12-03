@@ -1,12 +1,13 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
+import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
@@ -74,7 +75,8 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    await container.read(localSettingsStoreProvider).load();
+    // The store is not loaded, so settings stay in memory and no database
+    // write is left running when fake time ends.
     container.listen<void>(globalKeysFirstJoinPromptProvider, (_, _) {});
     return container;
   }
@@ -90,38 +92,125 @@ void main() {
   bool setting(ProviderContainer container, PartyBoolSetting s) =>
       container.read(partySettingProvider(s));
 
-  test(
-    'asks once on the first connected edge; Use in games confirms',
-    () async {
-      final ProviderContainer container = await start();
-      expect(toasts(container), isEmpty);
-
-      connect(container);
-      final ToastEntry entry = toasts(container).single;
-      expect(
-        entry.toast.message,
-        testL10n.partyGlobalKeysPromptBoth('Ctrl+Shift+M', 'Ctrl+Shift+D'),
+  bool visible(ProviderContainer container, {String? message}) =>
+      toasts(container).any(
+        (ToastEntry e) =>
+            e.isVisible && (message == null || e.toast.message == message),
       );
-      expect(entry.toast.action!.label, testL10n.partyGlobalKeysUseInGames);
-      expect(setting(container, kPartyGlobalDefaultsPromptShown), isTrue);
-      expect(setting(container, kPartyGlobalDefaultsConfirmed), isFalse);
 
-      entry.toast.action!.onPressed();
-      expect(setting(container, kPartyGlobalDefaultsConfirmed), isTrue);
-    },
+  int attempts(ProviderContainer container) =>
+      container.read(partySettingProvider(kPartyGlobalDefaultsPromptAttempts));
+
+  final String question = testL10n.partyGlobalKeysPromptBoth(
+    'Ctrl+Shift+M',
+    'Ctrl+Shift+D',
   );
 
-  test('letting it go is not now, and it never comes back', () async {
-    final ProviderContainer container = await start();
-    connect(container);
-    expect(toasts(container), hasLength(1));
-    container.read(toastProvider.notifier).hide(toasts(container).single.toast);
+  /// Runs [body] in fake time, then lets its timers run out.
+  void inFakeTime(void Function(FakeAsync async) body) =>
+      fakeAsync((FakeAsync async) {
+        body(async);
+        async
+          ..elapse(const Duration(seconds: 30))
+          ..flushMicrotasks();
+      });
 
+  void rejoin(ProviderContainer container) {
     connect(container, value: false);
     connect(container);
-    expect(toasts(container).where((ToastEntry e) => e.isVisible), isEmpty);
+  }
+
+  test('asks on the first connected edge; Use in games answers', () async {
+    final ProviderContainer container = await start();
+    expect(toasts(container), isEmpty);
+
+    connect(container);
+    final ToastEntry entry = toasts(container).single;
+    expect(entry.toast.message, question);
+    expect(entry.toast.action!.label, testL10n.partyGlobalKeysUseInGames);
+    expect(setting(container, kPartyGlobalDefaultsPromptShown), isFalse);
     expect(setting(container, kPartyGlobalDefaultsConfirmed), isFalse);
+
+    entry.toast.action!.onPressed();
+    expect(setting(container, kPartyGlobalDefaultsConfirmed), isTrue);
+    expect(setting(container, kPartyGlobalDefaultsPromptShown), isTrue);
   });
+
+  test('closing it is "not now", and it never comes back', () async {
+    final ProviderContainer container = await start();
+    inFakeTime((FakeAsync async) {
+      connect(container);
+      async.elapse(const Duration(seconds: 2));
+      container
+          .read(toastProvider.notifier)
+          .hide(toasts(container).single.toast);
+      async.elapse(const Duration(seconds: 1));
+      expect(setting(container, kPartyGlobalDefaultsPromptShown), isTrue);
+
+      rejoin(container);
+      async.elapse(const Duration(seconds: 1));
+      expect(visible(container), isFalse);
+      expect(setting(container, kPartyGlobalDefaultsConfirmed), isFalse);
+    });
+  });
+
+  test('a timeout is no answer: asked again, up to the cap', () async {
+    final ProviderContainer container = await start();
+    inFakeTime((FakeAsync async) {
+      connect(container);
+      async.elapse(kGlobalKeysPromptDuration + const Duration(seconds: 1));
+      expect(visible(container), isFalse);
+      expect(setting(container, kPartyGlobalDefaultsPromptShown), isFalse);
+      expect(attempts(container), 1);
+
+      rejoin(container);
+      expect(visible(container, message: question), isTrue);
+      async.elapse(kGlobalKeysPromptDuration + const Duration(seconds: 1));
+      expect(attempts(container), kGlobalKeysPromptMaxAttempts);
+
+      rejoin(container);
+      async.elapse(const Duration(seconds: 1));
+      expect(visible(container), isFalse);
+    });
+  });
+
+  test('a notice that replaces it leaves the question pending', () async {
+    final ProviderContainer container = await start();
+    inFakeTime((FakeAsync async) {
+      connect(container);
+      async.elapse(const Duration(seconds: 1));
+      container
+          .read(toastProvider.notifier)
+          .show(const FluxerToast(message: 'other'));
+      async.elapse(const Duration(seconds: 1));
+      expect(visible(container, message: 'other'), isTrue);
+      expect(setting(container, kPartyGlobalDefaultsPromptShown), isFalse);
+      expect(attempts(container), 0);
+
+      async.elapse(const Duration(seconds: 5));
+      rejoin(container);
+      expect(visible(container, message: question), isTrue);
+    });
+  });
+
+  test(
+    'waits for a notice already on screen instead of replacing it',
+    () async {
+      final ProviderContainer container = await start();
+      inFakeTime((FakeAsync async) {
+        container
+            .read(toastProvider.notifier)
+            .show(const FluxerToast(message: 'other'));
+        connect(container);
+        expect(visible(container, message: 'other'), isTrue);
+        expect(visible(container, message: question), isFalse);
+
+        async.elapse(const Duration(seconds: 3));
+        expect(visible(container, message: 'other'), isFalse);
+        expect(visible(container, message: question), isTrue);
+      });
+    },
+  );
 
   test('says nothing without default chords waiting for consent', () async {
     final ProviderContainer container = await start(pending: false);

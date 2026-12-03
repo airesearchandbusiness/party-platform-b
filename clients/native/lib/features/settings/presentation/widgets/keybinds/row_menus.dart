@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/global_keys/global_input_support.dart';
+import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
 
 bool canMakeKeybindGlobal(KeybindAction? action) =>
     action != null &&
@@ -69,17 +70,28 @@ Future<void> showDefaultShortcutRowMenu(
         unawaited(action());
       }
 
+      // Party: on Windows a built-in chord is global only after consent.
+      final bool awaitsConsent =
+          globalEntry != null &&
+          defaultGlobalKeyAwaitsConsent(ref, preferences, globalEntry.action);
       return <Widget>[
         if (globalEntry != null) ...<Widget>[
           FluxerMenuCheckboxItem(
             label: l10n.keybindsGlobalKeybind,
-            isChecked: isKeybindActionGlobal(preferences, globalEntry.action),
+            isChecked:
+                !awaitsConsent &&
+                isKeybindActionGlobal(preferences, globalEntry.action),
             onPressed: () => run(
-              () => notifier.setActionGlobal(
-                globalEntry.action,
-                defaultCombo: globalEntry.combo,
-                global: !isKeybindActionGlobal(preferences, globalEntry.action),
-              ),
+              () => awaitsConsent
+                  ? showGlobalDefaultKeysConsent(context, ref)
+                  : notifier.setActionGlobal(
+                      globalEntry.action,
+                      defaultCombo: globalEntry.combo,
+                      global: !isKeybindActionGlobal(
+                        preferences,
+                        globalEntry.action,
+                      ),
+                    ),
             ),
           ),
           const FluxerMenuDivider(),

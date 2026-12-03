@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
@@ -17,76 +19,218 @@ import 'package:fluxer_app/party/prefs/party_setting.dart';
 /// appears just as the player joins voice, often while looking at a game.
 const Duration kGlobalKeysPromptDuration = Duration(seconds: 12);
 
-/// Shell binding: on Windows, the first time voice connects while the
-/// built-in mute and deafen chords wait for consent, asks once whether they
-/// should work while a game is focused.
+/// How many voice joins may end with the question timing out unanswered
+/// before it stops asking on its own. The shortcut settings keep offering
+/// the same choice after that.
+const int kGlobalKeysPromptMaxAttempts = 2;
+
+/// The question counts as having run its full time when it disappears this
+/// close to its timeout; earlier, the player closed it or another notice
+/// replaced it.
+const Duration _fullTimeSlack = Duration(milliseconds: 500);
+
+/// How long after the question disappears early to look whether another
+/// notice took its place (the toast host swaps notices after one panel
+/// animation).
+const Duration _replacementCheckDelay = Duration(milliseconds: 300);
+
+/// How many times the question timed out without an answer.
+const PartyIntSetting kPartyGlobalDefaultsPromptAttempts = PartyIntSetting(
+  'party_global_default_keys_prompt_attempts',
+  defaultValue: 0,
+  min: 0,
+  max: 100,
+);
+
+/// Shell binding: on Windows, when voice connects while the built-in mute
+/// and deafen chords wait for consent, asks whether they should work while
+/// a game is focused.
 ///
-/// "Use in games" agrees. Letting the notice go (tap or timeout) is "not
-/// now": the question is never repeated on its own, and the shortcut
-/// settings keep offering the same choice next to those chords.
+/// "Use in games" agrees. Closing the notice is "not now", an answer: the
+/// question is not repeated. A notice that times out was probably not seen
+/// (the player was looking at the game), so the next voice join asks again,
+/// up to [kGlobalKeysPromptMaxAttempts] timeouts. A notice that another
+/// notice replaced does not count. The question waits for any notice
+/// already on screen instead of replacing it.
 final Provider<void> globalKeysFirstJoinPromptProvider = Provider<void>((
   Ref ref,
 ) {
   if (!isWindowsGlobalInputPlatform) {
     return;
   }
-  ref.listen<bool>(
-    voiceSessionProvider.select((VoiceSessionState s) => s.isConnected),
-    (bool? previous, bool next) {
-      if ((previous ?? false) || !next) {
-        return;
-      }
-      try {
-        _maybeAsk(ref);
-      } on Object catch (error, stackTrace) {
-        talker.warning(
-          '[GlobalKeys] first-join prompt failed',
-          error,
-          stackTrace,
-        );
-      }
-    },
-  );
+  final _GlobalKeysPrompt prompt = _GlobalKeysPrompt(ref);
+  ref
+    ..onDispose(prompt.dispose)
+    ..listen<List<ToastEntry>>(
+      toastProvider,
+      (_, List<ToastEntry> next) => prompt.toastsChanged(next),
+    )
+    ..listen<bool>(
+      voiceSessionProvider.select((VoiceSessionState s) => s.isConnected),
+      (bool? previous, bool next) {
+        if ((previous ?? false) || !next) {
+          return;
+        }
+        prompt.connected();
+      },
+    );
 }, name: 'globalKeysFirstJoinPromptProvider');
 
-void _maybeAsk(Ref ref) {
-  if (ref.read(partySettingProvider(kPartyGlobalDefaultsPromptShown)) ||
-      !ref.read(globalShortcutsProvider).pendingDefaultConsent) {
-    return;
+enum _PromptPhase { idle, waitingForClearScreen, showing, settling }
+
+class _GlobalKeysPrompt {
+  _GlobalKeysPrompt(this._ref);
+
+  final Ref _ref;
+  _PromptPhase _phase = _PromptPhase.idle;
+  FluxerToast? _toast;
+  Timer? _fullTime;
+  Timer? _settle;
+  bool _ranFullTime = false;
+  bool _disposed = false;
+
+  void connected() {
+    if (_phase != _PromptPhase.idle || !_shouldAsk()) {
+      return;
+    }
+    if (_ref.read(toastProvider).isEmpty) {
+      _guard(_show);
+    } else {
+      _phase = _PromptPhase.waitingForClearScreen;
+    }
   }
-  final List<KeybindAction> actions = defaultGlobalActionsAwaitingConsent(
-    ref.read(keybindPreferencesProvider),
-  );
-  final String? message = globalKeysPromptMessage(
-    ref.read(appLocalizationsProvider),
-    actions,
-  );
-  if (message == null) {
-    return;
+
+  void toastsChanged(List<ToastEntry> toasts) {
+    switch (_phase) {
+      case _PromptPhase.waitingForClearScreen:
+        if (toasts.isEmpty) {
+          _phase = _PromptPhase.idle;
+          // Not inside the toast notifier's own notification.
+          scheduleMicrotask(() {
+            if (!_disposed && _phase == _PromptPhase.idle && _shouldAsk()) {
+              _guard(_show);
+            }
+          });
+        }
+      case _PromptPhase.showing:
+        final FluxerToast? toast = _toast;
+        if (toast != null &&
+            !toasts.any(
+              (ToastEntry e) => e.isVisible && identical(e.toast, toast),
+            )) {
+          _gone(toast);
+        }
+      case _PromptPhase.idle:
+      case _PromptPhase.settling:
+        break;
+    }
   }
-  // The settings notifiers outlive this binding, so the button still works
-  // if the shell is rebuilt while the notice is up.
-  final PartySettingNotifier<bool> confirmed = ref.read(
-    partySettingProvider(kPartyGlobalDefaultsConfirmed).notifier,
-  );
-  final PartySettingNotifier<bool> shown = ref.read(
-    partySettingProvider(kPartyGlobalDefaultsPromptShown).notifier,
-  )..set(true);
-  ref
-      .read(toastProvider.notifier)
-      .show(
-        FluxerToast(
-          message: message,
-          duration: kGlobalKeysPromptDuration,
-          action: FluxerToastAction(
-            label: ref.read(appLocalizationsProvider).partyGlobalKeysUseInGames,
-            onPressed: () {
-              confirmed.set(true);
-              shown.set(true);
-            },
-          ),
-        ),
+
+  void dispose() {
+    _disposed = true;
+    _fullTime?.cancel();
+    _settle?.cancel();
+  }
+
+  bool _shouldAsk() =>
+      !_ref.read(partySettingProvider(kPartyGlobalDefaultsPromptShown)) &&
+      _ref.read(partySettingProvider(kPartyGlobalDefaultsPromptAttempts)) <
+          kGlobalKeysPromptMaxAttempts &&
+      _ref.read(voiceSessionProvider).isConnected &&
+      _ref.read(globalShortcutsProvider).pendingDefaultConsent;
+
+  void _guard(void Function() body) {
+    try {
+      body();
+    } on Object catch (error, stackTrace) {
+      _phase = _PromptPhase.idle;
+      talker.warning(
+        '[GlobalKeys] first-join prompt failed',
+        error,
+        stackTrace,
       );
+    }
+  }
+
+  void _show() {
+    final List<KeybindAction> actions = defaultGlobalActionsAwaitingConsent(
+      _ref.read(keybindPreferencesProvider),
+    );
+    final String? message = globalKeysPromptMessage(
+      _ref.read(appLocalizationsProvider),
+      actions,
+    );
+    if (message == null) {
+      return;
+    }
+    // The settings notifiers outlive this binding, so the button still works
+    // if the shell is rebuilt while the notice is up.
+    final PartySettingNotifier<bool> confirmed = _ref.read(
+      partySettingProvider(kPartyGlobalDefaultsConfirmed).notifier,
+    );
+    final PartySettingNotifier<bool> shown = _ref.read(
+      partySettingProvider(kPartyGlobalDefaultsPromptShown).notifier,
+    );
+    final FluxerToast toast = FluxerToast(
+      message: message,
+      duration: kGlobalKeysPromptDuration,
+      action: FluxerToastAction(
+        label: _ref.read(appLocalizationsProvider).partyGlobalKeysUseInGames,
+        onPressed: () {
+          confirmed.set(true);
+          shown.set(true);
+        },
+      ),
+    );
+    _toast = toast;
+    _ranFullTime = false;
+    _fullTime = Timer(
+      toast.displayDuration - _fullTimeSlack,
+      () => _ranFullTime = true,
+    );
+    _ref.read(toastProvider.notifier).show(toast);
+    // After show(): it may first clear a fading notice, which must not read
+    // as this one going away.
+    _phase = _PromptPhase.showing;
+  }
+
+  void _gone(FluxerToast toast) {
+    _fullTime?.cancel();
+    _fullTime = null;
+    _toast = null;
+    if (_ranFullTime) {
+      // Timed out unanswered: probably unseen. Ask again on a later join.
+      _ref
+          .read(
+            partySettingProvider(kPartyGlobalDefaultsPromptAttempts).notifier,
+          )
+          .set(
+            _ref.read(
+                  partySettingProvider(kPartyGlobalDefaultsPromptAttempts),
+                ) +
+                1,
+          );
+      _phase = _PromptPhase.idle;
+      return;
+    }
+    // Gone early: "Use in games", closed by the player, or replaced by
+    // another notice. Look once the toast host has swapped notices.
+    _phase = _PromptPhase.settling;
+    _settle = Timer(_replacementCheckDelay, () {
+      _settle = null;
+      _phase = _PromptPhase.idle;
+      if (_disposed) {
+        return;
+      }
+      final bool replaced = _ref
+          .read(toastProvider)
+          .any((ToastEntry e) => !identical(e.toast, toast));
+      if (!replaced) {
+        // Closed by the player: "not now" is an answer.
+        markGlobalDefaultKeysPromptShown(_ref.read);
+      }
+    });
+  }
 }
 
 /// The question for the chords in [actions], with the keys as the app shows

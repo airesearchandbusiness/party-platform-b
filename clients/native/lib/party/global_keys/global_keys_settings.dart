@@ -15,7 +15,6 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/global_keys/global_defaults_consent.dart';
 import 'package:fluxer_app/party/global_keys/global_input_support.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_first_join_prompt.dart';
-import 'package:fluxer_app/party/global_keys/windows_scan_codes.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_setting_rows.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
@@ -36,8 +35,9 @@ enum GlobalKeybindStatus {
 }
 
 /// The status of one global bind, or null when nothing should be shown
-/// (not Windows, the kill switch is off, the bind is not global, or the
-/// listener simply has not been asked to start yet).
+/// (not Windows, the bind is not global, or the listener simply has not
+/// been asked to start yet). With the kill switch off ([enabled] false) a
+/// global bind works only while the app is focused, and says so.
 GlobalKeybindStatus? globalKeybindStatus({
   required bool global,
   required bool builtInDefault,
@@ -46,8 +46,11 @@ GlobalKeybindStatus? globalKeybindStatus({
   required bool defaultsConfirmed,
   required GlobalShortcutsState shortcuts,
 }) {
-  if (!isWindowsGlobalInputPlatform || !enabled || !global) {
+  if (!isWindowsGlobalInputPlatform || !global) {
     return null;
+  }
+  if (!enabled) {
+    return GlobalKeybindStatus.focusedOnly;
   }
   if (builtInDefault && !defaultsConfirmed) {
     return GlobalKeybindStatus.askToUseInGames;
@@ -57,16 +60,6 @@ GlobalKeybindStatus? globalKeybindStatus({
   }
   return shortcuts.running ? GlobalKeybindStatus.worksInGames : null;
 }
-
-/// Whether the Windows listener can report [binding]: physical keys it
-/// knows and modifier-only binds; not mouse buttons.
-bool windowsCanListenFor(GlobalShortcutBinding binding) =>
-    switch (binding.trigger) {
-      KeyShortcutTrigger(:final String code) =>
-        kWindowsScanCodeForDomCode.containsKey(code),
-      ModifierShortcutTrigger() => true,
-      MouseShortcutTrigger() => false,
-    };
 
 /// Shows the status of the built-in chord of [action] after [child] (the
 /// chord's chips in the keybind list); just [child] when there is none.
@@ -275,7 +268,8 @@ class GlobalKeysStartFailedLine extends ConsumerWidget {
 }
 
 /// Whether the push-to-talk key works while a game is focused: on Windows,
-/// the listener runs and the push-to-talk bind is global.
+/// the listener runs and the active push-to-talk bind is global and a key
+/// the listener can report (not a mouse button).
 bool watchPushToTalkWorksInGames(WidgetRef ref) {
   if (!isWindowsGlobalInputPlatform) {
     return false;
@@ -289,8 +283,25 @@ bool watchPushToTalkWorksInGames(WidgetRef ref) {
           s.primaryFor(KeybindAction.voicePushToTalk),
     ),
   );
-  return running && primary != null && isGlobalCustomKeybind(primary);
+  return running &&
+      primary != null &&
+      primary.isActive &&
+      isGlobalCustomKeybind(primary) &&
+      globalInputCanReport(primary.combo);
 }
+
+/// Windows: whether the built-in chord of [action] would be global but
+/// waits for the player's consent, as the "Global keybind" tick of its row
+/// shows it. False elsewhere and for rebound actions.
+bool defaultGlobalKeyAwaitsConsent(
+  WidgetRef ref,
+  KeybindPreferencesState preferences,
+  KeybindAction action,
+) =>
+    isWindowsGlobalInputPlatform &&
+    kGlobalDefaultKeybindActions.contains(action) &&
+    preferences.primaryFor(action) == null &&
+    !ref.read(partySettingProvider(kPartyGlobalDefaultsConfirmed));
 
 String _sectionTitle(FluxerLocalizations l10n, String productName) =>
     l10n.partyGlobalVoiceKeysSectionTitle;

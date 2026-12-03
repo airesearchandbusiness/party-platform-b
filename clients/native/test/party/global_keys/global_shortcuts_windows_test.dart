@@ -119,6 +119,23 @@ void main() {
     expect(container.read(globalShortcutsProvider).running, isFalse);
   });
 
+  test(
+    'a mouse-button Global bind alone does not start the listener',
+    () async {
+      final ProviderContainer container = await start(
+        custom: [_ptt(const StoredKeybindCombo(mouseButton: 4, global: true))],
+      );
+      expect(source.starts, 0);
+      expect(container.read(globalShortcutsProvider).running, isFalse);
+
+      // Confirmed defaults are keys: now it starts, without the mouse button.
+      setSetting(container, kPartyGlobalDefaultsConfirmed, value: true);
+      await pumpEventQueue();
+      expect(source.starts, 1);
+      expect(source.filter!.mouseButtons, isEmpty);
+    },
+  );
+
   test('detaching the listener stops the source', () async {
     final ProviderContainer container = await start(custom: [_ptt(_kV)]);
     expect(source.running, isTrue);

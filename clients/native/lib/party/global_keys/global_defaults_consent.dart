@@ -19,8 +19,10 @@ const PartyBoolSetting kPartyGlobalDefaultsConfirmed = PartyBoolSetting(
   defaultValue: false,
 );
 
-/// Whether the one-time question about [kPartyGlobalDefaultsConfirmed] has
-/// been shown, so it is never asked again on its own.
+/// Whether the player answered the question about
+/// [kPartyGlobalDefaultsConfirmed] ("Use in games" or closing it), so it is
+/// never asked again on its own. A question that only timed out or was
+/// replaced by another notice does not set it.
 const PartyBoolSetting kPartyGlobalDefaultsPromptShown = PartyBoolSetting(
   'party_global_default_keys_prompt_shown',
   defaultValue: false,
@@ -105,8 +107,8 @@ void confirmGlobalDefaultKeys(
   ).set(true);
 }
 
-/// The player said not now, or let the question go by: it is not asked
-/// again on its own; settings still offer the choice.
+/// The player said not now by closing the question: it is not asked again
+/// on its own; settings still offer the choice.
 void markGlobalDefaultKeysPromptShown(
   T Function<T>(ProviderListenable<T> provider) read,
 ) {
