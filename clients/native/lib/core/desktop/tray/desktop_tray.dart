@@ -10,6 +10,7 @@ import 'package:fluxer_app/core/desktop/tray/desktop_tray_state.dart';
 import 'package:fluxer_app/core/desktop/window/desktop_main_window.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/desktop_behavior_preferences_provider.dart';
+import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_binding.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -28,8 +29,9 @@ class DesktopTray with TrayListener, WindowListener {
   late final DesktopTrayActions _actions;
   bool _trayVisible = false;
   bool _quitting = false;
-  ({bool colored, MonochromeTrayIconTone tone})? _iconStyle;
+  _TrayIconStyle? _iconStyle;
   String? _visibilityLabelShown;
+  String? _tooltipShown;
 
   static Future<void> start(ProviderContainer container) async {
     if (_instance != null) {
@@ -55,6 +57,9 @@ class DesktopTray with TrayListener, WindowListener {
   DesktopTrayMenuState get _menuState =>
       _container.read(desktopTrayMenuStateProvider);
 
+  DesktopVoiceIndicatorState get _voiceIndicator =>
+      _container.read(desktopVoiceIndicatorProvider);
+
   Future<void> _start() async {
     windowManager.addListener(this);
     trayManager.addListener(this);
@@ -71,8 +76,36 @@ class DesktopTray with TrayListener, WindowListener {
       ..listen<DesktopTrayMenuState>(
         desktopTrayMenuStateProvider,
         (_, next) => _rebuildMenu(next),
+      )
+      ..listen<DesktopVoiceIndicatorState>(
+        desktopVoiceIndicatorProvider,
+        _applyVoiceIndicator,
       );
     _applyPreferences(_preferences);
+  }
+
+  // Party: voice state and Game mode on the tray (tooltip, menu check and
+  // icon mark), without bringing the window forward.
+  void _applyVoiceIndicator(
+    DesktopVoiceIndicatorState? previous,
+    DesktopVoiceIndicatorState next,
+  ) {
+    if (previous?.gameMode != next.gameMode) {
+      _rebuildMenu(_menuState);
+    } else if (_trayVisible) {
+      _applyTooltip(next.tooltip);
+    }
+    if (previous?.glyph != next.glyph) {
+      unawaited(_refreshIcon());
+    }
+  }
+
+  void _applyTooltip(String tooltip) {
+    if (Platform.isLinux || tooltip == _tooltipShown) {
+      return;
+    }
+    _tooltipShown = tooltip;
+    unawaited(_guard('update tooltip', () => trayManager.setToolTip(tooltip)));
   }
 
   void _applyPreferences(DesktopBehaviorPreferencesState preferences) {
@@ -85,20 +118,23 @@ class DesktopTray with TrayListener, WindowListener {
     }
   }
 
-  ({bool colored, MonochromeTrayIconTone tone}) _currentIconStyle() => (
+  _TrayIconStyle _currentIconStyle() => (
     colored: _preferences.coloredTrayIcon,
     tone: _preferences.monochromeTrayIconTone,
+    glyph: _voiceIndicator.glyph,
   );
 
   Future<void> _refreshIcon() async {
-    final ({bool colored, MonochromeTrayIconTone tone}) style =
-        _currentIconStyle();
+    final _TrayIconStyle style = _currentIconStyle();
     if (style == _iconStyle) {
       return;
     }
     _iconStyle = style;
-    final String iconPath = await resolveDesktopTrayIcon(_preferences);
-    if (!_trayVisible) {
+    final String iconPath = await resolveDesktopTrayIcon(
+      _preferences,
+      voiceGlyph: style.glyph,
+    );
+    if (!_trayVisible || style != _iconStyle) {
       return;
     }
     await _guard(
@@ -110,8 +146,12 @@ class DesktopTray with TrayListener, WindowListener {
   Future<void> _createTray() async {
     _trayVisible = true;
     try {
-      _iconStyle = _currentIconStyle();
-      final String iconPath = await resolveDesktopTrayIcon(_preferences);
+      final _TrayIconStyle style = _currentIconStyle();
+      _iconStyle = style;
+      final String iconPath = await resolveDesktopTrayIcon(
+        _preferences,
+        voiceGlyph: style.glyph,
+      );
       await trayManager.setIcon(iconPath, isTemplate: Platform.isMacOS);
     } on Object catch (error, stackTrace) {
       _trayVisible = false;
@@ -130,6 +170,7 @@ class DesktopTray with TrayListener, WindowListener {
       _trayVisible = false;
       _iconStyle = null;
       _visibilityLabelShown = null;
+      _tooltipShown = null;
       unawaited(_guard('destroy', trayManager.destroy));
     }
     if (!_quitting && !isDesktopMainWindowShown()) {
@@ -143,20 +184,16 @@ class DesktopTray with TrayListener, WindowListener {
     }
     final String visibilityLabel = _visibilityLabel(state);
     _visibilityLabelShown = visibilityLabel;
+    final DesktopVoiceIndicatorState voice = _voiceIndicator;
     final Menu menu = buildDesktopTrayMenu(
       state: state,
       visibilityLabel: visibilityLabel,
       onToggleWindow: _toggleWindow,
       actions: _actions,
+      gameModeOn: voice.gameMode,
     );
-    unawaited(
-      _guard('update menu', () async {
-        if (!Platform.isLinux) {
-          await trayManager.setToolTip(state.productName);
-        }
-        await trayManager.setContextMenu(menu);
-      }),
-    );
+    _applyTooltip(voice.tooltip);
+    unawaited(_guard('update menu', () => trayManager.setContextMenu(menu)));
   }
 
   Future<void> _guard(String action, Future<void> Function() run) async {
@@ -237,3 +274,9 @@ class DesktopTray with TrayListener, WindowListener {
     unawaited(quitDesktopApp());
   }
 }
+
+typedef _TrayIconStyle = ({
+  bool colored,
+  MonochromeTrayIconTone tone,
+  DesktopVoiceGlyph glyph,
+});

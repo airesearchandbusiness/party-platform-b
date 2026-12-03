@@ -12,6 +12,7 @@
 namespace {
 
 constexpr int kMaxBadgeIcon = 10;
+constexpr int kMaxVoiceOverlay = 3;
 constexpr int kUnreadDotBadge = -1;
 constexpr int kUnreadDotIcon = 11;
 constexpr int kOverlayBaseSize = 16;
@@ -35,7 +36,8 @@ TaskbarBadge::TaskbarBadge(flutter::BinaryMessenger* messenger, HWND window)
       [this](const flutter::MethodCall<flutter::EncodableValue>& call,
              std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
                  result) {
-        if (call.method_name() != "setCount") {
+        const std::string& method = call.method_name();
+        if (method != "setCount" && method != "setVoiceOverlay") {
           result->NotImplemented();
           return;
         }
@@ -43,6 +45,11 @@ TaskbarBadge::TaskbarBadge(flutter::BinaryMessenger* messenger, HWND window)
             std::get_if<flutter::EncodableMap>(call.arguments());
         if (args == nullptr) {
           result->Error("bad_args", "Expected a map");
+          return;
+        }
+        if (method == "setVoiceOverlay") {
+          HandleSetVoiceOverlay(*args);
+          result->Success();
           return;
         }
         int count = 0;
@@ -71,6 +78,25 @@ TaskbarBadge::TaskbarBadge(flutter::BinaryMessenger* messenger, HWND window)
       });
 }
 
+void TaskbarBadge::HandleSetVoiceOverlay(const flutter::EncodableMap& args) {
+  int kind = 0;
+  if (const auto* value = FindArgument(args, "kind")) {
+    if (const auto* kind32 = std::get_if<int32_t>(value)) {
+      kind = *kind32;
+    } else if (const auto* kind64 = std::get_if<int64_t>(value)) {
+      kind = static_cast<int>(
+          std::clamp<int64_t>(*kind64, 0, kMaxVoiceOverlay));
+    }
+  }
+  std::wstring description;
+  if (const auto* value = FindArgument(args, "description")) {
+    if (const auto* text = std::get_if<std::string>(value)) {
+      description = Utf8ToWide(*text);
+    }
+  }
+  SetVoiceOverlay(kind, description);
+}
+
 TaskbarBadge::~TaskbarBadge() {
   channel_->SetMethodCallHandler(nullptr);
 }
@@ -79,7 +105,7 @@ void TaskbarBadge::HandleMessage(UINT message) {
   if (message == taskbar_button_created_message_) {
     taskbar_.Reset();
     Apply();
-  } else if (message == WM_DPICHANGED && count_ != 0) {
+  } else if (message == WM_DPICHANGED && (count_ != 0 || voice_kind_ != 0)) {
     Apply();
   }
 }
@@ -96,6 +122,21 @@ void TaskbarBadge::SetCount(int count, const std::wstring& description,
   Apply();
 }
 
+// Party: muted, deafened and reconnecting win over the unread badge (the
+// rule of chooseDesktopTaskbarOverlay in desktop_voice_indicator.dart). The
+// count is kept, so the badge comes back when the voice overlay clears.
+void TaskbarBadge::SetVoiceOverlay(int kind, const std::wstring& description) {
+  if (kind < 0 || kind > kMaxVoiceOverlay) {
+    kind = 0;
+  }
+  if (kind == voice_kind_ && description == voice_description_) {
+    return;
+  }
+  voice_kind_ = kind;
+  voice_description_ = description;
+  Apply();
+}
+
 void TaskbarBadge::Apply() {
   if (!taskbar_) {
     Microsoft::WRL::ComPtr<ITaskbarList3> taskbar;
@@ -108,7 +149,16 @@ void TaskbarBadge::Apply() {
     taskbar_ = taskbar;
   }
   HICON icon = nullptr;
-  if (count_ != 0) {
+  const std::wstring* description = &description_;
+  if (voice_kind_ != 0) {
+    UINT dpi = ::GetDpiForWindow(window_);
+    int size = ::MulDiv(kOverlayBaseSize, dpi == 0 ? 96 : dpi, 96);
+    icon = static_cast<HICON>(::LoadImageW(
+        ::GetModuleHandleW(nullptr),
+        MAKEINTRESOURCEW(IDI_VOICE_MUTED + voice_kind_ - 1), IMAGE_ICON, size,
+        size, LR_DEFAULTCOLOR));
+    description = &voice_description_;
+  } else if (count_ != 0) {
     int index = count_ == kUnreadDotBadge ? kUnreadDotIcon
                                           : std::min(count_, kMaxBadgeIcon);
     int first = dark_ ? IDI_BADGE_DARK_1 : IDI_BADGE_1;
@@ -120,7 +170,7 @@ void TaskbarBadge::Apply() {
         LR_DEFAULTCOLOR));
   }
   taskbar_->SetOverlayIcon(window_, icon,
-                           icon == nullptr ? nullptr : description_.c_str());
+                           icon == nullptr ? nullptr : description->c_str());
   if (icon != nullptr) {
     ::DestroyIcon(icon);
   }

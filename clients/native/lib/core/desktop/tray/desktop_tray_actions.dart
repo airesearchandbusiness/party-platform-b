@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart
 import 'package:fluxer_app/features/profile/providers/user_status_service.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/party/triage/game_mode_controller.dart';
 
 class DesktopTrayActions {
   DesktopTrayActions(
@@ -74,6 +75,12 @@ class DesktopTrayActions {
     unawaited(
       _container.read(voiceSessionProvider.notifier).toggleSelfDeafen(),
     );
+  }
+
+  /// Party: the same toggle as the Game mode indicator and key, so it also
+  /// pauses an automatic source (voice, a full-screen game).
+  void toggleGameMode() {
+    _container.read(gameModeControllerProvider).toggleFromUser();
   }
 
   void disconnectVoice() {

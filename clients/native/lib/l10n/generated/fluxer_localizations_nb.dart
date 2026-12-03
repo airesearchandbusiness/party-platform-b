@@ -19752,4 +19752,40 @@ class FluxerLocalizationsNb extends FluxerLocalizations {
 
   @override
   String get partyVoiceJoinConnectingLabelNoChannel => 'Joining voice…';
+
+  @override
+  String get partyVoiceGlanceInVoice => 'In voice';
+
+  @override
+  String partyVoiceGlanceInVoiceChannel(String channelName) {
+    return 'In voice: $channelName';
+  }
+
+  @override
+  String get partyVoiceGlanceMuted => 'Muted';
+
+  @override
+  String get partyVoiceGlanceDeafened => 'Deafened';
+
+  @override
+  String get partyVoiceGlanceReconnecting => 'Reconnecting to voice';
+
+  @override
+  String get partyVoiceGlanceGameMode => 'Game mode';
+
+  @override
+  String partyVoiceGlanceWindowTitle(String productName, String state) {
+    return '$productName ($state)';
+  }
+
+  @override
+  String get partyVoiceGlanceSectionTitle => 'Taskbar and tray';
+
+  @override
+  String get partyVoiceGlanceSwitchLabel =>
+      'Show voice state on the taskbar and tray';
+
+  @override
+  String get partyVoiceGlanceSwitchDescription =>
+      'Marks the taskbar button and tray icon when you are muted, deafened or reconnecting, and names your voice state in the tray tooltip and window title. Turn off if you show your taskbar on stream.';
 }

@@ -75,6 +75,9 @@ IDI_BADGE_DARK_8        ICON                    "resources\\badges\\badge-dark-8
 IDI_BADGE_DARK_9        ICON                    "resources\\badges\\badge-dark-9.ico"
 IDI_BADGE_DARK_10       ICON                    "resources\\badges\\badge-dark-10.ico"
 IDI_BADGE_DARK_11       ICON                    "resources\\badges\\badge-dark-11.ico"
+IDI_VOICE_MUTED         ICON                    "resources\\voice\\voice-muted.ico"
+IDI_VOICE_DEAFENED      ICON                    "resources\\voice\\voice-deafened.ico"
+IDI_VOICE_RECONNECTING  ICON                    "resources\\voice\\voice-reconnecting.ico"
 
 
 /////////////////////////////////////////////////////////////////////////////
