@@ -15,9 +15,11 @@ on:
 permissions:
   contents: read
 
+# A started build finishes, so a branch that keeps receiving pushes still gets
+# a result; GitHub keeps only the newest waiting run.
 concurrency:
   group: party-windows-pr-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   windows:
