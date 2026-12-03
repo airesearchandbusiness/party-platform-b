@@ -23213,39 +23213,39 @@
   },
   "partyReadabilityTitle": "Readability",
   "@partyReadabilityTitle": {
-    "description": "Heading of a section on the Gaming settings page that adjusts colours so text stays readable during long sessions in a dark room."
+    "description": "Heading of a section on the Gaming settings page that adjusts colors so text stays readable during long sessions in a dark room."
   },
-  "partyReadabilityDescription": "Colours and text for long sessions in a dark room.",
+  "partyReadabilityDescription": "Colors and text for long sessions in a dark room.",
   "@partyReadabilityDescription": {
     "description": "Line under the Readability heading on the Gaming settings page. Describes what the section is for."
   },
-  "partyReadabilityContrastLabel": "Colour contrast",
+  "partyReadabilityContrastLabel": "Color contrast",
   "@partyReadabilityContrastLabel": {
-    "description": "Title of a choice of three options in the Readability section that sets how much faint theme colours are strengthened so they can be read."
+    "description": "Title of a choice of three options in the Readability section that sets how much faint theme colors are strengthened so they can be read."
   },
   "partyReadabilityContrastStandard": "Standard (recommended)",
   "@partyReadabilityContrastStandard": {
-    "description": "Option of the Colour contrast choice, selected by default. Faint text and status colours of the theme are strengthened to a readable minimum."
+    "description": "Option of the Color contrast choice, selected by default. Faint text and status colors of the theme are strengthened to a readable minimum."
   },
-  "partyReadabilityContrastStandardDescription": "Lifts text and status colours that are too faint to read.",
+  "partyReadabilityContrastStandardDescription": "Lifts text and status colors that are too faint to read.",
   "@partyReadabilityContrastStandardDescription": {
-    "description": "Help text under the Standard option of the Colour contrast choice. 'Status colours' are the small coloured dots and icons that show online, idle, do not disturb and similar states."
+    "description": "Help text under the Standard option of the Color contrast choice. 'Status colors' are the small colored dots and icons that show online, idle, do not disturb and similar states."
   },
   "partyReadabilityContrastHigh": "High",
   "@partyReadabilityContrastHigh": {
-    "description": "Option of the Colour contrast choice. Text is made stronger than the standard minimum."
+    "description": "Option of the Color contrast choice. Text is made stronger than the standard minimum."
   },
   "partyReadabilityContrastHighDescription": "Stronger text for small, distant or dim screens.",
   "@partyReadabilityContrastHighDescription": {
-    "description": "Help text under the High option of the Colour contrast choice."
+    "description": "Help text under the High option of the Color contrast choice."
   },
-  "partyReadabilityContrastAsDesigned": "Theme colours as designed",
+  "partyReadabilityContrastAsDesigned": "Theme colors as designed",
   "@partyReadabilityContrastAsDesigned": {
-    "description": "Option of the Colour contrast choice that turns the adjustment off, so the theme shows its original colours."
+    "description": "Option of the Color contrast choice that turns the adjustment off, so the theme shows its original colors."
   },
   "partyReadabilityContrastAsDesignedDescription": "Shows the theme exactly as it was made, even where text is faint.",
   "@partyReadabilityContrastAsDesignedDescription": {
-    "description": "Help text under the 'Theme colours as designed' option of the Colour contrast choice. Warns that some text may then be hard to read."
+    "description": "Help text under the 'Theme colors as designed' option of the Color contrast choice. Warns that some text may then be hard to read."
   },
   "partyReadabilitySofterTextLabel": "Softer white text",
   "@partyReadabilitySofterTextLabel": {
@@ -23255,17 +23255,17 @@
   "@partyReadabilitySofterTextDescription": {
     "description": "Help text under the 'Softer white text' switch. Has no effect in the light theme. Do not promise health benefits such as less eye strain."
   },
-  "partyReadabilityLegibleNamesLabel": "Make dark name colours readable",
+  "partyReadabilityLegibleNamesLabel": "Make dark name colors readable",
   "@partyReadabilityLegibleNamesLabel": {
-    "description": "Switch in the Readability section, on by default. When on, user names drawn in a role colour that is hard to read on the current theme (for example dark blue on a black background) are adjusted."
+    "description": "Switch in the Readability section, on by default. When on, user names drawn in a role color that is hard to read on the current theme (for example dark blue on a black background) are adjusted."
   },
-  "partyReadabilityLegibleNamesDescription": "Lightens or darkens role colours that are hard to read on your theme. The colour keeps its hue.",
+  "partyReadabilityLegibleNamesDescription": "Lightens or darkens role colors that are hard to read on your theme. The color keeps its hue.",
   "@partyReadabilityLegibleNamesDescription": {
-    "description": "Help text under the 'Make dark name colours readable' switch. 'Role colours' are the colours server admins give to roles, used for member names. 'Keeps its hue' means a blue name stays blue, only lighter or darker."
+    "description": "Help text under the 'Make dark name colors readable' switch. 'Role colors' are the colors server admins give to roles, used for member names. 'Keeps its hue' means a blue name stays blue, only lighter or darker."
   },
-  "partyReadabilityNote": "{productName} adjusts faint colours on top of your theme.",
+  "partyReadabilityNote": "{productName} adjusts faint colors on top of your theme.",
   "@partyReadabilityNote": {
-    "description": "Short note at the end of the Readability section, explaining that the adjustments are applied over whichever theme is chosen; colours the user set in their own custom theme are left alone. The placeholder is the app's name.",
+    "description": "Short note at the end of the Readability section, explaining that the adjustments are applied over whichever theme is chosen; colors the user set in their own custom theme are left alone. The placeholder is the app's name.",
     "placeholders": {
       "productName": {
         "type": "String"
@@ -23274,6 +23274,6 @@
   },
   "partyReadabilitySystemHighContrastNote": "Your system's high contrast setting is on, so Standard works like High.",
   "@partyReadabilitySystemHighContrastNote": {
-    "description": "Note shown at the end of the Readability section only while the operating system's high contrast setting is on and the Standard option is selected. 'Standard' and 'High' are the option names of the Colour contrast choice."
+    "description": "Note shown at the end of the Readability section only while the operating system's high contrast setting is on and the Standard option is selected. 'Standard' and 'High' are the option names of the Color contrast choice."
   }
 }

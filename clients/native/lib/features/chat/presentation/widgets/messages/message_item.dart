@@ -92,7 +92,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/names/legible_name_color.dart';
-import 'package:fluxer_app/party/theme/party_comfort_colors.dart';
+import 'package:fluxer_app/party/theme/party_readability_scope.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/markdown/message_markdown_settings.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
@@ -921,7 +921,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     final Color rowBackgroundColor = showJumpHighlight
         ? _kJumpHighlightBg
         : showMentionHighlight
-        ? partyMentionAccent(context.colors).withValues(alpha: 0.1)
+        ? context.partyMentionAccentColor.withValues(alpha: 0.1)
         : Colors.transparent;
     final BoxBorder? rowBorder = showJumpHighlight
         ? BorderDirectional(
@@ -932,18 +932,15 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           )
         : showMentionHighlight
         ? BorderDirectional(
-            start: BorderSide(
-              color: partyMentionAccent(context.colors),
-              width: 2,
-            ),
+            start: BorderSide(color: context.partyMentionAccentColor, width: 2),
           )
         : null;
     final Color? hoverTintColor = showJumpHighlight
         ? null
         : showMentionHighlight
-        ? partyMentionAccent(
-            context.colors,
-          ).withValues(alpha: _kMentionHoverOverlayAlpha)
+        ? context.partyMentionAccentColor.withValues(
+            alpha: _kMentionHoverOverlayAlpha,
+          )
         : context.colors.backgroundModifierHover;
     final bool isFailed = msg.hasFailed;
     final bool isSending = msg.isSending;

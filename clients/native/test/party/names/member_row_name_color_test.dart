@@ -13,9 +13,11 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/names/legible_name_color.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/theme/contrast.dart';
+import 'package:fluxer_app/party/theme/party_readability_scope.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 
+import '../../helpers/input_modality_override.dart';
 import '../../helpers/open_test_database.dart';
 
 const Color _navy = Color(0xFF1F2A6B);
@@ -47,11 +49,28 @@ GuildMemberResponse _member() => GuildMemberResponse(
   deaf: false,
 );
 
-Widget _app() {
+Widget _detailsRow() => MemberListDetailsMemberRow(
+  guildId: 'g1',
+  userId: 'u1',
+  rolesById: const <String, db.Role>{'r1': _navyRole},
+  dimmed: false,
+  listMember: MemberListMember(member: _member(), status: 'online'),
+);
+
+Widget _sidebarRow() => MemberListSidebarMemberRow(
+  guildId: 'g1',
+  channelId: 'c1',
+  userId: 'u1',
+  rolesById: const <String, db.Role>{'r1': _navyRole},
+  listMember: MemberListMember(member: _member(), status: 'online'),
+);
+
+Widget _app(Widget row, {bool touch = false}) {
   final colorTheme = buildCoalColorTheme();
   return ProviderScope(
     overrides: <Override>[
       fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+      inputModalityOverride(touch: touch),
     ],
     child: MaterialApp(
       theme: buildFluxerTheme(
@@ -59,17 +78,7 @@ Widget _app() {
         textTheme: FluxerTextTheme.fromColors(colorTheme),
         layoutTheme: FluxerLayoutTheme.scaled(),
       ),
-      home: Scaffold(
-        body: PartyLegibleNamesScope(
-          child: MemberListDetailsMemberRow(
-            guildId: 'g1',
-            userId: 'u1',
-            rolesById: const <String, db.Role>{'r1': _navyRole},
-            dimmed: false,
-            listMember: MemberListMember(member: _member(), status: 'online'),
-          ),
-        ),
-      ),
+      home: Scaffold(body: PartyReadabilityScope(child: row)),
     ),
   );
 }
@@ -77,24 +86,38 @@ Widget _app() {
 Color _nameColor(WidgetTester tester) =>
     tester.widget<widgets.Text>(find.text('navy_player')).style!.color!;
 
+Future<void> _expectLiftedThenRaw(WidgetTester tester, Widget app) async {
+  await tester.pumpWidget(app);
+  await tester.pump();
+  final Color surface = buildCoalColorTheme().chatBackground;
+
+  final Color lifted = _nameColor(tester);
+  expect(lifted, isNot(_navy));
+  expect(contrastRatio(lifted, surface), greaterThanOrEqualTo(4.5));
+
+  ProviderScope.containerOf(
+    tester.element(find.text('navy_player')),
+  ).read(partySettingProvider(kPartyLegibleNameColours).notifier).set(false);
+  await tester.pump();
+
+  expect(_nameColor(tester), _navy);
+  await releaseTestWidgetTree(tester);
+}
+
 void main() {
-  testWidgets('a dark role name is lifted on coal, and raw when off', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(_app());
-    await tester.pump();
-    final Color surface = buildCoalColorTheme().chatBackground;
+  testWidgets(
+    'details row: a dark role name is lifted on coal, raw when off',
+    (WidgetTester tester) => _expectLiftedThenRaw(tester, _app(_detailsRow())),
+  );
 
-    final Color lifted = _nameColor(tester);
-    expect(lifted, isNot(_navy));
-    expect(contrastRatio(lifted, surface), greaterThanOrEqualTo(4.5));
+  testWidgets(
+    'sidebar row, desktop: lifted on coal, raw when off',
+    (WidgetTester tester) => _expectLiftedThenRaw(tester, _app(_sidebarRow())),
+  );
 
-    ProviderScope.containerOf(
-      tester.element(find.text('navy_player')),
-    ).read(partySettingProvider(kPartyLegibleNameColours).notifier).set(false);
-    await tester.pump();
-
-    expect(_nameColor(tester), _navy);
-    await releaseTestWidgetTree(tester);
-  });
+  testWidgets(
+    'sidebar row, touch: lifted on coal, raw when off',
+    (WidgetTester tester) =>
+        _expectLiftedThenRaw(tester, _app(_sidebarRow(), touch: true)),
+  );
 }

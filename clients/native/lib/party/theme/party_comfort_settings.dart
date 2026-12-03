@@ -29,3 +29,10 @@ const PartyBoolSetting kPartySofterText = PartyBoolSetting(
   'party_softer_text',
   defaultValue: false,
 );
+
+/// Device-local: lift role colours that are too dark (or too light) to read
+/// on the current theme. On by default.
+const PartyBoolSetting kPartyLegibleNameColours = PartyBoolSetting(
+  'party_legible_name_colours',
+  defaultValue: true,
+);

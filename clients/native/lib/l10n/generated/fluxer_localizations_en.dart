@@ -19256,17 +19256,17 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
 
   @override
   String get partyReadabilityDescription =>
-      'Colours and text for long sessions in a dark room.';
+      'Colors and text for long sessions in a dark room.';
 
   @override
-  String get partyReadabilityContrastLabel => 'Colour contrast';
+  String get partyReadabilityContrastLabel => 'Color contrast';
 
   @override
   String get partyReadabilityContrastStandard => 'Standard (recommended)';
 
   @override
   String get partyReadabilityContrastStandardDescription =>
-      'Lifts text and status colours that are too faint to read.';
+      'Lifts text and status colors that are too faint to read.';
 
   @override
   String get partyReadabilityContrastHigh => 'High';
@@ -19276,7 +19276,7 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
       'Stronger text for small, distant or dim screens.';
 
   @override
-  String get partyReadabilityContrastAsDesigned => 'Theme colours as designed';
+  String get partyReadabilityContrastAsDesigned => 'Theme colors as designed';
 
   @override
   String get partyReadabilityContrastAsDesignedDescription =>
@@ -19291,15 +19291,15 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
 
   @override
   String get partyReadabilityLegibleNamesLabel =>
-      'Make dark name colours readable';
+      'Make dark name colors readable';
 
   @override
   String get partyReadabilityLegibleNamesDescription =>
-      'Lightens or darkens role colours that are hard to read on your theme. The colour keeps its hue.';
+      'Lightens or darkens role colors that are hard to read on your theme. The color keeps its hue.';
 
   @override
   String partyReadabilityNote(String productName) {
-    return '$productName adjusts faint colours on top of your theme.';
+    return '$productName adjusts faint colors on top of your theme.';
   }
 
   @override

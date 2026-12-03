@@ -41,8 +41,8 @@ import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/attention/window_attention_scope.dart';
-import 'package:fluxer_app/party/names/legible_name_color.dart';
 import 'package:fluxer_app/party/theme/party_comfort_provider.dart';
+import 'package:fluxer_app/party/theme/party_readability_scope.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/widgets/beta_banner.dart';
 import 'package:fluxer_app/shared/widgets/input_modality_listener.dart';
@@ -228,8 +228,8 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
               enabled: disableAnimations,
               child: FluxerAppTextScale(
                 child: DesktopPointerUiScope(
-                  // Party: name colours follow the readability setting.
-                  child: PartyLegibleNamesScope(
+                  // Party: name and accent colours follow the readability settings.
+                  child: PartyReadabilityScope(
                     child: isFluxerNativeAndroid
                         ? VoiceSystemPipHost(child: AppLockGate(child: content))
                         : AppLockGate(child: content),

@@ -1,24 +1,22 @@
 import 'dart:collection';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/theme/fluxer_color_override_scope.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/theme/contrast.dart';
+import 'package:fluxer_app/party/theme/party_readability_scope.dart';
 
-/// Device-local: lift role colours that are too dark (or too light) to read
-/// on the current theme. On by default.
-const PartyBoolSetting kPartyLegibleNameColours = PartyBoolSetting(
-  'party_legible_name_colours',
-  defaultValue: true,
-);
+export 'package:fluxer_app/party/theme/party_comfort_settings.dart'
+    show kPartyLegibleNameColours;
 
 /// How many role colour and surface pairs [partyLegibleNameColor] remembers.
 const int kPartyLegibleNameMemoSize = 512;
 
 /// [role] with its HCT tone moved until it reaches [minimum] on [surface]
 /// (WCAG 1.4.3 text by default), keeping its hue so a role stays
-/// recognisable. A colour that already passes comes back unchanged.
+/// recognisable. A colour that already passes comes back unchanged. A
+/// translucent [role] keeps its alpha and is measured as drawn, composited
+/// over [surface].
 ///
 /// Results are memoised (least recently used, [kPartyLegibleNameMemoSize]
 /// entries), so calling it per message build is cheap: a server has a
@@ -70,50 +68,29 @@ bool debugPartyLegibleNameMemoContains(
 @visibleForTesting
 void debugClearPartyLegibleNameMemo() => _memo.clear();
 
-/// Publishes [kPartyLegibleNameColours] to the widgets below it, so
-/// [PartyNameColorX.partyNameColor] can read it from a [BuildContext].
-///
-/// The app puts one above every route (app.dart). Reading it is one
-/// inherited-widget lookup, and only the name sites rebuild when the switch
-/// changes. Without a scope above them (isolated widget tests), names use
-/// the setting's default.
-class PartyLegibleNamesScope extends ConsumerWidget {
-  const PartyLegibleNamesScope({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => _PartyLegibleNames(
-    enabled: ref.watch(partySettingProvider(kPartyLegibleNameColours)),
-    child: child,
-  );
-}
-
-class _PartyLegibleNames extends InheritedWidget {
-  const _PartyLegibleNames({required this.enabled, required super.child});
-
-  final bool enabled;
-
-  @override
-  bool updateShouldNotify(_PartyLegibleNames oldWidget) =>
-      enabled != oldWidget.enabled;
-}
-
 /// Name colours that stay readable on the current theme.
 extension PartyNameColorX on BuildContext {
-  /// The colour to draw a name in [role]'s colour with: [role] lifted to
-  /// 4.5:1 on the chat surface (which the member, channel and DM lists
-  /// share) while "Make dark name colours readable" is on, else [role]
-  /// itself.
-  Color partyNameColor(Color role) {
-    final bool enabled =
-        dependOnInheritedWidgetOfExactType<_PartyLegibleNames>()?.enabled ??
-        kPartyLegibleNameColours.defaultValue;
-    return enabled ? partyLegibleNameColor(role, colors.chatBackground) : role;
+  /// The colour to draw a name in [role]'s colour with, at [opacity]: while
+  /// "Make dark name colours readable" is on (PartyReadabilityScope), [role]
+  /// with its tone moved until the name as drawn (at [opacity], composited)
+  /// reaches 4.5:1 on the chat surface, which the member, channel and DM
+  /// lists share. Otherwise [role] at [opacity], exactly as upstream draws it.
+  ///
+  /// Inside a colour override scope (a chat wallpaper of the opposite tone,
+  /// the theme editor preview) the name is not lifted: the override keeps
+  /// the outer theme's chat surface, which is not what the name is drawn
+  /// on, so lifting against it could make the name worse.
+  Color partyNameColor(Color role, {double opacity = 1}) {
+    final Color drawn = opacity == 1 ? role : role.withValues(alpha: opacity);
+    if (!PartyReadabilityScope.legibleNamesOf(this) ||
+        FluxerColorOverrideScope.isActiveOf(this)) {
+      return drawn;
+    }
+    return partyLegibleNameColor(drawn, colors.chatBackground);
   }
 
   /// [partyNameColor] for a role colour that may be missing; null stays
   /// null, so call sites keep their own fallback.
-  Color? partyNameColorOrNull(Color? role) =>
-      role == null ? null : partyNameColor(role);
+  Color? partyNameColorOrNull(Color? role, {double opacity = 1}) =>
+      role == null ? null : partyNameColor(role, opacity: opacity);
 }

@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart' as widgets;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
@@ -14,6 +17,10 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/theme/contrast.dart';
 import 'package:fluxer_app/party/theme/party_comfort_colors.dart';
 import 'package:fluxer_app/party/theme/party_comfort_settings.dart';
+import 'package:fluxer_app/party/theme/party_readability_scope.dart';
+
+import '../../helpers/open_test_database.dart';
+import '../names/support/name_site_harness.dart';
 
 final Map<FluxerThemeMode, FluxerColorTheme Function()> _themes =
     <FluxerThemeMode, FluxerColorTheme Function()>{
@@ -52,29 +59,43 @@ void main() {
   for (final MapEntry<FluxerThemeMode, FluxerColorTheme Function()> theme
       in _themes.entries) {
     for (final PartyContrastLevel level in PartyContrastLevel.values) {
-      testWidgets(
-        'white count on the pill reaches 4.5:1 in ${theme.key.apiValue}, '
-        '${level.name}',
-        (WidgetTester tester) async {
-          final FluxerColorTheme colors = applyPartyComfortColors(
-            theme.value(),
-            mode: theme.key,
-            level: level,
-            softerText: false,
-            osHighContrast: false,
-          );
-          await tester.pumpWidget(
-            _app(const FluxerBadge.count(count: 7), colors: colors),
-          );
+      testWidgets('the pill fill is readable, or upstream as designed, in '
+          '${theme.key.apiValue}, '
+          '${level.name}', (WidgetTester tester) async {
+        final FluxerColorTheme colors = applyPartyComfortColors(
+          theme.value(),
+          mode: theme.key,
+          level: level,
+          softerText: false,
+          osHighContrast: false,
+        );
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: <Override>[
+              fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+            ],
+            child: _app(
+              const PartyReadabilityScope(child: FluxerBadge.count(count: 7)),
+              colors: colors,
+            ),
+          ),
+        );
+        setContrastLevel(tester.element(find.byType(FluxerBadge)), level);
+        await tester.pump();
 
-          final widgets.Text text = tester.widget<widgets.Text>(find.text('7'));
-          expect(text.style!.color, Colors.white);
+        final widgets.Text text = tester.widget<widgets.Text>(find.text('7'));
+        expect(text.style!.color, Colors.white);
+        if (level == PartyContrastLevel.asDesigned) {
+          // As designed means as designed: upstream's fill, unchanged.
+          expect(_fill(tester), colors.statusDanger);
+        } else {
           expect(
             contrastRatio(Colors.white, _fill(tester)),
             greaterThanOrEqualTo(4.5),
           );
-        },
-      );
+        }
+        await releaseTestWidgetTree(tester);
+      });
     }
   }
 
@@ -83,6 +104,21 @@ void main() {
   ) async {
     await tester.pumpWidget(_app(const FluxerBadge.count(count: 7)));
     expect(tester.getSize(find.byType(FluxerBadge)).height, 20);
+  });
+
+  testWidgets('a text scale below 1.0 keeps the 11 px count and 20 px pill', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(const FluxerBadge.count(count: 99), textScale: 0.8),
+    );
+    final widgets.Text text = tester.widget<widgets.Text>(find.text('99'));
+    expect(text.textScaler!.scale(11), 11);
+    expect(tester.getSize(find.byType(FluxerBadge)).height, 20);
+    final double small = tester.getSize(find.text('99')).width;
+
+    await tester.pumpWidget(_app(const FluxerBadge.count(count: 99)));
+    expect(tester.getSize(find.text('99')).width, closeTo(small, 0.01));
   });
 
   testWidgets('the count follows the text scale up to 1.3', (

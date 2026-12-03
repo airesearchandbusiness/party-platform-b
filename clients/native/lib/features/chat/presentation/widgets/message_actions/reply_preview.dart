@@ -146,8 +146,8 @@ class InlineReplyPreview extends ConsumerWidget {
       );
     }
     final nameColor =
-        (context.partyNameColorOrNull(roleColor) ?? context.colors.textChat)
-            .withValues(alpha: 0.64);
+        context.partyNameColorOrNull(roleColor, opacity: 0.64) ??
+        context.colors.textChat.withValues(alpha: 0.64);
     final bool authorInteractive =
         replyMsg != null &&
         !replyMsg.isSystemMessage &&

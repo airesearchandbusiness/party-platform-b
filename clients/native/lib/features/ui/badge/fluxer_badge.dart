@@ -3,6 +3,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/preview/fluxer_widget_preview.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/theme/party_comfort_colors.dart';
+import 'package:fluxer_app/party/theme/party_readability_scope.dart';
 
 class FluxerBadge extends StatelessWidget {
   const FluxerBadge.count({required this.count, this.cutoutColor, super.key})
@@ -70,8 +71,9 @@ class FluxerBadge extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: height, minHeight: height),
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
-        // Party: a fill dark enough for the white count to reach 4.5:1.
-        color: partyMentionBadgeFill(context.colors),
+        // Party: a fill dark enough for the white count to reach 4.5:1
+        // (upstream's fill when the theme is shown as designed).
+        color: context.partyBadgeFillColor,
         borderRadius: BorderRadius.circular(radius),
         boxShadow: shadows,
       ),
@@ -82,10 +84,10 @@ class FluxerBadge extends StatelessWidget {
           text ?? formatBadgeCount(count ?? 0),
           maxLines: 1,
           softWrap: false,
-          // Party: follows the user's text size, up to 1.3x.
+          // Party: follows the user's text size between 1x and 1.3x.
           textScaler: MediaQuery.textScalerOf(
             context,
-          ).clamp(maxScaleFactor: kPartyBadgeMaxTextScale),
+          ).clamp(minScaleFactor: 1, maxScaleFactor: kPartyBadgeMaxTextScale),
           style: context.textStyles.smallText.copyWith(
             color: Colors.white,
             fontSize: 11,

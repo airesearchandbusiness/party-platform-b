@@ -45,19 +45,27 @@ Material You (`lib/party/theme/party_comfort_colors.dart`, applied in
   reach 1.1:1.
 - **High**, and Standard while the operating system asks for high contrast:
   text, body text included, to 7:1. Every built-in theme reaches it.
-- **Theme colours as designed**: no change.
+- **Theme colors as designed**: no change, the widget colours below
+  included.
 - **Softer white text** (dark, dark legacy, coal): body and message text
   dimmed to at most 14:1 on the chat surface, secondary tiers capped below
   them so the order of emphasis stays.
 - Never moved: any token the user's custom CSS sets for the current theme,
   `brandPrimary` (the theme's and user's accent, see the known failures), and
   the selected-row fills (they need a cue beyond colour).
-- Widgets: the count pill (`FluxerBadge`, every unread, mention and rail
-  count) uses `partyMentionBadgeFill`, the danger colour darkened until white
-  reaches 4.5:1, and follows the text scale up to 1.3. A mentioned message
-  uses `partyMentionAccent`, the upstream yellow darkened to 3:1 on light.
-  Role-coloured names use `partyLegibleNameColor` (4.5:1 on the chat
-  surface) unless "Make dark name colours readable" is off.
+- Widgets (read through `PartyReadabilityScope`, placed in `app.dart`): the
+  count pill (`FluxerBadge`, every unread, mention and rail count) uses
+  `partyMentionBadgeFill`, the danger colour darkened until white reaches
+  4.5:1, except as designed. Its count follows the text scale between 1x
+  and 1.3x (never smaller than upstream's 11 px). A mentioned message uses
+  `partyMentionAccent`, the upstream yellow darkened to 3:1 on light, except
+  as designed. Role-coloured names use `partyLegibleNameColor` (4.5:1 on the
+  chat surface, measured as drawn, so the 64% reply-preview name is lifted
+  further) unless "Make dark name colors readable" is off. Names inside a
+  colour override scope (a chat wallpaper of the opposite tone, the theme
+  editor preview) are not lifted, because the override keeps the outer
+  theme's chat surface; that chat area also shows the raw theme tokens of
+  the other tone, so the contrast level does not reach it yet.
 
 ## Scope decisions
 

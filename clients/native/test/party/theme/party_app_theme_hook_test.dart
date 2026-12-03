@@ -166,6 +166,6 @@ void main() {
       hasLength(4),
     );
     expect(RegExp(r'cachedFluxerTheme\(').allMatches(source), hasLength(4));
-    expect(source, contains('PartyLegibleNamesScope('));
+    expect(source, contains('PartyReadabilityScope('));
   });
 }
