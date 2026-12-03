@@ -146,7 +146,23 @@ class Smoke:
         (self.out / 'app-log.txt').write_text(self.scrub('\n'.join(app_log_lines(raw))))
 
 
-def main() -> int:
+def check_install() -> int:
+    """Fail fast when uiautomator2 lacks the device server it pushes to the phone."""
+    from importlib.resources import files
+
+    assets = files('uiautomator2') / 'assets'
+    servers = [name for name in ('u2.jar', 'u2.apk') if (assets / name).is_file()]
+    if not servers:
+        print('uiautomator2 ships no device server (assets/u2.jar or assets/u2.apk); '
+              'install the release pinned in scripts/android_smoke_requirements.txt', file=sys.stderr)
+        return 1
+    print(f'uiautomator2 device server present: {", ".join(servers)}')
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    if (sys.argv[1:] if argv is None else argv) == ['--check-install']:
+        return check_install()
     username = os.environ.get('PARTY_QA_USERNAME', '')
     password = os.environ.get('PARTY_QA_PASSWORD', '')
     if not username or not password:
@@ -154,13 +170,14 @@ def main() -> int:
         # app would only produce a misleading login failure.
         print('PARTY_QA_USERNAME and PARTY_QA_PASSWORD secrets are required.', file=sys.stderr)
         return 2
-    import uiautomator2 as u2  # needs a device; keep the helpers importable without it
-
     OUT.mkdir(exist_ok=True)
-    device = u2.connect()
-    device.implicitly_wait(3)
-    smoke = Smoke(device, username, password)
+    # Built before connecting so that a failed connection still leaves result.json.
+    smoke = Smoke(None, username, password, OUT)
     try:
+        import uiautomator2 as u2  # needs a device; keep the helpers importable without it
+
+        smoke.d = u2.connect()
+        smoke.d.implicitly_wait(3)
         smoke.run(os.environ.get('EXPECT_CONNECTION_FAILURE') == 'true')
     except SmokeFailure as failure:
         smoke.result['failure'] = str(failure)

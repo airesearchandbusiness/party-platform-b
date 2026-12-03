@@ -157,13 +157,60 @@ class FlowTest(unittest.TestCase):
         self.assertIn('[qa-user]', saved)
 
 
+def fake_uiautomator2(test, assets=(), connect=None):
+    """Put a stand-in uiautomator2 package first on sys.path for one test."""
+    folder = tempfile.TemporaryDirectory()
+    test.addCleanup(folder.cleanup)
+    package = Path(folder.name) / 'uiautomator2'
+    (package / 'assets').mkdir(parents=True)
+    for name in assets:
+        (package / 'assets' / name).write_bytes(b'server')
+    (package / '__init__.py').write_text(connect or '')
+    test.addCleanup(sys.modules.pop, 'uiautomator2', None)
+    sys.modules.pop('uiautomator2', None)
+    patcher = mock.patch.object(sys, 'path', [folder.name, *sys.path])
+    patcher.start()
+    test.addCleanup(patcher.stop)
+
+
 class MainTest(unittest.TestCase):
     def test_missing_secrets_stop_before_touching_a_device(self):
         for env in ({}, {'PARTY_QA_USERNAME': USER, 'PARTY_QA_PASSWORD': ''}):
             err = io.StringIO()
             with mock.patch.dict(os.environ, env, clear=True), contextlib.redirect_stderr(err):
-                self.assertEqual(smoke.main(), 2)
+                self.assertEqual(smoke.main([]), 2)
             self.assertIn('secrets are required', err.getvalue())
+
+    def test_install_check_rejects_a_package_without_its_device_server(self):
+        # uiautomator2 3.8.0 on PyPI ships assets/ with only .gitignore and sync.sh.
+        fake_uiautomator2(self, assets=('sync.sh',))
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertEqual(smoke.main(['--check-install']), 1)
+        self.assertIn('ships no device server', err.getvalue())
+
+    def test_install_check_accepts_a_package_with_its_device_server(self):
+        fake_uiautomator2(self, assets=('u2.jar', 'app-uiautomator.apk'))
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(smoke.main(['--check-install']), 0)
+        self.assertIn('u2.jar', out.getvalue())
+
+    def test_failed_connection_still_leaves_result_json(self):
+        fake_uiautomator2(self, connect=(
+            'def connect():\n'
+            '    raise FileNotFoundError("Resource assets/u2.apk not found in uiautomator2 package.")\n'
+        ))
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        out = Path(folder.name) / 'android-smoke'
+        env = {'PARTY_QA_USERNAME': USER, 'PARTY_QA_PASSWORD': PASSWORD}
+        with mock.patch.object(smoke, 'OUT', out), mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch('android_login_smoke.subprocess.run') as run, \
+                contextlib.redirect_stderr(io.StringIO()):
+            run.return_value = mock.Mock(stdout='')
+            with contextlib.suppress(FileNotFoundError):
+                smoke.main([])
+        self.assertTrue((out / 'result.json').is_file())
 
 
 if __name__ == '__main__':
