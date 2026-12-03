@@ -41,17 +41,23 @@ def login():
     deadline = time.time() + 100
     while time.time() < deadline:
         dismiss_permissions()
-        if d(className='android.widget.EditText').count >= 2:
+        if d(className='android.widget.EditText', clickable=True).count >= 2:
             break
         if click_label('Sign in with username'):
             time.sleep(2); continue
         time.sleep(2)
     capture('before-login')
-    fields=d(className='android.widget.EditText')
-    assert fields.count >= 2, 'Login fields not found; inspect sanitized UI evidence'
+    # Flutter exposes both a semantic wrapper and an editable child for each
+    # field. Select only the actual clickable editors, not duplicate wrappers.
+    fields=d(className='android.widget.EditText', clickable=True)
+    assert fields.count == 2, 'Login fields not found; inspect sanitized UI evidence'
+    fields[0].click()
     fields[0].set_text(USERNAME)
+    fields[1].click()
     fields[1].set_text(PASSWORD)
-    d.press('back')
+    keyboard=d.shell('dumpsys input_method').output
+    if re.search(r'(?:mInputShown|isInputViewShown)=true', keyboard):
+        d.press('back')
     assert click_label('Log in'), 'Log-in button not found'
     print('Submitted QA credentials through Android app UI.', flush=True)
 
@@ -79,7 +85,14 @@ try:
     else:
         assert result['authenticated_ui'], 'Android did not reach authenticated chat UI'
         print('PASS: Android APK reached authenticated chat UI.',flush=True)
+        d.app_stop(PACKAGE)
+        d.app_start(PACKAGE, use_monkey=True)
+        result['session_restored_after_restart']=wait_for_chat()
+        capture('after-restart')
+        assert result['session_restored_after_restart'], 'Saved Android session did not reconnect'
+        print('PASS: saved Android session reconnected after app restart.',flush=True)
 finally:
+    capture('final-state')
     (OUT/'result.json').write_text(json.dumps(result,indent=2))
     raw=subprocess.run(['adb','logcat','-d','-v','brief'],capture_output=True,text=True).stdout
     lines=[line for line in raw.splitlines() if ('flutter' in line.lower() or 'io.github.amirx01.party' in line) and not re.search(r'token|password|authorization|cookie|secret',line,re.I)]
