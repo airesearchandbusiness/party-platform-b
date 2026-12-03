@@ -2,7 +2,7 @@
 
 An early gamer/community communication platform based on Fluxer, with a self-hosted server and customized Windows/Android clients.
 
-**Status: first Windows/Android alpha released.** [Download v0.1.0-alpha.1](https://github.com/amirX01/party-platform/releases/tag/v0.1.0-alpha.1). This is a private-playtest integration, not a claim of Discord feature parity or production readiness.
+**Status: Windows/Android connection hotfix alpha.** [Download v0.1.1-alpha.1](https://github.com/amirX01/party-platform/releases/tag/v0.1.1-alpha.1). Update the first alpha to fix native login getting stuck on **Connection lost**. This is a private-playtest integration, not a claim of Discord feature parity or production readiness.
 
 - Target instance: `https://65.109.219.246:8443`
 - Windows and Android downloads: [Releases](https://github.com/amirX01/party-platform/releases)
@@ -15,7 +15,7 @@ An early gamer/community communication platform based on Fluxer, with a self-hos
 
 Registration is invitation-only. Open the operator-provided registration link in a browser, create your username/password, then use that account in the apps. The private friend link joins **Party Playtest**, with a `general` text channel and `Lobby` voice channel. Download the ARM64 APK for a modern 64-bit Android phone; the universal APK supports ARM32/x86_64 as well. Android 7.0+ and Windows x64 are the initial package targets.
 
-See [release notes](docs/RELEASE-v0.1.0-alpha.1.md), [validation](docs/VALIDATION.md) and [operations](docs/OPERATIONS.md).
+See [release notes](docs/RELEASE-v0.1.1-alpha.1.md), [validation](docs/VALIDATION.md) and [operations](docs/OPERATIONS.md).
 
 ## Source checkout
 
