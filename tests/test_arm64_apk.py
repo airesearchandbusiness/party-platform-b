@@ -1,10 +1,12 @@
 import contextlib
 import io
+import os
 import sys
 import tempfile
 import unittest
 import warnings
 from pathlib import Path
+from unittest import mock
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
@@ -42,6 +44,39 @@ def write_apk(path, entries=ENTRIES):
     with ZipFile(path, 'w') as apk:
         for name, data, method in entries:
             apk.writestr(name, data, compress_type=method)
+
+
+# AGP's zipflinger stores entry names as UTF-8 without setting the UTF-8 flag
+# (general purpose bit 11); Python would decode such a name as cp437.
+UTF8_NAME = 'assets/flutter_assets/assets/caf\u00e9.png'
+PLACEHOLDER = 'assets/flutter_assets/assets/cafXX.png'
+
+
+def write_zipflinger_style_apk(path, raw_name=UTF8_NAME.encode()):
+    placeholder = PLACEHOLDER.encode()
+    assert len(raw_name) == len(placeholder)
+    write_apk(path, [*ENTRIES, (PLACEHOLDER, b'\x89PNG image', ZIP_STORED)])
+    data = path.read_bytes()
+    # Once in the local file header, once in the central directory; flag stays 0.
+    assert data.count(placeholder) == 2
+    path.write_bytes(data.replace(placeholder, raw_name))
+
+
+def raw_central_names(path):
+    """Entry names exactly as the central directory stores them."""
+    data = path.read_bytes()
+    end = data.rindex(b'PK\x05\x06')
+    count = int.from_bytes(data[end + 10:end + 12], 'little')
+    offset = int.from_bytes(data[end + 16:end + 20], 'little')
+    names = []
+    for _ in range(count):
+        assert data[offset:offset + 4] == b'PK\x01\x02'
+        name_length, extra_length, comment_length = (
+            int.from_bytes(data[offset + at:offset + at + 2], 'little') for at in (28, 30, 32)
+        )
+        names.append(data[offset + 46:offset + 46 + name_length])
+        offset += 46 + name_length + extra_length + comment_length
+    return names
 
 
 class Arm64ApkTest(unittest.TestCase):
@@ -113,13 +148,111 @@ class Arm64ApkTest(unittest.TestCase):
         self.assertIn('error:', err)
         self.assertEqual(self.target.read_bytes(), b'earlier output')
 
-    def test_refuses_to_overwrite_its_own_source(self):
-        write_apk(self.source)
+    def assert_refuses_same_file(self, destination, source=None):
+        source = self.source if source is None else source
         before = self.source.read_bytes()
-        code, _, err = self.run_main(self.source, self.dir / '.' / 'universal.apk')
-        self.assertEqual(code, 2)
+        code, _, err = self.run_main(source, destination)
+        self.assertEqual(code, 2, err)
         self.assertIn('same file', err)
         self.assertEqual(self.source.read_bytes(), before)
+
+    def test_refuses_to_overwrite_its_own_source(self):
+        write_apk(self.source)
+        self.assert_refuses_same_file(self.dir / '.' / 'universal.apk')
+        self.assert_refuses_same_file(self.dir / 'sub' / '..' / 'universal.apk')
+
+    def test_refuses_relative_and_absolute_paths_to_one_file(self):
+        write_apk(self.source)
+        previous = Path.cwd()
+        os.chdir(self.dir)
+        self.addCleanup(os.chdir, previous)
+        self.assert_refuses_same_file(self.source.resolve(), source=Path('universal.apk'))
+
+    def test_refuses_symbolic_link_to_its_own_source(self):
+        write_apk(self.source)
+        link = self.dir / 'link.apk'
+        link.symlink_to(self.source)
+        self.assert_refuses_same_file(link)
+
+    def test_refuses_hard_link_to_its_own_source(self):
+        write_apk(self.source)
+        link = self.dir / 'hard.apk'
+        os.link(self.source, link)
+        self.assert_refuses_same_file(link)
+        self.assertTrue(link.exists())
+
+    def test_failed_verification_leaves_no_package(self):
+        write_apk(self.source)
+        with mock.patch.object(arm64_apk, 'verify', side_effect=arm64_apk.ApkError('simulated mismatch')):
+            code, out, err = self.run_main(self.source, self.target)
+        self.assertEqual(code, 1)
+        self.assertIn('simulated mismatch', err)
+        self.assertEqual(out, '')
+        self.assertFalse(self.target.exists())
+
+    def test_failed_write_leaves_no_package(self):
+        write_apk(self.source)
+        real_writestr = ZipFile.writestr
+        calls = []
+
+        def fail_on_third_entry(archive, *args, **kwargs):
+            calls.append(args)
+            if len(calls) == 3:
+                raise OSError('simulated full disk')
+            return real_writestr(archive, *args, **kwargs)
+
+        with mock.patch.object(ZipFile, 'writestr', fail_on_third_entry):
+            code, _, err = self.run_main(self.source, self.target)
+        self.assertEqual(code, 1)
+        self.assertIn('simulated full disk', err)
+        self.assertFalse(self.target.exists())
+
+    def test_keeps_utf8_entry_names_written_without_the_utf8_flag(self):
+        write_zipflinger_style_apk(self.source)
+        code, out, err = self.run_main(self.source, self.target)
+        self.assertEqual(code, 0, err)
+        self.assertIn('9 retained entries verified', out)
+        expected = [name.encode() for name in RETAINED] + [UTF8_NAME.encode()]
+        self.assertEqual(raw_central_names(self.target), expected)
+        with ZipFile(self.target) as apk:
+            self.assertEqual(apk.read(UTF8_NAME), b'\x89PNG image')
+
+    def test_rejects_entry_name_that_is_not_utf8(self):
+        write_zipflinger_style_apk(self.source, raw_name=PLACEHOLDER.encode().replace(b'XX', b'\xff\xfe'))
+        code, _, err = self.run_main(self.source, self.target)
+        self.assertEqual(code, 1)
+        self.assertIn('not valid UTF-8', err)
+        self.assertFalse(self.target.exists())
+
+    def test_verify_detects_renamed_entry(self):
+        write_zipflinger_style_apk(self.source)
+        # What a cp437 reading of the source writes back: same content, other name bytes.
+        misread = UTF8_NAME.encode().decode('cp437')
+        retained = [entry for entry in ENTRIES if entry[0] in RETAINED]
+        write_apk(self.target, [*retained, (misread, b'\x89PNG image', ZIP_STORED)])
+        with self.assertRaisesRegex(arm64_apk.ApkError, 'does not contain exactly the retained entries'):
+            arm64_apk.verify(self.source, self.target, [*RETAINED, misread])
+
+    def test_verify_detects_extra_and_missing_entries(self):
+        write_apk(self.source)
+        retained = [entry for entry in ENTRIES if entry[0] in RETAINED]
+        write_apk(self.target, [*retained, ('lib/x86_64/libapp.so', b'\x7fELF x86 ' * 100, ZIP_STORED)])
+        with self.assertRaisesRegex(arm64_apk.ApkError, 'does not contain exactly the retained entries'):
+            arm64_apk.verify(self.source, self.target, RETAINED)
+        write_apk(self.target, [entry for entry in retained if entry[0] != 'classes.dex'])
+        with self.assertRaisesRegex(arm64_apk.ApkError, 'does not contain exactly the retained entries'):
+            arm64_apk.verify(self.source, self.target, RETAINED)
+
+    def test_verify_detects_damaged_entry(self):
+        write_apk(self.source)
+        write_apk(self.target, [entry for entry in ENTRIES if entry[0] in RETAINED])
+        data = bytearray(self.target.read_bytes())
+        # A stored entry, so its bytes appear verbatim; the recorded CRC stays as it was.
+        at = data.index(b'\x7fELF arm64 ')
+        data[at] ^= 0xFF
+        self.target.write_bytes(bytes(data))
+        with self.assertRaisesRegex(arm64_apk.ApkError, 'libapp.so fails its CRC check'):
+            arm64_apk.verify(self.source, self.target, RETAINED)
 
     def test_verify_detects_changed_content_and_method(self):
         write_apk(self.source)
