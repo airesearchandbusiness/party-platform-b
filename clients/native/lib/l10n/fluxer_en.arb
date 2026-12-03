@@ -23210,5 +23210,21 @@
         "type": "String"
       }
     }
+  },
+  "partySoundMention": "Mention",
+  "@partySoundMention": {
+    "description": "Sound toggle label in Notification sound settings for the sound played when someone mentions you (@you, your role or @everyone) in a message. Until changed, it follows the 'Message' sound toggle."
+  },
+  "partySoundPttActive": "Push-to-talk on",
+  "@partySoundPttActive": {
+    "description": "Sound toggle label in Notification sound settings for the short sound played when you press your push-to-talk key and your microphone starts transmitting. Until changed, it follows the 'Voice mute' sound toggle."
+  },
+  "partySoundPttInactive": "Push-to-talk off",
+  "@partySoundPttInactive": {
+    "description": "Sound toggle label in Notification sound settings for the short sound played when you release your push-to-talk key and your microphone stops transmitting. Until changed, it follows the 'Voice mute' sound toggle."
+  },
+  "partySoundVoiceConnection": "Voice connection lost and back",
+  "@partySoundVoiceConnection": {
+    "description": "Sound toggle label in Notification sound settings. One toggle covers two sounds: one when your voice call connection drops unexpectedly, and one when it is restored. 'Back' means 'restored'."
   }
 }

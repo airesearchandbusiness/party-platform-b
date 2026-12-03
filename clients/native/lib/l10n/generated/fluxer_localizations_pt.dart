@@ -19498,6 +19498,18 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String partyPauseAnimationsWhenUnfocusedDescription(String productName) {
     return 'Applies on this device. While another window, such as a game, has focus, GIFs, stickers, animated emoji, avatars and server icons hold a still frame, leaving more CPU and GPU for the game, and play again as soon as you switch back. Loading spinners and other small indicators always rest while $productName is not focused.';
   }
+
+  @override
+  String get partySoundMention => 'Mention';
+
+  @override
+  String get partySoundPttActive => 'Push-to-talk on';
+
+  @override
+  String get partySoundPttInactive => 'Push-to-talk off';
+
+  @override
+  String get partySoundVoiceConnection => 'Voice connection lost and back';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

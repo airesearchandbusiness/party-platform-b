@@ -31743,6 +31743,30 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Applies on this device. While another window, such as a game, has focus, GIFs, stickers, animated emoji, avatars and server icons hold a still frame, leaving more CPU and GPU for the game, and play again as soon as you switch back. Loading spinners and other small indicators always rest while {productName} is not focused.'**
   String partyPauseAnimationsWhenUnfocusedDescription(String productName);
+
+  /// Sound toggle label in Notification sound settings for the sound played when someone mentions you (@you, your role or @everyone) in a message. Until changed, it follows the 'Message' sound toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention'**
+  String get partySoundMention;
+
+  /// Sound toggle label in Notification sound settings for the short sound played when you press your push-to-talk key and your microphone starts transmitting. Until changed, it follows the 'Voice mute' sound toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-to-talk on'**
+  String get partySoundPttActive;
+
+  /// Sound toggle label in Notification sound settings for the short sound played when you release your push-to-talk key and your microphone stops transmitting. Until changed, it follows the 'Voice mute' sound toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-to-talk off'**
+  String get partySoundPttInactive;
+
+  /// Sound toggle label in Notification sound settings. One toggle covers two sounds: one when your voice call connection drops unexpectedly, and one when it is restored. 'Back' means 'restored'.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice connection lost and back'**
+  String get partySoundVoiceConnection;
 }
 
 class _FluxerLocalizationsDelegate

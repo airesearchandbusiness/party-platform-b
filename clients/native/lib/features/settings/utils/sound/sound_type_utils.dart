@@ -17,10 +17,25 @@ const String kSoundTypeCameraOn = 'camera-on';
 const String kSoundTypeCameraOff = 'camera-off';
 const String kSoundTypeScreenShareStart = 'screen-share-start';
 const String kSoundTypeScreenShareStop = 'screen-share-stop';
+const String kSoundTypeMention = 'mention';
+const String kSoundTypePttActive = 'ptt-active';
+const String kSoundTypePttInactive = 'ptt-inactive';
+const String kSoundTypeVoiceConnection = 'voice-connection';
+
+/// Sound types that, while the player has not set them, follow another
+/// type's resolved value, so a new sound never plays where the player already
+/// silenced its family. An explicit value on the child wins; "all sounds off"
+/// wins over both.
+const Map<String, String> kSoundTypeInheritsFrom = <String, String>{
+  kSoundTypeMention: kSoundTypeMessage,
+  kSoundTypePttActive: kSoundTypeMute,
+  kSoundTypePttInactive: kSoundTypeMute,
+};
 
 const Set<String> kCommonNotificationSoundTypes = <String>{
   kSoundTypeMessage,
   kSoundTypeDirectMessage,
+  kSoundTypeMention,
   kSoundTypeSameChannelMessage,
   kSoundTypeIncomingRing,
   kSoundTypeMute,
@@ -32,12 +47,16 @@ const Set<String> kCommonNotificationSoundTypes = <String>{
 const List<String> kAllNotificationSoundTypes = <String>[
   kSoundTypeMessage,
   kSoundTypeDirectMessage,
+  kSoundTypeMention,
   kSoundTypeSameChannelMessage,
   kSoundTypeIncomingRing,
   kSoundTypeMute,
   kSoundTypeUnmute,
   kSoundTypeDeaf,
   kSoundTypeUndeaf,
+  kSoundTypePttActive,
+  kSoundTypePttInactive,
+  kSoundTypeVoiceConnection,
   kSoundTypeUserJoin,
   kSoundTypeUserLeave,
   kSoundTypeUserMove,
@@ -70,6 +89,10 @@ FluxerSfxClip? fluxerSfxClipForSoundType(String soundType) {
     kSoundTypeCameraOff => FluxerSfxClip.cameraOff,
     kSoundTypeScreenShareStart => FluxerSfxClip.streamStart,
     kSoundTypeScreenShareStop => FluxerSfxClip.streamStop,
+    kSoundTypeMention => FluxerSfxClip.mention,
+    kSoundTypePttActive => FluxerSfxClip.pttActive,
+    kSoundTypePttInactive => FluxerSfxClip.pttInactive,
+    kSoundTypeVoiceConnection => FluxerSfxClip.voiceConnectionLost,
     _ => null,
   };
 }
@@ -94,7 +117,12 @@ String? soundTypeForFluxerSfxClip(FluxerSfxClip clip) {
     FluxerSfxClip.cameraOff => kSoundTypeCameraOff,
     FluxerSfxClip.streamStart => kSoundTypeScreenShareStart,
     FluxerSfxClip.streamStop => kSoundTypeScreenShareStop,
-    FluxerSfxClip.pttActive || FluxerSfxClip.pttInactive => null,
+    FluxerSfxClip.mention => kSoundTypeMention,
+    FluxerSfxClip.unmutePending => kSoundTypeUnmute,
+    FluxerSfxClip.pttActive => kSoundTypePttActive,
+    FluxerSfxClip.pttInactive => kSoundTypePttInactive,
+    FluxerSfxClip.voiceConnectionLost ||
+    FluxerSfxClip.voiceReconnected => kSoundTypeVoiceConnection,
   };
 }
 
@@ -118,6 +146,10 @@ String notificationSoundTypeLabel(FluxerLocalizations l10n, String soundType) {
     kSoundTypeCameraOff => l10n.notificationsSoundCameraOff,
     kSoundTypeScreenShareStart => l10n.notificationsSoundScreenShareStart,
     kSoundTypeScreenShareStop => l10n.notificationsSoundScreenShareStop,
+    kSoundTypeMention => l10n.partySoundMention,
+    kSoundTypePttActive => l10n.partySoundPttActive,
+    kSoundTypePttInactive => l10n.partySoundPttInactive,
+    kSoundTypeVoiceConnection => l10n.partySoundVoiceConnection,
     _ => soundType,
   };
 }
