@@ -30,59 +30,77 @@ void main() {
   test('release API override retains the complete Party gateway endpoint', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    expect(container.read(activeInstanceProvider).gatewayUrl,
-        InstanceConstants.defaultGatewayUrl);
+    expect(
+      container.read(activeInstanceProvider).gatewayUrl,
+      InstanceConstants.defaultGatewayUrl,
+    );
   });
 
-  test('an existing alpha session with no gateway uses discovered port and path',
-      () async {
-    final container = ProviderContainer(overrides: [
-      wellKnownProvider.overrideWith(_Discovery.new),
-    ]);
-    addTearDown(container.dispose);
-    container.read(activeInstanceProvider.notifier).applySnapshot(
-      const InstanceConfigSnapshot(
-        apiBaseUrl: InstanceConstants.defaultApiBaseUrl,
-        gatewayUrl: '',
-        displayDomain: '65.109.219.246',
-      ),
-    );
-    await container.read(wellKnownProvider.future);
-    expect(container.read(activeInstanceGatewayUrlProvider),
-        'wss://65.109.219.246:8443/gateway');
-  });
+  test(
+    'an existing alpha session with no gateway uses discovered port and path',
+    () async {
+      final container = ProviderContainer(
+        overrides: [wellKnownProvider.overrideWith(_Discovery.new)],
+      );
+      addTearDown(container.dispose);
+      container
+          .read(activeInstanceProvider.notifier)
+          .applySnapshot(
+            const InstanceConfigSnapshot(
+              apiBaseUrl: InstanceConstants.defaultApiBaseUrl,
+              gatewayUrl: '',
+              displayDomain: '65.109.219.246',
+            ),
+          );
+      await container.read(wellKnownProvider.future);
+      expect(
+        container.read(activeInstanceGatewayUrlProvider),
+        'wss://65.109.219.246:8443/gateway',
+      );
+    },
+  );
 
   test('an existing alpha session can reconnect before discovery finishes', () {
-    final container = ProviderContainer(overrides: [
-      wellKnownProvider.overrideWith(_LoadingDiscovery.new),
-    ]);
-    addTearDown(container.dispose);
-    container.read(activeInstanceProvider.notifier).applySnapshot(
-      const InstanceConfigSnapshot(
-        apiBaseUrl: InstanceConstants.defaultApiBaseUrl,
-        gatewayUrl: '',
-        displayDomain: '65.109.219.246',
-      ),
+    final container = ProviderContainer(
+      overrides: [wellKnownProvider.overrideWith(_LoadingDiscovery.new)],
     );
-    expect(container.read(activeInstanceGatewayUrlProvider),
-        'wss://65.109.219.246:8443/gateway');
+    addTearDown(container.dispose);
+    container
+        .read(activeInstanceProvider.notifier)
+        .applySnapshot(
+          const InstanceConfigSnapshot(
+            apiBaseUrl: InstanceConstants.defaultApiBaseUrl,
+            gatewayUrl: '',
+            displayDomain: '65.109.219.246',
+          ),
+        );
+    expect(
+      container.read(activeInstanceGatewayUrlProvider),
+      'wss://65.109.219.246:8443/gateway',
+    );
   });
 
-  test('switching instances rejects stale discovery from the previous host',
-      () async {
-    final container = ProviderContainer(overrides: [
-      wellKnownProvider.overrideWith(_Discovery.new),
-    ]);
-    addTearDown(container.dispose);
-    await container.read(wellKnownProvider.future);
-    container.read(activeInstanceProvider.notifier).applySnapshot(
-      const InstanceConfigSnapshot(
-        apiBaseUrl: 'https://another.example:9443/api',
-        gatewayUrl: 'wss://another.example:9443/events',
-        displayDomain: 'another.example',
-      ),
-    );
-    expect(container.read(activeInstanceGatewayUrlProvider),
-        'wss://another.example:9443/events');
-  });
+  test(
+    'switching instances rejects stale discovery from the previous host',
+    () async {
+      final container = ProviderContainer(
+        overrides: [wellKnownProvider.overrideWith(_Discovery.new)],
+      );
+      addTearDown(container.dispose);
+      await container.read(wellKnownProvider.future);
+      container
+          .read(activeInstanceProvider.notifier)
+          .applySnapshot(
+            const InstanceConfigSnapshot(
+              apiBaseUrl: 'https://another.example:9443/api',
+              gatewayUrl: 'wss://another.example:9443/events',
+              displayDomain: 'another.example',
+            ),
+          );
+      expect(
+        container.read(activeInstanceGatewayUrlProvider),
+        'wss://another.example:9443/events',
+      );
+    },
+  );
 }
