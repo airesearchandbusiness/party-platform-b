@@ -345,7 +345,23 @@ class _DesktopUserIdentityButtonState
       fontWeight: FontWeight.w500,
       height: 14 / 11,
     );
-    final Widget defaultState = hasVisibleCustomStatus(customStatus)
+    // Party: Do Not Disturb (with its end time) wins over a custom status,
+    // which would otherwise hide that alerts are held.
+    final String? partyDnd = watchDndStatusLine(
+      ref,
+      context,
+      l10n,
+      status: status,
+    );
+    final Widget defaultState = partyDnd != null
+        ? Text(
+            partyDnd,
+            style: statusStyle,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+          )
+        : hasVisibleCustomStatus(customStatus)
         ? CustomStatusDisplay(
             stored: customStatus,
             maxLines: 1,

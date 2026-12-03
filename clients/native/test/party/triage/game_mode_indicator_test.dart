@@ -82,14 +82,17 @@ void main() {
     final UserPanelControlButton button = tester.widget(
       find.byType(UserPanelControlButton),
     );
-    expect(button.tooltip, testL10n.partyGameModeIndicatorTooltip);
+    expect(button.tooltip, contains(testL10n.partyGameModeIndicatorTooltip));
     expect(button.isActive, isTrue);
     expect(button.tooltipKeybindAction, KeybindAction.partyToggleGameMode);
     expect(
       tester.getSemantics(
-        find.bySemanticsLabel(testL10n.partyGameModeIndicatorTooltip),
+        find.bySemanticsLabel(
+          '${testL10n.partyGameModeTitle}. ${testL10n.partyQuietReasonByYou}',
+        ),
       ),
       isSemantics(
+        hint: testL10n.partyGameModeIndicatorTooltip,
         isButton: true,
         hasToggledState: true,
         isToggled: true,
@@ -108,8 +111,12 @@ void main() {
         .set(GameModeLetThrough.callsOnly);
     await tester.pump();
     expect(
-      find.bySemanticsLabel(testL10n.partyGameModeIndicatorTooltipCallsOnly),
-      findsOneWidget,
+      tester.getSemantics(
+        find.bySemanticsLabel(
+          '${testL10n.partyGameModeTitle}. ${testL10n.partyQuietReasonByYou}',
+        ),
+      ),
+      isSemantics(hint: testL10n.partyGameModeIndicatorTooltipCallsOnly),
     );
     semantics.dispose();
     await tester.pumpWidget(const SizedBox.shrink());

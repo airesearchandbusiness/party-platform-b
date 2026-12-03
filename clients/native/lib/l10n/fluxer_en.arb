@@ -23732,6 +23732,139 @@
   "@partyVoiceJoinConnectingLabelNoChannel": {
     "description": "Same as 'Joining #channel…', used when the channel's name is not known (for example a direct call)."
   },
+  "partyGameModeAutoFullScreenLabel": "Turn on when a full-screen game is running",
+  "@partyGameModeAutoFullScreenLabel": {
+    "description": "Switch in the Game mode settings, Windows only. When on, Game mode turns itself on while a game (or another app) fills the whole screen and has focus, and off again when it closes or loses focus."
+  },
+  "partyGameModeAutoFullScreenDescription": "Also follows Windows quiet hours and presentation mode.",
+  "@partyGameModeAutoFullScreenDescription": {
+    "description": "Help text under 'Turn on when a full-screen game is running'. 'Quiet hours' is the Windows focus or do-not-disturb feature; 'presentation mode' is the Windows setting used while presenting. While either is on, ordinary message sounds are muted."
+  },
+  "partyQuietLabelGameModeAutomatic": "Game mode · automatic",
+  "@partyQuietLabelGameModeAutomatic": {
+    "description": "Short status label beside the mute and deafen buttons when Game mode was turned on automatically (by a full-screen game or by joining voice), not by the user. 'Game mode' is the feature name used elsewhere. Keep it short."
+  },
+  "partyQuietLabelGameModePaused": "Game mode · paused until the game closes",
+  "@partyQuietLabelGameModePaused": {
+    "description": "Short status label beside the mute and deafen buttons when the user turned Game mode off while a full-screen game is still running. It turns on again by itself with the next full-screen game. Keep it short."
+  },
+  "partyQuietLabelDndUntil": "{status} · until {time}",
+  "@partyQuietLabelDndUntil": {
+    "description": "Short status label for the Do Not Disturb status when it ends at a set time. status is the translated name of the Do Not Disturb status; time is when it ends, for example '22:30' or '10:30 PM', with a date in front if it is not today.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyQuietLabelStreamer": "Streamer mode · alerts hidden",
+  "@partyQuietLabelStreamer": {
+    "description": "Short status label beside the mute and deafen buttons while streamer mode is hiding notifications (and possibly muting sounds). 'Streamer mode' is the existing feature name. Keep it short."
+  },
+  "partyQuietReasonFullScreen": "Turned on because a full-screen game is running",
+  "@partyQuietReasonFullScreen": {
+    "description": "Explains, in the tooltip of the Game mode status, why Game mode is on: a full-screen game has focus."
+  },
+  "partyQuietReasonInVoice": "Turned on because you're in voice",
+  "@partyQuietReasonInVoice": {
+    "description": "Explains, in the tooltip of the Game mode status, why Game mode is on: the user is in a voice channel and asked for Game mode while in voice."
+  },
+  "partyQuietReasonByYou": "Turned on by you",
+  "@partyQuietReasonByYou": {
+    "description": "Explains, in the tooltip of a quiet status (Game mode, Do Not Disturb or streamer mode), that the user turned it on themselves."
+  },
+  "partyQuietReasonStreamerAuto": "Streamer mode turned on because OBS or XSplit is running",
+  "@partyQuietReasonStreamerAuto": {
+    "description": "Explains, in the tooltip of the streamer mode status, that streamer mode turned on by itself because streaming software was detected. OBS and XSplit are product names; do not translate them."
+  },
+  "partyQuietReasonPaused": "You turned it off. It turns on again with the next full-screen game.",
+  "@partyQuietReasonPaused": {
+    "description": "Tooltip text for the paused Game mode status: the user turned Game mode off while a full-screen game was running, and it will turn on by itself again the next time a game goes full screen."
+  },
+  "partyQuietActionResume": "Click to turn Game mode back on.",
+  "@partyQuietActionResume": {
+    "description": "Last line of the tooltip of the paused Game mode status, saying what a click does."
+  },
+  "partyQuietActionDnd": "Click to change your status.",
+  "@partyQuietActionDnd": {
+    "description": "Last line of the tooltip of the Do Not Disturb status beside the mute and deafen buttons; a click opens the status menu."
+  },
+  "partyQuietActionStreamer": "Click to open streamer mode settings.",
+  "@partyQuietActionStreamer": {
+    "description": "Last line of the tooltip of the streamer mode status beside the mute and deafen buttons; a click opens the streamer mode settings."
+  },
+  "partyQuietAnnounceGameModeOn": "Game mode on. {reason}",
+  "@partyQuietAnnounceGameModeOn": {
+    "description": "Spoken once by the screen reader when Game mode turns on by itself. reason is one of the sentences explaining why, for example 'Turned on because a full-screen game is running'.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "partyGameModeSummaryMessage": "While in Game mode: {items}",
+  "@partyGameModeSummaryMessage": {
+    "description": "One-line in-app notice shown when the user comes back to the app after Game mode turned off, listing what waited. items is a list such as '2 DMs · 1 mention · 14 other messages'.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "partyGameModeSummaryDms": "{count, plural, =1{1 DM} other{{count} DMs}}",
+  "@partyGameModeSummaryDms": {
+    "description": "Part of the 'While in Game mode' list: how many direct messages (DMs) arrived without alerting.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyGameModeSummaryMentions": "{count, plural, =1{1 mention} other{{count} mentions}}",
+  "@partyGameModeSummaryMentions": {
+    "description": "Part of the 'While in Game mode' list: how many messages mentioning the user arrived without alerting.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyGameModeSummaryOthers": "{count, plural, =1{1 other message} other{{count} other messages}}",
+  "@partyGameModeSummaryOthers": {
+    "description": "Part of the 'While in Game mode' list: how many other messages arrived without alerting.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyGameModeSummarySeparator": " · ",
+  "@partyGameModeSummarySeparator": {
+    "description": "Separator between the parts of the 'While in Game mode' list, including the spaces around it."
+  },
+  "partyGameModeSummaryShowMentions": "Show mentions",
+  "@partyGameModeSummaryShowMentions": {
+    "description": "Button on the 'While in Game mode' notice; opens the inbox on its Mentions tab."
+  },
+  "partyGameModeSummaryTitle": "After Game mode",
+  "@partyGameModeSummaryTitle": {
+    "description": "Title of a settings section about what happens when Game mode turns off."
+  },
+  "partyGameModeSummarySwitchLabel": "Show what waited for me",
+  "@partyGameModeSummarySwitchLabel": {
+    "description": "Switch in the 'After Game mode' settings. When on, a one-line notice says how many DMs, mentions and other messages arrived without alerting during Game mode."
+  },
+  "partyGameModeSummarySwitchDescription": "When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.",
+  "@partyGameModeSummarySwitchDescription": {
+    "description": "Help text under 'Show what waited for me'."
+  },
+  "partyQuietLabelStreamerSoundsMuted": "Streamer mode · sounds muted",
+  "@partyQuietLabelStreamerSoundsMuted": {
+    "description": "Short status label beside the mute and deafen buttons while streamer mode mutes message sounds but still shows notifications. 'Streamer mode' is the existing feature name. Keep it short."
+  },
   "partyCallToastBody": "Voice call on {productName}",
   "@partyCallToastBody": {
     "description": "Second line of the Windows notification for an incoming voice call, under the caller's name. The placeholder is the app's name.",
