@@ -35,6 +35,7 @@ class SelfAudioIntent {
     this.micBlocked = false,
     this.awaitingMic = false,
     this.unmuteGeneration = 0,
+    this.retriedAt,
   });
 
   final bool intentMute;
@@ -46,7 +47,8 @@ class SelfAudioIntent {
   /// When the choice was last sent to the gateway.
   final DateTime? pendingSince;
 
-  /// The last send failed: the server still has an older state.
+  /// The server does not have the choice yet: the last send failed, or no
+  /// echo confirmed it within [kSelfAudioPendingWindow].
   final bool unsynced;
 
   /// The last unmute could not open the microphone.
@@ -58,6 +60,11 @@ class SelfAudioIntent {
   /// Bumped by every unmute, so a late result of an older one is ignored.
   final int unmuteGeneration;
 
+  /// When the choice was re-sent because no echo confirmed it in time. Set
+  /// at most once per choice; a later echo that disagrees is then the
+  /// server's answer and is adopted.
+  final DateTime? retriedAt;
+
   SelfAudioIntent _copyWith({
     bool? intentMute,
     bool? intentDeaf,
@@ -67,6 +74,8 @@ class SelfAudioIntent {
     bool? micBlocked,
     bool? awaitingMic,
     int? unmuteGeneration,
+    DateTime? retriedAt,
+    bool clearRetried = false,
   }) => SelfAudioIntent(
     intentMute: intentMute ?? this.intentMute,
     intentDeaf: intentDeaf ?? this.intentDeaf,
@@ -76,6 +85,7 @@ class SelfAudioIntent {
     micBlocked: micBlocked ?? this.micBlocked,
     awaitingMic: awaitingMic ?? this.awaitingMic,
     unmuteGeneration: unmuteGeneration ?? this.unmuteGeneration,
+    retriedAt: clearRetried ? null : (retriedAt ?? this.retriedAt),
   );
 
   @override
@@ -88,7 +98,8 @@ class SelfAudioIntent {
       other.unsynced == unsynced &&
       other.micBlocked == micBlocked &&
       other.awaitingMic == awaitingMic &&
-      other.unmuteGeneration == unmuteGeneration;
+      other.unmuteGeneration == unmuteGeneration &&
+      other.retriedAt == retriedAt;
 
   @override
   int get hashCode => Object.hash(
@@ -100,6 +111,7 @@ class SelfAudioIntent {
     micBlocked,
     awaitingMic,
     unmuteGeneration,
+    retriedAt,
   );
 
   @override
@@ -107,7 +119,8 @@ class SelfAudioIntent {
       'SelfAudioIntent(mute: $intentMute, deaf: $intentDeaf, '
       'mutedBeforeDeafen: $mutedBeforeDeafen, pendingSince: $pendingSince, '
       'unsynced: $unsynced, micBlocked: $micBlocked, '
-      'awaitingMic: $awaitingMic, unmuteGeneration: $unmuteGeneration)';
+      'awaitingMic: $awaitingMic, unmuteGeneration: $unmuteGeneration, '
+      'retriedAt: $retriedAt)';
 }
 
 final NotifierProvider<SelfAudioIntentNotifier, SelfAudioIntent>
@@ -118,8 +131,12 @@ selfAudioIntentProvider =
 
 /// Holds [SelfAudioIntent]. Written only by VoiceSession.
 class SelfAudioIntentNotifier extends Notifier<SelfAudioIntent> {
+  Timer? _confirmTimer;
+  bool _answeredSinceRetry = false;
+
   @override
   SelfAudioIntent build() {
+    ref.onDispose(() => _confirmTimer?.cancel());
     final LocalVoiceStateData local = ref.read(localVoiceStateProvider);
     return SelfAudioIntent(
       intentMute: local.selfMute || local.selfDeaf,
@@ -134,6 +151,8 @@ class SelfAudioIntentNotifier extends Notifier<SelfAudioIntent> {
     required bool deaf,
     required bool mutedBeforeDeafen,
   }) {
+    _confirmTimer?.cancel();
+    _answeredSinceRetry = false;
     state = SelfAudioIntent(
       intentMute: mute || deaf,
       intentDeaf: deaf,
@@ -157,7 +176,9 @@ class SelfAudioIntentNotifier extends Notifier<SelfAudioIntent> {
       micBlocked: opensMic ? false : null,
       awaitingMic: opensMic,
       unmuteGeneration: generation,
+      clearRetried: true,
     );
+    _answeredSinceRetry = false;
     return generation;
   }
 
@@ -182,35 +203,87 @@ class SelfAudioIntentNotifier extends Notifier<SelfAudioIntent> {
       return;
     }
     final DateTime? since = current.pendingSince;
+    // An unsent choice is newer than any echo. Once the choice was re-sent
+    // for lack of an echo, an echo after the re-send's window is the
+    // server's answer.
     final bool inFlight =
-        current.unsynced ||
+        (current.unsynced && current.retriedAt == null) ||
         current.awaitingMic ||
         (since != null && now.difference(since) < kSelfAudioPendingWindow);
     if (inFlight) {
+      // VoiceSession passes its own values only when they match the choice,
+      // so a different state here came from the server.
+      if (current.retriedAt != null) {
+        _answeredSinceRetry = true;
+      }
       return;
     }
+    _adopt(mute: mute, deaf: deaf);
+  }
+
+  void _adopt({required bool mute, required bool deaf}) {
+    final SelfAudioIntent current = state;
+    _confirmTimer?.cancel();
+    _answeredSinceRetry = false;
     state = current._copyWith(
       intentMute: mute || deaf,
       intentDeaf: deaf,
       mutedBeforeDeafen: deaf && !current.intentDeaf
           ? current.intentMute
           : null,
+      unsynced: false,
+      clearRetried: true,
     );
   }
 
   /// Records whether the gateway took the last send.
-  void markSent({required bool sent, required DateTime now}) {
-    state = sent
-        ? state._copyWith(unsynced: false, pendingSince: now)
-        : state._copyWith(unsynced: true);
+  ///
+  /// A send that was taken starts a new [kSelfAudioPendingWindow];
+  /// [onWindowClosed] runs when it closes, so VoiceSession can check that an
+  /// echo confirmed the choice. A re-send after a missing echo does not
+  /// clear [SelfAudioIntent.unsynced]: only a matching echo does.
+  void markSent({
+    required bool sent,
+    required DateTime now,
+    void Function()? onWindowClosed,
+  }) {
+    if (!sent) {
+      state = state._copyWith(unsynced: true);
+      return;
+    }
+    state = state._copyWith(
+      unsynced: state.retriedAt != null && state.unsynced,
+      pendingSince: now,
+    );
+    _confirmTimer?.cancel();
+    if (onWindowClosed != null) {
+      _confirmTimer = Timer(kSelfAudioPendingWindow, onWindowClosed);
+    }
   }
 
   /// The server's echo matches the choice.
   void markSynced() {
-    if (state.unsynced) {
-      state = state._copyWith(unsynced: false);
+    _answeredSinceRetry = false;
+    if (state.unsynced || state.retriedAt != null) {
+      state = state._copyWith(unsynced: false, clearRetried: true);
     }
   }
+
+  /// No echo confirmed the choice within the window. Marks it not synced
+  /// before the one re-send that follows.
+  void markUnconfirmed({required DateTime now}) {
+    _answeredSinceRetry = false;
+    state = state._copyWith(unsynced: true, retriedAt: now);
+  }
+
+  /// Whether the server reported a state other than the choice after
+  /// [markUnconfirmed].
+  bool get serverAnsweredSinceRetry => _answeredSinceRetry;
+
+  /// The server answered the re-send with a state other than the choice:
+  /// the server's state replaces the choice.
+  void adoptServerAnswer({required bool mute, required bool deaf}) =>
+      _adopt(mute: mute, deaf: deaf);
 
   /// The unmute of [generation] opened the microphone.
   void finishUnmute(int generation) {
@@ -257,8 +330,9 @@ SelfAudioState resolveSelfAudioInVoice({
 
 /// The player's own mute and deafen state, as every control should show it.
 ///
-/// Outside voice it is the saved choice. In voice it is the choice while the
-/// server has not caught up (see [resolveSelfAudioState]), then the echo.
+/// Outside voice it is the saved choice. In voice it is the choice whenever
+/// the server has not confirmed it (pending, then not synced), otherwise the
+/// echo; see [resolveSelfAudioState].
 final Provider<SelfAudioState> selfAudioStateProvider =
     Provider<SelfAudioState>((Ref ref) {
       final (bool inVoice, String? connectionId) = ref.watch(
@@ -289,8 +363,8 @@ final Provider<SelfAudioState> selfAudioStateProvider =
       if (resolved.pending && since != null) {
         final Duration left = kSelfAudioPendingWindow - now.difference(since);
         if (left > Duration.zero) {
-          // Re-resolve when the window closes, so a lost echo stops being
-          // hidden behind the choice.
+          // Re-resolve when the window closes, so a change the server has
+          // not confirmed turns from pending into not synced.
           final Timer timer = Timer(left, ref.invalidateSelf);
           ref.onDispose(timer.cancel);
         }

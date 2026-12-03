@@ -35,16 +35,12 @@ void main() {
               echoDeaf: echoMute == null ? null : false,
               pendingSince: sentAt,
             );
-            final bool expectedMuted = !inVoice
-                ? intentMute
-                : switch (echo) {
-                    _Echo.staleOld => !intentMute,
-                    _Echo.match ||
-                    _Echo.staleRecent ||
-                    _Echo.none => intentMute,
-                  };
+            final bool expectedMuted = !inVoice ? intentMute : intentMute;
+            // A sent choice is never hidden behind an older echo: within
+            // the window it is pending, after it it is not synced.
             expect(state.muted, expectedMuted);
             expect(state.pending, inVoice && echo == _Echo.staleRecent);
+            expect(state.unsynced, inVoice && echo == _Echo.staleOld);
           });
         }
       }
@@ -73,6 +69,34 @@ void main() {
       );
       expect(state.muted, isTrue);
       expect(state.unsynced, isTrue);
+    });
+
+    test('with nothing sent in this call, the echo is shown', () {
+      final SelfAudioState state = resolveSelfAudioState(
+        inVoice: true,
+        intentMute: false,
+        intentDeaf: false,
+        now: now,
+        echoMute: true,
+        echoDeaf: false,
+      );
+      expect(state.muted, isTrue);
+      expect(state.unsynced, isFalse);
+    });
+
+    test('a matching echo is never reported as not synced', () {
+      final SelfAudioState state = resolveSelfAudioState(
+        inVoice: true,
+        intentMute: true,
+        intentDeaf: false,
+        now: now,
+        echoMute: true,
+        echoDeaf: false,
+        pendingSince: now.subtract(const Duration(minutes: 1)),
+        unsynced: true,
+      );
+      expect(state.muted, isTrue);
+      expect(state.unsynced, isFalse);
     });
 
     test('deafened implies muted, from the intent and from the echo', () {

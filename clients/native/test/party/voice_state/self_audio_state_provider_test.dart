@@ -2,6 +2,7 @@
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
 import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -133,9 +134,9 @@ void main() {
     expect(container.read(selfAudioStateProvider).muted, isFalse);
   });
 
-  test('a lost echo stops hiding behind the choice after the window', () {
-    DateTime now = DateTime.utc(2026, 1, 1, 12);
-    withClock(Clock(() => now), () {
+  test('when the window closes without a confirming echo, listeners see '
+      'the choice kept and marked not synced, without a manual refresh', () {
+    fakeAsync((FakeAsync async) {
       final ProviderContainer container = ProviderContainer(
         overrides: <Override>[
           voiceSessionProvider.overrideWith(_ConnectedVoiceSession.new),
@@ -145,17 +146,30 @@ void main() {
           ).overrideWithValue(const VoiceState(userId: '1')),
         ],
       );
-      addTearDown(container.dispose);
-      container.read(selfAudioIntentProvider.notifier).commit(_mute, now: now);
+      final List<SelfAudioState> seen = <SelfAudioState>[];
+      container.listen<SelfAudioState>(
+        selfAudioStateProvider,
+        (SelfAudioState? _, SelfAudioState next) => seen.add(next),
+        fireImmediately: true,
+      );
+      container
+          .read(selfAudioIntentProvider.notifier)
+          .commit(_mute, now: clock.now());
+      // Riverpod delivers rebuilds to listeners on a zero-delay timer.
+      async.elapse(Duration.zero);
 
-      expect(container.read(selfAudioStateProvider).muted, isTrue);
-      expect(container.read(selfAudioStateProvider).pending, isTrue);
+      expect(seen.last.muted, isTrue);
+      expect(seen.last.pending, isTrue);
+      expect(seen.last.unsynced, isFalse);
 
-      now = now.add(kSelfAudioPendingWindow);
-      container.invalidate(selfAudioStateProvider);
+      async
+        ..elapse(kSelfAudioPendingWindow)
+        ..elapse(Duration.zero);
 
-      expect(container.read(selfAudioStateProvider).muted, isFalse);
-      expect(container.read(selfAudioStateProvider).pending, isFalse);
+      expect(seen.last.muted, isTrue);
+      expect(seen.last.pending, isFalse);
+      expect(seen.last.unsynced, isTrue);
+      container.dispose();
     });
   });
 

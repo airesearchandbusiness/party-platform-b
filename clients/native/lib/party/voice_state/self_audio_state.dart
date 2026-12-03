@@ -5,8 +5,8 @@
 
 import 'package:flutter/foundation.dart' show immutable;
 
-/// How long after a send the app keeps showing the player's choice while the
-/// server's echo still disagrees. After that the echo is believed again.
+/// How long after a send the app waits for the server's echo before it
+/// treats the choice as not synced (and re-sends it once).
 const Duration kSelfAudioPendingWindow = Duration(seconds: 3);
 
 /// The player's own mute and deafen state, as every control should show it.
@@ -32,7 +32,10 @@ class SelfAudioState {
   /// confirmed yet.
   final bool pending;
 
-  /// The choice could not be sent: others may still see the old state.
+  /// The server does not show the choice: the send failed, or no echo
+  /// confirmed it within [kSelfAudioPendingWindow]. Others may still see the
+  /// old state. The controls still show the choice, which the microphone
+  /// follows.
   final bool unsynced;
 
   /// The last unmute failed because the microphone could not be opened.
@@ -76,11 +79,15 @@ class SelfAudioState {
 /// Resolves what the controls show.
 ///
 /// Outside voice the player's choice ([intentMute], [intentDeaf]) is the
-/// truth. In voice the choice wins while the server has not caught up:
-/// while the echo is missing (joining, or recovering a connection), while
-/// the choice could not be sent ([unsynced]), and for
-/// [kSelfAudioPendingWindow] after a send ([pendingSince]) while the echo
-/// still differs. Otherwise the server's echo wins. Deafened implies muted.
+/// truth. In voice the server's echo is shown only while the player has sent
+/// nothing that disagrees with it. The choice wins while the echo is missing
+/// (joining, or recovering a connection), while the choice could not be sent
+/// ([unsynced]), and whenever a sent choice ([pendingSince] set) differs from
+/// the echo: for [kSelfAudioPendingWindow] that is a pending change, after it
+/// the choice is reported as not synced. It never silently falls back to an
+/// old echo, because the microphone follows the choice; the echo replaces
+/// the choice only when VoiceSession adopts a newer one into the intent.
+/// Deafened implies muted.
 ///
 /// [awaitingMic] marks an unmute that is still opening the microphone; it
 /// only sets [SelfAudioState.pending].
@@ -107,22 +114,45 @@ SelfAudioState resolveSelfAudioState({
   final bool hasEcho = echoMute != null && echoDeaf != null;
   final bool echoMatches =
       hasEcho && echoMute == intentMute && echoDeaf == intentDeaf;
+  final bool sentDiffers = hasEcho && !echoMatches && pendingSince != null;
   final bool withinWindow =
       pendingSince != null &&
       now.difference(pendingSince) < kSelfAudioPendingWindow;
-  final bool echoPending = hasEcho && !echoMatches && withinWindow;
-  final bool useIntent = !hasEcho || unsynced || echoPending;
+  final bool echoPending = sentDiffers && withinWindow && !unsynced;
+  final bool unconfirmed = sentDiffers && !withinWindow;
+  final bool useIntent = !hasEcho || unsynced || sentDiffers;
   final bool deaf = useIntent ? intentDeaf : echoDeaf;
   final bool mute = (useIntent ? intentMute : echoMute) || deaf;
   return SelfAudioState(
     muted: mute,
     deafened: deaf,
     pending: echoPending || (awaitingMic && !intentMute),
-    unsynced: unsynced,
+    // A matching echo means the server has the choice, whatever the send
+    // path reported.
+    unsynced: !echoMatches && (unsynced || unconfirmed),
     micBlocked: micBlocked,
     serverMuted: serverMute,
     serverDeafened: serverDeaf,
   );
+}
+
+/// What applying a self voice state did to the microphone.
+enum SelfMicOutcome {
+  /// The choice is muted: the microphone was closed.
+  closed,
+
+  /// The microphone is open and publishing.
+  live,
+
+  /// The choice is unmuted but nothing is captured or published yet: the
+  /// server muted or suppressed the player, the channel denies Speak, the
+  /// call has no connected transport yet, or media work is deferred. Not a
+  /// failure, so the player is not muted again, but the unmute cue is not
+  /// played either.
+  held,
+
+  /// Opening the microphone failed (device error or permission denied).
+  failed,
 }
 
 /// The cue a self-audio change plays.

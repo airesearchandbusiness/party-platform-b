@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
@@ -23,6 +24,9 @@ class _SlowMicApplicator extends FakeVoiceSettingsApplicator {
 
   final Completer<void> release = Completer<void>();
 
+  /// Sequence stamp taken when a held enable call returns.
+  int? enableCompletedAt;
+
   @override
   Future<void> setMicrophoneEnabled({
     required Room room,
@@ -38,9 +42,55 @@ class _SlowMicApplicator extends FakeVoiceSettingsApplicator {
     );
     if (enabled) {
       await release.future;
+      enableCompletedAt = sequence.next();
     }
   }
 }
+
+/// A gateway that reports itself online, so a real join can be sent.
+class _OnlineGateway extends FakeGatewayConnection {
+  @override
+  GatewayState get state => GatewayState.connected;
+}
+
+List<bool?> _meshMic(VoiceSessionHarness harness) => <bool?>[
+  for (final RecordedMeshCall call in harness.mesh!.callsTo(
+    FakeVoiceMeshTransport.setMicrophoneEnabledCall,
+  ))
+    call.value,
+];
+
+List<bool?> _liveKitMic(VoiceSessionHarness harness) => <bool?>[
+  for (final RecordedApplicatorCall call in harness.applicator.callsTo(
+    FakeVoiceSettingsApplicator.setMicrophoneEnabledCall,
+  ))
+    call.enabled,
+];
+
+/// Puts a self echo into the voice-state map and hands it to VoiceSession,
+/// as the gateway's VOICE_STATE_UPDATE dispatch does.
+void _deliverEcho(
+  VoiceSessionHarness harness, {
+  required bool selfMute,
+  bool selfDeaf = false,
+  bool serverMute = false,
+}) {
+  final VoiceState echo = VoiceState(
+    userId: kTestAccountUserId,
+    channelId: 'harness-voice',
+    guildId: 'harness-guild',
+    connectionId: 'harness-connection',
+    selfMute: selfMute,
+    selfDeaf: selfDeaf,
+    mute: serverMute,
+  );
+  harness.container
+      .read(voiceStatesMapProvider(kTestAccountUserId).notifier)
+      .update(echo);
+  harness.session.handleSelfVoiceStateUpdate(echo);
+}
+
+const Duration _pastWindow = Duration(milliseconds: 3200);
 
 List<bool> _sentMutes(VoiceSessionHarness harness) => <bool>[
   for (final RecordedVoiceStateUpdate send in harness.gateway.voiceStateUpdates)
@@ -130,12 +180,15 @@ void main() {
     ]);
     expect(_intent(harness).intentMute, isFalse);
     expect(_intent(harness).unsynced, isTrue);
-    expect(_state(harness).unsynced, isTrue);
+    // The server still shows unmuted, which is also the choice now: nothing
+    // others see is out of date, so the controls do not say "not synced".
+    expect(_state(harness).unsynced, isFalse);
 
     // A third press while still offline: the choice is muted and unsent.
     await harness.session.toggleSelfMute();
     await harness.pumpMicrotasks();
     expect(_state(harness).muted, isTrue);
+    expect(_state(harness).unsynced, isTrue);
     expect(harness.voiceStates['harness-connection']?.selfMute, isFalse);
 
     harness.gateway.updateVoiceStateResult = true;
@@ -230,12 +283,17 @@ void main() {
     ]);
     expect(_sentMutes(harness), <bool>[false, true]);
     expect(_state(harness).muted, isTrue);
+    // The first enable returned after the second press had already closed
+    // the microphone, so it must be closed again after that.
+    final int openedLate = slow.enableCompletedAt!;
     expect(
       slow
           .callsTo(FakeVoiceSettingsApplicator.setMicrophoneEnabledCall)
-          .last
-          .enabled,
-      isFalse,
+          .where(
+            (RecordedApplicatorCall call) =>
+                call.enabled == false && call.sequence > openedLate,
+          ),
+      isNotEmpty,
     );
   });
 
@@ -309,5 +367,154 @@ void main() {
     await harness.session.setSelfMute(isMuted: true);
 
     expect(_sentMutes(harness), <bool>[true]);
+  });
+
+  test('an accepted unmute whose echo never comes keeps the shown state on '
+      'the microphone: re-sent once, then shown as not synced', () async {
+    final VoiceSessionHarness harness = VoiceSessionHarness.create()
+      ..seedConnected(selfMute: true);
+
+    await harness.session.toggleSelfMute();
+    await harness.pumpMicrotasks();
+    expect(_liveKitMic(harness).last, isTrue);
+
+    await Future<void>.delayed(_pastWindow);
+    await harness.pumpMicrotasks();
+    // The display follows what the microphone does, never the stale echo.
+    expect(_state(harness).muted, isFalse);
+    expect(_state(harness).unsynced, isTrue);
+    expect(_liveKitMic(harness).last, isTrue);
+    expect(_sentMutes(harness), <bool>[false, false]);
+
+    await Future<void>.delayed(_pastWindow);
+    await harness.pumpMicrotasks();
+    expect(_state(harness).muted, isFalse);
+    expect(_state(harness).unsynced, isTrue);
+    expect(_liveKitMic(harness).last, isTrue);
+    expect(_sentMutes(harness), <bool>[false, false]);
+
+    // A newer echo is the server's answer: it replaces the choice. (The
+    // harness room is never connected, so the reconcile that then closes
+    // the microphone is not observable here; the mesh test below covers
+    // the microphone following the resolved state.)
+    _deliverEcho(harness, selfMute: true);
+    await harness.pumpMicrotasks();
+    expect(_state(harness).muted, isTrue);
+    expect(_state(harness).unsynced, isFalse);
+  });
+
+  test('when the server answers the re-send with another state, that state '
+      'replaces the choice', () async {
+    final VoiceSessionHarness harness = VoiceSessionHarness.create()
+      ..seedConnected(selfMute: true);
+
+    await harness.session.toggleSelfMute();
+    await Future<void>.delayed(_pastWindow);
+    await harness.pumpMicrotasks();
+    expect(_sentMutes(harness), <bool>[false, false]);
+
+    // The answer comes inside the re-send's window, so it is not adopted
+    // at once; the window's close adopts it.
+    _deliverEcho(harness, selfMute: true);
+    await harness.pumpMicrotasks();
+    expect(_state(harness).muted, isFalse);
+
+    await Future<void>.delayed(_pastWindow);
+    await harness.pumpMicrotasks();
+    expect(_state(harness).muted, isTrue);
+    expect(_state(harness).unsynced, isFalse);
+    expect(_sentMutes(harness), <bool>[false, false]);
+  });
+
+  test(
+    'a reconcile while a mute is unsent keeps the microphone closed',
+    () async {
+      final VoiceSessionHarness harness = VoiceSessionHarness.create(mesh: true)
+        ..seedConnected();
+      harness.gateway.updateVoiceStateResult = false;
+
+      await harness.session.toggleSelfMute();
+      await harness.pumpMicrotasks();
+      expect(_intent(harness).unsynced, isTrue);
+
+      // The server's old (unmuted) state is replayed, which reconciles the
+      // microphone.
+      _deliverEcho(harness, selfMute: false);
+      await harness.pumpMicrotasks();
+      // The reconcile awaits the noise filter before it reaches the mic.
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await harness.pumpMicrotasks();
+
+      expect(_meshMic(harness), isNotEmpty);
+      expect(_meshMic(harness).last, isFalse);
+      expect(_state(harness).muted, isTrue);
+    },
+  );
+
+  test('a real join with a muted saved choice shows muted before any '
+      'echo, even after an unmuted call', () async {
+    final _OnlineGateway gateway = _OnlineGateway();
+    final VoiceSessionHarness harness = VoiceSessionHarness.create(
+      overrides: <Override>[
+        gatewayConnectionProvider.overrideWithValue(gateway),
+      ],
+    );
+    // The intent of an earlier, unmuted call.
+    expect(_intent(harness).intentMute, isFalse);
+    await harness.container
+        .read(localVoiceStateProvider.notifier)
+        .setSelfMute(muted: true);
+
+    final bool joined = await harness.session.connectToVoiceChannel(
+      guildId: 'harness-guild',
+      channelId: 'harness-voice',
+      forceJoin: true,
+      skipChannelGate: true,
+    );
+
+    expect(joined, isTrue);
+    expect(harness.state.isConnecting, isTrue);
+    expect(harness.state.activeConnectionId, isNull);
+    expect(gateway.voiceStateUpdates.single.update.selfMute, isTrue);
+    expect(_state(harness).muted, isTrue);
+  });
+
+  test('unmuting while the server mutes the player keeps the choice but '
+      'plays no unmute cue', () async {
+    final VoiceSessionHarness harness = VoiceSessionHarness.create()
+      ..seedConnected(selfMute: true);
+    harness.container
+        .read(voiceStatesMapProvider(kTestAccountUserId).notifier)
+        .update(
+          const VoiceState(
+            userId: kTestAccountUserId,
+            channelId: 'harness-voice',
+            guildId: 'harness-guild',
+            connectionId: 'harness-connection',
+            selfMute: true,
+            mute: true,
+          ),
+        );
+
+    await harness.session.toggleSelfMute();
+    await harness.pumpMicrotasks();
+
+    expect(harness.sfx.oneShots, <FluxerSfxClip>[FluxerSfxClip.unmutePending]);
+    expect(_sentMutes(harness), <bool>[false]);
+    expect(_state(harness).muted, isFalse);
+    expect(_state(harness).serverMuted, isTrue);
+    expect(_state(harness).pending, isTrue);
+    expect(_intent(harness).awaitingMic, isFalse);
+  });
+
+  test('unmuting with no connected transport plays no unmute cue', () async {
+    final VoiceSessionHarness harness = VoiceSessionHarness.create()
+      ..seedConnected(selfMute: true, transport: HarnessTransport.none);
+
+    await harness.session.toggleSelfMute();
+    await harness.pumpMicrotasks();
+
+    expect(harness.sfx.oneShots, <FluxerSfxClip>[FluxerSfxClip.unmutePending]);
+    expect(_state(harness).muted, isFalse);
   });
 }
