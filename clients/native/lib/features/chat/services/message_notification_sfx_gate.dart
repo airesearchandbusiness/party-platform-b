@@ -114,13 +114,20 @@ class FluxerMessageNotificationSfxEvaluator {
     if (!foreground) {
       return null;
     }
+    // Party: same rule as mentionsUserDirectly in party/triage. Computed
+    // first so an @me in the open channel still sounds like a mention.
+    final bool mentionsMe =
+        !snapshot.isDm &&
+        message.mentions.any((UserPartialResponse u) => u.id == currentUserId);
     final bool isFocusedViewingChannel = viewingChannel && !hasObscuringOverlay;
     if (isFocusedViewingChannel) {
       if (!deduper.claim(message.id)) {
         return null;
       }
-      return const MessageNotificationSfxPlayRequest(
-        clipKind: MessageNotificationSfxClipKind.sameChannelMessage,
+      return MessageNotificationSfxPlayRequest(
+        clipKind: mentionsMe && !selfIsDnd
+            ? MessageNotificationSfxClipKind.mention
+            : MessageNotificationSfxClipKind.sameChannelMessage,
       );
     }
     if (!deduper.claim(message.id)) {
@@ -139,10 +146,6 @@ class FluxerMessageNotificationSfxEvaluator {
         clipKind: MessageNotificationSfxClipKind.directMessage,
       );
     }
-    // Party: same rule as mentionsUserDirectly in party/triage.
-    final bool mentionsMe = message.mentions.any(
-      (UserPartialResponse u) => u.id == currentUserId,
-    );
     return MessageNotificationSfxPlayRequest(
       clipKind: mentionsMe
           ? MessageNotificationSfxClipKind.mention

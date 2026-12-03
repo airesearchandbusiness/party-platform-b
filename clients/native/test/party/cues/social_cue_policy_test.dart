@@ -102,8 +102,30 @@ void main() {
       expect(allow(FluxerSfxClip.userJoin, 0), isTrue);
       expect(allow(FluxerSfxClip.mute, 100), isTrue);
       expect(allow(FluxerSfxClip.mute, 200), isTrue);
-      expect(allow(FluxerSfxClip.userLeave, 1000), isFalse);
-      expect(allow(FluxerSfxClip.userLeave, 2000), isTrue);
+      expect(allow(FluxerSfxClip.viewerJoin, 1000), isFalse);
+      expect(allow(FluxerSfxClip.userJoin, 2000), isTrue);
+    });
+
+    test('a leave 1 s after a join still plays: two cues', () {
+      final SocialCueGate gate = SocialCueGate();
+      bool allow(FluxerSfxClip clip, int ms) => gate.allow(
+        clip,
+        selfDeafened: false,
+        participantCount: 5,
+        now: _t0.add(Duration(milliseconds: ms)),
+      );
+      expect(allow(FluxerSfxClip.userJoin, 0), isTrue);
+      expect(allow(FluxerSfxClip.userLeave, 1000), isTrue);
+      expect(allow(FluxerSfxClip.viewerLeave, 1500), isFalse);
+      expect(allow(FluxerSfxClip.userJoin, 1800), isFalse);
+    });
+
+    test('arrivals and departures are told apart', () {
+      expect(isPresenceArrival(FluxerSfxClip.userJoin), isTrue);
+      expect(isPresenceArrival(FluxerSfxClip.userMove), isTrue);
+      expect(isPresenceArrival(FluxerSfxClip.viewerJoin), isTrue);
+      expect(isPresenceArrival(FluxerSfxClip.userLeave), isFalse);
+      expect(isPresenceArrival(FluxerSfxClip.viewerLeave), isFalse);
     });
   });
 }

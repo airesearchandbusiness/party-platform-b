@@ -126,6 +126,36 @@ void main() {
       expect(request?.clipKind, MessageNotificationSfxClipKind.directMessage);
     });
 
+    test('an @me in the channel I am viewing is still a mention', () async {
+      final MessageNotificationSfxPlayRequest? request = await _evaluate(
+        viewingChannel: true,
+        message: _message(
+          id: '1000000000000000904',
+          channelId: 'channel-1',
+          authorId: 'other',
+          mentionedUserIds: const ['me'],
+        ),
+      );
+      expect(request?.clipKind, MessageNotificationSfxClipKind.mention);
+    });
+
+    test('an @me in the viewed channel in DND stays quiet chatter', () async {
+      final MessageNotificationSfxPlayRequest? request = await _evaluate(
+        viewingChannel: true,
+        selfIsDnd: true,
+        message: _message(
+          id: '1000000000000000905',
+          channelId: 'channel-1',
+          authorId: 'other',
+          mentionedUserIds: const ['me'],
+        ),
+      );
+      expect(
+        request?.clipKind,
+        MessageNotificationSfxClipKind.sameChannelMessage,
+      );
+    });
+
     test('only mentions + plain guild message is silent', () async {
       final MessageNotificationSfxPlayRequest? request = await _evaluate(
         snapshot: _guildOnlyMentions,

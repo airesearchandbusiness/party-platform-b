@@ -1294,6 +1294,8 @@ class VoiceSession extends _$VoiceSession {
           prefs: ref.read(soundPreferencesProvider),
           sfx: ref.read(fluxerSfxProvider),
           clip: FluxerSfxClip.userMove,
+          // Party: confirms the player's own move; never held back.
+          bypassSuppression: true,
         ),
       );
     }
@@ -1895,6 +1897,8 @@ class VoiceSession extends _$VoiceSession {
           prefs: ref.read(soundPreferencesProvider),
           sfx: ref.read(fluxerSfxProvider),
           clip: FluxerSfxClip.userMove,
+          // Party: confirms the player's own move; never held back.
+          bypassSuppression: true,
         ),
       );
     }
@@ -4186,6 +4190,8 @@ class VoiceSession extends _$VoiceSession {
             prefs: ref.read(soundPreferencesProvider),
             sfx: ref.read(fluxerSfxProvider),
             clip: FluxerSfxClip.userJoin,
+            // Party: confirms the player's own join; never held back.
+            bypassSuppression: true,
           ),
         );
       });

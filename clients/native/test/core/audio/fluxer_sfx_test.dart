@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/audio/app_media_audio_session.dart';
 import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_session.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/audio/fluxer_sfx.dart';
+import 'package:fluxer_app/party/cues/self_cue_settings.dart';
 import 'package:fluxer_app/party/cues/sfx_suppression.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -452,7 +453,7 @@ void main() {
 
     FluxerSFX lanes({
       bool Function(FluxerSfxClip clip)? suppress,
-      double Function()? feedbackVolumeScale,
+      double Function(FluxerSfxClip clip)? feedbackVolumeScale,
     }) => FluxerSFX(
       loopPlayer: loop,
       oneShotPlayer: notification,
@@ -531,7 +532,7 @@ void main() {
     });
 
     test('own cue volume 50 halves only the feedback lane', () async {
-      final FluxerSFX sfx = lanes(feedbackVolumeScale: () => 0.5);
+      final FluxerSFX sfx = lanes(feedbackVolumeScale: (_) => 0.5);
       await sfx.playOneShot(FluxerSfxClip.mute);
       await sfx.playOneShot(FluxerSfxClip.userJoin);
       await sfx.playOneShot(FluxerSfxClip.message);
@@ -539,6 +540,52 @@ void main() {
       verify(feedback.setVolume(0.2)).called(1);
       verify(presence.setVolume(0.4)).called(1);
       verify(notification.setVolume(0.4)).called(1);
+    });
+
+    test('own cue volume 0 never silences the connection warnings', () async {
+      final FluxerSFX sfx = lanes(
+        feedbackVolumeScale: (FluxerSfxClip clip) =>
+            partySelfCueVolumeScaleFor(clip, percent: 0),
+      );
+      await sfx.playOneShot(FluxerSfxClip.voiceConnectionLost);
+      await sfx.playOneShot(FluxerSfxClip.voiceReconnected);
+      await sfx.playOneShot(FluxerSfxClip.mute);
+
+      verify(feedback.setVolume(0.4)).called(2);
+      verify(feedback.setVolume(0)).called(1);
+    });
+
+    test('a lane created while stopLoop restores audio does not end the '
+        'restore early', () async {
+      final Completer<void> gate = Completer<void>();
+      final List<String> contexts = <String>[];
+      when(notification.setAudioContext(any)).thenAnswer((_) async {
+        contexts.add('notification');
+        await gate.future;
+      });
+      when(feedback.setAudioContext(any)).thenAnswer((_) async {
+        contexts.add('feedback');
+      });
+      when(loop.setAudioContext(any)).thenAnswer((_) async {
+        contexts.add('loop');
+      });
+      final FluxerSFX sfx = FluxerSFX(
+        loopPlayer: loop,
+        oneShotPlayer: notification,
+        presencePlayer: presence,
+        createPlayer: () => feedback,
+      );
+
+      final Future<void> stopping = sfx.stopLoop();
+      await pumpEventQueue();
+      expect(contexts, <String>['notification']);
+
+      await sfx.playOneShot(FluxerSfxClip.mute);
+      gate.complete();
+      await stopping;
+
+      expect(contexts.last, 'loop');
+      verify(loop.setAudioContext(kAppMediaAudioContext)).called(1);
     });
 
     test(

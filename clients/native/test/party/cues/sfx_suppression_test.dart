@@ -87,6 +87,16 @@ void main() {
       expect(suppress(FluxerSfxClip.incomingRing), isFalse);
     });
 
+    test('while deafened a mention still plays, chatter does not', () {
+      final bool Function(FluxerSfxClip) suppress = partySfxSuppressor(
+        streamerDisablesSounds: () => false,
+        selfDeafened: () => true,
+        participantCount: () => 3,
+      );
+      expect(suppress(FluxerSfxClip.mention), isFalse);
+      expect(suppress(FluxerSfxClip.sameChannelMessage), isTrue);
+    });
+
     test('a suppressed join does not start a coalescing window', () {
       bool streamer = true;
       DateTime now = DateTime(2026);

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audioplayers/audioplayers.dart' show AudioPlayer;
 import 'package:drift/drift.dart' show CancellationException;
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/audio/fluxer_sfx.dart';
@@ -23,13 +24,9 @@ import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode
 import 'package:fluxer_app/features/settings/utils/sound/sound_sfx_playback.dart';
 import 'package:fluxer_app/features/settings/utils/sound/sound_type_utils.dart';
 import 'package:fluxer_app/features/settings/utils/sound/sound_volume_utils.dart';
-import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/callkit_policy.dart';
-import 'package:fluxer_app/party/cues/self_cue_settings.dart';
-import 'package:fluxer_app/party/cues/sfx_suppression.dart';
-import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/cues/sfx_bindings.dart';
 import 'package:fluxer_app/party/triage/triage_binding.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -162,18 +159,13 @@ Future<void> _playBestEffortMessageSfxAfterCancellation({
 @Riverpod(keepAlive: true)
 FluxerSFX fluxerSfx(Ref ref) {
   // Party: sound lanes. Streamer mode, deafen and the burst policy decide at
-  // play time; the player's own cues follow their own volume.
+  // play time; the player's own cues follow their own volume. The feedback
+  // player is created now so the first mute or push-to-talk cue of a session
+  // does not wait for a native player.
   final FluxerSFX sfx = FluxerSFX(
-    suppress: partySfxSuppressor(
-      streamerDisablesSounds: () =>
-          ref.read(streamerModeProvider).shouldDisableSounds,
-      selfDeafened: () => ref.read(localVoiceStateProvider).selfDeaf,
-      participantCount: () =>
-          ref.read(voiceSessionProvider).media?.participants.length ?? 0,
-    ),
-    feedbackVolumeScale: () => partySelfCueVolumeScale(
-      ref.read(partySettingProvider(kPartySelfCueVolume)),
-    ),
+    feedbackPlayer: AudioPlayer(),
+    suppress: partySfxSuppressorFor(ref),
+    feedbackVolumeScale: partySelfCueScaleFor(ref),
   );
   ref.onDispose(() {
     unawaited(sfx.dispose());

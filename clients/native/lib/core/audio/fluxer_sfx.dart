@@ -94,8 +94,9 @@ Future<void> prepareRingerRespectingAudioSession() async {
 ///
 /// `suppress` is asked before every one-shot and loop; when it answers true
 /// the clip is not played, unless the caller passes `bypassSuppression`
-/// (settings previews). `feedbackVolumeScale` (0 to 1) scales feedback-lane
-/// clips only: the player's own cue volume.
+/// (settings previews). `feedbackVolumeScale` (0 to 1) is asked for each
+/// feedback-lane clip and scales it: the player's own cue volume. Clips on
+/// other lanes are never scaled.
 class FluxerSFX {
   FluxerSFX({
     AudioPlayer? loopPlayer,
@@ -121,7 +122,7 @@ class FluxerSFX {
   final AudioPlayer _loopPlayer;
   final AudioPlayer Function() _createPlayer;
   final bool Function(FluxerSfxClip clip)? _suppress;
-  final double Function()? _feedbackVolumeScale;
+  final double Function(FluxerSfxClip clip)? _feedbackVolumeScale;
   final Map<SfxLane, _SfxLanePlayer> _lanes = <SfxLane, _SfxLanePlayer>{};
   FluxerSfxClip? _activeLoopClip;
   bool _loopPlaybackActive = false;
@@ -147,7 +148,9 @@ class FluxerSFX {
       await _applyOneShotAudioContext(lane, context);
       await player.setReleaseMode(ReleaseMode.release);
       await player.stop();
-      final double scale = clip.lane == SfxLane.feedback ? _feedbackScale() : 1;
+      final double scale = clip.lane == SfxLane.feedback
+          ? _feedbackScale(clip)
+          : 1;
       await player.setVolume(_clampVolume(volume * scale));
       final int generation = ++lane.generation;
       await player.play(AssetSource(_relativeAssetPath(clip.assetKey)));
@@ -216,7 +219,8 @@ class FluxerSFX {
   Future<void> dispose() async {
     _lastLoopContext = null;
     await _loopPlayer.dispose();
-    for (final _SfxLanePlayer lane in _lanes.values) {
+    // A snapshot: a one-shot during an await here may add a lane.
+    for (final _SfxLanePlayer lane in List<_SfxLanePlayer>.of(_lanes.values)) {
       lane.lastContext = null;
       await lane.player.dispose();
     }
@@ -242,13 +246,13 @@ class FluxerSFX {
     }
   }
 
-  double _feedbackScale() {
-    final double Function()? scale = _feedbackVolumeScale;
+  double _feedbackScale(FluxerSfxClip clip) {
+    final double Function(FluxerSfxClip clip)? scale = _feedbackVolumeScale;
     if (scale == null) {
       return 1;
     }
     try {
-      return _clampVolume(scale());
+      return _clampVolume(scale(clip));
     } on Object {
       return 1;
     }
@@ -326,7 +330,9 @@ class FluxerSFX {
 
   Future<void> _restoreAppMediaAudio() async {
     await restorePreferredAppAudioSession();
-    for (final _SfxLanePlayer lane in _lanes.values) {
+    // A snapshot: the first cue of a lane, played while this awaits, adds
+    // that lane, and changing the map mid-loop would end the restore early.
+    for (final _SfxLanePlayer lane in List<_SfxLanePlayer>.of(_lanes.values)) {
       lane.lastContext = null;
       await applyAudioPlayerContext(lane.player, kAppMediaAudioContext);
     }
