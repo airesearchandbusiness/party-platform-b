@@ -1,0 +1,462 @@
+# Party for gamers
+
+This guide covers what Party's client adds for people who play games while
+they talk. It is grouped by the situation you are in. Each feature lists
+what it does, when it starts, where its setting is, its default, any keys,
+and the platforms it works on.
+
+Most settings are on one page: **Settings > Gaming**. It comes after
+**Audio & video** in the settings list, and settings search finds it under
+words such as "game" or "gaming". A section that does nothing on your
+device is not shown. **Reset to defaults** at the bottom puts every Gaming
+setting back to its default on this device. Other Party settings stay as
+they are.
+
+All Gaming settings are stored on this device only. They do not follow your
+account to another computer or phone.
+
+Platforms used below:
+
+- **Windows**: the Windows desktop app.
+- **Desktop**: the Windows, macOS and Linux apps.
+- **All**: desktop and Android.
+
+Key names are written for Windows and Linux. On macOS, Ctrl in a default key
+is Cmd. You can change or remove every key in **Settings > Shortcuts**.
+
+## In a match, with Party behind the game
+
+### Game mode
+
+Game mode keeps Party quiet while you play. Calls, DMs, mentions of you by
+name and your voice channel's chat still alert you. Other messages wait in
+your unread badges. Friends do not see that Game mode is on.
+
+- Your voice channel's chat keeps its sound and speech, but shows no
+  notification over the game.
+- Role and @everyone mentions count as ordinary messages and wait.
+- If one person sends many DMs, only the first alerts. Further DMs from the
+  same conversation stay quiet for 2 minutes. A third message in that time,
+  or a mention after plain DMs, alerts once more.
+- Messages in the channel you are looking at are not changed.
+- Game mode never holds back a call.
+- Game mode changes Party's own alerts: desktop notifications, message
+  sounds and text-to-speech. It does not change push notifications sent to
+  a phone.
+
+Where: **Settings > Gaming > Game mode**.
+
+| Setting | Default | Platforms |
+|---|---|---|
+| Game mode | Off | All |
+| What still reaches you: "Calls, DMs and mentions" or "Calls only" | Calls, DMs and mentions | All |
+| Turn on while I'm in voice | Off | All |
+| Turn on when a full-screen game is running | On | Windows |
+| Streamer mode: still alert me for DMs and mentions | On | All |
+
+Key: **Toggle Game mode** has no default key. Bind one in
+**Settings > Shortcuts**.
+
+How it shows: on desktop, a controller icon in the user area (bottom left)
+says Game mode is on and why: by you, because you are in voice, or because
+a full-screen game is running. The tooltip gives the reason. Click it to
+turn Game mode off. The tray menu has the same switch.
+
+Turning it off while a game or voice keeps it on pauses it. It stays off
+until that game stops being full screen, or until you leave voice and join
+again. While paused, the icon shows "Game mode · paused until the game
+closes". Clicking it turns Game mode back on.
+
+### Full-screen game detection
+
+With **Turn on when a full-screen game is running** on, Party asks Windows
+every 5 seconds, while Party is not focused, whether a full-screen game is
+in front. Two readings in a row are needed to turn Game mode on or off, so
+an Alt-Tab or a loading screen changes nothing. Exclusive full-screen and
+borderless full-screen games both count. A maximised ordinary window, such
+as a browser, does not.
+
+The same setting also follows Windows quiet hours (Focus Assist, Do not
+disturb) and presentation mode: while Windows asks for quiet, ordinary
+message sounds stay silent.
+
+Platforms: Windows only. Other systems cannot report a full-screen game,
+so the switch is not shown there.
+
+### Voice keys while the game has focus
+
+Your mute, deafen and push-to-talk keys can work while a game has focus.
+Party only listens for the keys you bind. Other apps still receive those
+keys too.
+
+- The default **Mute** key is **Ctrl+Shift+M** and the default **Deafen**
+  key is **Ctrl+Shift+D**. Browsers and meeting apps use the same keys, so
+  on Windows Party asks before it uses them in games. The question appears
+  when you join voice while Party is focused: "Use Ctrl+Shift+M and
+  Ctrl+Shift+D to mute and deafen while a game is focused?". Choose
+  **Use in games** to agree. Closing the question is an answer and it is
+  not asked again. If it disappears unanswered, Party asks again on a later
+  join, at most twice.
+- **Push to talk**, **Push to mute** and **Rejoin last voice channel** have
+  no default key. A key you bind yourself works in games when its
+  **Global keybind** option is on in **Settings > Shortcuts**.
+- **Settings > Shortcuts** shows next to each bind whether it works in
+  games: "Works in games", "Only while Party is focused", or a button
+  "Ask to use in games".
+- Mouse buttons are not read while a game has focus. A push-to-talk bound
+  to a mouse button still works while Party is focused.
+- If Windows refuses the listener, the Gaming page says so, and your keys
+  work only while Party is focused.
+
+Where: **Settings > Gaming > Voice keys in games**.
+
+| Setting | Default | Platforms |
+|---|---|---|
+| System-wide voice keys | On | Windows |
+| Use the default mute and deafen keys in games | Off until you agree | Windows |
+
+On macOS, the existing **Global keybind** option works as it did before
+Party's changes. Linux has no system-wide keys.
+
+### Calls that reach you behind a game
+
+When someone calls and Party is not the focused window, Party can show a
+Windows call notification with Accept and Reject, and flash its taskbar
+button 3 times. Windows then keeps the button highlighted until you open
+Party or the call stops. Neither takes focus from the game. While Party is
+focused, the normal call sheet shows instead.
+
+Streamer mode is respected. With "Hide personal information" on, the
+notification does not name the caller. With "Disable notifications" on,
+only the taskbar flash is used. With "Disable all sound effects" on and
+**Ring for calls in streamer mode** off, a call that visibly flashed the
+taskbar does not ring. It still rings when the flash cannot be seen, for
+example while Party is hidden in the tray.
+
+For messages, **One notification per channel** keeps one notification per
+channel and updates its text and count ("+2 more messages") instead of
+adding a new banner for each message. A DM or a mention of you shows the
+banner again.
+
+Where: **Settings > Gaming > Calls and notifications**.
+
+| Setting | Default | Platforms |
+|---|---|---|
+| Show incoming calls as a Windows notification | On | Windows |
+| Flash the taskbar for incoming calls | On | Windows |
+| One notification per channel | On | Windows |
+| Ring for calls in streamer mode | On | Windows |
+
+### Streamer mode alerts
+
+With streamer mode on and "Disable notifications" on, DMs and mentions of
+you still show a notification that hides the sender and the message, so a
+friend's DM is not missed. There is no sound if streamer mode mutes
+sounds. Turn this off with **Streamer mode: still alert me for DMs and
+mentions** in **Settings > Gaming > Game mode** (default on, all
+platforms).
+
+"Disable all sound effects" in streamer mode silences other people's
+sounds (messages, mentions, joins and leaves). It never silences your own
+mute, deafen and push-to-talk sounds, the voice lost and back sounds, or
+the incoming call ring.
+
+### Party keeps the CPU and GPU for the game
+
+**Pause GIFs and animated images when Party is not focused**: while
+another window has focus, GIFs, stickers, animated emoji, avatars and
+server icons hold a still frame, and play again when you switch back.
+Loading spinners and other small indicators always rest while Party is not
+focused. A quick Alt-Tab and back (under 0.3 seconds) changes nothing.
+
+Where: **Settings > Accessibility > Animation**. Default on. Desktop.
+
+### Party does not take focus
+
+- When Party starts with your computer, it waits on the taskbar or in the
+  tray and does not take focus, so a game you already started keeps it.
+  Only a launch you start yourself brings the window forward.
+- Pinning or unpinning the window, resizing it for the zoom level and a
+  call flash never activate the window on Windows.
+
+No setting. Desktop; the no-focus start on the taskbar is Windows.
+
+### Away from the PC, the phone gets the pings
+
+When Windows has seen no keyboard or mouse input for your "Push
+notification inactive timeout" (default 5 minutes) and you are not in
+voice, the desktop app tells the server you are away. The server then
+sends DMs and mentions to your phone. Your visible status (online, idle,
+do not disturb, invisible) does not change.
+
+Where: the timeout is **Settings > Notifications > Push notification
+inactive timeout**. Windows only.
+
+Known limit: Windows does not count controller input here. A player who
+uses only a controller, outside voice, can be marked away during a game.
+
+## In voice
+
+### Am I transmitting?
+
+A short status next to your voice controls says what your own microphone is
+doing: "Live", "Talking", "Push to talk", "Muted", "Deafened", "Muted by
+server", "Reconnecting", "Not live yet", "No push-to-talk key" or "Mic not
+working". The icon and the words mean the same thing, so it reads without
+colour. Hover or focus it for a full sentence, such as "Hold F to talk."
+
+Where it shows: the voice status in the sidebar, the call bar and the
+call screen's control bar. No setting. All platforms.
+
+### Mute and deafen you can trust
+
+- The mute and deafen buttons always show your own choice. Party plays the
+  sound at once when you press the key, and the microphone follows.
+- If the server has not confirmed your choice after 3 seconds, Party sends
+  it again and the button says "Not synced yet: others may still see your
+  old state".
+- If unmuting cannot open the microphone, you hear the mute sound and the
+  status says "Mic not working".
+- Unmuting while deafened also undeafens.
+- A mute or deafen set by a moderator shows as "Muted by server".
+
+No setting. All platforms.
+
+### Push-to-talk that fails closed
+
+- If push-to-talk is on and no key is bound, the microphone stays closed.
+  The push-to-talk settings show a warning, and switching to push-to-talk
+  with the toggle key shows "Push-to-talk has no key" with a **Bind a key**
+  button.
+- A held push-to-talk key is released when its key-up is lost, and, on
+  Windows, when the keyboard is unplugged or the PC locks or sleeps, so
+  push-to-talk does not stick open.
+- A short sound plays when push-to-talk opens and closes the microphone.
+- A push-to-talk key on a letter still types that letter in a text field.
+  That press is silent.
+
+Sounds: **Push-to-talk on** and **Push-to-talk off** in
+**Settings > Notifications > Sounds**. All platforms; push-to-talk is not
+offered on a touch phone, where voice activity is used.
+
+### Your own sounds
+
+Your mute, deafen and push-to-talk sounds have their own volume, separate
+from other sounds. The voice lost and back sounds are not affected, so a
+quieter mute blip never hides a dropped call.
+
+Where: **Settings > Gaming > Your own sounds > Mute and push-to-talk sound
+volume**. Default 100%. All platforms.
+
+Party also adds distinct sounds for **Mention**, **Push-to-talk on**,
+**Push-to-talk off** and **Voice connection lost and back** in
+**Settings > Notifications > Sounds**. Your own sounds are never cut off by
+other sounds. Join and leave sounds are limited: one sound per burst of
+arrivals (and one per burst of departures) within 2 seconds, none above
+25 people in the call, and none while you are deafened.
+
+### Who is talking
+
+A ring around each person talking in your voice channel, in the channel
+list. It stays visible in a narrow window and in the collapsed list. In the
+wide desktop layout, your own avatar shows a ring while others hear you,
+whatever this setting says.
+
+Where: **Settings > Gaming > Who is talking > Show who is talking in the
+channel list**. Default on. All platforms.
+
+### Headset unplugged during a call
+
+If your headset or microphone is unplugged during a call, Party keeps you
+in the call on the default device and says where the sound went, for
+example "Headset disconnected. Using the default microphone and the default
+speakers." When the device comes back, Party can switch back to it and
+says "Back on …". A headset that drops its microphone and its output a
+moment apart gives one notice. If Party is hidden, the notice waits and
+shows when you open Party. If Party is behind a game, the notice also
+shows again when you focus Party.
+
+On Android, Party also shows a banner while Android has paused your
+microphone for another app, and says when it is back.
+
+Where: **Settings > Gaming > Audio devices > Switch back to my headset when
+it is reconnected**. Default on. The setting is desktop only; the notices
+show on all platforms.
+
+### Reconnecting
+
+When a call drops, every voice surface says "Reconnecting to voice", with
+the attempt number from the second attempt on. One sound plays if the call
+stays dropped for 1.5 seconds (4 seconds for a short network resume), and
+one sound when it comes back. A shorter blip makes no sound.
+
+No setting; the sound is **Voice connection lost and back** in
+**Settings > Notifications > Sounds**. All platforms.
+
+## Party in a narrow side column
+
+### Narrow window
+
+Below 720 pixels wide, communities and channels fold into a drawer. The
+content fills the window and the voice controls stay at the bottom. The
+channel list docks again from 760 pixels, so a window near the edge does
+not flip back and forth. While the list is folded, the channels button
+next to mute and deafen shows your mentions and unread messages as
+"@ 3". The drawer closes on Escape, a click outside it, or picking a
+channel or DM. The window can be as narrow as 400 pixels.
+
+You can also fold the list in a wide window.
+
+Where: **Settings > Gaming > Narrow window > Hide the channel list**.
+Default off. Desktop.
+
+Key: **Show or hide the channel list**, default `Ctrl+\`.
+
+### Keep Party on top
+
+Keeps Party's window above other windows, such as a windowed or borderless
+game. Exclusive full-screen games still cover it. The pin button in the
+title bar does the same.
+
+Where: **Settings > Gaming > Window > Keep Party on top of other windows**.
+Default off. Desktop.
+
+### Readability for long sessions
+
+| Setting | Default | What it does |
+|---|---|---|
+| Color contrast: "Standard (recommended)", "High" or "Theme colors as designed" | Standard | Standard lifts text and status colours that are too faint to read. High makes text stronger for small, distant or dim screens. While your system's high contrast setting is on, Standard works like High. |
+| Softer white text | Off | Dims the brightest text in dark themes to reduce glare. |
+| Make dark name colors readable | On | Lightens or darkens role colours that are hard to read on your theme, keeping the hue. |
+
+Where: **Settings > Gaming > Readability**. All platforms.
+
+## Party hidden in the tray
+
+### Save resources while minimized
+
+When Party is in the tray or minimized, it stops animations, pauses camera
+and screen-share video you are not seeing, stops polling call statistics
+and lets the display sleep. Voice and stream audio keep working. After 5
+minutes hidden, outside voice, Party also frees memory once. A window left
+open on another monitor is not affected.
+
+Where: **Settings > Gaming > In the background > Save resources while Party
+is minimized**. Default on. Desktop.
+
+### Voice state on the taskbar and tray
+
+The tray icon and the taskbar button get a small mark when you are muted,
+deafened, reconnecting or disconnected. Being in voice with an open
+microphone has no mark, so a mark always means "check this". The window
+title and the tray tooltip add your voice state and Game mode, for example
+"Party (Muted)". A call that was lost and not restored keeps the
+"Disconnected from voice" mark until you rejoin or dismiss the error.
+
+Turn it off if you show your taskbar or the window title on stream. Game
+mode stays in the tooltip, title and tray menu either way.
+
+Where: **Settings > Gaming > Taskbar and tray > Show voice state on the
+taskbar and tray**. Default on. Desktop; the taskbar button mark is
+Windows only.
+
+## After a crash or a disconnect
+
+### Rejoin your last voice channel
+
+After a restart, the user area offers "Rejoin #channel" for the last
+server voice channel you were in, for up to 7 days. **Dismiss** hides it
+until you next join a channel. Direct calls are not offered.
+
+If you click a voice channel or rejoin before Party has connected to the
+server, the join waits instead of failing: "Joining #channel when
+connected…", with Cancel. It waits up to 20 seconds for the connection and
+then 10 seconds for the server. If that runs out, Party says so.
+
+| Setting | Default | Platforms |
+|---|---|---|
+| Rejoin my last voice channel when I open Party | Off | Desktop |
+
+It does not run when Party starts with your computer, or if you were last
+in voice more than 7 days ago. If it cannot connect in time, it gives up
+without an error dialog and the offer stays.
+
+Where: **Settings > Gaming > Rejoin voice**. Key: **Rejoin last voice
+channel**, no default key. On Windows it can work while a game has focus
+if you turn on its **Global keybind** option.
+
+## Catching up after a match
+
+### What waited
+
+When Game mode turns off, one line says what waited, for example "While in
+Game mode: 2 DMs · 1 mention · 14 other messages", with a **Show mentions**
+button. It appears the next time you look at Party, makes no sound and
+goes away after 10 seconds.
+
+Where: **Settings > Gaming > After Game mode > Show what waited for me**.
+Default on. All platforms.
+
+### Messages stay unread
+
+Messages that arrive while Party is minimised or in the tray stay unread
+until you come back, and the "NEW" line marks the first one. Coming back
+for under half a second, for example while Alt-Tabbing past Party, does not
+mark them read.
+
+Optionally, messages that arrive while a game or another window has focus
+also stay unread, even when you can see them on another monitor.
+
+Where: **Settings > Gaming > Unread messages > Keep messages unread while
+another window has focus**. Default off. Desktop. The hold while minimised
+or in the tray is always on.
+
+### Jump through mentions
+
+| Key | Default | What it does |
+|---|---|---|
+| Previous mention in channel | Alt+PageUp | Jumps to the previous loaded mention of you. |
+| Next mention in channel | Alt+PageDown | Jumps to the next loaded mention of you. |
+| Jump to present | Shift+PageDown | Back to the newest messages. Works when the message box is empty. |
+
+The jump-to-bottom button shows "@" and the number of unread mentions
+below you. When there is no further mention in what is loaded, a short
+message says "No older mentions loaded" or "No newer mentions loaded".
+
+Desktop keys; the badge shows on all platforms.
+
+### Text-to-speech for DMs and mentions
+
+**Settings > Notifications > Text-to-speech notifications > Automatic
+message narration** has the option "DMs and mentions only": it reads
+direct messages and messages that mention you by name, in any channel.
+Do Not Disturb turns text-to-speech off, and streamer mode's "Disable all
+sound effects" blocks it.
+
+## Needs a check on real hardware
+
+These features have unit and widget tests, and CI compiles a Windows debug
+build. None of the items below has been run on a real device with a real
+game. They need a check before anyone relies on them:
+
+- System-wide voice keys (Windows Raw Input) with real games, including
+  games with anti-cheat, games running as administrator, and key presses
+  sent by Stream Deck, AutoHotkey, Steam Input or G Hub.
+- Push-to-talk release after lock, sleep, a keyboard unplug and a lost
+  key-up.
+- Full-screen detection with exclusive and borderless games, multiple
+  monitors, and Windows quiet hours on Windows 10 and 11.
+- The Windows call notification while a game runs with Focus Assist on.
+- The taskbar flash, the taskbar button mark and the tray icon marks.
+- Starting with the computer without taking focus, and the first restore
+  opening maximised.
+- Keep Party on top beside windowed and borderless games.
+- Away reporting from Windows idle time.
+- Headset and Bluetooth unplug and replug during a call on Windows, and
+  the Android paused-microphone banner.
+- Save resources while minimized: display sleep, paused video and memory
+  use over a long session.
+- The narrow window at 400 to 720 pixels with 125% and 150% display scaling
+  and app zoom.
+- Readability colours with Windows High Contrast on.
+- Any of the desktop features on macOS and Linux.

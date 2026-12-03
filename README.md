@@ -19,6 +19,10 @@ Registration is invitation-only. Open the operator-provided registration link in
 
 See [release notes](docs/RELEASE-v0.1.0-alpha.1.md), [validation](docs/VALIDATION.md) and [operations](docs/OPERATIONS.md).
 
+## For gamers
+
+The client has features for playing while you talk: Game mode, which lets only calls, DMs and mentions through during a match; mute, deafen and push-to-talk keys that work while a game has focus (Windows); a narrow side-column layout; a quieter app in the tray; voice rejoin after a crash; and catch-up after a match. Most settings are in **Settings > Gaming**. [docs/GAMING.md](docs/GAMING.md) describes each feature, its default, its keys and its platforms. These features are not in the v0.1.0-alpha.1 packages, and several still need a check on real hardware; the guide lists which.
+
 ## Source checkout
 
 ```sh
