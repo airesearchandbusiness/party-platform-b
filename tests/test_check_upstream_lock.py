@@ -1,11 +1,13 @@
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 
@@ -23,11 +25,34 @@ GITMODULES = '''[submodule "native-dart-sdk"]
 '''
 
 
+def isolated_env():
+    """The caller's environment without any GIT_* variable or user/system config.
+
+    A git hook (notably in a linked worktree) exports absolute GIT_DIR and
+    GIT_INDEX_FILE, which override -C: without this the fixtures below would
+    be committed into the caller's repository.
+    """
+    env = {key: value for key, value in os.environ.items() if not key.startswith('GIT_')}
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
+    return env
+
+
+def run_git(root, *args):
+    done = subprocess.run(
+        ['git', '-C', str(root), '-c', 'user.name=test', '-c', 'user.email=test@example.invalid',
+         '-c', 'commit.gpgsign=false', *args],
+        capture_output=True, text=True, check=True, env=isolated_env(),
+    )
+    return done.stdout.strip()
+
+
 class UpstreamLockTest(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.root = Path(folder.name)
+        self.root = Path(folder.name) / 'repo'
+        self.root.mkdir()
+        self.pretend_to_run_inside_a_git_hook(Path(folder.name) / 'caller')
         self.git('init', '-q')
         (self.root / 'platform').mkdir()
         (self.root / 'platform' / 'README.md').write_text('upstream snapshot\n')
@@ -48,13 +73,32 @@ class UpstreamLockTest(unittest.TestCase):
         }
         self.write_lock()
 
+    def pretend_to_run_inside_a_git_hook(self, caller):
+        """Point GIT_* at a decoy repository for the whole test and check it stays untouched."""
+        caller.mkdir()
+        run_git(caller, 'init', '-q')
+        (caller / 'work.txt').write_text('the caller\'s work\n')
+        run_git(caller, 'add', 'work.txt')
+        run_git(caller, 'commit', '-q', '-m', 'caller commit')
+        before = (run_git(caller, 'rev-parse', 'HEAD'), run_git(caller, 'ls-files', '--stage'))
+        hook_env = {
+            'GIT_DIR': str(caller / '.git'),
+            'GIT_INDEX_FILE': str(caller / '.git' / 'index'),
+            'GIT_WORK_TREE': str(caller),
+            'GIT_PREFIX': '',
+        }
+        # Cleanups run last-in first-out: restore the environment, then inspect the decoy.
+        self.addCleanup(self.assert_caller_untouched, caller, before)
+        patcher = mock.patch.dict(os.environ, hook_env)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def assert_caller_untouched(self, caller, before):
+        after = (run_git(caller, 'rev-parse', 'HEAD'), run_git(caller, 'ls-files', '--stage'))
+        self.assertEqual(after, before, 'the tests changed the repository named by GIT_DIR')
+
     def git(self, *args):
-        done = subprocess.run(
-            ['git', '-C', str(self.root), '-c', 'user.name=test', '-c', 'user.email=test@example.invalid',
-             '-c', 'commit.gpgsign=false', *args],
-            capture_output=True, text=True, check=True,
-        )
-        return done.stdout.strip()
+        return run_git(self.root, *args)
 
     def gitlink(self, path, commit):
         self.git('update-index', '--add', '--cacheinfo', f'160000,{commit},{path}')

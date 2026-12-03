@@ -13,6 +13,7 @@ Only committed content (HEAD) is inspected, and nothing is fetched.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -26,8 +27,11 @@ SUBMODULES = {
 
 
 def git(root: Path, *args: str) -> str:
+    # A git hook exports GIT_DIR, GIT_INDEX_FILE and friends, which override -C;
+    # the repository to inspect is ROOT, whoever called us.
+    env = {key: value for key, value in os.environ.items() if not key.startswith('GIT_')}
     done = subprocess.run(
-        ['git', '-C', str(root), *args], capture_output=True, text=True, check=False
+        ['git', '-C', str(root), *args], capture_output=True, text=True, check=False, env=env
     )
     if done.returncode != 0:
         raise LookupError(done.stderr.strip() or f'git {" ".join(args)} failed')
