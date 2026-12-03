@@ -197,16 +197,23 @@ No setting. Desktop; the no-focus start on the taskbar is Windows.
 ### Away from the PC, the phone gets the pings
 
 When Windows has seen no keyboard or mouse input for your "Push
-notification inactive timeout" (default 5 minutes) and you are not in
-voice, the desktop app tells the server you are away. The server then
-sends DMs and mentions to your phone. Your visible status (online, idle,
-do not disturb, invisible) does not change.
+notification inactive timeout" (default 5 minutes), you are not in voice
+and no full-screen game is in front, the desktop app tells the server you
+are away. The server then sends DMs and mentions to your phone. Your
+visible status (online, idle, do not disturb, invisible) does not change.
+
+Windows does not count controller input, so a full-screen game in front
+(exclusive or borderless, detected the same way as for Game mode) counts
+as you playing: a controller-only player is not marked away mid-match.
+This works whether or not Game mode turns on by itself. Bring a game to
+the front while marked away and you are back within about 2 seconds; close
+it and walk away and you are marked away within about half a minute.
 
 Where: the timeout is **Settings > Notifications > Push notification
 inactive timeout**. Windows only.
 
-Known limit: Windows does not count controller input here. A player who
-uses only a controller, outside voice, can be marked away during a game.
+Known limit: a controller-only player in a windowed (not full-screen)
+game, outside voice, can still be marked away.
 
 ## In voice
 
@@ -482,7 +489,9 @@ game. They need a check before anyone relies on them:
 - Starting with the computer without taking focus, and the first restore
   opening maximised.
 - Keep Party on top beside windowed and borderless games.
-- Away reporting from Windows idle time.
+- Away reporting from Windows idle time, including controller-only play
+  in a borderless and an exclusive full-screen game for longer than the
+  timeout.
 - Headset and Bluetooth unplug and replug during a call on Windows, and
   the Android paused-microphone banner.
 - Save resources while minimized: display sleep, paused video and memory
