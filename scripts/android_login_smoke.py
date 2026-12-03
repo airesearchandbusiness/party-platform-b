@@ -37,8 +37,9 @@ def dismiss_permissions():
     # Never dismiss an ANR belonging to Party itself.
     if d(text="Pixel Launcher isn't responding").exists:
         d(text='Close app').click()
-    if d(descriptionContains='You need to install a distributor').exists:
-        click_label('Dismiss')
+    # This plugin uses native TextViews, whereas Flutter uses descriptions.
+    if 'You need to install a distributor' in d.dump_hierarchy():
+        d(className='android.widget.Button', description='Close').click()
 
 def logged_in():
     xml = d.dump_hierarchy()
