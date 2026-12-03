@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/ui/tooltip/fluxer_truncated_tooltip_text.dar
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/names/legible_name_color.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/display_name.dart';
@@ -183,7 +184,9 @@ class _MemberListSidebarMemberRowState
                                   displayName,
                                   style: context.textStyles.label.copyWith(
                                     color: roleColor != null
-                                        ? Color(roleColor)
+                                        ? context.partyNameColor(
+                                            Color(roleColor),
+                                          )
                                         : context.colors.textChat,
                                   ),
                                   overflow: TextOverflow.ellipsis,
@@ -266,7 +269,7 @@ class _MemberListSidebarMemberRowState
     final bool highlighted = _isHovered || active;
     final bool faded = widget.dimmed && !highlighted;
     final Color nameColor = roleColor != null
-        ? Color(roleColor)
+        ? context.partyNameColor(Color(roleColor))
         : highlighted
         ? colors.textPrimary
         : colors.textChat;
@@ -471,7 +474,7 @@ class MemberListDetailsMemberRow extends ConsumerWidget {
                             displayName,
                             style: context.textStyles.username.copyWith(
                               color: roleColor != null
-                                  ? Color(roleColor)
+                                  ? context.partyNameColor(Color(roleColor))
                                   : context.colors.textPrimary,
                             ),
                             overflow: TextOverflow.ellipsis,

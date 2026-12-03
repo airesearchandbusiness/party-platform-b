@@ -41,6 +41,8 @@ import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/attention/window_attention_scope.dart';
+import 'package:fluxer_app/party/names/legible_name_color.dart';
+import 'package:fluxer_app/party/theme/party_comfort_provider.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/widgets/beta_banner.dart';
 import 'package:fluxer_app/shared/widgets/input_modality_listener.dart';
@@ -79,6 +81,7 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
       FluxerColorTheme active,
       FluxerColorTheme light,
       FluxerColorTheme dark,
+      String? customThemeCss,
     })
     themePref = ref.watch(
       themePreferenceProvider.select(
@@ -87,6 +90,7 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
           active: state.colorTheme,
           light: state.lightColorTheme,
           dark: state.darkColorTheme,
+          customThemeCss: state.customThemeCss,
         ),
       ),
     );
@@ -100,6 +104,12 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
       ),
     );
 
+    // Party: lifts theme colours too faint to read (lib/party/theme).
+    final PartyComfortColors comfort = watchPartyComfortColors(
+      ref,
+      context,
+      customThemeCss: themePref.customThemeCss,
+    );
     final ThemeMode themeMode;
     final ThemeData theme;
     final ThemeData? darkThemeData;
@@ -107,14 +117,16 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
       case FluxerThemeMode.system:
         themeMode = ThemeMode.system;
         theme = cachedFluxerTheme(
-          colorTheme: themePref.light,
+          colorTheme: comfort(themePref.light, FluxerThemeMode.light),
           brightness: Brightness.light,
         );
-        darkThemeData = cachedFluxerTheme(colorTheme: themePref.dark);
+        darkThemeData = cachedFluxerTheme(
+          colorTheme: comfort(themePref.dark, FluxerThemeMode.dark),
+        );
       case FluxerThemeMode.light:
         themeMode = ThemeMode.light;
         theme = cachedFluxerTheme(
-          colorTheme: themePref.active,
+          colorTheme: comfort(themePref.active, FluxerThemeMode.light),
           brightness: Brightness.light,
         );
         darkThemeData = null;
@@ -122,7 +134,9 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
       case FluxerThemeMode.darkLegacy:
       case FluxerThemeMode.coal:
         themeMode = ThemeMode.dark;
-        theme = cachedFluxerTheme(colorTheme: themePref.active);
+        theme = cachedFluxerTheme(
+          colorTheme: comfort(themePref.active, themePref.mode),
+        );
         darkThemeData = theme;
     }
 
@@ -214,9 +228,12 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
               enabled: disableAnimations,
               child: FluxerAppTextScale(
                 child: DesktopPointerUiScope(
-                  child: isFluxerNativeAndroid
-                      ? VoiceSystemPipHost(child: AppLockGate(child: content))
-                      : AppLockGate(child: content),
+                  // Party: name colours follow the readability setting.
+                  child: PartyLegibleNamesScope(
+                    child: isFluxerNativeAndroid
+                        ? VoiceSystemPipHost(child: AppLockGate(child: content))
+                        : AppLockGate(child: content),
+                  ),
                 ),
               ),
             );

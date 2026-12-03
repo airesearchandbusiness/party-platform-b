@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/ui/badge/fluxer_badge.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/theme/party_comfort_colors.dart';
 
 Widget buildTestApp(Widget child, {MediaQueryData? mediaQuery}) {
   final colorTheme = buildDarkColorTheme();
@@ -57,7 +58,7 @@ void main() {
       final BoxDecoration decoration = _pillDecoration(tester);
       expect(decoration.borderRadius, BorderRadius.circular(6));
       expect(decoration.shape, BoxShape.rectangle);
-      expect(decoration.color, buildDarkColorTheme().statusDanger);
+      expect(decoration.color, partyMentionBadgeFill(buildDarkColorTheme()));
       expect(decoration.boxShadow, const <BoxShadow>[
         BoxShadow(
           color: Color(0x1A000000),
@@ -151,7 +152,7 @@ void main() {
       expect(tester.getSize(find.byType(FluxerBadge)).height, 20);
     });
 
-    testWidgets('digits keep their size at the largest text scale', (
+    testWidgets('digits stop growing past 1.3x at the largest text scale', (
       tester,
     ) async {
       await tester.pumpWidget(

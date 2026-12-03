@@ -19364,4 +19364,59 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   String partyPauseAnimationsWhenUnfocusedDescription(String productName) {
     return 'Applies on this device. While another window, such as a game, has focus, GIFs, stickers, animated emoji, avatars and server icons hold a still frame, leaving more CPU and GPU for the game, and play again as soon as you switch back. Loading spinners and other small indicators always rest while $productName is not focused.';
   }
+
+  @override
+  String get partyReadabilityTitle => 'Readability';
+
+  @override
+  String get partyReadabilityDescription =>
+      'Colours and text for long sessions in a dark room.';
+
+  @override
+  String get partyReadabilityContrastLabel => 'Colour contrast';
+
+  @override
+  String get partyReadabilityContrastStandard => 'Standard (recommended)';
+
+  @override
+  String get partyReadabilityContrastStandardDescription =>
+      'Lifts text and status colours that are too faint to read.';
+
+  @override
+  String get partyReadabilityContrastHigh => 'High';
+
+  @override
+  String get partyReadabilityContrastHighDescription =>
+      'Stronger text for small, distant or dim screens.';
+
+  @override
+  String get partyReadabilityContrastAsDesigned => 'Theme colours as designed';
+
+  @override
+  String get partyReadabilityContrastAsDesignedDescription =>
+      'Shows the theme exactly as it was made, even where text is faint.';
+
+  @override
+  String get partyReadabilitySofterTextLabel => 'Softer white text';
+
+  @override
+  String get partyReadabilitySofterTextDescription =>
+      'Dims the brightest text in dark themes to reduce glare. Text stays well above the readable minimum.';
+
+  @override
+  String get partyReadabilityLegibleNamesLabel =>
+      'Make dark name colours readable';
+
+  @override
+  String get partyReadabilityLegibleNamesDescription =>
+      'Lightens or darkens role colours that are hard to read on your theme. The colour keeps its hue.';
+
+  @override
+  String partyReadabilityNote(String productName) {
+    return '$productName adjusts faint colours on top of your theme.';
+  }
+
+  @override
+  String get partyReadabilitySystemHighContrastNote =>
+      'Your system\'s high contrast setting is on, so Standard works like High.';
 }

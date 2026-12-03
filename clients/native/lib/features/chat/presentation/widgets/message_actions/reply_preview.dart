@@ -23,6 +23,7 @@ import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/names/legible_name_color.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/markdown/message_markdown_settings.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
@@ -144,9 +145,9 @@ class InlineReplyPreview extends ConsumerWidget {
         memberRoleColorProvider((replyMsg.authorId, resolvedGuildId)),
       );
     }
-    final nameColor = (roleColor ?? context.colors.textChat).withValues(
-      alpha: 0.64,
-    );
+    final nameColor =
+        (context.partyNameColorOrNull(roleColor) ?? context.colors.textChat)
+            .withValues(alpha: 0.64);
     final bool authorInteractive =
         replyMsg != null &&
         !replyMsg.isSystemMessage &&

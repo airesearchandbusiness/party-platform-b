@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/ui/avatar/fluxer_avatar_stack.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_typing_dots.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/names/legible_name_color.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/providers/member_role_color.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
@@ -234,7 +235,8 @@ class _TypingPill extends ConsumerWidget {
           TextSpan(
             text: user.display.displayName,
             style: baseStyle.copyWith(
-              color: roleColor ?? colors.textPrimary,
+              color:
+                  context.partyNameColorOrNull(roleColor) ?? colors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),

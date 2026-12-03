@@ -8,6 +8,9 @@
 // - a listed pair now passes (remove it: the list only shrinks);
 // - a listed pair's ratio has moved (update the figure so the list stays
 //   true).
+// The themes are measured as Party ships them: with the colour floor of
+// lib/party/theme/party_comfort_colors.dart at its default (Standard), which
+// lifts every failing token it covers.
 // lib/party/README-theme-contrast.md shows the same measurements to the
 // design team, and a test below keeps it in step. To regenerate it, run this
 // file with PARTY_UPDATE_CONTRAST_README=1 in the environment.
@@ -25,10 +28,26 @@ import 'package:fluxer_app/core/theme/themes/light.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile_style.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/theme/contrast.dart';
+import 'package:fluxer_app/party/theme/party_comfort_colors.dart';
+import 'package:fluxer_app/party/theme/party_comfort_settings.dart';
 
-/// The theme a mode shows, or null for a mode that only picks one of the
-/// others. The switch is exhaustive, so a new mode cannot be left out.
-FluxerColorTheme? _buildTheme(FluxerThemeMode mode) => switch (mode) {
+/// The theme a mode shows, as Party ships it, or null for a mode that only
+/// picks one of the others.
+FluxerColorTheme? _buildTheme(FluxerThemeMode mode) =>
+    switch (_buildDesignedTheme(mode)) {
+      final FluxerColorTheme designed => applyPartyComfortColors(
+        designed,
+        mode: mode,
+        level: kPartyContrastLevel.defaultValue,
+        softerText: kPartySofterText.defaultValue,
+        osHighContrast: false,
+      ),
+      null => null,
+    };
+
+/// The theme a mode shows as designed. The switch is exhaustive, so a new
+/// mode cannot be left out.
+FluxerColorTheme? _buildDesignedTheme(FluxerThemeMode mode) => switch (mode) {
   FluxerThemeMode.dark => buildDarkColorTheme(),
   FluxerThemeMode.darkLegacy => buildDarkLegacyColorTheme(),
   FluxerThemeMode.light => buildLightColorTheme(),
@@ -47,19 +66,27 @@ final List<_Theme> _themes = <_Theme>[
 /// A colour in a pair: a theme token, optionally drawn at an opacity, or a
 /// constant that a widget paints instead of a token.
 final class _Ink {
-  const _Ink(this.name, {this.opacity, this.where}) : constant = null;
+  const _Ink(this.name, {this.opacity, this.where})
+    : constant = null,
+      derive = null;
 
-  const _Ink.constant(
+  const _Ink.constant(this.name, Color this.constant, {this.where})
+    : opacity = null,
+      derive = null;
+
+  /// A colour a widget computes from the theme, such as the count pill fill.
+  const _Ink.derived(
     this.name,
-    Color this.constant, {
+    Color Function(FluxerColorTheme colors) this.derive, {
     this.opacity,
-    this.where,
-  });
+  }) : constant = null,
+       where = null;
 
   /// The token name, or the Dart name of the constant.
   final String name;
   final double? opacity;
   final Color? constant;
+  final Color Function(FluxerColorTheme colors)? derive;
 
   /// For a surface: what is drawn on it, shown in the report's legend.
   final String? where;
@@ -70,7 +97,7 @@ final class _Ink {
   }
 
   Color resolve(FluxerColorTheme colors) {
-    final Color color = constant ?? _readToken(colors);
+    final Color color = constant ?? derive?.call(colors) ?? _readToken(colors);
     final double? alpha = opacity;
     return alpha == null ? color : color.withValues(alpha: alpha);
   }
@@ -174,21 +201,15 @@ const _Ink _streamTile = _Ink.constant(
   where: 'screen-share tile, every theme',
 );
 
-// message_item.dart's private _kMentionColor, rgb(234 197 50), mirrored
-// here because it is not exported; keep the two in step.
-const Color _kMentionColorMirror = Color.from(
-  alpha: 1,
-  red: 234 / 255,
-  green: 197 / 255,
-  blue: 50 / 255,
+// The mention colour of message_item.dart: upstream's yellow rgb(234 197 50),
+// darkened by Party where it falls below 3:1 on the chat surface.
+const _Ink _mentionYellow = _Ink.derived(
+  'partyMentionAccent',
+  partyMentionAccent,
 );
-const _Ink _mentionYellow = _Ink.constant(
-  '_kMentionColor',
-  _kMentionColorMirror,
-);
-const _Ink _mentionTint = _Ink.constant(
-  '_kMentionColor',
-  _kMentionColorMirror,
+const _Ink _mentionTint = _Ink.derived(
+  'partyMentionAccent',
+  partyMentionAccent,
   opacity: 0.1,
 );
 
@@ -300,17 +321,17 @@ final List<_Pair> _pairs = <_Pair>[
     _Rule.text,
     use: 'mention chip in a message (message_mention.dart)',
   ),
-  // The badge paints Colors.white, not a token, at 11 px with text scaling
-  // switched off (fluxer_badge.dart).
+  // The badge paints Colors.white, not a token, at 11 px (text scale capped
+  // at 1.3) on Party's darkened danger fill (fluxer_badge.dart).
   const _Pair(
     _Ink.constant('Colors.white', Color(0xFFFFFFFF)),
-    <_Ink>[_Ink('statusDanger')],
+    <_Ink>[_Ink.derived('partyMentionBadgeFill', partyMentionBadgeFill)],
     _Rule.text,
     use: 'mention count badge (fluxer_badge.dart)',
   ),
 
-  // A message that mentions you: a 2 px start bar of a fixed yellow and a 10%
-  // tint of it behind the text, in every theme (message_item.dart). The bar
+  // A message that mentions you: a 2 px start bar of the mention yellow and a
+  // 10% tint of it behind the text (message_item.dart). The bar
   // is the glance cue for "someone pinged me", so it is held to 1.4.11.
   const _Pair(
     _mentionYellow,
@@ -451,32 +472,15 @@ typedef _KnownFailure = ({String theme, String pair, String ratio});
 // Known failures: theme, ratio, pair. Fixes remove lines; a new failure is
 // fixed, not added here. Gap numbers refer to the theme-tokens map.
 const String _knownFailureTable = '''
-# Mention count badge (gap G2): white 11 px text with text scaling off, on
-# the danger red hsl(1 77% 55%). At lightness 52% (#E32926) it is 4.55:1.
-dark         4.26  `Colors.white` on `statusDanger`
-dark_legacy  4.26  `Colors.white` on `statusDanger`
-light        4.26  `Colors.white` on `statusDanger`
-coal         4.26  `Colors.white` on `statusDanger`
-
-# Danger button label: white on hsl(359 70% 54%) is 4.497:1, just short.
-dark         4.49  `buttonDangerText` on `buttonDangerFill`
-dark_legacy  4.49  `buttonDangerText` on `buttonDangerFill`
-light        4.49  `buttonDangerText` on `buttonDangerFill`
-coal         4.49  `buttonDangerText` on `buttonDangerFill`
-
-# Error text (gap G3): the danger red at lightness 55% is too dark for the
-# dark surfaces and too light for the light ones. Dark at 60% (#E84D4A) is
-# 4.68:1 on chat.
-dark         4.12  `textDanger` on `chatBackground`
-dark         3.76  `textDanger` on `backgroundSecondaryAlt`
-dark_legacy  4.04  `textDanger` on `chatBackground`
-dark_legacy  3.59  `textDanger` on `backgroundSecondaryAlt`
-light        3.60  `textDanger` on `chatBackground`
-light        4.12  `textDanger` on `backgroundPrimary`
-light        3.44  `textDanger` on `backgroundSecondaryAlt`
+# Party's colour floor (lib/party/theme/party_comfort_colors.dart) lifts
+# every text tier, link, status colour, the focus ring, the danger button,
+# the count pill, the mention colour and the hover fills to their minimum in
+# every theme. What is left is outside its table on purpose.
 
 # Checked switches, checkboxes and radios: the brand indigo
-# hsl(242 70% 55%) is too dark against the dark surfaces.
+# hsl(242 70% 55%) is too dark against the dark surfaces. The floor leaves
+# brandPrimary alone: it is the theme's identity and the user's accent
+# colour, and saturation_theme_apply_test pins it.
 dark         2.44  `brandPrimary` on `chatBackground`
 dark         2.22  `brandPrimary` on `backgroundSecondaryAlt`
 dark_legacy  2.39  `brandPrimary` on `chatBackground`
@@ -486,7 +490,7 @@ coal         2.66  `brandPrimary` on `backgroundSecondaryAlt`
 
 # Selected rows: 4-10% overlays that no theme brings near 3:1. A fix needs a
 # cue beyond the fill (a selection bar, a heavier label) or a much stronger
-# fill. Coal is the faintest (gap G6).
+# fill, which the floor does not attempt. Coal is the faintest (gap G6).
 dark         1.34  `surfaceInteractiveSelectedBg` on `chatBackground`
 dark         1.34  `backgroundModifierSelected` on `chatBackground`
 dark         1.10  `listItemSelectedBg` on `chatBackground`
@@ -500,72 +504,10 @@ coal         1.14  `surfaceInteractiveSelectedBg` on `chatBackground`
 coal         1.14  `backgroundModifierSelected` on `chatBackground`
 coal         1.05  `listItemSelectedBg` on `chatBackground`
 
-# Hover in coal (gap G6): a 4% white overlay on near-black.
-coal         1.06  `surfaceInteractiveHoverBg` on `chatBackground`
-coal         1.06  `backgroundModifierHover` on `chatBackground`
-
-# Dark legacy: the two lowest text tiers on its lighter surfaces.
-dark_legacy  4.35  `textTertiaryMuted` on `backgroundSecondaryAlt`
-dark_legacy  4.28  `textTertiarySecondary` on `chatBackground`
-
-# Light (gap G4). `system` is the default mode, so a device in light mode
-# shows this theme on first launch. Popouts and tooltips
-# (backgroundFloating, hsl(220 10% 80%)) are the weakest surface.
-# Text tiers below textSecondary:
-light        4.23  `textPrimaryMuted` on `backgroundTertiary`
-light        3.41  `textPrimaryMuted` on `backgroundFloating`
-light        3.86  `textTertiary` on `chatBackground`
-light        4.41  `textTertiary` on `backgroundPrimary`
-light        3.69  `textTertiary` on `backgroundSecondaryAlt`
-light        3.45  `textTertiary` on `backgroundTertiary`
-light        2.78  `textTertiary` on `backgroundFloating`
-light        4.10  `textTertiary` on `panelControlBg`
-light        3.21  `textTertiaryMuted` on `chatBackground`
-light        3.07  `textTertiaryMuted` on `backgroundSecondaryAlt`
-light        2.31  `textTertiaryMuted` on `backgroundFloating`
-light        3.40  `textTertiarySecondary` on `chatBackground`
-light        2.45  `textTertiarySecondary` on `backgroundFloating`
-# Links, hsl(198 92% 45%); at 32% (#07709D) they are 4.66:1 on chat. The
-# mention chip uses the same colour.
-light        2.58  `textLink` on `chatBackground`
-light        2.95  `textLink` on `backgroundPrimary`
-light        2.47  `textLink` on `backgroundSecondaryAlt`
-light        1.86  `textLink` on `backgroundFloating`
-light        2.13  `markupMentionText` on `markupMentionFill` over `chatBackground`
-# Warning text is dark's yellow, hsl(45 93% 55%), unchanged on white.
-light        1.40  `textWarning` on `chatBackground`
-light        1.33  `textWarning` on `backgroundSecondaryAlt`
-light        1.00  `textWarning` on `backgroundFloating`
-# Positive text and the online dot, hsl(152 70% 40%).
-light        2.45  `textPositive` on `chatBackground`
-light        2.34  `textPositive` on `backgroundSecondaryAlt`
-light        1.76  `textPositive` on `backgroundFloating`
-light        2.45  `statusOnline` on `chatBackground`
-light        1.76  `statusOnline` on `backgroundFloating`
-light        2.60  `statusOnline` on `panelControlBg`
-# Idle and offline dots, and the danger fill on popouts and the call bar.
-light        1.88  `statusIdle` on `chatBackground`
-light        1.35  `statusIdle` on `backgroundFloating`
-light        1.99  `statusIdle` on `panelControlBg`
-light        2.89  `statusOffline` on `chatBackground`
-light        2.08  `statusOffline` on `backgroundFloating`
-light        2.59  `statusDanger` on `backgroundFloating`
-# The mentioned-message bar, a fixed yellow rgb(234 197 50) in every theme
-# (message_item.dart), all but vanishes on the light chat surface; links on
-# its 10% tint fall further.
-light        1.41  `_kMentionColor` on `chatBackground`
-light        2.49  `textLink` on `_kMentionColor` at 10% over `chatBackground`
 # The faded unread pill (textPrimary at 40%) of muted channels, DMs,
 # favourites and threads. If the team decides muted channels are exempt from
 # 1.4.11, record that decision here and in the note rather than dropping it.
 light        2.31  `textPrimary` at 40% on `chatBackground`
-# Focus ring: #00B0F4 in every theme. #0077B6 is 4.12:1 on the light chat
-# surface and 3.61:1 on dark's, so each theme needs its own value.
-light        2.08  `focusPrimary` on `chatBackground`
-light        2.38  `focusPrimary` on `backgroundPrimary`
-light        1.99  `focusPrimary` on `backgroundSecondaryAlt`
-light        1.86  `focusPrimary` on `backgroundTertiary`
-light        1.50  `focusPrimary` on `backgroundFloating`
 ''';
 
 final RegExp _knownFailureLine = RegExp(r'^(\S+) +(\d+\.\d\d) +(\S.*)$');
@@ -765,9 +707,9 @@ void main() {
   }
 
   group('the checker', () {
-    final _Theme dark = _themes.firstWhere(
-      (_Theme theme) => theme.name == 'dark',
-    );
+    // The checker is exercised on dark as designed, where textDanger still
+    // fails; Party's floor lifts it in the shipped theme.
+    final _Theme dark = (name: 'dark', colors: buildDarkColorTheme());
     // Dark's textPrimary passes on chat at 16.02:1; its textDanger fails at
     // 4.12:1.
     const _Pair passing = _Pair(

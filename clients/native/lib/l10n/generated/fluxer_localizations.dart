@@ -31743,6 +31743,96 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Applies on this device. While another window, such as a game, has focus, GIFs, stickers, animated emoji, avatars and server icons hold a still frame, leaving more CPU and GPU for the game, and play again as soon as you switch back. Loading spinners and other small indicators always rest while {productName} is not focused.'**
   String partyPauseAnimationsWhenUnfocusedDescription(String productName);
+
+  /// Heading of a section on the Gaming settings page that adjusts colours so text stays readable during long sessions in a dark room.
+  ///
+  /// In en, this message translates to:
+  /// **'Readability'**
+  String get partyReadabilityTitle;
+
+  /// Line under the Readability heading on the Gaming settings page. Describes what the section is for.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours and text for long sessions in a dark room.'**
+  String get partyReadabilityDescription;
+
+  /// Title of a choice of three options in the Readability section that sets how much faint theme colours are strengthened so they can be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour contrast'**
+  String get partyReadabilityContrastLabel;
+
+  /// Option of the Colour contrast choice, selected by default. Faint text and status colours of the theme are strengthened to a readable minimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard (recommended)'**
+  String get partyReadabilityContrastStandard;
+
+  /// Help text under the Standard option of the Colour contrast choice. 'Status colours' are the small coloured dots and icons that show online, idle, do not disturb and similar states.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifts text and status colours that are too faint to read.'**
+  String get partyReadabilityContrastStandardDescription;
+
+  /// Option of the Colour contrast choice. Text is made stronger than the standard minimum.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get partyReadabilityContrastHigh;
+
+  /// Help text under the High option of the Colour contrast choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Stronger text for small, distant or dim screens.'**
+  String get partyReadabilityContrastHighDescription;
+
+  /// Option of the Colour contrast choice that turns the adjustment off, so the theme shows its original colours.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme colours as designed'**
+  String get partyReadabilityContrastAsDesigned;
+
+  /// Help text under the 'Theme colours as designed' option of the Colour contrast choice. Warns that some text may then be hard to read.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the theme exactly as it was made, even where text is faint.'**
+  String get partyReadabilityContrastAsDesignedDescription;
+
+  /// Switch in the Readability section. When on, the brightest white text of the dark themes is dimmed slightly.
+  ///
+  /// In en, this message translates to:
+  /// **'Softer white text'**
+  String get partyReadabilitySofterTextLabel;
+
+  /// Help text under the 'Softer white text' switch. Has no effect in the light theme. Do not promise health benefits such as less eye strain.
+  ///
+  /// In en, this message translates to:
+  /// **'Dims the brightest text in dark themes to reduce glare. Text stays well above the readable minimum.'**
+  String get partyReadabilitySofterTextDescription;
+
+  /// Switch in the Readability section, on by default. When on, user names drawn in a role colour that is hard to read on the current theme (for example dark blue on a black background) are adjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Make dark name colours readable'**
+  String get partyReadabilityLegibleNamesLabel;
+
+  /// Help text under the 'Make dark name colours readable' switch. 'Role colours' are the colours server admins give to roles, used for member names. 'Keeps its hue' means a blue name stays blue, only lighter or darker.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightens or darkens role colours that are hard to read on your theme. The colour keeps its hue.'**
+  String get partyReadabilityLegibleNamesDescription;
+
+  /// Short note at the end of the Readability section, explaining that the adjustments are applied over whichever theme is chosen; colours the user set in their own custom theme are left alone. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} adjusts faint colours on top of your theme.'**
+  String partyReadabilityNote(String productName);
+
+  /// Note shown at the end of the Readability section only while the operating system's high contrast setting is on and the Standard option is selected. 'Standard' and 'High' are the option names of the Colour contrast choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your system\'s high contrast setting is on, so Standard works like High.'**
+  String get partyReadabilitySystemHighContrastNote;
 }
 
 class _FluxerLocalizationsDelegate
