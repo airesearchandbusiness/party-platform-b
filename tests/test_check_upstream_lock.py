@@ -102,6 +102,8 @@ class UpstreamLockTest(unittest.TestCase):
 
     def gitlink(self, path, commit):
         self.git('update-index', '--add', '--cacheinfo', f'160000,{commit},{path}')
+        # A checkout leaves an empty directory for a submodule it does not fetch.
+        (self.root / path).mkdir(parents=True, exist_ok=True)
 
     def commit(self):
         self.git('commit', '-q', '-m', 'state under test')
@@ -134,14 +136,40 @@ class UpstreamLockTest(unittest.TestCase):
         self.assertIn('no longer matches fluxerapp/fluxer@872ed5d0', problems[0])
         self.assertEqual(self.exit_code(), 1)
 
+    def declare_local_change(self):
+        (self.root / 'platform' / 'patch.txt').write_text('party change\n')
+        self.git('add', 'platform')
+        index_tree = self.git('write-tree')
+        self.lock['platform']['pristine'] = False
+        self.lock['platform']['local_tree'] = self.git('rev-parse', f'{index_tree}:platform')
+        self.write_lock()
+
     def test_declared_local_changes_are_noted_not_failed(self):
+        self.declare_local_change()
+        report, problems = lock_check.check(self.root)
+        self.assertEqual(problems, [])
+        self.assertIn('carries local changes', report[0])
+        self.assertIn('platform.local_tree', report[0])
+
+    def test_further_change_after_declared_local_changes_is_reported(self):
+        self.declare_local_change()
+        (self.root / 'platform' / 'README.md').unlink()
+        (self.root / 'platform' / 'b.sh').write_text('echo unreviewed\n')
+        self.git('add', '-A', 'platform')
+        self.commit()
+        problems = self.problems()
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn('does not match the local changes recorded', problems[0])
+        self.assertEqual(self.exit_code(), 1)
+
+    def test_local_changes_without_recorded_tree_are_reported(self):
         (self.root / 'platform' / 'patch.txt').write_text('party change\n')
         self.git('add', 'platform')
         self.lock['platform']['pristine'] = False
         self.write_lock()
-        report, problems = lock_check.check(self.root)
-        self.assertEqual(problems, [])
-        self.assertIn('carries local changes', report[0])
+        problems = self.problems()
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn('platform.local_tree is not recorded', problems[0])
 
     def test_stale_local_changes_flag_is_reported(self):
         self.lock['platform']['pristine'] = False
@@ -170,11 +198,81 @@ class UpstreamLockTest(unittest.TestCase):
 
     def test_submodule_replaced_by_plain_files_is_reported(self):
         self.git('rm', '-q', '--cached', 'clients/native/fluxer')
-        (self.root / 'clients' / 'native' / 'fluxer').mkdir(parents=True)
+        (self.root / 'clients' / 'native' / 'fluxer').mkdir(parents=True, exist_ok=True)
         (self.root / 'clients' / 'native' / 'fluxer' / 'file.txt').write_text('vendored copy\n')
         self.git('add', 'clients/native/fluxer')
         self.commit()
         self.assertIn('clients/native/fluxer is not a submodule', self.problems()[0])
+
+    def add_submodule(self, name, path, url, commit='2' * 40):
+        with (self.root / '.gitmodules').open('a') as stream:
+            stream.write(f'[submodule "{name}"]\n\tpath = {path}\n\turl = {url}\n')
+        self.git('add', '.gitmodules')
+        self.gitlink(path, commit)
+        self.commit()
+
+    def test_unrecorded_submodule_is_reported(self):
+        self.add_submodule('extra', 'clients/native/extra', 'https://elsewhere.example/c.git')
+        problems = self.problems()
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn('clients/native/extra is a submodule', problems[0])
+        self.assertIn('does not pin it', problems[0])
+        self.assertEqual(self.exit_code(), 1)
+
+    def test_gitlink_without_gitmodules_entry_is_reported(self):
+        self.gitlink('tools/hidden', '3' * 40)
+        self.commit()
+        problems = self.problems()
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn('tools/hidden is a submodule', problems[0])
+
+    def test_gitmodules_entry_without_gitlink_is_reported(self):
+        with (self.root / '.gitmodules').open('a') as stream:
+            stream.write('[submodule "planned"]\n\tpath = vendor/planned\n\turl = https://elsewhere.example/p.git\n')
+        self.git('add', '.gitmodules')
+        self.commit()
+        problems = self.problems()
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn('.gitmodules declares vendor/planned', problems[0])
+
+    def test_submodule_name_with_spaces_is_read(self):
+        (self.root / '.gitmodules').write_text(GITMODULES.replace('"native-dart-sdk"', '"native dart sdk"'))
+        self.git('add', '.gitmodules')
+        self.commit()
+        self.assertEqual(self.problems(), [])
+
+    def test_uncommitted_changes_are_reported(self):
+        readme = self.root / 'platform' / 'README.md'
+        cases = {
+            'platform/README.md': lambda: readme.write_text('edited, not committed\n'),
+            'platform/new.txt': lambda: ((self.root / 'platform' / 'new.txt').write_text('x\n'),
+                                         self.git('add', 'platform/new.txt')),
+            'platform/untracked.txt': lambda: (self.root / 'platform' / 'untracked.txt').write_text('x\n'),
+            'upstream.lock.json': lambda: (self.root / 'upstream.lock.json').write_text('{}'),
+            '.gitmodules': lambda: (self.root / '.gitmodules').write_text(''),
+            'platform/RENAMED.md': lambda: self.git('mv', 'platform/README.md', 'platform/RENAMED.md'),
+        }
+        for path, change in cases.items():
+            with self.subTest(path=path):
+                change()
+                problems = self.problems()
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(f'uncommitted changes to {path};', problems[0])
+                self.assertEqual(self.exit_code(), 1)
+                self.git('reset', '-q', '--hard')
+                self.git('clean', '-q', '-fd')
+                self.assertEqual(self.problems(), [])
+
+    def test_malformed_lock_entries_are_reported(self):
+        self.lock['native_dart_sdk'] = None
+        self.write_lock()
+        problems = self.problems()
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn('native_dart_sdk is not an object', problems[0])
+        (self.root / 'upstream.lock.json').write_text('[]')
+        self.git('add', 'upstream.lock.json')
+        self.commit()
+        self.assertIn('is not a JSON object', self.problems()[0])
 
     def test_unreadable_lock_is_reported(self):
         (self.root / 'upstream.lock.json').write_text('{not json')
