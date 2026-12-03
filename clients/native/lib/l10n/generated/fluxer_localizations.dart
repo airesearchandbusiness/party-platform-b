@@ -32307,6 +32307,72 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Joining voice…'**
   String get partyVoiceJoinConnectingLabelNoChannel;
+
+  /// Name of a keyboard shortcut in the shortcuts settings. It hides the column of servers and channels in a wide window, or opens and closes it as a drawer in a narrow window.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the channel list'**
+  String get partyChannelPanelKeybindLabel;
+
+  /// Tooltip and screen reader label of the button at the bottom left of a narrow desktop window. It opens a drawer with the list of servers and channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Show channels'**
+  String get partyChannelPanelShowTooltip;
+
+  /// Tooltip and screen reader label of the same button while the drawer of servers and channels is open; it closes the drawer. Also read by screen readers for the dimmed area beside the open drawer, which closes it too.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide channels'**
+  String get partyChannelPanelHideTooltip;
+
+  /// Screen reader text for the badge on the 'Show channels' button. The badge shows '@' and the same number as the app icon badge: mentions, unread direct messages and friend requests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mention or unread message} other{{count} mentions or unread messages}}'**
+  String partyChannelPanelMentionsLabel(int count);
+
+  /// Screen reader name of the drawer that slides in from the side of a narrow desktop window with the list of servers and channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Servers and channels'**
+  String get partyChannelPanelDrawerLabel;
+
+  /// Button at the top of the drawer of servers and channels, shown when the user hid the channel list themselves. It puts the list back beside the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Show channels permanently'**
+  String get partyChannelPanelShowPermanently;
+
+  /// Heading of a section on the Gaming settings page about using the desktop app in a narrow window beside a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrow window'**
+  String get partySideWindowSectionTitle;
+
+  /// Description of the 'Narrow window' section of the Gaming settings page. 720 pixels is the width of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Below 720 pixels wide, servers and channels fold into a drawer and the voice controls stay at the bottom.'**
+  String get partySideWindowSectionDescription;
+
+  /// Switch label in the 'Narrow window' section of the Gaming settings page. When on, the column of servers and channels is folded into a drawer even in a wide window.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the channel list'**
+  String get partySideWindowHideLabel;
+
+  /// Help text under the 'Hide the channel list' switch. The placeholder is a keyboard shortcut such as 'Ctrl+\'.
+  ///
+  /// In en, this message translates to:
+  /// **'Folds servers and channels into a drawer. {binding} shows them.'**
+  String partySideWindowHideHint(String binding);
+
+  /// Help text under the 'Hide the channel list' switch, used when the user removed the keyboard shortcut that shows the channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Folds servers and channels into a drawer. The channels button at the bottom left shows them.'**
+  String get partySideWindowHideHintNoKey;
 }
 
 class _FluxerLocalizationsDelegate

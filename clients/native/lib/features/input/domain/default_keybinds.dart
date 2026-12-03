@@ -366,6 +366,12 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       section: KeybindSection.chat,
     ),
     const DefaultKeybind(
+      action: KeybindAction.partyToggleChannelPanel,
+      combo: KeybindCombo(key: r'\', code: 'Backslash', ctrlOrMeta: true),
+      editableFocusBehavior: EditableFocusBehavior.allow,
+      section: KeybindSection.chat,
+    ),
+    const DefaultKeybind(
       action: KeybindAction.chatToggleEmoji,
       combo: KeybindCombo(key: 'e', ctrlOrMeta: true),
       section: KeybindSection.chat,

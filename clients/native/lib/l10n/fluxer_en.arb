@@ -23731,5 +23731,60 @@
   "partyVoiceJoinConnectingLabelNoChannel": "Joining voice…",
   "@partyVoiceJoinConnectingLabelNoChannel": {
     "description": "Same as 'Joining #channel…', used when the channel's name is not known (for example a direct call)."
+  },
+  "partyChannelPanelKeybindLabel": "Show or hide the channel list",
+  "@partyChannelPanelKeybindLabel": {
+    "description": "Name of a keyboard shortcut in the shortcuts settings. It hides the column of servers and channels in a wide window, or opens and closes it as a drawer in a narrow window."
+  },
+  "partyChannelPanelShowTooltip": "Show channels",
+  "@partyChannelPanelShowTooltip": {
+    "description": "Tooltip and screen reader label of the button at the bottom left of a narrow desktop window. It opens a drawer with the list of servers and channels."
+  },
+  "partyChannelPanelHideTooltip": "Hide channels",
+  "@partyChannelPanelHideTooltip": {
+    "description": "Tooltip and screen reader label of the same button while the drawer of servers and channels is open; it closes the drawer. Also read by screen readers for the dimmed area beside the open drawer, which closes it too."
+  },
+  "partyChannelPanelMentionsLabel": "{count, plural, =1{1 mention or unread message} other{{count} mentions or unread messages}}",
+  "@partyChannelPanelMentionsLabel": {
+    "description": "Screen reader text for the badge on the 'Show channels' button. The badge shows '@' and the same number as the app icon badge: mentions, unread direct messages and friend requests.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyChannelPanelDrawerLabel": "Servers and channels",
+  "@partyChannelPanelDrawerLabel": {
+    "description": "Screen reader name of the drawer that slides in from the side of a narrow desktop window with the list of servers and channels."
+  },
+  "partyChannelPanelShowPermanently": "Show channels permanently",
+  "@partyChannelPanelShowPermanently": {
+    "description": "Button at the top of the drawer of servers and channels, shown when the user hid the channel list themselves. It puts the list back beside the chat."
+  },
+  "partySideWindowSectionTitle": "Narrow window",
+  "@partySideWindowSectionTitle": {
+    "description": "Heading of a section on the Gaming settings page about using the desktop app in a narrow window beside a game."
+  },
+  "partySideWindowSectionDescription": "Below 720 pixels wide, servers and channels fold into a drawer and the voice controls stay at the bottom.",
+  "@partySideWindowSectionDescription": {
+    "description": "Description of the 'Narrow window' section of the Gaming settings page. 720 pixels is the width of the window."
+  },
+  "partySideWindowHideLabel": "Hide the channel list",
+  "@partySideWindowHideLabel": {
+    "description": "Switch label in the 'Narrow window' section of the Gaming settings page. When on, the column of servers and channels is folded into a drawer even in a wide window."
+  },
+  "partySideWindowHideHint": "Folds servers and channels into a drawer. {binding} shows them.",
+  "@partySideWindowHideHint": {
+    "description": "Help text under the 'Hide the channel list' switch. The placeholder is a keyboard shortcut such as 'Ctrl+\\'.",
+    "placeholders": {
+      "binding": {
+        "type": "String",
+        "example": "Ctrl+\\"
+      }
+    }
+  },
+  "partySideWindowHideHintNoKey": "Folds servers and channels into a drawer. The channels button at the bottom left shows them.",
+  "@partySideWindowHideHintNoKey": {
+    "description": "Help text under the 'Hide the channel list' switch, used when the user removed the keyboard shortcut that shows the channels."
   }
 }

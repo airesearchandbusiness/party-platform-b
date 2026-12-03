@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:fluxer_app/party/narrow_shell/party_window_size.dart';
 
 const String _kTextInputChannel = 'flutter/textinput';
 const String _kPlatformChannel = 'flutter/platform';
@@ -43,6 +44,8 @@ class FluxerAppZoom {
       return;
     }
     factor.value = zoom;
+    // Party: the desktop window's minimum size follows the zoom.
+    unawaited(applyPartyWindowMinimum(zoom));
     final WidgetsBinding binding = WidgetsBinding.instance;
     if (binding is FluxerAppZoomBinding) {
       binding.applyZoom();

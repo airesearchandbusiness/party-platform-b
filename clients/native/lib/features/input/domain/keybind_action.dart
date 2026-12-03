@@ -55,6 +55,7 @@ enum KeybindAction {
   chatMarkInboxRead,
   chatMarkAllInboxRead,
   chatToggleMemberList,
+  partyToggleChannelPanel,
   chatToggleEmoji,
   chatToggleGif,
   chatToggleSticker,

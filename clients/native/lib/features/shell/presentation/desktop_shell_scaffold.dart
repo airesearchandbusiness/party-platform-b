@@ -9,7 +9,6 @@ import 'package:fluxer_app/features/guilds/presentation/widgets/guild_navbar.dar
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/iphone_duo_hosted_ui.dart';
 import 'package:fluxer_app/features/shell/presentation/app_bottom_nav_bar.dart';
-import 'package:fluxer_app/features/shell/presentation/resizable_shell_sidebar_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/user_area.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbar_container.dart';
@@ -18,6 +17,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/voice_call_phone_
 import 'package:fluxer_app/features/voice/providers/voice_desktop_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_pip_providers.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/narrow_shell/party_narrow_shell.dart';
 
 String shellContentSectionKey(String location) {
   final String path = Uri.tryParse(location)?.path ?? location;
@@ -84,24 +84,19 @@ Widget desktopShellScaffold({
   required Widget navigationShell,
   bool collapseSidebar = false,
 }) {
-  return ResizableShellSidebarLayout(
+  // Party: PartyNarrowShell builds upstream's ResizableShellSidebarLayout
+  // from these parts, or folds servers and channels into a drawer in a
+  // narrow window.
+  return PartyNarrowShell(
     collapsed: collapseSidebar,
-    leftPanel: Column(
+    navigation: Row(
       children: <Widget>[
-        Expanded(
-          child: Row(
-            children: <Widget>[
-              const GuildNavbar(),
-              Expanded(
-                child: desktopSidebarForLocation(context, shellLocation),
-              ),
-            ],
-          ),
-        ),
-        UserArea(onSettingsTap: () => UserSettingsModal.show(context)),
+        const GuildNavbar(),
+        Expanded(child: desktopSidebarForLocation(context, shellLocation)),
       ],
     ),
-    rightChild: KeyedSubtree(
+    userArea: UserArea(onSettingsTap: () => UserSettingsModal.show(context)),
+    content: KeyedSubtree(
       key: ValueKey<String>(shellContentSectionKey(shellLocation)),
       child: navigationShell,
     ),

@@ -1,11 +1,18 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/shared/utils/input_modality.dart';
 
-const double kDesktopPointerUiMinWidth = 640;
+// Party: a mouse user on a desktop keeps the desktop UI down to Party's
+// 400 px minimum window (a side column beside a game, or a zoomed window);
+// phones and tablets keep the 640 px rule.
+double desktopPointerUiMinWidth() => switch (defaultTargetPlatform) {
+  TargetPlatform.windows || TargetPlatform.linux || TargetPlatform.macOS => 400,
+  _ => 640,
+};
 
 class InputModalityNotifier extends Notifier<bool> {
   DateTime? _iosDesktopPointerSuppressedUntil;
@@ -67,7 +74,7 @@ class DesktopPointerUiScope extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool wide =
-        MediaQuery.sizeOf(context).width >= kDesktopPointerUiMinWidth;
+        MediaQuery.sizeOf(context).width >= desktopPointerUiMinWidth();
     final bool touch = ref.watch(inputModalityProvider);
     return _DesktopPointerUiInherited(enabled: wide && !touch, child: child);
   }
@@ -93,7 +100,7 @@ bool usesDesktopPointerUi(BuildContext context) {
     return scope.enabled;
   }
   final Size? size = MediaQuery.maybeSizeOf(context);
-  if (size == null || size.width < kDesktopPointerUiMinWidth) {
+  if (size == null || size.width < desktopPointerUiMinWidth()) {
     return false;
   }
   try {

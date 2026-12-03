@@ -67,6 +67,7 @@ const Map<KeybindSection, List<KeybindAction>> kShortcutSectionDisplayOrder =
         KeybindAction.chatTogglePins,
         KeybindAction.chatToggleInbox,
         KeybindAction.chatToggleMemberList,
+        KeybindAction.partyToggleChannelPanel,
         KeybindAction.chatScrollUp,
         KeybindAction.chatScrollDown,
         KeybindAction.chatJumpOldestUnread,

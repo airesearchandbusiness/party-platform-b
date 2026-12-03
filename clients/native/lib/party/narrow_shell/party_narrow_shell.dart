@@ -1,0 +1,382 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/shell/presentation/resizable_shell_sidebar_layout.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
+import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
+import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
+import 'package:fluxer_app/features/ui/overlay/fluxer_layer.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/narrow_shell/channel_panel_button.dart';
+import 'package:fluxer_app/party/narrow_shell/channel_panel_state.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
+
+/// The widest the drawer gets, and its share of a narrow window.
+const double kPartyChannelDrawerMaxWidth = 320;
+const double kPartyChannelDrawerWidthFactor = 0.85;
+
+/// The desktop shell, folding servers and channels into a drawer when the
+/// window is narrow (a side column beside a game) or the player hid them.
+///
+/// Docked, it is exactly upstream's [ResizableShellSidebarLayout]. As a
+/// drawer, the content fills the window and a pinned bottom row keeps the
+/// channels button beside the user area, so voice status, mute, deafen,
+/// disconnect and ping never leave the screen. The drawer slides in from
+/// the leading edge (instantly under reduced motion) over a scrim, and
+/// closes on Escape, a tap on the scrim, the shortcut, or a channel or DM
+/// being chosen. A full-screen stream ([collapsed]) is left as upstream
+/// shows it.
+///
+/// Built for resizing: the mode is resolved during layout from the width
+/// the shell actually gets, with hysteresis, and while the mode does not
+/// change a resize reuses the same widgets, so dragging the window edge
+/// rebuilds nothing here. The content keeps its place in the tree in both
+/// modes, so switching never rebuilds the chat. A closed drawer is not
+/// built at all: the server list costs nothing while the player games.
+class PartyNarrowShell extends ConsumerStatefulWidget {
+  const PartyNarrowShell({
+    required this.navigation,
+    required this.userArea,
+    required this.content,
+    this.collapsed = false,
+    @visibleForTesting this.platform,
+    super.key,
+  });
+
+  /// The guild rail and the sidebar, side by side.
+  final Widget navigation;
+
+  /// The user area: voice status, the player's identity and controls.
+  final Widget userArea;
+
+  /// The page beside the channel list.
+  final Widget content;
+
+  /// Hides the channel list entirely (a full-screen stream).
+  final bool collapsed;
+
+  /// The platform to decide for; [defaultTargetPlatform] when null.
+  final TargetPlatform? platform;
+
+  @override
+  ConsumerState<PartyNarrowShell> createState() => _PartyNarrowShellState();
+}
+
+class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _slide = AnimationController(vsync: this)
+    ..addStatusListener(_onSlideStatus);
+  late final PartyChannelDrawerController _drawer = ref.read(
+    partyChannelDrawerProvider.notifier,
+  );
+
+  // Rebuilt only when the theme's curve changes, never per frame.
+  Curve? _curve;
+  late CurvedAnimation _curved;
+  late Animation<Offset> _offset;
+
+  ChannelPanelMode _mode = ChannelPanelMode.docked;
+
+  // What the layout callback last built, and for which mode and width
+  // class; any rebuild of this State clears it.
+  Widget? _built;
+  ChannelPanelMode? _builtMode;
+  bool? _builtWide;
+  bool _closeScheduled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (ref.read(partyChannelDrawerProvider)) {
+      _slide.value = 1;
+    }
+    ref.listenManual<bool>(partyChannelDrawerProvider, (
+      bool? previous,
+      bool open,
+    ) {
+      if (open) {
+        _slide.forward();
+      } else {
+        _slide.reverse();
+      }
+    });
+  }
+
+  void _onSlideStatus(AnimationStatus status) {
+    // The closed drawer leaves the tree once it has slid out.
+    if (status == AnimationStatus.dismissed && mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _slide.duration = context.motion.panel;
+    final Curve curve = context.motion.emphasizedCurve;
+    if (_curve != curve) {
+      if (_curve != null) {
+        _curved.dispose();
+      }
+      _curve = curve;
+      _curved = CurvedAnimation(parent: _slide, curve: curve);
+      _offset = Tween<Offset>(
+        begin: const Offset(-1, 0),
+        end: Offset.zero,
+      ).animate(_curved);
+      _built = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _drawer.detachShell(this);
+    if (_curve != null) {
+      _curved.dispose();
+    }
+    _slide.dispose();
+    super.dispose();
+  }
+
+  void _close() => _drawer.close();
+
+  void _scheduleClose() {
+    if (_closeScheduled) {
+      return;
+    }
+    _closeScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _closeScheduled = false;
+      if (mounted && _mode == ChannelPanelMode.docked) {
+        _close();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool folds = partyChannelPanelFoldsOn(
+      widget.platform ?? defaultTargetPlatform,
+    );
+    final bool hidden =
+        folds && ref.watch(partySettingProvider(kPartyChannelPanelHidden));
+    final bool open = ref.watch(partyChannelDrawerProvider);
+    _built = null;
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double width = constraints.maxWidth;
+        final ChannelPanelMode mode = folds
+            ? resolveChannelPanelMode(
+                width: width,
+                manuallyHidden: hidden,
+                previous: _mode,
+              )
+            : ChannelPanelMode.docked;
+        _mode = mode;
+        _drawer.reportShellMode(widget.collapsed ? null : mode, owner: this);
+        if (open && mode == ChannelPanelMode.docked) {
+          _scheduleClose();
+        }
+        final bool wide = width >= kChannelPanelDockFromWidth;
+        if (_built == null || _builtMode != mode || _builtWide != wide) {
+          _builtMode = mode;
+          _builtWide = wide;
+          _built = _buildFor(mode, open: open, offerDocking: hidden && wide);
+        }
+        return _built!;
+      },
+    );
+  }
+
+  Widget _buildFor(
+    ChannelPanelMode mode, {
+    required bool open,
+    required bool offerDocking,
+  }) {
+    final bool drawer = mode == ChannelPanelMode.drawer && !widget.collapsed;
+    final Widget layout = ResizableShellSidebarLayout(
+      collapsed: widget.collapsed || drawer,
+      leftPanel: drawer
+          ? const SizedBox.shrink()
+          : Column(
+              children: <Widget>[
+                Expanded(child: widget.navigation),
+                widget.userArea,
+              ],
+            ),
+      rightChild: widget.content,
+    );
+    // The same Column > Expanded > Stack > layout path in both modes, so the
+    // content's state survives a change of mode.
+    return Column(
+      children: <Widget>[
+        Expanded(
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              layout,
+              if (drawer && (open || !_slide.isDismissed))
+                _ChannelDrawer(
+                  fade: _curved,
+                  offset: _offset,
+                  open: open,
+                  offerDocking: offerDocking,
+                  onClose: _close,
+                  navigation: widget.navigation,
+                ),
+            ],
+          ),
+        ),
+        if (drawer) _PinnedVoiceBar(userArea: widget.userArea),
+      ],
+    );
+  }
+}
+
+/// The bottom row in drawer mode: the channels button, then the user area
+/// with its voice status and controls.
+class _PinnedVoiceBar extends StatelessWidget {
+  const _PinnedVoiceBar({required this.userArea});
+
+  final Widget userArea;
+
+  /// Centres the 32 px button on the user area's 58 px row, which sits
+  /// above the box's bottom inset.
+  static const double _buttonBottom =
+      kUserAreaDesktopBoxInset +
+      1 +
+      (kUserAreaDesktopBoxHeight - kUserPanelControlSize) / 2;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: context.colors.backgroundSecondary,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: <Widget>[
+          const Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: kUserAreaDesktopBoxInset,
+              bottom: _buttonBottom,
+            ),
+            child: PartyChannelPanelButton(),
+          ),
+          Expanded(child: userArea),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChannelDrawer extends StatelessWidget {
+  const _ChannelDrawer({
+    required this.fade,
+    required this.offset,
+    required this.open,
+    required this.offerDocking,
+    required this.onClose,
+    required this.navigation,
+  });
+
+  final Animation<double> fade;
+  final Animation<Offset> offset;
+  final bool open;
+  final bool offerDocking;
+  final VoidCallback onClose;
+  final Widget navigation;
+
+  @override
+  Widget build(BuildContext context) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final colors = context.colors;
+    final layout = context.layout;
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        FadeTransition(
+          opacity: fade,
+          child: Semantics(
+            label: l10n.partyChannelPanelHideTooltip,
+            button: true,
+            onTap: open ? onClose : null,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: open ? onClose : null,
+              child: ColoredBox(color: colors.modalScrim),
+            ),
+          ),
+        ),
+        SlideTransition(
+          position: offset,
+          textDirection: Directionality.of(context),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FractionallySizedBox(
+              widthFactor: kPartyChannelDrawerWidthFactor,
+              heightFactor: 1,
+              alignment: AlignmentDirectional.centerStart,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SizedBox(
+                  width: kPartyChannelDrawerMaxWidth,
+                  child: FluxerLayer(
+                    active: open,
+                    trapFocus: true,
+                    onClose: onClose,
+                    child: Semantics(
+                      scopesRoute: true,
+                      namesRoute: true,
+                      explicitChildNodes: true,
+                      label: l10n.partyChannelPanelDrawerLabel,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.channelSidebarBackground,
+                          border: BorderDirectional(
+                            end: BorderSide(
+                              color: colors.backgroundModifierAccent,
+                            ),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            if (offerDocking)
+                              Padding(
+                                padding: EdgeInsets.all(layout.s2),
+                                child: _ShowPermanentlyButton(
+                                  label: l10n.partyChannelPanelShowPermanently,
+                                ),
+                              ),
+                            Expanded(child: navigation),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ShowPermanentlyButton extends ConsumerWidget {
+  const _ShowPermanentlyButton({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return FluxerButton.secondary(
+      label: label,
+      size: FluxerButtonSize.compact,
+      onPressed: () =>
+          ref.read(partyChannelDrawerProvider.notifier).showPermanently(),
+    );
+  }
+}

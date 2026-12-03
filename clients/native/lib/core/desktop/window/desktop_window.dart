@@ -11,6 +11,7 @@ import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/desktop_behavior_preferences_provider.dart';
 import 'package:fluxer_app/party/launch/launch_presentation.dart';
 import 'package:fluxer_app/party/launch/window_ops.dart';
+import 'package:fluxer_app/party/narrow_shell/party_window_size.dart';
 import 'package:fluxer_app/party/window/always_on_top.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -63,6 +64,8 @@ Future<void> configureDesktopWindow(
       windowButtonVisibility: Platform.isMacOS ? true : null,
     ),
   );
+  // Party: the minimum size follows a zoom read before the window existed.
+  await partyApplyRecordedWindowMinimum();
   if (saved != null && savedArea != null) {
     await windowManager.setPosition(
       clampIntoWorkArea(saved.bounds.topLeft, size, savedArea),
