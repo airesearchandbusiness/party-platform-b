@@ -23515,5 +23515,70 @@
   "partyWindowPinSwitchDescription": "Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.",
   "@partyWindowPinSwitchDescription": {
     "description": "Help text under the 'Keep the app on top of other windows' switch. 'Windowed' and 'borderless' are game display modes in which the game does not take over the whole screen exclusively; 'exclusive full-screen' is the mode where it does, and then no other window can show above the game."
+  },
+  "partyReadHoldSectionTitle": "Unread messages",
+  "@partyReadHoldSectionTitle": {
+    "description": "Heading of the section of the Gaming settings page (desktop only) about when messages in the open channel are marked as read."
+  },
+  "partyReadHoldSwitchLabel": "Keep messages unread while another window has focus",
+  "@partyReadHoldSwitchLabel": {
+    "description": "Switch in the Unread messages section of the Gaming settings page (desktop only). When on, new messages in the open channel are not marked as read while another window, such as a game, has keyboard focus."
+  },
+  "partyReadHoldSwitchDescription": "Messages that arrive while a game or another window has focus stay unread until you click back into {productName}, even if you can see them on another monitor. Messages that arrive while {productName} is minimised or in the tray always stay unread.",
+  "@partyReadHoldSwitchDescription": {
+    "description": "Help text under the 'Keep messages unread while another window has focus' switch. 'Click back into' means giving the app's window keyboard focus again. 'The tray' is the notification area of the desktop taskbar where the app keeps running when its window is closed. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMentionChipLabel": "@ {count}",
+  "@partyMentionChipLabel": {
+    "description": "Short chip on the new-messages bar at the top of a chat, showing how many of the unread messages mention the user. The @ sign is the mention symbol; keep it before the number, separated by a space.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyMentionChipSemantics": "{count, plural, =1{1 mention, jump to it} other{{count} mentions, jump to the first}}",
+  "@partyMentionChipSemantics": {
+    "description": "Screen reader label of the mention chip on the new-messages bar. Activating it scrolls the chat to the oldest unread message that mentions the user.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyMentionChipCountOnlySemantics": "{count, plural, =1{1 unread mention} other{{count} unread mentions}}",
+  "@partyMentionChipCountOnlySemantics": {
+    "description": "Screen reader label of the mention chip on the new-messages bar when the mentioned messages are not loaded yet, so the chip only reports the number and cannot jump.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyMentionBadgeSemantics": "{count, plural, =1{Jump to bottom, 1 unread mention below} other{Jump to bottom, {count} unread mentions below}}",
+  "@partyMentionBadgeSemantics": {
+    "description": "Screen reader label of the jump-to-bottom button in a chat while unread messages that mention the user are further down. The button itself scrolls to the newest message.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyKeybindActionJumpToPresent": "Jump to present",
+  "@partyKeybindActionJumpToPresent": {
+    "description": "Name of a keyboard shortcut action in the keybinds settings: scroll the open chat to its newest message."
+  },
+  "partyKeybindActionPreviousMention": "Previous mention in channel",
+  "@partyKeybindActionPreviousMention": {
+    "description": "Name of a keyboard shortcut action in the keybinds settings: scroll the open chat to the next older message that mentions the user."
+  },
+  "partyKeybindActionNextMention": "Next mention in channel",
+  "@partyKeybindActionNextMention": {
+    "description": "Name of a keyboard shortcut action in the keybinds settings: scroll the open chat to the next newer message that mentions the user."
   }
 }

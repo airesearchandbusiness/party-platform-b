@@ -1202,6 +1202,11 @@ class _MessageListState extends ConsumerState<MessageList> {
                       .retryFailedMessages(),
                 ),
                 scaleRatio: scaleRatio,
+                mentionCount: unreadSummary.mentionCount,
+                onJumpToMention: unreadSummary.oldestUnreadMentionId == null
+                    ? null
+                    : () =>
+                          unawaited(_chatViewModel.jumpToOldestUnreadMention()),
               ),
             );
           },
@@ -3224,6 +3229,7 @@ class _MessageListState extends ConsumerState<MessageList> {
             (Message message) => ChatUnreadMessageRef(
               id: message.id,
               isOwn: currentUserId != null && message.authorId == currentUserId,
+              isMention: message.isMentioned,
             ),
           ),
       ackLastMessageId: ackLastMessageId,

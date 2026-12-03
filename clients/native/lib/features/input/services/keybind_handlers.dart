@@ -304,6 +304,23 @@ void registerKeybindHandlers({
       await ref.read(chatViewModelProvider.notifier).jumpToFirstUnread();
       return true;
     })
+    // Party: lib/party/mention_catchup.
+    ..register(KeybindAction.chatJumpToPresent, () async {
+      ref.read(chatViewModelProvider.notifier).scrollToBottom();
+      return true;
+    })
+    ..register(KeybindAction.chatPreviousMention, () async {
+      ref
+          .read(chatViewModelProvider.notifier)
+          .jumpToAdjacentMention(older: true);
+      return true;
+    })
+    ..register(KeybindAction.chatNextMention, () async {
+      ref
+          .read(chatViewModelProvider.notifier)
+          .jumpToAdjacentMention(older: false);
+      return true;
+    })
     ..register(KeybindAction.chatNewDm, () async {
       if (!context.mounted) {
         return false;

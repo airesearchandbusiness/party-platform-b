@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_read_viewport_provider.dart';
 
+import '../../../../party/read_hold/support/read_hold_driver.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -273,6 +275,34 @@ void main() {
       expect(container.read(chatReadViewportProvider).viewportActive, isFalse);
     },
   );
+
+  test('Party: canAutoAck is false while the desktop window is hidden, '
+      'and back after the refocus dwell', () async {
+    final ReadHoldDriver hold = ReadHoldDriver();
+    final container = ProviderContainer(
+      overrides: [
+        appUiForegroundProvider.overrideWithValue(true),
+        ...hold.overrides,
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(chatReadViewportProvider.notifier)
+      ..setActiveChannel('channel-1')
+      ..setViewportActive(channelId: 'channel-1', isActive: true);
+    await _flushMicrotasks();
+    expect(container.read(chatReadViewportProvider).canAutoAck, isTrue);
+
+    hold.hide();
+    await _flushMicrotasks();
+    expect(container.read(chatReadViewportProvider).canAutoAck, isFalse);
+
+    hold.focus();
+    await _flushMicrotasks();
+    expect(container.read(chatReadViewportProvider).canAutoAck, isFalse);
+    hold.elapseDwell();
+    await _flushMicrotasks();
+    expect(container.read(chatReadViewportProvider).canAutoAck, isTrue);
+  });
 
   test('live tail ack uses the loaded tail only', () {
     expect(ackTargetForLiveTail(eligible: true, loadedTailId: '10'), '10');

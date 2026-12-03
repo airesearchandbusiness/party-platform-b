@@ -290,4 +290,90 @@ void main() {
       );
     });
   });
+
+  group('Party: unread mentions', () {
+    ChatUnreadSummary summarize(
+      List<ChatUnreadMessageRef> messages, {
+      String ack = '100',
+      int serverMentionCount = 0,
+    }) => computeChatUnreadSummary(
+      messages: messages,
+      ackLastMessageId: ack,
+      mentionCount: serverMentionCount,
+      channelLastMessageId: messages.last.id,
+      hasMoreNewerMessages: false,
+      hasMoreOlderMessages: false,
+      cachedUnreadCount: 0,
+    );
+
+    test('counts loaded unread mentions and finds the oldest', () {
+      final ChatUnreadSummary summary = summarize(const <ChatUnreadMessageRef>[
+        ChatUnreadMessageRef(id: '100'),
+        ChatUnreadMessageRef(id: '110'),
+        ChatUnreadMessageRef(id: '120', isMention: true),
+        ChatUnreadMessageRef(id: '130'),
+        ChatUnreadMessageRef(id: '140', isMention: true),
+      ]);
+      expect(summary.mentionCount, 2);
+      expect(summary.oldestUnreadMentionId, '120');
+    });
+
+    test('ignores a mention in a message the user wrote', () {
+      final ChatUnreadSummary summary = summarize(const <ChatUnreadMessageRef>[
+        ChatUnreadMessageRef(id: '100'),
+        ChatUnreadMessageRef(id: '110', isOwn: true, isMention: true),
+        ChatUnreadMessageRef(id: '120'),
+      ]);
+      expect(summary.mentionCount, 0);
+      expect(summary.oldestUnreadMentionId, isNull);
+    });
+
+    test('ignores mentions at or before the ack boundary', () {
+      final ChatUnreadSummary summary = summarize(const <ChatUnreadMessageRef>[
+        ChatUnreadMessageRef(id: '90', isMention: true),
+        ChatUnreadMessageRef(id: '100', isMention: true),
+        ChatUnreadMessageRef(id: '110'),
+        ChatUnreadMessageRef(id: '120', isMention: true),
+      ]);
+      expect(summary.mentionCount, 1);
+      expect(summary.oldestUnreadMentionId, '120');
+    });
+
+    test('shows the server count when it disagrees, and offers the jump '
+        'only for a loaded mention', () {
+      final ChatUnreadSummary notLoaded = summarize(
+        const <ChatUnreadMessageRef>[
+          ChatUnreadMessageRef(id: '100'),
+          ChatUnreadMessageRef(id: '110'),
+        ],
+        serverMentionCount: 3,
+      );
+      expect(notLoaded.mentionCount, 3);
+      expect(notLoaded.oldestUnreadMentionId, isNull);
+
+      final ChatUnreadSummary partlyLoaded =
+          summarize(const <ChatUnreadMessageRef>[
+            ChatUnreadMessageRef(id: '100'),
+            ChatUnreadMessageRef(id: '110', isMention: true),
+          ], serverMentionCount: 2);
+      expect(partlyLoaded.mentionCount, 2);
+      expect(partlyLoaded.oldestUnreadMentionId, '110');
+    });
+
+    test('no ack boundary means no mentions', () {
+      final ChatUnreadSummary summary = computeChatUnreadSummary(
+        messages: const <ChatUnreadMessageRef>[
+          ChatUnreadMessageRef(id: '110', isMention: true),
+        ],
+        ackLastMessageId: null,
+        mentionCount: 0,
+        channelLastMessageId: '110',
+        hasMoreNewerMessages: false,
+        hasMoreOlderMessages: false,
+        cachedUnreadCount: 0,
+      );
+      expect(summary.mentionCount, 0);
+      expect(summary.oldestUnreadMentionId, isNull);
+    });
+  });
 }

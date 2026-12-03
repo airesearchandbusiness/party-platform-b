@@ -101,6 +101,7 @@ import 'package:fluxer_app/features/ui/input/inline_token_clipboard.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/mention_catchup/mention_navigation.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoticon_conversion.dart';
@@ -901,7 +902,26 @@ class ChatViewModel extends _$ChatViewModel {
     return ChatViewState.empty;
   }
 
+  // Party: losing the foreground (minimised, tray, or the opt-in unfocused
+  // hold) arms the sticky divider, even during a live-tail follow, so the
+  // NEW line marks the first message that arrived while away. If nothing
+  // arrived, the return puts the arm back as it was (lib/party/read_hold).
+  bool _viewportWasForeground = false;
+  ({bool armed, String? tailId})? _beforeForegroundLoss;
+
   void _syncReadAckEligibility(ChatReadViewportState viewport) {
+    if (_viewportWasForeground != viewport.foreground) {
+      _viewportWasForeground = viewport.foreground;
+      final String? tailId = newestServerBackedMessageId(state.messages);
+      final ({bool armed, String? tailId})? before = _beforeForegroundLoss;
+      _beforeForegroundLoss = null;
+      if (!viewport.foreground) {
+        _beforeForegroundLoss = (armed: _stickySnapshotArmed, tailId: tailId);
+        _stickySnapshotArmed = true;
+      } else if (before != null && before.tailId == tailId) {
+        _stickySnapshotArmed = before.armed;
+      }
+    }
     if (_followingLiveTail) {
       return;
     }
@@ -7150,6 +7170,75 @@ class ChatViewModel extends _$ChatViewModel {
       highlightJumpMessage(nearestNewer);
       scrollToMessage(nearestNewer);
     }
+  }
+
+  // Party: in-channel mention catch-up (lib/party/mention_catchup). The last
+  // mention jumped to, so repeated presses step through the mentions.
+  ({String channelId, String messageId})? _lastMentionJump;
+
+  /// Jumps to the next loaded mention older ([older] true) or newer than the
+  /// last mention jumped to, or than the newest loaded message on a first
+  /// press. Returns whether it jumped.
+  bool jumpToAdjacentMention({required bool older}) {
+    final String channelId = state.channelId;
+    if (channelId.isEmpty) {
+      return false;
+    }
+    final ({String channelId, String messageId})? last = _lastMentionJump;
+    final String? lastId =
+        last != null &&
+            last.channelId == channelId &&
+            state.messages.any((Message m) => m.id == last.messageId)
+        ? last.messageId
+        : null;
+    final ChatReadViewportState viewport = ref.read(chatReadViewportProvider);
+    final String? tailAnchor =
+        (viewport.channelId == channelId ? viewport.sampledTailId : null) ??
+        newestServerBackedMessageId(state.messages);
+    final String? target = adjacentMentionId(
+      messages: state.messages,
+      anchorId: lastId ?? tailAnchor,
+      older: older,
+      includeAnchor: lastId == null,
+      currentUserId: ref.read(currentUserIdProvider),
+    );
+    if (target == null) {
+      return false;
+    }
+    _jumpToMention(channelId, target);
+    return true;
+  }
+
+  /// Jumps to the oldest loaded mention after the read boundary. Returns
+  /// whether it jumped.
+  Future<bool> jumpToOldestUnreadMention() async {
+    final String channelId = state.channelId;
+    if (channelId.isEmpty) {
+      return false;
+    }
+    final readState = await ref
+        .read(fluxerDatabaseProvider)
+        .readStateDao
+        .getReadState(channelId);
+    if (!ref.mounted || state.channelId != channelId) {
+      return false;
+    }
+    final String? target = oldestUnreadMentionId(
+      messages: state.messages,
+      ackLastMessageId: readState?.lastMessageId,
+      currentUserId: ref.read(currentUserIdProvider),
+    );
+    if (target == null) {
+      return false;
+    }
+    _jumpToMention(channelId, target);
+    return true;
+  }
+
+  void _jumpToMention(String channelId, String messageId) {
+    _lastMentionJump = (channelId: channelId, messageId: messageId);
+    highlightJumpMessage(messageId);
+    scrollToMessage(messageId);
   }
 
   Future<void> _navigateToChannelMessage({

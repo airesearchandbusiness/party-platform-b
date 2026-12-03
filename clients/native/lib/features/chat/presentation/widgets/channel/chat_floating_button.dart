@@ -1,4 +1,5 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/ui/badge/fluxer_badge.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -66,20 +67,47 @@ class ChatJumpToBottomButton extends StatelessWidget {
   const ChatJumpToBottomButton({
     required this.onTap,
     this.isLoading = false,
+    this.unreadMentionCount = 0,
     super.key,
   });
 
   final VoidCallback onTap;
   final bool isLoading;
 
+  /// Party: unread mentions further down. Above zero the button carries a
+  /// small @ badge (lib/party/mention_catchup).
+  final int unreadMentionCount;
+
   @override
   Widget build(BuildContext context) {
-    return ChatFloatingButton(
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final Widget button = ChatFloatingButton(
       icon: PhosphorIconsBold.arrowDown,
       iconSize: 21,
-      semanticLabel: FluxerLocalizations.of(context).chatJumpToBottom,
+      semanticLabel: unreadMentionCount > 0
+          ? l10n.partyMentionBadgeSemantics(unreadMentionCount)
+          : l10n.chatJumpToBottom,
       isLoading: isLoading,
       onTap: onTap,
+    );
+    if (unreadMentionCount <= 0) {
+      return button;
+    }
+    return Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        button,
+        const PositionedDirectional(
+          top: -6,
+          end: -6,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              key: ValueKey<String>('chat-jump-to-bottom-mention-badge'),
+              child: FluxerBadge.label(text: '@'),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

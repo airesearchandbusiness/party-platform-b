@@ -1,10 +1,17 @@
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 
 class ChatUnreadMessageRef {
-  const ChatUnreadMessageRef({required this.id, this.isOwn = false});
+  const ChatUnreadMessageRef({
+    required this.id,
+    this.isOwn = false,
+    this.isMention = false,
+  });
 
   final String id;
   final bool isOwn;
+
+  /// Party: the message mentions the current user (lib/party/mention_catchup).
+  final bool isMention;
 }
 
 class ChatUnreadSummary {
@@ -12,11 +19,21 @@ class ChatUnreadSummary {
     required this.oldestUnreadMessageId,
     required this.displayUnreadCount,
     required this.isEstimated,
+    this.mentionCount = 0,
+    this.oldestUnreadMentionId,
   });
 
   final String? oldestUnreadMessageId;
   final int displayUnreadCount;
   final bool isEstimated;
+
+  /// Party: unread mentions to show. The server read state's count wins when
+  /// it has one, since it also covers mentions that are not loaded.
+  final int mentionCount;
+
+  /// Party: the oldest loaded unread mention, the target of the mention
+  /// chip. Null when none is loaded, so the chip cannot offer a jump.
+  final String? oldestUnreadMentionId;
 }
 
 ChatUnreadSummary computeChatUnreadSummary({
@@ -38,6 +55,8 @@ ChatUnreadSummary computeChatUnreadSummary({
 
   String? oldestUnread;
   var loadedUnreadCount = 0;
+  String? oldestUnreadMention;
+  var loadedMentionCount = 0;
   var hasLoadedAckBoundary = false;
   String? newestLoadedMessageId;
 
@@ -53,6 +72,10 @@ ChatUnreadSummary computeChatUnreadSummary({
     }
     oldestUnread ??= message.id;
     loadedUnreadCount++;
+    if (message.isMention) {
+      oldestUnreadMention ??= message.id;
+      loadedMentionCount++;
+    }
   }
 
   final int unreadCount =
@@ -82,6 +105,8 @@ ChatUnreadSummary computeChatUnreadSummary({
         hasUnreadBeyondLoadedTail ||
         hasEstimatedTailFromPagination ||
         hasEstimatedFromMissingBoundary,
+    mentionCount: mentionCount > 0 ? mentionCount : loadedMentionCount,
+    oldestUnreadMentionId: oldestUnreadMention,
   );
 }
 
