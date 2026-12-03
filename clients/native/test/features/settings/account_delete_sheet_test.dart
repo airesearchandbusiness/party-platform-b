@@ -357,7 +357,9 @@ void main() {
     final FluxerLocalizations l10n = FluxerLocalizations.of(
       tester.element(find.byType(AccountDeleteSheet)),
     );
-    await tester.tap(find.text(l10n.dangerZoneDeleteLater));
+    // Party's default instance is self-hosted, so the sheet offers a
+    // scheduled deletion instead of Fluxer's fixed 14-day delay.
+    await tester.tap(find.text(l10n.dangerZoneDeleteSchedule));
     await tester.pumpAndSettle();
 
     expect(find.byType(AccountDeleteSheet), findsOneWidget);
