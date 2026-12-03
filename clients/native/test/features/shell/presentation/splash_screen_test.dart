@@ -6,10 +6,12 @@ import 'package:fluxer_app/core/api/service_unavailable.dart';
 import 'package:fluxer_app/core/bootstrap/startup_first_frame_gate.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/providers/app/app_startup_provider.dart';
 import 'package:fluxer_app/core/providers/app/splash_exit_allowed_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
+import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
@@ -118,6 +120,8 @@ class _AccountsPresent extends AccountManager {
 }
 
 late FluxerDatabase _database;
+
+const String _officialFluxerApiBaseUrl = 'https://web.fluxer.app/api';
 
 List<Override> _splashOverrides(List<Override> overrides) {
   return <Override>[
@@ -333,11 +337,14 @@ void main() {
   );
 
   testWidgets('503 startup shows outage copy and status links', (tester) async {
+    // The status links point at Fluxer's status page, so they belong to
+    // Fluxer-operated instances only; Party's default instance is self-hosted.
     await tester.pumpWidget(
       pumpFluxerApp(
         retry: (int retryCount, Object error) => null,
         overrides: _splashOverrides(<Override>[
           fluxerDatabaseProvider.overrideWithValue(_database),
+          fluxerBaseUrlProvider.overrideWithValue(_officialFluxerApiBaseUrl),
           appStartupProvider.overrideWith(_UnavailableAppStartup.new),
           serviceStatusIncidentReadProvider.overrideWith(_NoopIncidentRead.new),
         ]),
@@ -405,7 +412,11 @@ void main() {
     await tester.pump();
 
     expect(find.text(testL10n.profileTabMenuSwitchAccounts), findsOneWidget);
-    expect(find.text('fluxer.com'), findsOneWidget);
+    expect(
+      find.text(InstanceConstants.defaultInstanceInputUrl),
+      findsOneWidget,
+    );
+    expect(find.text(testL10n.splashStatusPageLink), findsNothing);
     await releaseTestWidgetTree(tester);
   });
 

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
@@ -71,6 +72,27 @@ void main() {
     expect(find.text('Mature channel'), findsOneWidget);
     expect(
       find.textContaining('channels at fluxer.com in your browser'),
+      findsOneWidget,
+    );
+    expect(find.text('Proceed'), findsNothing);
+    expect(find.text('Cancel'), findsOneWidget);
+  });
+
+  testWidgets('web opt-in copy names the default Party web app', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        overrides: webOptInOverrides(InstanceEndpoints.defaultWebApp),
+        child: const MatureContentChannelGate(channelId: 'channel-1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Mature channel'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'channels at ${InstanceEndpoints.defaultWebApp} in your browser',
+      ),
       findsOneWidget,
     );
     expect(find.text('Proceed'), findsNothing);
