@@ -1,6 +1,7 @@
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_field.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_dirty.dart';
+import 'package:fluxer_app/features/settings/utils/sound/sound_type_utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'sound_preferences_provider.g.dart';
@@ -44,9 +45,19 @@ class SoundPreferencesState {
     if (allSoundsDisabled) {
       return false;
     }
+    return _resolveSoundTypeEnabled(soundType);
+  }
+
+  bool _resolveSoundTypeEnabled(String soundType) {
     final bool? configured = disabledSounds[soundType];
     if (configured != null) {
       return !configured;
+    }
+    // Party: an unset type follows its parent (kSoundTypeInheritsFrom), so a
+    // new sound stays quiet where the player silenced its family.
+    final String? parent = kSoundTypeInheritsFrom[soundType];
+    if (parent != null) {
+      return _resolveSoundTypeEnabled(parent);
     }
     return !_defaultDisabledSoundTypes.contains(soundType);
   }
@@ -83,7 +94,10 @@ class SoundPreferences extends _$SoundPreferences {
   }) async {
     final Map<String, bool> next = Map<String, bool>.from(state.disabledSounds);
     if (enabled) {
-      if (_defaultDisabledSoundTypes.contains(soundType)) {
+      // Party: a type that inherits keeps an explicit value, otherwise it
+      // would fall back to its parent and the toggle would not stick.
+      if (_defaultDisabledSoundTypes.contains(soundType) ||
+          kSoundTypeInheritsFrom.containsKey(soundType)) {
         next[soundType] = false;
       } else {
         next.remove(soundType);

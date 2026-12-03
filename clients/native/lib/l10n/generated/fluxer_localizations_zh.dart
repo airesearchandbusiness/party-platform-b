@@ -11678,6 +11678,11 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   }
 
   @override
+  String instanceOfficialFluxerUnsupported(String domain) {
+    return '$domain is the official Fluxer service. This Party app connects only to Party servers. Use the Fluxer app for $domain, or enter a Party server address.';
+  }
+
+  @override
   String get instanceCompatibilityTitle => '无法使用此实例';
 
   @override
@@ -18256,6 +18261,18 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String partyPauseAnimationsWhenUnfocusedDescription(String productName) {
     return 'Applies on this device. While another window, such as a game, has focus, GIFs, stickers, animated emoji, avatars and server icons hold a still frame, leaving more CPU and GPU for the game, and play again as soon as you switch back. Loading spinners and other small indicators always rest while $productName is not focused.';
   }
+
+  @override
+  String get partySoundMention => 'Mention';
+
+  @override
+  String get partySoundPttActive => 'Push-to-talk on';
+
+  @override
+  String get partySoundPttInactive => 'Push-to-talk off';
+
+  @override
+  String get partySoundVoiceConnection => 'Voice connection lost and back';
 
   @override
   String get partyGameModeTitle => 'Game mode';

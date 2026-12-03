@@ -34,7 +34,7 @@ class FluxerBrandLogo extends StatelessWidget {
               decoration: BoxDecoration(shape: BoxShape.circle, color: fill),
             ),
             SvgPicture.asset(
-              Assets.fluxerSymbol,
+              Assets.partySymbol,
               width: size,
               height: size,
               colorFilter: ColorFilter.mode(mark, BlendMode.srcIn),

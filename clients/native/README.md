@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Party:** this is upstream Fluxer's README for its official client, kept as imported apart from these Party notes. Party's Windows and Android builds are not distributed through the channels below and are not signed with the certificates under [APK Verification](#apk-verification). See the [Party README](../../README.md#verifying-the-android-package).
+
 <p align="center">
   <img src="./docs/media/logo-graphic.png" alt="Fluxer graphic logo" width="400">
 </p>
@@ -74,6 +77,8 @@ Use **one** of these one-click links (FCM for most phones, OSS for degoogled). E
 - **Fluxer Beta (OSS):** [Add to Obtainium](https://apps.obtainium.page/redirect?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22com.fluxer%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffluxerapp%2Fflutter_client%22%2C%22author%22%3A%22fluxerapp%22%2C%22name%22%3A%22Fluxer%20Beta%20%28OSS%29%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22betaoss%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D)
 
 ## APK Verification
+
+These fingerprints are Fluxer's. Party's APKs are signed with Party's own key: see the [Party README](../../README.md#verifying-the-android-package).
 
 Stable, beta, and canary Android release builds on GitHub are signed with this SHA-256 certificate fingerprint:
 `91:E4:98:E1:B8:A6:C8:BA:99:41:5E:DB:29:78:29:6B:6C:58:BA:A5:E2:D2:A6:49:CE:C6:2D:A7:A8:29:C7:BC`

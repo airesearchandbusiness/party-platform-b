@@ -14,6 +14,14 @@ enum InstanceDiscoveryFailureReason {
   instanceOutdated,
   requiresNewerClient,
   insecureConnection,
+
+  /// The input or its discovery document names an official Fluxer host. This
+  /// Party build cannot act as a Fluxer client: it ships its own application
+  /// id and signing key, and none of Fluxer's push, billing or telemetry
+  /// credentials, so Fluxer's passkeys, push relay and purchases could never
+  /// work. Fluxer hosts are refused before any request rather than being
+  /// mapped onto Party's server.
+  officialFluxerInstance,
 }
 
 class InstanceDiscoveryException implements Exception {
@@ -128,10 +136,7 @@ class InstanceDiscoveryService {
   }) {
     final String apiHost = Uri.tryParse(snapshot.apiBaseUrl)?.host ?? '';
     final String gatewayUrl = snapshot.gatewayUrl.trim();
-    final bool officialApi = _normalizer.isOfficialInstanceInput(
-      snapshot.apiBaseUrl,
-    );
-    if ((!officialApi && !isHostWithinInstance(apiHost, enteredHost)) ||
+    if (!isHostWithinInstance(apiHost, enteredHost) ||
         (gatewayUrl.isNotEmpty &&
             !isGatewayTrustedForApi(gatewayUrl, snapshot.apiBaseUrl))) {
       talker.warning(
@@ -145,10 +150,20 @@ class InstanceDiscoveryService {
     }
   }
 
-  Future<InstanceConfigSnapshot> connectToEndpoint(String input) async {
-    if (_normalizer.isOfficialInstanceInput(input)) {
-      return InstanceConfigSnapshot.officialDefault();
+  void _assertNotOfficialFluxer(String endpoint) {
+    if (_normalizer.isOfficialFluxerEndpoint(endpoint)) {
+      talker.warning(
+        '[InstanceDiscovery] Refusing official Fluxer endpoint $endpoint',
+      );
+      throw const InstanceDiscoveryException(
+        'Official Fluxer instances are not supported by this client',
+        reason: InstanceDiscoveryFailureReason.officialFluxerInstance,
+      );
     }
+  }
+
+  Future<InstanceConfigSnapshot> connectToEndpoint(String input) async {
+    _assertNotOfficialFluxer(input);
     final String apiEndpoint = _normalizer.normalizeEndpoint(input);
     _assertSecureEndpoints(<String>[apiEndpoint]);
     final String wellKnownUrl = _normalizer.buildWellKnownUrl(apiEndpoint);
@@ -206,6 +221,7 @@ class InstanceDiscoveryService {
         snapshot.gatewayUrl,
         snapshot.mediaBaseUrl,
       ]);
+      _assertNotOfficialFluxer(snapshot.apiBaseUrl);
       _assertEndpointsBelongToInstance(
         snapshot,
         enteredHost: Uri.parse(wellKnownUrl).host,
