@@ -66,6 +66,7 @@ import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/settings/party_gaming_settings_page.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -1362,6 +1363,8 @@ Widget _buildUserSettingsSectionBody({
       return scrollController == null
           ? const AppLicenses()
           : AppLicenses(scrollController: scrollController);
+    case UserSettingsSection.partyGaming:
+      return PartyGamingSettingsPage(scrollController: scrollController);
   }
 }
 
