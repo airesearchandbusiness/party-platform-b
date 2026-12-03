@@ -191,10 +191,21 @@ void main() {
         isFalse,
       );
 
+      // Switching it back on while still in voice resumes voice. It does
+      // not turn on the saved manual setting, so leaving voice ends it.
       await tester.tap(mainSwitch);
       await tester.pumpAndSettle();
       expect(c.read(gameModeStateProvider).active, isTrue);
-      expect(_value(c, kGameModeManual), isTrue);
+      expect(c.read(gameModeStateProvider).pausedSources, isEmpty);
+      expect(_value(c, kGameModeManual), isFalse);
+
+      fakeVoice(c).disconnect();
+      await tester.pumpAndSettle();
+      expect(c.read(gameModeStateProvider).active, isFalse);
+      expect(
+        tester.widget<FluxerSettingsSwitchItem>(mainSwitch).value,
+        isFalse,
+      );
     },
   );
 }

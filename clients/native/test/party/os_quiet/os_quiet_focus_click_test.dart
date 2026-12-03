@@ -106,6 +106,33 @@ void main() {
     });
   });
 
+  test('resuming from the paused indicator brings back the automatic Game '
+      'mode, which ends with the game', () async {
+    final _Harness h = await _start();
+    fakeAsync((FakeAsync async) {
+      _playGame(h, async);
+      h.attention(WindowAttention.focused);
+      final GameModeController controller = h.container.read(
+        gameModeControllerProvider,
+      )..toggleFromUser();
+      expect(h.gameMode.active, isFalse);
+
+      // The paused badge's click resumes the game's Game mode.
+      controller.toggleFromUser();
+      expect(h.gameMode.active, isTrue);
+      expect(h.gameMode.sources, <GameModeSource>{GameModeSource.fullScreen});
+      expect(h.manual, isFalse);
+
+      // The game closes: Game mode ends with it.
+      h.probe.normal();
+      h.attention(WindowAttention.visibleUnfocused);
+      async.elapse(kOsQuietSampleInterval * 3);
+      expect(h.gameMode.active, isFalse);
+      expect(h.gameMode.sources, isEmpty);
+      expect(h.manual, isFalse);
+    });
+  });
+
   test(
     'a brief look at Party neither ends Game mode nor shows the summary',
     () async {

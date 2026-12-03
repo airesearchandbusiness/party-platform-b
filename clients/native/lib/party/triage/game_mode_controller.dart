@@ -22,8 +22,18 @@ class GameModeController {
     }
   }
 
-  /// Turns Game mode on until the player turns it off.
+  /// Turns Game mode on. While an automatic source the player paused still
+  /// applies (the game is still full screen, the player is still in that
+  /// voice channel), this ends the pause and leaves the saved manual
+  /// setting alone, so Game mode ends with that source as before the pause.
+  /// Otherwise Game mode stays on until the player turns it off.
   void turnOn() {
+    final GameModeState state = _ref.read(gameModeStateProvider);
+    // The state keeps paused sources a subset of the sources that apply.
+    if (state.pausedSources.isNotEmpty) {
+      _ref.read(gameModeStateProvider.notifier).resumeAutomaticSources();
+      return;
+    }
     _ref.read(partySettingProvider(kGameModeManual).notifier).set(true);
   }
 

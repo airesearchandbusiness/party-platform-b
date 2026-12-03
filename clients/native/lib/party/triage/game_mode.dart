@@ -184,6 +184,18 @@ class GameModeStateNotifier extends Notifier<GameModeState> {
     });
     state = GameModeState(sources: state.sources, pausedSources: _paused);
   }
+
+  /// Ends every pause, so the automatic sources that still apply turn Game
+  /// mode back on. Nothing is saved: they end as they would have without
+  /// the pause (when the game closes, when the player leaves voice).
+  void resumeAutomaticSources() {
+    if (_paused.isEmpty) {
+      return;
+    }
+    _paused = const <GameModeSource>{};
+    _pausedVoiceChannel = null;
+    state = GameModeState(sources: state.sources, pausedSources: _paused);
+  }
 }
 
 /// Whether Game mode is on, and why. Read [GameModeState.active] for the

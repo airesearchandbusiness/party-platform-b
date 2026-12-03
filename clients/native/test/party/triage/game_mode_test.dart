@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
 import 'package:fluxer_app/party/triage/game_mode_controller.dart';
 import 'package:fluxer_app/party/triage/triage_policy.dart';
@@ -113,9 +114,66 @@ void main() {
     });
     controller.turnOffForNow();
     expect(state(c).active, isFalse);
-    // Turning on by hand works while voice stays paused.
+    // Turning it back on while still in voice resumes voice. It does not
+    // switch on the saved manual setting, so leaving voice ends Game mode.
     controller.toggleFromUser();
     expect(state(c).active, isTrue);
+    expect(state(c).sources, <GameModeSource>{GameModeSource.inVoice});
+    expect(state(c).pausedSources, isEmpty);
+    fakeVoice(c).disconnect();
+    expect(state(c).active, isFalse);
+  });
+
+  test('resuming a paused full-screen game does not turn on manual, so '
+      'Game mode ends with the game', () async {
+    final ProviderContainer c = await startTriageContainer();
+    final GameModeAutoSources auto = c.read(
+      gameModeAutoSourcesProvider.notifier,
+    )..setSource(GameModeSource.fullScreen, active: true);
+    final GameModeController controller = c.read(gameModeControllerProvider)
+      ..toggleFromUser();
+    expect(state(c).active, isFalse);
+    expect(state(c).pausedSources, <GameModeSource>{GameModeSource.fullScreen});
+
+    controller.toggleFromUser();
+    expect(state(c).active, isTrue);
+    expect(state(c).sources, <GameModeSource>{GameModeSource.fullScreen});
+    expect(state(c).pausedSources, isEmpty);
+    expect(c.read(partySettingProvider(kGameModeManual)), isFalse);
+
+    // Pausing again works as the first time.
+    controller.toggleFromUser();
+    expect(state(c).pausedSources, <GameModeSource>{GameModeSource.fullScreen});
+    controller.toggleFromUser();
+    expect(state(c).active, isTrue);
+
+    auto.setSource(GameModeSource.fullScreen, active: false);
+    expect(state(c).active, isFalse);
+    expect(c.read(partySettingProvider(kGameModeManual)), isFalse);
+  });
+
+  test('the settings switch also resumes a paused voice source instead of '
+      'turning on manual', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeAutoInVoice, true);
+    fakeVoice(c).connect('v1');
+    final GameModeController controller = c.read(gameModeControllerProvider)
+      ..turnOffForNow();
+    expect(state(c).active, isFalse);
+
+    controller.turnOn();
+    expect(state(c).active, isTrue);
+    expect(c.read(partySettingProvider(kGameModeManual)), isFalse);
+
+    fakeVoice(c).disconnect();
+    expect(state(c).active, isFalse);
+  });
+
+  test('turning on with nothing paused still turns on manual', () async {
+    final ProviderContainer c = await startTriageContainer();
+    c.read(gameModeControllerProvider).turnOn();
+    expect(state(c).sources, <GameModeSource>{GameModeSource.manual});
+    expect(c.read(partySettingProvider(kGameModeManual)), isTrue);
   });
 
   test('a voice reconnect is not a new join: the pause holds', () async {

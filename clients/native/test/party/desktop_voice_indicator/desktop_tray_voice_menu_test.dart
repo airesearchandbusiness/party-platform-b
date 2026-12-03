@@ -135,12 +135,14 @@ void main() {
       GameModeSource.fullScreen,
     });
 
+    // Clicking again resumes the game's Game mode; it does not turn on the
+    // saved manual setting, so Game mode still ends with the game.
     item.onClick!(item);
     await Future<void>.delayed(const Duration(milliseconds: 60));
     expect(c.read(gameModeStateProvider).active, isTrue);
-    expect(
-      c.read(gameModeStateProvider).sources,
-      contains(GameModeSource.manual),
-    );
+    expect(c.read(gameModeStateProvider).sources, <GameModeSource>{
+      GameModeSource.fullScreen,
+    });
+    expect(c.read(gameModeStateProvider).pausedSources, isEmpty);
   });
 }
