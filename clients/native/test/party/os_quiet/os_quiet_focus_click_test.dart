@@ -133,6 +133,59 @@ void main() {
     });
   });
 
+  test('a pause outlasts a long stay in Party while the game keeps '
+      'running', () async {
+    final _Harness h = await _start();
+    fakeAsync((FakeAsync async) {
+      _playGame(h, async);
+      h.attention(WindowAttention.focused);
+      h.container.read(gameModeControllerProvider).toggleFromUser();
+      expect(h.gameMode.active, isFalse);
+
+      // Chatting between rounds for longer than the focus grace.
+      async.elapse(kOsQuietFocusGrace * 2);
+      expect(h.gameMode.active, isFalse);
+      expect(h.gameMode.pausedSources, <GameModeSource>{
+        GameModeSource.fullScreen,
+      });
+
+      // Back into the same game: Game mode stays paused.
+      h.attention(WindowAttention.visibleUnfocused);
+      async.elapse(kOsQuietSampleInterval * 3);
+      expect(h.gameMode.active, isFalse);
+      expect(h.gameMode.pausedSources, <GameModeSource>{
+        GameModeSource.fullScreen,
+      });
+      expect(h.manual, isFalse);
+
+      // The game closes: the pause ends with it, and the next game counts.
+      h.probe.normal();
+      async.elapse(kOsQuietSampleInterval * 3);
+      expect(h.gameMode.sources, isEmpty);
+      expect(h.gameMode.pausedSources, isEmpty);
+      h.probe.game();
+      async.elapse(kOsQuietSampleInterval * 3);
+      expect(h.gameMode.active, isTrue);
+    });
+  });
+
+  test('a long stay in Party after the paused game closed ends the pause '
+      'once Party loses focus', () async {
+    final _Harness h = await _start();
+    fakeAsync((FakeAsync async) {
+      _playGame(h, async);
+      h.attention(WindowAttention.focused);
+      h.container.read(gameModeControllerProvider).toggleFromUser();
+      h.probe.normal();
+      async.elapse(kOsQuietFocusGrace * 2);
+
+      h.attention(WindowAttention.visibleUnfocused);
+      async.elapse(kOsQuietSampleInterval * 3);
+      expect(h.gameMode.sources, isEmpty);
+      expect(h.gameMode.pausedSources, isEmpty);
+    });
+  });
+
   test(
     'a brief look at Party neither ends Game mode nor shows the summary',
     () async {

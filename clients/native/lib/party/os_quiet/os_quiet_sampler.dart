@@ -9,6 +9,7 @@ import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/os_quiet/foreground_fullscreen.dart';
 import 'package:fluxer_app/party/os_quiet/os_quiet_mapping.dart';
 import 'package:fluxer_app/party/os_quiet/windows_user_notification_state.dart';
+import 'package:fluxer_app/party/triage/game_mode.dart';
 
 /// How often Windows is asked while Party is not the focused window.
 const Duration kOsQuietSampleInterval = Duration(seconds: 5);
@@ -22,7 +23,8 @@ const int kOsQuietHysteresis = 2;
 /// turn Game mode off from its indicator) keeps the game's state, so the
 /// click pauses the still-present full-screen source instead of finding
 /// Game mode already gone. Only a player who stays in Party this long, most
-/// likely because the game has closed, loses it.
+/// likely because the game has closed, loses it; a game whose Game mode the
+/// player paused is kept, so the pause lasts until the game closes.
 const Duration kOsQuietFocusGrace = Duration(minutes: 1);
 
 /// One raw reading of the system.
@@ -107,8 +109,9 @@ class OsQuietState {
 /// Party gets focus sampling stops (Party is then the foreground window, so
 /// readings would say nothing about the game) and the settled state is
 /// kept. It clears only after Party has stayed focused for
-/// [kOsQuietFocusGrace]; when focus leaves sooner, sampling resumes and the
-/// hysteresis decides as before.
+/// [kOsQuietFocusGrace], except a full-screen game whose Game mode the
+/// player paused, which stays until a reading shows it closed; when focus
+/// leaves sooner, sampling resumes and the hysteresis decides as before.
 class OsQuietSampler extends Notifier<OsQuietState> {
   Timer? _timer;
   Timer? _graceTimer;
@@ -153,9 +156,22 @@ class OsQuietSampler extends Notifier<OsQuietState> {
       if (!ref.mounted) {
         return;
       }
-      _gameRun = 0;
+      // The grace is a guess, not a reading. When the player paused Game
+      // mode for this game, keep the game: the pause must last until a
+      // reading shows the game has closed, not end on a timer while it
+      // still runs. A paused source holds nothing, so keeping it only
+      // keeps the pause. Readings after focus leaves decide as usual.
+      final bool keepGame =
+          state.fullScreenGame &&
+          ref
+              .read(gameModeStateProvider)
+              .pausedSources
+              .contains(GameModeSource.fullScreen);
+      if (!keepGame) {
+        _gameRun = 0;
+      }
       _quietRun = 0;
-      state = OsQuietState.none;
+      state = OsQuietState(fullScreenGame: keepGame);
     });
   }
 
