@@ -245,16 +245,27 @@ class ChannelToastTracker {
 
   /// Forgets and returns the ids of notifications showing deleted
   /// [messageIds]. A live notification whose newest line was deleted, or
-  /// whose messages are all gone, is removed.
+  /// whose messages are all gone, is removed; one that only lost earlier
+  /// messages is updated silently so its "+N more" line stays true.
   List<int> takeMessages(String channelId, Iterable<String> messageIds) {
     final Set<String> deleted = messageIds.toSet();
     final List<int> ids = <int>[];
     final _LiveChannelToast? live = _live[channelId];
     if (live != null) {
+      final int before = live.messageIds.length;
       live.messageIds.removeAll(deleted);
       if (live.messageIds.isEmpty || deleted.contains(live.latestMessageId)) {
         _live.remove(channelId);
         ids.add(live.id);
+      } else if (live.messageIds.length != before) {
+        unawaited(
+          _notifications.updateDesktopMessageBound(
+            id: live.id,
+            title: live.title,
+            body: live.body,
+            more: _more(live),
+          ),
+        );
       }
     }
     final List<({String messageId, int id})>? entries = _single[channelId];

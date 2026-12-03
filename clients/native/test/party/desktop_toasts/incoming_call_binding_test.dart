@@ -141,7 +141,11 @@ void main() {
       );
       expect(
         toast.details?.actions.map((WindowsAction a) => a.content),
-        <String>[testL10n.partyCallToastAnswer, testL10n.partyCallToastDecline],
+        // The same words as the in-window call card.
+        <String>[
+          testL10n.incomingVoiceCallAccept,
+          testL10n.incomingVoiceCallDecline,
+        ],
       );
       expect(h.taskbar.calls.single.flags, kFlashwTray);
       expect(h.taskbar.calls.single.count, kPartyCallFlashCount);
@@ -186,6 +190,45 @@ void main() {
       expect(h.taskbar.calls.last.flags, kFlashwStop);
     });
 
+    test('a call seen in Party is not alerted again on leaving', () async {
+      final _Harness h = await _start();
+      _startAlerts(h.container);
+      _ring(h.container, <String>['dm1']);
+      await _settle();
+      fakeAttention(h.container).set(WindowAttention.focused);
+      await _settle();
+      fakeAttention(h.container).set(WindowAttention.hidden);
+      await _settle();
+
+      expect(_plugin.shown, hasLength(1));
+      expect(_plugin.live, isEmpty);
+      expect(
+        h.taskbar.calls.where((FlashCall c) => c.flags == kFlashwTray),
+        hasLength(1),
+      );
+
+      // A new call still alerts.
+      _ring(h.container, <String>['dm1', 'dm2']);
+      await _settle();
+      expect(_plugin.shown.map((FakeShown s) => s.id), <int>[
+        partyCallToastId('dm1'),
+        partyCallToastId('dm2'),
+      ]);
+    });
+
+    test('a call that rang while focused is not alerted on leaving', () async {
+      final _Harness h = await _start();
+      _startAlerts(h.container);
+      fakeAttention(h.container).set(WindowAttention.focused);
+      _ring(h.container, <String>['dm1']);
+      await _settle();
+      fakeAttention(h.container).set(WindowAttention.visibleUnfocused);
+      await _settle();
+
+      expect(_plugin.shown, isEmpty);
+      expect(h.taskbar.calls, isEmpty);
+    });
+
     test('streamer mode hiding notifications flashes only', () async {
       final _Harness h = await _start(streamer: true);
       _startAlerts(h.container);
@@ -205,7 +248,7 @@ void main() {
       _ring(h.container, <String>['dm1']);
       await _settle();
 
-      expect(_plugin.shown.single.title, testL10n.partyCallToastIncoming);
+      expect(_plugin.shown.single.title, testL10n.incomingVoiceCallLabel);
       expect(_plugin.shown.single.body, isNot(contains('Alex')));
     });
 
@@ -313,13 +356,14 @@ void main() {
         if (entry.kind == RecordingFluxerSfx.loop) entry.clip,
     ];
 
-    Future<_Harness> startStreamer() => _start(
-      streamer: true,
-      streamerNotifications: false,
-      overrides: <Override>[
-        fluxerSfxProvider.overrideWithValue(RecordingFluxerSfx()),
-      ],
-    );
+    Future<_Harness> startStreamer({bool streamerNotifications = false}) =>
+        _start(
+          streamer: true,
+          streamerNotifications: streamerNotifications,
+          overrides: <Override>[
+            fluxerSfxProvider.overrideWithValue(RecordingFluxerSfx()),
+          ],
+        );
 
     test('streamer sounds off with the switch on keeps the ring', () async {
       final _Harness h = await startStreamer();
@@ -331,7 +375,7 @@ void main() {
       expect(loops(sfx), <FluxerSfxClip>[FluxerSfxClip.incomingRing]);
     });
 
-    test('switch off with a delivered notification skips it', () async {
+    test('switch off with a visible flash skips it', () async {
       final _Harness h = await startStreamer();
       final RecordingFluxerSfx sfx = await ringWith(
         h,
@@ -352,7 +396,7 @@ void main() {
       expect(loops(sfx), <FluxerSfxClip>[FluxerSfxClip.incomingRing]);
     });
 
-    test('switch off rings when the notification failed to show', () async {
+    test('switch off rings when nothing could be shown', () async {
       final _Harness h = await startStreamer();
       h.container
           .read(partySettingProvider(kPartyCallFlashEnabled).notifier)
@@ -364,6 +408,62 @@ void main() {
       );
       expect(_plugin.shown, isEmpty);
       expect(loops(sfx), <FluxerSfxClip>[FluxerSfxClip.incomingRing]);
+    });
+
+    test('switch off, hidden to the tray: the ring starts', () async {
+      final _Harness h = await startStreamer(streamerNotifications: true);
+      h.taskbar.visible = false;
+      final RecordingFluxerSfx sfx = await ringWith(
+        h,
+        ringInStreamerMode: false,
+      );
+      expect(_plugin.shown, isEmpty);
+      expect(h.taskbar.calls, isEmpty);
+      expect(loops(sfx), <FluxerSfxClip>[FluxerSfxClip.incomingRing]);
+    });
+
+    test('switch off, a notification alone does not silence it', () async {
+      final _Harness h = await startStreamer();
+      h.container
+          .read(partySettingProvider(kPartyCallFlashEnabled).notifier)
+          .set(false);
+      final RecordingFluxerSfx sfx = await ringWith(
+        h,
+        ringInStreamerMode: false,
+      );
+      expect(_plugin.shown, hasLength(1));
+      expect(loops(sfx), <FluxerSfxClip>[FluxerSfxClip.incomingRing]);
+    });
+
+    test('switch off: looking at Party does not start the ring', () async {
+      final _Harness h = await startStreamer();
+      final RecordingFluxerSfx sfx = await ringWith(
+        h,
+        ringInStreamerMode: false,
+      );
+      expect(loops(sfx), isEmpty);
+
+      fakeAttention(h.container).set(WindowAttention.focused);
+      await _settle();
+      fakeAttention(h.container).set(WindowAttention.hidden);
+      await _settle();
+      expect(loops(sfx), isEmpty);
+    });
+
+    test('switch off: a call that rang while focused keeps ringing', () async {
+      final _Harness h = await startStreamer();
+      final RecordingFluxerSfx sfx = await ringWith(
+        h,
+        ringInStreamerMode: false,
+        attention: WindowAttention.focused,
+      );
+      expect(loops(sfx), <FluxerSfxClip>[FluxerSfxClip.incomingRing]);
+
+      fakeAttention(h.container).set(WindowAttention.hidden);
+      await _settle();
+      expect(sfx.stopLoopCount, 0);
+      expect(loops(sfx), hasLength(1));
+      expect(h.taskbar.calls, isEmpty);
     });
 
     test('without streamer mode the switch changes nothing', () async {

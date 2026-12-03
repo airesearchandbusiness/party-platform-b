@@ -25,6 +25,10 @@ class FakeTaskbar {
   /// The window handle found; null means the window cannot be found.
   int? hwnd = 42;
 
+  /// Whether the window is visible (false: hidden to the tray, so it has
+  /// no taskbar button).
+  bool visible = true;
+
   TaskbarFlashBackend get backend => (
     flashWindow:
         ({
@@ -41,6 +45,7 @@ class FakeTaskbar {
           ));
           return 0;
         },
+    isWindowVisible: (int _) => visible,
     findWindow: () => hwnd,
   );
 

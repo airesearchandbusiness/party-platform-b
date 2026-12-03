@@ -32098,24 +32098,6 @@ abstract class FluxerLocalizations {
   /// **'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.'**
   String get partyWindowPinSwitchDescription;
 
-  /// Button on the Windows notification for an incoming voice call. Joins the call. Keep it short: Windows shows it as a button next to 'Decline'.
-  ///
-  /// In en, this message translates to:
-  /// **'Answer'**
-  String get partyCallToastAnswer;
-
-  /// Button on the Windows notification for an incoming voice call. Refuses the call and stops the ringing. Keep it short: Windows shows it as a button next to 'Answer'.
-  ///
-  /// In en, this message translates to:
-  /// **'Decline'**
-  String get partyCallToastDecline;
-
-  /// Title of the Windows notification for an incoming voice call when the caller's name must stay hidden (streamer mode hides personal information), or when the caller is unknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Incoming call'**
-  String get partyCallToastIncoming;
-
   /// Second line of the Windows notification for an incoming voice call, under the caller's name. The placeholder is the app's name.
   ///
   /// In en, this message translates to:
@@ -32128,7 +32110,7 @@ abstract class FluxerLocalizations {
   /// **'Calls and notifications'**
   String get partyDesktopAlertsTitle;
 
-  /// Switch in the 'Calls and notifications' section of the Gaming settings page. When on, an incoming call shows a Windows notification with Answer and Decline buttons while the app's window is not in front.
+  /// Switch in the 'Calls and notifications' section of the Gaming settings page. When on, an incoming call shows a Windows notification with Accept and Reject buttons while the app's window is not in front.
   ///
   /// In en, this message translates to:
   /// **'Show incoming calls as a Windows notification'**
@@ -32158,10 +32140,10 @@ abstract class FluxerLocalizations {
   /// **'Ring for calls in streamer mode'**
   String get partyDesktopAlertsRingLabel;
 
-  /// Help text under the 'Ring for calls in streamer mode' switch. The ring is only skipped when a notification or taskbar flash actually reached the player, so a call is never both silent and invisible.
+  /// Help text under the 'Ring for calls in streamer mode' switch. The ring is only skipped when the app's button on the Windows taskbar actually flashed for the call, so a call is never both silent and invisible. 'The tray' is the notification area at the end of the Windows taskbar, where a hidden app keeps a small icon instead of a taskbar button.
   ///
   /// In en, this message translates to:
-  /// **'When off, and streamer mode mutes sounds, calls show a notification and flash the taskbar without ringing.'**
+  /// **'When off, and streamer mode mutes sounds, a call flashes the taskbar instead of ringing. It still rings when the flash cannot be seen, for example while the app is hidden in the tray.'**
   String get partyDesktopAlertsRingDescription;
 
   /// Third line of a Windows message notification that collects several messages from one channel: how many earlier messages it also stands for. The first two lines show the newest message.

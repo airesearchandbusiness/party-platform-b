@@ -97,6 +97,12 @@ Future<void> _emit(
   expect(_plugin.updates, hasLength(updates));
 }
 
+Future<void> _settle() async {
+  for (int i = 0; i < 20; i++) {
+    await Future<void>.delayed(Duration.zero);
+  }
+}
+
 Map<String, String> _bindingsOf(FakeShown shown) =>
     shown.details?.bindings ?? const <String, String>{};
 
@@ -281,6 +287,29 @@ void main() {
       expect(tracker.takeMessages('c2', <String>['3']), <int>[
         partyChannelToastId('c2'),
       ]);
+    });
+
+    test('deleting an earlier message updates the "+N more" line', () async {
+      final ChannelToastTracker tracker = _tracker();
+      await _present(tracker, '1');
+      await _present(tracker, '2');
+      await _present(tracker, '3');
+      expect(_plugin.updates.last.bindings['partyMore'], '+2');
+
+      expect(tracker.takeMessages('c1', <String>['1']), isEmpty);
+      await _settle();
+      expect(_plugin.updates, hasLength(3));
+      expect(_plugin.updates.last.bindings['partyMore'], '+1');
+      expect(_plugin.updates.last.bindings['partyBody'], 'gg');
+
+      // Deleting the last earlier line clears the "+N more" line.
+      expect(tracker.takeMessages('c1', <String>['2']), isEmpty);
+      await _settle();
+      expect(_plugin.updates.last.bindings['partyMore'], '');
+      // Deleting a message it never showed changes nothing.
+      expect(tracker.takeMessages('c1', <String>['9']), isEmpty);
+      await _settle();
+      expect(_plugin.updates, hasLength(4));
     });
 
     test('per-message mode keeps five per channel', () async {

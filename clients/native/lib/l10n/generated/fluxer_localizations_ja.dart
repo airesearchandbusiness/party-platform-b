@@ -18850,15 +18850,6 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
       'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.';
 
   @override
-  String get partyCallToastAnswer => 'Answer';
-
-  @override
-  String get partyCallToastDecline => 'Decline';
-
-  @override
-  String get partyCallToastIncoming => 'Incoming call';
-
-  @override
   String partyCallToastBody(String productName) {
     return 'Voice call on $productName';
   }
@@ -18886,7 +18877,7 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
 
   @override
   String get partyDesktopAlertsRingDescription =>
-      'When off, and streamer mode mutes sounds, calls show a notification and flash the taskbar without ringing.';
+      'When off, and streamer mode mutes sounds, a call flashes the taskbar instead of ringing. It still rings when the flash cannot be seen, for example while the app is hidden in the tray.';
 
   @override
   String partyDesktopAlertsMoreMessages(int count) {

@@ -3,7 +3,7 @@ import 'package:fluxer_app/core/push/notification/ids.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 
-/// Show an incoming call as a Windows call notification (Answer, Decline)
+/// Show an incoming call as a Windows call notification (Accept, Reject)
 /// while Party is not the focused window.
 const PartyBoolSetting kPartyCallToastEnabled = PartyBoolSetting(
   'party_call_toast_enabled',
@@ -24,8 +24,8 @@ const PartyBoolSetting kPartyChannelToastCollapse = PartyBoolSetting(
   defaultValue: true,
 );
 
-/// Keep ringing for calls when streamer mode mutes sounds. When off, and a
-/// call notification or taskbar flash was delivered, the ring stays silent.
+/// Keep ringing for calls when streamer mode mutes sounds. When off, and the
+/// taskbar button visibly flashed for the call, the ring stays silent.
 const PartyBoolSetting kPartyRingInStreamerMode = PartyBoolSetting(
   'party_ring_in_streamer_mode',
   defaultValue: true,
@@ -104,9 +104,10 @@ CallAlertDecision decideCallAlert({
 /// Whether Party's own ring may loop for an incoming call.
 ///
 /// Only false when streamer mode mutes sounds, the player turned off
-/// "Ring for calls in streamer mode", and a notification or flash really
-/// reached them for this call. A call is never left both silent and
-/// invisible.
+/// "Ring for calls in streamer mode", and a visual the app can confirm
+/// reached them for this call (a taskbar flash on a visible button; a call
+/// notification may be held back by Windows during a game). A call is never
+/// left both silent and invisible.
 bool incomingCallRingAllowed({
   required bool streamerDisablesSounds,
   required bool ringInStreamerMode,

@@ -45,23 +45,27 @@ final class _FlashWInfo extends Struct {
 
 bool _loadAttempted = false;
 FlashWindowCall? _flashWindowEx;
+bool Function(int hwnd)? _isWindowVisible;
 
-/// The real `FlashWindowEx`, opened on first use; null off Windows or when
-/// user32 cannot be opened.
-FlashWindowCall? _loadFlashWindowEx() {
-  if (!Platform.isWindows) {
-    return null;
-  }
-  if (_loadAttempted) {
-    return _flashWindowEx;
+/// Opens `FlashWindowEx` and `IsWindowVisible` on first use; both stay
+/// null off Windows or when user32 cannot be opened.
+void _loadUser32() {
+  if (!Platform.isWindows || _loadAttempted) {
+    return;
   }
   _loadAttempted = true;
   try {
-    final int Function(Pointer<_FlashWInfo>) native =
-        DynamicLibrary.open('user32.dll').lookupFunction<
+    final DynamicLibrary user32 = DynamicLibrary.open('user32.dll');
+    final int Function(Pointer<_FlashWInfo>) native = user32
+        .lookupFunction<
           Int32 Function(Pointer<_FlashWInfo>),
           int Function(Pointer<_FlashWInfo>)
         >('FlashWindowEx');
+    final int Function(int) isVisible = user32
+        .lookupFunction<Int32 Function(IntPtr), int Function(int)>(
+          'IsWindowVisible',
+        );
+    _isWindowVisible = (int hwnd) => isVisible(hwnd) != 0;
     _flashWindowEx =
         ({
           required int hwnd,
@@ -85,24 +89,29 @@ FlashWindowCall? _loadFlashWindowEx() {
   } on Object catch (error) {
     debugPrint('Party: FlashWindowEx unavailable: $error');
     _flashWindowEx = null;
+    _isWindowVisible = null;
   }
-  return _flashWindowEx;
 }
 
-/// The Win32 calls behind [TaskbarAttention]: `FlashWindowEx` (null when
-/// unavailable, always off Windows) and the lookup of Party's window.
+/// The Win32 calls behind [TaskbarAttention]: `FlashWindowEx` and
+/// `IsWindowVisible` (null when unavailable, always off Windows) and the
+/// lookup of Party's window.
 typedef TaskbarFlashBackend = ({
   FlashWindowCall? flashWindow,
+  bool Function(int hwnd)? isWindowVisible,
   int? Function() findWindow,
 });
 
 /// The real [TaskbarFlashBackend], opened on first read. Tests override it.
 final Provider<TaskbarFlashBackend> taskbarFlashBackendProvider =
-    Provider<TaskbarFlashBackend>(
-      (Ref ref) =>
-          (flashWindow: _loadFlashWindowEx(), findWindow: findPartyMainWindow),
-      name: 'taskbarFlashBackend',
-    );
+    Provider<TaskbarFlashBackend>((Ref ref) {
+      _loadUser32();
+      return (
+        flashWindow: _flashWindowEx,
+        isWindowVisible: _isWindowVisible,
+        findWindow: findPartyMainWindow,
+      );
+    }, name: 'taskbarFlashBackend');
 
 /// Flashes Party's taskbar button to say "look here" without taking focus
 /// from the game. It never activates or raises the window.
@@ -118,10 +127,16 @@ class TaskbarAttention {
   bool get flashing => _flashing;
 
   /// Flashes the taskbar button [count] times; Windows then leaves it
-  /// highlighted until Party is activated. Returns whether the flash was
-  /// requested (false off Windows or when the window cannot be found).
+  /// highlighted until Party is activated. Returns whether the player can
+  /// see it: false off Windows, when the window cannot be found, and when it
+  /// is hidden to the tray (a hidden window has no taskbar button; a
+  /// minimised one keeps it and stays visible to `IsWindowVisible`).
   bool flash(int count) {
-    final bool done = _call(flags: kFlashwTray, count: count);
+    final bool done = _call(
+      flags: kFlashwTray,
+      count: count,
+      requireVisible: true,
+    );
     if (done) {
       _flashing = true;
     }
@@ -135,10 +150,14 @@ class TaskbarAttention {
       return;
     }
     _flashing = false;
-    _call(flags: kFlashwStop, count: 0);
+    _call(flags: kFlashwStop, count: 0, requireVisible: false);
   }
 
-  bool _call({required int flags, required int count}) {
+  bool _call({
+    required int flags,
+    required int count,
+    required bool requireVisible,
+  }) {
     final FlashWindowCall? call = backend.flashWindow;
     if (call == null) {
       return false;
@@ -147,6 +166,13 @@ class TaskbarAttention {
       final int? hwnd = backend.findWindow();
       if (hwnd == null) {
         return false;
+      }
+      if (requireVisible) {
+        // Without proof that the button is there, the flash does not count.
+        final bool Function(int)? isVisible = backend.isWindowVisible;
+        if (isVisible == null || !isVisible(hwnd)) {
+          return false;
+        }
       }
       // FlashWindowEx returns the previous highlight state, not success.
       call(hwnd: hwnd, flags: flags, count: count, timeoutMs: 0);

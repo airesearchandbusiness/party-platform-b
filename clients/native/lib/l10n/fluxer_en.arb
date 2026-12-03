@@ -23516,18 +23516,6 @@
   "@partyWindowPinSwitchDescription": {
     "description": "Help text under the 'Keep the app on top of other windows' switch. 'Windowed' and 'borderless' are game display modes in which the game does not take over the whole screen exclusively; 'exclusive full-screen' is the mode where it does, and then no other window can show above the game."
   },
-  "partyCallToastAnswer": "Answer",
-  "@partyCallToastAnswer": {
-    "description": "Button on the Windows notification for an incoming voice call. Joins the call. Keep it short: Windows shows it as a button next to 'Decline'."
-  },
-  "partyCallToastDecline": "Decline",
-  "@partyCallToastDecline": {
-    "description": "Button on the Windows notification for an incoming voice call. Refuses the call and stops the ringing. Keep it short: Windows shows it as a button next to 'Answer'."
-  },
-  "partyCallToastIncoming": "Incoming call",
-  "@partyCallToastIncoming": {
-    "description": "Title of the Windows notification for an incoming voice call when the caller's name must stay hidden (streamer mode hides personal information), or when the caller is unknown."
-  },
   "partyCallToastBody": "Voice call on {productName}",
   "@partyCallToastBody": {
     "description": "Second line of the Windows notification for an incoming voice call, under the caller's name. The placeholder is the app's name.",
@@ -23543,7 +23531,7 @@
   },
   "partyDesktopAlertsCallToastLabel": "Show incoming calls as a Windows notification",
   "@partyDesktopAlertsCallToastLabel": {
-    "description": "Switch in the 'Calls and notifications' section of the Gaming settings page. When on, an incoming call shows a Windows notification with Answer and Decline buttons while the app's window is not in front."
+    "description": "Switch in the 'Calls and notifications' section of the Gaming settings page. When on, an incoming call shows a Windows notification with Accept and Reject buttons while the app's window is not in front."
   },
   "partyDesktopAlertsFlashLabel": "Flash the taskbar for incoming calls",
   "@partyDesktopAlertsFlashLabel": {
@@ -23561,9 +23549,9 @@
   "@partyDesktopAlertsRingLabel": {
     "description": "Switch in the 'Calls and notifications' section of the Gaming settings page. Streamer mode can mute the app's sounds; this decides whether the ringing sound for incoming calls still plays then."
   },
-  "partyDesktopAlertsRingDescription": "When off, and streamer mode mutes sounds, calls show a notification and flash the taskbar without ringing.",
+  "partyDesktopAlertsRingDescription": "When off, and streamer mode mutes sounds, a call flashes the taskbar instead of ringing. It still rings when the flash cannot be seen, for example while the app is hidden in the tray.",
   "@partyDesktopAlertsRingDescription": {
-    "description": "Help text under the 'Ring for calls in streamer mode' switch. The ring is only skipped when a notification or taskbar flash actually reached the player, so a call is never both silent and invisible."
+    "description": "Help text under the 'Ring for calls in streamer mode' switch. The ring is only skipped when the app's button on the Windows taskbar actually flashed for the call, so a call is never both silent and invisible. 'The tray' is the notification area at the end of the Windows taskbar, where a hidden app keeps a small icon instead of a taskbar button."
   },
   "partyDesktopAlertsMoreMessages": "{count, plural, =1{+1 more message} other{+{count} more messages}}",
   "@partyDesktopAlertsMoreMessages": {

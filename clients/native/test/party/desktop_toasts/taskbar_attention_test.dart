@@ -46,10 +46,29 @@ void main() {
 
     final TaskbarAttention unavailable = TaskbarAttention((
       flashWindow: null,
+      isWindowVisible: null,
       findWindow: () => 42,
     ));
     expect(unavailable.flash(3), isFalse);
     expect(unavailable.flashing, isFalse);
+  });
+
+  test('a window hidden to the tray has no button to flash', () {
+    final FakeTaskbar fake = FakeTaskbar()..visible = false;
+    final TaskbarAttention taskbar = TaskbarAttention(fake.backend);
+    expect(taskbar.flash(3), isFalse);
+    expect(taskbar.flashing, isFalse);
+    expect(fake.calls, isEmpty);
+
+    // Without IsWindowVisible the flash cannot be proven either.
+    final FakeTaskbar unknown = FakeTaskbar();
+    final TaskbarAttention unproven = TaskbarAttention((
+      flashWindow: unknown.backend.flashWindow,
+      isWindowVisible: null,
+      findWindow: () => 42,
+    ));
+    expect(unproven.flash(3), isFalse);
+    expect(unknown.calls, isEmpty);
   });
 
   test('the real backend is not loaded off Windows', () {

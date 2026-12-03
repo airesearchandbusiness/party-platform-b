@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:fluxer_app/core/desktop/window/desktop_main_window.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/push/android/local_notifications.dart';
@@ -15,6 +16,7 @@ import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls
 import 'package:fluxer_app/features/voice/utils/callkit/incoming_call_actions.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/desktop_toasts/incoming_call_policy.dart';
 import 'package:fluxer_app/party/desktop_toasts/taskbar_attention.dart';
@@ -29,56 +31,80 @@ const int kPartyCallFlashCount = 3;
 bool get _callAlertsSupported =>
     defaultTargetPlatform == TargetPlatform.windows;
 
-/// How a ringing call reaches the player right now; see [decideCallAlert].
-final Provider<CallAlertDecision>
-partyCallAlertDecisionProvider = Provider<CallAlertDecision>((Ref ref) {
+/// [decideCallAlert] over its inputs, read with [get] (`ref.watch` in a
+/// provider, `ref.read` in a listener).
+///
+/// The binding and the ring guard compute it from the inputs rather than
+/// reading [partyCallAlertDecisionProvider]: inside a listener of the
+/// ringing calls, that provider can still hold the value from before the
+/// call arrived.
+CallAlertDecision _currentCallAlert(T Function<T>(ProviderListenable<T>) get) {
   final bool supported = _callAlertsSupported;
-  final StreamerModeState streamer = ref.watch(streamerModeProvider);
+  final StreamerModeState streamer = get(streamerModeProvider);
   return decideCallAlert(
-    pending: ref.watch(pendingIncomingVoiceChannelIdsProvider).isNotEmpty,
-    attention: ref.watch(windowAttentionProvider),
+    pending: get(pendingIncomingVoiceChannelIdsProvider).isNotEmpty,
+    attention: get(windowAttentionProvider),
     streamerDisablesNotifications: streamer.shouldDisableNotifications,
     hidePersonalInfo: streamer.shouldHidePersonalInformation,
     callToastEnabled:
-        supported && ref.watch(partySettingProvider(kPartyCallToastEnabled)),
+        supported && get(partySettingProvider(kPartyCallToastEnabled)),
     flashEnabled:
-        supported && ref.watch(partySettingProvider(kPartyCallFlashEnabled)),
+        supported && get(partySettingProvider(kPartyCallFlashEnabled)),
   );
-}, name: 'partyCallAlertDecision');
+}
 
-final NotifierProvider<PartyCallVisualFailures, Set<String>>
-partyCallVisualFailuresProvider =
-    NotifierProvider<PartyCallVisualFailures, Set<String>>(
-      PartyCallVisualFailures.new,
-      name: 'partyCallVisualFailures',
+/// How a ringing call reaches the player right now; see [decideCallAlert].
+final Provider<CallAlertDecision> partyCallAlertDecisionProvider =
+    Provider<CallAlertDecision>(
+      (Ref ref) => _currentCallAlert(ref.watch),
+      name: 'partyCallAlertDecision',
     );
 
-/// Calls whose planned notification and flash both failed to reach the
-/// player, so the ring guard must not count on them.
-class PartyCallVisualFailures extends Notifier<Set<String>> {
-  @override
-  Set<String> build() => const <String>{};
+final NotifierProvider<PartyCallVisualOutcomes, Map<String, bool>>
+partyCallVisualOutcomesProvider =
+    NotifierProvider<PartyCallVisualOutcomes, Map<String, bool>>(
+      PartyCallVisualOutcomes.new,
+      name: 'partyCallVisualOutcomes',
+    );
 
-  /// Records that nothing visible reached the player for [channelId].
-  void markFailed(String channelId) {
-    if (!state.contains(channelId)) {
-      state = <String>{...state, channelId};
+/// Per ringing call, whether a visual the ring guard can count on reached
+/// the player: true once its taskbar flash was shown on a visible taskbar
+/// button, false when it was not (no flash, the window hidden to the tray,
+/// or Party focused when the call arrived, so the ring plays as usual). The
+/// first outcome of a call is kept until it stops ringing, so the ring does
+/// not start or stop as the player moves between the game and Party.
+///
+/// A call notification alone does not count: Windows can hold it back
+/// silently while a game runs (Focus Assist), and the plugin cannot tell.
+class PartyCallVisualOutcomes extends Notifier<Map<String, bool>> {
+  @override
+  Map<String, bool> build() => const <String, bool>{};
+
+  /// Records the outcome for [channelId] unless one is already recorded.
+  void settle(String channelId, {required bool delivered}) {
+    if (!state.containsKey(channelId)) {
+      state = <String, bool>{...state, channelId: delivered};
     }
   }
 
   /// Forgets calls that stopped ringing.
   void retain(Iterable<String> pending) {
-    final Set<String> next = state.intersection(pending.toSet());
-    if (next.length != state.length) {
-      state = next;
+    final Set<String> keep = pending.toSet();
+    if (state.keys.every(keep.contains)) {
+      return;
     }
+    state = <String, bool>{
+      for (final MapEntry<String, bool> entry in state.entries)
+        if (keep.contains(entry.key)) entry.key: entry.value,
+    };
   }
 }
 
 /// Whether Party's own ring may loop now; the guard in upstream's incoming
 /// ring binding. See [incomingCallRingAllowed]: the ring is only skipped
-/// under streamer mode, with "Ring for calls in streamer mode" off, while a
-/// notification or flash reaches the player for every ringing call.
+/// under streamer mode, with "Ring for calls in streamer mode" off, while
+/// every ringing call got a visible taskbar flash
+/// ([partyCallVisualOutcomesProvider]).
 final Provider<bool> partyIncomingRingAllowedProvider = Provider<bool>((
   Ref ref,
 ) {
@@ -99,12 +125,15 @@ final Provider<bool> partyIncomingRingAllowedProvider = Provider<bool>((
   final List<String> pending = ref.watch(
     pendingIncomingVoiceChannelIdsProvider,
   );
-  final CallAlertDecision decision = ref.watch(partyCallAlertDecisionProvider);
-  final Set<String> failed = ref.watch(partyCallVisualFailuresProvider);
+  final Map<String, bool> outcomes = ref.watch(partyCallVisualOutcomesProvider);
+  final CallAlertDecision decision = _currentCallAlert(ref.watch);
+  // A call the binding has not handled yet (it does so in the same event)
+  // is expected to flash when the decision says so; a flash that cannot be
+  // seen then records false and the ring starts. This keeps the ring from
+  // starting for an instant before the flash.
   final bool visualDelivered =
-      decision.visual &&
       pending.isNotEmpty &&
-      pending.every((String id) => !failed.contains(id));
+      pending.every((String id) => outcomes[id] ?? decision.flash);
   return incomingCallRingAllowed(
     streamerDisablesSounds: streamerDisablesSounds,
     ringInStreamerMode: ringInStreamerMode,
@@ -162,8 +191,9 @@ final Provider<String? Function(String channelId)> partyCallerNameProvider =
     }, name: 'partyCallerName');
 
 /// Shows ringing calls outside the window: a Windows call notification
-/// with Answer and Decline, and a taskbar flash. Both go away when the call
-/// stops ringing or the player looks at Party.
+/// with Accept and Reject, and a taskbar flash. Both go away when the call
+/// stops ringing or the player looks at Party, and do not come back for a
+/// call the player already saw in Party.
 class PartyIncomingCallAlerts {
   PartyIncomingCallAlerts(
     this._ref, {
@@ -178,7 +208,11 @@ class PartyIncomingCallAlerts {
   final bool enabled;
 
   final Set<String> _toasted = <String>{};
-  Set<String> _flashedFor = <String>{};
+  final Set<String> _flashedFor = <String>{};
+
+  /// Calls that rang while Party was focused: the player saw the in-window
+  /// call sheet, so leaving Party does not alert them again.
+  final Set<String> _seen = <String>{};
 
   /// The calls with a notification on screen.
   @visibleForTesting
@@ -192,12 +226,17 @@ class PartyIncomingCallAlerts {
     final List<String> pending = _ref.read(
       pendingIncomingVoiceChannelIdsProvider,
     );
-    final CallAlertDecision decision = _ref.read(
-      partyCallAlertDecisionProvider,
-    );
-    final PartyCallVisualFailures failures = _ref.read(
-      partyCallVisualFailuresProvider.notifier,
+    final CallAlertDecision decision = _currentCallAlert(_ref.read);
+    final bool focused =
+        _ref.read(windowAttentionProvider) == WindowAttention.focused;
+    final PartyCallVisualOutcomes outcomes = _ref.read(
+      partyCallVisualOutcomesProvider.notifier,
     )..retain(pending);
+    _seen.retainAll(pending);
+    _flashedFor.retainAll(pending);
+    if (focused) {
+      _seen.addAll(pending);
+    }
 
     for (final String id in _toasted.toList()) {
       if (!decision.toast || !pending.contains(id)) {
@@ -206,34 +245,44 @@ class PartyIncomingCallAlerts {
       }
     }
 
+    final List<String> fresh = <String>[
+      for (final String id in pending)
+        if (!_seen.contains(id)) id,
+    ];
+
     final TaskbarAttention taskbar = _ref.read(taskbarAttentionProvider);
     if (decision.flash) {
-      if (pending.any((String id) => !_flashedFor.contains(id))) {
-        taskbar.flash(kPartyCallFlashCount);
+      final List<String> unflashed = <String>[
+        for (final String id in fresh)
+          if (!_flashedFor.contains(id)) id,
+      ];
+      if (unflashed.isNotEmpty) {
+        final bool visible = taskbar.flash(kPartyCallFlashCount);
+        _flashedFor.addAll(unflashed);
+        for (final String id in unflashed) {
+          outcomes.settle(id, delivered: visible);
+        }
       }
-      _flashedFor = pending.toSet();
     } else {
-      _flashedFor = <String>{};
       taskbar.stopFlash();
     }
-    final bool flashing = decision.flash && taskbar.flashing;
-
+    // Focused, or no flash wanted: nothing the guard can count on.
     for (final String id in pending) {
-      if (decision.toast) {
+      if (focused || !decision.flash) {
+        outcomes.settle(id, delivered: false);
+      }
+    }
+
+    if (decision.toast) {
+      for (final String id in fresh) {
         if (_toasted.add(id)) {
-          unawaited(_show(id, redact: decision.redact, flashing: flashing));
+          unawaited(_show(id, redact: decision.redact));
         }
-      } else if (decision.flash && !flashing) {
-        failures.markFailed(id);
       }
     }
   }
 
-  Future<void> _show(
-    String channelId, {
-    required bool redact,
-    required bool flashing,
-  }) async {
+  Future<void> _show(String channelId, {required bool redact}) async {
     bool shown = false;
     try {
       final FluxerLocalizations l10n = _ref.read(appLocalizationsProvider);
@@ -243,12 +292,12 @@ class PartyIncomingCallAlerts {
       shown = await _notifications.showDesktopIncomingCall(
         id: partyCallToastId(channelId),
         channelId: channelId,
-        title: caller ?? l10n.partyCallToastIncoming,
+        title: caller ?? l10n.incomingVoiceCallLabel,
         body: l10n.partyCallToastBody(
           _ref.read(instanceRuntimeConfigProvider).productName,
         ),
-        answerLabel: l10n.partyCallToastAnswer,
-        declineLabel: l10n.partyCallToastDecline,
+        answerLabel: l10n.incomingVoiceCallAccept,
+        declineLabel: l10n.incomingVoiceCallDecline,
       );
     } on Object catch (error, stackTrace) {
       talker.error('[CallToast] show failed', error, stackTrace);
@@ -257,17 +306,13 @@ class PartyIncomingCallAlerts {
       return;
     }
     if (!shown) {
+      // The ring guard never counted on it; try again on the next change.
       _toasted.remove(channelId);
-      if (!flashing) {
-        _ref
-            .read(partyCallVisualFailuresProvider.notifier)
-            .markFailed(channelId);
-      }
       return;
     }
     // The call stopped ringing, or the player came back, while it showed.
     final bool stillWanted =
-        _ref.read(partyCallAlertDecisionProvider).toast &&
+        _currentCallAlert(_ref.read).toast &&
         _ref.read(pendingIncomingVoiceChannelIdsProvider).contains(channelId);
     if (!stillWanted || !_toasted.contains(channelId)) {
       _toasted.remove(channelId);
@@ -339,6 +384,12 @@ final Provider<PartyIncomingCallAlerts> partyIncomingCallToastBindingProvider =
           ..listen<CallAlertDecision>(
             partyCallAlertDecisionProvider,
             (CallAlertDecision? _, CallAlertDecision _) => alerts.sync(),
+          )
+          // The decision can stay the same while focus changes (both
+          // switches off); the calls seen in Party still need recording.
+          ..listen<WindowAttention>(
+            windowAttentionProvider,
+            (WindowAttention? _, WindowAttention _) => alerts.sync(),
           );
         // Not during this build: a sync may record a failed visual, and a
         // provider must not change another while it is built.
@@ -356,8 +407,8 @@ final Provider<PartyIncomingCallAlerts> partyIncomingCallToastBindingProvider =
 /// Keeps the call alerts and the ring guard running while the signed-in
 /// shell is mounted. Registered in `partyShellBindings`: a provider that is
 /// only read stops hearing the changes it listens to, and the ring binding
-/// (a startup binding) must hear the guard change when the player looks at
-/// Party or a notification fails to show.
+/// (a startup binding) must hear the guard change when a flash cannot be
+/// seen.
 final Provider<void> partyCallAlertsShellBindingProvider = Provider<void>((
   Ref ref,
 ) {
