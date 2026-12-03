@@ -44,8 +44,7 @@ class _ProbeLog {
   int disposals = 0;
 }
 
-/// A binding whose value the test can change, which rebuilds the shell
-/// listeners because they watch it.
+/// A binding whose value the test can change.
 class _Ticker extends Notifier<int> {
   @override
   int build() => 0;
@@ -226,8 +225,7 @@ void main() {
       _registerForTest(partyShellBindings, ticker);
 
       final ProviderContainer container = await pumpShell(tester);
-      // A watched binding that changes rebuilds the shell listeners; the
-      // other bindings are watched again without being rebuilt.
+      // A binding that changes does not rebuild the other bindings.
       container.read(ticker.notifier).tick();
       await tester.pump();
       container.read(ticker.notifier).tick();

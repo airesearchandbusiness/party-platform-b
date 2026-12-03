@@ -97,11 +97,15 @@ listener with no widget of its own, registers it in one of two lists in
 `union` driver, so keep each addition on its own line and do not reorder
 others' lines.
 
-- `party_shell_bindings.dart` (`partyShellBindings`): watched, in list
-  order, on every build of the signed-in shell's route listeners, next to
-  upstream's own. The provider stays alive while the shell is mounted, so
-  `Provider.autoDispose` is fine. A change in its value rebuilds the shell
-  listeners, so expose a value that rarely changes (`void` is best).
+- `party_shell_bindings.dart` (`partyShellBindings`): subscribed with
+  `listenManual`, in list order, when the signed-in shell's route listeners
+  mount, next to upstream's own. The provider stays alive and active while
+  the shell is mounted, so `Provider.autoDispose` is fine. It keeps running
+  while Party is hidden: never keep a background provider alive with a
+  `ref.watch` in a widget instead, because the hidden-window saver turns
+  `TickerMode` off and that pauses every watch below it.
+  `test/party/background/hidden_shell_bindings_test.dart` checks this. A
+  change in the value rebuilds nothing; `void` is still the best value.
 - `party_startup_bindings.dart` (`partyStartupBindings`): read, in list
   order, with upstream's session bindings each time a signed-in session
   starts. A read does not keep a provider alive: use a plain `Provider` or

@@ -18,8 +18,11 @@ import 'package:fluxer_app/party/voice_rejoin/pending_join_notice.dart';
 import 'package:fluxer_app/party/voice_transmit/ptt_cue_controller.dart';
 import 'package:fluxer_app/party/window/always_on_top.dart';
 
-/// Watched, in this order, on every build of the shell's route listeners,
-/// so each provider stays alive while the shell is mounted.
+/// Subscribed, in this order, when the shell's route listeners mount, so
+/// each provider stays alive and active while the shell is mounted, also
+/// while Party is hidden. The subscriptions are manual listens, not
+/// ref.watch: the hidden-window saver's TickerMode would pause a watch and
+/// stop the binding. A change in a binding's value rebuilds nothing.
 final List<ProviderListenable<Object?>> partyShellBindings =
     <ProviderListenable<Object?>>[
       // One provider per line, with a trailing comma.
