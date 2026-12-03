@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -26,11 +27,14 @@ import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/voice_rejoin/last_voice_channel.dart';
 import 'package:fluxer_app/party/voice_rejoin/pending_voice_join.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_eligibility.dart';
+import 'package:fluxer_app/party/voice_rejoin/rejoin_needs_answer_notice.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_settings.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 /// Joins a voice channel the way a click on it does. [skipConfirmation]
-/// skips the "confirm before joining" sheet only.
+/// skips the "confirm before joining" sheet only. [blockPrompt], when given,
+/// is asked before any other prompt would open; true cancels the join
+/// instead (see `joinVoiceChannelWithConfirmation`).
 typedef PartyVoiceJoiner =
     Future<VoiceJoinResult> Function({
       required WidgetRef ref,
@@ -39,6 +43,7 @@ typedef PartyVoiceJoiner =
       BuildContext? context,
       Channel? channel,
       bool skipConfirmation,
+      bool Function()? blockPrompt,
     });
 
 Future<VoiceJoinResult> _joinWithConfirmation({
@@ -48,6 +53,7 @@ Future<VoiceJoinResult> _joinWithConfirmation({
   BuildContext? context,
   Channel? channel,
   bool skipConfirmation = false,
+  bool Function()? blockPrompt,
 }) => joinVoiceChannelWithConfirmation(
   ref: ref,
   guildId: guildId,
@@ -55,6 +61,7 @@ Future<VoiceJoinResult> _joinWithConfirmation({
   context: context,
   channel: channel,
   skipConfirmation: skipConfirmation,
+  blockPrompt: blockPrompt,
 );
 
 /// The join used by the rejoin slot, its shortcut and rejoin-on-launch:
@@ -89,18 +96,25 @@ bool _canConnect(int? bits) =>
 /// player did not click anything just then, so no error dialog interrupts
 /// them, and the offer stays in place.
 ///
-/// A rejoin while Party's window is not focused can only come from the
-/// global shortcut, pressed while another window such as a game has focus.
-/// The key press is the confirmation, as for upstream's global "switch voice
-/// channel" key: the "confirm before joining" sheet would open unseen behind
-/// the game and the join would hang until the player alt-tabbed. With the
-/// window focused the player sees the sheet, so it is shown as for a click.
-/// Focus is read without the animation pause hold, so a key pressed just
-/// after alt-tabbing into the game already counts as unfocused.
+/// [fromShortcut] is set by the keybind registration only, never inferred:
+/// a click always gets every prompt. A shortcut pressed while Party's window
+/// is not focused (the global shortcut, while a game has focus) opens no
+/// prompt, since it would open unseen behind the game and the join would
+/// hang until the player alt-tabbed:
+/// - the key press is the confirmation, as for upstream's global "switch
+///   voice channel" key, so the "confirm before joining" sheet is skipped;
+/// - a join that needs any other answer (the P2P agreement, "channel full",
+///   the other-device chooser) stops instead, with a cue and a notice that
+///   waits in Party's window ([PartyRejoinNeedsAnswerNotice]); the offer
+///   stays in the slot.
+/// Pressed in the focused window, the shortcut works as a click. Focus is
+/// read without the animation pause hold, so a key pressed just after
+/// alt-tabbing into the game already counts as unfocused.
 Future<bool> partyRejoinLastVoiceChannel(
   WidgetRef ref, {
   BuildContext? context,
   bool automatic = false,
+  bool fromShortcut = false,
 }) async {
   bool inVoice() => ref.read(voiceSessionProvider).isInVoice;
   final LastVoiceChannelMemory memory = ref.read(partyLastVoiceChannelProvider);
@@ -171,9 +185,29 @@ Future<bool> partyRejoinLastVoiceChannel(
     );
     return true;
   }
-  final bool unfocused =
-      !automatic &&
-      ref.read(rawWindowAttentionProvider) != WindowAttention.focused;
+  // Read through the container when there is one: the join can outlive
+  // the widget that started it.
+  T read<T>(ProviderListenable<T> provider) =>
+      container != null ? container.read(provider) : ref.read(provider);
+  bool unfocused() =>
+      read(rawWindowAttentionProvider) != WindowAttention.focused;
+  final bool unattended = fromShortcut && unfocused();
+  final String channelName = channel?.name ?? offer.channelName;
+  bool blockPrompt() {
+    if (!unfocused()) {
+      return false;
+    }
+    read(partyRejoinNeedsAnswerNoticeProvider).notify(
+      channelName: channelName,
+      rejoin: () {
+        if (context == null || context.mounted) {
+          unawaited(partyRejoinLastVoiceChannel(ref, context: context));
+        }
+      },
+    );
+    return true;
+  }
+
   unawaited(
     joiner(
       ref: ref,
@@ -181,7 +215,8 @@ Future<bool> partyRejoinLastVoiceChannel(
       channelId: offer.channelId,
       context: context,
       channel: channel,
-      skipConfirmation: unfocused,
+      skipConfirmation: unattended,
+      blockPrompt: unattended ? blockPrompt : null,
     ),
   );
   return true;

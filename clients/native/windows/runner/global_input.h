@@ -45,7 +45,7 @@ class GlobalInput {
   void PostKey(int scan_code, bool down);
   void ReleaseAll();
   void ReleaseDevice(HANDLE device);
-  void PruneReleasedModifiers(int scan_code);
+  void PruneReleasedModifiers(int scan_code, UINT virtual_key);
   void CheckHeldKeys();
   void UpdateWatchdog();
 
@@ -76,9 +76,16 @@ class GlobalInput {
   std::map<int, HeldKey> down_keys_;
   std::map<int, int> missed_reads_;
 
-  // Modifier keys currently down (all of them, reported or not), so each
-  // reported key carries the right modifier flags.
-  std::set<int> modifiers_down_;
+  // A modifier key that is down: the Raw Input device that pressed it (null
+  // for injected input) and how many watchdog reads in a row saw it up.
+  struct HeldModifier {
+    HANDLE device;
+    int missed_reads;
+  };
+
+  // Modifier keys currently down by scan code (all of them, reported or
+  // not), so each reported key carries the right modifier flags.
+  std::map<int, HeldModifier> modifiers_down_;
 
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;
 

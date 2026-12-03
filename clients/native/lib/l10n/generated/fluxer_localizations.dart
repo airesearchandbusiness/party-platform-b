@@ -32344,6 +32344,18 @@ abstract class FluxerLocalizations {
   /// **'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.'**
   String get partyVoiceJoinGatewayNotReadyNoChannel;
 
+  /// Notice shown in the app after the user pressed the global 'Rejoin last voice channel' shortcut while a game or another window had focus, and the join needs a choice in the app (for example agreeing to a peer-to-peer call or choosing which device to use). The app does not open that prompt behind the game; this notice appears when the user comes back to the app. The placeholder is the voice channel's name; the # is part of how channel names are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoining #{channel} needs your answer, so nothing opened while another window was in front.'**
+  String partyVoiceRejoinNeedsAnswer(String channel);
+
+  /// Button on the notice 'Rejoining #channel needs your answer…'. Starts the rejoin again, now showing the prompt it needs.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin'**
+  String get partyVoiceRejoinNeedsAnswerAction;
+
   /// Name of a keyboard shortcut action in the keybind settings. Joins the voice channel the user was last in. Unassigned by default.
   ///
   /// In en, this message translates to:

@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dar
 import 'package:fluxer_app/features/input/services/keybind_handlers.dart';
 import 'package:fluxer_app/features/input/utils/default_shortcuts_display.dart';
 import 'package:fluxer_app/features/input/utils/keybind_action_labels.dart';
+import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
@@ -25,6 +26,7 @@ import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/settings/party_settings_registry.dart';
 import 'package:fluxer_app/party/voice_rejoin/last_voice_channel.dart';
+import 'package:fluxer_app/party/voice_rejoin/rejoin_needs_answer_notice.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_settings.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_slot.dart';
 
@@ -35,6 +37,19 @@ import 'support/rejoin_fakes.dart';
 
 const int _now = 1700000000000;
 
+/// The raw window attention, switchable during a test.
+class _RawAttention extends Notifier<WindowAttention> {
+  _RawAttention(this._initial);
+
+  final WindowAttention _initial;
+
+  @override
+  WindowAttention build() => _initial;
+
+  // ignore: use_setters_to_change_properties -- reads as a step in the tests
+  void set(WindowAttention next) => state = next;
+}
+
 class _FixedAttention extends WindowAttentionNotifier {
   _FixedAttention(this.attention);
 
@@ -44,7 +59,17 @@ class _FixedAttention extends WindowAttentionNotifier {
   WindowAttention build() => attention;
 }
 
+final NotifierProvider<_RawAttention, WindowAttention> _rawAttentionProvider =
+    NotifierProvider<_RawAttention, WindowAttention>(
+      () => _RawAttention(WindowAttention.focused),
+    );
+
+/// How many times the "needs an answer" cue played in the current test.
+final ValueNotifier<int> cues = ValueNotifier<int>(0);
+
 void main() {
+  setUp(() => cues.value = 0);
+
   test('has a label', () {
     expect(
       keybindActionLabel(testL10n, KeybindAction.partyVoiceRejoinLast),
@@ -126,6 +151,7 @@ void main() {
       WindowAttention attention = WindowAttention.focused,
       WindowAttention? heldAttention,
       List<bool>? skipConfirmations,
+      List<bool Function()?>? blockPrompts,
     }) async {
       final FluxerDatabase db = openTestDatabase();
       await tester.runAsync(() => seedSquadChannel(db));
@@ -138,9 +164,11 @@ void main() {
         BuildContext? context,
         Channel? channel,
         bool skipConfirmation = false,
+        bool Function()? blockPrompt,
       }) async {
         joins.add(channelId);
         skipConfirmations?.add(skipConfirmation);
+        blockPrompts?.add(blockPrompt);
         return VoiceJoinResult.succeeded;
       }
 
@@ -154,7 +182,13 @@ void main() {
             ),
             partyRejoinClockProvider.overrideWithValue(() => _now),
             partyVoiceJoinerProvider.overrideWithValue(join),
-            rawWindowAttentionProvider.overrideWithValue(attention),
+            _rawAttentionProvider.overrideWith(() => _RawAttention(attention)),
+            rawWindowAttentionProvider.overrideWith(
+              (Ref ref) => ref.watch(_rawAttentionProvider),
+            ),
+            partyRejoinNeedsAnswerCueProvider.overrideWithValue(
+              () => cues.value++,
+            ),
             windowAttentionProvider.overrideWith(
               () => _FixedAttention(heldAttention ?? attention),
             ),
@@ -269,6 +303,89 @@ void main() {
       );
       expect(await invoke(tester, c), isTrue);
       expect(skips, <bool>[true]);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('pressed in the focused window, the join may open every '
+        'prompt', (WidgetTester tester) async {
+      final List<bool Function()?> blocks = <bool Function()?>[];
+      final (ProviderContainer c, _, _) = await pump(
+        tester,
+        session: const VoiceSessionState(),
+        blockPrompts: blocks,
+      );
+      expect(await invoke(tester, c), isTrue);
+      expect(blocks, hasLength(1));
+      expect(blocks.single, isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('pressed while a game has focus, a join that needs an answer '
+        'opens no prompt: a cue plays and a notice waits for the window', (
+      WidgetTester tester,
+    ) async {
+      final List<bool Function()?> blocks = <bool Function()?>[];
+      final (ProviderContainer c, _, List<String> joins) = await pump(
+        tester,
+        session: const VoiceSessionState(),
+        attention: WindowAttention.visibleUnfocused,
+        blockPrompts: blocks,
+      );
+      expect(await invoke(tester, c), isTrue);
+      expect(joins, <String>[kTestChannelId]);
+      final bool Function()? blockPrompt = blocks.single;
+      expect(blockPrompt, isNotNull);
+
+      // The join reaches a prompt (P2P agreement, other-device chooser).
+      expect(blockPrompt!(), isTrue);
+      expect(cues.value, 1);
+      expect(
+        c.read(toastProvider),
+        isEmpty,
+        reason:
+            'nothing in the window '
+            'until the player comes back to it',
+      );
+      expect(
+        c.read(partyRejoinNeedsAnswerNoticeProvider).waitingForFocus,
+        isTrue,
+      );
+      // The offer stays.
+      expect(c.read(partyLastVoiceChannelProvider).record, isNotNull);
+
+      c.read(_rawAttentionProvider.notifier).set(WindowAttention.focused);
+      // Riverpod recomputes a changed provider on the next frame; no widget
+      // here schedules one, so flush it the way that frame would.
+      c.read(rawWindowAttentionProvider);
+      await tester.pump();
+      final List<ToastEntry> toasts = c.read(toastProvider);
+      expect(toasts, hasLength(1));
+      expect(
+        toasts.single.toast.message,
+        testL10n.partyVoiceRejoinNeedsAnswer(kTestChannelName),
+      );
+      expect(
+        toasts.single.toast.action?.label,
+        testL10n.partyVoiceRejoinNeedsAnswerAction,
+      );
+      c.read(toastProvider.notifier).hide(toasts.single.toast);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('a global press whose prompt comes after the player is back '
+        'in the window lets it open', (WidgetTester tester) async {
+      final List<bool Function()?> blocks = <bool Function()?>[];
+      final (ProviderContainer c, _, _) = await pump(
+        tester,
+        session: const VoiceSessionState(),
+        attention: WindowAttention.hidden,
+        blockPrompts: blocks,
+      );
+      expect(await invoke(tester, c), isTrue);
+      c.read(_rawAttentionProvider.notifier).set(WindowAttention.focused);
+      await tester.pump();
+      expect(blocks.single!(), isFalse);
+      expect(cues.value, 0);
       await tester.pumpWidget(const SizedBox.shrink());
     });
 

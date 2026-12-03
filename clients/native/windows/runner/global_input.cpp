@@ -362,13 +362,26 @@ void GlobalInput::HandleRawInput(HRAWINPUT handle) {
     return;
   }
 
-  PruneReleasedModifiers(scan_code);
+  UINT virtual_key = keyboard.VKey;
+  if (virtual_key == 0) {
+    virtual_key = ::MapVirtualKeyExW(static_cast<UINT>(scan_code),
+                                     MAPVK_VSC_TO_VK_EX,
+                                     ::GetKeyboardLayout(0));
+  }
+  if (down) {
+    PruneReleasedModifiers(scan_code, virtual_key);
+  }
   if (IsModifier(scan_code)) {
     if (down) {
-      modifiers_down_.insert(scan_code);
+      // An auto-repeat keeps the device of the first press.
+      modifiers_down_.emplace(scan_code,
+                              HeldModifier{raw.header.hDevice, 0})
+          .first->second.missed_reads = 0;
     } else {
       modifiers_down_.erase(scan_code);
     }
+    // The watchdog also ends modifiers whose key-up never arrives.
+    UpdateWatchdog();
   }
   if (!IsReported(scan_code)) {
     return;
@@ -378,12 +391,6 @@ void GlobalInput::HandleRawInput(HRAWINPUT handle) {
       // Auto-repeat: not reported, but it proves the key is still down.
       missed_reads_[scan_code] = 0;
       return;
-    }
-    UINT virtual_key = keyboard.VKey;
-    if (virtual_key == 0) {
-      virtual_key = ::MapVirtualKeyExW(static_cast<UINT>(scan_code),
-                                       MAPVK_VSC_TO_VK_EX,
-                                       ::GetKeyboardLayout(0));
     }
     down_keys_[scan_code] = HeldKey{virtual_key, raw.header.hDevice};
     missed_reads_[scan_code] = 0;
@@ -454,22 +461,35 @@ void GlobalInput::ReleaseDevice(HANDLE device) {
   UpdateWatchdog();
 }
 
-void GlobalInput::PruneReleasedModifiers(int scan_code) {
+void GlobalInput::PruneReleasedModifiers(int scan_code, UINT virtual_key) {
   // A modifier key-up can be lost (an elevated window such as Task Manager
-  // is in front, so UIPI keeps its input from us), and the watchdog only
-  // checks reported keys, so a lost Ctrl or Shift would stay "down" and turn
-  // a bare D or M into Ctrl+Shift+D or Ctrl+Shift+M. This input reached us,
-  // so the foreground is not elevated and on our desktop, where the live
-  // state is reliable: drop every tracked modifier it reads as up. The key
-  // of this event is left to the insert or erase that follows.
+  // is in front, so UIPI keeps its input from us), so a lost Ctrl or Shift
+  // would stay "down" and turn a bare D or M into Ctrl+Shift+D or
+  // Ctrl+Shift+M. The watchdog (CheckHeldKeys) ends such a modifier within
+  // a few ticks; this drops it at once when a key-down shows the live state
+  // can be trusted.
   //
-  // Trade-off: this compares a queued event with the live state. If the
-  // message loop lags so far that the user has already let go of Ctrl when
-  // the D key-down is handled, Ctrl is dropped and the chord is missed. A
-  // missed chord under heavy lag is preferred over a stuck modifier that
-  // turns ordinary typing into chords.
+  // The live state is read when this queued event is handled, not when it
+  // happened. A chord sent in one batch (a macro tool's SendInput: Stream
+  // Deck, AutoHotkey, Steam Input) or handled after a stall has already
+  // been processed in full by the system, so its modifiers read up while
+  // their key-downs are still ahead of their key-ups in our queue; pruning
+  // then would drop them from the chord. So prune only when:
+  //  - this key itself still reads down: the live state has not moved past
+  //    this event, so a modifier that reads up was released before it;
+  //  - the modifier came from a real device: a macro tool's injected
+  //    modifier (no device) is left to the watchdog, so its chord never
+  //    depends on how fast this queue is drained.
+  // This event's own key is left to the insert or erase that follows.
+  const UINT own_key =
+      IsModifier(scan_code) ? ModifierVirtualKey(scan_code) : virtual_key;
+  if (!IsVirtualKeyDown(own_key) &&
+      !IsVirtualKeyDown(NumpadAlternateVirtualKey(scan_code, own_key))) {
+    return;
+  }
   for (auto it = modifiers_down_.begin(); it != modifiers_down_.end();) {
-    if (*it != scan_code && !IsVirtualKeyDown(ModifierVirtualKey(*it))) {
+    if (it->first != scan_code && it->second.device != nullptr &&
+        !IsVirtualKeyDown(ModifierVirtualKey(it->first))) {
       it = modifiers_down_.erase(it);
     } else {
       ++it;
@@ -498,11 +518,29 @@ void GlobalInput::CheckHeldKeys() {
     modifiers_down_.erase(scan_code);
     PostKey(scan_code, false);
   }
+  // Unreported modifiers whose key-up was lost. WM_TIMER is only generated
+  // once no input is queued, so a batched chord has been handled in full
+  // before this reads the live state. Reported modifiers are in down_keys_
+  // and were checked above.
+  for (auto it = modifiers_down_.begin(); it != modifiers_down_.end();) {
+    if (down_keys_.count(it->first) != 0) {
+      ++it;
+      continue;
+    }
+    int& missed = it->second.missed_reads;
+    missed = IsVirtualKeyDown(ModifierVirtualKey(it->first)) ? 0 : missed + 1;
+    if (missed >= kMissedReadsForRelease) {
+      it = modifiers_down_.erase(it);
+    } else {
+      ++it;
+    }
+  }
   UpdateWatchdog();
 }
 
 void GlobalInput::UpdateWatchdog() {
-  const bool needed = started_ && !down_keys_.empty();
+  const bool needed =
+      started_ && (!down_keys_.empty() || !modifiers_down_.empty());
   if (needed && !watchdog_running_) {
     watchdog_running_ =
         ::SetTimer(window_, kWatchdogTimerId, kWatchdogIntervalMs, nullptr) !=
