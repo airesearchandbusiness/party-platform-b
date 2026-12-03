@@ -32,6 +32,7 @@ import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/mature_content/utils/channel_gate_navigator.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/settings/utils/sound/sound_sfx_playback.dart';
 import 'package:fluxer_app/features/ui/system_permissions/media_permission_blocked_modal.dart';
@@ -1296,6 +1297,8 @@ class VoiceSession extends _$VoiceSession {
           prefs: ref.read(soundPreferencesProvider),
           sfx: ref.read(fluxerSfxProvider),
           clip: FluxerSfxClip.userMove,
+          // Party: confirms the player's own move; never held back.
+          bypassSuppression: true,
         ),
       );
     }
@@ -1768,6 +1771,11 @@ class VoiceSession extends _$VoiceSession {
     if (prefs.allSoundsDisabled) {
       return;
     }
+    // Party: streamer mode's "Disable all sound effects" covers entrance
+    // sounds too; they are someone else's sound, not the player's own cue.
+    if (ref.read(streamerModeProvider).shouldDisableSounds) {
+      return;
+    }
     final double volume = entranceSoundPlayerVolume(
       masterVolumePercent: prefs.masterVolume,
       outputVolumePercent: ref.read(voiceSettingsProvider).outputVolume,
@@ -1892,6 +1900,8 @@ class VoiceSession extends _$VoiceSession {
           prefs: ref.read(soundPreferencesProvider),
           sfx: ref.read(fluxerSfxProvider),
           clip: FluxerSfxClip.userMove,
+          // Party: confirms the player's own move; never held back.
+          bypassSuppression: true,
         ),
       );
     }
@@ -4183,6 +4193,8 @@ class VoiceSession extends _$VoiceSession {
             prefs: ref.read(soundPreferencesProvider),
             sfx: ref.read(fluxerSfxProvider),
             clip: FluxerSfxClip.userJoin,
+            // Party: confirms the player's own join; never held back.
+            bypassSuppression: true,
           ),
         );
       });

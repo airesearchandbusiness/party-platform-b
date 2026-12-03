@@ -59,6 +59,11 @@ abstract class PartySetting<T> {
     return decoded == null ? defaultValue : normalize(decoded);
   }
 
+  /// The stored value in [store], as [partySettingProvider] would read it.
+  /// For code that runs before the provider container exists, such as
+  /// window setup at startup.
+  T readFrom(LocalSettingsStore store) => _readFrom(store);
+
   NotifierProvider<PartySettingNotifier<T>, T> _createProvider() =>
       NotifierProvider<PartySettingNotifier<T>, T>(
         () => PartySettingNotifier<T>(this),

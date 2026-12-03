@@ -32068,6 +32068,60 @@ abstract class FluxerLocalizations {
   /// **'Your system\'s high contrast setting is on, so Standard works like High.'**
   String get partyReadabilitySystemHighContrastNote;
 
+  /// Tooltip and screen reader label of the pushpin button in the desktop title bar, shown while the window is not pinned. Clicking it keeps the app's window above other windows, for example beside a windowed game. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {productName} on top'**
+  String partyWindowPinTooltipPin(String productName);
+
+  /// Tooltip of the pushpin button in the desktop title bar, shown while the window is pinned above other windows. Clicking it lets other windows cover the app again. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop keeping {productName} on top'**
+  String partyWindowPinTooltipUnpin(String productName);
+
+  /// Heading of the section of the Gaming settings page (desktop only) about how the app's window behaves next to a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get partyWindowPinSectionTitle;
+
+  /// Switch in the Window section of the Gaming settings page (desktop only). When on, the app's window stays above other windows, including a game running in a window. The same setting as the pushpin button in the title bar. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {productName} on top of other windows'**
+  String partyWindowPinSwitchLabel(String productName);
+
+  /// Help text under the 'Keep the app on top of other windows' switch. 'Windowed' and 'borderless' are game display modes in which the game does not take over the whole screen exclusively; 'exclusive full-screen' is the mode where it does, and then no other window can show above the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.'**
+  String get partyWindowPinSwitchDescription;
+
+  /// Heading of a section on the Gaming settings page about the short sounds that confirm the user's own actions in a voice call (muting, deafening, push-to-talk).
+  ///
+  /// In en, this message translates to:
+  /// **'Your own sounds'**
+  String get partySelfCueVolumeTitle;
+
+  /// Label of a volume slider (0 to 100%) for the short sounds played when the user mutes or unmutes their microphone, deafens, or presses push-to-talk.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute and push-to-talk sound volume'**
+  String get partySelfCueVolumeLabel;
+
+  /// Help text under the 'Mute and push-to-talk sound volume' slider. 'Other sounds' are message, join and leave sounds, which keep their own volume settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.'**
+  String get partySelfCueVolumeDescription;
+
+  /// Value shown next to and under the own-sounds volume slider. percent is a whole number from 0 to 100.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String partySelfCueVolumeValue(int percent);
+
   /// Short notice shown (and read by screen readers) during a voice call when the microphone the user chose is unplugged and the app switches to another one. The placeholder is the name of the microphone now in use, or a phrase such as 'the default microphone'.
   ///
   /// In en, this message translates to:

@@ -19453,6 +19453,43 @@ class FluxerLocalizationsCa extends FluxerLocalizations {
       'Your system\'s high contrast setting is on, so Standard works like High.';
 
   @override
+  String partyWindowPinTooltipPin(String productName) {
+    return 'Keep $productName on top';
+  }
+
+  @override
+  String partyWindowPinTooltipUnpin(String productName) {
+    return 'Stop keeping $productName on top';
+  }
+
+  @override
+  String get partyWindowPinSectionTitle => 'Window';
+
+  @override
+  String partyWindowPinSwitchLabel(String productName) {
+    return 'Keep $productName on top of other windows';
+  }
+
+  @override
+  String get partyWindowPinSwitchDescription =>
+      'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.';
+
+  @override
+  String get partySelfCueVolumeTitle => 'Your own sounds';
+
+  @override
+  String get partySelfCueVolumeLabel => 'Mute and push-to-talk sound volume';
+
+  @override
+  String get partySelfCueVolumeDescription =>
+      'Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.';
+
+  @override
+  String partySelfCueVolumeValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
   String partyAudioDeviceInputLost(String deviceName) {
     return 'Microphone disconnected. Using $deviceName.';
   }

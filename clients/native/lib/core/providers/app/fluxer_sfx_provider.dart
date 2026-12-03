@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audioplayers/audioplayers.dart' show AudioPlayer;
 import 'package:drift/drift.dart' show CancellationException;
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/audio/fluxer_sfx.dart';
@@ -25,6 +26,7 @@ import 'package:fluxer_app/features/settings/utils/sound/sound_type_utils.dart';
 import 'package:fluxer_app/features/settings/utils/sound/sound_volume_utils.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/callkit_policy.dart';
+import 'package:fluxer_app/party/cues/sfx_bindings.dart';
 import 'package:fluxer_app/party/triage/triage_binding.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -80,6 +82,7 @@ FluxerSfxClip _clipForKind(MessageNotificationSfxClipKind kind) {
   return switch (kind) {
     MessageNotificationSfxClipKind.message => FluxerSfxClip.message,
     MessageNotificationSfxClipKind.directMessage => FluxerSfxClip.directMessage,
+    MessageNotificationSfxClipKind.mention => FluxerSfxClip.mention,
     MessageNotificationSfxClipKind.sameChannelMessage =>
       FluxerSfxClip.sameChannelMessage,
   };
@@ -155,7 +158,15 @@ Future<void> _playBestEffortMessageSfxAfterCancellation({
 
 @Riverpod(keepAlive: true)
 FluxerSFX fluxerSfx(Ref ref) {
-  final FluxerSFX sfx = FluxerSFX();
+  // Party: sound lanes. Streamer mode, deafen and the burst policy decide at
+  // play time; the player's own cues follow their own volume. The feedback
+  // player is created now so the first mute or push-to-talk cue of a session
+  // does not wait for a native player.
+  final FluxerSFX sfx = FluxerSFX(
+    feedbackPlayer: AudioPlayer(),
+    suppress: partySfxSuppressorFor(ref),
+    feedbackVolumeScale: partySelfCueScaleFor(ref),
+  );
   ref.onDispose(() {
     unawaited(sfx.dispose());
   });
