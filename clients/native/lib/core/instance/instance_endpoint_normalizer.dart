@@ -149,6 +149,13 @@ class InstanceEndpointNormalizer {
 }
 
 bool passkeysSupportedFor(String apiBaseUrl) {
+  // A WebAuthn relying party ID must be a domain name, so a server reached by
+  // an IP address (such as Party's pilot instance) can never verify a
+  // passkey. Offering one there always fails and hides browser sign-in.
+  final String host = Uri.tryParse(apiBaseUrl.trim())?.host ?? '';
+  if (InternetAddress.tryParse(host) != null) {
+    return false;
+  }
   return defaultTargetPlatform != TargetPlatform.iOS ||
       const InstanceEndpointNormalizer().isOfficialInstanceInput(apiBaseUrl);
 }
