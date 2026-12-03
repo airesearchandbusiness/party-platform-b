@@ -1,0 +1,61 @@
+name: Android real APK login smoke
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Build run to test; empty tests original alpha release
+        default: ''
+        type: string
+      expect_connection_failure:
+        description: Require reproduction of original gateway failure
+        default: true
+        type: boolean
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: amirX01/party-platform
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Download APK
+        env:
+          BUILD_RUN: ${{ inputs.build_run }}
+        run: |
+          if [ -n "$BUILD_RUN" ]; then
+            gh run download "$BUILD_RUN" --name party-android --dir incoming
+          else
+            gh release download v0.1.0-alpha.1 --pattern Party-Android.apk --dir incoming
+          fi
+          pip install uiautomator2==3.8.0
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Exercise actual APK on Android 14
+        uses: reactivecircus/android-emulator-runner@ed009f5318f15b1cf93a191b856c4f1748a2d4c1
+        env:
+          PARTY_QA_USERNAME: ${{ secrets.PARTY_QA_USERNAME }}
+          PARTY_QA_PASSWORD: ${{ secrets.PARTY_QA_PASSWORD }}
+          EXPECT_CONNECTION_FAILURE: ${{ inputs.expect_connection_failure }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          disable-animations: true
+          script: |
+            adb install incoming/Party-Android.apk
+            python3 scripts/android_login_smoke.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: android-login-smoke
+          path: android-smoke/
+          if-no-files-found: warn
+          retention-days: 7
