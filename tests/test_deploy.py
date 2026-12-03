@@ -6,11 +6,18 @@ rather than how they are spelled, so formatting changes and a move to a domain n
 import ipaddress
 import re
 import shlex
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
 
-import yaml
+try:
+    import yaml
+except ImportError as missing:
+    # Fail rather than skip: a skipped module would let CI pass without any deployment check.
+    raise ImportError('tests/test_deploy.py reads compose.yaml with PyYAML; install it with '
+                      '"sudo apt-get install python3-yaml" or "python3 -m pip install pyyaml"') from missing
 
 ROOT = Path(__file__).resolve().parents[1]
 DEPLOY = ROOT / 'deploy'
@@ -76,20 +83,42 @@ def go_duration_seconds(value):
     return sum(float(n) * units[u] for n, u in parts)
 
 
+def port_range(value):
+    """Expand a compose port or port range such as 7881 or "7881-7882"."""
+    first, _, last = str(value).partition('-')
+    return range(int(first), int(last or first) + 1)
+
+
 def published_ports(service):
-    """Normalise compose port entries, short or long syntax, to (host_ip, host_port, container_port, protocol)."""
+    """Normalise compose port entries, short or long syntax, to (host_ip, host_port, container_port, protocol).
+
+    A mapping without a host address is published on every address, so it reads as 0.0.0.0,
+    and a range becomes one entry per port.
+    """
     result = []
     for entry in service.get('ports', []):
         if isinstance(entry, dict):
-            result.append((entry.get('host_ip', ''), int(entry['published']), int(entry['target']),
-                           entry.get('protocol', 'tcp')))
-            continue
-        spec, _, protocol = str(entry).partition('/')
-        fields = spec.rsplit(':', 2)
-        host_ip = fields[0] if len(fields) == 3 else ''
-        host_port = fields[-2] if len(fields) >= 2 else fields[-1]
-        result.append((host_ip.strip('[]'), int(host_port), int(fields[-1]), protocol or 'tcp'))
+            host_ip = entry.get('host_ip', '')
+            published, target, protocol = entry.get('published', entry['target']), entry['target'], entry.get('protocol')
+        else:
+            spec, _, protocol = str(entry).partition('/')
+            fields = spec.rsplit(':', 2)
+            host_ip = fields[0] if len(fields) == 3 else ''
+            published, target = (fields[-2] if len(fields) >= 2 else fields[-1]), fields[-1]
+        hosts, targets = port_range(published), port_range(target)
+        if len(hosts) != len(targets):
+            raise AssertionError(f'compose port {entry!r} maps ranges of different lengths')
+        for host_port, container_port in zip(hosts, targets):
+            result.append((host_ip.strip('[]') or '0.0.0.0', host_port, container_port, protocol or 'tcp'))
     return result
+
+
+def service_environment(service):
+    """A compose service's environment, written as a mapping or as a list of NAME=value."""
+    environment = service.get('environment') or {}
+    if isinstance(environment, list):
+        environment = dict(item.split('=', 1) if '=' in item else (item, None) for item in environment)
+    return {name: '' if value is None else str(value) for name, value in environment.items()}
 
 
 def shell_commands(markdown):
@@ -113,7 +142,7 @@ class DeploymentConsistencyTest(unittest.TestCase):
         self.service = self.compose['services']['party']
 
     def edge_mapping(self):
-        bind = str(self.service.get('environment', {}).get('FLUXER_EDGE_BIND', ''))
+        bind = service_environment(self.service).get('FLUXER_EDGE_BIND', '')
         edge_port = int(bind.rsplit(':', 1)[1]) if bind else EDGE_PROXY_PORT
         mappings = [p for p in published_ports(self.service) if p[2] == edge_port and p[3] == 'tcp']
         self.assertEqual(len(mappings), 1, 'compose.yaml has to publish the edge port exactly once')
@@ -164,11 +193,12 @@ class DeploymentConsistencyTest(unittest.TestCase):
         self.assertNotIn('network_mode', self.service)
         self.assertEqual(self.service.get('env_file'), 'fluxer.env')
         self.assertNotIn('FLUXER_LOOPBACK_ADDRESS', self.env)
-        bind = str(self.service.get('environment', {}).get('FLUXER_EDGE_BIND', f'0.0.0.0:{EDGE_PROXY_PORT}'))
+        bind = service_environment(self.service).get('FLUXER_EDGE_BIND', f'0.0.0.0:{EDGE_PROXY_PORT}')
         # Docker's published port reaches the container's network address, not its loopback.
         self.assertTrue(ipaddress.ip_address(bind.rsplit(':', 1)[0]).is_unspecified, bind)
         edge_mapping = self.edge_mapping()
-        self.assertTrue(ipaddress.ip_address(edge_mapping[0]).is_loopback, 'publish the edge on loopback only')
+        self.assertTrue(ipaddress.ip_address(edge_mapping[0]).is_loopback,
+                        f'publish the edge on loopback only, not on {edge_mapping[0]}')
         others = {(p[1], p[3]) for p in published_ports(self.service) if p != edge_mapping}
         self.assertEqual(others, VOICE_PORTS, 'only the edge and the voice ports may be published')
 
@@ -224,6 +254,39 @@ class DeploymentConsistencyTest(unittest.TestCase):
         self.assertRegex(version, r'^\d{4}\.\d{4}\.\d{6}$')
         self.assertEqual(self.service['image'].split(':', 1)[0], 'ghcr.io/fluxerapp/fluxer')
         self.assertIn(f'ghcr.io/fluxerapp/fluxer:{version}', OPERATIONS.read_text())
+
+
+class ComposeParsingTest(unittest.TestCase):
+    """The compose helpers above read every spelling compose accepts, so a change of style cannot crash the checks."""
+
+    def test_ports_without_a_host_address_are_published_everywhere(self):
+        self.assertEqual(published_ports({'ports': ['19080:8080', {'target': 8080, 'published': 19080}]}),
+                         [('0.0.0.0', 19080, 8080, 'tcp')] * 2)
+
+    def test_port_ranges_become_one_entry_per_port(self):
+        self.assertEqual(published_ports({'ports': ['7881-7882:7881-7882/udp', '[::1]:19080:8080']}),
+                         [('0.0.0.0', 7881, 7881, 'udp'), ('0.0.0.0', 7882, 7882, 'udp'),
+                          ('::1', 19080, 8080, 'tcp')])
+
+    def test_environment_may_be_a_list(self):
+        self.assertEqual(service_environment({'environment': ['FLUXER_EDGE_BIND=0.0.0.0:8080', 'EMPTY']}),
+                         {'FLUXER_EDGE_BIND': '0.0.0.0:8080', 'EMPTY': ''})
+        self.assertEqual(service_environment({'environment': {'A': 1}}), {'A': '1'})
+        self.assertEqual(service_environment({}), {})
+
+    def test_edge_published_on_every_address_fails_with_a_message(self):
+        check = DeploymentConsistencyTest('test_compose_keeps_internal_services_off_the_host')
+        check.setUp()
+        check.service = dict(check.service, ports=['19080:8080', '7881:7881', '7882:7882/udp'])
+        with self.assertRaisesRegex(AssertionError, 'publish the edge on loopback only, not on 0.0.0.0'):
+            check.test_compose_keeps_internal_services_off_the_host()
+
+    def test_missing_pyyaml_names_the_package_to_install(self):
+        blocker = 'import sys; sys.modules["yaml"] = None; sys.path.insert(0, sys.argv[1]); import test_deploy'
+        result = subprocess.run([sys.executable, '-c', blocker, str(Path(__file__).parent)],
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('python3-yaml', result.stderr)
 
 
 class OperationsRunbookTest(unittest.TestCase):
