@@ -16,7 +16,7 @@ on:
         required: true
         type: string
       notes_file:
-        description: Release notes path in repository
+        description: Release notes path in repository; must be docs/RELEASE-<tag>.md
         default: docs/RELEASE-v0.1.1-alpha.1.md
         required: true
         type: string
@@ -37,6 +37,11 @@ jobs:
       BUILD_SHA: ${{ inputs.build_sha }}
       RELEASE_TAG: ${{ inputs.tag }}
       NOTES_FILE: ${{ inputs.notes_file }}
+      # v0.1.0-alpha.1 shipped versionCode 3; no release may go back to it, even if the
+      # earlier releases' package files are lost.
+      LAST_ALPHA_VERSION_CODE: '3'
+      # The public debug key committed as clients/native/android/app/debug.keystore.
+      DEBUG_SIGNER_SHA256: cd19822832a8dee097d860d92128c9c7c473a3727e63719ba7bb3b9806941f6f
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -48,23 +53,52 @@ jobs:
           [[ $BUILD_RUN =~ ^[0-9]+$ ]] || fail "build_run must be a numeric run ID"
           [[ $BUILD_SHA =~ ^[0-9a-f]{40}$ ]] || fail "build_sha must be a full 40-character commit SHA"
           [[ $RELEASE_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || fail "tag must look like v0.1.1-alpha.1"
-          [[ -s $NOTES_FILE ]] || fail "Release notes $NOTES_FILE are missing on $GITHUB_REF_NAME; write and merge them first"
+          [[ $NOTES_FILE == "docs/RELEASE-$RELEASE_TAG.md" ]] || fail "notes_file must be docs/RELEASE-$RELEASE_TAG.md for tag $RELEASE_TAG, not $NOTES_FILE"
+          [[ -f $NOTES_FILE && -s $NOTES_FILE ]] || fail "Release notes $NOTES_FILE are missing on $GITHUB_REF_NAME; write and merge them first"
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             fail "Release $RELEASE_TAG already exists"
           fi
+          # GitHub ignores --target for a tag that already exists, so such a tag must be at build_sha.
+          if object=$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq '.object.type + " " + .object.sha' 2>tag-error.txt); then
+            while [[ $object == "tag "* ]]; do
+              object=$(gh api "repos/$GH_REPO/git/tags/${object#tag }" --jq '.object.type + " " + .object.sha')
+            done
+            [[ $object == "commit $BUILD_SHA" ]] || fail "Tag $RELEASE_TAG already exists at ${object#* }, not at $BUILD_SHA; delete the tag or choose another one"
+          elif ! grep -q '(HTTP 404)' tag-error.txt; then
+            cat tag-error.txt >&2
+            fail "Could not check whether tag $RELEASE_TAG exists"
+          fi
       - name: Verify reviewed build and download its artifacts
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
-          gh run view "$BUILD_RUN" --json conclusion,headSha,workflowName > build.json
+          gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN" > build.json
           python3 - <<'PY'
           import json, os, sys
           build = json.load(open('build.json'))
-          expected = {'conclusion': 'success', 'headSha': os.environ['BUILD_SHA'], 'workflowName': 'Build Party apps'}
-          wrong = {key: build.get(key) for key, value in expected.items() if build.get(key) != value}
+          # Only a hand-started run of this repository's build-apps.yml on the default branch
+          # ran reviewed workflow code; a pull-request or branch run can change what it builds.
+          expected = {
+              'conclusion': 'success',
+              'head_sha': os.environ['BUILD_SHA'],
+              'path': '.github/workflows/build-apps.yml',
+              'event': 'workflow_dispatch',
+              'head_branch': os.environ['DEFAULT_BRANCH'],
+              'head_repository': os.environ['GH_REPO'],
+          }
+          actual = dict(build, head_repository=(build.get('head_repository') or {}).get('full_name'))
+          wrong = {key: actual.get(key) for key in expected if actual.get(key) != expected[key]}
           if wrong:
               sys.exit(f"Run {os.environ['BUILD_RUN']} is not the reviewed build: {wrong}")
           PY
-          gh run download "$BUILD_RUN" --dir incoming
+          # The commit must still be on the default branch, not only have been its head once.
+          status=$(gh api "repos/$GH_REPO/compare/$BUILD_SHA...$DEFAULT_BRANCH" --jq .status)
+          if [[ $status != ahead && $status != identical ]]; then
+            echo "::error::$BUILD_SHA is not on $DEFAULT_BRANCH (compare status: $status)"
+            exit 1
+          fi
+          gh run download "$BUILD_RUN" --name party-android --name party-windows --dir incoming
       - name: Verify packages and prepare public filenames
         run: |
           set -euo pipefail
@@ -75,8 +109,89 @@ jobs:
           "$AAPT" dump badging release/Party-Android.apk > release/android-package.txt
           grep -q "name='io.github.amirx01.party'" release/android-package.txt
           grep -E "package:|sdkVersion:|targetSdkVersion:|native-code:" release/android-package.txt
+      - name: Compare Android version and signer with earlier releases
+        run: |
+          set -euo pipefail
+          mkdir earlier
+          gh release list --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName' > earlier-tags.txt
+          while IFS= read -r tag; do
+            [[ -n $tag ]] || continue
+            mkdir "earlier/$tag"
+            gh release view "$tag" --json assets --jq '.assets[].name' > "earlier/$tag.assets"
+            for name in android-package.txt android-signature.txt; do
+              if grep -qxF "$name" "earlier/$tag.assets"; then
+                gh release download "$tag" --pattern "$name" --dir "earlier/$tag"
+              fi
+            done
+          done < earlier-tags.txt
+          python3 - <<'PY'
+          import os, re, sys
+          from pathlib import Path
+          PACKAGE = re.compile(r"^package: name='[^']*' versionCode='(\d+)' versionName='([^']*)'", re.MULTILINE)
+          SIGNER = re.compile(r'^Signer #\d+ certificate SHA-256 digest: ([0-9a-f]{64})$', re.MULTILINE)
+
+          def package(path):
+              found = PACKAGE.search(path.read_text())
+              if not found:
+                  sys.exit(f'::error::{path} names no versionCode and versionName')
+              return int(found[1]), found[2]
+
+          def numbers(name):
+              return tuple(map(int, name.split('.'))) if re.fullmatch(r'\d+\.\d+\.\d+', name) else None
+
+          tag = os.environ['RELEASE_TAG']
+          code, name = package(Path('release/android-package.txt'))
+          signers = set(SIGNER.findall(Path('release/android-signature.txt').read_text()))
+          print(f'{tag}: versionCode {code}, versionName {name}, signer {sorted(signers)}')
+          errors = []
+          tag_version = re.match(r'v(\d+\.\d+\.\d+)', tag)[1]
+          if name != tag_version:
+              errors.append(f'versionName {name} does not match {tag}; build with version {tag_version}')
+          floor = int(os.environ['LAST_ALPHA_VERSION_CODE'])
+          if code <= floor:
+              errors.append(f'versionCode {code} is not above {floor}, the code of v0.1.0-alpha.1')
+          if len(signers) != 1:
+              errors.append(f'the APK must have exactly one signer, found {sorted(signers)}')
+          if os.environ['DEBUG_SIGNER_SHA256'] in signers:
+              errors.append('the APK is signed with the public debug key')
+          earlier = sorted(path for path in Path('earlier').iterdir() if path.is_dir())
+          known_signer = False
+          for folder in earlier:
+              if (folder / 'android-package.txt').is_file():
+                  old_code, old_name = package(folder / 'android-package.txt')
+                  # Android refuses to update an installed app to a lower or equal code.
+                  if code <= old_code:
+                      errors.append(f'versionCode {code} is not above {old_code} of {folder.name}')
+                  if numbers(name) and numbers(old_name) and numbers(name) < numbers(old_name):
+                      errors.append(f'versionName {name} is below {old_name} of {folder.name}')
+              if (folder / 'android-signature.txt').is_file():
+                  # Installed copies only accept an update signed with the key they came with.
+                  old = set(SIGNER.findall((folder / 'android-signature.txt').read_text()))
+                  known_signer = True
+                  if old != signers:
+                      errors.append(f'signer {sorted(signers)} differs from {sorted(old)} of {folder.name}')
+          if earlier and not known_signer:
+              errors.append('no earlier release records its Android signer, so the key cannot be compared')
+          if not earlier:
+              print('First release: later releases must keep this signer.')
+          if errors:
+              sys.exit('\n'.join(f'::error::{error}' for error in errors))
+          PY
       - name: Publish prerelease
         run: |
-          gh release create "$RELEASE_TAG" release/* --target "$BUILD_SHA" \
+          set -euo pipefail
+          # Create the tag at the reviewed commit first: the release must not attach to any other.
+          if ! gh api -X POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$BUILD_SHA" >/dev/null 2>tag-error.txt; then
+            grep -q 'Reference already exists' tag-error.txt || { cat tag-error.txt >&2; exit 1; }
+          fi
+          object=$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq '.object.type + " " + .object.sha')
+          while [[ $object == "tag "* ]]; do
+            object=$(gh api "repos/$GH_REPO/git/tags/${object#tag }" --jq '.object.type + " " + .object.sha')
+          done
+          if [[ $object != "commit $BUILD_SHA" ]]; then
+            echo "::error::Tag $RELEASE_TAG is at ${object#* }, not at $BUILD_SHA"
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" release/* --verify-tag \
             --title "Party $RELEASE_TAG — Windows and Android" \
             --notes-file "$NOTES_FILE" --prerelease
