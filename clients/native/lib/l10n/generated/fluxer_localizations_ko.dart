@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -316,8 +317,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          '로그인하면 <terms>이용약관</terms> 및 <privacy>개인정보처리방침</privacy>에 동의하는 것으로 간주됩니다.',
+      'both': '로그인하면 <terms>이용약관</terms> 및 <privacy>개인정보처리방침</privacy>에 동의하는 것으로 간주됩니다.',
       'terms': '로그인하면 <terms>이용약관</terms>에 동의하는 것으로 간주됩니다.',
       'other': '로그인하면 <privacy>개인정보처리방침</privacy>에 동의하는 것으로 간주됩니다.',
     });
@@ -9823,8 +9823,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          '구매하면 <terms>이용약관</terms> 및 <privacy>개인정보처리방침</privacy>에 동의하는 것으로 간주됩니다.',
+      'both': '구매하면 <terms>이용약관</terms> 및 <privacy>개인정보처리방침</privacy>에 동의하는 것으로 간주됩니다.',
       'terms': '구매하면 <terms>이용약관</terms>에 동의하는 것으로 간주됩니다.',
       'other': '구매하면 <privacy>개인정보처리방침</privacy>에 동의하는 것으로 간주됩니다.',
     });
@@ -18624,6 +18623,58 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get partySoundVoiceConnection => 'Voice connection lost and back';
+
+  @override
+  String get partyGameModeTitle => 'Game mode';
+
+  @override
+  String get partyGameModeSwitchDescription =>
+      'Only calls, DMs, mentions and your voice channel\'s chat alert you. Other messages wait in your unread badges. Friends don\'t see this.';
+
+  @override
+  String get partyGameModeLetThroughLabel => 'What still reaches you';
+
+  @override
+  String get partyGameModeLetThroughCallsDmsMentions =>
+      'Calls, DMs and mentions';
+
+  @override
+  String get partyGameModeLetThroughCallsOnly => 'Calls only';
+
+  @override
+  String get partyGameModeAutoInVoiceLabel => 'Turn on while I\'m in voice';
+
+  @override
+  String get partyGameModeStreamerBreakthroughLabel =>
+      'Streamer mode: still alert me for DMs and mentions';
+
+  @override
+  String get partyGameModeStreamerBreakthroughDescription =>
+      'Shows a notification without the sender or message. No sound if streamer mode mutes sounds.';
+
+  @override
+  String get partyGameModeIndicatorTooltip =>
+      'Game mode is on: only calls, DMs and mentions alert you. Click to turn off.';
+
+  @override
+  String get partyGameModeIndicatorTooltipCallsOnly =>
+      'Game mode is on: only calls alert you. Click to turn off.';
+
+  @override
+  String get partyGameModeKeybindLabel => 'Toggle Game mode';
+
+  @override
+  String get partyStreamerDmAlert => 'New direct message';
+
+  @override
+  String get partyStreamerMentionAlert => 'You were mentioned';
+
+  @override
+  String get partyTtsDirectAndMentionsName => 'DMs and mentions only';
+
+  @override
+  String get partyTtsDirectAndMentionsDescription =>
+      'Narrates direct messages and messages that mention you by name, in any channel.';
 
   @override
   String get partyReadabilityTitle => 'Readability';

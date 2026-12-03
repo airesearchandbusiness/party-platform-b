@@ -31774,6 +31774,96 @@ abstract class FluxerLocalizations {
   /// **'Voice connection lost and back'**
   String get partySoundVoiceConnection;
 
+  /// Name of Party's quiet mode for playing games, used as the settings section title and the main switch label. While it is on, only calls, direct messages, mentions of the user and chat in the user's voice channel alert them. Keep it short; it is also the name players say aloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode'**
+  String get partyGameModeTitle;
+
+  /// Helper text under the 'Game mode' switch. 'DMs' means direct messages. 'Unread badges' are the counters on servers and channels. 'Friends don't see this' means Game mode does not change the status other people see.
+  ///
+  /// In en, this message translates to:
+  /// **'Only calls, DMs, mentions and your voice channel\'s chat alert you. Other messages wait in your unread badges. Friends don\'t see this.'**
+  String get partyGameModeSwitchDescription;
+
+  /// Title of a choice in the Game mode settings: which kinds of alerts still get through while Game mode is on.
+  ///
+  /// In en, this message translates to:
+  /// **'What still reaches you'**
+  String get partyGameModeLetThroughLabel;
+
+  /// Option for 'What still reaches you' in Game mode: incoming calls, direct messages and messages that mention the user by name still alert. This is the default.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls, DMs and mentions'**
+  String get partyGameModeLetThroughCallsDmsMentions;
+
+  /// Option for 'What still reaches you' in Game mode: only incoming calls still alert; direct messages and mentions wait in the unread badges too.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls only'**
+  String get partyGameModeLetThroughCallsOnly;
+
+  /// Switch in the Game mode settings: Game mode turns on by itself while the user is connected to a voice channel, and off again when they leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on while I\'m in voice'**
+  String get partyGameModeAutoInVoiceLabel;
+
+  /// Switch in the Game mode settings. Streamer mode normally hides all notifications; with this on, direct messages and mentions of the user still show a notification that hides who sent it and what it says.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamer mode: still alert me for DMs and mentions'**
+  String get partyGameModeStreamerBreakthroughLabel;
+
+  /// Helper text under the switch 'Streamer mode: still alert me for DMs and mentions'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a notification without the sender or message. No sound if streamer mode mutes sounds.'**
+  String get partyGameModeStreamerBreakthroughDescription;
+
+  /// Tooltip and screen reader label of the small controller icon shown beside the mute and deafen buttons while Game mode is on. Clicking the icon turns Game mode off.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode is on: only calls, DMs and mentions alert you. Click to turn off.'**
+  String get partyGameModeIndicatorTooltip;
+
+  /// Same as the Game mode indicator tooltip, for when the user chose that only calls get through.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode is on: only calls alert you. Click to turn off.'**
+  String get partyGameModeIndicatorTooltipCallsOnly;
+
+  /// Name of a keyboard shortcut action in the keybind settings that turns Game mode on or off. Unassigned by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle Game mode'**
+  String get partyGameModeKeybindLabel;
+
+  /// Body of the notification shown in streamer mode for a direct message. It deliberately hides the sender and the message, because the screen may be broadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'New direct message'**
+  String get partyStreamerDmAlert;
+
+  /// Body of the notification shown in streamer mode when someone mentions the user by name in a server. It deliberately hides who and where, because the screen may be broadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'You were mentioned'**
+  String get partyStreamerMentionAlert;
+
+  /// Option in the text-to-speech settings, next to 'Every channel', 'Active channel only' and 'Never automatically': read aloud direct messages and messages that mention the user by name, in any channel.
+  ///
+  /// In en, this message translates to:
+  /// **'DMs and mentions only'**
+  String get partyTtsDirectAndMentionsName;
+
+  /// Helper text for the text-to-speech option 'DMs and mentions only'. 'Narrates' means reads aloud with text-to-speech.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrates direct messages and messages that mention you by name, in any channel.'**
+  String get partyTtsDirectAndMentionsDescription;
+
   /// Heading of a section on the Gaming settings page that adjusts colors so text stays readable during long sessions in a dark room.
   ///
   /// In en, this message translates to:

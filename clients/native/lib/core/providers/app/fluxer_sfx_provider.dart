@@ -25,6 +25,7 @@ import 'package:fluxer_app/features/settings/utils/sound/sound_type_utils.dart';
 import 'package:fluxer_app/features/settings/utils/sound/sound_volume_utils.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/callkit_policy.dart';
+import 'package:fluxer_app/party/triage/triage_binding.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'fluxer_sfx_provider.g.dart';
@@ -120,14 +121,26 @@ Future<void> _playBestEffortMessageSfxAfterCancellation({
           message: evt.event.message,
           snapshot: evt.snapshot,
           currentUserId: uid,
-          blockedUserIds: const <String>{},
-          selfIsDnd: false,
+          // Party: the real blocked set and DND, so a blocked author or DND
+          // stays silent on this path too.
+          blockedUserIds: ref.read(blockedUserIdsProvider),
+          selfIsDnd: isPresenceDoNotDisturb(
+            ref.read(userSettingsStatusProvider)?.status,
+          ),
           deduper: deduper,
           foreground: true,
           viewingChannel: false,
           hasObscuringOverlay: false,
         );
     if (request == null) {
+      return;
+    }
+    if (!partyTriageAllows(
+      ref,
+      evt: evt,
+      uid: uid,
+      output: TriageOutput.sound,
+    )) {
       return;
     }
     _scheduleMessageNotificationSfx(
@@ -209,6 +222,14 @@ void fluxerMessageSfxBinding(Ref ref) {
                 hasObscuringOverlay: ref.read(hasObscuringOverlayProvider),
               );
           if (request == null) {
+            return;
+          }
+          if (!partyTriageAllows(
+            ref,
+            evt: evt,
+            uid: uid,
+            output: TriageOutput.sound,
+          )) {
             return;
           }
           _scheduleMessageNotificationSfx(

@@ -670,6 +670,11 @@ List<DefaultKeybind> buildAccountKeybindDefaults({
         ),
         section: KeybindSection.accounts,
       ),
+    const DefaultKeybind(
+      action: KeybindAction.partyToggleGameMode,
+      combo: KeybindCombo(key: ''),
+      section: KeybindSection.misc,
+    ),
   ];
 }
 

@@ -207,6 +207,8 @@ String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
       return l10n.keybindActionSwitchAccountSlot(
         kAccountSwitcherSlotActions.indexOf(action) + 1,
       );
+    case KeybindAction.partyToggleGameMode:
+      return l10n.partyGameModeKeybindLabel;
   }
 }
 

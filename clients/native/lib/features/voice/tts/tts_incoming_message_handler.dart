@@ -46,6 +46,7 @@ class TtsIncomingMessageContext {
     required this.locale,
     required this.l10n,
     required this.deduper,
+    this.isDm = false,
   });
 
   final Message message;
@@ -58,6 +59,10 @@ class TtsIncomingMessageContext {
   final String? locale;
   final FluxerLocalizations l10n;
   final TtsRecentMessageDeduper deduper;
+
+  /// Party: whether the message is in a DM, for the "DMs and mentions only"
+  /// mode.
+  final bool isDm;
 }
 
 bool passesIncomingTtsCheapGate(TtsIncomingMessageContext context) {
@@ -70,6 +75,9 @@ bool passesIncomingTtsCheapGate(TtsIncomingMessageContext context) {
     isSystemMessage: message.isSystemMessage,
     messageChannelId: message.channelId,
     activeChannelId: context.activeChannelId,
+    isUrgent:
+        context.isDm ||
+        message.mentionedUserIds.contains(context.currentUserId),
   )) {
     return false;
   }

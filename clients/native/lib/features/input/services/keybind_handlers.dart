@@ -59,6 +59,7 @@ import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_action
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/triage/game_mode_controller.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 
 void registerKeybindHandlers({
@@ -693,6 +694,10 @@ void registerKeybindHandlers({
     ..register(
       KeybindAction.navMentionNext,
       () => jumpUnread(previous: false, mentionsOnly: true),
+    )
+    ..register(
+      KeybindAction.partyToggleGameMode,
+      ref.read(gameModeControllerProvider).toggleFromKeybind,
     );
   registerAppKeybindHandlers(ref: ref, context: context, registry: registry);
 }

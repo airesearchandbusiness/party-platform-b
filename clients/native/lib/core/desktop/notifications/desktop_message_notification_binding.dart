@@ -25,6 +25,8 @@ import 'package:fluxer_app/features/profile/providers/user_settings_status_provi
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
+import 'package:fluxer_app/party/triage/triage_binding.dart';
+import 'package:fluxer_app/party/triage/triage_policy.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -143,6 +145,11 @@ void desktopMessageNotificationBinding(Ref ref) {
       return;
     }
     final MessageResponseSchema raw = event.event.message;
+    final TriageDecision triage = partyTriageDecide(
+      ref,
+      evt: event,
+      uid: currentUserId,
+    );
     if (!shouldShowDesktopMessageNotification(
       message: raw,
       snapshot: event.snapshot,
@@ -151,9 +158,15 @@ void desktopMessageNotificationBinding(Ref ref) {
       selfIsDnd: isPresenceDoNotDisturb(
         ref.read(userSettingsStatusProvider)?.status,
       ),
-      popupsEnabled:
-          ref.read(notificationPreferencesProvider).notificationsEnabled &&
-          !ref.read(streamerModeProvider).shouldDisableNotifications,
+      popupsEnabled: partyDesktopPopupsEnabled(
+        notificationsEnabled: ref
+            .read(notificationPreferencesProvider)
+            .notificationsEnabled,
+        streamerDisablesNotifications: ref
+            .read(streamerModeProvider)
+            .shouldDisableNotifications,
+        triage: triage,
+      ),
       windowFocused: isDesktopMainWindowFocused(),
       activeChannelId: ref.read(activeChannelIdProvider),
     )) {
@@ -163,7 +176,7 @@ void desktopMessageNotificationBinding(Ref ref) {
       return;
     }
     final Message message = Message.fromSdk(raw, currentUserId: currentUserId);
-    final DesktopMessageNotificationContent? content =
+    DesktopMessageNotificationContent? content =
         await buildDesktopMessageNotification(
           database: ref.read(fluxerDatabaseProvider),
           message: message,
@@ -172,6 +185,13 @@ void desktopMessageNotificationBinding(Ref ref) {
         );
     if (content == null || !ref.mounted) {
       return;
+    }
+    if (triage.redactToast) {
+      content = partyRedactedToastContentFor(
+        ref,
+        content,
+        isDm: event.snapshot.isDm,
+      );
     }
     final String? iconPath = await _downloadAvatar(content.avatarUrl);
     if (!ref.mounted ||

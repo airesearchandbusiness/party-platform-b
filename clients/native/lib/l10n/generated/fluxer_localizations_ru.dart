@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -331,12 +332,9 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'Входя в аккаунт, вы принимаете <terms>Условия использования</terms> и <privacy>Политику конфиденциальности</privacy>.',
-      'terms':
-          'Входя в аккаунт, вы принимаете <terms>Условия использования</terms>.',
-      'other':
-          'Входя в аккаунт, вы принимаете <privacy>Политику конфиденциальности</privacy>.',
+      'both': 'Входя в аккаунт, вы принимаете <terms>Условия использования</terms> и <privacy>Политику конфиденциальности</privacy>.',
+      'terms': 'Входя в аккаунт, вы принимаете <terms>Условия использования</terms>.',
+      'other': 'Входя в аккаунт, вы принимаете <privacy>Политику конфиденциальности</privacy>.',
     });
     return '$_temp0';
   }
@@ -903,8 +901,7 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   @override
   String registerConsentLinks(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'Я принимаю <terms>Условия использования</terms> и <privacy>Политику конфиденциальности</privacy>',
+      'both': 'Я принимаю <terms>Условия использования</terms> и <privacy>Политику конфиденциальности</privacy>',
       'terms': 'Я принимаю <terms>Условия использования</terms>',
       'other': 'Я принимаю <privacy>Политику конфиденциальности</privacy>',
     });
@@ -4109,10 +4106,8 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Это приведет к выходу с выбранных устройств из твоего аккаунта. Тебе придется снова войти на этих устройствах.',
-      one:
-          'Это приведет к выходу с выбранного устройства из твоего аккаунта. Тебе придется снова войти на этом устройстве.',
+      other: 'Это приведет к выходу с выбранных устройств из твоего аккаунта. Тебе придется снова войти на этих устройствах.',
+      one: 'Это приведет к выходу с выбранного устройства из твоего аккаунта. Тебе придется снова войти на этом устройстве.',
     );
     return '$_temp0';
   }
@@ -6217,8 +6212,7 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
       locale: localeName,
       other:
           'Вы уже подключены к этому голосовому каналу с $count других устройств. Что вы хотите сделать?',
-      one:
-          'Вы уже подключены к этому голосовому каналу с 1 другого устройства. Что вы хотите сделать?',
+      one: 'Вы уже подключены к этому голосовому каналу с 1 другого устройства. Что вы хотите сделать?',
     );
     return '$_temp0';
   }
@@ -10320,12 +10314,9 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'Совершая покупку, вы принимаете <terms>Условия использования</terms> и <privacy>Политику конфиденциальности</privacy>.',
-      'terms':
-          'Совершая покупку, вы принимаете <terms>Условия использования</terms>.',
-      'other':
-          'Совершая покупку, вы принимаете <privacy>Политику конфиденциальности</privacy>.',
+      'both': 'Совершая покупку, вы принимаете <terms>Условия использования</terms> и <privacy>Политику конфиденциальности</privacy>.',
+      'terms': 'Совершая покупку, вы принимаете <terms>Условия использования</terms>.',
+      'other': 'Совершая покупку, вы принимаете <privacy>Политику конфиденциальности</privacy>.',
     });
     return '$_temp0';
   }
@@ -10333,12 +10324,10 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreementPast(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'Совершив покупку, вы приняли <terms>Условия использования</terms> и <privacy>Политику конфиденциальности</privacy>.',
+      'both': 'Совершив покупку, вы приняли <terms>Условия использования</terms> и <privacy>Политику конфиденциальности</privacy>.',
       'terms':
           'Совершив покупку, вы приняли <terms>Условия использования</terms>.',
-      'other':
-          'Совершив покупку, вы приняли <privacy>Политику конфиденциальности</privacy>.',
+      'other': 'Совершив покупку, вы приняли <privacy>Политику конфиденциальности</privacy>.',
     });
     return '$_temp0';
   }
@@ -10346,8 +10335,7 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   @override
   String instanceLegalLinksList(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          '<terms>Условия использования</terms> и <privacy>Политика конфиденциальности</privacy>',
+      'both': '<terms>Условия использования</terms> и <privacy>Политика конфиденциальности</privacy>',
       'terms': '<terms>Условия использования</terms>',
       'other': '<privacy>Политика конфиденциальности</privacy>',
     });
@@ -19569,6 +19557,58 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
 
   @override
   String get partySoundVoiceConnection => 'Voice connection lost and back';
+
+  @override
+  String get partyGameModeTitle => 'Game mode';
+
+  @override
+  String get partyGameModeSwitchDescription =>
+      'Only calls, DMs, mentions and your voice channel\'s chat alert you. Other messages wait in your unread badges. Friends don\'t see this.';
+
+  @override
+  String get partyGameModeLetThroughLabel => 'What still reaches you';
+
+  @override
+  String get partyGameModeLetThroughCallsDmsMentions =>
+      'Calls, DMs and mentions';
+
+  @override
+  String get partyGameModeLetThroughCallsOnly => 'Calls only';
+
+  @override
+  String get partyGameModeAutoInVoiceLabel => 'Turn on while I\'m in voice';
+
+  @override
+  String get partyGameModeStreamerBreakthroughLabel =>
+      'Streamer mode: still alert me for DMs and mentions';
+
+  @override
+  String get partyGameModeStreamerBreakthroughDescription =>
+      'Shows a notification without the sender or message. No sound if streamer mode mutes sounds.';
+
+  @override
+  String get partyGameModeIndicatorTooltip =>
+      'Game mode is on: only calls, DMs and mentions alert you. Click to turn off.';
+
+  @override
+  String get partyGameModeIndicatorTooltipCallsOnly =>
+      'Game mode is on: only calls alert you. Click to turn off.';
+
+  @override
+  String get partyGameModeKeybindLabel => 'Toggle Game mode';
+
+  @override
+  String get partyStreamerDmAlert => 'New direct message';
+
+  @override
+  String get partyStreamerMentionAlert => 'You were mentioned';
+
+  @override
+  String get partyTtsDirectAndMentionsName => 'DMs and mentions only';
+
+  @override
+  String get partyTtsDirectAndMentionsDescription =>
+      'Narrates direct messages and messages that mention you by name, in any channel.';
 
   @override
   String get partyReadabilityTitle => 'Readability';

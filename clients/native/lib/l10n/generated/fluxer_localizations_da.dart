@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -326,12 +327,10 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'Ved at logge ind accepterer du <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>.',
+      'both': 'Ved at logge ind accepterer du <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>.',
       'terms':
           'Ved at logge ind accepterer du <terms>Servicevilkårene</terms>.',
-      'other':
-          'Ved at logge ind accepterer du <privacy>Fortrolighedspolitikken</privacy>.',
+      'other': 'Ved at logge ind accepterer du <privacy>Fortrolighedspolitikken</privacy>.',
     });
     return '$_temp0';
   }
@@ -892,8 +891,7 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   @override
   String registerConsentLinks(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'Jeg accepterer <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>',
+      'both': 'Jeg accepterer <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>',
       'terms': 'Jeg accepterer <terms>Servicevilkårene</terms>',
       'other': 'Jeg accepterer <privacy>Fortrolighedspolitikken</privacy>',
     });
@@ -4068,10 +4066,8 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Dette vil logge de valgte enheder ud af din konto. Du skal logge ind igen på de enheder.',
-      one:
-          'Dette vil logge den valgte enhed ud af din konto. Du skal logge ind igen på den enhed.',
+      other: 'Dette vil logge de valgte enheder ud af din konto. Du skal logge ind igen på de enheder.',
+      one: 'Dette vil logge den valgte enhed ud af din konto. Du skal logge ind igen på den enhed.',
     );
     return '$_temp0';
   }
@@ -5205,8 +5201,7 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count communities er midlertidigt utilgængelige på grund af en fejl i flux-kondensatoren.',
-      one:
-          '1 community er midlertidigt utilgængelig på grund af en fejl i flux-kondensatoren.',
+      one: '1 community er midlertidigt utilgængelig på grund af en fejl i flux-kondensatoren.',
     );
     return '$_temp0';
   }
@@ -6155,8 +6150,7 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
       locale: localeName,
       other:
           'Du er allerede forbundet til denne stemmekanal fra $count andre enheder. Hvad vil du gøre?',
-      one:
-          'Du er allerede forbundet til denne stemmekanal fra 1 anden enhed. Hvad vil du gøre?',
+      one: 'Du er allerede forbundet til denne stemmekanal fra 1 anden enhed. Hvad vil du gøre?',
     );
     return '$_temp0';
   }
@@ -10231,11 +10225,9 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'Ved at købe accepterer du <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>.',
+      'both': 'Ved at købe accepterer du <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>.',
       'terms': 'Ved at købe accepterer du <terms>Servicevilkårene</terms>.',
-      'other':
-          'Ved at købe accepterer du <privacy>Fortrolighedspolitikken</privacy>.',
+      'other': 'Ved at købe accepterer du <privacy>Fortrolighedspolitikken</privacy>.',
     });
     return '$_temp0';
   }
@@ -10243,11 +10235,9 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreementPast(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'Ved at købe accepterede du <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>.',
+      'both': 'Ved at købe accepterede du <terms>Servicevilkårene</terms> og <privacy>Fortrolighedspolitikken</privacy>.',
       'terms': 'Ved at købe accepterede du <terms>Servicevilkårene</terms>.',
-      'other':
-          'Ved at købe accepterede du <privacy>Fortrolighedspolitikken</privacy>.',
+      'other': 'Ved at købe accepterede du <privacy>Fortrolighedspolitikken</privacy>.',
     });
     return '$_temp0';
   }
@@ -10255,8 +10245,7 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   @override
   String instanceLegalLinksList(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          '<terms>Servicevilkår</terms> og <privacy>Fortrolighedspolitik</privacy>',
+      'both': '<terms>Servicevilkår</terms> og <privacy>Fortrolighedspolitik</privacy>',
       'terms': '<terms>Servicevilkår</terms>',
       'other': '<privacy>Fortrolighedspolitik</privacy>',
     });
@@ -16282,8 +16271,7 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count kanaler følger denne kanal. Hvis du konverterer den til en tekstkanal, holder de kanaler op med at følge den.',
-      one:
-          '1 kanal følger denne kanal. Hvis du konverterer den til en tekstkanal, holder den kanal op med at følge den.',
+      one: '1 kanal følger denne kanal. Hvis du konverterer den til en tekstkanal, holder den kanal op med at følge den.',
     );
     return '$_temp0';
   }
@@ -19397,6 +19385,58 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
 
   @override
   String get partySoundVoiceConnection => 'Voice connection lost and back';
+
+  @override
+  String get partyGameModeTitle => 'Game mode';
+
+  @override
+  String get partyGameModeSwitchDescription =>
+      'Only calls, DMs, mentions and your voice channel\'s chat alert you. Other messages wait in your unread badges. Friends don\'t see this.';
+
+  @override
+  String get partyGameModeLetThroughLabel => 'What still reaches you';
+
+  @override
+  String get partyGameModeLetThroughCallsDmsMentions =>
+      'Calls, DMs and mentions';
+
+  @override
+  String get partyGameModeLetThroughCallsOnly => 'Calls only';
+
+  @override
+  String get partyGameModeAutoInVoiceLabel => 'Turn on while I\'m in voice';
+
+  @override
+  String get partyGameModeStreamerBreakthroughLabel =>
+      'Streamer mode: still alert me for DMs and mentions';
+
+  @override
+  String get partyGameModeStreamerBreakthroughDescription =>
+      'Shows a notification without the sender or message. No sound if streamer mode mutes sounds.';
+
+  @override
+  String get partyGameModeIndicatorTooltip =>
+      'Game mode is on: only calls, DMs and mentions alert you. Click to turn off.';
+
+  @override
+  String get partyGameModeIndicatorTooltipCallsOnly =>
+      'Game mode is on: only calls alert you. Click to turn off.';
+
+  @override
+  String get partyGameModeKeybindLabel => 'Toggle Game mode';
+
+  @override
+  String get partyStreamerDmAlert => 'New direct message';
+
+  @override
+  String get partyStreamerMentionAlert => 'You were mentioned';
+
+  @override
+  String get partyTtsDirectAndMentionsName => 'DMs and mentions only';
+
+  @override
+  String get partyTtsDirectAndMentionsDescription =>
+      'Narrates direct messages and messages that mention you by name, in any channel.';
 
   @override
   String get partyReadabilityTitle => 'Readability';

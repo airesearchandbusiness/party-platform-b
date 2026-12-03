@@ -8,12 +8,16 @@ bool shouldSpeakIncomingMessage({
   required bool isSystemMessage,
   required String messageChannelId,
   required String? activeChannelId,
+  bool isUrgent = false,
 }) {
   if (isSelf && !isSystemMessage) {
     return false;
   }
   if (mode == TtsNotificationMode.never) {
     return isExplicitTts && enableTtsCommand;
+  }
+  if (mode == TtsNotificationMode.directMessagesAndMentions) {
+    return isUrgent || (isExplicitTts && enableTtsCommand);
   }
   if (mode == TtsNotificationMode.forCurrentChannel) {
     if (activeChannelId == null || messageChannelId != activeChannelId) {
