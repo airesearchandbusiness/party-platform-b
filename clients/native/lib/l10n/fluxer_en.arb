@@ -23515,5 +23515,17 @@
   "partyWindowPinSwitchDescription": "Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.",
   "@partyWindowPinSwitchDescription": {
     "description": "Help text under the 'Keep the app on top of other windows' switch. 'Windowed' and 'borderless' are game display modes in which the game does not take over the whole screen exclusively; 'exclusive full-screen' is the mode where it does, and then no other window can show above the game."
+  },
+  "partySpeakingRingsSectionTitle": "Who is talking",
+  "@partySpeakingRingsSectionTitle": {
+    "description": "Heading of the section of the Gaming settings page about showing which people in the voice channel are talking."
+  },
+  "partySpeakingRingsSwitchLabel": "Show who is talking in the channel list",
+  "@partySpeakingRingsSwitchLabel": {
+    "description": "Switch in the 'Who is talking' section of the Gaming settings page. When on, a coloured ring appears around the small picture (avatar) of each person who is talking right now, in the list of channels next to the voice channel the user is connected to."
+  },
+  "partySpeakingRingsSwitchDescription": "A ring around each person talking in your voice channel, visible even in a narrow window. Your own picture always shows a ring while your microphone is sending.",
+  "@partySpeakingRingsSwitchDescription": {
+    "description": "Help text under the 'Show who is talking in the channel list' switch. 'Your own picture' is the user's avatar in the panel at the bottom of the channel list; that ring is shown whether the switch is on or off, while the user's microphone is transmitting sound to others."
   }
 }

@@ -32097,6 +32097,24 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.'**
   String get partyWindowPinSwitchDescription;
+
+  /// Heading of the section of the Gaming settings page about showing which people in the voice channel are talking.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is talking'**
+  String get partySpeakingRingsSectionTitle;
+
+  /// Switch in the 'Who is talking' section of the Gaming settings page. When on, a coloured ring appears around the small picture (avatar) of each person who is talking right now, in the list of channels next to the voice channel the user is connected to.
+  ///
+  /// In en, this message translates to:
+  /// **'Show who is talking in the channel list'**
+  String get partySpeakingRingsSwitchLabel;
+
+  /// Help text under the 'Show who is talking in the channel list' switch. 'Your own picture' is the user's avatar in the panel at the bottom of the channel list; that ring is shown whether the switch is on or off, while the user's microphone is transmitting sound to others.
+  ///
+  /// In en, this message translates to:
+  /// **'A ring around each person talking in your voice channel, visible even in a narrow window. Your own picture always shows a ring while your microphone is sending.'**
+  String get partySpeakingRingsSwitchDescription;
 }
 
 class _FluxerLocalizationsDelegate

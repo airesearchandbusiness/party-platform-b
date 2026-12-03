@@ -19815,6 +19815,17 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   @override
   String get partyWindowPinSwitchDescription =>
       'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.';
+
+  @override
+  String get partySpeakingRingsSectionTitle => 'Who is talking';
+
+  @override
+  String get partySpeakingRingsSwitchLabel =>
+      'Show who is talking in the channel list';
+
+  @override
+  String get partySpeakingRingsSwitchDescription =>
+      'A ring around each person talking in your voice channel, visible even in a narrow window. Your own picture always shows a ring while your microphone is sending.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
