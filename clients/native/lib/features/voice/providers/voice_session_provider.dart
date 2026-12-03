@@ -84,6 +84,8 @@ import 'package:fluxer_app/features/voice/utils/screen_share/android_screen_shar
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_audio_session.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
+import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
+import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -198,6 +200,13 @@ class VoiceSession extends _$VoiceSession {
   Timer? _micPublishFailureRetryTimer;
   int _micPublishFailureRetryCount = 0;
   Timer? _postReadyReassertTimer;
+  // Party: the first mesh roster sync after a recovery re-adds everyone who
+  // was already in the call; it must not sound like people joining.
+  bool _muteNextMeshRosterCue = false;
+  // Party: an SDK reconnect that has not been shown yet (see
+  // kVoiceReconnectShowDelay), and the timer that shows it.
+  ({VoiceReconnectKind kind, int? attempt})? _pendingSdkDrop;
+  Timer? _sdkDropShowTimer;
 
   /// Test seam: observes every microphone gate application. Null in production.
   @visibleForTesting
@@ -224,6 +233,26 @@ class VoiceSession extends _$VoiceSession {
     resolvedGuildId: guildId,
     connectionId: connectionId,
   );
+
+  /// Party test seam: completes a transport connect for the seeded channel,
+  /// as the room- or mesh-connected handler does, optionally as the end of a
+  /// transport recovery. Only a real server can drive this path otherwise.
+  @visibleForTesting
+  void debugCompleteTransportConnect({
+    required bool afterRecovery,
+    String connectionId = 'debug-connection',
+  }) {
+    if (afterRecovery) {
+      _transportRecoveryGeneration = _connectGeneration;
+    }
+    _onTransportConnected(
+      attempt: _connectGeneration,
+      resolvedChannelId: state.channelId ?? '',
+      resolvedGuildId: state.guildId,
+      connectionId: connectionId,
+      localParticipant: null,
+    );
+  }
 
   @visibleForTesting
   void debugAttachMediaDeviceChangeListener() =>
@@ -1339,7 +1368,12 @@ class VoiceSession extends _$VoiceSession {
     if (own.p2p) {
       _meshConversionTimer?.cancel();
       _meshConversionTimer = null;
-      if (change.added > 0 || change.removed > 0) {
+      // Party: no join/leave cue while the call is dropped or for the roster
+      // a recovery restores; the loss/back cues cover it.
+      final bool muteCue =
+          _muteNextMeshRosterCue || voiceConnectionPhaseOf(state).isRestoring;
+      _muteNextMeshRosterCue = false;
+      if (!muteCue && (change.added > 0 || change.removed > 0)) {
         unawaited(
           playFluxerSoundEffect(
             prefs: ref.read(soundPreferencesProvider),
@@ -2020,7 +2054,11 @@ class VoiceSession extends _$VoiceSession {
     }
     final Room newRoom = Room(roomOptions: roomOptions);
     _regionHotSwapPendingRoom = newRoom;
-    state = state.copyWith(isReconnecting: true, clearError: true);
+    state = state.copyWith(
+      isReconnecting: true,
+      reconnectKind: VoiceReconnectKind.regionSwap,
+      clearError: true,
+    );
     _cancelRegionHotSwapTimeout();
     _regionHotSwapTimeoutTimer = Timer(_kRegionHotSwapTimeoutDuration, () {
       if (!identical(_regionHotSwapPendingRoom, newRoom) ||
@@ -2502,13 +2540,17 @@ class VoiceSession extends _$VoiceSession {
     _cancelRegionHotSwapTimeout();
     _cancelDeferredServerDisconnect();
     _startWithVideoAfterConnect = false;
-    unawaited(
-      playFluxerSoundEffect(
-        prefs: ref.read(soundPreferencesProvider),
-        sfx: ref.read(fluxerSfxProvider),
-        clip: FluxerSfxClip.voiceDisconnect,
-      ),
-    );
+    // Party: one cue per drop. If the "voice lost" cue already played, leaving
+    // (or giving up the recovery) adds no disconnect sound on top.
+    if (!ref.read(voiceLossCueLedgerProvider).lossCuePlayedForCurrentDrop) {
+      unawaited(
+        playFluxerSoundEffect(
+          prefs: ref.read(soundPreferencesProvider),
+          sfx: ref.read(fluxerSfxProvider),
+          clip: FluxerSfxClip.voiceDisconnect,
+        ),
+      );
+    }
     ref.read(voiceScreenShareWatchTileProvider.notifier).setActiveTileId(null);
     ref.read(voiceScreenShareFullscreenProvider.notifier).reset();
     ref.read(activeScreenShareSourceProvider.notifier).set(null);
@@ -3686,6 +3728,7 @@ class VoiceSession extends _$VoiceSession {
       isConnecting: true,
       isConnected: false,
       isReconnecting: true,
+      reconnectKind: VoiceReconnectKind.appRecovery,
       clearRoom: true,
       clearE2eeKey: true,
       clearActiveConnectionId: true,
@@ -3836,6 +3879,9 @@ class VoiceSession extends _$VoiceSession {
     required String connectionId,
     required Listenable? localParticipant,
   }) {
+    // Party: captured before the generation is cleared below.
+    final bool wasRecovery = _transportRecoveryGeneration != null;
+    _muteNextMeshRosterCue = wasRecovery && state.mesh != null;
     if (_transportRecoveryGeneration != null) {
       logVoiceLifecycle(
         'transport_recovered',
@@ -3859,15 +3905,18 @@ class VoiceSession extends _$VoiceSession {
       clearError: true,
     );
     _refreshChannelPermissionsSnapshot();
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      unawaited(
-        playFluxerSoundEffect(
-          prefs: ref.read(soundPreferencesProvider),
-          sfx: ref.read(fluxerSfxProvider),
-          clip: FluxerSfxClip.userJoin,
-        ),
-      );
-    });
+    // Party: a recovered call is not a new join; the "voice back" cue says it.
+    if (!wasRecovery) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        unawaited(
+          playFluxerSoundEffect(
+            prefs: ref.read(soundPreferencesProvider),
+            sfx: ref.read(fluxerSfxProvider),
+            clip: FluxerSfxClip.userJoin,
+          ),
+        );
+      });
+    }
     if (_pendingRingAfterConnect) {
       unawaited(
         _ringAfterConnect(resolvedChannelId, silently: _pendingRingSilently),
@@ -4869,16 +4918,57 @@ class VoiceSession extends _$VoiceSession {
         talker.warning('[Voice] LiveKit room disconnected: ${evt.reason}');
         _onLiveKitTransportLost(room: room, reason: evt.reason);
       })
+      // Party: LiveKit's first sign of a drop is the attempt event; with the
+      // OS network down it then waits (up to 100 s) before resuming. Each SDK
+      // reconnect is shown after kVoiceReconnectShowDelay unless it is over
+      // by then; a full restart is shown at once.
+      ..on<RoomAttemptReconnectEvent>((RoomAttemptReconnectEvent evt) {
+        if (!_isLatestRoomAttempt(attempt)) {
+          return;
+        }
+        if (state.isReconnecting) {
+          state = state.copyWith(reconnectAttempt: evt.attempt);
+          return;
+        }
+        _deferSdkDrop(
+          room: room,
+          attempt: attempt,
+          kind: _pendingSdkDrop?.kind ?? VoiceReconnectKind.sdkReconnecting,
+          reconnectAttempt: evt.attempt,
+        );
+      })
+      ..on<RoomResumingEvent>((RoomResumingEvent _) {
+        if (!_isLatestRoomAttempt(attempt)) {
+          return;
+        }
+        if (state.isReconnecting) {
+          state = state.copyWith(reconnectKind: VoiceReconnectKind.sdkResuming);
+          return;
+        }
+        _deferSdkDrop(
+          room: room,
+          attempt: attempt,
+          kind: VoiceReconnectKind.sdkResuming,
+          reconnectAttempt: _pendingSdkDrop?.attempt,
+        );
+      })
       ..on<RoomReconnectingEvent>((RoomReconnectingEvent _) {
         if (!_isLatestRoomAttempt(attempt)) {
           return;
         }
-        state = state.copyWith(isReconnecting: true);
+        final int? pendingAttempt = _pendingSdkDrop?.attempt;
+        _cancelPendingSdkDrop();
+        state = state.copyWith(
+          isReconnecting: true,
+          reconnectKind: VoiceReconnectKind.sdkReconnecting,
+          reconnectAttempt: pendingAttempt,
+        );
       })
       ..on<RoomReconnectedEvent>((RoomReconnectedEvent _) {
         if (!_isLatestRoomAttempt(attempt)) {
           return;
         }
+        _cancelPendingSdkDrop();
         state = state.copyWith(isReconnecting: false);
         _runVoiceAsync(
           () => _applyVoiceOutputRouting(ref.read(voiceSettingsProvider)),
@@ -4929,7 +5019,10 @@ class VoiceSession extends _$VoiceSession {
         );
       })
       ..on<ParticipantDisconnectedEvent>((ParticipantDisconnectedEvent evt) {
-        if (_isIntentionalTeardown(room)) {
+        // Party: a full SDK restart drops every participant at once; that is
+        // our connection, not teammates leaving.
+        if (_isIntentionalTeardown(room) ||
+            voiceConnectionPhaseOf(state).isRestoring) {
           return;
         }
         if (selfIdentity != null && evt.participant.identity == selfIdentity) {
@@ -4949,6 +5042,45 @@ class VoiceSession extends _$VoiceSession {
           label: 'participant leave sound',
         );
       });
+  }
+
+  // Party: records an SDK reconnect and shows it after
+  // kVoiceReconnectShowDelay if LiveKit has not finished it by then.
+  void _deferSdkDrop({
+    required Room room,
+    required int attempt,
+    required VoiceReconnectKind kind,
+    required int? reconnectAttempt,
+  }) {
+    if (!state.isConnected) {
+      return;
+    }
+    _pendingSdkDrop = (kind: kind, attempt: reconnectAttempt);
+    _sdkDropShowTimer ??= Timer(kVoiceReconnectShowDelay, () {
+      _sdkDropShowTimer = null;
+      final ({VoiceReconnectKind kind, int? attempt})? pending =
+          _pendingSdkDrop;
+      _pendingSdkDrop = null;
+      if (pending == null ||
+          !ref.mounted ||
+          !_isLatestRoomAttempt(attempt) ||
+          _isIntentionalTeardown(room) ||
+          !state.isConnected ||
+          state.isReconnecting) {
+        return;
+      }
+      state = state.copyWith(
+        isReconnecting: true,
+        reconnectKind: pending.kind,
+        reconnectAttempt: pending.attempt,
+      );
+    });
+  }
+
+  void _cancelPendingSdkDrop() {
+    _sdkDropShowTimer?.cancel();
+    _sdkDropShowTimer = null;
+    _pendingSdkDrop = null;
   }
 
   void _detachRoomEventsListener() {

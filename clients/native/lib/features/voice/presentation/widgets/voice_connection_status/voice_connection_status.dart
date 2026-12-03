@@ -31,6 +31,8 @@ import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
+import 'package:fluxer_app/party/voice_connection/voice_reconnect_indicator.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
@@ -227,7 +229,16 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
 
     final String statusText;
     final Color statusColor;
-    if (voice.isConnected) {
+    // Party: a dropped call reads "Reconnecting to voice", never "In voice
+    // chat", even while LiveKit still reports isConnected.
+    final VoiceConnectionPhase phase = ref.watch(voiceConnectionPhaseProvider);
+    if (phase.isRestoring) {
+      statusText = voiceReconnectingLabel(
+        l10n,
+        attempt: ref.watch(voiceReconnectAttemptProvider),
+      );
+      statusColor = colors.statusIdle;
+    } else if (voice.isConnected) {
       statusText = l10n.voiceInChat;
       statusColor = colors.statusOnline;
     } else if (voice.isConnecting || voice.isReconnecting) {
@@ -263,8 +274,15 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              if (voice.isConnected) ...<Widget>[
-                const _VoiceLatencyIcon(),
+              // Party: the slot keeps its width so the label never jumps;
+              // latency is shown only for a settled call.
+              if (phase.isRestoring || voice.isConnected) ...<Widget>[
+                SizedBox.square(
+                  dimension: 24,
+                  child: phase.isRestoring
+                      ? const Center(child: VoiceReconnectGlyph())
+                      : const _VoiceLatencyIcon(),
+                ),
                 SizedBox(width: layout.s2),
               ],
               Expanded(

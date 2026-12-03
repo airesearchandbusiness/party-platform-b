@@ -19260,6 +19260,11 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get partySoundVoiceConnection => 'Voice connection lost and back';
 
   @override
+  String partyVoiceReconnectAttempt(int attempt) {
+    return 'Reconnecting to voice, attempt $attempt';
+  }
+
+  @override
   String get partyPttNoKeyToast => 'Push-to-talk has no key';
 
   @override

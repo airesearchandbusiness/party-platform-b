@@ -19,6 +19,8 @@ import 'package:fluxer_app/features/voice/utils/connection/session_navigation.da
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
+import 'package:fluxer_app/party/voice_connection/voice_reconnect_indicator.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -114,9 +116,14 @@ class VoiceCallBar extends ConsumerWidget {
         !ref.watch(voicePipOnSessionCallRouteProvider)) {
       return const SizedBox.shrink();
     }
+    // Party: a call being restored is still the player's call (name, Leave),
+    // not a new "Connecting..." one; the primary line says the state.
+    final bool restoring = ref.watch(
+      voiceConnectionPhaseProvider.select((p) => p.isRestoring),
+    );
     final VoiceSessionState voice = VoiceSessionState(
-      isConnecting: isInVoice && !isConnected,
-      isConnected: isConnected,
+      isConnecting: isInVoice && !isConnected && !restoring,
+      isConnected: isConnected || restoring,
       errorMessage: errorMessage,
       guildId: guildId,
       channelId: channelId,
@@ -220,7 +227,14 @@ class VoiceCallBar extends ConsumerWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 Text(
-                                  primaryLine,
+                                  restoring && voice.errorMessage == null
+                                      ? voiceReconnectingLabel(
+                                          l10n,
+                                          attempt: ref.watch(
+                                            voiceReconnectAttemptProvider,
+                                          ),
+                                        )
+                                      : primaryLine,
                                   style: context.textStyles.channelName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -332,10 +346,14 @@ class VoiceCallBar extends ConsumerWidget {
   }
 
   Widget _buildStatusIcon(BuildContext context) {
-    return PhosphorIcon(
-      PhosphorIconsBold.phone,
-      color: context.colors.textSecondary,
+    // Party: the phone becomes the reconnect glyph while the call is dropped.
+    return VoiceReconnectAwareIcon(
       size: 22,
+      child: PhosphorIcon(
+        PhosphorIconsBold.phone,
+        color: context.colors.textSecondary,
+        size: 22,
+      ),
     );
   }
 }
