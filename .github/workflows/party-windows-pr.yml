@@ -59,5 +59,6 @@ jobs:
       - name: Show build errors
         if: failure()
         run: |
+          # Dash-style switches: Git Bash rewrites a leading "/" into a path.
           cmake --build build/windows/x64 --config Debug --target INSTALL -- \
-            /nologo /verbosity:minimal "/consoleloggerparameters:ErrorsOnly;ShowCommandLine" || true
+            -nologo -verbosity:minimal "-consoleloggerparameters:ErrorsOnly;ShowCommandLine" || true
