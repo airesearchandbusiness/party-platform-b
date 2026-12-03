@@ -95,6 +95,8 @@ bool _canConnect(int? bits) =>
 /// channel" key: the "confirm before joining" sheet would open unseen behind
 /// the game and the join would hang until the player alt-tabbed. With the
 /// window focused the player sees the sheet, so it is shown as for a click.
+/// Focus is read without the animation pause hold, so a key pressed just
+/// after alt-tabbing into the game already counts as unfocused.
 Future<bool> partyRejoinLastVoiceChannel(
   WidgetRef ref, {
   BuildContext? context,
@@ -171,7 +173,7 @@ Future<bool> partyRejoinLastVoiceChannel(
   }
   final bool unfocused =
       !automatic &&
-      ref.read(windowAttentionProvider) != WindowAttention.focused;
+      ref.read(rawWindowAttentionProvider) != WindowAttention.focused;
   unawaited(
     joiner(
       ref: ref,

@@ -124,6 +124,7 @@ void main() {
       WidgetTester tester, {
       required VoiceSessionState session,
       WindowAttention attention = WindowAttention.focused,
+      WindowAttention? heldAttention,
       List<bool>? skipConfirmations,
     }) async {
       final FluxerDatabase db = openTestDatabase();
@@ -153,8 +154,9 @@ void main() {
             ),
             partyRejoinClockProvider.overrideWithValue(() => _now),
             partyVoiceJoinerProvider.overrideWithValue(join),
+            rawWindowAttentionProvider.overrideWithValue(attention),
             windowAttentionProvider.overrideWith(
-              () => _FixedAttention(attention),
+              () => _FixedAttention(heldAttention ?? attention),
             ),
           ],
           child: Consumer(
@@ -252,6 +254,23 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
       });
     }
+
+    testWidgets('pressed right after alt-tabbing into a game, before the '
+        'pause hold lets go, the key still skips the sheet', (
+      WidgetTester tester,
+    ) async {
+      final List<bool> skips = <bool>[];
+      final (ProviderContainer c, _, _) = await pump(
+        tester,
+        session: const VoiceSessionState(),
+        attention: WindowAttention.visibleUnfocused,
+        heldAttention: WindowAttention.focused,
+        skipConfirmations: skips,
+      );
+      expect(await invoke(tester, c), isTrue);
+      expect(skips, <bool>[true]);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
 
     testWidgets('returns false with no offer (dismissed)', (
       WidgetTester tester,
