@@ -9,6 +9,9 @@ import 'package:fluxer_app/core/desktop/window/desktop_window_placement.dart';
 import 'package:fluxer_app/core/desktop/window/desktop_window_state.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/desktop_behavior_preferences_provider.dart';
+import 'package:fluxer_app/party/launch/launch_presentation.dart';
+import 'package:fluxer_app/party/launch/window_ops.dart';
+import 'package:fluxer_app/party/window/always_on_top.dart';
 import 'package:window_manager/window_manager.dart';
 
 const Size _kDefaultSize = Size(1280, 800);
@@ -68,6 +71,7 @@ Future<void> configureDesktopWindow(
   if (!Platform.isMacOS) {
     await windowManager.setPreventClose(true);
   }
+  await applyPartyAlwaysOnTop(onTop: kPartyAlwaysOnTop.readFrom(localSettings));
 
   await desktopMainWindow.attach();
   unawaited(macPermissions.attach());
@@ -76,22 +80,19 @@ Future<void> configureDesktopWindow(
   );
 
   final bool maximized = saved?.maximized ?? false;
-  final bool startHidden =
-      DesktopAutostart.launchedAtLogin && behavior.startMinimized;
+  // Party: a launch at login never takes focus from a game.
+  final LaunchPresentation presentation = desktopLaunchPresentation(
+    launchedAtLogin: DesktopAutostart.launchedAtLogin,
+    startMinimized: behavior.startMinimized,
+    maximized: maximized,
+  );
   WidgetsBinding.instance.addPostFrameCallback((_) {
     unawaited(
-      startHidden
-          ? desktopMainWindow.refresh()
-          : _showDesktopWindow(maximized: maximized),
+      presentDesktopLaunch(
+        presentation: presentation,
+        savedMaximized: maximized,
+        ops: const DesktopPartyWindowOps(),
+      ),
     );
   });
-}
-
-Future<void> _showDesktopWindow({required bool maximized}) async {
-  if (maximized) {
-    await windowManager.maximize();
-  }
-  await windowManager.show();
-  await windowManager.focus();
-  await desktopMainWindow.refresh();
 }

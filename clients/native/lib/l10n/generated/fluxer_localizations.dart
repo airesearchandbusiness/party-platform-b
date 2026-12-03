@@ -32067,6 +32067,36 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Your system\'s high contrast setting is on, so Standard works like High.'**
   String get partyReadabilitySystemHighContrastNote;
+
+  /// Tooltip and screen reader label of the pushpin button in the desktop title bar, shown while the window is not pinned. Clicking it keeps the app's window above other windows, for example beside a windowed game. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {productName} on top'**
+  String partyWindowPinTooltipPin(String productName);
+
+  /// Tooltip of the pushpin button in the desktop title bar, shown while the window is pinned above other windows. Clicking it lets other windows cover the app again. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop keeping {productName} on top'**
+  String partyWindowPinTooltipUnpin(String productName);
+
+  /// Heading of the section of the Gaming settings page (desktop only) about how the app's window behaves next to a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get partyWindowPinSectionTitle;
+
+  /// Switch in the Window section of the Gaming settings page (desktop only). When on, the app's window stays above other windows, including a game running in a window. The same setting as the pushpin button in the title bar. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {productName} on top of other windows'**
+  String partyWindowPinSwitchLabel(String productName);
+
+  /// Help text under the 'Keep the app on top of other windows' switch. 'Windowed' and 'borderless' are game display modes in which the game does not take over the whole screen exclusively; 'exclusive full-screen' is the mode where it does, and then no other window can show above the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.'**
+  String get partyWindowPinSwitchDescription;
 }
 
 class _FluxerLocalizationsDelegate

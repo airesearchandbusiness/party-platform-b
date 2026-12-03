@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/
 import 'package:fluxer_app/features/shell/presentation/widgets/native_downloads/native_downloads_style.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/window/pin_button.dart';
 import 'package:window_manager/window_manager.dart';
 
 const kNativeTitlebarHeight = 32.0;
@@ -88,6 +89,7 @@ class NativeTitlebar extends StatelessWidget {
                                 end: _kTitlebarGap,
                               ),
                             ),
+                            PartyPinButton(),
                             _WindowButton(
                               icon: _ControlIcon.minimize,
                               onPressed: minimizeDesktopMainWindow,
