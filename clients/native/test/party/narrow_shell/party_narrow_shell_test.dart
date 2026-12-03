@@ -584,6 +584,42 @@ void main() {
     await _release(tester);
   }, variant: _desktop);
 
+  testWidgets('reopening while the drawer slides out moves focus into it', (
+    WidgetTester tester,
+  ) async {
+    final FocusNode composer = FocusNode(debugLabel: 'composer');
+    addTearDown(composer.dispose);
+    final _Harness h = await _pump(
+      tester,
+      reducedMotion: false,
+      content: Focus(focusNode: composer, child: const SizedBox.expand()),
+    );
+    composer.requestFocus();
+    await tester.pump();
+
+    h.drawer.open();
+    await tester.pumpAndSettle();
+    expect(composer.hasFocus, isFalse);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(h.railShown, isTrue, reason: 'still sliding out');
+    expect(composer.hasFocus, isTrue);
+
+    // Reopened before the slide-out ends: the same drawer is reused.
+    h.drawer.open();
+    await tester.pump();
+    await tester.pump();
+    expect(composer.hasFocus, isFalse, reason: 'the trap engages again');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(h.drawerOpen, isFalse);
+    expect(composer.hasFocus, isTrue);
+    await tester.pumpAndSettle();
+    await _release(tester);
+  }, variant: _desktop);
+
   testWidgets('the open drawer hides the covered chat from screen readers', (
     WidgetTester tester,
   ) async {
