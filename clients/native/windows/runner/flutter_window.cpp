@@ -27,6 +27,8 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   taskbar_badge_ = std::make_unique<TaskbarBadge>(
       flutter_controller_->engine()->messenger(), GetHandle());
+  global_input_ = std::make_unique<GlobalInput>(
+      flutter_controller_->engine()->messenger(), GetHandle());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   const std::vector<std::string>& arguments =
@@ -47,6 +49,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  global_input_ = nullptr;
   taskbar_badge_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
@@ -61,6 +64,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               LPARAM const lparam) noexcept {
   if (taskbar_badge_) {
     taskbar_badge_->HandleMessage(message);
+  }
+  if (global_input_) {
+    global_input_->HandleMessage(message, wparam, lparam);
   }
   if (flutter_controller_) {
     std::optional<LRESULT> result =

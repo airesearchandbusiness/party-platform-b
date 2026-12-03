@@ -11,10 +11,12 @@ import 'package:fluxer_app/features/input/utils/keybind_action_labels.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/global_keys/global_input_support.dart';
 
 bool canMakeKeybindGlobal(KeybindAction? action) =>
     action != null &&
     isDesktopKeybindPlatform &&
+    globalInputSupported &&
     kGlobalKeybindActions.contains(action);
 
 bool isKeybindActionGlobal(

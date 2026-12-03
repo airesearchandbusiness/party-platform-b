@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/input/domain/editable_focus_behavior.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_resolution.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_section.dart';
+import 'package:fluxer_app/party/global_keys/global_input_support.dart';
 
 const Set<KeybindAction> kHoldKeybindActions = <KeybindAction>{
   KeybindAction.voicePushToTalk,
@@ -56,7 +57,8 @@ List<DefaultKeybind> resolveEffectiveKeybinds({
             ? EditableFocusBehavior.allow
             : base?.editableFocusBehavior,
         conflictPriority: (base?.conflictPriority ?? 0) + 1,
-        global: isGlobalCustomKeybind(custom),
+        global:
+            isGlobalCustomKeybind(custom) && globalInputCanReport(custom.combo),
         ignoreWhileTyping: base?.ignoreWhileTyping ?? false,
       ),
     );

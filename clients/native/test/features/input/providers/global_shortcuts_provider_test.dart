@@ -6,6 +6,8 @@ import 'package:fluxer_app/features/input/domain/global_shortcut_matcher.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
+import 'package:fluxer_app/party/global_keys/global_input_support.dart';
+import 'package:fluxer_app/party/global_keys/mac_global_input_source.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
 
 import '../../../helpers/fake_mac_permissions.dart';
@@ -85,7 +87,9 @@ void main() {
     log = <String>[];
     container = ProviderContainer(
       overrides: [
-        macInputHookProvider.overrideWithValue(hook),
+        globalInputSourceProvider.overrideWithValue(
+          MacGlobalInputSource(hook: hook),
+        ),
         keybindPreferencesProvider.overrideWith(_FakePreferences.new),
       ],
     );
@@ -134,7 +138,7 @@ void main() {
     await grant();
     expect(
       container.read(globalShortcutsProvider),
-      const GlobalShortcutsState(startFailed: true),
+      const GlobalShortcutsState(startFailed: true, supported: true),
     );
   });
 

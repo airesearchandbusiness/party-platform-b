@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/ui/mac_permissions/mac_permission_modal.dart
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
 
 class VoicePushToTalkSettings extends ConsumerWidget {
@@ -61,7 +62,8 @@ class VoicePushToTalkSettings extends ConsumerWidget {
       children: <Widget>[
         FluxerSettingsSwitchItem(
           label: l10n.audioAndVideoPushToTalkLabel,
-          description: macPermissions.isSupported
+          description:
+              macPermissions.isSupported || watchPushToTalkWorksInGames(ref)
               ? l10n.audioAndVideoPushToTalkGlobalDescription
               : l10n.audioAndVideoPushToTalkDescription,
           value: preferences.isPushToTalk,
@@ -80,6 +82,7 @@ class VoicePushToTalkSettings extends ConsumerWidget {
             );
           },
         ),
+        const GlobalKeysStartFailedLine(),
         if (preferences.isPushToTalk) ...<Widget>[
           FluxerSettingsSubsection(
             title: l10n.audioAndVideoPushToTalkKeybindLabel,

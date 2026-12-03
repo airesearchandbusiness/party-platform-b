@@ -120,9 +120,14 @@ void main() {
     _database = openTestDatabase();
   });
 
-  test('both lists ship empty', () {
-    expect(partyShellBindings, isEmpty);
-    expect(partyStartupBindings, isEmpty);
+  test('no provider is registered twice', () {
+    // The lists fill up as packages register bindings; a duplicate would
+    // only build twice under the same name.
+    expect(partyShellBindings.toSet(), hasLength(partyShellBindings.length));
+    expect(
+      partyStartupBindings.toSet(),
+      hasLength(partyStartupBindings.length),
+    );
   });
 
   group('startup list rules', () {

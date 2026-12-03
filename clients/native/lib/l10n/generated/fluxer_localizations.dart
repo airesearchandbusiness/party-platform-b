@@ -31743,6 +31743,90 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Applies on this device. While another window, such as a game, has focus, GIFs, stickers, animated emoji, avatars and server icons hold a still frame, leaving more CPU and GPU for the game, and play again as soon as you switch back. Loading spinners and other small indicators always rest while {productName} is not focused.'**
   String partyPauseAnimationsWhenUnfocusedDescription(String productName);
+
+  /// One-time in-app notice on Windows, shown the first time the user joins a voice channel. Asks whether the keyboard shortcuts for mute and deafen should also work while another window, such as a game, has focus. Placeholders are key combinations as shown on the keyboard, for example 'Ctrl+Shift+M'. Keep it a short question.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {muteKey} and {deafenKey} to mute and deafen while a game is focused?'**
+  String partyGlobalKeysPromptBoth(String muteKey, String deafenKey);
+
+  /// One-time in-app notice on Windows, shown the first time the user joins a voice channel when only the built-in mute shortcut waits for consent. Asks whether it should also work while another window, such as a game, has focus. The placeholder is a key combination such as 'Ctrl+Shift+M'.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {key} to mute while a game is focused?'**
+  String partyGlobalKeysPromptMute(String key);
+
+  /// One-time in-app notice on Windows, shown the first time the user joins a voice channel when only the built-in deafen shortcut waits for consent. Asks whether it should also work while another window, such as a game, has focus. The placeholder is a key combination such as 'Ctrl+Shift+D'.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {key} to deafen while a game is focused?'**
+  String partyGlobalKeysPromptDeafen(String key);
+
+  /// Button that agrees to make the built-in mute and deafen keyboard shortcuts work while a game (or any other window) has focus. Shown on the one-time notice, in the confirmation dialog and as the settings switch's choice. Keep it very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Use in games'**
+  String get partyGlobalKeysUseInGames;
+
+  /// Body of the confirmation dialog that asks whether the built-in mute and deafen shortcuts should work while another window has focus. Explains the trade-off: the keys are not taken away from other apps. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} will also react to these keys while other apps are focused. Those apps still receive the keys too, so a browser or meeting app that uses the same shortcut will also respond.'**
+  String partyGlobalKeysConsentDescription(String productName);
+
+  /// Short status shown next to a keyboard shortcut in settings on Windows when the shortcut also works while a game or another window has focus. Shown with an icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Works in games'**
+  String get partyGlobalKeysBadgeWorks;
+
+  /// Short warning shown next to a keyboard shortcut in settings on Windows when the app could not set up system-wide shortcuts, so the shortcut works only while the app's own window has focus. Shown with a warning icon. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Only while {productName} is focused'**
+  String partyGlobalKeysBadgeFocusedOnly(String productName);
+
+  /// Small button next to the built-in mute and deafen shortcuts in settings on Windows. They do not work while a game has focus until the user agrees; pressing it asks whether they should. Shown with an icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to use in games'**
+  String get partyGlobalKeysBadgeAsk;
+
+  /// Heading of a section on the Gaming settings page (Windows) about keyboard shortcuts for mute, deafen and push-to-talk working while a game has focus.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice keys in games'**
+  String get partyGlobalVoiceKeysSectionTitle;
+
+  /// Switch label on the Gaming settings page (Windows). When on, the mute, deafen and push-to-talk keyboard shortcuts work while another window, such as a game, has focus.
+  ///
+  /// In en, this message translates to:
+  /// **'System-wide voice keys'**
+  String get partyGlobalVoiceKeysLabel;
+
+  /// Helper text under the 'System-wide voice keys' switch. The second sentence reassures that the app does not record other typing. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets your mute, deafen and push-to-talk keys work while a game is focused. {productName} only listens for the keys you bind.'**
+  String partyGlobalVoiceKeysDescription(String productName);
+
+  /// Switch label on the Gaming settings page (Windows). When on, the built-in shortcuts for mute and deafen (Ctrl+Shift+M and Ctrl+Shift+D) also work while a game has focus. Shortcuts the user set up themselves are not affected.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the default mute and deafen keys in games'**
+  String get partyGlobalDefaultKeysLabel;
+
+  /// Helper text under the switch 'Use the default mute and deafen keys in games'. Explains that turning it on does not take the keys away from other apps.
+  ///
+  /// In en, this message translates to:
+  /// **'Other apps still receive these keys, so a browser shortcut on the same keys runs too.'**
+  String get partyGlobalDefaultKeysDescription;
+
+  /// Warning line under the push-to-talk switch in voice settings on Windows, shown when the app could not set up keyboard shortcuts that work while another window has focus. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} couldn\'t register system-wide keys. Your keys work only while {productName} is focused.'**
+  String partyGlobalKeysStartFailed(String productName);
 }
 
 class _FluxerLocalizationsDelegate

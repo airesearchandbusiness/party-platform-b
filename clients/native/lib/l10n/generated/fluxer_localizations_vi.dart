@@ -19357,4 +19357,62 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   String partyPauseAnimationsWhenUnfocusedDescription(String productName) {
     return 'Applies on this device. While another window, such as a game, has focus, GIFs, stickers, animated emoji, avatars and server icons hold a still frame, leaving more CPU and GPU for the game, and play again as soon as you switch back. Loading spinners and other small indicators always rest while $productName is not focused.';
   }
+
+  @override
+  String partyGlobalKeysPromptBoth(String muteKey, String deafenKey) {
+    return 'Use $muteKey and $deafenKey to mute and deafen while a game is focused?';
+  }
+
+  @override
+  String partyGlobalKeysPromptMute(String key) {
+    return 'Use $key to mute while a game is focused?';
+  }
+
+  @override
+  String partyGlobalKeysPromptDeafen(String key) {
+    return 'Use $key to deafen while a game is focused?';
+  }
+
+  @override
+  String get partyGlobalKeysUseInGames => 'Use in games';
+
+  @override
+  String partyGlobalKeysConsentDescription(String productName) {
+    return '$productName will also react to these keys while other apps are focused. Those apps still receive the keys too, so a browser or meeting app that uses the same shortcut will also respond.';
+  }
+
+  @override
+  String get partyGlobalKeysBadgeWorks => 'Works in games';
+
+  @override
+  String partyGlobalKeysBadgeFocusedOnly(String productName) {
+    return 'Only while $productName is focused';
+  }
+
+  @override
+  String get partyGlobalKeysBadgeAsk => 'Ask to use in games';
+
+  @override
+  String get partyGlobalVoiceKeysSectionTitle => 'Voice keys in games';
+
+  @override
+  String get partyGlobalVoiceKeysLabel => 'System-wide voice keys';
+
+  @override
+  String partyGlobalVoiceKeysDescription(String productName) {
+    return 'Lets your mute, deafen and push-to-talk keys work while a game is focused. $productName only listens for the keys you bind.';
+  }
+
+  @override
+  String get partyGlobalDefaultKeysLabel =>
+      'Use the default mute and deafen keys in games';
+
+  @override
+  String get partyGlobalDefaultKeysDescription =>
+      'Other apps still receive these keys, so a browser shortcut on the same keys runs too.';
+
+  @override
+  String partyGlobalKeysStartFailed(String productName) {
+    return '$productName couldn\'t register system-wide keys. Your keys work only while $productName is focused.';
+  }
 }
