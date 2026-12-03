@@ -408,5 +408,164 @@ class PublishReleaseTest(StepTestCase):
         self.assertEqual(len(run.calls), 1)
 
 
+
+def run_record(**changes):
+    import json
+    record = {'conclusion': 'success', 'head_sha': SHA, 'path': '.github/workflows/build-apps.yml',
+              'event': 'workflow_dispatch', 'head_branch': 'main', 'head_repository': {'full_name': REPO}}
+    return json.dumps({**record, **changes})
+
+
+class PublishReviewedRunTest(StepTestCase):
+    workflow, job = 'publish-alpha.yml', 'publish'
+    step = 'Verify reviewed build and download its artifacts'
+    DOWNLOAD = gh('run', 'download', '123', '--name', 'party-android', '--name', 'party-windows', '--dir', 'incoming')
+
+    def verify(self, record, status='ahead'):
+        rules = [gh('api', f'repos/{REPO}/actions/runs/123', stdout=record),
+                 gh('api', f'repos/{REPO}/compare/{SHA}...main', '--jq', '.status', stdout=status + '\n'),
+                 self.DOWNLOAD]
+        return self.run_step(self.step, {**PUBLISH_ENV, 'DEFAULT_BRANCH': 'main'}, rules)
+
+    def assertRefused(self, run, message):
+        self.assertFails(run, message)
+        self.assertNotIn(self.DOWNLOAD['argv'], run.calls)
+
+    def test_dispatched_default_branch_run_of_the_commit_is_accepted(self):
+        for status in ('ahead', 'identical'):
+            with self.subTest(status=status):
+                run = self.verify(run_record(), status)
+                self.assertPasses(run)
+                self.assertEqual(run.calls[-1], self.DOWNLOAD['argv'])
+
+    def test_pull_request_run_is_refused(self):
+        record = run_record(event='pull_request', head_branch='patch',
+                            head_repository={'full_name': 'someone/party-platform'})
+        self.assertRefused(self.verify(record), "'event': 'pull_request'")
+
+    def test_run_on_another_branch_is_refused(self):
+        self.assertRefused(self.verify(run_record(head_branch='experiment')), "'head_branch': 'experiment'")
+
+    def test_run_of_another_workflow_with_the_same_name_is_refused(self):
+        record = run_record(path='.github/workflows/copy.yml', name='Build Party apps')
+        self.assertRefused(self.verify(record), "'path': '.github/workflows/copy.yml'")
+
+    def test_unsuccessful_run_or_other_commit_is_refused(self):
+        self.assertRefused(self.verify(run_record(conclusion='failure')), "'conclusion': 'failure'")
+        self.assertRefused(self.verify(run_record(head_sha=OTHER_SHA)), f"'head_sha': '{OTHER_SHA}'")
+
+    def test_commit_no_longer_on_the_default_branch_is_refused(self):
+        for status in ('diverged', 'behind'):
+            with self.subTest(status=status):
+                self.assertRefused(self.verify(run_record(), status), f'{SHA} is not on main (compare status: {status})')
+
+
+SIGNER_KEY = 'a' * 64
+OTHER_KEY = 'b' * 64
+DEBUG_KEY = 'cd19822832a8dee097d860d92128c9c7c473a3727e63719ba7bb3b9806941f6f'
+
+
+def badging(code, name):
+    return (f"package: name='io.github.amirx01.party' versionCode='{code}' versionName='{name}' "
+            "platformBuildVersionName='16'\nsdkVersion:'24'\n")
+
+
+def signature(*keys):
+    lines = ['Verifies', 'Verified using v2 scheme (APK Signature Scheme v2): true', f'Number of signers: {len(keys)}']
+    for number, key in enumerate(keys, 1):
+        lines += [f'Signer #{number} certificate DN: CN=Party', f'Signer #{number} certificate SHA-256 digest: {key}']
+    return '\n'.join(lines) + '\n'
+
+
+def published(releases, list_argv):
+    """Answers for gh listing earlier releases: {tag: {asset name: content}}."""
+    rules = [gh(*list_argv, stdout=''.join(f'{tag}\n' for tag in releases))]
+    for tag, assets in releases.items():
+        rules.append(gh('release', 'view', tag, '--json', 'assets', '--jq', '.assets[].name',
+                        stdout=''.join(f'{name}\n' for name in [*assets, 'Party-Android.apk'])))
+        for name, content in assets.items():
+            rules.append(gh('release', 'download', tag, '--pattern', name, '--dir', f'earlier/{tag}',
+                            files={f'earlier/{tag}/{name}': content}))
+    return rules
+
+
+RELEASE_LIST = ('release', 'list', '--exclude-drafts', '--limit', '1000', '--json', 'tagName', '--jq', '.[].tagName')
+FIRST_ALPHA = {'v0.1.0-alpha.1': {'android-package.txt': badging(3, '0.1.0'),
+                                  'android-signature.txt': signature(SIGNER_KEY)}}
+
+
+class PublishAndroidVersionTest(StepTestCase):
+    workflow, job = 'publish-alpha.yml', 'publish'
+    step = 'Compare Android version and signer with earlier releases'
+
+    def compare(self, code=7, name='0.1.1', keys=(SIGNER_KEY,), releases=None, tag=TAG):
+        files = {'release/android-package.txt': badging(code, name),
+                 'release/android-signature.txt': signature(*keys)}
+        rules = published(FIRST_ALPHA if releases is None else releases, RELEASE_LIST)
+        return self.run_step(self.step, {**PUBLISH_ENV, 'RELEASE_TAG': tag}, rules, files=files)
+
+    def test_higher_code_matching_tag_and_same_signer_pass(self):
+        self.assertPasses(self.compare())
+
+    def test_version_name_must_match_the_tag(self):
+        self.assertFails(self.compare(name='0.1.0'), f'versionName 0.1.0 does not match {TAG}')
+
+    def test_version_code_must_stay_above_the_first_alpha(self):
+        self.assertFails(self.compare(code=3), 'versionCode 3 is not above 3')
+        # Even when the earlier release files are gone.
+        self.assertFails(self.compare(code=2, releases={}), 'the code of v0.1.0-alpha.1')
+
+    def test_version_code_and_name_must_stay_above_every_release(self):
+        releases = {**FIRST_ALPHA, TAG: {'android-package.txt': badging(9, '0.1.1'),
+                                         'android-signature.txt': signature(SIGNER_KEY)}}
+        run = self.compare(code=8, name='0.1.0', releases=releases, tag='v0.1.0-alpha.2')
+        self.assertFails(run, f'versionCode 8 is not above 9 of {TAG}')
+        self.assertIn(f'versionName 0.1.0 is below 0.1.1 of {TAG}', run.output)
+
+    def test_signer_must_be_the_key_users_installed(self):
+        self.assertFails(self.compare(keys=(OTHER_KEY,)), f"signer ['{OTHER_KEY}'] differs")
+
+    def test_public_debug_key_is_refused(self):
+        self.assertFails(self.compare(keys=(DEBUG_KEY,), releases={}), 'signed with the public debug key')
+
+    def test_exactly_one_signer(self):
+        self.assertFails(self.compare(keys=(SIGNER_KEY, OTHER_KEY)), 'exactly one signer')
+        self.assertFails(self.compare(keys=()), 'exactly one signer')
+
+    def test_earlier_releases_without_a_recorded_signer_are_not_trusted_blindly(self):
+        releases = {'v0.1.0-alpha.1': {'android-package.txt': badging(3, '0.1.0')}}
+        self.assertFails(self.compare(releases=releases), 'no earlier release records its Android signer')
+
+    def test_first_release_sets_the_signer(self):
+        run = self.compare(releases={})
+        self.assertPasses(run)
+        self.assertIn('First release', run.output)
+
+
+class BuildVersionPreflightTest(StepTestCase):
+    workflow, job = 'build-apps.yml', 'preflight'
+    step = 'Keep the Android version above every published release'
+
+    def preflight(self, run_number, version='0.1.1', releases=None):
+        releases = {'v0.1.0-alpha.1': {'android-package.txt': badging(3, '0.1.0')}} if releases is None else releases
+        rules = published(releases, RELEASE_LIST)
+        env = {'GH_REPO': REPO, 'PARTY_VERSION': version, 'GITHUB_RUN_NUMBER': str(run_number)}
+        return self.run_step(self.step, env, rules)
+
+    def test_build_above_every_release_passes(self):
+        self.assertPasses(self.preflight(4))
+
+    def test_build_number_at_or_below_the_first_alpha_is_refused(self):
+        self.assertFails(self.preflight(3), 'build number 3 is not above versionCode 3 of v0.1.0-alpha.1')
+        self.assertFails(self.preflight(2, releases={}), 'not above versionCode 3')
+
+    def test_build_number_below_a_later_release_is_refused(self):
+        releases = {'v0.1.1-alpha.1': {'android-package.txt': badging(12, '0.1.1')}}
+        self.assertFails(self.preflight(10, releases=releases), 'build number 10 is not above versionCode 12 of v0.1.1-alpha.1')
+
+    def test_version_below_a_release_is_refused(self):
+        self.assertFails(self.preflight(20, version='0.0.9'), 'version 0.0.9 is below 0.1.0 of v0.1.0-alpha.1')
+
+
 if __name__ == '__main__':
     unittest.main()

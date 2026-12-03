@@ -30,6 +30,48 @@ jobs:
             echo "::error::version must be MAJOR.MINOR.PATCH, got '$PARTY_VERSION'"
             exit 1
           fi
+      - name: Keep the Android version above every published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PARTY_VERSION: ${{ inputs.version }}
+          # v0.1.0-alpha.1 shipped versionCode 3; the build number below becomes the versionCode.
+          LAST_ALPHA_VERSION_CODE: '3'
+        run: |
+          set -euo pipefail
+          mkdir earlier
+          gh release list --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName' > earlier-tags.txt
+          while IFS= read -r tag; do
+            [[ -n $tag ]] || continue
+            mkdir "earlier/$tag"
+            gh release view "$tag" --json assets --jq '.assets[].name' > "earlier/$tag.assets"
+            if grep -qxF android-package.txt "earlier/$tag.assets"; then
+              gh release download "$tag" --pattern android-package.txt --dir "earlier/$tag"
+            fi
+          done < earlier-tags.txt
+          python3 - <<'PY'
+          import os, re, sys
+          from pathlib import Path
+          PACKAGE = re.compile(r"^package: name='[^']*' versionCode='(\d+)' versionName='(\d+\.\d+\.\d+)'", re.MULTILINE)
+          code = int(os.environ['GITHUB_RUN_NUMBER'])
+          version = tuple(map(int, os.environ['PARTY_VERSION'].split('.')))
+          published = [(int(os.environ['LAST_ALPHA_VERSION_CODE']), (0, 1, 0), 'v0.1.0-alpha.1')]
+          for path in sorted(Path('earlier').glob('*/android-package.txt')):
+              found = PACKAGE.search(path.read_text())
+              if not found:
+                  sys.exit(f'::error::{path} names no versionCode and versionName')
+              published.append((int(found[1]), tuple(map(int, found[2].split('.'))), path.parent.name))
+          errors = []
+          for old_code, old_version, tag in published:
+              # Android refuses to update an installed app to a lower or equal versionCode.
+              if code <= old_code:
+                  errors.append(f'build number {code} is not above versionCode {old_code} of {tag}')
+              if version < old_version:
+                  errors.append(f'version {os.environ["PARTY_VERSION"]} is below {".".join(map(str, old_version))} of {tag}')
+          if errors:
+              sys.exit('\n'.join(f'::error::{error}' for error in errors))
+          print(f'versionCode {code}, versionName {os.environ["PARTY_VERSION"]}')
+          PY
 
   android:
     name: Android signed APK
