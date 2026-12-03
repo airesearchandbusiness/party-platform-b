@@ -18,6 +18,8 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/window_attention.dart';
+import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/voice_rejoin/last_voice_channel.dart';
 import 'package:fluxer_app/party/voice_rejoin/pending_voice_join.dart';
@@ -45,6 +47,7 @@ typedef _Join = ({
   String channelId,
   Channel? channel,
   bool skipConfirmation,
+  bool Function()? blockPrompt,
 });
 
 class _SlotHarness {
@@ -64,6 +67,7 @@ Future<_SlotHarness> _pumpSlot(
   bool seedChannel = true,
   int? connectBits,
   VoiceSessionState session = const VoiceSessionState(),
+  WindowAttention attention = WindowAttention.focused,
 }) async {
   final FluxerDatabase db = openTestDatabase();
   if (seedChannel) {
@@ -78,12 +82,14 @@ Future<_SlotHarness> _pumpSlot(
     BuildContext? context,
     Channel? channel,
     bool skipConfirmation = false,
+    bool Function()? blockPrompt,
   }) async {
     joins.add((
       guildId: guildId,
       channelId: channelId,
       channel: channel,
       skipConfirmation: skipConfirmation,
+      blockPrompt: blockPrompt,
     ));
     return VoiceJoinResult.succeeded;
   }
@@ -100,6 +106,7 @@ Future<_SlotHarness> _pumpSlot(
       partyRejoinClockProvider.overrideWithValue(() => _now),
       partyVoiceJoinerProvider.overrideWithValue(join),
       partyLaunchedAtLoginProvider.overrideWithValue(launchedAtLogin),
+      rawWindowAttentionProvider.overrideWithValue(attention),
       channelSidebarIconConnectBitsProvider(
         kTestChannelId,
       ).overrideWith((Ref ref) => Future<int?>.value(connectBits)),
@@ -218,6 +225,19 @@ void main() {
       isFalse,
       reason: 'a click in the focused window keeps the confirmation sheet',
     );
+  });
+
+  testWidgets('a click is never taken for the global key: with the window '
+      'not focused it still keeps every prompt', (WidgetTester tester) async {
+    final _SlotHarness h = await _pumpSlot(
+      tester,
+      attention: WindowAttention.visibleUnfocused,
+    );
+    await tester.tap(_rejoinLabel);
+    await _settle(tester);
+    expect(h.joins, hasLength(1));
+    expect(h.joins.single.skipConfirmation, isFalse);
+    expect(h.joins.single.blockPrompt, isNull);
   });
 
   testWidgets('Dismiss hides the offer', (WidgetTester tester) async {

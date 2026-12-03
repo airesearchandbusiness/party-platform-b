@@ -201,6 +201,7 @@ Future<bool?> _resolveJoinP2p({
   required String channelId,
   required Channel? channel,
   required bool startP2p,
+  bool Function()? blockPrompt,
 }) async {
   if (startP2p) {
     return true;
@@ -216,6 +217,10 @@ Future<bool?> _resolveJoinP2p({
           container.read(voiceP2pEnabledProvider));
   if (!needsAgreement) {
     return false;
+  }
+  // Party: see joinVoiceChannelWithConfirmation's blockPrompt.
+  if (blockPrompt?.call() ?? false) {
+    return null;
   }
   final BuildContext? modalContext = _modalContext(context);
   if (modalContext == null) {
@@ -238,6 +243,10 @@ Future<bool?> _resolveJoinP2p({
   return agreed ? true : null;
 }
 
+/// Party: [blockPrompt], when given, is asked right before the join would
+/// open the P2P agreement (or "channel full") modal or the other-device
+/// chooser; when it returns true none opens and the join is cancelled. The
+/// global rejoin key uses it so nothing opens unseen behind a game.
 Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
   required WidgetRef ref,
   required String? guildId,
@@ -252,6 +261,7 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
   bool initialSelfVideo = false,
   bool startP2p = false,
   bool skipConfirmation = false,
+  bool Function()? blockPrompt,
 }) async {
   final ProviderContainer? container = _providerContainer(context);
   if (container == null) {
@@ -285,6 +295,7 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
         initialSelfVideo: initialSelfVideo,
         startP2p: startP2p,
         skipConfirmation: skipConfirmation,
+        blockPrompt: blockPrompt,
       ),
       onCancelled: VoiceJoinResult.cancelled,
       onTimedOut: () async {
@@ -330,6 +341,7 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
     channelId: channelId,
     channel: channel,
     startP2p: startP2p,
+    blockPrompt: blockPrompt,
   );
   if (p2p == null) {
     return VoiceJoinResult.cancelled;
@@ -414,6 +426,9 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
   } else {
     if (!modalContext.mounted) {
       return VoiceJoinResult.failed;
+    }
+    if (blockPrompt?.call() ?? false) {
+      return VoiceJoinResult.cancelled;
     }
     choice = await showVoiceConnectionConfirmModal(
       modalContext,

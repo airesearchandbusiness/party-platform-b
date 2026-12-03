@@ -450,7 +450,11 @@ void registerKeybindHandlers({
     })
     ..register(
       KeybindAction.partyVoiceRejoinLast,
-      () => partyRejoinLastVoiceChannel(ref, context: context),
+      () => partyRejoinLastVoiceChannel(
+        ref,
+        context: context,
+        fromShortcut: true,
+      ),
     )
     ..register(KeybindAction.voiceAnswerCall, () async {
       final List<String> pending = ref.read(

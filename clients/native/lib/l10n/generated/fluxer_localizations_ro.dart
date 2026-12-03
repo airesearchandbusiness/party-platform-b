@@ -19947,6 +19947,14 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
       'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.';
 
   @override
+  String partyVoiceRejoinNeedsAnswer(String channel) {
+    return 'Rejoining #$channel needs your answer, so nothing opened while another window was in front.';
+  }
+
+  @override
+  String get partyVoiceRejoinNeedsAnswerAction => 'Rejoin';
+
+  @override
   String get partyVoiceRejoinKeybindLabel => 'Rejoin last voice channel';
 
   @override
