@@ -151,6 +151,11 @@ class FluxerSFX {
   /// The feedback-lane player that played last, so the next feedback cue can
   /// stop it.
   _SfxLanePlayer? _activeFeedback;
+
+  /// Counts feedback cues taking the lane. A cue still waiting on its load or
+  /// another platform call when a newer cue takes the lane must not start
+  /// after it, or a released push-to-talk could sound like a live mic.
+  int _feedbackGeneration = 0;
   FluxerSfxClip? _activeLoopClip;
   bool _loopPlaybackActive = false;
   AudioContext? _lastLoopContext;
@@ -170,9 +175,9 @@ class FluxerSFX {
     }
     try {
       final _SfxLanePlayer lane = _laneFor(clip.lane);
-      if (clip.lane == SfxLane.feedback) {
-        _takeFeedbackLane(lane);
-      }
+      final int? feedbackTurn = clip.lane == SfxLane.feedback
+          ? _takeFeedbackLane(lane)
+          : null;
       final AudioPlayer player = lane.player;
       final AudioContext context = audioContextForSfxClip(
         clip,
@@ -186,6 +191,9 @@ class FluxerSFX {
           ? _feedbackScale(clip)
           : 1;
       await player.setVolume(_clampVolume(volume * scale));
+      if (feedbackTurn != null && feedbackTurn != _feedbackGeneration) {
+        return;
+      }
       final int generation = ++lane.generation;
       await player.play(AssetSource(_relativeAssetPath(clip.assetKey)));
       if (shouldRestorePreferredAudioAfterOneShot(context)) {
@@ -206,7 +214,7 @@ class FluxerSFX {
       final _SfxLanePlayer cue = _cuePlayers[clip] ??= _SfxLanePlayer(
         _createPlayer(),
       );
-      _takeFeedbackLane(cue);
+      final int turn = _takeFeedbackLane(cue);
       final AudioPlayer player = cue.player;
       await _applyOneShotAudioContext(
         cue,
@@ -226,6 +234,9 @@ class FluxerSFX {
         }
         rethrow;
       }
+      if (turn != _feedbackGeneration) {
+        return;
+      }
       final double scaled = _clampVolume(volume * _feedbackScale(clip));
       if (cue.volume != scaled) {
         await player.setVolume(scaled);
@@ -233,6 +244,9 @@ class FluxerSFX {
       }
       // Under ReleaseMode.stop, stop rewinds and keeps the loaded source.
       await player.stop();
+      if (turn != _feedbackGeneration) {
+        return;
+      }
       await player.resume();
     } on Object {
       return;
@@ -245,13 +259,15 @@ class FluxerSFX {
   }
 
   /// Makes [next] the feedback lane's player: a new feedback cue stops the
-  /// one that played before it, whichever player that was.
-  void _takeFeedbackLane(_SfxLanePlayer next) {
+  /// one that played before it, whichever player that was. Returns this
+  /// cue's turn; the cue may start only while the turn is still current.
+  int _takeFeedbackLane(_SfxLanePlayer next) {
     final _SfxLanePlayer? previous = _activeFeedback;
     _activeFeedback = next;
     if (previous != null && !identical(previous, next)) {
       unawaited(_stopQuietly(previous.player));
     }
+    return ++_feedbackGeneration;
   }
 
   static Future<void> _stopQuietly(AudioPlayer player) async {

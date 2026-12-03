@@ -436,6 +436,9 @@ void main() {
     late List<String> events;
     late int failingLoads;
 
+    /// Loads wait on these gates, by player name, until completed.
+    late Map<String, Completer<void>> loadGates;
+
     MockAudioPlayer stubbed(String name) {
       final MockAudioPlayer player = MockAudioPlayer();
       when(player.setAudioContext(any)).thenAnswer((_) async {});
@@ -449,6 +452,7 @@ void main() {
       });
       when(player.setSource(any)).thenAnswer((_) async {
         events.add('$name.load');
+        await loadGates[name]?.future;
         if (failingLoads > 0) {
           failingLoads--;
           throw StateError('prepare timed out');
@@ -467,6 +471,7 @@ void main() {
     setUp(() {
       events = <String>[];
       failingLoads = 0;
+      loadGates = <String, Completer<void>>{};
       notification = stubbed('notification');
       feedback = stubbed('feedback');
       presence = stubbed('presence');
@@ -582,6 +587,57 @@ void main() {
       }
       verifyNever(feedback.play(any));
     });
+
+    test('a cue still loading never starts after a newer cue', () async {
+      loadGates['cue0'] = Completer<void>();
+      loadGates['cue1'] = Completer<void>();
+      final FluxerSFX sfx = lanes();
+      final Future<void> pressed = sfx.playOneShot(FluxerSfxClip.pttActive);
+      await pumpEventQueue();
+      final Future<void> released = sfx.playOneShot(FluxerSfxClip.pttInactive);
+      await pumpEventQueue();
+      loadGates['cue1']!.complete();
+      await released;
+      loadGates['cue0']!.complete();
+      await pressed;
+      await pumpEventQueue();
+
+      expect(events, contains('cue1.resume'));
+      expect(
+        events,
+        isNot(contains('cue0.resume')),
+        reason: 'the live-mic cue must not play after the release cue',
+      );
+    });
+
+    test('a cue pressed twice while loading plays once', () async {
+      loadGates['cue0'] = Completer<void>();
+      final FluxerSFX sfx = lanes();
+      final Future<void> first = sfx.playOneShot(FluxerSfxClip.mute);
+      final Future<void> second = sfx.playOneShot(FluxerSfxClip.mute);
+      loadGates['cue0']!.complete();
+      await Future.wait(<Future<void>>[first, second]);
+
+      verify(cues.single.setSource(any)).called(1);
+      verify(cues.single.resume()).called(1);
+    });
+
+    test(
+      'a feedback clip still starting never plays after a newer cue',
+      () async {
+        final Completer<void> volumeGate = Completer<void>();
+        final FluxerSFX sfx = lanes();
+        when(feedback.setVolume(any)).thenAnswer((_) => volumeGate.future);
+        final Future<void> camera = sfx.playOneShot(FluxerSfxClip.cameraOn);
+        await pumpEventQueue();
+        await sfx.playOneShot(FluxerSfxClip.mute);
+        volumeGate.complete();
+        await camera;
+
+        verifyNever(feedback.play(any));
+        verify(cues.single.resume()).called(1);
+      },
+    );
 
     test('a cue whose load failed loads again on the next press', () async {
       failingLoads = 1;
