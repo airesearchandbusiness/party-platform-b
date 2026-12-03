@@ -154,4 +154,28 @@ void main() {
     expect(hook.stops, 1);
     expect(container.read(globalShortcutsProvider).running, isFalse);
   });
+
+  test('detaching stops the hook even if the listener throws', () async {
+    void throwing(GlobalShortcutTransition transition) {
+      log.add(transition.toString());
+      if (transition.phase == GlobalShortcutPhase.release) {
+        throw StateError('listener unmounted');
+      }
+    }
+
+    final GlobalShortcuts notifier = container.read(
+      globalShortcutsProvider.notifier,
+    )..attach(throwing);
+    await grant();
+    hook.emit!(_event(MacInputEventType.keyDown));
+    expect(() => notifier.detach(throwing), throwsStateError);
+    await pumpEventQueue();
+    expect(log, <String>['ptt:press', 'ptt:release']);
+    expect(hook.stops, 1, reason: 'the hook must not keep running');
+    expect(container.read(globalShortcutsProvider).running, isFalse);
+
+    // The listener is gone: later hook events reach nobody.
+    hook.emit?.call(_event(MacInputEventType.keyDown));
+    expect(log, hasLength(2));
+  });
 }

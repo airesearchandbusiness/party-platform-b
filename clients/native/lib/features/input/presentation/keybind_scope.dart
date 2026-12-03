@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
@@ -35,6 +36,7 @@ import 'package:fluxer_app/features/ui/input/text_editing_shortcuts.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_layer_stack.dart';
 import 'package:fluxer_app/features/ui/roving_focus/fluxer_roving_focus_list.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_priority_speaker_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
@@ -66,6 +68,10 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   final MouseButtonTracker _mouseButtons = MouseButtonTracker();
   late final GlobalShortcuts _globalShortcuts;
   late final KeybindHandlerRegistry _handlerRegistry;
+  // Party: read in initState because dispose cannot use ref; dispose
+  // releases holds through these (see _failClosedOnDispose).
+  late final VoiceTransmitHold _transmitHold;
+  late final VoicePrioritySpeaker _prioritySpeaker;
   bool _handlersRegistered = false;
   final Stopwatch _clock = Stopwatch()..start();
   Duration? _windowFocusedAt;
@@ -76,6 +82,8 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   void initState() {
     super.initState();
     _handlerRegistry = ref.read(keybindHandlerRegistryProvider);
+    _transmitHold = ref.read(voiceTransmitHoldProvider.notifier);
+    _prioritySpeaker = ref.read(voicePrioritySpeakerProvider.notifier);
     HardwareKeyboard.instance.addHandler(_handleKeyEvent);
     GestureBinding.instance.pointerRouter.addGlobalRoute(_handlePointerEvent);
     WidgetsBinding.instance.addObserver(this);
@@ -123,7 +131,11 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   }
 
   void _handleGlobalShortcut(GlobalShortcutTransition transition) {
-    if (!mounted) {
+    // Party: context.mounted, not State.mounted: during dispose the element
+    // is already unmounted (ref throws) while State.mounted is still true.
+    // The releases GlobalShortcuts.detach sends from dispose land here and
+    // are handled by _failClosedOnDispose instead.
+    if (!context.mounted) {
       return;
     }
     final KeybindHandlerRegistry registry = ref.read(
@@ -195,10 +207,52 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     WidgetsBinding.instance.removeObserver(this);
     KeyboardLayoutHints.current.removeListener(_handleLayoutHintsChanged);
     _globalShortcuts.detach(_handleGlobalShortcut);
-    _releaseHeldActions();
     _holdWatchdog?.cancel();
     _holdWatchdog = null;
+    _failClosedOnDispose();
     super.dispose();
+  }
+
+  // Party: ref (and the release handlers registered with it) cannot be used
+  // in dispose, so every hold still active, in-window or global, is released
+  // here through the notifiers read in initState, the same way its release
+  // handler would. A hold must never outlive the scope: that is an open mic.
+  // Providers cannot change while the tree is being finalised, so the
+  // release runs in a microtask: right after this frame, before any input.
+  void _failClosedOnDispose() {
+    final Set<KeybindAction> held = <KeybindAction>{
+      for (final HeldAction hold in _held.releaseAll()) hold.action,
+      ..._globallyHeldActions,
+    };
+    _globallyHeldActions.clear();
+    if (held.isEmpty) {
+      return;
+    }
+    final VoiceTransmitHold transmitHold = _transmitHold;
+    final VoicePrioritySpeaker prioritySpeaker = _prioritySpeaker;
+    scheduleMicrotask(() {
+      try {
+        if (held.contains(KeybindAction.voicePushToTalk) ||
+            held.contains(KeybindAction.voicePushToTalkPriority)) {
+          transmitHold.releasePushToTalk();
+        }
+        if (held.contains(KeybindAction.voicePushToMute)) {
+          transmitHold.setPushToMuteHeld(held: false);
+        }
+        if (held.contains(KeybindAction.voicePushToTalkPriority) ||
+            held.contains(KeybindAction.voicePriorityVad)) {
+          prioritySpeaker.setPrioritySpeakerHeld(held: false);
+        }
+      } on Object catch (error, stackTrace) {
+        // The container itself is gone (sign-out): nothing is left to hold
+        // the microphone open.
+        talker.warning(
+          '[Keybinds] release on dispose failed',
+          error,
+          stackTrace,
+        );
+      }
+    });
   }
 
   @override

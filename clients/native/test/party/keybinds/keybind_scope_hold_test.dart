@@ -18,6 +18,7 @@ import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.da
 import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_priority_speaker_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
@@ -85,6 +86,7 @@ class _Modality extends InputModalityNotifier {
 
 class _GlobalShortcuts extends GlobalShortcuts {
   GlobalShortcutListener? listener;
+  final Set<KeybindAction> _held = <KeybindAction>{};
 
   @override
   GlobalShortcutsState build() => const GlobalShortcutsState();
@@ -92,10 +94,35 @@ class _GlobalShortcuts extends GlobalShortcuts {
   @override
   void attach(GlobalShortcutListener listener) => this.listener = listener;
 
+  /// Sends a hook press and remembers it, as the matcher would.
+  void press(KeybindAction action) {
+    _held.add(action);
+    listener!(
+      GlobalShortcutTransition(
+        sourceId: 'test',
+        action: action,
+        phase: GlobalShortcutPhase.press,
+      ),
+    );
+  }
+
+  /// Like the real detach: releases every held shortcut to the listener.
   @override
   void detach(GlobalShortcutListener listener) {
-    if (this.listener == listener) {
-      this.listener = null;
+    if (this.listener != listener) {
+      return;
+    }
+    final List<KeybindAction> held = _held.toList();
+    _held.clear();
+    this.listener = null;
+    for (final KeybindAction action in held) {
+      listener(
+        GlobalShortcutTransition(
+          sourceId: 'test',
+          action: action,
+          phase: GlobalShortcutPhase.release,
+        ),
+      );
     }
   }
 }
@@ -444,6 +471,106 @@ void main() {
         ),
       );
       await rig.settle();
+      await _tearDown(tester);
+    }, variant: _windows);
+
+    testWidgets('unmounting the scope during a global push-to-talk hold '
+        'releases it and detaches', (WidgetTester tester) async {
+      final ValueNotifier<bool> shown = ValueNotifier<bool>(true);
+      addTearDown(shown.dispose);
+      final _Rig rig = await _pump(tester, scopeShown: shown);
+      final ProviderContainer container = rig.container;
+      final _GlobalShortcuts globals = rig.globals
+        ..press(KeybindAction.voicePushToTalk);
+      await tester.pump();
+      expect(rig.pttHeld, isTrue);
+
+      // The shell unmounts (a reconnect redirect) while the key is held.
+      shown.value = false;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(
+        container.read(voiceTransmitHoldProvider).pushToTalkHeld,
+        isFalse,
+        reason: 'the hold must not outlive the scope (open mic)',
+      );
+      expect(globals.listener, isNull, reason: 'the hook listener detached');
+      await _tearDown(tester);
+    }, variant: _windows);
+
+    testWidgets('unmounting the scope during a global priority hold drops '
+        'priority speaker', (WidgetTester tester) async {
+      final ValueNotifier<bool> shown = ValueNotifier<bool>(true);
+      addTearDown(shown.dispose);
+      final _Rig rig = await _pump(
+        tester,
+        pushToTalk: false,
+        scopeShown: shown,
+      );
+      final ProviderContainer container = rig.container;
+
+      rig.globals.press(KeybindAction.voicePriorityVad);
+      await tester.pump();
+      expect(container.read(voicePrioritySpeakerProvider), isTrue);
+
+      shown.value = false;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(container.read(voicePrioritySpeakerProvider), isFalse);
+      await _tearDown(tester);
+    }, variant: _windows);
+
+    testWidgets('unmounting the scope during a global push-to-mute hold '
+        'unmutes', (WidgetTester tester) async {
+      final ValueNotifier<bool> shown = ValueNotifier<bool>(true);
+      addTearDown(shown.dispose);
+      final _Rig rig = await _pump(tester, scopeShown: shown);
+      final ProviderContainer container = rig.container;
+
+      rig.globals.press(KeybindAction.voicePushToMute);
+      await tester.pump();
+      expect(container.read(voiceTransmitHoldProvider).pushToMuteHeld, isTrue);
+
+      shown.value = false;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(
+        container.read(voiceTransmitHoldProvider).pushToMuteHeld,
+        isFalse,
+        reason: 'the player must not stay muted after the scope goes',
+      );
+      await _tearDown(tester);
+    }, variant: _windows);
+
+    testWidgets('unmounting the scope during an in-window push-to-talk hold '
+        'releases it', (WidgetTester tester) async {
+      final ValueNotifier<bool> shown = ValueNotifier<bool>(true);
+      addTearDown(shown.dispose);
+      final _Rig rig = await _pump(tester, scopeShown: shown);
+      final ProviderContainer container = rig.container;
+
+      await tester.sendKeyDownEvent(
+        LogicalKeyboardKey.keyV,
+        physicalKey: PhysicalKeyboardKey.keyV,
+      );
+      await tester.pump();
+      expect(rig.pttHeld, isTrue);
+
+      shown.value = false;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        container.read(voiceTransmitHoldProvider).pushToTalkHeld,
+        isFalse,
+        reason: 'the hold must not outlive the scope (open mic)',
+      );
+      await tester.sendKeyUpEvent(
+        LogicalKeyboardKey.keyV,
+        physicalKey: PhysicalKeyboardKey.keyV,
+      );
       await _tearDown(tester);
     }, variant: _windows);
 

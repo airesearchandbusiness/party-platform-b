@@ -83,6 +83,21 @@ Future<void> prepareRingerRespectingAudioSession() async {
   }
 }
 
+/// Party: the player's own keyed cues. Each keeps a player of its own with
+/// its clip loaded (see [FluxerSFX]), because they are played on every
+/// push-to-talk press and release and every mute or deafen toggle, and they
+/// alternate, so one shared player would reopen and prepare the file for
+/// each of them.
+const Set<FluxerSfxClip> kPreloadedFeedbackClips = <FluxerSfxClip>{
+  FluxerSfxClip.pttActive,
+  FluxerSfxClip.pttInactive,
+  FluxerSfxClip.mute,
+  FluxerSfxClip.unmute,
+  FluxerSfxClip.unmutePending,
+  FluxerSfxClip.deaf,
+  FluxerSfxClip.undeaf,
+};
+
 /// Plays the app's sound effects.
 ///
 /// Party: one-shots are routed by [FluxerSfxClip.lane] to one player per
@@ -91,6 +106,12 @@ Future<void> prepareRingerRespectingAudioSession() async {
 /// deafen or push-to-talk cue short (and the reverse). The notification
 /// lane uses `oneShotPlayer`; the feedback and presence players are created
 /// on first use unless injected. Cost: up to two more idle native players.
+///
+/// The clips in [kPreloadedFeedbackClips] each get one more player, created
+/// on first use, set to [ReleaseMode.stop] and loaded once; a replay is a
+/// stop (which rewinds) and a resume, with no reload. They share the feedback
+/// lane: a new feedback cue stops the one playing before it. Cost: up to
+/// seven more idle native players, all released by [dispose].
 ///
 /// `suppress` is asked before every one-shot and loop; when it answers true
 /// the clip is not played, unless the caller passes `bypassSuppression`
@@ -124,6 +145,17 @@ class FluxerSFX {
   final bool Function(FluxerSfxClip clip)? _suppress;
   final double Function(FluxerSfxClip clip)? _feedbackVolumeScale;
   final Map<SfxLane, _SfxLanePlayer> _lanes = <SfxLane, _SfxLanePlayer>{};
+  final Map<FluxerSfxClip, _SfxLanePlayer> _cuePlayers =
+      <FluxerSfxClip, _SfxLanePlayer>{};
+
+  /// The feedback-lane player that played last, so the next feedback cue can
+  /// stop it.
+  _SfxLanePlayer? _activeFeedback;
+
+  /// Counts feedback cues taking the lane. A cue still waiting on its load or
+  /// another platform call when a newer cue takes the lane must not start
+  /// after it, or a released push-to-talk could sound like a live mic.
+  int _feedbackGeneration = 0;
   FluxerSfxClip? _activeLoopClip;
   bool _loopPlaybackActive = false;
   AudioContext? _lastLoopContext;
@@ -137,8 +169,15 @@ class FluxerSFX {
     if (!bypassSuppression && _isSuppressed(clip)) {
       return;
     }
+    if (kPreloadedFeedbackClips.contains(clip)) {
+      await _playPreloadedCue(clip, volume: volume);
+      return;
+    }
     try {
       final _SfxLanePlayer lane = _laneFor(clip.lane);
+      final int? feedbackTurn = clip.lane == SfxLane.feedback
+          ? _takeFeedbackLane(lane)
+          : null;
       final AudioPlayer player = lane.player;
       final AudioContext context = audioContextForSfxClip(
         clip,
@@ -152,6 +191,9 @@ class FluxerSFX {
           ? _feedbackScale(clip)
           : 1;
       await player.setVolume(_clampVolume(volume * scale));
+      if (feedbackTurn != null && feedbackTurn != _feedbackGeneration) {
+        return;
+      }
       final int generation = ++lane.generation;
       await player.play(AssetSource(_relativeAssetPath(clip.assetKey)));
       if (shouldRestorePreferredAudioAfterOneShot(context)) {
@@ -159,6 +201,78 @@ class FluxerSFX {
       } else if (context == kNotificationSfxContext) {
         unawaited(_reactivateChatAttachmentAfterNotification(lane, generation));
       }
+    } on Object {
+      return;
+    }
+  }
+
+  Future<void> _playPreloadedCue(
+    FluxerSfxClip clip, {
+    required double volume,
+  }) async {
+    try {
+      final _SfxLanePlayer cue = _cuePlayers[clip] ??= _SfxLanePlayer(
+        _createPlayer(),
+      );
+      final int turn = _takeFeedbackLane(cue);
+      final AudioPlayer player = cue.player;
+      await _applyOneShotAudioContext(
+        cue,
+        audioContextForSfxClip(
+          clip,
+          ignoreRingerPolicy: false,
+          isIncomingRingLoop: false,
+        ),
+      );
+      final Future<void> loading = cue.loading ??= _loadCue(player, clip);
+      try {
+        await loading;
+      } on Object {
+        // Retry the load on the next play.
+        if (identical(cue.loading, loading)) {
+          cue.loading = null;
+        }
+        rethrow;
+      }
+      if (turn != _feedbackGeneration) {
+        return;
+      }
+      final double scaled = _clampVolume(volume * _feedbackScale(clip));
+      if (cue.volume != scaled) {
+        await player.setVolume(scaled);
+        cue.volume = scaled;
+      }
+      // Under ReleaseMode.stop, stop rewinds and keeps the loaded source.
+      await player.stop();
+      if (turn != _feedbackGeneration) {
+        return;
+      }
+      await player.resume();
+    } on Object {
+      return;
+    }
+  }
+
+  static Future<void> _loadCue(AudioPlayer player, FluxerSfxClip clip) async {
+    await player.setReleaseMode(ReleaseMode.stop);
+    await player.setSource(AssetSource(_relativeAssetPath(clip.assetKey)));
+  }
+
+  /// Makes [next] the feedback lane's player: a new feedback cue stops the
+  /// one that played before it, whichever player that was. Returns this
+  /// cue's turn; the cue may start only while the turn is still current.
+  int _takeFeedbackLane(_SfxLanePlayer next) {
+    final _SfxLanePlayer? previous = _activeFeedback;
+    _activeFeedback = next;
+    if (previous != null && !identical(previous, next)) {
+      unawaited(_stopQuietly(previous.player));
+    }
+    return ++_feedbackGeneration;
+  }
+
+  static Future<void> _stopQuietly(AudioPlayer player) async {
+    try {
+      await player.stop();
     } on Object {
       return;
     }
@@ -220,7 +334,10 @@ class FluxerSFX {
     _lastLoopContext = null;
     await _loopPlayer.dispose();
     // A snapshot: a one-shot during an await here may add a lane.
-    for (final _SfxLanePlayer lane in List<_SfxLanePlayer>.of(_lanes.values)) {
+    for (final _SfxLanePlayer lane in <_SfxLanePlayer>[
+      ..._lanes.values,
+      ..._cuePlayers.values,
+    ]) {
       lane.lastContext = null;
       await lane.player.dispose();
     }
@@ -332,7 +449,10 @@ class FluxerSFX {
     await restorePreferredAppAudioSession();
     // A snapshot: the first cue of a lane, played while this awaits, adds
     // that lane, and changing the map mid-loop would end the restore early.
-    for (final _SfxLanePlayer lane in List<_SfxLanePlayer>.of(_lanes.values)) {
+    for (final _SfxLanePlayer lane in <_SfxLanePlayer>[
+      ..._lanes.values,
+      ..._cuePlayers.values,
+    ]) {
       lane.lastContext = null;
       await applyAudioPlayerContext(lane.player, kAppMediaAudioContext);
     }
@@ -358,11 +478,15 @@ class FluxerSFX {
   }
 }
 
-/// One one-shot player and the state kept per lane.
+/// One one-shot player and the state kept per lane (or per preloaded cue).
 class _SfxLanePlayer {
   _SfxLanePlayer(this.player);
 
   final AudioPlayer player;
   AudioContext? lastContext;
   int generation = 0;
+
+  /// Preloaded cues: the one-time load of the clip, and the volume last set.
+  Future<void>? loading;
+  double? volume;
 }
