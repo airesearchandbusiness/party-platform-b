@@ -1,4 +1,5 @@
 """Policy checks for the project's own workflows (not the imported upstream ones)."""
+import json
 import re
 import unittest
 from pathlib import Path
@@ -60,6 +61,44 @@ class WorkflowPolicyTest(unittest.TestCase):
             for path in RUN_COMMAND.findall(workflow.read_text()):
                 with self.subTest(workflow=workflow.name, path=path):
                     self.assertTrue((ROOT / path).is_file(), f'{path} is missing')
+
+
+
+class AndroidSmokeWorkflowTest(unittest.TestCase):
+    WORKFLOW = ROOT / '.github' / 'workflows' / 'android-smoke.yml'
+    REQUIREMENTS = ROOT / 'scripts' / 'android_smoke_requirements.txt'
+
+    def test_uiautomator2_is_installed_from_hashed_pins(self):
+        text = self.WORKFLOW.read_text()
+        self.assertIn('pip install --require-hashes -r scripts/android_smoke_requirements.txt', text)
+        self.assertNotRegex(text, r'pip install (?!--require-hashes)', 'every install goes through the hashed file')
+        requirements = re.sub(r'\\\n\s*', ' ', self.REQUIREMENTS.read_text())
+        pins = [line for line in requirements.splitlines() if line and not line.startswith('#')]
+        self.assertTrue(any(line.startswith('uiautomator2==') for line in pins))
+        for line in pins:
+            with self.subTest(line=line.split()[0]):
+                self.assertTrue(re.fullmatch(r'[\w.-]+==\S+(\s+--hash=sha256:[0-9a-f]{64})+', line.strip()))
+
+    def test_uiautomator2_is_not_the_release_without_a_device_server(self):
+        # 3.8.0's wheel has no assets/u2.apk, so connect() fails on every run.
+        self.assertNotIn('uiautomator2==3.8.0', self.REQUIREMENTS.read_text())
+
+    def test_install_is_checked_before_the_emulator_boots(self):
+        text = self.WORKFLOW.read_text()
+        check = text.index('python3 scripts/android_login_smoke.py --check-install')
+        self.assertLess(check, text.index('android-emulator-runner'))
+        self.assertLess(text.index('--require-hashes'), check)
+
+    def test_original_alpha_is_fetched_from_the_project_repository(self):
+        # Forks do not inherit releases, so GH_REPO (the repository the run is in)
+        # has no v0.1.0-alpha.1 there; the release lives in the project repository.
+        text = self.WORKFLOW.read_text()
+        download = next(line for line in text.splitlines() if 'gh release download v0.1.0-alpha.1' in line)
+        self.assertIn('--repo "$alpha_repo"', download)
+        self.assertIn('alpha_repo=$(jq -r .repository upstream.lock.json)', text)
+        lock = json.loads((ROOT / 'upstream.lock.json').read_text())
+        self.assertRegex(lock['repository'], r'^[\w.-]+/[\w.-]+$')
+        self.assertIn('pass build_run', text, 'a failed download names the way out')
 
 
 if __name__ == '__main__':
