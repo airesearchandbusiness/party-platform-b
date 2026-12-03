@@ -32356,7 +32356,7 @@ abstract class FluxerLocalizations {
   /// **'Taskbar and tray'**
   String get partyVoiceGlanceSectionTitle;
 
-  /// Label of a switch on the Gaming settings page (desktop only). When on, being in voice, muted, deafened or reconnecting is shown on the taskbar button, the tray icon, its tooltip and the window title.
+  /// Label of a switch on the Gaming settings page (desktop only). When on, being in voice, muted, deafened, reconnecting or disconnected is shown on the taskbar button, the tray icon, its tooltip and the window title.
   ///
   /// In en, this message translates to:
   /// **'Show voice state on the taskbar and tray'**
@@ -32365,8 +32365,14 @@ abstract class FluxerLocalizations {
   /// Explanation under the 'Show voice state on the taskbar and tray' switch on the Gaming settings page.
   ///
   /// In en, this message translates to:
-  /// **'Marks the taskbar button and tray icon when you are muted, deafened or reconnecting, and names your voice state in the tray tooltip and window title. Turn off if you show your taskbar on stream.'**
+  /// **'Marks the taskbar button and tray icon when you are muted, deafened, reconnecting or disconnected, and adds your voice state and Game mode to the window title. Turn off if you show your taskbar or this window\'s title on stream.'**
   String get partyVoiceGlanceSwitchDescription;
+
+  /// Voice state shown in the tray icon tooltip, the window title and as the alternative text of the taskbar button's overlay icon on desktop: the voice call dropped and could not be restored, so the player is no longer in voice. Shown until they rejoin or dismiss the error.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected from voice'**
+  String get partyVoiceGlanceDisconnected;
 }
 
 class _FluxerLocalizationsDelegate

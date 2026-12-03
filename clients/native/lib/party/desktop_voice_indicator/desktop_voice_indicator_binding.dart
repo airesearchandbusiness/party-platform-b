@@ -90,60 +90,103 @@ final Provider<String?> desktopVoiceChannelNameProvider = Provider<String?>((
   );
 }, name: 'desktopVoiceChannelName');
 
+/// The last voice phase seen and whether the call was lost. A plain holder
+/// so the drop can be worked out while the provider builds, without
+/// writing another provider's state.
+class _VoiceDropMemory {
+  VoiceConnectionPhase? phase;
+  bool dropped = false;
+}
+
+final Provider<_VoiceDropMemory> _voiceDropMemoryProvider =
+    Provider<_VoiceDropMemory>(
+      (Ref ref) => _VoiceDropMemory(),
+      name: 'desktopVoiceDropMemory',
+    );
+
+/// Whether an established call was lost and could not be restored: true
+/// from the moment the phase goes from connected or reconnecting to failed,
+/// until it leaves failed (the player rejoins or dismisses the error). A
+/// join that fails before the call was established does not count.
+final Provider<bool> desktopVoiceCallDroppedProvider = Provider<bool>((
+  Ref ref,
+) {
+  final VoiceConnectionPhase phase = ref.watch(voiceConnectionPhaseProvider);
+  final _VoiceDropMemory memory = ref.watch(_voiceDropMemoryProvider);
+  final VoiceConnectionPhase? previous = memory.phase;
+  memory.phase = phase;
+  if (phase != VoiceConnectionPhase.failed) {
+    memory.dropped = false;
+  } else if (previous == VoiceConnectionPhase.connected ||
+      (previous?.isRestoring ?? false)) {
+    memory.dropped = true;
+  }
+  return memory.dropped;
+}, name: 'desktopVoiceCallDropped');
+
 /// The desktop glance state. Rebuilds only on a change it shows.
-final Provider<DesktopVoiceIndicatorState> desktopVoiceIndicatorProvider =
-    Provider<DesktopVoiceIndicatorState>((Ref ref) {
-      final FluxerLocalizations l10n = ref.watch(appLocalizationsProvider);
-      final String productName = ref.watch(
-        instanceRuntimeConfigProvider.select((config) => config.productName),
-      );
-      final bool gameMode = ref.watch(
-        gameModeStateProvider.select((GameModeState s) => s.active),
-      );
-      DesktopVoiceGlyph glyph = DesktopVoiceGlyph.none;
-      String? channelName;
-      if (ref.watch(partySettingProvider(kDesktopVoiceIndicators))) {
-        final VoiceConnectionPhase phase = ref.watch(
-          voiceConnectionPhaseProvider,
-        );
-        final (bool muted, bool deafened) = ref.watch(
-          selfAudioStateProvider.select(
-            (SelfAudioState s) => (s.muted, s.deafened),
-          ),
-        );
-        glyph = resolveDesktopVoiceGlyph(
-          inVoice: phase == VoiceConnectionPhase.connected,
-          reconnecting: phase.isRestoring,
-          muted: muted,
-          deafened: deafened,
-        );
-        final bool hideChannel = ref.watch(
-          streamerModeProvider.select(
-            (StreamerModeState s) => s.shouldHidePersonalInformation,
-          ),
-        );
-        if (glyph != DesktopVoiceGlyph.none && !hideChannel) {
-          channelName = ref.watch(desktopVoiceChannelNameProvider);
-        }
-      }
-      return DesktopVoiceIndicatorState(
-        glyph: glyph,
-        gameMode: gameMode,
-        tooltip: desktopVoiceTrayTooltip(
-          l10n: l10n,
-          productName: productName,
-          glyph: glyph,
-          gameMode: gameMode,
-          channelName: channelName,
-        ),
-        windowTitle: desktopVoiceWindowTitle(
-          l10n: l10n,
-          productName: productName,
-          glyph: glyph,
-          gameMode: gameMode,
-        ),
-      );
-    }, name: 'desktopVoiceIndicator');
+///
+/// With [kDesktopVoiceIndicators] off, nothing voice related is shown and
+/// the window title stays the product name (capture apps match windows by
+/// title); Game mode stays in the tray tooltip and menu, which are not
+/// captured.
+final Provider<DesktopVoiceIndicatorState>
+desktopVoiceIndicatorProvider = Provider<DesktopVoiceIndicatorState>((Ref ref) {
+  final FluxerLocalizations l10n = ref.watch(appLocalizationsProvider);
+  final String productName = ref.watch(
+    instanceRuntimeConfigProvider.select((config) => config.productName),
+  );
+  final bool gameMode = ref.watch(
+    gameModeStateProvider.select((GameModeState s) => s.active),
+  );
+  // Watched outside the setting so it sees every phase change.
+  final bool dropped = ref.watch(desktopVoiceCallDroppedProvider);
+  final bool enabled = ref.watch(partySettingProvider(kDesktopVoiceIndicators));
+  DesktopVoiceGlyph glyph = DesktopVoiceGlyph.none;
+  String? channelName;
+  if (enabled) {
+    final VoiceConnectionPhase phase = ref.watch(voiceConnectionPhaseProvider);
+    final (bool muted, bool deafened) = ref.watch(
+      selfAudioStateProvider.select(
+        (SelfAudioState s) => (s.muted, s.deafened),
+      ),
+    );
+    glyph = resolveDesktopVoiceGlyph(
+      inVoice: phase == VoiceConnectionPhase.connected,
+      reconnecting: phase.isRestoring,
+      muted: muted,
+      deafened: deafened,
+      dropped: dropped,
+    );
+    final bool hideChannel = ref.watch(
+      streamerModeProvider.select(
+        (StreamerModeState s) => s.shouldHidePersonalInformation,
+      ),
+    );
+    if (glyph != DesktopVoiceGlyph.none && !hideChannel) {
+      channelName = ref.watch(desktopVoiceChannelNameProvider);
+    }
+  }
+  return DesktopVoiceIndicatorState(
+    glyph: glyph,
+    gameMode: gameMode,
+    tooltip: desktopVoiceTrayTooltip(
+      l10n: l10n,
+      productName: productName,
+      glyph: glyph,
+      gameMode: gameMode,
+      channelName: channelName,
+    ),
+    windowTitle: enabled
+        ? desktopVoiceWindowTitle(
+            l10n: l10n,
+            productName: productName,
+            glyph: glyph,
+            gameMode: gameMode,
+          )
+        : productName,
+  );
+}, name: 'desktopVoiceIndicator');
 
 /// Where the binding applies the state. Replaced in tests.
 abstract interface class DesktopVoiceIndicatorSink {

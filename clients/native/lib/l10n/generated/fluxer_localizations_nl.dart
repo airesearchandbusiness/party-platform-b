@@ -19878,5 +19878,8 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
 
   @override
   String get partyVoiceGlanceSwitchDescription =>
-      'Marks the taskbar button and tray icon when you are muted, deafened or reconnecting, and names your voice state in the tray tooltip and window title. Turn off if you show your taskbar on stream.';
+      'Marks the taskbar button and tray icon when you are muted, deafened, reconnecting or disconnected, and adds your voice state and Game mode to the window title. Turn off if you show your taskbar or this window\'s title on stream.';
+
+  @override
+  String get partyVoiceGlanceDisconnected => 'Disconnected from voice';
 }

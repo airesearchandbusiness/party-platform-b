@@ -12,21 +12,24 @@ const String _p = 'Party';
 
 void main() {
   group('resolveDesktopVoiceGlyph', () {
-    // (inVoice, reconnecting, muted, deafened) -> glyph
-    final List<(bool, bool, bool, bool, DesktopVoiceGlyph)> table =
-        <(bool, bool, bool, bool, DesktopVoiceGlyph)>[
-          (false, false, false, false, DesktopVoiceGlyph.none),
-          (false, false, true, false, DesktopVoiceGlyph.none),
-          (false, false, true, true, DesktopVoiceGlyph.none),
-          (true, false, false, false, DesktopVoiceGlyph.inVoice),
-          (true, false, true, false, DesktopVoiceGlyph.muted),
-          (true, false, true, true, DesktopVoiceGlyph.deafened),
-          (true, false, false, true, DesktopVoiceGlyph.deafened),
-          (true, true, true, true, DesktopVoiceGlyph.reconnecting),
-          (false, true, false, false, DesktopVoiceGlyph.reconnecting),
-          (true, true, true, false, DesktopVoiceGlyph.reconnecting),
+    // (inVoice, reconnecting, muted, deafened, dropped) -> glyph
+    final List<(bool, bool, bool, bool, bool, DesktopVoiceGlyph)> table =
+        <(bool, bool, bool, bool, bool, DesktopVoiceGlyph)>[
+          (false, false, false, false, false, DesktopVoiceGlyph.none),
+          (false, false, true, false, false, DesktopVoiceGlyph.none),
+          (false, false, true, true, false, DesktopVoiceGlyph.none),
+          (true, false, false, false, false, DesktopVoiceGlyph.inVoice),
+          (true, false, true, false, false, DesktopVoiceGlyph.muted),
+          (true, false, true, true, false, DesktopVoiceGlyph.deafened),
+          (true, false, false, true, false, DesktopVoiceGlyph.deafened),
+          (true, true, true, true, false, DesktopVoiceGlyph.reconnecting),
+          (false, true, false, false, false, DesktopVoiceGlyph.reconnecting),
+          (true, true, true, false, false, DesktopVoiceGlyph.reconnecting),
+          (false, false, false, false, true, DesktopVoiceGlyph.disconnected),
+          (false, false, true, true, true, DesktopVoiceGlyph.disconnected),
+          (false, true, false, false, true, DesktopVoiceGlyph.reconnecting),
         ];
-    for (final (bool, bool, bool, bool, DesktopVoiceGlyph) row in table) {
+    for (final (bool, bool, bool, bool, bool, DesktopVoiceGlyph) row in table) {
       test('$row', () {
         expect(
           resolveDesktopVoiceGlyph(
@@ -34,11 +37,24 @@ void main() {
             reconnecting: row.$2,
             muted: row.$3,
             deafened: row.$4,
+            dropped: row.$5,
           ),
-          row.$5,
+          row.$6,
         );
       });
     }
+
+    test('a lost call is marked; in voice with an open mic is not', () {
+      expect(
+        DesktopVoiceGlyph.values.where((DesktopVoiceGlyph g) => g.marksIcon),
+        <DesktopVoiceGlyph>[
+          DesktopVoiceGlyph.muted,
+          DesktopVoiceGlyph.deafened,
+          DesktopVoiceGlyph.reconnecting,
+          DesktopVoiceGlyph.disconnected,
+        ],
+      );
+    });
   });
 
   group('tooltip and title', () {
@@ -79,6 +95,10 @@ void main() {
         tooltip(DesktopVoiceGlyph.reconnecting, channel: 'General'),
         'Party · Reconnecting to voice',
       );
+      expect(
+        tooltip(DesktopVoiceGlyph.disconnected, channel: 'General'),
+        'Party · Disconnected from voice',
+      );
     });
 
     test('without the channel (streamer mode hides it)', () {
@@ -114,6 +134,10 @@ void main() {
         title(DesktopVoiceGlyph.reconnecting),
         'Party (Reconnecting to voice)',
       );
+      expect(
+        title(DesktopVoiceGlyph.disconnected),
+        'Party (Disconnected from voice)',
+      );
     });
 
     test('a long channel name is shortened to fit the tray limit', () {
@@ -127,57 +151,41 @@ void main() {
     });
   });
 
-  group('chooseDesktopTaskbarOverlay', () {
-    test('voice trouble wins over unread; otherwise unread as before', () {
-      expect(
-        chooseDesktopTaskbarOverlay(
-          glyph: DesktopVoiceGlyph.muted,
-          unreadCount: 3,
-        ),
-        DesktopTaskbarOverlay.muted,
-      );
-      expect(
-        chooseDesktopTaskbarOverlay(
-          glyph: DesktopVoiceGlyph.deafened,
-          unreadCount: -1,
-        ),
-        DesktopTaskbarOverlay.deafened,
-      );
-      expect(
-        chooseDesktopTaskbarOverlay(
-          glyph: DesktopVoiceGlyph.reconnecting,
-          unreadCount: 0,
-        ),
-        DesktopTaskbarOverlay.reconnecting,
-      );
-      expect(
-        chooseDesktopTaskbarOverlay(
-          glyph: DesktopVoiceGlyph.inVoice,
-          unreadCount: 3,
-        ),
-        DesktopTaskbarOverlay.unread,
-      );
-      expect(
-        chooseDesktopTaskbarOverlay(
-          glyph: DesktopVoiceGlyph.none,
-          unreadCount: 3,
-        ),
-        DesktopTaskbarOverlay.unread,
-      );
-      expect(
-        chooseDesktopTaskbarOverlay(
-          glyph: DesktopVoiceGlyph.none,
-          unreadCount: 0,
-        ),
-        DesktopTaskbarOverlay.none,
-      );
-    });
-
+  group('taskbar voice overlay', () {
     test('the wire kinds match the runner', () {
       expect(
         DesktopVoiceGlyph.values.map(desktopVoiceOverlayWireKind).toList(),
-        <int>[0, 0, 1, 2, 3],
+        <int>[0, 0, 1, 2, 3, 4],
       );
+    });
+
+    // The runner loads IDI_VOICE_MUTED + kind - 1, so each kind needs its
+    // icon resource at that id. The rule that a voice overlay wins over the
+    // unread badge lives in the runner and is checked on a device.
+    test('each kind has its runner icon at the id the runner loads', () {
+      final String header = File(
+        'windows/runner/resource.h',
+      ).readAsStringSync();
+      final String rc = File('windows/runner/Runner.rc').readAsStringSync();
+      int idOf(String name) => int.parse(
+        RegExp('#define $name +(\\d+)').firstMatch(header)!.group(1)!,
+      );
+      final int first = idOf('IDI_VOICE_MUTED');
+      for (final DesktopVoiceGlyph glyph in DesktopVoiceGlyph.values) {
+        final int kind = desktopVoiceOverlayWireKind(glyph);
+        if (kind == 0) {
+          continue;
+        }
+        final String name = 'IDI_VOICE_${glyph.name.toUpperCase()}';
+        expect(idOf(name), first + kind - 1, reason: name);
+        final String file = 'voice-${glyph.name}.ico';
+        expect(rc, contains(RegExp('$name +ICON +"resources.+$file"')));
+        expect(
+          File('windows/runner/resources/voice/$file').existsSync(),
+          isTrue,
+          reason: file,
+        );
+      }
     });
   });
 
@@ -228,6 +236,7 @@ void main() {
                 DesktopVoiceGlyph.muted,
                 DesktopVoiceGlyph.deafened,
                 DesktopVoiceGlyph.reconnecting,
+                DesktopVoiceGlyph.disconnected,
               ])
                 glyph: frames(glyph, colored: mode.$1, black: mode.$2),
             };

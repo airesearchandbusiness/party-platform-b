@@ -25,7 +25,12 @@ enum DesktopVoiceGlyph {
   deafened,
 
   /// The call dropped and is being restored.
-  reconnecting;
+  reconnecting,
+
+  /// The call dropped and could not be restored. Shown until the player
+  /// rejoins or dismisses the error, so a lost call never looks like never
+  /// having joined.
+  disconnected;
 
   /// Whether the tray icon and the taskbar button carry a corner mark for
   /// this state. Being in voice with an open microphone is the normal
@@ -33,22 +38,28 @@ enum DesktopVoiceGlyph {
   bool get marksIcon => switch (this) {
     DesktopVoiceGlyph.muted ||
     DesktopVoiceGlyph.deafened ||
-    DesktopVoiceGlyph.reconnecting => true,
+    DesktopVoiceGlyph.reconnecting ||
+    DesktopVoiceGlyph.disconnected => true,
     DesktopVoiceGlyph.none || DesktopVoiceGlyph.inVoice => false,
   };
 }
 
-/// Resolves the glyph. Precedence: reconnecting, deafened, muted, in voice.
-/// A mute chosen before joining is not shown outside voice: it would mark
-/// the taskbar all day for a player who is not talking to anyone.
+/// Resolves the glyph. Precedence: reconnecting, disconnected ([dropped]:
+/// an established call was lost and not restored), deafened, muted, in
+/// voice. A mute chosen before joining is not shown outside voice: it would
+/// mark the taskbar all day for a player who is not talking to anyone.
 DesktopVoiceGlyph resolveDesktopVoiceGlyph({
   required bool inVoice,
   required bool reconnecting,
   required bool muted,
   required bool deafened,
+  bool dropped = false,
 }) {
   if (reconnecting) {
     return DesktopVoiceGlyph.reconnecting;
+  }
+  if (dropped) {
+    return DesktopVoiceGlyph.disconnected;
   }
   if (!inVoice) {
     return DesktopVoiceGlyph.none;
@@ -78,6 +89,7 @@ String? desktopVoiceStateLabel(
   DesktopVoiceGlyph.muted => l10n.partyVoiceGlanceMuted,
   DesktopVoiceGlyph.deafened => l10n.partyVoiceGlanceDeafened,
   DesktopVoiceGlyph.reconnecting => l10n.partyVoiceGlanceReconnecting,
+  DesktopVoiceGlyph.disconnected => l10n.partyVoiceGlanceDisconnected,
 };
 
 /// The tray icon tooltip, for example "Party · In voice: General · Muted ·
@@ -97,7 +109,8 @@ String desktopVoiceTrayTooltip({
       case DesktopVoiceGlyph.none:
         break;
       case DesktopVoiceGlyph.reconnecting:
-        parts.add(l10n.partyVoiceGlanceReconnecting);
+      case DesktopVoiceGlyph.disconnected:
+        parts.add(desktopVoiceStateLabel(l10n, glyph)!);
       case DesktopVoiceGlyph.inVoice:
       case DesktopVoiceGlyph.muted:
       case DesktopVoiceGlyph.deafened:
@@ -157,42 +170,26 @@ String desktopVoiceWindowTitle({
   );
 }
 
-/// What the taskbar button's single overlay icon shows.
-enum DesktopTaskbarOverlay { none, unread, muted, deafened, reconnecting }
-
-/// Chooses the taskbar overlay. Windows shows one overlay icon per button,
-/// so muted, deafened and reconnecting win over the unread badge (they
-/// need action now; unread waits). Otherwise the unread badge shows as
-/// before. [unreadCount] uses the badge encoding: above zero a count, -1
-/// the unread dot, zero nothing.
-DesktopTaskbarOverlay chooseDesktopTaskbarOverlay({
-  required DesktopVoiceGlyph glyph,
-  required int unreadCount,
-}) => switch (glyph) {
-  DesktopVoiceGlyph.muted => DesktopTaskbarOverlay.muted,
-  DesktopVoiceGlyph.deafened => DesktopTaskbarOverlay.deafened,
-  DesktopVoiceGlyph.reconnecting => DesktopTaskbarOverlay.reconnecting,
-  DesktopVoiceGlyph.none || DesktopVoiceGlyph.inVoice =>
-    unreadCount == 0
-        ? DesktopTaskbarOverlay.none
-        : DesktopTaskbarOverlay.unread,
-};
-
-/// The voice overlay the Windows runner shows over any unread badge, as
+/// The voice overlay the Windows runner shows on the taskbar button, as
 /// sent on the `setVoiceOverlay` call: 0 none, 1 muted, 2 deafened,
-/// 3 reconnecting. The runner keeps the unread badge underneath and shows
-/// it again when this returns to 0, which is [chooseDesktopTaskbarOverlay]
-/// applied on the native side, so the two never fight.
+/// 3 reconnecting, 4 disconnected.
+///
+/// Windows shows one overlay icon per button. The runner (TaskbarBadge in
+/// windows/runner/taskbar_badge.cpp) owns the choice: a voice overlay wins
+/// over the unread badge, which it keeps and shows again when this returns
+/// to 0. That rule is native only and is checked on a device.
 int desktopVoiceOverlayWireKind(DesktopVoiceGlyph glyph) => switch (glyph) {
   DesktopVoiceGlyph.muted => 1,
   DesktopVoiceGlyph.deafened => 2,
   DesktopVoiceGlyph.reconnecting => 3,
+  DesktopVoiceGlyph.disconnected => 4,
   DesktopVoiceGlyph.none || DesktopVoiceGlyph.inVoice => 0,
 };
 
 // Corner mark drawing. Each state has its own silhouette as well as its own
 // colour (muted: red disc with a slash; deafened: red square with a cross;
-// reconnecting: amber ring), with a dark outline so it reads on light and
+// reconnecting: amber ring; disconnected: amber warning triangle with an
+// exclamation mark), with a dark outline so it reads on light and
 // dark taskbars, and a transparent gap that separates it from the icon.
 
 /// Share of the icon's side the corner mark takes.
@@ -282,6 +279,9 @@ void paintDesktopVoiceMark(
 double _shapeDistance(DesktopVoiceGlyph glyph, double u, double v) {
   final double dx = u - 0.5;
   final double dy = v - 0.5;
+  if (glyph == DesktopVoiceGlyph.disconnected) {
+    return _triangleDistance(u, v);
+  }
   if (glyph == DesktopVoiceGlyph.deafened) {
     const double half = 0.5;
     const double radius = 0.16;
@@ -293,6 +293,33 @@ double _shapeDistance(DesktopVoiceGlyph glyph, double u, double v) {
     return outside + math.min(math.max(qx, qy), 0.0) - radius;
   }
   return math.sqrt(dx * dx + dy * dy) - 0.5;
+}
+
+// The warning triangle's corners, in mark units.
+const (double, double) _kTriangleTop = (0.5, 0.04);
+const (double, double) _kTriangleRight = (0.98, 0.93);
+const (double, double) _kTriangleLeft = (0.02, 0.93);
+
+/// Signed distance from the warning triangle's edge (negative inside):
+/// exact inside, a mitred approximation outside, which is enough for the
+/// gap around it.
+double _triangleDistance(double u, double v) {
+  double edge((double, double) a, (double, double) b) {
+    // Outward normal of the edge a -> b, corners listed clockwise on
+    // screen (v grows downwards).
+    final double ex = b.$1 - a.$1;
+    final double ey = b.$2 - a.$2;
+    final double length = math.sqrt(ex * ex + ey * ey);
+    return ((u - a.$1) * ey - (v - a.$2) * ex) / length;
+  }
+
+  return math.max(
+    edge(_kTriangleTop, _kTriangleRight),
+    math.max(
+      edge(_kTriangleRight, _kTriangleLeft),
+      edge(_kTriangleLeft, _kTriangleTop),
+    ),
+  );
 }
 
 double _segmentDistance(
@@ -341,6 +368,11 @@ double _segmentDistance(
       final double dx = u - 0.5;
       final double dy = v - 0.5;
       return math.sqrt(dx * dx + dy * dy) < 0.22 ? _kInk : _kAmber;
+    case DesktopVoiceGlyph.disconnected:
+      final bool mark =
+          _segmentDistance(u, v, 0.5, 0.38, 0.5, 0.6) < 0.075 ||
+          math.sqrt((u - 0.5) * (u - 0.5) + (v - 0.77) * (v - 0.77)) < 0.08;
+      return mark ? _kInk : _kAmber;
     case DesktopVoiceGlyph.none:
     case DesktopVoiceGlyph.inVoice:
       return null;

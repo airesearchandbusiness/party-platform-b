@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray_actions.dart';
@@ -14,8 +15,15 @@ import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 
+/// Resolves the tray icon file; [resolveDesktopTrayIcon] outside tests.
+typedef DesktopTrayIconResolver =
+    Future<String> Function(
+      DesktopBehaviorPreferencesState preferences, {
+      DesktopVoiceGlyph voiceGlyph,
+    });
+
 class DesktopTray with TrayListener, WindowListener {
-  DesktopTray._(this._container) {
+  DesktopTray._(this._container, [this._resolveIcon = resolveDesktopTrayIcon]) {
     _actions = DesktopTrayActions(
       _container,
       showWindow: _showWindow,
@@ -26,6 +34,7 @@ class DesktopTray with TrayListener, WindowListener {
   static DesktopTray? _instance;
 
   final ProviderContainer _container;
+  final DesktopTrayIconResolver _resolveIcon;
   late final DesktopTrayActions _actions;
   bool _trayVisible = false;
   bool _quitting = false;
@@ -40,6 +49,26 @@ class DesktopTray with TrayListener, WindowListener {
     final DesktopTray tray = DesktopTray._(container);
     _instance = tray;
     await tray._start();
+  }
+
+  /// Starts a tray outside the app's single instance, with [resolveIcon] in
+  /// place of the icon renderer. Stop it with [debugStop].
+  @visibleForTesting
+  factory DesktopTray.debugStart(
+    ProviderContainer container, {
+    required DesktopTrayIconResolver resolveIcon,
+  }) {
+    final DesktopTray tray = DesktopTray._(container, resolveIcon);
+    unawaited(tray._start());
+    return tray;
+  }
+
+  /// Removes the listeners [DesktopTray.debugStart] added.
+  @visibleForTesting
+  void debugStop() {
+    windowManager.removeListener(this);
+    trayManager.removeListener(this);
+    desktopMainWindow.removeListener(_syncVisibilityLabel);
   }
 
   static void quit() {
@@ -95,13 +124,15 @@ class DesktopTray with TrayListener, WindowListener {
     } else if (_trayVisible) {
       _applyTooltip(next.tooltip);
     }
-    if (previous?.glyph != next.glyph) {
+    if (_trayVisible && previous?.glyph != next.glyph) {
       unawaited(_refreshIcon());
     }
   }
 
   void _applyTooltip(String tooltip) {
-    if (Platform.isLinux || tooltip == _tooltipShown) {
+    // defaultTargetPlatform rather than Platform, so tests can reach it.
+    if (defaultTargetPlatform == TargetPlatform.linux ||
+        tooltip == _tooltipShown) {
       return;
     }
     _tooltipShown = tooltip;
@@ -126,11 +157,11 @@ class DesktopTray with TrayListener, WindowListener {
 
   Future<void> _refreshIcon() async {
     final _TrayIconStyle style = _currentIconStyle();
-    if (style == _iconStyle) {
+    if (!_trayVisible || style == _iconStyle) {
       return;
     }
     _iconStyle = style;
-    final String iconPath = await resolveDesktopTrayIcon(
+    final String iconPath = await _resolveIcon(
       _preferences,
       voiceGlyph: style.glyph,
     );
@@ -148,7 +179,7 @@ class DesktopTray with TrayListener, WindowListener {
     try {
       final _TrayIconStyle style = _currentIconStyle();
       _iconStyle = style;
-      final String iconPath = await resolveDesktopTrayIcon(
+      final String iconPath = await _resolveIcon(
         _preferences,
         voiceGlyph: style.glyph,
       );

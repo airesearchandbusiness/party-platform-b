@@ -12,7 +12,7 @@
 namespace {
 
 constexpr int kMaxBadgeIcon = 10;
-constexpr int kMaxVoiceOverlay = 3;
+constexpr int kMaxVoiceOverlay = 4;
 constexpr int kUnreadDotBadge = -1;
 constexpr int kUnreadDotIcon = 11;
 constexpr int kOverlayBaseSize = 16;
@@ -122,9 +122,10 @@ void TaskbarBadge::SetCount(int count, const std::wstring& description,
   Apply();
 }
 
-// Party: muted, deafened and reconnecting win over the unread badge (the
-// rule of chooseDesktopTaskbarOverlay in desktop_voice_indicator.dart). The
-// count is kept, so the badge comes back when the voice overlay clears.
+// Party: a voice overlay (muted, deafened, reconnecting, disconnected; see
+// desktopVoiceOverlayWireKind in desktop_voice_indicator.dart) wins over
+// the unread badge. The count is kept, so the badge comes back when the
+// voice overlay clears.
 void TaskbarBadge::SetVoiceOverlay(int kind, const std::wstring& description) {
   if (kind < 0 || kind > kMaxVoiceOverlay) {
     kind = 0;

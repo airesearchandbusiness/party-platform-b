@@ -32,7 +32,7 @@ class TaskbarBadge {
   int count_ = 0;
   bool dark_ = false;
   std::wstring description_;
-  // Party: 0 none, 1 muted, 2 deafened, 3 reconnecting.
+  // Party: 0 none, 1 muted, 2 deafened, 3 reconnecting, 4 disconnected.
   int voice_kind_ = 0;
   std::wstring voice_description_;
   Microsoft::WRL::ComPtr<ITaskbarList3> taskbar_;

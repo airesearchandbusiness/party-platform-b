@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
@@ -47,8 +48,8 @@ _TrayGlyphTone _autoTone() {
   return lightTaskbar == 1 ? _TrayGlyphTone.black : _TrayGlyphTone.white;
 }
 
-/// Party: [voiceGlyph] adds a corner mark for muted, deafened and
-/// reconnecting, in both colour modes. Each (colour mode, tone, glyph) is
+/// Party: [voiceGlyph] adds a corner mark for muted, deafened, reconnecting
+/// and disconnected, in both colour modes. Each (colour mode, tone, glyph) is
 /// rendered once per run and then reused, so toggling mute does not redo
 /// the image work while a game runs.
 Future<String> resolveDesktopTrayIcon(
@@ -103,22 +104,42 @@ Future<String> _renderTrayIcon(
   final ByteData data = await rootBundle.load(
     '${_trayAssetDirectory()}/256x256.png',
   );
-  final img.Image? source = img.decodePng(data.buffer.asUint8List());
-  if (source == null) {
+  final Uint8List? bytes = await _encodeTrayIconOffThread(
+    data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    tone,
+    voiceGlyph ?? DesktopVoiceGlyph.none,
+  );
+  if (bytes == null) {
     return desktopTrayIconAsset();
-  }
-  final img.Image base = _prepareTrayIcon(source, tone);
-  final DesktopVoiceGlyph glyph = voiceGlyph ?? DesktopVoiceGlyph.none;
-  final Uint8List bytes;
-  if (Platform.isWindows) {
-    bytes = _encodeWindowsIcon(base, glyph);
-  } else {
-    paintDesktopVoiceMark(base, glyph);
-    bytes = img.encodePng(base);
   }
   await target.parent.create(recursive: true);
   await target.writeAsBytes(bytes, flush: true);
   return target.path;
+}
+
+/// Party: the image work runs on a short-lived isolate, so a mute during a
+/// match does not stall the UI thread while the marked icon is drawn.
+Future<Uint8List?> _encodeTrayIconOffThread(
+  Uint8List png,
+  _TrayGlyphTone? tone,
+  DesktopVoiceGlyph glyph,
+) => Isolate.run(() => _encodeTrayIcon(png, tone, glyph));
+
+Uint8List? _encodeTrayIcon(
+  Uint8List png,
+  _TrayGlyphTone? tone,
+  DesktopVoiceGlyph glyph,
+) {
+  final img.Image? source = img.decodePng(png);
+  if (source == null) {
+    return null;
+  }
+  final img.Image base = _prepareTrayIcon(source, tone);
+  if (Platform.isWindows) {
+    return _encodeWindowsIcon(base, glyph);
+  }
+  paintDesktopVoiceMark(base, glyph);
+  return img.encodePng(base);
 }
 
 img.Image _prepareTrayIcon(img.Image source, _TrayGlyphTone? tone) {
