@@ -21,6 +21,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 PACKAGE = 'io.github.amirx01.party'
 OUT = Path('android-smoke')
@@ -30,6 +31,9 @@ OBSCURING = '\u2022'  # Flutter's default obscuringCharacter
 BOUNDS = re.compile(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]')
 KEYBOARD_SHOWN = re.compile(r'mInputShown=true|mIsInputViewShown=true')
 LONG_VALUE = re.compile(r'[A-Za-z0-9_+/=-]{70,}')
+SESSION_TOKEN = re.compile(r'flx_[A-Za-z0-9]{36}')  # platform/fluxer_api AuthUtility.generateAuthToken
+# Dump attributes that describe the node rather than what it shows.
+STRUCTURAL_ATTRIBUTES = frozenset({'package', 'class', 'bounds'})
 SENSITIVE_LINE = re.compile(r'token|password|authorization|cookie|secret', re.IGNORECASE)
 GATEWAY_FAILURE_TEXTS = ('Connection lost', 'Check your internet connection', "Can't connect to")
 
@@ -38,16 +42,45 @@ class SmokeFailure(Exception):
     """The app did not behave as this run expected."""
 
 
+def secret_forms(secret: str) -> set[str]:
+    """The secret as plain text and as it appears inside a UI dump's XML attributes."""
+    if not secret:
+        return set()
+    xml = escape(secret, {'"': '&quot;'})
+    return {secret, xml, xml.replace("'", '&apos;'), xml.replace("'", '&#39;')}
+
+
 def scrub(text: str, username: str, password: str) -> str:
-    # str.replace('', x) would insert x between every character, so skip empties.
+    # Password first, so a username inside it cannot leave the rest behind.
     for secret, label in ((password, '[password]'), (username, '[qa-user]')):
-        if secret:
-            text = text.replace(secret, label)
+        # Any letter case: the app may show the account name capitalised.
+        for form in sorted(secret_forms(secret), key=len, reverse=True):
+            text = re.sub(re.escape(form), label, text, flags=re.IGNORECASE)
+    text = SESSION_TOKEN.sub('[token]', text)
     return LONG_VALUE.sub('[long-value]', text)
 
 
-def shows_secret(text: str, username: str, password: str) -> bool:
-    return any(secret and secret in text for secret in (username, password))
+def is_safe_to_picture(xml: str, username: str, password: str) -> bool:
+    """True only for a readable dump of this app that shows neither credential.
+
+    Anything else withholds the screenshot, because pixels cannot be scrubbed:
+    an unreadable dump, uiautomator2's empty-hierarchy stub, another app in
+    front, or a credential in any letter case or XML escaping.
+    """
+    root = parse_dump(xml)
+    if root is None:
+        return False
+    nodes = list(root.iter('node'))
+    if not any(node.get('package') == PACKAGE for node in nodes):
+        return False
+    secrets = [secret.casefold() for secret in (username, password) if secret]
+    return not any(
+        secret in value.casefold()  # ElementTree has undone the XML escaping
+        for node in nodes
+        for attribute, value in node.attrib.items()
+        if attribute not in STRUCTURAL_ATTRIBUTES
+        for secret in secrets
+    )
 
 
 def app_log_lines(raw: str) -> list[str]:
@@ -129,13 +162,16 @@ class Smoke:
         return scrub(text, self.username, self.password)
 
     def capture(self, name: str) -> None:
-        xml = self.d.dump_hierarchy()
-        (self.out / f'{name}.xml').write_text(self.scrub(xml))
-        if shows_secret(xml, self.username, self.password):
-            # Pixels cannot be scrubbed. Keep the sanitized XML as the evidence.
+        before = self.d.dump_hierarchy()
+        picture = self.d.screenshot() if is_safe_to_picture(before, self.username, self.password) else None
+        # Look again after taking the picture: the screen can change in between.
+        after = self.d.dump_hierarchy()
+        (self.out / f'{name}.xml').write_text(self.scrub(after))
+        if picture is None or not is_safe_to_picture(after, self.username, self.password):
+            # Keep the sanitized XML as the evidence.
             self.result.setdefault('screenshots_withheld', []).append(name)
             return
-        self.d.screenshot(str(self.out / f'{name}.png'))
+        picture.save(self.out / f'{name}.png')
 
     def dismiss_permissions(self) -> None:
         for label in ('Allow', 'While using the app', 'Only this time'):

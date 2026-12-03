@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 
@@ -39,6 +40,18 @@ LOGIN_SCREEN = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
     <node index="6" text="" class="android.widget.Button" package="{pkg}" content-desc="Log in with a passkey" clickable="true" focused="false" password="false" bounds="[100,1700][980,1800]" />
   </node>
 </hierarchy>"""
+
+
+def app_screen(*labels):
+    """A dump of some other screen of the app, one node per visible label."""
+    nodes = ''.join(
+        f'<node text="{escape(label, {chr(34): "&quot;"})}" class="android.view.View" package="{smoke.PACKAGE}" />'
+        for label in labels
+    )
+    return (
+        "<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>\n"
+        f'<hierarchy rotation="0"><node text="" package="{smoke.PACKAGE}">{nodes}</node></hierarchy>'
+    )
 
 
 class Picture:
@@ -171,6 +184,36 @@ class HelperTest(unittest.TestCase):
             'user=[qa-user] pass=[password] session [long-value] short=abc',
         )
 
+    def test_scrub_covers_xml_escaping_and_letter_case(self):
+        # A UI dump escapes & < > " inside attributes, and the app may change case.
+        user, password = 'qa_account', 'p<ss&w"0rd'
+        dump = '<node text="p&lt;ss&amp;w&quot;0RD" content-desc="QA_Account" />'
+        self.assertEqual(
+            smoke.scrub(dump, user, password),
+            '<node text="[password]" content-desc="[qa-user]" />',
+        )
+
+    def test_scrub_replaces_session_tokens(self):
+        token = 'flx_' + 'aZ09' * 9
+        self.assertEqual(smoke.scrub(f'Authorization: {token}.', USER, PASSWORD), 'Authorization: [token].')
+
+    def test_a_screenshot_is_safe_only_for_a_clean_dump_of_the_app(self):
+        self.assertTrue(smoke.is_safe_to_picture(app_screen('Party Playtest'), USER, PASSWORD))
+        unsafe = {
+            'empty-hierarchy stub': "<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>\r\n<hierarchy rotation=\"0\" />",
+            'unreadable dump': '<hierarchy><node',
+            'another app': app_screen('Party Playtest').replace(smoke.PACKAGE, 'com.android.launcher'),
+            'username in other case': app_screen(USER.upper()),
+            'escaped password': app_screen('p<ss&w0rd'),
+            'password in a hint': app_screen('x').replace('<node text="x"', '<node hint="p&lt;ss&amp;w0rd" text="x"'),
+        }
+        for case, dump in unsafe.items():
+            with self.subTest(case):
+                self.assertFalse(smoke.is_safe_to_picture(dump, USER, 'p<ss&w0rd' if 'password' in case else PASSWORD))
+
+    def test_a_username_inside_the_package_name_does_not_withhold_every_screenshot(self):
+        self.assertTrue(smoke.is_safe_to_picture(app_screen('Direct messages'), 'amirx01', PASSWORD))
+
     def test_scrub_with_empty_secret_leaves_text_readable(self):
         self.assertEqual(smoke.scrub('Connection lost', '', ''), 'Connection lost')
 
@@ -220,7 +263,7 @@ class FlowTest(unittest.TestCase):
         return device, flow
 
     def test_successful_login_types_credentials_and_passes(self):
-        device, flow = self.run_flow('<node text="Party Playtest"/>', expect_failure=False)
+        device, flow = self.run_flow(app_screen('Party Playtest'), expect_failure=False)
         self.assertEqual(device.values, {'username': USER, 'password': PASSWORD})
         self.assertEqual(device.clicked, ['username', 'password', 'Log in'])
         self.assertFalse(device.left_app)
@@ -233,21 +276,21 @@ class FlowTest(unittest.TestCase):
     def test_password_never_reaches_another_field(self):
         # If tapping the password field does not move focus, typing would land in
         # the visible username field. The run must stop before that.
-        device = FakeDevice('<node text="Party Playtest"/>', focus_moves=False)
+        device = FakeDevice(app_screen('Party Playtest'), focus_moves=False)
         with self.assertRaisesRegex(smoke.SmokeFailure, 'password field did not take focus'):
             self.run_flow(None, expect_failure=False, device=device)
         self.assertEqual(device.values, {'username': USER, 'password': ''})
         self.assertNotIn('Log in', device.clicked)
 
     def test_rejected_login_is_not_reported_as_submitted(self):
-        device = FakeDevice('<node text="Party Playtest"/>', accepts=(USER, 'another password'))
+        device = FakeDevice(app_screen('Party Playtest'), accepts=(USER, 'another password'))
         with self.assertRaisesRegex(smoke.SmokeFailure, 'Login form still shown after pressing "Log in"'):
             self.run_flow(None, expect_failure=False, device=device)
         self.assertNotIn('Submitted', self.stdout.getvalue())
         self.assertTrue((self.out / 'after-submit.xml').is_file())
 
     def test_login_screen_without_the_form_is_reported(self):
-        device = FakeDevice('<node text="Party Playtest"/>')
+        device = FakeDevice(app_screen('Party Playtest'))
         device.left_app = True
         with self.assertRaisesRegex(smoke.SmokeFailure, 'Login form not found'):
             self.run_flow(None, expect_failure=False, device=device)
@@ -255,29 +298,51 @@ class FlowTest(unittest.TestCase):
 
     def test_unexpected_login_failure_is_reported(self):
         with self.assertRaisesRegex(smoke.SmokeFailure, 'did not reach authenticated chat UI'):
-            self.run_flow('<node text="Wrong password"/>', expect_failure=False)
+            self.run_flow(app_screen('Wrong password'), expect_failure=False)
         self.assertEqual(json.loads((self.out / 'result.json').read_text()), {'authenticated_ui': False})
 
     def test_expected_gateway_failure_is_reproduced(self):
-        _, flow = self.run_flow('<node text="Connection lost"/>', expect_failure=True)
+        _, flow = self.run_flow(app_screen('Connection lost'), expect_failure=True)
         self.assertEqual(flow.result, {'authenticated_ui': False, 'expected_gateway_failure': True})
 
     def test_other_failure_does_not_count_as_the_gateway_failure(self):
         with self.assertRaisesRegex(smoke.SmokeFailure, 'Expected the original gateway failure'):
-            self.run_flow('<node text="Wrong password"/>', expect_failure=True)
+            self.run_flow(app_screen('Wrong password'), expect_failure=True)
 
     def test_working_build_does_not_count_as_the_gateway_failure(self):
         with self.assertRaisesRegex(smoke.SmokeFailure, 'Expected the original gateway failure'):
-            self.run_flow('<node text="Party Playtest"/>', expect_failure=True)
+            self.run_flow(app_screen('Party Playtest'), expect_failure=True)
 
     def test_screenshot_is_withheld_when_the_account_is_on_screen(self):
-        screen = f'<node text="Party Playtest"/><node text="{USER}"/>'
+        screen = app_screen('Party Playtest', USER)
         device, flow = self.run_flow(screen, expect_failure=False)
         self.assertEqual(device.screenshots, ['before-login.png'])
         self.assertEqual(flow.result['screenshots_withheld'], ['after-login'])
         saved = (self.out / 'after-login.xml').read_text()
         self.assertNotIn(USER, saved)
         self.assertIn('[qa-user]', saved)
+
+
+    def test_screenshot_is_dropped_when_the_screen_changes_after_the_check(self):
+        class ChangingDevice(FakeDevice):
+            def screenshot(self, path=None):
+                picture = super().screenshot(path)
+                if self.submitted:  # the account name appears just after the check
+                    self.after_login = app_screen('Party Playtest', USER)
+                return picture
+
+        device, flow = self.run_flow(None, expect_failure=False, device=ChangingDevice(app_screen('Party Playtest')))
+        self.assertEqual(device.screenshots, ['before-login.png'])
+        self.assertEqual(flow.result['screenshots_withheld'], ['after-login'])
+        self.assertNotIn(USER, (self.out / 'after-login.xml').read_text())
+
+    def test_screenshot_is_withheld_when_the_dump_is_empty(self):
+        device = FakeDevice(None)
+        device.dump_hierarchy = lambda: '<hierarchy rotation="0" />'
+        flow = smoke.Smoke(device, USER, PASSWORD, out=self.out)
+        flow.capture('empty')
+        self.assertEqual(device.screenshots, [])
+        self.assertEqual(flow.result['screenshots_withheld'], ['empty'])
 
 
 def fake_uiautomator2(test, assets=(), connect=None):
