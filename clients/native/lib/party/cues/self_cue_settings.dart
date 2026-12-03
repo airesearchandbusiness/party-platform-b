@@ -44,6 +44,7 @@ double partySelfCueVolumeScaleFor(FluxerSfxClip clip, {required int percent}) =>
 const PartySettingsEntry kPartyOwnCuesSettingsEntry = PartySettingsEntry(
   id: 'party-own-cues',
   title: _title,
+  description: _description,
   searchTerms: <PartySettingsText>[_label, _description],
   settings: <PartySetting<Object?>>[kPartySelfCueVolume],
   builder: partyOwnCuesRows,
@@ -63,7 +64,7 @@ List<Widget> partyOwnCuesRows(BuildContext context, WidgetRef ref) {
     PartySliderSetting<int>(
       setting: kPartySelfCueVolume,
       label: l10n.partySelfCueVolumeLabel,
-      description: l10n.partySelfCueVolumeDescription,
+      // The section shows the description once, above the slider.
       formatValue: l10n.partySelfCueVolumeValue,
       step: 10,
     ),
