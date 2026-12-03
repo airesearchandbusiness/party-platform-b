@@ -56,14 +56,72 @@ The initial operator account uses username authentication. Its password, recover
 
 ## Backup
 
-Run during a maintenance window: the supported backup command briefly stops and starts services to capture consistent volumes.
+A backup is one `.tar.zst` file with the database, uploads, search index, settings and every password and key the instance made on its first start. Run it in a maintenance window: Fluxer shows a maintenance page and briefly stops and starts its services while it copies the volumes.
+
+Take the backup into the data volume, check it, then encrypt it on its way out of the container and copy it to another machine. A backup holds every secret of the instance unencrypted, so never let a plain copy leave the host. The commands use [age](https://age-encryption.org); keep its identity file off this host except while restoring.
 
 ```sh
-docker exec party-platform-party-1 fluxerd backup --dir /var/lib/fluxer/backups
-docker exec party-platform-party-1 fluxerd restore --check /var/lib/fluxer/backups/ARCHIVE.tar.zst
+cd /opt/party-platform/deploy
+docker compose exec -T party fluxerd backup --dir /var/lib/fluxer/backups   # prints the archive's path
+docker compose exec -T party fluxerd restore --check /var/lib/fluxer/backups/ARCHIVE.tar.zst
+docker compose exec -T party cat /var/lib/fluxer/backups/ARCHIVE.tar.zst | age -r AGE_RECIPIENT > ARCHIVE.tar.zst.age
+scp ARCHIVE.tar.zst.age OFF_HOST_DESTINATION
 ```
 
-Copy backups off the host and protect them as secrets. Backup validation is not the same as a full restore rehearsal. Automated off-host backup scheduling is not configured in this alpha. The platform reference describes scheduled on-host backups (`FLUXER_BACKUP_SCHEDULE`, commented out in `deploy/fluxer.env.example`); they have not been tried on the pinned image and do not replace the off-host copy.
+`fluxerd restore --check` reads the archive and confirms it fits this instance without changing anything. It is not a restore rehearsal: every few months, restore the newest off-host copy on a spare machine as the upstream guide describes (`backups.mdx`, Test a restore).
+
+Scheduled backups (`FLUXER_BACKUP_SCHEDULE`, commented out in `deploy/fluxer.env.example`) and the automatic pre-upgrade backups go to the same folder, which is `/var/lib/docker/volumes/party-platform_party-data/_data/backups/` on the host; copy them out the same way. Scheduled backups have not been tried on the pinned image and do not replace the off-host copy. Automated off-host backup is not configured in this alpha.
+
+## Restore
+
+A restore replaces the database, uploads, search index, passwords and keys with those in the archive; everything posted since is gone. The archive must come from the release in `deploy/.env` or an earlier one. Take a backup of the current state first if you might want it back.
+
+```sh
+cd /opt/party-platform/deploy
+age -d -i key.txt -o party-2026-12-01.tar.zst party-2026-12-01.tar.zst.age   # then remove key.txt from the host
+docker compose exec -T party fluxerd restore --check - < party-2026-12-01.tar.zst
+docker compose stop
+docker compose run --rm -T party restore - < party-2026-12-01.tar.zst
+docker compose up -d
+docker exec party-platform-party-1 fluxerd health
+rm party-2026-12-01.tar.zst
+```
+
+`docker compose run` starts a one-off container from the same image and volume that runs only the restore; it publishes no ports.
+
+## Upgrade
+
+Upgrade only to a release you have read the notes of, and only after a full backup: the backup Fluxer makes by itself before upgrading has the database, passwords and keys but not uploads, and an upgraded database cannot be opened by the older release.
+
+1. Take a backup and copy it off the host, as above.
+2. Set the new version in `deploy/.env` (`FLUXER_VERSION=...`). Keep the old value at hand for a rollback.
+3. Pull and start it, then watch the log until the instance is ready. The log names the pre-upgrade backup (`backed up the database of Fluxer ... to /var/lib/fluxer/backups/...`); note that path.
+
+   ```sh
+   cd /opt/party-platform/deploy
+   docker compose pull && docker compose up -d
+   docker compose logs -f party
+   docker exec party-platform-party-1 fluxerd health
+   docker exec party-platform-party-1 fluxerd version
+   curl -fsS https://65.109.219.246:8443/_health
+   ```
+
+4. Sign in with a client and check messages and a voice call. Then update `deploy/.env.example` and the deployed image named near the top of this file in the same commit.
+
+## Rollback
+
+An older release does not start on a database that a newer one has upgraded. It stays up but not ready, and its log names the backup to restore.
+
+```sh
+cd /opt/party-platform/deploy
+# Put the previous FLUXER_VERSION back in deploy/.env, then:
+docker compose up -d
+docker compose logs party   # "... can't run on it ... fluxerd restore /var/lib/fluxer/backups/ARCHIVE"
+docker compose exec party fluxerd restore /var/lib/fluxer/backups/ARCHIVE
+docker exec party-platform-party-1 fluxerd health
+```
+
+Everything posted after the upgrade is lost. The automatic pre-upgrade backup leaves uploads out; if uploads have to go back to the earlier state as well, restore the full backup from step 1 of the upgrade instead, as under [Restore](#restore).
 
 ## Clients
 

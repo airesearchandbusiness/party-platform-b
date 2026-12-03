@@ -238,10 +238,45 @@ class OperationsRunbookTest(unittest.TestCase):
         self.commands = shell_commands(self.text)
         self.origin = env_settings(ENV_EXAMPLE)['FLUXER_PUBLIC_ORIGIN']
 
+    @staticmethod
+    def first_operand(args):
+        rest = [a for a in args if not a.startswith('-')]
+        return rest[0] if rest else None
+
+    def test_compose_commands_name_a_defined_service(self):
+        checked = 0
+        for args in self.commands:
+            if args[:2] == ['docker', 'compose'] and len(args) > 2 and args[2] in {'exec', 'run', 'logs', 'cp'}:
+                operand = self.first_operand(args[3:])
+                service = operand.split(':', 1)[0] if args[2] == 'cp' else operand
+                self.assertIn(service, self.services, ' '.join(args))
+                checked += 1
+        self.assertGreater(checked, 0)
+
+    def test_docker_exec_names_the_compose_container(self):
+        for args in self.commands:
+            if args[:2] == ['docker', 'exec']:
+                self.assertIn(self.first_operand(args[2:]), self.containers, ' '.join(args))
+
+    def test_documented_volume_and_container_names_exist(self):
+        volumes = re.findall(r'`([a-z0-9-]+_[a-z0-9-]+-data)`|/var/lib/docker/volumes/([^/]+)/', self.text)
+        self.assertTrue(volumes)
+        for name in (a or b for a, b in volumes):
+            self.assertIn(name, self.volumes)
+        for name in re.findall(r'`([a-z0-9-]+-[a-z0-9]+-\d+)`', self.text):
+            self.assertIn(name, self.containers)
+
+    def test_runbook_covers_backup_restore_upgrade_and_rollback(self):
+        commands = [' '.join(args) for args in self.commands]
+        for step in ('fluxerd backup', 'fluxerd restore --check', 'run --rm -T party restore -',
+                     'docker compose pull', 'fluxerd restore /var/lib/fluxer/backups/'):
+            self.assertTrue(any(step in command for command in commands), step)
+
     def test_certificate_check_targets_the_public_origin(self):
         targets = {args[args.index('-connect') + 1] for args in self.commands if '-connect' in args}
         self.assertEqual(targets, {f'{urlsplit(self.origin).hostname}:{port_of(self.origin)}'})
         self.assertTrue(any('-checkend' in args for args in self.commands))
+
 
 if __name__ == '__main__':
     unittest.main()
