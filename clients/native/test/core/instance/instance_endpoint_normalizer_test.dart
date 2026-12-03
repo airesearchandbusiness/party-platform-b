@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 
 void main() {
@@ -91,11 +92,12 @@ void main() {
 
   group('describeApiEndpoint', () {
     test('maps official hosts to default instance url', () {
-      expect(normalizer.describeApiEndpoint('fluxer.com'), 'fluxer.com');
-      expect(normalizer.describeApiEndpoint('fluxer.app'), 'fluxer.com');
+      const String defaultUrl = InstanceConstants.defaultInstanceInputUrl;
+      expect(normalizer.describeApiEndpoint('fluxer.com'), defaultUrl);
+      expect(normalizer.describeApiEndpoint('fluxer.app'), defaultUrl);
       expect(
         normalizer.describeApiEndpoint('https://fluxer.com/api/v1'),
-        'fluxer.com',
+        defaultUrl,
       );
     });
 

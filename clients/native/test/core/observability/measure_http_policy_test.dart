@@ -5,8 +5,12 @@ import 'package:fluxer_app/core/observability/measure_http_policy.dart';
 void main() {
   const MeasureHttpPolicy policy = kMeasureHttpPolicy;
 
-  final InstanceConfigSnapshot official =
-      InstanceConfigSnapshot.officialDefault();
+  // Party's default instance is not Fluxer's, so name the official one.
+  const InstanceConfigSnapshot official = InstanceConfigSnapshot(
+    apiBaseUrl: 'https://fluxer.com/api/v1',
+    gatewayUrl: 'wss://gateway.fluxer.com',
+    displayDomain: 'fluxer.com',
+  );
   const InstanceConfigSnapshot selfHosted = InstanceConfigSnapshot(
     apiBaseUrl: 'https://chat.example.org/api/v1',
     gatewayUrl: 'wss://gateway.chat.example.org',
