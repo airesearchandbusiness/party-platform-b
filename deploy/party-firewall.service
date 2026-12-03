@@ -2,6 +2,10 @@
 Description=Allow Party pilot HTTPS and media ports
 After=network-online.target docker.service netfilter-persistent.service
 Wants=network-online.target
+# netfilter-persistent restores the saved ruleset, which holds no Party rules.
+# Stopping or restarting it stops or restarts this unit, and starting it starts
+# this unit (WantedBy below), so the rules are applied again after each restore.
+PartOf=netfilter-persistent.service
 
 [Service]
 Type=oneshot
@@ -9,4 +13,4 @@ ExecStart=/bin/bash /opt/party-platform/deploy/party-firewall.sh
 RemainAfterExit=yes
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=multi-user.target netfilter-persistent.service

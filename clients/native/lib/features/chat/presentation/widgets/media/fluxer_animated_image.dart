@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/media/retrying_net
 import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/media_proxy_url.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/window_attention_scope.dart';
 
 class FluxerAnimatedImage extends StatelessWidget {
   const FluxerAnimatedImage({
@@ -46,6 +47,11 @@ class FluxerAnimatedImage extends StatelessWidget {
     if (animatedUrl.isEmpty && posterUrl == null) {
       return errorPlaceholder ?? placeholder ?? const SizedBox.shrink();
     }
+    // Party: hold the current frame while Party is not focused, and let a
+    // frame that arrives meanwhile show at once rather than wait on a fade.
+    final bool attentive = WindowAttentionScope.contentAnimationActiveOf(
+      context,
+    );
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
@@ -68,7 +74,7 @@ class FluxerAnimatedImage extends StatelessWidget {
                 memCacheHeight: posterCache.height,
                 maxWidthDiskCache: posterCache.width,
                 maxHeightDiskCache: posterCache.height,
-                fadeOutDuration: placeholder == null
+                fadeOutDuration: placeholder == null || !attentive
                     ? Duration.zero
                     : mediaPlaceholderFadeOutOf(context),
                 disablePlaceholderOnCacheHit: placeholder == null,
@@ -84,7 +90,7 @@ class FluxerAnimatedImage extends StatelessWidget {
               : AllowImageFrameAnimation(
                   child: TickerMode(
                     key: const ValueKey<String>('fluxer-animated-image-ticker'),
-                    enabled: playing,
+                    enabled: playing && attentive,
                     child: RetryingNetworkImage(
                       imageUrl: buildMediaProxyUrl(
                         animatedUrl,
@@ -92,7 +98,9 @@ class FluxerAnimatedImage extends StatelessWidget {
                         height: animatedProxySize.height,
                       ),
                       fit: fit,
-                      fadeInDuration: fadeInDuration,
+                      fadeInDuration: attentive
+                          ? fadeInDuration
+                          : Duration.zero,
                       placeholder: loading,
                       errorPlaceholder: poster ?? errorChild,
                     ),

@@ -19547,4 +19547,14 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   @override
   String get partySettingsGamingEmpty =>
       'There are no gaming settings for this device right now.';
+
+  @override
+  String partyPauseAnimationsWhenUnfocusedLabel(String productName) {
+    return 'Pause GIFs and animated images when $productName is not focused';
+  }
+
+  @override
+  String partyPauseAnimationsWhenUnfocusedDescription(String productName) {
+    return 'Applies on this device. While another window, such as a game, has focus, GIFs, stickers, animated emoji, avatars and server icons hold a still frame, leaving more CPU and GPU for the game, and play again as soon as you switch back. Loading spinners and other small indicators always rest while $productName is not focused.';
+  }
 }

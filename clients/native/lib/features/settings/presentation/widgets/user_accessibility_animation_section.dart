@@ -11,6 +11,8 @@ import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/pause_animations_setting.dart';
+import 'package:fluxer_app/party/attention/pause_animations_switch.dart';
 import 'package:fluxer_dart/export.dart' show StickerAnimationOptions;
 
 class UserAccessibilityAnimationSection extends ConsumerWidget {
@@ -94,7 +96,16 @@ class UserAccessibilityAnimationSection extends ConsumerWidget {
               ),
             ),
             FluxerSettingsSwitchItem.grouped(
-              label: isMobile
+              // Party: "when focused" only while the pause switch makes it
+              // true.
+              label:
+                  !gifAutoPlayLabelPromisesFocus(
+                    mobileLayout: isMobile,
+                    pauseAvailable: isPauseAnimationsWhenUnfocusedAvailable,
+                    pauseWhenUnfocused: ref.watch(
+                      pauseAnimationsWhenUnfocusedProvider,
+                    ),
+                  )
                   ? l10n.accessibilityAutoPlayGifsMobileLabel
                   : l10n.accessibilityAutoPlayGifsDesktopLabel(
                       ref.watch(
@@ -125,6 +136,9 @@ class UserAccessibilityAnimationSection extends ConsumerWidget {
                     .set(InterfaceExtraFlag.animateGifPicker, value: value),
               ),
             ),
+            // Party: desktop only; on mobile the OS already stops the app.
+            if (isPauseAnimationsWhenUnfocusedAvailable)
+              const PauseAnimationsWhenUnfocusedSwitch(),
           ],
         ),
         FluxerSettingsSubsection(

@@ -63,19 +63,29 @@ class _GuildListItemState extends State<_GuildListItem> {
         context,
         GuildNavbarIconShape.sizeOf(context),
       );
-      return CachedNetworkImage(
-        imageUrl: iconUrl,
-        fit: BoxFit.cover,
-        width: GuildNavbarIconShape.sizeOf(context),
-        height: GuildNavbarIconShape.sizeOf(context),
-        memCacheWidth: cacheSize,
-        memCacheHeight: cacheSize,
-        fadeInDuration: activeAnimatedIconUrl != null
-            ? context.motion.panel
-            : const Duration(milliseconds: 500),
-        errorBuilder: (context, url, error) => _buildBackupIcon(context),
-        progressIndicatorBuilder: (context, url, progress) =>
-            _buildBackupIcon(context),
+      // Party: while Party is not focused the icon holds its current frame
+      // (the URL stays put, so nothing reloads), and an icon that loads
+      // meanwhile appears at once rather than on a fade that cannot tick.
+      final bool paused = !WindowAttentionScope.contentAnimationActiveOf(
+        context,
+      );
+      return PauseWhenUnfocused(
+        child: CachedNetworkImage(
+          imageUrl: iconUrl,
+          fit: BoxFit.cover,
+          width: GuildNavbarIconShape.sizeOf(context),
+          height: GuildNavbarIconShape.sizeOf(context),
+          memCacheWidth: cacheSize,
+          memCacheHeight: cacheSize,
+          fadeInDuration: paused
+              ? Duration.zero
+              : activeAnimatedIconUrl != null
+              ? context.motion.panel
+              : const Duration(milliseconds: 500),
+          errorBuilder: (context, url, error) => _buildBackupIcon(context),
+          progressIndicatorBuilder: (context, url, progress) =>
+              _buildBackupIcon(context),
+        ),
       );
     }
     return Builder(builder: _buildBackupIcon);

@@ -1,9 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoActivityIndicator;
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/ui/animation/animation_controller_visibility_extension.dart';
 import 'package:fluxer_app/features/ui/preview/fluxer_widget_preview.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/ambient_animation_lifecycle.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 enum FluxerLoadingSpinnerSize {
@@ -93,7 +93,9 @@ class FluxerPulsingEllipsis extends StatefulWidget {
 }
 
 class _FluxerPulsingEllipsisState extends State<FluxerPulsingEllipsis>
-    with SingleTickerProviderStateMixin {
+    with
+        SingleTickerProviderStateMixin,
+        AmbientAnimationLifecycle<FluxerPulsingEllipsis> {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: _kEllipsisPeriodMs),
@@ -108,7 +110,8 @@ class _FluxerPulsingEllipsisState extends State<FluxerPulsingEllipsis>
   @override
   Widget build(BuildContext context) {
     final bool animating = !MediaQuery.disableAnimationsOf(context);
-    _controller.syncWithVisibility(
+    syncAmbientAnimation(
+      _controller,
       isVisible: true,
       animationsEnabled: animating,
     );
