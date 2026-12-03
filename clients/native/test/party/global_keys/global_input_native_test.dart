@@ -18,7 +18,8 @@ String? _findCompiler() {
 
 /// Builds the Windows runner's global input code against the stub headers in
 /// native/stubs and runs the checks in native/global_input_harness.cpp: lost
-/// modifier key-ups, and which keys a device removal releases.
+/// modifier key-ups, chords injected or handled late (macro tools), and which
+/// keys a device removal releases.
 ///
 /// The stub headers stand in for the Windows SDK, so this runs only on
 /// non-Windows hosts: on Windows they would shadow the real headers the

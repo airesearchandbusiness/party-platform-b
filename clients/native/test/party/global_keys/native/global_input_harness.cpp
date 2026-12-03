@@ -71,6 +71,51 @@ void Key(GlobalInput& input, HANDLE device, USHORT make_code, bool extended,
   input.HandleMessage(WM_INPUT, 0, reinterpret_cast<LPARAM>(&g_next_input));
 }
 
+struct Event {
+  USHORT make_code;
+  USHORT vkey;
+  bool down;
+};
+
+// A chord delivered as one batch, as a macro tool's SendInput call (or a
+// lagging message loop) delivers it: the system has processed every event,
+// so the live key state already shows the end of the batch, before Party
+// handles the first queued WM_INPUT. Returns the onKey events it reported.
+std::vector<flutter::EncodableMap> Batch(GlobalInput& input, HANDLE device,
+                                         const std::vector<Event>& events) {
+  for (const Event& event : events) {
+    g_async_down[event.vkey] = event.down;
+  }
+  const size_t before = Channel::Calls().size();
+  std::vector<RAWINPUT> queued(events.size());
+  for (size_t i = 0; i < events.size(); ++i) {
+    RAWINPUT& raw = queued[i];
+    raw.header.dwType = RIM_TYPEKEYBOARD;
+    raw.header.hDevice = device;
+    raw.data.keyboard.MakeCode = events[i].make_code;
+    raw.data.keyboard.Flags =
+        static_cast<USHORT>(events[i].down ? 0 : RI_KEY_BREAK);
+    raw.data.keyboard.VKey = events[i].vkey;
+    input.HandleMessage(WM_INPUT, 0, reinterpret_cast<LPARAM>(&raw));
+  }
+  std::vector<flutter::EncodableMap> reported;
+  const auto& calls = Channel::Calls();
+  for (size_t i = before; i < calls.size(); ++i) {
+    if (calls[i].method == "onKey") {
+      if (const auto* map =
+              std::get_if<flutter::EncodableMap>(&calls[i].arguments)) {
+        reported.push_back(*map);
+      }
+    }
+  }
+  return reported;
+}
+
+void WatchdogTick(GlobalInput& input) {
+  // The runner's watchdog timer id (kWatchdogTimerId in global_input.cpp).
+  input.HandleMessage(WM_TIMER, 0x50A7, 0);
+}
+
 const flutter::EncodableMap* LastOnKey() {
   const auto& calls = Channel::Calls();
   for (auto it = calls.rbegin(); it != calls.rend(); ++it) {
@@ -103,7 +148,9 @@ constexpr USHORT kScanD = 0x20;
 constexpr USHORT kScanV = 0x2F;
 constexpr USHORT kScanCtrl = 0x1D;
 constexpr USHORT kScanShift = 0x2A;
+constexpr USHORT kScanM = 0x32;
 constexpr USHORT kVkD = 'D';
+constexpr USHORT kVkM = 'M';
 constexpr USHORT kVkV = 'V';
 
 void LostModifierKeyUps() {
@@ -137,6 +184,66 @@ void LostModifierKeyUps() {
   Key(input, keyboard, kScanD, false, kVkD, true);
   Check(Flag(LastOnKey(), "ctrl") && !Flag(LastOnKey(), "shift"),
         "a held Ctrl still counts");
+}
+
+// Ctrl+Shift+M as one SendInput batch from a macro tool (Stream Deck,
+// AutoHotkey, Steam Input): injected input has no device handle.
+const std::vector<Event> kCtrlShiftMBatch = {
+    {kScanCtrl, VK_LCONTROL, true}, {kScanShift, VK_LSHIFT, true},
+    {kScanM, kVkM, true},           {kScanM, kVkM, false},
+    {kScanShift, VK_LSHIFT, false}, {kScanCtrl, VK_LCONTROL, false},
+};
+
+void InjectedChord() {
+  Channel::Calls().clear();
+  g_async_down.clear();
+  GlobalInput input(nullptr, reinterpret_cast<HWND>(1));
+  StartWithFilter({kScanM});
+
+  const auto reported = Batch(input, nullptr, kCtrlShiftMBatch);
+  Check(reported.size() == 2, "an injected chord reports M down and up");
+  Check(!reported.empty() && Flag(&reported[0], "down") &&
+            Flag(&reported[0], "ctrl") && Flag(&reported[0], "shift"),
+        "an injected Ctrl+Shift+M carries both modifiers");
+
+  // Nothing is left held once the batch is handled.
+  Key(input, Device(1), kScanM, false, kVkM, true);
+  Check(!Flag(LastOnKey(), "ctrl") && !Flag(LastOnKey(), "shift"),
+        "an injected chord leaves no modifier behind");
+}
+
+void LaggedRealChord() {
+  Channel::Calls().clear();
+  g_async_down.clear();
+  GlobalInput input(nullptr, reinterpret_cast<HWND>(1));
+  StartWithFilter({kScanM});
+
+  // The same chord from a real keyboard (or a macro driver that has a device
+  // handle), handled only after the system has processed all of it.
+  const auto reported = Batch(input, Device(1), kCtrlShiftMBatch);
+  Check(!reported.empty() && Flag(&reported[0], "ctrl") &&
+            Flag(&reported[0], "shift"),
+        "a chord handled late carries both modifiers");
+}
+
+void LostModifierKeyUpThenLaggedKey() {
+  Channel::Calls().clear();
+  g_async_down.clear();
+  GlobalInput input(nullptr, reinterpret_cast<HWND>(1));
+  StartWithFilter({kScanD});
+  HANDLE keyboard = Device(1);
+
+  Key(input, keyboard, kScanCtrl, false, VK_LCONTROL, true);
+  // Ctrl goes up while an elevated window is in front: no key-up arrives.
+  g_async_down[VK_LCONTROL] = false;
+  WatchdogTick(input);
+  WatchdogTick(input);
+
+  // A bare D, handled after the system has already seen it go up.
+  const auto reported =
+      Batch(input, keyboard, {{kScanD, kVkD, true}, {kScanD, kVkD, false}});
+  Check(!reported.empty() && !Flag(&reported[0], "ctrl"),
+        "the watchdog drops a modifier whose key-up was lost");
 }
 
 void OtherDeviceRemoved() {
@@ -207,6 +314,9 @@ BOOL WTSUnRegisterSessionNotification(HWND) { return 1; }
 
 int main() {
   LostModifierKeyUps();
+  InjectedChord();
+  LaggedRealChord();
+  LostModifierKeyUpThenLaggedKey();
   OtherDeviceRemoved();
   if (g_failures == 0) {
     std::printf("all checks passed\n");
