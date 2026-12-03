@@ -3,11 +3,14 @@
 // so parallel additions merge cleanly (see .gitattributes in this folder).
 // How to write a section: lib/party/README.md.
 
+import 'package:fluxer_app/party/audio_devices/audio_devices_settings_entry.dart';
+import 'package:fluxer_app/party/cues/self_cue_settings.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
 import 'package:fluxer_app/party/quiet_status/game_mode_summary_settings_section.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/theme/party_comfort_section.dart';
 import 'package:fluxer_app/party/triage/game_mode_settings_section.dart';
+import 'package:fluxer_app/party/voice_rejoin/rejoin_settings.dart';
 import 'package:fluxer_app/party/window/window_pin_section.dart';
 
 /// The sections of the Gaming settings page, top to bottom.
@@ -18,5 +21,8 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       kGameModeSettingsEntry,
       kGameModeSummarySettingsEntry,
       kGlobalVoiceKeysSettingsEntry,
+      kPartyRejoinVoiceSettingsEntry,
+      kAudioDevicesSettingsEntry,
+      kPartyOwnCuesSettingsEntry,
       kWindowPinSettingsEntry,
     ];

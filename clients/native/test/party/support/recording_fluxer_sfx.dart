@@ -13,9 +13,14 @@ typedef RecordedSfx = ({int sequence, FluxerSfxClip clip, String kind});
 /// the cue: playFluxerSoundEffect awaits the ringer policy first. A cue
 /// requested in the same turn as a gateway send therefore always records
 /// after that send, whichever came first in the code.
+///
+/// [suppress], when given, is honoured as FluxerSFX honours it: a clip it
+/// answers true for is not recorded, unless the caller bypasses suppression.
 class RecordingFluxerSfx implements FluxerSFX {
-  RecordingFluxerSfx({HarnessSequence? sequence})
+  RecordingFluxerSfx({HarnessSequence? sequence, this.suppress})
     : sequence = sequence ?? HarnessSequence();
+
+  final bool Function(FluxerSfxClip clip)? suppress;
 
   static const String oneShot = 'oneShot';
   static const String loop = 'loop';
@@ -35,7 +40,11 @@ class RecordingFluxerSfx implements FluxerSFX {
     FluxerSfxClip clip, {
     double volume = 0.4,
     bool ignoreRingerPolicy = false,
+    bool bypassSuppression = false,
   }) async {
+    if (!bypassSuppression && (suppress?.call(clip) ?? false)) {
+      return;
+    }
     played.add((sequence: sequence.next(), clip: clip, kind: oneShot));
   }
 

@@ -51,6 +51,7 @@ class _RecordingSfx implements FluxerSFX {
     FluxerSfxClip clip, {
     double volume = 0.4,
     bool ignoreRingerPolicy = false,
+    bool bypassSuppression = false,
   }) async {
     played.add(clip);
   }
@@ -123,7 +124,11 @@ Future<void> _settle() async {
   await Future<void>.delayed(const Duration(milliseconds: 200));
 }
 
-MessageCreateEvent _createEvent(String id, {String channelId = 'c1'}) {
+MessageCreateEvent _createEvent(
+  String id, {
+  String channelId = 'c1',
+  List<String> mentionedUserIds = const <String>[],
+}) {
   return MessageCreateEvent(
     message: MessageResponseSchema.fromJson(<String, dynamic>{
       'id': id,
@@ -141,7 +146,15 @@ MessageCreateEvent _createEvent(String id, {String channelId = 'c1'}) {
       'pinned': false,
       'mention_everyone': false,
       'tts': false,
-      'mentions': <dynamic>[],
+      'mentions': <dynamic>[
+        for (final String userId in mentionedUserIds)
+          <String, dynamic>{
+            'id': userId,
+            'username': 'user-$userId',
+            'discriminator': '0001',
+            'flags': 0,
+          },
+      ],
       'mention_roles': <dynamic>[],
     }),
   );
@@ -273,6 +286,42 @@ void main() {
       expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.message]);
     },
   );
+
+  test('a server message that @mentions me plays the mention sound', () async {
+    final _RecordingSfx sfx = _RecordingSfx();
+    final ProviderContainer container = _container(sfx, foreground: true);
+
+    container
+        .read(messageRealtimeBusProvider)
+        .emit(
+          testMessageCreated(
+            _createEvent('16', mentionedUserIds: const <String>['me']),
+          ),
+        );
+    await _settle();
+
+    expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.mention]);
+  });
+
+  test('an @me in the channel I have open plays the mention sound', () async {
+    final _RecordingSfx sfx = _RecordingSfx();
+    final ProviderContainer container = _container(
+      sfx,
+      foreground: true,
+      activeChannelId: 'c1',
+    );
+
+    container
+        .read(messageRealtimeBusProvider)
+        .emit(
+          testMessageCreated(
+            _createEvent('17', mentionedUserIds: const <String>['me']),
+          ),
+        );
+    await _settle();
+
+    expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.mention]);
+  });
 
   test('backgrounded app plays no message sound', () async {
     final _RecordingSfx sfx = _RecordingSfx();

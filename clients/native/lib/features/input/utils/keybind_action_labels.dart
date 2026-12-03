@@ -143,6 +143,8 @@ String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
       return l10n.voiceControlScreenShare;
     case KeybindAction.voiceDisconnect:
       return l10n.voiceControlDisconnect;
+    case KeybindAction.partyVoiceRejoinLast:
+      return l10n.partyVoiceRejoinKeybindLabel;
     case KeybindAction.voiceAnswerCall:
       return l10n.keybindActionAnswerCall;
     case KeybindAction.voiceDeclineCall:

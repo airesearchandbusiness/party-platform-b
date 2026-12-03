@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.
 import 'package:fluxer_app/features/voice/utils/pip/phone_call_layout.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_morph.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
 
 class VoiceCallJoinOverlay extends ConsumerStatefulWidget {
   const VoiceCallJoinOverlay({
@@ -75,7 +76,11 @@ class VoiceCallPhoneSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     return VoiceCallJoinOverlay(
       active: active,
-      child: _VoiceCallPhoneEnter(active: active, child: child),
+      child: _VoiceCallPhoneEnter(
+        active: active,
+        // Party (w1-audio-devices): says when Android has taken the mic.
+        child: PartyMicSilencedArea(child: child),
+      ),
     );
   }
 }
