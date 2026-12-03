@@ -263,10 +263,8 @@ class VoiceCallBar extends ConsumerWidget {
                                 // Party: what the player's own microphone is
                                 // doing, on its own line so a narrow window
                                 // keeps room for the title.
-                                if (voice.errorMessage == null) ...<Widget>[
-                                  const SizedBox(height: 4),
-                                  const VoiceSelfStatusChip(),
-                                ],
+                                const SizedBox(height: 4),
+                                const VoiceSelfStatusChip(),
                               ],
                             ),
                           ),

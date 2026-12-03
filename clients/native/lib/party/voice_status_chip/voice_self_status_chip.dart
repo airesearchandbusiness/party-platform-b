@@ -2,8 +2,12 @@
 // that say what the player's own microphone is doing, in the same place on
 // every voice surface (sidebar voice status, call bar, call screen control
 // bar). It reads the shared providers of the voice packages and keeps no
-// state of its own.
+// state of its own beyond a display-only hold of "Talking" between words.
 
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
@@ -12,9 +16,13 @@ import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/input/utils/custom_keybind_chips.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
 import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider.dart'
     show voiceActivityGateApplies;
+import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
+import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
@@ -26,6 +34,52 @@ import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 export 'package:fluxer_app/party/voice_status_chip/self_transmit_status.dart';
+
+/// How long the chip keeps saying "Talking" after the voice-activity gate
+/// closes. The gate itself closes 300 ms after the last word, so without
+/// this the chip would flip between "Live" and "Talking" at speech rhythm.
+/// Display only: the gate and what others hear are not touched. Push-to-talk
+/// is never held, so letting go of the key shows at once.
+const Duration kVoiceSelfStatusTalkingHold = Duration(milliseconds: 700);
+
+/// The local microphone gate with its closing delayed by
+/// [kVoiceSelfStatusTalkingHold], for the chip's voice-activity "Talking".
+final NotifierProvider<VoiceSelfStatusHeldGate, bool>
+voiceSelfStatusHeldGateProvider =
+    NotifierProvider<VoiceSelfStatusHeldGate, bool>(
+      VoiceSelfStatusHeldGate.new,
+      name: 'voiceSelfStatusHeldGateProvider',
+    );
+
+/// Notifier of [voiceSelfStatusHeldGateProvider].
+class VoiceSelfStatusHeldGate extends Notifier<bool> {
+  Timer? _release;
+
+  @override
+  bool build() {
+    ref
+      ..onDispose(() => _release?.cancel())
+      ..listen<bool>(voiceMicrophoneGateOpenProvider, (bool? _, bool open) {
+        _release?.cancel();
+        _release = null;
+        if (open) {
+          state = true;
+          return;
+        }
+        _release = Timer(kVoiceSelfStatusTalkingHold, () {
+          _release = null;
+          state = false;
+        });
+      });
+    return ref.read(voiceMicrophoneGateOpenProvider);
+  }
+}
+
+/// Session errors that mean the call could not open or publish the
+/// microphone while the player's own audio state still says unmuted.
+bool _micFailed(VoiceSessionState state) =>
+    state.errorMessage == kVoiceSessionErrorMicPublish ||
+    state.errorMessage == kVoiceSessionErrorMicPermission;
 
 /// The chip's view of the player's own microphone, or null outside a call.
 ///
@@ -43,16 +97,19 @@ final Provider<SelfTransmitView?> selfTransmitViewProvider =
       }
       final SelfAudioState audio = ref.watch(selfAudioStateProvider);
       final TransmitMode mode = ref.watch(voiceTransmitModeProvider);
-      final bool gateOpen = ref.watch(voiceMicrophoneGateOpenProvider);
+      final bool gateTracksSpeech = ref.watch(
+        voiceSettingsProvider.select(voiceActivityGateApplies),
+      );
+      final bool gateOpen = mode == TransmitMode.voiceActivity
+          ? ref.watch(voiceSelfStatusHeldGateProvider)
+          : ref.watch(voiceMicrophoneGateOpenProvider);
       final bool pushToMuteHeld = ref.watch(
         voiceTransmitHoldProvider.select(
           (VoiceTransmitHoldState hold) => hold.pushToMuteHeld,
         ),
       );
       final bool androidMicSilenced = ref.watch(androidMicSilencedProvider);
-      final bool gateTracksSpeech = ref.watch(
-        voiceSettingsProvider.select(voiceActivityGateApplies),
-      );
+      final bool micFailed = ref.watch(voiceSessionProvider.select(_micFailed));
       final SelfTransmitStatus? status = resolveSelfTransmitStatus(
         phase: phase,
         audio: audio,
@@ -61,6 +118,7 @@ final Provider<SelfTransmitView?> selfTransmitViewProvider =
         androidMicSilenced: androidMicSilenced,
         gateTracksSpeech: gateTracksSpeech,
         pushToMuteHeld: pushToMuteHeld,
+        micFailed: micFailed,
       );
       if (status == null) {
         return null;
@@ -70,6 +128,7 @@ final Provider<SelfTransmitView?> selfTransmitViewProvider =
         audio: audio,
         androidMicSilenced: androidMicSilenced,
         pushToMuteHeld: pushToMuteHeld,
+        micFailed: micFailed,
       );
     }, name: 'selfTransmitViewProvider');
 
@@ -81,23 +140,62 @@ void Function()? debugOnVoiceSelfStatusChipBuild;
 /// Size of the chip's glyph, in logical pixels.
 const double kVoiceSelfStatusGlyphSize = 18;
 
+const double _kChipMinHeight = 28;
+const double _kChipVerticalPadding = 4;
+const double _kLabelFontSize = 14;
+const double _kLabelLineHeight = 18;
+
+/// The chips mounted now, oldest first. Only the oldest is a screen reader
+/// live region, so a change is spoken once even when the sidebar, the call
+/// bar and the call screen all show a chip.
+final List<_VoiceSelfStatusChipState> _mountedChips =
+    <_VoiceSelfStatusChipState>[];
+
 /// The chip. Empty outside a call.
 ///
 /// [background] is the colour the chip fills itself with; it defaults to
 /// the theme's tertiary background. Pass it where the chip sits on a fixed
 /// surface (the call screen's black control bar). The glyph and the words
-/// are lifted to WCAG contrast against it (3:1 and 4.5:1). [width] fixes the
-/// chip's width, for a row whose other controls must not move when the
-/// label changes; the label is shortened with an ellipsis then, and the
-/// tooltip still has it in full.
-class VoiceSelfStatusChip extends ConsumerWidget {
-  const VoiceSelfStatusChip({this.background, this.width, super.key});
+/// are lifted to WCAG contrast against it (3:1 and 4.5:1). The words keep
+/// the width of the longer of a talking state and its steady state, so the
+/// chip does not change width with every word.
+class VoiceSelfStatusChip extends ConsumerStatefulWidget {
+  const VoiceSelfStatusChip({this.background, super.key});
 
   final Color? background;
-  final double? width;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<VoiceSelfStatusChip> createState() =>
+      _VoiceSelfStatusChipState();
+}
+
+class _VoiceSelfStatusChipState extends ConsumerState<VoiceSelfStatusChip> {
+  @override
+  void initState() {
+    super.initState();
+    _mountedChips.add(this);
+  }
+
+  @override
+  void dispose() {
+    final bool wasLiveRegion = identical(_mountedChips.firstOrNull, this);
+    _mountedChips.remove(this);
+    final _VoiceSelfStatusChipState? next = _mountedChips.firstOrNull;
+    if (wasLiveRegion && next != null) {
+      // The next chip takes over the live region after this frame.
+      SchedulerBinding.instance.addPostFrameCallback((Duration _) {
+        if (next.mounted) {
+          next._takeOverLiveRegion();
+        }
+      });
+    }
+    super.dispose();
+  }
+
+  void _takeOverLiveRegion() => setState(() {});
+
+  @override
+  Widget build(BuildContext context) {
     debugOnVoiceSelfStatusChipBuild?.call();
     final SelfTransmitView? view = ref.watch(selfTransmitViewProvider);
     if (view == null) {
@@ -119,62 +217,145 @@ class VoiceSelfStatusChip extends ConsumerWidget {
     final VoiceSelfStatusChipColors palette = voiceSelfStatusChipColors(
       colors,
       status,
-      background: background,
+      background: widget.background,
     );
     final String label = selfTransmitLabel(l10n, status);
-    final Duration fade = status.isTalking
-        ? context.motion.normal
-        : Duration.zero;
-    final Widget content = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        _Glyph(status: status, color: palette.glyph),
-        SizedBox(width: context.layout.s2),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.textStyles.categoryName.copyWith(
-              color: palette.text,
-              height: 18 / 14,
-            ),
-          ),
-        ),
-      ],
+    final TextStyle style = context.textStyles.categoryName.copyWith(
+      color: palette.text,
+      fontSize: _kLabelFontSize,
+      height: _kLabelLineHeight / _kLabelFontSize,
     );
+    final SelfTransmitStatus? partner = _talkingPartner(status);
+    final double reservedWidth = partner == null
+        ? 0
+        : math.max(
+            _labelWidth(context, label, style),
+            _labelWidth(context, selfTransmitLabel(l10n, partner), style),
+          );
+    // No animation: a fade of the fill under a switched foreground passes
+    // through unreadable contrast, and a step is readable at every frame.
     return Semantics(
       container: true,
-      liveRegion: true,
+      liveRegion: identical(_mountedChips.firstOrNull, this),
       label: selfTransmitSemanticsLabel(l10n, status),
+      hint: selfTransmitSemanticsHint(l10n, view, pttKeyLabel: pttKeyLabel),
       child: ExcludeSemantics(
         child: Tooltip(
           message: selfTransmitTooltip(l10n, view, pttKeyLabel: pttKeyLabel),
           excludeFromSemantics: true,
-          child: AnimatedContainer(
+          child: Container(
             key: const ValueKey<String>('voice-self-status-chip'),
-            duration: fade,
-            curve: context.motion.curve,
-            width: width,
-            constraints: const BoxConstraints(minHeight: 28),
+            constraints: const BoxConstraints(minHeight: _kChipMinHeight),
             padding: const EdgeInsetsDirectional.symmetric(
               horizontal: 10,
-              vertical: 4,
+              vertical: _kChipVerticalPadding,
             ),
             decoration: BoxDecoration(
               color: palette.background,
               borderRadius: BorderRadius.circular(999),
             ),
-            child: width == null
-                ? content
-                : Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    widthFactor: 1,
-                    child: content,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                _Glyph(status: status, color: palette.glyph),
+                SizedBox(width: context.layout.s2),
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: reservedWidth),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style,
+                    ),
                   ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The status a talking state and its steady state swap with between
+/// words, or null for a status that has none.
+SelfTransmitStatus? _talkingPartner(SelfTransmitStatus status) =>
+    switch (status) {
+      SelfTransmitStatus.pttIdle => SelfTransmitStatus.pttTalking,
+      SelfTransmitStatus.pttTalking => SelfTransmitStatus.pttIdle,
+      SelfTransmitStatus.live => SelfTransmitStatus.liveTalking,
+      SelfTransmitStatus.liveTalking => SelfTransmitStatus.live,
+      _ => null,
+    };
+
+double _labelWidth(BuildContext context, String text, TextStyle style) {
+  final TextPainter painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final double width = painter.width;
+  painter.dispose();
+  return width.ceilToDouble();
+}
+
+/// Height of the chip under the current text scale.
+double _chipHeight(BuildContext context) {
+  final double line =
+      MediaQuery.textScalerOf(context).scale(_kLabelFontSize) *
+      _kLabelLineHeight /
+      _kLabelFontSize;
+  return math.max(
+    _kChipMinHeight,
+    math.max(line, kVoiceSelfStatusGlyphSize) + 2 * _kChipVerticalPadding,
+  );
+}
+
+/// The call screen's control bar with the chip on its own row above the
+/// bar's start edge, over the mute button.
+///
+/// The chip sits above the bar, not in its row, so the bar keeps its
+/// upstream width: the call screen scales the bar down to fit narrow
+/// windows, and a wider bar would shrink every call button with it. The
+/// chip is as wide as the bar at most, and the row is only there in a call.
+class VoiceHudSelfStatusChipSlot extends ConsumerWidget {
+  const VoiceHudSelfStatusChipSlot({required this.bar, super.key});
+
+  final Widget bar;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool inCall = ref.watch(
+      selfTransmitViewProvider.select((SelfTransmitView? view) => view != null),
+    );
+    final double chipHeight = _chipHeight(context);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        Padding(
+          padding: EdgeInsets.only(
+            top: inCall ? chipHeight + kVoiceHudBarPadding : 0,
+          ),
+          child: bar,
+        ),
+        if (inCall)
+          PositionedDirectional(
+            start: 0,
+            end: 0,
+            top: 0,
+            height: chipHeight,
+            child: const Align(
+              alignment: AlignmentDirectional.bottomStart,
+              child: VoiceSelfStatusChip(background: kVoiceHudSurface),
+            ),
+          ),
+      ],
     );
   }
 }

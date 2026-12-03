@@ -15,6 +15,7 @@ SelfTransmitStatus? _resolve({
   bool androidMicSilenced = false,
   bool gateTracksSpeech = true,
   bool pushToMuteHeld = false,
+  bool micFailed = false,
 }) => resolveSelfTransmitStatus(
   phase: phase,
   audio: audio,
@@ -23,6 +24,7 @@ SelfTransmitStatus? _resolve({
   androidMicSilenced: androidMicSilenced,
   gateTracksSpeech: gateTracksSpeech,
   pushToMuteHeld: pushToMuteHeld,
+  micFailed: micFailed,
 );
 
 void main() {
@@ -155,6 +157,26 @@ void main() {
         SelfTransmitStatus.micBlocked,
       );
     });
+
+    test('a microphone the call could not open or publish gives micBlocked, '
+        'though the audio state still says unmuted', () {
+      expect(_resolve(micFailed: true), SelfTransmitStatus.micBlocked);
+      expect(
+        _resolve(micFailed: true, mode: TransmitMode.pushToTalk),
+        SelfTransmitStatus.micBlocked,
+      );
+      expect(
+        selfTransmitTooltip(
+          testL10n,
+          const SelfTransmitView(
+            status: SelfTransmitStatus.micBlocked,
+            androidMicSilenced: true,
+            micFailed: true,
+          ),
+        ),
+        testL10n.partyVoiceSelfStatusMicBlockedDetail,
+      );
+    });
   });
 
   group('presentation', () {
@@ -276,6 +298,36 @@ void main() {
           ),
         ),
         testL10n.partyAudioDeviceMicSilenced,
+      );
+    });
+
+    test('the screen reader hint carries the tooltip details, steady', () {
+      const SelfAudioState audio = SelfAudioState(muted: true, unsynced: true);
+      final String hint = selfTransmitSemanticsHint(
+        testL10n,
+        const SelfTransmitView(
+          status: SelfTransmitStatus.reconnecting,
+          audio: audio,
+        ),
+      );
+      expect(hint, contains(testL10n.partyVoiceSelfStatusAlsoMuted));
+      expect(hint, contains(testL10n.partyVoiceSelfStateNotSynced));
+      expect(
+        selfTransmitSemanticsHint(
+          testL10n,
+          const SelfTransmitView(status: SelfTransmitStatus.liveTalking),
+        ),
+        selfTransmitSemanticsHint(
+          testL10n,
+          const SelfTransmitView(status: SelfTransmitStatus.live),
+        ),
+      );
+      expect(
+        selfTransmitSemanticsHint(
+          testL10n,
+          const SelfTransmitView(status: SelfTransmitStatus.serverMuted),
+        ),
+        contains(testL10n.partyVoiceSelfStatusServerMutedDetail),
       );
     });
   });

@@ -103,7 +103,7 @@ class VoiceDesktopControlBar extends ConsumerWidget {
       ),
     );
 
-    return DecoratedBox(
+    final Widget bar = DecoratedBox(
       decoration: BoxDecoration(
         color: kVoiceHudSurface,
         borderRadius: BorderRadius.circular(kVoiceHudBarRadius),
@@ -116,12 +116,6 @@ class VoiceDesktopControlBar extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: kVoiceHudButtonGap,
           children: <Widget>[
-            // Party: what the player's own microphone is doing. Fixed width,
-            // so the buttons never move when the label changes.
-            const VoiceSelfStatusChip(
-              background: kVoiceHudSurfaceHover,
-              width: kVoiceHudSelfStatusChipWidth,
-            ),
             VoiceHudControlButton(
               icon: isMuted
                   ? PhosphorIconsFill.microphoneSlash
@@ -214,5 +208,8 @@ class VoiceDesktopControlBar extends ConsumerWidget {
         ),
       ),
     );
+    // Party: what the player's own microphone is doing, on a row above the
+    // bar, so the bar keeps its width and is not scaled down further.
+    return VoiceHudSelfStatusChipSlot(bar: bar);
   }
 }

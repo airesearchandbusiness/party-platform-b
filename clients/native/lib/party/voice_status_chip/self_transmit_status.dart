@@ -68,7 +68,9 @@ enum SelfTransmitStatus {
 /// the gate follows the player's voice in voice-activity mode: with automatic
 /// sensitivity the app keeps the gate open and the call engine decides, so an
 /// open gate there means "live", not "talking". [pushToMuteHeld] closes the
-/// microphone like a mute.
+/// microphone like a mute. [micFailed] is a microphone the call could not
+/// open or publish (the session's mic publish or mic permission error),
+/// which the player's own audio state does not record.
 SelfTransmitStatus? resolveSelfTransmitStatus({
   required VoiceConnectionPhase phase,
   required SelfAudioState audio,
@@ -77,6 +79,7 @@ SelfTransmitStatus? resolveSelfTransmitStatus({
   required bool androidMicSilenced,
   bool gateTracksSpeech = true,
   bool pushToMuteHeld = false,
+  bool micFailed = false,
 }) {
   switch (phase) {
     case VoiceConnectionPhase.idle:
@@ -91,7 +94,7 @@ SelfTransmitStatus? resolveSelfTransmitStatus({
     case VoiceConnectionPhase.connected:
       break;
   }
-  if (audio.micBlocked || androidMicSilenced) {
+  if (audio.micBlocked || androidMicSilenced || micFailed) {
     return SelfTransmitStatus.micBlocked;
   }
   if (mode == TransmitMode.pushToTalkNoKey) {
@@ -126,6 +129,7 @@ class SelfTransmitView {
     this.audio = const SelfAudioState(),
     this.androidMicSilenced = false,
     this.pushToMuteHeld = false,
+    this.micFailed = false,
   });
 
   final SelfTransmitStatus status;
@@ -139,23 +143,38 @@ class SelfTransmitView {
   /// The player is holding push-to-mute.
   final bool pushToMuteHeld;
 
+  /// The call could not open or publish the microphone.
+  final bool micFailed;
+
+  /// This view with a talking status replaced by its steady state.
+  SelfTransmitView get steady => status.isTalking
+      ? SelfTransmitView(
+          status: status.steady,
+          audio: audio,
+          androidMicSilenced: androidMicSilenced,
+          pushToMuteHeld: pushToMuteHeld,
+          micFailed: micFailed,
+        )
+      : this;
+
   @override
   bool operator ==(Object other) =>
       other is SelfTransmitView &&
       other.status == status &&
       other.audio == audio &&
       other.androidMicSilenced == androidMicSilenced &&
-      other.pushToMuteHeld == pushToMuteHeld;
+      other.pushToMuteHeld == pushToMuteHeld &&
+      other.micFailed == micFailed;
 
   @override
   int get hashCode =>
-      Object.hash(status, audio, androidMicSilenced, pushToMuteHeld);
+      Object.hash(status, audio, androidMicSilenced, pushToMuteHeld, micFailed);
 
   @override
   String toString() =>
       'SelfTransmitView($status, $audio, '
       'androidMicSilenced: $androidMicSilenced, '
-      'pushToMuteHeld: $pushToMuteHeld)';
+      'pushToMuteHeld: $pushToMuteHeld, micFailed: $micFailed)';
 }
 
 /// The colour family of a status. Colour is never the only code: every
@@ -255,7 +274,7 @@ String selfTransmitTooltip(
       SelfTransmitStatus.reconnecting =>
         l10n.partyVoiceSelfStatusReconnectingDetail,
       SelfTransmitStatus.micBlocked =>
-        view.androidMicSilenced && !audio.micBlocked
+        view.androidMicSilenced && !audio.micBlocked && !view.micFailed
             ? l10n.partyAudioDeviceMicSilenced
             : l10n.partyVoiceSelfStatusMicBlockedDetail,
       SelfTransmitStatus.pttNoKey => l10n.partyVoiceSelfStatusNoPttKeyDetail,
@@ -296,3 +315,13 @@ String selfTransmitTooltip(
   }
   return lines.join('\n');
 }
+
+/// The screen reader hint: the tooltip of the steady state, so a screen
+/// reader user hears what the tooltip shows (a mute hidden under a
+/// reconnect, a moderator mute, not synced, the push-to-talk key) without
+/// the hint changing with every word the player says.
+String selfTransmitSemanticsHint(
+  FluxerLocalizations l10n,
+  SelfTransmitView view, {
+  String? pttKeyLabel,
+}) => selfTransmitTooltip(l10n, view.steady, pttKeyLabel: pttKeyLabel);
