@@ -1,8 +1,10 @@
 # Pilot operations
 
-Public origin: `https://65.109.219.246:8443`. Deployment directory on the Finland host: `/opt/party-platform/deploy`. Compose project: `party-platform`; container: `party-platform-party-1`; data volume: `party-platform_party-data`.
+Public origin: `https://65.109.219.246:8443`. Deployment directory on the Finland host: `/opt/party-platform/deploy`. Compose project: `party-platform`; service: `party`; container: `party-platform-party-1`; data volume: `party-platform_party-data`. The upstream operator guide (`platform/fluxer_docs/src/content/docs/operator/`) calls these `fluxer` and `fluxer-data`: substitute the names above in every command copied from it.
 
-The service uses host networking and loopback `127.0.0.2` to avoid collisions with existing services. Caddy forwards the public HTTPS endpoint to `127.0.0.1:19080`. TCP 8443/7881 and UDP 7882 are opened by `party-firewall.service`. Do not replace the machine's firewall or reverse-proxy configuration wholesale: this host also runs unrelated applications.
+The container runs on its own Docker network, as in upstream's proxy-mode layout. The API, gateway, admin panel, media proxy, PostgreSQL, NATS, search and the LiveKit API listen only on the container's loopback, so other accounts, services and host-network containers on this shared host cannot reach them. Docker publishes three ports: the edge on `127.0.0.1:19080` (container port 8080) for the host Caddy, which forwards the public HTTPS endpoint to it, and the voice ports TCP 7881 and UDP 7882 on every address. Docker opens the voice ports with its own NAT and forwarding rules, which do not pass through the `INPUT` chain; `party-firewall.service` still has to open TCP 8443 for Caddy. Do not replace the machine's firewall or reverse-proxy configuration wholesale: this host also runs unrelated applications.
+
+What stays reachable from the host: the edge, on `127.0.0.1:19080` and on the container's address on the Docker network. The edge trusts `X-Forwarded-For` from private addresses, as every proxy-mode install does, so a local process that talks to it can still choose the visitor address recorded for its own requests. It cannot get past the edge's block on internal paths or reach the services behind it. Keep accounts you do not trust off this host, and remember that membership of the `docker` group is equivalent to root.
 
 ```sh
 cd /opt/party-platform/deploy
@@ -10,9 +12,22 @@ docker compose ps
 docker exec party-platform-party-1 fluxerd health
 docker exec party-platform-party-1 fluxerd ps
 curl -fsS https://65.109.219.246:8443/_health
+curl -fsS https://65.109.219.246:8443/.well-known/fluxer-client-ip   # from your own machine: prints your public address
 ```
 
-The initial image is `ghcr.io/fluxerapp/fluxer:2026.1128.174943`, pinned through `FLUXER_VERSION` in the ignored `deploy/.env` (template: `deploy/.env.example`). Preserve the named volume during upgrades; do not run `docker compose down -v`. The repository's platform source is a separately pinned snapshot, documented in `upstream.lock.json`.
+The deployed image is `ghcr.io/fluxerapp/fluxer:2026.1128.174943`, pinned through `FLUXER_VERSION` in the ignored `deploy/.env` (template: `deploy/.env.example`). Preserve the named volume during upgrades; do not run `docker compose down -v`. The repository's platform source is a separately pinned snapshot, documented in `upstream.lock.json`.
+
+### Moving from host networking
+
+Until this version the container used host networking, and its internal services listened on `127.0.0.2`, where every process on the host could call the API directly and set the visitor address it records. To move an existing install:
+
+1. Take a backup and copy it off the host (see [Backup](#backup)).
+2. Before changing anything, check that Docker manages its own firewall rules: `sudo iptables -t nat -S DOCKER` lists rules, and `sudo iptables -S DOCKER-USER` has nothing that drops TCP 7881 or UDP 7882. If Docker runs with `"iptables": false`, do not move: keep the previous `compose.yaml`, and treat every account on the host as able to call the API directly.
+3. Update the checkout, then delete `FLUXER_EDGE_BIND`, `FLUXER_LOOPBACK_ADDRESS` and any `FLUXER_EDGE_TRUSTED_PROXIES` line from `deploy/fluxer.env`. `compose.yaml` sets the edge address itself, and a trusted-proxy list of `127.0.0.1/32` would record the Docker gateway as every visitor's address.
+4. Run `docker compose up -d`, which recreates the container on the new network with the same volume.
+5. Run the checks above. `curl -fsS https://65.109.219.246:8443/.well-known/fluxer-client-ip` from your own machine has to print your public address, not a `172.` address, and `curl -m 3 http://127.0.0.2:18080/_health` on the host has to fail. Then make a voice call.
+
+To go back, check out the previous `deploy/compose.yaml`, put the three lines back and run `docker compose up -d`.
 
 ## Firewall
 

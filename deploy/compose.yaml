@@ -6,12 +6,20 @@ services:
     stop_grace_period: 130s
     mem_limit: 1536m
     cpus: 1.0
-    # The pilot host has existing Docker/firewall configuration. Bind the edge
-    # explicitly to loopback and use a separate loopback IP for internal services.
-    network_mode: host
+    # Upstream's proxy-mode layout. The API, gateway, admin panel, database and
+    # other internal services listen on the container's own loopback, so nothing
+    # else on this shared host can reach them. Only the edge is published, on the
+    # host's loopback for Caddy, plus the two voice ports.
+    ports:
+      - "127.0.0.1:19080:8080"
+      - "7881:7881"
+      - "7882:7882/udp"
     env_file: fluxer.env
     environment:
       FLUXER_INSTALL_METHOD: compose
+      # Kept here, next to the published port, so that a fluxer.env written for
+      # the earlier host-network layout cannot bind the edge out of Docker's reach.
+      FLUXER_EDGE_BIND: 0.0.0.0:8080
     volumes:
       - party-data:/var/lib/fluxer
     logging:
