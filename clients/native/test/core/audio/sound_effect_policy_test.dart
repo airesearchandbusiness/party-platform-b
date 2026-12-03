@@ -99,4 +99,47 @@ void main() {
       expect(soundTypeForFluxerSfxClip(clip!), soundType);
     }
   });
+
+  test('every clip maps to a listed sound option', () {
+    for (final FluxerSfxClip clip in FluxerSfxClip.values) {
+      expect(
+        kAllNotificationSoundTypes,
+        contains(soundTypeForFluxerSfxClip(clip)),
+        reason: clip.name,
+      );
+    }
+  });
+
+  test('push-to-talk and new voice clips have their own sound options', () {
+    expect(soundTypeForFluxerSfxClip(FluxerSfxClip.pttActive), 'ptt-active');
+    expect(
+      soundTypeForFluxerSfxClip(FluxerSfxClip.pttInactive),
+      'ptt-inactive',
+    );
+    expect(soundTypeForFluxerSfxClip(FluxerSfxClip.mention), 'mention');
+    expect(
+      soundTypeForFluxerSfxClip(FluxerSfxClip.unmutePending),
+      kSoundTypeUnmute,
+    );
+    expect(
+      soundTypeForFluxerSfxClip(FluxerSfxClip.voiceConnectionLost),
+      kSoundTypeVoiceConnection,
+    );
+    expect(
+      soundTypeForFluxerSfxClip(FluxerSfxClip.voiceReconnected),
+      kSoundTypeVoiceConnection,
+    );
+  });
+
+  test('mention sounds follow the notifications toggle', () {
+    expect(kNotificationGatedSoundTypes, contains(kSoundTypeMention));
+    expect(
+      shouldPlaySoundEffect(
+        notificationsEnabled: false,
+        soundPrefs: const SoundPreferencesState(),
+        soundType: kSoundTypeMention,
+      ),
+      isFalse,
+    );
+  });
 }
