@@ -110,6 +110,51 @@ void main() {
     });
   });
 
+  group('with only a section whose feature this device lacks', () {
+    setUp(
+      () => useExampleGamingSections(
+        entries: const <PartySettingsEntry>[kExampleUnavailableSection],
+      ),
+    );
+
+    test('the page is left out of nav and search', () {
+      expect(isPartyGamingSettingsAvailable, isFalse);
+      expect(visiblePartyGamingSettingsEntries(), isEmpty);
+      expect(
+        _desktopSections(),
+        isNot(contains(UserSettingsSection.partyGaming)),
+      );
+      expect(
+        _mobileItems().map((FluxerSettingsNavItem item) => item.label),
+        isNot(contains(testL10n.partySettingsNavGaming)),
+      );
+      expect(_gamingHits('gaming'), isEmpty);
+      expect(_gamingHits('missing feature'), isEmpty);
+    });
+  });
+
+  group('with an unavailable section next to available ones', () {
+    setUp(
+      () => useExampleGamingSections(
+        entries: const <PartySettingsEntry>[
+          kExampleOverlaySection,
+          kExampleUnavailableSection,
+        ],
+      ),
+    );
+
+    test('search leaves out the unavailable section', () {
+      expect(visiblePartyGamingSettingsEntries(), <PartySettingsEntry>[
+        kExampleOverlaySection,
+      ]);
+      expect(_gamingHits('overlay'), isNotEmpty);
+      expect(
+        _gamingHits('example').map((UserSettingsSearchHit hit) => hit.label),
+        isNot(contains(kExampleUnavailableTitle)),
+      );
+    });
+  });
+
   group('with example sections', () {
     setUp(useExampleGamingSections);
 

@@ -8,10 +8,17 @@ import 'package:fluxer_app/party/prefs/party_setting.dart';
 typedef PartySettingsText =
     String Function(FluxerLocalizations l10n, String productName);
 
-/// Builds the rows of one section. Return an empty list to hide the section,
-/// for example when every row depends on a capability this device lacks.
+/// Builds the rows of one section. To hide a section on devices that lack
+/// its feature, use [PartySettingsEntry.isAvailable] instead, so navigation
+/// and search agree with the page. An empty list only drops the section from
+/// the page for that build.
 typedef PartySettingsRowsBuilder =
     List<Widget> Function(BuildContext context, WidgetRef ref);
+
+/// Whether a section applies to this device, decided without a
+/// [BuildContext] (for example from a capability flag). Must be cheap and
+/// synchronous: navigation and search call it.
+typedef PartySettingsAvailability = bool Function();
 
 /// The two platform families Party ships for.
 enum PartySettingsPlatform {
@@ -36,16 +43,21 @@ const Set<PartySettingsPlatform> kAllPartySettingsPlatforms =
 /// standard settings section (header, description, spacing, phone grouping),
 /// settings search finds it by [title], [description] and [searchTerms], and
 /// the page's reset action resets [settings].
+///
+/// A section shows only where [platforms] includes this device and
+/// [isAvailable] (when given) returns true; the same rule decides whether
+/// the page is in the settings navigation and search.
 @immutable
 final class PartySettingsEntry {
   const PartySettingsEntry({
     required this.id,
     required this.title,
     required this.builder,
+    required this.settings,
     this.description,
     this.searchTerms = const <PartySettingsText>[],
-    this.settings = const <PartySetting<Object?>>[],
     this.platforms = kAllPartySettingsPlatforms,
+    this.isAvailable,
   });
 
   /// Stable kebab-case id starting with `party-`. Used as the scroll target
@@ -63,16 +75,24 @@ final class PartySettingsEntry {
   final List<PartySettingsText> searchTerms;
 
   /// Every setting shown by this section; the page's reset action returns
-  /// them to their defaults.
+  /// them to their defaults. Required so a forgotten setting is a decision,
+  /// not an omission; in debug builds each Party row asserts that its
+  /// setting is listed here. Pass an empty list for a section without Party
+  /// settings.
   final List<PartySetting<Object?>> settings;
 
   /// Where the section appears. Set to one platform for features that only
   /// exist there.
   final Set<PartySettingsPlatform> platforms;
 
+  /// Optional device check, for features this device may lack (for example
+  /// no overlay support). Must be a top-level or static function.
+  final PartySettingsAvailability? isAvailable;
+
   /// Builds the section's rows; must be a top-level or static function.
   final PartySettingsRowsBuilder builder;
 
+  /// Whether the section shows on [platform] on this device.
   bool isAvailableOn(PartySettingsPlatform platform) =>
-      platforms.contains(platform);
+      platforms.contains(platform) && (isAvailable?.call() ?? true);
 }

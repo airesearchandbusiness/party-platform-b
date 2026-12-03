@@ -5,6 +5,46 @@ import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart'
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/settings/party_settings_entry.dart';
+
+/// Marks the rows below it as belonging to [entry]. The Gaming page puts one
+/// around each section; in debug builds each Party row checks that its
+/// setting is listed in [PartySettingsEntry.settings], so the reset action
+/// covers everything the page shows.
+class PartySettingsSectionScope extends InheritedWidget {
+  const PartySettingsSectionScope({
+    required this.entry,
+    required super.child,
+    super.key,
+  });
+
+  final PartySettingsEntry entry;
+
+  @override
+  bool updateShouldNotify(PartySettingsSectionScope oldWidget) =>
+      !identical(entry, oldWidget.entry);
+}
+
+/// Debug check used by the Party rows; always true outside a section scope.
+bool _debugCheckSettingListed(
+  BuildContext context,
+  PartySetting<Object?> setting,
+) {
+  final PartySettingsSectionScope? scope = context
+      .getInheritedWidgetOfExactType<PartySettingsSectionScope>();
+  if (scope == null ||
+      scope.entry.settings.any(
+        (PartySetting<Object?> listed) => listed.name == setting.name,
+      )) {
+    return true;
+  }
+  throw FlutterError(
+    'Party setting "${setting.name}" is shown in Gaming section '
+    '"${scope.entry.id}" but is not listed in its settings.\n'
+    'Add it to the PartySettingsEntry settings list so the reset action '
+    'covers it.',
+  );
+}
 
 /// A Party row that may share a rounded card with its neighbours on phones,
 /// the way upstream switch and select rows do.
@@ -74,6 +114,10 @@ class PartySwitchSetting extends ConsumerWidget
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    assert(
+      _debugCheckSettingListed(context, setting),
+      'Setting not listed in its Gaming section.',
+    );
     final bool value = ref.watch(partySettingProvider(setting));
     return FluxerSettingsSwitchItem(
       label: label,
@@ -118,6 +162,10 @@ class PartyChoiceSetting<T> extends ConsumerWidget
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    assert(
+      _debugCheckSettingListed(context, setting),
+      'Setting not listed in its Gaming section.',
+    );
     final T value = ref.watch(partySettingProvider(setting));
     void select(T next) =>
         ref.read(partySettingProvider(setting).notifier).set(next);
@@ -227,6 +275,10 @@ class PartySliderSetting<T extends num> extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    assert(
+      _debugCheckSettingListed(context, setting),
+      'Setting not listed in its Gaming section.',
+    );
     final T value = ref.watch(partySettingProvider(setting));
     final List<T> stops = _stops();
     final int valueIndex = _closestIndex(stops, value);

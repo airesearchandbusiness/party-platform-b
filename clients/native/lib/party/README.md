@@ -57,20 +57,35 @@ very often, keep `partySettingProvider(kSetting)` in a top-level `final`.
 1. In your package, write a top-level builder that returns the rows, using
    `PartySwitchSetting`, `PartyChoiceSetting` and `PartySliderSetting` from
    `settings/party_setting_rows.dart` (or any upstream settings row).
-   Return an empty list to hide the section, for example when the device
-   lacks the feature.
 2. Declare a `const PartySettingsEntry` next to it: an `id` starting with
    `party-`, a `title`, optional `description`, `searchTerms` (usually the
-   row labels), every setting it shows in `settings` (the reset action uses
-   this list), and `platforms` if it is desktop-only or Android-only.
-3. Add one import and one line to `settings/party_settings_registry.dart`.
+   row labels), and `settings`, which is required and must list every Party
+   setting the rows show (pass `[]` if none). The reset action resets
+   exactly this list, and in debug builds each Party row throws if its
+   setting is missing from it.
+3. If the section is desktop-only or Android-only, set `platforms`. If it
+   depends on something this device may lack (an overlay, process
+   detection), set `isAvailable` to a top-level `bool Function()` that
+   answers synchronously without a `BuildContext`. Navigation, search and
+   the page all use the same rule, so a hidden section never leaves a
+   "Gaming" entry or a search hit that leads nowhere. Returning no rows from
+   the builder only drops the section from the page for that build; if no
+   section has rows the page says so in one line rather than showing a
+   blank pane.
+4. Add one import and one line to `settings/party_settings_registry.dart`.
    That file merges with the `union` driver, so keep each addition on its
    own line and do not reorder others' lines.
 
 The page appears in settings navigation (after Audio & Video) and in search
-as soon as one section is visible on the platform; with none it stays
-hidden. Search finds the page by "gaming"-style words, and each section by its
-title, description and search terms; picking a section scrolls to it.
+as soon as one section is available on the device; with none it stays
+hidden. Search finds the page by "gaming"-style words, and each available
+section by its title, description and search terms; picking a section
+scrolls to it.
+
+"Reset to defaults" at the bottom of the page resets the `settings` of every
+registered section, on every platform, including sections hidden or empty
+on this device, and is enabled whenever any of them differs from its
+default.
 
 ## Add a string
 

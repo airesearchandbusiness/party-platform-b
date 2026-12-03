@@ -19422,7 +19422,7 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
 
   @override
   String partySettingsResetSectionDescription(String productName) {
-    return 'Put every setting on this page back to its default on this device. Other $productName settings stay as they are.';
+    return 'Put every Gaming setting back to its default on this device, including any not shown here. Other $productName settings stay as they are.';
   }
 
   @override
@@ -19433,8 +19433,12 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
 
   @override
   String get partySettingsResetConfirmDescription =>
-      'Every setting on the Gaming page goes back to its default on this device. This can\'t be undone.';
+      'Every Gaming setting goes back to its default on this device. This can\'t be undone.';
 
   @override
   String get partySettingsResetConfirmAction => 'Reset';
+
+  @override
+  String get partySettingsGamingEmpty =>
+      'There are no gaming settings for this device right now.';
 }

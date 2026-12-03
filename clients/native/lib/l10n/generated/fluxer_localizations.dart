@@ -31696,13 +31696,13 @@ abstract class FluxerLocalizations {
   /// **'Reset'**
   String get partySettingsResetSectionTitle;
 
-  /// Explanation under the Reset heading on the Gaming settings page. {productName} is the name of the app. Makes clear that only this page's settings on this device are affected.
+  /// Explanation under the Reset heading on the Gaming settings page. {productName} is the name of the app. Makes clear that every Gaming setting on this device is affected, including settings for features this device does not show, and that other settings are not.
   ///
   /// In en, this message translates to:
-  /// **'Put every setting on this page back to its default on this device. Other {productName} settings stay as they are.'**
+  /// **'Put every Gaming setting back to its default on this device, including any not shown here. Other {productName} settings stay as they are.'**
   String partySettingsResetSectionDescription(String productName);
 
-  /// Button on the Gaming settings page that asks for confirmation and then returns every setting on the page to its default. Disabled while every setting already has its default value.
+  /// Button on the Gaming settings page that asks for confirmation and then returns every Gaming setting to its default. Disabled while every setting already has its default value.
   ///
   /// In en, this message translates to:
   /// **'Reset to defaults'**
@@ -31717,7 +31717,7 @@ abstract class FluxerLocalizations {
   /// Body of the confirmation dialog for resetting the Gaming settings page. Says what changes and that it cannot be undone.
   ///
   /// In en, this message translates to:
-  /// **'Every setting on the Gaming page goes back to its default on this device. This can\'t be undone.'**
+  /// **'Every Gaming setting goes back to its default on this device. This can\'t be undone.'**
   String get partySettingsResetConfirmDescription;
 
   /// Confirm button in the dialog that resets the Gaming settings page to defaults. Shown in a warning colour next to a Cancel button.
@@ -31725,6 +31725,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Reset'**
   String get partySettingsResetConfirmAction;
+
+  /// Short line shown on the Gaming settings page when none of its sections has anything to show on this device. Plain statement, not an error.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no gaming settings for this device right now.'**
+  String get partySettingsGamingEmpty;
 }
 
 class _FluxerLocalizationsDelegate

@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -45,6 +46,23 @@ T _value<T>(ProviderContainer container, PartySetting<T> setting) =>
 
 Finder _resetButton() =>
     find.widgetWithText(FluxerButton, testL10n.partySettingsResetButton);
+
+SemanticsNode _option(WidgetTester tester, String label) =>
+    tester.getSemantics(find.bySemanticsLabel(label));
+
+Matcher _selectedOption({required bool isChecked}) => isSemantics(
+  isInMutuallyExclusiveGroup: true,
+  hasCheckedState: true,
+  isChecked: isChecked,
+);
+
+/// Labels of the ancestors of [node] that name the radio group, nearest
+/// first. The title Text is a sibling of the group, so only the group's own
+/// Semantics can appear here.
+List<String> _ancestorLabels(SemanticsNode node) => <String>[
+  for (SemanticsNode? n = node.parent; n != null; n = n.parent)
+    if (n.label == kExampleChoiceLabel) n.label,
+];
 
 bool _resetEnabled(WidgetTester tester) =>
     tester.widget<FluxerButton>(_resetButton()).onPressed != null;
@@ -113,13 +131,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(_value(container, kExampleOverlayEnabled), isFalse);
 
-    expect(find.bySemanticsLabel(kExampleChoiceLabel), findsWidgets);
+    expect(_option(tester, 'Top right'), _selectedOption(isChecked: true));
+    expect(_option(tester, 'Bottom right'), _selectedOption(isChecked: false));
+    expect(_ancestorLabels(_option(tester, 'Top right')), [
+      kExampleChoiceLabel,
+    ]);
     await tester.tap(find.text('Bottom right'));
     await tester.pumpAndSettle();
     expect(
       _value(container, kExampleOverlayCorner),
       ExampleOverlayCorner.bottomRight,
     );
+    expect(_option(tester, 'Top right'), _selectedOption(isChecked: false));
+    expect(_option(tester, 'Bottom right'), _selectedOption(isChecked: true));
 
     final FluxerSlider slider = tester.widget<FluxerSlider>(
       find.byType(FluxerSlider),
@@ -193,15 +217,78 @@ void main() {
     expect(_value(container, kExampleOverlayOpacity), 60);
   });
 
-  testWidgets('renders nothing when no section has rows', (
+  testWidgets('says so instead of a blank pane when no section has rows', (
     WidgetTester tester,
   ) async {
     useExampleGamingSections(
       entries: const <PartySettingsEntry>[kExampleEmptySection],
     );
     await _pumpPage(tester);
+    expect(find.text(testL10n.partySettingsGamingEmpty), findsOneWidget);
     expect(find.text(kExampleSectionTitle), findsNothing);
-    expect(find.text(testL10n.partySettingsResetSectionTitle), findsNothing);
-    expect(find.byType(SingleChildScrollView), findsNothing);
+  });
+
+  testWidgets('leaves out a section whose feature the device lacks', (
+    WidgetTester tester,
+  ) async {
+    useExampleGamingSections(
+      entries: const <PartySettingsEntry>[
+        kExampleOverlaySection,
+        kExampleUnavailableSection,
+      ],
+    );
+    await _pumpPage(tester);
+    expect(find.text(kExampleSectionTitle), findsOneWidget);
+    expect(find.text(kExampleUnavailableTitle), findsNothing);
+    expect(find.text(testL10n.partySettingsGamingEmpty), findsNothing);
+  });
+
+  testWidgets('reset covers settings of empty and unavailable sections', (
+    WidgetTester tester,
+  ) async {
+    useExampleGamingSections(
+      entries: const <PartySettingsEntry>[
+        kExampleOverlaySection,
+        kExampleEmptySection,
+        kExampleUnavailableSection,
+      ],
+    );
+    final ProviderContainer container = await _pumpPage(tester);
+    expect(_resetEnabled(tester), isFalse);
+
+    container.read(partySettingProvider(kExampleEmptyOwned).notifier).set(true);
+    await tester.pumpAndSettle();
+    expect(_resetEnabled(tester), isTrue);
+    container
+        .read(partySettingProvider(kExampleUnavailableOwned).notifier)
+        .set(true);
+    await tester.pumpAndSettle();
+
+    await tester.tap(_resetButton());
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(
+        FluxerButton,
+        testL10n.partySettingsResetConfirmAction,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(_value(container, kExampleEmptyOwned), isFalse);
+    expect(_value(container, kExampleUnavailableOwned), isFalse);
+    expect(_resetEnabled(tester), isFalse);
+  });
+
+  testWidgets('a row whose setting its section does not list fails in debug', (
+    WidgetTester tester,
+  ) async {
+    useExampleGamingSections(
+      entries: const <PartySettingsEntry>[kExampleUnlistedSection],
+    );
+    await _pumpPage(tester);
+    final Object? error = tester.takeException();
+    expect(error, isA<FlutterError>());
+    expect('$error', contains(kExampleDesktopOnly.name));
+    expect('$error', contains(kExampleUnlistedSection.id));
   });
 }

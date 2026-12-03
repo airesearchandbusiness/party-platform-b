@@ -37,6 +37,14 @@ const PartyBoolSetting kExampleMobileOnly = PartyBoolSetting(
   'party_example_mobile_only',
   defaultValue: false,
 );
+const PartyBoolSetting kExampleEmptyOwned = PartyBoolSetting(
+  'party_example_empty_owned',
+  defaultValue: false,
+);
+const PartyBoolSetting kExampleUnavailableOwned = PartyBoolSetting(
+  'party_example_unavailable_owned',
+  defaultValue: false,
+);
 
 const String kExampleSectionTitle = 'Example overlay';
 const String kExampleSectionDescription = 'Shown on top of your game.';
@@ -46,6 +54,8 @@ const String kExampleSliderLabel = 'Overlay opacity';
 const String kExampleSearchTerm = 'crosshair';
 const String kExampleDesktopTitle = 'Example desktop only';
 const String kExampleMobileTitle = 'Example phone only';
+const String kExampleUnavailableTitle = 'Example missing feature';
+const String kExampleUnlistedTitle = 'Example unlisted setting';
 
 String _title(FluxerLocalizations l10n, String productName) =>
     kExampleSectionTitle;
@@ -57,6 +67,12 @@ String _desktopTitle(FluxerLocalizations l10n, String productName) =>
     kExampleDesktopTitle;
 String _mobileTitle(FluxerLocalizations l10n, String productName) =>
     kExampleMobileTitle;
+String _unavailableTitle(FluxerLocalizations l10n, String productName) =>
+    kExampleUnavailableTitle;
+String _unlistedTitle(FluxerLocalizations l10n, String productName) =>
+    kExampleUnlistedTitle;
+
+bool _never() => false;
 
 String _percent(int value) => '$value%';
 
@@ -104,6 +120,17 @@ List<Widget> _mobileRows(BuildContext context, WidgetRef ref) => <Widget>[
 
 List<Widget> _noRows(BuildContext context, WidgetRef ref) => const <Widget>[];
 
+List<Widget> _unavailableRows(BuildContext context, WidgetRef ref) => <Widget>[
+  const PartySwitchSetting(
+    setting: kExampleUnavailableOwned,
+    label: 'Unavailable switch',
+  ),
+];
+
+List<Widget> _unlistedRows(BuildContext context, WidgetRef ref) => <Widget>[
+  const PartySwitchSetting(setting: kExampleDesktopOnly, label: 'Unlisted'),
+];
+
 const PartySettingsEntry kExampleOverlaySection = PartySettingsEntry(
   id: 'party-example-overlay',
   title: _title,
@@ -133,12 +160,31 @@ const PartySettingsEntry kExampleMobileSection = PartySettingsEntry(
   builder: _mobileRows,
 );
 
-/// A section whose builder hides it, as one would on a device that lacks
-/// the feature.
+/// A section whose builder returns no rows this build, and which owns a
+/// setting (for the reset tests).
 const PartySettingsEntry kExampleEmptySection = PartySettingsEntry(
   id: 'party-example-empty',
   title: _title,
+  settings: <PartySetting<Object?>>[kExampleEmptyOwned],
   builder: _noRows,
+);
+
+/// A section whose feature this device lacks, hidden through isAvailable.
+const PartySettingsEntry kExampleUnavailableSection = PartySettingsEntry(
+  id: 'party-example-unavailable',
+  title: _unavailableTitle,
+  settings: <PartySetting<Object?>>[kExampleUnavailableOwned],
+  isAvailable: _never,
+  builder: _unavailableRows,
+);
+
+/// A section that shows a setting without listing it, which the rows' debug
+/// check must catch.
+const PartySettingsEntry kExampleUnlistedSection = PartySettingsEntry(
+  id: 'party-example-unlisted',
+  title: _unlistedTitle,
+  settings: <PartySetting<Object?>>[],
+  builder: _unlistedRows,
 );
 
 const List<PartySettingsEntry> kExampleGamingSections = <PartySettingsEntry>[
