@@ -32097,6 +32097,78 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.'**
   String get partyWindowPinSwitchDescription;
+
+  /// Button on the Windows notification for an incoming voice call. Joins the call. Keep it short: Windows shows it as a button next to 'Decline'.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get partyCallToastAnswer;
+
+  /// Button on the Windows notification for an incoming voice call. Refuses the call and stops the ringing. Keep it short: Windows shows it as a button next to 'Answer'.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get partyCallToastDecline;
+
+  /// Title of the Windows notification for an incoming voice call when the caller's name must stay hidden (streamer mode hides personal information), or when the caller is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming call'**
+  String get partyCallToastIncoming;
+
+  /// Second line of the Windows notification for an incoming voice call, under the caller's name. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice call on {productName}'**
+  String partyCallToastBody(String productName);
+
+  /// Heading of a section of the Gaming settings page (Windows only) about how incoming calls and new messages reach the player while a game is in front of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls and notifications'**
+  String get partyDesktopAlertsTitle;
+
+  /// Switch in the 'Calls and notifications' section of the Gaming settings page. When on, an incoming call shows a Windows notification with Answer and Decline buttons while the app's window is not in front.
+  ///
+  /// In en, this message translates to:
+  /// **'Show incoming calls as a Windows notification'**
+  String get partyDesktopAlertsCallToastLabel;
+
+  /// Switch in the 'Calls and notifications' section of the Gaming settings page. When on, the app's button on the Windows taskbar flashes while a call rings and the window is not in front.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash the taskbar for incoming calls'**
+  String get partyDesktopAlertsFlashLabel;
+
+  /// Switch in the 'Calls and notifications' section of the Gaming settings page. When on, a busy channel keeps a single Windows notification that updates, instead of one notification per message.
+  ///
+  /// In en, this message translates to:
+  /// **'One notification per channel'**
+  String get partyDesktopAlertsCollapseLabel;
+
+  /// Help text under the 'One notification per channel' switch.
+  ///
+  /// In en, this message translates to:
+  /// **'New messages in the same channel update one notification instead of adding more.'**
+  String get partyDesktopAlertsCollapseDescription;
+
+  /// Switch in the 'Calls and notifications' section of the Gaming settings page. Streamer mode can mute the app's sounds; this decides whether the ringing sound for incoming calls still plays then.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring for calls in streamer mode'**
+  String get partyDesktopAlertsRingLabel;
+
+  /// Help text under the 'Ring for calls in streamer mode' switch. The ring is only skipped when a notification or taskbar flash actually reached the player, so a call is never both silent and invisible.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, and streamer mode mutes sounds, calls show a notification and flash the taskbar without ringing.'**
+  String get partyDesktopAlertsRingDescription;
+
+  /// Third line of a Windows message notification that collects several messages from one channel: how many earlier messages it also stands for. The first two lines show the newest message.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 more message} other{+{count} more messages}}'**
+  String partyDesktopAlertsMoreMessages(int count);
 }
 
 class _FluxerLocalizationsDelegate

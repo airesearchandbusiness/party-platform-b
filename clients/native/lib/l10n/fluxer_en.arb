@@ -23515,5 +23515,63 @@
   "partyWindowPinSwitchDescription": "Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.",
   "@partyWindowPinSwitchDescription": {
     "description": "Help text under the 'Keep the app on top of other windows' switch. 'Windowed' and 'borderless' are game display modes in which the game does not take over the whole screen exclusively; 'exclusive full-screen' is the mode where it does, and then no other window can show above the game."
+  },
+  "partyCallToastAnswer": "Answer",
+  "@partyCallToastAnswer": {
+    "description": "Button on the Windows notification for an incoming voice call. Joins the call. Keep it short: Windows shows it as a button next to 'Decline'."
+  },
+  "partyCallToastDecline": "Decline",
+  "@partyCallToastDecline": {
+    "description": "Button on the Windows notification for an incoming voice call. Refuses the call and stops the ringing. Keep it short: Windows shows it as a button next to 'Answer'."
+  },
+  "partyCallToastIncoming": "Incoming call",
+  "@partyCallToastIncoming": {
+    "description": "Title of the Windows notification for an incoming voice call when the caller's name must stay hidden (streamer mode hides personal information), or when the caller is unknown."
+  },
+  "partyCallToastBody": "Voice call on {productName}",
+  "@partyCallToastBody": {
+    "description": "Second line of the Windows notification for an incoming voice call, under the caller's name. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyDesktopAlertsTitle": "Calls and notifications",
+  "@partyDesktopAlertsTitle": {
+    "description": "Heading of a section of the Gaming settings page (Windows only) about how incoming calls and new messages reach the player while a game is in front of the app."
+  },
+  "partyDesktopAlertsCallToastLabel": "Show incoming calls as a Windows notification",
+  "@partyDesktopAlertsCallToastLabel": {
+    "description": "Switch in the 'Calls and notifications' section of the Gaming settings page. When on, an incoming call shows a Windows notification with Answer and Decline buttons while the app's window is not in front."
+  },
+  "partyDesktopAlertsFlashLabel": "Flash the taskbar for incoming calls",
+  "@partyDesktopAlertsFlashLabel": {
+    "description": "Switch in the 'Calls and notifications' section of the Gaming settings page. When on, the app's button on the Windows taskbar flashes while a call rings and the window is not in front."
+  },
+  "partyDesktopAlertsCollapseLabel": "One notification per channel",
+  "@partyDesktopAlertsCollapseLabel": {
+    "description": "Switch in the 'Calls and notifications' section of the Gaming settings page. When on, a busy channel keeps a single Windows notification that updates, instead of one notification per message."
+  },
+  "partyDesktopAlertsCollapseDescription": "New messages in the same channel update one notification instead of adding more.",
+  "@partyDesktopAlertsCollapseDescription": {
+    "description": "Help text under the 'One notification per channel' switch."
+  },
+  "partyDesktopAlertsRingLabel": "Ring for calls in streamer mode",
+  "@partyDesktopAlertsRingLabel": {
+    "description": "Switch in the 'Calls and notifications' section of the Gaming settings page. Streamer mode can mute the app's sounds; this decides whether the ringing sound for incoming calls still plays then."
+  },
+  "partyDesktopAlertsRingDescription": "When off, and streamer mode mutes sounds, calls show a notification and flash the taskbar without ringing.",
+  "@partyDesktopAlertsRingDescription": {
+    "description": "Help text under the 'Ring for calls in streamer mode' switch. The ring is only skipped when a notification or taskbar flash actually reached the player, so a call is never both silent and invisible."
+  },
+  "partyDesktopAlertsMoreMessages": "{count, plural, =1{+1 more message} other{+{count} more messages}}",
+  "@partyDesktopAlertsMoreMessages": {
+    "description": "Third line of a Windows message notification that collects several messages from one channel: how many earlier messages it also stands for. The first two lines show the newest message.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

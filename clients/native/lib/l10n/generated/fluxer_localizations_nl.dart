@@ -19701,4 +19701,54 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
   @override
   String get partyWindowPinSwitchDescription =>
       'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.';
+
+  @override
+  String get partyCallToastAnswer => 'Answer';
+
+  @override
+  String get partyCallToastDecline => 'Decline';
+
+  @override
+  String get partyCallToastIncoming => 'Incoming call';
+
+  @override
+  String partyCallToastBody(String productName) {
+    return 'Voice call on $productName';
+  }
+
+  @override
+  String get partyDesktopAlertsTitle => 'Calls and notifications';
+
+  @override
+  String get partyDesktopAlertsCallToastLabel =>
+      'Show incoming calls as a Windows notification';
+
+  @override
+  String get partyDesktopAlertsFlashLabel =>
+      'Flash the taskbar for incoming calls';
+
+  @override
+  String get partyDesktopAlertsCollapseLabel => 'One notification per channel';
+
+  @override
+  String get partyDesktopAlertsCollapseDescription =>
+      'New messages in the same channel update one notification instead of adding more.';
+
+  @override
+  String get partyDesktopAlertsRingLabel => 'Ring for calls in streamer mode';
+
+  @override
+  String get partyDesktopAlertsRingDescription =>
+      'When off, and streamer mode mutes sounds, calls show a notification and flash the taskbar without ringing.';
+
+  @override
+  String partyDesktopAlertsMoreMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more messages',
+      one: '+1 more message',
+    );
+    return '$_temp0';
+  }
 }

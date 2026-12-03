@@ -25,6 +25,7 @@ import 'package:fluxer_app/features/settings/utils/sound/sound_type_utils.dart';
 import 'package:fluxer_app/features/settings/utils/sound/sound_volume_utils.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/callkit_policy.dart';
+import 'package:fluxer_app/party/desktop_toasts/incoming_call_binding.dart';
 import 'package:fluxer_app/party/triage/triage_binding.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -269,7 +270,9 @@ void fluxerSfxIncomingRingBinding(Ref ref) {
       soundPrefs: soundPrefs,
       soundType: kSoundTypeIncomingRing,
     );
-    if (shouldPlay && soundEnabled) {
+    if (shouldPlay &&
+        soundEnabled &&
+        ref.read(partyIncomingRingAllowedProvider)) {
       final double volume = computeEffectiveSfxVolume(
         prefs: soundPrefs,
         soundType: kSoundTypeIncomingRing,
@@ -300,6 +303,9 @@ void fluxerSfxIncomingRingBinding(Ref ref) {
       syncIncomingRingLoop();
     })
     ..listen(soundPreferencesProvider, (_, _) {
+      syncIncomingRingLoop();
+    })
+    ..listen<bool>(partyIncomingRingAllowedProvider, (_, _) {
       syncIncomingRingLoop();
     });
 }

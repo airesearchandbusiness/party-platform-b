@@ -3,6 +3,7 @@
 // so parallel additions merge cleanly (see .gitattributes in this folder).
 // How to write a section: lib/party/README.md.
 
+import 'package:fluxer_app/party/desktop_toasts/desktop_alerts_settings_section.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/theme/party_comfort_section.dart';
@@ -17,4 +18,5 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       kGameModeSettingsEntry,
       kGlobalVoiceKeysSettingsEntry,
       kWindowPinSettingsEntry,
+      kDesktopAlertsSettingsEntry,
     ];
