@@ -7,6 +7,7 @@ import 'package:fluxer_app/features/ui/voice/voice_call_avatar.dart';
 import 'package:fluxer_app/features/voice/providers/voice_active_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_snap.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_speaking/speaking_ring_paint.dart';
 
 const Duration kVoiceSpeakingRingInDuration = Duration.zero;
 const Duration kVoiceSpeakingRingOutDuration = Duration(milliseconds: 200);
@@ -77,7 +78,35 @@ class VoiceSpeakingRingOverlay extends ConsumerWidget {
     this.borderRadius = kVoiceSpeakingRingRadius,
     this.ringWidth = kVoiceSpeakingRingWidth,
     super.key,
-  });
+  }) : speaking = null,
+       color = null,
+       recentHold = null,
+       backing = null,
+       recentRingWidth = kPartySpeakingRecentRingWidth,
+       minToggleInterval = Duration.zero;
+
+  /// Party: a ring driven by a flag the caller resolved (the channel list,
+  /// the player's own avatar), instead of a LiveKit identity.
+  ///
+  /// [minToggleInterval] spaces visible changes so a flickering flag cannot
+  /// blink the ring; [recentHold] keeps a thinner ring of [recentRingWidth]
+  /// for that long after [speaking] ends. With reduced motion the ring
+  /// switches without fading. [color] defaults to the theme's online colour;
+  /// [backing] draws a band of that colour inside the ring. The behaviour
+  /// lives in [PartySpeakingRingPaint].
+  const VoiceSpeakingRingOverlay.speaking({
+    required bool this.speaking,
+    this.circular = false,
+    this.borderRadius = kVoiceSpeakingRingRadius,
+    this.ringWidth = kVoiceSpeakingRingWidth,
+    this.color,
+    this.recentHold,
+    this.recentRingWidth = kPartySpeakingRecentRingWidth,
+    this.minToggleInterval = Duration.zero,
+    this.backing,
+    super.key,
+  }) : enabled = true,
+       identity = '';
 
   final bool enabled;
   final String identity;
@@ -85,8 +114,30 @@ class VoiceSpeakingRingOverlay extends ConsumerWidget {
   final BorderRadius borderRadius;
   final double ringWidth;
 
+  /// Set by [VoiceSpeakingRingOverlay.speaking]; null for an identity ring.
+  final bool? speaking;
+  final Color? color;
+  final Duration? recentHold;
+  final double recentRingWidth;
+  final Duration minToggleInterval;
+  final Color? backing;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final bool? flag = this.speaking;
+    if (flag != null) {
+      return PartySpeakingRingPaint(
+        speaking: flag,
+        circular: circular,
+        borderRadius: borderRadius,
+        ringWidth: ringWidth,
+        recentRingWidth: recentRingWidth,
+        recentHold: recentHold,
+        minToggleInterval: minToggleInterval,
+        color: color ?? context.colors.statusOnline,
+        backing: backing,
+      );
+    }
     if (!enabled || identity.isEmpty) {
       return const SizedBox.shrink();
     }

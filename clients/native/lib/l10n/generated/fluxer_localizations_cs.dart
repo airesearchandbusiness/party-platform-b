@@ -19819,6 +19819,17 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
   String get partyVoiceJoinConnectingLabelNoChannel => 'Joining voice…';
 
   @override
+  String get partySpeakingRingsSectionTitle => 'Who is talking';
+
+  @override
+  String get partySpeakingRingsSwitchLabel =>
+      'Show who is talking in the channel list';
+
+  @override
+  String get partySpeakingRingsSwitchDescription =>
+      'A ring around each person talking in your voice channel, visible even in a narrow window. In the wide desktop layout, your own avatar also shows a ring while you are heard, whether this is on or off.';
+
+  @override
   String get partyGameModeAutoFullScreenLabel =>
       'Turn on when a full-screen game is running';
 

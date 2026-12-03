@@ -12,6 +12,7 @@ import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/theme/party_comfort_section.dart';
 import 'package:fluxer_app/party/triage/game_mode_settings_section.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_settings.dart';
+import 'package:fluxer_app/party/voice_speaking/voice_speaking_settings.dart';
 import 'package:fluxer_app/party/window/window_pin_section.dart';
 
 /// The sections of the Gaming settings page, top to bottom.
@@ -27,4 +28,5 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       kPartyOwnCuesSettingsEntry,
       kWindowPinSettingsEntry,
       kDesktopAlertsSettingsEntry,
+      kVoiceSpeakingSettingsEntry,
     ];

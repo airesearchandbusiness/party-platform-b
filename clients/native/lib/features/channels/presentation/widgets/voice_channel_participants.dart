@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/voice/presentation/sheets/voice_participant_
 import 'package:fluxer_app/features/voice/presentation/sheets/voice_participant_menu_data.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_speaking/speaking_avatar_ring.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -198,12 +199,18 @@ class _VoiceChannelParticipantTile extends ConsumerWidget {
               isCurrentUser || states.contains(WidgetState.hovered);
           return Row(
             children: <Widget>[
-              FluxerAvatar.user(
+              // Party: ring while this participant talks (connected channel).
+              PartySidebarSpeakingRing(
+                guildId: guildId,
+                channelId: channelId,
                 userId: p.userId,
-                imageUrl: p.avatarUrl,
-                fallbackText: p.displayName,
-                size: 24,
-                showStatus: false,
+                child: FluxerAvatar.user(
+                  userId: p.userId,
+                  imageUrl: p.avatarUrl,
+                  fallbackText: p.displayName,
+                  size: 24,
+                  showStatus: false,
+                ),
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -270,12 +277,18 @@ class _VoiceChannelParticipantTile extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Row(
           children: <Widget>[
-            FluxerAvatar.user(
+            // Party: ring while this participant talks (connected channel).
+            PartySidebarSpeakingRing(
+              guildId: guildId,
+              channelId: channelId,
               userId: p.userId,
-              imageUrl: p.avatarUrl,
-              fallbackText: p.displayName,
-              size: 20,
-              showStatus: false,
+              child: FluxerAvatar.user(
+                userId: p.userId,
+                imageUrl: p.avatarUrl,
+                fallbackText: p.displayName,
+                size: 20,
+                showStatus: false,
+              ),
             ),
             const SizedBox(width: 6),
             Expanded(

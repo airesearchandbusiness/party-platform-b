@@ -20,6 +20,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/triage/game_mode_indicator.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_slot.dart';
+import 'package:fluxer_app/party/voice_speaking/speaking_avatar_ring.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -382,12 +383,15 @@ class _DesktopUserIdentityButtonState
       softWrap: false,
       overflow: TextOverflow.ellipsis,
     );
-    final Widget avatar = FluxerAvatar.userPresence(
-      fallbackText: displayName,
-      userId: userId,
-      imageUrl: avatarUrl,
-      avatarColor: avatarColor,
-      size: kUserAreaDesktopContentHeight,
+    // Party: ring while the player's own microphone is sending.
+    final Widget avatar = PartySelfTransmitRing(
+      child: FluxerAvatar.userPresence(
+        fallbackText: displayName,
+        userId: userId,
+        imageUrl: avatarUrl,
+        avatarColor: avatarColor,
+        size: kUserAreaDesktopContentHeight,
+      ),
     );
     final Widget name = Text(
       displayName,

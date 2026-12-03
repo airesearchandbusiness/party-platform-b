@@ -32308,6 +32308,24 @@ abstract class FluxerLocalizations {
   /// **'Joining voice…'**
   String get partyVoiceJoinConnectingLabelNoChannel;
 
+  /// Heading of the section of the Gaming settings page about showing which people in the voice channel are talking.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is talking'**
+  String get partySpeakingRingsSectionTitle;
+
+  /// Switch in the 'Who is talking' section of the Gaming settings page. When on, a coloured ring appears around the small picture (avatar) of each person who is talking right now, in the list of channels next to the voice channel the user is connected to.
+  ///
+  /// In en, this message translates to:
+  /// **'Show who is talking in the channel list'**
+  String get partySpeakingRingsSwitchLabel;
+
+  /// Help text under the 'Show who is talking in the channel list' switch. 'Your own avatar' is the user's profile image in the panel at the bottom of the channel list. That ring exists only in the wide desktop window layout (not on phones or in narrow windows); it shows while other people can hear the user, and the switch does not turn it off. 'This' refers to the switch.
+  ///
+  /// In en, this message translates to:
+  /// **'A ring around each person talking in your voice channel, visible even in a narrow window. In the wide desktop layout, your own avatar also shows a ring while you are heard, whether this is on or off.'**
+  String get partySpeakingRingsSwitchDescription;
+
   /// Switch in the Game mode settings, Windows only. When on, Game mode turns itself on while a game (or another app) fills the whole screen and has focus, and off again when it closes or loses focus.
   ///
   /// In en, this message translates to:
