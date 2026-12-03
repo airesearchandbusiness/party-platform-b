@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -18458,6 +18457,56 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   @override
   String get partyReadabilitySystemHighContrastNote =>
       'Your system\'s high contrast setting is on, so Standard works like High.';
+
+  @override
+  String partyVoiceRejoinLabel(String channel) {
+    return 'Rejoin #$channel';
+  }
+
+  @override
+  String get partyVoiceRejoinWhenConnected => 'Rejoin when connected';
+
+  @override
+  String partyVoiceRejoinSemantics(String channel, String guild) {
+    return 'Rejoin voice channel $channel in $guild';
+  }
+
+  @override
+  String get partyVoiceRejoinDismiss => 'Dismiss';
+
+  @override
+  String partyVoiceJoinPendingLabel(String channel) {
+    return 'Joining #$channel when connected…';
+  }
+
+  @override
+  String get partyVoiceJoinPendingLabelNoChannel =>
+      'Joining voice when connected…';
+
+  @override
+  String partyVoiceJoinGatewayNotReady(String channel) {
+    return 'Couldn\'t connect to the server in time, so you weren\'t put in #$channel. Check your connection and try again.';
+  }
+
+  @override
+  String get partyVoiceJoinGatewayNotReadyNoChannel =>
+      'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.';
+
+  @override
+  String get partyVoiceRejoinKeybindLabel => 'Rejoin last voice channel';
+
+  @override
+  String get partyVoiceRejoinSectionTitle => 'Rejoin voice';
+
+  @override
+  String partyRejoinVoiceOnLaunchLabel(String productName) {
+    return 'Rejoin my last voice channel when I open $productName';
+  }
+
+  @override
+  String partyRejoinVoiceOnLaunchDescription(String productName) {
+    return 'Desktop app only. Not when $productName starts with your computer, and not if you were last in voice more than 7 days ago.';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

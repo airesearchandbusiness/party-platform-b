@@ -32067,6 +32067,78 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Your system\'s high contrast setting is on, so Standard works like High.'**
   String get partyReadabilitySystemHighContrastNote;
+
+  /// Button in the user area at the bottom of the channel list, shown when the user is not in voice. One click puts the user back in the voice channel they were last in. The placeholder is the voice channel's name; the # is part of how channel names are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin #{channel}'**
+  String partyVoiceRejoinLabel(String channel);
+
+  /// Second line of the 'Rejoin #channel' button while the app is still connecting to the server after launch. Clicking then waits for the connection and joins.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin when connected'**
+  String get partyVoiceRejoinWhenConnected;
+
+  /// Screen reader label of the 'Rejoin #channel' button. The first placeholder is the voice channel's name, the second the server (community) it belongs to.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin voice channel {channel} in {guild}'**
+  String partyVoiceRejoinSemantics(String channel, String guild);
+
+  /// Tooltip and screen reader label of the small close (x) button beside 'Rejoin #channel'. Hides the offer until the user is in a voice channel again.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get partyVoiceRejoinDismiss;
+
+  /// Shown in the user area after the user clicked a voice channel while the app is still connecting to the server. The join happens on its own once connected. The placeholder is the voice channel's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining #{channel} when connected…'**
+  String partyVoiceJoinPendingLabel(String channel);
+
+  /// Same as 'Joining #channel when connected…', used when the channel's name is not known (for example a direct call).
+  ///
+  /// In en, this message translates to:
+  /// **'Joining voice when connected…'**
+  String get partyVoiceJoinPendingLabelNoChannel;
+
+  /// Error shown after the user asked to join a voice channel while the app was connecting, and the connection did not come up within about 30 seconds. The placeholder is the voice channel's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect to the server in time, so you weren\'t put in #{channel}. Check your connection and try again.'**
+  String partyVoiceJoinGatewayNotReady(String channel);
+
+  /// Same as the error with a channel name, used when the channel's name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.'**
+  String get partyVoiceJoinGatewayNotReadyNoChannel;
+
+  /// Name of a keyboard shortcut action in the keybind settings. Joins the voice channel the user was last in. Unassigned by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin last voice channel'**
+  String get partyVoiceRejoinKeybindLabel;
+
+  /// Heading of a section on the Gaming settings page about rejoining the last voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin voice'**
+  String get partyVoiceRejoinSectionTitle;
+
+  /// Switch label on the Gaming settings page, off by default. When on, opening the desktop app puts the user back in the voice channel they were last in. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin my last voice channel when I open {productName}'**
+  String partyRejoinVoiceOnLaunchLabel(String productName);
+
+  /// Help text under the 'Rejoin my last voice channel when I open the app' switch. 'Starts with your computer' means the app was launched automatically at sign-in to the computer. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop app only. Not when {productName} starts with your computer, and not if you were last in voice more than 7 days ago.'**
+  String partyRejoinVoiceOnLaunchDescription(String productName);
 }
 
 class _FluxerLocalizationsDelegate

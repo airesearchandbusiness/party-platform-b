@@ -610,6 +610,12 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       hideFromDefaults: true,
       section: KeybindSection.voiceAndVideo,
     ),
+    const DefaultKeybind(
+      action: KeybindAction.partyVoiceRejoinLast,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      section: KeybindSection.voiceAndVideo,
+    ),
     ...buildAccountKeybindDefaults(applePlatform: isMacOsKeybindPlatform),
   ];
 }

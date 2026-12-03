@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -326,7 +325,8 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Dengan masuk, Anda menyetujui <terms>Ketentuan layanan</terms> dan <privacy>Kebijakan privasi</privacy>.',
+      'both':
+          'Dengan masuk, Anda menyetujui <terms>Ketentuan layanan</terms> dan <privacy>Kebijakan privasi</privacy>.',
       'terms':
           'Dengan masuk, Anda menyetujui <terms>Ketentuan layanan</terms>.',
       'other':
@@ -891,7 +891,8 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   @override
   String registerConsentLinks(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Saya menyetujui <terms>Ketentuan layanan</terms> dan <privacy>Kebijakan privasi</privacy>',
+      'both':
+          'Saya menyetujui <terms>Ketentuan layanan</terms> dan <privacy>Kebijakan privasi</privacy>',
       'terms': 'Saya menyetujui <terms>Ketentuan layanan</terms>',
       'other': 'Saya menyetujui <privacy>Kebijakan privasi</privacy>',
     });
@@ -4054,8 +4055,10 @@ class FluxerLocalizationsId extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ini akan mengeluarkan perangkat yang dipilih dari akun Anda. Anda perlu masuk lagi di perangkat tersebut.',
-      one: 'Ini akan mengeluarkan perangkat yang dipilih dari akun Anda. Anda perlu masuk lagi di perangkat tersebut.',
+      other:
+          'Ini akan mengeluarkan perangkat yang dipilih dari akun Anda. Anda perlu masuk lagi di perangkat tersebut.',
+      one:
+          'Ini akan mengeluarkan perangkat yang dipilih dari akun Anda. Anda perlu masuk lagi di perangkat tersebut.',
     );
     return '$_temp0';
   }
@@ -5189,7 +5192,8 @@ class FluxerLocalizationsId extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count komunitas tidak tersedia sementara karena malfungsi kapasitor fluks.',
-      one: '1 komunitas tidak tersedia sementara karena malfungsi kapasitor fluks.',
+      one:
+          '1 komunitas tidak tersedia sementara karena malfungsi kapasitor fluks.',
     );
     return '$_temp0';
   }
@@ -6137,7 +6141,8 @@ class FluxerLocalizationsId extends FluxerLocalizations {
       locale: localeName,
       other:
           'Anda sudah terhubung ke saluran suara ini dari $count perangkat lain. Apa yang ingin Anda lakukan?',
-      one: 'Anda sudah terhubung ke saluran suara ini dari 1 perangkat lain. Apa yang ingin Anda lakukan?',
+      one:
+          'Anda sudah terhubung ke saluran suara ini dari 1 perangkat lain. Apa yang ingin Anda lakukan?',
     );
     return '$_temp0';
   }
@@ -10210,10 +10215,12 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Dengan membeli, Anda menyetujui <terms>Ketentuan layanan</terms> dan <privacy>Kebijakan privasi</privacy>.',
+      'both':
+          'Dengan membeli, Anda menyetujui <terms>Ketentuan layanan</terms> dan <privacy>Kebijakan privasi</privacy>.',
       'terms':
           'Dengan membeli, Anda menyetujui <terms>Ketentuan layanan</terms>.',
-      'other': 'Dengan membeli, Anda menyetujui <privacy>Kebijakan privasi</privacy>.',
+      'other':
+          'Dengan membeli, Anda menyetujui <privacy>Kebijakan privasi</privacy>.',
     });
     return '$_temp0';
   }
@@ -10221,9 +10228,12 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreementPast(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Dengan membeli, Anda telah menyetujui <terms>Ketentuan layanan</terms> dan <privacy>Kebijakan privasi</privacy>.',
-      'terms': 'Dengan membeli, Anda telah menyetujui <terms>Ketentuan layanan</terms>.',
-      'other': 'Dengan membeli, Anda telah menyetujui <privacy>Kebijakan privasi</privacy>.',
+      'both':
+          'Dengan membeli, Anda telah menyetujui <terms>Ketentuan layanan</terms> dan <privacy>Kebijakan privasi</privacy>.',
+      'terms':
+          'Dengan membeli, Anda telah menyetujui <terms>Ketentuan layanan</terms>.',
+      'other':
+          'Dengan membeli, Anda telah menyetujui <privacy>Kebijakan privasi</privacy>.',
     });
     return '$_temp0';
   }
@@ -10231,7 +10241,8 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   @override
   String instanceLegalLinksList(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': '<terms>Ketentuan layanan</terms> dan <privacy>Kebijakan privasi</privacy>',
+      'both':
+          '<terms>Ketentuan layanan</terms> dan <privacy>Kebijakan privasi</privacy>',
       'terms': '<terms>Ketentuan layanan</terms>',
       'other': '<privacy>Kebijakan privasi</privacy>',
     });
@@ -16247,7 +16258,8 @@ class FluxerLocalizationsId extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count saluran mengikuti saluran ini. Mengubahnya menjadi saluran teks akan menghapus pengikut tersebut.',
-      one: '1 saluran mengikuti saluran ini. Mengubahnya menjadi saluran teks akan menghapus pengikut tersebut.',
+      one:
+          '1 saluran mengikuti saluran ini. Mengubahnya menjadi saluran teks akan menghapus pengikut tersebut.',
     );
     return '$_temp0';
   }
@@ -19553,4 +19565,54 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   @override
   String get partyReadabilitySystemHighContrastNote =>
       'Your system\'s high contrast setting is on, so Standard works like High.';
+
+  @override
+  String partyVoiceRejoinLabel(String channel) {
+    return 'Rejoin #$channel';
+  }
+
+  @override
+  String get partyVoiceRejoinWhenConnected => 'Rejoin when connected';
+
+  @override
+  String partyVoiceRejoinSemantics(String channel, String guild) {
+    return 'Rejoin voice channel $channel in $guild';
+  }
+
+  @override
+  String get partyVoiceRejoinDismiss => 'Dismiss';
+
+  @override
+  String partyVoiceJoinPendingLabel(String channel) {
+    return 'Joining #$channel when connected…';
+  }
+
+  @override
+  String get partyVoiceJoinPendingLabelNoChannel =>
+      'Joining voice when connected…';
+
+  @override
+  String partyVoiceJoinGatewayNotReady(String channel) {
+    return 'Couldn\'t connect to the server in time, so you weren\'t put in #$channel. Check your connection and try again.';
+  }
+
+  @override
+  String get partyVoiceJoinGatewayNotReadyNoChannel =>
+      'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.';
+
+  @override
+  String get partyVoiceRejoinKeybindLabel => 'Rejoin last voice channel';
+
+  @override
+  String get partyVoiceRejoinSectionTitle => 'Rejoin voice';
+
+  @override
+  String partyRejoinVoiceOnLaunchLabel(String productName) {
+    return 'Rejoin my last voice channel when I open $productName';
+  }
+
+  @override
+  String partyRejoinVoiceOnLaunchDescription(String productName) {
+    return 'Desktop app only. Not when $productName starts with your computer, and not if you were last in voice more than 7 days ago.';
+  }
 }

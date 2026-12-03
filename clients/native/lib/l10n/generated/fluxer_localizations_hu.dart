@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -327,9 +326,12 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'A bejelentkezéssel elfogadod a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>.',
-      'terms': 'A bejelentkezéssel elfogadod a <terms>Szolgáltatási feltételeket</terms>.',
-      'other': 'A bejelentkezéssel elfogadod az <privacy>Adatvédelmi irányelveket</privacy>.',
+      'both':
+          'A bejelentkezéssel elfogadod a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>.',
+      'terms':
+          'A bejelentkezéssel elfogadod a <terms>Szolgáltatási feltételeket</terms>.',
+      'other':
+          'A bejelentkezéssel elfogadod az <privacy>Adatvédelmi irányelveket</privacy>.',
     });
     return '$_temp0';
   }
@@ -897,7 +899,8 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   @override
   String registerConsentLinks(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Elfogadom a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>',
+      'both':
+          'Elfogadom a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>',
       'terms': 'Elfogadom a <terms>Szolgáltatási feltételeket</terms>',
       'other': 'Elfogadom az <privacy>Adatvédelmi irányelveket</privacy>',
     });
@@ -4093,8 +4096,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ez kijelentkezteti a kijelölt eszközöket a fiókodból. Újra be kell jelentkezned azokon az eszközökön.',
-      one: 'Ez kijelentkezteti a kijelölt eszközt a fiókodból. Újra be kell jelentkezned azon az eszközön.',
+      other:
+          'Ez kijelentkezteti a kijelölt eszközöket a fiókodból. Újra be kell jelentkezned azokon az eszközökön.',
+      one:
+          'Ez kijelentkezteti a kijelölt eszközt a fiókodból. Újra be kell jelentkezned azon az eszközön.',
     );
     return '$_temp0';
   }
@@ -5240,7 +5245,8 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count közösség átmenetileg nem elérhető egy fluxus kondenzátor meghibásodása miatt.',
-      one: '1 közösség átmenetileg nem elérhető egy fluxus kondenzátor meghibásodása miatt.',
+      one:
+          '1 közösség átmenetileg nem elérhető egy fluxus kondenzátor meghibásodása miatt.',
     );
     return '$_temp0';
   }
@@ -6193,7 +6199,8 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       locale: localeName,
       other:
           'Már $count másik eszközről csatlakoztál ehhez a hangcsatornához. Mit szeretnél tenni?',
-      one: 'Már 1 másik eszközről csatlakoztál ehhez a hangcsatornához. Mit szeretnél tenni?',
+      one:
+          'Már 1 másik eszközről csatlakoztál ehhez a hangcsatornához. Mit szeretnél tenni?',
     );
     return '$_temp0';
   }
@@ -10299,9 +10306,12 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'A vásárlással elfogadod a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>.',
-      'terms': 'A vásárlással elfogadod a <terms>Szolgáltatási feltételeket</terms>.',
-      'other': 'A vásárlással elfogadod az <privacy>Adatvédelmi irányelveket</privacy>.',
+      'both':
+          'A vásárlással elfogadod a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>.',
+      'terms':
+          'A vásárlással elfogadod a <terms>Szolgáltatási feltételeket</terms>.',
+      'other':
+          'A vásárlással elfogadod az <privacy>Adatvédelmi irányelveket</privacy>.',
     });
     return '$_temp0';
   }
@@ -10309,9 +10319,12 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreementPast(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'A vásárlással elfogadtad a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>.',
-      'terms': 'A vásárlással elfogadtad a <terms>Szolgáltatási feltételeket</terms>.',
-      'other': 'A vásárlással elfogadtad az <privacy>Adatvédelmi irányelveket</privacy>.',
+      'both':
+          'A vásárlással elfogadtad a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>.',
+      'terms':
+          'A vásárlással elfogadtad a <terms>Szolgáltatási feltételeket</terms>.',
+      'other':
+          'A vásárlással elfogadtad az <privacy>Adatvédelmi irányelveket</privacy>.',
     });
     return '$_temp0';
   }
@@ -10319,7 +10332,8 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   @override
   String instanceLegalLinksList(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': '<terms>Szolgáltatási feltételek</terms> és <privacy>Adatvédelmi irányelvek</privacy>',
+      'both':
+          '<terms>Szolgáltatási feltételek</terms> és <privacy>Adatvédelmi irányelvek</privacy>',
       'terms': '<terms>Szolgáltatási feltételek</terms>',
       'other': '<privacy>Adatvédelmi irányelvek</privacy>',
     });
@@ -16404,7 +16418,8 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count csatorna követi ezt a csatornát. Szöveges csatornává alakítva megszűnnek ezek a követések.',
-      one: '1 csatorna követi ezt a csatornát. Szöveges csatornává alakítva megszűnik ez a követés.',
+      one:
+          '1 csatorna követi ezt a csatornát. Szöveges csatornává alakítva megszűnik ez a követés.',
     );
     return '$_temp0';
   }
@@ -19720,4 +19735,54 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   @override
   String get partyReadabilitySystemHighContrastNote =>
       'Your system\'s high contrast setting is on, so Standard works like High.';
+
+  @override
+  String partyVoiceRejoinLabel(String channel) {
+    return 'Rejoin #$channel';
+  }
+
+  @override
+  String get partyVoiceRejoinWhenConnected => 'Rejoin when connected';
+
+  @override
+  String partyVoiceRejoinSemantics(String channel, String guild) {
+    return 'Rejoin voice channel $channel in $guild';
+  }
+
+  @override
+  String get partyVoiceRejoinDismiss => 'Dismiss';
+
+  @override
+  String partyVoiceJoinPendingLabel(String channel) {
+    return 'Joining #$channel when connected…';
+  }
+
+  @override
+  String get partyVoiceJoinPendingLabelNoChannel =>
+      'Joining voice when connected…';
+
+  @override
+  String partyVoiceJoinGatewayNotReady(String channel) {
+    return 'Couldn\'t connect to the server in time, so you weren\'t put in #$channel. Check your connection and try again.';
+  }
+
+  @override
+  String get partyVoiceJoinGatewayNotReadyNoChannel =>
+      'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.';
+
+  @override
+  String get partyVoiceRejoinKeybindLabel => 'Rejoin last voice channel';
+
+  @override
+  String get partyVoiceRejoinSectionTitle => 'Rejoin voice';
+
+  @override
+  String partyRejoinVoiceOnLaunchLabel(String productName) {
+    return 'Rejoin my last voice channel when I open $productName';
+  }
+
+  @override
+  String partyRejoinVoiceOnLaunchDescription(String productName) {
+    return 'Desktop app only. Not when $productName starts with your computer, and not if you were last in voice more than 7 days ago.';
+  }
 }

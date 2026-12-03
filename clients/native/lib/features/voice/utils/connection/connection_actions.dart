@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
@@ -25,6 +26,7 @@ import 'package:fluxer_app/features/voice/utils/e2ee/p2p_mode.dart';
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_rejoin/pending_voice_join.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -258,6 +260,41 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
       '(channelId=$channelId).',
     );
     return VoiceJoinResult.failed;
+  }
+  // Party: a join before READY waits for the connection ("Joining #channel
+  // when connected…") instead of failing, then starts over, so every check
+  // below runs on fresh state. A newer join or Cancel ends the wait.
+  if (!container.read(gatewayReadyProvider)) {
+    switch (await partyAwaitGatewayBeforeJoin(
+      container,
+      channelId: channelId,
+      channelName: channel?.name,
+    )) {
+      case PartyGatewayWait.ready:
+        return await joinVoiceChannelWithConfirmation(
+          ref: ref,
+          guildId: guildId,
+          channelId: channelId,
+          context: context != null && context.mounted ? context : null,
+          channel: channel,
+          startOutgoingCall: startOutgoingCall,
+          ringSilently: ringSilently,
+          outboundRingRecipients: outboundRingRecipients,
+          initialSelfMute: initialSelfMute,
+          initialSelfDeaf: initialSelfDeaf,
+          initialSelfVideo: initialSelfVideo,
+          startP2p: startP2p,
+          skipConfirmation: skipConfirmation,
+        );
+      case PartyGatewayWait.cancelled:
+        return VoiceJoinResult.cancelled;
+      case PartyGatewayWait.timedOut:
+        container
+            .read(voiceSessionProvider.notifier)
+            .reportJoinError(kVoiceSessionErrorGatewayNotReady);
+        await _showJoinFailureIfNeeded(container, null);
+        return VoiceJoinResult.failed;
+    }
   }
   final AdvancedPreferencesState advancedPrefs = container.read(
     advancedPreferencesProvider,

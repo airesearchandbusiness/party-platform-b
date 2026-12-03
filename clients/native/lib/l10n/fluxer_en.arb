@@ -23480,5 +23480,86 @@
   "partyReadabilitySystemHighContrastNote": "Your system's high contrast setting is on, so Standard works like High.",
   "@partyReadabilitySystemHighContrastNote": {
     "description": "Note shown at the end of the Readability section only while the operating system's high contrast setting is on and the Standard option is selected. 'Standard' and 'High' are the option names of the Color contrast choice."
+  },
+  "partyVoiceRejoinLabel": "Rejoin #{channel}",
+  "@partyVoiceRejoinLabel": {
+    "description": "Button in the user area at the bottom of the channel list, shown when the user is not in voice. One click puts the user back in the voice channel they were last in. The placeholder is the voice channel's name; the # is part of how channel names are shown.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partyVoiceRejoinWhenConnected": "Rejoin when connected",
+  "@partyVoiceRejoinWhenConnected": {
+    "description": "Second line of the 'Rejoin #channel' button while the app is still connecting to the server after launch. Clicking then waits for the connection and joins."
+  },
+  "partyVoiceRejoinSemantics": "Rejoin voice channel {channel} in {guild}",
+  "@partyVoiceRejoinSemantics": {
+    "description": "Screen reader label of the 'Rejoin #channel' button. The first placeholder is the voice channel's name, the second the server (community) it belongs to.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "guild": {
+        "type": "String"
+      }
+    }
+  },
+  "partyVoiceRejoinDismiss": "Dismiss",
+  "@partyVoiceRejoinDismiss": {
+    "description": "Tooltip and screen reader label of the small close (x) button beside 'Rejoin #channel'. Hides the offer until the user is in a voice channel again."
+  },
+  "partyVoiceJoinPendingLabel": "Joining #{channel} when connected…",
+  "@partyVoiceJoinPendingLabel": {
+    "description": "Shown in the user area after the user clicked a voice channel while the app is still connecting to the server. The join happens on its own once connected. The placeholder is the voice channel's name.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partyVoiceJoinPendingLabelNoChannel": "Joining voice when connected…",
+  "@partyVoiceJoinPendingLabelNoChannel": {
+    "description": "Same as 'Joining #channel when connected…', used when the channel's name is not known (for example a direct call)."
+  },
+  "partyVoiceJoinGatewayNotReady": "Couldn't connect to the server in time, so you weren't put in #{channel}. Check your connection and try again.",
+  "@partyVoiceJoinGatewayNotReady": {
+    "description": "Error shown after the user asked to join a voice channel while the app was connecting, and the connection did not come up within about 30 seconds. The placeholder is the voice channel's name.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partyVoiceJoinGatewayNotReadyNoChannel": "Couldn't connect to the server in time, so you weren't put in the voice channel. Check your connection and try again.",
+  "@partyVoiceJoinGatewayNotReadyNoChannel": {
+    "description": "Same as the error with a channel name, used when the channel's name is not known."
+  },
+  "partyVoiceRejoinKeybindLabel": "Rejoin last voice channel",
+  "@partyVoiceRejoinKeybindLabel": {
+    "description": "Name of a keyboard shortcut action in the keybind settings. Joins the voice channel the user was last in. Unassigned by default."
+  },
+  "partyVoiceRejoinSectionTitle": "Rejoin voice",
+  "@partyVoiceRejoinSectionTitle": {
+    "description": "Heading of a section on the Gaming settings page about rejoining the last voice channel."
+  },
+  "partyRejoinVoiceOnLaunchLabel": "Rejoin my last voice channel when I open {productName}",
+  "@partyRejoinVoiceOnLaunchLabel": {
+    "description": "Switch label on the Gaming settings page, off by default. When on, opening the desktop app puts the user back in the voice channel they were last in. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyRejoinVoiceOnLaunchDescription": "Desktop app only. Not when {productName} starts with your computer, and not if you were last in voice more than 7 days ago.",
+  "@partyRejoinVoiceOnLaunchDescription": {
+    "description": "Help text under the 'Rejoin my last voice channel when I open the app' switch. 'Starts with your computer' means the app was launched automatically at sign-in to the computer. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
   }
 }
