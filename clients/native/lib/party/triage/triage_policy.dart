@@ -22,6 +22,7 @@ class TriageContext {
     this.streamerDisablesNotifications = false,
     this.streamerDisablesSounds = false,
     this.streamerBreakthrough = true,
+    this.osQuiet = false,
   });
 
   /// Whether Game mode is active.
@@ -43,6 +44,10 @@ class TriageContext {
   /// @mentions of the player.
   final bool streamerBreakthrough;
 
+  /// Windows quiet hours or presentation mode is on and the player lets
+  /// Party follow it: ordinary messages stay silent.
+  final bool osQuiet;
+
   @override
   bool operator ==(Object other) =>
       other is TriageContext &&
@@ -51,7 +56,8 @@ class TriageContext {
       other.selfDnd == selfDnd &&
       other.streamerDisablesNotifications == streamerDisablesNotifications &&
       other.streamerDisablesSounds == streamerDisablesSounds &&
-      other.streamerBreakthrough == streamerBreakthrough;
+      other.streamerBreakthrough == streamerBreakthrough &&
+      other.osQuiet == osQuiet;
 
   @override
   int get hashCode => Object.hash(
@@ -61,6 +67,7 @@ class TriageContext {
     streamerDisablesNotifications,
     streamerDisablesSounds,
     streamerBreakthrough,
+    osQuiet,
   );
 
   @override
@@ -68,7 +75,8 @@ class TriageContext {
       'TriageContext(gameMode: $gameMode, letThrough: ${letThrough.name}, '
       'selfDnd: $selfDnd, streamerNotifications: '
       '$streamerDisablesNotifications, streamerSounds: '
-      '$streamerDisablesSounds, breakthrough: $streamerBreakthrough)';
+      '$streamerDisablesSounds, breakthrough: $streamerBreakthrough, '
+      'osQuiet: $osQuiet)';
 }
 
 /// Which alert outputs a message may use. Each output's own upstream rules
@@ -186,6 +194,9 @@ TriageDecision decideTriage(
   }
   if (ctx.selfDnd) {
     tts = false;
+  }
+  if (ctx.osQuiet && urgency == PartyUrgency.normal) {
+    sound = false;
   }
   return TriageDecision(
     toast: toast,
