@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/constants/external_urls.dart';
 import 'package:fluxer_app/features/shell/domain/service_status_incident.dart';
 import 'package:fluxer_app/features/shell/domain/service_status_maintenance.dart';
+import 'package:riverpod/riverpod.dart';
 
 const Duration _kStatusRequestTimeout = Duration(seconds: 8);
 
@@ -180,6 +181,11 @@ Dio _createStatusDio() {
     ),
   );
 }
+
+/// The client for Fluxer's status page. Only the official Fluxer instance
+/// may use it; see the service status providers.
+final Provider<ServiceStatusClient> serviceStatusClientProvider =
+    Provider<ServiceStatusClient>((Ref ref) => ServiceStatusClient());
 
 class ServiceStatusClient {
   ServiceStatusClient({Dio? dio}) : _dio = dio ?? _createStatusDio();
