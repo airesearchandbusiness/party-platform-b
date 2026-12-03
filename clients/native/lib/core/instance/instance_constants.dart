@@ -13,6 +13,10 @@ abstract final class InstanceConstants {
   static const String defaultPremiumProductName = 'Plutonium';
   static const int maxRecentInstances = 5;
 
+  /// How official Fluxer hosts are shown; Party's own instance is
+  /// [defaultInstanceInputUrl].
+  static const String officialInstanceInputUrl = 'fluxer.com';
+
   static const Set<String> officialInstanceHosts = <String>{
     'fluxer.app',
     'web.fluxer.app',

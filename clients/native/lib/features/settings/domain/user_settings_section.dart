@@ -26,4 +26,6 @@ enum UserSettingsSection {
   limitsConfig,
   featureFlags,
   appLicenses,
+  // Party: the Gaming page, filled from lib/party/settings.
+  partyGaming,
 }

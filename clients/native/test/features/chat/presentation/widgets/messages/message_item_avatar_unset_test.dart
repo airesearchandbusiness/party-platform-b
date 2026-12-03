@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/constants/media_proxy_sizes.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
+import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -38,7 +39,7 @@ const String _globalAvatarHash = 'global_avatar_hash';
 
 String get _defaultAvatarUrl {
   final index = BigInt.parse(_authorId) % BigInt.from(6);
-  return 'https://fluxerstatic.com/avatars/$index.png';
+  return '${InstanceEndpoints.defaultStaticCdn}/avatars/$index.png';
 }
 
 String get _globalAvatarUrl => FluxerMediaUrl.userAvatar(

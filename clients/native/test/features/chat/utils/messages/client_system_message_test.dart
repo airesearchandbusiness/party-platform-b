@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/messages/client_system_message.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
@@ -11,7 +12,7 @@ void main() {
     );
     expect(message.type, messageTypeClientSystem);
     expect(message.authorId, fluxerBotUserId);
-    expect(message.authorName, 'Fluxer');
+    expect(message.authorName, InstanceConstants.defaultProductName);
     expect(message.authorIsBot, isTrue);
     expect(message.authorIsSystem, isTrue);
     expect(message.isClientSystemMessage, isTrue);

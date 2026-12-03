@@ -79,6 +79,7 @@ String? userSettingsDeepLinkTabForPage(UserSettingsSection section) {
     case UserSettingsSection.limitsConfig:
     case UserSettingsSection.featureFlags:
     case UserSettingsSection.appLicenses:
+    case UserSettingsSection.partyGaming:
       return null;
   }
 }

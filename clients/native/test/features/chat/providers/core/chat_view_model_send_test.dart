@@ -309,8 +309,10 @@ void main() {
   test(
     'own send covers the optimistic row with pending auto-ack in the same state',
     () async {
+      // The server assigns the id after the optimistic row's nonce, which
+      // comes from the wall clock, so a fixed date stops being later.
       final String serverMessageId = _snowflakeForUtc(
-        DateTime.utc(2026, 12, 1, 12),
+        DateTime.now().toUtc().add(const Duration(minutes: 1)),
       );
       final _SendAdapter adapter = _SendAdapter(
         serverMessageId: serverMessageId,

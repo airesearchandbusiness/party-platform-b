@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/messages/call_duration_format.dart';
 import 'package:fluxer_app/features/chat/utils/messages/system_message_text.dart';
@@ -104,7 +105,10 @@ void main() {
         ),
         authorName: 'Monty',
       );
-      expect(text, 'Update Fluxer to view this message.');
+      expect(
+        text,
+        'Update ${InstanceConstants.defaultProductName} to view this message.',
+      );
     });
   });
 

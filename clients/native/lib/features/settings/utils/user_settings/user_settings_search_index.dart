@@ -3,6 +3,7 @@ import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_f
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_nav_l10n.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/party/attention/pause_animations_setting.dart';
+import 'package:fluxer_app/party/settings/party_settings_search.dart';
 
 typedef UserSettingsSearchLabel =
     String Function(FluxerLocalizations l10n, {required String productName});
@@ -28,7 +29,12 @@ final class UserSettingsSearchDescriptor {
 List<UserSettingsSearchDescriptor>? _cachedDescriptors;
 
 List<UserSettingsSearchDescriptor> userSettingsSearchDescriptors() {
-  return _cachedDescriptors ??= _buildDescriptors();
+  final List<UserSettingsSearchDescriptor> descriptors = _cachedDescriptors ??=
+      _buildDescriptors();
+  // Party sections depend on the platform, so they are not cached.
+  final List<UserSettingsSearchDescriptor> party =
+      partyGamingSettingsSearchDescriptors();
+  return party.isEmpty ? descriptors : [...descriptors, ...party];
 }
 
 List<UserSettingsSearchDescriptor> _buildDescriptors() {
