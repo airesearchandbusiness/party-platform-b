@@ -36,13 +36,19 @@ class MessageNotificationSfxScheduler {
     required MessageNotificationSfxPlayCallback play,
   }) {
     final DateTime now = DateTime.now();
-    _pendingClip = clip;
+    // Party: a burst plays its most important clip; a mention or DM is never
+    // replaced by later chatter. On a tie the later clip wins.
+    final FluxerSfxClip? pending = _pendingClip;
+    if (pending == null ||
+        clip.notificationPriority >= pending.notificationPriority) {
+      _pendingClip = clip;
+    }
     _queuedAt ??= now;
     _debounceTimer?.cancel();
     final int elapsedMs = now.difference(_queuedAt!).inMilliseconds;
     final int delayMs = elapsedMs >= maxWaitMs
         ? 0
-        : _resolveDelayMs(now: now, clip: clip);
+        : _resolveDelayMs(now: now, clip: _pendingClip!);
     if (delayMs <= 0) {
       _flush(play);
       return;

@@ -1,4 +1,5 @@
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/voice_rejoin/pending_voice_join.dart';
 
 const String kVoiceSessionErrorCameraPermission = 'VOICE_ERR_CAMERA_PERM';
 
@@ -66,6 +67,10 @@ const String kVoiceSessionErrorTransportFailed = 'VOICE_ERR_TRANSPORT';
 const String kVoiceSessionErrorMultiDeviceDisconnectFailed =
     'VOICE_ERR_MULTI_DEVICE_DISCONNECT';
 
+// Party: a join made before READY gave up waiting for the connection. Not
+// kVoiceSessionErrorTimedOut, which means a member time-out.
+const String kVoiceSessionErrorGatewayNotReady = 'VOICE_ERR_GATEWAY_NOT_READY';
+
 String resolveVoiceSessionErrorMessage(
   String message,
   FluxerLocalizations l10n,
@@ -113,6 +118,8 @@ String resolveVoiceSessionErrorMessage(
       return l10n.voiceJoinConnectionLimit;
     case kVoiceSessionErrorChannelUnavailable:
       return l10n.voiceJoinChannelUnavailable;
+    case kVoiceSessionErrorGatewayNotReady:
+      return partyGatewayNotReadyMessage(l10n);
     default:
       return message;
   }

@@ -19612,6 +19612,148 @@ class FluxerLocalizationsNb extends FluxerLocalizations {
       'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.';
 
   @override
+  String get partySelfCueVolumeTitle => 'Your own sounds';
+
+  @override
+  String get partySelfCueVolumeLabel => 'Mute and push-to-talk sound volume';
+
+  @override
+  String get partySelfCueVolumeDescription =>
+      'Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.';
+
+  @override
+  String partySelfCueVolumeValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String partyAudioDeviceInputLost(String deviceName) {
+    return 'Microphone disconnected. Using $deviceName.';
+  }
+
+  @override
+  String partyAudioDeviceOutputLost(String deviceName) {
+    return 'Headset disconnected. Sound is now on $deviceName.';
+  }
+
+  @override
+  String partyAudioDeviceHeadsetLost(
+    String microphoneName,
+    String speakerName,
+  ) {
+    return 'Headset disconnected. Using $microphoneName and $speakerName.';
+  }
+
+  @override
+  String partyAudioDeviceReturned(String deviceName) {
+    return 'Back on $deviceName.';
+  }
+
+  @override
+  String get partyAudioDeviceOutputLostToSpeaker =>
+      'Headset disconnected. Sound is on the speaker.';
+
+  @override
+  String get partyAudioDeviceUseEarpieceAction => 'Use earpiece';
+
+  @override
+  String get partyAudioDeviceMicSilenced =>
+      'Android has paused your microphone for another app';
+
+  @override
+  String get partyAudioDeviceMicBack => 'Microphone is back';
+
+  @override
+  String get partyAudioDeviceDefaultMicrophone => 'the default microphone';
+
+  @override
+  String get partyAudioDeviceDefaultSpeakers => 'the default speakers';
+
+  @override
+  String get partyAudioDeviceYourHeadset => 'your headset';
+
+  @override
+  String partyAudioDeviceNotConnected(String deviceName) {
+    return '$deviceName (not connected)';
+  }
+
+  @override
+  String get partyAudioDeviceSavedDevice => 'Your chosen device';
+
+  @override
+  String get partyAudioDevicesTitle => 'Audio devices';
+
+  @override
+  String partyAudioDevicesDescription(String productName) {
+    return 'If your headset or microphone is unplugged during a call, $productName keeps you in the call on the default device and tells you where your sound went.';
+  }
+
+  @override
+  String get partyAudioDevicesReturnLabel =>
+      'Switch back to my headset when it is reconnected';
+
+  @override
+  String get partyAudioDeviceYourBluetoothHeadset => 'your Bluetooth headset';
+
+  @override
+  String partyVoiceRejoinLabel(String channel) {
+    return 'Rejoin #$channel';
+  }
+
+  @override
+  String get partyVoiceRejoinWhenConnected => 'Rejoin when connected';
+
+  @override
+  String partyVoiceRejoinSemantics(String channel, String guild) {
+    return 'Rejoin voice channel $channel in $guild';
+  }
+
+  @override
+  String get partyVoiceRejoinDismiss => 'Dismiss';
+
+  @override
+  String partyVoiceJoinPendingLabel(String channel) {
+    return 'Joining #$channel when connected…';
+  }
+
+  @override
+  String get partyVoiceJoinPendingLabelNoChannel =>
+      'Joining voice when connected…';
+
+  @override
+  String partyVoiceJoinGatewayNotReady(String channel) {
+    return 'Couldn\'t connect to the server in time, so you weren\'t put in #$channel. Check your connection and try again.';
+  }
+
+  @override
+  String get partyVoiceJoinGatewayNotReadyNoChannel =>
+      'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.';
+
+  @override
+  String get partyVoiceRejoinKeybindLabel => 'Rejoin last voice channel';
+
+  @override
+  String get partyVoiceRejoinSectionTitle => 'Rejoin voice';
+
+  @override
+  String partyRejoinVoiceOnLaunchLabel(String productName) {
+    return 'Rejoin my last voice channel when I open $productName';
+  }
+
+  @override
+  String partyRejoinVoiceOnLaunchDescription(String productName) {
+    return 'Desktop app only. Not when $productName starts with your computer, and not if you were last in voice more than 7 days ago.';
+  }
+
+  @override
+  String partyVoiceJoinConnectingLabel(String channel) {
+    return 'Joining #$channel…';
+  }
+
+  @override
+  String get partyVoiceJoinConnectingLabelNoChannel => 'Joining voice…';
+
+  @override
   String get partySpeakingRingsSectionTitle => 'Who is talking';
 
   @override

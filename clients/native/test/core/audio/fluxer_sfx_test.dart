@@ -8,6 +8,8 @@ import 'package:fluxer_app/core/audio/app_media_audio_session.dart';
 import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_session.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/audio/fluxer_sfx.dart';
+import 'package:fluxer_app/party/cues/self_cue_settings.dart';
+import 'package:fluxer_app/party/cues/sfx_suppression.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
@@ -23,12 +25,16 @@ void main() {
 
   late MockAudioPlayer mockLoopPlayer;
   late MockAudioPlayer mockOneShotPlayer;
+  late MockAudioPlayer mockFeedbackPlayer;
+  late MockAudioPlayer mockPresencePlayer;
   late FluxerSFX sfx;
   late StreamController<void> oneShotCompleteController;
 
   setUp(() {
     mockLoopPlayer = MockAudioPlayer();
     mockOneShotPlayer = MockAudioPlayer();
+    mockFeedbackPlayer = MockAudioPlayer();
+    mockPresencePlayer = MockAudioPlayer();
     oneShotCompleteController = StreamController<void>.broadcast();
     when(
       mockOneShotPlayer.onPlayerComplete,
@@ -36,6 +42,8 @@ void main() {
     sfx = FluxerSFX(
       loopPlayer: mockLoopPlayer,
       oneShotPlayer: mockOneShotPlayer,
+      feedbackPlayer: mockFeedbackPlayer,
+      presencePlayer: mockPresencePlayer,
     );
   });
 
@@ -169,26 +177,26 @@ void main() {
     );
 
     test('uses session feedback context for voice ui sounds', () async {
-      when(mockOneShotPlayer.setAudioContext(any)).thenAnswer((_) async {
+      when(mockFeedbackPlayer.setAudioContext(any)).thenAnswer((_) async {
         return;
       });
-      when(mockOneShotPlayer.setReleaseMode(any)).thenAnswer((_) async {
+      when(mockFeedbackPlayer.setReleaseMode(any)).thenAnswer((_) async {
         return;
       });
-      when(mockOneShotPlayer.stop()).thenAnswer((_) async {
+      when(mockFeedbackPlayer.stop()).thenAnswer((_) async {
         return;
       });
-      when(mockOneShotPlayer.setVolume(any)).thenAnswer((_) async {
+      when(mockFeedbackPlayer.setVolume(any)).thenAnswer((_) async {
         return;
       });
-      when(mockOneShotPlayer.play(any)).thenAnswer((_) async {
+      when(mockFeedbackPlayer.play(any)).thenAnswer((_) async {
         return;
       });
 
       await sfx.playOneShot(FluxerSfxClip.mute);
 
       verify(
-        mockOneShotPlayer.setAudioContext(kSessionFeedbackSfxContext),
+        mockFeedbackPlayer.setAudioContext(kSessionFeedbackSfxContext),
       ).called(1);
     });
   });
@@ -290,6 +298,8 @@ void main() {
       ChatAttachmentAudioSession.instance.resetForTest();
       for (final MockAudioPlayer player in <MockAudioPlayer>[
         mockOneShotPlayer,
+        mockFeedbackPlayer,
+        mockPresencePlayer,
         mockLoopPlayer,
       ]) {
         when(player.setAudioContext(any)).thenAnswer((_) async {
@@ -324,8 +334,10 @@ void main() {
       await sfx.stopLoop();
 
       verifyNever(mockOneShotPlayer.setAudioContext(any));
+      verifyNever(mockPresencePlayer.setAudioContext(any));
       verifyNever(mockLoopPlayer.setAudioContext(any));
-      verify(mockOneShotPlayer.play(any)).called(2);
+      verify(mockOneShotPlayer.play(any)).called(1);
+      verify(mockPresencePlayer.play(any)).called(1);
       verify(mockLoopPlayer.play(any)).called(1);
     });
 
@@ -348,6 +360,8 @@ void main() {
       ChatAttachmentAudioSession.instance.resetForTest();
       for (final MockAudioPlayer player in <MockAudioPlayer>[
         mockOneShotPlayer,
+        mockFeedbackPlayer,
+        mockPresencePlayer,
         mockLoopPlayer,
       ]) {
         when(player.setAudioContext(any)).thenAnswer((_) async {
@@ -381,8 +395,14 @@ void main() {
       await sfx.playOneShot(FluxerSfxClip.message);
       await sfx.playOneShot(FluxerSfxClip.mute, ignoreRingerPolicy: true);
 
-      verifyNever(mockOneShotPlayer.setAudioContext(any));
-      verify(mockOneShotPlayer.play(any)).called(3);
+      for (final MockAudioPlayer player in <MockAudioPlayer>[
+        mockOneShotPlayer,
+        mockFeedbackPlayer,
+        mockPresencePlayer,
+      ]) {
+        verifyNever(player.setAudioContext(any));
+        verify(player.play(any)).called(1);
+      }
     });
 
     test('sound contexts apply again once the call ends', () async {
@@ -396,6 +416,229 @@ void main() {
       verify(
         mockOneShotPlayer.setAudioContext(kNotificationSfxContext),
       ).called(1);
+    });
+  });
+
+  group('sound lanes', () {
+    late MockAudioPlayer notification;
+    late MockAudioPlayer feedback;
+    late MockAudioPlayer presence;
+    late MockAudioPlayer loop;
+    late List<String> events;
+
+    MockAudioPlayer stubbed(String name) {
+      final MockAudioPlayer player = MockAudioPlayer();
+      when(player.setAudioContext(any)).thenAnswer((_) async {});
+      when(player.setReleaseMode(any)).thenAnswer((_) async {});
+      when(player.stop()).thenAnswer((_) async {
+        events.add('$name.stop');
+      });
+      when(player.setVolume(any)).thenAnswer((_) async {});
+      when(player.play(any)).thenAnswer((_) async {
+        events.add('$name.play');
+      });
+      when(
+        player.onPlayerComplete,
+      ).thenAnswer((_) => const Stream<void>.empty());
+      return player;
+    }
+
+    setUp(() {
+      events = <String>[];
+      notification = stubbed('notification');
+      feedback = stubbed('feedback');
+      presence = stubbed('presence');
+      loop = stubbed('loop');
+    });
+
+    FluxerSFX lanes({
+      bool Function(FluxerSfxClip clip)? suppress,
+      double Function(FluxerSfxClip clip)? feedbackVolumeScale,
+    }) => FluxerSFX(
+      loopPlayer: loop,
+      oneShotPlayer: notification,
+      feedbackPlayer: feedback,
+      presencePlayer: presence,
+      suppress: suppress,
+      feedbackVolumeScale: feedbackVolumeScale,
+    );
+
+    test('a join during a mute cue never stops the feedback player', () async {
+      final FluxerSFX sfx = lanes();
+      await sfx.playOneShot(FluxerSfxClip.mute);
+      events.clear();
+
+      await sfx.playOneShot(FluxerSfxClip.userJoin);
+      await sfx.playOneShot(FluxerSfxClip.mention);
+
+      expect(events, <String>[
+        'presence.stop',
+        'presence.play',
+        'notification.stop',
+        'notification.play',
+      ]);
+      verify(feedback.play(any)).called(1);
+    });
+
+    test('a mute cue during a join never stops the presence player', () async {
+      final FluxerSFX sfx = lanes();
+      await sfx.playOneShot(FluxerSfxClip.userJoin);
+      events.clear();
+
+      await sfx.playOneShot(FluxerSfxClip.pttActive);
+
+      expect(events, <String>['feedback.stop', 'feedback.play']);
+    });
+
+    test('a clip stops what plays on its own lane', () async {
+      final FluxerSFX sfx = lanes();
+      await sfx.playOneShot(FluxerSfxClip.mute);
+      await sfx.playOneShot(FluxerSfxClip.unmute);
+
+      verify(feedback.stop()).called(2);
+      verify(feedback.play(any)).called(2);
+    });
+
+    test('a suppressed clip never reaches a player', () async {
+      final FluxerSFX sfx = lanes(suppress: (_) => true);
+      await sfx.playOneShot(FluxerSfxClip.message);
+      await sfx.playOneShot(FluxerSfxClip.userJoin);
+      await sfx.playOneShot(FluxerSfxClip.mute);
+
+      expect(events, isEmpty);
+      for (final MockAudioPlayer player in <MockAudioPlayer>[
+        notification,
+        feedback,
+        presence,
+      ]) {
+        verifyNever(player.setVolume(any));
+        verifyNever(player.setAudioContext(any));
+      }
+    });
+
+    test('bypassing suppression plays anyway (previews)', () async {
+      final FluxerSFX sfx = lanes(suppress: (_) => true);
+      await sfx.playOneShot(FluxerSfxClip.message, bypassSuppression: true);
+      await sfx.playOneShot(FluxerSfxClip.userJoin, bypassSuppression: true);
+
+      expect(events, contains('notification.play'));
+      expect(events, contains('presence.play'));
+    });
+
+    test('a throwing policy does not silence sounds', () async {
+      final FluxerSFX sfx = lanes(suppress: (_) => throw StateError('boom'));
+      await sfx.playOneShot(FluxerSfxClip.mute);
+      expect(events, contains('feedback.play'));
+    });
+
+    test('own cue volume 50 halves only the feedback lane', () async {
+      final FluxerSFX sfx = lanes(feedbackVolumeScale: (_) => 0.5);
+      await sfx.playOneShot(FluxerSfxClip.mute);
+      await sfx.playOneShot(FluxerSfxClip.userJoin);
+      await sfx.playOneShot(FluxerSfxClip.message);
+
+      verify(feedback.setVolume(0.2)).called(1);
+      verify(presence.setVolume(0.4)).called(1);
+      verify(notification.setVolume(0.4)).called(1);
+    });
+
+    test('own cue volume 0 never silences the connection warnings', () async {
+      final FluxerSFX sfx = lanes(
+        feedbackVolumeScale: (FluxerSfxClip clip) =>
+            partySelfCueVolumeScaleFor(clip, percent: 0),
+      );
+      await sfx.playOneShot(FluxerSfxClip.voiceConnectionLost);
+      await sfx.playOneShot(FluxerSfxClip.voiceReconnected);
+      await sfx.playOneShot(FluxerSfxClip.mute);
+
+      verify(feedback.setVolume(0.4)).called(2);
+      verify(feedback.setVolume(0)).called(1);
+    });
+
+    test('a lane created while stopLoop restores audio does not end the '
+        'restore early', () async {
+      final Completer<void> gate = Completer<void>();
+      final List<String> contexts = <String>[];
+      when(notification.setAudioContext(any)).thenAnswer((_) async {
+        contexts.add('notification');
+        await gate.future;
+      });
+      when(feedback.setAudioContext(any)).thenAnswer((_) async {
+        contexts.add('feedback');
+      });
+      when(loop.setAudioContext(any)).thenAnswer((_) async {
+        contexts.add('loop');
+      });
+      final FluxerSFX sfx = FluxerSFX(
+        loopPlayer: loop,
+        oneShotPlayer: notification,
+        presencePlayer: presence,
+        createPlayer: () => feedback,
+      );
+
+      final Future<void> stopping = sfx.stopLoop();
+      await pumpEventQueue();
+      expect(contexts, <String>['notification']);
+
+      await sfx.playOneShot(FluxerSfxClip.mute);
+      gate.complete();
+      await stopping;
+
+      expect(contexts.last, 'loop');
+      verify(loop.setAudioContext(kAppMediaAudioContext)).called(1);
+    });
+
+    test(
+      'the ring loop still starts when streamer mode mutes sounds',
+      () async {
+        final FluxerSFX sfx = lanes(
+          suppress: (FluxerSfxClip clip) =>
+              suppressSfx(clip, streamerDisablesSounds: true),
+        );
+        expect(await sfx.startLoop(FluxerSfxClip.incomingRing), isTrue);
+        verify(loop.play(any)).called(1);
+      },
+    );
+
+    test('a suppressed loop does not start', () async {
+      final FluxerSFX sfx = lanes(suppress: (_) => true);
+      expect(await sfx.startLoop(FluxerSfxClip.incomingRing), isFalse);
+      verifyNever(loop.play(any));
+    });
+
+    test('with two players injected, lane players are created on first '
+        'use', () async {
+      int created = 0;
+      final FluxerSFX sfx = FluxerSFX(
+        loopPlayer: loop,
+        oneShotPlayer: notification,
+        createPlayer: () {
+          created++;
+          return created == 1 ? feedback : presence;
+        },
+      );
+      await sfx.playOneShot(FluxerSfxClip.message);
+      expect(created, 0);
+
+      await sfx.playOneShot(FluxerSfxClip.mute);
+      await sfx.playOneShot(FluxerSfxClip.unmute);
+      expect(created, 1);
+      verify(feedback.play(any)).called(2);
+
+      await sfx.playOneShot(FluxerSfxClip.userLeave);
+      expect(created, 2);
+      verify(presence.play(any)).called(1);
+      verify(notification.play(any)).called(1);
+    });
+
+    test('dispose releases the lane players that exist', () async {
+      when(loop.dispose()).thenAnswer((_) async {});
+      when(notification.dispose()).thenAnswer((_) async {});
+      when(feedback.dispose()).thenAnswer((_) async {});
+      await lanes().dispose();
+      verify(feedback.dispose()).called(1);
+      verify(presence.dispose()).called(1);
+      verify(notification.dispose()).called(1);
     });
   });
 

@@ -15,6 +15,7 @@ Future<void> playFluxerSoundEffect({
   String? soundType,
   bool ignoreRingerPolicy = false,
   bool notificationsEnabled = true,
+  bool bypassSuppression = false,
 }) async {
   final String? resolvedSoundType =
       soundType ?? soundTypeForFluxerSfxClip(clip);
@@ -42,5 +43,6 @@ Future<void> playFluxerSoundEffect({
     clip,
     volume: volume,
     ignoreRingerPolicy: ignoreRingerPolicy,
+    bypassSuppression: bypassSuppression,
   );
 }

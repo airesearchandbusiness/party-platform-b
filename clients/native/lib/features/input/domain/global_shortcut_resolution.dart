@@ -14,6 +14,7 @@ const Set<KeybindAction> kGlobalKeybindActions = <KeybindAction>{
   KeybindAction.voiceToggleVideo,
   KeybindAction.voiceSwitchChannel,
   KeybindAction.voiceDisconnect,
+  KeybindAction.partyVoiceRejoinLast,
   KeybindAction.systemOpenAccountSwitcher,
 };
 

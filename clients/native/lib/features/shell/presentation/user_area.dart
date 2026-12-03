@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/triage/game_mode_indicator.dart';
+import 'package:fluxer_app/party/voice_rejoin/rejoin_slot.dart';
 import 'package:fluxer_app/party/voice_speaking/speaking_avatar_ring.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -254,6 +255,7 @@ class _DesktopUserArea extends StatelessWidget {
                       color: colors.floatingSurfaceRingColorStrong,
                     ),
                   ],
+                  if (!showVoiceSection) const PartyVoiceRejoinSlot(),
                   ConstrainedBox(
                     constraints: const BoxConstraints(
                       minHeight: kUserAreaDesktopBoxHeight,

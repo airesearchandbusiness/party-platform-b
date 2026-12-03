@@ -32098,6 +32098,216 @@ abstract class FluxerLocalizations {
   /// **'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.'**
   String get partyWindowPinSwitchDescription;
 
+  /// Heading of a section on the Gaming settings page about the short sounds that confirm the user's own actions in a voice call (muting, deafening, push-to-talk).
+  ///
+  /// In en, this message translates to:
+  /// **'Your own sounds'**
+  String get partySelfCueVolumeTitle;
+
+  /// Label of a volume slider (0 to 100%) for the short sounds played when the user mutes or unmutes their microphone, deafens, or presses push-to-talk.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute and push-to-talk sound volume'**
+  String get partySelfCueVolumeLabel;
+
+  /// Help text under the 'Mute and push-to-talk sound volume' slider. 'Other sounds' are message, join and leave sounds, which keep their own volume settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.'**
+  String get partySelfCueVolumeDescription;
+
+  /// Value shown next to and under the own-sounds volume slider. percent is a whole number from 0 to 100.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String partySelfCueVolumeValue(int percent);
+
+  /// Short notice shown (and read by screen readers) during a voice call when the microphone the user chose is unplugged and the app switches to another one. The placeholder is the name of the microphone now in use, or a phrase such as 'the default microphone'.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone disconnected. Using {deviceName}.'**
+  String partyAudioDeviceInputLost(String deviceName);
+
+  /// Short notice shown during a voice call when the headset or speakers the user chose are unplugged and call sound moves to another device. The placeholder is the name of that device, or a phrase such as 'the default speakers'.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected. Sound is now on {deviceName}.'**
+  String partyAudioDeviceOutputLost(String deviceName);
+
+  /// Short notice shown during a voice call when both the chosen microphone and the chosen headphones are unplugged at once (usually one headset). The placeholders are the microphone and the speakers now in use, or phrases such as 'the default microphone' and 'the default speakers'.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected. Using {microphoneName} and {speakerName}.'**
+  String partyAudioDeviceHeadsetLost(String microphoneName, String speakerName);
+
+  /// Short notice shown during a voice call when the user's preferred headset or microphone is plugged in again and the call switches back to it. The placeholder is the device name, or the phrase 'your headset'.
+  ///
+  /// In en, this message translates to:
+  /// **'Back on {deviceName}.'**
+  String partyAudioDeviceReturned(String deviceName);
+
+  /// Notice shown on a phone during a voice call when headphones are unplugged and the call sound now plays out loud through the phone's loudspeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected. Sound is on the speaker.'**
+  String get partyAudioDeviceOutputLostToSpeaker;
+
+  /// Button on the 'sound is on the speaker' notice. Moves call sound to the phone's earpiece (the small speaker held to the ear) so it is no longer played out loud.
+  ///
+  /// In en, this message translates to:
+  /// **'Use earpiece'**
+  String get partyAudioDeviceUseEarpieceAction;
+
+  /// Banner shown on the phone call screen while the Android system has taken the microphone away from the call because another app (for example a recorder or another call) is using it. Others in the call cannot hear the user meanwhile. 'Android' is the operating system name.
+  ///
+  /// In en, this message translates to:
+  /// **'Android has paused your microphone for another app'**
+  String get partyAudioDeviceMicSilenced;
+
+  /// Short notice shown when Android gives the microphone back to the call after it was paused for another app.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone is back'**
+  String get partyAudioDeviceMicBack;
+
+  /// Phrase used inside other notices in place of a device name, for the system's default microphone. Lower case because it appears mid-sentence, as in 'Microphone disconnected. Using the default microphone.'
+  ///
+  /// In en, this message translates to:
+  /// **'the default microphone'**
+  String get partyAudioDeviceDefaultMicrophone;
+
+  /// Phrase used inside other notices in place of a device name, for the system's default sound output. Lower case because it appears mid-sentence, as in 'Sound is now on the default speakers.'
+  ///
+  /// In en, this message translates to:
+  /// **'the default speakers'**
+  String get partyAudioDeviceDefaultSpeakers;
+
+  /// Phrase used inside the 'Back on ...' notice when the name of the reconnected device is not known. Lower case because it appears mid-sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'your headset'**
+  String get partyAudioDeviceYourHeadset;
+
+  /// Entry in the microphone or output device list for the device the user chose when it is currently unplugged. The placeholder is the device name.
+  ///
+  /// In en, this message translates to:
+  /// **'{deviceName} (not connected)'**
+  String partyAudioDeviceNotConnected(String deviceName);
+
+  /// Used in place of a device name in the device list when the chosen device is unplugged and its name is not known, as in 'Your chosen device (not connected)'.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chosen device'**
+  String get partyAudioDeviceSavedDevice;
+
+  /// Title of a section on the Gaming settings page about what happens when a headset or microphone is unplugged or plugged in during a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio devices'**
+  String get partyAudioDevicesTitle;
+
+  /// Description under the 'Audio devices' section title on the Gaming settings page. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'If your headset or microphone is unplugged during a call, {productName} keeps you in the call on the default device and tells you where your sound went.'**
+  String partyAudioDevicesDescription(String productName);
+
+  /// Switch on the Gaming settings page, on by default. When on, a headset or microphone that was unplugged during a call is used again as soon as it is plugged back in.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch back to my headset when it is reconnected'**
+  String get partyAudioDevicesReturnLabel;
+
+  /// Phrase used inside the 'Headset disconnected. Sound is now on ...' notice on a phone, when the call moved to a Bluetooth headset whose name is not known. Lower case because it appears mid-sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'your Bluetooth headset'**
+  String get partyAudioDeviceYourBluetoothHeadset;
+
+  /// Button in the user area at the bottom of the channel list, shown when the user is not in voice. One click puts the user back in the voice channel they were last in. The placeholder is the voice channel's name; the # is part of how channel names are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin #{channel}'**
+  String partyVoiceRejoinLabel(String channel);
+
+  /// Second line of the 'Rejoin #channel' button while the app is still connecting to the server after launch. Clicking then waits for the connection and joins.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin when connected'**
+  String get partyVoiceRejoinWhenConnected;
+
+  /// Screen reader label of the 'Rejoin #channel' button. The first placeholder is the voice channel's name, the second the server (community) it belongs to.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin voice channel {channel} in {guild}'**
+  String partyVoiceRejoinSemantics(String channel, String guild);
+
+  /// Tooltip and screen reader label of the small close (x) button beside 'Rejoin #channel'. Hides the offer until the user is in a voice channel again.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get partyVoiceRejoinDismiss;
+
+  /// Shown in the user area after the user clicked a voice channel while the app is still connecting to the server. The join happens on its own once connected. The placeholder is the voice channel's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining #{channel} when connected…'**
+  String partyVoiceJoinPendingLabel(String channel);
+
+  /// Same as 'Joining #channel when connected…', used when the channel's name is not known (for example a direct call).
+  ///
+  /// In en, this message translates to:
+  /// **'Joining voice when connected…'**
+  String get partyVoiceJoinPendingLabelNoChannel;
+
+  /// Error shown after the user asked to join a voice channel while the app was connecting, and the connection did not come up within about 30 seconds. The placeholder is the voice channel's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect to the server in time, so you weren\'t put in #{channel}. Check your connection and try again.'**
+  String partyVoiceJoinGatewayNotReady(String channel);
+
+  /// Same as the error with a channel name, used when the channel's name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.'**
+  String get partyVoiceJoinGatewayNotReadyNoChannel;
+
+  /// Name of a keyboard shortcut action in the keybind settings. Joins the voice channel the user was last in. Unassigned by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin last voice channel'**
+  String get partyVoiceRejoinKeybindLabel;
+
+  /// Heading of a section on the Gaming settings page about rejoining the last voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin voice'**
+  String get partyVoiceRejoinSectionTitle;
+
+  /// Switch label on the Gaming settings page, off by default. When on, opening the desktop app puts the user back in the voice channel they were last in. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin my last voice channel when I open {productName}'**
+  String partyRejoinVoiceOnLaunchLabel(String productName);
+
+  /// Help text under the 'Rejoin my last voice channel when I open the app' switch. 'Starts with your computer' means the app was launched automatically at sign-in to the computer. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop app only. Not when {productName} starts with your computer, and not if you were last in voice more than 7 days ago.'**
+  String partyRejoinVoiceOnLaunchDescription(String productName);
+
+  /// Shown in the user area right after the app finished connecting to the server, while the voice channel the user asked for earlier is being joined. Replaces 'Joining #channel when connected…'. The placeholder is the voice channel's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining #{channel}…'**
+  String partyVoiceJoinConnectingLabel(String channel);
+
+  /// Same as 'Joining #channel…', used when the channel's name is not known (for example a direct call).
+  ///
+  /// In en, this message translates to:
+  /// **'Joining voice…'**
+  String get partyVoiceJoinConnectingLabelNoChannel;
+
   /// Heading of the section of the Gaming settings page about showing which people in the voice channel are talking.
   ///
   /// In en, this message translates to:

@@ -1,4 +1,5 @@
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/party/audio_devices/audio_device_binding.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -59,6 +60,14 @@ VoiceMediaDeviceOption _mapDevice(MediaDevice device) {
 class VoiceMediaDevices extends _$VoiceMediaDevices {
   @override
   VoiceMediaDevicesState build() {
+    // Party (w1-audio-devices): read the list again when a device is plugged
+    // in or out, so pickers never offer a device that is gone.
+    bindAudioDeviceListRefresh(
+      ref,
+      hasLoaded: () =>
+          state.audioInputs.isNotEmpty || state.audioOutputs.isNotEmpty,
+      refresh: refresh,
+    );
     return const VoiceMediaDevicesState();
   }
 
