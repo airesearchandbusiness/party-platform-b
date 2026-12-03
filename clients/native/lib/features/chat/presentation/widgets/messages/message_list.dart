@@ -1203,10 +1203,12 @@ class _MessageListState extends ConsumerState<MessageList> {
                 ),
                 scaleRatio: scaleRatio,
                 mentionCount: unreadSummary.mentionCount,
-                onJumpToMention: unreadSummary.oldestUnreadMentionId == null
-                    ? null
-                    : () =>
-                          unawaited(_chatViewModel.jumpToOldestUnreadMention()),
+                onJumpToMention: switch (unreadSummary.oldestUnreadMentionId) {
+                  null => null,
+                  final String target => () {
+                    _chatViewModel.jumpToMentionId(target);
+                  },
+                },
               ),
             );
           },

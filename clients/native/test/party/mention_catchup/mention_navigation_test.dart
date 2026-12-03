@@ -93,43 +93,27 @@ void main() {
     });
   });
 
-  group('oldestUnreadMentionId', () {
-    test('is the first mention after the ack boundary', () {
-      expect(
-        oldestUnreadMentionId(
-          messages: messages,
-          ackLastMessageId: '110',
-          currentUserId: _me,
-        ),
-        '150',
-      );
-      expect(
-        oldestUnreadMentionId(
-          messages: messages,
-          ackLastMessageId: '100',
-          currentUserId: _me,
-        ),
-        '110',
-      );
+  group('unreadMentionsNewerThan', () {
+    int count(String anchor, String? ack) => unreadMentionsNewerThan(
+      messages: messages,
+      anchorId: anchor,
+      ackLastMessageId: ack,
+      currentUserId: _me,
+    );
+
+    test('counts unread mentions below the anchor only', () {
+      expect(count('110', '100'), 2, reason: '150 and 170');
+      expect(count('150', '100'), 1, reason: 'the anchor itself is not below');
+      expect(count('170', '100'), 0);
     });
 
-    test('is null when the boundary is unknown or nothing is unread', () {
-      expect(
-        oldestUnreadMentionId(
-          messages: messages,
-          ackLastMessageId: null,
-          currentUserId: _me,
-        ),
-        isNull,
-      );
-      expect(
-        oldestUnreadMentionId(
-          messages: messages,
-          ackLastMessageId: '170',
-          currentUserId: _me,
-        ),
-        isNull,
-      );
+    test('skips mentions at or before the read boundary', () {
+      expect(count('110', '150'), 1);
+      expect(count('110', '170'), 0);
+    });
+
+    test('with no read boundary every mention below the anchor counts', () {
+      expect(count('100', null), 3);
     });
   });
 }

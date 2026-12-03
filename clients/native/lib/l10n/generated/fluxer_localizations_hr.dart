@@ -19719,8 +19719,8 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Jump to bottom, $count unread mentions below',
-      one: 'Jump to bottom, 1 unread mention below',
+      other: 'Jump to bottom, $count unread mentions',
+      one: 'Jump to bottom, 1 unread mention',
     );
     return '$_temp0';
   }
@@ -19733,4 +19733,10 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
 
   @override
   String get partyKeybindActionNextMention => 'Next mention in channel';
+
+  @override
+  String get partyMentionNoOlderLoaded => 'No older mentions loaded';
+
+  @override
+  String get partyMentionNoNewerLoaded => 'No newer mentions loaded';
 }

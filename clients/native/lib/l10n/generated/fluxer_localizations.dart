@@ -32134,10 +32134,10 @@ abstract class FluxerLocalizations {
   /// **'{count, plural, =1{1 unread mention} other{{count} unread mentions}}'**
   String partyMentionChipCountOnlySemantics(int count);
 
-  /// Screen reader label of the jump-to-bottom button in a chat while unread messages that mention the user are further down. The button itself scrolls to the newest message.
+  /// Screen reader label of the jump-to-bottom button in a chat while the channel has unread messages that mention the user. The button itself scrolls to the newest message. Do not say where the mentions are: they may be above or below the part of the chat on screen.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Jump to bottom, 1 unread mention below} other{Jump to bottom, {count} unread mentions below}}'**
+  /// **'{count, plural, =1{Jump to bottom, 1 unread mention} other{Jump to bottom, {count} unread mentions}}'**
   String partyMentionBadgeSemantics(int count);
 
   /// Name of a keyboard shortcut action in the keybinds settings: scroll the open chat to its newest message.
@@ -32157,6 +32157,18 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Next mention in channel'**
   String get partyKeybindActionNextMention;
+
+  /// Short notice shown briefly when the user presses the previous-mention keyboard shortcut and no older message that mentions them is loaded in the open chat. Tells them the key worked but there is nothing further up to jump to.
+  ///
+  /// In en, this message translates to:
+  /// **'No older mentions loaded'**
+  String get partyMentionNoOlderLoaded;
+
+  /// Short notice shown briefly when the user presses the next-mention keyboard shortcut and no newer message that mentions them is loaded in the open chat. Tells them the key worked but there is nothing further down to jump to.
+  ///
+  /// In en, this message translates to:
+  /// **'No newer mentions loaded'**
+  String get partyMentionNoNewerLoaded;
 }
 
 class _FluxerLocalizationsDelegate

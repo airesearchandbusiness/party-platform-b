@@ -74,8 +74,8 @@ class ChatJumpToBottomButton extends StatelessWidget {
   final VoidCallback onTap;
   final bool isLoading;
 
-  /// Party: unread mentions further down. Above zero the button carries a
-  /// small @ badge (lib/party/mention_catchup).
+  /// Party: unread mentions the player has not jumped past. Above zero the
+  /// button carries a small @ badge (lib/party/mention_catchup).
   final int unreadMentionCount;
 
   @override

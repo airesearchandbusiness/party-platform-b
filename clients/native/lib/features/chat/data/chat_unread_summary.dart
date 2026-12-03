@@ -32,7 +32,8 @@ class ChatUnreadSummary {
   final int mentionCount;
 
   /// Party: the oldest loaded unread mention, the target of the mention
-  /// chip. Null when none is loaded, so the chip cannot offer a jump.
+  /// chip. Null when none is loaded, or when the read boundary is not loaded
+  /// (an older unread mention may sit in the gap), so the chip only counts.
   final String? oldestUnreadMentionId;
 }
 
@@ -106,7 +107,7 @@ ChatUnreadSummary computeChatUnreadSummary({
         hasEstimatedTailFromPagination ||
         hasEstimatedFromMissingBoundary,
     mentionCount: mentionCount > 0 ? mentionCount : loadedMentionCount,
-    oldestUnreadMentionId: oldestUnreadMention,
+    oldestUnreadMentionId: boundaryKnown ? oldestUnreadMention : null,
   );
 }
 

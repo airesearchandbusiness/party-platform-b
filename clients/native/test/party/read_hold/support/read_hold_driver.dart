@@ -58,8 +58,12 @@ class ReadHoldDriver {
     return timer;
   }
 
-  /// Minimised or hidden to the tray.
+  /// Minimised or hidden to the tray, once the attention hold has run out.
   void hide() => _attention.set(WindowAttention.hidden);
+
+  /// Minimised, still inside the attention hold: the raw window signal says
+  /// hidden while the held one still says focused. [hide] ends the hold.
+  void minimiseWithinHold() => _window.show(shown: false);
 
   /// On screen while a game has focus.
   void unfocus() => _attention.set(WindowAttention.visibleUnfocused);

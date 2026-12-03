@@ -1,5 +1,8 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
@@ -7,11 +10,36 @@ import 'package:fluxer_app/features/input/domain/editable_focus_behavior.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_dispatch_context.dart';
 import 'package:fluxer_app/features/input/domain/keybind_section.dart';
+import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dart';
 import 'package:fluxer_app/features/input/services/keybind_dispatcher.dart';
+import 'package:fluxer_app/features/input/services/keybind_handlers.dart';
 import 'package:fluxer_app/features/input/utils/default_shortcuts_display.dart';
 import 'package:fluxer_app/features/input/utils/keybind_action_labels.dart';
+import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
+import 'package:fluxer_app/material_ui.dart';
 
+import '../../helpers/open_test_database.dart';
+import '../../helpers/pump_fluxer_app.dart';
 import '../../helpers/test_l10n.dart';
+
+/// Records the calls the mention keys make, and answers the mention jump
+/// with [jumps].
+class _RecordingChatViewModel extends ChatViewModel {
+  final List<String> calls = <String>[];
+  bool jumps = true;
+
+  @override
+  ChatViewState build() => ChatViewState.empty;
+
+  @override
+  void scrollToBottom() => calls.add('scrollToBottom');
+
+  @override
+  bool jumpToAdjacentMention({required bool older}) {
+    calls.add('jumpToAdjacentMention(older: $older)');
+    return jumps;
+  }
+}
 
 const List<KeybindAction> _kMentionActions = <KeybindAction>[
   KeybindAction.chatJumpToPresent,
@@ -180,5 +208,84 @@ void main() {
       <KeybindAction>[KeybindAction.chatPreviousMention],
     );
     await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+  });
+
+  group('registered handlers', () {
+    late _RecordingChatViewModel chat;
+    late ProviderContainer container;
+    late KeybindHandlerRegistry registry;
+
+    Future<void> pumpHandlers(WidgetTester tester) async {
+      chat = _RecordingChatViewModel();
+      await tester.pumpWidget(
+        pumpFluxerApp(
+          overrides: [
+            fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+            chatViewModelProvider.overrideWith(() => chat),
+          ],
+          child: Consumer(
+            builder: (BuildContext context, WidgetRef ref, Widget? child) {
+              registerKeybindHandlers(ref: ref, context: context);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      container = ProviderScope.containerOf(
+        tester.element(find.byType(Consumer)),
+      );
+      registry = container.read(keybindHandlerRegistryProvider);
+      container.read(chatViewModelProvider);
+    }
+
+    List<String> toastMessages() => <String>[
+      for (final ToastEntry entry in container.read(toastProvider))
+        entry.toast.message,
+    ];
+
+    Future<void> finish(WidgetTester tester) async {
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+
+    testWidgets('jump to present scrolls the chat to the bottom', (
+      WidgetTester tester,
+    ) async {
+      await pumpHandlers(tester);
+      expect(await registry.invoke(KeybindAction.chatJumpToPresent), isTrue);
+      expect(chat.calls, <String>['scrollToBottom']);
+      await finish(tester);
+    });
+
+    testWidgets('previous and next mention step older and newer, silently '
+        'when they land', (WidgetTester tester) async {
+      await pumpHandlers(tester);
+      expect(await registry.invoke(KeybindAction.chatPreviousMention), isTrue);
+      expect(await registry.invoke(KeybindAction.chatNextMention), isTrue);
+      expect(chat.calls, <String>[
+        'jumpToAdjacentMention(older: true)',
+        'jumpToAdjacentMention(older: false)',
+      ]);
+      await tester.pump();
+      expect(toastMessages(), isEmpty);
+      await finish(tester);
+    });
+
+    testWidgets('a mention key with nothing that way says so in a toast', (
+      WidgetTester tester,
+    ) async {
+      await pumpHandlers(tester);
+      chat.jumps = false;
+      expect(await registry.invoke(KeybindAction.chatPreviousMention), isTrue);
+      await tester.pump();
+      expect(toastMessages(), <String>[testL10n.partyMentionNoOlderLoaded]);
+      expect(testL10n.partyMentionNoOlderLoaded, 'No older mentions loaded');
+
+      await tester.pump(const Duration(seconds: 6));
+      expect(await registry.invoke(KeybindAction.chatNextMention), isTrue);
+      await tester.pump();
+      expect(toastMessages(), contains(testL10n.partyMentionNoNewerLoaded));
+      await finish(tester);
+    });
   });
 }

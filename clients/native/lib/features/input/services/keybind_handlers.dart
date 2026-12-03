@@ -61,6 +61,7 @@ import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_action
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/mention_catchup/mention_keybind_actions.dart';
 import 'package:fluxer_app/party/triage/game_mode_controller.dart';
 import 'package:fluxer_app/party/voice_transmit/ptt_no_key_notice.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
@@ -310,15 +311,11 @@ void registerKeybindHandlers({
       return true;
     })
     ..register(KeybindAction.chatPreviousMention, () async {
-      ref
-          .read(chatViewModelProvider.notifier)
-          .jumpToAdjacentMention(older: true);
+      stepToAdjacentMention(ref: ref, context: context, older: true);
       return true;
     })
     ..register(KeybindAction.chatNextMention, () async {
-      ref
-          .read(chatViewModelProvider.notifier)
-          .jumpToAdjacentMention(older: false);
+      stepToAdjacentMention(ref: ref, context: context, older: false);
       return true;
     })
     ..register(KeybindAction.chatNewDm, () async {

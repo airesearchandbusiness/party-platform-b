@@ -360,6 +360,24 @@ void main() {
       expect(partlyLoaded.oldestUnreadMentionId, '110');
     });
 
+    test('with the ack boundary not loaded the count stays but the jump is '
+        'not offered, since an older unread mention may be in the gap', () {
+      final ChatUnreadSummary summary = computeChatUnreadSummary(
+        messages: const <ChatUnreadMessageRef>[
+          ChatUnreadMessageRef(id: '200'),
+          ChatUnreadMessageRef(id: '210', isMention: true),
+        ],
+        ackLastMessageId: '100',
+        mentionCount: 2,
+        channelLastMessageId: '210',
+        hasMoreNewerMessages: false,
+        hasMoreOlderMessages: true,
+        cachedUnreadCount: 0,
+      );
+      expect(summary.mentionCount, 2);
+      expect(summary.oldestUnreadMentionId, isNull);
+    });
+
     test('no ack boundary means no mentions', () {
       final ChatUnreadSummary summary = computeChatUnreadSummary(
         messages: const <ChatUnreadMessageRef>[

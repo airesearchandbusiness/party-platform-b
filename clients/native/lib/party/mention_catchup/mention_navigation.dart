@@ -52,21 +52,27 @@ String? adjacentMentionId({
   return best;
 }
 
-/// The id of the oldest loaded mention after the read boundary
-/// [ackLastMessageId], or null when no unread mention is loaded (or the
-/// boundary is unknown).
-String? oldestUnreadMentionId({
+/// How many loaded mentions are both unread (newer than the read boundary
+/// [ackLastMessageId]) and newer than [anchorId], the mention the player last
+/// jumped to. These are the mentions still below them.
+int unreadMentionsNewerThan({
   required Iterable<Message> messages,
+  required String anchorId,
   required String? ackLastMessageId,
   required String? currentUserId,
 }) {
-  if (ackLastMessageId == null || ackLastMessageId.isEmpty) {
-    return null;
+  var count = 0;
+  for (final Message message in messages) {
+    if (!isNavigableMention(message, currentUserId: currentUserId) ||
+        compareSnowflakeIds(message.id, anchorId) <= 0) {
+      continue;
+    }
+    if (ackLastMessageId != null &&
+        ackLastMessageId.isNotEmpty &&
+        compareSnowflakeIds(message.id, ackLastMessageId) <= 0) {
+      continue;
+    }
+    count++;
   }
-  return adjacentMentionId(
-    messages: messages,
-    anchorId: ackLastMessageId,
-    older: false,
-    currentUserId: currentUserId,
-  );
+  return count;
 }
