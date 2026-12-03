@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
@@ -9,6 +10,8 @@ import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provi
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/features/voice/services/mesh/voice_mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/voice_settings_applicator.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -88,6 +91,63 @@ void _deliverEcho(
       .read(voiceStatesMapProvider(kTestAccountUserId).notifier)
       .update(echo);
   harness.session.handleSelfVoiceStateUpdate(echo);
+}
+
+/// A local mesh participant with no camera. Only [hasCamera] is read by the
+/// re-send path; anything else fails loudly.
+class _NoCameraMeshLocal extends ChangeNotifier
+    implements VoiceMeshLocalParticipant {
+  @override
+  bool get hasCamera => false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The shared fake mesh plus a local participant, so the re-send after a
+/// lost echo (which reads mesh.local.hasCamera) can run on the mesh.
+class _MeshWithLocal extends FakeVoiceMeshTransport {
+  _MeshWithLocal({super.sequence});
+
+  final VoiceMeshLocalParticipant _local = _NoCameraMeshLocal();
+
+  @override
+  VoiceMeshLocalParticipant get local => _local;
+}
+
+/// Seeds a connected mesh call whose transport has a local participant.
+/// The shared harness's own mesh has none, and the harness must not be
+/// edited, so the session state is seeded here with [_MeshWithLocal].
+_MeshWithLocal _seedMeshWithLocal(
+  VoiceSessionHarness harness, {
+  required bool selfMute,
+}) {
+  harness.seedConnected(selfMute: selfMute, transport: HarnessTransport.none);
+  final _MeshWithLocal mesh = _MeshWithLocal(sequence: harness.sequence);
+  harness.session.debugSeedState(
+    VoiceSessionState(
+      isConnected: true,
+      channelId: 'harness-voice',
+      guildId: 'harness-guild',
+      activeConnectionId: 'harness-connection',
+      mesh: mesh,
+    ),
+  );
+  return mesh;
+}
+
+List<bool?> _micOf(FakeVoiceMeshTransport mesh) => <bool?>[
+  for (final RecordedMeshCall call in mesh.callsTo(
+    FakeVoiceMeshTransport.setMicrophoneEnabledCall,
+  ))
+    call.value,
+];
+
+/// Lets a mesh microphone reconcile run; it awaits the noise filter first.
+Future<void> _settleMeshReconcile(VoiceSessionHarness harness) async {
+  await harness.pumpMicrotasks();
+  await Future<void>.delayed(const Duration(milliseconds: 300));
+  await harness.pumpMicrotasks();
 }
 
 const Duration _pastWindow = Duration(milliseconds: 3200);
@@ -395,8 +455,8 @@ void main() {
 
     // A newer echo is the server's answer: it replaces the choice. (The
     // harness room is never connected, so the reconcile that then closes
-    // the microphone is not observable here; the mesh test below covers
-    // the microphone following the resolved state.)
+    // the microphone is not observable here; the "lost unmute echo" mesh
+    // test covers it.)
     _deliverEcho(harness, selfMute: true);
     await harness.pumpMicrotasks();
     expect(_state(harness).muted, isTrue);
@@ -516,5 +576,57 @@ void main() {
 
     expect(harness.sfx.oneShots, <FluxerSfxClip>[FluxerSfxClip.unmutePending]);
     expect(_state(harness).muted, isFalse);
+  });
+  test('a lost unmute echo, then the old muted echo again: the microphone '
+      'closes with the muted icon', () async {
+    final VoiceSessionHarness harness = VoiceSessionHarness.create();
+    final _MeshWithLocal mesh = _seedMeshWithLocal(harness, selfMute: true);
+    // The muted echo reconciles the microphone, as in production.
+    _deliverEcho(harness, selfMute: true);
+    await _settleMeshReconcile(harness);
+    expect(_micOf(mesh).last, isFalse);
+
+    // Unmute; the gateway takes the send but no echo ever comes.
+    await harness.session.toggleSelfMute();
+    await _settleMeshReconcile(harness);
+    expect(_micOf(mesh).last, isTrue);
+    await Future<void>.delayed(_pastWindow);
+    await harness.pumpMicrotasks();
+    await Future<void>.delayed(_pastWindow);
+    await harness.pumpMicrotasks();
+    expect(_sentMutes(harness), <bool>[false, false]);
+    expect(_state(harness).muted, isFalse);
+
+    // Any later update still carries the server's muted state. It replaces
+    // the choice, and the microphone must follow it.
+    _deliverEcho(harness, selfMute: true);
+    await _settleMeshReconcile(harness);
+    expect(_state(harness).muted, isTrue);
+    expect(_state(harness).unsynced, isFalse);
+    expect(_micOf(mesh).last, isFalse);
+  });
+
+  test('a lost mute echo, then the old unmuted echo again: the microphone '
+      'follows the unmuted icon', () async {
+    final VoiceSessionHarness harness = VoiceSessionHarness.create();
+    final _MeshWithLocal mesh = _seedMeshWithLocal(harness, selfMute: false);
+    _deliverEcho(harness, selfMute: false);
+    await _settleMeshReconcile(harness);
+    expect(_micOf(mesh).last, isTrue);
+
+    await harness.session.toggleSelfMute();
+    await _settleMeshReconcile(harness);
+    expect(_micOf(mesh).last, isFalse);
+    await Future<void>.delayed(_pastWindow);
+    await harness.pumpMicrotasks();
+    await Future<void>.delayed(_pastWindow);
+    await harness.pumpMicrotasks();
+    expect(_sentMutes(harness), <bool>[true, true]);
+    expect(_state(harness).muted, isTrue);
+
+    _deliverEcho(harness, selfMute: false);
+    await _settleMeshReconcile(harness);
+    expect(_state(harness).muted, isFalse);
+    expect(_micOf(mesh).last, isTrue);
   });
 }

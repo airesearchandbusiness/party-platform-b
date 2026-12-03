@@ -594,7 +594,9 @@ class VoiceSession extends _$VoiceSession {
     _pendingSelfDeaf = local.selfDeaf;
   }
 
-  void _syncPendingSelfAudioFlags({
+  /// Party: returns true when the player's choice was replaced by these
+  /// values.
+  bool _syncPendingSelfAudioFlags({
     required bool selfMute,
     required bool selfDeaf,
   }) {
@@ -602,7 +604,7 @@ class VoiceSession extends _$VoiceSession {
     _pendingSelfDeaf = selfDeaf;
     // Party: the intent follows what the session believes, unless a newer
     // choice is still on its way to the server.
-    ref
+    return ref
         .read(selfAudioIntentProvider.notifier)
         .adoptObserved(mute: selfMute, deaf: selfDeaf, now: clock.now());
   }
@@ -1673,7 +1675,7 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     _cancelDeferredServerDisconnect();
-    _syncPendingSelfAudioFlags(
+    final bool adoptedEcho = _syncPendingSelfAudioFlags(
       selfMute: voiceState.selfMute,
       selfDeaf: voiceState.selfDeaf,
     );
@@ -1686,7 +1688,10 @@ class VoiceSession extends _$VoiceSession {
       micShouldPublish: audio.micShouldPublish,
       effectiveDeaf: audio.effectiveDeaf,
     );
-    if (audioKey == _lastSelfAudioKey) {
+    // Party: an adopted echo moves the microphone even when its values
+    // equal the last echo's, because a choice the server never confirmed
+    // may have moved the microphone in between.
+    if (audioKey == _lastSelfAudioKey && !adoptedEcho) {
       return;
     }
     _lastSelfAudioKey = audioKey;
@@ -3142,6 +3147,14 @@ class VoiceSession extends _$VoiceSession {
         're-send; showing the server state.',
       );
       intents.adoptServerAnswer(mute: echo.selfMute, deaf: echo.selfDeaf);
+      if (state.isConnected || state.isConnecting) {
+        _runVoiceAsync(
+          () => _reconcileRemoteAudioForSelfConnection(
+            reason: 'self_audio_server',
+          ),
+          label: 'reconcile remote audio after the server answer',
+        );
+      }
       if (state.isConnected) {
         unawaited(_reconcileLocalAudioPublish(reason: 'self_audio_server'));
       }

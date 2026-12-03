@@ -193,14 +193,18 @@ class SelfAudioIntentNotifier extends Notifier<SelfAudioIntent> {
 
   /// A state VoiceSession now believes (an echo from the server, or values
   /// it is about to send). Adopted unless a newer choice is still in flight.
-  void adoptObserved({
+  ///
+  /// Returns true when the choice changed, so VoiceSession can move the
+  /// microphone to it: the echo that is adopted may carry the same values as
+  /// the last echo the microphone was reconciled to.
+  bool adoptObserved({
     required bool mute,
     required bool deaf,
     required DateTime now,
   }) {
     final SelfAudioIntent current = state;
     if (current.intentMute == mute && current.intentDeaf == deaf) {
-      return;
+      return false;
     }
     final DateTime? since = current.pendingSince;
     // An unsent choice is newer than any echo. Once the choice was re-sent
@@ -216,9 +220,10 @@ class SelfAudioIntentNotifier extends Notifier<SelfAudioIntent> {
       if (current.retriedAt != null) {
         _answeredSinceRetry = true;
       }
-      return;
+      return false;
     }
     _adopt(mute: mute, deaf: deaf);
+    return true;
   }
 
   void _adopt({required bool mute, required bool deaf}) {
