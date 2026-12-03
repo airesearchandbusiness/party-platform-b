@@ -23151,5 +23151,42 @@
         "type": "String"
       }
     }
+  },
+  "partySettingsNavGaming": "Gaming",
+  "@partySettingsNavGaming": {
+    "description": "Name of the settings page that collects options for using the app while playing a video game (voice, notifications, performance). Shown in the settings navigation list and as the page title. Keep it short: it sits in a narrow sidebar next to names such as \"Audio & Video\" and \"Shortcuts\"."
+  },
+  "partySettingsGamingSearchKeywords": "game, games, gamer, gaming, play, playing, match, in-game",
+  "@partySettingsGamingSearchKeywords": {
+    "description": "Hidden search words: when someone types one of these into the settings search, the Gaming settings page is offered. Never shown on screen. Translate each word into words people would type in your language and keep them separated by commas; you may add or drop words."
+  },
+  "partySettingsResetSectionTitle": "Reset",
+  "@partySettingsResetSectionTitle": {
+    "description": "Heading of the last section on the Gaming settings page, which holds the button that returns the page's settings to their defaults."
+  },
+  "partySettingsResetSectionDescription": "Put every setting on this page back to its default on this device. Other {productName} settings stay as they are.",
+  "@partySettingsResetSectionDescription": {
+    "description": "Explanation under the Reset heading on the Gaming settings page. {productName} is the name of the app. Makes clear that only this page's settings on this device are affected.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partySettingsResetButton": "Reset to defaults",
+  "@partySettingsResetButton": {
+    "description": "Button on the Gaming settings page that asks for confirmation and then returns every setting on the page to its default. Disabled while every setting already has its default value."
+  },
+  "partySettingsResetConfirmTitle": "Reset gaming settings?",
+  "@partySettingsResetConfirmTitle": {
+    "description": "Title of the confirmation dialog shown after pressing the reset button on the Gaming settings page."
+  },
+  "partySettingsResetConfirmDescription": "Every setting on the Gaming page goes back to its default on this device. This can't be undone.",
+  "@partySettingsResetConfirmDescription": {
+    "description": "Body of the confirmation dialog for resetting the Gaming settings page. Says what changes and that it cannot be undone."
+  },
+  "partySettingsResetConfirmAction": "Reset",
+  "@partySettingsResetConfirmAction": {
+    "description": "Confirm button in the dialog that resets the Gaming settings page to defaults. Shown in a warning colour next to a Cancel button."
   }
 }

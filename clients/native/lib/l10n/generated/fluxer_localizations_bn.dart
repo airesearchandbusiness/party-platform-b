@@ -19208,4 +19208,32 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String accountSwitcherNoMatches(String query) {
     return 'No accounts match \"$query\".';
   }
+
+  @override
+  String get partySettingsNavGaming => 'Gaming';
+
+  @override
+  String get partySettingsGamingSearchKeywords =>
+      'game, games, gamer, gaming, play, playing, match, in-game';
+
+  @override
+  String get partySettingsResetSectionTitle => 'Reset';
+
+  @override
+  String partySettingsResetSectionDescription(String productName) {
+    return 'Put every setting on this page back to its default on this device. Other $productName settings stay as they are.';
+  }
+
+  @override
+  String get partySettingsResetButton => 'Reset to defaults';
+
+  @override
+  String get partySettingsResetConfirmTitle => 'Reset gaming settings?';
+
+  @override
+  String get partySettingsResetConfirmDescription =>
+      'Every setting on the Gaming page goes back to its default on this device. This can\'t be undone.';
+
+  @override
+  String get partySettingsResetConfirmAction => 'Reset';
 }

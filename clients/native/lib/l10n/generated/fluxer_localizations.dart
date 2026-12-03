@@ -31677,6 +31677,54 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'No accounts match \"{query}\".'**
   String accountSwitcherNoMatches(String query);
+
+  /// Name of the settings page that collects options for using the app while playing a video game (voice, notifications, performance). Shown in the settings navigation list and as the page title. Keep it short: it sits in a narrow sidebar next to names such as "Audio & Video" and "Shortcuts".
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming'**
+  String get partySettingsNavGaming;
+
+  /// Hidden search words: when someone types one of these into the settings search, the Gaming settings page is offered. Never shown on screen. Translate each word into words people would type in your language and keep them separated by commas; you may add or drop words.
+  ///
+  /// In en, this message translates to:
+  /// **'game, games, gamer, gaming, play, playing, match, in-game'**
+  String get partySettingsGamingSearchKeywords;
+
+  /// Heading of the last section on the Gaming settings page, which holds the button that returns the page's settings to their defaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get partySettingsResetSectionTitle;
+
+  /// Explanation under the Reset heading on the Gaming settings page. {productName} is the name of the app. Makes clear that only this page's settings on this device are affected.
+  ///
+  /// In en, this message translates to:
+  /// **'Put every setting on this page back to its default on this device. Other {productName} settings stay as they are.'**
+  String partySettingsResetSectionDescription(String productName);
+
+  /// Button on the Gaming settings page that asks for confirmation and then returns every setting on the page to its default. Disabled while every setting already has its default value.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to defaults'**
+  String get partySettingsResetButton;
+
+  /// Title of the confirmation dialog shown after pressing the reset button on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset gaming settings?'**
+  String get partySettingsResetConfirmTitle;
+
+  /// Body of the confirmation dialog for resetting the Gaming settings page. Says what changes and that it cannot be undone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every setting on the Gaming page goes back to its default on this device. This can\'t be undone.'**
+  String get partySettingsResetConfirmDescription;
+
+  /// Confirm button in the dialog that resets the Gaming settings page to defaults. Shown in a warning colour next to a Cancel button.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get partySettingsResetConfirmAction;
 }
 
 class _FluxerLocalizationsDelegate

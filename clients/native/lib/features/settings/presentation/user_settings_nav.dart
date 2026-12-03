@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/ui/icons/plutonium_product_icon.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 const String kFluxerLabsInviteUrl = 'https://fluxer.gg/fluxer-labs';
@@ -354,6 +355,11 @@ List<UserSettingsDesktopNavEntry> buildUserSettingsDesktopNav({
           showGifts || entry.section != UserSettingsSection.giftsAndCodes,
     ),
   ..._userSettingsDesktopNavApplicationStart,
+  if (isPartyGamingSettingsAvailable)
+    const UserSettingsDesktopNavEntry.link(
+      UserSettingsSection.partyGaming,
+      icon: kPartyGamingSettingsIcon,
+    ),
   if (!isTouchPrimary) ..._userSettingsDesktopNavApplicationShortcuts,
   ..._userSettingsDesktopNavApplicationEnd,
   if (isFluxerNativeMobileOs)
@@ -520,6 +526,8 @@ List<FluxerSettingsNavGroup> buildUserSettingsMobileNavGroups({
         ),
         link(UserSettingsSection.chat, PhosphorIconsFill.chatCircle),
         link(UserSettingsSection.audioAndVideo, PhosphorIconsFill.microphone),
+        if (isPartyGamingSettingsAvailable)
+          link(UserSettingsSection.partyGaming, kPartyGamingSettingsIcon),
         if (!isTouchPrimary)
           link(UserSettingsSection.shortcuts, PhosphorIconsFill.keyboard),
         link(UserSettingsSection.languageAndTime, PhosphorIconsBold.translate),
