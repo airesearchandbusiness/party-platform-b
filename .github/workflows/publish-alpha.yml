@@ -1,11 +1,30 @@
 name: Publish reviewed alpha
 on:
   workflow_dispatch:
+    inputs:
+      build_run:
+        description: Reviewed successful build run
+        required: true
+        type: string
+      build_sha:
+        description: Reviewed source commit
+        required: true
+        type: string
+      tag:
+        description: Prerelease tag
+        default: v0.1.1-alpha.1
+        required: true
+        type: string
+      notes_file:
+        description: Release notes path in repository
+        default: docs/RELEASE-v0.1.1-alpha.1.md
+        required: true
+        type: string
 permissions:
   actions: read
   contents: write
 concurrency:
-  group: publish-party-alpha-1
+  group: publish-party-${{ inputs.tag }}
   cancel-in-progress: false
 jobs:
   publish:
@@ -14,8 +33,10 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: amirX01/party-platform
-      BUILD_RUN: '46230621309'
-      BUILD_SHA: 1c3a80f0295d6f3ef60bb6bbab49ae7cb6143d8e
+      BUILD_RUN: ${{ inputs.build_run }}
+      BUILD_SHA: ${{ inputs.build_sha }}
+      RELEASE_TAG: ${{ inputs.tag }}
+      NOTES_FILE: ${{ inputs.notes_file }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Verify reviewed build and download its artifacts
@@ -63,6 +84,6 @@ jobs:
           grep -E "package:|sdkVersion:|targetSdkVersion:|native-code:" release/android-package.txt
       - name: Publish prerelease
         run: |
-          gh release create v0.1.0-alpha.1 release/* --target "$BUILD_SHA" \
-            --title "Party 0.1.0 — first Windows and Android alpha" \
-            --notes-file docs/RELEASE-v0.1.0-alpha.1.md --prerelease
+          gh release create "$RELEASE_TAG" release/* --target "$BUILD_SHA" \
+            --title "Party $RELEASE_TAG — Windows and Android" \
+            --notes-file "$NOTES_FILE" --prerelease

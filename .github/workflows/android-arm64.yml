@@ -1,6 +1,16 @@
 name: Package reviewed Android ARM64 alpha
 on:
   workflow_dispatch:
+    inputs:
+      build_run:
+        description: Reviewed successful native build run
+        required: true
+        type: string
+      tag:
+        description: Existing prerelease to receive ARM64 package
+        default: v0.1.1-alpha.1
+        required: true
+        type: string
 permissions:
   contents: write
   actions: read
@@ -11,10 +21,12 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: amirX01/party-platform
+      BUILD_RUN: ${{ inputs.build_run }}
+      RELEASE_TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Download reviewed Android build
-        run: gh run download 46230621309 --name party-android --dir incoming
+        run: gh run download "$BUILD_RUN" --name party-android --dir incoming
       - name: Reduce to ARM64 and sign with original project key
         env:
           KEY_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -50,7 +62,7 @@ jobs:
           (cd release && sha256sum Party-Android-arm64.apk > SHA256SUMS-arm64.txt)
           ls -lh release/Party-Android-arm64.apk
       - name: Add ARM64 files to prerelease
-        run: gh release upload v0.1.0-alpha.1 release/Party-Android-arm64.apk release/android-arm64-signature.txt release/android-arm64-package.txt release/SHA256SUMS-arm64.txt
+        run: gh release upload "$RELEASE_TAG" release/Party-Android-arm64.apk release/android-arm64-signature.txt release/android-arm64-package.txt release/SHA256SUMS-arm64.txt
       - name: Remove private signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/party.jks"
