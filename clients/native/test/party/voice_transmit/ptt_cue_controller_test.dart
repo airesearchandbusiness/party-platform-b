@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/voice/providers/active_self_voice_state_prov
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
+import 'package:fluxer_app/party/bindings/party_shell_bindings.dart';
 import 'package:fluxer_app/party/voice_transmit/ptt_cue_controller.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -79,6 +80,7 @@ _Rig _rig({
   bool selfMute = false,
   bool selfDeaf = false,
   Map<String, bool> disabledSounds = const <String, bool>{},
+  bool viaShellBindings = false,
 }) {
   final RecordingFluxerSfx sfx = RecordingFluxerSfx();
   final ProviderContainer container = ProviderContainer(
@@ -110,7 +112,14 @@ _Rig _rig({
         .read(soundPreferencesProvider.notifier)
         .applySynced(SoundPreferencesState(disabledSounds: disabledSounds)),
   );
-  container.listen<void>(partyPttCueControllerProvider, (_, _) {});
+  if (viaShellBindings) {
+    // As the shell does: watch every registered shell binding, nothing else.
+    for (final ProviderListenable<Object?> binding in partyShellBindings) {
+      container.listen<Object?>(binding, (_, _) {});
+    }
+  } else {
+    container.listen<void>(partyPttCueControllerProvider, (_, _) {});
+  }
   return _Rig(container, sfx);
 }
 
@@ -125,6 +134,20 @@ void _pressAndRelease(FakeAsync async, _Rig rig) {
 }
 
 void main() {
+  test('the controller is registered as a shell binding', () {
+    expect(partyShellBindings, contains(partyPttCueControllerProvider));
+  });
+
+  test('watching the shell bindings alone cues a gate edge', () {
+    fakeAsync((FakeAsync async) {
+      final _Rig rig = _rig(viaShellBindings: true);
+
+      rig.hold.pressPushToTalk();
+      async.elapse(Duration.zero);
+      expect(rig.cues, <FluxerSfxClip>[FluxerSfxClip.pttActive]);
+    });
+  });
+
   test('one on cue per press and one off cue after release', () {
     fakeAsync((FakeAsync async) {
       final _Rig rig = _rig();

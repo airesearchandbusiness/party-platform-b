@@ -4,12 +4,15 @@ import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_resolution.dart';
 
 /// Voice actions whose unmodified key still types in a focused text field:
-/// the holds, and the mute, deafen and transmit-mode toggles.
+/// the holds, and the mute and deafen toggles (which play their own sound).
+///
+/// The transmit-mode toggle is left out on purpose: it can silently switch
+/// push-to-talk to voice activity (an open mic), so its key stays consumed
+/// and the missing letter shows that something happened.
 final Set<KeybindAction> kPassThroughVoiceActions = <KeybindAction>{
   ...kHoldKeybindActions,
   KeybindAction.voiceToggleMute,
   KeybindAction.voiceToggleDeafen,
-  KeybindAction.voiceToggleVad,
 };
 
 /// What the keybind scope does with a key press that starts a voice action.

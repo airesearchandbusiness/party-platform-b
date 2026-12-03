@@ -140,5 +140,14 @@ void main() {
         isNot(contains(KeybindAction.voiceDeclineCall)),
       );
     });
+
+    test('the transmit-mode toggle is not a pass-through action', () {
+      // It can switch push-to-talk to an open mic, so its key stays
+      // consumed in a text field.
+      expect(
+        kPassThroughVoiceActions,
+        isNot(contains(KeybindAction.voiceToggleVad)),
+      );
+    });
   });
 }

@@ -140,7 +140,11 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
         }
         if (hold) {
           _globallyHeldActions.add(action);
-          _markPttCueTyping(<KeybindAction>[action], typing: false);
+          // Party: a hook press whose key also typed into a focused text
+          // field (an unmodified letter) plays no cue, as in-window.
+          _markPttCueTyping(<KeybindAction>[
+            action,
+          ], typing: _globalPressTypesIntoTextField());
         } else if (_pressDeduper.isDuplicate(
           action,
           GlobalShortcutPressSource.hook,
@@ -153,6 +157,25 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
           registry.invokeRelease(action);
         }
     }
+  }
+
+  // Party: whether a global-hook press also reached a focused text field in
+  // this window: the app is in front, a text field has focus and no Ctrl,
+  // Alt or Meta is held (the same rule as decideHoldKey in-window).
+  bool _globalPressTypesIntoTextField() {
+    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return false;
+    }
+    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
+    return decideHoldKey(
+          hasCtrlAltMeta:
+              keyboard.isControlPressed ||
+              keyboard.isAltPressed ||
+              keyboard.isMetaPressed,
+          textFieldFocused: _buildContext().editableHasFocus,
+          isVoiceAction: true,
+        ) ==
+        HoldKeyDecision.startAndPassThrough;
   }
 
   void _applyKeybindPreferences(KeybindPreferencesState preferences) {
@@ -173,6 +196,8 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     KeyboardLayoutHints.current.removeListener(_handleLayoutHintsChanged);
     _globalShortcuts.detach(_handleGlobalShortcut);
     _releaseHeldActions();
+    _holdWatchdog?.cancel();
+    _holdWatchdog = null;
     super.dispose();
   }
 
@@ -230,6 +255,7 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   // that never reached this scope).
   void _releaseMissingHolds() {
     if (!_held.hasKeyboardHold) {
+      _syncHoldWatchdog();
       return;
     }
     _invokeReleases(
@@ -576,8 +602,19 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     final KeybindHandlerRegistry registry = ref.read(
       keybindHandlerRegistryProvider,
     );
+    // Party: captured before the await, so a hold that lands after this
+    // scope is disposed can still be dropped (fail closed).
+    final VoiceTransmitHold transmitHold = ref.read(
+      voiceTransmitHoldProvider.notifier,
+    );
     for (final KeybindAction action in actions) {
       final bool handled = await registry.invoke(action);
+      if (!mounted) {
+        if (handled && kHoldKeybindActions.contains(action)) {
+          transmitHold.reset();
+        }
+        return;
+      }
       if (handled && kHoldKeybindActions.contains(action)) {
         _held.press(
           action,

@@ -101,6 +101,8 @@ class VoicePushToTalkSettings extends ConsumerWidget {
               ),
             ],
           ),
+          // Party: directly under the key recorder it explains.
+          const PartyPttNoKeyWarning(),
           FluxerSelect<int>(
             label: l10n.audioAndVideoReleaseDelayLabel,
             description: l10n.audioAndVideoReleaseDelayDescription,
@@ -116,7 +118,6 @@ class VoicePushToTalkSettings extends ConsumerWidget {
             onChanged: (int value) =>
                 unawaited(notifier.setPushToTalkReleaseDelay(value)),
           ),
-          const PartyPttNoKeyWarning(),
           if (limited) const VoicePushToTalkPermissionWarning(),
         ],
       ],

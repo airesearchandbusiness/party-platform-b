@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -100,10 +103,19 @@ class _GlobalShortcuts extends GlobalShortcuts {
 class _RecordingRegistry extends KeybindHandlerRegistry {
   final List<KeybindAction> invoked = <KeybindAction>[];
 
+  /// When set, invoke runs the handler and then waits for this, so a test
+  /// can dispose the scope while a press is in flight.
+  Completer<void>? afterHandler;
+
   @override
-  Future<bool> invoke(KeybindAction action) {
+  Future<bool> invoke(KeybindAction action) async {
     invoked.add(action);
-    return super.invoke(action);
+    final bool handled = await super.invoke(action);
+    final Completer<void>? gate = afterHandler;
+    if (gate != null) {
+      await gate.future;
+    }
+    return handled;
   }
 }
 
@@ -138,6 +150,7 @@ Future<_Rig> _pump(
   bool pushToTalk = true,
   VoiceSessionState session = _inVoice,
   bool withRecorder = false,
+  ValueListenable<bool>? scopeShown,
 }) async {
   final RecordingFluxerSfx sfx = RecordingFluxerSfx();
   final _RecordingRegistry registry = _RecordingRegistry();
@@ -162,7 +175,10 @@ Future<_Rig> _pump(
           ref.watch(partyPttCueControllerProvider);
           return child!;
         },
-        child: KeybindScope(
+        child: ValueListenableBuilder<bool>(
+          valueListenable: scopeShown ?? ValueNotifier<bool>(true),
+          builder: (BuildContext context, bool shown, Widget? child) =>
+              shown ? KeybindScope(child: child!) : const SizedBox.shrink(),
           child: Material(
             child: Column(
               children: <Widget>[
@@ -336,7 +352,101 @@ void main() {
     await _tearDown(tester);
   }, variant: _windows);
 
+  testWidgets('a hold that lands after the scope is disposed is dropped', (
+    WidgetTester tester,
+  ) async {
+    final ValueNotifier<bool> shown = ValueNotifier<bool>(true);
+    addTearDown(shown.dispose);
+    final _Rig rig = await _pump(tester, scopeShown: shown);
+    final ProviderContainer container = rig.container;
+    final Completer<void> gate = Completer<void>();
+    rig.registry.afterHandler = gate;
+
+    await tester.sendKeyDownEvent(
+      LogicalKeyboardKey.keyV,
+      physicalKey: PhysicalKeyboardKey.keyV,
+    );
+    await tester.pump();
+    expect(container.read(voiceTransmitHoldProvider).pushToTalkHeld, isTrue);
+
+    shown.value = false;
+    await tester.pump();
+    gate.complete();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      container.read(voiceTransmitHoldProvider).pushToTalkHeld,
+      isFalse,
+      reason: 'the late hold fails closed',
+    );
+    await tester.sendKeyUpEvent(
+      LogicalKeyboardKey.keyV,
+      physicalKey: PhysicalKeyboardKey.keyV,
+    );
+    // A leaked watchdog timer would fail the test as a pending timer.
+    await _tearDown(tester);
+  }, variant: _windows);
+
   group('global shortcuts', () {
+    testWidgets('a push-to-talk press while a text field has focus holds '
+        'without a cue', (WidgetTester tester) async {
+      final _Rig rig = await _pump(tester);
+      // The window is in front, so the hooked letter also typed.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      rig.textFocus.requestFocus();
+      await tester.pump();
+
+      rig.globals.listener!(
+        const GlobalShortcutTransition(
+          sourceId: 'test',
+          action: KeybindAction.voicePushToTalk,
+          phase: GlobalShortcutPhase.press,
+        ),
+      );
+      await tester.pump();
+      expect(rig.pttHeld, isTrue);
+
+      rig.globals.listener!(
+        const GlobalShortcutTransition(
+          sourceId: 'test',
+          action: KeybindAction.voicePushToTalk,
+          phase: GlobalShortcutPhase.release,
+        ),
+      );
+      await rig.settle();
+      expect(rig.pttHeld, isFalse);
+      expect(rig.sfx.oneShots, isEmpty);
+      await _tearDown(tester);
+    }, variant: _windows);
+
+    testWidgets('a push-to-talk press with no text field focused cues', (
+      WidgetTester tester,
+    ) async {
+      final _Rig rig = await _pump(tester);
+
+      rig.globals.listener!(
+        const GlobalShortcutTransition(
+          sourceId: 'test',
+          action: KeybindAction.voicePushToTalk,
+          phase: GlobalShortcutPhase.press,
+        ),
+      );
+      await tester.pump();
+      expect(rig.pttHeld, isTrue);
+      expect(rig.sfx.oneShots, <FluxerSfxClip>[FluxerSfxClip.pttActive]);
+
+      rig.globals.listener!(
+        const GlobalShortcutTransition(
+          sourceId: 'test',
+          action: KeybindAction.voicePushToTalk,
+          phase: GlobalShortcutPhase.release,
+        ),
+      );
+      await rig.settle();
+      await _tearDown(tester);
+    }, variant: _windows);
+
     testWidgets('a push-to-talk press while push-to-talk is off runs '
         'nothing', (WidgetTester tester) async {
       final _Rig rig = await _pump(tester, pushToTalk: false);
