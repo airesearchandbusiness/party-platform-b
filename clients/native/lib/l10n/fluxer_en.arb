@@ -14885,6 +14885,16 @@
       }
     }
   },
+  "instanceOfficialFluxerUnsupported": "{domain} is the official Fluxer service. This Party app connects only to Party servers. Use the Fluxer app for {domain}, or enter a Party server address.",
+  "@instanceOfficialFluxerUnsupported": {
+    "description": "Error when someone enters an official Fluxer address (such as fluxer.app) in the Party app's instance field. The app refuses rather than connecting. domain is the address as shown in the field.",
+    "placeholders": {
+      "domain": {
+        "type": "String",
+        "example": "fluxer.com"
+      }
+    }
+  },
   "instanceCompatibilityTitle": "Can't use this instance",
   "@instanceCompatibilityTitle": {
     "description": "Title on the full-screen instance compatibility blocker."

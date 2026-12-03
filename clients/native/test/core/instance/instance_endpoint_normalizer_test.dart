@@ -90,9 +90,40 @@ void main() {
     });
   });
 
+  group('isOfficialFluxerEndpoint', () {
+    test('matches official hosts and their api subdomain', () {
+      expect(normalizer.isOfficialFluxerEndpoint('fluxer.app'), isTrue);
+      expect(normalizer.isOfficialFluxerEndpoint('web.fluxer.com'), isTrue);
+      expect(
+        normalizer.isOfficialFluxerEndpoint('https://api.fluxer.app/v1'),
+        isTrue,
+      );
+      expect(
+        normalizer.isOfficialFluxerEndpoint('api.canary.fluxer.app'),
+        isTrue,
+      );
+    });
+
+    test("rejects Party's instance and other hosts", () {
+      expect(
+        normalizer.isOfficialFluxerEndpoint(
+          InstanceConstants.defaultApiBaseUrl,
+        ),
+        isFalse,
+      );
+      expect(normalizer.isOfficialFluxerEndpoint('api.example.com'), isFalse);
+      expect(normalizer.isOfficialFluxerEndpoint('fluxer.app.evil'), isFalse);
+      expect(normalizer.isOfficialFluxerEndpoint(''), isFalse);
+    });
+  });
+
   group('isDefaultInstanceInput', () {
-    test('matches official hosts and the default instance origin', () {
-      expect(normalizer.isDefaultInstanceInput('fluxer.com'), isTrue);
+    // Official Fluxer hosts used to count as the default instance because
+    // upstream's default was Fluxer. Party's default is its own server, and
+    // Fluxer hosts are refused, so they are no longer the default.
+    test('matches only the default instance origin', () {
+      expect(normalizer.isDefaultInstanceInput('fluxer.com'), isFalse);
+      expect(normalizer.isDefaultInstanceInput('fluxer.app'), isFalse);
       expect(
         normalizer.isDefaultInstanceInput(InstanceConstants.defaultApiBaseUrl),
         isTrue,
@@ -125,7 +156,7 @@ void main() {
   });
 
   group('describeApiEndpoint', () {
-    test('maps official hosts to default instance url', () {
+    test('shows official Fluxer hosts as fluxer.com, not as Party', () {
       expect(normalizer.describeApiEndpoint('fluxer.com'), 'fluxer.com');
       expect(normalizer.describeApiEndpoint('fluxer.app'), 'fluxer.com');
       expect(

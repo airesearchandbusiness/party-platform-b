@@ -90,14 +90,32 @@ class InstanceEndpointNormalizer {
     }
   }
 
-  /// Whether [input] names the build's default instance: an official host
-  /// (which connects to the default instance) or the origin of
-  /// [InstanceConstants.defaultApiBaseUrl]. Unlike [isOfficialInstanceInput],
-  /// this also holds for a default instance outside the official host list.
-  bool isDefaultInstanceInput(String input) {
+  /// Whether [input] is on an official Fluxer host, including its `api.`
+  /// subdomain (`api.fluxer.app`), which [isOfficialInstanceInput] does not
+  /// cover. Party refuses these hosts instead of connecting to them.
+  bool isOfficialFluxerEndpoint(String input) {
     if (isOfficialInstanceInput(input)) {
       return true;
     }
+    final String trimmed = input.trim();
+    if (trimmed.isEmpty) {
+      return false;
+    }
+    final Uri? url = Uri.tryParse(
+      _schemePrefixPattern.hasMatch(trimmed) ? trimmed : 'https://$trimmed',
+    );
+    final String host = url?.host.toLowerCase() ?? '';
+    return host.startsWith('api.') &&
+        InstanceConstants.officialInstanceHosts.contains(
+          formatDisplayDomain(host),
+        );
+  }
+
+  /// Whether [input] names this build's default instance: the origin of
+  /// [InstanceConstants.defaultApiBaseUrl]. This is Party's own server, not an
+  /// official Fluxer host, so it does not turn on the Fluxer-only services
+  /// gated by [isOfficialInstanceInput].
+  bool isDefaultInstanceInput(String input) {
     final String trimmed = input.trim();
     if (trimmed.isEmpty) {
       return false;

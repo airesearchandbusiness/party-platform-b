@@ -12452,6 +12452,11 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
   }
 
   @override
+  String instanceOfficialFluxerUnsupported(String domain) {
+    return '$domain is the official Fluxer service. This Party app connects only to Party servers. Use the Fluxer app for $domain, or enter a Party server address.';
+  }
+
+  @override
   String get instanceCompatibilityTitle =>
       'Den här instansen kan inte användas';
 

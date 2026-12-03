@@ -15,6 +15,8 @@ String instanceCompatibilityBody(
       return l10n.instanceRequiresNewerClient(domain);
     case InstanceDiscoveryFailureReason.insecureConnection:
       return l10n.instanceInsecureConnection(domain);
+    case InstanceDiscoveryFailureReason.officialFluxerInstance:
+      return l10n.instanceOfficialFluxerUnsupported(domain);
   }
 }
 

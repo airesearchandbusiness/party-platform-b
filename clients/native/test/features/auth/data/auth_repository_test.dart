@@ -245,8 +245,11 @@ void main() {
       },
     );
 
+    // Upstream expected this session to be rewritten to the default
+    // instance. Party's default is its own server, so that moved a Fluxer
+    // session and its token onto Party; the session must stay on Fluxer.
     test(
-      'migrateLegacyInstanceEndpoints rewrites official instance snapshots',
+      'migrateLegacyInstanceEndpoints never moves a Fluxer session to Party',
       () async {
         const InstanceConfigSnapshot legacy = InstanceConfigSnapshot(
           apiBaseUrl: 'https://api.fluxer.app/v1',
@@ -262,20 +265,25 @@ void main() {
           userId: 'user-1',
           apiBaseUrl: 'https://api.fluxer.app/v1',
         );
+        await db.recentInstancesDao.touchRecentInstance(domain: 'fluxer.app');
 
         await repository.migrateLegacyInstanceEndpoints();
 
         final InstanceConfigSnapshot restored = await repository
             .resolveInstanceSnapshotForUser('user-1');
-        expect(restored.apiBaseUrl, InstanceConstants.defaultApiBaseUrl);
-        expect(restored.gatewayUrl, InstanceConstants.defaultGatewayUrl);
-        expect(
-          restored.displayDomain,
-          InstanceConstants.defaultInstanceInputUrl,
-        );
+        expect(restored.apiBaseUrl, 'https://api.fluxer.app/v1');
+        expect(restored.apiBaseUrl, isNot(InstanceConstants.defaultApiBaseUrl));
+        expect(restored.gatewayUrl, 'wss://gateway.fluxer.app');
+        expect(restored.displayDomain, 'fluxer.app');
         expect(
           await tokenStorage.readApiBaseUrl('user-1'),
-          InstanceConstants.defaultApiBaseUrl,
+          'https://api.fluxer.app/v1',
+        );
+        expect(
+          (await db.recentInstancesDao.getRecentInstances()).map(
+            (RecentInstance recent) => recent.domain,
+          ),
+          contains('fluxer.app'),
         );
       },
     );
