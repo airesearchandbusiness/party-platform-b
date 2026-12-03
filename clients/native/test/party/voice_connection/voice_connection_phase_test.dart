@@ -132,6 +132,42 @@ void main() {
       expect(voiceConnectionPhaseOf(back), VoiceConnectionPhase.connected);
     });
 
+    test('the attempt number does not follow the call into the app '
+        'recovery', () {
+      final VoiceSessionState sdk = connected.copyWith(
+        isReconnecting: true,
+        reconnectKind: VoiceReconnectKind.sdkReconnecting,
+        reconnectAttempt: 5,
+      );
+      final VoiceSessionState recovering = sdk.copyWith(
+        isConnecting: true,
+        isConnected: false,
+        isReconnecting: true,
+        reconnectKind: VoiceReconnectKind.appRecovery,
+      );
+      expect(recovering.reconnectAttempt, isNull);
+    });
+
+    test('the attempt number carries between a resume and a full '
+        'restart', () {
+      final VoiceSessionState resuming = connected.copyWith(
+        isReconnecting: true,
+        reconnectKind: VoiceReconnectKind.sdkResuming,
+        reconnectAttempt: 3,
+      );
+      expect(
+        resuming
+            .copyWith(reconnectKind: VoiceReconnectKind.sdkReconnecting)
+            .reconnectAttempt,
+        3,
+      );
+      expect(
+        resuming.copyWith(errorMessage: 'x').reconnectAttempt,
+        3,
+        reason: 'an unrelated write keeps the number',
+      );
+    });
+
     test('leaving voice clears any kind', () {
       final VoiceSessionState left = connected
           .copyWith(

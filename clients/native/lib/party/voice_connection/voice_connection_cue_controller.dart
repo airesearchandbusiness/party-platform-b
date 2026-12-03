@@ -3,12 +3,16 @@
 //
 // Both clips are feedback-lane clips under their own sound type
 // (kSoundTypeVoiceConnection), so they are not blocked while deafened and are
-// never dropped by the presence lane. A short blip (under the delay) and an
-// SDK resume never sound: the player's attention is spent only on a drop they
-// can hear. Registered in lib/party/bindings/party_shell_bindings.dart.
+// never dropped by the presence lane. A short blip (under the delay) never
+// sounds, and an SDK resume sounds only once it has run for
+// kVoiceResumeLossCueDelay: a healthy resume is over in well under a second,
+// while one that drags on means the network is gone and the player cannot be
+// heard. The player's attention is spent only on a drop they can hear.
+// Registered in lib/party/bindings/party_shell_bindings.dart.
 
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
@@ -19,6 +23,10 @@ import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 
 /// How long a call must stay dropped before the loss cue plays.
 const Duration kVoiceLossCueDelay = Duration(milliseconds: 1500);
+
+/// How long a drop that is only an SDK resume must last before the loss cue
+/// plays. Counted from the start of the drop, like [kVoiceLossCueDelay].
+const Duration kVoiceResumeLossCueDelay = Duration(seconds: 4);
 
 /// Keeps the loss/back cue logic alive for the signed-in shell.
 final NotifierProvider<VoiceConnectionCueController, void>
@@ -46,6 +54,10 @@ final Provider<VoiceLossCueLedger> voiceLossCueLedgerProvider =
 class VoiceConnectionCueController extends Notifier<void> {
   Timer? _lossTimer;
   VoiceConnectionPhase _phase = VoiceConnectionPhase.idle;
+
+  /// When the current drop began, or null outside a drop. One drop may pass
+  /// through several restoring phases (resuming, reconnecting, recovering).
+  DateTime? _dropStartedAt;
 
   VoiceLossCueLedger get _ledger => ref.read(voiceLossCueLedgerProvider);
 
@@ -80,25 +92,48 @@ class VoiceConnectionCueController extends Notifier<void> {
       _lossCuePlayed = false;
     }
     switch (next) {
+      case VoiceConnectionPhase.resuming:
       case VoiceConnectionPhase.reconnecting:
       case VoiceConnectionPhase.recovering:
-        if (!_lossCuePlayed) {
-          _lossTimer ??= Timer(kVoiceLossCueDelay, _onLossConfirmed);
-        }
+        _dropStartedAt ??= clock.now();
+        _scheduleLossCue();
       case VoiceConnectionPhase.connected:
-        _cancelLossTimer();
+        _endDrop();
         if (_lossCuePlayed) {
           _lossCuePlayed = false;
           _play(FluxerSfxClip.voiceReconnected);
         }
-      case VoiceConnectionPhase.resuming:
       case VoiceConnectionPhase.connecting:
       case VoiceConnectionPhase.idle:
       case VoiceConnectionPhase.failed:
         // Leaving or failing after a loss cue plays nothing more; the flag
         // stays set so a late leave does not add a disconnect sound.
-        _cancelLossTimer();
+        _endDrop();
     }
+  }
+
+  /// (Re)arms the loss cue for the current phase: the deadline depends on
+  /// whether the drop is still only a resume.
+  void _scheduleLossCue() {
+    _cancelLossTimer();
+    final DateTime? startedAt = _dropStartedAt;
+    if (_lossCuePlayed || startedAt == null) {
+      return;
+    }
+    final Duration delay = _phase == VoiceConnectionPhase.resuming
+        ? kVoiceResumeLossCueDelay
+        : kVoiceLossCueDelay;
+    final Duration remaining = startedAt.add(delay).difference(clock.now());
+    if (remaining <= Duration.zero) {
+      _onLossConfirmed();
+      return;
+    }
+    _lossTimer = Timer(remaining, _onLossConfirmed);
+  }
+
+  void _endDrop() {
+    _cancelLossTimer();
+    _dropStartedAt = null;
   }
 
   static bool _isOutOfCall(VoiceConnectionPhase phase) =>

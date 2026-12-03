@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
@@ -44,7 +45,19 @@ class _RosterMesh extends FakeVoiceMeshTransport {
   }
 }
 
+RoomAttemptReconnectEvent _attempt(int n) => RoomAttemptReconnectEvent(
+  attempt: n,
+  maxAttemptsRetry: 10,
+  nextRetryDelaysInMs: 0,
+);
+
 extension on VoiceSessionHarness {
+  /// Waits (real time) a little past [delay], then lets listeners run.
+  Future<void> waitPast(Duration delay) async {
+    await Future<void>.delayed(delay + const Duration(milliseconds: 60));
+    await pumpMicrotasks();
+  }
+
   VoiceConnectionPhase get phase =>
       container.read(voiceConnectionPhaseProvider);
 
@@ -97,16 +110,69 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('SDK reconnect events', () {
-    test('RoomResumingEvent marks the call as resuming', () async {
+    test('RoomResumingEvent marks the call as resuming once it outlasts the '
+        'show delay', () async {
       final VoiceSessionHarness harness = VoiceSessionHarness.create(
         inVoice: true,
       );
 
       await harness.emitRoomEvent(const RoomResumingEvent());
+      expect(harness.state.isReconnecting, isFalse);
+
+      await harness.waitPast(kVoiceReconnectShowDelay);
 
       expect(harness.state.isReconnecting, isTrue);
       expect(harness.state.reconnectKind, VoiceReconnectKind.sdkResuming);
       expect(harness.phase, VoiceConnectionPhase.resuming);
+    });
+
+    test(
+      'a resume that ends inside the show delay never leaves "connected"',
+      () async {
+        // The voice call announcer keys on isReconnecting: if it never flips,
+        // a screen reader hears nothing for the blip either.
+        final VoiceSessionHarness harness = VoiceSessionHarness.create(
+          inVoice: true,
+        );
+        final List<bool> reconnecting = <bool>[];
+        harness.container.listen<VoiceSessionState>(
+          voiceSessionProvider,
+          (VoiceSessionState? _, VoiceSessionState next) =>
+              reconnecting.add(next.isReconnecting),
+        );
+
+        await harness.emitRoomEvent(_attempt(1));
+        await harness.emitRoomEvent(const RoomResumingEvent());
+        await harness.emitRoomEvent(const RoomReconnectedEvent());
+        await harness.waitPast(kVoiceReconnectShowDelay);
+
+        expect(reconnecting, isNot(contains(true)));
+        expect(harness.phase, VoiceConnectionPhase.connected);
+      },
+    );
+
+    test('the first attempt alone (network down, LiveKit waiting) shows the '
+        'drop and plays the lost cue', () async {
+      final VoiceSessionHarness harness = VoiceSessionHarness.create(
+        inVoice: true,
+      );
+      harness.container.listen<void>(
+        voiceConnectionCueControllerProvider,
+        (void _, void _) {},
+      );
+
+      await harness.emitRoomEvent(_attempt(1));
+      await harness.waitPast(kVoiceReconnectShowDelay);
+
+      expect(harness.phase, VoiceConnectionPhase.reconnecting);
+      expect(harness.state.reconnectAttempt, 1);
+      expect(harness.sfx.oneShots, isEmpty);
+
+      await harness.waitPast(kVoiceLossCueDelay);
+
+      expect(harness.sfx.oneShots, <FluxerSfxClip>[
+        FluxerSfxClip.voiceConnectionLost,
+      ]);
     });
 
     test('a full reconnect reads as reconnecting with its attempt, and '
@@ -115,14 +181,16 @@ void main() {
         inVoice: true,
       );
 
+      // The SDK's order: the attempt, then the full restart.
+      await harness.emitRoomEvent(_attempt(1));
       await harness.emitRoomEvent(const RoomReconnectingEvent());
-      await harness.emitRoomEvent(
-        const RoomAttemptReconnectEvent(
-          attempt: 2,
-          maxAttemptsRetry: 10,
-          nextRetryDelaysInMs: 300,
-        ),
+      expect(
+        harness.state.isReconnecting,
+        isTrue,
+        reason: 'a full restart is shown at once',
       );
+      expect(harness.state.reconnectAttempt, 1);
+      await harness.emitRoomEvent(_attempt(2));
 
       expect(harness.state.isConnected, isTrue);
       expect(harness.phase, VoiceConnectionPhase.reconnecting);
@@ -159,6 +227,26 @@ void main() {
 
       expect(harness.sfx.oneShots, isEmpty);
     });
+
+    test(
+      'still plays during a region swap, where media keeps flowing',
+      () async {
+        final VoiceSessionHarness harness = VoiceSessionHarness.create(
+          inVoice: true,
+        );
+        harness.session.debugSeedState(
+          harness.state.copyWith(
+            isReconnecting: true,
+            reconnectKind: VoiceReconnectKind.regionSwap,
+          ),
+        );
+        expect(harness.phase, VoiceConnectionPhase.connected);
+
+        await harness.participantLeaves();
+
+        expect(harness.sfx.oneShots, <FluxerSfxClip>[FluxerSfxClip.userLeave]);
+      },
+    );
   });
 
   group('own join cue', () {
@@ -203,28 +291,22 @@ void main() {
     });
 
     test('after the lost cue, leaving adds no disconnect sound', () async {
-      final VoiceSessionHarness harness = VoiceSessionHarness.create(
-        inVoice: true,
-      );
-      harness.container.listen<void>(
-        voiceConnectionCueControllerProvider,
-        (void _, void _) {},
-      );
-      await harness.emitRoomEvent(const RoomReconnectingEvent());
-      await Future<void>.delayed(
-        kVoiceLossCueDelay + const Duration(milliseconds: 100),
-      );
-      await harness.pumpMicrotasks();
-      expect(harness.sfx.oneShots, <FluxerSfxClip>[
-        FluxerSfxClip.voiceConnectionLost,
-      ]);
+      // The cue controller's own tests prove when the lost cue plays; here
+      // only the leave reads the ledger it leaves behind.
+      final VoiceSessionHarness harness = VoiceSessionHarness.create()
+        ..seedConnected(transport: HarnessTransport.none);
+      harness.container
+              .read(voiceLossCueLedgerProvider)
+              .lossCuePlayedForCurrentDrop =
+          true;
 
       await harness.session.leaveVoice(endCall: false);
       await harness.pumpMicrotasks();
 
-      expect(harness.sfx.oneShots, <FluxerSfxClip>[
-        FluxerSfxClip.voiceConnectionLost,
-      ]);
+      expect(
+        harness.sfx.oneShots,
+        isNot(contains(FluxerSfxClip.voiceDisconnect)),
+      );
     });
   });
 
@@ -247,6 +329,22 @@ void main() {
 
       expect(mesh.syncs, 1);
       expect(harness.sfx.oneShots, isEmpty);
+    });
+
+    test('still plays during a region swap', () async {
+      final VoiceSessionHarness harness = VoiceSessionHarness.create();
+      final _RosterMesh mesh = harness.seedMesh();
+      harness.session.debugSeedState(
+        harness.state.copyWith(
+          isReconnecting: true,
+          reconnectKind: VoiceReconnectKind.regionSwap,
+        ),
+      );
+
+      await harness.rosterChanges(selfMute: false);
+
+      expect(mesh.syncs, 1);
+      expect(harness.sfx.oneShots, <FluxerSfxClip>[FluxerSfxClip.userJoin]);
     });
 
     test('is silent for the first sync after a recovery only', () async {

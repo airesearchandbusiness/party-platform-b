@@ -112,13 +112,67 @@ void main() {
     });
   });
 
-  test('an SDK resume never sounds', () {
+  test('an SDK resume that finishes inside its longer delay plays nothing', () {
     _run((_Rig rig) {
       rig
-        ..go(VoiceConnectionPhase.resuming, hold: const Duration(seconds: 10))
-        ..go(VoiceConnectionPhase.connected);
+        ..go(
+          VoiceConnectionPhase.resuming,
+          hold: kVoiceResumeLossCueDelay - const Duration(milliseconds: 100),
+        )
+        ..go(VoiceConnectionPhase.connected, hold: const Duration(seconds: 5));
 
       expect(rig.cues, isEmpty);
+    });
+  });
+
+  test('an SDK resume that drags on plays one lost cue, then one back cue', () {
+    // A resume this long means the network is gone (LiveKit waits for it),
+    // so the player cannot be heard.
+    _run((_Rig rig) {
+      rig.go(
+        VoiceConnectionPhase.resuming,
+        hold: kVoiceResumeLossCueDelay + const Duration(milliseconds: 100),
+      );
+      expect(rig.cues, <FluxerSfxClip>[FluxerSfxClip.voiceConnectionLost]);
+
+      rig.go(VoiceConnectionPhase.connected);
+      expect(rig.cues, _lostThenBack);
+    });
+  });
+
+  test('a resume that escalates to a full reconnect is timed from the start '
+      'of the drop', () {
+    _run((_Rig rig) {
+      rig.go(
+        VoiceConnectionPhase.resuming,
+        hold: const Duration(milliseconds: 2000),
+      );
+      expect(rig.cues, isEmpty, reason: 'still inside the resume delay');
+
+      // Already 2 s into the drop: the shorter delay has passed.
+      rig.go(VoiceConnectionPhase.reconnecting);
+      expect(rig.cues, <FluxerSfxClip>[FluxerSfxClip.voiceConnectionLost]);
+    });
+  });
+
+  test('a drop that settles into a resume keeps one timer for the drop', () {
+    _run((_Rig rig) {
+      rig
+        ..go(
+          VoiceConnectionPhase.reconnecting,
+          hold: const Duration(milliseconds: 1000),
+        )
+        ..go(
+          VoiceConnectionPhase.resuming,
+          hold: const Duration(milliseconds: 2000),
+        );
+      expect(rig.cues, isEmpty, reason: '3 s into the drop, still resuming');
+
+      rig.go(
+        VoiceConnectionPhase.resuming,
+        hold: const Duration(milliseconds: 1100),
+      );
+      expect(rig.cues, <FluxerSfxClip>[FluxerSfxClip.voiceConnectionLost]);
     });
   });
 

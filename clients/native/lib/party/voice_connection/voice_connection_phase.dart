@@ -132,6 +132,42 @@ VoiceReconnectKind carryVoiceReconnectKind({
   return VoiceReconnectKind.none;
 }
 
+/// Which reconnect attempt number a [VoiceSessionState.copyWith] result
+/// keeps. [requested] is the number the caller passed, if any.
+///
+/// The number counts LiveKit's retries, so it carries across the SDK kinds
+/// (a resume and a full restart share one counter) but not into or out of the
+/// app's own recovery, whose retries LiveKit does not count: a number frozen
+/// at LiveKit's last attempt would read as stuck.
+int? carryVoiceReconnectAttempt({
+  required VoiceReconnectKind previousKind,
+  required VoiceReconnectKind nextKind,
+  required int? previous,
+  required int? requested,
+}) {
+  if (nextKind == VoiceReconnectKind.none) {
+    return null;
+  }
+  if (requested != null) {
+    return requested;
+  }
+  return _sameAttemptCounter(previousKind, nextKind) ? previous : null;
+}
+
+bool _sameAttemptCounter(VoiceReconnectKind a, VoiceReconnectKind b) =>
+    a == b || (_isSdkKind(a) && _isSdkKind(b));
+
+bool _isSdkKind(VoiceReconnectKind kind) =>
+    kind == VoiceReconnectKind.sdkResuming ||
+    kind == VoiceReconnectKind.sdkReconnecting;
+
+/// How long LiveKit may be retrying before the session shows the call as
+/// dropped. Most SDK resumes finish well inside this, and showing them would
+/// flash the label, glyph and colour (and make a screen reader say
+/// "Reconnecting" then "Reconnected") for a blip the player never heard. A
+/// full restart (RoomReconnectingEvent) skips the wait: media is down.
+const Duration kVoiceReconnectShowDelay = Duration(milliseconds: 400);
+
 /// The current [VoiceConnectionPhase]. Rebuilds only when the phase changes.
 final Provider<VoiceConnectionPhase> voiceConnectionPhaseProvider =
     Provider<VoiceConnectionPhase>(

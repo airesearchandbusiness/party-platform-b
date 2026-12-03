@@ -285,6 +285,48 @@ void main() {
       expect(find.byType(VoiceReconnectGlyph), findsOneWidget);
       await _unmount(tester);
     });
+
+    testWidgets('says "Reconnecting to voice" in words while dropped', (
+      WidgetTester tester,
+    ) async {
+      await _pump(
+        tester,
+        session: _sdkReconnecting.copyWith(
+          reconnectKind: VoiceReconnectKind.sdkReconnecting,
+          reconnectAttempt: 3,
+        ),
+        child: const VoiceCallBar(),
+      );
+
+      expect(find.text(testL10n.partyVoiceReconnectAttempt(3)), findsOneWidget);
+      expect(find.text('Test Guild'), findsNothing);
+      expect(find.text('general'), findsOneWidget, reason: 'the channel stays');
+      await _unmount(tester);
+    });
+
+    testWidgets('the app recovery reads "Reconnecting to voice", not '
+        '"Connecting", and keeps Leave', (WidgetTester tester) async {
+      await _pump(tester, session: _appRecovering, child: const VoiceCallBar());
+
+      expect(find.text(testL10n.voiceAnnounceReconnecting), findsOneWidget);
+      expect(
+        find.textContaining(testL10n.dmVoiceCallBarConnecting),
+        findsNothing,
+      );
+      expect(find.text(testL10n.voiceChannelLeave), findsOneWidget);
+      expect(find.byType(VoiceReconnectGlyph), findsOneWidget);
+      await _unmount(tester);
+    });
+
+    testWidgets('a settled call shows the guild name', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester, session: _connected, child: const VoiceCallBar());
+
+      expect(find.text('Test Guild'), findsOneWidget);
+      expect(find.text(testL10n.voiceAnnounceReconnecting), findsNothing);
+      await _unmount(tester);
+    });
   });
 
   group('VoiceCallStatusOverlay', () {

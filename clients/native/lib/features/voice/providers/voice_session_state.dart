@@ -169,9 +169,12 @@ class VoiceSessionState {
           ? null
           : (connectFailedTarget ?? this.connectFailedTarget),
       reconnectKind: nextKind,
-      reconnectAttempt: nextKind == VoiceReconnectKind.none
-          ? null
-          : (reconnectAttempt ?? this.reconnectAttempt),
+      reconnectAttempt: carryVoiceReconnectAttempt(
+        previousKind: this.reconnectKind,
+        nextKind: nextKind,
+        previous: this.reconnectAttempt,
+        requested: reconnectAttempt,
+      ),
     );
   }
 }
