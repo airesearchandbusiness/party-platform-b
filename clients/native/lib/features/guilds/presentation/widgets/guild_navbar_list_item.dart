@@ -375,9 +375,13 @@ Widget guildListItemForTest({
   required String label,
   bool isSelected = false,
   int mentionCount = 0,
+  Guild? guild,
+  String? iconUrl,
 }) => _GuildListItem(
   label: label,
   onTap: () {},
   isSelected: isSelected,
   mentionCount: mentionCount,
+  guild: guild,
+  iconUrl: iconUrl,
 );

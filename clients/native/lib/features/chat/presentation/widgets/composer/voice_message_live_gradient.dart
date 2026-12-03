@@ -5,8 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/voice_message_constants.dart';
-import 'package:fluxer_app/features/ui/animation/animation_controller_visibility_extension.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/ambient_animation_lifecycle.dart';
 
 const Color kVoiceMessageGradientBase = Color(0xFF0B0C10);
 
@@ -56,7 +56,9 @@ class VoiceMessageLiveGradient extends StatefulWidget {
 }
 
 class _VoiceMessageLiveGradientState extends State<VoiceMessageLiveGradient>
-    with SingleTickerProviderStateMixin {
+    with
+        SingleTickerProviderStateMixin,
+        AmbientAnimationLifecycle<VoiceMessageLiveGradient> {
   static const Duration _driftDuration = Duration(seconds: 8);
 
   late final AnimationController _drift;
@@ -101,7 +103,8 @@ class _VoiceMessageLiveGradientState extends State<VoiceMessageLiveGradient>
   Widget build(BuildContext context) {
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final bool tickerEnabled = TickerMode.valuesOf(context).enabled;
-    _drift.syncWithVisibility(
+    syncAmbientAnimation(
+      _drift,
       isVisible: tickerEnabled,
       animationsEnabled: !reduceMotion,
     );

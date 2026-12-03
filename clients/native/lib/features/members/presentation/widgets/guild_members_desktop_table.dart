@@ -22,11 +22,11 @@ import 'package:fluxer_app/features/members/utils/guild_members_formatting.dart'
 import 'package:fluxer_app/features/members/utils/guild_members_search_request_builder.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
-import 'package:fluxer_app/features/ui/animation/animation_controller_visibility_extension.dart';
 import 'package:fluxer_app/features/ui/input/fluxer_clipboard_scope.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/ambient_animation_lifecycle.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/display_name.dart';
 import 'package:fluxer_app/shared/utils/role_color_utils.dart';
@@ -748,7 +748,9 @@ class _MembersTableProgressSlot extends StatefulWidget {
 }
 
 class _MembersTableProgressSlotState extends State<_MembersTableProgressSlot>
-    with SingleTickerProviderStateMixin {
+    with
+        SingleTickerProviderStateMixin,
+        AmbientAnimationLifecycle<_MembersTableProgressSlot> {
   late final AnimationController _controller;
 
   @override
@@ -768,9 +770,11 @@ class _MembersTableProgressSlotState extends State<_MembersTableProgressSlot>
 
   @override
   Widget build(BuildContext context) {
-    _controller.syncWithVisibility(
+    syncAmbientAnimation(
+      _controller,
       isVisible: widget.visible,
       animationsEnabled: !MediaQuery.disableAnimationsOf(context),
+      restingValue: 0.5,
     );
     return AnimatedContainer(
       duration: context.motion.normal,

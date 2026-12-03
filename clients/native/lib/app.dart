@@ -40,6 +40,7 @@ import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/window_attention_scope.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/widgets/beta_banner.dart';
 import 'package:fluxer_app/shared/widgets/input_modality_listener.dart';
@@ -241,7 +242,11 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
                                 materialTheme.scaffoldBackgroundColor,
                           ),
                       child: LegacyMaterialScope(
-                        child: NativePasteShortcuts(child: scaled),
+                        child: NativePasteShortcuts(
+                          // Party: lets animated content pause while Party is
+                          // not the focused window.
+                          child: WindowAttentionBinding(child: scaled),
+                        ),
                       ),
                     ),
                   ),

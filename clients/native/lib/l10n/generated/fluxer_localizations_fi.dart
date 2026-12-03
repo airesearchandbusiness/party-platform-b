@@ -19366,4 +19366,13 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
   String accountSwitcherNoMatches(String query) {
     return 'No accounts match \"$query\".';
   }
+
+  @override
+  String partyPauseAnimationsWhenUnfocusedLabel(String productName) {
+    return 'Pause animations when $productName is not focused';
+  }
+
+  @override
+  String get partyPauseAnimationsWhenUnfocusedDescription =>
+      'While another window has focus, GIFs, stickers, animated emoji and avatars hold a still frame, leaving more CPU and GPU for your game. They play again as soon as you switch back.';
 }

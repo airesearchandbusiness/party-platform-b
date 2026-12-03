@@ -2,6 +2,7 @@ import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_field_registry.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_nav_l10n.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/attention/pause_animations_setting.dart';
 
 typedef UserSettingsSearchLabel =
     String Function(FluxerLocalizations l10n, {required String productName});
@@ -606,6 +607,20 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     section: UserSettingsSection.accessibility,
     fieldId: 'animation',
     label: _l((l10n) => l10n.accessibilityPlayAnimatedEmojisLabel),
+  ),
+  // Party: an empty label keeps the desktop-only switch out of mobile results.
+  _UserSettingsSearchOption(
+    id: 'accessibility:party-pause-animations-unfocused',
+    section: UserSettingsSection.accessibility,
+    fieldId: 'animation',
+    label: _lp(
+      (l10n, productName) => isPauseAnimationsWhenUnfocusedAvailable
+          ? l10n.partyPauseAnimationsWhenUnfocusedLabel(productName)
+          : '',
+    ),
+    description: _l(
+      (l10n) => l10n.partyPauseAnimationsWhenUnfocusedDescription,
+    ),
   ),
   _UserSettingsSearchOption(
     id: 'av:change-audio-output',

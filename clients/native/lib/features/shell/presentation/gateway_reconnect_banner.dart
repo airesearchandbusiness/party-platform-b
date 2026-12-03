@@ -8,11 +8,11 @@ import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/ui/animation/animation_controller_visibility_extension.dart';
 import 'package:fluxer_app/features/ui/background/starfield_background.dart';
 import 'package:fluxer_app/features/ui/icons/instance_branding_image.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/ambient_animation_lifecycle.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 double _reconnectMarkBounce(double t) {
@@ -75,7 +75,9 @@ class _GatewayReconnectBanner extends ConsumerStatefulWidget {
 
 class _GatewayReconnectBannerState
     extends ConsumerState<_GatewayReconnectBanner>
-    with TickerProviderStateMixin {
+    with
+        TickerProviderStateMixin,
+        AmbientAnimationLifecycle<_GatewayReconnectBanner> {
   static const double _markSize = 28;
   static const Duration _pulseDuration = Duration(milliseconds: 1300);
   static const Duration _celebrateDuration = Duration(milliseconds: 700);
@@ -194,7 +196,11 @@ class _GatewayReconnectBannerState
           animationsEnabled: animationsEnabled,
         );
       }
-      _pulseController.stop();
+      syncAmbientAnimation(
+        _pulseController,
+        isVisible: false,
+        animationsEnabled: animationsEnabled,
+      );
       return;
     }
     _setController(
@@ -202,7 +208,8 @@ class _GatewayReconnectBannerState
       active: true,
       animationsEnabled: animationsEnabled,
     );
-    _pulseController.syncWithVisibility(
+    syncAmbientAnimation(
+      _pulseController,
       isVisible: phase == GatewayReconnectBannerPhase.reconnecting,
       animationsEnabled: animationsEnabled,
     );

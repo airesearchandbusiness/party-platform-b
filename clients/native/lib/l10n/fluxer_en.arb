@@ -23151,5 +23151,18 @@
         "type": "String"
       }
     }
+  },
+  "partyPauseAnimationsWhenUnfocusedLabel": "Pause animations when {productName} is not focused",
+  "@partyPauseAnimationsWhenUnfocusedLabel": {
+    "description": "Toggle label in Accessibility settings, Animation group, on desktop. When on, animated content stops moving while another window (for example a game) has keyboard focus. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyPauseAnimationsWhenUnfocusedDescription": "While another window has focus, GIFs, stickers, animated emoji and avatars hold a still frame, leaving more CPU and GPU for your game. They play again as soon as you switch back.",
+  "@partyPauseAnimationsWhenUnfocusedDescription": {
+    "description": "Helper text under the toggle 'Pause animations when the app is not focused' in Accessibility settings. 'Hold a still frame' means the animation stops on the picture currently shown rather than disappearing."
   }
 }

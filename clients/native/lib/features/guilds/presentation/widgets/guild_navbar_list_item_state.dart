@@ -104,7 +104,11 @@ class _GuildListItemState extends State<_GuildListItem> {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool showHoverState = _isHovered || _isMenuOpen;
     final isActive = widget.isSelected || showHoverState || _isPressed;
-    final activeAnimatedIconUrl = widget.isSelected || showHoverState
+    // Party: while Party is not focused, a selected or hovered guild shows
+    // its still icon instead of the animated one.
+    final activeAnimatedIconUrl =
+        (widget.isSelected || showHoverState) &&
+            WindowAttentionScope.contentAnimationActiveOf(context)
         ? widget.guild?.animatedIconUrl
         : null;
     final iconUrl = activeAnimatedIconUrl ?? widget.iconUrl;
