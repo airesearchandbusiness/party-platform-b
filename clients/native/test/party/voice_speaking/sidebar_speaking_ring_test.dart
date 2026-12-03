@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/collapsed_voice_participants.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/voice_channel_participants.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_permissions_provider.dart';
@@ -12,6 +13,7 @@ import 'package:fluxer_app/features/ui/voice/voice_speaking_ring.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/theme/contrast.dart';
 import 'package:fluxer_app/party/voice_speaking/speaking_avatar_ring.dart';
 import 'package:fluxer_app/party/voice_speaking/voice_speaking_settings.dart';
 import 'package:fluxer_app/party/voice_speaking/voice_speaking_user_ids_provider.dart';
@@ -280,8 +282,8 @@ void main() {
     expect(_ringShown(tester, '2'), isTrue);
     expect(_ringShown(tester, '4'), isFalse);
     // Drawn inside the avatar, where the overlapping stack cannot cut it.
-    final PartySidebarSpeakingRing ring = tester.widget(_ringOf('2'));
-    expect(ring.outside, isFalse);
+    final PartySidebarSpeakingRing widget = tester.widget(_ringOf('2'));
+    expect(widget.outside, isFalse);
     expect(tester.getRect(_ringOf('2')).size, const Size.square(28));
     expect(
       tester.getRect(
@@ -291,6 +293,42 @@ void main() {
         ),
       ),
       tester.getRect(_ringOf('2')),
+    );
+    // Inside the avatar the ring would sit on the picture; a band of the
+    // sidebar colour inside it keeps it on a known surface, so its 3:1
+    // against the sidebar holds there too.
+    final BuildContext context = tester.element(_ringOf('2'));
+    final Color sidebar = context.colors.channelSidebarBackground;
+    Border borderOf(Finder f) =>
+        (tester.widget<DecoratedBox>(f).decoration as BoxDecoration).border!
+            as Border;
+    final Finder backing = find.descendant(
+      of: _ringOf('2'),
+      matching: find.byKey(
+        const ValueKey<String>('party-speaking-ring-backing'),
+      ),
+    );
+    expect(backing, findsOneWidget);
+    expect(borderOf(backing).top.color, sidebar);
+    final Border ring = borderOf(
+      find
+          .descendant(
+            of: find.descendant(
+              of: _ringOf('2'),
+              matching: find.byType(AnimatedOpacity),
+            ),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    expect(ring.top.width, kPartySpeakingRingWidth);
+    expect(
+      contrastRatioOver(
+        ring.top.color,
+        sidebar,
+        base: context.colors.backgroundPrimary,
+      ),
+      greaterThanOrEqualTo(kWcagMinimumNonTextContrast),
     );
     await tester.pumpWidget(const SizedBox.shrink());
   });

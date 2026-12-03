@@ -6,6 +6,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/theme/contrast.dart';
+import 'package:fluxer_app/party/voice_speaking/speaking_ring_paint.dart';
 import 'package:fluxer_app/party/voice_speaking/voice_speaking_settings.dart';
 import 'package:fluxer_app/party/voice_speaking/voice_speaking_user_ids_provider.dart';
 
@@ -43,8 +44,10 @@ Color partySpeakingRingColor(
 /// A speaking ring around [child], an avatar.
 ///
 /// With [outside] the ring is drawn around the avatar, leaving its edge
-/// visible; otherwise inside its bounds (for avatars that overlap). Layout
-/// never changes: the ring is painted over, never beside.
+/// visible; otherwise inside its bounds (for avatars that overlap), with a
+/// band of [surface] just inside it so the ring sits on [surface] on both
+/// sides rather than on the avatar picture. Layout never changes: the ring
+/// is painted over, never beside.
 class PartySpeakingAvatarRing extends StatelessWidget {
   const PartySpeakingAvatarRing({
     required this.speaking,
@@ -62,7 +65,7 @@ class PartySpeakingAvatarRing extends StatelessWidget {
   final Color surface;
   final bool outside;
 
-  /// See [VoiceSpeakingRingOverlay.speaking]; null keeps no thin ring.
+  /// See [PartySpeakingRingPaint]; null keeps no thin ring.
   final Duration? recentHold;
   final Duration minToggleInterval;
   final Widget child;
@@ -92,6 +95,7 @@ class PartySpeakingAvatarRing extends StatelessWidget {
               color: partySpeakingRingColor(context.colors, surface),
               recentHold: recentHold,
               minToggleInterval: minToggleInterval,
+              backing: outside ? null : surface,
             ),
           ),
         ],
@@ -150,8 +154,11 @@ class PartySidebarSpeakingRing extends ConsumerWidget {
 /// The ring around the player's own avatar in the user area: on while the
 /// microphone is sending (see [partySelfTransmittingProvider]).
 ///
-/// It reports the microphone, so it switches the moment the gate does: no
-/// thin ring after the gate closes and no spacing of changes.
+/// While it follows the local microphone gate it switches the moment the
+/// gate does: no thin ring after the gate closes and no spacing of changes.
+/// While it follows the voice engine's speaker detection instead
+/// ([partySelfRingFollowsGateProvider] false), changes are spaced like the
+/// channel list's, since that signal can flip every 100 ms.
 class PartySelfTransmitRing extends ConsumerWidget {
   const PartySelfTransmitRing({required this.child, super.key});
 
@@ -159,11 +166,14 @@ class PartySelfTransmitRing extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final bool followsGate = ref.watch(partySelfRingFollowsGateProvider);
     return PartySpeakingAvatarRing(
       speaking: ref.watch(partySelfTransmittingProvider),
       surface: context.colors.panelControlBg,
       recentHold: null,
-      minToggleInterval: Duration.zero,
+      minToggleInterval: followsGate
+          ? Duration.zero
+          : kPartySpeakingRingMinToggle,
       child: child,
     );
   }

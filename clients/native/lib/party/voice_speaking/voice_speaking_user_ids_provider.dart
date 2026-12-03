@@ -181,6 +181,18 @@ bool selfTransmitRingOn({
   return gateTracksSpeech || engineSaysSpeaking;
 }
 
+/// Whether the own ring follows the local microphone gate (push-to-talk, or
+/// a voice activity threshold set by hand). False under automatic voice
+/// activity, where the gate stays open while unmuted and the ring follows
+/// the voice engine's speaker detection instead.
+final Provider<bool> partySelfRingFollowsGateProvider = Provider<bool>((
+  Ref ref,
+) {
+  final TransmitMode mode = ref.watch(voiceTransmitModeProvider);
+  return mode != TransmitMode.voiceActivity ||
+      ref.watch(voiceSettingsProvider.select(voiceActivityGateApplies));
+}, name: 'partySelfRingFollowsGateProvider');
+
 /// [selfTransmitRingOn] for the current session.
 final Provider<bool> partySelfTransmittingProvider = Provider<bool>((Ref ref) {
   final bool inVoice = ref.watch(
@@ -204,10 +216,7 @@ final Provider<bool> partySelfTransmittingProvider = Provider<bool>((Ref ref) {
   if (!gateOpen) {
     return false;
   }
-  final TransmitMode mode = ref.watch(voiceTransmitModeProvider);
-  final bool gateTracksSpeech =
-      mode != TransmitMode.voiceActivity ||
-      ref.watch(voiceSettingsProvider.select(voiceActivityGateApplies));
+  final bool gateTracksSpeech = ref.watch(partySelfRingFollowsGateProvider);
   bool engineSaysSpeaking = false;
   if (!gateTracksSpeech) {
     final String selfUserId = watchAccountUserId(ref);

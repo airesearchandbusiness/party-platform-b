@@ -32110,10 +32110,10 @@ abstract class FluxerLocalizations {
   /// **'Show who is talking in the channel list'**
   String get partySpeakingRingsSwitchLabel;
 
-  /// Help text under the 'Show who is talking in the channel list' switch. 'Your own picture' is the user's avatar in the panel at the bottom of the channel list; that ring is shown whether the switch is on or off, while the user's microphone is transmitting sound to others.
+  /// Help text under the 'Show who is talking in the channel list' switch. 'Your own avatar' is the user's profile image in the panel at the bottom of the channel list. That ring exists only in the wide desktop window layout (not on phones or in narrow windows); it shows while other people can hear the user, and the switch does not turn it off. 'This' refers to the switch.
   ///
   /// In en, this message translates to:
-  /// **'A ring around each person talking in your voice channel, visible even in a narrow window. Your own picture always shows a ring while your microphone is sending.'**
+  /// **'A ring around each person talking in your voice channel, visible even in a narrow window. In the wide desktop layout, your own avatar also shows a ring while you are heard, whether this is on or off.'**
   String get partySpeakingRingsSwitchDescription;
 }
 

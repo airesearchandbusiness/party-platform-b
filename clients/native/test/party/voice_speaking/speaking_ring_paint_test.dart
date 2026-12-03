@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/ui/voice/voice_speaking_ring.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/voice_speaking/speaking_avatar_ring.dart';
+import 'package:fluxer_app/party/voice_speaking/speaking_ring_paint.dart';
 
 const Color _ring = Color(0xFF23A55A);
 
@@ -142,8 +143,8 @@ void main() {
     flag.value = false;
     await tester.pump();
     expect(_look(tester).opacity, 1);
-    expect(_look(tester).width, kVoiceSpeakingRecentRingWidth);
-    expect(kVoiceSpeakingRecentRingWidth, lessThan(kPartySpeakingRingWidth));
+    expect(_look(tester).width, kPartySpeakingRecentRingWidth);
+    expect(kPartySpeakingRecentRingWidth, lessThan(kPartySpeakingRingWidth));
 
     await tester.pump(const Duration(milliseconds: 900));
     expect(_look(tester).opacity, 1);
@@ -166,7 +167,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     flag.value = false;
     await tester.pump(const Duration(milliseconds: 100));
-    expect(_look(tester).width, kVoiceSpeakingRecentRingWidth);
+    expect(_look(tester).width, kPartySpeakingRecentRingWidth);
 
     await tester.pump(const Duration(seconds: 2));
     expect(_look(tester).opacity, 0);

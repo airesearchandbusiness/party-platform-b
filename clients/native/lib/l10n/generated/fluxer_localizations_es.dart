@@ -19825,7 +19825,7 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
 
   @override
   String get partySpeakingRingsSwitchDescription =>
-      'A ring around each person talking in your voice channel, visible even in a narrow window. Your own picture always shows a ring while your microphone is sending.';
+      'A ring around each person talking in your voice channel, visible even in a narrow window. In the wide desktop layout, your own avatar also shows a ring while you are heard, whether this is on or off.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
