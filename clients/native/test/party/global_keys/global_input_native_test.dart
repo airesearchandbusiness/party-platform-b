@@ -19,8 +19,12 @@ String? _findCompiler() {
 /// Builds the Windows runner's global input code against the stub headers in
 /// native/stubs and runs the checks in native/global_input_harness.cpp: lost
 /// modifier key-ups, and which keys a device removal releases.
+///
+/// The stub headers stand in for the Windows SDK, so this runs only on
+/// non-Windows hosts: on Windows they would shadow the real headers the
+/// toolchain itself includes. The Windows build compiles the real code.
 void main() {
-  final String? compiler = _findCompiler();
+  final String? compiler = Platform.isWindows ? null : _findCompiler();
 
   test(
     'the Windows global input runner code passes its native checks',
@@ -48,6 +52,11 @@ void main() {
       expect(run.exitCode, 0, reason: '${run.stdout}${run.stderr}');
     },
     timeout: const Timeout(Duration(minutes: 2)),
-    skip: compiler == null ? 'no C++ compiler on this host' : false,
+    skip: Platform.isWindows
+        ? 'checks the Windows code on non-Windows hosts, against stub '
+              'Windows headers; the Windows build compiles the real code'
+        : compiler == null
+        ? 'no C++ compiler on this host'
+        : false,
   );
 }

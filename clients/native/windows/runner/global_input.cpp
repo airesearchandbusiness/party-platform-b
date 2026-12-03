@@ -462,6 +462,12 @@ void GlobalInput::PruneReleasedModifiers(int scan_code) {
   // so the foreground is not elevated and on our desktop, where the live
   // state is reliable: drop every tracked modifier it reads as up. The key
   // of this event is left to the insert or erase that follows.
+  //
+  // Trade-off: this compares a queued event with the live state. If the
+  // message loop lags so far that the user has already let go of Ctrl when
+  // the D key-down is handled, Ctrl is dropped and the chord is missed. A
+  // missed chord under heavy lag is preferred over a stuck modifier that
+  // turns ordinary typing into chords.
   for (auto it = modifiers_down_.begin(); it != modifiers_down_.end();) {
     if (*it != scan_code && !IsVirtualKeyDown(ModifierVirtualKey(*it))) {
       it = modifiers_down_.erase(it);
