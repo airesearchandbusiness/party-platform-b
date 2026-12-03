@@ -52,7 +52,7 @@ def login():
     fields[0].set_text(USERNAME)
     fields[1].set_text(PASSWORD)
     d.press('back')
-    assert click_label('Sign in'), 'Sign-in button not found'
+    assert click_label('Log in'), 'Log-in button not found'
     print('Submitted QA credentials through Android app UI.', flush=True)
 
 def wait_for_chat(seconds=100):
