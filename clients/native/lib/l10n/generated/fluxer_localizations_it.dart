@@ -19736,6 +19736,71 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.';
 
   @override
+  String get partyReadHoldSectionTitle => 'Unread messages';
+
+  @override
+  String get partyReadHoldSwitchLabel =>
+      'Keep messages unread while another window has focus';
+
+  @override
+  String partyReadHoldSwitchDescription(String productName) {
+    return 'Messages that arrive while a game or another window has focus stay unread until you click back into $productName, even if you can see them on another monitor. Messages that arrive while $productName is minimised or in the tray always stay unread.';
+  }
+
+  @override
+  String partyMentionChipLabel(int count) {
+    return '@ $count';
+  }
+
+  @override
+  String partyMentionChipSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions, jump to the first',
+      one: '1 mention, jump to it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMentionChipCountOnlySemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread mentions',
+      one: '1 unread mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMentionBadgeSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Jump to bottom, $count unread mentions',
+      one: 'Jump to bottom, 1 unread mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyKeybindActionJumpToPresent => 'Jump to present';
+
+  @override
+  String get partyKeybindActionPreviousMention => 'Previous mention in channel';
+
+  @override
+  String get partyKeybindActionNextMention => 'Next mention in channel';
+
+  @override
+  String get partyMentionNoOlderLoaded => 'No older mentions loaded';
+
+  @override
+  String get partyMentionNoNewerLoaded => 'No newer mentions loaded';
+
+  @override
   String get partySelfCueVolumeTitle => 'Your own sounds';
 
   @override

@@ -36,6 +36,7 @@ import 'package:fluxer_app/features/shell/utils/mobile_scaffold_resize_policy.da
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/mention_catchup/mention_badge.dart';
 
 const double _kChannelChatNekoBottom = 0;
 const double _kChannelChatNekoBottomAboveSlowmode =
@@ -431,6 +432,10 @@ class _ChannelChatScrollOverlay extends ConsumerWidget {
         loadMessages && !isMobile && showJumpToBottom && hasMoreNewerMessages;
     final bool showButton =
         loadMessages && showJumpToBottom && (isMobile || !hasMoreNewerMessages);
+    // Party: the @ badge on the button (lib/party/mention_catchup).
+    final int unreadMentionCount = showButton
+        ? watchJumpToBottomMentionCount(ref, channelId)
+        : 0;
     return Positioned.fill(
       child: Stack(
         children: <Widget>[
@@ -445,6 +450,7 @@ class _ChannelChatScrollOverlay extends ConsumerWidget {
                   ChatJumpToBottomButton(
                     isLoading: isSyncingMessages,
                     onTap: jumpToPresent,
+                    unreadMentionCount: unreadMentionCount,
                   ),
                 if (onClose != null) ChatCloseButton(onTap: onClose!),
               ],

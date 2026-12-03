@@ -61,6 +61,10 @@ enum KeybindAction {
   chatScrollUp,
   chatScrollDown,
   chatJumpOldestUnread,
+  // Party: lib/party/mention_catchup.
+  chatJumpToPresent,
+  chatPreviousMention,
+  chatNextMention,
   chatFocusTextarea,
   chatUpload,
   chatCopyChannelLink,

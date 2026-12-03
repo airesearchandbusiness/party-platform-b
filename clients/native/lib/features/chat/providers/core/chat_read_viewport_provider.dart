@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_list_unread_review.dart';
+import 'package:fluxer_app/party/read_hold/read_hold.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'chat_read_viewport_provider.g.dart';
@@ -63,9 +64,14 @@ class ChatReadViewport extends _$ChatReadViewport {
   bool _followsLiveTail = false;
   int _pendingViewportUpdates = 0;
 
+  // Party: a minimised, tray-hidden or (opt-in) unfocused desktop window is
+  // not reading, so it does not auto-ack (lib/party/read_hold).
   @override
-  ChatReadViewportState build() =>
-      _snapshot(foreground: ref.watch(appUiForegroundProvider));
+  ChatReadViewportState build() => _snapshot(
+    foreground:
+        ref.watch(appUiForegroundProvider) &&
+        ref.watch(partyReadAttentionProvider),
+  );
 
   void setActiveChannel(String channelId) {
     unawaited(
@@ -173,7 +179,11 @@ class ChatReadViewport extends _$ChatReadViewport {
     if (!ref.mounted) {
       return;
     }
-    final next = _snapshot(foreground: ref.read(appUiForegroundProvider));
+    final next = _snapshot(
+      foreground:
+          ref.read(appUiForegroundProvider) &&
+          ref.read(partyReadAttentionProvider),
+    );
     if (next != state) {
       state = next;
     }

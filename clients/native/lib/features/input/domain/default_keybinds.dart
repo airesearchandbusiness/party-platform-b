@@ -398,6 +398,26 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       editableFocusBehavior: EditableFocusBehavior.allow,
       section: KeybindSection.chat,
     ),
+    // Party: lib/party/mention_catchup. Shift+PageDown only with an empty
+    // composer, so it never steals selection-extend from a draft.
+    const DefaultKeybind(
+      action: KeybindAction.chatJumpToPresent,
+      combo: KeybindCombo(key: 'PageDown', shift: true),
+      editableFocusBehavior: EditableFocusBehavior.allowWhenEmpty,
+      section: KeybindSection.chat,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.chatPreviousMention,
+      combo: KeybindCombo(key: 'PageUp', alt: true),
+      editableFocusBehavior: EditableFocusBehavior.allow,
+      section: KeybindSection.chat,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.chatNextMention,
+      combo: KeybindCombo(key: 'PageDown', alt: true),
+      editableFocusBehavior: EditableFocusBehavior.allow,
+      section: KeybindSection.chat,
+    ),
     const DefaultKeybind(
       action: KeybindAction.chatFocusTextarea,
       combo: KeybindCombo(key: 'Tab'),

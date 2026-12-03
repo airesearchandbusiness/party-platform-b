@@ -32098,6 +32098,78 @@ abstract class FluxerLocalizations {
   /// **'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.'**
   String get partyWindowPinSwitchDescription;
 
+  /// Heading of the section of the Gaming settings page (desktop only) about when messages in the open channel are marked as read.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread messages'**
+  String get partyReadHoldSectionTitle;
+
+  /// Switch in the Unread messages section of the Gaming settings page (desktop only). When on, new messages in the open channel are not marked as read while another window, such as a game, has keyboard focus.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep messages unread while another window has focus'**
+  String get partyReadHoldSwitchLabel;
+
+  /// Help text under the 'Keep messages unread while another window has focus' switch. 'Click back into' means giving the app's window keyboard focus again. 'The tray' is the notification area of the desktop taskbar where the app keeps running when its window is closed. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages that arrive while a game or another window has focus stay unread until you click back into {productName}, even if you can see them on another monitor. Messages that arrive while {productName} is minimised or in the tray always stay unread.'**
+  String partyReadHoldSwitchDescription(String productName);
+
+  /// Short chip on the new-messages bar at the top of a chat, showing how many of the unread messages mention the user. The @ sign is the mention symbol; keep it before the number, separated by a space.
+  ///
+  /// In en, this message translates to:
+  /// **'@ {count}'**
+  String partyMentionChipLabel(int count);
+
+  /// Screen reader label of the mention chip on the new-messages bar. Activating it scrolls the chat to the oldest unread message that mentions the user.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mention, jump to it} other{{count} mentions, jump to the first}}'**
+  String partyMentionChipSemantics(int count);
+
+  /// Screen reader label of the mention chip on the new-messages bar when the mentioned messages are not loaded yet, so the chip only reports the number and cannot jump.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread mention} other{{count} unread mentions}}'**
+  String partyMentionChipCountOnlySemantics(int count);
+
+  /// Screen reader label of the jump-to-bottom button in a chat while the channel has unread messages that mention the user. The button itself scrolls to the newest message. Do not say where the mentions are: they may be above or below the part of the chat on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Jump to bottom, 1 unread mention} other{Jump to bottom, {count} unread mentions}}'**
+  String partyMentionBadgeSemantics(int count);
+
+  /// Name of a keyboard shortcut action in the keybinds settings: scroll the open chat to its newest message.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to present'**
+  String get partyKeybindActionJumpToPresent;
+
+  /// Name of a keyboard shortcut action in the keybinds settings: scroll the open chat to the next older message that mentions the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous mention in channel'**
+  String get partyKeybindActionPreviousMention;
+
+  /// Name of a keyboard shortcut action in the keybinds settings: scroll the open chat to the next newer message that mentions the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Next mention in channel'**
+  String get partyKeybindActionNextMention;
+
+  /// Short notice shown briefly when the user presses the previous-mention keyboard shortcut and no older message that mentions them is loaded in the open chat. Tells them the key worked but there is nothing further up to jump to.
+  ///
+  /// In en, this message translates to:
+  /// **'No older mentions loaded'**
+  String get partyMentionNoOlderLoaded;
+
+  /// Short notice shown briefly when the user presses the next-mention keyboard shortcut and no newer message that mentions them is loaded in the open chat. Tells them the key worked but there is nothing further down to jump to.
+  ///
+  /// In en, this message translates to:
+  /// **'No newer mentions loaded'**
+  String get partyMentionNoNewerLoaded;
+
   /// Heading of a section on the Gaming settings page about the short sounds that confirm the user's own actions in a voice call (muting, deafening, push-to-talk).
   ///
   /// In en, this message translates to:
