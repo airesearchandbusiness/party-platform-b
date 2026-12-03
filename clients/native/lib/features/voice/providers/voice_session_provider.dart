@@ -4185,6 +4185,7 @@ class VoiceSession extends _$VoiceSession {
       microphoneEnabled: true,
       channelBitrate: next,
     );
+    _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
   }
 
   void handleChannelDeleted(String channelId) {
@@ -4355,6 +4356,7 @@ class VoiceSession extends _$VoiceSession {
           microphoneEnabled: micEnabled,
           channelBitrate: await _currentChannelBitrate(),
         );
+        _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
       } else if (inputVolumeChanged) {
         final LocalParticipant? participant = room.localParticipant;
         if (participant != null) {

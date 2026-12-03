@@ -23,6 +23,7 @@ import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
 import 'package:fluxer_app/features/voice/utils/media/voice_media_device_label.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
 import 'package:livekit_client/livekit_client.dart' show AudioManager;
@@ -247,7 +248,9 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
                   ),
                 ],
               ),
-              if (!isTouchPrimaryInput(ref))
+              if (pushToTalkSettingsVisible(
+                touchInput: isTouchPrimaryInput(ref),
+              ))
                 FluxerSettingsSubsection(
                   title: l10n.audioAndVideoInputModeTitle,
                   children: const <Widget>[VoicePushToTalkSettings()],

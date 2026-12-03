@@ -23237,6 +23237,18 @@
   "@partySoundVoiceConnection": {
     "description": "Sound toggle label in Notification sound settings. One toggle covers two sounds: one when your voice call connection drops unexpectedly, and one when it is restored. 'Back' means 'restored'."
   },
+  "partyPttNoKeyToast": "Push-to-talk has no key",
+  "@partyPttNoKeyToast": {
+    "description": "Short notice shown after a keyboard shortcut switches voice input to push-to-talk while no push-to-talk key is bound. The microphone stays closed until the player binds a key."
+  },
+  "partyPttBindKeyAction": "Bind a key",
+  "@partyPttBindKeyAction": {
+    "description": "Button on the 'Push-to-talk has no key' notice. Opens the voice settings where the player can choose a push-to-talk key."
+  },
+  "partyPttNoKeyWarning": "Push-to-talk has no key. Your mic stays closed until you bind one.",
+  "@partyPttNoKeyWarning": {
+    "description": "Warning shown in voice input settings when push-to-talk is on but no key is bound. 'Mic' is short for microphone; 'closed' means it transmits nothing."
+  },
   "partyGameModeTitle": "Game mode",
   "@partyGameModeTitle": {
     "description": "Name of Party's quiet mode for playing games, used as the settings section title and the main switch label. While it is on, only calls, direct messages, mentions of the user and chat in the user's voice channel alert them. Keep it short; it is also the name players say aloud."

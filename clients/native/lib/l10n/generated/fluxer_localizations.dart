@@ -31774,6 +31774,24 @@ abstract class FluxerLocalizations {
   /// **'Voice connection lost and back'**
   String get partySoundVoiceConnection;
 
+  /// Short notice shown after a keyboard shortcut switches voice input to push-to-talk while no push-to-talk key is bound. The microphone stays closed until the player binds a key.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-to-talk has no key'**
+  String get partyPttNoKeyToast;
+
+  /// Button on the 'Push-to-talk has no key' notice. Opens the voice settings where the player can choose a push-to-talk key.
+  ///
+  /// In en, this message translates to:
+  /// **'Bind a key'**
+  String get partyPttBindKeyAction;
+
+  /// Warning shown in voice input settings when push-to-talk is on but no key is bound. 'Mic' is short for microphone; 'closed' means it transmits nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-to-talk has no key. Your mic stays closed until you bind one.'**
+  String get partyPttNoKeyWarning;
+
   /// Name of Party's quiet mode for playing games, used as the settings section title and the main switch label. While it is on, only calls, direct messages, mentions of the user and chat in the user's voice channel alert them. Keep it short; it is also the name players say aloud.
   ///
   /// In en, this message translates to:

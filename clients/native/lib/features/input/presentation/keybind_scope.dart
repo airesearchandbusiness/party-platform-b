@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,7 +35,14 @@ import 'package:fluxer_app/features/ui/input/text_editing_shortcuts.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_layer_stack.dart';
 import 'package:fluxer_app/features/ui/roving_focus/fluxer_roving_focus_list.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/keybinds/held_action_tracker.dart';
+import 'package:fluxer_app/party/keybinds/keybind_action_gate.dart';
+import 'package:fluxer_app/party/voice_transmit/ptt_cue_controller.dart';
+import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 class KeybindScope extends ConsumerStatefulWidget {
@@ -49,7 +57,10 @@ class KeybindScope extends ConsumerStatefulWidget {
 class _KeybindScopeState extends ConsumerState<KeybindScope>
     with WidgetsBindingObserver {
   final KeybindDispatcher _dispatcher = KeybindDispatcher();
-  final Set<KeybindAction> _heldActions = <KeybindAction>{};
+  // Party: holds remember the key that started them (see HeldActionTracker);
+  // the watchdog runs only while a keyboard hold is active.
+  final HeldActionTracker _held = HeldActionTracker();
+  Timer? _holdWatchdog;
   final Set<KeybindAction> _globallyHeldActions = <KeybindAction>{};
   final GlobalShortcutPressDeduper _pressDeduper = GlobalShortcutPressDeduper();
   final MouseButtonTracker _mouseButtons = MouseButtonTracker();
@@ -84,6 +95,17 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       fireImmediately: true,
     );
     _globalShortcuts.attach(_handleGlobalShortcut);
+    // Party: leaving voice drops every hold, so none survives into the next
+    // call.
+    ref.listenManual<bool>(
+      voiceSessionProvider.select((VoiceSessionState s) => s.isInVoice),
+      (bool? previous, bool inVoice) {
+        if ((previous ?? false) && !inVoice) {
+          _releaseHeldActions();
+          ref.read(voiceTransmitHoldProvider.notifier).reset();
+        }
+      },
+    );
   }
 
   void _handleLayoutHintsChanged() {
@@ -111,8 +133,18 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     final bool hold = kHoldKeybindActions.contains(action);
     switch (transition.phase) {
       case GlobalShortcutPhase.press:
+        // Party: the same rules as in-window presses; a release is always
+        // processed below.
+        if (!keybindActionAllowed(action, _buildContext())) {
+          return;
+        }
         if (hold) {
           _globallyHeldActions.add(action);
+          // Party: a hook press whose key also typed into a focused text
+          // field (an unmodified letter) plays no cue, as in-window.
+          _markPttCueTyping(<KeybindAction>[
+            action,
+          ], typing: _globalPressTypesIntoTextField());
         } else if (_pressDeduper.isDuplicate(
           action,
           GlobalShortcutPressSource.hook,
@@ -125,6 +157,25 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
           registry.invokeRelease(action);
         }
     }
+  }
+
+  // Party: whether a global-hook press also reached a focused text field in
+  // this window: the app is in front, a text field has focus and no Ctrl,
+  // Alt or Meta is held (the same rule as decideHoldKey in-window).
+  bool _globalPressTypesIntoTextField() {
+    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return false;
+    }
+    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
+    return decideHoldKey(
+          hasCtrlAltMeta:
+              keyboard.isControlPressed ||
+              keyboard.isAltPressed ||
+              keyboard.isMetaPressed,
+          textFieldFocused: _buildContext().editableHasFocus,
+          isVoiceAction: true,
+        ) ==
+        HoldKeyDecision.startAndPassThrough;
   }
 
   void _applyKeybindPreferences(KeybindPreferencesState preferences) {
@@ -145,6 +196,8 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     KeyboardLayoutHints.current.removeListener(_handleLayoutHintsChanged);
     _globalShortcuts.detach(_handleGlobalShortcut);
     _releaseHeldActions();
+    _holdWatchdog?.cancel();
+    _holdWatchdog = null;
     super.dispose();
   }
 
@@ -167,35 +220,72 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   }
 
   void _releaseHeldActions() {
-    for (final KeybindAction action in _heldActions) {
-      _handlerRegistry.invokeRelease(action);
-    }
-    _heldActions.clear();
+    _invokeReleases(_held.releaseAll());
   }
 
-  bool _handleHoldRelease(KeyEvent event) {
-    if (_heldActions.isEmpty) {
+  // Party: releases by the key that started the hold (so a rebind mid-hold
+  // still releases) and by the current bindings. Consumes the key-up unless
+  // every released hold let its key-down type into a text field.
+  bool _handleHoldRelease(KeyUpEvent event) {
+    if (_held.isEmpty) {
       return false;
     }
-    return _releaseHeld(_dispatcher.matchHoldActions(event));
+    final List<HeldAction> released = <HeldAction>[
+      ..._held.releaseKey(event.physicalKey),
+      ..._held.release(_dispatcher.matchHoldActions(event)),
+    ];
+    _invokeReleases(released);
+    return released.any((HeldAction hold) => !hold.startedWithTextFieldFocused);
   }
 
   bool _releaseHeld(List<KeybindAction> matched) {
-    final List<KeybindAction> released = matched
-        .where(_heldActions.contains)
-        .toList();
-    if (released.isEmpty) {
-      return false;
-    }
-    final KeybindHandlerRegistry registry = ref.read(
-      keybindHandlerRegistryProvider,
-    );
-    for (final KeybindAction action in released) {
-      _heldActions.remove(action);
-      registry.invokeRelease(action);
-    }
-    return true;
+    final List<HeldAction> released = _held.release(matched);
+    _invokeReleases(released);
+    return released.isNotEmpty;
   }
+
+  void _invokeReleases(List<HeldAction> released) {
+    for (final HeldAction hold in released) {
+      _handlerRegistry.invokeRelease(hold.action);
+    }
+    _syncHoldWatchdog();
+  }
+
+  // Party: releases keyboard holds whose key is no longer down (a key-up
+  // that never reached this scope).
+  void _releaseMissingHolds() {
+    if (!_held.hasKeyboardHold) {
+      _syncHoldWatchdog();
+      return;
+    }
+    _invokeReleases(
+      _held.releaseMissing(HardwareKeyboard.instance.physicalKeysPressed),
+    );
+  }
+
+  void _syncHoldWatchdog() {
+    if (!_held.hasKeyboardHold) {
+      _holdWatchdog?.cancel();
+      _holdWatchdog = null;
+      return;
+    }
+    _holdWatchdog ??= Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => _releaseMissingHolds(),
+    );
+  }
+
+  void _markPttCueTyping(List<KeybindAction> actions, {required bool typing}) {
+    if (actions.contains(KeybindAction.voicePushToTalk) ||
+        actions.contains(KeybindAction.voicePushToTalkPriority)) {
+      ref.read(pttHoldStartedTypingProvider.notifier).mark(typing: typing);
+    }
+  }
+
+  bool _isTouchPrimaryDevice() => isTouchPrimaryDevice(
+    platform: defaultTargetPlatform,
+    touchInput: ref.read(inputModalityProvider),
+  );
 
   @override
   void didChangeDependencies() {
@@ -208,20 +298,28 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
 
   bool _handleKeyEvent(KeyEvent event) {
     ref.read(keyboardLayoutHintsProvider.notifier).observe(event);
+    // Party: key-ups of held actions first, before the recorder and touch
+    // early returns, so a hold can never stick; then the watchdog.
+    final bool holdReleased = event is KeyUpEvent && _handleHoldRelease(event);
+    _releaseMissingHolds();
+    if (holdReleased) {
+      return true;
+    }
     if (KeybindRecorder.isRecording) {
       return false;
     }
     if (FluxerLayerStack.instance.handleEscape(event)) {
       return true;
     }
-    if (isTouchPrimaryInput(ref)) {
+    if (_isTouchPrimaryDevice()) {
       return false;
     }
     if (event is KeyUpEvent) {
-      return _handleHoldRelease(event);
+      return false;
     }
-    if (event is KeyRepeatEvent && _heldActions.isNotEmpty) {
-      return _dispatcher.matchHoldActions(event).any(_heldActions.contains);
+    if (event is KeyRepeatEvent && _held.isNotEmpty) {
+      return _held.isKeyHeld(event.physicalKey) ||
+          _dispatcher.matchHoldActions(event).any(_held.isHeld);
     }
     if (event is! KeyDownEvent) {
       return false;
@@ -279,12 +377,32 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
           .typeIntoComposer(event.character!);
     }
 
+    // Party: decided synchronously, because the key is consumed (or not)
+    // before the handlers run. An unmodified voice key in a text field
+    // starts its action and still types.
+    final List<KeybindAction> actions = <KeybindAction>[
+      for (final DefaultKeybind entry in entries) entry.action,
+    ];
+    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
+    final bool passThrough =
+        decideHoldKey(
+          hasCtrlAltMeta:
+              keyboard.isControlPressed ||
+              keyboard.isAltPressed ||
+              keyboard.isMetaPressed,
+          textFieldFocused: contextState.editableHasFocus,
+          isVoiceAction: kPassThroughVoiceActions.contains(actions.first),
+        ) ==
+        HoldKeyDecision.startAndPassThrough;
+    _markPttCueTyping(actions, typing: passThrough);
     unawaited(
-      _dispatchFirst(<KeybindAction>[
-        for (final DefaultKeybind entry in entries) entry.action,
-      ]),
+      _dispatchFirst(
+        actions,
+        key: event.physicalKey,
+        textFieldFocused: passThrough,
+      ),
     );
-    return true;
+    return !passThrough;
   }
 
   void _handlePointerEvent(PointerEvent event) {
@@ -293,7 +411,7 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       return;
     }
     for (final int button in change.released) {
-      if (_heldActions.isNotEmpty) {
+      if (_held.isNotEmpty) {
         _releaseHeld(_dispatcher.matchMouseHoldActions(button));
       }
     }
@@ -319,11 +437,11 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
         )) {
       return;
     }
-    unawaited(
-      _dispatchFirst(<KeybindAction>[
-        for (final DefaultKeybind entry in entries) entry.action,
-      ]),
-    );
+    final List<KeybindAction> actions = <KeybindAction>[
+      for (final DefaultKeybind entry in entries) entry.action,
+    ];
+    _markPttCueTyping(actions, typing: false);
+    unawaited(_dispatchFirst(actions, mouseButton: button));
   }
 
   bool _handleTabKey() {
@@ -460,6 +578,8 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       composerHasFocus: ref
           .read(composerFocusCoordinatorProvider)
           .composerHasFocus(),
+      pushToTalkActive: ref.read(voicePushToTalkActiveProvider),
+      inVoice: ref.read(voiceSessionProvider).isInVoice,
     );
   }
 
@@ -473,14 +593,38 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     return Navigator.of(rootContext).canPop();
   }
 
-  Future<void> _dispatchFirst(List<KeybindAction> actions) async {
+  Future<void> _dispatchFirst(
+    List<KeybindAction> actions, {
+    PhysicalKeyboardKey? key,
+    int? mouseButton,
+    bool textFieldFocused = false,
+  }) async {
     final KeybindHandlerRegistry registry = ref.read(
       keybindHandlerRegistryProvider,
     );
+    // Party: captured before the await, so a hold that lands after this
+    // scope is disposed can still be dropped (fail closed).
+    final VoiceTransmitHold transmitHold = ref.read(
+      voiceTransmitHoldProvider.notifier,
+    );
     for (final KeybindAction action in actions) {
       final bool handled = await registry.invoke(action);
+      if (!mounted) {
+        if (handled && kHoldKeybindActions.contains(action)) {
+          transmitHold.reset();
+        }
+        return;
+      }
       if (handled && kHoldKeybindActions.contains(action)) {
-        _heldActions.add(action);
+        _held.press(
+          action,
+          key: key,
+          mouseButton: mouseButton,
+          textFieldFocused: textFieldFocused,
+        );
+        // Party: the key may already be up; the watchdog releases it now.
+        _releaseMissingHolds();
+        _syncHoldWatchdog();
       }
       if (handled) {
         if (action == KeybindAction.messageFocusTextarea) {

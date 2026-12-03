@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
+import 'package:fluxer_app/core/deep_links/user_settings_deep_link.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
@@ -34,7 +35,6 @@ import 'package:fluxer_app/features/input/providers/chat_keybind_effects_provide
 import 'package:fluxer_app/features/input/providers/composer_focus_coordinator_provider.dart';
 import 'package:fluxer_app/features/input/providers/focused_message_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dart';
-import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
 import 'package:fluxer_app/features/input/services/keybind_app_handlers.dart';
 import 'package:fluxer_app/features/input/services/keybind_message_actions.dart';
@@ -45,8 +45,10 @@ import 'package:fluxer_app/features/notifications/providers/notifications_provid
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_unread_channel.dart';
 import 'package:fluxer_app/features/quick_switcher/presentation/sheets/quick_switcher_bottom_sheet.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_providers.dart';
+import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/open_user_settings_deep_link.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_priority_speaker_provider.dart';
@@ -60,6 +62,7 @@ import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/triage/game_mode_controller.dart';
+import 'package:fluxer_app/party/voice_transmit/ptt_no_key_notice.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 
 void registerKeybindHandlers({
@@ -461,7 +464,22 @@ void registerKeybindHandlers({
       return true;
     })
     ..register(KeybindAction.voiceToggleVad, () async {
-      await ref.read(keybindPreferencesProvider.notifier).toggleTransmitMode();
+      await toggleTransmitModeWithNoKeyNotice(
+        read: ref.read,
+        onBindKey: () {
+          if (context.mounted) {
+            unawaited(
+              openUserSettingsDeepLink(
+                context,
+                ref,
+                const UserSettingsDeepLinkTarget(
+                  section: UserSettingsSection.audioAndVideo,
+                ),
+              ),
+            );
+          }
+        },
+      );
       return true;
     })
     ..register(KeybindAction.voicePushToTalkPriority, () async {

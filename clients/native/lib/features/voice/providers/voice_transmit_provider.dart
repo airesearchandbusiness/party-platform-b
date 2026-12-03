@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
+import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -51,7 +52,19 @@ class VoiceTransmitHold extends _$VoiceTransmitHold {
 
   @override
   VoiceTransmitHoldState build() {
-    ref.onDispose(() => _releaseTimer?.cancel());
+    ref
+      ..onDispose(() => _releaseTimer?.cancel())
+      // Party: a mode change drops every hold, so a key held across the
+      // switch cannot leave the microphone open in the new mode. Voice
+      // activity is left alone; its own controller owns that flag.
+      ..listen<TransmitMode>(voiceTransmitModeProvider, (
+        TransmitMode? previous,
+        TransmitMode next,
+      ) {
+        if (previous != null && previous != next) {
+          _releaseHolds();
+        }
+      });
     return const VoiceTransmitHoldState();
   }
 
@@ -88,31 +101,54 @@ class VoiceTransmitHold extends _$VoiceTransmitHold {
     _releaseTimer = null;
     state = const VoiceTransmitHoldState();
   }
+
+  void _releaseHolds() {
+    _releaseTimer?.cancel();
+    _releaseTimer = null;
+    state = state.copyWith(pushToTalkHeld: false, pushToMuteHeld: false);
+  }
 }
 
+/// Party: the effective transmit mode (see [resolveTransmitMode]), read by
+/// the gate below, the push-to-talk cue and the settings warning. Touch only
+/// falls back to voice activity on a phone, and push-to-talk without a key
+/// fails closed.
+final Provider<TransmitMode> voiceTransmitModeProvider = Provider<TransmitMode>(
+  (Ref ref) {
+    final (bool isPushToTalk, bool hasPttKey, bool hasPriorityKey) = ref.watch(
+      keybindPreferencesProvider.select(
+        (KeybindPreferencesState state) => (
+          state.isPushToTalk,
+          state.primaryFor(KeybindAction.voicePushToTalk)?.isActive ?? false,
+          state.primaryFor(KeybindAction.voicePushToTalkPriority)?.isActive ??
+              false,
+        ),
+      ),
+    );
+    return resolveTransmitMode(
+      isPushToTalk: isPushToTalk,
+      hasPttKey: hasPttKey,
+      hasPriorityKey: hasPriorityKey,
+      touchPrimaryDevice: isTouchPrimaryDevice(
+        platform: defaultTargetPlatform,
+        touchInput: ref.watch(inputModalityProvider),
+      ),
+    );
+  },
+  name: 'voiceTransmitModeProvider',
+);
+
 @Riverpod(keepAlive: true)
-bool voicePushToTalkActive(Ref ref) {
-  if (ref.watch(inputModalityProvider)) {
-    return false;
-  }
-  return ref.watch(
-    keybindPreferencesProvider.select(
-      (KeybindPreferencesState state) =>
-          state.isPushToTalk &&
-          (state.primaryFor(KeybindAction.voicePushToTalk)?.isActive ?? false),
-    ),
-  );
-}
+bool voicePushToTalkActive(Ref ref) =>
+    isPushToTalkTransmitMode(ref.watch(voiceTransmitModeProvider));
 
 @Riverpod(keepAlive: true)
 bool voiceMicrophoneGateOpen(Ref ref) {
-  final bool pushToTalk = ref.watch(voicePushToTalkActiveProvider);
   final VoiceTransmitHoldState hold = ref.watch(voiceTransmitHoldProvider);
-  if (hold.pushToMuteHeld) {
-    return false;
-  }
-  if (pushToTalk) {
-    return hold.pushToTalkHeld;
-  }
-  return hold.voiceActivityOpen;
+  return micGateOpen(
+    mode: ref.watch(voiceTransmitModeProvider),
+    pttHeld: hold.pushToTalkHeld,
+    pushToMuteHeld: hold.pushToMuteHeld,
+    voiceActivityOpen: hold.voiceActivityOpen,
+  );
 }
