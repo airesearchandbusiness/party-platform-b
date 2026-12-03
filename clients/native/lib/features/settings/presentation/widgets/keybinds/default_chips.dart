@@ -1,19 +1,25 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/ui/keybind_hint/fluxer_keybind_hint.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
 
 class DefaultShortcutChipList extends StatelessWidget {
   const DefaultShortcutChipList({
     required this.chips,
     this.overridden = false,
     this.disabled = false,
+    this.action,
     super.key,
   });
 
   final List<String> chips;
   final bool overridden;
   final bool disabled;
+
+  /// When set, a "works in games" status follows the chips (Party).
+  final KeybindAction? action;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +32,7 @@ class DefaultShortcutChipList extends StatelessWidget {
         : disabled
         ? l10n.keybindsChipDisabled
         : null;
-    return Row(
+    final Widget row = Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (chips.isEmpty)
@@ -50,5 +56,9 @@ class DefaultShortcutChipList extends StatelessWidget {
         ],
       ],
     );
+    final KeybindAction? statusAction = action;
+    return statusAction == null
+        ? row
+        : DefaultKeybindGlobalStatus(action: statusAction, child: row);
   }
 }

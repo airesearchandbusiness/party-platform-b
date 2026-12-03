@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "global_input.h"
 #include "taskbar_badge.h"
 #include "win32_window.h"
 
@@ -25,6 +26,7 @@ class FlutterWindow : public Win32Window {
 
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
   std::unique_ptr<TaskbarBadge> taskbar_badge_;
+  std::unique_ptr<GlobalInput> global_input_;
 };
 
 #endif

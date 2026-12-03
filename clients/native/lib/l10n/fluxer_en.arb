@@ -23221,6 +23221,100 @@
       }
     }
   },
+  "partyGlobalKeysPromptBoth": "Use {muteKey} and {deafenKey} to mute and deafen while a game is focused?",
+  "@partyGlobalKeysPromptBoth": {
+    "description": "One-time in-app notice on Windows, shown the first time the user joins a voice channel. Asks whether the keyboard shortcuts for mute and deafen should also work while another window, such as a game, has focus. Placeholders are key combinations as shown on the keyboard, for example 'Ctrl+Shift+M'. Keep it a short question.",
+    "placeholders": {
+      "muteKey": {
+        "type": "String"
+      },
+      "deafenKey": {
+        "type": "String"
+      }
+    }
+  },
+  "partyGlobalKeysPromptMute": "Use {key} to mute while a game is focused?",
+  "@partyGlobalKeysPromptMute": {
+    "description": "One-time in-app notice on Windows, shown the first time the user joins a voice channel when only the built-in mute shortcut waits for consent. Asks whether it should also work while another window, such as a game, has focus. The placeholder is a key combination such as 'Ctrl+Shift+M'.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "partyGlobalKeysPromptDeafen": "Use {key} to deafen while a game is focused?",
+  "@partyGlobalKeysPromptDeafen": {
+    "description": "One-time in-app notice on Windows, shown the first time the user joins a voice channel when only the built-in deafen shortcut waits for consent. Asks whether it should also work while another window, such as a game, has focus. The placeholder is a key combination such as 'Ctrl+Shift+D'.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "partyGlobalKeysUseInGames": "Use in games",
+  "@partyGlobalKeysUseInGames": {
+    "description": "Button that agrees to make the built-in mute and deafen keyboard shortcuts work while a game (or any other window) has focus. Shown on the one-time notice, in the confirmation dialog and as the settings switch's choice. Keep it very short."
+  },
+  "partyGlobalKeysConsentDescription": "{productName} will also react to these keys while other apps are focused. Those apps still receive the keys too, so a browser or meeting app that uses the same shortcut will also respond.",
+  "@partyGlobalKeysConsentDescription": {
+    "description": "Body of the confirmation dialog that asks whether the built-in mute and deafen shortcuts should work while another window has focus. Explains the trade-off: the keys are not taken away from other apps. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyGlobalKeysBadgeWorks": "Works in games",
+  "@partyGlobalKeysBadgeWorks": {
+    "description": "Short status shown next to a keyboard shortcut in settings on Windows when the shortcut also works while a game or another window has focus. Shown with an icon."
+  },
+  "partyGlobalKeysBadgeFocusedOnly": "Only while {productName} is focused",
+  "@partyGlobalKeysBadgeFocusedOnly": {
+    "description": "Short warning shown next to a keyboard shortcut in settings on Windows when the app could not set up system-wide shortcuts, so the shortcut works only while the app's own window has focus. Shown with a warning icon. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyGlobalKeysBadgeAsk": "Ask to use in games",
+  "@partyGlobalKeysBadgeAsk": {
+    "description": "Small button next to the built-in mute and deafen shortcuts in settings on Windows. They do not work while a game has focus until the user agrees; pressing it asks whether they should. Shown with an icon."
+  },
+  "partyGlobalVoiceKeysSectionTitle": "Voice keys in games",
+  "@partyGlobalVoiceKeysSectionTitle": {
+    "description": "Heading of a section on the Gaming settings page (Windows) about keyboard shortcuts for mute, deafen and push-to-talk working while a game has focus."
+  },
+  "partyGlobalVoiceKeysLabel": "System-wide voice keys",
+  "@partyGlobalVoiceKeysLabel": {
+    "description": "Switch label on the Gaming settings page (Windows). When on, the mute, deafen and push-to-talk keyboard shortcuts work while another window, such as a game, has focus."
+  },
+  "partyGlobalVoiceKeysDescription": "Lets your mute, deafen and push-to-talk keys work while a game is focused. {productName} only listens for the keys you bind.",
+  "@partyGlobalVoiceKeysDescription": {
+    "description": "Helper text under the 'System-wide voice keys' switch. The second sentence reassures that the app does not record other typing. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyGlobalDefaultKeysLabel": "Use the default mute and deafen keys in games",
+  "@partyGlobalDefaultKeysLabel": {
+    "description": "Switch label on the Gaming settings page (Windows). When on, the built-in shortcuts for mute and deafen (Ctrl+Shift+M and Ctrl+Shift+D) also work while a game has focus. Shortcuts the user set up themselves are not affected."
+  },
+  "partyGlobalDefaultKeysDescription": "Other apps still receive these keys, so a browser shortcut on the same keys runs too.",
+  "@partyGlobalDefaultKeysDescription": {
+    "description": "Helper text under the switch 'Use the default mute and deafen keys in games'. Explains that turning it on does not take the keys away from other apps."
+  },
+  "partyGlobalKeysStartFailed": "{productName} couldn't register system-wide keys. Your keys work only while {productName} is focused.",
+  "@partyGlobalKeysStartFailed": {
+    "description": "Warning line under the push-to-talk switch in voice settings on Windows, shown when the app could not set up keyboard shortcuts that work while another window has focus. The placeholder is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
   "partySoundMention": "Mention",
   "@partySoundMention": {
     "description": "Sound toggle label in Notification sound settings for the sound played when someone mentions you (@you, your role or @everyone) in a message. Until changed, it follows the 'Message' sound toggle."

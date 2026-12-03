@@ -1,0 +1,451 @@
+#include "global_input.h"
+
+#include <flutter/standard_method_codec.h>
+#include <wtsapi32.h>
+
+#include <string>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace {
+
+constexpr UINT_PTR kWatchdogTimerId = 0x50A7;
+constexpr UINT kWatchdogIntervalMs = 25;
+// Two consecutive "up" reads end a key whose key-up never arrived.
+constexpr int kMissedReadsForRelease = 2;
+
+constexpr USHORT kUsagePageGeneric = 0x01;
+constexpr USHORT kUsageKeyboard = 0x06;
+
+constexpr int kExtendedPrefix = 0xE000;
+constexpr int kPauseScanCode = 0x0045;
+constexpr int kNumLockScanCode = 0xE045;
+
+constexpr int kControlLeft = 0x001D;
+constexpr int kControlRight = 0xE01D;
+constexpr int kShiftLeft = 0x002A;
+constexpr int kShiftRight = 0x0036;
+constexpr int kAltLeft = 0x0038;
+constexpr int kAltRight = 0xE038;
+constexpr int kMetaLeft = 0xE05B;
+constexpr int kMetaRight = 0xE05C;
+
+bool IsModifier(int scan_code) {
+  switch (scan_code) {
+    case kControlLeft:
+    case kControlRight:
+    case kShiftLeft:
+    case kShiftRight:
+    case kAltLeft:
+    case kAltRight:
+    case kMetaLeft:
+    case kMetaRight:
+      return true;
+    default:
+      return false;
+  }
+}
+
+// The other virtual key a numpad key (no E0 prefix) can have. Raw Input
+// reports the navigation key (VK_INSERT for Numpad0) whatever the NumLock
+// state, while the async key state follows NumLock (VK_NUMPAD0), so the
+// watchdog must accept either or it would cut a held push-to-talk.
+UINT NumpadAlternateVirtualKey(int scan_code, UINT virtual_key) {
+  switch (scan_code) {
+    case 0x47:
+      return virtual_key == VK_NUMPAD7 ? VK_HOME : VK_NUMPAD7;
+    case 0x48:
+      return virtual_key == VK_NUMPAD8 ? VK_UP : VK_NUMPAD8;
+    case 0x49:
+      return virtual_key == VK_NUMPAD9 ? VK_PRIOR : VK_NUMPAD9;
+    case 0x4B:
+      return virtual_key == VK_NUMPAD4 ? VK_LEFT : VK_NUMPAD4;
+    case 0x4C:
+      return virtual_key == VK_NUMPAD5 ? VK_CLEAR : VK_NUMPAD5;
+    case 0x4D:
+      return virtual_key == VK_NUMPAD6 ? VK_RIGHT : VK_NUMPAD6;
+    case 0x4F:
+      return virtual_key == VK_NUMPAD1 ? VK_END : VK_NUMPAD1;
+    case 0x50:
+      return virtual_key == VK_NUMPAD2 ? VK_DOWN : VK_NUMPAD2;
+    case 0x51:
+      return virtual_key == VK_NUMPAD3 ? VK_NEXT : VK_NUMPAD3;
+    case 0x52:
+      return virtual_key == VK_NUMPAD0 ? VK_INSERT : VK_NUMPAD0;
+    case 0x53:
+      return virtual_key == VK_DECIMAL ? VK_DELETE : VK_DECIMAL;
+    default:
+      return 0;
+  }
+}
+
+bool IsVirtualKeyDown(UINT virtual_key) {
+  return virtual_key != 0 &&
+         (::GetAsyncKeyState(static_cast<int>(virtual_key)) & 0x8000) != 0;
+}
+
+const flutter::EncodableValue* FindArgument(const flutter::EncodableMap& map,
+                                            const char* key) {
+  auto it = map.find(flutter::EncodableValue(key));
+  return it == map.end() ? nullptr : &it->second;
+}
+
+bool ReadInt(const flutter::EncodableValue& value, int* out) {
+  if (const auto* v32 = std::get_if<int32_t>(&value)) {
+    *out = *v32;
+    return true;
+  }
+  if (const auto* v64 = std::get_if<int64_t>(&value)) {
+    *out = static_cast<int>(*v64);
+    return true;
+  }
+  return false;
+}
+
+}  // namespace
+
+GlobalInput* GlobalInput::instance_ = nullptr;
+
+GlobalInput::GlobalInput(flutter::BinaryMessenger* messenger, HWND window)
+    : window_(window) {
+  channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      messenger, "party/global_input",
+      &flutter::StandardMethodCodec::GetInstance());
+  channel_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+                 result) {
+        const std::string& method = call.method_name();
+        if (method == "setFilter") {
+          std::set<int> filter;
+          bool modifiers = false;
+          if (const auto* args =
+                  std::get_if<flutter::EncodableMap>(call.arguments())) {
+            if (const auto* value = FindArgument(*args, "scanCodes")) {
+              if (const auto* list =
+                      std::get_if<flutter::EncodableList>(value)) {
+                for (const flutter::EncodableValue& item : *list) {
+                  int code = 0;
+                  if (ReadInt(item, &code) && code > 0) {
+                    filter.insert(code);
+                  }
+                }
+              }
+            }
+            if (const auto* value = FindArgument(*args, "modifiers")) {
+              if (const auto* flag = std::get_if<bool>(value)) {
+                modifiers = *flag;
+              }
+            }
+          }
+          filter_ = std::move(filter);
+          report_modifiers_ = modifiers;
+          // Forget held keys that are no longer reported; Dart releases
+          // the bindings it dropped itself.
+          for (auto it = down_keys_.begin(); it != down_keys_.end();) {
+            if (IsReported(it->first)) {
+              ++it;
+            } else {
+              missed_reads_.erase(it->first);
+              it = down_keys_.erase(it);
+            }
+          }
+          UpdateWatchdog();
+          result->Success();
+          return;
+        }
+        if (method == "start") {
+          const bool ok = Start();
+          result->Success(flutter::EncodableValue(
+              std::string(ok ? "ok" : "failed")));
+          return;
+        }
+        if (method == "stop") {
+          Stop();
+          result->Success();
+          return;
+        }
+        result->NotImplemented();
+      });
+}
+
+GlobalInput::~GlobalInput() {
+  Stop();
+  channel_->SetMethodCallHandler(nullptr);
+}
+
+bool GlobalInput::Start() {
+  if (started_) {
+    return true;
+  }
+  // Never RIDEV_NOLEGACY: the focused app, including this one, keeps
+  // receiving ordinary key messages.
+  RAWINPUTDEVICE device = {};
+  device.usUsagePage = kUsagePageGeneric;
+  device.usUsage = kUsageKeyboard;
+  device.dwFlags = RIDEV_INPUTSINK | RIDEV_DEVNOTIFY;
+  device.hwndTarget = window_;
+  if (!::RegisterRawInputDevices(&device, 1, sizeof(device))) {
+    return false;
+  }
+
+  // A later registration in this process would silently replace ours, so
+  // check what is actually registered.
+  bool registered = false;
+  UINT count = 0;
+  if (::GetRegisteredRawInputDevices(nullptr, &count,
+                                     sizeof(RAWINPUTDEVICE)) == 0 &&
+      count > 0) {
+    std::vector<RAWINPUTDEVICE> devices(count);
+    const UINT read = ::GetRegisteredRawInputDevices(
+        devices.data(), &count, sizeof(RAWINPUTDEVICE));
+    if (read != static_cast<UINT>(-1)) {
+      for (UINT i = 0; i < read; ++i) {
+        const RAWINPUTDEVICE& entry = devices[i];
+        if (entry.usUsagePage == kUsagePageGeneric &&
+            entry.usUsage == kUsageKeyboard && entry.hwndTarget == window_ &&
+            (entry.dwFlags & RIDEV_INPUTSINK) != 0) {
+          registered = true;
+        }
+      }
+    }
+  }
+  if (!registered) {
+    RAWINPUTDEVICE remove = {};
+    remove.usUsagePage = kUsagePageGeneric;
+    remove.usUsage = kUsageKeyboard;
+    remove.dwFlags = RIDEV_REMOVE;
+    remove.hwndTarget = nullptr;
+    ::RegisterRawInputDevices(&remove, 1, sizeof(remove));
+    return false;
+  }
+
+  session_registered_ =
+      ::WTSRegisterSessionNotification(window_, NOTIFY_FOR_THIS_SESSION) !=
+      FALSE;
+  instance_ = this;
+  desktop_hook_ = ::SetWinEventHook(
+      EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_DESKTOPSWITCH, nullptr,
+      &GlobalInput::DesktopSwitchProc, 0, 0, WINEVENT_OUTOFCONTEXT);
+  started_ = true;
+  return true;
+}
+
+void GlobalInput::Stop() {
+  if (!started_) {
+    return;
+  }
+  started_ = false;
+  RAWINPUTDEVICE remove = {};
+  remove.usUsagePage = kUsagePageGeneric;
+  remove.usUsage = kUsageKeyboard;
+  remove.dwFlags = RIDEV_REMOVE;
+  remove.hwndTarget = nullptr;
+  ::RegisterRawInputDevices(&remove, 1, sizeof(remove));
+  if (desktop_hook_ != nullptr) {
+    ::UnhookWinEvent(desktop_hook_);
+    desktop_hook_ = nullptr;
+  }
+  if (instance_ == this) {
+    instance_ = nullptr;
+  }
+  if (session_registered_) {
+    ::WTSUnRegisterSessionNotification(window_);
+    session_registered_ = false;
+  }
+  down_keys_.clear();
+  missed_reads_.clear();
+  modifiers_down_.clear();
+  UpdateWatchdog();
+}
+
+void GlobalInput::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
+  if (!started_) {
+    return;
+  }
+  switch (message) {
+    case WM_INPUT:
+      HandleRawInput(reinterpret_cast<HRAWINPUT>(lparam));
+      break;
+    case WM_INPUT_DEVICE_CHANGE:
+      if (wparam == GIDC_REMOVAL) {
+        ReleaseAll();
+      }
+      break;
+    case WM_WTSSESSION_CHANGE:
+      if (wparam == WTS_SESSION_LOCK || wparam == WTS_CONSOLE_DISCONNECT ||
+          wparam == WTS_REMOTE_DISCONNECT) {
+        ReleaseAll();
+      }
+      break;
+    case WM_POWERBROADCAST:
+      if (wparam == PBT_APMSUSPEND) {
+        ReleaseAll();
+      }
+      break;
+    case WM_TIMER:
+      if (wparam == kWatchdogTimerId) {
+        CheckHeldKeys();
+      }
+      break;
+  }
+}
+
+void GlobalInput::HandleRawInput(HRAWINPUT handle) {
+  UINT size = 0;
+  if (::GetRawInputData(handle, RID_INPUT, nullptr, &size,
+                        sizeof(RAWINPUTHEADER)) != 0 ||
+      size == 0 || size > sizeof(RAWINPUT)) {
+    return;
+  }
+  RAWINPUT raw = {};
+  UINT copied = size;
+  if (::GetRawInputData(handle, RID_INPUT, &raw, &copied,
+                        sizeof(RAWINPUTHEADER)) != size ||
+      raw.header.dwType != RIM_TYPEKEYBOARD) {
+    return;
+  }
+  const RAWKEYBOARD& keyboard = raw.data.keyboard;
+  // 0xFF marks the fake shift codes some keys send around themselves.
+  if (keyboard.VKey == 0xFF) {
+    return;
+  }
+  const bool down = (keyboard.Flags & RI_KEY_BREAK) == 0;
+  int scan_code = 0;
+  if (keyboard.VKey == VK_PAUSE) {
+    scan_code = kPauseScanCode;
+  } else if (keyboard.VKey == VK_NUMLOCK) {
+    scan_code = kNumLockScanCode;
+  } else if ((keyboard.Flags & RI_KEY_E1) != 0) {
+    return;
+  } else if (keyboard.MakeCode == 0 ||
+             keyboard.MakeCode == KEYBOARD_OVERRUN_MAKE_CODE) {
+    // Some virtual keyboards and macro tools send no scan code; derive one
+    // (the E0 prefix comes back in the high byte).
+    scan_code = static_cast<int>(
+        ::MapVirtualKeyW(keyboard.VKey, MAPVK_VK_TO_VSC_EX));
+  } else {
+    scan_code = keyboard.MakeCode |
+                ((keyboard.Flags & RI_KEY_E0) != 0 ? kExtendedPrefix : 0);
+  }
+  if (scan_code == 0) {
+    return;
+  }
+
+  if (IsModifier(scan_code)) {
+    if (down) {
+      modifiers_down_.insert(scan_code);
+    } else {
+      modifiers_down_.erase(scan_code);
+    }
+  }
+  if (!IsReported(scan_code)) {
+    return;
+  }
+  if (down) {
+    if (down_keys_.count(scan_code) != 0) {
+      // Auto-repeat: not reported, but it proves the key is still down.
+      missed_reads_[scan_code] = 0;
+      return;
+    }
+    UINT virtual_key = keyboard.VKey;
+    if (virtual_key == 0) {
+      virtual_key = ::MapVirtualKeyExW(static_cast<UINT>(scan_code),
+                                       MAPVK_VSC_TO_VK_EX,
+                                       ::GetKeyboardLayout(0));
+    }
+    down_keys_[scan_code] = virtual_key;
+    missed_reads_[scan_code] = 0;
+    PostKey(scan_code, true);
+  } else {
+    if (down_keys_.erase(scan_code) == 0) {
+      return;
+    }
+    missed_reads_.erase(scan_code);
+    PostKey(scan_code, false);
+  }
+  UpdateWatchdog();
+}
+
+bool GlobalInput::IsReported(int scan_code) const {
+  return filter_.count(scan_code) != 0 ||
+         (report_modifiers_ && IsModifier(scan_code));
+}
+
+void GlobalInput::PostKey(int scan_code, bool down) {
+  auto held = [this](int left, int right) {
+    return modifiers_down_.count(left) != 0 ||
+           modifiers_down_.count(right) != 0;
+  };
+  flutter::EncodableMap event = {
+      {flutter::EncodableValue("down"), flutter::EncodableValue(down)},
+      {flutter::EncodableValue("scanCode"),
+       flutter::EncodableValue(scan_code)},
+      {flutter::EncodableValue("ctrl"),
+       flutter::EncodableValue(held(kControlLeft, kControlRight))},
+      {flutter::EncodableValue("alt"),
+       flutter::EncodableValue(held(kAltLeft, kAltRight))},
+      {flutter::EncodableValue("shift"),
+       flutter::EncodableValue(held(kShiftLeft, kShiftRight))},
+      {flutter::EncodableValue("meta"),
+       flutter::EncodableValue(held(kMetaLeft, kMetaRight))},
+  };
+  channel_->InvokeMethod(
+      "onKey", std::make_unique<flutter::EncodableValue>(std::move(event)));
+}
+
+void GlobalInput::ReleaseAll() {
+  down_keys_.clear();
+  missed_reads_.clear();
+  modifiers_down_.clear();
+  UpdateWatchdog();
+  channel_->InvokeMethod("onReleaseAll", nullptr);
+}
+
+void GlobalInput::CheckHeldKeys() {
+  // GetAsyncKeyState returns 0 in every failure case (another desktop, a
+  // blocked foreground), so a lost key-up always ends in a release.
+  std::vector<int> released;
+  for (const auto& [scan_code, virtual_key] : down_keys_) {
+    const bool pressed =
+        IsVirtualKeyDown(virtual_key) ||
+        IsVirtualKeyDown(NumpadAlternateVirtualKey(scan_code, virtual_key));
+    int& missed = missed_reads_[scan_code];
+    missed = pressed ? 0 : missed + 1;
+    if (missed >= kMissedReadsForRelease) {
+      released.push_back(scan_code);
+    }
+  }
+  for (int scan_code : released) {
+    down_keys_.erase(scan_code);
+    missed_reads_.erase(scan_code);
+    modifiers_down_.erase(scan_code);
+    PostKey(scan_code, false);
+  }
+  UpdateWatchdog();
+}
+
+void GlobalInput::UpdateWatchdog() {
+  const bool needed = started_ && !down_keys_.empty();
+  if (needed && !watchdog_running_) {
+    watchdog_running_ =
+        ::SetTimer(window_, kWatchdogTimerId, kWatchdogIntervalMs, nullptr) !=
+        0;
+  } else if (!needed && watchdog_running_) {
+    ::KillTimer(window_, kWatchdogTimerId);
+    watchdog_running_ = false;
+  }
+}
+
+void CALLBACK GlobalInput::DesktopSwitchProc(HWINEVENTHOOK /*hook*/,
+                                             DWORD event, HWND /*window*/,
+                                             LONG /*object*/, LONG /*child*/,
+                                             DWORD /*thread*/,
+                                             DWORD /*time*/) {
+  // The secure desktop (UAC, Ctrl+Alt+Del) hides key-ups from us.
+  if (event == EVENT_SYSTEM_DESKTOPSWITCH && instance_ != nullptr &&
+      instance_->started_) {
+    instance_->ReleaseAll();
+  }
+}
