@@ -190,6 +190,90 @@ $TCP
 $UDP
 -A INPUT -j DROP"
 
+scenario "interface drop ahead of a blocklist chain: Party stays behind the jump" \
+  'iptables -N BL
+   iptables -A BL -j DROP
+   iptables -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+   iptables -A INPUT -i wg0 -j DROP
+   iptables -A INPUT -s 203.0.113.0/24 -j BL
+   iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+   iptables -A INPUT -j DROP
+   expect_status 2 bash "$SCRIPT"
+   expect_status 2 bash "$SCRIPT" --check' \
+  "-P INPUT ACCEPT
+-A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A INPUT -i wg0 -j DROP
+-A INPUT -s 203.0.113.0/24 -j BL
+-A INPUT -p tcp -m tcp --dport 22 -j ACCEPT
+$TCP
+$UDP
+-A INPUT -j DROP"
+
+scenario "rules an earlier version put ahead of a blocklist chain are moved behind it" \
+  'iptables -N BL
+   iptables -A BL -j DROP
+   iptables -A INPUT -s 203.0.113.0/24 -j BL
+   iptables -A INPUT -j DROP
+   iptables -I INPUT 1 -p udp --dport 7882 -m comment --comment party-platform -j ACCEPT
+   iptables -I INPUT 1 -p tcp -m multiport --dports 8443,7881 -m comment --comment party-platform -j ACCEPT
+   expect_status 1 bash "$SCRIPT" --check
+   expect_status 0 bash "$SCRIPT"
+   expect_status 0 bash "$SCRIPT" --check' \
+  "-P INPUT ACCEPT
+-A INPUT -s 203.0.113.0/24 -j BL
+$TCP
+$UDP
+-A INPUT -j DROP"
+
+scenario "rules an earlier version put ahead of a rule it cannot judge are moved behind it" \
+  'iptables -A INPUT -i wg0 -j DROP
+   iptables -A INPUT -m recent --rcheck --name bad --rsource -j DROP
+   iptables -A INPUT -j DROP
+   iptables -I INPUT 1 -p udp --dport 7882 -m comment --comment party-platform -j ACCEPT
+   iptables -I INPUT 1 -p tcp -m multiport --dports 8443,7881 -m comment --comment party-platform -j ACCEPT
+   expect_status 1 bash "$SCRIPT" --check
+   expect_status 2 bash "$SCRIPT"
+   expect_status 2 bash "$SCRIPT" --check' \
+  "-P INPUT ACCEPT
+-A INPUT -i wg0 -j DROP
+-A INPUT -m recent --rcheck --name bad --mask 255.255.255.255 --rsource -j DROP
+$TCP
+$UDP
+-A INPUT -j DROP"
+
+# The ipset tool is not always installed, so `iptables -S` shows the script an
+# ipset rule ($SET_RULE) in place of a stand-in rule at the same position.
+export STAND_IN="-A INPUT -s 198.51.100.7/32 -m comment --comment ipset-stand-in -j DROP"
+# shellcheck disable=SC2016  # runs inside the iptables shim
+export IPSET_SHIM='if [[ $1 == -w && $2 == -S ]]; then
+  out=$("$REAL_IPTABLES" "$@") || exit
+  while IFS= read -r line; do
+    if [[ $line == "$STAND_IN" ]]; then echo "$SET_RULE"; else echo "$line"; fi
+  done <<<"$out"
+  exit 0
+fi'
+ipset_scenario() {
+  local name=$1 want=$3
+  export SET_RULE=$2
+  # shellcheck disable=SC2016  # expanded inside the namespace
+  scenario "$name" \
+    'iptables $STAND_IN
+     iptables -A INPUT -j DROP
+     REAL_IPTABLES=$(command -v iptables) && export REAL_IPTABLES
+     fake=$(fake_iptables "$IPSET_SHIM")
+     PATH=$fake:$PATH expect_status '"$want"' bash "$SCRIPT"
+     PATH=$fake:$PATH expect_status '"$want"' bash "$SCRIPT" --check' \
+    "-P INPUT ACCEPT
+$STAND_IN
+$TCP
+$UDP
+-A INPUT -j DROP"
+}
+ipset_scenario "an ipset source blocklist stays ahead of Party's rules" \
+  "-A INPUT -m set --match-set crowdsec-blacklists src -j DROP" 0
+ipset_scenario "an ipset match on destinations cannot be judged" \
+  "-A INPUT -m set --match-set crowdsec-blacklists dst -j DROP" 2
+
 scenario "negated protocol drop only affects the other protocol" \
   'iptables -A INPUT ! -p tcp -j DROP
    bash "$SCRIPT"' \

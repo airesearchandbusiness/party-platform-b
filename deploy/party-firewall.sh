@@ -8,7 +8,8 @@
 # Exit status:
 #   0   the rules are in place and no rule ahead of them is beyond the script
 #   1   (--check) a rule is missing, comes after a rule that drops its traffic,
-#       or comes before a blocklist rule it must not bypass
+#       or comes before a blocklist rule, or a rule it cannot judge, that it
+#       must not bypass; a plain run moves it behind that rule
 #   2   a rule ahead of Party's may drop its traffic and the script cannot tell
 #       (a jump to another chain, a drop limited to an interface or aimed at
 #       ports, states or matches it does not understand); a plain run has
@@ -60,14 +61,16 @@ rule_exists() {
 #   <own> <insert> <why> <at>
 # own: position of Party's rule, 0 when not listed; insert: where it belongs, 0
 # to append; why: "ok", "behind" (rule <at> drops its traffic first) or
-# "bypasses" (it comes before blocklist rule <at>). Then one line per rule ahead
-# of Party's that may drop its traffic and that the script cannot judge.
+# "bypasses" (it comes before rule <at>, a blocklist or a rule the script cannot
+# judge, ahead of the drop). Then one line per rule ahead of Party's that may
+# drop its traffic and that the script cannot judge.
 #
 # Each INPUT rule is sorted by what it can do to Party's traffic:
 #   pass     cannot drop it: ACCEPT, other protocols, other ports, ...
 #   log      LOG or NFLOG; Party's rule goes in front of these when they sit
 #            right before the drop, so accepted traffic is not logged as denied
-#   narrow   drops it only from some sources, or in state INVALID; stays ahead
+#   narrow   drops it, or hands it to another chain, only from some sources
+#            (-s, an ipset src match) or in state INVALID; stays ahead
 #   all      drops or rejects all of it; Party's rule goes in front of it
 #   iface    the same, limited to an interface (see END)
 #   unknown  might drop it; the script stays behind it and reports it
@@ -127,13 +130,17 @@ function classify(line,    rule, target, droplike, matches, t, nt, i, tok, neg,
       proto_ok = (proto_matches(t[++i]) != neg)
     } else if (tok == "-m") {
       # Loading these modules matches nothing by itself; their options follow.
-      if (t[++i] !~ /^(tcp|udp|multiport|conntrack|state)$/) unparsed = 1
+      if (t[++i] !~ /^(tcp|udp|multiport|conntrack|state|set)$/) unparsed = 1
     } else if (tok == "-i") {
       iface = 1
       i++
     } else if (tok == "-s") {
       if (neg) unparsed = 1; else narrow = 1
       i++
+    } else if (tok == "--match-set") {
+      # An ipset blocklist (crowdsec, fail2ban): matches some sources only.
+      if (!neg && t[i + 2] == "src") narrow = 1; else unparsed = 1
+      i += 2
     } else if (tok == "--dport" || tok == "--dports") {
       c = covered(t[++i])
       if (neg) c = nwant - c
@@ -149,7 +156,9 @@ function classify(line,    rule, target, droplike, matches, t, nt, i, tok, neg,
   }
   if (has_proto && !proto_ok) return "pass"
   if (excluded) return "pass"
-  if (narrow) return droplike ? "narrow" : "pass"
+  # ACCEPT and friends returned above, so any other target here (DROP, REJECT,
+  # a jump to a blocklist chain, ...) may drop traffic from those sources.
+  if (narrow) return "narrow"
   if (unparsed || !droplike) return "unknown"
   return iface ? "iface" : "all"
 }
@@ -185,7 +194,7 @@ END {
   why = "ok"; at = 0
   if (own_at && own_at >= limit) { why = "behind"; at = blocker }
   for (j = own_at + 1; own_at && why == "ok" && j < limit; j++)
-    if (kind[j] == "narrow") { why = "bypasses"; at = j }
+    if (kind[j] == "narrow" || kind[j] == "unknown") { why = "bypasses"; at = j }
   print own_at + 0, (limit > n ? 0 : limit), why, at
   for (j = 1; j < (own_at ? own_at : limit); j++)
     if (kind[j] == "unknown") print "rule " j ": " text[j]
@@ -253,7 +262,7 @@ check_rule() {
       return 1
       ;;
     bypasses)
-      echo "misplaced: $label comes before blocklist rule $AT and lets its traffic past it" >&2
+      echo "misplaced: $label comes before rule $AT, which may drop its traffic, and lets that traffic past it" >&2
       return 1
       ;;
   esac
