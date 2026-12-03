@@ -16,7 +16,7 @@ on:
         required: true
         type: string
       notes_file:
-        description: Release notes path in repository
+        description: Release notes path in repository; must be docs/RELEASE-<tag>.md
         default: docs/RELEASE-v0.1.1-alpha.1.md
         required: true
         type: string
@@ -48,9 +48,20 @@ jobs:
           [[ $BUILD_RUN =~ ^[0-9]+$ ]] || fail "build_run must be a numeric run ID"
           [[ $BUILD_SHA =~ ^[0-9a-f]{40}$ ]] || fail "build_sha must be a full 40-character commit SHA"
           [[ $RELEASE_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || fail "tag must look like v0.1.1-alpha.1"
-          [[ -s $NOTES_FILE ]] || fail "Release notes $NOTES_FILE are missing on $GITHUB_REF_NAME; write and merge them first"
+          [[ $NOTES_FILE == "docs/RELEASE-$RELEASE_TAG.md" ]] || fail "notes_file must be docs/RELEASE-$RELEASE_TAG.md for tag $RELEASE_TAG, not $NOTES_FILE"
+          [[ -f $NOTES_FILE && -s $NOTES_FILE ]] || fail "Release notes $NOTES_FILE are missing on $GITHUB_REF_NAME; write and merge them first"
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             fail "Release $RELEASE_TAG already exists"
+          fi
+          # GitHub ignores --target for a tag that already exists, so such a tag must be at build_sha.
+          if object=$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq '.object.type + " " + .object.sha' 2>tag-error.txt); then
+            while [[ $object == "tag "* ]]; do
+              object=$(gh api "repos/$GH_REPO/git/tags/${object#tag }" --jq '.object.type + " " + .object.sha')
+            done
+            [[ $object == "commit $BUILD_SHA" ]] || fail "Tag $RELEASE_TAG already exists at ${object#* }, not at $BUILD_SHA; delete the tag or choose another one"
+          elif ! grep -q '(HTTP 404)' tag-error.txt; then
+            cat tag-error.txt >&2
+            fail "Could not check whether tag $RELEASE_TAG exists"
           fi
       - name: Verify reviewed build and download its artifacts
         run: |
@@ -77,6 +88,19 @@ jobs:
           grep -E "package:|sdkVersion:|targetSdkVersion:|native-code:" release/android-package.txt
       - name: Publish prerelease
         run: |
-          gh release create "$RELEASE_TAG" release/* --target "$BUILD_SHA" \
+          set -euo pipefail
+          # Create the tag at the reviewed commit first: the release must not attach to any other.
+          if ! gh api -X POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$BUILD_SHA" >/dev/null 2>tag-error.txt; then
+            grep -q 'Reference already exists' tag-error.txt || { cat tag-error.txt >&2; exit 1; }
+          fi
+          object=$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq '.object.type + " " + .object.sha')
+          while [[ $object == "tag "* ]]; do
+            object=$(gh api "repos/$GH_REPO/git/tags/${object#tag }" --jq '.object.type + " " + .object.sha')
+          done
+          if [[ $object != "commit $BUILD_SHA" ]]; then
+            echo "::error::Tag $RELEASE_TAG is at ${object#* }, not at $BUILD_SHA"
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" release/* --verify-tag \
             --title "Party $RELEASE_TAG — Windows and Android" \
             --notes-file "$NOTES_FILE" --prerelease

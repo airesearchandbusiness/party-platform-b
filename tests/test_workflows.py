@@ -202,5 +202,211 @@ class PolicyCatchesEvasionTest(unittest.TestCase):
             self.assertEqual([rules(load(path)) for path in found], [['pinned', 'token']] * 3)
 
 
+# --- Running workflow steps against a fake gh -------------------------------------
+
+FAKE_GH = r"""#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+argv = sys.argv[1:]
+with open(os.environ['FAKE_GH_LOG'], 'a') as log:
+    log.write(json.dumps(argv) + '\n')
+for rule in json.loads(Path(os.environ['FAKE_GH_RULES']).read_text()):
+    pattern = rule['argv']
+    length_ok = len(argv) >= len(pattern) if rule.get('prefix') else len(argv) == len(pattern)
+    if length_ok and all(p in ('*', a) for p, a in zip(pattern, argv)):
+        for name, content in rule.get('files', {}).items():
+            Path(name).parent.mkdir(parents=True, exist_ok=True)
+            Path(name).write_text(content)
+        sys.stdout.write(rule.get('stdout', ''))
+        sys.stderr.write(rule.get('stderr', ''))
+        sys.exit(rule.get('exit', 0))
+sys.stderr.write('unexpected gh call: %r\n' % argv)
+sys.exit(97)
+"""
+
+
+def gh(*argv, stdout='', stderr='', exit=0, files=None, prefix=False):
+    """A canned answer for one gh command line ('*' matches any one argument).
+
+    With prefix=True the rule also matches longer command lines that start with argv.
+    """
+    return {'argv': list(argv), 'stdout': stdout, 'stderr': stderr, 'exit': exit,
+            'files': files or {}, 'prefix': prefix}
+
+
+def find_step(workflow, job, name):
+    document = load(ROOT / '.github' / 'workflows' / workflow)
+    job_spec = document['jobs'][job]
+    for step in job_spec['steps']:
+        if step.get('name') == name:
+            return document, job_spec, step
+    raise AssertionError(f'{workflow}: no step named {name!r} in {job}')
+
+
+class StepRun:
+    def __init__(self, result, calls, scratch):
+        self.returncode = result.returncode
+        self.output = result.stdout + result.stderr
+        self.calls = calls
+        self.scratch = scratch
+        self.directory = scratch / 'work'
+
+
+def run_step(workflow, job, name, env, rules, files=None, tools=None):
+    """Run one step's shell body in a scratch directory with gh replaced by canned answers.
+
+    Constant env values from the workflow, job and step are applied; values built from
+    ${{ }} must be given in env. files are created in the scratch directory first, tools
+    are extra executables (name -> script text) put on PATH.
+    """
+    import json
+    import os
+    import subprocess
+    document, job_spec, step = find_step(workflow, job, name)
+    scratch = Path(tempfile.mkdtemp(prefix='workflow-step-'))
+    bin_dir = scratch / '.bin'
+    bin_dir.mkdir()
+    work = scratch / 'work'
+    work.mkdir()
+    for tool, text in {'gh': FAKE_GH, **(tools or {})}.items():
+        (bin_dir / tool).write_text(text)
+        (bin_dir / tool).chmod(0o755)
+    for relative, content in (files or {}).items():
+        (work / relative).parent.mkdir(parents=True, exist_ok=True)
+        (work / relative).write_text(content)
+    (scratch / 'rules.json').write_text(json.dumps(rules))
+    environment = {'PATH': f'{bin_dir}:{os.environ["PATH"]}', 'HOME': str(scratch), 'LANG': 'C.UTF-8'}
+    for block in (document.get('env'), job_spec.get('env'), step.get('env')):
+        for key, value in (block or {}).items():
+            if '${{' not in str(value):
+                environment[key] = str(value)
+    environment.update(env)
+    environment.update(FAKE_GH_LOG=str(scratch / 'calls.jsonl'), FAKE_GH_RULES=str(scratch / 'rules.json'))
+    (scratch / 'step.sh').write_text(step['run'])
+    result = subprocess.run(
+        ['bash', '--noprofile', '--norc', '-e', str(scratch / 'step.sh')],
+        cwd=work, env=environment, capture_output=True, text=True, timeout=60,
+    )
+    log = scratch / 'calls.jsonl'
+    calls = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+    return StepRun(result, calls, scratch)
+
+
+
+class StepTestCase(unittest.TestCase):
+    workflow = job = None
+
+    def run_step(self, name, env, rules, **options):
+        import shutil
+        run = run_step(self.workflow, self.job, name, env, rules, **options)
+        self.addCleanup(shutil.rmtree, run.scratch, ignore_errors=True)
+        return run
+
+    def assertFails(self, run, message):
+        self.assertNotEqual(run.returncode, 0, run.output)
+        self.assertIn(message, run.output)
+
+    def assertPasses(self, run):
+        self.assertEqual(run.returncode, 0, run.output)
+
+
+SHA = '1' * 40
+OTHER_SHA = '2' * 40
+TAG_OBJECT = '3' * 40
+REPO = 'owner/party'
+TAG = 'v0.1.1-alpha.1'
+NOTES = f'docs/RELEASE-{TAG}.md'
+TAG_JQ = '.object.type + " " + .object.sha'
+TAG_REF = f'repos/{REPO}/git/ref/tags/{TAG}'
+NO_TAG = gh('api', TAG_REF, '--jq', TAG_JQ, exit=1, stderr='gh: Not Found (HTTP 404)\n')
+NO_RELEASE = gh('release', 'view', TAG, exit=1, stderr='release not found\n')
+PUBLISH_ENV = {'GH_REPO': REPO, 'BUILD_RUN': '123', 'BUILD_SHA': SHA, 'RELEASE_TAG': TAG,
+               'NOTES_FILE': NOTES, 'GITHUB_REF_NAME': 'main'}
+
+
+def tag_at(*objects):
+    """Answers for a tag ref that peels through annotated tag objects to its last object."""
+    rules = [gh('api', TAG_REF, '--jq', TAG_JQ, stdout=objects[0] + '\n')]
+    for current, following in zip(objects, objects[1:]):
+        rules.append(gh('api', f'repos/{REPO}/git/tags/{current.split()[1]}', '--jq', TAG_JQ, stdout=following + '\n'))
+    return rules
+
+
+class PublishInputsTest(StepTestCase):
+    workflow, job = 'publish-alpha.yml', 'publish'
+    step = 'Check inputs before downloading anything'
+
+    def check(self, rules, env=None, files=None):
+        return self.run_step(self.step, {**PUBLISH_ENV, **(env or {})}, rules,
+                             files={NOTES: 'Notes\n'} if files is None else files)
+
+    def test_new_tag_with_its_own_notes_passes(self):
+        self.assertPasses(self.check([NO_RELEASE, NO_TAG]))
+
+    def test_notes_of_another_release_are_refused(self):
+        # The defaults name v0.1.1-alpha.1 twice; changing only the tag must not publish old notes.
+        run = self.check([NO_RELEASE, NO_TAG], env={'RELEASE_TAG': 'v0.1.2-alpha.1'})
+        self.assertFails(run, 'notes_file must be docs/RELEASE-v0.1.2-alpha.1.md')
+
+    def test_notes_outside_docs_are_refused(self):
+        run = self.check([NO_RELEASE, NO_TAG], env={'NOTES_FILE': '/etc/hostname'})
+        self.assertFails(run, f'notes_file must be {NOTES}')
+
+    def test_notes_path_that_is_a_directory_is_refused(self):
+        run = self.check([NO_RELEASE, NO_TAG], files={f'{NOTES}/inside': 'x'})
+        self.assertFails(run, f'Release notes {NOTES} are missing')
+
+    def test_existing_release_is_refused(self):
+        self.assertFails(self.check([gh('release', 'view', TAG), NO_TAG]), f'Release {TAG} already exists')
+
+    def test_tag_at_another_commit_is_refused(self):
+        # GitHub would ignore --target and publish the new binaries at the old tag's commit.
+        run = self.check([NO_RELEASE, *tag_at(f'commit {OTHER_SHA}')])
+        self.assertFails(run, f'Tag {TAG} already exists at {OTHER_SHA}, not at {SHA}')
+
+    def test_annotated_tag_at_another_commit_is_refused(self):
+        run = self.check([NO_RELEASE, *tag_at(f'tag {TAG_OBJECT}', f'commit {OTHER_SHA}')])
+        self.assertFails(run, f'already exists at {OTHER_SHA}')
+
+    def test_leftover_tag_at_the_reviewed_commit_is_accepted(self):
+        self.assertPasses(self.check([NO_RELEASE, *tag_at(f'tag {TAG_OBJECT}', f'commit {SHA}')]))
+
+    def test_tag_lookup_failure_is_not_taken_as_absence(self):
+        rules = [NO_RELEASE, gh('api', TAG_REF, '--jq', TAG_JQ, exit=1, stderr='gh: Server Error (HTTP 502)\n')]
+        self.assertFails(self.check(rules), f'Could not check whether tag {TAG} exists')
+
+
+class PublishReleaseTest(StepTestCase):
+    workflow, job = 'publish-alpha.yml', 'publish'
+    step = 'Publish prerelease'
+    CREATE_TAG = gh('api', '-X', 'POST', f'repos/{REPO}/git/refs', '-f', f'ref=refs/tags/{TAG}', '-f', f'sha={SHA}')
+    TAG_TAKEN = dict(CREATE_TAG, exit=1, stdout='', stderr='gh: Reference already exists (HTTP 422)\n')
+    CREATE_RELEASE = gh('release', 'create', TAG, 'release/Party-Android.apk', prefix=True)
+
+    def publish(self, rules):
+        return self.run_step(self.step, PUBLISH_ENV, rules,
+                             files={NOTES: 'Notes\n', 'release/Party-Android.apk': 'apk'})
+
+    def test_release_is_created_on_a_tag_made_at_the_reviewed_commit(self):
+        run = self.publish([self.CREATE_TAG, *tag_at(f'commit {SHA}'), self.CREATE_RELEASE])
+        self.assertPasses(run)
+        create = run.calls[-1]
+        self.assertEqual(create[:4], ['release', 'create', TAG, 'release/Party-Android.apk'])
+        self.assertIn('--verify-tag', create)
+        self.assertNotIn('--target', create)
+        self.assertEqual(run.calls[0], self.CREATE_TAG['argv'])
+
+    def test_tag_made_elsewhere_in_the_meantime_stops_the_release(self):
+        run = self.publish([self.TAG_TAKEN, *tag_at(f'commit {OTHER_SHA}'), self.CREATE_RELEASE])
+        self.assertFails(run, f'Tag {TAG} is at {OTHER_SHA}, not at {SHA}')
+        self.assertNotIn('create', [call[1] for call in run.calls if call[0] == 'release'])
+
+    def test_tag_creation_error_stops_the_release(self):
+        failed = dict(self.CREATE_TAG, exit=1, stderr='gh: Resource not accessible by integration (HTTP 403)\n')
+        run = self.publish([failed, *tag_at(f'commit {SHA}'), self.CREATE_RELEASE])
+        self.assertFails(run, 'HTTP 403')
+        self.assertEqual(len(run.calls), 1)
+
+
 if __name__ == '__main__':
     unittest.main()
