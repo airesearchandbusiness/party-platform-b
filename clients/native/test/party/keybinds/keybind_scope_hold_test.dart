@@ -522,6 +522,58 @@ void main() {
       await _tearDown(tester);
     }, variant: _windows);
 
+    testWidgets('unmounting the scope during a global push-to-mute hold '
+        'unmutes', (WidgetTester tester) async {
+      final ValueNotifier<bool> shown = ValueNotifier<bool>(true);
+      addTearDown(shown.dispose);
+      final _Rig rig = await _pump(tester, scopeShown: shown);
+      final ProviderContainer container = rig.container;
+
+      rig.globals.press(KeybindAction.voicePushToMute);
+      await tester.pump();
+      expect(container.read(voiceTransmitHoldProvider).pushToMuteHeld, isTrue);
+
+      shown.value = false;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(
+        container.read(voiceTransmitHoldProvider).pushToMuteHeld,
+        isFalse,
+        reason: 'the player must not stay muted after the scope goes',
+      );
+      await _tearDown(tester);
+    }, variant: _windows);
+
+    testWidgets('unmounting the scope during an in-window push-to-talk hold '
+        'releases it', (WidgetTester tester) async {
+      final ValueNotifier<bool> shown = ValueNotifier<bool>(true);
+      addTearDown(shown.dispose);
+      final _Rig rig = await _pump(tester, scopeShown: shown);
+      final ProviderContainer container = rig.container;
+
+      await tester.sendKeyDownEvent(
+        LogicalKeyboardKey.keyV,
+        physicalKey: PhysicalKeyboardKey.keyV,
+      );
+      await tester.pump();
+      expect(rig.pttHeld, isTrue);
+
+      shown.value = false;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        container.read(voiceTransmitHoldProvider).pushToTalkHeld,
+        isFalse,
+        reason: 'the hold must not outlive the scope (open mic)',
+      );
+      await tester.sendKeyUpEvent(
+        LogicalKeyboardKey.keyV,
+        physicalKey: PhysicalKeyboardKey.keyV,
+      );
+      await _tearDown(tester);
+    }, variant: _windows);
+
     testWidgets('a push-to-talk press while push-to-talk is off runs '
         'nothing', (WidgetTester tester) async {
       final _Rig rig = await _pump(tester, pushToTalk: false);
