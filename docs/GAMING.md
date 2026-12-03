@@ -142,11 +142,9 @@ Streamer mode is respected. With "Hide personal information" on, the
 notification does not name the caller. With "Disable notifications" on,
 only the taskbar flash is used. With "Disable all sound effects" on and
 **Ring for calls in streamer mode** off, a call that visibly flashed the
-taskbar does not ring. It still rings when the flash cannot be seen, for
-example while Party is hidden in the tray. Known gap in this build: a flash
-behind a full-screen game still counts as seen, and while Party is hidden
-the call ring and flash do not run (see "Party hidden in the tray"). The
-fixes are on the branch `party/o3-background` and are not in this build.
+taskbar does not ring. It still rings when the flash cannot be seen: while
+Party is hidden in the tray, or while a full-screen game covers the
+taskbar.
 
 For messages, **One notification per channel** keeps one notification per
 channel and updates its text and count ("+2 more messages") instead of
@@ -233,9 +231,9 @@ call screen's control bar. No setting. All platforms.
 - If unmuting cannot open the microphone, you hear the mute sound and the
   status says "Mic not working".
 - Unmuting while deafened also undeafens.
-- A mute set by a moderator shows as "Muted by server". A deafen set by a
-  moderator shows as "Deafened", with the detail "A moderator deafened
-  you."
+- A mute set by a moderator shows as "Muted by server", and the mute
+  buttons carry a small lock. A deafen set by a moderator shows as
+  "Deafened", with the detail "A moderator deafened you."
 
 No setting. All platforms.
 
@@ -350,13 +348,10 @@ Where: **Settings > Gaming > Readability**. All platforms.
 
 ## Party hidden in the tray
 
-Known gap in this build: while Party is hidden in the tray or minimised,
-its background listeners pause. The taskbar unread badge, the
-voice-activity microphone check, the tray and taskbar voice marks, the
-call ring and taskbar flash, and the push-to-talk and connection sounds
-stop updating until Party is shown again. A fix is on the branch
-`party/o3-background` and is not in this build. The text below describes
-the behaviour with that fix.
+Party's background work keeps running while it is hidden: the taskbar
+unread badge, the voice-activity microphone check, the tray and taskbar
+voice marks, the call ring and taskbar flash, and the push-to-talk and
+connection sounds. Only what you cannot see is paused.
 
 ### Save resources while minimized
 
@@ -414,11 +409,12 @@ channel**, no default key. Once you bind it, it works while a game has
 focus on Windows, as long as **System-wide voice keys** is on (the
 default).
 
-Known gap in this build: if the rejoin needs a prompt (the peer-to-peer
-agreement, "channel full", or the choice of device), that prompt opens in
-Party's window behind the game, and the join waits until you switch to
-Party. A fix is on the branch `party/o3-background` and is not in this
-build.
+If a key press while a game has focus would need a prompt (the
+peer-to-peer agreement, "channel full", or the choice of device), Party
+does not open it behind the game. It plays the disconnect sound, cancels
+the join and keeps the offer; a notice with **Rejoin** waits in Party's
+window for when you next switch to it. A click in Party always shows every
+prompt.
 
 ## Catching up after a match
 
