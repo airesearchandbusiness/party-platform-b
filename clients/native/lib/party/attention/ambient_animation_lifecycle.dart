@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
+import 'package:fluxer_app/core/desktop/window/desktop_main_window.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/ui/animation/animation_controller_visibility_extension.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
@@ -11,9 +13,35 @@ typedef _AmbientRequest = ({
   double restingValue,
 });
 
+/// Where [AmbientAnimationLifecycle] reads desktop window focus: a
+/// `listenable` that notifies on change and a `focused` reader that returns
+/// null when there is no desktop window to track.
+typedef AmbientWindowFocusSource = ({
+  Listenable listenable,
+  bool? Function() focused,
+});
+
+final AmbientWindowFocusSource _desktopWindowFocusSource = (
+  listenable: desktopMainWindow,
+  focused: () => isFluxerDesktopOs && desktopMainWindow.isAttached
+      ? isDesktopMainWindowFocused()
+      : null,
+);
+
+/// Replaces the desktop window focus source in tests. Set it before the
+/// widgets using [AmbientAnimationLifecycle] mount, and reset it to null.
+@visibleForTesting
+AmbientWindowFocusSource? debugAmbientWindowFocusSource;
+
 /// Keeps repeating ambient loops (spinners, pulsing status dots, shimmers) in
-/// step with the app lifecycle, so they stop drawing while Party is not the
-/// focused window and start again by themselves when it is.
+/// step with window focus, so they stop drawing while Party is not the
+/// focused window and start again by themselves when it is. Focus is the app
+/// lifecycle (`resumed`) and, on desktop, the main window's own focus report
+/// (see [resolveAmbientAnimationForeground]).
+///
+/// This does not follow the "Pause GIFs and animated images" setting: like
+/// upstream, ambient loops never run outside `resumed`, and the setting only
+/// covers animated content.
 ///
 /// Use [syncAmbientAnimation] where the widget called
 /// `controller.syncWithVisibility(...)`. The mixin remembers each request and
@@ -29,6 +57,8 @@ mixin AmbientAnimationLifecycle<T extends StatefulWidget> on State<T> {
       <AnimationController, _AmbientRequest>{};
   late final _AmbientLifecycleObserver _ambientObserver =
       _AmbientLifecycleObserver(_onAmbientLifecycleChanged);
+  late final AmbientWindowFocusSource _ambientFocusSource =
+      debugAmbientWindowFocusSource ?? _desktopWindowFocusSource;
   Timer? _ambientHold;
   bool _ambientForeground = true;
 
@@ -39,10 +69,16 @@ mixin AmbientAnimationLifecycle<T extends StatefulWidget> on State<T> {
   @override
   void initState() {
     super.initState();
-    _ambientForeground = lifecycleAllowsAmbientAnimation(
-      SchedulerBinding.instance.lifecycleState,
-    );
+    _ambientForeground = _readAmbientForeground();
     WidgetsBinding.instance.addObserver(_ambientObserver);
+    _ambientFocusSource.listenable.addListener(_onAmbientFocusChanged);
+  }
+
+  bool _readAmbientForeground({AppLifecycleState? lifecycle}) {
+    return resolveAmbientAnimationForeground(
+      lifecycle: lifecycle ?? SchedulerBinding.instance.lifecycleState,
+      desktopWindowFocused: _ambientFocusSource.focused(),
+    );
   }
 
   @override
@@ -50,6 +86,7 @@ mixin AmbientAnimationLifecycle<T extends StatefulWidget> on State<T> {
     _ambientHold?.cancel();
     _ambientHold = null;
     WidgetsBinding.instance.removeObserver(_ambientObserver);
+    _ambientFocusSource.listenable.removeListener(_onAmbientFocusChanged);
     _ambientRequests.clear();
     super.dispose();
   }
@@ -82,11 +119,16 @@ mixin AmbientAnimationLifecycle<T extends StatefulWidget> on State<T> {
     );
   }
 
-  void _onAmbientLifecycleChanged(AppLifecycleState state) {
+  void _onAmbientLifecycleChanged(AppLifecycleState state) =>
+      _reevaluateAmbient(lifecycle: state);
+
+  void _onAmbientFocusChanged() => _reevaluateAmbient();
+
+  void _reevaluateAmbient({AppLifecycleState? lifecycle}) {
     if (!mounted) {
       return;
     }
-    if (lifecycleAllowsAmbientAnimation(state)) {
+    if (_readAmbientForeground(lifecycle: lifecycle)) {
       _ambientHold?.cancel();
       _ambientHold = null;
       _setAmbientForeground(foreground: true);

@@ -91,6 +91,35 @@ void main() {
     }
   });
 
+  test('resolveAmbientAnimationForeground needs resumed and, when tracked, '
+      'desktop window focus', () {
+    for (final AppLifecycleState? lifecycle in <AppLifecycleState?>[
+      null,
+      ...AppLifecycleState.values,
+    ]) {
+      final bool lifecycleOk = lifecycleAllowsAmbientAnimation(lifecycle);
+      for (final bool? focused in <bool?>[null, true, false]) {
+        expect(
+          resolveAmbientAnimationForeground(
+            lifecycle: lifecycle,
+            desktopWindowFocused: focused,
+          ),
+          lifecycleOk && (focused ?? true),
+          reason: '$lifecycle, focused: $focused',
+        );
+      }
+    }
+    // The case the lifecycle alone misses: resumed while the window manager
+    // reports the window lost focus.
+    expect(
+      resolveAmbientAnimationForeground(
+        lifecycle: AppLifecycleState.resumed,
+        desktopWindowFocused: false,
+      ),
+      isFalse,
+    );
+  });
+
   test('the pause hold is about 300 ms', () {
     expect(kWindowAttentionPauseHold, const Duration(milliseconds: 300));
   });

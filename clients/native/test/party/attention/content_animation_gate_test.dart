@@ -1,6 +1,9 @@
+import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
+import 'package:file/file.dart';
+import 'package:file/memory.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +12,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/media/fluxer_anima
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_navbar.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
+import 'package:fluxer_app/features/ui/avatar/fluxer_guild_acronym.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/attention/pause_animations_setting.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
@@ -86,6 +90,73 @@ class _FakeWindowFocused extends DesktopWindowFocused {
   // ignore: use_setters_to_change_properties
   void set({required bool focused}) => state = focused;
 }
+
+final Uint8List _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+);
+
+/// Serves the same small PNG for every URL, recording what was asked for.
+class _MemoryCacheManager implements BaseCacheManager {
+  final MemoryFileSystem _fs = MemoryFileSystem();
+  final List<String> requests = <String>[];
+
+  @override
+  Stream<FileResponse> getFileStream(
+    String url, {
+    String? key,
+    Map<String, String>? headers,
+    bool withProgress = false,
+  }) async* {
+    requests.add(url);
+    final File file = _fs.file('/image_${requests.length}')
+      ..writeAsBytesSync(_png);
+    yield FileInfo(
+      file,
+      FileSource.Online,
+      DateTime.now().add(const Duration(days: 1)),
+      url,
+    );
+  }
+
+  @override
+  Future<FileInfo?> getFileFromCache(
+    String key, {
+    bool ignoreMemCache = false,
+  }) async => null;
+
+  @override
+  Future<void> removeFile(String key) async {}
+
+  @override
+  Future<void> emptyCache() async {}
+
+  @override
+  Future<void> dispose() async {}
+
+  @override
+  Future<File> putFile(
+    String url,
+    List<int> fileBytes, {
+    String? key,
+    String? eTag,
+    Duration maxAge = const Duration(days: 30),
+    String fileExtension = 'file',
+  }) => throw UnimplementedError();
+}
+
+Future<void> _settleLoad(WidgetTester tester) async {
+  for (int i = 0; i < 5; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+  }
+}
+
+ui.Image? _firstShownImage(WidgetTester tester) => tester
+    .widgetList<RawImage>(find.byType(RawImage))
+    .map((RawImage image) => image.image)
+    .firstWhere((ui.Image? image) => image != null, orElse: () => null);
 
 void main() {
   group('animated image through the whole chain', () {
@@ -201,6 +272,99 @@ void main() {
     });
   });
 
+  group('first built while paused', () {
+    setUp(() {
+      imageCache
+        ..clear()
+        ..clearLiveImages();
+    });
+
+    tearDown(() {
+      imageCache
+        ..clear()
+        ..clearLiveImages();
+    });
+
+    testWidgets('an image that arrives while unfocused shows its first '
+        'frame, then holds it', (WidgetTester tester) async {
+      final ui.Image image = (await tester.runAsync(
+        () => createTestImage(width: 4),
+      ))!;
+      addTearDown(image.dispose);
+      final _CountingCodec codec = _CountingCodec(image);
+
+      Widget build({required bool active}) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: WindowAttentionScope(
+          contentAnimationActive: active,
+          child: PauseWhenUnfocused(
+            child: Image(image: _AnimatedImageProvider(codec)),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(build(active: false));
+      await tester.pump();
+      final ui.Image? first = tester
+          .widget<RawImage>(find.byType(RawImage))
+          .image;
+      expect(first, isNotNull, reason: 'a still frame, never a blank');
+      final int decoded = codec.decodes;
+      expect(decoded, greaterThanOrEqualTo(1));
+
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(_frameDuration);
+      }
+      expect(codec.decodes, decoded, reason: 'stops after the first frame');
+      expect(tester.widget<RawImage>(find.byType(RawImage)).image, same(first));
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      await tester.pumpWidget(build(active: true));
+      for (int i = 0; i < 4; i++) {
+        await tester.pump(_frameDuration);
+      }
+      expect(codec.decodes, greaterThan(decoded), reason: 'plays on focus');
+    });
+
+    testWidgets('FluxerAnimatedImage built while unfocused shows the image '
+        'at once, without a fade', (WidgetTester tester) async {
+      final BaseCacheManager previous =
+          CachedNetworkImageProvider.defaultCacheManager;
+      CachedNetworkImageProvider.defaultCacheManager = _MemoryCacheManager();
+      addTearDown(
+        () => CachedNetworkImageProvider.defaultCacheManager = previous,
+      );
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: WindowAttentionScope(
+            contentAnimationActive: false,
+            child: SizedBox(
+              width: 100,
+              height: 100,
+              child: FluxerAnimatedImage(
+                animatedUrl: 'https://media.test/new.webp?animated=true',
+                playing: true,
+                fadeInDuration: Duration(milliseconds: 200),
+              ),
+            ),
+          ),
+        ),
+      );
+      await _settleLoad(tester);
+
+      expect(_firstShownImage(tester), isNotNull);
+      for (final FadeTransition fade in tester.widgetList<FadeTransition>(
+        find.ancestor(
+          of: find.byType(RawImage),
+          matching: find.byType(FadeTransition),
+        ),
+      )) {
+        expect(fade.opacity.value, 1, reason: 'not stuck on a paused fade');
+      }
+    });
+  });
+
   group('content gates', () {
     Widget scoped({required bool active, required Widget child}) {
       return WindowAttentionScope(contentAnimationActive: active, child: child);
@@ -300,39 +464,78 @@ void main() {
       });
     }
 
-    testWidgets('a selected guild shows its still icon while unfocused', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('a selected guild keeps its animated icon on screen across '
+        'a focus drop, holding the frame', (WidgetTester tester) async {
+      final BaseCacheManager previous =
+          CachedNetworkImageProvider.defaultCacheManager;
+      final _MemoryCacheManager manager = _MemoryCacheManager();
+      CachedNetworkImageProvider.defaultCacheManager = manager;
+      addTearDown(
+        () => CachedNetworkImageProvider.defaultCacheManager = previous,
+      );
       const Guild guild = Guild(id: '42', name: 'Sim Lab', icon: 'a_abc');
       final String? animatedUrl = guild.animatedIconUrl;
       expect(animatedUrl, isNotNull);
 
-      Future<String> shownUrl({required bool active}) async {
-        await tester.pumpWidget(
-          pumpFluxerApp(
-            child: Scaffold(
-              body: Center(
-                child: scoped(
-                  active: active,
-                  child: guildListItemForTest(
-                    label: 'Sim Lab',
-                    isSelected: true,
-                    guild: guild,
-                    iconUrl: 'https://x/still.webp',
-                  ),
-                ),
+      Widget build({required bool active}) => pumpFluxerApp(
+        child: Scaffold(
+          body: Center(
+            child: scoped(
+              active: active,
+              child: guildListItemForTest(
+                label: 'Sim Lab',
+                isSelected: true,
+                guild: guild,
+                iconUrl: 'https://x/still.webp',
               ),
             ),
           ),
-        );
-        await pumpFluxerFramesQuick(tester);
-        return tester
-            .widget<CachedNetworkImage>(find.byType(CachedNetworkImage))
-            .imageUrl;
-      }
+        ),
+      );
+      final Finder icon = find.byType(CachedNetworkImage);
 
-      expect(await shownUrl(active: true), animatedUrl);
-      expect(await shownUrl(active: false), 'https://x/still.webp');
+      // The acronym placeholder stays mounted behind a finished fade-out, so
+      // "shown" means its nearest fade is not at zero.
+      bool backupIconShown(WidgetTester tester) =>
+          find.byType(FluxerGuildAcronym).evaluate().any((Element acronym) {
+            final Finder fades = find.ancestor(
+              of: find.byElementPredicate((Element e) => e == acronym),
+              matching: find.byType(FadeTransition),
+            );
+            final Iterable<FadeTransition> nearest = tester
+                .widgetList<FadeTransition>(fades)
+                .take(1);
+            return nearest.isEmpty || nearest.first.opacity.value > 0;
+          });
+
+      await tester.pumpWidget(build(active: true));
+      await _settleLoad(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.widget<CachedNetworkImage>(icon).imageUrl, animatedUrl);
+      expect(tickersEnabledAt(tester, icon), isTrue);
+      final ui.Image? shown = _firstShownImage(tester);
+      expect(shown, isNotNull);
+      expect(backupIconShown(tester), isFalse);
+      final State iconState = tester.state(icon);
+      final int requests = manager.requests.length;
+
+      await tester.pumpWidget(build(active: false));
+      await tester.pump();
+      final CachedNetworkImage paused = tester.widget(icon);
+      expect(paused.imageUrl, animatedUrl, reason: 'no URL swap');
+      expect(paused.fadeInDuration, Duration.zero);
+      expect(tickersEnabledAt(tester, icon), isFalse);
+      expect(tester.state(icon), same(iconState), reason: 'not remounted');
+      expect(_firstShownImage(tester), same(shown), reason: 'never a blank');
+      expect(backupIconShown(tester), isFalse);
+      expect(manager.requests, hasLength(requests), reason: 'no reload');
+
+      await tester.pumpWidget(build(active: true));
+      await tester.pump();
+      expect(tickersEnabledAt(tester, icon), isTrue);
+      expect(_firstShownImage(tester), same(shown));
+      expect(backupIconShown(tester), isFalse);
+
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
     });

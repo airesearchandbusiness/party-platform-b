@@ -5,7 +5,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/attention/pause_animations_setting.dart';
 
-/// The "Pause animations when Party is not focused" row of the Accessibility
+/// The "Pause GIFs and animated images when Party is not focused" row of the Accessibility
 /// animation group.
 class PauseAnimationsWhenUnfocusedSwitch extends ConsumerWidget {
   const PauseAnimationsWhenUnfocusedSwitch({super.key});
@@ -18,7 +18,9 @@ class PauseAnimationsWhenUnfocusedSwitch extends ConsumerWidget {
     );
     return FluxerSettingsSwitchItem.grouped(
       label: l10n.partyPauseAnimationsWhenUnfocusedLabel(productName),
-      description: l10n.partyPauseAnimationsWhenUnfocusedDescription,
+      description: l10n.partyPauseAnimationsWhenUnfocusedDescription(
+        productName,
+      ),
       value: ref.watch(pauseAnimationsWhenUnfocusedProvider),
       onChanged: (bool value) => ref
           .read(pauseAnimationsWhenUnfocusedProvider.notifier)

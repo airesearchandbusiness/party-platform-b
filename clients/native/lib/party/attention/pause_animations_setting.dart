@@ -16,6 +16,21 @@ const DeviceFlag kPauseAnimationsWhenUnfocusedSetting = DeviceFlag(
 /// nothing.
 bool get isPauseAnimationsWhenUnfocusedAvailable => isFluxerDesktopOs;
 
+/// Whether the GIF autoplay row may use its desktop wording, "Automatically
+/// play GIFs when Party is focused".
+///
+/// That promise holds only while GIFs really pause when Party loses focus, so
+/// with the pause switch off the row falls back to the plain "Automatically
+/// play GIFs". Where the pause switch is not offered ([pauseAvailable] false)
+/// the upstream wording stays.
+bool gifAutoPlayLabelPromisesFocus({
+  required bool mobileLayout,
+  required bool pauseAvailable,
+  required bool pauseWhenUnfocused,
+}) {
+  return !mobileLayout && (!pauseAvailable || pauseWhenUnfocused);
+}
+
 final NotifierProvider<PauseAnimationsWhenUnfocused, bool>
 pauseAnimationsWhenUnfocusedProvider =
     NotifierProvider<PauseAnimationsWhenUnfocused, bool>(

@@ -31678,17 +31678,17 @@ abstract class FluxerLocalizations {
   /// **'No accounts match \"{query}\".'**
   String accountSwitcherNoMatches(String query);
 
-  /// Toggle label in Accessibility settings, Animation group, on desktop. When on, animated content stops moving while another window (for example a game) has keyboard focus. The placeholder is the app's name.
+  /// Toggle label in Accessibility settings, Animation group, on desktop. When on, GIFs, stickers, animated emoji, animated avatars and animated server icons stop moving while another window (for example a game) has keyboard focus. It does not cover small loading indicators. The placeholder is the app's name.
   ///
   /// In en, this message translates to:
-  /// **'Pause animations when {productName} is not focused'**
+  /// **'Pause GIFs and animated images when {productName} is not focused'**
   String partyPauseAnimationsWhenUnfocusedLabel(String productName);
 
-  /// Helper text under the toggle 'Pause animations when the app is not focused' in Accessibility settings. 'Hold a still frame' means the animation stops on the picture currently shown rather than disappearing.
+  /// Helper text under the toggle 'Pause GIFs and animated images when the app is not focused' in Accessibility settings. 'Hold a still frame' means the animation stops on the picture currently shown rather than disappearing. 'Rest' means the small indicators stop moving; this happens whatever the toggle says. The placeholder is the app's name.
   ///
   /// In en, this message translates to:
-  /// **'While another window has focus, GIFs, stickers, animated emoji and avatars hold a still frame, leaving more CPU and GPU for your game. They play again as soon as you switch back.'**
-  String get partyPauseAnimationsWhenUnfocusedDescription;
+  /// **'Applies on this device. While another window, such as a game, has focus, GIFs, stickers, animated emoji, avatars and server icons hold a still frame, leaving more CPU and GPU for the game, and play again as soon as you switch back. Loading spinners and other small indicators always rest while {productName} is not focused.'**
+  String partyPauseAnimationsWhenUnfocusedDescription(String productName);
 }
 
 class _FluxerLocalizationsDelegate

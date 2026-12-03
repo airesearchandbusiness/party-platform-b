@@ -70,3 +70,19 @@ bool resolveContentAnimationActive({
 bool lifecycleAllowsAmbientAnimation(AppLifecycleState? state) {
   return state == null || state == AppLifecycleState.resumed;
 }
+
+/// Whether repeating ambient loops may run, from the app lifecycle and, on
+/// desktop, the main window's own focus report.
+///
+/// Both are read because nothing guarantees that every embedder reports
+/// `inactive` for every focus loss the window manager sees. A null
+/// [desktopWindowFocused] means there is no tracked desktop window (Android,
+/// iOS, or a desktop window that never attached), and only the lifecycle
+/// counts.
+bool resolveAmbientAnimationForeground({
+  required AppLifecycleState? lifecycle,
+  required bool? desktopWindowFocused,
+}) {
+  return lifecycleAllowsAmbientAnimation(lifecycle) &&
+      (desktopWindowFocused ?? true);
+}

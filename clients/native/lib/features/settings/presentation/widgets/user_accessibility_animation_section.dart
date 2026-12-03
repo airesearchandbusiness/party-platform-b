@@ -96,7 +96,16 @@ class UserAccessibilityAnimationSection extends ConsumerWidget {
               ),
             ),
             FluxerSettingsSwitchItem.grouped(
-              label: isMobile
+              // Party: "when focused" only while the pause switch makes it
+              // true.
+              label:
+                  !gifAutoPlayLabelPromisesFocus(
+                    mobileLayout: isMobile,
+                    pauseAvailable: isPauseAnimationsWhenUnfocusedAvailable,
+                    pauseWhenUnfocused: ref.watch(
+                      pauseAnimationsWhenUnfocusedProvider,
+                    ),
+                  )
                   ? l10n.accessibilityAutoPlayGifsMobileLabel
                   : l10n.accessibilityAutoPlayGifsDesktopLabel(
                       ref.watch(

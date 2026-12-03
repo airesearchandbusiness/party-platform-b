@@ -124,6 +124,76 @@ void main() {
     await tester.pump(kWindowAttentionPauseHold);
   });
 
+  group('desktop window focus', () {
+    late ValueNotifier<bool?> windowFocused;
+
+    setUp(() {
+      windowFocused = ValueNotifier<bool?>(true);
+      debugAmbientWindowFocusSource = (
+        listenable: windowFocused,
+        focused: () => windowFocused.value,
+      );
+    });
+
+    tearDown(() {
+      debugAmbientWindowFocusSource = null;
+      windowFocused.dispose();
+    });
+
+    testWidgets('pauses on a window blur even while the lifecycle stays '
+        'resumed, and resumes on focus', (WidgetTester tester) async {
+      await tester.pumpWidget(const _Pulse());
+      final _PulseState pulse = state(tester);
+      final int builds = pulse.builds;
+      expect(pulse.controller.isAnimating, isTrue);
+
+      windowFocused.value = false;
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(pulse.controller.isAnimating, isTrue, reason: 'still in hold');
+      await tester.pump(kWindowAttentionPauseHold);
+      expect(pulse.controller.isAnimating, isFalse);
+      expect(pulse.controller.value, 0.25);
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      windowFocused.value = true;
+      expect(pulse.controller.isAnimating, isTrue);
+      expect(pulse.builds, builds, reason: 'no rebuild either way');
+    });
+
+    testWidgets('a quick blur within the hold changes nothing', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(const _Pulse());
+      windowFocused.value = false;
+      await tester.pump(const Duration(milliseconds: 100));
+      windowFocused.value = true;
+      await tester.pump(const Duration(seconds: 1));
+      expect(state(tester).controller.isAnimating, isTrue);
+    });
+
+    testWidgets('an untracked window leaves only the lifecycle', (
+      WidgetTester tester,
+    ) async {
+      windowFocused.value = null;
+      await tester.pumpWidget(const _Pulse());
+      await tester.pump(const Duration(seconds: 1));
+      expect(state(tester).controller.isAnimating, isTrue);
+    });
+
+    testWidgets('focus back does not restart while the lifecycle is '
+        'inactive', (WidgetTester tester) async {
+      await tester.pumpWidget(const _Pulse());
+      windowFocused.value = false;
+      setLifecycle(AppLifecycleState.inactive);
+      await tester.pump(kWindowAttentionPauseHold);
+      windowFocused.value = true;
+      expect(state(tester).controller.isAnimating, isFalse);
+      setLifecycle(AppLifecycleState.resumed);
+      expect(state(tester).controller.isAnimating, isTrue);
+    });
+  });
+
   testWidgets('FluxerPulsingEllipsis stops drawing while inactive', (
     WidgetTester tester,
   ) async {

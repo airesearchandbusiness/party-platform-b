@@ -618,8 +618,9 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
           ? l10n.partyPauseAnimationsWhenUnfocusedLabel(productName)
           : '',
     ),
-    description: _l(
-      (l10n) => l10n.partyPauseAnimationsWhenUnfocusedDescription,
+    description: _lp(
+      (l10n, productName) =>
+          l10n.partyPauseAnimationsWhenUnfocusedDescription(productName),
     ),
   ),
   _UserSettingsSearchOption(
