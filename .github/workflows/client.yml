@@ -1,0 +1,144 @@
+name: Client checks
+
+# Formatting, generated code, analysis and tests for the Party client.
+# These are the checks the upstream client runs from its own repository;
+# GitHub does not run workflows stored under clients/native/.github.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - clients/native/**
+      - .gitmodules
+      - .github/workflows/client.yml
+  push:
+    branches: [main]
+    paths:
+      - clients/native/**
+      - .gitmodules
+      - .github/workflows/client.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: client-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: clients/native
+
+jobs:
+  analyze:
+    name: Client formatting, generated code and analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('clients/native/**/pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+      - name: Committed build tree is canonical
+        run: dart tool/configure_build.dart --check
+      - name: Resolve dependencies
+        run: |
+          dart tool/configure_build.dart --profile=dev
+          flutter pub get
+          bash tool/pub_get_packages.sh
+      - name: Generated localizations are up to date
+        run: |
+          flutter gen-l10n
+          dart format lib/l10n/generated
+          git diff --exit-code -- lib/l10n/generated
+      - name: Run code generation
+        run: dart run build_runner build
+      - name: Formatting
+        run: bash tool/format_dart.sh --output=none --set-exit-if-changed
+      - name: Analysis
+        run: bash tool/flutter_analyze.sh
+
+  test:
+    name: Client tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('clients/native/**/pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+      - name: Set up the native toolchain
+        run: |
+          rustup show active-toolchain || rustup toolchain install stable
+          (cd fluxer && rustup toolchain install)
+          flutter config --enable-native-assets
+      - name: Resolve dependencies and generate code
+        run: |
+          dart tool/configure_build.dart --profile=dev
+          flutter pub get
+          dart run build_runner build
+      - name: Tests
+        run: bash tool/flutter_test_ci.sh
+      - name: Party defaults with the address the release build compiles in
+        run: flutter test test/party --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1
+
+  package-tests:
+    name: Client package tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - fluxer_markdown
+          - fluxer_markdown_native
+    env:
+      PACKAGE: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('clients/native/**/pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+      - name: Set up the native toolchain
+        run: |
+          rustup show active-toolchain || rustup toolchain install stable
+          (cd fluxer && rustup toolchain install)
+          flutter config --enable-native-assets
+      - name: Package tests
+        run: |
+          cd "packages/$PACKAGE"
+          flutter pub get
+          if [ "$PACKAGE" = fluxer_markdown_native ]; then
+            bash ../../tool/flutter_test_ci.sh --dart
+          else
+            bash ../../tool/flutter_test_ci.sh
+          fi
