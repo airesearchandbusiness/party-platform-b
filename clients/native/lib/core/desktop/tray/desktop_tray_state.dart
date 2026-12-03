@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/desktop/updater/oxygen_update_provider.dart';
 import 'package:fluxer_app/core/desktop/updater/oxygen_updater.dart';
-import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
@@ -10,12 +9,11 @@ import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
-import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
-import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 
 @immutable
 class DesktopTrayAccount {
@@ -104,11 +102,7 @@ final Provider<DesktopTrayMenuState> desktopTrayMenuStateProvider =
       final String? currentUserId = ref.watch(currentUserIdProvider);
       final VoiceSessionState voice = ref.watch(voiceSessionProvider);
       final bool inVoice = voice.isInVoice;
-      final String? connectionId = voice.activeConnectionId;
-      final VoiceState? selfVoiceState = inVoice && connectionId != null
-          ? ref.watch(voiceStateForConnectionProvider(connectionId))
-          : null;
-      final localVoice = ref.watch(localVoiceStateProvider);
+      final SelfAudioState selfAudio = ref.watch(selfAudioStateProvider);
       final String? channelId = voice.channelId;
       final List<StoredAccount> storedAccounts = ref.watch(
         accountManagerProvider.select((state) => state.accounts),
@@ -134,12 +128,8 @@ final Provider<DesktopTrayMenuState> desktopTrayMenuStateProvider =
         voiceChannelLabel: inVoice && channelId != null
             ? ref.watch(channelByIdProvider(channelId).select(_channelLabel))
             : null,
-        selfMute: inVoice
-            ? (selfVoiceState?.selfMute ?? false)
-            : localVoice.selfMute,
-        selfDeaf: inVoice
-            ? (selfVoiceState?.selfDeaf ?? false)
-            : localVoice.selfDeaf,
+        selfMute: selfAudio.muted,
+        selfDeaf: selfAudio.deafened,
         updaterEnabled: OxygenUpdater.isInitialized,
         updateAvailable:
             ref.watch(oxygenUpdateProvider) == OxygenUpdateStatus.available,

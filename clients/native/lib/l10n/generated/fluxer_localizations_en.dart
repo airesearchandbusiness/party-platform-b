@@ -19262,6 +19262,10 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
 
   @override
   String get partySoundVoiceConnection => 'Voice connection lost and back';
+
+  @override
+  String get partyVoiceSelfStateNotSynced =>
+      'Not synced yet: others may still see your old state';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).

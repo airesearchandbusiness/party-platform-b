@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
@@ -19,9 +18,9 @@ import 'package:fluxer_app/features/voice/utils/connection/session_navigation.da
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
-import 'package:fluxer_dart/gateway.dart';
 
 class VoiceCallBar extends ConsumerWidget {
   const VoiceCallBar({super.key});
@@ -176,12 +175,9 @@ class VoiceCallBar extends ConsumerWidget {
       );
       subtitle = dmName ?? voice.channelId ?? '';
     }
-    final String? connectionId = voice.activeConnectionId;
-    final VoiceState? selfVoiceState = connectionId == null
-        ? null
-        : ref.watch(voiceStateForConnectionProvider(connectionId));
-    final bool isMuted = selfVoiceState?.selfMute ?? false;
-    final bool isDeafened = selfVoiceState?.selfDeaf ?? false;
+    final SelfAudioState selfAudio = ref.watch(selfAudioStateProvider);
+    final bool isMuted = selfAudio.muted;
+    final bool isDeafened = selfAudio.deafened;
     return RepaintBoundary(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -263,10 +259,18 @@ class VoiceCallBar extends ConsumerWidget {
                             color: isMuted
                                 ? context.colors.statusDanger
                                 : context.colors.backgroundTertiary,
-                            tooltip: isMuted
-                                ? l10n.voiceControlUnmute
-                                : l10n.voiceControlMute,
-                            semanticLabel: l10n.voiceControlMute,
+                            tooltip: selfAudioTooltip(
+                              l10n,
+                              isMuted
+                                  ? l10n.voiceControlUnmute
+                                  : l10n.voiceControlMute,
+                              selfAudio,
+                            ),
+                            semanticLabel: selfAudioTooltip(
+                              l10n,
+                              l10n.voiceControlMute,
+                              selfAudio,
+                            ),
                             toggled: isMuted,
                             onPressed: () {
                               unawaited(
@@ -284,10 +288,18 @@ class VoiceCallBar extends ConsumerWidget {
                             color: isDeafened
                                 ? context.colors.statusDanger
                                 : context.colors.backgroundTertiary,
-                            tooltip: isDeafened
-                                ? l10n.voiceControlUndeafen
-                                : l10n.voiceControlDeafen,
-                            semanticLabel: l10n.voiceControlDeafen,
+                            tooltip: selfAudioTooltip(
+                              l10n,
+                              isDeafened
+                                  ? l10n.voiceControlUndeafen
+                                  : l10n.voiceControlDeafen,
+                              selfAudio,
+                            ),
+                            semanticLabel: selfAudioTooltip(
+                              l10n,
+                              l10n.voiceControlDeafen,
+                              selfAudio,
+                            ),
                             toggled: isDeafened,
                             onPressed: () {
                               unawaited(

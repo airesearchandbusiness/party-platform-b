@@ -19544,4 +19544,8 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
 
   @override
   String get partySoundVoiceConnection => 'Voice connection lost and back';
+
+  @override
+  String get partyVoiceSelfStateNotSynced =>
+      'Not synced yet: others may still see your old state';
 }

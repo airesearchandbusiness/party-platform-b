@@ -112,8 +112,11 @@ void main() {
       ),
       <bool>[true, false],
     );
+    // w1-self-audio-truth: unmute plays a pending tick at once, then the
+    // unmute cue once the microphone is live.
     expect(harness.sfx.oneShots, <FluxerSfxClip>[
       FluxerSfxClip.mute,
+      FluxerSfxClip.unmutePending,
       FluxerSfxClip.unmute,
     ]);
   });
@@ -137,7 +140,12 @@ void main() {
     await harness.pumpMicrotasks();
 
     expect(harness.gateway.voiceStateUpdates, isEmpty);
-    expect(harness.sfx.played, isEmpty);
+    // w1-self-audio-truth: the press is answered at once with the pending
+    // tick, then the mute clip says the microphone stayed closed.
+    expect(harness.sfx.oneShots, <FluxerSfxClip>[
+      FluxerSfxClip.unmutePending,
+      FluxerSfxClip.mute,
+    ]);
   });
 
   test('a reported gateway failure is still recorded', () async {

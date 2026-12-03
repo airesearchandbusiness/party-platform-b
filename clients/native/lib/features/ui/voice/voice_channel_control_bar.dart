@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/voice/utils/connection/session_navigation.da
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -197,8 +198,9 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
     final VoiceState? selfVs = connectionId == null
         ? null
         : ref.watch(voiceStateForConnectionProvider(connectionId!));
-    final bool isMuted = selfVs?.selfMute ?? false;
-    final bool isDeafened = selfVs?.selfDeaf ?? false;
+    final SelfAudioState selfAudio = ref.watch(selfAudioStateProvider);
+    final bool isMuted = selfAudio.muted;
+    final bool isDeafened = selfAudio.deafened;
     final bool isVideoOn = selfVs?.selfVideo ?? false;
     final bool isScreenSharing = selfVs?.selfStream ?? false;
     final bool canScreenShare =
@@ -224,8 +226,12 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
         color: isMuted
             ? context.colors.statusDanger
             : context.colors.backgroundTertiary,
-        tooltip: isMuted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
-        semanticLabel: l10n.voiceControlMute,
+        tooltip: selfAudioTooltip(
+          l10n,
+          isMuted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
+          selfAudio,
+        ),
+        semanticLabel: selfAudioTooltip(l10n, l10n.voiceControlMute, selfAudio),
         icon: isMuted
             ? PhosphorIconsFill.microphoneSlash
             : PhosphorIconsFill.microphone,
@@ -241,10 +247,16 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
         color: isDeafened
             ? context.colors.statusDanger
             : context.colors.backgroundTertiary,
-        tooltip: isDeafened
-            ? l10n.voiceControlUndeafen
-            : l10n.voiceControlDeafen,
-        semanticLabel: l10n.voiceControlDeafen,
+        tooltip: selfAudioTooltip(
+          l10n,
+          isDeafened ? l10n.voiceControlUndeafen : l10n.voiceControlDeafen,
+          selfAudio,
+        ),
+        semanticLabel: selfAudioTooltip(
+          l10n,
+          l10n.voiceControlDeafen,
+          selfAudio,
+        ),
         icon: isDeafened
             ? PhosphorIconsFill.speakerSlash
             : PhosphorIconsFill.speakerHigh,

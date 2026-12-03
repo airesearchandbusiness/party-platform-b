@@ -23226,5 +23226,9 @@
   "partySoundVoiceConnection": "Voice connection lost and back",
   "@partySoundVoiceConnection": {
     "description": "Sound toggle label in Notification sound settings. One toggle covers two sounds: one when your voice call connection drops unexpectedly, and one when it is restored. 'Back' means 'restored'."
+  },
+  "partyVoiceSelfStateNotSynced": "Not synced yet: others may still see your old state",
+  "@partyVoiceSelfStateNotSynced": {
+    "description": "Added as a second line to the tooltip (and screen reader label) of your own mute and deafen buttons while the app could not send your new mute or deafen state to the server, for example during a connection drop. The button already shows your new choice; this line warns that other people in the call may still see the previous one until the app reconnects."
   }
 }

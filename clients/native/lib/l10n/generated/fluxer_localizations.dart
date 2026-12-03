@@ -31767,6 +31767,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Voice connection lost and back'**
   String get partySoundVoiceConnection;
+
+  /// Added as a second line to the tooltip (and screen reader label) of your own mute and deafen buttons while the app could not send your new mute or deafen state to the server, for example during a connection drop. The button already shows your new choice; this line warns that other people in the call may still see the previous one until the app reconnects.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet: others may still see your old state'**
+  String get partyVoiceSelfStateNotSynced;
 }
 
 class _FluxerLocalizationsDelegate
