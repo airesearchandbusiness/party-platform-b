@@ -28,13 +28,27 @@ def click_label(label):
     return False
 
 def dismiss_permissions():
+    # Google emulator images use Google's permission controller package.
     for label in ('Allow', 'While using the app', 'Only this time'):
-        if d(packageName='com.android.permissioncontroller', text=label).exists:
-            d(packageName='com.android.permissioncontroller', text=label).click()
+        button=d(packageNameMatches=r'com\.(google\.)?android\.permissioncontroller', text=label)
+        if button.exists:
+            button.click()
+    # The launcher can stall while a newly booted CI emulator is busy.
+    # Never dismiss an ANR belonging to Party itself.
+    if d(text="Pixel Launcher isn't responding").exists:
+        d(text='Close app').click()
+    if d(descriptionContains='You need to install a distributor').exists:
+        click_label('Dismiss')
 
 def logged_in():
     xml = d.dump_hierarchy()
-    return 'Party Playtest' in xml or ('My friends' in xml and ('Add friend' in xml or 'Direct messages' in xml))
+    return ('Party Playtest' in xml or
+            ('My friends' in xml and ('Add friend' in xml or 'Direct messages' in xml)) or
+            ('Messages' in xml and 'Add friends' in xml and 'Personal notes' in xml))
+
+def gateway_ready():
+    logs=subprocess.run(['adb','logcat','-d','-v','brief'],capture_output=True,text=True,check=True).stdout
+    return '[Gateway] READY transaction committed successfully' in logs
 
 def login():
     d.app_start(PACKAGE, use_monkey=True)
@@ -65,7 +79,7 @@ def wait_for_chat(seconds=100):
     deadline=time.time()+seconds
     while time.time()<deadline:
         dismiss_permissions()
-        if logged_in(): return True
+        if logged_in() and gateway_ready(): return True
         if click_label('Tap to continue') or click_label('Tap anywhere to continue'):
             time.sleep(2)
         time.sleep(2)
@@ -86,6 +100,7 @@ try:
         assert result['authenticated_ui'], 'Android did not reach authenticated chat UI'
         print('PASS: Android APK reached authenticated chat UI.',flush=True)
         d.app_stop(PACKAGE)
+        subprocess.run(['adb','logcat','-c'],check=True)
         d.app_start(PACKAGE, use_monkey=True)
         result['session_restored_after_restart']=wait_for_chat()
         capture('after-restart')
