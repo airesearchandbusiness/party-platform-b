@@ -2,6 +2,8 @@ import 'package:flutter/physics.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/preview/fluxer_widget_preview.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/theme/party_comfort_colors.dart';
+import 'package:fluxer_app/party/theme/party_readability_scope.dart';
 
 class FluxerBadge extends StatelessWidget {
   const FluxerBadge.count({required this.count, this.cutoutColor, super.key})
@@ -64,22 +66,28 @@ class FluxerBadge extends StatelessWidget {
   );
 
   Widget _buildPill(BuildContext context) {
+    // Party: the pill grows from its 20 px minimum if scaled text needs it.
     final Widget pill = Container(
-      height: height,
-      constraints: const BoxConstraints(minWidth: height),
+      constraints: const BoxConstraints(minWidth: height, minHeight: height),
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
-        color: context.colors.statusDanger,
+        // Party: a fill dark enough for the white count to reach 4.5:1
+        // (upstream's fill when the theme is shown as designed).
+        color: context.partyBadgeFillColor,
         borderRadius: BorderRadius.circular(radius),
         boxShadow: shadows,
       ),
       child: Center(
         widthFactor: 1,
+        heightFactor: 1,
         child: Text(
           text ?? formatBadgeCount(count ?? 0),
           maxLines: 1,
           softWrap: false,
-          textScaler: TextScaler.noScaling,
+          // Party: follows the user's text size between 1x and 1.3x.
+          textScaler: MediaQuery.textScalerOf(
+            context,
+          ).clamp(minScaleFactor: 1, maxScaleFactor: kPartyBadgeMaxTextScale),
           style: context.textStyles.smallText.copyWith(
             color: Colors.white,
             fontSize: 11,

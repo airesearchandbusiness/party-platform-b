@@ -91,6 +91,8 @@ import 'package:fluxer_app/features/threads/presentation/thread_messages.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/names/legible_name_color.dart';
+import 'package:fluxer_app/party/theme/party_readability_scope.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/markdown/message_markdown_settings.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
@@ -105,13 +107,6 @@ import 'package:fluxer_app/shared/utils/input_modality.dart';
 import 'package:fluxer_app/shared/utils/user_date_formatting.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 import 'package:fluxer_markdown/fluxer_markdown.dart';
-
-const _kMentionColor = Color.from(
-  alpha: 1,
-  red: 234 / 255,
-  green: 197 / 255,
-  blue: 50 / 255,
-);
 
 const _kJumpHighlightBg = Color.fromRGBO(59, 130, 246, 0.1);
 
@@ -926,7 +921,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     final Color rowBackgroundColor = showJumpHighlight
         ? _kJumpHighlightBg
         : showMentionHighlight
-        ? _kMentionColor.withValues(alpha: 0.1)
+        ? context.partyMentionAccentColor.withValues(alpha: 0.1)
         : Colors.transparent;
     final BoxBorder? rowBorder = showJumpHighlight
         ? BorderDirectional(
@@ -936,14 +931,16 @@ class _MessageItemState extends ConsumerState<MessageItem> {
             ),
           )
         : showMentionHighlight
-        ? const BorderDirectional(
-            start: BorderSide(color: _kMentionColor, width: 2),
+        ? BorderDirectional(
+            start: BorderSide(color: context.partyMentionAccentColor, width: 2),
           )
         : null;
     final Color? hoverTintColor = showJumpHighlight
         ? null
         : showMentionHighlight
-        ? _kMentionColor.withValues(alpha: _kMentionHoverOverlayAlpha)
+        ? context.partyMentionAccentColor.withValues(
+            alpha: _kMentionHoverOverlayAlpha,
+          )
         : context.colors.backgroundModifierHover;
     final bool isFailed = msg.hasFailed;
     final bool isSending = msg.isSending;
@@ -1855,7 +1852,8 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     MemberRole? iconRole,
   }) {
     final TextStyle nameStyle = context.textStyles.username.copyWith(
-      color: roleColor ?? context.colors.textPrimary,
+      color:
+          context.partyNameColorOrNull(roleColor) ?? context.colors.textPrimary,
       fontWeight: FontWeight.w500,
     );
     return Wrap(
@@ -2224,7 +2222,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                               name: authorDisplay.displayName,
                               underlineOnHover: _canOpenAuthorProfile(msg),
                               style: context.textStyles.username.copyWith(
-                                color: roleColor ?? context.colors.textPrimary,
+                                color:
+                                    context.partyNameColorOrNull(roleColor) ??
+                                    context.colors.textPrimary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),

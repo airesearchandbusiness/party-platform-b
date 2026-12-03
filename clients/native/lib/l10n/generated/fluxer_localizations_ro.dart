@@ -19556,4 +19556,59 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
 
   @override
   String get partySoundVoiceConnection => 'Voice connection lost and back';
+
+  @override
+  String get partyReadabilityTitle => 'Readability';
+
+  @override
+  String get partyReadabilityDescription =>
+      'Colors and text for long sessions in a dark room.';
+
+  @override
+  String get partyReadabilityContrastLabel => 'Color contrast';
+
+  @override
+  String get partyReadabilityContrastStandard => 'Standard (recommended)';
+
+  @override
+  String get partyReadabilityContrastStandardDescription =>
+      'Lifts text and status colors that are too faint to read.';
+
+  @override
+  String get partyReadabilityContrastHigh => 'High';
+
+  @override
+  String get partyReadabilityContrastHighDescription =>
+      'Stronger text for small, distant or dim screens.';
+
+  @override
+  String get partyReadabilityContrastAsDesigned => 'Theme colors as designed';
+
+  @override
+  String get partyReadabilityContrastAsDesignedDescription =>
+      'Shows the theme exactly as it was made, even where text is faint.';
+
+  @override
+  String get partyReadabilitySofterTextLabel => 'Softer white text';
+
+  @override
+  String get partyReadabilitySofterTextDescription =>
+      'Dims the brightest text in dark themes to reduce glare. Text stays well above the readable minimum.';
+
+  @override
+  String get partyReadabilityLegibleNamesLabel =>
+      'Make dark name colors readable';
+
+  @override
+  String get partyReadabilityLegibleNamesDescription =>
+      'Lightens or darkens role colors that are hard to read on your theme. The color keeps its hue.';
+
+  @override
+  String partyReadabilityNote(String productName) {
+    return '$productName adjusts faint colors on top of your theme.';
+  }
+
+  @override
+  String get partyReadabilitySystemHighContrastNote =>
+      'Your system\'s high contrast setting is on, so Standard works like High.';
 }
