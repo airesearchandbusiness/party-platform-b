@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/triage/triage_policy.dart';
+import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 
 /// Game mode switched on by the player (the switch, the indicator, the key).
 const PartyBoolSetting kGameModeManual = PartyBoolSetting(
@@ -115,15 +116,21 @@ class GameModeState {
 }
 
 /// The voice channel the player is in, or null. A transport recovery
-/// (LiveKit reconnecting after a network blip) keeps the channel: the
-/// player never left, so Game mode must neither drop out for the blip nor
-/// treat the recovery as a new join.
+/// (LiveKit reconnecting after a network blip, or the app's own recovery
+/// rejoining the call, including while it connects the replacement room)
+/// keeps the channel: the player never left, so Game mode must neither
+/// drop out for the blip nor treat the recovery as a new join. A recovery
+/// that gives up leaves voice and ends both.
 String? _voiceChannelOf(VoiceSessionState s) {
   final String? channelId = s.channelId;
   if (channelId == null || channelId.isEmpty) {
     return null;
   }
-  return (s.isConnected || s.isReconnecting) ? channelId : null;
+  return (s.isConnected ||
+          s.isReconnecting ||
+          effectiveVoiceReconnectKind(s) == VoiceReconnectKind.appRecovery)
+      ? channelId
+      : null;
 }
 
 /// Holds [GameModeState]; pauses survive rebuilds until their source stops.

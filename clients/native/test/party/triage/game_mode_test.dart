@@ -187,6 +187,10 @@ void main() {
     expect(state(c).active, isFalse, reason: 'recovering');
     expect(state(c).pausedSources, <GameModeSource>{GameModeSource.inVoice});
 
+    fakeVoice(c).recoverConnectingRoom('v1');
+    expect(state(c).active, isFalse, reason: 'connecting the new room');
+    expect(state(c).pausedSources, <GameModeSource>{GameModeSource.inVoice});
+
     fakeVoice(c).connect('v1');
     expect(state(c).active, isFalse, reason: 'reconnect is not a new join');
     expect(state(c).pausedSources, <GameModeSource>{GameModeSource.inVoice});
@@ -204,6 +208,8 @@ void main() {
     );
     fakeVoice(c).recover('v1');
     expect(state(c).active, isTrue, reason: 'still in the channel');
+    fakeVoice(c).recoverConnectingRoom('v1');
+    expect(state(c).active, isTrue, reason: 'connecting the new room');
     fakeVoice(c).connect('v1');
     expect(state(c).active, isTrue);
     expect(seen, <bool>[true], reason: 'no off-on flicker');
@@ -219,9 +225,25 @@ void main() {
         .recordHeld(channelId: 'c1', isDm: false, isMention: false);
     fakeVoice(c).recover('v1');
     c.read(heldSinceGameModeOnProvider);
+    fakeVoice(c).recoverConnectingRoom('v1');
+    c.read(heldSinceGameModeOnProvider);
     fakeVoice(c).connect('v1');
     expect(state(c).active, isTrue);
     expect(c.read(heldSinceGameModeOnProvider).total, 1);
+  });
+
+  test('a recovery that gives up ends Game mode and the pause', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeAutoInVoice, true);
+    fakeVoice(c).connect('v1');
+    c.read(gameModeControllerProvider).toggleFromUser();
+    fakeVoice(c).recover('v1');
+    fakeVoice(c).recoverConnectingRoom('v1');
+    fakeVoice(c).disconnect();
+    expect(state(c).sources, isEmpty);
+    expect(state(c).pausedSources, isEmpty);
+    fakeVoice(c).connect('v1');
+    expect(state(c).active, isTrue, reason: 'a new join after giving up');
   });
 
   test('moving to another voice channel ends the pause', () async {

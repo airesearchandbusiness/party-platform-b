@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -29,6 +30,16 @@ class FakeVoiceSession extends VoiceSession {
   void recover(String channelId) => state = VoiceSessionState(
     isConnecting: true,
     isReconnecting: true,
+    channelId: channelId,
+    guildId: 'g1',
+  );
+
+  /// The state while the app's recovery connects the replacement room:
+  /// isReconnecting is cleared but the call is not back yet
+  /// (voice_session_provider's room-created path).
+  void recoverConnectingRoom(String channelId) => state = VoiceSessionState(
+    isConnecting: true,
+    reconnectKind: VoiceReconnectKind.appRecovery,
     channelId: channelId,
     guildId: 'g1',
   );
