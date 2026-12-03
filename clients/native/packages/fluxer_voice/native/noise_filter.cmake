@@ -85,7 +85,9 @@ if(MSVC)
     _USE_MATH_DEFINES
     _CRT_SECURE_NO_WARNINGS
   )
-  target_compile_options(fluxer_noise_filter PRIVATE /O2)
+  # /O2 cannot be combined with the /RTC1 runtime checks of a Debug build
+  # (cl error D8016), so Debug builds of the filter stay unoptimised.
+  target_compile_options(fluxer_noise_filter PRIVATE $<$<NOT:$<CONFIG:Debug>>:/O2>)
   set_source_files_properties(
     ${FLUXER_RNNOISE_SOURCES}
     "${FLUXER_SPEEXDSP_DIR}/resample.c"
