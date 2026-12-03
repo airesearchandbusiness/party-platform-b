@@ -422,6 +422,23 @@ void main() {
       expect(loops(sfx), <FluxerSfxClip>[FluxerSfxClip.incomingRing]);
     });
 
+    test(
+      'switch off, a full-screen game hides the flash: the ring starts',
+      () async {
+        final _Harness h = await startStreamer();
+        h.taskbar.obscured = true;
+        final RecordingFluxerSfx sfx = await ringWith(
+          h,
+          ringInStreamerMode: false,
+        );
+        // The flash still runs for when the player alt-tabs, but it does not
+        // count as seen, so the call is not left silent and invisible.
+        expect(h.taskbar.calls, isNotEmpty);
+        expect(h.container.read(partyIncomingRingAllowedProvider), isTrue);
+        expect(loops(sfx), <FluxerSfxClip>[FluxerSfxClip.incomingRing]);
+      },
+    );
+
     test('switch off, a notification alone does not silence it', () async {
       final _Harness h = await startStreamer();
       h.container

@@ -48,6 +48,7 @@ void main() {
       flashWindow: null,
       isWindowVisible: null,
       findWindow: () => 42,
+      taskbarObscured: null,
     ));
     expect(unavailable.flash(3), isFalse);
     expect(unavailable.flashing, isFalse);
@@ -66,15 +67,37 @@ void main() {
       flashWindow: unknown.backend.flashWindow,
       isWindowVisible: null,
       findWindow: () => 42,
+      taskbarObscured: null,
     ));
     expect(unproven.flash(3), isFalse);
     expect(unknown.calls, isEmpty);
   });
 
+  test('a flash behind a full-screen game starts but is not seen', () {
+    final FakeTaskbar fake = FakeTaskbar()..obscured = true;
+    final TaskbarAttention taskbar = TaskbarAttention(fake.backend);
+
+    expect(taskbar.flash(3), isFalse);
+    // Still lit for when the player alt-tabs, and still stoppable.
+    expect(fake.calls, <FlashCall>[
+      (hwnd: 42, flags: kFlashwTray, count: 3, timeoutMs: 0),
+    ]);
+    expect(taskbar.flashing, isTrue);
+    taskbar.stopFlash();
+    expect(fake.calls.last.flags, kFlashwStop);
+
+    fake.obscured = false;
+    expect(taskbar.flash(3), isTrue);
+  });
+
   test('the real backend is not loaded off Windows', () {
     final ProviderContainer container = ProviderContainer();
     addTearDown(container.dispose);
-    expect(container.read(taskbarFlashBackendProvider).flashWindow, isNull);
+    final TaskbarFlashBackend backend = container.read(
+      taskbarFlashBackendProvider,
+    );
+    expect(backend.flashWindow, isNull);
+    expect(backend.taskbarObscured, isNull);
   });
 
   test('the flash stops when the player looks at Party', () {

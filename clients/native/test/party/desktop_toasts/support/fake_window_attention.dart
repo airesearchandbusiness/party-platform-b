@@ -29,6 +29,9 @@ class FakeTaskbar {
   /// no taskbar button).
   bool visible = true;
 
+  /// Whether a full-screen game in front hides the taskbar.
+  bool obscured = false;
+
   TaskbarFlashBackend get backend => (
     flashWindow:
         ({
@@ -47,6 +50,7 @@ class FakeTaskbar {
         },
     isWindowVisible: (int _) => visible,
     findWindow: () => hwnd,
+    taskbarObscured: () => obscured,
   );
 
   Override get override =>

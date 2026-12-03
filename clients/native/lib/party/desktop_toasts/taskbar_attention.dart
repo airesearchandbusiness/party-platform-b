@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
+import 'package:fluxer_app/party/os_quiet/foreground_fullscreen.dart';
+import 'package:fluxer_app/party/os_quiet/windows_user_notification_state.dart';
 import 'package:fluxer_app/party/win32/party_main_window.dart';
 
 /// `FLASHWINFO.dwFlags`: stop flashing and restore the button.
@@ -94,13 +96,23 @@ void _loadUser32() {
 }
 
 /// The Win32 calls behind [TaskbarAttention]: `FlashWindowEx` and
-/// `IsWindowVisible` (null when unavailable, always off Windows) and the
-/// lookup of Party's window.
+/// `IsWindowVisible` (null when unavailable, always off Windows), the
+/// lookup of Party's window, and whether a full-screen app in front hides
+/// the taskbar now (null: never).
 typedef TaskbarFlashBackend = ({
   FlashWindowCall? flashWindow,
   bool Function(int hwnd)? isWindowVisible,
   int? Function() findWindow,
+  bool Function()? taskbarObscured,
 });
+
+/// Whether the taskbar is hidden behind a full-screen app: an exclusive
+/// Direct3D game, or a borderless window covering its monitor. Asked once
+/// per flash, never polled. With a second monitor showing a taskbar this
+/// still says hidden, which only costs a ring the player did not need.
+bool _windowsTaskbarObscured() =>
+    windowsForegroundIsFullScreen() ||
+    windowsUserNotificationState() == Quns.runningD3dFullScreen;
 
 /// The real [TaskbarFlashBackend], opened on first read. Tests override it.
 final Provider<TaskbarFlashBackend> taskbarFlashBackendProvider =
@@ -110,6 +122,9 @@ final Provider<TaskbarFlashBackend> taskbarFlashBackendProvider =
         flashWindow: _flashWindowEx,
         isWindowVisible: _isWindowVisible,
         findWindow: findPartyMainWindow,
+        taskbarObscured: _flashWindowEx == null
+            ? null
+            : _windowsTaskbarObscured,
       );
     }, name: 'taskbarFlashBackend');
 
@@ -128,19 +143,23 @@ class TaskbarAttention {
 
   /// Flashes the taskbar button [count] times; Windows then leaves it
   /// highlighted until Party is activated. Returns whether the player can
-  /// see it: false off Windows, when the window cannot be found, and when it
+  /// see it: false off Windows, when the window cannot be found, when it
   /// is hidden to the tray (a hidden window has no taskbar button; a
-  /// minimised one keeps it and stays visible to `IsWindowVisible`).
+  /// minimised one keeps it and stays visible to `IsWindowVisible`), and
+  /// while a full-screen game hides the taskbar. In that last case the
+  /// flash still starts, so the button is lit when the player alt-tabs.
   bool flash(int count) {
     final bool done = _call(
       flags: kFlashwTray,
       count: count,
       requireVisible: true,
     );
-    if (done) {
-      _flashing = true;
+    if (!done) {
+      return false;
     }
-    return done;
+    _flashing = true;
+    final bool Function()? obscured = backend.taskbarObscured;
+    return obscured == null || !obscured();
   }
 
   /// Stops a flash and clears the highlight. Does nothing when no flash is

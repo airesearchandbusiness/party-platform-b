@@ -105,8 +105,9 @@ CallAlertDecision decideCallAlert({
 ///
 /// Only false when streamer mode mutes sounds, the player turned off
 /// "Ring for calls in streamer mode", and a visual the app can confirm
-/// reached them for this call (a taskbar flash on a visible button; a call
-/// notification may be held back by Windows during a game). A call is never
+/// reached them for this call (a taskbar flash on a visible button with no
+/// full-screen game hiding the taskbar; a call notification may be held
+/// back by Windows during a game). A call is never
 /// left both silent and invisible.
 bool incomingCallRingAllowed({
   required bool streamerDisablesSounds,
