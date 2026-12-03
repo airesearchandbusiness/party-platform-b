@@ -73,13 +73,18 @@ Future<List<MediaDevice>?> readAudioDevicesForBaseline(
     final AudioDeviceEnumerator? enumerate = ref.read(
       audioDeviceEnumeratorProvider,
     );
+    final List<MediaDevice>? devices;
     if (enumerate != null) {
-      return await enumerate();
+      devices = await enumerate();
+    } else if (deviceStreamReplaced) {
+      devices = null;
+    } else {
+      devices = await Hardware.instance.enumerateDevices();
     }
-    if (deviceStreamReplaced) {
-      return null;
+    if (devices != null && ref.mounted) {
+      ref.read(audioDeviceRecoveryMemoryProvider).rememberLabels(devices);
     }
-    return await Hardware.instance.enumerateDevices();
+    return devices;
   } on Object catch (e) {
     talker.warning('[Party][Audio] Could not list devices: $e');
     return null;
@@ -104,8 +109,9 @@ void bindAudioDeviceListRefresh(
     }
     Timer? debounce;
     final StreamSubscription<List<MediaDevice>> subscription = changes.listen((
-      List<MediaDevice> _,
+      List<MediaDevice> devices,
     ) {
+      ref.read(audioDeviceRecoveryMemoryProvider).rememberLabels(devices);
       debounce?.cancel();
       debounce = Timer(kAudioDeviceListRefreshDebounce, () {
         if (ref.mounted && hasLoaded()) {
@@ -123,9 +129,46 @@ void bindAudioDeviceListRefresh(
 }
 
 /// The devices lost during this app run, used to switch back when nothing
-/// was ever picked by hand (the hand-picked record is never written here).
+/// was ever picked by hand (the hand-picked record is never written here),
+/// and the names of every device seen during this run.
+///
+/// The names outlive the device: the pickers' list is read again 500 ms
+/// after a change, before VoiceSession's recovery (800 ms) asks for the name
+/// of the device that just went away.
 class AudioDeviceRecoveryMemory {
+  /// More names than anyone has devices; keeps the map from growing for ever
+  /// on a machine whose device ids change.
+  static const int maxLabels = 64;
+
   PreferredAudioDevices lost = PreferredAudioDevices.none;
+
+  final Map<String, String> _labels = <String, String>{};
+
+  /// Remembers the audio device names in [devices].
+  void rememberLabels(Iterable<MediaDevice> devices) {
+    for (final MediaDevice device in devices) {
+      if (device.kind != 'audioinput' && device.kind != 'audiooutput') {
+        continue;
+      }
+      remember(device.deviceId, device.label);
+    }
+  }
+
+  /// Remembers that [id] is called [label].
+  void remember(String id, String label) {
+    if (id.isEmpty || id == kDefaultVoiceDeviceId || label.isEmpty) {
+      return;
+    }
+    _labels
+      ..remove(id)
+      ..[id] = label;
+    while (_labels.length > maxLabels) {
+      _labels.remove(_labels.keys.first);
+    }
+  }
+
+  /// The name last seen for [id].
+  String? labelFor(String id) => _labels[id];
 }
 
 final Provider<AudioDeviceRecoveryMemory> audioDeviceRecoveryMemoryProvider =
@@ -224,11 +267,13 @@ void applyAudioDeviceChangePlan(Ref ref, DeviceChangePlan plan) {
 class _DeviceLabels {
   _DeviceLabels(Ref ref)
     : _devices = ref.read(voiceMediaDevicesProvider),
+      _memory = ref.read(audioDeviceRecoveryMemoryProvider),
       _remembered = ref
           .read(preferredAudioDevicesProvider)
           .orElse(ref.read(audioDeviceRecoveryMemoryProvider).lost);
 
   final VoiceMediaDevicesState _devices;
+  final AudioDeviceRecoveryMemory _memory;
   final PreferredAudioDevices _remembered;
 
   String? input(String id) => _label(id, _devices.audioInputs);
@@ -241,17 +286,32 @@ class _DeviceLabels {
     }
     for (final VoiceMediaDeviceOption option in listed) {
       if (option.deviceId == id && option.label.isNotEmpty) {
+        _memory.remember(id, option.label);
         return option.label;
       }
     }
-    return _remembered.labelFor(id);
+    return _memory.labelFor(id) ?? _remembered.labelFor(id);
   }
 }
 
 /// Keeps the device notices and the Android microphone state alive while
-/// the shell is mounted, so leaving a call clears them.
+/// the shell is mounted, so leaving a call clears them, and remembers the
+/// name of each device that appears (desktop), so a device plugged in during
+/// a call is still named when it goes away.
 final Provider<void> audioDeviceBindingProvider = Provider<void>((Ref ref) {
   try {
+    final Stream<List<MediaDevice>>? changes = ref.read(
+      audioDeviceChangeStreamProvider,
+    );
+    if (changes != null) {
+      final AudioDeviceRecoveryMemory memory = ref.read(
+        audioDeviceRecoveryMemoryProvider,
+      );
+      final StreamSubscription<List<MediaDevice>> subscription = changes.listen(
+        memory.rememberLabels,
+      );
+      ref.onDispose(() => unawaited(subscription.cancel()));
+    }
     ref
       ..listen<DeviceNotice?>(
         audioDeviceNoticesProvider,

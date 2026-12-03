@@ -23577,5 +23577,9 @@
   "partyAudioDevicesReturnLabel": "Switch back to my headset when it is reconnected",
   "@partyAudioDevicesReturnLabel": {
     "description": "Switch on the Gaming settings page, on by default. When on, a headset or microphone that was unplugged during a call is used again as soon as it is plugged back in."
+  },
+  "partyAudioDeviceYourBluetoothHeadset": "your Bluetooth headset",
+  "@partyAudioDeviceYourBluetoothHeadset": {
+    "description": "Phrase used inside the 'Headset disconnected. Sound is now on ...' notice on a phone, when the call moved to a Bluetooth headset whose name is not known. Lower case because it appears mid-sentence."
   }
 }

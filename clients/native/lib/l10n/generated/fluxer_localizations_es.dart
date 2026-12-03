@@ -19859,6 +19859,9 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   @override
   String get partyAudioDevicesReturnLabel =>
       'Switch back to my headset when it is reconnected';
+
+  @override
+  String get partyAudioDeviceYourBluetoothHeadset => 'your Bluetooth headset';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).

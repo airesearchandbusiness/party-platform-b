@@ -45,6 +45,7 @@ class DeviceNotice {
     this.inputName,
     this.outputName,
     this.canUseEarpiece = false,
+    this.outputRoute,
   });
 
   final DeviceNoticeKind kind;
@@ -61,6 +62,11 @@ class DeviceNotice {
   /// Android: whether the "Use earpiece" action applies.
   final bool canUseEarpiece;
 
+  /// Android: the kind of output the call is now on, so a nameless device
+  /// still reads as what it is ("your Bluetooth headset", not "the default
+  /// speakers").
+  final VoiceOutputRoute? outputRoute;
+
   DeviceNotice copyWith({
     DeviceNoticeKind? kind,
     String? inputName,
@@ -72,6 +78,7 @@ class DeviceNotice {
     inputName: inputName ?? this.inputName,
     outputName: outputName ?? this.outputName,
     canUseEarpiece: canUseEarpiece,
+    outputRoute: outputRoute,
   );
 
   @override
@@ -82,7 +89,8 @@ class DeviceNotice {
       other.outputId == outputId &&
       other.inputName == inputName &&
       other.outputName == outputName &&
-      other.canUseEarpiece == canUseEarpiece;
+      other.canUseEarpiece == canUseEarpiece &&
+      other.outputRoute == outputRoute;
 
   @override
   int get hashCode => Object.hash(
@@ -92,6 +100,7 @@ class DeviceNotice {
     inputName,
     outputName,
     canUseEarpiece,
+    outputRoute,
   );
 
   @override
@@ -417,6 +426,10 @@ DeviceNotice? planAndroidOutputNotice({
           break;
         }
       }
-      return DeviceNotice(DeviceNoticeKind.outputLost, outputName: name);
+      return DeviceNotice(
+        DeviceNoticeKind.outputLost,
+        outputName: name,
+        outputRoute: now,
+      );
   }
 }

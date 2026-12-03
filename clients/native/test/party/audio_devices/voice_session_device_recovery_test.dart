@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_media_devices_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
@@ -18,6 +19,7 @@ import 'package:livekit_client/livekit_client.dart';
 
 import '../../helpers/input_modality_override.dart';
 import '../support/voice_session_harness.dart';
+import 'support/audio_device_test_support.dart';
 
 const MediaDevice _usbMic = MediaDevice(
   'usb-mic',
@@ -94,6 +96,28 @@ class _PushToTalk extends KeybindPreferences {
   );
 }
 
+/// The device pickers' list, set by the test (what the real provider holds
+/// after its 500 ms refresh).
+class _ListedDevices extends VoiceMediaDevices {
+  @override
+  VoiceMediaDevicesState build() => const VoiceMediaDevicesState();
+
+  void show(List<MediaDevice> devices) {
+    state = VoiceMediaDevicesState(
+      audioInputs: <VoiceMediaDeviceOption>[
+        for (final MediaDevice d in devices)
+          if (d.kind == 'audioinput')
+            VoiceMediaDeviceOption(deviceId: d.deviceId, label: d.label),
+      ],
+      audioOutputs: <VoiceMediaDeviceOption>[
+        for (final MediaDevice d in devices)
+          if (d.kind == 'audiooutput')
+            VoiceMediaDeviceOption(deviceId: d.deviceId, label: d.label),
+      ],
+    );
+  }
+}
+
 class _Rig {
   _Rig({bool seedBaseline = true}) {
     late final VoiceSessionHarness created;
@@ -102,6 +126,8 @@ class _Rig {
       overrides: <Override>[
         voiceSettingsApplicatorProvider.overrideWithValue(applicator),
         audioDeviceAnnouncerProvider.overrideWithValue(announced.add),
+        audioDevicesWindowShownProvider.overrideWithValue(true),
+        voiceMediaDevicesProvider.overrideWith(_ListedDevices.new),
         keybindPreferencesProvider.overrideWith(_PushToTalk.new),
         inputModalityOverride(touch: false),
         if (seedBaseline)
@@ -109,9 +135,14 @@ class _Rig {
       ],
     );
     harness = created;
+    toasts = recordToasts(created.container);
   }
 
+  _ListedDevices get listed =>
+      harness.container.read(voiceMediaDevicesProvider.notifier)
+          as _ListedDevices;
   late final VoiceSessionHarness harness;
+  late final List<String> toasts;
   late final _RecordingApplicator applicator;
   final List<String> announced = <String>[];
 
@@ -129,9 +160,17 @@ class _Rig {
     await harness.pumpMicrotasks();
   }
 
+  /// A device change, then VoiceSession's recovery and the notice settling.
   Future<void> devices(List<MediaDevice> present) async {
     await harness.emitDeviceChange(present);
     await harness.settleDeviceRecovery();
+    // A toast replacing a visible one waits for the old one to fade out.
+    await Future<void>.delayed(
+      kAudioDeviceNoticeSettle +
+          fluxerToastAnimationDuration +
+          const Duration(milliseconds: 50),
+    );
+    await harness.pumpMicrotasks();
   }
 }
 
@@ -163,9 +202,11 @@ void main() {
     // The setting keeps the player's choice (switching back is on).
     expect(rig.current.inputDeviceId, 'usb-mic');
     expect(rig.notice?.kind, DeviceNoticeKind.inputLost);
-    expect(rig.announced, <String>[
+    expect(rig.toasts, <String>[
       'Microphone disconnected. Using the default microphone.',
     ]);
+    // The toast is read through its live region; nothing else speaks.
+    expect(rig.announced, isEmpty);
   });
 
   test('without a baseline the first change is only recorded (the old '
@@ -195,6 +236,25 @@ void main() {
     expect(rig.notice?.kind, DeviceNoticeKind.inputReturned);
   });
 
+  test('a device the pickers already dropped is still named when it comes '
+      'back', () async {
+    final _Rig rig = _Rig();
+    await rig.settings.setInputDeviceId('usb-mic');
+    // The call control bar has read the list.
+    rig.listed.show(_all);
+    await rig.join();
+
+    // The list refreshes (500 ms) before recovery (800 ms) asks for names.
+    rig.listed.show(<MediaDevice>[_webcamMic, _usbHeadset, _speakers]);
+    await rig.devices(<MediaDevice>[_webcamMic, _usbHeadset, _speakers]);
+    expect(rig.notice?.kind, DeviceNoticeKind.inputLost);
+
+    // Plugged back in before the list is read again.
+    await rig.devices(_all);
+    expect(rig.notice?.kind, DeviceNoticeKind.inputReturned);
+    expect(rig.toasts.last, 'Back on USB Mic.');
+  });
+
   test('a headset output comes back through the setter, and the hand-picked '
       'record is not touched by recovery', () async {
     final _Rig rig = _Rig();
@@ -220,7 +280,7 @@ void main() {
     await rig.harness.pumpMicrotasks();
     expect(rig.current.outputDeviceId, 'usb-headset');
     expect(rig.notice?.kind, DeviceNoticeKind.outputReturned);
-    expect(rig.announced.last, 'Back on USB Headset.');
+    expect(rig.toasts.last, 'Back on USB Headset.');
     expect(
       rig.harness.container.read(partySettingProvider(kPreferredAudioDevices)),
       stored,

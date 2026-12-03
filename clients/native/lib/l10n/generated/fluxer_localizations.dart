@@ -32163,6 +32163,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Switch back to my headset when it is reconnected'**
   String get partyAudioDevicesReturnLabel;
+
+  /// Phrase used inside the 'Headset disconnected. Sound is now on ...' notice on a phone, when the call moved to a Bluetooth headset whose name is not known. Lower case because it appears mid-sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'your Bluetooth headset'**
+  String get partyAudioDeviceYourBluetoothHeadset;
 }
 
 class _FluxerLocalizationsDelegate

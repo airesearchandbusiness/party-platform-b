@@ -21,6 +21,7 @@ class _DefaultSounds extends SoundPreferences {
 void main() {
   testWidgets('true, true, false, leave: one mute cue, one banner, banner '
       'cleared, false after leave', (WidgetTester tester) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
     final RecordedAnnouncements announced = RecordedAnnouncements();
     final RecordingFluxerSfx sfx = RecordingFluxerSfx();
     await tester.pumpWidget(
@@ -61,7 +62,9 @@ void main() {
     expect(banner, findsOneWidget);
     expect(find.text('call screen'), findsOneWidget);
     expect(sfx.oneShots, <FluxerSfxClip>[FluxerSfxClip.mute]);
+    // Spoken once: the announcement, not also a live region.
     expect(announced.messages, <String>[testL10n.partyAudioDeviceMicSilenced]);
+    expect(countLiveRegions(tester, testL10n.partyAudioDeviceMicSilenced), 0);
 
     silenced.report(silenced: false);
     await tester.pump();
@@ -89,5 +92,6 @@ void main() {
 
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpWidget(const SizedBox.shrink());
+    semantics.dispose();
   });
 }

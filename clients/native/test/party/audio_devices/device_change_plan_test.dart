@@ -204,6 +204,29 @@ void main() {
       expect(notice?.outputName, 'Buds');
     });
 
+    test('wired unplugged to a Bluetooth headset with no name says it is '
+        'on Bluetooth, not the default speakers', () {
+      final DeviceNotice? notice = planAndroidOutputNotice(
+        previousRoutes: const <VoiceOutputRoute>{
+          VoiceOutputRoute.speaker,
+          VoiceOutputRoute.headset,
+          VoiceOutputRoute.bluetooth,
+        },
+        currentRoutes: const <VoiceOutputRoute>{
+          VoiceOutputRoute.speaker,
+          VoiceOutputRoute.bluetooth,
+        },
+        preference: VoiceOutputRoute.speaker,
+        override: null,
+        devices: const <VoiceOutputDevice>[
+          VoiceOutputDevice(kind: VoiceOutputDeviceKind.bluetooth),
+        ],
+      );
+      expect(notice?.kind, DeviceNoticeKind.outputLost);
+      expect(notice?.outputName, isNull);
+      expect(notice?.outputRoute, VoiceOutputRoute.bluetooth);
+    });
+
     test('nothing without a baseline, a loss, or when the earpiece takes '
         'over', () {
       expect(

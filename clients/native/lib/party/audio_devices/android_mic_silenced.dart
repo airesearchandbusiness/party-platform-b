@@ -93,9 +93,10 @@ class PartyMicSilencedBanner extends ConsumerWidget {
     final String message = FluxerLocalizations.of(
       context,
     ).partyAudioDeviceMicSilenced;
+    // Not a live region: report() already announced it once, and a live
+    // region would make the screen reader say it a second time.
     return Semantics(
       container: true,
-      liveRegion: true,
       label: message,
       child: ExcludeSemantics(
         child: Container(

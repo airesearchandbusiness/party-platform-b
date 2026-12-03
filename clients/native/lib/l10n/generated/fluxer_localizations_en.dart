@@ -19517,6 +19517,9 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   @override
   String get partyAudioDevicesReturnLabel =>
       'Switch back to my headset when it is reconnected';
+
+  @override
+  String get partyAudioDeviceYourBluetoothHeadset => 'your Bluetooth headset';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
