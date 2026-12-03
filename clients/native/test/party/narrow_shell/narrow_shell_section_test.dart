@@ -47,7 +47,7 @@ void main() {
   test('the help text names the bound shortcut, or the button', () {
     expect(
       partySideWindowHideHint(testL10n, r'Ctrl+\'),
-      r'Folds servers and channels into a drawer. Ctrl+\ shows them.',
+      r'Folds communities and channels into a drawer. Ctrl+\ shows them.',
     );
     expect(
       partySideWindowHideHint(testL10n, null),

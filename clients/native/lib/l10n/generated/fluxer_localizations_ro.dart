@@ -19926,7 +19926,7 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
   }
 
   @override
-  String get partyChannelPanelDrawerLabel => 'Servers and channels';
+  String get partyChannelPanelDrawerLabel => 'Communities and channels';
 
   @override
   String get partyChannelPanelShowPermanently => 'Show channels permanently';
@@ -19936,17 +19936,17 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
 
   @override
   String get partySideWindowSectionDescription =>
-      'Below 720 pixels wide, servers and channels fold into a drawer and the voice controls stay at the bottom.';
+      'Below 720 pixels wide, communities and channels fold into a drawer and the voice controls stay at the bottom.';
 
   @override
   String get partySideWindowHideLabel => 'Hide the channel list';
 
   @override
   String partySideWindowHideHint(String binding) {
-    return 'Folds servers and channels into a drawer. $binding shows them.';
+    return 'Folds communities and channels into a drawer. $binding shows them.';
   }
 
   @override
   String get partySideWindowHideHintNoKey =>
-      'Folds servers and channels into a drawer. The channels button at the bottom left shows them.';
+      'Folds communities and channels into a drawer. The channels button at the bottom left shows them.';
 }

@@ -181,7 +181,7 @@ void main() {
     });
 
     test('closes when navigation goes to content, as the phone drawer '
-        'does, and stays open while browsing servers', () async {
+        'does, and stays open while browsing communities', () async {
       final ProviderContainer c = await start();
       c.listen(partyChannelDrawerProvider, (_, _) {});
       final PartyChannelDrawerController drawer = c.read(
@@ -194,7 +194,7 @@ void main() {
         ..reportShellMode(ChannelPanelMode.drawer, owner: Object())
         ..open();
 
-      // Picking another server reveals its channel list.
+      // Picking another community reveals its channel list.
       reveal.set(RevealSide.left);
       route.goTo('/channels/g2/c9');
       expect(c.read(partyChannelDrawerProvider), isTrue);
@@ -208,6 +208,89 @@ void main() {
       drawer.open();
       route.goTo('/channels/@me/dm1');
       expect(c.read(partyChannelDrawerProvider), isFalse);
+    });
+
+    test('Home from a chat keeps the drawer open although the reveal side '
+        'still describes the chat', () async {
+      final ProviderContainer c = await start();
+      c.listen(partyChannelDrawerProvider, (_, _) {});
+      final PartyChannelDrawerController drawer = c.read(
+        partyChannelDrawerProvider.notifier,
+      );
+      final FakeRoute route = c.read(routeStateProvider.notifier) as FakeRoute;
+      // Upstream syncs the reveal side only after the frame: during the
+      // route change it is still the chat's.
+      expect(c.read(currentRevealSideProvider), RevealSide.main);
+      drawer
+        ..reportShellMode(ChannelPanelMode.drawer, owner: Object())
+        ..open();
+      route.goTo('/channels/@me');
+      expect(c.read(partyChannelDrawerProvider), isTrue);
+      route.goTo('/channels/g3');
+      expect(c.read(partyChannelDrawerProvider), isTrue);
+      route.goTo('/channels/@me/dm1/call');
+      expect(c.read(partyChannelDrawerProvider), isFalse);
+    });
+
+    test('partyRouteClosesChannelDrawer', () {
+      for (final (String location, bool closes) in const <(String, bool)>[
+        ('/channels/g1/c1', true),
+        ('/channels/@me/dm1', true),
+        ('/channels/@me/dm1/call', true),
+        ('/channels/g1/members', true),
+        ('/channels/@explore', true),
+        ('/channels/@me', false),
+        ('/channels/g1', false),
+        ('/settings', false),
+      ]) {
+        expect(
+          partyRouteClosesChannelDrawer(location, RevealSide.main),
+          closes,
+          reason: location,
+        );
+        expect(
+          partyRouteClosesChannelDrawer(location, RevealSide.left),
+          isFalse,
+          reason: '$location, revealed',
+        );
+      }
+    });
+
+    test('in a wide window the shortcut undoes itself', () async {
+      final ProviderContainer c = await start();
+      final PartyChannelDrawerController drawer = c.read(
+        partyChannelDrawerProvider.notifier,
+      );
+      final Object shell = Object();
+      drawer.reportShellMode(ChannelPanelMode.docked, owner: shell);
+      expect(drawer.toggleFromShortcut(), isTrue);
+      expect(c.read(partySettingProvider(kPartyChannelPanelHidden)), isTrue);
+
+      // Folded only by the flag, drawer closed: the shortcut docks again.
+      drawer.reportShellMode(
+        ChannelPanelMode.drawer,
+        owner: shell,
+        foldedOnlyByPlayer: true,
+      );
+      expect(drawer.foldedOnlyByPlayer, isTrue);
+      expect(drawer.toggleFromShortcut(), isTrue);
+      expect(c.read(partySettingProvider(kPartyChannelPanelHidden)), isFalse);
+      expect(c.read(partyChannelDrawerProvider), isFalse);
+
+      // With the drawer open, it closes the drawer first.
+      c.read(partySettingProvider(kPartyChannelPanelHidden).notifier).set(true);
+      drawer.open();
+      expect(drawer.toggleFromShortcut(), isTrue);
+      expect(c.read(partyChannelDrawerProvider), isFalse);
+      expect(c.read(partySettingProvider(kPartyChannelPanelHidden)), isTrue);
+
+      // Docked reports never claim the flag alone folds the list.
+      drawer.reportShellMode(
+        ChannelPanelMode.docked,
+        owner: shell,
+        foldedOnlyByPlayer: true,
+      );
+      expect(drawer.foldedOnlyByPlayer, isFalse);
     });
   });
 

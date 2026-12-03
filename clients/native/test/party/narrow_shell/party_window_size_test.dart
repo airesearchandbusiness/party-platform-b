@@ -68,6 +68,35 @@ void main() {
       expect(partyMinimumWindowSize(double.nan), const Size(400, 420));
     });
 
+    test('is held to 90% of a small work area at a high zoom', () {
+      // A 1366x768 laptop less its taskbar.
+      const Rect laptop = Rect.fromLTWH(0, 0, 1366, 728);
+      expect(partyMinimumWindowSize(2, workArea: laptop), const Size(800, 655));
+      // 1080p at 150% scaling.
+      expect(
+        partyMinimumWindowSize(
+          1.75,
+          workArea: const Rect.fromLTWH(0, 0, 1280, 690),
+        ),
+        const Size(700, 621),
+      );
+      // A roomy screen changes nothing; a tiny one never goes below 100%.
+      expect(
+        partyMinimumWindowSize(
+          2,
+          workArea: const Rect.fromLTWH(0, 0, 2560, 1400),
+        ),
+        const Size(800, 840),
+      );
+      expect(
+        partyMinimumWindowSize(
+          2,
+          workArea: const Rect.fromLTWH(0, 0, 300, 300),
+        ),
+        kPartyMinimumWindowSize,
+      );
+    });
+
     test('is the upstream window minimum', () {
       expect(kDesktopWindowMinimumSize, kPartyMinimumWindowSize);
     });
@@ -138,10 +167,16 @@ void main() {
       bool windows = false,
       List<(int, int)>? grows,
       bool growResult = true,
+      Rect? workArea,
+      List<Rect>? asked,
     }) {
       final PartyWindowMinimum minimum = PartyWindowMinimum(
         isDesktop: () => true,
         isWindows: () => windows,
+        workAreaFor: (Rect bounds) async {
+          asked?.add(bounds);
+          return workArea;
+        },
         growWithoutActivating:
             ({required int physicalWidth, required int physicalHeight}) {
               grows?.add((physicalWidth, physicalHeight));
@@ -203,6 +238,38 @@ void main() {
           .implicitView!
           .devicePixelRatio;
       expect(grows, <(int, int)>[((800 * ratio).ceil(), (840 * ratio).ceil())]);
+    });
+
+    test('at 200% on a 1366x728 work area the window grows only to fit '
+        'the screen', () async {
+      final List<MethodCall> calls = _fakeWindow(size: const Size(500, 500));
+      final List<Rect> asked = <Rect>[];
+      desktop(workArea: const Rect.fromLTWH(0, 0, 1366, 728), asked: asked);
+      await partyApplyRecordedWindowMinimum();
+      await applyPartyWindowMinimum(2);
+      expect(
+        _sizeOf(_named(calls, 'setMinimumSize').last),
+        const Size(800, 655),
+      );
+      expect(_sizeOf(_named(calls, 'setBounds').last), const Size(800, 655));
+      expect(asked.last, const Rect.fromLTWH(0, 0, 500, 500));
+    });
+
+    test('a work area that cannot be read leaves the zoomed minimum', () async {
+      final List<MethodCall> calls = _fakeWindow(size: const Size(500, 500));
+      debugResetPartyWindowMinimum(
+        PartyWindowMinimum(
+          isDesktop: () => true,
+          isWindows: () => false,
+          workAreaFor: (Rect bounds) => Future<Rect?>.error(StateError('x')),
+        ),
+      );
+      await partyApplyRecordedWindowMinimum();
+      await applyPartyWindowMinimum(2);
+      expect(
+        _sizeOf(_named(calls, 'setMinimumSize').last),
+        const Size(800, 840),
+      );
     });
 
     test('a maximised window is left alone', () async {

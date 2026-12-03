@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:ui' show Size;
+import 'dart:ui' show Rect, Size;
 
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/desktop/window/desktop_window_placement.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/party/win32/party_main_window.dart';
@@ -18,12 +19,45 @@ const Size kPartyMinimumWindowSize = Size(400, 420);
 /// app itself always lays out at least [kPartyMinimumWindowSize]: zooming in
 /// never pushes a mouse user below the desktop UI's width. Rounded up to
 /// whole pixels; an invalid zoom counts as 100%.
-Size partyMinimumWindowSize(double zoom) {
+///
+/// With the [workArea] of the window's display, the scaled minimum is held
+/// to 90% of it (never below [kPartyMinimumWindowSize]), so a high zoom on a
+/// small screen cannot push the window's bottom, and the voice controls
+/// pinned there, off the screen.
+Size partyMinimumWindowSize(double zoom, {Rect? workArea}) {
   final double factor = zoom.isFinite && zoom > 0 ? zoom : 1;
-  return Size(
-    (kPartyMinimumWindowSize.width * factor).ceilToDouble(),
-    (kPartyMinimumWindowSize.height * factor).ceilToDouble(),
-  );
+  double width = (kPartyMinimumWindowSize.width * factor).ceilToDouble();
+  double height = (kPartyMinimumWindowSize.height * factor).ceilToDouble();
+  if (workArea != null && !workArea.isEmpty) {
+    width = math.min(
+      width,
+      math.max(
+        kPartyMinimumWindowSize.width,
+        (workArea.width * _kMaxWorkAreaShare).floorToDouble(),
+      ),
+    );
+    height = math.min(
+      height,
+      math.max(
+        kPartyMinimumWindowSize.height,
+        (workArea.height * _kMaxWorkAreaShare).floorToDouble(),
+      ),
+    );
+  }
+  return Size(width, height);
+}
+
+/// The largest share of the work area the minimum may take, as upstream's
+/// window placement allows.
+const double _kMaxWorkAreaShare = 0.9;
+
+/// The work area of the display showing a window at [bounds]; null when it
+/// cannot be told.
+typedef PartyWorkAreaFinder = Future<Rect?> Function(Rect bounds);
+
+Future<Rect?> _displayWorkAreaFor(Rect bounds) async {
+  return workAreaShowingTitlebar(bounds, await displayWorkAreas()) ??
+      await primaryWorkArea();
 }
 
 /// `SetWindowPos` flags for a resize that keeps the position and Z order and
@@ -71,13 +105,16 @@ final class PartyWindowMinimum {
     @visibleForTesting bool Function()? isDesktop,
     @visibleForTesting bool Function()? isWindows,
     @visibleForTesting PartyWindowGrower? growWithoutActivating,
+    @visibleForTesting PartyWorkAreaFinder? workAreaFor,
   }) : _isDesktop = isDesktop ?? (() => isFluxerDesktopOs),
        _isWindows = isWindows ?? (() => Platform.isWindows),
-       _grow = growWithoutActivating ?? _growMainWindowWithoutActivating;
+       _grow = growWithoutActivating ?? _growMainWindowWithoutActivating,
+       _workAreaFor = workAreaFor ?? _displayWorkAreaFor;
 
   final bool Function() _isDesktop;
   final bool Function() _isWindows;
   final PartyWindowGrower _grow;
+  final PartyWorkAreaFinder _workAreaFor;
 
   double _zoom = 1;
   bool _ready = false;
@@ -126,15 +163,19 @@ final class PartyWindowMinimum {
   }
 
   Future<void> _applyOnce(double zoom) async {
-    final Size minimum = partyMinimumWindowSize(zoom);
     try {
+      final Rect bounds = await windowManager.getBounds();
+      final Size minimum = partyMinimumWindowSize(
+        zoom,
+        workArea: await _findWorkArea(bounds),
+      );
       await windowManager.setMinimumSize(minimum);
       if (await windowManager.isMaximized() ||
           await windowManager.isFullScreen() ||
           await windowManager.isMinimized()) {
         return;
       }
-      final Size current = await windowManager.getSize();
+      final Size current = bounds.size;
       if (current.width >= minimum.width && current.height >= minimum.height) {
         return;
       }
@@ -161,6 +202,16 @@ final class PartyWindowMinimum {
         error,
         stackTrace,
       );
+    }
+  }
+
+  Future<Rect?> _findWorkArea(Rect bounds) async {
+    try {
+      return await _workAreaFor(bounds);
+    } on Object catch (error, stackTrace) {
+      // Without it the minimum is only the zoomed size, as before.
+      talker.warning('[Party] Reading the work area failed', error, stackTrace);
+      return null;
     }
   }
 }

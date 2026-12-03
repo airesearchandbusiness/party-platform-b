@@ -16,7 +16,7 @@ import 'package:fluxer_app/party/prefs/party_setting.dart';
 const double kPartyChannelDrawerMaxWidth = 320;
 const double kPartyChannelDrawerWidthFactor = 0.85;
 
-/// The desktop shell, folding servers and channels into a drawer when the
+/// The desktop shell, folding communities and channels into a drawer when the
 /// window is narrow (a side column beside a game) or the player hid them.
 ///
 /// Docked, it is exactly upstream's [ResizableShellSidebarLayout]. As a
@@ -76,14 +76,31 @@ class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
   late CurvedAnimation _curved;
   late Animation<Offset> _offset;
 
+  // What the width alone gives, with hysteresis. Kept apart from the
+  // player's hide flag, so clearing the flag inside the 720-759 px band
+  // docks again instead of the flag's drawer being remembered as the width's.
+  ChannelPanelMode _widthMode = ChannelPanelMode.docked;
+
+  // What is shown: the width's mode, or a drawer when the player hid it.
   ChannelPanelMode _mode = ChannelPanelMode.docked;
 
-  // What the layout callback last built, and for which mode and width
-  // class; any rebuild of this State clears it.
+  // What the layout callback last built, and for which mode and docking
+  // offer; any rebuild of this State clears it.
   Widget? _built;
   ChannelPanelMode? _builtMode;
-  bool? _builtWide;
+  bool? _builtOfferDocking;
   bool _closeScheduled = false;
+
+  // Wraps the drawer: takes focus away from it the moment it starts
+  // closing, not when the slide-out ends.
+  final FocusNode _drawerArea = FocusNode(
+    debugLabel: 'PartyChannelDrawer',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  // What had focus when the drawer opened; it gets focus back on close.
+  FocusNode? _returnFocus;
 
   @override
   void initState() {
@@ -96,11 +113,28 @@ class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
       bool open,
     ) {
       if (open) {
+        _returnFocus = FocusManager.instance.primaryFocus;
         _slide.forward();
       } else {
+        _restoreFocus();
         _slide.reverse();
       }
     });
+  }
+
+  /// Gives focus back as soon as the drawer starts closing, so keys typed
+  /// right after Escape reach the composer and not the sliding drawer.
+  void _restoreFocus() {
+    final FocusNode? target = _returnFocus;
+    _returnFocus = null;
+    if (!_drawerArea.hasFocus) {
+      return;
+    }
+    if (target != null && target.context != null && target.canRequestFocus) {
+      target.requestFocus();
+    } else {
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
   }
 
   void _onSlideStatus(AnimationStatus status) {
@@ -132,6 +166,7 @@ class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
   @override
   void dispose() {
     _drawer.detachShell(this);
+    _drawerArea.dispose();
     if (_curve != null) {
       _curved.dispose();
     }
@@ -166,24 +201,40 @@ class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final double width = constraints.maxWidth;
-        final ChannelPanelMode mode = folds
-            ? resolveChannelPanelMode(
-                width: width,
-                manuallyHidden: hidden,
-                previous: _mode,
-              )
-            : ChannelPanelMode.docked;
+        if (folds) {
+          _widthMode = resolveChannelPanelMode(
+            width: constraints.maxWidth,
+            manuallyHidden: false,
+            previous: _widthMode,
+          );
+        }
+        // Only the flag folds the list: the drawer offers docking, and the
+        // shortcut docks it again.
+        final bool foldedOnlyByPlayer =
+            hidden && _widthMode == ChannelPanelMode.docked;
+        final ChannelPanelMode mode = hidden
+            ? ChannelPanelMode.drawer
+            : _widthMode;
         _mode = mode;
-        _drawer.reportShellMode(widget.collapsed ? null : mode, owner: this);
+        // Phones and tablets have no shell for the shortcut to act on.
+        _drawer.reportShellMode(
+          folds && !widget.collapsed ? mode : null,
+          owner: this,
+          foldedOnlyByPlayer: foldedOnlyByPlayer,
+        );
         if (open && mode == ChannelPanelMode.docked) {
           _scheduleClose();
         }
-        final bool wide = width >= kChannelPanelDockFromWidth;
-        if (_built == null || _builtMode != mode || _builtWide != wide) {
+        if (_built == null ||
+            _builtMode != mode ||
+            _builtOfferDocking != foldedOnlyByPlayer) {
           _builtMode = mode;
-          _builtWide = wide;
-          _built = _buildFor(mode, open: open, offerDocking: hidden && wide);
+          _builtOfferDocking = foldedOnlyByPlayer;
+          _built = _buildFor(
+            mode,
+            open: open,
+            offerDocking: foldedOnlyByPlayer,
+          );
         }
         return _built!;
       },
@@ -219,6 +270,7 @@ class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
               layout,
               if (drawer && (open || !_slide.isDismissed))
                 _ChannelDrawer(
+                  focusArea: _drawerArea,
                   fade: _curved,
                   offset: _offset,
                   open: open,
@@ -272,6 +324,7 @@ class _PinnedVoiceBar extends StatelessWidget {
 
 class _ChannelDrawer extends StatelessWidget {
   const _ChannelDrawer({
+    required this.focusArea,
     required this.fade,
     required this.offset,
     required this.open,
@@ -280,6 +333,7 @@ class _ChannelDrawer extends StatelessWidget {
     required this.navigation,
   });
 
+  final FocusNode focusArea;
   final Animation<double> fade;
   final Animation<Offset> offset;
   final bool open;
@@ -292,65 +346,78 @@ class _ChannelDrawer extends StatelessWidget {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final colors = context.colors;
     final layout = context.layout;
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        FadeTransition(
-          opacity: fade,
-          child: Semantics(
-            label: l10n.partyChannelPanelHideTooltip,
-            button: true,
-            onTap: open ? onClose : null,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: open ? onClose : null,
-              child: ColoredBox(color: colors.modalScrim),
+    // While it slides out, the drawer takes no clicks and no focus: the
+    // chat beneath answers at once.
+    return IgnorePointer(
+      ignoring: !open,
+      child: Focus(
+        focusNode: focusArea,
+        canRequestFocus: false,
+        skipTraversal: true,
+        descendantsAreFocusable: open,
+        descendantsAreTraversable: open,
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            FadeTransition(
+              opacity: fade,
+              child: Semantics(
+                label: l10n.partyChannelPanelHideTooltip,
+                button: true,
+                onTap: open ? onClose : null,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: open ? onClose : null,
+                  child: ColoredBox(color: colors.modalScrim),
+                ),
+              ),
             ),
-          ),
-        ),
-        SlideTransition(
-          position: offset,
-          textDirection: Directionality.of(context),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FractionallySizedBox(
-              widthFactor: kPartyChannelDrawerWidthFactor,
-              heightFactor: 1,
-              alignment: AlignmentDirectional.centerStart,
+            SlideTransition(
+              position: offset,
+              textDirection: Directionality.of(context),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: SizedBox(
-                  width: kPartyChannelDrawerMaxWidth,
-                  child: FluxerLayer(
-                    active: open,
-                    trapFocus: true,
-                    onClose: onClose,
-                    child: Semantics(
-                      scopesRoute: true,
-                      namesRoute: true,
-                      explicitChildNodes: true,
-                      label: l10n.partyChannelPanelDrawerLabel,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.channelSidebarBackground,
-                          border: BorderDirectional(
-                            end: BorderSide(
-                              color: colors.backgroundModifierAccent,
-                            ),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[
-                            if (offerDocking)
-                              Padding(
-                                padding: EdgeInsets.all(layout.s2),
-                                child: _ShowPermanentlyButton(
-                                  label: l10n.partyChannelPanelShowPermanently,
+                child: FractionallySizedBox(
+                  widthFactor: kPartyChannelDrawerWidthFactor,
+                  heightFactor: 1,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: SizedBox(
+                      width: kPartyChannelDrawerMaxWidth,
+                      child: FluxerLayer(
+                        active: open,
+                        trapFocus: true,
+                        onClose: onClose,
+                        child: Semantics(
+                          scopesRoute: true,
+                          namesRoute: true,
+                          explicitChildNodes: true,
+                          label: l10n.partyChannelPanelDrawerLabel,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: colors.channelSidebarBackground,
+                              border: BorderDirectional(
+                                end: BorderSide(
+                                  color: colors.backgroundModifierAccent,
                                 ),
                               ),
-                            Expanded(child: navigation),
-                          ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                if (offerDocking)
+                                  Padding(
+                                    padding: EdgeInsets.all(layout.s2),
+                                    child: _ShowPermanentlyButton(
+                                      label:
+                                          l10n.partyChannelPanelShowPermanently,
+                                    ),
+                                  ),
+                                Expanded(child: navigation),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -358,9 +425,9 @@ class _ChannelDrawer extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

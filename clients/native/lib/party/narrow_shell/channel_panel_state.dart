@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/badge/app_icon_badge.dart';
 import 'package:fluxer_app/core/badge/app_icon_badge_provider.dart';
+import 'package:fluxer_app/core/router/route_kind.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/domain/default_keybinds.dart';
@@ -12,7 +13,7 @@ import 'package:fluxer_app/features/input/utils/keybind_menu_shortcut.dart';
 import 'package:fluxer_app/features/shell/providers/drawer/reveal_side_provider.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 
-/// Where servers and channels sit in the desktop shell.
+/// Where communities and channels sit in the desktop shell.
 enum ChannelPanelMode {
   /// Beside the content, as upstream lays it out.
   docked,
@@ -63,13 +64,37 @@ bool partyChannelPanelFoldsOn(TargetPlatform platform) => switch (platform) {
   _ => false,
 };
 
+/// Whether navigation to [location] should close the open drawer: it shows
+/// content (a channel, a DM, a call, the member list, discovery) and the
+/// navigation did not ask to keep the channel list revealed ([revealSide]
+/// left, as picking a community does).
+///
+/// Decided from the destination, because upstream syncs the reveal side for
+/// a route only after the frame: read during the route change, it can still
+/// describe the previous route. A community or the DM list
+/// ([RouteKind.channelsRoot]) keeps the drawer open whatever that stale
+/// value says, so the player can pick a channel there.
+bool partyRouteClosesChannelDrawer(String location, RevealSide revealSide) {
+  if (revealSide == RevealSide.left) {
+    return false;
+  }
+  return switch (classifyRoute(location)) {
+    RouteKind.chat ||
+    RouteKind.dmCall ||
+    RouteKind.guildMembers ||
+    RouteKind.discover => true,
+    RouteKind.channelsRoot || RouteKind.nonChannel => false,
+  };
+}
+
 /// Whether the drawer is open. Not persisted: every launch starts closed.
 ///
-/// Closes after navigation to content (a channel, a DM, a call), the same
-/// rule the phone drawer follows: browsing to another server keeps it open
-/// so the player can pick a channel there.
+/// Closes after navigation to content (see [partyRouteClosesChannelDrawer]),
+/// the same rule the phone drawer follows: browsing to another community
+/// keeps it open so the player can pick a channel there.
 final class PartyChannelDrawerController extends Notifier<bool> {
   ChannelPanelMode? _shellMode;
+  bool _foldedOnlyByPlayer = false;
   Object? _shellOwner;
 
   @override
@@ -77,7 +102,10 @@ final class PartyChannelDrawerController extends Notifier<bool> {
     ref.listen<String>(shellLocationProvider, (String? previous, String next) {
       if (state &&
           previous != next &&
-          ref.read(currentRevealSideProvider) == RevealSide.main) {
+          partyRouteClosesChannelDrawer(
+            next,
+            ref.read(currentRevealSideProvider),
+          )) {
         state = false;
       }
     });
@@ -85,14 +113,25 @@ final class PartyChannelDrawerController extends Notifier<bool> {
   }
 
   /// The mode of the mounted desktop shell; null when none is mounted (a
-  /// phone layout) or the panel is collapsed for a full-screen stream.
+  /// phone or tablet layout) or the panel is collapsed for a full-screen
+  /// stream.
   ChannelPanelMode? get shellMode => _shellMode;
 
-  /// Called by the shell [owner] when it resolves its mode. Does not
+  /// Whether the drawer exists only because the player hid the list: the
+  /// window alone is wide enough to dock it.
+  bool get foldedOnlyByPlayer => _foldedOnlyByPlayer;
+
+  /// Called by the shell [owner] when it resolves its mode, with whether
+  /// only the player's hide flag folds it ([foldedOnlyByPlayer]). Does not
   /// notify: it runs during layout, and nothing rebuilds from it.
-  void reportShellMode(ChannelPanelMode? mode, {required Object owner}) {
+  void reportShellMode(
+    ChannelPanelMode? mode, {
+    required Object owner,
+    bool foldedOnlyByPlayer = false,
+  }) {
     _shellOwner = owner;
     _shellMode = mode;
+    _foldedOnlyByPlayer = mode == ChannelPanelMode.drawer && foldedOnlyByPlayer;
   }
 
   /// Called when the shell [owner] goes away; a newer shell's report stays.
@@ -100,6 +139,7 @@ final class PartyChannelDrawerController extends Notifier<bool> {
     if (identical(owner, _shellOwner)) {
       _shellOwner = null;
       _shellMode = null;
+      _foldedOnlyByPlayer = false;
     }
   }
 
@@ -121,30 +161,38 @@ final class PartyChannelDrawerController extends Notifier<bool> {
     }
   }
 
-  /// The channel-panel shortcut: hides the docked panel (remembered on this
-  /// device), or opens and closes the drawer. False when there is no
-  /// desktop shell to act on.
+  /// The channel-panel shortcut, its own inverse at every width. Docked, it
+  /// hides the panel (remembered on this device); folded only by that flag
+  /// in a wide window, with the drawer closed, it docks the panel again. In
+  /// a narrow window it opens and closes the drawer. False when there is no
+  /// desktop shell to act on, so the key reaches whatever else wants it.
   bool toggleFromShortcut() {
     switch (_shellMode) {
       case null:
         return false;
       case ChannelPanelMode.docked:
-        ref
-            .read(partySettingProvider(kPartyChannelPanelHidden).notifier)
-            .set(true);
+        _setHidden(hidden: true);
         return true;
       case ChannelPanelMode.drawer:
-        toggle();
+        if (!state && _foldedOnlyByPlayer) {
+          _setHidden(hidden: false);
+        } else {
+          toggle();
+        }
         return true;
     }
+  }
+
+  void _setHidden({required bool hidden}) {
+    ref
+        .read(partySettingProvider(kPartyChannelPanelHidden).notifier)
+        .set(hidden);
   }
 
   /// The drawer header's "Show channels permanently": docks the panel again
   /// where the window is wide enough.
   void showPermanently() {
-    ref
-        .read(partySettingProvider(kPartyChannelPanelHidden).notifier)
-        .set(false);
+    _setHidden(hidden: false);
     close();
   }
 }

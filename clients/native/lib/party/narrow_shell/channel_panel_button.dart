@@ -11,7 +11,7 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 /// The text on the channels button's badge: "@ 3", or "@ 99+".
 String partyChannelPanelBadgeText(int count) => '@ ${formatBadgeCount(count)}';
 
-/// Opens and closes the drawer of servers and channels in a narrow window.
+/// Opens and closes the drawer of communities and channels in a narrow window.
 ///
 /// The same 32 px control as mute and deafen, beside them, so it is found
 /// where the player's hand already goes. Its tooltip names the shortcut the

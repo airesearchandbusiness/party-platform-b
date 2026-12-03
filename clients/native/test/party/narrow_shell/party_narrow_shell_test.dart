@@ -69,6 +69,19 @@ class _Harness {
   bool get railShown => find.byKey(_kRail).evaluate().isNotEmpty;
 
   bool get drawerOpen => container.read(partyChannelDrawerProvider);
+
+  PartyChannelDrawerController get drawer =>
+      container.read(partyChannelDrawerProvider.notifier);
+
+  bool get hiddenFlag =>
+      container.read(partySettingProvider(kPartyChannelPanelHidden));
+
+  Future<void> setHidden({required bool hidden}) async {
+    container
+        .read(partySettingProvider(kPartyChannelPanelHidden).notifier)
+        .set(hidden);
+    await tester.pump();
+  }
 }
 
 Future<_Harness> _pump(
@@ -79,6 +92,7 @@ Future<_Harness> _pump(
   bool collapsed = false,
   bool hidden = false,
   TargetPlatform platform = TargetPlatform.windows,
+  Widget content = const _Content(),
 }) async {
   tester.view
     ..physicalSize = _kView
@@ -97,7 +111,7 @@ Future<_Harness> _pump(
       ],
     ),
     userArea: const UserArea(),
-    content: const KeyedSubtree(key: _kContent, child: _Content()),
+    content: KeyedSubtree(key: _kContent, child: content),
   );
   await tester.pumpWidget(
     pumpFluxerApp(
@@ -421,28 +435,131 @@ void main() {
     await _release(tester);
   }, variant: _desktop);
 
-  testWidgets('the shortcut hides the docked list, then opens the drawer', (
-    WidgetTester tester,
-  ) async {
-    final _Harness h = await _pump(tester, width: 1400);
-    final PartyChannelDrawerController drawer = h.container.read(
-      partyChannelDrawerProvider.notifier,
-    );
-    expect(drawer.toggleFromShortcut(), isTrue);
+  testWidgets('in a wide window the shortcut hides the list and a second '
+      'press docks it again', (WidgetTester tester) async {
+    final _Harness h = await _pump(tester, width: 900);
+    expect(h.drawer.toggleFromShortcut(), isTrue);
     await tester.pump();
-    expect(
-      h.container.read(partySettingProvider(kPartyChannelPanelHidden)),
-      isTrue,
-    );
+    expect(h.hiddenFlag, isTrue);
     expect(h.railShown, isFalse);
     expect(find.byType(PartyChannelPanelButton), findsOneWidget);
 
-    expect(drawer.toggleFromShortcut(), isTrue);
+    expect(h.drawer.toggleFromShortcut(), isTrue);
+    await tester.pump();
+    expect(h.hiddenFlag, isFalse);
+    expect(h.railShown, isTrue);
+    expect(find.byType(PartyChannelPanelButton), findsNothing);
+
+    // Hidden again, the button still opens the drawer; the shortcut then
+    // closes it before it docks anything.
+    h.drawer.toggleFromShortcut();
+    await tester.pump();
+    await h.openDrawer();
+    expect(h.drawerOpen, isTrue);
+    expect(h.drawer.toggleFromShortcut(), isTrue);
+    await tester.pump();
+    expect(h.drawerOpen, isFalse);
+    expect(h.hiddenFlag, isTrue);
+    expect(h.railShown, isFalse);
+    await _release(tester);
+  }, variant: _desktop);
+
+  testWidgets('in a narrow window the shortcut opens and closes the drawer', (
+    WidgetTester tester,
+  ) async {
+    final _Harness h = await _pump(tester);
+    expect(h.drawer.toggleFromShortcut(), isTrue);
     await tester.pump();
     expect(h.railShown, isTrue);
-    expect(drawer.toggleFromShortcut(), isTrue);
+    expect(h.drawer.toggleFromShortcut(), isTrue);
     await tester.pump();
     expect(h.railShown, isFalse);
+    expect(h.hiddenFlag, isFalse);
+    await _release(tester);
+  }, variant: _desktop);
+
+  testWidgets('unhiding inside the 720-759 px band docks the list again', (
+    WidgetTester tester,
+  ) async {
+    final _Harness h = await _pump(tester, width: 740);
+    expect(h.railShown, isTrue);
+
+    await h.setHidden(hidden: true);
+    expect(h.railShown, isFalse);
+    expect(find.byType(PartyChannelPanelButton), findsOneWidget);
+    // Docking is possible here, so the drawer offers it.
+    await h.openDrawer();
+    expect(
+      find.text(testL10n.partyChannelPanelShowPermanently),
+      findsOneWidget,
+    );
+    h.drawer.close();
+    await tester.pump();
+
+    await h.setHidden(hidden: false);
+    await tester.pump();
+    expect(h.railShown, isTrue);
+    expect(find.byType(PartyChannelPanelButton), findsNothing);
+    expect(h.drawer.shellMode, ChannelPanelMode.docked);
+    await _release(tester);
+  }, variant: _desktop);
+
+  testWidgets('a drawer from the band, folded by the width, stays folded '
+      'when the flag is cleared', (WidgetTester tester) async {
+    final _Harness h = await _pump(tester, width: 700);
+    await h.resize(740);
+    expect(h.railShown, isFalse);
+    await h.setHidden(hidden: true);
+    await h.openDrawer();
+    // The width folded it first: docking needs 760 px.
+    expect(find.text(testL10n.partyChannelPanelShowPermanently), findsNothing);
+    h.drawer.close();
+    await tester.pump();
+    await h.setHidden(hidden: false);
+    expect(h.railShown, isFalse);
+    await h.resize(760);
+    expect(h.railShown, isTrue);
+    await _release(tester);
+  }, variant: _desktop);
+
+  testWidgets('closing gives focus back at once and lets clicks through '
+      'while the drawer slides out', (WidgetTester tester) async {
+    final FocusNode composer = FocusNode(debugLabel: 'composer');
+    addTearDown(composer.dispose);
+    int taps = 0;
+    final _Harness h = await _pump(
+      tester,
+      reducedMotion: false,
+      content: Focus(
+        focusNode: composer,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => taps++,
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+    composer.requestFocus();
+    await tester.pump();
+    expect(composer.hasFocus, isTrue);
+
+    h.drawer.open();
+    await tester.pumpAndSettle();
+    expect(composer.hasFocus, isFalse, reason: 'the drawer traps focus');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(h.drawerOpen, isFalse);
+    expect(h.railShown, isTrue, reason: 'still sliding out');
+    expect(composer.hasFocus, isTrue);
+
+    await tester.tapAt(const Offset(480, 200));
+    await tester.pump();
+    expect(taps, 1);
+    expect(h.drawerOpen, isFalse);
+    await tester.pumpAndSettle();
+    expect(h.railShown, isFalse);
+    expect(composer.hasFocus, isTrue);
     await _release(tester);
   }, variant: _desktop);
 
@@ -472,6 +589,12 @@ void main() {
     );
     expect(find.byType(PartyChannelPanelButton), findsNothing);
     expect(h.railShown, isTrue);
+    // No desktop shell for the shortcut: the key is not swallowed and the
+    // flag is not written.
+    await h.setHidden(hidden: false);
+    expect(h.drawer.shellMode, isNull);
+    expect(h.drawer.toggleFromShortcut(), isFalse);
+    expect(h.hiddenFlag, isFalse);
     await _release(tester);
   }, variant: _desktop);
 }
