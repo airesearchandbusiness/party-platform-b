@@ -1,8 +1,10 @@
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_discovery_service.dart';
 import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'active_instance_provider.g.dart';
@@ -20,7 +22,8 @@ class ActiveInstance extends _$ActiveInstance {
   @override
   InstanceConfigSnapshot build() {
     final String configuredBaseUrl = _kFluxerBaseUrl.trim();
-    if (configuredBaseUrl.isNotEmpty) {
+    if (configuredBaseUrl.isNotEmpty &&
+        configuredBaseUrl != InstanceConstants.defaultApiBaseUrl) {
       return InstanceConfigSnapshot(
         apiBaseUrl: configuredBaseUrl,
         gatewayUrl: '',
@@ -98,12 +101,26 @@ String fluxerBaseUrl(Ref ref) {
 @Riverpod(keepAlive: true)
 String? activeInstanceGatewayUrl(Ref ref) {
   final InstanceConfigSnapshot instance = ref.watch(activeInstanceProvider);
-  final String gateway = instance.gatewayUrl.trim();
-  if (gateway.isEmpty ||
-      !isGatewayTrustedForApi(gateway, instance.apiBaseUrl)) {
-    return null;
+  final discovered = ref.watch(wellKnownProvider).asData?.value;
+  // The SDK's hostname-only fallback drops custom ports and gateway paths.
+  // Resolve discovery here, including sessions saved by the first Party APK
+  // with an empty gateway URL. Never accept another instance's gateway.
+  final candidates = <String?>[
+    discovered?.endpoints.gateway,
+    instance.wellKnown?.endpoints.gateway,
+    instance.gatewayUrl,
+    if (Uri.tryParse(instance.apiBaseUrl)?.origin ==
+        Uri.parse(InstanceConstants.defaultApiBaseUrl).origin)
+      InstanceConstants.defaultGatewayUrl,
+  ];
+  for (final candidate in candidates) {
+    final gateway = candidate?.trim() ?? '';
+    if (gateway.isNotEmpty &&
+        isGatewayTrustedForApi(gateway, instance.apiBaseUrl)) {
+      return gateway;
+    }
   }
-  return gateway;
+  return null;
 }
 
 @Riverpod(keepAlive: true)
