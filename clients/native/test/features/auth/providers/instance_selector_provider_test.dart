@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_discovery_service.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
@@ -49,6 +50,35 @@ void main() {
       );
       expect(state.canAuthenticate, isFalse);
       expect(container.read(activeInstanceProvider), same(_selfHosted));
+    });
+  }
+
+  for (final String input in <String>[
+    InstanceConstants.defaultInstanceInputUrl,
+    InstanceConstants.defaultApiBaseUrl,
+    'https://65.109.219.246:8443/api',
+  ]) {
+    test('typing $input selects the built-in default', () async {
+      final ProviderContainer container = await _container();
+
+      final bool connected = await container
+          .read(instanceSelectorProvider.notifier)
+          .connectToUrl(input);
+
+      final InstanceSelectorState state = container
+          .read(instanceSelectorProvider)
+          .requireValue;
+      final InstanceConfigSnapshot active = container.read(
+        activeInstanceProvider,
+      );
+      final InstanceConfigSnapshot builtIn =
+          InstanceConfigSnapshot.officialDefault();
+      expect(connected, isTrue);
+      expect(state.status, InstanceDiscoveryStatus.success);
+      expect(state.instanceUrl, InstanceConstants.defaultInstanceInputUrl);
+      expect(active.apiBaseUrl, builtIn.apiBaseUrl);
+      expect(active.gatewayUrl, builtIn.gatewayUrl);
+      expect(active.displayDomain, builtIn.displayDomain);
     });
   }
 }
