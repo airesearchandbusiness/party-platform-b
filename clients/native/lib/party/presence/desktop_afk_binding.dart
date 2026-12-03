@@ -74,6 +74,7 @@ void bindPartyDesktopAfk(
       inVoice ?? ref.read(partyDesktopInVoiceProvider);
 
   GatewayPresence? lastSent;
+  GatewayConnection? lastConnection;
   bool engaged = false;
   bool afk = false;
   Timer? poll;
@@ -87,6 +88,14 @@ void bindPartyDesktopAfk(
     );
     if (!ref.read(gatewayHasAuthTokenProvider)) {
       return;
+    }
+    // A new connection has not had this presence yet. The connection listener
+    // below also resets the dedupe, but Riverpod pauses that listener while
+    // nothing else watches the connection, so the poll checks too.
+    final GatewayConnection connection = ref.read(gatewayConnectionProvider);
+    if (!identical(connection, lastConnection)) {
+      lastConnection = connection;
+      lastSent = null;
     }
     // Without settings the visible status is unknown; sending a guess could
     // show an invisible player as online.
@@ -109,7 +118,17 @@ void bindPartyDesktopAfk(
     }
     engaged = true;
     lastSent = presence;
-    ref.read(gatewayConnectionProvider).updatePresence(presence);
+    connection.updatePresence(presence);
+  }
+
+  // A failed read (say, the voice session in an error state) must not stop
+  // polling for the rest of the session; the next poll tries again.
+  void safeSync() {
+    try {
+      sync();
+    } on Object catch (error) {
+      debugPrint('Party: desktop away check failed: $error');
+    }
   }
 
   void schedule() {
@@ -120,14 +139,14 @@ void bindPartyDesktopAfk(
         if (!ref.mounted) {
           return;
         }
-        sync();
+        safeSync();
         schedule();
       },
     );
   }
 
   void syncAndReschedule() {
-    sync();
+    safeSync();
     schedule();
   }
 

@@ -53,7 +53,17 @@ class _Harness {
       ],
     );
     _binding = Provider<void>((Ref ref) {
-      bindPartyDesktopAfk(ref, idleSource: () => idle, inVoice: () => inVoice);
+      bindPartyDesktopAfk(
+        ref,
+        idleSource: () => idle,
+        inVoice: () {
+          if (voiceReadFailures > 0) {
+            voiceReadFailures -= 1;
+            throw StateError('voice session failed');
+          }
+          return inVoice;
+        },
+      );
     });
   }
 
@@ -71,12 +81,19 @@ class _Harness {
   Duration? idle = Duration.zero;
   bool inVoice = false;
 
+  /// How many of the next voice reads throw.
+  int voiceReadFailures = 0;
+
   /// Binds the way the app does: the startup bindings read the coordinator
   /// once, while the UI keeps the gateway connection and the user settings
-  /// watched.
-  void bind() {
+  /// watched. With [uiWatchesConnection] false nothing outside the binding
+  /// listens to the gateway connection, so Riverpod pauses the binding's own
+  /// listener on it.
+  void bind({bool uiWatchesConnection = true}) {
+    if (uiWatchesConnection) {
+      container.listen<GatewayConnection>(gatewayConnectionProvider, (_, _) {});
+    }
     container
-      ..listen<GatewayConnection>(gatewayConnectionProvider, (_, _) {})
       ..listen<UserSettingsResponse?>(userSettingsStatusProvider, (_, _) {})
       ..read(_binding);
   }
@@ -226,6 +243,36 @@ void main() {
 
       h.reconnect();
       async.elapse(Duration.zero);
+      expect(h.afkSent(), <bool>[true]);
+    });
+  });
+
+  test('a new connection gets afk even when nothing else watches it', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness()
+        ..idle = const Duration(hours: 1)
+        ..bind(uiWatchesConnection: false);
+      addTearDown(h.container.dispose);
+      expect(h.afkSent(), <bool>[true]);
+
+      h.reconnect();
+      async.elapse(const Duration(seconds: 15));
+      expect(h.afkSent(), <bool>[true]);
+    });
+  });
+
+  test('a failed poll does not stop polling', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness()..bind();
+      addTearDown(h.container.dispose);
+
+      h.voiceReadFailures = 1;
+      async.elapse(const Duration(seconds: 15));
+      expect(h.voiceReadFailures, 0);
+      expect(h.connection.presenceUpdates, isEmpty);
+
+      h.idle = const Duration(hours: 1);
+      async.elapse(const Duration(seconds: 15));
       expect(h.afkSent(), <bool>[true]);
     });
   });

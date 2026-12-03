@@ -9,6 +9,11 @@ const Duration kPartyDefaultAfkTimeout = Duration(minutes: 5);
 /// - In voice the player is at the PC even when silent and still, so the
 ///   desktop never reports away.
 /// - Otherwise the player is away once [idle] reaches [afkTimeout].
+///
+/// Known limit, left for the full-screen-game guard (att-desktop-afk): a
+/// player who walks away still connected to voice is never reported away,
+/// even once the guild moves them to its AFK channel or they sit
+/// self-deafened with no input. Those cases should count as away.
 bool desktopShouldReportAfk({
   required Duration? idle,
   required Duration afkTimeout,
