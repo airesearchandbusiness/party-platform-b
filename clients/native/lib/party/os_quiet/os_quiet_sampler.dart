@@ -42,14 +42,14 @@ class OsQuietSample {
 typedef OsQuietProbe = OsQuietSample Function();
 
 /// The Windows probe: the notification state, plus the foreground window
-/// check only when the state alone cannot tell (busy, accepts).
+/// check only when the state alone cannot tell (see
+/// [qunsNeedsForegroundCheck]).
 OsQuietSample readWindowsOsQuietSample() {
   final int? quns = windowsUserNotificationState();
-  final bool needsForeground =
-      quns == Quns.busy || quns == Quns.acceptsNotifications;
   return OsQuietSample(
     quns: quns,
-    foregroundFullScreen: needsForeground && windowsForegroundIsFullScreen(),
+    foregroundFullScreen:
+        qunsNeedsForegroundCheck(quns) && windowsForegroundIsFullScreen(),
   );
 }
 

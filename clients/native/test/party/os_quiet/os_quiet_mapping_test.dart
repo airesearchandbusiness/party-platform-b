@@ -6,6 +6,10 @@ import 'package:fluxer_app/party/os_quiet/windows_user_notification_state.dart';
 void main() {
   const OsQuietReading game = OsQuietReading(gameLikely: true);
   const OsQuietReading quiet = OsQuietReading(osQuiet: true);
+  const OsQuietReading quietGame = OsQuietReading(
+    osQuiet: true,
+    gameLikely: true,
+  );
 
   group('mapQuns', () {
     test('every notification state, with and without a full-screen window', () {
@@ -17,7 +21,7 @@ void main() {
             Quns.runningD3dFullScreen: (game, game),
             Quns.presentationMode: (quiet, quiet),
             Quns.acceptsNotifications: (OsQuietReading.none, game),
-            Quns.quietTime: (quiet, quiet),
+            Quns.quietTime: (quiet, quietGame),
             Quns.app: (OsQuietReading.none, OsQuietReading.none),
             99: (OsQuietReading.none, OsQuietReading.none),
           };
@@ -47,6 +51,48 @@ void main() {
       );
       // A full-screen Store app is not taken for a game.
       expect(mapQuns(Quns.app, foregroundFullScreen: true).gameLikely, isFalse);
+    });
+
+    test('a borderless game under quiet time or do not disturb still '
+        'counts, and stays quiet', () {
+      expect(mapQuns(Quns.quietTime, foregroundFullScreen: true), quietGame);
+      expect(mapQuns(Quns.quietTime, foregroundFullScreen: false), quiet);
+      // A full-screen slideshow in presentation mode is not a game.
+      expect(mapQuns(Quns.presentationMode, foregroundFullScreen: true), quiet);
+    });
+
+    test('the foreground window is checked exactly where it decides', () {
+      final Set<int?> checked = <int?>{
+        null,
+        Quns.notPresent,
+        Quns.busy,
+        Quns.runningD3dFullScreen,
+        Quns.presentationMode,
+        Quns.acceptsNotifications,
+        Quns.quietTime,
+        Quns.app,
+        99,
+      }.where(qunsNeedsForegroundCheck).toSet();
+      expect(checked, <int?>{
+        Quns.busy,
+        Quns.acceptsNotifications,
+        Quns.quietTime,
+      });
+      // Wherever the window is not checked, the reading must not depend on it.
+      for (final int? v in <int?>[
+        null,
+        Quns.notPresent,
+        Quns.runningD3dFullScreen,
+        Quns.presentationMode,
+        Quns.app,
+        99,
+      ]) {
+        expect(
+          mapQuns(v, foregroundFullScreen: true),
+          mapQuns(v, foregroundFullScreen: false),
+          reason: 'QUNS $v',
+        );
+      }
     });
   });
 
