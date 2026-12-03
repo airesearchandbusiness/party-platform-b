@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:audio_session/audio_session.dart' as audio_session;
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:fluxer_app/core/audio/app_audio_session_restore.dart';
 import 'package:fluxer_app/core/audio/app_media_audio_session.dart';
 import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_session.dart';
@@ -82,40 +83,78 @@ Future<void> prepareRingerRespectingAudioSession() async {
   }
 }
 
+/// Plays the app's sound effects.
+///
+/// Party: one-shots are routed by [FluxerSfxClip.lane] to one player per
+/// lane, and a new clip stops only what is playing on its own lane, so a
+/// teammate joining or a ping landing never cuts the player's own mute,
+/// deafen or push-to-talk cue short (and the reverse). The notification
+/// lane uses `oneShotPlayer`; the feedback and presence players are created
+/// on first use unless injected. Cost: up to two more idle native players.
+///
+/// `suppress` is asked before every one-shot and loop; when it answers true
+/// the clip is not played, unless the caller passes `bypassSuppression`
+/// (settings previews). `feedbackVolumeScale` (0 to 1) scales feedback-lane
+/// clips only: the player's own cue volume.
 class FluxerSFX {
-  FluxerSFX({AudioPlayer? loopPlayer, AudioPlayer? oneShotPlayer})
-    : _loopPlayer = loopPlayer ?? AudioPlayer(),
-      _oneShotPlayer = oneShotPlayer ?? AudioPlayer();
+  FluxerSFX({
+    AudioPlayer? loopPlayer,
+    AudioPlayer? oneShotPlayer,
+    AudioPlayer? feedbackPlayer,
+    AudioPlayer? presencePlayer,
+    @visibleForTesting AudioPlayer Function()? createPlayer,
+    this._suppress,
+    this._feedbackVolumeScale,
+  }) : _loopPlayer = loopPlayer ?? AudioPlayer(),
+       _createPlayer = createPlayer ?? AudioPlayer.new {
+    _lanes[SfxLane.notification] = _SfxLanePlayer(
+      oneShotPlayer ?? AudioPlayer(),
+    );
+    if (feedbackPlayer != null) {
+      _lanes[SfxLane.feedback] = _SfxLanePlayer(feedbackPlayer);
+    }
+    if (presencePlayer != null) {
+      _lanes[SfxLane.presence] = _SfxLanePlayer(presencePlayer);
+    }
+  }
 
   final AudioPlayer _loopPlayer;
-  final AudioPlayer _oneShotPlayer;
+  final AudioPlayer Function() _createPlayer;
+  final bool Function(FluxerSfxClip clip)? _suppress;
+  final double Function()? _feedbackVolumeScale;
+  final Map<SfxLane, _SfxLanePlayer> _lanes = <SfxLane, _SfxLanePlayer>{};
   FluxerSfxClip? _activeLoopClip;
   bool _loopPlaybackActive = false;
-  AudioContext? _lastOneShotContext;
   AudioContext? _lastLoopContext;
-  int _oneShotGeneration = 0;
 
   Future<void> playOneShot(
     FluxerSfxClip clip, {
     double volume = _kDefaultSfxVolume,
     bool ignoreRingerPolicy = false,
+    bool bypassSuppression = false,
   }) async {
+    if (!bypassSuppression && _isSuppressed(clip)) {
+      return;
+    }
     try {
+      final _SfxLanePlayer lane = _laneFor(clip.lane);
+      final AudioPlayer player = lane.player;
       final AudioContext context = audioContextForSfxClip(
         clip,
         ignoreRingerPolicy: ignoreRingerPolicy,
         isIncomingRingLoop: false,
       );
-      await _applyOneShotAudioContext(context);
-      await _oneShotPlayer.setReleaseMode(ReleaseMode.release);
-      await _oneShotPlayer.stop();
-      await _oneShotPlayer.setVolume(_clampVolume(volume));
-      final int generation = ++_oneShotGeneration;
-      await _oneShotPlayer.play(AssetSource(_relativeAssetPath(clip.assetKey)));
+      await _applyOneShotAudioContext(lane, context);
+      await player.setReleaseMode(ReleaseMode.release);
+      await player.stop();
+      final double scale = clip.lane == SfxLane.feedback ? _feedbackScale() : 1;
+      await player.setVolume(_clampVolume(volume * scale));
+      final int generation = ++lane.generation;
+      await player.play(AssetSource(_relativeAssetPath(clip.assetKey)));
       if (shouldRestorePreferredAudioAfterOneShot(context)) {
-        unawaited(_restorePreferredAudioAfterOneShot(generation));
+        unawaited(_restorePreferredAudioAfterOneShot(lane, generation));
       } else if (context == kNotificationSfxContext) {
-        unawaited(_reactivateChatAttachmentAfterNotification(generation));
+        unawaited(_reactivateChatAttachmentAfterNotification(lane, generation));
       }
     } on Object {
       return;
@@ -126,6 +165,9 @@ class FluxerSFX {
     FluxerSfxClip clip, {
     double volume = _kDefaultSfxVolume,
   }) async {
+    if (_isSuppressed(clip)) {
+      return false;
+    }
     if (_activeLoopClip == clip && _loopPlaybackActive) {
       try {
         await _loopPlayer.setVolume(_clampVolume(volume));
@@ -172,24 +214,61 @@ class FluxerSFX {
   }
 
   Future<void> dispose() async {
-    _lastOneShotContext = null;
     _lastLoopContext = null;
     await _loopPlayer.dispose();
-    await _oneShotPlayer.dispose();
+    for (final _SfxLanePlayer lane in _lanes.values) {
+      lane.lastContext = null;
+      await lane.player.dispose();
+    }
   }
 
-  Future<void> _applyOneShotAudioContext(AudioContext context) async {
+  _SfxLanePlayer _laneFor(SfxLane lane) {
+    // The ring is only ever looped; a one-shot of it shares the
+    // notification player, as before lanes existed.
+    final SfxLane resolved = lane == SfxLane.ring ? SfxLane.notification : lane;
+    return _lanes[resolved] ??= _SfxLanePlayer(_createPlayer());
+  }
+
+  bool _isSuppressed(FluxerSfxClip clip) {
+    final bool Function(FluxerSfxClip clip)? suppress = _suppress;
+    if (suppress == null) {
+      return false;
+    }
+    try {
+      return suppress(clip);
+    } on Object {
+      // A broken policy must not silence the player's own cues.
+      return false;
+    }
+  }
+
+  double _feedbackScale() {
+    final double Function()? scale = _feedbackVolumeScale;
+    if (scale == null) {
+      return 1;
+    }
+    try {
+      return _clampVolume(scale());
+    } on Object {
+      return 1;
+    }
+  }
+
+  Future<void> _applyOneShotAudioContext(
+    _SfxLanePlayer lane,
+    AudioContext context,
+  ) async {
     final bool mustReapply =
         usesRingerRespectingAudioContext(context) ||
-        _lastOneShotContext != context;
+        lane.lastContext != context;
     if (!mustReapply) {
       return;
     }
     if (usesRingerRespectingAudioContext(context)) {
       await prepareRingerRespectingAudioSession();
     }
-    if (await applyAudioPlayerContext(_oneShotPlayer, context)) {
-      _lastOneShotContext = context;
+    if (await applyAudioPlayerContext(lane.player, context)) {
+      lane.lastContext = context;
     }
   }
 
@@ -208,31 +287,38 @@ class FluxerSFX {
     }
   }
 
-  Future<void> _restorePreferredAudioAfterOneShot(int generation) async {
-    if (!await _waitForOneShotCompletion(generation)) {
+  Future<void> _restorePreferredAudioAfterOneShot(
+    _SfxLanePlayer lane,
+    int generation,
+  ) async {
+    if (!await _waitForOneShotCompletion(lane, generation)) {
       return;
     }
     await restorePreferredAppAudioSession();
-    _lastOneShotContext = null;
-    await applyAudioPlayerContext(_oneShotPlayer, kAppMediaAudioContext);
+    lane.lastContext = null;
+    await applyAudioPlayerContext(lane.player, kAppMediaAudioContext);
   }
 
   Future<void> _reactivateChatAttachmentAfterNotification(
+    _SfxLanePlayer lane,
     int generation,
   ) async {
-    if (!await _waitForOneShotCompletion(generation)) {
+    if (!await _waitForOneShotCompletion(lane, generation)) {
       return;
     }
     await ChatAttachmentAudioSession.instance.reactivateAudioSessionIfActive();
   }
 
-  Future<bool> _waitForOneShotCompletion(int generation) async {
+  Future<bool> _waitForOneShotCompletion(
+    _SfxLanePlayer lane,
+    int generation,
+  ) async {
     try {
-      await _oneShotPlayer.onPlayerComplete.first;
+      await lane.player.onPlayerComplete.first;
     } on Object {
       return false;
     }
-    if (generation != _oneShotGeneration || _loopPlaybackActive) {
+    if (generation != lane.generation || _loopPlaybackActive) {
       return false;
     }
     return true;
@@ -240,8 +326,10 @@ class FluxerSFX {
 
   Future<void> _restoreAppMediaAudio() async {
     await restorePreferredAppAudioSession();
-    _lastOneShotContext = null;
-    await applyAudioPlayerContext(_oneShotPlayer, kAppMediaAudioContext);
+    for (final _SfxLanePlayer lane in _lanes.values) {
+      lane.lastContext = null;
+      await applyAudioPlayerContext(lane.player, kAppMediaAudioContext);
+    }
     await applyAudioPlayerContext(_loopPlayer, kAppMediaAudioContext);
   }
 
@@ -262,4 +350,13 @@ class FluxerSFX {
     }
     return assetKey;
   }
+}
+
+/// One one-shot player and the state kept per lane.
+class _SfxLanePlayer {
+  _SfxLanePlayer(this.player);
+
+  final AudioPlayer player;
+  AudioContext? lastContext;
+  int generation = 0;
 }

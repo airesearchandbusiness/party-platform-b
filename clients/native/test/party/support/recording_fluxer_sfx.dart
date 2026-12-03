@@ -35,6 +35,7 @@ class RecordingFluxerSfx implements FluxerSFX {
     FluxerSfxClip clip, {
     double volume = 0.4,
     bool ignoreRingerPolicy = false,
+    bool bypassSuppression = false,
   }) async {
     played.add((sequence: sequence.next(), clip: clip, kind: oneShot));
   }

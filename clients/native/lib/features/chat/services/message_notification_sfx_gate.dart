@@ -2,6 +2,7 @@ import 'package:fluxer_app/features/channels/data/unread_settings_resolver.dart'
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/utils/sound/sound_type_utils.dart';
 import 'package:fluxer_dart/export.dart';
 
 class MessageNotificationSfxDeduper {
@@ -43,6 +44,10 @@ enum MessageNotificationSfxClipKind {
   message,
   directMessage,
   sameChannelMessage,
+
+  /// Party: a guild message that @mentions the player by name (not a role
+  /// or @everyone), so it sounds different from chatter.
+  mention,
 }
 
 extension MessageNotificationSfxClipKindX on MessageNotificationSfxClipKind {
@@ -51,6 +56,7 @@ extension MessageNotificationSfxClipKindX on MessageNotificationSfxClipKind {
     MessageNotificationSfxClipKind.directMessage => kSoundTypeDirectMessage,
     MessageNotificationSfxClipKind.sameChannelMessage =>
       kSoundTypeSameChannelMessage,
+    MessageNotificationSfxClipKind.mention => kSoundTypeMention,
   };
 }
 
@@ -128,9 +134,18 @@ class FluxerMessageNotificationSfxEvaluator {
       deduper.release(message.id);
       return null;
     }
+    if (snapshot.isDm) {
+      return const MessageNotificationSfxPlayRequest(
+        clipKind: MessageNotificationSfxClipKind.directMessage,
+      );
+    }
+    // Party: same rule as mentionsUserDirectly in party/triage.
+    final bool mentionsMe = message.mentions.any(
+      (UserPartialResponse u) => u.id == currentUserId,
+    );
     return MessageNotificationSfxPlayRequest(
-      clipKind: snapshot.isDm
-          ? MessageNotificationSfxClipKind.directMessage
+      clipKind: mentionsMe
+          ? MessageNotificationSfxClipKind.mention
           : MessageNotificationSfxClipKind.message,
     );
   }

@@ -32067,6 +32067,30 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Your system\'s high contrast setting is on, so Standard works like High.'**
   String get partyReadabilitySystemHighContrastNote;
+
+  /// Heading of a section on the Gaming settings page about the short sounds that confirm the user's own actions in a voice call (muting, deafening, push-to-talk).
+  ///
+  /// In en, this message translates to:
+  /// **'Your own sounds'**
+  String get partySelfCueVolumeTitle;
+
+  /// Label of a volume slider (0 to 100%) for the short sounds played when the user mutes or unmutes their microphone, deafens, or presses push-to-talk.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute and push-to-talk sound volume'**
+  String get partySelfCueVolumeLabel;
+
+  /// Help text under the 'Mute and push-to-talk sound volume' slider. 'Other sounds' are message, join and leave sounds, which keep their own volume settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.'**
+  String get partySelfCueVolumeDescription;
+
+  /// Value shown next to and under the own-sounds volume slider. percent is a whole number from 0 to 100.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String partySelfCueVolumeValue(int percent);
 }
 
 class _FluxerLocalizationsDelegate

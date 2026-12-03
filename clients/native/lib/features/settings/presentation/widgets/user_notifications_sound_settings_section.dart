@@ -138,6 +138,7 @@ class _UserNotificationsSoundSettingsSectionState
                           clip: clip,
                           soundType: soundType,
                           ignoreRingerPolicy: true,
+                          bypassSuppression: true,
                         ),
                       ),
                       semanticLabel: l10n.notificationsPreviewSound,

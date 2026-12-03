@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -317,7 +316,8 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'サインインすると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意したものとみなされます。',
+      'both':
+          'サインインすると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意したものとみなされます。',
       'terms': 'サインインすると、<terms>利用規約</terms>に同意したものとみなされます。',
       'other': 'サインインすると、<privacy>プライバシーポリシー</privacy>に同意したものとみなされます。',
     });
@@ -9832,7 +9832,8 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': '購入すると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意したものとみなされます。',
+      'both':
+          '購入すると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意したものとみなされます。',
       'terms': '購入すると、<terms>利用規約</terms>に同意したものとみなされます。',
       'other': '購入すると、<privacy>プライバシーポリシー</privacy>に同意したものとみなされます。',
     });
@@ -18825,4 +18826,19 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   @override
   String get partyReadabilitySystemHighContrastNote =>
       'Your system\'s high contrast setting is on, so Standard works like High.';
+
+  @override
+  String get partySelfCueVolumeTitle => 'Your own sounds';
+
+  @override
+  String get partySelfCueVolumeLabel => 'Mute and push-to-talk sound volume';
+
+  @override
+  String get partySelfCueVolumeDescription =>
+      'Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.';
+
+  @override
+  String partySelfCueVolumeValue(int percent) {
+    return '$percent%';
+  }
 }
