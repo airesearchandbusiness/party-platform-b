@@ -180,6 +180,7 @@ Future<ProviderContainer> pumpComposerChannelTextareaHarness(
   ChannelMessagePermissions? guildChannelPermissions,
   ChannelMessagePermissions Function(Ref ref)? guildChannelPermissionsOf,
   Widget home = const Scaffold(body: ChannelTextarea()),
+  Size windowSize = const Size(400, 900),
 }) async {
   final FluxerDatabase db = database ?? openTestDatabase();
   final FluxerColorTheme colorTheme = buildDarkColorTheme();
@@ -193,7 +194,7 @@ Future<ProviderContainer> pumpComposerChannelTextareaHarness(
       ...extraOverrides,
     ],
   );
-  tester.view.physicalSize = const Size(400, 900);
+  tester.view.physicalSize = windowSize;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
