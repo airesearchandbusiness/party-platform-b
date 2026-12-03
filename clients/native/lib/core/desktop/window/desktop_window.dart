@@ -71,7 +71,7 @@ Future<void> configureDesktopWindow(
   if (!Platform.isMacOS) {
     await windowManager.setPreventClose(true);
   }
-  await applyPartyAlwaysOnTop(onTop: kPartyAlwaysOnTop.readFrom(localSettings));
+  await applyStoredPartyAlwaysOnTop(localSettings);
 
   await desktopMainWindow.attach();
   unawaited(macPermissions.attach());

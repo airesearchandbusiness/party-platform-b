@@ -8,6 +8,18 @@ import 'package:fluxer_app/party/launch/launch_presentation.dart';
 import 'package:fluxer_app/party/launch/windows_show_window.dart';
 import 'package:window_manager/window_manager.dart';
 
+/// What [PartyWindowOps.showMinimizedNoActivate] managed to do.
+enum MinimizedShow {
+  /// The window could not be shown without focus; it is still hidden.
+  notShown,
+
+  /// Shown minimised; a restore opens it at its normal size.
+  shown,
+
+  /// Shown minimised, and the platform itself restores it maximised.
+  shownRestoresMaximized,
+}
+
 /// The window operations the first presentation needs. Injectable so tests
 /// can prove which calls a launch makes.
 abstract interface class PartyWindowOps {
@@ -20,9 +32,12 @@ abstract interface class PartyWindowOps {
   /// Maximises the window.
   Future<void> maximize();
 
-  /// Shows the window minimised without activating it. Returns false when
-  /// that is not possible here; the window is then still hidden.
-  Future<bool> showMinimizedNoActivate();
+  /// Shows the window minimised without activating it. With
+  /// [restoreMaximized], asks the platform to restore it maximised where it
+  /// can (Windows), so the first restore is one step.
+  Future<MinimizedShow> showMinimizedNoActivate({
+    required bool restoreMaximized,
+  });
 
   /// Re-reads the window state into [desktopMainWindow].
   Future<void> refresh();
@@ -38,7 +53,8 @@ abstract interface class PartyWindowOps {
 /// when remembered, show, focus). [LaunchPresentation.showMinimizedNoActivate]
 /// never calls [PartyWindowOps.show], [PartyWindowOps.focus] or
 /// [PartyWindowOps.maximize] during the launch; when [savedMaximized] is
-/// set, the window is maximised on the player's first restore instead.
+/// set, the first restore opens it maximised: natively where the platform
+/// can, otherwise by maximising on the player's first restore.
 /// When the window cannot be shown without focus, it stays hidden.
 Future<void> presentDesktopLaunch({
   required LaunchPresentation presentation,
@@ -49,8 +65,10 @@ Future<void> presentDesktopLaunch({
     case LaunchPresentation.hidden:
       break;
     case LaunchPresentation.showMinimizedNoActivate:
-      final bool shown = await ops.showMinimizedNoActivate();
-      if (shown && savedMaximized) {
+      final MinimizedShow shown = await ops.showMinimizedNoActivate(
+        restoreMaximized: savedMaximized,
+      );
+      if (shown == MinimizedShow.shown && savedMaximized) {
         ops.runOnFirstRestore(() => unawaited(ops.maximize()));
       }
     case LaunchPresentation.showAndFocus:
@@ -84,10 +102,17 @@ final class DesktopPartyWindowOps implements PartyWindowOps {
   Future<void> maximize() => windowManager.maximize();
 
   @override
-  Future<bool> showMinimizedNoActivate() async {
+  Future<MinimizedShow> showMinimizedNoActivate({
+    required bool restoreMaximized,
+  }) async {
     try {
       if (Platform.isWindows) {
-        return showPartyWindowMinimizedNoActivate();
+        if (restoreMaximized && showPartyWindowMinimizedRestoringMaximized()) {
+          return MinimizedShow.shownRestoresMaximized;
+        }
+        return showPartyWindowMinimizedNoActivate()
+            ? MinimizedShow.shown
+            : MinimizedShow.notShown;
       }
       if (Platform.isLinux) {
         // GTK applies an iconify made before the window is shown when it is
@@ -97,13 +122,13 @@ final class DesktopPartyWindowOps implements PartyWindowOps {
           'show',
           <String, Object?>{'inactive': true},
         );
-        return true;
+        return MinimizedShow.shown;
       }
     } on Object catch (error) {
       debugPrint('Party: showing the window without focus failed: $error');
     }
     // macOS: stays hidden; clicking the Dock icon shows it.
-    return false;
+    return MinimizedShow.notShown;
   }
 
   @override

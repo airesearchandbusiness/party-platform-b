@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
@@ -19,15 +21,25 @@ const PartyBoolSetting kPartyAlwaysOnTop = PartyBoolSetting(
 /// does nothing elsewhere. Errors are logged and swallowed: a pin that
 /// cannot be applied must never break startup or the shell.
 ///
-/// On Windows it uses `SetWindowPos` with `SWP_NOACTIVATE`, so applying a
-/// stored pin at startup never takes focus from a game; it falls back to
-/// `window_manager` only when the window cannot be found.
-Future<void> applyPartyAlwaysOnTop({required bool onTop}) async {
+/// On Windows it only uses `SetWindowPos` with `SWP_NOACTIVATE`, so pinning
+/// or unpinning never takes focus from a game. It never falls back to
+/// `window_manager` there, whose `setAlwaysOnTop` activates the window; a
+/// pin that cannot be applied is logged instead. Elsewhere it uses
+/// `window_manager`. [isWindows] and [setTopmost] are for tests.
+Future<void> applyPartyAlwaysOnTop({
+  required bool onTop,
+  @visibleForTesting bool? isWindows,
+  @visibleForTesting
+  bool Function({required bool topmost}) setTopmost = setPartyMainWindowTopmost,
+}) async {
   if (!isFluxerDesktopOs) {
     return;
   }
   try {
-    if (Platform.isWindows && setPartyMainWindowTopmost(topmost: onTop)) {
+    if (isWindows ?? Platform.isWindows) {
+      if (!setTopmost(topmost: onTop)) {
+        talker.warning('[Party] Keeping the window on top failed');
+      }
       return;
     }
     await windowManager.setAlwaysOnTop(onTop);
@@ -37,6 +49,15 @@ Future<void> applyPartyAlwaysOnTop({required bool onTop}) async {
       error,
       stackTrace,
     );
+  }
+}
+
+/// Applies the pin stored in [store] at startup, before any provider
+/// exists. Only a stored pin is applied: a fresh window is never topmost,
+/// so the default leaves the window untouched.
+Future<void> applyStoredPartyAlwaysOnTop(LocalSettingsStore store) async {
+  if (kPartyAlwaysOnTop.readFrom(store)) {
+    await applyPartyAlwaysOnTop(onTop: true);
   }
 }
 

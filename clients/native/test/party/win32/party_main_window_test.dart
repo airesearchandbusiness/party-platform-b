@@ -66,4 +66,65 @@ void main() {
     expect(partyUser32(), isNull);
     expect(debugPartyUser32LoadAttempted, isFalse);
   }, testOn: '!windows');
+
+  group('setPartyMainWindowTopmost', () {
+    for (final bool topmost in <bool>[true, false]) {
+      test('(topmost: $topmost) moves the found window in the band without '
+          'moving, sizing or activating it', () {
+        final List<List<int>> calls = <List<int>>[];
+
+        final bool done = setPartyMainWindowTopmost(
+          topmost: topmost,
+          findWindow: () => 0x1234,
+          setWindowPos:
+              (int hwnd, int after, int x, int y, int cx, int cy, int flags) {
+                calls.add(<int>[hwnd, after, x, y, cx, cy, flags]);
+                return 1;
+              },
+        );
+
+        expect(done, isTrue);
+        expect(calls, hasLength(1));
+        final List<int> call = calls.single;
+        expect(call.sublist(0, 6), <int>[
+          0x1234,
+          if (topmost) -1 else -2,
+          0,
+          0,
+          0,
+          0,
+        ]);
+        final int flags = call[6];
+        expect(flags & 0x10, 0x10, reason: 'SWP_NOACTIVATE');
+        expect(flags & 0x3, 0x3, reason: 'SWP_NOSIZE | SWP_NOMOVE');
+      });
+    }
+
+    test('a failing SetWindowPos returns false', () {
+      expect(
+        setPartyMainWindowTopmost(
+          topmost: true,
+          findWindow: () => 0x1234,
+          setWindowPos: (int a, int b, int c, int d, int e, int f, int g) => 0,
+        ),
+        isFalse,
+      );
+    });
+
+    test('when the window is not found, calls nothing and returns false', () {
+      int calls = 0;
+
+      final bool done = setPartyMainWindowTopmost(
+        topmost: true,
+        findWindow: () => null,
+        setWindowPos: (int a, int b, int c, int d, int e, int f, int g) {
+          calls++;
+          return 1;
+        },
+      );
+
+      expect(done, isFalse);
+      expect(calls, 0);
+    });
+  });
 }

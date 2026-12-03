@@ -11,11 +11,23 @@ const String kPartyRunnerWindowClass = 'FLUTTER_RUNNER_WIN32_WINDOW';
 /// `ShowWindow` command that shows a window minimised without activating it.
 const int kSwShowMinNoActive = 7;
 
-const int _kHwndTopmost = -1;
-const int _kHwndNoTopmost = -2;
-const int _kSwpNoSize = 0x0001;
-const int _kSwpNoMove = 0x0002;
-const int _kSwpNoActivate = 0x0010;
+/// `SetWindowPos` insert-after handles for entering and leaving the topmost
+/// band.
+const int kHwndTopmost = -1;
+const int kHwndNoTopmost = -2;
+
+/// `SetWindowPos` flags: keep size and position, and never activate.
+const int kSwpNoSize = 0x0001;
+const int kSwpNoMove = 0x0002;
+const int kSwpNoActivate = 0x0010;
+
+/// Size of `WINDOWPLACEMENT` in 32-bit words: length, flags, showCmd,
+/// ptMinPosition (2), ptMaxPosition (2), rcNormalPosition (4).
+const int kWindowPlacementWords = 11;
+
+/// `WINDOWPLACEMENT.flags` bit: the next restore of the minimised window
+/// maximises it.
+const int kWpfRestoreToMaximized = 0x0002;
 
 /// Upper bound on top-level windows of the runner's class looked at, so a
 /// misbehaving enumeration can never spin forever.
@@ -30,6 +42,8 @@ final class PartyUser32 {
     required this.getCurrentProcessId,
     required this.showWindow,
     required this.setWindowPos,
+    required this.getWindowPlacement,
+    required this.setWindowPlacement,
   });
 
   factory PartyUser32._load() {
@@ -60,6 +74,16 @@ final class PartyUser32 {
             Int32 Function(IntPtr, IntPtr, Int32, Int32, Int32, Int32, Uint32),
             int Function(int, int, int, int, int, int, int)
           >('SetWindowPos'),
+      getWindowPlacement: user32
+          .lookupFunction<
+            Int32 Function(IntPtr, Pointer<Uint32>),
+            int Function(int, Pointer<Uint32>)
+          >('GetWindowPlacement'),
+      setWindowPlacement: user32
+          .lookupFunction<
+            Int32 Function(IntPtr, Pointer<Uint32>),
+            int Function(int, Pointer<Uint32>)
+          >('SetWindowPlacement'),
     );
   }
 
@@ -77,6 +101,13 @@ final class PartyUser32 {
 
   /// `SetWindowPos(hwnd, insertAfter, x, y, cx, cy, flags)`.
   final int Function(int, int, int, int, int, int, int) setWindowPos;
+
+  /// `GetWindowPlacement(hwnd, &placement)`; the `WINDOWPLACEMENT` is passed
+  /// as [kWindowPlacementWords] 32-bit words.
+  final int Function(int, Pointer<Uint32>) getWindowPlacement;
+
+  /// `SetWindowPlacement(hwnd, &placement)`.
+  final int Function(int, Pointer<Uint32>) setWindowPlacement;
 }
 
 PartyUser32? _user32;
@@ -168,25 +199,31 @@ int? findPartyMainWindow() {
 /// `SWP_NOACTIVATE`, which would activate Party over a game.
 ///
 /// Returns false when the window or user32 is unavailable (always off
-/// Windows), so the caller can fall back.
-bool setPartyMainWindowTopmost({required bool topmost}) {
-  final PartyUser32? api = partyUser32();
-  if (api == null) {
+/// Windows). [findWindow] and [setWindowPos] are for tests.
+bool setPartyMainWindowTopmost({
+  required bool topmost,
+  @visibleForTesting int? Function() findWindow = findPartyMainWindow,
+  @visibleForTesting
+  int Function(int, int, int, int, int, int, int)? setWindowPos,
+}) {
+  final int Function(int, int, int, int, int, int, int)? place =
+      setWindowPos ?? partyUser32()?.setWindowPos;
+  if (place == null) {
     return false;
   }
-  final int? hwnd = findPartyMainWindow();
+  final int? hwnd = findWindow();
   if (hwnd == null) {
     return false;
   }
   try {
-    return api.setWindowPos(
+    return place(
           hwnd,
-          topmost ? _kHwndTopmost : _kHwndNoTopmost,
+          topmost ? kHwndTopmost : kHwndNoTopmost,
           0,
           0,
           0,
           0,
-          _kSwpNoMove | _kSwpNoSize | _kSwpNoActivate,
+          kSwpNoMove | kSwpNoSize | kSwpNoActivate,
         ) !=
         0;
   } on Object catch (error) {

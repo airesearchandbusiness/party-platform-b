@@ -5,10 +5,15 @@ import 'package:fluxer_app/party/launch/window_ops.dart';
 
 /// Records every window operation, in order.
 final class _FakeWindowOps implements PartyWindowOps {
-  _FakeWindowOps({this.canShowWithoutFocus = true});
+  _FakeWindowOps({
+    this.canShowWithoutFocus = true,
+    this.restoresMaximizedNatively = false,
+  });
 
   final bool canShowWithoutFocus;
+  final bool restoresMaximizedNatively;
   final List<String> calls = <String>[];
+  final List<bool> restoreMaximizedRequests = <bool>[];
   final List<VoidCallback> restoreActions = <VoidCallback>[];
 
   @override
@@ -21,9 +26,17 @@ final class _FakeWindowOps implements PartyWindowOps {
   Future<void> maximize() async => calls.add('maximize');
 
   @override
-  Future<bool> showMinimizedNoActivate() async {
+  Future<MinimizedShow> showMinimizedNoActivate({
+    required bool restoreMaximized,
+  }) async {
     calls.add('showMinimizedNoActivate');
-    return canShowWithoutFocus;
+    restoreMaximizedRequests.add(restoreMaximized);
+    if (!canShowWithoutFocus) {
+      return MinimizedShow.notShown;
+    }
+    return restoreMaximized && restoresMaximizedNatively
+        ? MinimizedShow.shownRestoresMaximized
+        : MinimizedShow.shown;
   }
 
   @override
@@ -115,6 +128,26 @@ void main() {
       expect(ops.calls, isNot(contains('focus')));
     });
 
+    test(
+      'at login with a saved maximised window, asks the platform to '
+      'restore maximised and, when it can, registers no second step',
+      () async {
+        final _FakeWindowOps ops = _FakeWindowOps(
+          restoresMaximizedNatively: true,
+        );
+
+        await presentDesktopLaunch(
+          presentation: LaunchPresentation.showMinimizedNoActivate,
+          savedMaximized: true,
+          ops: ops,
+        );
+
+        expect(ops.restoreMaximizedRequests, <bool>[true]);
+        expect(ops.restoreActions, isEmpty);
+        expect(ops.calls, <String>['showMinimizedNoActivate', 'refresh']);
+      },
+    );
+
     test('at login without a saved maximised window, registers nothing for '
         'the restore', () async {
       final _FakeWindowOps ops = _FakeWindowOps();
@@ -198,10 +231,10 @@ void main() {
         'or focuses', () async {
       final List<MethodCall> calls = _fakeWindowManager();
 
-      final bool shown = await const DesktopPartyWindowOps()
-          .showMinimizedNoActivate();
+      final MinimizedShow shown = await const DesktopPartyWindowOps()
+          .showMinimizedNoActivate(restoreMaximized: true);
 
-      expect(shown, isTrue);
+      expect(shown, MinimizedShow.shown);
       expect(calls.map((MethodCall c) => c.method), <String>[
         'minimize',
         'show',

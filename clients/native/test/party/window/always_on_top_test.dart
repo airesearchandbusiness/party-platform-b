@@ -89,4 +89,52 @@ void main() {
 
     await expectLater(applyPartyAlwaysOnTop(onTop: true), completes);
   });
+
+  test('on Windows the pin never goes through window_manager, even when the '
+      'native call fails', () async {
+    final List<bool> pins = fakeAlwaysOnTopChannel();
+    final List<bool> native = <bool>[];
+
+    for (final bool works in <bool>[true, false]) {
+      await applyPartyAlwaysOnTop(
+        onTop: true,
+        isWindows: true,
+        setTopmost: ({required bool topmost}) {
+          native.add(topmost);
+          return works;
+        },
+      );
+    }
+
+    expect(native, <bool>[true, true]);
+    expect(pins, isEmpty);
+  });
+
+  Future<LocalSettingsStore> storeWithPin({required bool pinned}) async {
+    final ProviderContainer first = await start();
+    first.read(partySettingProvider(kPartyAlwaysOnTop).notifier).set(pinned);
+    await first.read(localSettingsStoreProvider).flush();
+    final LocalSettingsStore store = LocalSettingsStore(() => db);
+    addTearDown(store.dispose);
+    await store.load();
+    return store;
+  }
+
+  test('startup applies a stored pin', () async {
+    final LocalSettingsStore store = await storeWithPin(pinned: true);
+    final List<bool> pins = fakeAlwaysOnTopChannel();
+
+    await applyStoredPartyAlwaysOnTop(store);
+
+    expect(pins, <bool>[true]);
+  }, testOn: 'linux || mac-os');
+
+  test('startup leaves an unpinned window untouched', () async {
+    final LocalSettingsStore store = await storeWithPin(pinned: false);
+    final List<bool> pins = fakeAlwaysOnTopChannel();
+
+    await applyStoredPartyAlwaysOnTop(store);
+
+    expect(pins, isEmpty);
+  });
 }
