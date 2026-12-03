@@ -2,8 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 /// A monotonic counter shared by the voice harness fakes, so a test can
-/// assert the relative order of side effects across them (for example "the
-/// mute cue played before the gateway send").
+/// assert the relative order in which the fakes were reached (for example
+/// "the microphone was closed after the gateway send").
+///
+/// Values are stamped when a fake is reached, not when the session requests
+/// the call. A sound cue reaches its fake only after an await, so a send and
+/// a cue requested in the same turn always record as send-then-cue.
 class HarnessSequence {
   int _last = 0;
 

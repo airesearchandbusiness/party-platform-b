@@ -8,6 +8,11 @@ typedef RecordedSfx = ({int sequence, FluxerSfxClip clip, String kind});
 
 /// A [FluxerSFX] that plays nothing. It records one-shots and loops in call
 /// order, stamped from the [HarnessSequence] it shares with the fake gateway.
+///
+/// The stamp is taken when playback starts, not when the session requests
+/// the cue: playFluxerSoundEffect awaits the ringer policy first. A cue
+/// requested in the same turn as a gateway send therefore always records
+/// after that send, whichever came first in the code.
 class RecordingFluxerSfx implements FluxerSFX {
   RecordingFluxerSfx({HarnessSequence? sequence})
     : sequence = sequence ?? HarnessSequence();

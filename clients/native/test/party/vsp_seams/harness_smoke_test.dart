@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/utils/sound/sound_sfx_playback.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -29,7 +33,7 @@ void main() {
   });
 
   for (final HarnessTransport transport in HarnessTransport.values) {
-    test('toggleSelfMute sends one muted voice state, then plays one mute cue '
+    test('toggleSelfMute sends one muted voice state and plays one mute cue '
         '(${transport.name})', () async {
       final VoiceSessionHarness harness = VoiceSessionHarness.create()
         ..seedConnected(channelId: 'c1', guildId: 'g1', transport: transport);
@@ -48,8 +52,8 @@ void main() {
 
       final RecordedSfx cue = harness.sfx.played.single;
       expect(cue.clip, FluxerSfxClip.mute);
-      // Today's order: the gateway send happens before the cue plays.
-      expect(send.sequence, lessThan(cue.sequence));
+      // No ordering assertion: the harness cannot tell whether the cue was
+      // requested before or after the send (see the test below).
 
       expect(harness.container.read(localVoiceStateProvider).selfMute, isTrue);
     });
@@ -145,6 +149,50 @@ void main() {
     await harness.session.toggleSelfMute();
 
     expect(harness.gateway.voiceStateUpdates, hasLength(1));
+  });
+
+  test('a cue requested before a send in the same turn still records after '
+      'it: the sequence cannot order cue against send', () async {
+    // This pins a limit of the harness, not a product behaviour. The cue
+    // path awaits the ringer policy before it reaches the recorder, while
+    // the gateway send is synchronous, so the request order is lost. If this
+    // test starts failing, the sequence can order them and the harness
+    // header should say so.
+    final VoiceSessionHarness harness = VoiceSessionHarness.create(
+      inVoice: true,
+    );
+
+    unawaited(
+      playFluxerSoundEffect(
+        prefs: harness.container.read(soundPreferencesProvider),
+        sfx: harness.sfx,
+        clip: FluxerSfxClip.mute,
+      ),
+    );
+    harness.gateway.updateVoiceState(
+      const GatewayVoiceStateUpdate(
+        channelId: 'harness-voice',
+        selfMute: true,
+        selfDeaf: false,
+        selfVideo: false,
+        selfStream: false,
+      ),
+    );
+    await harness.pumpMicrotasks();
+
+    expect(
+      harness.gateway.voiceStateUpdates.single.sequence,
+      lessThan(harness.sfx.played.single.sequence),
+    );
+  });
+
+  test('a second live harness is refused', () {
+    final VoiceSessionHarness first = VoiceSessionHarness.create();
+
+    expect(VoiceSessionHarness.create, throwsStateError);
+    // The first harness still owns the hooks and still records.
+    VoiceSession.debugOnMicrophoneGateApplied!(false);
+    expect(first.gateCalls, <bool>[false]);
   });
 
   test('dispose clears the static VoiceSession hooks', () async {

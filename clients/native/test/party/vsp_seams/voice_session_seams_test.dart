@@ -144,6 +144,43 @@ void main() {
       );
     });
 
+    test(
+      're-applies the closed gate after an input-device change restarts '
+      'the microphone',
+      () async {
+        // Known gap, pinned here so it stays visible: a mid-call settings
+        // change restarts capture but does not re-run the microphone gate,
+        // so with push-to-talk or a closed voice-activity gate the new
+        // LiveKit track may transmit while the UI says it is gated.
+        final VoiceSessionHarness harness = VoiceSessionHarness.create(
+          inVoice: true,
+        );
+        harness.container
+            .read(voiceTransmitHoldProvider.notifier)
+            .setVoiceActivityOpen(open: false);
+        await harness.pumpMicrotasks();
+        harness.gateCalls.clear();
+        const VoiceSettingsState previous = VoiceSettingsState();
+
+        await harness.session.debugOnVoiceSettingsChanged(
+          previous,
+          previous.copyWith(inputDeviceId: 'usb-mic'),
+        );
+        await harness.pumpMicrotasks();
+
+        expect(
+          harness.applicator.callsTo(
+            FakeVoiceSettingsApplicator.refreshMicrophoneCall,
+          ),
+          hasLength(1),
+        );
+        expect(harness.gateCalls, contains(false));
+      },
+      skip:
+          'known gap: gate not re-applied after mic refresh; fixed by '
+          'w1-ptt-safety',
+    );
+
     test('does nothing outside a call', () async {
       final VoiceSessionHarness harness = VoiceSessionHarness.create();
       const VoiceSettingsState previous = VoiceSettingsState();
