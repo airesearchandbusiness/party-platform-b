@@ -10,6 +10,35 @@ Shared foundations:
 - `settings/` — the Gaming settings page and its registry.
 - `bindings/` — lists of background providers started with the shell or
   the session.
+- `attention/` — how much of the player's attention the window has, and
+  the pause rules built on it.
+- `win32/` — the few user32 and kernel32 calls Party makes itself.
+- `README-theme-contrast.md` — the contrast rules and how they are tested.
+
+Player-facing behaviour of every package is described in
+`docs/GAMING.md` at the repository root. Update it when a package changes
+what the player sees, a default or a key.
+
+## Add a package
+
+1. Create `lib/party/<package>/` and `test/party/<package>/`. Keep the
+   rules that decide something as pure functions on plain inputs, so they
+   can be tested as tables; keep providers and widgets thin.
+2. Upstream files get one small hook each: an import and a call, marked
+   with a `// Party:` comment where it is not obvious. Do not move or
+   reformat upstream code around it.
+3. Settings: declare them as below, and add a section to the Gaming page
+   if the player can change them.
+4. A listener with no widget of its own: register it in `bindings/`.
+5. Strings: `lib/l10n/fluxer_en.arb` only (see "Add a string").
+6. Windows-only code: guard it so that nothing native is opened off
+   Windows, and say in a test that it is not. Window calls must never
+   activate the window or take focus from a game (`SWP_NOACTIVATE`,
+   `SW_SHOWMINNOACTIVE`; never `window_manager`'s `show` or
+   `setAlwaysOnTop` on Windows). A pull request that touches
+   `clients/native/windows/` or `lib/party/` runs the Windows debug build
+   (`.github/workflows/party-windows-pr.yml`); it compiles the native code
+   but cannot show how it behaves with a real game.
 
 ## Add a setting
 
@@ -76,9 +105,10 @@ very often, keep `partySettingProvider(kSetting)` in a top-level `final`.
    blank pane.
 4. Add one import and one line to `settings/party_settings_registry.dart`.
    That file merges with the `union` driver, so keep each addition on its
-   own line and do not reorder others' lines.
+   own line and do not reorder others' lines. After a union merge, run
+   `dart format` and `dart fix --apply` on the file to re-sort the imports.
 
-The page appears in settings navigation (after Audio & Video) and in search
+The page appears in settings navigation (after "Audio & video") and in search
 as soon as one section is available on the device; with none it stays
 hidden. Search finds the page by "gaming"-style words, and each available
 section by its title, description and search terms; picking a section
@@ -126,6 +156,40 @@ carry on without the feature.
 Keep the work done on build small; the game needs the CPU more than Party
 does. To test a binding, add your provider to the list for one test with
 `addTearDown` removing it, as in `test/party/bindings/party_bindings_test.dart`.
+
+## Window attention
+
+`attention/window_attention_provider.dart` answers "can the player see
+Party now?" with `windowAttentionProvider`, a `WindowAttention`:
+
+- `hidden`: minimised, in the tray, or the app is in the background;
+- `visibleUnfocused`: on screen (often a second monitor) while another
+  window, such as a game, has keyboard focus;
+- `focused`: the player is looking at Party.
+
+A drop waits `kWindowAttentionPauseHold` (300 ms) and is cancelled if
+attention comes back first, so a quick Alt-Tab changes nothing; a rise
+applies at once. On Android and iOS, and on a desktop whose window could
+not be tracked, it never reports `visibleUnfocused`, because pausing on a
+guess could freeze content for good. Use it instead of reading the
+lifecycle or the window focus yourself.
+
+Built on it:
+
+- `contentAnimationActiveProvider`: the "Pause GIFs and animated images"
+  setting applied to the attention. `WindowAttentionBinding` (mounted once
+  in `app.dart`) publishes it as `WindowAttentionScope`; wrap only the
+  animated image itself in `PauseWhenUnfocused`.
+- `AmbientAnimationLifecycle`: a mixin for repeating ambient loops
+  (spinners, pulses, shimmers). Call `syncAmbientAnimation` where the
+  widget used `controller.syncWithVisibility(...)`. Never use it for voice
+  speaking indicators, which must keep running.
+- `background/hidden_budget_provider.dart`: `partyHiddenBudgetProvider`
+  says what Party may spend while `hidden` (tickers, stats polling,
+  received video, wakelock, one memory trim). `PartyHiddenTickerMode`
+  turns `TickerMode` off while hidden. That pauses `ref.watch` below it,
+  which is why shell bindings are subscribed with `listenManual` (see
+  above).
 
 ## Add a string
 
