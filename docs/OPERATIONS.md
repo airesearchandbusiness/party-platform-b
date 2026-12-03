@@ -1,8 +1,10 @@
 # Pilot operations
 
-Public origin: `https://65.109.219.246:8443`. Deployment directory on the Finland host: `/opt/party-platform/deploy`. Compose project: `party-platform`; container: `party-platform-party-1`; data volume: `party-platform_party-data`.
+Public origin: `https://65.109.219.246:8443`. Deployment directory on the Finland host: `/opt/party-platform/deploy`. Compose project: `party-platform`; service: `party`; container: `party-platform-party-1`; data volume: `party-platform_party-data`. The upstream operator guide (`platform/fluxer_docs/src/content/docs/operator/`) calls these `fluxer` and `fluxer-data`: substitute the names above in every command copied from it.
 
-The service uses host networking and loopback `127.0.0.2` to avoid collisions with existing services. Caddy forwards the public HTTPS endpoint to `127.0.0.1:19080`. TCP 8443/7881 and UDP 7882 are opened by `party-firewall.service`. Do not replace the machine's firewall or reverse-proxy configuration wholesale: this host also runs unrelated applications.
+The container runs on its own Docker network, as in upstream's proxy-mode layout. The API, gateway, admin panel, media proxy, PostgreSQL, NATS, search and the LiveKit API listen only on the container's loopback, so other accounts, services and host-network containers on this shared host cannot reach them. Docker publishes three ports: the edge on `127.0.0.1:19080` (container port 8080) for the host Caddy, which forwards the public HTTPS endpoint to it, and the voice ports TCP 7881 and UDP 7882 on every address. Docker opens the voice ports with its own NAT and forwarding rules, which do not pass through the `INPUT` chain; `party-firewall.service` still has to open TCP 8443 for Caddy. Do not replace the machine's firewall or reverse-proxy configuration wholesale: this host also runs unrelated applications.
+
+What stays reachable from the host: the edge, on `127.0.0.1:19080` and on the container's address on the Docker network. The edge trusts `X-Forwarded-For` from private addresses, as every proxy-mode install does, so a local process that talks to it can still choose the visitor address recorded for its own requests. It cannot get past the edge's block on internal paths or reach the services behind it. Keep accounts you do not trust off this host, and remember that membership of the `docker` group is equivalent to root.
 
 ```sh
 cd /opt/party-platform/deploy
@@ -10,9 +12,22 @@ docker compose ps
 docker exec party-platform-party-1 fluxerd health
 docker exec party-platform-party-1 fluxerd ps
 curl -fsS https://65.109.219.246:8443/_health
+curl -fsS https://65.109.219.246:8443/.well-known/fluxer-client-ip   # from your own machine: prints your public address
 ```
 
-The initial image is `ghcr.io/fluxerapp/fluxer:2026.1128.174943`, pinned through `FLUXER_VERSION` in the ignored `deploy/.env` (template: `deploy/.env.example`). Preserve the named volume during upgrades; do not run `docker compose down -v`. The repository's platform source is a separately pinned snapshot, documented in `upstream.lock.json`.
+The deployed image is `ghcr.io/fluxerapp/fluxer:2026.1128.174943`, pinned through `FLUXER_VERSION` in the ignored `deploy/.env` (template: `deploy/.env.example`). Preserve the named volume during upgrades; do not run `docker compose down -v`. The repository's platform source is a separately pinned snapshot, documented in `upstream.lock.json`.
+
+### Moving from host networking
+
+Until this version the container used host networking, and its internal services listened on `127.0.0.2`, where every process on the host could call the API directly and set the visitor address it records. To move an existing install:
+
+1. Take a backup and copy it off the host (see [Backup](#backup)).
+2. Before changing anything, check that Docker manages its own firewall rules: `sudo iptables -t nat -S DOCKER` lists rules, and `sudo iptables -S DOCKER-USER` has nothing that drops TCP 7881 or UDP 7882. If Docker runs with `"iptables": false`, do not move: keep the previous `compose.yaml`, and treat every account on the host as able to call the API directly.
+3. Update the checkout, then delete `FLUXER_EDGE_BIND`, `FLUXER_LOOPBACK_ADDRESS` and any `FLUXER_EDGE_TRUSTED_PROXIES` line from `deploy/fluxer.env`. `compose.yaml` sets the edge address itself, and a trusted-proxy list of `127.0.0.1/32` would record the Docker gateway as every visitor's address.
+4. Run `docker compose up -d`, which recreates the container on the new network with the same volume.
+5. Run the checks above. `curl -fsS https://65.109.219.246:8443/.well-known/fluxer-client-ip` from your own machine has to print your public address, not a `172.` address, and `curl -m 3 http://127.0.0.2:18080/_health` on the host has to fail. Then make a voice call.
+
+To go back, check out the previous `deploy/compose.yaml`, put the three lines back and run `docker compose up -d`.
 
 ## Firewall
 
@@ -49,14 +64,72 @@ The initial operator account uses username authentication. Its password, recover
 
 ## Backup
 
-Run during a maintenance window: the supported backup command briefly stops and starts services to capture consistent volumes.
+A backup is one `.tar.zst` file with the database, uploads, search index, settings and every password and key the instance made on its first start. Run it in a maintenance window: Fluxer shows a maintenance page and briefly stops and starts its services while it copies the volumes.
+
+Take the backup into the data volume, check it, then encrypt it on its way out of the container and copy it to another machine. A backup holds every secret of the instance unencrypted, so never let a plain copy leave the host. The commands use [age](https://age-encryption.org); keep its identity file off this host except while restoring.
 
 ```sh
-docker exec party-platform-party-1 fluxerd backup --dir /var/lib/fluxer/backups
-docker exec party-platform-party-1 fluxerd restore --check /var/lib/fluxer/backups/ARCHIVE.tar.zst
+cd /opt/party-platform/deploy
+docker compose exec -T party fluxerd backup --dir /var/lib/fluxer/backups   # prints the archive's path
+docker compose exec -T party fluxerd restore --check /var/lib/fluxer/backups/ARCHIVE.tar.zst
+docker compose exec -T party cat /var/lib/fluxer/backups/ARCHIVE.tar.zst | age -r AGE_RECIPIENT > ARCHIVE.tar.zst.age
+scp ARCHIVE.tar.zst.age OFF_HOST_DESTINATION
 ```
 
-Copy backups off the host and protect them as secrets. Backup validation is not the same as a full restore rehearsal. Automated off-host backup scheduling is not configured in this alpha. The platform reference describes scheduled on-host backups (`FLUXER_BACKUP_SCHEDULE`, commented out in `deploy/fluxer.env.example`); they have not been tried on the pinned image and do not replace the off-host copy.
+`fluxerd restore --check` reads the archive and confirms it fits this instance without changing anything. It is not a restore rehearsal: every few months, restore the newest off-host copy on a spare machine as the upstream guide describes (`backups.mdx`, Test a restore).
+
+Scheduled backups (`FLUXER_BACKUP_SCHEDULE`, commented out in `deploy/fluxer.env.example`) and the automatic pre-upgrade backups go to the same folder, which is `/var/lib/docker/volumes/party-platform_party-data/_data/backups/` on the host; copy them out the same way. Scheduled backups have not been tried on the pinned image and do not replace the off-host copy. Automated off-host backup is not configured in this alpha.
+
+## Restore
+
+A restore replaces the database, uploads, search index, passwords and keys with those in the archive; everything posted since is gone. The archive must come from the release in `deploy/.env` or an earlier one. Take a backup of the current state first if you might want it back.
+
+```sh
+cd /opt/party-platform/deploy
+age -d -i key.txt -o party-2026-12-01.tar.zst party-2026-12-01.tar.zst.age   # then remove key.txt from the host
+docker compose exec -T party fluxerd restore --check - < party-2026-12-01.tar.zst
+docker compose stop
+docker compose run --rm -T party restore - < party-2026-12-01.tar.zst
+docker compose up -d
+docker exec party-platform-party-1 fluxerd health
+rm party-2026-12-01.tar.zst
+```
+
+`docker compose run` starts a one-off container from the same image and volume that runs only the restore; it publishes no ports.
+
+## Upgrade
+
+Upgrade only to a release you have read the notes of, and only after a full backup: the backup Fluxer makes by itself before upgrading has the database, passwords and keys but not uploads, and an upgraded database cannot be opened by the older release.
+
+1. Take a backup and copy it off the host, as above.
+2. Set the new version in `deploy/.env` (`FLUXER_VERSION=...`). Keep the old value at hand for a rollback.
+3. Pull and start it, then watch the log until the instance is ready. The log names the pre-upgrade backup (`backed up the database of Fluxer ... to /var/lib/fluxer/backups/...`); note that path.
+
+   ```sh
+   cd /opt/party-platform/deploy
+   docker compose pull && docker compose up -d
+   docker compose logs -f party
+   docker exec party-platform-party-1 fluxerd health
+   docker exec party-platform-party-1 fluxerd version
+   curl -fsS https://65.109.219.246:8443/_health
+   ```
+
+4. Sign in with a client and check messages and a voice call. Then update `deploy/.env.example` and the deployed image named near the top of this file in the same commit.
+
+## Rollback
+
+An older release does not start on a database that a newer one has upgraded. It stays up but not ready, and its log names the backup to restore.
+
+```sh
+cd /opt/party-platform/deploy
+# Put the previous FLUXER_VERSION back in deploy/.env, then:
+docker compose up -d
+docker compose logs party   # "... can't run on it ... fluxerd restore /var/lib/fluxer/backups/ARCHIVE"
+docker compose exec party fluxerd restore /var/lib/fluxer/backups/ARCHIVE
+docker exec party-platform-party-1 fluxerd health
+```
+
+Everything posted after the upgrade is lost. The automatic pre-upgrade backup leaves uploads out; if uploads have to go back to the earlier state as well, restore the full backup from step 1 of the upgrade instead, as under [Restore](#restore).
 
 ## Clients
 
@@ -64,4 +137,17 @@ Android signing material is stored in GitHub Actions secrets and the operator's 
 
 ## Network limits
 
-The certificate covers the public IP and Caddy renews its short-lived certificate. Check renewal and reachability regularly. Some tested direct Iran network paths reset IP-based TLS. An IP endpoint cannot guarantee access through every ISP. A domain and an evaluated connectivity/TURN strategy remain follow-up production work. Do not disable TLS verification to work around connectivity problems.
+Some tested direct Iran network paths reset IP-based TLS. An IP endpoint cannot guarantee access through every ISP. A domain and an evaluated connectivity/TURN strategy remain follow-up production work. Do not disable TLS verification to work around connectivity problems.
+
+### Certificate renewal
+
+The certificate covers the public IP and comes from Let's Encrypt's short-lived profile, so it lasts about six days and Caddy renews it every few days. A certificate authority checks control of an IP address only with HTTP-01 on port 80 or TLS-ALPN-01 on port 443 of that address, never on 8443, and DNS validation is not available for addresses. Renewal therefore depends on the host Caddy that serves the 8443 site also receiving ports 80 or 443 of `65.109.219.246` from the internet, with the host firewall letting them in. `party-firewall.service` does not open them, because they belong to the shared host configuration. If another proxy takes over 80 and 443, or a firewall change closes them, renewal fails and every client gets TLS errors within days.
+
+Check the expiry date after any change to the host's proxy or firewall, and at least weekly. `-checkend` exits non-zero when fewer than three days remain, so the second line can run from cron or a systemd timer that alerts:
+
+```sh
+echo | openssl s_client -connect 65.109.219.246:8443 2>/dev/null | openssl x509 -noout -enddate
+echo | openssl s_client -connect 65.109.219.246:8443 2>/dev/null | openssl x509 -noout -checkend 259200 || logger -p user.err 'Party certificate expires within 3 days'
+```
+
+Caddy logs failed renewals (`journalctl -u caddy` or the host Caddy's own log). Reloading the host Caddy keeps Party's WebSockets open for up to five minutes (`stream_close_delay` in `deploy/party.Caddyfile`); a full restart of Caddy still drops them, and clients reconnect.
