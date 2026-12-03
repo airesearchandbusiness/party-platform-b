@@ -15,7 +15,11 @@ const double kVoiceHudBarHeight =
 const int kVoiceHudMaxBarButtons = 6;
 const double kVoiceHudSeparatorWidth = 1;
 const double kVoiceHudSeparatorHeight = 22;
+// Party: the self status chip at the start of the control bar.
+const double kVoiceHudSelfStatusChipWidth = 176;
 const double kVoiceHudBarMaxWidth =
+    kVoiceHudSelfStatusChipWidth +
+    kVoiceHudButtonGap +
     (kVoiceHudMaxBarButtons * kVoiceHudButtonSize) +
     (kVoiceHudMaxBarButtons * kVoiceHudButtonGap) +
     kVoiceHudSeparatorWidth +

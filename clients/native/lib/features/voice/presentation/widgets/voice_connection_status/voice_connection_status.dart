@@ -33,6 +33,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_connection/voice_reconnect_indicator.dart';
+import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
@@ -371,6 +372,9 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
               ),
             ],
           ),
+          // Party: what the player's own microphone is doing, always in view.
+          SizedBox(height: layout.s2),
+          const VoiceSelfStatusChip(),
           SizedBox(height: layout.s3),
           if (desktop)
             _DesktopChannelSourceLink(

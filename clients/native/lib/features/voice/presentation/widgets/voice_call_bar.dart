@@ -21,6 +21,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_connection/voice_reconnect_indicator.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
+import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 
@@ -258,6 +259,13 @@ class VoiceCallBar extends ConsumerWidget {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
+                                ],
+                                // Party: what the player's own microphone is
+                                // doing, on its own line so a narrow window
+                                // keeps room for the title.
+                                if (voice.errorMessage == null) ...<Widget>[
+                                  const SizedBox(height: 4),
+                                  const VoiceSelfStatusChip(),
                                 ],
                               ],
                             ),

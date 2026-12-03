@@ -32307,6 +32307,174 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Joining voice…'**
   String get partyVoiceJoinConnectingLabelNoChannel;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label (one or two words): the microphone is open and others hear the player whenever they speak (voice activity mode).
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get partyVoiceSelfStatusLive;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label (one or two words): the microphone is sending the player's voice right now.
+  ///
+  /// In en, this message translates to:
+  /// **'Talking'**
+  String get partyVoiceSelfStatusTalking;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: push-to-talk mode, key not held, so nobody hears the player until they hold the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Push to talk'**
+  String get partyVoiceSelfStatusPushToTalk;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: the player muted their own microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get partyVoiceSelfStatusMuted;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: the player deafened themselves (they hear nobody and their microphone is off).
+  ///
+  /// In en, this message translates to:
+  /// **'Deafened'**
+  String get partyVoiceSelfStatusDeafened;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: a moderator or the server muted the player; they cannot unmute themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted by server'**
+  String get partyVoiceSelfStatusServerMuted;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label (one word if possible): the call dropped and is being restored, so nobody hears the player meanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting'**
+  String get partyVoiceSelfStatusReconnecting;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: the call is still being joined, so nobody hears the player yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not live yet'**
+  String get partyVoiceSelfStatusConnecting;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: push-to-talk is on but no key is bound, so the microphone stays closed.
+  ///
+  /// In en, this message translates to:
+  /// **'No push-to-talk key'**
+  String get partyVoiceSelfStatusNoPttKey;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: the microphone could not be opened (device error, permission denied, or the system gave it to another app).
+  ///
+  /// In en, this message translates to:
+  /// **'Mic not working'**
+  String get partyVoiceSelfStatusMicBlocked;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Live' state.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mic is on. Others hear you when you speak.'**
+  String get partyVoiceSelfStatusLiveDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Talking' state.
+  ///
+  /// In en, this message translates to:
+  /// **'Others hear you now.'**
+  String get partyVoiceSelfStatusTalkingDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Push to talk' state. The placeholder is the bound key or mouse button as shown in the keybind settings, for example 'Ctrl+T' or 'Mouse 4'.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold {key} to talk.'**
+  String partyVoiceSelfStatusPushToTalkDetail(String key);
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Push to talk' state when the key has no printable name.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your push-to-talk key to talk.'**
+  String get partyVoiceSelfStatusPushToTalkDetailNoKeyName;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'No push-to-talk key' state. 'Keybinds' is the name of the settings page for keyboard shortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody hears you until you bind a push-to-talk key in Keybinds settings.'**
+  String get partyVoiceSelfStatusNoPttKeyDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Mic not working' state.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mic could not be opened, so nobody hears you. Check the input device and the microphone permission.'**
+  String get partyVoiceSelfStatusMicBlockedDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Muted by server' state.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator muted you. You cannot unmute yourself.'**
+  String get partyVoiceSelfStatusServerMutedDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Deafened' state.
+  ///
+  /// In en, this message translates to:
+  /// **'You hear nobody, and nobody hears you.'**
+  String get partyVoiceSelfStatusDeafenedDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line added when a moderator or the server deafened the player.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator deafened you.'**
+  String get partyVoiceSelfStatusServerDeafenedDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Muted' state.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody hears you.'**
+  String get partyVoiceSelfStatusMutedDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Muted' state while the player holds the push-to-mute key.
+  ///
+  /// In en, this message translates to:
+  /// **'Push to mute is held.'**
+  String get partyVoiceSelfStatusPushToMuteDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Reconnecting' state.
+  ///
+  /// In en, this message translates to:
+  /// **'The call dropped. Nobody hears you until it is back.'**
+  String get partyVoiceSelfStatusReconnectingDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Not live yet' state.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining the call. Nobody hears you yet.'**
+  String get partyVoiceSelfStatusConnectingDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Extra tooltip line when a more urgent state (for example reconnecting) is shown but the player is muted too.
+  ///
+  /// In en, this message translates to:
+  /// **'You are also muted.'**
+  String get partyVoiceSelfStatusAlsoMuted;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Extra tooltip line when a more urgent state is shown but the player is deafened too.
+  ///
+  /// In en, this message translates to:
+  /// **'You are also deafened.'**
+  String get partyVoiceSelfStatusAlsoDeafened;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Extra tooltip line when a more urgent state is shown but a moderator muted the player too.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator has also muted you.'**
+  String get partyVoiceSelfStatusAlsoServerMuted;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Extra tooltip line while a mute or unmute the player just made has not been confirmed yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the server to confirm'**
+  String get partyVoiceSelfStatusPending;
+
+  /// Screen reader label of the microphone status chip in a voice call, read when it changes. The placeholder is one of the short status labels, for example 'Muted' or 'Push to talk'.
+  ///
+  /// In en, this message translates to:
+  /// **'Your microphone: {status}'**
+  String partyVoiceSelfStatusSemantics(String status);
 }
 
 class _FluxerLocalizationsDelegate
