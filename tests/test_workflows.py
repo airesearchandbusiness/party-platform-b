@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW_DIR = ROOT / '.github' / 'workflows'
 FULL_COMMIT = re.compile(r'@[0-9a-f]{40}$')
 # Action inputs that the action runs as shell or script code.
 SCRIPT_INPUTS = ('script',)
@@ -235,7 +236,7 @@ def gh(*argv, stdout='', stderr='', exit=0, files=None, prefix=False):
 
 
 def find_step(workflow, job, name):
-    document = load(ROOT / '.github' / 'workflows' / workflow)
+    document = load(WORKFLOW_DIR / workflow)
     job_spec = document['jobs'][job]
     for step in job_spec['steps']:
         if step.get('name') == name:
@@ -565,6 +566,51 @@ class BuildVersionPreflightTest(StepTestCase):
 
     def test_version_below_a_release_is_refused(self):
         self.assertFails(self.preflight(20, version='0.0.9'), 'version 0.0.9 is below 0.1.0 of v0.1.0-alpha.1')
+
+
+
+SIGNING_SECRET = re.compile(r'\$\{\{\s*secrets\.ANDROID_')
+# Tools that run third-party build code: Gradle plugins, Dart build hooks, cargo build scripts.
+BUILD_TOOLS = re.compile(r'(?<![\w/.-])(?:flutter|dart|gradlew?|cargo|pub|npm|pip3?)\s')
+
+
+class SigningKeyIsolationTest(unittest.TestCase):
+    def signing_jobs(self):
+        for path in WORKFLOWS:
+            for job_id, job in (load(path).get('jobs') or {}).items():
+                if SIGNING_SECRET.search(yaml.safe_dump(job)):
+                    yield path.name, job_id, job
+
+    def test_signing_jobs_run_no_third_party_build_code(self):
+        jobs = list(self.signing_jobs())
+        self.assertIn(('build-apps.yml', 'android-sign'), [(name, job_id) for name, job_id, _ in jobs])
+        for name, job_id, job in jobs:
+            for index, step in enumerate(job.get('steps') or []):
+                with self.subTest(workflow=name, job=job_id, step=index):
+                    for _, text in shell_texts(step):
+                        self.assertNotRegex(text, BUILD_TOOLS)
+                        self.assertNotIn('key.properties', text)
+                    self.assertNotIn('submodules', step.get('with') or {})
+                    action = str(step.get('uses') or '')
+                    if action:
+                        self.assertRegex(action, r'^actions/(checkout|download-artifact|upload-artifact)@')
+
+    def test_signing_secrets_reach_only_the_step_that_signs(self):
+        for name, job_id, job in self.signing_jobs():
+            with self.subTest(workflow=name, job=job_id):
+                self.assertNotRegex(yaml.safe_dump(job.get('env') or {}), SIGNING_SECRET)
+                holders = [step for step in job['steps'] if SIGNING_SECRET.search(yaml.safe_dump(step.get('env') or {}))]
+                self.assertEqual(len(holders), 1)
+                self.assertIn('apksigner', '\n'.join(text for _, text in shell_texts(holders[0])))
+                removal = [step for step in job['steps'] if step.get('if') == 'always()' and 'rm -f' in str(step.get('run'))]
+                self.assertEqual(len(removal), 1, 'the key file must be removed even when signing fails')
+
+    def test_android_build_is_unsigned(self):
+        job = load(WORKFLOW_DIR / 'build-apps.yml')['jobs']['android']
+        build = '\n'.join(text for step in job['steps'] for _, text in shell_texts(step))
+        self.assertIn('--android-project-arg=fluxer.fdroid=true', build)
+        self.assertNotRegex(yaml.safe_dump(job), SIGNING_SECRET)
+
 
 
 if __name__ == '__main__':
