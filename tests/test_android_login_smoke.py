@@ -383,6 +383,34 @@ class MainTest(unittest.TestCase):
             self.assertEqual(smoke.main(['--check-install']), 0)
         self.assertIn('u2.jar', out.getvalue())
 
+    def test_device_errors_do_not_print_the_typed_credential(self):
+        # uiautomator2 raises e.g. UiObjectNotFoundError(code, message, (selector, text))
+        # from set_text; in a traceback the text is repr-escaped, which defeats
+        # GitHub's exact-match secret masking for passwords with quotes or backslashes.
+        password = 'Zq\'7"x\\Vk'
+        fake_uiautomator2(self, connect=(
+            'class UiObjectNotFoundError(Exception): pass\n'
+            'def connect():\n'
+            '    import os\n'
+            '    raise UiObjectNotFoundError(-32002, "not found", '
+            '({"className": "android.widget.EditText"}, os.environ["PARTY_QA_PASSWORD"]))\n'
+        ))
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        out = Path(folder.name) / 'android-smoke'
+        env = {'PARTY_QA_USERNAME': USER, 'PARTY_QA_PASSWORD': password}
+        err = io.StringIO()
+        with mock.patch.object(smoke, 'OUT', out), mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch('android_login_smoke.subprocess.run') as run, contextlib.redirect_stderr(err):
+            run.return_value = mock.Mock(stdout='')
+            self.assertEqual(smoke.main([]), 1)
+        result = json.loads((out / 'result.json').read_text())
+        self.assertIn('UiObjectNotFoundError', result['failure'])
+        self.assertIn('UiObjectNotFoundError', err.getvalue())
+        for text in (err.getvalue(), json.dumps(result), result['failure']):
+            for form in (password, repr(password)[1:-1], 'Zq', 'Vk'):
+                self.assertNotIn(form, text)
+
     def test_failed_connection_still_leaves_result_json(self):
         fake_uiautomator2(self, connect=(
             'def connect():\n'
@@ -396,9 +424,9 @@ class MainTest(unittest.TestCase):
                 mock.patch('android_login_smoke.subprocess.run') as run, \
                 contextlib.redirect_stderr(io.StringIO()):
             run.return_value = mock.Mock(stdout='')
-            with contextlib.suppress(FileNotFoundError):
-                smoke.main([])
-        self.assertTrue((out / 'result.json').is_file())
+            self.assertEqual(smoke.main([]), 1)
+        result = json.loads((out / 'result.json').read_text())
+        self.assertIn('FileNotFoundError', result['failure'])
 
 
 if __name__ == '__main__':

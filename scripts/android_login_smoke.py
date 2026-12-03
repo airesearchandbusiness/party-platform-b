@@ -19,6 +19,7 @@ import re
 import subprocess
 import sys
 import time
+import traceback
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -84,6 +85,8 @@ def is_safe_to_picture(xml: str, username: str, password: str) -> bool:
 
 
 def app_log_lines(raw: str) -> list[str]:
+    # Keep only Flutter and app lines. This also drops the uiautomator server's
+    # "Setting text to '<text>'" line, which holds the typed credential.
     return [
         line for line in raw.splitlines()
         if ('flutter' in line.lower() or PACKAGE in line) and not SENSITIVE_LINE.search(line)
@@ -285,6 +288,17 @@ class Smoke:
         (self.out / 'app-log.txt').write_text(self.scrub('\n'.join(app_log_lines(raw))))
 
 
+def describe_error(error: Exception) -> str:
+    """Where an unexpected error came from, without its message.
+
+    uiautomator2 puts a call's arguments into its errors; for set_text those
+    are the typed credential, repr-escaped so that log masking can miss it.
+    """
+    frames = traceback.extract_tb(error.__traceback__)[-4:]
+    where = ' <- '.join(f'{Path(frame.filename).name}:{frame.lineno} {frame.name}' for frame in reversed(frames))
+    return f'{type(error).__name__} (message withheld: it can hold typed credentials) at {where}'
+
+
 def check_install() -> int:
     """Fail fast when uiautomator2 lacks the device server it pushes to the phone."""
     from importlib.resources import files
@@ -321,6 +335,11 @@ def main(argv: list[str] | None = None) -> int:
     except SmokeFailure as failure:
         smoke.result['failure'] = str(failure)
         print(f'FAIL: {failure}', file=sys.stderr, flush=True)
+        return 1
+    except Exception as error:  # uiautomator2's errors derive from Exception too
+        # Never let the traceback print: see describe_error.
+        smoke.result['failure'] = describe_error(error)
+        print(f'FAIL: {smoke.result["failure"]}', file=sys.stderr, flush=True)
         return 1
     finally:
         smoke.write_evidence()
