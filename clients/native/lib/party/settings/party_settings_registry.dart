@@ -4,6 +4,7 @@
 // How to write a section: lib/party/README.md.
 
 import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
+import 'package:fluxer_app/party/quiet_status/game_mode_summary_settings_section.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/theme/party_comfort_section.dart';
 import 'package:fluxer_app/party/triage/game_mode_settings_section.dart';
@@ -14,5 +15,6 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       // One const PartySettingsEntry per line, with a trailing comma.
       kPartyReadabilitySettingsEntry,
       kGameModeSettingsEntry,
+      kGameModeSummarySettingsEntry,
       kGlobalVoiceKeysSettingsEntry,
     ];

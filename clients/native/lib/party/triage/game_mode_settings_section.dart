@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/os_quiet/os_quiet_binding.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_setting_rows.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
@@ -15,6 +17,8 @@ String _letThroughTerm(FluxerLocalizations l10n, String productName) =>
     l10n.partyGameModeLetThroughLabel;
 String _autoInVoiceTerm(FluxerLocalizations l10n, String productName) =>
     l10n.partyGameModeAutoInVoiceLabel;
+String _autoFullScreenTerm(FluxerLocalizations l10n, String productName) =>
+    l10n.partyGameModeAutoFullScreenLabel;
 String _breakthroughTerm(FluxerLocalizations l10n, String productName) =>
     l10n.partyGameModeStreamerBreakthroughLabel;
 
@@ -45,6 +49,13 @@ List<Widget> gameModeSettingsRows(BuildContext context, WidgetRef ref) {
       setting: kGameModeAutoInVoice,
       label: l10n.partyGameModeAutoInVoiceLabel,
     ),
+    // Only Windows can tell that a game is full screen.
+    if (defaultTargetPlatform == TargetPlatform.windows)
+      PartySwitchSetting(
+        setting: kGameModeAutoFullScreen,
+        label: l10n.partyGameModeAutoFullScreenLabel,
+        description: l10n.partyGameModeAutoFullScreenDescription,
+      ),
     PartySwitchSetting(
       setting: kStreamerBreakthrough,
       label: l10n.partyGameModeStreamerBreakthroughLabel,
@@ -97,12 +108,14 @@ const PartySettingsEntry kGameModeSettingsEntry = PartySettingsEntry(
   searchTerms: <PartySettingsText>[
     _letThroughTerm,
     _autoInVoiceTerm,
+    _autoFullScreenTerm,
     _breakthroughTerm,
   ],
   settings: <PartySetting<Object?>>[
     kGameModeManual,
     kGameModeLetThrough,
     kGameModeAutoInVoice,
+    kGameModeAutoFullScreen,
     kStreamerBreakthrough,
   ],
   builder: gameModeSettingsRows,

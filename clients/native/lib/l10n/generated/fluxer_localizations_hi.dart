@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -326,7 +325,8 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'साइन इन करके, आप <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत होते हैं।',
+      'both':
+          'साइन इन करके, आप <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत होते हैं।',
       'terms':
           'साइन इन करके, आप <terms>सेवा की शर्तों</terms> से सहमत होते हैं।',
       'other':
@@ -889,7 +889,8 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   @override
   String registerConsentLinks(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'मैं <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत हूँ',
+      'both':
+          'मैं <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत हूँ',
       'terms': 'मैं <terms>सेवा की शर्तों</terms> से सहमत हूँ',
       'other': 'मैं <privacy>गोपनीयता नीति</privacy> से सहमत हूँ',
     });
@@ -4057,8 +4058,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'यह चयनित डिवाइसों को आपके खाते से लॉग आउट कर देगा। आपको उन डिवाइसों पर फिर से लॉग इन करना होगा।',
-      one: 'यह चयनित डिवाइस को आपके खाते से लॉग आउट कर देगा। आपको उस डिवाइस पर फिर से लॉग इन करना होगा।',
+      other:
+          'यह चयनित डिवाइसों को आपके खाते से लॉग आउट कर देगा। आपको उन डिवाइसों पर फिर से लॉग इन करना होगा।',
+      one:
+          'यह चयनित डिवाइस को आपके खाते से लॉग आउट कर देगा। आपको उस डिवाइस पर फिर से लॉग इन करना होगा।',
     );
     return '$_temp0';
   }
@@ -5190,7 +5193,8 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count समुदाय फ़्लक्स कैपेसिटर में खराबी के कारण अस्थायी रूप से अनुपलब्ध हैं।',
-      one: '1 समुदाय फ़्लक्स कैपेसिटर में खराबी के कारण अस्थायी रूप से अनुपलब्ध है।',
+      one:
+          '1 समुदाय फ़्लक्स कैपेसिटर में खराबी के कारण अस्थायी रूप से अनुपलब्ध है।',
     );
     return '$_temp0';
   }
@@ -6139,7 +6143,8 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
       locale: localeName,
       other:
           'आप पहले से ही $count अन्य डिवाइस से इस वॉयस चैनल से जुड़े हुए हैं। आप क्या करना चाहेंगे?',
-      one: 'आप पहले से ही 1 अन्य डिवाइस से इस वॉयस चैनल से जुड़े हुए हैं। आप क्या करना चाहेंगे?',
+      one:
+          'आप पहले से ही 1 अन्य डिवाइस से इस वॉयस चैनल से जुड़े हुए हैं। आप क्या करना चाहेंगे?',
     );
     return '$_temp0';
   }
@@ -10208,7 +10213,8 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत होते हैं।',
+      'both':
+          'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत होते हैं।',
       'terms':
           'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> से सहमत होते हैं।',
       'other':
@@ -10220,7 +10226,8 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreementPast(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत हुए।',
+      'both':
+          'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत हुए।',
       'terms': 'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> से सहमत हुए।',
       'other': 'खरीदारी करके, आप <privacy>गोपनीयता नीति</privacy> से सहमत हुए।',
     });
@@ -16223,7 +16230,8 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count चैनल इस चैनल को फ़ॉलो करते हैं। इसे टेक्स्ट चैनल में बदलने से वे फ़ॉलो हट जाएँगे।',
-      one: '1 चैनल इस चैनल को फ़ॉलो करता है। इसे टेक्स्ट चैनल में बदलने से वह फ़ॉलो हट जाएगा।',
+      one:
+          '1 चैनल इस चैनल को फ़ॉलो करता है। इसे टेक्स्ट चैनल में बदलने से वह फ़ॉलो हट जाएगा।',
     );
     return '$_temp0';
   }
@@ -19518,4 +19526,114 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   @override
   String get partyReadabilitySystemHighContrastNote =>
       'Your system\'s high contrast setting is on, so Standard works like High.';
+
+  @override
+  String get partyGameModeAutoFullScreenLabel =>
+      'Turn on when a full-screen game is running';
+
+  @override
+  String get partyGameModeAutoFullScreenDescription =>
+      'Also follows Windows quiet hours and presentation mode.';
+
+  @override
+  String get partyQuietLabelGameModeAutomatic => 'Game mode · automatic';
+
+  @override
+  String get partyQuietLabelGameModePaused =>
+      'Game mode · paused until the game closes';
+
+  @override
+  String partyQuietLabelDndUntil(String status, String time) {
+    return '$status · until $time';
+  }
+
+  @override
+  String get partyQuietLabelStreamer => 'Streamer mode · alerts hidden';
+
+  @override
+  String get partyQuietReasonFullScreen =>
+      'Turned on because a full-screen game is running';
+
+  @override
+  String get partyQuietReasonInVoice => 'Turned on because you\'re in voice';
+
+  @override
+  String get partyQuietReasonByYou => 'Turned on by you';
+
+  @override
+  String get partyQuietReasonStreamerAuto =>
+      'Streamer mode turned on because OBS or XSplit is running';
+
+  @override
+  String get partyQuietReasonPaused =>
+      'You turned it off. It turns on again with the next full-screen game.';
+
+  @override
+  String get partyQuietActionResume => 'Click to turn Game mode back on.';
+
+  @override
+  String get partyQuietActionDnd => 'Click to change your status.';
+
+  @override
+  String get partyQuietActionStreamer =>
+      'Click to open streamer mode settings.';
+
+  @override
+  String partyQuietAnnounceGameModeOn(String reason) {
+    return 'Game mode on. $reason';
+  }
+
+  @override
+  String partyGameModeSummaryMessage(String items) {
+    return 'While in Game mode: $items';
+  }
+
+  @override
+  String partyGameModeSummaryDms(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count DMs',
+      one: '1 DM',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyGameModeSummaryMentions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions',
+      one: '1 mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyGameModeSummaryOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other messages',
+      one: '1 other message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyGameModeSummarySeparator => ' · ';
+
+  @override
+  String get partyGameModeSummaryShowMentions => 'Show mentions';
+
+  @override
+  String get partyGameModeSummaryTitle => 'After Game mode';
+
+  @override
+  String get partyGameModeSummarySwitchLabel => 'Show what waited for me';
+
+  @override
+  String get partyGameModeSummarySwitchDescription =>
+      'When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.';
 }

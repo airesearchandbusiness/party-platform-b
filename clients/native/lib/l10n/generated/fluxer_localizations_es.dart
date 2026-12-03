@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -329,9 +328,12 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Al iniciar sesión, aceptas los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.',
-      'terms': 'Al iniciar sesión, aceptas los <terms>Términos del servicio</terms>.',
-      'other': 'Al iniciar sesión, aceptas la <privacy>Política de privacidad</privacy>.',
+      'both':
+          'Al iniciar sesión, aceptas los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.',
+      'terms':
+          'Al iniciar sesión, aceptas los <terms>Términos del servicio</terms>.',
+      'other':
+          'Al iniciar sesión, aceptas la <privacy>Política de privacidad</privacy>.',
     });
     return '$_temp0';
   }
@@ -898,7 +900,8 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   @override
   String registerConsentLinks(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Acepto los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>',
+      'both':
+          'Acepto los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>',
       'terms': 'Acepto los <terms>Términos del servicio</terms>',
       'other': 'Acepto la <privacy>Política de privacidad</privacy>',
     });
@@ -4116,8 +4119,10 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Esto cerrará la sesión de los dispositivos seleccionados en tu cuenta. Deberás iniciar sesión de nuevo en esos dispositivos.',
-      one: 'Esto cerrará la sesión del dispositivo seleccionado en tu cuenta. Deberás iniciar sesión de nuevo en ese dispositivo.',
+      other:
+          'Esto cerrará la sesión de los dispositivos seleccionados en tu cuenta. Deberás iniciar sesión de nuevo en esos dispositivos.',
+      one:
+          'Esto cerrará la sesión del dispositivo seleccionado en tu cuenta. Deberás iniciar sesión de nuevo en ese dispositivo.',
     );
     return '$_temp0';
   }
@@ -5265,7 +5270,8 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count comunidades no están disponibles temporalmente debido a un mal funcionamiento del condensador de flujo.',
-      one: '1 comunidad no está disponible temporalmente debido a un mal funcionamiento del condensador de flujo.',
+      one:
+          '1 comunidad no está disponible temporalmente debido a un mal funcionamiento del condensador de flujo.',
     );
     return '$_temp0';
   }
@@ -6225,7 +6231,8 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
       locale: localeName,
       other:
           'Ya estás conectado a este canal de voz desde $count dispositivos más. ¿Qué quieres hacer?',
-      one: 'Ya estás conectado a este canal de voz desde 1 dispositivo más. ¿Qué quieres hacer?',
+      one:
+          'Ya estás conectado a este canal de voz desde 1 dispositivo más. ¿Qué quieres hacer?',
     );
     return '$_temp0';
   }
@@ -10332,7 +10339,8 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Al comprar, aceptas los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.',
+      'both':
+          'Al comprar, aceptas los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.',
       'terms': 'Al comprar, aceptas los <terms>Términos del servicio</terms>.',
       'other':
           'Al comprar, aceptas la <privacy>Política de privacidad</privacy>.',
@@ -10343,7 +10351,8 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreementPast(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Al comprar, aceptaste los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.',
+      'both':
+          'Al comprar, aceptaste los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.',
       'terms':
           'Al comprar, aceptaste los <terms>Términos del servicio</terms>.',
       'other':
@@ -10355,7 +10364,8 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   @override
   String instanceLegalLinksList(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': '<terms>Condiciones del servicio</terms> y <privacy>Política de privacidad</privacy>',
+      'both':
+          '<terms>Condiciones del servicio</terms> y <privacy>Política de privacidad</privacy>',
       'terms': '<terms>Condiciones del servicio</terms>',
       'other': '<privacy>Política de privacidad</privacy>',
     });
@@ -16454,7 +16464,8 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count canales siguen a este canal. Al convertirlo en un canal de texto, se eliminan esos seguimientos.',
-      one: '1 canal sigue a este canal. Al convertirlo en un canal de texto, se elimina ese seguimiento.',
+      one:
+          '1 canal sigue a este canal. Al convertirlo en un canal de texto, se elimina ese seguimiento.',
     );
     return '$_temp0';
   }
@@ -19782,6 +19793,116 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   @override
   String get partyReadabilitySystemHighContrastNote =>
       'Your system\'s high contrast setting is on, so Standard works like High.';
+
+  @override
+  String get partyGameModeAutoFullScreenLabel =>
+      'Turn on when a full-screen game is running';
+
+  @override
+  String get partyGameModeAutoFullScreenDescription =>
+      'Also follows Windows quiet hours and presentation mode.';
+
+  @override
+  String get partyQuietLabelGameModeAutomatic => 'Game mode · automatic';
+
+  @override
+  String get partyQuietLabelGameModePaused =>
+      'Game mode · paused until the game closes';
+
+  @override
+  String partyQuietLabelDndUntil(String status, String time) {
+    return '$status · until $time';
+  }
+
+  @override
+  String get partyQuietLabelStreamer => 'Streamer mode · alerts hidden';
+
+  @override
+  String get partyQuietReasonFullScreen =>
+      'Turned on because a full-screen game is running';
+
+  @override
+  String get partyQuietReasonInVoice => 'Turned on because you\'re in voice';
+
+  @override
+  String get partyQuietReasonByYou => 'Turned on by you';
+
+  @override
+  String get partyQuietReasonStreamerAuto =>
+      'Streamer mode turned on because OBS or XSplit is running';
+
+  @override
+  String get partyQuietReasonPaused =>
+      'You turned it off. It turns on again with the next full-screen game.';
+
+  @override
+  String get partyQuietActionResume => 'Click to turn Game mode back on.';
+
+  @override
+  String get partyQuietActionDnd => 'Click to change your status.';
+
+  @override
+  String get partyQuietActionStreamer =>
+      'Click to open streamer mode settings.';
+
+  @override
+  String partyQuietAnnounceGameModeOn(String reason) {
+    return 'Game mode on. $reason';
+  }
+
+  @override
+  String partyGameModeSummaryMessage(String items) {
+    return 'While in Game mode: $items';
+  }
+
+  @override
+  String partyGameModeSummaryDms(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count DMs',
+      one: '1 DM',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyGameModeSummaryMentions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions',
+      one: '1 mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyGameModeSummaryOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other messages',
+      one: '1 other message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyGameModeSummarySeparator => ' · ';
+
+  @override
+  String get partyGameModeSummaryShowMentions => 'Show mentions';
+
+  @override
+  String get partyGameModeSummaryTitle => 'After Game mode';
+
+  @override
+  String get partyGameModeSummarySwitchLabel => 'Show what waited for me';
+
+  @override
+  String get partyGameModeSummarySwitchDescription =>
+      'When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -20091,9 +20212,12 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Al iniciar sesión, aceptas los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.',
-      'terms': 'Al iniciar sesión, aceptas los <terms>Términos del servicio</terms>.',
-      'other': 'Al iniciar sesión, aceptas la <privacy>Política de privacidad</privacy>.',
+      'both':
+          'Al iniciar sesión, aceptas los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.',
+      'terms':
+          'Al iniciar sesión, aceptas los <terms>Términos del servicio</terms>.',
+      'other':
+          'Al iniciar sesión, aceptas la <privacy>Política de privacidad</privacy>.',
     });
     return '$_temp0';
   }
@@ -20647,7 +20771,8 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   @override
   String registerConsentLinks(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Acepto los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>',
+      'both':
+          'Acepto los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>',
       'terms': 'Acepto los <terms>Términos del servicio</terms>',
       'other': 'Acepto la <privacy>Política de privacidad</privacy>',
     });
@@ -23852,8 +23977,10 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Esto cerrará la sesión de los dispositivos seleccionados en tu cuenta. Deberás iniciar sesión de nuevo en esos dispositivos.',
-      one: 'Esto cerrará la sesión del dispositivo seleccionado en tu cuenta. Deberás iniciar sesión de nuevo en ese dispositivo.',
+      other:
+          'Esto cerrará la sesión de los dispositivos seleccionados en tu cuenta. Deberás iniciar sesión de nuevo en esos dispositivos.',
+      one:
+          'Esto cerrará la sesión del dispositivo seleccionado en tu cuenta. Deberás iniciar sesión de nuevo en ese dispositivo.',
     );
     return '$_temp0';
   }
@@ -24915,7 +25042,8 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
       locale: localeName,
       other:
           '$count comunidades no están disponibles temporalmente debido a un mal funcionamiento del condensador de flujo.',
-      one: '1 comunidad no está disponible temporalmente debido a un mal funcionamiento del condensador de flujo.',
+      one:
+          '1 comunidad no está disponible temporalmente debido a un mal funcionamiento del condensador de flujo.',
     );
     return '$_temp0';
   }
@@ -25875,7 +26003,8 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
       locale: localeName,
       other:
           'Ya estás conectado a este canal de voz desde $count dispositivos más. ¿Qué quieres hacer?',
-      one: 'Ya estás conectado a este canal de voz desde 1 dispositivo más. ¿Qué quieres hacer?',
+      one:
+          'Ya estás conectado a este canal de voz desde 1 dispositivo más. ¿Qué quieres hacer?',
     );
     return '$_temp0';
   }
@@ -29716,7 +29845,8 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   @override
   String premiumDisclaimerAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Al comprar, aceptas los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.',
+      'both':
+          'Al comprar, aceptas los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.',
       'terms': 'Al comprar, aceptas los <terms>Términos del servicio</terms>.',
       'other':
           'Al comprar, aceptas la <privacy>Política de privacidad</privacy>.',
@@ -29727,7 +29857,8 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   @override
   String premiumDisclaimerAgreementPast(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Al comprar, aceptaste los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.',
+      'both':
+          'Al comprar, aceptaste los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.',
       'terms':
           'Al comprar, aceptaste los <terms>Términos del servicio</terms>.',
       'other':
@@ -29739,7 +29870,8 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   @override
   String instanceLegalLinksList(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': '<terms>Términos del servicio</terms> y <privacy>Política de privacidad</privacy>',
+      'both':
+          '<terms>Términos del servicio</terms> y <privacy>Política de privacidad</privacy>',
       'terms': '<terms>Términos del servicio</terms>',
       'other': '<privacy>Política de privacidad</privacy>',
     });
@@ -35556,7 +35688,8 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
       locale: localeName,
       other:
           '$count canales siguen a este canal. Al convertirlo en un canal de texto, se eliminan esos seguimientos.',
-      one: '1 canal sigue a este canal. Al convertirlo en un canal de texto, se elimina ese seguimiento.',
+      one:
+          '1 canal sigue a este canal. Al convertirlo en un canal de texto, se elimina ese seguimiento.',
     );
     return '$_temp0';
   }

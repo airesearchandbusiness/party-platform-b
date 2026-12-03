@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -327,9 +326,12 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
   @override
   String loginLegalAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Door in te loggen ga je akkoord met de <terms>Servicevoorwaarden</terms> en het <privacy>Privacybeleid</privacy>.',
-      'terms': 'Door in te loggen ga je akkoord met de <terms>Servicevoorwaarden</terms>.',
-      'other': 'Door in te loggen ga je akkoord met het <privacy>Privacybeleid</privacy>.',
+      'both':
+          'Door in te loggen ga je akkoord met de <terms>Servicevoorwaarden</terms> en het <privacy>Privacybeleid</privacy>.',
+      'terms':
+          'Door in te loggen ga je akkoord met de <terms>Servicevoorwaarden</terms>.',
+      'other':
+          'Door in te loggen ga je akkoord met het <privacy>Privacybeleid</privacy>.',
     });
     return '$_temp0';
   }
@@ -890,7 +892,8 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
   @override
   String registerConsentLinks(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Ik ga akkoord met de <terms>Servicevoorwaarden</terms> en het <privacy>Privacybeleid</privacy>',
+      'both':
+          'Ik ga akkoord met de <terms>Servicevoorwaarden</terms> en het <privacy>Privacybeleid</privacy>',
       'terms': 'Ik ga akkoord met de <terms>Servicevoorwaarden</terms>',
       'other': 'Ik ga akkoord met het <privacy>Privacybeleid</privacy>',
     });
@@ -4080,8 +4083,10 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Dit logt de geselecteerde apparaten uit je account. Je moet op die apparaten opnieuw inloggen.',
-      one: 'Dit logt het geselecteerde apparaat uit je account. Je moet op dat apparaat opnieuw inloggen.',
+      other:
+          'Dit logt de geselecteerde apparaten uit je account. Je moet op die apparaten opnieuw inloggen.',
+      one:
+          'Dit logt het geselecteerde apparaat uit je account. Je moet op dat apparaat opnieuw inloggen.',
     );
     return '$_temp0';
   }
@@ -5225,7 +5230,8 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count communities zijn tijdelijk niet beschikbaar vanwege een flux-condensatorstoring.',
-      one: '1 community is tijdelijk niet beschikbaar vanwege een flux-condensatorstoring.',
+      one:
+          '1 community is tijdelijk niet beschikbaar vanwege een flux-condensatorstoring.',
     );
     return '$_temp0';
   }
@@ -6180,7 +6186,8 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
       locale: localeName,
       other:
           'Je bent al verbonden met dit spraakkanaal vanaf $count andere apparaten. Wat wil je doen?',
-      one: 'Je bent al verbonden met dit spraakkanaal vanaf 1 ander apparaat. Wat wil je doen?',
+      one:
+          'Je bent al verbonden met dit spraakkanaal vanaf 1 ander apparaat. Wat wil je doen?',
     );
     return '$_temp0';
   }
@@ -10274,9 +10281,12 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreement(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Door te kopen ga je akkoord met de <terms>Servicevoorwaarden</terms> en het <privacy>Privacybeleid</privacy>.',
-      'terms': 'Door te kopen ga je akkoord met de <terms>Servicevoorwaarden</terms>.',
-      'other': 'Door te kopen ga je akkoord met het <privacy>Privacybeleid</privacy>.',
+      'both':
+          'Door te kopen ga je akkoord met de <terms>Servicevoorwaarden</terms> en het <privacy>Privacybeleid</privacy>.',
+      'terms':
+          'Door te kopen ga je akkoord met de <terms>Servicevoorwaarden</terms>.',
+      'other':
+          'Door te kopen ga je akkoord met het <privacy>Privacybeleid</privacy>.',
     });
     return '$_temp0';
   }
@@ -10284,9 +10294,12 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
   @override
   String premiumDisclaimerAgreementPast(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': 'Door te kopen ben je akkoord gegaan met de <terms>Servicevoorwaarden</terms> en het <privacy>Privacybeleid</privacy>.',
-      'terms': 'Door te kopen ben je akkoord gegaan met de <terms>Servicevoorwaarden</terms>.',
-      'other': 'Door te kopen ben je akkoord gegaan met het <privacy>Privacybeleid</privacy>.',
+      'both':
+          'Door te kopen ben je akkoord gegaan met de <terms>Servicevoorwaarden</terms> en het <privacy>Privacybeleid</privacy>.',
+      'terms':
+          'Door te kopen ben je akkoord gegaan met de <terms>Servicevoorwaarden</terms>.',
+      'other':
+          'Door te kopen ben je akkoord gegaan met het <privacy>Privacybeleid</privacy>.',
     });
     return '$_temp0';
   }
@@ -10294,7 +10307,8 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
   @override
   String instanceLegalLinksList(String links) {
     String _temp0 = intl.Intl.selectLogic(links, {
-      'both': '<terms>Gebruiksvoorwaarden</terms> en <privacy>Privacybeleid</privacy>',
+      'both':
+          '<terms>Gebruiksvoorwaarden</terms> en <privacy>Privacybeleid</privacy>',
       'terms': '<terms>Gebruiksvoorwaarden</terms>',
       'other': '<privacy>Privacybeleid</privacy>',
     });
@@ -16346,7 +16360,8 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
       locale: localeName,
       other:
           '$count kanalen volgen dit kanaal. Als je het omzet naar een tekstkanaal, volgen die kanalen het niet meer.',
-      one: '1 kanaal volgt dit kanaal. Als je het omzet naar een tekstkanaal, volgt dat kanaal het niet meer.',
+      one:
+          '1 kanaal volgt dit kanaal. Als je het omzet naar een tekstkanaal, volgt dat kanaal het niet meer.',
     );
     return '$_temp0';
   }
@@ -19664,4 +19679,114 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
   @override
   String get partyReadabilitySystemHighContrastNote =>
       'Your system\'s high contrast setting is on, so Standard works like High.';
+
+  @override
+  String get partyGameModeAutoFullScreenLabel =>
+      'Turn on when a full-screen game is running';
+
+  @override
+  String get partyGameModeAutoFullScreenDescription =>
+      'Also follows Windows quiet hours and presentation mode.';
+
+  @override
+  String get partyQuietLabelGameModeAutomatic => 'Game mode · automatic';
+
+  @override
+  String get partyQuietLabelGameModePaused =>
+      'Game mode · paused until the game closes';
+
+  @override
+  String partyQuietLabelDndUntil(String status, String time) {
+    return '$status · until $time';
+  }
+
+  @override
+  String get partyQuietLabelStreamer => 'Streamer mode · alerts hidden';
+
+  @override
+  String get partyQuietReasonFullScreen =>
+      'Turned on because a full-screen game is running';
+
+  @override
+  String get partyQuietReasonInVoice => 'Turned on because you\'re in voice';
+
+  @override
+  String get partyQuietReasonByYou => 'Turned on by you';
+
+  @override
+  String get partyQuietReasonStreamerAuto =>
+      'Streamer mode turned on because OBS or XSplit is running';
+
+  @override
+  String get partyQuietReasonPaused =>
+      'You turned it off. It turns on again with the next full-screen game.';
+
+  @override
+  String get partyQuietActionResume => 'Click to turn Game mode back on.';
+
+  @override
+  String get partyQuietActionDnd => 'Click to change your status.';
+
+  @override
+  String get partyQuietActionStreamer =>
+      'Click to open streamer mode settings.';
+
+  @override
+  String partyQuietAnnounceGameModeOn(String reason) {
+    return 'Game mode on. $reason';
+  }
+
+  @override
+  String partyGameModeSummaryMessage(String items) {
+    return 'While in Game mode: $items';
+  }
+
+  @override
+  String partyGameModeSummaryDms(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count DMs',
+      one: '1 DM',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyGameModeSummaryMentions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions',
+      one: '1 mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyGameModeSummaryOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other messages',
+      one: '1 other message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyGameModeSummarySeparator => ' · ';
+
+  @override
+  String get partyGameModeSummaryShowMentions => 'Show mentions';
+
+  @override
+  String get partyGameModeSummaryTitle => 'After Game mode';
+
+  @override
+  String get partyGameModeSummarySwitchLabel => 'Show what waited for me';
+
+  @override
+  String get partyGameModeSummarySwitchDescription =>
+      'When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.';
 }
