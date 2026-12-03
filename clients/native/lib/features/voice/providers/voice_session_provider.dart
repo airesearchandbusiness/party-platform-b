@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
@@ -86,6 +87,7 @@ import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_preset
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -621,19 +623,34 @@ class VoiceSession extends _$VoiceSession {
     _pendingSelfDeaf = local.selfDeaf;
   }
 
-  void _syncPendingSelfAudioFlags({
+  /// Party: returns true when the player's choice was replaced by these
+  /// values.
+  bool _syncPendingSelfAudioFlags({
     required bool selfMute,
     required bool selfDeaf,
   }) {
     _pendingSelfMute = selfMute;
     _pendingSelfDeaf = selfDeaf;
+    // Party: the intent follows what the session believes, unless a newer
+    // choice is still on its way to the server.
+    return ref
+        .read(selfAudioIntentProvider.notifier)
+        .adoptObserved(mute: selfMute, deaf: selfDeaf, now: clock.now());
   }
 
   EffectiveAudioState _effectiveAudioStateForSelfConnection() {
-    return effectiveAudioStateFromVoiceState(
-      voiceState: _selfConnectionVoiceState(),
-      fallbackSelfMute: _pendingSelfMute,
-      fallbackSelfDeaf: _pendingSelfDeaf,
+    // Party: while a newer choice has not reached the server (or could not
+    // be sent), the microphone follows the choice, not the stale echo.
+    final SelfAudioState self = resolveSelfAudioInVoice(
+      intent: ref.read(selfAudioIntentProvider),
+      echo: _selfConnectionVoiceState(),
+      now: clock.now(),
+    );
+    return computeEffectiveAudioState(
+      selfMute: self.muted,
+      selfDeaf: self.deafened,
+      serverMute: self.serverMuted,
+      serverDeaf: self.serverDeafened,
     );
   }
 
@@ -879,6 +896,13 @@ class VoiceSession extends _$VoiceSession {
     }
     _pendingSelfMute = resolvedSelfMute;
     _pendingSelfDeaf = resolvedSelfDeaf;
+    ref
+        .read(selfAudioIntentProvider.notifier)
+        .resetForJoin(
+          mute: resolvedSelfMute,
+          deaf: resolvedSelfDeaf,
+          mutedBeforeDeafen: !local.shouldUnmuteOnUndeafen,
+        );
     _connectGeneration++;
     logVoiceLifecycle(
       'connect_requested',
@@ -1431,6 +1455,10 @@ class VoiceSession extends _$VoiceSession {
 
   void handleGatewayResumed() {
     state.mesh?.handleGatewayResumed();
+    // Party: a toggle made while the gateway was down was never sent.
+    if (ref.read(selfAudioIntentProvider).unsynced && state.isConnected) {
+      _reassertSelfVoiceStateIfMissing();
+    }
   }
 
   void _schedulePostReadyVoiceReassert() {
@@ -1459,28 +1487,49 @@ class VoiceSession extends _$VoiceSession {
     if (connectionId == null || channelId == null || channelId.isEmpty) {
       return;
     }
+    // Party: also re-send when the server's echo disagrees with the
+    // player's choice (a toggle made while the gateway was down).
+    final SelfAudioIntentNotifier intents = ref.read(
+      selfAudioIntentProvider.notifier,
+    );
+    final SelfAudioIntent intent = intents.state;
+    final VoiceState? echo = _selfConnectionVoiceState();
+    final bool echoMatches =
+        echo != null &&
+        echo.selfMute == intent.intentMute &&
+        echo.selfDeaf == intent.intentDeaf;
     if (voiceStatesContainConnection(
       voiceStates: ref.read(voiceStatesMapProvider(readAccountUserId(ref))),
       connectionId: connectionId,
     )) {
-      return;
+      if (echoMatches) {
+        intents.markSynced();
+        return;
+      }
+      talker.info(
+        '[Voice] Own voice state differs from the chosen state after '
+        'gateway READY; re-asserting (connectionId=$connectionId).',
+      );
+    } else {
+      talker.info(
+        '[Voice] Own voice state missing after gateway READY; re-asserting '
+        '(channelId=$channelId, connectionId=$connectionId).',
+      );
     }
-    talker.info(
-      '[Voice] Own voice state missing after gateway READY; re-asserting '
-      '(channelId=$channelId, connectionId=$connectionId).',
-    );
     final bool selfVideo =
         s.liveKitRoom?.localParticipant?.isCameraEnabled() ??
         s.mesh?.local.hasCamera ??
         false;
-    ref
+    _pendingSelfMute = intent.intentMute;
+    _pendingSelfDeaf = intent.intentDeaf;
+    final bool sent = ref
         .read(gatewayConnectionProvider)
         .updateVoiceState(
           GatewayVoiceStateUpdate(
             guildId: s.guildId,
             channelId: channelId,
-            selfMute: _pendingSelfMute,
-            selfDeaf: _pendingSelfDeaf,
+            selfMute: intent.intentMute,
+            selfDeaf: intent.intentDeaf,
             selfVideo: selfVideo,
             selfStream: _lastReportedSelfStream ?? false,
             connectionId: connectionId,
@@ -1488,6 +1537,11 @@ class VoiceSession extends _$VoiceSession {
             p2p: s.mesh != null ? true : null,
           ),
         );
+    intents.markSent(
+      sent: sent,
+      now: clock.now(),
+      onWindowClosed: _onSelfAudioWindowClosed,
+    );
   }
 
   void switchToStandardCall() {
@@ -1655,7 +1709,7 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     _cancelDeferredServerDisconnect();
-    _syncPendingSelfAudioFlags(
+    final bool adoptedEcho = _syncPendingSelfAudioFlags(
       selfMute: voiceState.selfMute,
       selfDeaf: voiceState.selfDeaf,
     );
@@ -1668,7 +1722,10 @@ class VoiceSession extends _$VoiceSession {
       micShouldPublish: audio.micShouldPublish,
       effectiveDeaf: audio.effectiveDeaf,
     );
-    if (audioKey == _lastSelfAudioKey) {
+    // Party: an adopted echo moves the microphone even when its values
+    // equal the last echo's, because a choice the server never confirmed
+    // may have moved the microphone in between.
+    if (audioKey == _lastSelfAudioKey && !adoptedEcho) {
       return;
     }
     _lastSelfAudioKey = audioKey;
@@ -2926,32 +2983,33 @@ class VoiceSession extends _$VoiceSession {
   Future<void> toggleSelfMute() async {
     final VoiceSessionState s = state;
     if (!s.isInVoice || s.channelId == null) {
-      await ref.read(localVoiceStateProvider.notifier).toggleSelfMute();
-      final bool muted = ref.read(localVoiceStateProvider).selfMute;
-      unawaited(
-        playFluxerSoundEffect(
-          prefs: ref.read(soundPreferencesProvider),
-          sfx: ref.read(fluxerSfxProvider),
-          clip: muted ? FluxerSfxClip.mute : FluxerSfxClip.unmute,
-        ),
+      final LocalVoiceStateData before = ref.read(localVoiceStateProvider);
+      final SelfAudioTransition next = nextOnToggleMute(
+        mute: before.selfMute || before.selfDeaf,
+        deaf: before.selfDeaf,
+        mutedBeforeDeafen: !before.shouldUnmuteOnUndeafen,
       );
+      await ref.read(localVoiceStateProvider.notifier).toggleSelfMute();
+      requestSelfAudioCue(ref, selfAudioCueClip(next.cue));
       return;
     }
-    final VoiceState? vs = _selfConnectionVoiceState();
-    final bool nextMute = !(vs?.selfMute ?? false);
-    if (!nextMute) {
-      final bool micGranted = await _ensureSystemPermissionForVoice(
-        SystemPermissionKind.microphone,
-        deniedErrorCode: kVoiceSessionErrorMicPermission,
-      );
-      if (!ref.mounted || !micGranted) {
-        return;
-      }
-    }
-    await setSelfMute(isMuted: nextMute, playSound: true);
-    await ref
-        .read(localVoiceStateProvider.notifier)
-        .setSelfMute(muted: nextMute);
+    // Party: toggle from the player's latest choice, not the server's echo,
+    // so a second press before the echo arrives is never inverted or lost.
+    final SelfAudioIntent intent = ref.read(selfAudioIntentProvider);
+    final SelfAudioState current = resolveSelfAudioInVoice(
+      intent: intent,
+      echo: _selfConnectionVoiceState(),
+      now: clock.now(),
+    );
+    await _commitSelfAudio(
+      nextOnToggleMute(
+        mute: current.muted,
+        deaf: current.deafened,
+        mutedBeforeDeafen: intent.mutedBeforeDeafen,
+      ),
+      playSound: true,
+      checkPermission: true,
+    );
   }
 
   Future<void> setSelfMute({
@@ -2962,25 +3020,24 @@ class VoiceSession extends _$VoiceSession {
     if (!s.isInVoice || s.channelId == null) {
       return;
     }
-    final VoiceState? vs = _selfConnectionVoiceState();
-    if ((vs?.selfMute ?? false) == isMuted) {
+    final SelfAudioIntent intent = ref.read(selfAudioIntentProvider);
+    final SelfAudioState current = resolveSelfAudioInVoice(
+      intent: intent,
+      echo: _selfConnectionVoiceState(),
+      now: clock.now(),
+    );
+    if (current.muted == isMuted) {
       return;
     }
-    final bool nextDeaf = vs?.selfDeaf ?? false;
-    await _applySelfVoiceState(
-      selfMute: isMuted,
-      selfDeaf: nextDeaf,
-      selfVideo: vs?.selfVideo ?? false,
+    await _commitSelfAudio(
+      nextOnToggleMute(
+        mute: current.muted,
+        deaf: current.deafened,
+        mutedBeforeDeafen: intent.mutedBeforeDeafen,
+      ),
+      playSound: playSound,
+      checkPermission: false,
     );
-    if (playSound) {
-      unawaited(
-        playFluxerSoundEffect(
-          prefs: ref.read(soundPreferencesProvider),
-          sfx: ref.read(fluxerSfxProvider),
-          clip: isMuted ? FluxerSfxClip.mute : FluxerSfxClip.unmute,
-        ),
-      );
-    }
   }
 
   Future<void> toggleSelfDeafen() async {
@@ -2988,33 +3045,162 @@ class VoiceSession extends _$VoiceSession {
     if (!s.isInVoice || s.channelId == null) {
       final bool wasDeaf = ref.read(localVoiceStateProvider).selfDeaf;
       await ref.read(localVoiceStateProvider.notifier).toggleSelfDeaf();
-      unawaited(
-        playFluxerSoundEffect(
-          prefs: ref.read(soundPreferencesProvider),
-          sfx: ref.read(fluxerSfxProvider),
-          clip: wasDeaf ? FluxerSfxClip.undeaf : FluxerSfxClip.deaf,
-        ),
+      requestSelfAudioCue(
+        ref,
+        wasDeaf ? FluxerSfxClip.undeaf : FluxerSfxClip.deaf,
       );
       return;
     }
-    final VoiceState? vs = _selfConnectionVoiceState();
-    final bool isDeaf = vs?.selfDeaf ?? false;
-    await ref
-        .read(localVoiceStateProvider.notifier)
-        .setSelfDeaf(deafened: !isDeaf);
-    final LocalVoiceStateData local = ref.read(localVoiceStateProvider);
-    await _applySelfVoiceState(
-      selfMute: local.selfMute,
-      selfDeaf: local.selfDeaf,
-      selfVideo: vs?.selfVideo ?? false,
+    final SelfAudioIntent intent = ref.read(selfAudioIntentProvider);
+    final SelfAudioState current = resolveSelfAudioInVoice(
+      intent: intent,
+      echo: _selfConnectionVoiceState(),
+      now: clock.now(),
     );
-    unawaited(
-      playFluxerSoundEffect(
-        prefs: ref.read(soundPreferencesProvider),
-        sfx: ref.read(fluxerSfxProvider),
-        clip: isDeaf ? FluxerSfxClip.undeaf : FluxerSfxClip.deaf,
+    await _commitSelfAudio(
+      nextOnToggleDeafen(
+        mute: current.muted,
+        deaf: current.deafened,
+        mutedBeforeDeafen: intent.mutedBeforeDeafen,
       ),
+      playSound: true,
+      checkPermission: true,
     );
+  }
+
+  /// Party: applies a mute or deafen change in a call.
+  ///
+  /// The choice is recorded, the microphone gate closed (mute) and the cue
+  /// requested before anything is awaited. Opening the microphone plays a
+  /// short pending tick at once and the unmute cue only once the microphone
+  /// is really live; a newer press in between wins and the late result of
+  /// this one plays nothing.
+  Future<void> _commitSelfAudio(
+    SelfAudioTransition next, {
+    required bool playSound,
+    required bool checkPermission,
+  }) async {
+    final SelfAudioIntentNotifier intents = ref.read(
+      selfAudioIntentProvider.notifier,
+    );
+    final LocalVoiceState local = ref.read(localVoiceStateProvider.notifier);
+    final bool opensMic = !next.mute;
+    final int generation = intents.commit(next, now: clock.now());
+    unawaited(local.setSelfDeaf(deafened: next.deaf));
+    unawaited(local.setSelfMute(muted: next.mute));
+    if (!opensMic) {
+      _applyMicrophoneGate(open: false);
+      if (playSound) {
+        requestSelfAudioCue(ref, selfAudioCueClip(next.cue));
+      }
+    } else if (playSound) {
+      requestSelfAudioCue(
+        ref,
+        next.cue == SelfAudioCue.unmute
+            ? FluxerSfxClip.unmutePending
+            : selfAudioCueClip(next.cue),
+      );
+    }
+    bool selfMute = next.mute;
+    if (opensMic && checkPermission) {
+      final bool granted = await _ensureSystemPermissionForVoice(
+        SystemPermissionKind.microphone,
+        deniedErrorCode: kVoiceSessionErrorMicPermission,
+      );
+      if (!ref.mounted) {
+        return;
+      }
+      if (!granted) {
+        if (!intents.failUnmute(generation)) {
+          return;
+        }
+        unawaited(local.setSelfMute(muted: true));
+        if (playSound) {
+          requestSelfAudioCue(ref, FluxerSfxClip.mute);
+        }
+        final VoiceState? echo = _selfConnectionVoiceState();
+        if (echo != null && echo.selfMute && echo.selfDeaf == next.deaf) {
+          return;
+        }
+        selfMute = true;
+      } else if (intents.state.unmuteGeneration != generation ||
+          intents.state.intentMute) {
+        // A newer press decided while the permission was checked.
+        return;
+      }
+    }
+    final ({bool sent, SelfMicOutcome mic}) result = await _applySelfVoiceState(
+      selfMute: selfMute,
+      selfDeaf: next.deaf,
+      selfVideo: _selfConnectionVoiceState()?.selfVideo ?? false,
+    );
+    if (!ref.mounted || selfMute) {
+      return;
+    }
+    if (result.mic != SelfMicOutcome.live &&
+        result.mic != SelfMicOutcome.held) {
+      return;
+    }
+    final SelfAudioIntent after = intents.state;
+    if (after.unmuteGeneration != generation || after.intentMute) {
+      return;
+    }
+    intents.finishUnmute(generation);
+    // Held (server mute, no Speak, no connected transport yet): the choice
+    // stands, but the unmute cue would claim a live microphone.
+    if (playSound &&
+        next.cue == SelfAudioCue.unmute &&
+        result.mic == SelfMicOutcome.live) {
+      requestSelfAudioCue(ref, FluxerSfxClip.unmute);
+    }
+  }
+
+  /// Party: the pending window of a send closed. If no echo confirmed the
+  /// choice, it is marked not synced (the controls keep showing it and the
+  /// microphone keeps following it) and re-sent once. If the server then
+  /// answers with a different state, that state replaces the choice.
+  void _onSelfAudioWindowClosed() {
+    if (!ref.mounted || !state.isInVoice) {
+      return;
+    }
+    final SelfAudioIntentNotifier intents = ref.read(
+      selfAudioIntentProvider.notifier,
+    );
+    final SelfAudioIntent intent = intents.state;
+    final VoiceState? echo = _selfConnectionVoiceState();
+    if (echo == null) {
+      return;
+    }
+    if (echo.selfMute == intent.intentMute &&
+        echo.selfDeaf == intent.intentDeaf) {
+      intents.markSynced();
+      return;
+    }
+    if (intent.retriedAt == null) {
+      intents.markUnconfirmed(now: clock.now());
+      if (state.isConnected) {
+        _reassertSelfVoiceStateIfMissing();
+      }
+      return;
+    }
+    if (intents.serverAnsweredSinceRetry && !intent.awaitingMic) {
+      talker.info(
+        '[Voice] The server kept a different self mute/deafen after the '
+        're-send; showing the server state.',
+      );
+      intents.adoptServerAnswer(mute: echo.selfMute, deaf: echo.selfDeaf);
+      if (state.isConnected || state.isConnecting) {
+        _runVoiceAsync(
+          () => _reconcileRemoteAudioForSelfConnection(
+            reason: 'self_audio_server',
+          ),
+          label: 'reconcile remote audio after the server answer',
+        );
+      }
+      if (state.isConnected) {
+        unawaited(_reconcileLocalAudioPublish(reason: 'self_audio_server'));
+      }
+    }
   }
 
   Future<void> toggleSelfVideo() async {
@@ -3419,44 +3605,80 @@ class VoiceSession extends _$VoiceSession {
     return kVoiceSessionErrorScreenShareToggle;
   }
 
-  Future<void> _applySelfVoiceState({
+  /// Sends the self voice state and applies it to the microphone.
+  ///
+  /// Party: returns whether the gateway took the send and what happened to
+  /// the microphone ([SelfMicOutcome]). When opening it failed, the player
+  /// is muted again, told so with the mute cue, and the server is told too.
+  Future<({bool sent, SelfMicOutcome mic})> _applySelfVoiceState({
     required bool selfMute,
     required bool selfDeaf,
     required bool selfVideo,
   }) async {
     final VoiceSessionState s = state;
     if (!s.isInVoice || s.channelId == null) {
-      return;
+      return (sent: false, mic: SelfMicOutcome.closed);
     }
-    _syncPendingSelfAudioFlags(selfMute: selfMute, selfDeaf: selfDeaf);
     final String? connectionId = s.activeConnectionId;
     final VoiceState? current = _selfConnectionVoiceState();
+    final SelfAudioIntentNotifier intents = ref.read(
+      selfAudioIntentProvider.notifier,
+    );
+    // Party: a caller that only echoes the server's mute and deafen back
+    // (a camera toggle) must not undo a newer choice still in flight.
+    bool mute = selfMute;
+    bool deaf = selfDeaf;
+    if (mute == (current?.selfMute ?? false) &&
+        deaf == (current?.selfDeaf ?? false)) {
+      final SelfAudioState truth = resolveSelfAudioInVoice(
+        intent: intents.state,
+        echo: current,
+        now: clock.now(),
+      );
+      mute = truth.muted;
+      deaf = truth.deafened;
+    }
+    final int generation = intents.state.unmuteGeneration;
+    _syncPendingSelfAudioFlags(selfMute: mute, selfDeaf: deaf);
     final bool selfStream = current?.selfStream ?? false;
-    ref
-        .read(gatewayConnectionProvider)
-        .updateVoiceState(
-          GatewayVoiceStateUpdate(
-            guildId: s.guildId,
-            channelId: s.channelId,
-            selfMute: selfMute,
-            selfDeaf: selfDeaf,
-            selfVideo: selfVideo,
-            selfStream: selfStream,
-            connectionId: connectionId,
-            isMobile: isFluxerNativeMobileOs,
-          ),
-        );
+    final GatewayConnection gateway = ref.read(gatewayConnectionProvider);
+    final bool sent = gateway.updateVoiceState(
+      GatewayVoiceStateUpdate(
+        guildId: s.guildId,
+        channelId: s.channelId,
+        selfMute: mute,
+        selfDeaf: deaf,
+        selfVideo: selfVideo,
+        selfStream: selfStream,
+        connectionId: connectionId,
+        isMobile: isFluxerNativeMobileOs,
+      ),
+    );
+    // Party: an unsent choice still drives the microphone below; it is
+    // marked unsynced and re-sent when the gateway is back. A sent one is
+    // checked for an echo when the pending window closes.
+    intents.markSent(
+      sent: sent,
+      now: clock.now(),
+      onWindowClosed: _onSelfAudioWindowClosed,
+    );
     final EffectiveAudioState audio = computeEffectiveAudioState(
-      selfMute: selfMute,
-      selfDeaf: selfDeaf,
+      selfMute: mute,
+      selfDeaf: deaf,
       serverMute: (current?.mute ?? false) || (current?.suppress ?? false),
       serverDeaf: current?.deaf ?? false,
     );
+    bool micFailed = false;
+    // Party: the microphone counts as live only when it was really opened.
+    bool micOpened = false;
     if (_hasTransport() && state.isConnected) {
       final bool micOn = audio.micShouldPublish && _canPublishAudioInChannel();
+      final bool deferred = readVoiceWebRtcEngineSuppressed(ref);
       try {
         await _setSessionMicrophoneEnabled(enabled: micOn);
+        micOpened = micOn && !deferred;
       } on Object catch (e) {
+        micFailed = micOn;
         unawaited(
           _handleCaptureFailure(MediaPermissionBlockedKind.microphone, e),
         );
@@ -3467,6 +3689,43 @@ class VoiceSession extends _$VoiceSession {
           talker.error('[Voice] setMicrophoneEnabled: $e');
         }
       }
+      // Party: a newer press muted while this one was opening the mic.
+      if (micOn &&
+          !micFailed &&
+          ref.mounted &&
+          ref.read(selfAudioIntentProvider).intentMute) {
+        micOpened = false;
+        _applyMicrophoneGate(open: false);
+        try {
+          await _setSessionMicrophoneEnabled(enabled: false);
+        } on Object catch (e) {
+          talker.warning('[Voice] re-closing the microphone failed: $e');
+        }
+      }
+    }
+    if (micFailed && ref.mounted && intents.failUnmute(generation)) {
+      _syncPendingSelfAudioFlags(selfMute: true, selfDeaf: deaf);
+      final bool resent = gateway.updateVoiceState(
+        GatewayVoiceStateUpdate(
+          guildId: s.guildId,
+          channelId: s.channelId,
+          selfMute: true,
+          selfDeaf: deaf,
+          selfVideo: selfVideo,
+          selfStream: selfStream,
+          connectionId: connectionId,
+          isMobile: isFluxerNativeMobileOs,
+        ),
+      );
+      intents.markSent(
+        sent: resent,
+        now: clock.now(),
+        onWindowClosed: _onSelfAudioWindowClosed,
+      );
+      unawaited(
+        ref.read(localVoiceStateProvider.notifier).setSelfMute(muted: true),
+      );
+      requestSelfAudioCue(ref, FluxerSfxClip.mute);
     }
     if (_hasTransport() && (state.isConnected || state.isConnecting)) {
       unawaited(
@@ -3476,6 +3735,14 @@ class VoiceSession extends _$VoiceSession {
         ),
       );
     }
+    final SelfMicOutcome mic = micFailed
+        ? SelfMicOutcome.failed
+        : mute
+        ? SelfMicOutcome.closed
+        : micOpened
+        ? SelfMicOutcome.live
+        : SelfMicOutcome.held;
+    return (sent: sent, mic: mic);
   }
 
   Future<void> _applySelfStreamState({required bool selfStream}) async {

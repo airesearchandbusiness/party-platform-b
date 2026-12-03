@@ -31858,6 +31858,12 @@ abstract class FluxerLocalizations {
   /// **'Voice connection lost and back'**
   String get partySoundVoiceConnection;
 
+  /// Added as a second line to the tooltip (and screen reader label) of your own mute and deafen buttons while the app could not send your new mute or deafen state to the server, for example during a connection drop. The button already shows your new choice; this line warns that other people in the call may still see the previous one until the app reconnects.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet: others may still see your old state'**
+  String get partyVoiceSelfStateNotSynced;
+
   /// Short status label shown in the voice panel and the call screen while a dropped voice call is being reconnected and the app knows which retry it is on. {attempt} is the retry number, starting at 2. Keep it short: it often shows in a narrow side window and is cut off at the end, so put the attempt number last.
   ///
   /// In en, this message translates to:

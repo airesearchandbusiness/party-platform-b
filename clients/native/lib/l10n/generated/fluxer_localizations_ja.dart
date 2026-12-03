@@ -18701,6 +18701,10 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   String get partySoundVoiceConnection => 'Voice connection lost and back';
 
   @override
+  String get partyVoiceSelfStateNotSynced =>
+      'Not synced yet: others may still see your old state';
+
+  @override
   String partyVoiceReconnectAttempt(int attempt) {
     return 'Reconnecting to voice, attempt $attempt';
   }

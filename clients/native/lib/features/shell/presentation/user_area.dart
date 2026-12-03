@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart';
@@ -15,17 +14,16 @@ import 'package:fluxer_app/features/shell/presentation/user_area_popout.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_status.dart';
-import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/triage/game_mode_indicator.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/user_tag.dart';
 import 'package:fluxer_app/shared/widgets/custom_status_display.dart';
-import 'package:fluxer_dart/gateway.dart';
 
 class UserArea extends ConsumerWidget {
   final VoidCallback? onSettingsTap;
@@ -35,29 +33,15 @@ class UserArea extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final (
-      String? connectionId,
-      bool inVoice,
-      bool showDesktopVoiceConnectionSection,
-    ) = ref.watch(
+    final bool showDesktopVoiceConnectionSection = ref.watch(
       voiceSessionProvider.select(
-        (VoiceSessionState state) => (
-          state.activeConnectionId,
-          state.isInVoice,
-          state.showDesktopVoiceConnectionSection,
-        ),
+        (VoiceSessionState state) => state.showDesktopVoiceConnectionSection,
       ),
     );
-    final localVoice = ref.watch(localVoiceStateProvider);
-    final VoiceState? selfVoiceState = connectionId == null
-        ? null
-        : ref.watch(voiceStateForConnectionProvider(connectionId));
-    final bool isMuted = inVoice
-        ? (selfVoiceState?.selfMute ?? false)
-        : localVoice.selfMute;
-    final bool isDeafened = inVoice
-        ? (selfVoiceState?.selfDeaf ?? false)
-        : localVoice.selfDeaf;
+    // Party: one resolution of the player's own mute and deafen state.
+    final SelfAudioState selfAudio = ref.watch(selfAudioStateProvider);
+    final bool isMuted = selfAudio.muted;
+    final bool isDeafened = selfAudio.deafened;
     final layout = context.layout;
     final colors = context.colors;
     final bool showVoiceSection =
@@ -71,6 +55,7 @@ class UserArea extends ConsumerWidget {
           l10n: l10n,
           isMuted: isMuted,
           isDeafened: isDeafened,
+          selfAudio: selfAudio,
         ),
       );
     }
@@ -151,6 +136,7 @@ class UserArea extends ConsumerWidget {
                     l10n: l10n,
                     isMuted: isMuted,
                     isDeafened: isDeafened,
+                    selfAudio: selfAudio,
                   ),
                 ],
               ),
@@ -167,6 +153,7 @@ class UserArea extends ConsumerWidget {
     required FluxerLocalizations l10n,
     required bool isMuted,
     required bool isDeafened,
+    required SelfAudioState selfAudio,
   }) {
     final layout = context.layout;
     return <Widget>[
@@ -179,9 +166,11 @@ class UserArea extends ConsumerWidget {
               : PhosphorIconsFill.microphone,
         ),
         isActive: isMuted,
-        tooltip: isMuted
-            ? l10n.userAreaUnmuteMicrophone
-            : l10n.userAreaMuteMicrophone,
+        tooltip: selfAudioTooltip(
+          l10n,
+          isMuted ? l10n.userAreaUnmuteMicrophone : l10n.userAreaMuteMicrophone,
+          selfAudio,
+        ),
         tooltipKeybindAction: KeybindAction.voiceToggleMute,
         onPressed: () {
           unawaited(ref.read(voiceSessionProvider.notifier).toggleSelfMute());
@@ -195,9 +184,11 @@ class UserArea extends ConsumerWidget {
               : PhosphorIconsFill.speakerHigh,
         ),
         isActive: isDeafened,
-        tooltip: isDeafened
-            ? l10n.voiceControlUndeafen
-            : l10n.voiceControlDeafen,
+        tooltip: selfAudioTooltip(
+          l10n,
+          isDeafened ? l10n.voiceControlUndeafen : l10n.voiceControlDeafen,
+          selfAudio,
+        ),
         tooltipKeybindAction: KeybindAction.voiceToggleDeafen,
         onPressed: () {
           unawaited(ref.read(voiceSessionProvider.notifier).toggleSelfDeafen());
