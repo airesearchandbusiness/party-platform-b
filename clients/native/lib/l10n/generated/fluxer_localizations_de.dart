@@ -20008,6 +20008,51 @@ class FluxerLocalizationsDe extends FluxerLocalizations {
   String get partyVoiceJoinConnectingLabelNoChannel => 'Joining voice…';
 
   @override
+  String get partyChannelPanelKeybindLabel => 'Show or hide the channel list';
+
+  @override
+  String get partyChannelPanelShowTooltip => 'Show channels';
+
+  @override
+  String get partyChannelPanelHideTooltip => 'Hide channels';
+
+  @override
+  String partyChannelPanelMentionsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions or unread messages',
+      one: '1 mention or unread message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyChannelPanelDrawerLabel => 'Communities and channels';
+
+  @override
+  String get partyChannelPanelShowPermanently => 'Show channels permanently';
+
+  @override
+  String get partySideWindowSectionTitle => 'Narrow window';
+
+  @override
+  String get partySideWindowSectionDescription =>
+      'Below 720 pixels wide, communities and channels fold into a drawer and the voice controls stay at the bottom.';
+
+  @override
+  String get partySideWindowHideLabel => 'Hide the channel list';
+
+  @override
+  String partySideWindowHideHint(String binding) {
+    return 'Folds communities and channels into a drawer. $binding shows them.';
+  }
+
+  @override
+  String get partySideWindowHideHintNoKey =>
+      'Folds communities and channels into a drawer. The channels button at the bottom left shows them.';
+
+  @override
   String get partyHiddenSaverSectionTitle => 'In the background';
 
   @override

@@ -62,6 +62,7 @@ import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/mention_catchup/mention_keybind_actions.dart';
+import 'package:fluxer_app/party/narrow_shell/channel_panel_state.dart';
 import 'package:fluxer_app/party/triage/game_mode_controller.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_slot.dart';
 import 'package:fluxer_app/party/voice_transmit/ptt_no_key_notice.dart';
@@ -262,6 +263,11 @@ void registerKeybindHandlers({
           .toggleMemberList(channelId: channelId, channelType: channel?.type);
       return true;
     })
+    ..register(
+      KeybindAction.partyToggleChannelPanel,
+      () async =>
+          ref.read(partyChannelDrawerProvider.notifier).toggleFromShortcut(),
+    )
     ..register(
       KeybindAction.chatToggleEmoji,
       () async => toggleExpressionPicker(ExpressionPickerTab.emojis),

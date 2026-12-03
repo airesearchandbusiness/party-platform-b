@@ -111,6 +111,8 @@ String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
       return l10n.keybindActionMarkAllInboxRead;
     case KeybindAction.chatToggleMemberList:
       return l10n.keybindActionToggleMemberList;
+    case KeybindAction.partyToggleChannelPanel:
+      return l10n.partyChannelPanelKeybindLabel;
     case KeybindAction.chatToggleEmoji:
       return l10n.keybindActionToggleEmojiPicker;
     case KeybindAction.chatToggleGif:
