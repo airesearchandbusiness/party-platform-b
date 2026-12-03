@@ -214,7 +214,7 @@ class _HostWellKnownAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     final bool isOfficial = const InstanceEndpointNormalizer()
-        .isOfficialInstanceInput(options.uri.host);
+        .isDefaultInstanceInput(options.uri.toString());
     if (isOfficial) {
       if (!officialStarted.isCompleted) {
         officialStarted.complete();

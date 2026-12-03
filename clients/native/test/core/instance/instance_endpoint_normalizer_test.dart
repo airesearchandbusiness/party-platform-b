@@ -90,6 +90,40 @@ void main() {
     });
   });
 
+  group('isDefaultInstanceInput', () {
+    test('matches official hosts and the default instance origin', () {
+      expect(normalizer.isDefaultInstanceInput('fluxer.com'), isTrue);
+      expect(
+        normalizer.isDefaultInstanceInput(InstanceConstants.defaultApiBaseUrl),
+        isTrue,
+      );
+      expect(
+        normalizer.isDefaultInstanceInput(
+          InstanceConstants.defaultInstanceInputUrl,
+        ),
+        isTrue,
+      );
+    });
+
+    test('rejects other hosts, ports and schemes', () {
+      expect(normalizer.isDefaultInstanceInput(''), isFalse);
+      expect(normalizer.isDefaultInstanceInput('chat.example.com'), isFalse);
+      final Uri defaultApi = Uri.parse(InstanceConstants.defaultApiBaseUrl);
+      expect(
+        normalizer.isDefaultInstanceInput(
+          defaultApi.replace(port: defaultApi.port + 1).toString(),
+        ),
+        isFalse,
+      );
+      expect(
+        normalizer.isDefaultInstanceInput(
+          defaultApi.replace(scheme: 'http').toString(),
+        ),
+        isFalse,
+      );
+    });
+  });
+
   group('describeApiEndpoint', () {
     test('maps official hosts to default instance url', () {
       const String defaultUrl = InstanceConstants.defaultInstanceInputUrl;
@@ -99,6 +133,11 @@ void main() {
         normalizer.describeApiEndpoint('https://fluxer.com/api/v1'),
         defaultUrl,
       );
+      expect(
+        normalizer.describeApiEndpoint(InstanceConstants.defaultApiBaseUrl),
+        defaultUrl,
+      );
+      expect(normalizer.describeApiEndpoint(defaultUrl), defaultUrl);
     });
 
     test('keeps self-hosted host and non-default path', () {

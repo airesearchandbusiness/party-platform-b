@@ -210,6 +210,48 @@ void main() {
     expect(field.controller?.text, InstanceConstants.defaultInstanceInputUrl);
     expect(field.controller?.text.contains('api.fluxer.app'), isFalse);
   });
+
+  Future<void> pumpControl(
+    WidgetTester tester,
+    InstanceSelectorState state,
+  ) async {
+    await tester.pumpWidget(
+      pumpFluxerApp(
+        overrides: [
+          instanceSelectorProvider.overrideWith(
+            () => _FixedInstanceSelector(state),
+          ),
+          activeInstanceProvider.overrideWithValue(
+            InstanceConfigSnapshot.officialDefault(),
+          ),
+        ],
+        child: const Scaffold(
+          body: SingleChildScrollView(
+            child: InstanceSelectorControl(enabled: true),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('control hides reset on the default instance', (tester) async {
+    await pumpControl(tester, _officialState());
+    expect(find.text(testL10n.resetToDefaultInstance), findsNothing);
+  });
+
+  testWidgets('control offers reset on a custom instance', (tester) async {
+    await pumpControl(
+      tester,
+      const InstanceSelectorState(
+        instanceUrl: 'chat.example.com',
+        status: InstanceDiscoveryStatus.success,
+        recentInstances: <RecentInstance>[],
+        requiresDiscovery: false,
+      ),
+    );
+    expect(find.text(testL10n.resetToDefaultInstance), findsOneWidget);
+  });
 }
 
 void _noop() {}
