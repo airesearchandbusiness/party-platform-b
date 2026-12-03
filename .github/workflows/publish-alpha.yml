@@ -84,6 +84,15 @@ jobs:
           grep -E "package:|sdkVersion:|targetSdkVersion:|native-code:" release/android-package.txt
       - name: Publish prerelease
         run: |
-          gh release create "$RELEASE_TAG" release/* --target "$BUILD_SHA" \
-            --title "Party $RELEASE_TAG — Windows and Android" \
-            --notes-file "$NOTES_FILE" --prerelease
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --json isDraft > existing-release.json; then
+            python3 -c 'import json; assert json.load(open("existing-release.json"))["isDraft"], "Refusing to overwrite an already published release"'
+            test "$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq .sha)" = "$BUILD_SHA"
+            gh release upload "$RELEASE_TAG" release/*
+            gh release edit "$RELEASE_TAG" --draft=false --prerelease \
+              --title "Party $RELEASE_TAG — Windows and Android" --notes-file "$NOTES_FILE"
+          else
+            gh release create "$RELEASE_TAG" release/* --target "$BUILD_SHA" \
+              --title "Party $RELEASE_TAG — Windows and Android" \
+              --notes-file "$NOTES_FILE" --prerelease
+          fi
