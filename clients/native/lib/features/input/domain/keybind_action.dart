@@ -71,6 +71,7 @@ enum KeybindAction {
   voiceToggleVideo,
   voiceToggleScreenShare,
   voiceDisconnect,
+  partyVoiceRejoinLast,
   voiceAnswerCall,
   voiceDeclineCall,
   voiceStartDmCall,
