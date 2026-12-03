@@ -59,6 +59,11 @@ class AppUiForeground extends _$AppUiForeground {
   }
 }
 
+/// Party: the trim a desktop hide schedules; tests record it instead.
+@visibleForTesting
+void Function(WidgetRef ref, {required bool aggressive}) desktopHideMemoryTrim =
+    trimFluxerAppMemory;
+
 class AppUiLifecycleObserver extends ConsumerStatefulWidget {
   const AppUiLifecycleObserver({required this.child, super.key});
 
@@ -73,6 +78,7 @@ class _AppUiLifecycleObserverState extends ConsumerState<AppUiLifecycleObserver>
     with WidgetsBindingObserver {
   Timer? _localDayTimer;
   Timer? _backgroundTrimTimer;
+  Timer? _desktopHideTrimTimer;
   bool _desktopWindowHidden = false;
 
   @override
@@ -95,6 +101,7 @@ class _AppUiLifecycleObserverState extends ConsumerState<AppUiLifecycleObserver>
   void dispose() {
     _localDayTimer?.cancel();
     _backgroundTrimTimer?.cancel();
+    _desktopHideTrimTimer?.cancel();
     if (isFluxerDesktopOs) {
       desktopMainWindow.removeListener(_onDesktopWindowChanged);
     }
@@ -124,9 +131,21 @@ class _AppUiLifecycleObserverState extends ConsumerState<AppUiLifecycleObserver>
       return;
     }
     _desktopWindowHidden = hidden;
-    if (hidden && mounted) {
-      trimFluxerAppMemory(ref, aggressive: true);
+    // Party: a hide to the tray or taskbar, often just between rounds, only
+    // schedules the soft trim after kBackgroundMemoryTrimDelay, so a quick
+    // restore finds its caches warm. The aggressive trim runs from
+    // lib/party/background once Party has really been left alone.
+    if (!hidden) {
+      _desktopHideTrimTimer?.cancel();
+      _desktopHideTrimTimer = null;
+      return;
     }
+    _desktopHideTrimTimer ??= Timer(kBackgroundMemoryTrimDelay, () {
+      _desktopHideTrimTimer = null;
+      if (mounted) {
+        desktopHideMemoryTrim(ref, aggressive: false);
+      }
+    });
   }
 
   @override

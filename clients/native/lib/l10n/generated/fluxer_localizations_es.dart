@@ -19957,6 +19957,19 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
 
   @override
   String get partyVoiceJoinConnectingLabelNoChannel => 'Joining voice…';
+
+  @override
+  String get partyHiddenSaverSectionTitle => 'In the background';
+
+  @override
+  String partyHiddenSaverSwitchLabel(String productName) {
+    return 'Save resources while $productName is minimised';
+  }
+
+  @override
+  String partyHiddenSaverSwitchDescription(String productName) {
+    return 'When $productName is in the tray or minimised, stop animations, pause video you are not seeing and let the display sleep. Voice and stream audio keep working. A window left open on another monitor is not affected.';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).

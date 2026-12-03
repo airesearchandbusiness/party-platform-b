@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/desktop/window/desktop_main_window.dart';
+import 'package:fluxer_app/core/providers/app/app_memory_trim.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 
 void main() {
@@ -85,5 +88,84 @@ void main() {
     addTearDown(container.dispose);
 
     expect(container.read(appUiForegroundProvider), isTrue);
+  });
+
+  // Party: hiding the desktop window to the tray or taskbar.
+  group('desktop window hide', () {
+    const MethodChannel channel = MethodChannel('window_manager');
+    bool visible = true;
+    late List<bool> trims;
+
+    setUp(() async {
+      visible = true;
+      trims = <bool>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (MethodCall call) async {
+            return switch (call.method) {
+              'isVisible' => visible,
+              'isMinimized' || 'isMaximized' || 'isFullScreen' => false,
+              'isFocused' => visible,
+              _ => null,
+            };
+          });
+      desktopHideMemoryTrim = (WidgetRef ref, {required bool aggressive}) =>
+          trims.add(aggressive);
+      await desktopMainWindow.attach();
+    });
+
+    tearDown(() {
+      desktopHideMemoryTrim = trimFluxerAppMemory;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    Future<void> pumpObserver(WidgetTester tester) async {
+      await tester.pumpWidget(
+        const ProviderScope(child: AppUiLifecycleObserver(child: SizedBox())),
+      );
+    }
+
+    void hide() {
+      visible = false;
+      hideDesktopMainWindow();
+    }
+
+    void show() {
+      visible = true;
+      showDesktopMainWindow();
+    }
+
+    testWidgets('a hide schedules a soft trim after the background delay, '
+        'with no immediate aggressive trim', (WidgetTester tester) async {
+      await pumpObserver(tester);
+      expect(isDesktopMainWindowHidden(), isFalse);
+
+      hide();
+      await tester.pump();
+      expect(isDesktopMainWindowHidden(), isTrue);
+      expect(trims, isEmpty);
+
+      await tester.pump(
+        kBackgroundMemoryTrimDelay - const Duration(milliseconds: 1),
+      );
+      expect(trims, isEmpty);
+
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(trims, <bool>[false]);
+
+      show();
+      await tester.pump();
+    });
+
+    testWidgets('showing again before the delay cancels the trim', (
+      WidgetTester tester,
+    ) async {
+      await pumpObserver(tester);
+      hide();
+      await tester.pump(const Duration(seconds: 10));
+      show();
+      await tester.pump(kBackgroundMemoryTrimDelay);
+      expect(trims, isEmpty);
+    });
   });
 }
