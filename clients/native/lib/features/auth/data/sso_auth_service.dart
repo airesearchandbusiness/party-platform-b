@@ -10,6 +10,13 @@ class SsoAuthCancelledException implements Exception {
 }
 
 class SsoAuthService {
+  /// The server only accepts this app SSO redirect (SSO_MOBILE_CALLBACK_URI),
+  /// so it stays on the fluxer scheme rather than Party's own. Any app may
+  /// claim fluxer://. Party sends the client_binding from SSO start with the
+  /// code, so a server that requires it (MOBILE_REQUIRES_CLIENT_BINDING)
+  /// refuses an intercepted code; the current server does not require it for
+  /// this redirect, so an intercepted code and state are still redeemable.
+  static const String mobileCallbackUri = 'fluxer://auth/sso/callback';
   static const String callbackUrlScheme = 'fluxer';
 
   Future<Uri> authenticate({required String authorizationUrl}) async {

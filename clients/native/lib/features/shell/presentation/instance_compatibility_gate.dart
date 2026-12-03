@@ -1,10 +1,9 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/constants/external_urls.dart';
 import 'package:fluxer_app/core/instance/instance_compatibility_messages.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_discovery_service.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_compatibility_provider.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
@@ -17,6 +16,12 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_dart/export.dart';
+
+/// Where the blocking "update the app" action leads. Party builds update from
+/// Party's own releases, never from Fluxer's download page or App Store
+/// listing, which would install a different app.
+@visibleForTesting
+const String instanceCompatibilityUpdateUrl = InstanceConstants.appReleasesUrl;
 
 class InstanceCompatibilityGate extends ConsumerWidget {
   const InstanceCompatibilityGate({required this.child, super.key});
@@ -59,9 +64,7 @@ class _InstanceCompatibilityScreen extends ConsumerWidget {
   Future<void> _openAppUpdate(BuildContext context) async {
     await handleExternalLinkTap(
       context,
-      Platform.isIOS
-          ? ExternalUrls.fluxerAppStore
-          : ExternalUrls.fluxerDownload,
+      instanceCompatibilityUpdateUrl,
       skipWarning: true,
     );
   }

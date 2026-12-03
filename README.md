@@ -36,6 +36,19 @@ Android release signing uses this repository's private signing secrets; signing 
 
 Windows binaries initially have no commercial Authenticode signing certificate. They will be distributed with SHA-256 checksums; Windows may show an unknown-publisher prompt. Android packages are signed with a project-specific key.
 
+## Verifying the Android package
+
+Party's APKs are signed with Party's own key, not with the Fluxer certificate listed in `clients/native/README.md` (that page describes upstream Fluxer's distribution). An APK signed with Fluxer's key, or any key other than Party's, is not a Party build.
+
+Party's certificate fingerprint is not recorded in this repository yet. To read the fingerprint of a downloaded APK, use the Android SDK build-tools:
+
+```sh
+apksigner verify --print-certs Party-Android.apk   # "Signer #1 certificate SHA-256 digest"
+keytool -printcert -jarfile Party-Android.apk       # "SHA256:" line, colon-separated
+```
+
+The `android-signature.txt` attached to a release is produced from the APK in that same release, so it cannot vouch for it. Until the fingerprint is published here, compare it with the one of an earlier Party APK you already trust: Android itself refuses to update an installed Party app with an APK signed by another key. Operators publish the fingerprint by reading it from the private keystore (`keytool -list -v -keystore <keystore> -alias <alias>`) and committing it to this section in a change of its own, separate from any release.
+
 ## Initial server
 
 Copy `deploy/fluxer.env.example` to the ignored `deploy/fluxer.env` and `deploy/.env.example` to the ignored `deploy/.env` (it pins `FLUXER_VERSION`), then review the addresses and free ports before starting Compose. The initial deployment uses the upstream release image with Party configuration; `platform/` is provided for subsequent development and source builds.
@@ -64,5 +77,9 @@ sudo bash tests/firewall_test.sh
 Party includes code from [Fluxer](https://github.com/fluxerapp/fluxer) and [Fluxer Mobile/Oxygen](https://github.com/fluxerapp/flutter_client). Their license texts, copyright notices and third-party notices remain in their source directories. Read `platform/LICENSE`, `clients/native/LICENSE`, and `clients/native/LICENSE-APPSTORE-EXCEPTION`. Party is an independent deployment and derivative, not the official Fluxer service.
 
 `platform/` is byte-identical to the pinned upstream commit: its Git tree hash is recorded in `upstream.lock.json` and checked on every push. Party's changes to the client live in `clients/native/`. To import a newer platform snapshot, replace `platform/` and record the new commit and tree hash (`git rev-parse HEAD:platform`) in the lock; if `platform/` is ever patched locally, set `"pristine": false` there and record the patched tree (`git rev-parse HEAD:platform`) as `platform.local_tree`, so the difference is declared rather than silent; every further local edit must update `local_tree` again.
+
+### Name and marks
+
+Party's mark is [`assets/party-icon.svg`](assets/party-icon.svg). The Windows and Android launcher icons, the Android splash, themed-icon and notification icons, the desktop tray icons and the in-app brand mark are drawn from it: the vector resources copy its coordinates, and `python3 assets/render_party_icons.py` (needs Pillow) renders the tray rasters. With no wordmark configured on the server, the sign-in and app-lock screens show the instance's product name ("Party" by default) as text, and the desktop title bar shows "Party". Android's alternative launcher icons are Fluxer artwork, so Party does not offer them; every launcher entry shows Party's icon. Fluxer's name and logos remain in upstream sources, their documentation and some interface text, which still names Fluxer.
 
 Project-authored integration code is licensed under AGPL-3.0-or-later. Upstream components retain their respective licenses.

@@ -236,7 +236,7 @@ class LoginViewModel extends _$LoginViewModel {
     try {
       final SsoStartResponse startResponse = await ref
           .read(authRepositoryProvider)
-          .startSso(redirectUri: 'fluxer://auth/sso/callback');
+          .startSso(redirectUri: SsoAuthService.mobileCallbackUri);
       final Uri callbackUri = await ref
           .read(ssoAuthServiceProvider)
           .authenticate(authorizationUrl: startResponse.authorizationUrl);
@@ -259,7 +259,11 @@ class LoginViewModel extends _$LoginViewModel {
       }
       final LoginResult result = await ref
           .read(authRepositoryProvider)
-          .completeSso(code: code, state: callbackState);
+          .completeSso(
+            code: code,
+            state: callbackState,
+            clientBinding: startResponse.clientBinding,
+          );
       switch (result) {
         case LoginSuccess(:final session):
           final bool restored = await _completeLoginSuccess(session);

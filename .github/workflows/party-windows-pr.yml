@@ -15,9 +15,11 @@ on:
 permissions:
   contents: read
 
+# A started build finishes, so a branch that keeps receiving pushes still gets
+# a result; GitHub keeps only the newest waiting run.
 concurrency:
   group: party-windows-pr-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   windows:
@@ -51,3 +53,11 @@ jobs:
           dart run build_runner build
       - name: Build Windows app (debug)
         run: flutter build windows --debug
+      # flutter build prints only "Build process failed." for many MSBuild
+      # failures. Re-run the already configured CMake build so the log shows
+      # the compiler, linker or custom-step error that stopped it.
+      - name: Show build errors
+        if: failure()
+        run: |
+          cmake --build build/windows/x64 --config Debug --target INSTALL -- \
+            /nologo /verbosity:minimal "/consoleloggerparameters:ErrorsOnly;ShowCommandLine" || true

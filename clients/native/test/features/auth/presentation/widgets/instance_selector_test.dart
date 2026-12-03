@@ -3,6 +3,7 @@ import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/instance_domain_icon.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/instance_selector.dart';
 import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -238,6 +239,47 @@ void main() {
   testWidgets('control hides reset on the default instance', (tester) async {
     await pumpControl(tester, _officialState());
     expect(find.text(testL10n.resetToDefaultInstance), findsNothing);
+  });
+
+  testWidgets('control hides reset for the default instance by full URL', (
+    tester,
+  ) async {
+    await pumpControl(
+      tester,
+      const InstanceSelectorState(
+        instanceUrl: InstanceConstants.defaultApiBaseUrl,
+        status: InstanceDiscoveryStatus.success,
+        recentInstances: <RecentInstance>[],
+        requiresDiscovery: false,
+      ),
+    );
+    expect(find.text(testL10n.resetToDefaultInstance), findsNothing);
+  });
+
+  testWidgets('login entry marks the default instance with the seal', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      pumpFluxerApp(
+        overrides: [
+          instanceSelectorProvider.overrideWith(
+            () => _FixedInstanceSelector(_officialState()),
+          ),
+          activeInstanceProvider.overrideWithValue(
+            InstanceConfigSnapshot.officialDefault(),
+          ),
+        ],
+        child: const Scaffold(
+          body: InstanceSelectorLoginEntry(enabled: true, onOpenSheet: _noop),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final InstanceDomainIcon icon = tester.widget(
+      find.byType(InstanceDomainIcon),
+    );
+    expect(icon.isOfficial, isTrue);
   });
 
   testWidgets('control offers reset on a custom instance', (tester) async {

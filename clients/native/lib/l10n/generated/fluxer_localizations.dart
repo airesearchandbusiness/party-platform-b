@@ -20356,6 +20356,12 @@ abstract class FluxerLocalizations {
   /// **'{domain} doesn\'t use a secure connection (https). Fluxer connects over http only to instances on your local network.'**
   String instanceInsecureConnection(String domain);
 
+  /// Error when someone enters an official Fluxer address (such as fluxer.app) in the Party app's instance field. The app refuses rather than connecting. domain is the address as shown in the field.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} is the official Fluxer service. This Party app connects only to Party servers. Use the Fluxer app for {domain}, or enter a Party server address.'**
+  String instanceOfficialFluxerUnsupported(String domain);
+
   /// Title on the full-screen instance compatibility blocker.
   ///
   /// In en, this message translates to:
