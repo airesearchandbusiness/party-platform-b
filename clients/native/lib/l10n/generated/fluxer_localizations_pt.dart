@@ -19510,6 +19510,11 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get partySoundVoiceConnection => 'Voice connection lost and back';
+
+  @override
+  String partyVoiceReconnectAttempt(int attempt) {
+    return 'Reconnecting to voice, attempt $attempt';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

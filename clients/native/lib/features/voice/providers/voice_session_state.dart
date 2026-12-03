@@ -3,6 +3,7 @@ import 'package:fluxer_app/features/voice/domain/voice_connect_failed_target.dar
 import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
 import 'package:fluxer_app/features/voice/services/mesh/voice_mesh_transport.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
+import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:livekit_client/livekit_client.dart';
 
 @immutable
@@ -21,6 +22,8 @@ class VoiceSessionState {
     this.e2eeKey,
     this.connectFailed = false,
     this.connectFailedTarget,
+    this.reconnectKind = VoiceReconnectKind.none,
+    this.reconnectAttempt,
   });
 
   final bool isConnecting;
@@ -36,6 +39,13 @@ class VoiceSessionState {
   final String? e2eeKey;
   final bool connectFailed;
   final VoiceConnectFailedTarget? connectFailedTarget;
+
+  /// Party: why the session is reconnecting (see voice_connection_phase.dart).
+  /// copyWith resets it, and [reconnectAttempt], once the drop is over.
+  final VoiceReconnectKind reconnectKind;
+
+  /// Party: the SDK's reconnect attempt number for the current drop, if known.
+  final int? reconnectAttempt;
 
   bool get isInVoice =>
       (isConnecting || isConnected) &&
@@ -79,7 +89,9 @@ class VoiceSessionState {
         other.connectFailed == connectFailed &&
         other.connectFailedTarget?.channelId ==
             connectFailedTarget?.channelId &&
-        other.connectFailedTarget?.guildId == connectFailedTarget?.guildId;
+        other.connectFailedTarget?.guildId == connectFailedTarget?.guildId &&
+        other.reconnectKind == reconnectKind &&
+        other.reconnectAttempt == reconnectAttempt;
   }
 
   @override
@@ -98,6 +110,8 @@ class VoiceSessionState {
     connectFailed,
     connectFailedTarget?.channelId,
     connectFailedTarget?.guildId,
+    reconnectKind,
+    reconnectAttempt,
   );
 
   VoiceSessionState copyWith({
@@ -114,6 +128,8 @@ class VoiceSessionState {
     String? e2eeKey,
     bool? connectFailed,
     VoiceConnectFailedTarget? connectFailedTarget,
+    VoiceReconnectKind? reconnectKind,
+    int? reconnectAttempt,
     bool clearError = false,
     bool clearRoom = false,
     bool clearE2eeKey = false,
@@ -122,10 +138,19 @@ class VoiceSessionState {
     bool clearConnectFailed = false,
     bool clearConnectFailedTarget = false,
   }) {
+    final bool nextConnecting = isConnecting ?? this.isConnecting;
+    final bool nextConnected = isConnected ?? this.isConnected;
+    final bool nextReconnecting = isReconnecting ?? this.isReconnecting;
+    final VoiceReconnectKind nextKind = carryVoiceReconnectKind(
+      requested: reconnectKind ?? this.reconnectKind,
+      isConnecting: nextConnecting,
+      isConnected: nextConnected,
+      isReconnecting: nextReconnecting,
+    );
     return VoiceSessionState(
-      isConnecting: isConnecting ?? this.isConnecting,
-      isConnected: isConnected ?? this.isConnected,
-      isReconnecting: isReconnecting ?? this.isReconnecting,
+      isConnecting: nextConnecting,
+      isConnected: nextConnected,
+      isReconnecting: nextReconnecting,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       guildId: clearChannel ? null : (guildId ?? this.guildId),
       channelId: clearChannel ? null : (channelId ?? this.channelId),
@@ -143,6 +168,10 @@ class VoiceSessionState {
       connectFailedTarget: clearConnectFailedTarget
           ? null
           : (connectFailedTarget ?? this.connectFailedTarget),
+      reconnectKind: nextKind,
+      reconnectAttempt: nextKind == VoiceReconnectKind.none
+          ? null
+          : (reconnectAttempt ?? this.reconnectAttempt),
     );
   }
 }

@@ -19262,6 +19262,11 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
 
   @override
   String get partySoundVoiceConnection => 'Voice connection lost and back';
+
+  @override
+  String partyVoiceReconnectAttempt(int attempt) {
+    return 'Reconnecting to voice, attempt $attempt';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).

@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/voice/utils/connection/session_navigation.da
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_connection/voice_reconnect_indicator.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -332,10 +333,14 @@ class VoiceCallBar extends ConsumerWidget {
   }
 
   Widget _buildStatusIcon(BuildContext context) {
-    return PhosphorIcon(
-      PhosphorIconsBold.phone,
-      color: context.colors.textSecondary,
+    // Party: the phone becomes the reconnect glyph while the call is dropped.
+    return VoiceReconnectAwareIcon(
       size: 22,
+      child: PhosphorIcon(
+        PhosphorIconsBold.phone,
+        color: context.colors.textSecondary,
+        size: 22,
+      ),
     );
   }
 }

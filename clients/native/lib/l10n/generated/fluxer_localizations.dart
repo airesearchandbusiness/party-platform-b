@@ -31767,6 +31767,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Voice connection lost and back'**
   String get partySoundVoiceConnection;
+
+  /// Short status label shown in the voice panel and the call screen while a dropped voice call is being reconnected and the app knows which retry it is on. {attempt} is the retry number, starting at 2. Keep it short: it often shows in a narrow side window and is cut off at the end, so put the attempt number last.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting to voice, attempt {attempt}'**
+  String partyVoiceReconnectAttempt(int attempt);
 }
 
 class _FluxerLocalizationsDelegate

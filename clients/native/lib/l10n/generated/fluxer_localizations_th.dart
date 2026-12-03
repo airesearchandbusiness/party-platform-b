@@ -19201,4 +19201,9 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
 
   @override
   String get partySoundVoiceConnection => 'Voice connection lost and back';
+
+  @override
+  String partyVoiceReconnectAttempt(int attempt) {
+    return 'Reconnecting to voice, attempt $attempt';
+  }
 }

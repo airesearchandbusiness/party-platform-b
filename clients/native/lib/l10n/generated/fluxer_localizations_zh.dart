@@ -18268,6 +18268,11 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String get partySoundVoiceConnection => 'Voice connection lost and back';
+
+  @override
+  String partyVoiceReconnectAttempt(int attempt) {
+    return 'Reconnecting to voice, attempt $attempt';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
