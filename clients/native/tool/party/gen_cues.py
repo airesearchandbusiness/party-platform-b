@@ -9,6 +9,9 @@
 #   python3 tool/party/gen_cues.py           # write assets/sounds/party-*.mp3
 #   python3 tool/party/gen_cues.py --check   # regenerate to a temp dir and
 #                                            # compare with the committed files
+#   python3 tool/party/gen_cues.py --compare A B
+#                                            # exit 0 if A and B decode to the
+#                                            # same sound (used by the tests)
 #
 # Loudness is matched to the upstream cue each new cue sits beside, so a
 # player's per-sound volume settings mean the same thing for old and new
@@ -24,6 +27,7 @@
 
 import argparse
 import math
+import operator
 import os
 import shutil
 import struct
@@ -42,8 +46,21 @@ PENDING_OFFSET_DB = -6.0
 PEAK_CEILING = 0.89  # about -1 dBFS, headroom for the mp3 encoder
 
 # Encoded-output comparison when bytes differ (another ffmpeg/lame build).
-CHECK_MAX_LEVEL_DIFF_DB = 0.5
+# Re-encoding the same cue can move the gated level by about half a dB, so
+# allow the same 1 dB as the loudness target; the correlation below is what
+# guards the content.
+CHECK_MAX_LEVEL_DIFF_DB = MATCH_TOLERANCE_DB
 CHECK_MAX_LENGTH_DIFF_S = 0.06
+# Level and length alone cannot tell two cues apart: every cue is normalised
+# to its reference level and several have similar lengths. The waveforms
+# themselves must also match: the peak normalised cross-correlation, after
+# aligning the onsets, must reach this value. Re-encoding the same samples
+# with another encoder build or bitrate stays above about 0.98; two
+# different cues score far lower.
+CHECK_MIN_CORRELATION = 0.95
+# Search window around the onset alignment, for encoder delay and onset
+# detection jitter.
+CHECK_ALIGN_SEARCH = 128
 
 
 def note(freq, duration, partials, attack=0.004, decay=None):
@@ -231,6 +248,53 @@ def render(out_dir, verbose=True):
     return ok
 
 
+def _onset(samples):
+    peak = max((abs(s) for s in samples), default=0.0)
+    if peak <= 0.0:
+        return 0
+    threshold = 0.1 * peak
+    for i, s in enumerate(samples):
+        if abs(s) >= threshold:
+            return i
+    return 0
+
+
+def correlation(a, b):
+    """Peak normalised cross-correlation of two decoded clips, searched
+    around the lag that lines up their onsets."""
+    base = _onset(a) - _onset(b)
+    best = 0.0
+    for lag in range(base - CHECK_ALIGN_SEARCH, base + CHECK_ALIGN_SEARCH + 1):
+        # Overlap of a[i] with b[i - lag].
+        start_a = max(0, lag)
+        start_b = max(0, -lag)
+        n = min(len(a) - start_a, len(b) - start_b)
+        if n <= 0:
+            continue
+        xa = a[start_a:start_a + n]
+        xb = b[start_b:start_b + n]
+        num = sum(map(operator.mul, xa, xb))
+        den = math.sqrt(sum(map(operator.mul, xa, xa)) *
+                        sum(map(operator.mul, xb, xb)))
+        if den > 0.0:
+            best = max(best, num / den)
+    return best
+
+
+def compare(path_a, path_b):
+    """Returns (same, description) for two encoded files: same length and
+    level within tolerance, and the same waveform."""
+    a, b = decode(path_a), decode(path_b)
+    length_diff = abs(len(a) - len(b)) / SAMPLE_RATE
+    level_diff = abs(gated_rms_db(a) - gated_rms_db(b))
+    corr = correlation(a, b)
+    same = (length_diff <= CHECK_MAX_LENGTH_DIFF_S and
+            level_diff <= CHECK_MAX_LEVEL_DIFF_DB and
+            corr >= CHECK_MIN_CORRELATION)
+    return same, ('length diff %.3f s, level diff %.2f dB, correlation %.3f'
+                  % (length_diff, level_diff, corr))
+
+
 def check():
     with tempfile.TemporaryDirectory() as tmp:
         ok = render(tmp)
@@ -247,14 +311,9 @@ def check():
                     continue
             # A different ffmpeg/lame build may encode the same samples to
             # different bytes; accept that only if the sound is the same.
-            old, new = decode(committed), decode(fresh)
-            length_diff = abs(len(old) - len(new)) / SAMPLE_RATE
-            level_diff = abs(gated_rms_db(old) - gated_rms_db(new))
-            same = (length_diff <= CHECK_MAX_LENGTH_DIFF_S and
-                    level_diff <= CHECK_MAX_LEVEL_DIFF_DB)
-            print('%s: bytes differ; length diff %.3f s, level diff %.2f dB: %s'
-                  % (name, length_diff, level_diff,
-                     'equivalent' if same else 'DIFFERENT'))
+            same, details = compare(committed, fresh)
+            print('%s: bytes differ; %s: %s' % (
+                name, details, 'equivalent' if same else 'DIFFERENT'))
             ok = ok and same
     return ok
 
@@ -263,10 +322,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true',
                         help='regenerate to a temp dir and compare')
+    parser.add_argument('--compare', nargs=2, metavar=('A', 'B'),
+                        help='exit 0 if two files decode to the same sound')
     args = parser.parse_args()
     if shutil.which('ffmpeg') is None:
         print('ffmpeg not found on PATH', file=sys.stderr)
         return 2
+    if args.compare:
+        same, details = compare(*args.compare)
+        print('%s: %s' % (details, 'equivalent' if same else 'DIFFERENT'))
+        return 0 if same else 1
     if args.check:
         return 0 if check() else 1
     return 0 if render(SOUNDS_DIR) else 1
