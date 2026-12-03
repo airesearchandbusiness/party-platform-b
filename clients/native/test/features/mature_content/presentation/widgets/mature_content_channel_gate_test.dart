@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -91,7 +92,7 @@ void main() {
     expect(find.text('Mature channel'), findsOneWidget);
     expect(
       find.textContaining(
-        'channels at ${InstanceEndpoints.defaultWebApp} in your browser',
+        'channels at ${InstanceConstants.defaultInstanceInputUrl} in your browser',
       ),
       findsOneWidget,
     );
