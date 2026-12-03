@@ -49,8 +49,12 @@ final List<_Theme> _themes = <_Theme>[
 final class _Ink {
   const _Ink(this.name, {this.opacity, this.where}) : constant = null;
 
-  const _Ink.constant(this.name, Color this.constant, {this.where})
-    : opacity = null;
+  const _Ink.constant(
+    this.name,
+    Color this.constant, {
+    this.opacity,
+    this.where,
+  });
 
   /// The token name, or the Dart name of the constant.
   final String name;
@@ -66,18 +70,18 @@ final class _Ink {
   }
 
   Color resolve(FluxerColorTheme colors) {
-    final Color? fixed = constant;
-    if (fixed != null) {
-      return fixed;
-    }
+    final Color color = constant ?? _readToken(colors);
+    final double? alpha = opacity;
+    return alpha == null ? color : color.withValues(alpha: alpha);
+  }
+
+  Color _readToken(FluxerColorTheme colors) {
     final Color Function(FluxerColorTheme)? read =
         kThemePropertyColorReaders[name];
     if (read == null) {
       throw StateError('Unknown theme token "$name" in the contrast table.');
     }
-    final Color color = read(colors);
-    final double? alpha = opacity;
-    return alpha == null ? color : color.withValues(alpha: alpha);
+    return read(colors);
   }
 }
 
@@ -168,6 +172,24 @@ const _Ink _streamTile = _Ink.constant(
   'kVoiceDesktopTileStreamSurface',
   kVoiceDesktopTileStreamSurface,
   where: 'screen-share tile, every theme',
+);
+
+// message_item.dart's private _kMentionColor, rgb(234 197 50), mirrored
+// here because it is not exported; keep the two in step.
+const Color _kMentionColorMirror = Color.from(
+  alpha: 1,
+  red: 234 / 255,
+  green: 197 / 255,
+  blue: 50 / 255,
+);
+const _Ink _mentionYellow = _Ink.constant(
+  '_kMentionColor',
+  _kMentionColorMirror,
+);
+const _Ink _mentionTint = _Ink.constant(
+  '_kMentionColor',
+  _kMentionColorMirror,
+  opacity: 0.1,
 );
 
 List<_Pair> _on(
@@ -287,6 +309,23 @@ final List<_Pair> _pairs = <_Pair>[
     use: 'mention count badge (fluxer_badge.dart)',
   ),
 
+  // A message that mentions you: a 2 px start bar of a fixed yellow and a 10%
+  // tint of it behind the text, in every theme (message_item.dart). The bar
+  // is the glance cue for "someone pinged me", so it is held to 1.4.11.
+  const _Pair(
+    _mentionYellow,
+    <_Ink>[_chat],
+    _Rule.nonText,
+    use: 'mentioned message, start bar (message_item.dart)',
+  ),
+  for (final String token in <String>['textChat', 'textChatMuted', 'textLink'])
+    _Pair(
+      _Ink(token),
+      const <_Ink>[_mentionTint, _chat],
+      _Rule.text,
+      use: 'text in a mentioned message',
+    ),
+
   // Status colours as graphics (WCAG 1.4.11, 3:1): presence dots, the
   // speaking ring, voice-state fills.
   ..._on(
@@ -338,6 +377,15 @@ final List<_Pair> _pairs = <_Pair>[
     <_Ink>[_Ink('controlButtonDangerText', opacity: 0.2), _userPanel],
     _Rule.nonText,
     use: 'muted mic icon, hovered',
+  ),
+  // The unread pill drawn at 40% opacity for muted channels, DMs,
+  // favourites and threads (channel_unread_indicator.dart). It still reports
+  // unread state, so it is held to 1.4.11 like the full pill.
+  const _Pair(
+    _Ink('textPrimary', opacity: 0.4),
+    <_Ink>[_chat],
+    _Rule.nonText,
+    use: 'faded unread pill, muted channel',
   ),
   ..._on(
     'brandPrimary',
@@ -502,6 +550,15 @@ light        1.99  `statusIdle` on `panelControlBg`
 light        2.89  `statusOffline` on `chatBackground`
 light        2.08  `statusOffline` on `backgroundFloating`
 light        2.59  `statusDanger` on `backgroundFloating`
+# The mentioned-message bar, a fixed yellow rgb(234 197 50) in every theme
+# (message_item.dart), all but vanishes on the light chat surface; links on
+# its 10% tint fall further.
+light        1.41  `_kMentionColor` on `chatBackground`
+light        2.49  `textLink` on `_kMentionColor` at 10% over `chatBackground`
+# The faded unread pill (textPrimary at 40%) of muted channels, DMs,
+# favourites and threads. If the team decides muted channels are exempt from
+# 1.4.11, record that decision here and in the note rather than dropping it.
+light        2.31  `textPrimary` at 40% on `chatBackground`
 # Focus ring: #00B0F4 in every theme. #0077B6 is 4.12:1 on the light chat
 # surface and 3.61:1 on dark's, so each theme needs its own value.
 light        2.08  `focusPrimary` on `chatBackground`

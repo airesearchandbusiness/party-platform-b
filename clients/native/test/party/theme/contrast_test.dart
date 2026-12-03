@@ -19,6 +19,31 @@ double _hueDistance(double a, double b) {
   return d > 180 ? 360 - d : d;
 }
 
+/// Scans from [start]'s tone towards [towards] in quarter steps, keeping hue
+/// and chroma, and returns the first tone that meets [minimum], or null.
+double? _nearestPassingTone(
+  Hct start,
+  double alpha,
+  Color background,
+  double minimum, {
+  required double towards,
+}) {
+  final double step = towards > start.tone ? 0.25 : -0.25;
+  for (
+    double tone = start.tone;
+    step > 0 ? tone <= towards : tone >= towards;
+    tone += step
+  ) {
+    final Color candidate = Color(
+      Hct.from(start.hue, start.chroma, tone).toInt(),
+    ).withValues(alpha: alpha);
+    if (contrastRatioOver(candidate, background) >= minimum) {
+      return tone;
+    }
+  }
+  return null;
+}
+
 void main() {
   group('relativeLuminance', () {
     test('runs from 0 for black to 1 for white', () {
@@ -256,6 +281,25 @@ void main() {
       expect(_hueDistance(after.hue, before.hue), lessThan(2));
     });
 
+    test('goes the nearer way when lighter and darker both pass', () {
+      // On mid grey #777777 (tone 50) both directions reach 3:1: lighter
+      // from tone 84.7 up, darker from tone 19.0 down.
+      const Color grey = Color(0xFF777777);
+      final Hct midGrey = Hct.fromInt(0xFF808080);
+      final Color up = ensureContrast(const Color(0xFF808080), grey, 3);
+      // From tone 53.6, lighter is 31 away and darker 34.6.
+      expect(Hct.fromInt(up.toARGB32()).tone, greaterThan(midGrey.tone));
+      expect(Hct.fromInt(up.toARGB32()).tone, closeTo(84.7, 0.5));
+      expect(contrastRatio(up, grey), greaterThanOrEqualTo(3));
+
+      final Hct darkGrey = Hct.fromInt(0xFF6A6A6A);
+      final Color down = ensureContrast(const Color(0xFF6A6A6A), grey, 3);
+      // From tone 45, darker is 26 away and lighter 40.
+      expect(Hct.fromInt(down.toARGB32()).tone, lessThan(darkGrey.tone));
+      expect(Hct.fromInt(down.toARGB32()).tone, closeTo(19.0, 0.5));
+      expect(contrastRatio(down, grey), greaterThanOrEqualTo(3));
+    });
+
     test('finds a badge red that white text can sit on', () {
       final Color danger = _hsl(1, 77, 55);
       final Color fill = ensureContrast(danger, _white, 4.5);
@@ -363,6 +407,23 @@ void main() {
                   _hueDistance(after.hue, before.hue),
                   lessThan(3),
                   reason: context,
+                );
+              }
+              // No passing tone in the other direction is nearer than the
+              // one chosen (scanned in quarter steps, so allow a step).
+              final double moved = after.tone - before.tone;
+              final double? other = _nearestPassingTone(
+                before,
+                foreground.a,
+                background,
+                minimum,
+                towards: moved > 0 ? 0 : 100,
+              );
+              if (other != null) {
+                expect(
+                  moved.abs(),
+                  lessThanOrEqualTo((other - before.tone).abs() + 0.3),
+                  reason: '$context: tone $other is nearer',
                 );
               }
             } else {

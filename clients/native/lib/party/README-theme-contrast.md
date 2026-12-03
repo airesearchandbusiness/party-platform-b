@@ -28,6 +28,18 @@ between rounds. Text and state colours must meet WCAG 2.2 level AA:
 - Measured at the default saturation, without custom theme CSS, Material
   You, HDR or chat wallpaper. Glyph rendering is not measured.
 
+## Scope decisions
+
+- Divider borders (`borderColor`) are not measured: they are decorative,
+  which WCAG 1.4.11 exempts.
+- The faded unread pill of muted channels, DMs, favourites and threads is
+  measured as a state indicator (1.4.11). Muting is a deliberate
+  de-emphasis, so design may decide to exempt it; if so, remove its pair
+  and record the decision here.
+- Fixed widget colours that every theme shares (the voice tile surfaces, the
+  mention badge's white text, the yellow of a message that mentions you) are
+  measured against each theme's surfaces.
+
 ## When you change a theme colour
 
 1. Run `flutter test test/party/theme/theme_contrast_test.dart`.
@@ -42,10 +54,10 @@ between rounds. Text and state colours must meet WCAG 2.2 level AA:
 
 | Theme | Pairs | Pass | Fail |
 | --- | ---: | ---: | ---: |
-| dark | 82 | 73 | 9 |
-| dark_legacy | 82 | 71 | 11 |
-| light | 82 | 36 | 46 |
-| coal | 82 | 73 | 9 |
+| dark | 87 | 78 | 9 |
+| dark_legacy | 87 | 76 | 11 |
+| light | 87 | 38 | 49 |
+| coal | 87 | 78 | 9 |
 
 Surfaces:
 
@@ -113,6 +125,10 @@ Surfaces:
 | `buttonDangerText` on `buttonDangerFill` | danger button label (fluxer_button_variant.dart) | WCAG 1.4.3 text | 4.5 | **4.49 fail** | **4.49 fail** | **4.49 fail** | **4.49 fail** |
 | `markupMentionText` on `markupMentionFill` over `chatBackground` | mention chip in a message (message_mention.dart) | WCAG 1.4.3 text | 4.5 | 6.42 | 5.28 | **2.13 fail** | 8.32 |
 | `Colors.white` on `statusDanger` | mention count badge (fluxer_badge.dart) | WCAG 1.4.3 text | 4.5 | **4.26 fail** | **4.26 fail** | **4.26 fail** | **4.26 fail** |
+| `_kMentionColor` on `chatBackground` | mentioned message, start bar (message_item.dart) | WCAG 1.4.11 non-text | 3 | 10.50 | 10.28 | **1.41 fail** | 12.37 |
+| `textChat` on `_kMentionColor` at 10% over `chatBackground` | text in a mentioned message | WCAG 1.4.3 text | 4.5 | 12.31 | 11.94 | 10.18 | 15.57 |
+| `textChatMuted` on `_kMentionColor` at 10% over `chatBackground` | text in a mentioned message | WCAG 1.4.3 text | 4.5 | 8.97 | 8.09 | 4.56 | 11.34 |
+| `textLink` on `_kMentionColor` at 10% over `chatBackground` | text in a mentioned message | WCAG 1.4.3 text | 4.5 | 8.15 | 6.30 | **2.49 fail** | 10.31 |
 | `statusOnline` on `chatBackground` | online dot | WCAG 1.4.11 non-text | 3 | 6.19 | 6.30 | **2.45 fail** | 7.30 |
 | `statusOnline` on `backgroundFloating` | online dot | WCAG 1.4.11 non-text | 3 | 7.09 | 7.36 | **1.76 fail** | 7.09 |
 | `statusOnline` on `panelControlBg` | online dot | WCAG 1.4.11 non-text | 3 | 5.84 | 6.06 | **2.60 fail** | 7.31 |
@@ -132,6 +148,7 @@ Surfaces:
 | `statusDanger` on `backgroundFloating` | mention badge, mute and hang-up fills | WCAG 1.4.11 non-text | 3 | 4.72 | 4.72 | **2.59 fail** | 4.72 |
 | `controlButtonDangerText` on `controlButtonDangerText` at 10% over `panelControlBg` | muted mic icon | WCAG 1.4.11 non-text | 3 | 3.97 | 3.98 | 3.81 | 5.15 |
 | `controlButtonDangerText` on `controlButtonDangerText` at 20% over `panelControlBg` | muted mic icon, hovered | WCAG 1.4.11 non-text | 3 | 3.49 | 3.51 | 3.26 | 4.61 |
+| `textPrimary` at 40% on `chatBackground` | faded unread pill, muted channel | WCAG 1.4.11 non-text | 3 | 3.58 | 3.56 | **2.31 fail** | 3.44 |
 | `brandPrimary` on `chatBackground` | checked switch, checkbox, radio | WCAG 1.4.11 non-text | 3 | **2.44 fail** | **2.39 fail** | 6.09 | **2.87 fail** |
 | `brandPrimary` on `backgroundSecondaryAlt` | checked switch, checkbox, radio | WCAG 1.4.11 non-text | 3 | **2.22 fail** | **2.12 fail** | 5.82 | **2.66 fail** |
 | `focusPrimary` on `chatBackground` | focus ring | WCAG 1.4.11 non-text | 3 | 7.13 | 6.98 | **2.08 fail** | 8.41 |
