@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/profile/providers/user_presence_provider.dar
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/user_area.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
 import 'package:fluxer_app/features/voice/domain/local_voice_state_data.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
@@ -240,5 +241,135 @@ void main() {
       testL10n.partyVoiceSelfStateNotSynced,
       'Not synced yet: others may still see your old state',
     );
+  });
+
+  test('the mute tooltip says when a moderator muted the player or the '
+      'microphone could not open; the deafen tooltip says when a moderator '
+      'deafened them', () {
+    const SelfAudioState serverMuted = SelfAudioState(serverMuted: true);
+    const SelfAudioState micBlocked = SelfAudioState(
+      muted: true,
+      micBlocked: true,
+    );
+    const SelfAudioState serverDeafened = SelfAudioState(serverDeafened: true);
+
+    expect(
+      selfAudioTooltip(testL10n, 'Mute', serverMuted),
+      'Mute\n${testL10n.partyVoiceSelfStatusServerMutedDetail}',
+    );
+    expect(
+      selfAudioTooltip(testL10n, 'Deafen', serverMuted, deafen: true),
+      'Deafen',
+    );
+    expect(
+      selfAudioTooltip(testL10n, 'Unmute', micBlocked),
+      'Unmute\n${testL10n.partyVoiceSelfStatusMicBlockedDetail}',
+    );
+    expect(
+      selfAudioTooltip(testL10n, 'Deafen', serverDeafened, deafen: true),
+      'Deafen\n${testL10n.partyVoiceSelfStatusServerDeafenedDetail}',
+    );
+    expect(selfAudioTooltip(testL10n, 'Mute', serverDeafened), 'Mute');
+    expect(
+      selfAudioTooltip(
+        testL10n,
+        'Mute',
+        const SelfAudioState(serverMuted: true, unsynced: true),
+      ),
+      'Mute\n${testL10n.partyVoiceSelfStatusServerMutedDetail}'
+      '\n${testL10n.partyVoiceSelfStateNotSynced}',
+    );
+  });
+
+  test('the buttons show the microphone and speaker off for a server mute '
+      'and deafen, while muted stays the player choice', () {
+    const SelfAudioState state = SelfAudioState(
+      serverMuted: true,
+      serverDeafened: true,
+    );
+    expect(state.muted, isFalse);
+    expect(state.micOff, isTrue);
+    expect(state.speakerOff, isTrue);
+    expect(const SelfAudioState().micOff, isFalse);
+    expect(const SelfAudioState(muted: true).micOff, isTrue);
+    expect(const SelfAudioState().speakerOff, isFalse);
+  });
+
+  testWidgets('UserArea shows the microphone and speaker off, with the '
+      'reason, while a moderator muted and deafened the player', (
+    WidgetTester tester,
+  ) async {
+    final colorTheme = buildDarkColorTheme();
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        userSettingsViewModelProvider.overrideWith(_FakeUserSettings.new),
+        userPresenceProvider(
+          '1',
+        ).overrideWithBuild((Ref ref, UserPresenceNotifier notifier) => null),
+        voiceSessionProvider.overrideWith(_ConnectedVoiceSession.new),
+        localVoiceStateProvider.overrideWith(_UnmutedLocalVoiceState.new),
+        voiceStateForConnectionProvider('conn-1').overrideWithValue(
+          const VoiceState(
+            userId: '1',
+            channelId: 'voice-1',
+            connectionId: 'conn-1',
+            mute: true,
+            deaf: true,
+          ),
+        ),
+        voiceConnectionStatsProvider.overrideWithValue(
+          const VoiceConnectionStats(),
+        ),
+        voiceSettingsProvider.overrideWith(_FakeVoiceSettings.new),
+        accountManagerProvider.overrideWith(_FakeAccountManager.new),
+        dmViewModelProvider.overrideWith(_EmptyDmViewModel.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    expect(container.read(selfAudioStateProvider).muted, isFalse);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: kTestLocale,
+          localizationsDelegates: fluxerLocalizationsDelegates,
+          supportedLocales: FluxerLocalizations.supportedLocales,
+          theme: buildFluxerTheme(
+            colorTheme: colorTheme,
+            textTheme: FluxerTextTheme.fromColors(colorTheme),
+            layoutTheme: FluxerLayoutTheme.scaled(),
+          ),
+          home: const Scaffold(body: UserArea()),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    Finder icon(PhosphorIconData data) => find.byWidgetPredicate(
+      (Widget widget) => widget is PhosphorIcon && widget.icon == data,
+    );
+    expect(icon(PhosphorIconsFill.microphoneSlash), findsOneWidget);
+    expect(icon(PhosphorIconsFill.microphone), findsNothing);
+    expect(icon(PhosphorIconsFill.speakerSlash), findsOneWidget);
+    expect(icon(PhosphorIconsFill.speakerHigh), findsNothing);
+    final Iterable<UserPanelControlButton> buttons = tester
+        .widgetList<UserPanelControlButton>(
+          find.byType(UserPanelControlButton),
+        );
+    expect(
+      buttons.map((UserPanelControlButton b) => b.tooltip),
+      containsAll(<String>[
+        [
+          testL10n.userAreaMuteMicrophone,
+          testL10n.partyVoiceSelfStatusServerMutedDetail,
+        ].join('\n'),
+        [
+          testL10n.voiceControlDeafen,
+          testL10n.partyVoiceSelfStatusServerDeafenedDetail,
+        ].join('\n'),
+      ]),
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

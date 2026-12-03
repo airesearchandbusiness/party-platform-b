@@ -47,6 +47,15 @@ class SelfAudioState {
   /// Deafened by a moderator or the server.
   final bool serverDeafened;
 
+  /// Whether the microphone button shows the microphone as off: muted by
+  /// the player or by a moderator or the server. [muted] alone stays the
+  /// player's own choice, which the button toggles.
+  bool get micOff => muted || serverMuted;
+
+  /// Whether the deafen button shows the speaker as off: deafened by the
+  /// player or by a moderator or the server.
+  bool get speakerOff => deafened || serverDeafened;
+
   @override
   bool operator ==(Object other) =>
       other is SelfAudioState &&

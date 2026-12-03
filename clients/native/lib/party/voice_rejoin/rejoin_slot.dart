@@ -20,6 +20,8 @@ import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/window_attention.dart';
+import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/voice_rejoin/last_voice_channel.dart';
 import 'package:fluxer_app/party/voice_rejoin/pending_voice_join.dart';
@@ -27,7 +29,8 @@ import 'package:fluxer_app/party/voice_rejoin/rejoin_eligibility.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_settings.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
-/// Joins a voice channel the way a click on it does.
+/// Joins a voice channel the way a click on it does. [skipConfirmation]
+/// skips the "confirm before joining" sheet only.
 typedef PartyVoiceJoiner =
     Future<VoiceJoinResult> Function({
       required WidgetRef ref,
@@ -35,6 +38,7 @@ typedef PartyVoiceJoiner =
       required String channelId,
       BuildContext? context,
       Channel? channel,
+      bool skipConfirmation,
     });
 
 Future<VoiceJoinResult> _joinWithConfirmation({
@@ -43,12 +47,14 @@ Future<VoiceJoinResult> _joinWithConfirmation({
   required String channelId,
   BuildContext? context,
   Channel? channel,
+  bool skipConfirmation = false,
 }) => joinVoiceChannelWithConfirmation(
   ref: ref,
   guildId: guildId,
   channelId: channelId,
   context: context,
   channel: channel,
+  skipConfirmation: skipConfirmation,
 );
 
 /// The join used by the rejoin slot, its shortcut and rejoin-on-launch:
@@ -82,6 +88,15 @@ bool _canConnect(int? bits) =>
 /// for it here and, if it does not come up in time, gives up quietly: the
 /// player did not click anything just then, so no error dialog interrupts
 /// them, and the offer stays in place.
+///
+/// A rejoin while Party's window is not focused can only come from the
+/// global shortcut, pressed while another window such as a game has focus.
+/// The key press is the confirmation, as for upstream's global "switch voice
+/// channel" key: the "confirm before joining" sheet would open unseen behind
+/// the game and the join would hang until the player alt-tabbed. With the
+/// window focused the player sees the sheet, so it is shown as for a click.
+/// Focus is read without the animation pause hold, so a key pressed just
+/// after alt-tabbing into the game already counts as unfocused.
 Future<bool> partyRejoinLastVoiceChannel(
   WidgetRef ref, {
   BuildContext? context,
@@ -156,6 +171,9 @@ Future<bool> partyRejoinLastVoiceChannel(
     );
     return true;
   }
+  final bool unfocused =
+      !automatic &&
+      ref.read(rawWindowAttentionProvider) != WindowAttention.focused;
   unawaited(
     joiner(
       ref: ref,
@@ -163,6 +181,7 @@ Future<bool> partyRejoinLastVoiceChannel(
       channelId: offer.channelId,
       context: context,
       channel: channel,
+      skipConfirmation: unfocused,
     ),
   );
   return true;

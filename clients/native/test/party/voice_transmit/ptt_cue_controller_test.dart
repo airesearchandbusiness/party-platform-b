@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
+import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
@@ -12,11 +14,11 @@ import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/utils/sound/sound_type_utils.dart';
-import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
 import 'package:fluxer_app/party/bindings/party_shell_bindings.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/party/voice_transmit/ptt_cue_controller.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -79,6 +81,7 @@ _Rig _rig({
   bool inVoice = true,
   bool selfMute = false,
   bool selfDeaf = false,
+  bool serverMute = false,
   Map<String, bool> disabledSounds = const <String, bool>{},
   bool viaShellBindings = false,
 }) {
@@ -91,7 +94,8 @@ _Rig _rig({
       ),
       inputModalityOverride(touch: false),
       voiceSessionProvider.overrideWith(() => _Session(inVoice: inVoice)),
-      activeSelfVoiceStateProvider.overrideWithValue(
+      // The server's echo for the active connection.
+      voiceStateForConnectionProvider('connection').overrideWithValue(
         inVoice
             ? VoiceState(
                 userId: kTestAccountUserId,
@@ -99,6 +103,7 @@ _Rig _rig({
                 connectionId: 'connection',
                 selfMute: selfMute,
                 selfDeaf: selfDeaf,
+                mute: serverMute,
               )
             : null,
       ),
@@ -190,6 +195,69 @@ void main() {
   test('no cue while muted', () {
     fakeAsync((FakeAsync async) {
       final _Rig rig = _rig(selfMute: true);
+      _pressAndRelease(async, rig);
+      expect(rig.cues, isEmpty);
+    });
+  });
+
+  test('no cue while a mute the player just chose is still pending, '
+      'though the echo still says unmuted', () {
+    fakeAsync((FakeAsync async) {
+      final _Rig rig = _rig();
+      rig.container.read(selfAudioIntentProvider.notifier)
+        ..resetForJoin(mute: false, deaf: false, mutedBeforeDeafen: false)
+        ..commit(
+          const SelfAudioTransition(
+            mute: true,
+            deaf: false,
+            mutedBeforeDeafen: false,
+            cue: SelfAudioCue.mute,
+          ),
+          now: clock.now(),
+        )
+        ..markSent(sent: true, now: clock.now());
+
+      _pressAndRelease(async, rig);
+      expect(
+        rig.cues,
+        isEmpty,
+        reason: 'the microphone follows the choice and stays closed',
+      );
+    });
+  });
+
+  test('cues an unmute that is not synced, though the echo still says '
+      'muted', () {
+    fakeAsync((FakeAsync async) {
+      final _Rig rig = _rig(selfMute: true);
+      final SelfAudioIntentNotifier intent = rig.container.read(
+        selfAudioIntentProvider.notifier,
+      )..resetForJoin(mute: true, deaf: false, mutedBeforeDeafen: false);
+      final int generation = intent.commit(
+        const SelfAudioTransition(
+          mute: false,
+          deaf: false,
+          mutedBeforeDeafen: false,
+          cue: SelfAudioCue.unmute,
+        ),
+        now: clock.now(),
+      );
+      intent
+        ..finishUnmute(generation)
+        ..markSent(sent: false, now: clock.now());
+      expect(rig.container.read(selfAudioStateProvider).unsynced, isTrue);
+
+      _pressAndRelease(async, rig);
+      expect(rig.cues, <FluxerSfxClip>[
+        FluxerSfxClip.pttActive,
+        FluxerSfxClip.pttInactive,
+      ]);
+    });
+  });
+
+  test('no cue while muted by the server', () {
+    fakeAsync((FakeAsync async) {
+      final _Rig rig = _rig(serverMute: true);
       _pressAndRelease(async, rig);
       expect(rig.cues, isEmpty);
     });
