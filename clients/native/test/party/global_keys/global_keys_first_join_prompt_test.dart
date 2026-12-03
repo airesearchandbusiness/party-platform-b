@@ -12,6 +12,8 @@ import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
+import 'package:fluxer_app/party/attention/window_attention.dart';
+import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/global_keys/global_defaults_consent.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_first_join_prompt.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
@@ -38,6 +40,18 @@ class _Shortcuts extends GlobalShortcuts {
       GlobalShortcutsState(supported: true, pendingDefaultConsent: pending);
 }
 
+class _Attention extends WindowAttentionNotifier {
+  _Attention(this._initial);
+
+  final WindowAttention _initial;
+
+  @override
+  WindowAttention build() => _initial;
+
+  // ignore: use_setters_to_change_properties -- test control, not a property.
+  void set(WindowAttention next) => state = next;
+}
+
 class _Preferences extends KeybindPreferences {
   _Preferences(this._initial);
 
@@ -60,6 +74,7 @@ void main() {
   Future<ProviderContainer> start({
     bool pending = true,
     KeybindPreferencesState preferences = const KeybindPreferencesState(),
+    WindowAttention attention = WindowAttention.focused,
   }) async {
     final ProviderContainer container = ProviderContainer(
       overrides: [
@@ -72,6 +87,7 @@ void main() {
           () => _Preferences(preferences),
         ),
         appLocalizationsProvider.overrideWithValue(testL10n),
+        windowAttentionProvider.overrideWith(() => _Attention(attention)),
       ],
     );
     addTearDown(container.dispose);
@@ -114,6 +130,11 @@ void main() {
           ..elapse(const Duration(seconds: 30))
           ..flushMicrotasks();
       });
+
+  void attend(ProviderContainer container, WindowAttention next) =>
+      (container.read(windowAttentionProvider.notifier) as _Attention).set(
+        next,
+      );
 
   void rejoin(ProviderContainer container) {
     connect(container, value: false);
@@ -253,5 +274,44 @@ void main() {
     final ProviderContainer container = await start();
     connect(container);
     expect(toasts(container), isEmpty);
+  });
+
+  for (final WindowAttention away in <WindowAttention>[
+    WindowAttention.visibleUnfocused,
+    WindowAttention.hidden,
+  ]) {
+    test('a connect while Party is ${away.name} waits for focus and uses '
+        'no attempt', () async {
+      final ProviderContainer container = await start(attention: away);
+      inFakeTime((FakeAsync async) {
+        connect(container);
+        async.elapse(kGlobalKeysPromptDuration * 3);
+        expect(visible(container), isFalse, reason: 'behind the game');
+        expect(attempts(container), 0);
+
+        attend(container, WindowAttention.focused);
+        async.flushMicrotasks();
+        expect(visible(container, message: question), isTrue);
+      });
+    });
+  }
+
+  test('a timeout during which Party lost focus uses no attempt and asks '
+      'again on refocus', () async {
+    final ProviderContainer container = await start();
+    inFakeTime((FakeAsync async) {
+      connect(container);
+      expect(visible(container, message: question), isTrue);
+      async.elapse(const Duration(seconds: 1));
+      attend(container, WindowAttention.visibleUnfocused);
+      async.elapse(kGlobalKeysPromptDuration + const Duration(seconds: 1));
+      expect(visible(container), isFalse);
+      expect(attempts(container), 0);
+      expect(setting(container, kPartyGlobalDefaultsPromptShown), isFalse);
+
+      attend(container, WindowAttention.focused);
+      async.flushMicrotasks();
+      expect(visible(container, message: question), isTrue);
+    });
   });
 }

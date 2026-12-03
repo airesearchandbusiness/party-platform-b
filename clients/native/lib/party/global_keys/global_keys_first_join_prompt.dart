@@ -11,6 +11,8 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/attention/window_attention.dart';
+import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/global_keys/global_defaults_consent.dart';
 import 'package:fluxer_app/party/global_keys/global_input_support.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
@@ -52,6 +54,11 @@ const PartyIntSetting kPartyGlobalDefaultsPromptAttempts = PartyIntSetting(
 /// up to [kGlobalKeysPromptMaxAttempts] timeouts. A notice that another
 /// notice replaced does not count. The question waits for any notice
 /// already on screen instead of replacing it.
+///
+/// It is only put up while Party is the focused window: a window that is
+/// merely visible may sit behind a full-screen game, and a hidden one cannot
+/// be seen at all. A connect while Party is not focused waits until it is,
+/// and a timeout during which Party lost focus costs no attempt.
 final Provider<void> globalKeysFirstJoinPromptProvider = Provider<void>((
   Ref ref,
 ) {
@@ -66,6 +73,12 @@ final Provider<void> globalKeysFirstJoinPromptProvider = Provider<void>((
       (_, List<ToastEntry> next) => prompt.toastsChanged(next),
     )
     ..listen<bool>(
+      windowAttentionProvider.select(
+        (WindowAttention a) => a == WindowAttention.focused,
+      ),
+      (_, bool focused) => prompt.focusChanged(focused: focused),
+    )
+    ..listen<bool>(
       voiceSessionProvider.select((VoiceSessionState s) => s.isConnected),
       (bool? previous, bool next) {
         if ((previous ?? false) || !next) {
@@ -76,7 +89,13 @@ final Provider<void> globalKeysFirstJoinPromptProvider = Provider<void>((
     );
 }, name: 'globalKeysFirstJoinPromptProvider');
 
-enum _PromptPhase { idle, waitingForClearScreen, showing, settling }
+enum _PromptPhase {
+  idle,
+  waitingForFocus,
+  waitingForClearScreen,
+  showing,
+  settling,
+}
 
 class _GlobalKeysPrompt {
   _GlobalKeysPrompt(this._ref);
@@ -87,10 +106,15 @@ class _GlobalKeysPrompt {
   Timer? _fullTime;
   Timer? _settle;
   bool _ranFullTime = false;
+  bool _lostFocusWhileShowing = false;
   bool _disposed = false;
 
   void connected() {
     if (_phase != _PromptPhase.idle || !_shouldAsk()) {
+      return;
+    }
+    if (!_focused()) {
+      _phase = _PromptPhase.waitingForFocus;
       return;
     }
     if (_ref.read(toastProvider).isEmpty) {
@@ -107,8 +131,8 @@ class _GlobalKeysPrompt {
           _phase = _PromptPhase.idle;
           // Not inside the toast notifier's own notification.
           scheduleMicrotask(() {
-            if (!_disposed && _phase == _PromptPhase.idle && _shouldAsk()) {
-              _guard(_show);
+            if (!_disposed && _phase == _PromptPhase.idle) {
+              connected();
             }
           });
         }
@@ -121,8 +145,27 @@ class _GlobalKeysPrompt {
           _gone(toast);
         }
       case _PromptPhase.idle:
+      case _PromptPhase.waitingForFocus:
       case _PromptPhase.settling:
         break;
+    }
+  }
+
+  void focusChanged({required bool focused}) {
+    if (!focused) {
+      if (_phase == _PromptPhase.showing) {
+        _lostFocusWhileShowing = true;
+      }
+      return;
+    }
+    if (_phase == _PromptPhase.waitingForFocus) {
+      _phase = _PromptPhase.idle;
+      // Not inside the attention notifier's own notification.
+      scheduleMicrotask(() {
+        if (!_disposed && _phase == _PromptPhase.idle) {
+          connected();
+        }
+      });
     }
   }
 
@@ -138,6 +181,9 @@ class _GlobalKeysPrompt {
           kGlobalKeysPromptMaxAttempts &&
       _ref.read(voiceSessionProvider).isConnected &&
       _ref.read(globalShortcutsProvider).pendingDefaultConsent;
+
+  bool _focused() =>
+      _ref.read(windowAttentionProvider) == WindowAttention.focused;
 
   void _guard(void Function() body) {
     try {
@@ -184,6 +230,7 @@ class _GlobalKeysPrompt {
     );
     _toast = toast;
     _ranFullTime = false;
+    _lostFocusWhileShowing = false;
     _fullTime = Timer(
       toast.displayDuration - _fullTimeSlack,
       () => _ranFullTime = true,
@@ -199,6 +246,13 @@ class _GlobalKeysPrompt {
     _fullTime = null;
     _toast = null;
     if (_ranFullTime) {
+      if (_lostFocusWhileShowing) {
+        // Party lost focus while it was up (the player went back to the
+        // game), so it may not have been read: no attempt is used, and it
+        // asks again when Party is next focused during this call.
+        _phase = _focused() ? _PromptPhase.idle : _PromptPhase.waitingForFocus;
+        return;
+      }
       // Timed out unanswered: probably unseen. Ask again on a later join.
       _ref
           .read(
