@@ -1,5 +1,7 @@
 # Add this site to the existing Caddy configuration after validation.
 # Port 8443 preserves the services already using the server's main IP/443.
+# Renewing the IP certificate needs this Caddy to answer ACME challenges on
+# ports 80 and 443 of the same IP (docs/OPERATIONS.md, Certificate renewal).
 https://65.109.219.246:8443 {
     tls {
         issuer acme {
@@ -7,5 +9,9 @@ https://65.109.219.246:8443 {
         }
     }
     encode zstd gzip
-    reverse_proxy 127.0.0.1:19080
+    reverse_proxy 127.0.0.1:19080 {
+        # A reload of this shared Caddy, for any site, otherwise closes every
+        # gateway and voice-signalling WebSocket at once. Same delay as the edge.
+        stream_close_delay 5m
+    }
 }

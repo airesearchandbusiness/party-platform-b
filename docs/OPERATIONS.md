@@ -71,4 +71,17 @@ Android signing material is stored in GitHub Actions secrets and the operator's 
 
 ## Network limits
 
-The certificate covers the public IP and Caddy renews its short-lived certificate. Check renewal and reachability regularly. Some tested direct Iran network paths reset IP-based TLS. An IP endpoint cannot guarantee access through every ISP. A domain and an evaluated connectivity/TURN strategy remain follow-up production work. Do not disable TLS verification to work around connectivity problems.
+Some tested direct Iran network paths reset IP-based TLS. An IP endpoint cannot guarantee access through every ISP. A domain and an evaluated connectivity/TURN strategy remain follow-up production work. Do not disable TLS verification to work around connectivity problems.
+
+### Certificate renewal
+
+The certificate covers the public IP and comes from Let's Encrypt's short-lived profile, so it lasts about six days and Caddy renews it every few days. A certificate authority checks control of an IP address only with HTTP-01 on port 80 or TLS-ALPN-01 on port 443 of that address, never on 8443, and DNS validation is not available for addresses. Renewal therefore depends on the host Caddy that serves the 8443 site also receiving ports 80 or 443 of `65.109.219.246` from the internet, with the host firewall letting them in. `party-firewall.service` does not open them, because they belong to the shared host configuration. If another proxy takes over 80 and 443, or a firewall change closes them, renewal fails and every client gets TLS errors within days.
+
+Check the expiry date after any change to the host's proxy or firewall, and at least weekly. `-checkend` exits non-zero when fewer than three days remain, so the second line can run from cron or a systemd timer that alerts:
+
+```sh
+echo | openssl s_client -connect 65.109.219.246:8443 2>/dev/null | openssl x509 -noout -enddate
+echo | openssl s_client -connect 65.109.219.246:8443 2>/dev/null | openssl x509 -noout -checkend 259200 || logger -p user.err 'Party certificate expires within 3 days'
+```
+
+Caddy logs failed renewals (`journalctl -u caddy` or the host Caddy's own log). Reloading the host Caddy keeps Party's WebSockets open for up to five minutes (`stream_close_delay` in `deploy/party.Caddyfile`); a full restart of Caddy still drops them, and clients reconnect.

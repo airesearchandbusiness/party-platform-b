@@ -5,6 +5,7 @@ rather than how they are spelled, so formatting changes and a move to a domain n
 """
 import ipaddress
 import re
+import shlex
 import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -67,6 +68,14 @@ def parse_caddyfile(text):
     return root
 
 
+def go_duration_seconds(value):
+    units = {'ms': 0.001, 's': 1, 'm': 60, 'h': 3600}
+    parts = re.findall(r'(\d+(?:\.\d+)?)(ms|s|m|h)', value)
+    if not parts or ''.join(n + u for n, u in parts) != value:
+        raise AssertionError(f'{value!r} is not a Go duration')
+    return sum(float(n) * units[u] for n, u in parts)
+
+
 def published_ports(service):
     """Normalise compose port entries, short or long syntax, to (host_ip, host_port, container_port, protocol)."""
     result = []
@@ -81,6 +90,18 @@ def published_ports(service):
         host_port = fields[-2] if len(fields) >= 2 else fields[-1]
         result.append((host_ip.strip('[]'), int(host_port), int(fields[-1]), protocol or 'tcp'))
     return result
+
+
+def shell_commands(markdown):
+    """Every command in the fenced sh blocks of a Markdown file, as argument lists."""
+    commands = []
+    for block in re.findall(r'^\s*```sh\n(.*?)^\s*```', markdown, re.DOTALL | re.MULTILINE):
+        for line in block.splitlines():
+            line = line.split(' #', 1)[0].strip()
+            if line and not line.startswith('#'):
+                for part in re.split(r'\s*(?:&&|\|\||\|)\s*', line):
+                    commands.append(shlex.split(part))
+    return commands
 
 
 class DeploymentConsistencyTest(unittest.TestCase):
@@ -171,9 +192,14 @@ class DeploymentConsistencyTest(unittest.TestCase):
     def test_caddy_serves_the_origin_and_forwards_to_the_edge(self):
         proxies = [(tokens, children) for tokens, children in self.caddy_site() if tokens[0] == 'reverse_proxy']
         self.assertEqual(len(proxies), 1)
-        tokens, _ = proxies[0]
+        tokens, options = proxies[0]
         host_ip, host_port, _, _ = self.edge_mapping()
         self.assertEqual(tokens[1:], [f'{host_ip}:{host_port}'])
+        # Without a delay, reloading this shared Caddy for any site closes every gateway
+        # and voice-signalling WebSocket at once.
+        delays = [t[1] for t, _ in options if t[0] == 'stream_close_delay']
+        self.assertEqual(len(delays), 1, 'reverse_proxy needs stream_close_delay')
+        self.assertGreaterEqual(go_duration_seconds(delays[0]), 60)
 
     def test_firewall_opens_the_public_port(self):
         script = (DEPLOY / 'party-firewall.sh').read_text()
@@ -198,6 +224,24 @@ class DeploymentConsistencyTest(unittest.TestCase):
         self.assertRegex(version, r'^\d{4}\.\d{4}\.\d{6}$')
         self.assertEqual(self.service['image'].split(':', 1)[0], 'ghcr.io/fluxerapp/fluxer')
         self.assertIn(f'ghcr.io/fluxerapp/fluxer:{version}', OPERATIONS.read_text())
+
+
+class OperationsRunbookTest(unittest.TestCase):
+    """Commands in docs/OPERATIONS.md have to name this deployment, not upstream's examples."""
+
+    def setUp(self):
+        compose = yaml.safe_load((DEPLOY / 'compose.yaml').read_text())
+        self.services = set(compose['services'])
+        self.containers = {f"{compose['name']}-{name}-1" for name in self.services}
+        self.volumes = {f"{compose['name']}_{name}" for name in compose.get('volumes', {})}
+        self.text = OPERATIONS.read_text()
+        self.commands = shell_commands(self.text)
+        self.origin = env_settings(ENV_EXAMPLE)['FLUXER_PUBLIC_ORIGIN']
+
+    def test_certificate_check_targets_the_public_origin(self):
+        targets = {args[args.index('-connect') + 1] for args in self.commands if '-connect' in args}
+        self.assertEqual(targets, {f'{urlsplit(self.origin).hostname}:{port_of(self.origin)}'})
+        self.assertTrue(any('-checkend' in args for args in self.commands))
 
 if __name__ == '__main__':
     unittest.main()
