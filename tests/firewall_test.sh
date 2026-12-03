@@ -10,6 +10,7 @@ set -euo pipefail
 
 SCRIPT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/deploy/party-firewall.sh
 export SCRIPT  # read by the evaluated scenario steps
+readonly UNIT=${SCRIPT%.sh}.service
 readonly TCP='-A INPUT -p tcp -m multiport --dports 8443,7881 -m comment --comment party-platform -j ACCEPT'
 readonly UDP='-A INPUT -p udp -m udp --dport 7882 -m comment --comment party-platform -j ACCEPT'
 
@@ -434,6 +435,17 @@ scenario "--remove deletes every copy of Party's rules" \
 scenario "unknown option is rejected without touching the chain" \
   'expect_status 64 bash "$SCRIPT" --flush' \
   "-P INPUT ACCEPT"
+
+# netfilter-persistent restores a saved ruleset without Party's rules whenever it
+# starts or restarts; the unit must follow it and run again.
+if grep -qx 'After=.*netfilter-persistent\.service.*' "$UNIT" &&
+  grep -qx 'PartOf=netfilter-persistent\.service' "$UNIT" &&
+  grep -qx 'WantedBy=.*netfilter-persistent\.service.*' "$UNIT"; then
+  echo "ok    the unit runs again whenever netfilter-persistent restores the rules"
+else
+  echo "FAIL  the unit runs again whenever netfilter-persistent restores the rules"
+  failures=$((failures + 1))
+fi
 
 if ((failures > 0)); then
   echo "$failures scenario(s) failed"
