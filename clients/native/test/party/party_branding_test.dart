@@ -20,6 +20,8 @@ import 'package:fluxer_app/features/shell/presentation/splash_reveal_overlay.dar
 import 'package:fluxer_app/features/ui/icons/instance_branding_image.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+import '../helpers/test_l10n.dart';
+
 InstanceRuntimeConfig _named(String productName) => InstanceRuntimeConfig(
   productName: productName,
   selfHosted: true,
@@ -44,6 +46,9 @@ Widget _wrap(Widget child, [InstanceRuntimeConfig? config]) => ProviderScope(
     ),
   ],
   child: MaterialApp(
+    // The title bar's pin button is localised.
+    localizationsDelegates: fluxerLocalizationsDelegates,
+    supportedLocales: FluxerLocalizations.supportedLocales,
     theme: buildFluxerTheme(
       colorTheme: _colors,
       textTheme: FluxerTextTheme.fromColors(_colors),

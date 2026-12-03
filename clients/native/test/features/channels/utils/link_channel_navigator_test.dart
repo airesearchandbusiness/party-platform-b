@@ -18,10 +18,23 @@ import 'package:fluxer_app/features/channels/utils/navigation/link_channel_navig
 import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
 import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
+import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../helpers/message_item_test_overrides.dart';
 import '../../../helpers/open_test_database.dart';
+
+// Party ships no implicitly trusted domains, so a link to web.fluxer.app
+// would stop at the external-link warning. These tests are about link-channel
+// hops, not that warning, so the user trusts the host, as they can in
+// settings; untrusted hosts are covered by test/party/party_link_trust_test.dart.
+class _TrustsLinkHostSettings extends UserSettingsViewModel {
+  @override
+  UserSettingsViewState build() => kMessageItemTestUserSettings.copyWith(
+    trustedDomains: <String>['web.fluxer.app'],
+  );
+}
 
 void main() {
   const String guildId = '111111111111111111';
@@ -67,6 +80,7 @@ void main() {
         fluxerDatabaseProvider.overrideWithValue(database),
         activeChannelIdProvider.overrideWithValue(null),
         fluxerRouterProvider.overrideWithValue(router),
+        userSettingsViewModelProvider.overrideWith(_TrustsLinkHostSettings.new),
         for (final String id in <String>[
           textChannelId,
           linkChannelId,
