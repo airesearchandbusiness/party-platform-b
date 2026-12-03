@@ -1,0 +1,5 @@
+# Packages add lines to these lists in parallel. A union merge keeps every
+# added line instead of stopping at a conflict; run `dart format` and
+# `dart fix --apply` on the file after such a merge to re-sort the imports.
+party_shell_bindings.dart merge=union
+party_startup_bindings.dart merge=union

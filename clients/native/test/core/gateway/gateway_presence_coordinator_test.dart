@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/gateway/gateway_presence_coordinator.dart';
@@ -12,6 +14,7 @@ import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provi
 import 'package:fluxer_app/features/channels/data/ack_batcher.dart';
 import 'package:fluxer_app/features/channels/providers/ack_batcher_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
+import 'package:fluxer_app/party/presence/desktop_afk_binding.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod/src/framework.dart' show Override;
@@ -126,8 +129,57 @@ final Provider<void> _testGatewayPresenceCoordinatorBinding = Provider<void>((
   bindGatewayPresenceCoordinator(ref, mobileOs: true);
 });
 
+final Provider<void> _testDesktopGatewayPresenceCoordinatorBinding =
+    Provider<void>((Ref ref) {
+      bindGatewayPresenceCoordinator(ref, mobileOs: false);
+    });
+
+List<Override> _desktopOverrides(_PresenceTrackingConnection connection) {
+  return <Override>[
+    ..._overrides(connection),
+    partyDesktopIdleSourceProvider.overrideWithValue(
+      () => const Duration(hours: 1),
+    ),
+    partyDesktopInVoiceProvider.overrideWithValue(() => false),
+  ];
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('desktop', () {
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('binds desktop AFK on Windows', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      final _PresenceTrackingConnection connection =
+          _PresenceTrackingConnection();
+      final ProviderContainer container = ProviderContainer(
+        overrides: _desktopOverrides(connection),
+      );
+      addTearDown(container.dispose);
+
+      container.read(_testDesktopGatewayPresenceCoordinatorBinding);
+
+      expect(connection.presenceUpdates, hasLength(1));
+      expect(connection.presenceUpdates.single.afk, isTrue);
+      expect(connection.presenceUpdates.single.mobile, isFalse);
+    });
+
+    test('sends nothing on Linux', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      final _PresenceTrackingConnection connection =
+          _PresenceTrackingConnection();
+      final ProviderContainer container = ProviderContainer(
+        overrides: _desktopOverrides(connection),
+      );
+      addTearDown(container.dispose);
+
+      container.read(_testDesktopGatewayPresenceCoordinatorBinding);
+
+      expect(connection.presenceUpdates, isEmpty);
+    });
+  });
 
   test('marks AFK when backgrounded and clears on foreground', () async {
     final _PresenceTrackingConnection connection =

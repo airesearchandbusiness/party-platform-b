@@ -8,6 +8,8 @@ Shared foundations:
 
 - `prefs/` — typed device-local settings.
 - `settings/` — the Gaming settings page and its registry.
+- `bindings/` — lists of background providers started with the shell or
+  the session.
 
 ## Add a setting
 
@@ -86,6 +88,40 @@ scrolls to it.
 registered section, on every platform, including sections hidden or empty
 on this device, and is enabled whenever any of them differs from its
 default.
+
+## Background bindings
+
+A package that needs a provider running in the background, such as a
+listener with no widget of its own, registers it in one of two lists in
+`bindings/`. Add one import and one list line; both files merge with the
+`union` driver, so keep each addition on its own line and do not reorder
+others' lines.
+
+- `party_shell_bindings.dart` (`partyShellBindings`): watched, in list
+  order, on every build of the signed-in shell's route listeners, next to
+  upstream's own. The provider stays alive while the shell is mounted, so
+  `Provider.autoDispose` is fine. A change in its value rebuilds the shell
+  listeners, so expose a value that rarely changes (`void` is best).
+- `party_startup_bindings.dart` (`partyStartupBindings`): read, in list
+  order, with upstream's session bindings each time a signed-in session
+  starts. A read does not keep a provider alive: use a plain `Provider` or
+  `NotifierProvider` (not `autoDispose`), and reset per-account state
+  yourself if it must not survive an account switch.
+
+A binding's build must not throw. Nothing between it and the app catches
+the error: a throwing startup binding fails the whole signed-in startup, and
+a throwing shell binding breaks the shell's build, so a bug in an optional
+listener could lock players out of voice. Wrap the risky work in
+`try { ... } on Object catch (e, st) { ... }`, log it with `talker` (`package:fluxer_app/core/talker.dart`), and
+carry on without the feature.
+
+`test/party/bindings/party_bindings_test.dart` fails if a startup entry is
+`autoDispose` or is not a provider itself (register `myProvider`, not
+`myProvider.notifier` or `myProvider.select(...)`).
+
+Keep the work done on build small; the game needs the CPU more than Party
+does. To test a binding, add your provider to the list for one test with
+`addTearDown` removing it, as in `test/party/bindings/party_bindings_test.dart`.
 
 ## Add a string
 
