@@ -40,6 +40,10 @@ def dismiss_permissions():
     # This plugin uses native TextViews, whereas Flutter uses descriptions.
     if 'You need to install a distributor' in d.dump_hierarchy():
         d(className='android.widget.Button', description='Close').click()
+    # Force-stopping the test app can trigger the upstream crash-report
+    # consent prompt. Decline reporting for this dedicated QA account.
+    if 'Help fix crashes' in d.dump_hierarchy():
+        click_label("Don't ask again")
 
 def logged_in():
     xml = d.dump_hierarchy()
