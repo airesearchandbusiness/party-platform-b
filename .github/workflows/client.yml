@@ -20,9 +20,11 @@ on:
 permissions:
   contents: read
 
+# A started run finishes, so the long test job reports on every branch that
+# keeps receiving pushes; GitHub keeps only the newest waiting run.
 concurrency:
   group: client-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 defaults:
   run:

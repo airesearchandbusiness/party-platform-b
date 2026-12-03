@@ -14,4 +14,6 @@
 | Backup | Fluxerd backup generated and `restore --check` accepted it. A full restore drill has not been performed. |
 | Connectivity | Direct IP HTTPS was reset on one Iran-hosted network and on the current workstation's direct path; a working proxy path passed. Reachability depends on the user's network. |
 
+Later releases are held to this one: **Build Party apps** refuses a build number (the Android versionCode) not above 3, and **Publish reviewed alpha** refuses an APK whose versionCode is not above every earlier release's, whose versionName differs from the tag, or whose signer differs from the one recorded in the earlier releases' `android-signature.txt`.
+
 Physical Windows/Android installation, headset quality, Android background push, screen capture, sustained calls, load and battery use still require device-level acceptance tests. No mobile simulator or physical device was attached during this work. The initial alpha is for that playtest.
