@@ -24,6 +24,7 @@ final class PendingVoiceJoin {
     required this.channelId,
     required this.channelName,
     required this.generation,
+    this.connecting = false,
   });
 
   final String channelId;
@@ -35,15 +36,30 @@ final class PendingVoiceJoin {
   /// longer current was superseded or cancelled.
   final int generation;
 
+  /// The connection is up and the join itself is under way (confirmation,
+  /// gate, other-device checks, connecting). It can no longer be cancelled
+  /// from here, but it is not finished either.
+  final bool connecting;
+
+  PendingVoiceJoin _copyWith({String? channelName, bool? connecting}) =>
+      PendingVoiceJoin(
+        channelId: channelId,
+        channelName: channelName ?? this.channelName,
+        generation: generation,
+        connecting: connecting ?? this.connecting,
+      );
+
   @override
   bool operator ==(Object other) =>
       other is PendingVoiceJoin &&
       other.channelId == channelId &&
       other.channelName == channelName &&
-      other.generation == generation;
+      other.generation == generation &&
+      other.connecting == connecting;
 
   @override
-  int get hashCode => Object.hash(channelId, channelName, generation);
+  int get hashCode =>
+      Object.hash(channelId, channelName, generation, connecting);
 }
 
 /// The one voice join waiting for the connection, or null.
@@ -71,15 +87,24 @@ class PendingVoiceJoinNotifier extends Notifier<PendingVoiceJoin?> {
     if (current == null || current.generation != generation) {
       return;
     }
-    state = PendingVoiceJoin(
-      channelId: current.channelId,
-      channelName: channelName,
-      generation: generation,
-    );
+    state = current._copyWith(channelName: channelName);
   }
 
-  /// The player cancelled the waiting join.
+  /// The connection came up for [generation]: the join itself now runs.
+  void markConnecting(int generation) {
+    final PendingVoiceJoin? current = state;
+    if (current == null || current.generation != generation) {
+      return;
+    }
+    state = current._copyWith(connecting: true);
+  }
+
+  /// The player cancelled the waiting join. A join that is already
+  /// [PendingVoiceJoin.connecting] cannot be cancelled here.
   void cancel() {
+    if (state?.connecting ?? false) {
+      return;
+    }
     state = null;
   }
 
@@ -201,14 +226,23 @@ void _kickReconnect(ProviderContainer container) {
 }
 
 /// Called from `joinVoiceChannelWithConfirmation` when the gateway is not
-/// READY: shows "Joining #channel when connected…" at once, then waits. A
-/// newer join or the player's Cancel ends the wait with
-/// [PartyGatewayWait.cancelled]; on [PartyGatewayWait.timedOut] the caller
-/// reports `kVoiceSessionErrorGatewayNotReady`, whose message names the
-/// channel through [partyGatewayNotReadyMessage].
-Future<PartyGatewayWait> partyAwaitGatewayBeforeJoin(
+/// READY: shows "Joining #channel when connected…" at once and waits for
+/// the connection.
+///
+/// On READY it runs [join] (the join started over, so every check runs on
+/// fresh state) and keeps the join pending, marked
+/// [PendingVoiceJoin.connecting], until [join] returns, so the indicator
+/// does not drop back to the offer while the join is still being set up.
+/// A newer join or the player's Cancel ends the wait with [onCancelled];
+/// when the connection does not come up in time, [onTimedOut] runs after
+/// the pending state is cleared (its message can name the channel through
+/// [partyGatewayNotReadyMessage]).
+Future<T> partyJoinWhenGatewayReady<T>(
   ProviderContainer container, {
   required String channelId,
+  required Future<T> Function() join,
+  required T onCancelled,
+  required Future<T> Function() onTimedOut,
   String? channelName,
 }) async {
   final PendingVoiceJoinNotifier pending = container.read(
@@ -233,20 +267,32 @@ Future<PartyGatewayWait> partyAwaitGatewayBeforeJoin(
           cancelled.complete();
         }
       });
+  final PartyGatewayWait result;
   try {
-    final PartyGatewayWait result = await partyWaitForGatewayReady(
+    result = await partyWaitForGatewayReady(
       container,
       cancelled: cancelled.future,
     );
-    if (result == PartyGatewayWait.timedOut) {
+  } finally {
+    sub.close();
+  }
+  switch (result) {
+    case PartyGatewayWait.ready:
+      pending.markConnecting(generation);
+      try {
+        return await join();
+      } finally {
+        pending.finish(generation);
+      }
+    case PartyGatewayWait.cancelled:
+      pending.finish(generation);
+      return onCancelled;
+    case PartyGatewayWait.timedOut:
       _lastTimedOutChannelName = container
           .read(partyPendingVoiceJoinProvider)
           ?.channelName;
-    }
-    return result;
-  } finally {
-    sub.close();
-    pending.finish(generation);
+      pending.finish(generation);
+      return await onTimedOut();
   }
 }
 
@@ -270,6 +316,23 @@ Future<void> _nameFromCache(
   } on Object catch (error, stackTrace) {
     talker.warning('[Party] Voice join: name lookup failed', error, stackTrace);
   }
+}
+
+/// What a pending join reads as: "Joining #squad when connected…" while it
+/// waits, "Joining #squad…" once the connection is up.
+String partyPendingVoiceJoinLabel(
+  FluxerLocalizations l10n,
+  PendingVoiceJoin pending,
+) {
+  final String? name = pending.channelName;
+  if (pending.connecting) {
+    return name == null
+        ? l10n.partyVoiceJoinConnectingLabelNoChannel
+        : l10n.partyVoiceJoinConnectingLabel(name);
+  }
+  return name == null
+      ? l10n.partyVoiceJoinPendingLabelNoChannel
+      : l10n.partyVoiceJoinPendingLabel(name);
 }
 
 // The join-failure surface maps an error code to text without knowing the

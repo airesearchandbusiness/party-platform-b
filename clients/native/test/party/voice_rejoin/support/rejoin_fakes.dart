@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:fluxer_app/core/database/fluxer_database.dart';
@@ -18,6 +20,10 @@ class FakeVoiceSession extends VoiceSession {
 
   final VoiceSessionState _initial;
   final List<String> joinedChannelIds = <String>[];
+
+  /// When set, a join records itself and then waits for this before it
+  /// returns, like a connect that takes a while.
+  Completer<void>? connectGate;
 
   @override
   VoiceSessionState build() => _initial;
@@ -40,6 +46,7 @@ class FakeVoiceSession extends VoiceSession {
     bool p2p = false,
   }) async {
     joinedChannelIds.add(channelId);
+    await connectGate?.future;
     return true;
   }
 }

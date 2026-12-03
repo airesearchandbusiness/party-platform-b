@@ -57,6 +57,18 @@ Future<VoiceJoinResult> _joinWithConfirmation({
 final Provider<PartyVoiceJoiner> partyVoiceJoinerProvider =
     Provider<PartyVoiceJoiner>((Ref ref) => _joinWithConfirmation);
 
+/// Counts the rejoin slots on screen, so the pending-join notice (see
+/// `pending_join_notice.dart`) appears only where no slot shows the
+/// pending join. Not reactive: read when a join starts waiting.
+class PartyRejoinSlotPresence {
+  int _mounted = 0;
+
+  bool get isShown => _mounted > 0;
+}
+
+final Provider<PartyRejoinSlotPresence> partyRejoinSlotPresenceProvider =
+    Provider<PartyRejoinSlotPresence>((Ref ref) => PartyRejoinSlotPresence());
+
 bool _canConnect(int? bits) =>
     bits == null || hasPermission(bits, Permission.connect);
 
@@ -65,9 +77,15 @@ bool _canConnect(int? bits) =>
 /// false, doing nothing, in voice or when there is no offer; otherwise
 /// starts the join (which waits for the connection if needed) and returns
 /// true without waiting for it.
+///
+/// An [automatic] rejoin (rejoin-on-launch) that finds no connection waits
+/// for it here and, if it does not come up in time, gives up quietly: the
+/// player did not click anything just then, so no error dialog interrupts
+/// them, and the offer stays in place.
 Future<bool> partyRejoinLastVoiceChannel(
   WidgetRef ref, {
   BuildContext? context,
+  bool automatic = false,
 }) async {
   bool inVoice() => ref.read(voiceSessionProvider).isInVoice;
   final LastVoiceChannelMemory memory = ref.read(partyLastVoiceChannelProvider);
@@ -109,8 +127,37 @@ Future<bool> partyRejoinLastVoiceChannel(
   if (offer == null) {
     return false;
   }
+  final PartyVoiceJoiner joiner = ref.read(partyVoiceJoinerProvider);
+  final ProviderContainer? container = context == null
+      ? null
+      : ProviderScope.containerOf(context, listen: false);
+  if (automatic && container != null && !ref.read(gatewayReadyProvider)) {
+    unawaited(
+      partyJoinWhenGatewayReady<VoiceJoinResult>(
+        container,
+        channelId: offer.channelId,
+        channelName: channel?.name ?? offer.channelName,
+        join: () => joiner(
+          ref: ref,
+          guildId: offer.guildId,
+          channelId: offer.channelId,
+          context: _mountedOrNull(context),
+          channel: channel,
+        ),
+        onCancelled: VoiceJoinResult.cancelled,
+        onTimedOut: () async {
+          talker.info(
+            '[Party] Rejoin on launch gave up: no connection in time '
+            '(channelId=${offer.channelId}).',
+          );
+          return VoiceJoinResult.failed;
+        },
+      ),
+    );
+    return true;
+  }
   unawaited(
-    ref.read(partyVoiceJoinerProvider)(
+    joiner(
       ref: ref,
       guildId: offer.guildId,
       channelId: offer.channelId,
@@ -120,6 +167,9 @@ Future<bool> partyRejoinLastVoiceChannel(
   );
   return true;
 }
+
+BuildContext? _mountedOrNull(BuildContext? context) =>
+    context != null && context.mounted ? context : null;
 
 /// "Rejoin #squad" in the desktop user area while the player is not in
 /// voice, or "Joining #squad when connected…" with Cancel while a join waits
@@ -134,11 +184,26 @@ class PartyVoiceRejoinSlot extends ConsumerStatefulWidget {
 }
 
 class _PartyVoiceRejoinSlotState extends ConsumerState<PartyVoiceRejoinSlot> {
+  late final PartyRejoinSlotPresence _presence;
+
   @override
   void initState() {
     super.initState();
+    _presence = ref.read(partyRejoinSlotPresenceProvider);
+    _presence._mounted++;
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeRejoinOnLaunch());
   }
+
+  @override
+  void dispose() {
+    _presence._mounted--;
+    super.dispose();
+  }
+
+  // The rows below are replaced while a join waits, so a join is started
+  // with this State's context, which stays mounted for the whole wait.
+  void _rejoin() =>
+      unawaited(partyRejoinLastVoiceChannel(ref, context: context));
 
   void _maybeRejoinOnLaunch() {
     // Only the first mount of the launch decides: a setting turned on later
@@ -151,7 +216,9 @@ class _PartyVoiceRejoinSlotState extends ConsumerState<PartyVoiceRejoinSlot> {
         ref.read(partyLaunchedAtLoginProvider)) {
       return;
     }
-    unawaited(partyRejoinLastVoiceChannel(ref, context: context));
+    unawaited(
+      partyRejoinLastVoiceChannel(ref, context: context, automatic: true),
+    );
   }
 
   @override
@@ -199,6 +266,7 @@ class _PartyVoiceRejoinSlotState extends ConsumerState<PartyVoiceRejoinSlot> {
       channelName: liveName.isNotEmpty ? liveName : offer.channelName,
       guildName: offer.guildName,
       connected: ref.watch(gatewayReadyProvider),
+      onRejoin: _rejoin,
     );
   }
 }
@@ -236,11 +304,13 @@ class _OfferRow extends ConsumerWidget {
     required this.channelName,
     required this.guildName,
     required this.connected,
+    required this.onRejoin,
   });
 
   final String channelName;
   final String guildName;
   final bool connected;
+  final VoidCallback onRejoin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -250,8 +320,7 @@ class _OfferRow extends ConsumerWidget {
     final String secondary = connected
         ? guildName
         : l10n.partyVoiceRejoinWhenConnected;
-    void rejoin() =>
-        unawaited(partyRejoinLastVoiceChannel(ref, context: context));
+    final VoidCallback rejoin = onRejoin;
     return _SlotFrame(
       children: <Widget>[
         Expanded(
@@ -338,10 +407,7 @@ class _PendingRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final colors = context.colors;
-    final String? name = pending.channelName;
-    final String label = name == null
-        ? l10n.partyVoiceJoinPendingLabelNoChannel
-        : l10n.partyVoiceJoinPendingLabel(name);
+    final String label = partyPendingVoiceJoinLabel(l10n, pending);
     return _SlotFrame(
       children: <Widget>[
         PhosphorIcon(
@@ -363,11 +429,13 @@ class _PendingRow extends ConsumerWidget {
             ),
           ),
         ),
-        TextButton(
-          onPressed: () =>
-              ref.read(partyPendingVoiceJoinProvider.notifier).cancel(),
-          child: Text(l10n.cancel),
-        ),
+        // Once connected the join is under way and cannot be cancelled.
+        if (!pending.connecting)
+          TextButton(
+            onPressed: () =>
+                ref.read(partyPendingVoiceJoinProvider.notifier).cancel(),
+            child: Text(l10n.cancel),
+          ),
       ],
     );
   }

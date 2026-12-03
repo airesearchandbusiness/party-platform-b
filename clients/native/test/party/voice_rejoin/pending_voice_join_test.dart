@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
@@ -19,14 +20,20 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
+import 'package:fluxer_app/features/channels/providers/channel_sidebar_icon_connect_bits_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
 import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
+import 'package:fluxer_app/features/mature_content/providers/mature_geo_provider.dart';
+import 'package:fluxer_app/features/mature_content/utils/mature_access_utils.dart';
+import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_rejoin/last_voice_channel.dart';
+import 'package:fluxer_app/party/voice_rejoin/pending_join_notice.dart';
 import 'package:fluxer_app/party/voice_rejoin/pending_voice_join.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_slot.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -38,6 +45,17 @@ import 'support/rejoin_fakes.dart';
 
 const String _otherChannelId = 'vc-other';
 const String _otherChannelName = 'duo';
+const int _now = 1700000000000;
+
+/// The same account in the same channel from another device (another
+/// gateway session): the multi-device prompt's case.
+VoiceState _otherDeviceInSquad() => const VoiceState(
+  userId: kTestAccountUserId,
+  channelId: kTestChannelId,
+  guildId: kTestGuildId,
+  connectionId: 'conn-other-device',
+  sessionId: 'session-other-device',
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -284,6 +302,108 @@ void main() {
       await h.dispose(tester);
     });
 
+    testWidgets('keeps the indicator up, without Cancel, until the join '
+        'returns', (WidgetTester tester) async {
+      final _Harness h = await _Harness.pump(tester);
+      final Completer<void> connect = Completer<void>();
+      h.session.connectGate = connect;
+      final List<VoiceJoinResult> results = h.join(kTestChannelId);
+      await tester.pump();
+      await tester.pump();
+
+      h.container.read(gatewayReadyProvider.notifier).setReady();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // READY arrived and the join is connecting, but has not returned.
+      expect(h.session.joinedChannelIds, <String>[kTestChannelId]);
+      expect(results, isEmpty);
+      expect(h.container.read(partyPendingVoiceJoinProvider)?.connecting, true);
+      expect(
+        find.text(testL10n.partyVoiceJoinConnectingLabel(kTestChannelName)),
+        findsOneWidget,
+      );
+      expect(
+        find.text(testL10n.partyVoiceRejoinLabel(kTestChannelName)),
+        findsNothing,
+      );
+      expect(find.text(testL10n.cancel), findsNothing);
+
+      connect.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(results, <VoiceJoinResult>[VoiceJoinResult.succeeded]);
+      expect(h.container.read(partyPendingVoiceJoinProvider), isNull);
+      await h.dispose(tester);
+    });
+
+    testWidgets('a join from a widget gone by READY still asks about the '
+        'other device', (WidgetTester tester) async {
+      final _Harness h = await _Harness.pump(tester);
+      h.addVoiceState(_otherDeviceInSquad());
+      final List<VoiceJoinResult> results = h.join(
+        kTestChannelId,
+        fromEphemeralWidget: true,
+      );
+      await tester.pump();
+      await tester.pump();
+      // The widget that started the join was replaced while it waits.
+      expect(h.ephemeralContext, isNull);
+
+      h.container.read(gatewayReadyProvider.notifier).setReady();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+
+      expect(find.text(testL10n.voiceConnectionConfirmTitle), findsWidgets);
+      expect(results, isEmpty);
+      expect(h.session.joinedChannelIds, isEmpty);
+      await h.dispose(tester);
+    });
+
+    testWidgets('"Rejoin #channel" before READY asks about the other device '
+        'after READY', (WidgetTester tester) async {
+      final _Harness h = await _Harness.pump(tester, withRecord: true);
+      h.addVoiceState(_otherDeviceInSquad());
+      final Finder rejoin = find.text(
+        testL10n.partyVoiceRejoinLabel(kTestChannelName),
+      );
+      expect(rejoin, findsOneWidget);
+      await tester.tap(rejoin);
+      for (int i = 0; i < 4; i++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump();
+      }
+      expect(
+        find.text(testL10n.partyVoiceJoinPendingLabel(kTestChannelName)),
+        findsOneWidget,
+      );
+
+      h.container.read(gatewayReadyProvider.notifier).setReady();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+
+      expect(find.text(testL10n.voiceConnectionConfirmTitle), findsWidgets);
+      expect(h.session.joinedChannelIds, isEmpty);
+      await h.dispose(tester);
+    });
+
+    testWidgets('adds no notice where the rejoin slot shows the wait', (
+      WidgetTester tester,
+    ) async {
+      final _Harness h = await _Harness.pump(tester);
+      h.container.listen<void>(partyPendingJoinNoticeProvider, (_, _) {});
+      h.join(kTestChannelId);
+      await tester.pump();
+      await tester.pump();
+      expect(h.container.read(partyPendingVoiceJoinProvider), isNotNull);
+      expect(h.container.read(toastProvider), isEmpty);
+      h.container.read(partyPendingVoiceJoinProvider.notifier).cancel();
+      await h.dispose(tester);
+    });
+
     testWidgets('joins at once, with no pending state, when READY', (
       WidgetTester tester,
     ) async {
@@ -307,9 +427,14 @@ class _Harness {
   final BuildContext Function() context;
   late WidgetRef ref;
 
+  /// A widget shown only while no join waits, like the offer row that the
+  /// pending row replaces; null while it is gone.
+  BuildContext? ephemeralContext;
+
   static Future<_Harness> pump(
     WidgetTester tester, {
     bool ready = false,
+    bool withRecord = false,
   }) async {
     final FluxerDatabase db = openTestDatabase();
     await tester.runAsync(() async {
@@ -339,9 +464,31 @@ class _Harness {
         guildListViewModelProvider.overrideWith(_FakeGuildList.new),
         for (final String id in <String>[kTestChannelId, _otherChannelId])
           shouldShowMatureContentGateProvider(id).overrideWith((ref) => false),
+        partyRejoinClockProvider.overrideWithValue(() => _now),
+        // A join with a resolved channel reads the content policy, which
+        // would otherwise look the location up over the network.
+        matureGeoStatusProvider.overrideWith(
+          (Ref ref) => Future<MatureGeoStatus>.value(MatureGeoStatus.none),
+        ),
+        channelSidebarIconConnectBitsProvider(
+          kTestChannelId,
+        ).overrideWith((Ref ref) => Future<int?>.value()),
       ],
     );
     addTearDown(container.dispose);
+    if (withRecord) {
+      container
+          .read(partyLastVoiceChannelProvider.notifier)
+          .remember(
+            const LastVoiceChannel(
+              guildId: kTestGuildId,
+              channelId: kTestChannelId,
+              channelName: kTestChannelName,
+              guildName: kTestGuildName,
+              connectedAtMs: _now - 3600000,
+            ),
+          );
+    }
     late _Harness harness;
     BuildContext? buttonContext;
     harness = _Harness(container, session, () => buttonContext!);
@@ -364,9 +511,27 @@ class _Harness {
               builder: (BuildContext context, WidgetRef ref, Widget? child) {
                 harness.ref = ref;
                 buttonContext = context;
-                return const Align(
-                  alignment: Alignment.bottomLeft,
-                  child: SizedBox(width: 320, child: PartyVoiceRejoinSlot()),
+                final bool waiting =
+                    ref.watch(partyPendingVoiceJoinProvider) != null;
+                harness.ephemeralContext = null;
+                return Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: <Widget>[
+                    if (!waiting)
+                      Builder(
+                        builder: (BuildContext context) {
+                          harness.ephemeralContext = context;
+                          return const SizedBox(height: 1);
+                        },
+                      ),
+                    const Align(
+                      alignment: Alignment.bottomLeft,
+                      child: SizedBox(
+                        width: 320,
+                        child: PartyVoiceRejoinSlot(),
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
@@ -378,17 +543,26 @@ class _Harness {
     return harness;
   }
 
-  List<VoiceJoinResult> join(String channelId) {
+  List<VoiceJoinResult> join(
+    String channelId, {
+    bool fromEphemeralWidget = false,
+  }) {
     final List<VoiceJoinResult> results = <VoiceJoinResult>[];
     unawaited(
       joinVoiceChannelWithConfirmation(
         ref: ref,
         guildId: kTestGuildId,
         channelId: channelId,
-        context: context(),
+        context: fromEphemeralWidget ? ephemeralContext! : context(),
       ).then(results.add),
     );
     return results;
+  }
+
+  void addVoiceState(VoiceState state) {
+    container
+        .read(voiceStatesMapProvider(kTestAccountUserId).notifier)
+        .update(state);
   }
 
   Future<void> dispose(WidgetTester tester) async {

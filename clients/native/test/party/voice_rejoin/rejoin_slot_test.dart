@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
@@ -76,9 +77,12 @@ Future<_SlotHarness> _pumpSlot(
     return VoiceJoinResult.succeeded;
   }
 
+  final FakeConnectingGateway gateway = FakeConnectingGateway();
+  addTearDown(gateway.dispose);
   final ProviderContainer container = ProviderContainer(
     overrides: <Override>[
       fluxerDatabaseProvider.overrideWithValue(db),
+      gatewayConnectionProvider.overrideWithValue(gateway),
       currentUserIdProvider.overrideWithValue(kTestAccountUserId),
       voiceSessionProvider.overrideWith(() => voice),
       gatewayReadyProvider.overrideWith(() => FakeGatewayReady(initial: ready)),
@@ -276,6 +280,49 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
       expect(h.joins, isEmpty);
+    });
+
+    testWidgets('before READY it waits visibly, then joins once', (
+      WidgetTester tester,
+    ) async {
+      final _SlotHarness h = await _pumpSlot(
+        tester,
+        ready: false,
+        rejoinOnLaunch: true,
+      );
+      expect(
+        find.text(testL10n.partyVoiceJoinPendingLabel(kTestChannelName)),
+        findsOneWidget,
+      );
+      expect(h.joins, isEmpty);
+
+      h.container.read(gatewayReadyProvider.notifier).setReady();
+      await tester.pump(const Duration(milliseconds: 300));
+      await _settle(tester);
+      expect(h.joins, hasLength(1));
+      expect(h.joins.single.channelId, kTestChannelId);
+      expect(h.container.read(partyPendingVoiceJoinProvider), isNull);
+    });
+
+    testWidgets('gives up quietly when the connection does not come up', (
+      WidgetTester tester,
+    ) async {
+      final _SlotHarness h = await _pumpSlot(
+        tester,
+        ready: false,
+        rejoinOnLaunch: true,
+      );
+      expect(h.container.read(partyPendingVoiceJoinProvider), isNotNull);
+
+      await tester.pump(const Duration(seconds: 31));
+      await _settle(tester);
+      expect(h.joins, isEmpty);
+      expect(h.container.read(partyPendingVoiceJoinProvider), isNull);
+      // No error dialog for a join the player did not ask for just now;
+      // the offer stays, still saying it will rejoin when connected.
+      expect(find.text(testL10n.voiceJoinFailedTitle), findsNothing);
+      expect(_rejoinLabel, findsOneWidget);
+      expect(find.text(testL10n.partyVoiceRejoinWhenConnected), findsOneWidget);
     });
 
     testWidgets('triggered once on an interactive launch when on', (

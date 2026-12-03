@@ -18507,6 +18507,14 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String partyRejoinVoiceOnLaunchDescription(String productName) {
     return 'Desktop app only. Not when $productName starts with your computer, and not if you were last in voice more than 7 days ago.';
   }
+
+  @override
+  String partyVoiceJoinConnectingLabel(String channel) {
+    return 'Joining #$channel…';
+  }
+
+  @override
+  String get partyVoiceJoinConnectingLabelNoChannel => 'Joining voice…';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

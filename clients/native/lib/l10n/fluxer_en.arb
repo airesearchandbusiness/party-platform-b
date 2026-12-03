@@ -23561,5 +23561,18 @@
         "type": "String"
       }
     }
+  },
+  "partyVoiceJoinConnectingLabel": "Joining #{channel}…",
+  "@partyVoiceJoinConnectingLabel": {
+    "description": "Shown in the user area right after the app finished connecting to the server, while the voice channel the user asked for earlier is being joined. Replaces 'Joining #channel when connected…'. The placeholder is the voice channel's name.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partyVoiceJoinConnectingLabelNoChannel": "Joining voice…",
+  "@partyVoiceJoinConnectingLabelNoChannel": {
+    "description": "Same as 'Joining #channel…', used when the channel's name is not known (for example a direct call)."
   }
 }

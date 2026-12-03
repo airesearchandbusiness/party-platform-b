@@ -32139,6 +32139,18 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Desktop app only. Not when {productName} starts with your computer, and not if you were last in voice more than 7 days ago.'**
   String partyRejoinVoiceOnLaunchDescription(String productName);
+
+  /// Shown in the user area right after the app finished connecting to the server, while the voice channel the user asked for earlier is being joined. Replaces 'Joining #channel when connected…'. The placeholder is the voice channel's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining #{channel}…'**
+  String partyVoiceJoinConnectingLabel(String channel);
+
+  /// Same as 'Joining #channel…', used when the channel's name is not known (for example a direct call).
+  ///
+  /// In en, this message translates to:
+  /// **'Joining voice…'**
+  String get partyVoiceJoinConnectingLabelNoChannel;
 }
 
 class _FluxerLocalizationsDelegate

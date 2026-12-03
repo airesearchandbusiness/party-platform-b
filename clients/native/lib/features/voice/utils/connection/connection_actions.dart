@@ -263,38 +263,38 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
   }
   // Party: a join before READY waits for the connection ("Joining #channel
   // when connected…") instead of failing, then starts over, so every check
-  // below runs on fresh state. A newer join or Cancel ends the wait.
+  // below runs on fresh state. A newer join or Cancel ends the wait. The
+  // caller's widget may be gone by READY, so the restart falls back to the
+  // root navigator for its prompts.
   if (!container.read(gatewayReadyProvider)) {
-    switch (await partyAwaitGatewayBeforeJoin(
+    return await partyJoinWhenGatewayReady<VoiceJoinResult>(
       container,
       channelId: channelId,
       channelName: channel?.name,
-    )) {
-      case PartyGatewayWait.ready:
-        return await joinVoiceChannelWithConfirmation(
-          ref: ref,
-          guildId: guildId,
-          channelId: channelId,
-          context: context != null && context.mounted ? context : null,
-          channel: channel,
-          startOutgoingCall: startOutgoingCall,
-          ringSilently: ringSilently,
-          outboundRingRecipients: outboundRingRecipients,
-          initialSelfMute: initialSelfMute,
-          initialSelfDeaf: initialSelfDeaf,
-          initialSelfVideo: initialSelfVideo,
-          startP2p: startP2p,
-          skipConfirmation: skipConfirmation,
-        );
-      case PartyGatewayWait.cancelled:
-        return VoiceJoinResult.cancelled;
-      case PartyGatewayWait.timedOut:
+      join: () => joinVoiceChannelWithConfirmation(
+        ref: ref,
+        guildId: guildId,
+        channelId: channelId,
+        context: _modalContext(context),
+        channel: channel,
+        startOutgoingCall: startOutgoingCall,
+        ringSilently: ringSilently,
+        outboundRingRecipients: outboundRingRecipients,
+        initialSelfMute: initialSelfMute,
+        initialSelfDeaf: initialSelfDeaf,
+        initialSelfVideo: initialSelfVideo,
+        startP2p: startP2p,
+        skipConfirmation: skipConfirmation,
+      ),
+      onCancelled: VoiceJoinResult.cancelled,
+      onTimedOut: () async {
         container
             .read(voiceSessionProvider.notifier)
             .reportJoinError(kVoiceSessionErrorGatewayNotReady);
         await _showJoinFailureIfNeeded(container, null);
         return VoiceJoinResult.failed;
-    }
+      },
+    );
   }
   final AdvancedPreferencesState advancedPrefs = container.read(
     advancedPreferencesProvider,
