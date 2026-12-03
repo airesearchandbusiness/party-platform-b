@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/ui/mac_permissions/mac_permission_modal.dart
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_transmit/ptt_no_key_notice.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
 
 class VoicePushToTalkSettings extends ConsumerWidget {
@@ -115,6 +116,7 @@ class VoicePushToTalkSettings extends ConsumerWidget {
             onChanged: (int value) =>
                 unawaited(notifier.setPushToTalkReleaseDelay(value)),
           ),
+          const PartyPttNoKeyWarning(),
           if (limited) const VoicePushToTalkPermissionWarning(),
         ],
       ],

@@ -19463,4 +19463,14 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
 
   @override
   String get partySoundVoiceConnection => 'Voice connection lost and back';
+
+  @override
+  String get partyPttNoKeyToast => 'Push-to-talk has no key';
+
+  @override
+  String get partyPttBindKeyAction => 'Bind a key';
+
+  @override
+  String get partyPttNoKeyWarning =>
+      'Push-to-talk has no key. Your mic stays closed until you bind one.';
 }

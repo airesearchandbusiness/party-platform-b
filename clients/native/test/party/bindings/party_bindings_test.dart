@@ -120,8 +120,9 @@ void main() {
     _database = openTestDatabase();
   });
 
-  test('both lists ship empty', () {
-    expect(partyShellBindings, isEmpty);
+  test('the startup list ships empty', () {
+    // The shell list holds the packages' listeners (w1-ptt-safety added the
+    // first); each entry is covered by its own package's tests.
     expect(partyStartupBindings, isEmpty);
   });
 
