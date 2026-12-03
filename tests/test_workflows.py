@@ -127,6 +127,13 @@ class WorkflowPolicyTest(unittest.TestCase):
             with self.subTest(file=str(path.relative_to(ROOT))):
                 self.assertEqual(list(violations(load(path))), [])
 
+    def test_checks_install_the_yaml_parser_these_tests_need(self):
+        # The runner image does not promise PyYAML for its system python3, which runs these tests.
+        commands = [str(step.get('run') or '') for step in load(WORKFLOW_DIR / 'ci.yml')['jobs']['integration']['steps']]
+        tests = next(i for i, text in enumerate(commands) if 'unittest discover -s tests' in text)
+        installs = [i for i, text in enumerate(commands) if re.search(r'python3 -m pip install .*\bpyyaml==\d+\.\d+\.\d+\b', text)]
+        self.assertTrue(installs and installs[0] < tests, 'ci.yml must install a pinned PyYAML before the unittest step')
+
 
 def parse(steps_yaml, defaults=''):
     return yaml.safe_load(f'on: push\njobs:\n  a:\n    runs-on: x\n{defaults}    steps:\n{steps_yaml}')
