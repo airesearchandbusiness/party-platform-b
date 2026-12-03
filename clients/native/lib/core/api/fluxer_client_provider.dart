@@ -166,7 +166,7 @@ Future<bool?> _reauthenticateWithSso(ProviderContainer container) async {
   final AuthRepository repository = container.read(authRepositoryProvider);
   try {
     final SsoStartResponse start = await repository.startSso(
-      redirectUri: 'fluxer://auth/sso/callback',
+      redirectUri: SsoAuthService.mobileCallbackUri,
     );
     final Uri callback = await container
         .read(ssoAuthServiceProvider)
@@ -177,7 +177,11 @@ Future<bool?> _reauthenticateWithSso(ProviderContainer container) async {
       return null;
     }
     final ({String token, String userId})? session = await repository
-        .completeSsoReauth(code: code, state: state);
+        .completeSsoReauth(
+          code: code,
+          state: state,
+          clientBinding: start.clientBinding,
+        );
     if (session == null) {
       return null;
     }

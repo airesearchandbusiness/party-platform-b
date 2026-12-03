@@ -16,6 +16,21 @@ class SsoAuthSessionTasksTest {
     }
 
     @Test
+    fun acceptsBrowserSignInReturnUri() {
+        assertTrue(
+            SsoAuthSessionTasks.isSsoCallbackUri(
+                Uri.parse("fluxer://handoff?code=ABCD-EFGH&grant=xyz"),
+            ),
+        )
+        assertFalse(
+            SsoAuthSessionTasks.isSsoCallbackUri(Uri.parse("party://handoff?code=1")),
+        )
+        assertFalse(
+            SsoAuthSessionTasks.isSsoCallbackUri(Uri.parse("fluxer://handoff/other")),
+        )
+    }
+
+    @Test
     fun rejectsOtherFluxerDeepLinks() {
         assertFalse(
             SsoAuthSessionTasks.isSsoCallbackUri(Uri.parse("fluxer://channels/@me")),

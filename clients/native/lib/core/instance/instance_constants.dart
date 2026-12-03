@@ -9,6 +9,8 @@ abstract final class InstanceConstants {
   static const String defaultPrivacyUrl = 'https://fluxer.com/privacy';
   static const String helpCenterUrl =
       'https://github.com/amirX01/party-platform';
+  static const String appReleasesUrl =
+      'https://github.com/amirX01/party-platform/releases';
   static const String defaultProductName = 'Party';
   static const String defaultPremiumProductName = 'Plutonium';
   static const int maxRecentInstances = 5;

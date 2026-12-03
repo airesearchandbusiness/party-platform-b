@@ -199,6 +199,49 @@ class VoiceSession extends _$VoiceSession {
   int _micPublishFailureRetryCount = 0;
   Timer? _postReadyReassertTimer;
 
+  /// Test seam: observes every microphone gate application. Null in production.
+  @visibleForTesting
+  static void Function(bool open)? debugOnMicrophoneGateApplied;
+
+  /// Test seam: replaces the desktop device-change stream. Null in production.
+  @visibleForTesting
+  static Stream<List<MediaDevice>> Function()? debugDeviceChangeStream;
+
+  @visibleForTesting
+  // ignore: use_setters_to_change_properties -- a named debug entry point, not a property
+  void debugSeedState(VoiceSessionState seeded) => state = seeded;
+
+  @visibleForTesting
+  void debugBindRoom(
+    Room room, {
+    required String channelId,
+    String? guildId,
+    String connectionId = 'debug-connection',
+  }) => _bindVoiceRoomEvents(
+    room: room,
+    attempt: _connectGeneration,
+    resolvedChannelId: channelId,
+    resolvedGuildId: guildId,
+    connectionId: connectionId,
+  );
+
+  @visibleForTesting
+  void debugAttachMediaDeviceChangeListener() =>
+      _attachMediaDeviceChangeListener();
+
+  @visibleForTesting
+  Future<void> debugRecoverAudioAfterDeviceChange({
+    required Set<String> inputIds,
+    required Set<String> outputIds,
+  }) =>
+      _recoverAudioAfterDeviceChange(inputIds: inputIds, outputIds: outputIds);
+
+  @visibleForTesting
+  Future<void> debugOnVoiceSettingsChanged(
+    VoiceSettingsState? previous,
+    VoiceSettingsState next,
+  ) => _onVoiceSettingsChanged(previous, next);
+
   @override
   VoiceSessionState build() {
     final String? accountUserId = accountUserIdOrNull(ref, watch: true);
@@ -3870,8 +3913,10 @@ class VoiceSession extends _$VoiceSession {
       });
       return;
     }
-    _mediaDeviceChangeSubscription = Hardware.instance.onDeviceChange.stream
-        .listen(_scheduleAudioRouteRecovery);
+    _mediaDeviceChangeSubscription =
+        (debugDeviceChangeStream?.call() ??
+                Hardware.instance.onDeviceChange.stream)
+            .listen(_scheduleAudioRouteRecovery);
   }
 
   Future<void> _seedKnownOutputRoutes() async {
@@ -4196,6 +4241,7 @@ class VoiceSession extends _$VoiceSession {
       ref.read(voiceNoiseFilterProvider.notifier).prepareCapture();
 
   void _applyMicrophoneGate({required bool open}) {
+    debugOnMicrophoneGateApplied?.call(open);
     final VoiceMeshTransport? mesh = state.mesh;
     if (mesh != null) {
       mesh.setMicrophoneGate(open: open);

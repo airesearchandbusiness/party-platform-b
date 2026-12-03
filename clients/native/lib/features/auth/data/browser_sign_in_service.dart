@@ -42,6 +42,10 @@ Uri? browserSignInWebApp(InstanceConfigSnapshot instance) {
 }
 
 class BrowserSignInService {
+  /// The server only accepts fluxer://handoff (or the canary and development
+  /// variants) as a handoff return_uri, so Party cannot use its own scheme
+  /// here. The grant it carries is useless without the poll secret, which
+  /// only this app holds.
   static const String returnUri = 'fluxer://handoff';
 
   final AuthRepository _repository;

@@ -1,0 +1,55 @@
+name: Party Windows build
+
+# Compiles the Windows app, including the runner's C++, on every pull request
+# that can change it. The release build in build-apps.yml only runs by hand,
+# so without this job a broken windows/runner would first show up there.
+# Debug build only: no secrets, no signing, no upload.
+on:
+  pull_request:
+    paths:
+      - clients/native/windows/**
+      - clients/native/lib/party/**
+      - clients/native/pubspec.*
+      - .github/workflows/party-windows-pr.yml
+
+permissions:
+  contents: read
+
+# A started build finishes, so a branch that keeps receiving pushes still gets
+# a result; GitHub keeps only the newest waiting run.
+concurrency:
+  group: party-windows-pr-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Windows build (PR)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: clients/native
+        shell: bash
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+          # The build runs third-party tooling; do not leave the token in .git/config.
+          persist-credentials: false
+      - uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+      - name: Prepare native build
+        run: |
+          set -euo pipefail
+          dart tool/configure_build.dart --profile=oss
+          rustup show active-toolchain || rustup toolchain install stable
+          rustup target add x86_64-pc-windows-msvc
+          (cd fluxer && rustup toolchain install && rustup target add x86_64-pc-windows-msvc)
+          flutter config --enable-native-assets
+          flutter pub get
+          bash tool/prefetch_native_rust_toolchains.sh
+          dart run build_runner build
+      - name: Build Windows app (debug)
+        run: flutter build windows --debug

@@ -617,10 +617,11 @@ class AuthRepository {
   Future<LoginResult> completeSso({
     required String code,
     required String state,
+    String? clientBinding,
   }) async {
     try {
       final SsoCompleteResponse response = await _client.auth.completeSso(
-        body: SsoCompleteRequest(code: code, state: state),
+        body: _ssoCompleteRequest(code, state, clientBinding),
       );
       if (response.toJson()['mfa'] == true) {
         final SsoCompleteResponseVariant2 mfa = response.toVariant2();
@@ -652,10 +653,11 @@ class AuthRepository {
   Future<({String token, String userId})?> completeSsoReauth({
     required String code,
     required String state,
+    String? clientBinding,
   }) async {
     try {
       final SsoCompleteResponse response = await _client.auth.completeSso(
-        body: SsoCompleteRequest(code: code, state: state),
+        body: _ssoCompleteRequest(code, state, clientBinding),
       );
       final Map<String, dynamic> json = response.toJson();
       if (json['mfa'] == true || json['token'] is! String) {
@@ -667,6 +669,23 @@ class AuthRepository {
       throw _failureFromDio(error);
     }
   }
+
+  // The server binds each SSO start to a client_binding secret. Sending it
+  // back lets a server that requires it (MOBILE_REQUIRES_CLIENT_BINDING)
+  // refuse a code and state intercepted from the shared fluxer:// callback.
+  // The current server does not require it for the mobile redirect, so this
+  // does not yet stop such a code being redeemed. Older servers send none.
+  static SsoCompleteRequest _ssoCompleteRequest(
+    String code,
+    String state,
+    String? clientBinding,
+  ) => SsoCompleteRequest(
+    code: code,
+    state: state,
+    clientBinding: clientBinding == null || clientBinding.isEmpty
+        ? const JsonNullable<String>.undefined()
+        : JsonNullable<String>.of(clientBinding),
+  );
 
   Future<({String code, String pollSecret})> startBrowserSignIn({
     required String returnUri,

@@ -3,8 +3,6 @@
 #include <shobjidl.h>
 #include <windows.h>
 
-#include <algorithm>
-#include <cwctype>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -12,6 +10,7 @@
 
 #include "app_links/app_links_plugin_c_api.h"
 #include "flutter_window.h"
+#include "url_scheme_policy.h"
 #include "utils.h"
 
 namespace {
@@ -20,12 +19,6 @@ constexpr wchar_t kFallbackAppUserModelId[] = L"io.github.amirx01.party";
 constexpr wchar_t kWindowTitle[] = L"Party";
 constexpr wchar_t kUrlScheme[] = L"party";
 constexpr wchar_t kExecutableName[] = L"Party.exe";
-
-std::wstring ToLower(std::wstring value) {
-  std::transform(value.begin(), value.end(), value.begin(),
-                 [](wchar_t c) { return static_cast<wchar_t>(std::towlower(c)); });
-  return value;
-}
 
 std::wstring ReadRegistryString(HKEY root, const std::wstring& subkey) {
   DWORD size = 0;
@@ -122,11 +115,7 @@ void RegisterUrlSchemeIfUnclaimed() {
   const std::wstring command = UrlSchemeCommand(exe_path);
   const std::wstring existing = ReadRegistryString(
       HKEY_CLASSES_ROOT, std::wstring(kUrlScheme) + L"\\shell\\open\\command");
-  if (existing == command) {
-    return;
-  }
-  if (!existing.empty() &&
-      ToLower(existing).find(kExecutableName) == std::wstring::npos) {
+  if (!ShouldRegisterUrlScheme(existing, command, kExecutableName)) {
     return;
   }
 

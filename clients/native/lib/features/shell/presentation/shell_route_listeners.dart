@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cross_file/cross_file.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_session.dart';
 import 'package:fluxer_app/core/badge/app_icon_badge_coordinator.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
@@ -54,6 +55,7 @@ import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/bindings/party_shell_bindings.dart';
 
 class ShellRouteListeners extends ConsumerStatefulWidget {
   const ShellRouteListeners({required this.child, super.key});
@@ -615,6 +617,9 @@ class _ShellRouteListenersState extends ConsumerState<ShellRouteListeners> {
       ..watch(appIconBadgeCoordinatorProvider)
       ..watch(voiceActivityGateControllerProvider)
       ..watch(userRegionalFormattingLocaleProvider);
+    for (final ProviderListenable<Object?> p in partyShellBindings) {
+      ref.watch<Object?>(p);
+    }
     if (defaultTargetPlatform == TargetPlatform.iOS &&
         ref.watch(premiumStorePurchasesEnabledProvider)) {
       ref.listen(premiumStoreProvider, (_, _) {});

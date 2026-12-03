@@ -14885,6 +14885,16 @@
       }
     }
   },
+  "instanceOfficialFluxerUnsupported": "{domain} is the official Fluxer service. This Party app connects only to Party servers. Use the Fluxer app for {domain}, or enter a Party server address.",
+  "@instanceOfficialFluxerUnsupported": {
+    "description": "Error when someone enters an official Fluxer address (such as fluxer.app) in the Party app's instance field. The app refuses rather than connecting. domain is the address as shown in the field.",
+    "placeholders": {
+      "domain": {
+        "type": "String",
+        "example": "fluxer.com"
+      }
+    }
+  },
   "instanceCompatibilityTitle": "Can't use this instance",
   "@instanceCompatibilityTitle": {
     "description": "Title on the full-screen instance compatibility blocker."
@@ -23210,6 +23220,22 @@
         "type": "String"
       }
     }
+  },
+  "partySoundMention": "Mention",
+  "@partySoundMention": {
+    "description": "Sound toggle label in Notification sound settings for the sound played when someone mentions you (@you, your role or @everyone) in a message. Until changed, it follows the 'Message' sound toggle."
+  },
+  "partySoundPttActive": "Push-to-talk on",
+  "@partySoundPttActive": {
+    "description": "Sound toggle label in Notification sound settings for the short sound played when you press your push-to-talk key and your microphone starts transmitting. Until changed, it follows the 'Voice mute' sound toggle."
+  },
+  "partySoundPttInactive": "Push-to-talk off",
+  "@partySoundPttInactive": {
+    "description": "Sound toggle label in Notification sound settings for the short sound played when you release your push-to-talk key and your microphone stops transmitting. Until changed, it follows the 'Voice mute' sound toggle."
+  },
+  "partySoundVoiceConnection": "Voice connection lost and back",
+  "@partySoundVoiceConnection": {
+    "description": "Sound toggle label in Notification sound settings. One toggle covers two sounds: one when your voice call connection drops unexpectedly, and one when it is restored. 'Back' means 'restored'."
   },
   "partyReadabilityTitle": "Readability",
   "@partyReadabilityTitle": {

@@ -5,10 +5,12 @@ enum FluxerSfxClip {
   undeaf('assets/sounds/undeaf.mp3'),
   incomingRing('assets/sounds/incoming-ring.mp3'),
   message('assets/sounds/message.mp3'),
-  directMessage('assets/sounds/message.mp3'),
+  directMessage('assets/sounds/party-direct-message.mp3'),
+  mention('assets/sounds/party-mention.mp3'),
   sameChannelMessage('assets/sounds/in-channel-notification.ogg'),
   mute('assets/sounds/mute.mp3'),
   unmute('assets/sounds/unmute.mp3'),
+  unmutePending('assets/sounds/party-unmute-pending.mp3'),
   pttActive('assets/sounds/ptt-active.mp3'),
   pttInactive('assets/sounds/ptt-inactive.mp3'),
   streamStart('assets/sounds/stream-start.mp3'),
@@ -18,7 +20,9 @@ enum FluxerSfxClip {
   userMove('assets/sounds/user-move.mp3'),
   viewerJoin('assets/sounds/viewer-join.mp3'),
   viewerLeave('assets/sounds/viewer-leave.mp3'),
-  voiceDisconnect('assets/sounds/voice-disconnect.mp3');
+  voiceDisconnect('assets/sounds/voice-disconnect.mp3'),
+  voiceConnectionLost('assets/sounds/party-voice-lost.mp3'),
+  voiceReconnected('assets/sounds/party-voice-back.mp3');
 
   const FluxerSfxClip(this.assetKey);
 
@@ -27,8 +31,62 @@ enum FluxerSfxClip {
   bool get respectsRinger => switch (this) {
     FluxerSfxClip.message ||
     FluxerSfxClip.directMessage ||
+    FluxerSfxClip.mention ||
     FluxerSfxClip.sameChannelMessage ||
     FluxerSfxClip.incomingRing => true,
     _ => false,
   };
+
+  /// Which output lane this clip belongs to. Lanes decide which clips may
+  /// interrupt each other; routing itself lives in the player.
+  SfxLane get lane => switch (this) {
+    FluxerSfxClip.mute ||
+    FluxerSfxClip.unmute ||
+    FluxerSfxClip.unmutePending ||
+    FluxerSfxClip.deaf ||
+    FluxerSfxClip.undeaf ||
+    FluxerSfxClip.pttActive ||
+    FluxerSfxClip.pttInactive ||
+    FluxerSfxClip.cameraOn ||
+    FluxerSfxClip.cameraOff ||
+    FluxerSfxClip.streamStart ||
+    FluxerSfxClip.streamStop ||
+    FluxerSfxClip.voiceDisconnect ||
+    FluxerSfxClip.voiceConnectionLost ||
+    FluxerSfxClip.voiceReconnected => SfxLane.feedback,
+    FluxerSfxClip.message ||
+    FluxerSfxClip.directMessage ||
+    FluxerSfxClip.mention ||
+    FluxerSfxClip.sameChannelMessage => SfxLane.notification,
+    FluxerSfxClip.userJoin ||
+    FluxerSfxClip.userLeave ||
+    FluxerSfxClip.userMove ||
+    FluxerSfxClip.viewerJoin ||
+    FluxerSfxClip.viewerLeave => SfxLane.presence,
+    FluxerSfxClip.incomingRing => SfxLane.ring,
+  };
+
+  /// Higher wins when notification clips compete; 0 for non-notification
+  /// clips.
+  int get notificationPriority => switch (this) {
+    FluxerSfxClip.mention || FluxerSfxClip.directMessage => 3,
+    FluxerSfxClip.message => 2,
+    FluxerSfxClip.sameChannelMessage => 1,
+    _ => 0,
+  };
+}
+
+/// Output lanes for sound effects.
+enum SfxLane {
+  /// Confirms the player's own voice actions and connection state.
+  feedback,
+
+  /// New messages.
+  notification,
+
+  /// Other people joining, leaving or moving.
+  presence,
+
+  /// The looping incoming-call ring.
+  ring,
 }
