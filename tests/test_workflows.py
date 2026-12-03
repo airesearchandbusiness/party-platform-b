@@ -613,5 +613,62 @@ class SigningKeyIsolationTest(unittest.TestCase):
 
 
 
+
+ARM64_FILES = ['Party-Android-arm64.apk', 'android-arm64-signature.txt', 'android-arm64-package.txt']
+ARM64_SUMS = 'SHA256SUMS-arm64.txt'
+
+
+def assets_view(*names):
+    return gh('release', 'view', TAG, '--json', 'assets', '--jq', '.assets[].name',
+              stdout=''.join(f'{name}\n' for name in ['Party-Android.apk', 'SHA256SUMS.txt', *names]))
+
+
+def delete_asset(name):
+    return gh('release', 'delete-asset', TAG, name, '--yes')
+
+
+class Arm64UploadTest(StepTestCase):
+    workflow, job = 'android-arm64.yml', 'package'
+    ENV = {'GH_REPO': REPO, 'BUILD_RUN': '123', 'RELEASE_TAG': TAG}
+    UPLOAD_FILES = gh('release', 'upload', TAG, *[f'release/{name}' for name in ARM64_FILES])
+    UPLOAD_SUMS = gh('release', 'upload', TAG, f'release/{ARM64_SUMS}')
+
+    def step(self, name, rules):
+        return self.run_step(name, self.ENV, rules + [delete_asset(n) for n in ARM64_FILES + [ARM64_SUMS]])
+
+    def test_complete_package_is_not_replaced(self):
+        run = self.step('Refuse to replace a complete ARM64 package', [assets_view(*ARM64_FILES, ARM64_SUMS)])
+        self.assertFails(run, f'{TAG} already has an ARM64 package')
+
+    def test_release_without_the_checksum_list_can_take_the_package(self):
+        self.assertPasses(self.step('Refuse to replace a complete ARM64 package', [assets_view(ARM64_FILES[0])]))
+
+    def test_checksum_list_is_uploaded_after_the_files_it_covers(self):
+        run = self.step('Add ARM64 files to prerelease', [assets_view(), self.UPLOAD_FILES, self.UPLOAD_SUMS])
+        self.assertPasses(run)
+        self.assertEqual(run.calls[1:], [self.UPLOAD_FILES['argv'], self.UPLOAD_SUMS['argv']])
+
+    def test_files_of_an_interrupted_run_are_replaced(self):
+        # gh refuses to upload over an existing asset, so a re-run used to stop here for good.
+        rules = [assets_view(ARM64_FILES[0], ARM64_FILES[2]), self.UPLOAD_FILES, self.UPLOAD_SUMS]
+        run = self.step('Add ARM64 files to prerelease', rules)
+        self.assertPasses(run)
+        self.assertEqual(run.calls[1:], [delete_asset(ARM64_FILES[0])['argv'], delete_asset(ARM64_FILES[2])['argv'],
+                                         self.UPLOAD_FILES['argv'], self.UPLOAD_SUMS['argv']])
+
+    def test_failed_upload_never_publishes_the_checksum_list(self):
+        failed = dict(self.UPLOAD_FILES, exit=1, stderr='HTTP 500: boom\n')
+        run = self.step('Add ARM64 files to prerelease', [assets_view(), failed, self.UPLOAD_SUMS])
+        self.assertFails(run, 'boom')
+        self.assertNotIn(self.UPLOAD_SUMS['argv'], run.calls)
+
+    def test_partial_upload_is_withdrawn_without_touching_the_universal_package(self):
+        _, _, step = find_step(self.workflow, self.job, 'Withdraw a partly uploaded ARM64 package')
+        self.assertEqual(step['if'], "failure() && steps.upload.outcome == 'failure'")
+        run = self.step('Withdraw a partly uploaded ARM64 package', [assets_view(*ARM64_FILES[:2])])
+        self.assertPasses(run)
+        self.assertEqual(run.calls[1:], [delete_asset(name)['argv'] for name in ARM64_FILES[:2]])
+
+
 if __name__ == '__main__':
     unittest.main()
