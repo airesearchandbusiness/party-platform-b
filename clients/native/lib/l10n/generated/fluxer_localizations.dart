@@ -32955,6 +32955,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Run {productName} as administrator too, or start the game without administrator rights.'**
   String partyElevatedKeysFix(String productName);
+
+  /// Button on the short pop-up message that says the voice keys are blocked by a program running as administrator. It opens the Gaming settings page, which explains the problem and the fix. 'Gaming' is the settings page name from partySettingsNavGaming; keep the two the same. Keep it short: it sits on one line next to the message.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Gaming settings'**
+  String get partyElevatedKeysOpenSettings;
 }
 
 class _FluxerLocalizationsDelegate

@@ -16,6 +16,7 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
+import 'package:fluxer_app/party/global_keys/elevation/elevated_notice_route.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'tap_handler.g.dart';
@@ -54,6 +55,10 @@ class PushNotificationTapHandler extends _$PushNotificationTapHandler {
   }) {
     if (isFluxerDesktopOs) {
       revealDesktopMainWindow();
+    }
+    // Party: a Party notice opens its own page instead of a channel.
+    if (handlePartyNotificationTap(ref, payload)) {
+      return;
     }
     final Map<String, String> normalized = normalizePushTapPayload(payload);
     unawaited(PushNotificationClear.cancelForPayload(normalized));

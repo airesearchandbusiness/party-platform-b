@@ -1,6 +1,7 @@
 // Tells the player, once per program, when a game running as administrator
 // keeps the system-wide voice keys from Party, and keeps a line in the
-// Gaming settings while it does. The toast never raises Party or takes focus.
+// Gaming settings while it does. The toast never raises Party or takes focus;
+// tapping it, or the in-app toast's action, opens the Gaming settings.
 
 import 'dart:async';
 
@@ -11,6 +12,7 @@ import 'package:fluxer_app/core/push/notification/ids.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
@@ -22,6 +24,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/global_keys/elevation/elevated_notice_policy.dart';
+import 'package:fluxer_app/party/global_keys/elevation/elevated_notice_route.dart';
 import 'package:fluxer_app/party/global_keys/elevation/windows_elevation.dart';
 import 'package:fluxer_app/party/global_keys/global_input_support.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -117,29 +120,49 @@ final Provider<bool> elevatedNoticeInVoiceProvider = Provider<bool>(
   name: 'elevatedNoticeInVoice',
 );
 
-/// Shows the one toast for [programName] (null when unknown).
-typedef ElevatedNoticePresenter = Future<void> Function(String? programName);
+/// How the notice reaches the player.
+@immutable
+class ElevatedNoticePresenter {
+  const ElevatedNoticePresenter({
+    required this.notify,
+    required this.showInApp,
+  });
 
-/// Where the toast goes: a silent Windows notification, which shows over
-/// the game without raising Party; Party's own in-app toast instead when
-/// streamer mode turns notifications off or the Windows notification could
-/// not be shown.
+  /// The notice as the block is found, Party not focused; see
+  /// `presentElevatedNotice`. `partyVisible` is true while Party's window is
+  /// on screen (a second monitor), false while it is hidden.
+  final Future<void> Function(String? programName, {required bool partyVisible})
+  notify;
+
+  /// The in-app toast, now.
+  final void Function(String? programName) showInApp;
+}
+
+/// Where the notice goes as the block is found: a silent Windows
+/// notification, which shows over the game without raising Party, when
+/// [desktopAllowed] (Party's notifications are on and streamer mode does not
+/// turn them off). Otherwise, or when the Windows notification could not be
+/// shown, Party's in-app toast, but only while [partyVisible]: a toast in a
+/// hidden window would time out unseen. The watcher also shows the in-app
+/// toast when Party is next focused, so a notice held back by Windows (Focus
+/// Assist during a full-screen game) or by a hidden window is still seen.
 Future<void> presentElevatedNotice({
   required String title,
   required String body,
-  required bool streamerDisablesNotifications,
+  required bool desktopAllowed,
+  required bool partyVisible,
   required Future<bool> Function(String title, String body) showDesktop,
   required void Function(String message) showInApp,
 }) async {
   bool shown = false;
-  if (!streamerDisablesNotifications) {
+  if (desktopAllowed) {
     try {
       shown = await showDesktop(title, body);
     } on Object catch (error, stackTrace) {
       talker.warning('[Party][ElevatedKeys] toast failed', error, stackTrace);
     }
   }
-  if (!shown) {
+  if (!shown && partyVisible) {
     showInApp(body);
   }
 }
@@ -151,42 +174,55 @@ final int kElevatedNoticeNotificationId = pushMessageNotificationId(
 
 final Provider<ElevatedNoticePresenter> elevatedNoticePresenterProvider =
     Provider<ElevatedNoticePresenter>((Ref ref) {
-      return (String? programName) {
-        final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
-        final String productName = ref
-            .read(instanceRuntimeConfigProvider)
-            .productName;
-        return presentElevatedNotice(
-          title: l10n.partyElevatedKeysTitle,
-          body: elevatedKeysNoticeText(
-            l10n,
-            productName: productName,
-            programName: programName,
-          ),
-          streamerDisablesNotifications: ref
-              .read(streamerModeProvider)
-              .shouldDisableNotifications,
-          // A tap reveals Party, as a message notification's does; nothing
-          // raises it before the player asks.
-          showDesktop: (String title, String body) =>
-              LocalPushNotifications().showDesktopMessage(
-                id: kElevatedNoticeNotificationId,
-                title: title,
-                body: body,
-                payload: const <String, String>{},
-              ),
-          showInApp: (String message) => ref
-              .read(toastProvider.notifier)
-              .show(
-                FluxerToast(
-                  message: message,
-                  variant: FluxerToastVariant.warning,
-                  duration: kElevatedNoticeToastDuration,
-                  leading: const Icon(PhosphorIconsBold.keyboard, size: 20),
+      String bodyFor(String? programName) => elevatedKeysNoticeText(
+        ref.read(appLocalizationsProvider),
+        productName: ref.read(instanceRuntimeConfigProvider).productName,
+        programName: programName,
+      );
+      void showInApp(String message) {
+        ref
+            .read(toastProvider.notifier)
+            .show(
+              FluxerToast(
+                message: message,
+                variant: FluxerToastVariant.warning,
+                duration: kElevatedNoticeToastDuration,
+                leading: const Icon(PhosphorIconsBold.keyboard, size: 20),
+                action: FluxerToastAction(
+                  label: ref
+                      .read(appLocalizationsProvider)
+                      .partyElevatedKeysOpenSettings,
+                  onPressed: ref.read(partyOpenGamingSettingsProvider),
                 ),
               ),
-        );
-      };
+            );
+      }
+
+      return ElevatedNoticePresenter(
+        notify: (String? programName, {required bool partyVisible}) =>
+            presentElevatedNotice(
+              title: ref.read(appLocalizationsProvider).partyElevatedKeysTitle,
+              body: bodyFor(programName),
+              desktopAllowed:
+                  ref
+                      .read(notificationPreferencesProvider)
+                      .notificationsEnabled &&
+                  !ref.read(streamerModeProvider).shouldDisableNotifications,
+              partyVisible: partyVisible,
+              // A tap reveals Party on the Gaming settings page
+              // (elevated_notice_route.dart); nothing raises Party before
+              // the player asks.
+              showDesktop: (String title, String body) =>
+                  LocalPushNotifications().showDesktopMessage(
+                    id: kElevatedNoticeNotificationId,
+                    title: title,
+                    body: body,
+                    payload: kElevatedNoticePayload,
+                  ),
+              showInApp: showInApp,
+            ),
+        showInApp: (String? programName) => showInApp(bodyFor(programName)),
+      );
     }, name: 'elevatedNoticePresenter');
 
 /// Reads the foreground window while Party is in voice, the system-wide
@@ -196,10 +232,16 @@ final Provider<ElevatedNoticePresenter> elevatedNoticePresenterProvider =
 /// settings line follows every reading.
 ///
 /// When Party is focused the line is kept (the game is most likely still
-/// running behind it), unless the program has exited.
+/// running behind it), unless the program has exited. The first time Party
+/// is focused after a notice, the in-app toast shows it once more if that
+/// program still runs: Windows may have held the notification back, and an
+/// in-app toast is never shown into a hidden window.
 class ElevatedNoticeWatcher extends Notifier<void> {
   Timer? _timer;
   final Set<String> _notified = <String>{};
+
+  /// The last notice, until Party is focused.
+  ElevatedKeysBlock? _unseen;
 
   @override
   void build() {
@@ -222,7 +264,7 @@ class ElevatedNoticeWatcher extends Notifier<void> {
         WindowAttention next,
       ) {
         if (next == WindowAttention.focused) {
-          _verifyHeld(probe);
+          _onFocused(probe);
         }
         _sync(probe);
       });
@@ -243,12 +285,15 @@ class ElevatedNoticeWatcher extends Notifier<void> {
       return;
     }
     _stop();
-    if (clear &&
-        (!ref.read(elevatedNoticeKeysListeningProvider) ||
-            !ref.read(elevatedNoticeInVoiceProvider))) {
+    if (clear && !_keysInVoice()) {
+      _unseen = null;
       _publish(null);
     }
   }
+
+  bool _keysInVoice() =>
+      ref.read(elevatedNoticeKeysListeningProvider) &&
+      ref.read(elevatedNoticeInVoiceProvider);
 
   void _start(ElevationProbe probe) {
     if (_timer != null) {
@@ -293,30 +338,57 @@ class ElevatedNoticeWatcher extends Notifier<void> {
       case ElevatedNoticeStep.notify:
         final ForegroundElevation blocked = reading!;
         _notified.add(key!);
-        _publish(_blockOf(blocked));
+        _unseen = _blockOf(blocked);
+        _publish(_unseen);
         // The file name only: a full path can name the player's folders.
         talker.info(
           '[Party][ElevatedKeys] voice keys blocked: '
           '${blocked.programName ?? 'unknown program'} runs as administrator',
         );
-        unawaited(_present(blocked.programName));
+        unawaited(
+          _present(
+            blocked.programName,
+            partyVisible:
+                ref.read(windowAttentionProvider) ==
+                WindowAttention.visibleUnfocused,
+          ),
+        );
     }
   }
 
-  Future<void> _present(String? programName) async {
+  Future<void> _present(
+    String? programName, {
+    required bool partyVisible,
+  }) async {
     try {
-      await ref.read(elevatedNoticePresenterProvider)(programName);
+      await ref
+          .read(elevatedNoticePresenterProvider)
+          .notify(programName, partyVisible: partyVisible);
     } on Object catch (error, stackTrace) {
       talker.warning('[Party][ElevatedKeys] notice failed', error, stackTrace);
     }
   }
 
   /// On focus, drops the line when its program has exited (or cannot be
-  /// found any more), so settings never blame a game that is gone.
-  void _verifyHeld(ElevationProbe probe) {
+  /// found any more), so settings never blame a game that is gone; then
+  /// shows an unseen notice in-app once if its program still runs.
+  void _onFocused(ElevationProbe probe) {
+    final Map<int, bool> running = <int, bool>{};
+    bool runs(int pid) =>
+        running.putIfAbsent(pid, () => probe.isRunning(pid) ?? false);
     final ElevatedKeysBlock? held = ref.read(elevatedKeysBlockProvider);
-    if (held != null && probe.isRunning(held.pid) != true) {
+    if (held != null && !runs(held.pid)) {
       _publish(null);
+    }
+    final ElevatedKeysBlock? unseen = _unseen;
+    _unseen = null;
+    if (unseen == null || !_keysInVoice() || !runs(unseen.pid)) {
+      return;
+    }
+    try {
+      ref.read(elevatedNoticePresenterProvider).showInApp(unseen.programName);
+    } on Object catch (error, stackTrace) {
+      talker.warning('[Party][ElevatedKeys] notice failed', error, stackTrace);
     }
   }
 

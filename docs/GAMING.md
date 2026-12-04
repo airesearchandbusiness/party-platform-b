@@ -124,11 +124,17 @@ keys too.
   notices this within 5 seconds and tells you once per game, in a silent
   Windows notification that does not take focus: "Voice keys cannot reach
   Party while game.exe runs as administrator." To fix it, run Party as
-  administrator too, or start the game without administrator rights. With
-  streamer mode's "Disable notifications" on, the notice shows inside
-  Party's window instead. While the game keeps the keys from Party, the
-  same line shows on the Gaming page. Party only checks while you are in
-  voice, a system-wide key is set and Party is not focused.
+  administrator too, or start the game without administrator rights.
+  Clicking the notification opens the Gaming page. Windows may hold the
+  notification in the notification centre while a full-screen game runs
+  (Do Not Disturb or Focus Assist), so the next time you switch to Party
+  while that game still runs, the notice also shows once inside Party's
+  window, with a button to the Gaming page. With Party's notifications off,
+  or streamer mode's "Disable notifications" on, only that in-app notice
+  is used; it shows at once if Party's window is on screen. While the game
+  keeps the keys from Party, the same line shows on the Gaming page, which
+  is the lasting record. Party only checks while you are in voice, a
+  system-wide key is set and Party is not focused.
 
 Where: **Settings > Gaming > Voice keys in games**.
 

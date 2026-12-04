@@ -24305,5 +24305,9 @@
         "example": "Party"
       }
     }
+  },
+  "partyElevatedKeysOpenSettings": "Open Gaming settings",
+  "@partyElevatedKeysOpenSettings": {
+    "description": "Button on the short pop-up message that says the voice keys are blocked by a program running as administrator. It opens the Gaming settings page, which explains the problem and the fix. 'Gaming' is the settings page name from partySettingsNavGaming; keep the two the same. Keep it short: it sits on one line next to the message."
   }
 }

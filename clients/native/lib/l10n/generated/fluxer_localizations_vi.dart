@@ -20174,4 +20174,7 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   String partyElevatedKeysFix(String productName) {
     return 'Run $productName as administrator too, or start the game without administrator rights.';
   }
+
+  @override
+  String get partyElevatedKeysOpenSettings => 'Open Gaming settings';
 }

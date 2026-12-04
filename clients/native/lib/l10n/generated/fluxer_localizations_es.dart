@@ -20409,6 +20409,9 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   String partyElevatedKeysFix(String productName) {
     return 'Run $productName as administrator too, or start the game without administrator rights.';
   }
+
+  @override
+  String get partyElevatedKeysOpenSettings => 'Open Gaming settings';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
