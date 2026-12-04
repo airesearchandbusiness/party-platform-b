@@ -94,8 +94,9 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   String get gatewayConnectedToast => 'Свързан';
 
   @override
-  String get gatewayOfflineToast =>
-      'Нямаш интернет връзка. Fluxer ще се свърже отново, когато връзката се възстанови.';
+  String gatewayOfflineToast(String productName) {
+    return 'Нямаш интернет връзка. Fluxer ще се свърже отново, когато връзката се възстанови.';
+  }
 
   @override
   String get sessionExpiredToast =>
@@ -10919,7 +10920,7 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
 
   @override
   String audioAndVideoExternalProcessorWarning(String processor) {
-    return 'Looks like you\'re using $processor. Stacking Fluxer\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
+    return 'Looks like you\'re using $processor. Stacking this app\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
   }
 
   @override
@@ -11396,7 +11397,7 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
 
   @override
   String get notificationsPushDeliveryBackgroundAllowAccessibility =>
-      'Background delivery restricted. Allow Fluxer to run in the background so notifications arrive on time';
+      'Background delivery restricted. Allow this app to run in the background so notifications arrive on time';
 
   @override
   String get notificationsPushDeliveryRelayLabel => 'Препредаване Fluxer Push';
@@ -11546,8 +11547,9 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   String get appIconAndroidChangeTitle => 'Смяна на иконата на приложението?';
 
   @override
-  String get appIconAndroidChangeDescription =>
-      'Fluxer ще се рестартира, за да приложи новата икона на началния екран.';
+  String appIconAndroidChangeDescription(String productName) {
+    return 'Fluxer ще се рестартира, за да приложи новата икона на началния екран.';
+  }
 
   @override
   String get appIconAndroidChangeConfirm => 'Смяна на икона';
@@ -17804,8 +17806,9 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   String get appLockConfigure => 'Configure';
 
   @override
-  String get appLockSettingDescription =>
-      'Fluxer asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
+  String appLockSettingDescription(String productName) {
+    return '$productName asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
+  }
 
   @override
   String get appLockTimeoutLabel => 'Lock after';
@@ -17835,8 +17838,9 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   String get appLockTurnOffConfirmTitle => 'Turn off app lock?';
 
   @override
-  String get appLockTurnOffConfirmBody =>
-      'Fluxer will open without asking for your PIN.';
+  String appLockTurnOffConfirmBody(String productName) {
+    return '$productName will open without asking for your PIN.';
+  }
 
   @override
   String get appLockEnterCurrentPinTitle => 'Enter your PIN';
@@ -17865,7 +17869,9 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
       'Too many attempts. Wait before trying again.';
 
   @override
-  String get appLockUnlockTitle => 'Unlock Fluxer';
+  String appLockUnlockTitle(String productName) {
+    return 'Unlock $productName';
+  }
 
   @override
   String appLockUnlockSubtitlePin(int digits) {
@@ -17891,7 +17897,9 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
       'Every account on this device will be signed out and app lock will be turned off.';
 
   @override
-  String get appLockBiometricReason => 'Unlock Fluxer';
+  String appLockBiometricReason(String productName) {
+    return 'Unlock $productName';
+  }
 
   @override
   String get appLockPinFieldLabel => 'PIN';
@@ -17936,7 +17944,9 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   String get appLockChangePinButton => 'Change PIN';
 
   @override
-  String get appLockRowDescription => 'Require a PIN to open Fluxer';
+  String appLockRowDescription(String productName) {
+    return 'Require a PIN to open $productName';
+  }
 
   @override
   String appLockRowDescriptionEnabled(String duration) {
@@ -17944,12 +17954,13 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   }
 
   @override
-  String get appLockRowDescriptionEnabledImmediately =>
-      'On. Locks as soon as you leave Fluxer.';
+  String appLockRowDescriptionEnabledImmediately(String productName) {
+    return 'On. Locks as soon as you leave $productName.';
+  }
 
   @override
-  String appLockRowDescriptionWithBiometric(String method) {
-    return 'Require a PIN or $method to open Fluxer';
+  String appLockRowDescriptionWithBiometric(String method, String productName) {
+    return 'Require a PIN or $method to open $productName';
   }
 
   @override
@@ -20373,4 +20384,8 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get partyCrashReportingUnavailable =>
+      'Not available in this build. It was made without an error tracker, so no reports are sent.';
 }

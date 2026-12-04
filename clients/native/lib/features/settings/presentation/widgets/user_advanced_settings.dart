@@ -29,6 +29,9 @@ class UserAdvancedSettings extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = FluxerLocalizations.of(context);
+    final bool crashReportingAvailable = observabilityReportingIsAvailable(
+      ref.watch(fluxerObservabilityProvider),
+    );
 
     return SingleChildScrollView(
       controller: scrollController,
@@ -507,11 +510,13 @@ class UserAdvancedSettings extends ConsumerWidget {
             children: [
               FluxerSettingsSwitchItem(
                 label: l10n.advancedPerformanceReportingLabel,
-                description: l10n.advancedCrashReportingDescription,
+                // Party: a build without an error tracker greys the switch
+                // out; say why instead of describing where reports go.
+                description: crashReportingAvailable
+                    ? l10n.advancedCrashReportingDescription
+                    : l10n.partyCrashReportingUnavailable,
                 value: ref.watch(observabilityReportingProvider),
-                enabled: observabilityReportingIsAvailable(
-                  ref.watch(fluxerObservabilityProvider),
-                ),
+                enabled: crashReportingAvailable,
                 onChanged: (bool value) => ref
                     .read(observabilityReportingProvider.notifier)
                     .setEnabled(value: value),

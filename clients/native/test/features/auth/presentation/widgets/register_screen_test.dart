@@ -2,7 +2,6 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDatePicker;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
-import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -104,7 +103,8 @@ void main() {
     );
   });
 
-  testWidgets('falls back to default Fluxer legal URLs when not self-hosted', (
+  // Party: an instance that publishes no legal pages never gets Fluxer's.
+  testWidgets('links no Fluxer legal pages when the instance has none', (
     tester,
   ) async {
     final ProviderContainer container = _containerFor(_snapshot());
@@ -112,15 +112,12 @@ void main() {
     await tester.pumpWidget(_app(container));
     await tester.pumpAndSettle();
 
-    final Iterable<String?> urls = tester
-        .widgetList<FluxerTextLink>(find.byType(FluxerTextLink))
-        .map((FluxerTextLink link) => link.url);
+    expect(find.text(testL10n.registerConsentBuiltInRules), findsOneWidget);
     expect(
-      urls,
-      containsAll(<String>[
-        InstanceConstants.defaultTermsUrl,
-        InstanceConstants.defaultPrivacyUrl,
-      ]),
+      tester
+          .widgetList<FluxerTextLink>(find.byType(FluxerTextLink))
+          .where((FluxerTextLink link) => link.url != null),
+      isEmpty,
     );
   });
 

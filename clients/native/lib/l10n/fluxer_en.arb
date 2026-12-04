@@ -90,9 +90,15 @@
   "@gatewayConnectedToast": {
     "description": "Banner shown when the gateway connection is restored."
   },
-  "gatewayOfflineToast": "You're offline. Fluxer reconnects when you're back online.",
+  "gatewayOfflineToast": "You're offline. {productName} reconnects when you're back online.",
   "@gatewayOfflineToast": {
-    "description": "Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own."
+    "description": "Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
   },
   "sessionExpiredToast": "Your session has expired. Please sign in again.",
   "@sessionExpiredToast": {
@@ -13302,9 +13308,9 @@
   "@voiceAudioProcessingCustomNoSuppression": {
     "description": "Tooltip in the voice status for the custom profile without noise suppression."
   },
-  "audioAndVideoExternalProcessorWarning": "Looks like you're using {processor}. Stacking Fluxer's processing on top can cause pumping or distortion. Direct input passes your audio through untouched.",
+  "audioAndVideoExternalProcessorWarning": "Looks like you're using {processor}. Stacking this app's processing on top can cause pumping or distortion. Direct input passes your audio through untouched.",
   "@audioAndVideoExternalProcessorWarning": {
-    "description": "Warning when the input device belongs to external audio software. {processor} is a product name such as NVIDIA Broadcast.",
+    "description": "Warning when the input device belongs to external audio software. {processor} is a product name such as NVIDIA Broadcast. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.",
     "placeholders": {
       "processor": {
         "type": "String"
@@ -13932,9 +13938,9 @@
   "@notificationsPushDeliveryBackgroundRestricted": {
     "description": "Shown when Android blocked Fluxer from handling a push in the background because of battery restrictions."
   },
-  "notificationsPushDeliveryBackgroundAllowAccessibility": "Background delivery restricted. Allow Fluxer to run in the background so notifications arrive on time",
+  "notificationsPushDeliveryBackgroundAllowAccessibility": "Background delivery restricted. Allow this app to run in the background so notifications arrive on time",
   "@notificationsPushDeliveryBackgroundAllowAccessibility": {
-    "description": "Accessibility label for the row that opens the system prompt to lift battery restrictions."
+    "description": "Accessibility label for the row that opens the system prompt to lift battery restrictions. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way."
   },
   "notificationsPushDeliveryRelayLabel": "Fluxer Push relay",
   "@notificationsPushDeliveryRelayLabel": {
@@ -14125,9 +14131,15 @@
   "@appIconAndroidChangeTitle": {
     "description": "Title for the confirmation sheet before changing the app icon on Android."
   },
-  "appIconAndroidChangeDescription": "Fluxer will restart to apply the new home screen icon.",
+  "appIconAndroidChangeDescription": "{productName} will restart to apply the new home screen icon.",
   "@appIconAndroidChangeDescription": {
-    "description": "Body for the confirmation sheet before changing the app icon on Android."
+    "description": "Body for the confirmation sheet before changing the app icon on Android. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
   },
   "appIconAndroidChangeConfirm": "Change icon",
   "@appIconAndroidChangeConfirm": {
@@ -14181,29 +14193,29 @@
   "@advancedPerformanceReportingTitle": {
     "description": "Advanced settings section title for crash and performance reporting."
   },
-  "advancedCrashReportingSectionDescription": "Help Fluxer fix bugs in this app by sharing crash and performance data. This is off by default.",
+  "advancedCrashReportingSectionDescription": "Share crash and performance data to help fix bugs in this app. This is off by default.",
   "@advancedCrashReportingSectionDescription": {
-    "description": "Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Keep the name Fluxer as is. Fluxer is the company that runs the error tracker."
+    "description": "Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Do not name a company: who receives reports depends on how the app was built."
   },
   "advancedPerformanceReportingLabel": "Send crash and performance reports",
   "@advancedPerformanceReportingLabel": {
     "description": "Toggle label for opting into crash and performance reporting."
   },
-  "advancedCrashReportingDescription": "Reports go to Fluxer's error tracker, even when you're signed in to another instance. They're linked to a random ID for this install and don't include your account ID, instance names or message content.",
+  "advancedCrashReportingDescription": "Reports go to the error tracker this build was set up with, even when you're signed in to another instance. They're linked to a random ID for this install and don't include your account ID, instance names or message content.",
   "@advancedCrashReportingDescription": {
-    "description": "Toggle description for crash and performance reporting. Reports always go to the error tracker run by Fluxer, the company, never to the instance the user is signed in to. They are tied to a random per-install ID and leave out the account ID, instance names and message content. Keep the name Fluxer as is."
+    "description": "Toggle description for crash and performance reporting. Reports go to the error tracker configured when the app was built, never to the instance the user is signed in to. They are tied to a random per-install ID and leave out the account ID, instance names and message content. Do not name a company."
   },
   "observabilityReportingConsentTitle": "Help fix crashes",
   "@observabilityReportingConsentTitle": {
     "description": "Title of the post-crash opt-in sheet for crash and error reporting."
   },
-  "observabilityReportingConsentSubtitle": "Fluxer closed unexpectedly. Sending a crash report helps us find and fix the problem faster.",
+  "observabilityReportingConsentSubtitle": "The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.",
   "@observabilityReportingConsentSubtitle": {
-    "description": "Subtitle on the post-crash crash reporting opt-in sheet. Keep the name Fluxer as is."
+    "description": "Subtitle on the post-crash crash reporting opt-in sheet. It refers to this app closing unexpectedly."
   },
-  "observabilityReportingConsentBody": "Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to Fluxer's own error tracker. You can turn this off at any time.",
+  "observabilityReportingConsentBody": "Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.",
   "@observabilityReportingConsentBody": {
-    "description": "Body copy on the post-crash crash reporting opt-in sheet explaining what is collected."
+    "description": "Body copy on the post-crash crash reporting opt-in sheet explaining what is collected and where it goes. Do not name a company: the error tracker is the one configured when the app was built."
   },
   "observabilityReportingConsentEnableLater": "To enable later, open Settings → Advanced → {reportingToggle}.",
   "@observabilityReportingConsentEnableLater": {
@@ -14820,17 +14832,17 @@
   "@instanceUrlLabel": {
     "description": "Label for the self-hosted instance URL input on the login screen."
   },
-  "instanceUrlPlaceholder": "fluxer.com",
+  "instanceUrlPlaceholder": "chat.example.org",
   "@instanceUrlPlaceholder": {
-    "description": "Placeholder for the instance URL input."
+    "description": "Placeholder for the instance address input: an example address. chat.example.org is a reserved example domain; keep it or use another example.org address."
   },
-  "instanceUrlHelper": "Use fluxer.com for the official instance, or the exact URL of a self-hosted instance.",
+  "instanceUrlHelper": "Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.",
   "@instanceUrlHelper": {
-    "description": "Helper text explaining official vs self-hosted instance URLs."
+    "description": "Helper text under the instance address field. The two addresses are examples (a reserved example domain, and a documentation IP address with a port); keep them as they are."
   },
-  "resetToDefaultInstance": "Reset to Fluxer",
+  "resetToDefaultInstance": "Reset to default instance",
   "@resetToDefaultInstance": {
-    "description": "Tooltip for the button that resets the instance URL to the official Fluxer instance."
+    "description": "Label of the button that resets the instance address to the instance this build connects to by default."
   },
   "instanceConnect": "Connect",
   "@instanceConnect": {
@@ -14857,27 +14869,27 @@
   "@instanceInvalidDiscoveryResponse": {
     "description": "Error when the instance discovery document cannot be parsed."
   },
-  "instanceOutdatedForClient": "This instance is out of date for this app. Ask whoever runs {domain} to update Fluxer.",
+  "instanceOutdatedForClient": "This instance is out of date for this app. Ask whoever runs {domain} to update its server.",
   "@instanceOutdatedForClient": {
-    "description": "Error when the instance api_code_version is below what this client requires.",
+    "description": "Error when the instance api_code_version is below what this client requires. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.",
     "placeholders": {
       "domain": {
         "type": "String"
       }
     }
   },
-  "instanceRequiresNewerClient": "{domain} runs a newer version of Fluxer than this app. Update the app, then try again.",
+  "instanceRequiresNewerClient": "{domain} runs a newer server version than this app supports. Update the app, then try again.",
   "@instanceRequiresNewerClient": {
-    "description": "Error when the instance speaks a protocol generation this client does not support.",
+    "description": "Error when the instance speaks a protocol generation this client does not support. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.",
     "placeholders": {
       "domain": {
         "type": "String"
       }
     }
   },
-  "instanceInsecureConnection": "{domain} doesn't use a secure connection (https). Fluxer connects over http only to instances on your local network.",
+  "instanceInsecureConnection": "{domain} doesn't use a secure connection (https). The app connects over http only to instances on your local network.",
   "@instanceInsecureConnection": {
-    "description": "Error when adding an instance whose address uses http on the public internet. domain is the instance address.",
+    "description": "Error when adding an instance whose address uses http on the public internet. domain is the instance address. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.",
     "placeholders": {
       "domain": {
         "type": "String",
@@ -19402,25 +19414,25 @@
   "@homeQuickActionDms": {
     "description": "Home screen quick action that opens Direct Messages."
   },
-  "assistantNeedsLogin": "Open Fluxer and sign in first.",
+  "assistantNeedsLogin": "Open the app and sign in first.",
   "@assistantNeedsLogin": {
-    "description": "Siri/Shortcuts result when the user is logged out."
+    "description": "Siri/Shortcuts result when the user is logged out. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way."
   },
   "assistantNotInVoice": "You're not in a call.",
   "@assistantNotInVoice": {
     "description": "Siri/Shortcuts result when mute or leave runs with no live call."
   },
-  "assistantNotFound": "Fluxer could not find that.",
+  "assistantNotFound": "Couldn't find that.",
   "@assistantNotFound": {
-    "description": "Siri/Shortcuts result when a friend, channel, or community cannot be resolved."
+    "description": "Siri/Shortcuts result when a friend, channel, or community cannot be resolved. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way."
   },
   "assistantDmsDisabled": "Direct messages are disabled on this instance.",
   "@assistantDmsDisabled": {
     "description": "Siri/Shortcuts result when DM actions are blocked by instance config."
   },
-  "assistantFailed": "Fluxer could not complete that.",
+  "assistantFailed": "Couldn't complete that.",
   "@assistantFailed": {
-    "description": "Siri/Shortcuts fallback when an assistant command fails."
+    "description": "Siri/Shortcuts fallback when an assistant command fails. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way."
   },
   "assistantOkMuted": "Muted.",
   "assistantOkUnmuted": "Unmuted.",
@@ -19435,7 +19447,10 @@
       }
     }
   },
-  "assistantOkOpened": "Opening Fluxer.",
+  "assistantOkOpened": "Opening the app.",
+  "@assistantOkOpened": {
+    "description": "Siri/Shortcuts result when the command opened the app, for example to show direct messages. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way."
+  },
   "assistantOkMessageSent": "Message sent.",
   "assistantOkCustomStatusSet": "Custom status updated.",
   "assistantOkCustomStatusCleared": "Custom status cleared.",
@@ -20896,9 +20911,15 @@
   "@appLockConfigure": {
     "description": "App lock: appLockConfigure"
   },
-  "appLockSettingDescription": "Fluxer asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.",
+  "appLockSettingDescription": "{productName} asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.",
   "@appLockSettingDescription": {
-    "description": "App lock: appLockSettingDescription"
+    "description": "Description of the app lock setting in its sheet: the app asks for a PIN after it has been in the background for the chosen time. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
   },
   "appLockTimeoutLabel": "Lock after",
   "@appLockTimeoutLabel": {
@@ -20936,9 +20957,15 @@
   "@appLockTurnOffConfirmTitle": {
     "description": "App lock: appLockTurnOffConfirmTitle"
   },
-  "appLockTurnOffConfirmBody": "Fluxer will open without asking for your PIN.",
+  "appLockTurnOffConfirmBody": "{productName} will open without asking for your PIN.",
   "@appLockTurnOffConfirmBody": {
-    "description": "App lock: appLockTurnOffConfirmBody"
+    "description": "Body of the confirmation shown before turning app lock off. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
   },
   "appLockEnterCurrentPinTitle": "Enter your PIN",
   "@appLockEnterCurrentPinTitle": {
@@ -20978,9 +21005,15 @@
   "@appLockTooManyAttemptsShort": {
     "description": "App lock: appLockTooManyAttemptsShort"
   },
-  "appLockUnlockTitle": "Unlock Fluxer",
+  "appLockUnlockTitle": "Unlock {productName}",
   "@appLockUnlockTitle": {
-    "description": "App lock: appLockUnlockTitle"
+    "description": "Heading of the lock screen shown when the app is locked. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
   },
   "appLockUnlockSubtitlePin": "Enter your {digits}-digit PIN",
   "@appLockUnlockSubtitlePin": {
@@ -21016,9 +21049,15 @@
   "@appLockSignOutConfirmBody": {
     "description": "App lock: appLockSignOutConfirmBody"
   },
-  "appLockBiometricReason": "Unlock Fluxer",
+  "appLockBiometricReason": "Unlock {productName}",
   "@appLockBiometricReason": {
-    "description": "App lock: appLockBiometricReason"
+    "description": "Reason shown in the system fingerprint or face unlock prompt when unlocking the app. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
   },
   "appLockPinFieldLabel": "PIN",
   "@appLockPinFieldLabel": {
@@ -21083,9 +21122,15 @@
   "@appLockChangePinButton": {
     "description": "App lock: appLockChangePinButton"
   },
-  "appLockRowDescription": "Require a PIN to open Fluxer",
+  "appLockRowDescription": "Require a PIN to open {productName}",
   "@appLockRowDescription": {
-    "description": "App lock: appLockRowDescription"
+    "description": "Settings row description while app lock is off and the device has no fingerprint or face unlock. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
   },
   "appLockRowDescriptionEnabled": "On. Locks after {duration} in the background.",
   "@appLockRowDescriptionEnabled": {
@@ -21096,16 +21141,26 @@
       }
     }
   },
-  "appLockRowDescriptionEnabledImmediately": "On. Locks as soon as you leave Fluxer.",
+  "appLockRowDescriptionEnabledImmediately": "On. Locks as soon as you leave {productName}.",
   "@appLockRowDescriptionEnabledImmediately": {
-    "description": "App lock: settings row description while app lock is on with no delay"
+    "description": "Settings row description while app lock is on with no delay. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
   },
-  "appLockRowDescriptionWithBiometric": "Require a PIN or {method} to open Fluxer",
+  "appLockRowDescriptionWithBiometric": "Require a PIN or {method} to open {productName}",
   "@appLockRowDescriptionWithBiometric": {
-    "description": "App lock: appLockRowDescriptionWithBiometric",
+    "description": "Settings row description while app lock is off; method is the device's biometric unlock, such as fingerprint or Face ID. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.",
     "placeholders": {
       "method": {
         "type": "String"
+      },
+      "productName": {
+        "type": "String",
+        "example": "Party"
       }
     }
   },
@@ -24267,5 +24322,9 @@
         "type": "int"
       }
     }
+  },
+  "partyCrashReportingUnavailable": "Not available in this build. It was made without an error tracker, so no reports are sent.",
+  "@partyCrashReportingUnavailable": {
+    "description": "Shown under the crash and performance reporting switch in Advanced settings when this build has no error tracker configured, which is why the switch is greyed out. Explains that nothing is sent."
   }
 }

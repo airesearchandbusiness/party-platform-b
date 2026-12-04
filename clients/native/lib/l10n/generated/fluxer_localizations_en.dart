@@ -94,8 +94,9 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   String get gatewayConnectedToast => 'Connected';
 
   @override
-  String get gatewayOfflineToast =>
-      'You\'re offline. Fluxer reconnects when you\'re back online.';
+  String gatewayOfflineToast(String productName) {
+    return 'You\'re offline. $productName reconnects when you\'re back online.';
+  }
 
   @override
   String get sessionExpiredToast =>
@@ -10780,7 +10781,7 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
 
   @override
   String audioAndVideoExternalProcessorWarning(String processor) {
-    return 'Looks like you\'re using $processor. Stacking Fluxer\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
+    return 'Looks like you\'re using $processor. Stacking this app\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
   }
 
   @override
@@ -11240,7 +11241,7 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
 
   @override
   String get notificationsPushDeliveryBackgroundAllowAccessibility =>
-      'Background delivery restricted. Allow Fluxer to run in the background so notifications arrive on time';
+      'Background delivery restricted. Allow this app to run in the background so notifications arrive on time';
 
   @override
   String get notificationsPushDeliveryRelayLabel => 'Fluxer Push relay';
@@ -11386,8 +11387,9 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   String get appIconAndroidChangeTitle => 'Change app icon?';
 
   @override
-  String get appIconAndroidChangeDescription =>
-      'Fluxer will restart to apply the new home screen icon.';
+  String appIconAndroidChangeDescription(String productName) {
+    return '$productName will restart to apply the new home screen icon.';
+  }
 
   @override
   String get appIconAndroidChangeConfirm => 'Change icon';
@@ -11431,7 +11433,7 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingSectionDescription =>
-      'Help Fluxer fix bugs in this app by sharing crash and performance data. This is off by default.';
+      'Share crash and performance data to help fix bugs in this app. This is off by default.';
 
   @override
   String get advancedPerformanceReportingLabel =>
@@ -11439,18 +11441,18 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingDescription =>
-      'Reports go to Fluxer\'s error tracker, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
+      'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
 
   @override
   String get observabilityReportingConsentTitle => 'Help fix crashes';
 
   @override
   String get observabilityReportingConsentSubtitle =>
-      'Fluxer closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
+      'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
 
   @override
   String get observabilityReportingConsentBody =>
-      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to Fluxer\'s own error tracker. You can turn this off at any time.';
+      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -12318,14 +12320,14 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   String get instanceUrlLabel => 'Instance URL';
 
   @override
-  String get instanceUrlPlaceholder => 'fluxer.com';
+  String get instanceUrlPlaceholder => 'chat.example.org';
 
   @override
   String get instanceUrlHelper =>
-      'Use fluxer.com for the official instance, or the exact URL of a self-hosted instance.';
+      'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
 
   @override
-  String get resetToDefaultInstance => 'Reset to Fluxer';
+  String get resetToDefaultInstance => 'Reset to default instance';
 
   @override
   String get instanceConnect => 'Connect';
@@ -12347,17 +12349,17 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
 
   @override
   String instanceOutdatedForClient(String domain) {
-    return 'This instance is out of date for this app. Ask whoever runs $domain to update Fluxer.';
+    return 'This instance is out of date for this app. Ask whoever runs $domain to update its server.';
   }
 
   @override
   String instanceRequiresNewerClient(String domain) {
-    return '$domain runs a newer version of Fluxer than this app. Update the app, then try again.';
+    return '$domain runs a newer server version than this app supports. Update the app, then try again.';
   }
 
   @override
   String instanceInsecureConnection(String domain) {
-    return '$domain doesn\'t use a secure connection (https). Fluxer connects over http only to instances on your local network.';
+    return '$domain doesn\'t use a secure connection (https). The app connects over http only to instances on your local network.';
   }
 
   @override
@@ -16088,20 +16090,20 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   String get homeQuickActionDms => 'DMs';
 
   @override
-  String get assistantNeedsLogin => 'Open Fluxer and sign in first.';
+  String get assistantNeedsLogin => 'Open the app and sign in first.';
 
   @override
   String get assistantNotInVoice => 'You\'re not in a call.';
 
   @override
-  String get assistantNotFound => 'Fluxer could not find that.';
+  String get assistantNotFound => 'Couldn\'t find that.';
 
   @override
   String get assistantDmsDisabled =>
       'Direct messages are disabled on this instance.';
 
   @override
-  String get assistantFailed => 'Fluxer could not complete that.';
+  String get assistantFailed => 'Couldn\'t complete that.';
 
   @override
   String get assistantOkMuted => 'Muted.';
@@ -16124,7 +16126,7 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   }
 
   @override
-  String get assistantOkOpened => 'Opening Fluxer.';
+  String get assistantOkOpened => 'Opening the app.';
 
   @override
   String get assistantOkMessageSent => 'Message sent.';
@@ -17480,8 +17482,9 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   String get appLockConfigure => 'Configure';
 
   @override
-  String get appLockSettingDescription =>
-      'Fluxer asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
+  String appLockSettingDescription(String productName) {
+    return '$productName asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
+  }
 
   @override
   String get appLockTimeoutLabel => 'Lock after';
@@ -17511,8 +17514,9 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   String get appLockTurnOffConfirmTitle => 'Turn off app lock?';
 
   @override
-  String get appLockTurnOffConfirmBody =>
-      'Fluxer will open without asking for your PIN.';
+  String appLockTurnOffConfirmBody(String productName) {
+    return '$productName will open without asking for your PIN.';
+  }
 
   @override
   String get appLockEnterCurrentPinTitle => 'Enter your PIN';
@@ -17541,7 +17545,9 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
       'Too many attempts. Wait before trying again.';
 
   @override
-  String get appLockUnlockTitle => 'Unlock Fluxer';
+  String appLockUnlockTitle(String productName) {
+    return 'Unlock $productName';
+  }
 
   @override
   String appLockUnlockSubtitlePin(int digits) {
@@ -17567,7 +17573,9 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
       'Every account on this device will be signed out and app lock will be turned off.';
 
   @override
-  String get appLockBiometricReason => 'Unlock Fluxer';
+  String appLockBiometricReason(String productName) {
+    return 'Unlock $productName';
+  }
 
   @override
   String get appLockPinFieldLabel => 'PIN';
@@ -17612,7 +17620,9 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   String get appLockChangePinButton => 'Change PIN';
 
   @override
-  String get appLockRowDescription => 'Require a PIN to open Fluxer';
+  String appLockRowDescription(String productName) {
+    return 'Require a PIN to open $productName';
+  }
 
   @override
   String appLockRowDescriptionEnabled(String duration) {
@@ -17620,12 +17630,13 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   }
 
   @override
-  String get appLockRowDescriptionEnabledImmediately =>
-      'On. Locks as soon as you leave Fluxer.';
+  String appLockRowDescriptionEnabledImmediately(String productName) {
+    return 'On. Locks as soon as you leave $productName.';
+  }
 
   @override
-  String appLockRowDescriptionWithBiometric(String method) {
-    return 'Require a PIN or $method to open Fluxer';
+  String appLockRowDescriptionWithBiometric(String method, String productName) {
+    return 'Require a PIN or $method to open $productName';
   }
 
   @override
@@ -20049,6 +20060,10 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get partyCrashReportingUnavailable =>
+      'Not available in this build. It was made without an error tracker, so no reports are sent.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -20141,8 +20156,9 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get gatewayConnectedToast => 'Connected';
 
   @override
-  String get gatewayOfflineToast =>
-      'You\'re offline. Fluxer reconnects when you\'re back online.';
+  String gatewayOfflineToast(String productName) {
+    return 'You\'re offline. Fluxer reconnects when you\'re back online.';
+  }
 
   @override
   String get sessionExpiredToast =>
@@ -30843,8 +30859,9 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   String get appIconAndroidChangeTitle => 'Change app icon?';
 
   @override
-  String get appIconAndroidChangeDescription =>
-      'Fluxer will restart to apply the new home screen icon.';
+  String appIconAndroidChangeDescription(String productName) {
+    return 'Fluxer will restart to apply the new home screen icon.';
+  }
 
   @override
   String get appIconAndroidChangeConfirm => 'Change icon';
@@ -36921,8 +36938,9 @@ class FluxerLocalizationsEnUs extends FluxerLocalizationsEn {
   String get gatewayConnectedToast => 'Connected';
 
   @override
-  String get gatewayOfflineToast =>
-      'You\'re offline. Fluxer reconnects when you\'re back online.';
+  String gatewayOfflineToast(String productName) {
+    return 'You\'re offline. Fluxer reconnects when you\'re back online.';
+  }
 
   @override
   String get sessionExpiredToast =>
@@ -47623,8 +47641,9 @@ class FluxerLocalizationsEnUs extends FluxerLocalizationsEn {
   String get appIconAndroidChangeTitle => 'Change app icon?';
 
   @override
-  String get appIconAndroidChangeDescription =>
-      'Fluxer will restart to apply the new home screen icon.';
+  String appIconAndroidChangeDescription(String productName) {
+    return 'Fluxer will restart to apply the new home screen icon.';
+  }
 
   @override
   String get appIconAndroidChangeConfirm => 'Change icon';

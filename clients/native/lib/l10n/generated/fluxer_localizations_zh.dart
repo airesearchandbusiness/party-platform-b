@@ -90,7 +90,9 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get gatewayConnectedToast => '已连接';
 
   @override
-  String get gatewayOfflineToast => '你已离线。恢复联网后，Fluxer 会自动重新连接。';
+  String gatewayOfflineToast(String productName) {
+    return '你已离线。恢复联网后，Fluxer 会自动重新连接。';
+  }
 
   @override
   String get sessionExpiredToast => '您的会话已过期。请重新登录。';
@@ -10187,7 +10189,7 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String audioAndVideoExternalProcessorWarning(String processor) {
-    return 'Looks like you\'re using $processor. Stacking Fluxer\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
+    return 'Looks like you\'re using $processor. Stacking this app\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
   }
 
   @override
@@ -10630,7 +10632,7 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String get notificationsPushDeliveryBackgroundAllowAccessibility =>
-      'Background delivery restricted. Allow Fluxer to run in the background so notifications arrive on time';
+      'Background delivery restricted. Allow this app to run in the background so notifications arrive on time';
 
   @override
   String get notificationsPushDeliveryRelayLabel => 'Fluxer Push 中继';
@@ -10767,7 +10769,9 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get appIconAndroidChangeTitle => '要更改应用图标吗？';
 
   @override
-  String get appIconAndroidChangeDescription => 'Fluxer 将重启以应用新的主屏幕图标。';
+  String appIconAndroidChangeDescription(String productName) {
+    return 'Fluxer 将重启以应用新的主屏幕图标。';
+  }
 
   @override
   String get appIconAndroidChangeConfirm => '更改图标';
@@ -16486,8 +16490,9 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get appLockConfigure => 'Configure';
 
   @override
-  String get appLockSettingDescription =>
-      'Fluxer asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
+  String appLockSettingDescription(String productName) {
+    return '$productName asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
+  }
 
   @override
   String get appLockTimeoutLabel => 'Lock after';
@@ -16517,8 +16522,9 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get appLockTurnOffConfirmTitle => 'Turn off app lock?';
 
   @override
-  String get appLockTurnOffConfirmBody =>
-      'Fluxer will open without asking for your PIN.';
+  String appLockTurnOffConfirmBody(String productName) {
+    return '$productName will open without asking for your PIN.';
+  }
 
   @override
   String get appLockEnterCurrentPinTitle => 'Enter your PIN';
@@ -16547,7 +16553,9 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
       'Too many attempts. Wait before trying again.';
 
   @override
-  String get appLockUnlockTitle => 'Unlock Fluxer';
+  String appLockUnlockTitle(String productName) {
+    return 'Unlock $productName';
+  }
 
   @override
   String appLockUnlockSubtitlePin(int digits) {
@@ -16573,7 +16581,9 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
       'Every account on this device will be signed out and app lock will be turned off.';
 
   @override
-  String get appLockBiometricReason => 'Unlock Fluxer';
+  String appLockBiometricReason(String productName) {
+    return 'Unlock $productName';
+  }
 
   @override
   String get appLockPinFieldLabel => 'PIN';
@@ -16618,7 +16628,9 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get appLockChangePinButton => 'Change PIN';
 
   @override
-  String get appLockRowDescription => 'Require a PIN to open Fluxer';
+  String appLockRowDescription(String productName) {
+    return 'Require a PIN to open $productName';
+  }
 
   @override
   String appLockRowDescriptionEnabled(String duration) {
@@ -16626,12 +16638,13 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   }
 
   @override
-  String get appLockRowDescriptionEnabledImmediately =>
-      'On. Locks as soon as you leave Fluxer.';
+  String appLockRowDescriptionEnabledImmediately(String productName) {
+    return 'On. Locks as soon as you leave $productName.';
+  }
 
   @override
-  String appLockRowDescriptionWithBiometric(String method) {
-    return 'Require a PIN or $method to open Fluxer';
+  String appLockRowDescriptionWithBiometric(String method, String productName) {
+    return 'Require a PIN or $method to open $productName';
   }
 
   @override
@@ -19055,6 +19068,10 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get partyCrashReportingUnavailable =>
+      'Not available in this build. It was made without an error tracker, so no reports are sent.';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -19144,7 +19161,9 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   String get gatewayConnectedToast => '已連線';
 
   @override
-  String get gatewayOfflineToast => '您目前離線。恢復連線後，Fluxer 會自動重新連線。';
+  String gatewayOfflineToast(String productName) {
+    return '您目前離線。恢復連線後，Fluxer 會自動重新連線。';
+  }
 
   @override
   String get sessionExpiredToast => '您的連線已過期。請重新登入。';
@@ -29239,7 +29258,9 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   String get appIconAndroidChangeTitle => '要變更應用程式圖示嗎？';
 
   @override
-  String get appIconAndroidChangeDescription => 'Fluxer 將重新啟動以套用新的主畫面圖示。';
+  String appIconAndroidChangeDescription(String productName) {
+    return 'Fluxer 將重新啟動以套用新的主畫面圖示。';
+  }
 
   @override
   String get appIconAndroidChangeConfirm => '更換圖示';

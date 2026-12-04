@@ -323,7 +323,7 @@ void main() {
   });
 
   testWidgets(
-    'crash reporting copy names Fluxer on a branded self-hosted instance',
+    'crash reporting copy names no operator and says the build has none',
     (tester) async {
       await pumpAdvancedSettings(
         tester,
@@ -349,8 +349,9 @@ void main() {
           ),
         ],
       );
+      // Test builds carry no error tracker, like Party's release builds.
       final Finder destination = findTestText(
-        l10n.advancedCrashReportingDescription,
+        l10n.partyCrashReportingUnavailable,
       );
       await tester.scrollUntilVisible(
         destination,
@@ -365,6 +366,11 @@ void main() {
       );
       expect(find.textContaining('Acme'), findsNothing);
       expect(find.textContaining('anonymous'), findsNothing);
+      expect(find.textContaining('Fluxer'), findsNothing);
+      expect(
+        findTestText(l10n.advancedCrashReportingDescription),
+        findsNothing,
+      );
     },
   );
 
