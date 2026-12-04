@@ -2,7 +2,7 @@
 
 An early gamer/community communication platform based on Fluxer, with a self-hosted server and customized Windows/Android clients.
 
-**Status: Windows/Android connection hotfix alpha.** [Download v0.1.1-alpha.1](https://github.com/amirX01/party-platform/releases/tag/v0.1.1-alpha.1). Update the first alpha to fix native login getting stuck on **Connection lost**. This is a private-playtest integration, not a claim of Discord feature parity or production readiness.
+**Status: private-playtest alpha.** The current release is [v0.1.2-alpha.1](https://github.com/amirX01/party-platform/releases/tag/v0.1.2-alpha.1). This is a private-playtest integration, not a claim of Discord feature parity or production readiness.
 
 - Target instance: `https://65.109.219.246:8443`
 - Windows and Android downloads: [Releases](https://github.com/amirX01/party-platform/releases)

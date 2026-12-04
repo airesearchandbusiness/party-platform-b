@@ -12,12 +12,12 @@ on:
         type: string
       tag:
         description: Prerelease tag
-        default: v0.1.1-alpha.1
+        default: v0.1.2-alpha.1
         required: true
         type: string
       notes_file:
         description: Release notes path in repository
-        default: docs/RELEASE-v0.1.1-alpha.1.md
+        default: docs/RELEASE-v0.1.2-alpha.1.md
         required: true
         type: string
 permissions:
