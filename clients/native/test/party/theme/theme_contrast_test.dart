@@ -581,6 +581,11 @@ const String _readmePath = 'lib/party/README-theme-contrast.md';
 const String _beginMarker = '<!-- BEGIN generated contrast table -->';
 const String _endMarker = '<!-- END generated contrast table -->';
 
+/// The note as [_report] writes it. A Windows checkout with core.autocrlf
+/// (the default on GitHub's Windows runners) has CRLF line ends, while
+/// [_report] always writes LF.
+String _lfNote(String note) => note.replaceAll('\r\n', '\n');
+
 String _report() {
   final StringBuffer out = StringBuffer()
     ..writeln(_beginMarker)
@@ -789,9 +794,14 @@ void main() {
     });
   });
 
+  test('a CRLF checkout of the design note reads as LF', () {
+    expect(_lfNote('a\r\nb\r\n'), 'a\nb\n');
+    expect(_lfNote('a\nb\n'), 'a\nb\n');
+  });
+
   test('the design note shows the current measurements', () {
     final File note = File(_readmePath);
-    final String current = note.readAsStringSync();
+    final String current = _lfNote(note.readAsStringSync());
     final int begin = current.indexOf(_beginMarker);
     final int end = current.indexOf(_endMarker);
     expect(begin, isNonNegative, reason: 'missing $_beginMarker');
