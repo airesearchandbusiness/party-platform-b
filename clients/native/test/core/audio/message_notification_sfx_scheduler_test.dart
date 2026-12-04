@@ -124,6 +124,45 @@ void main() {
     });
   });
 
+  group('MessageNotificationSfxScheduler priority', () {
+    test('a pending mention is not replaced by a later message', () {
+      fakeAsync((FakeAsync async) {
+        final List<FluxerSfxClip> played = <FluxerSfxClip>[];
+        MessageNotificationSfxScheduler()
+          ..schedule(clip: FluxerSfxClip.mention, play: played.add)
+          ..schedule(clip: FluxerSfxClip.message, play: played.add)
+          ..schedule(clip: FluxerSfxClip.sameChannelMessage, play: played.add);
+        async.elapse(const Duration(milliseconds: 120));
+
+        expect(played, <FluxerSfxClip>[FluxerSfxClip.mention]);
+      });
+    });
+
+    test('a pending message is replaced by a mention', () {
+      fakeAsync((FakeAsync async) {
+        final List<FluxerSfxClip> played = <FluxerSfxClip>[];
+        MessageNotificationSfxScheduler()
+          ..schedule(clip: FluxerSfxClip.message, play: played.add)
+          ..schedule(clip: FluxerSfxClip.mention, play: played.add);
+        async.elapse(const Duration(milliseconds: 120));
+
+        expect(played, <FluxerSfxClip>[FluxerSfxClip.mention]);
+      });
+    });
+
+    test('on a tie the later clip wins', () {
+      fakeAsync((FakeAsync async) {
+        final List<FluxerSfxClip> played = <FluxerSfxClip>[];
+        MessageNotificationSfxScheduler()
+          ..schedule(clip: FluxerSfxClip.directMessage, play: played.add)
+          ..schedule(clip: FluxerSfxClip.mention, play: played.add);
+        async.elapse(const Duration(milliseconds: 120));
+
+        expect(played, <FluxerSfxClip>[FluxerSfxClip.mention]);
+      });
+    });
+  });
+
   group('MessageNotificationSfxScheduler.dispose', () {
     test('cancels pending timer without playing', () {
       fakeAsync((FakeAsync async) {

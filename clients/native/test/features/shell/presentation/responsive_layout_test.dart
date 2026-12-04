@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
@@ -69,6 +70,29 @@ void main() {
         LayoutMode.mobile,
       );
     });
+
+    // Party: a mouse on a desktop keeps the desktop shell in a side column.
+    test('is desktop for a desktop pointer at 500 px', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      expect(
+        layoutModeOfSize(const Size(500, 800), desktopPointer: true),
+        LayoutMode.desktop,
+      );
+      expect(
+        layoutModeOfSize(const Size(399, 800), desktopPointer: true),
+        LayoutMode.mobile,
+      );
+    });
+
+    test('stays mobile at 500 px on Android', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      expect(
+        layoutModeOfSize(const Size(500, 800), desktopPointer: true),
+        LayoutMode.mobile,
+      );
+    });
   });
 
   group('layoutModeOfContext', () {
@@ -118,6 +142,24 @@ void main() {
       expect(
         await resolve(tester, touchPrimary: true, size: const Size(800, 600)),
         'mobile true',
+      );
+    });
+
+    testWidgets('keeps the desktop shell for a mouse at 500 px on a desktop', (
+      WidgetTester tester,
+    ) async {
+      expect(
+        await resolve(tester, touchPrimary: false, size: const Size(500, 800)),
+        'desktop false',
+      );
+    }, variant: TargetPlatformVariant.desktop());
+
+    testWidgets('gives a mouse at 500 px the phone shell on Android', (
+      WidgetTester tester,
+    ) async {
+      expect(
+        await resolve(tester, touchPrimary: false, size: const Size(500, 800)),
+        'mobile false',
       );
     });
 

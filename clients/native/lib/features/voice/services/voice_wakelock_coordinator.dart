@@ -7,6 +7,8 @@ import 'package:fluxer_app/features/voice/providers/voice_screen_share_watch_til
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/wakelock_policy.dart';
+import 'package:fluxer_app/party/background/hidden_budget.dart';
+import 'package:fluxer_app/party/background/hidden_budget_provider.dart';
 import 'package:fluxer_voice/fluxer_voice.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -25,6 +27,12 @@ final voiceWakelockEnabledProvider = Provider<bool>((Ref ref) {
     showsOverlay: ref.watch(
       voiceCallOverlayProvider.select(
         (VoiceCallOverlayState state) => state.showsOverlay,
+      ),
+    ),
+    // Party: lib/party/background lets the display sleep while hidden.
+    windowShown: ref.watch(
+      partyHiddenBudgetProvider.select(
+        (HiddenBudget budget) => budget.displayWakelockAllowed,
       ),
     ),
   );

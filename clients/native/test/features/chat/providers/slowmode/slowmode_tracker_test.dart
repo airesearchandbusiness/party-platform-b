@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
@@ -22,6 +23,30 @@ void main() {
       final Duration remaining = tracker.remainingFor('channel-1', 5);
 
       expect(remaining.inMilliseconds, greaterThan(25_000));
+    });
+
+    test('server cooldown is measured with the injectable clock', () {
+      // Widget tests run on a fake clock; reading the wall clock made the
+      // countdown slip by a second on slow machines.
+      final DateTime start = DateTime.utc(2026, 1, 1, 12);
+      withClock(Clock.fixed(start), () {
+        tracker.updateCooldownRemaining('channel-1', 30_000);
+      });
+
+      expect(
+        withClock(
+          Clock.fixed(start),
+          () => tracker.remainingFor('channel-1', 5),
+        ),
+        const Duration(seconds: 30),
+      );
+      expect(
+        withClock(
+          Clock.fixed(start.add(const Duration(seconds: 12))),
+          () => tracker.remainingFor('channel-1', 5),
+        ),
+        const Duration(seconds: 18),
+      );
     });
 
     test('remainingFor uses local cooldown when it is longer than server', () {

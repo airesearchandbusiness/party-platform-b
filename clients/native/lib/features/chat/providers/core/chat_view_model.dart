@@ -101,6 +101,9 @@ import 'package:fluxer_app/features/ui/input/inline_token_clipboard.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/mention_catchup/mention_jump_anchor.dart';
+import 'package:fluxer_app/party/mention_catchup/mention_navigation.dart';
+import 'package:fluxer_app/party/read_hold/foreground_divider_arm.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoticon_conversion.dart';
@@ -901,7 +904,16 @@ class ChatViewModel extends _$ChatViewModel {
     return ChatViewState.empty;
   }
 
+  // Party: losing the foreground arms the sticky divider so the NEW line
+  // marks the first message that arrived while away (lib/party/read_hold).
+  final ForegroundDividerArm _foregroundDividerArm = ForegroundDividerArm();
+
   void _syncReadAckEligibility(ChatReadViewportState viewport) {
+    _stickySnapshotArmed = _foregroundDividerArm.update(
+      foreground: viewport.foreground,
+      armed: _stickySnapshotArmed,
+      tailId: newestServerBackedMessageId(state.messages),
+    );
     if (_followingLiveTail) {
       return;
     }
@@ -2722,6 +2734,7 @@ class ChatViewModel extends _$ChatViewModel {
       final String previousChannelId = state.channelId;
       final bool isChannelChange = previousChannelId != channelId;
       if (isChannelChange) {
+        ref.read(mentionJumpAnchorProvider.notifier).clear();
         if (previousChannelId.isNotEmpty) {
           _parkLoadedWindow(previousChannelId);
           _contiguity.invalidate();
@@ -6983,6 +6996,7 @@ class ChatViewModel extends _$ChatViewModel {
   }
 
   void scrollToBottom() {
+    ref.read(mentionJumpAnchorProvider.notifier).clear();
     state = state.copyWith(
       scrollToBottomSignal: state.scrollToBottomSignal + 1,
     );
@@ -7121,6 +7135,7 @@ class ChatViewModel extends _$ChatViewModel {
     if (channelId.isEmpty) {
       return;
     }
+    ref.read(mentionJumpAnchorProvider.notifier).clear();
     final readState = await ref
         .read(fluxerDatabaseProvider)
         .readStateDao
@@ -7150,6 +7165,54 @@ class ChatViewModel extends _$ChatViewModel {
       highlightJumpMessage(nearestNewer);
       scrollToMessage(nearestNewer);
     }
+  }
+
+  // Party: in-channel mention catch-up (lib/party/mention_catchup).
+
+  /// Jumps to the next loaded mention older ([older] true) or newer than the
+  /// mention last jumped to, or from the present (below everything loaded)
+  /// when there is none. Returns whether it jumped.
+  bool jumpToAdjacentMention({required bool older}) {
+    final String channelId = state.channelId;
+    if (channelId.isEmpty) {
+      return false;
+    }
+    final String? anchored = mentionAnchorIdIn(
+      ref.read(mentionJumpAnchorProvider),
+      channelId,
+    );
+    final String? lastId =
+        anchored != null && state.messages.any((Message m) => m.id == anchored)
+        ? anchored
+        : null;
+    // No anchor means the player is at the present, below every loaded
+    // message: older then gives the newest mention, newer gives none.
+    final String? target = adjacentMentionId(
+      messages: state.messages,
+      anchorId: lastId,
+      older: older,
+      currentUserId: ref.read(currentUserIdProvider),
+    );
+    if (target == null) {
+      return false;
+    }
+    return jumpToMentionId(target);
+  }
+
+  /// Jumps to the loaded mention [messageId], as the mention chip does with
+  /// the target its unread summary found. Returns whether it jumped.
+  bool jumpToMentionId(String messageId) {
+    final String channelId = state.channelId;
+    if (channelId.isEmpty ||
+        !state.messages.any((Message m) => m.id == messageId)) {
+      return false;
+    }
+    ref
+        .read(mentionJumpAnchorProvider.notifier)
+        .set(channelId: channelId, messageId: messageId);
+    highlightJumpMessage(messageId);
+    scrollToMessage(messageId);
+    return true;
   }
 
   Future<void> _navigateToChannelMessage({

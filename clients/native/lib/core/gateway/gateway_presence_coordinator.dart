@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.da
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/features/channels/providers/ack_batcher_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
+import 'package:fluxer_app/party/presence/desktop_afk_binding.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -24,6 +25,7 @@ void gatewayPresenceCoordinator(Ref ref) {
 @visibleForTesting
 void bindGatewayPresenceCoordinator(Ref ref, {required bool mobileOs}) {
   if (!mobileOs) {
+    bindPartyDesktopAfk(ref);
     return;
   }
 

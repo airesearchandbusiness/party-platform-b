@@ -30,16 +30,18 @@ String? oxygenUpdateArch(Abi abi) {
   };
 }
 
+/// [baseUrl] defaults to the build's feed; an empty feed disables updates.
 String? oxygenUpdateUrl({
   required AppBuildEnvironment environment,
   required Abi abi,
+  String baseUrl = kOxygenUpdateBaseUrl,
 }) {
   final String? platform = oxygenUpdatePlatform(abi);
   final String? arch = oxygenUpdateArch(abi);
-  if (kOxygenUpdateBaseUrl.isEmpty || platform == null || arch == null) {
+  if (baseUrl.isEmpty || platform == null || arch == null) {
     return null;
   }
-  return '$kOxygenUpdateBaseUrl/${environment.name}/$platform/$arch';
+  return '$baseUrl/${environment.name}/$platform/$arch';
 }
 
 @visibleForTesting

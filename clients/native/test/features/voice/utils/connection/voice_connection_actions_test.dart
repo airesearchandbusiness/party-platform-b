@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
@@ -18,9 +19,11 @@ import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
 import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_p2p_mode_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
+import 'package:fluxer_app/features/voice/utils/e2ee/p2p_mode.dart';
 import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -312,6 +315,81 @@ void main() {
       expect(voiceSession.connectCallCount, 1);
     });
 
+    // Party: the global rejoin key, pressed while a game has focus, may not
+    // open prompts behind the game.
+    testWidgets('a blocked prompt cancels instead of opening the '
+        'other-device chooser', (WidgetTester tester) async {
+      final _RecordingGateway gateway = _RecordingGateway();
+      final _RecordingVoiceSession voiceSession = _RecordingVoiceSession();
+      addTearDown(gateway.dispose);
+      int asked = 0;
+
+      final VoiceJoinResult? result = await _runJoinFromHarness(
+        tester,
+        gateway: gateway,
+        voiceSession: voiceSession,
+        initialVoiceStates: _otherDeviceVoiceStates(),
+        blockPrompt: () {
+          asked++;
+          return true;
+        },
+      );
+
+      expect(result, VoiceJoinResult.cancelled);
+      expect(asked, 1);
+      expect(find.text('Switch to this device'), findsNothing);
+      expect(rootNavigatorKey.currentState!.canPop(), isFalse);
+      expect(voiceSession.connectCallCount, 0);
+      expect(gateway.voiceStateUpdates, isEmpty);
+    });
+
+    testWidgets('a blocked prompt cancels instead of opening the P2P '
+        'agreement', (WidgetTester tester) async {
+      final _RecordingGateway gateway = _RecordingGateway();
+      final _RecordingVoiceSession voiceSession = _RecordingVoiceSession();
+      addTearDown(gateway.dispose);
+      int asked = 0;
+
+      final VoiceJoinResult? result = await _runJoinFromHarness(
+        tester,
+        gateway: gateway,
+        voiceSession: voiceSession,
+        p2pChannel: true,
+        blockPrompt: () {
+          asked++;
+          return true;
+        },
+      );
+
+      expect(result, VoiceJoinResult.cancelled);
+      expect(asked, 1);
+      expect(rootNavigatorKey.currentState!.canPop(), isFalse);
+      expect(voiceSession.connectCallCount, 0);
+    });
+
+    testWidgets('a join with nothing to ask never asks blockPrompt', (
+      WidgetTester tester,
+    ) async {
+      final _RecordingGateway gateway = _RecordingGateway();
+      final _RecordingVoiceSession voiceSession = _RecordingVoiceSession();
+      addTearDown(gateway.dispose);
+      int asked = 0;
+
+      final VoiceJoinResult? result = await _runJoinFromHarness(
+        tester,
+        gateway: gateway,
+        voiceSession: voiceSession,
+        blockPrompt: () {
+          asked++;
+          return true;
+        },
+      );
+
+      expect(result, VoiceJoinResult.succeeded);
+      expect(asked, 0);
+      expect(voiceSession.connectCallCount, 1);
+    });
+
     testWidgets('does not join when a content warning gate is required', (
       WidgetTester tester,
     ) async {
@@ -356,6 +434,8 @@ Future<VoiceJoinResult?> _runJoinFromHarness(
   onVoiceStateUpdate,
   bool popBranchAfterModalOpens = false,
   MatureContentGateReason gateReason = MatureContentGateReason.none,
+  bool Function()? blockPrompt,
+  bool p2pChannel = false,
 }) async {
   final GlobalKey<NavigatorState> branchNavigatorKey =
       GlobalKey<NavigatorState>();
@@ -375,6 +455,7 @@ Future<VoiceJoinResult?> _runJoinFromHarness(
     voiceSession: voiceSession,
     branchNavigatorKey: branchNavigatorKey,
     gateReason: gateReason,
+    p2pChannel: p2pChannel,
     onRefCaptured: (WidgetRef ref) => capturedRef = ref,
     onJoinPressed: (WidgetRef ref, BuildContext branchContext) {
       unawaited(
@@ -383,6 +464,7 @@ Future<VoiceJoinResult?> _runJoinFromHarness(
           guildId: _guildId,
           channelId: _channelId,
           context: branchContext,
+          blockPrompt: blockPrompt,
         ).then(resultCompleter.complete),
       );
     },
@@ -420,6 +502,7 @@ Future<void> _pumpJoinHarness(
   void Function(WidgetRef ref)? onRefCaptured,
   void Function(WidgetRef ref, BuildContext branchContext)? onJoinPressed,
   MatureContentGateReason gateReason = MatureContentGateReason.none,
+  bool p2pChannel = false,
 }) async {
   final GlobalKey<NavigatorState> branchKey =
       branchNavigatorKey ?? GlobalKey<NavigatorState>();
@@ -429,6 +512,9 @@ Future<void> _pumpJoinHarness(
     ProviderScope(
       overrides: <Override>[
         gatewayConnectionProvider.overrideWithValue(gateway),
+        // Party: these joins run after READY; the wait before READY is
+        // covered in test/party/voice_rejoin.
+        gatewayReadyProvider.overrideWith(_ReadyGateway.new),
         currentUserIdProvider.overrideWithValue(_userId),
         voiceSessionProvider.overrideWith(() => voiceSession),
         matureContentAgreementsProvider.overrideWith(_LoadedAgreements.new),
@@ -437,6 +523,11 @@ Future<void> _pumpJoinHarness(
         shouldShowMatureContentGateProvider(
           _channelId,
         ).overrideWith((ref) => gateReason != MatureContentGateReason.none),
+        if (p2pChannel)
+          voiceChannelModeForProvider(
+            guildId: _guildId,
+            channelId: _channelId,
+          ).overrideWithValue(VoiceChannelMode.p2p),
       ],
       child: MaterialApp(
         navigatorKey: rootNavigatorKey,
@@ -538,6 +629,11 @@ class _RecordingVoiceSession extends VoiceSession {
     lastForceJoin = forceJoin;
     return true;
   }
+}
+
+class _ReadyGateway extends GatewayReady {
+  @override
+  bool build() => true;
 }
 
 class _LoadedAgreements extends MatureContentAgreements {

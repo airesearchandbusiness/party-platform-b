@@ -33,6 +33,7 @@ import 'package:fluxer_app/features/ui/media_viewer/touch_media_viewer_page.dart
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/window_attention_scope.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -1080,13 +1081,17 @@ class _AttachmentMediaViewerShellState
         : imageUrl.isEmpty
         ? errorPlaceholder
         : AllowImageFrameAnimation(
-            child: ChatNetworkImage(
-              imageUrl: imageUrl,
-              filename: item.filename,
-              contentType: item.contentType,
-              memCacheWidth: isPortrait ? null : decodeCap,
-              memCacheHeight: isPortrait ? decodeCap : null,
-              errorPlaceholder: errorPlaceholder,
+            // Party: an animated image in the viewer holds its frame while
+            // Party is not focused. Video playback is the user's to control.
+            child: PauseWhenUnfocused(
+              child: ChatNetworkImage(
+                imageUrl: imageUrl,
+                filename: item.filename,
+                contentType: item.contentType,
+                memCacheWidth: isPortrait ? null : decodeCap,
+                memCacheHeight: isPortrait ? decodeCap : null,
+                errorPlaceholder: errorPlaceholder,
+              ),
             ),
           );
     final bool isCurrent = index == _currentIndex;

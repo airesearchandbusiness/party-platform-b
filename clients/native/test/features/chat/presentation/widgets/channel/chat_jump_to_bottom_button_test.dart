@@ -50,5 +50,32 @@ void main() {
       await tester.tap(find.byType(ChatJumpToBottomButton));
       expect(tapped, isFalse);
     });
+
+    testWidgets('Party: an @ badge shows only while mentions are below', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      final Finder badge = find.byKey(
+        const ValueKey<String>('chat-jump-to-bottom-mention-badge'),
+      );
+      await tester.pumpWidget(
+        _buildTestApp(ChatJumpToBottomButton(onTap: () {})),
+      );
+      expect(badge, findsNothing);
+      expect(find.bySemanticsLabel(testL10n.chatJumpToBottom), findsOneWidget);
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          ChatJumpToBottomButton(unreadMentionCount: 2, onTap: () {}),
+        ),
+      );
+      expect(badge, findsOneWidget);
+      expect(find.text('@'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(testL10n.partyMentionBadgeSemantics(2)),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
   });
 }

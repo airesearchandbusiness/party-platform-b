@@ -43,7 +43,13 @@ class InstanceEndpointNormalizer {
   }
 
   String describeApiEndpoint(String endpoint) {
-    if (endpoint.isEmpty || isOfficialInstanceInput(endpoint)) {
+    if (endpoint.isEmpty) {
+      return InstanceConstants.defaultInstanceInputUrl;
+    }
+    if (isOfficialInstanceInput(endpoint)) {
+      return InstanceConstants.officialInstanceInputUrl;
+    }
+    if (isDefaultInstanceInput(endpoint)) {
       return InstanceConstants.defaultInstanceInputUrl;
     }
     try {
@@ -84,6 +90,46 @@ class InstanceEndpointNormalizer {
     }
   }
 
+  /// Whether [input] is on an official Fluxer host, including its `api.`
+  /// subdomain (`api.fluxer.app`), which [isOfficialInstanceInput] does not
+  /// cover. Party refuses these hosts instead of connecting to them.
+  bool isOfficialFluxerEndpoint(String input) {
+    if (isOfficialInstanceInput(input)) {
+      return true;
+    }
+    final String trimmed = input.trim();
+    if (trimmed.isEmpty) {
+      return false;
+    }
+    final Uri? url = Uri.tryParse(
+      _schemePrefixPattern.hasMatch(trimmed) ? trimmed : 'https://$trimmed',
+    );
+    final String host = url?.host.toLowerCase() ?? '';
+    return host.startsWith('api.') &&
+        InstanceConstants.officialInstanceHosts.contains(
+          formatDisplayDomain(host),
+        );
+  }
+
+  /// Whether [input] names this build's default instance: the origin of
+  /// [InstanceConstants.defaultApiBaseUrl]. This is Party's own server, not an
+  /// official Fluxer host, so it does not turn on the Fluxer-only services
+  /// gated by [isOfficialInstanceInput].
+  bool isDefaultInstanceInput(String input) {
+    final String trimmed = input.trim();
+    if (trimmed.isEmpty) {
+      return false;
+    }
+    final Uri? url = Uri.tryParse(
+      _schemePrefixPattern.hasMatch(trimmed) ? trimmed : 'https://$trimmed',
+    );
+    final Uri defaultUrl = Uri.parse(InstanceConstants.defaultApiBaseUrl);
+    return url != null &&
+        url.scheme == defaultUrl.scheme &&
+        url.host.toLowerCase() == defaultUrl.host.toLowerCase() &&
+        url.port == defaultUrl.port;
+  }
+
   String extractDisplayDomain(String apiEndpoint) {
     try {
       return formatDisplayDomain(Uri.parse(apiEndpoint).host);
@@ -103,6 +149,13 @@ class InstanceEndpointNormalizer {
 }
 
 bool passkeysSupportedFor(String apiBaseUrl) {
+  // A WebAuthn relying party ID must be a domain name, so a server reached by
+  // an IP address (such as Party's pilot instance) can never verify a
+  // passkey. Offering one there always fails and hides browser sign-in.
+  final String host = Uri.tryParse(apiBaseUrl.trim())?.host ?? '';
+  if (InternetAddress.tryParse(host) != null) {
+    return false;
+  }
   return defaultTargetPlatform != TargetPlatform.iOS ||
       const InstanceEndpointNormalizer().isOfficialInstanceInput(apiBaseUrl);
 }

@@ -135,8 +135,10 @@ class _InstanceSelectorControlState
                 clearError: true,
               )
             : selector;
+        // The seal marks this build's own default instance (Party's server),
+        // as upstream's marked its default; Fluxer hosts are refused.
         final bool isOfficial = const InstanceEndpointNormalizer()
-            .isOfficialInstanceInput(viewState.instanceUrl);
+            .isDefaultInstanceInput(viewState.instanceUrl);
         final bool discovering =
             viewState.status == InstanceDiscoveryStatus.discovering;
         final bool canSubmit = widget.enabled && !discovering;
@@ -177,7 +179,7 @@ class _InstanceSelectorControlState
                   : l10n.instanceConnect,
               isLoading: discovering,
             ),
-            if (_shouldShowReset(viewState, isOfficial)) ...[
+            if (_shouldShowReset(viewState)) ...[
               SizedBox(height: context.layout.s2),
               Center(
                 child: FluxerButton.ghost(
@@ -208,13 +210,14 @@ class _InstanceSelectorControlState
     );
   }
 
-  bool _shouldShowReset(InstanceSelectorState selector, bool isOfficial) {
+  bool _shouldShowReset(InstanceSelectorState selector) {
     if (selector.status == InstanceDiscoveryStatus.discovering) {
       return false;
     }
-    final String current = selector.instanceUrl.trim().toLowerCase();
-    const String defaultUrl = InstanceConstants.defaultInstanceInputUrl;
-    return !isOfficial || current != defaultUrl || selector.requiresDiscovery;
+    return !const InstanceEndpointNormalizer().isDefaultInstanceInput(
+          selector.instanceUrl,
+        ) ||
+        selector.requiresDiscovery;
   }
 
   Widget? _buildStatusIcon(
@@ -265,7 +268,7 @@ class InstanceSelectorLoginEntry extends ConsumerWidget {
       authInstanceSnapshotProvider,
     );
     const InstanceEndpointNormalizer normalizer = InstanceEndpointNormalizer();
-    final bool isOfficial = normalizer.isOfficialInstanceInput(
+    final bool isOfficial = normalizer.isDefaultInstanceInput(
       snapshot.apiBaseUrl,
     );
     final String displayDomain = normalizer.formatDisplayDomain(

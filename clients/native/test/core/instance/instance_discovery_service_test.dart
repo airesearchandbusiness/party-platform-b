@@ -5,8 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
-import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_discovery_service.dart';
+import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 
 void main() {
   group('InstanceDiscoveryService', () {
@@ -203,37 +203,38 @@ void main() {
       );
     });
 
-    test(
-      'connectToEndpoint short-circuits official input without HTTP',
-      () async {
+    // Upstream mapped official Fluxer input to the build's default instance
+    // without a request. In Party the default instance is Party's own server,
+    // so that mapping silently sent Fluxer users (and their passwords) to
+    // Party. Fluxer hosts are now refused, still without any request.
+    for (final String input in <String>[
+      'fluxer.com',
+      'fluxer.app',
+      'web.fluxer.app',
+      'canary.fluxer.com',
+      'api.fluxer.app',
+      'https://api.fluxer.app/v1',
+      'https://fluxer.com/api/v1',
+    ]) {
+      test('connectToEndpoint refuses official Fluxer input $input', () async {
+        final _CountingAdapter adapter = _CountingAdapter();
         final InstanceDiscoveryService service = InstanceDiscoveryService(
-          dio: buildDio(responseJson: buildDiscovery()),
+          dio: Dio()..httpClientAdapter = adapter,
         );
 
-        final InstanceConfigSnapshot snapshot = await service.connectToEndpoint(
-          'fluxer.com',
+        await expectLater(
+          service.connectToEndpoint(input),
+          throwsA(
+            predicate<InstanceDiscoveryException>(
+              (InstanceDiscoveryException error) =>
+                  error.reason ==
+                  InstanceDiscoveryFailureReason.officialFluxerInstance,
+            ),
+          ),
         );
-
-        expect(snapshot.apiBaseUrl, InstanceConstants.defaultApiBaseUrl);
-        expect(
-          snapshot.displayDomain,
-          InstanceConstants.defaultInstanceInputUrl,
-        );
-      },
-    );
-
-    test('connectToEndpoint short-circuits fluxer.app without HTTP', () async {
-      final InstanceDiscoveryService service = InstanceDiscoveryService(
-        dio: buildDio(responseJson: buildDiscovery()),
-      );
-
-      final InstanceConfigSnapshot snapshot = await service.connectToEndpoint(
-        'fluxer.app',
-      );
-
-      expect(snapshot.apiBaseUrl, InstanceConstants.defaultApiBaseUrl);
-      expect(snapshot.displayDomain, InstanceConstants.defaultInstanceInputUrl);
-    });
+        expect(adapter.requests, 0);
+      });
+    }
 
     test('rejects http for public hosts when the flag is on', () async {
       final _CountingAdapter adapter = _CountingAdapter();
@@ -290,24 +291,35 @@ void main() {
       expect(snapshot.apiBaseUrl, 'https://chat.example.com/v1');
     });
 
-    test(
-      'connectToEndpoint resolves official api_public from well-known',
-      () async {
-        final InstanceDiscoveryService service = InstanceDiscoveryService(
-          dio: buildDio(responseJson: buildOfficialDiscovery()),
-        );
+    // This used to pass through an "official API" exemption from the
+    // same-host check, so any server could hand Party users to Fluxer's API.
+    // The document is now refused; api_public resolution itself is still
+    // checked through InstanceConfigSnapshot.fromWellKnown.
+    test("connectToEndpoint refuses a document naming Fluxer's API", () async {
+      final InstanceDiscoveryService service = InstanceDiscoveryService(
+        dio: buildDio(responseJson: buildOfficialDiscovery()),
+      );
 
-        final InstanceConfigSnapshot snapshot = await service.connectToEndpoint(
-          'chat.example.com',
-        );
-
-        expect(snapshot.apiBaseUrl, InstanceConstants.defaultApiBaseUrl);
-        expect(
-          snapshot.displayDomain,
-          InstanceConstants.defaultInstanceInputUrl,
-        );
-      },
-    );
+      await expectLater(
+        service.connectToEndpoint('chat.example.com'),
+        throwsA(
+          predicate<InstanceDiscoveryException>(
+            (InstanceDiscoveryException error) =>
+                error.reason ==
+                InstanceDiscoveryFailureReason.officialFluxerInstance,
+          ),
+        ),
+      );
+      final InstanceConfigSnapshot parsed =
+          InstanceConfigSnapshot.fromWellKnown(
+            wellKnown: InstanceConfigSnapshot.parseWellKnown(
+              buildOfficialDiscovery(),
+            ),
+            normalizer: const InstanceEndpointNormalizer(),
+          );
+      expect(parsed.apiBaseUrl, 'https://fluxer.com/api/v1');
+      expect(parsed.displayDomain, 'fluxer.com');
+    });
 
     test(
       'retries a local instance once the local network prompt is answered',

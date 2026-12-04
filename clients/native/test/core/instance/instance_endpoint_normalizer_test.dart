@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 
 void main() {
@@ -89,14 +90,88 @@ void main() {
     });
   });
 
+  group('isOfficialFluxerEndpoint', () {
+    test('matches official hosts and their api subdomain', () {
+      expect(normalizer.isOfficialFluxerEndpoint('fluxer.app'), isTrue);
+      expect(normalizer.isOfficialFluxerEndpoint('web.fluxer.com'), isTrue);
+      expect(
+        normalizer.isOfficialFluxerEndpoint('https://api.fluxer.app/v1'),
+        isTrue,
+      );
+      expect(
+        normalizer.isOfficialFluxerEndpoint('api.canary.fluxer.app'),
+        isTrue,
+      );
+    });
+
+    test("rejects Party's instance and other hosts", () {
+      expect(
+        normalizer.isOfficialFluxerEndpoint(
+          InstanceConstants.defaultApiBaseUrl,
+        ),
+        isFalse,
+      );
+      expect(normalizer.isOfficialFluxerEndpoint('api.example.com'), isFalse);
+      expect(normalizer.isOfficialFluxerEndpoint('fluxer.app.evil'), isFalse);
+      expect(normalizer.isOfficialFluxerEndpoint(''), isFalse);
+    });
+  });
+
+  group('isDefaultInstanceInput', () {
+    // Official Fluxer hosts used to count as the default instance because
+    // upstream's default was Fluxer. Party's default is its own server, and
+    // Fluxer hosts are refused, so they are no longer the default.
+    test('matches only the default instance origin', () {
+      expect(normalizer.isDefaultInstanceInput('fluxer.com'), isFalse);
+      expect(normalizer.isDefaultInstanceInput('fluxer.app'), isFalse);
+      expect(
+        normalizer.isDefaultInstanceInput(InstanceConstants.defaultApiBaseUrl),
+        isTrue,
+      );
+      expect(
+        normalizer.isDefaultInstanceInput(
+          InstanceConstants.defaultInstanceInputUrl,
+        ),
+        isTrue,
+      );
+    });
+
+    test('rejects other hosts, ports and schemes', () {
+      expect(normalizer.isDefaultInstanceInput(''), isFalse);
+      expect(normalizer.isDefaultInstanceInput('chat.example.com'), isFalse);
+      final Uri defaultApi = Uri.parse(InstanceConstants.defaultApiBaseUrl);
+      expect(
+        normalizer.isDefaultInstanceInput(
+          defaultApi.replace(port: defaultApi.port + 1).toString(),
+        ),
+        isFalse,
+      );
+      expect(
+        normalizer.isDefaultInstanceInput(
+          defaultApi.replace(scheme: 'http').toString(),
+        ),
+        isFalse,
+      );
+    });
+  });
+
   group('describeApiEndpoint', () {
-    test('maps official hosts to default instance url', () {
+    test('shows official Fluxer hosts as fluxer.com, not as Party', () {
       expect(normalizer.describeApiEndpoint('fluxer.com'), 'fluxer.com');
       expect(normalizer.describeApiEndpoint('fluxer.app'), 'fluxer.com');
       expect(
         normalizer.describeApiEndpoint('https://fluxer.com/api/v1'),
         'fluxer.com',
       );
+    });
+
+    test("maps Party's default instance to its short label", () {
+      const String defaultUrl = InstanceConstants.defaultInstanceInputUrl;
+      expect(
+        normalizer.describeApiEndpoint(InstanceConstants.defaultApiBaseUrl),
+        defaultUrl,
+      );
+      expect(normalizer.describeApiEndpoint(defaultUrl), defaultUrl);
     });
 
     test('keeps self-hosted host and non-default path', () {

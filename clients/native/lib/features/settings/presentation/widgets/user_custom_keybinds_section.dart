@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/settings/presentation/widgets/keybinds/row_m
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 const Set<KeybindAction> _kUnassignableActions = <KeybindAction>{
@@ -283,6 +284,7 @@ class _CustomKeybindRow extends ConsumerWidget {
               SizedBox(height: layout.s2),
               Text(l10n.keybindsChooseActionHint, style: hintStyle),
             ],
+            CustomKeybindGlobalStatus(entry: entry),
             if (conflictLabel != null) ...<Widget>[
               SizedBox(height: layout.s2),
               Semantics(

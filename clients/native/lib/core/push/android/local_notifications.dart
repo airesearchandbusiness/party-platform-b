@@ -31,6 +31,7 @@ import 'package:fluxer_app/core/push/notification/sound_settings.dart';
 import 'package:fluxer_app/core/push/notification/time.dart';
 import 'package:fluxer_app/core/push/push_message.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/desktop_toasts/incoming_call_policy.dart';
 
 export 'package:fluxer_app/core/push/android/channels.dart'
     show androidPushChannelId;
@@ -40,6 +41,11 @@ const String _kReplyFailedNotificationTag = 'fluxer_reply_failed';
 const int _kMarkReadFailedNotificationId = 900002;
 const String _kMarkReadFailedNotificationTag = 'fluxer_mark_read_failed';
 const Duration _kPushMediaWait = Duration(seconds: 4);
+
+// Party: data-binding names in a Windows message notification.
+const String _kPartyToastTitleBinding = 'partyTitle';
+const String _kPartyToastBodyBinding = 'partyBody';
+const String _kPartyToastMoreBinding = 'partyMore';
 
 final class LocalPushNotifications {
   factory LocalPushNotifications() => _instance;
@@ -53,6 +59,16 @@ final class LocalPushNotifications {
   Future<bool>? _initializing;
   Future<void> _publishTail = Future<void>.value();
   void Function(String? payloadJson)? _onNotificationTap;
+
+  /// Party: receives Answer, Decline and clicks on a desktop call
+  /// notification. Never routed through the tap handler.
+  void Function(PartyCallToastResponse response)? onDesktopCallAction;
+
+  /// Party: returns, and forgets, the ids of the desktop message
+  /// notifications of a channel read up to a message (all of them when
+  /// null), so [cancelForChannel] clears them on desktop too.
+  List<int> Function(String channelId, {String? upToMessageId})?
+  desktopChannelToastIds;
 
   Future<String?> peekLaunchPayload() async {
     if (defaultTargetPlatform != TargetPlatform.android) {
@@ -221,6 +237,13 @@ final class LocalPushNotifications {
     if (isPushNotificationActionId(response.actionId)) {
       return;
     }
+    final PartyCallToastResponse? call =
+        parsePartyCallToastArguments(response.actionId) ??
+        parsePartyCallToastArguments(response.payload);
+    if (call != null) {
+      onDesktopCallAction?.call(call);
+      return;
+    }
     _onNotificationTap?.call(response.payload);
   }
 
@@ -312,7 +335,9 @@ final class LocalPushNotifications {
     if (details == null ||
         !details.didNotificationLaunchApp ||
         response == null ||
-        isPushNotificationActionId(response.actionId)) {
+        isPushNotificationActionId(response.actionId) ||
+        parsePartyCallToastArguments(response.actionId) != null ||
+        parsePartyCallToastArguments(response.payload) != null) {
       return null;
     }
     final String? payload = response.payload;
@@ -618,6 +643,13 @@ final class LocalPushNotifications {
     final String channelTag = buildChannelTag(channelId);
     final int conversationId = pushGroupSummaryNotificationId(channelTag);
     if (defaultTargetPlatform != TargetPlatform.android) {
+      final List<int>? desktopIds = desktopChannelToastIds?.call(
+        channelId,
+        upToMessageId: upToMessageId,
+      );
+      if (desktopIds != null && desktopIds.isNotEmpty) {
+        await cancelIds(desktopIds);
+      }
       return;
     }
     await _serializedPublish(() async {
@@ -815,6 +847,169 @@ final class LocalPushNotifications {
     } on Object catch (e, st) {
       if (kDebugMode) {
         debugPrint('[LocalPushNotifications] desktop show failed: $e\n$st');
+      }
+      return false;
+    }
+  }
+
+  /// Party: a message notification whose title, body and third line are
+  /// data bindings, so [updateDesktopMessageBound] can change them without
+  /// showing the banner again. Windows only; elsewhere it is a plain
+  /// [showDesktopMessage] with [more] appended to the body.
+  Future<bool> showDesktopMessageBound({
+    required int id,
+    required String title,
+    required String body,
+    required String more,
+    required Map<String, String> payload,
+    String? subtitle,
+    String? iconPath,
+  }) async {
+    if (defaultTargetPlatform != TargetPlatform.windows) {
+      return await showDesktopMessage(
+        id: id,
+        title: title,
+        body: more.isEmpty ? body : '$body\n$more',
+        payload: payload,
+        subtitle: subtitle,
+        iconPath: iconPath,
+      );
+    }
+    if (!_initialized) {
+      final bool ready = await ensureInitialized();
+      if (!ready) {
+        return false;
+      }
+    }
+    try {
+      await _plugin.show(
+        id: id,
+        title: '{$_kPartyToastTitleBinding}',
+        body: '{$_kPartyToastBodyBinding}',
+        notificationDetails: NotificationDetails(
+          windows: WindowsNotificationDetails(
+            audio: WindowsNotificationAudio.silent(),
+            subtitle: '{$_kPartyToastMoreBinding}',
+            bindings: _partyToastBindings(title: title, body: body, more: more),
+            images: <WindowsImage>[
+              if (iconPath != null)
+                WindowsImage(
+                  Uri.file(iconPath),
+                  altText: title,
+                  placement: WindowsImagePlacement.appLogoOverride,
+                  crop: WindowsImageCrop.circle,
+                ),
+            ],
+          ),
+        ),
+        payload: jsonEncode(payload),
+      );
+      return true;
+    } on Object catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('[LocalPushNotifications] bound show failed: $e\n$st');
+      }
+      return false;
+    }
+  }
+
+  /// Party: changes the text of a notification shown with
+  /// [showDesktopMessageBound], silently. Returns false when it is gone (the
+  /// player dismissed it) or off Windows.
+  Future<bool> updateDesktopMessageBound({
+    required int id,
+    required String title,
+    required String body,
+    required String more,
+  }) async {
+    if (!_initialized) {
+      return false;
+    }
+    final FlutterLocalNotificationsWindows? windows = _plugin
+        .resolvePlatformSpecificImplementation<
+          FlutterLocalNotificationsWindows
+        >();
+    if (windows == null) {
+      return false;
+    }
+    try {
+      final NotificationUpdateResult result = await windows.updateBindings(
+        id: id,
+        bindings: _partyToastBindings(title: title, body: body, more: more),
+      );
+      return result == NotificationUpdateResult.success;
+    } on Object catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('[LocalPushNotifications] bound update failed: $e\n$st');
+      }
+      return false;
+    }
+  }
+
+  Map<String, String> _partyToastBindings({
+    required String title,
+    required String body,
+    required String more,
+  }) => <String, String>{
+    _kPartyToastTitleBinding: title,
+    _kPartyToastBodyBinding: body,
+    _kPartyToastMoreBinding: more,
+  };
+
+  /// Party: a Windows call notification for the call in [channelId], with
+  /// Answer and Decline. Silent: Party loops its own ring. Windows only.
+  Future<bool> showDesktopIncomingCall({
+    required int id,
+    required String channelId,
+    required String title,
+    required String body,
+    required String answerLabel,
+    required String declineLabel,
+  }) async {
+    if (defaultTargetPlatform != TargetPlatform.windows) {
+      return false;
+    }
+    if (!_initialized) {
+      final bool ready = await ensureInitialized();
+      if (!ready) {
+        return false;
+      }
+    }
+    try {
+      await _plugin.show(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
+          windows: WindowsNotificationDetails(
+            scenario: WindowsNotificationScenario.incomingCall,
+            audio: WindowsNotificationAudio.silent(),
+            actions: <WindowsAction>[
+              WindowsAction(
+                content: answerLabel,
+                arguments: partyCallToastArguments(
+                  PartyCallToastAction.answer,
+                  channelId,
+                ),
+                buttonStyle: WindowsButtonStyle.success,
+              ),
+              WindowsAction(
+                content: declineLabel,
+                arguments: partyCallToastArguments(
+                  PartyCallToastAction.decline,
+                  channelId,
+                ),
+                buttonStyle: WindowsButtonStyle.critical,
+              ),
+            ],
+          ),
+        ),
+        payload: partyCallToastArguments(PartyCallToastAction.open, channelId),
+      );
+      return true;
+    } on Object catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('[LocalPushNotifications] call show failed: $e\n$st');
       }
       return false;
     }

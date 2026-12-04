@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cross_file/cross_file.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_session.dart';
 import 'package:fluxer_app/core/badge/app_icon_badge_coordinator.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
@@ -54,6 +55,7 @@ import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/bindings/party_shell_bindings.dart';
 
 class ShellRouteListeners extends ConsumerStatefulWidget {
   const ShellRouteListeners({required this.child, super.key});
@@ -66,6 +68,8 @@ class ShellRouteListeners extends ConsumerStatefulWidget {
 }
 
 class _ShellRouteListenersState extends ConsumerState<ShellRouteListeners> {
+  static void _keepAlive(Object? previous, Object? next) {}
+
   int _distributorPickerAttempts = 0;
   bool _deferredObservabilityReportingConsent = false;
   bool _deferredPushRelayConsent = false;
@@ -269,6 +273,23 @@ class _ShellRouteListenersState extends ConsumerState<ShellRouteListeners> {
         );
       });
     });
+
+    // Party: keep the shell's background providers alive with manual
+    // subscriptions, not ref.watch. The hidden-window saver turns TickerMode
+    // off above the shell, and TickerMode pauses every ref.watch of this
+    // element: the badge, the voice-activity gate and each Party binding
+    // would go inactive while Party is minimised or in the tray. None of
+    // them is rendered here, so a change does not rebuild the shell either.
+    // read() rethrows a provider's build error, as the watch did.
+    for (final ProviderListenable<Object?> p in <ProviderListenable<Object?>>[
+      pushNotificationsCoordinatorProvider,
+      appIconBadgeCoordinatorProvider,
+      voiceActivityGateControllerProvider,
+      userRegionalFormattingLocaleProvider,
+      ...partyShellBindings,
+    ]) {
+      ref.listenManual<Object?>(p, _keepAlive).read();
+    }
   }
 
   void _schedulePushRelayConsentPrompt({int attempt = 0}) {
@@ -610,11 +631,6 @@ class _ShellRouteListenersState extends ConsumerState<ShellRouteListeners> {
 
   @override
   Widget build(BuildContext context) {
-    ref
-      ..watch(pushNotificationsCoordinatorProvider)
-      ..watch(appIconBadgeCoordinatorProvider)
-      ..watch(voiceActivityGateControllerProvider)
-      ..watch(userRegionalFormattingLocaleProvider);
     if (defaultTargetPlatform == TargetPlatform.iOS &&
         ref.watch(premiumStorePurchasesEnabledProvider)) {
       ref.listen(premiumStoreProvider, (_, _) {});

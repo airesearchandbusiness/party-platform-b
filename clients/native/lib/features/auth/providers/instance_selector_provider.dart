@@ -168,32 +168,15 @@ class InstanceSelector extends _$InstanceSelector {
           .read(pendingRegistrationUrlCodeProvider.notifier)
           .store(registrationUrlCode);
     }
-    if (url.isEmpty) {
+    // Empty input and the default instance's own address both select the
+    // built-in default, so the same server never gets a second, discovered
+    // identity. Official Fluxer hosts are not special-cased here: upstream
+    // mapped them to the default instance, which in Party is Party's own
+    // server. Discovery refuses them with a clear reason instead.
+    if (url.isEmpty || _normalizer.isDefaultInstanceInput(url)) {
       ++_connectSeq;
       if (!_isolatesActiveInstance) {
         ref.read(activeInstanceProvider.notifier).resetToOfficialDefault();
-      }
-      state = AsyncData(
-        current.copyWith(
-          instanceUrl: InstanceConstants.defaultInstanceInputUrl,
-          status: InstanceDiscoveryStatus.success,
-          requiresDiscovery: false,
-          clearError: true,
-          clearPendingSnapshot: !_isolatesActiveInstance,
-          pendingSnapshot: _isolatesActiveInstance
-              ? InstanceConfigSnapshot.officialDefault()
-              : null,
-        ),
-      );
-      return true;
-    }
-    if (_normalizer.isOfficialInstanceInput(url)) {
-      final int connectId = ++_connectSeq;
-      if (!_isolatesActiveInstance) {
-        ref.read(activeInstanceProvider.notifier).resetToOfficialDefault();
-      }
-      if (connectId != _connectSeq) {
-        return false;
       }
       state = AsyncData(
         current.copyWith(

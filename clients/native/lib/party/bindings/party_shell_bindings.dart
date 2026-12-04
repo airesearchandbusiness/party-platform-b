@@ -1,0 +1,45 @@
+// The one file every Party package edits to keep a background listener alive
+// while the signed-in shell is on screen. Add one import and one list line;
+// nothing else lives here, so parallel additions merge cleanly (see
+// .gitattributes in this folder). Guide: lib/party/README.md, "Background
+// bindings".
+
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+import 'package:fluxer_app/party/audio_devices/audio_device_binding.dart';
+import 'package:fluxer_app/party/background/hidden_video_suspend_binding.dart';
+import 'package:fluxer_app/party/background/livekit_stats_monitors.dart';
+import 'package:fluxer_app/party/desktop_toasts/incoming_call_binding.dart';
+import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_binding.dart';
+import 'package:fluxer_app/party/global_keys/elevation/elevated_notice.dart';
+import 'package:fluxer_app/party/global_keys/global_keys_first_join_prompt.dart';
+import 'package:fluxer_app/party/quiet_status/game_mode_summary.dart';
+import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
+import 'package:fluxer_app/party/voice_rejoin/last_voice_recorder.dart';
+import 'package:fluxer_app/party/voice_rejoin/pending_join_notice.dart';
+import 'package:fluxer_app/party/voice_status_chip/self_transmit_announcer.dart';
+import 'package:fluxer_app/party/voice_transmit/ptt_cue_controller.dart';
+import 'package:fluxer_app/party/window/always_on_top.dart';
+
+/// Subscribed, in this order, when the shell's route listeners mount, so
+/// each provider stays alive and active while the shell is mounted, also
+/// while Party is hidden. The subscriptions are manual listens, not
+/// ref.watch: the hidden-window saver's TickerMode would pause a watch and
+/// stop the binding. A change in a binding's value rebuilds nothing.
+final List<ProviderListenable<Object?>> partyShellBindings =
+    <ProviderListenable<Object?>>[
+      // One provider per line, with a trailing comma.
+      partyPttCueControllerProvider,
+      voiceConnectionCueControllerProvider,
+      globalKeysFirstJoinPromptProvider,
+      gameModeSummaryBindingProvider,
+      partyLastVoiceRecorderProvider,
+      partyPendingJoinNoticeProvider,
+      audioDeviceBindingProvider,
+      partyAlwaysOnTopBindingProvider,
+      partyCallAlertsShellBindingProvider,
+      desktopVoiceIndicatorBindingProvider,
+      hiddenVideoSuspendBindingProvider,
+      partyRemoteAudioStatsMonitorBindingProvider,
+      elevatedNoticeWatcherProvider,
+      selfTransmitAnnouncerBindingProvider,
+    ];

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
+import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
@@ -19,6 +20,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_dart/gateway.dart' show VoiceState;
 import 'package:riverpod/src/framework.dart' show Override;
 
 import '../../../../helpers/open_test_database.dart';
@@ -72,6 +74,74 @@ void main() {
       expect(find.text('Leave'), findsOneWidget);
       await _disposeBar(tester);
     });
+
+    // Party: a mute by a moderator or the server gets the status chip's
+    // lock on the mute button, so it does not look like the player's own.
+    for (final bool serverMuted in <bool>[true, false]) {
+      testWidgets('mute button ${serverMuted ? 'shows' : 'has no'} lock '
+          '${serverMuted ? 'for' : 'without'} a server mute', (tester) async {
+        final _MutableVoiceSession session = _MutableVoiceSession();
+        await _pumpBar(
+          tester,
+          voiceSession: session,
+          onSessionCallRoute: true,
+          echo: VoiceState(userId: 'self', mute: serverMuted),
+        );
+        session.setSession(
+          const VoiceSessionState(
+            isConnected: true,
+            guildId: _guildId,
+            channelId: _channelId,
+            activeConnectionId: 'conn-1',
+          ),
+        );
+        await tester.pump();
+
+        final Finder muteButton = find.ancestor(
+          of: find.byWidgetPredicate(
+            (Widget widget) =>
+                widget is PhosphorIcon &&
+                widget.icon ==
+                    (serverMuted
+                        ? PhosphorIconsFill.microphoneSlash
+                        : PhosphorIconsFill.microphone) &&
+                widget.size == 18,
+          ),
+          matching: find.byWidgetPredicate(
+            (Widget widget) =>
+                widget is Material && widget.shape is CircleBorder,
+          ),
+        );
+        expect(muteButton, findsOneWidget);
+        expect(
+          find.descendant(
+            of: muteButton,
+            matching: find.byKey(
+              const ValueKey<String>('self-transmit-server-lock'),
+            ),
+          ),
+          serverMuted ? findsOneWidget : findsNothing,
+        );
+        if (serverMuted) {
+          // The lock matches the button's white glyph, not the grey
+          // ambient icon colour.
+          expect(
+            tester
+                .widget<PhosphorIcon>(
+                  find.descendant(
+                    of: muteButton,
+                    matching: find.byKey(
+                      const ValueKey<String>('self-transmit-server-lock'),
+                    ),
+                  ),
+                )
+                .color,
+            buildDarkColorTheme().textPrimary,
+          );
+        }
+        await _disposeBar(tester);
+      });
+    }
 
     testWidgets(
       'keeps connecting label when liveKitRoom is assigned mid-connect',
@@ -132,6 +202,7 @@ Future<void> _pumpBar(
   WidgetTester tester, {
   _MutableVoiceSession? voiceSession,
   bool onSessionCallRoute = false,
+  VoiceState? echo,
 }) async {
   final FluxerDatabase db = openTestDatabase();
   final _MutableVoiceSession session = voiceSession ?? _MutableVoiceSession();
@@ -142,6 +213,7 @@ Future<void> _pumpBar(
         db: db,
         session: session,
         onSessionCallRoute: onSessionCallRoute,
+        echo: echo,
       ),
       child: MaterialApp(
         locale: kTestLocale,
@@ -168,6 +240,7 @@ List<Override> _voiceBarOverrides({
   required FluxerDatabase db,
   required _MutableVoiceSession session,
   required bool onSessionCallRoute,
+  VoiceState? echo,
 }) {
   const Channel channel = Channel(
     id: _channelId,
@@ -194,6 +267,8 @@ List<Override> _voiceBarOverrides({
     ),
     guildListViewModelProvider.overrideWith(_FakeGuildListViewModel.new),
     dmViewModelProvider.overrideWith(_FakeDmViewModel.new),
+    if (echo != null)
+      voiceStateForConnectionProvider('conn-1').overrideWithValue(echo),
   ];
 }
 

@@ -9,7 +9,15 @@ class KeybindDispatchContext {
     required this.hasIncomingCall,
     required this.channelHasUnread,
     this.composerHasFocus = false,
+    this.pushToTalkActive = true,
+    this.inVoice = true,
   });
+
+  // Party: read by keybindActionAllowed. They default to true (no
+  // restriction) for callers that do not know the voice state; the
+  // keybind scope always passes the real values.
+  final bool pushToTalkActive;
+  final bool inVoice;
 
   final bool keyboardModeEnabled;
   final bool hasMessageFocus;

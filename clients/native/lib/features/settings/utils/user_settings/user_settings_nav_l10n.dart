@@ -61,6 +61,8 @@ String userSettingsSectionLabel(
       return l10n.userSettingsNavFeatureFlags;
     case UserSettingsSection.appLicenses:
       return l10n.userSettingsNavAppLicenses;
+    case UserSettingsSection.partyGaming:
+      return l10n.partySettingsNavGaming;
   }
 }
 

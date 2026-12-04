@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/voice/utils/connection/session_navigation.da
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -197,8 +198,9 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
     final VoiceState? selfVs = connectionId == null
         ? null
         : ref.watch(voiceStateForConnectionProvider(connectionId!));
-    final bool isMuted = selfVs?.selfMute ?? false;
-    final bool isDeafened = selfVs?.selfDeaf ?? false;
+    final SelfAudioState selfAudio = ref.watch(selfAudioStateProvider);
+    final bool isMuted = selfAudio.muted;
+    final bool isDeafened = selfAudio.deafened;
     final bool isVideoOn = selfVs?.selfVideo ?? false;
     final bool isScreenSharing = selfVs?.selfStream ?? false;
     final bool canScreenShare =
@@ -219,14 +221,20 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
     }
 
     final List<Widget> controlButtons = <Widget>[
+      // Party: icon and colour also show a mute by a moderator or the
+      // server; the tooltip says why, and the toggle stays the player's.
       _VoiceControlCircle(
         size: buttonSize,
-        color: isMuted
+        color: selfAudio.micOff
             ? context.colors.statusDanger
             : context.colors.backgroundTertiary,
-        tooltip: isMuted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
-        semanticLabel: l10n.voiceControlMute,
-        icon: isMuted
+        tooltip: selfAudioTooltip(
+          l10n,
+          isMuted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
+          selfAudio,
+        ),
+        semanticLabel: selfAudioTooltip(l10n, l10n.voiceControlMute, selfAudio),
+        icon: selfAudio.micOff
             ? PhosphorIconsFill.microphoneSlash
             : PhosphorIconsFill.microphone,
         toggled: isMuted,
@@ -238,14 +246,22 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
       ),
       _VoiceControlCircle(
         size: buttonSize,
-        color: isDeafened
+        color: selfAudio.speakerOff
             ? context.colors.statusDanger
             : context.colors.backgroundTertiary,
-        tooltip: isDeafened
-            ? l10n.voiceControlUndeafen
-            : l10n.voiceControlDeafen,
-        semanticLabel: l10n.voiceControlDeafen,
-        icon: isDeafened
+        tooltip: selfAudioTooltip(
+          l10n,
+          isDeafened ? l10n.voiceControlUndeafen : l10n.voiceControlDeafen,
+          selfAudio,
+          deafen: true,
+        ),
+        semanticLabel: selfAudioTooltip(
+          l10n,
+          l10n.voiceControlDeafen,
+          selfAudio,
+          deafen: true,
+        ),
+        icon: selfAudio.speakerOff
             ? PhosphorIconsFill.speakerSlash
             : PhosphorIconsFill.speakerHigh,
         toggled: isDeafened,

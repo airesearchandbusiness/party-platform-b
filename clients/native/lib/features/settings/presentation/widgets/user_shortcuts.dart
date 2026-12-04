@@ -200,6 +200,7 @@ class _ShortcutRow extends ConsumerWidget {
                           combo: entry.combo,
                           displayKind: entry.defaultsShortcutDisplayKind,
                         ),
+                        action: entry.action,
                         overridden: preferences.hasActiveCustom(entry.action),
                         disabled:
                             preferences.disableBuiltinKeybinds ||

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart';
@@ -15,16 +14,19 @@ import 'package:fluxer_app/features/shell/presentation/user_area_popout.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_connection_status/voice_connection_status.dart';
-import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/triage/game_mode_indicator.dart';
+import 'package:fluxer_app/party/voice_rejoin/rejoin_slot.dart';
+import 'package:fluxer_app/party/voice_speaking/speaking_avatar_ring.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
+import 'package:fluxer_app/party/voice_status_chip/server_mute_badge.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/user_tag.dart';
 import 'package:fluxer_app/shared/widgets/custom_status_display.dart';
-import 'package:fluxer_dart/gateway.dart';
 
 class UserArea extends ConsumerWidget {
   final VoidCallback? onSettingsTap;
@@ -34,29 +36,15 @@ class UserArea extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final (
-      String? connectionId,
-      bool inVoice,
-      bool showDesktopVoiceConnectionSection,
-    ) = ref.watch(
+    final bool showDesktopVoiceConnectionSection = ref.watch(
       voiceSessionProvider.select(
-        (VoiceSessionState state) => (
-          state.activeConnectionId,
-          state.isInVoice,
-          state.showDesktopVoiceConnectionSection,
-        ),
+        (VoiceSessionState state) => state.showDesktopVoiceConnectionSection,
       ),
     );
-    final localVoice = ref.watch(localVoiceStateProvider);
-    final VoiceState? selfVoiceState = connectionId == null
-        ? null
-        : ref.watch(voiceStateForConnectionProvider(connectionId));
-    final bool isMuted = inVoice
-        ? (selfVoiceState?.selfMute ?? false)
-        : localVoice.selfMute;
-    final bool isDeafened = inVoice
-        ? (selfVoiceState?.selfDeaf ?? false)
-        : localVoice.selfDeaf;
+    // Party: one resolution of the player's own mute and deafen state.
+    final SelfAudioState selfAudio = ref.watch(selfAudioStateProvider);
+    final bool isMuted = selfAudio.muted;
+    final bool isDeafened = selfAudio.deafened;
     final layout = context.layout;
     final colors = context.colors;
     final bool showVoiceSection =
@@ -70,6 +58,7 @@ class UserArea extends ConsumerWidget {
           l10n: l10n,
           isMuted: isMuted,
           isDeafened: isDeafened,
+          selfAudio: selfAudio,
         ),
       );
     }
@@ -150,6 +139,7 @@ class UserArea extends ConsumerWidget {
                     l10n: l10n,
                     isMuted: isMuted,
                     isDeafened: isDeafened,
+                    selfAudio: selfAudio,
                   ),
                 ],
               ),
@@ -166,19 +156,28 @@ class UserArea extends ConsumerWidget {
     required FluxerLocalizations l10n,
     required bool isMuted,
     required bool isDeafened,
+    required SelfAudioState selfAudio,
   }) {
     final layout = context.layout;
     return <Widget>[
+      // Party: first, so its appearing never moves mute, deafen or the gear.
+      const PartyGameModeIndicator(),
+      // Party: the icon also shows a mute by a moderator or the server; the
+      // tooltip says why, and the button still toggles the player's choice.
       UserPanelControlButton(
-        icon: PhosphorIcon(
-          isMuted
-              ? PhosphorIconsFill.microphoneSlash
-              : PhosphorIconsFill.microphone,
+        icon: SelfMuteButtonGlyph(
+          glyph: PhosphorIcon(
+            selfAudio.micOff
+                ? PhosphorIconsFill.microphoneSlash
+                : PhosphorIconsFill.microphone,
+          ),
         ),
-        isActive: isMuted,
-        tooltip: isMuted
-            ? l10n.userAreaUnmuteMicrophone
-            : l10n.userAreaMuteMicrophone,
+        isActive: selfAudio.micOff,
+        tooltip: selfAudioTooltip(
+          l10n,
+          isMuted ? l10n.userAreaUnmuteMicrophone : l10n.userAreaMuteMicrophone,
+          selfAudio,
+        ),
         tooltipKeybindAction: KeybindAction.voiceToggleMute,
         onPressed: () {
           unawaited(ref.read(voiceSessionProvider.notifier).toggleSelfMute());
@@ -187,14 +186,17 @@ class UserArea extends ConsumerWidget {
       SizedBox(width: layout.s1),
       UserPanelControlButton(
         icon: PhosphorIcon(
-          isDeafened
+          selfAudio.speakerOff
               ? PhosphorIconsFill.speakerSlash
               : PhosphorIconsFill.speakerHigh,
         ),
-        isActive: isDeafened,
-        tooltip: isDeafened
-            ? l10n.voiceControlUndeafen
-            : l10n.voiceControlDeafen,
+        isActive: selfAudio.speakerOff,
+        tooltip: selfAudioTooltip(
+          l10n,
+          isDeafened ? l10n.voiceControlUndeafen : l10n.voiceControlDeafen,
+          selfAudio,
+          deafen: true,
+        ),
         tooltipKeybindAction: KeybindAction.voiceToggleDeafen,
         onPressed: () {
           unawaited(ref.read(voiceSessionProvider.notifier).toggleSelfDeafen());
@@ -259,6 +261,7 @@ class _DesktopUserArea extends StatelessWidget {
                       color: colors.floatingSurfaceRingColorStrong,
                     ),
                   ],
+                  if (!showVoiceSection) const PartyVoiceRejoinSlot(),
                   ConstrainedBox(
                     constraints: const BoxConstraints(
                       minHeight: kUserAreaDesktopBoxHeight,
@@ -349,7 +352,23 @@ class _DesktopUserIdentityButtonState
       fontWeight: FontWeight.w500,
       height: 14 / 11,
     );
-    final Widget defaultState = hasVisibleCustomStatus(customStatus)
+    // Party: Do Not Disturb (with its end time) wins over a custom status,
+    // which would otherwise hide that alerts are held.
+    final String? partyDnd = watchDndStatusLine(
+      ref,
+      context,
+      l10n,
+      status: status,
+    );
+    final Widget defaultState = partyDnd != null
+        ? Text(
+            partyDnd,
+            style: statusStyle,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+          )
+        : hasVisibleCustomStatus(customStatus)
         ? CustomStatusDisplay(
             stored: customStatus,
             maxLines: 1,
@@ -370,12 +389,15 @@ class _DesktopUserIdentityButtonState
       softWrap: false,
       overflow: TextOverflow.ellipsis,
     );
-    final Widget avatar = FluxerAvatar.userPresence(
-      fallbackText: displayName,
-      userId: userId,
-      imageUrl: avatarUrl,
-      avatarColor: avatarColor,
-      size: kUserAreaDesktopContentHeight,
+    // Party: ring while the player's own microphone is sending.
+    final Widget avatar = PartySelfTransmitRing(
+      child: FluxerAvatar.userPresence(
+        fallbackText: displayName,
+        userId: userId,
+        imageUrl: avatarUrl,
+        avatarColor: avatarColor,
+        size: kUserAreaDesktopContentHeight,
+      ),
     );
     final Widget name = Text(
       displayName,

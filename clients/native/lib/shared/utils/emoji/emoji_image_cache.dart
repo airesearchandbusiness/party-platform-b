@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/features/accessibility/presentation/allow_image_frame_animation.dart';
 import 'package:fluxer_app/features/accessibility/providers/effective_motion_preferences_provider.dart';
 import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart';
+import 'package:fluxer_app/party/attention/window_attention_scope.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -92,15 +93,18 @@ class _CachedEmojiImageState extends ConsumerState<CachedEmojiImage> {
       return FluxerEmojiFrameBoundary(
         size: widget.size,
         child: AllowImageFrameAnimation(
-          child: FluxerAnimatedEmojiImage(
-            url: url,
-            // The a2 key skips lossy animated emoji left in the disk cache: https://feedback.fluxer.com/p/2156
-            cacheKey: 'emoji_${widget.emojiId}_a2_${widget.requestSize}',
-            size: widget.size,
-            fallback: _buildImage(context, animated: false),
-            placeholder:
-                loadingPlaceholder?.call(context, url) ??
-                SizedBox(width: widget.size, height: widget.size),
+          // Party: hold the current frame while Party is not focused.
+          child: PauseWhenUnfocused(
+            child: FluxerAnimatedEmojiImage(
+              url: url,
+              // The a2 key skips lossy animated emoji left in the disk cache: https://feedback.fluxer.com/p/2156
+              cacheKey: 'emoji_${widget.emojiId}_a2_${widget.requestSize}',
+              size: widget.size,
+              fallback: _buildImage(context, animated: false),
+              placeholder:
+                  loadingPlaceholder?.call(context, url) ??
+                  SizedBox(width: widget.size, height: widget.size),
+            ),
           ),
         ),
       );

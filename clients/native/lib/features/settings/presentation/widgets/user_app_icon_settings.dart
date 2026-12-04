@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/domain/app_icon_choice.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/app_icon_choice_preview.dart';
@@ -79,7 +80,9 @@ Future<void> _onAppIconChoiceChanged(
     final bool? confirmed = await showFluxerSettingsConfirmSheet(
       context,
       title: l10n.appIconAndroidChangeTitle,
-      description: l10n.appIconAndroidChangeDescription,
+      description: l10n.appIconAndroidChangeDescription(
+        ref.read(instanceRuntimeConfigProvider).productName,
+      ),
       confirmLabel: l10n.appIconAndroidChangeConfirm,
     );
     if (confirmed != true || !context.mounted) {

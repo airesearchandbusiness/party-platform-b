@@ -5,12 +5,17 @@ abstract final class InstanceConstants {
   static const String defaultInstanceInputUrl = '65.109.219.246:8443';
   static const String canaryApiBaseUrl = 'https://65.109.219.246:8443/api/v1';
   static const String canaryInstanceInputUrl = '65.109.219.246:8443';
-  static const String defaultTermsUrl = 'https://fluxer.com/terms';
-  static const String defaultPrivacyUrl = 'https://fluxer.com/privacy';
-  static const String helpCenterUrl = 'https://github.com/amirX01/party-platform';
+  static const String helpCenterUrl =
+      'https://github.com/amirX01/party-platform';
+  static const String appReleasesUrl =
+      'https://github.com/amirX01/party-platform/releases';
   static const String defaultProductName = 'Party';
   static const String defaultPremiumProductName = 'Plutonium';
   static const int maxRecentInstances = 5;
+
+  /// How official Fluxer hosts are shown; Party's own instance is
+  /// [defaultInstanceInputUrl].
+  static const String officialInstanceInputUrl = 'fluxer.com';
 
   static const Set<String> officialInstanceHosts = <String>{
     'fluxer.app',

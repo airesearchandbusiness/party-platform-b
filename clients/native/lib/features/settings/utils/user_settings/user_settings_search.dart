@@ -7,6 +7,7 @@ import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_f
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_search_index.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_staff_only_utils.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
 
 final class UserSettingsSearchHit {
   const UserSettingsSearchHit({
@@ -104,6 +105,8 @@ Set<UserSettingsSection> visibleUserSettingsSearchSections({
           (section != UserSettingsSection.appIcon ||
               isAlternateAppIconSettingsAvailable) &&
           (section != UserSettingsSection.desktop || isFluxerDesktopOs) &&
+          (section != UserSettingsSection.partyGaming ||
+              isPartyGamingSettingsAvailable) &&
           (section != UserSettingsSection.shortcuts || !isTouchPrimary))
         section,
   };

@@ -366,6 +366,12 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       section: KeybindSection.chat,
     ),
     const DefaultKeybind(
+      action: KeybindAction.partyToggleChannelPanel,
+      combo: KeybindCombo(key: r'\', code: 'Backslash', ctrlOrMeta: true),
+      editableFocusBehavior: EditableFocusBehavior.allow,
+      section: KeybindSection.chat,
+    ),
+    const DefaultKeybind(
       action: KeybindAction.chatToggleEmoji,
       combo: KeybindCombo(key: 'e', ctrlOrMeta: true),
       section: KeybindSection.chat,
@@ -395,6 +401,26 @@ List<DefaultKeybind> buildDefaultKeybinds() {
     const DefaultKeybind(
       action: KeybindAction.chatJumpOldestUnread,
       combo: KeybindCombo(key: 'PageUp', shift: true),
+      editableFocusBehavior: EditableFocusBehavior.allow,
+      section: KeybindSection.chat,
+    ),
+    // Party: lib/party/mention_catchup. Shift+PageDown only with an empty
+    // composer, so it never steals selection-extend from a draft.
+    const DefaultKeybind(
+      action: KeybindAction.chatJumpToPresent,
+      combo: KeybindCombo(key: 'PageDown', shift: true),
+      editableFocusBehavior: EditableFocusBehavior.allowWhenEmpty,
+      section: KeybindSection.chat,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.chatPreviousMention,
+      combo: KeybindCombo(key: 'PageUp', alt: true),
+      editableFocusBehavior: EditableFocusBehavior.allow,
+      section: KeybindSection.chat,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.chatNextMention,
+      combo: KeybindCombo(key: 'PageDown', alt: true),
       editableFocusBehavior: EditableFocusBehavior.allow,
       section: KeybindSection.chat,
     ),
@@ -610,6 +636,12 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       hideFromDefaults: true,
       section: KeybindSection.voiceAndVideo,
     ),
+    const DefaultKeybind(
+      action: KeybindAction.partyVoiceRejoinLast,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      section: KeybindSection.voiceAndVideo,
+    ),
     ...buildAccountKeybindDefaults(applePlatform: isMacOsKeybindPlatform),
   ];
 }
@@ -670,6 +702,11 @@ List<DefaultKeybind> buildAccountKeybindDefaults({
         ),
         section: KeybindSection.accounts,
       ),
+    const DefaultKeybind(
+      action: KeybindAction.partyToggleGameMode,
+      combo: KeybindCombo(key: ''),
+      section: KeybindSection.misc,
+    ),
   ];
 }
 

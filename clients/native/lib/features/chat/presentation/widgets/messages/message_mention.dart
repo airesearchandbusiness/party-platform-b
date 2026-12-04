@@ -31,6 +31,7 @@ import 'package:fluxer_app/features/ui/avatar/fluxer_guild_acronym.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/names/legible_name_color.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -369,7 +370,7 @@ class RoleMention extends ConsumerWidget {
         : Color(role.color | 0xFF000000);
     final style = _mentionTextStyle(
       baseStyle ?? context.textStyles.messageText,
-      roleColor ?? colors.markupMentionText,
+      context.partyNameColorOrNull(roleColor) ?? colors.markupMentionText,
     );
     final String name =
         role.name ??

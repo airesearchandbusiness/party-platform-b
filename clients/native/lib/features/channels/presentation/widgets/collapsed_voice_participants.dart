@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar_stack.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_speaking/speaking_avatar_ring.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 class CollapsedVoiceParticipants extends ConsumerWidget {
@@ -26,6 +27,8 @@ class CollapsedVoiceParticipants extends ConsumerWidget {
     final Set<String> seen = <String>{};
     final List<VoiceSidebarParticipant> participants =
         <VoiceSidebarParticipant>[];
+    // Party: the channel each shown participant is in, for the speaking ring.
+    final Map<String, String> channelOf = <String, String>{};
     for (final String channelId in channelIds) {
       final List<VoiceSidebarParticipant> list = ref.watch(
         voiceChannelSidebarParticipantsProvider(
@@ -35,6 +38,7 @@ class CollapsedVoiceParticipants extends ConsumerWidget {
       for (final VoiceSidebarParticipant participant in list) {
         if (seen.add(participant.userId)) {
           participants.add(participant);
+          channelOf[participant.userId] = channelId;
         }
       }
     }
@@ -65,12 +69,19 @@ class CollapsedVoiceParticipants extends ConsumerWidget {
                 avatars: <Widget>[
                   for (final VoiceSidebarParticipant participant
                       in participants)
-                    FluxerAvatar.user(
+                    // Party: ring inside the avatar (the stack overlaps).
+                    PartySidebarSpeakingRing(
+                      guildId: guildId,
+                      channelId: channelOf[participant.userId]!,
                       userId: participant.userId,
-                      imageUrl: participant.avatarUrl,
-                      fallbackText: participant.displayName,
-                      size: _avatarSize,
-                      showStatus: false,
+                      outside: false,
+                      child: FluxerAvatar.user(
+                        userId: participant.userId,
+                        imageUrl: participant.avatarUrl,
+                        fallbackText: participant.displayName,
+                        size: _avatarSize,
+                        showStatus: false,
+                      ),
                     ),
                 ],
               ),

@@ -1,104 +1,77 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
-import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_legacy_endpoint_migrator.dart';
 
+// Upstream's tests expected legacy Fluxer endpoints to be rewritten to the
+// build's default instance. In Party that default is Party's own server, so
+// the rewrite moved Fluxer sessions and tokens onto Party. The migrator must
+// now leave every stored endpoint alone.
 void main() {
   const InstanceLegacyEndpointMigrator migrator =
       InstanceLegacyEndpointMigrator();
 
   group('migrateOfficialSnapshotIfNeeded', () {
-    test('rewrites legacy api subdomain snapshot for production', () {
-      const InstanceConfigSnapshot legacy = InstanceConfigSnapshot(
+    for (final InstanceConfigSnapshot legacy in const <InstanceConfigSnapshot>[
+      InstanceConfigSnapshot(
         apiBaseUrl: 'https://api.fluxer.app/v1',
         gatewayUrl: 'wss://gateway.fluxer.app',
         displayDomain: 'fluxer.app',
-      );
-      final InstanceConfigSnapshot? migrated = migrator
-          .migrateOfficialSnapshotIfNeeded(legacy);
-      expect(migrated, isNotNull);
-      expect(migrated!.apiBaseUrl, InstanceConstants.defaultApiBaseUrl);
-      expect(migrated.gatewayUrl, InstanceConstants.defaultGatewayUrl);
-      expect(migrated.displayDomain, InstanceConstants.defaultInstanceInputUrl);
-      expect(migrated.wellKnown, isNull);
-    });
-
-    test('rewrites canary legacy api subdomain snapshot', () {
-      const InstanceConfigSnapshot legacy = InstanceConfigSnapshot(
+      ),
+      InstanceConfigSnapshot(
         apiBaseUrl: 'https://api.canary.fluxer.app/v1',
         gatewayUrl: 'wss://gateway.canary.fluxer.app',
         displayDomain: 'canary.fluxer.app',
-      );
-      final InstanceConfigSnapshot? migrated = migrator
-          .migrateOfficialSnapshotIfNeeded(legacy);
-      expect(migrated, isNotNull);
-      expect(migrated!.apiBaseUrl, InstanceConstants.canaryApiBaseUrl);
-      expect(migrated.gatewayUrl, InstanceConstants.defaultGatewayUrl);
-      expect(migrated.displayDomain, InstanceConstants.canaryInstanceInputUrl);
-    });
+      ),
+      InstanceConfigSnapshot(
+        apiBaseUrl: 'https://fluxer.com/api/v1',
+        gatewayUrl: 'wss://gateway.fluxer.com',
+        displayDomain: 'fluxer.com',
+      ),
+    ]) {
+      test('does not move ${legacy.displayDomain} to Party', () {
+        expect(migrator.migrateOfficialSnapshotIfNeeded(legacy), isNull);
+      });
+    }
 
-    test(
-      'rewrites legacy api host even when display domain is not official',
-      () {
-        const InstanceConfigSnapshot legacy = InstanceConfigSnapshot(
-          apiBaseUrl: 'https://api.fluxer.app/v1',
-          gatewayUrl: '',
-          displayDomain: 'api.fluxer.app',
-        );
-        final InstanceConfigSnapshot? migrated = migrator
-            .migrateOfficialSnapshotIfNeeded(legacy);
-        expect(migrated, isNotNull);
-        expect(migrated!.apiBaseUrl, InstanceConstants.defaultApiBaseUrl);
-      },
-    );
-
-    test('leaves self-hosted snapshots unchanged', () {
+    test('leaves self-hosted and default snapshots unchanged', () {
       const InstanceConfigSnapshot selfHosted = InstanceConfigSnapshot(
         apiBaseUrl: 'https://chat.example.com/v1',
         gatewayUrl: 'wss://chat.example.com/gateway',
         displayDomain: 'chat.example.com',
       );
       expect(migrator.migrateOfficialSnapshotIfNeeded(selfHosted), isNull);
-    });
-
-    test('leaves already-migrated official snapshot unchanged', () {
-      final InstanceConfigSnapshot current =
-          InstanceConfigSnapshot.officialDefault();
-      expect(migrator.migrateOfficialSnapshotIfNeeded(current), isNull);
-    });
-  });
-
-  group('migrateOfficialApiBaseUrlIfNeeded', () {
-    test('rewrites legacy secure-storage api base url', () {
       expect(
-        migrator.migrateOfficialApiBaseUrlIfNeeded('https://api.fluxer.app/v1'),
-        InstanceConstants.defaultApiBaseUrl,
-      );
-    });
-
-    test('ignores current api base url', () {
-      expect(
-        migrator.migrateOfficialApiBaseUrlIfNeeded(
-          InstanceConstants.defaultApiBaseUrl,
+        migrator.migrateOfficialSnapshotIfNeeded(
+          InstanceConfigSnapshot.officialDefault(),
         ),
         isNull,
       );
     });
   });
 
-  group('migrateOfficialRecentDomainIfNeeded', () {
-    test('maps fluxer.app to fluxer.com', () {
-      expect(
-        migrator.migrateOfficialRecentDomainIfNeeded('fluxer.app'),
-        InstanceConstants.defaultInstanceInputUrl,
-      );
-    });
+  test('does not rewrite a token stored for a Fluxer API', () {
+    expect(
+      migrator.migrateOfficialApiBaseUrlIfNeeded('https://api.fluxer.app/v1'),
+      isNull,
+    );
+  });
 
-    test('ignores self-hosted domains', () {
-      expect(
-        migrator.migrateOfficialRecentDomainIfNeeded('chat.example.com'),
-        isNull,
-      );
-    });
+  test('does not rename Fluxer recent instances to Party', () {
+    expect(migrator.migrateOfficialRecentDomainIfNeeded('fluxer.app'), isNull);
+    expect(
+      migrator.migrateOfficialRecentDomainIfNeeded('chat.example.com'),
+      isNull,
+    );
+  });
+
+  test('still recognises a legacy Fluxer API host', () {
+    expect(
+      migrator.isLegacyOfficialApiBaseUrl('https://api.fluxer.app/v1'),
+      isTrue,
+    );
+    expect(
+      migrator.isLegacyOfficialApiBaseUrl('https://chat.example.com/v1'),
+      isFalse,
+    );
   });
 }

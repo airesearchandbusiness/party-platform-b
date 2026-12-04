@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/instance/well_known_compat.dart';
+import 'package:fluxer_app/party/identity/party_links.dart';
 import 'package:fluxer_dart/export.dart';
 
 class InstanceConfigSnapshot {
@@ -143,25 +144,12 @@ class InstanceConfigSnapshot {
     return config != null && config.enabled && config.enforced;
   }
 
-  String? get termsUrl => _legalUrl(
-    wellKnown?.appPublic.legal.termsUrl,
-    InstanceConstants.defaultTermsUrl,
-  );
+  // Party: only the instance's own pages; never Fluxer's as a fallback.
+  String? get termsUrl =>
+      partyInstanceLegalUrl(wellKnown?.appPublic.legal.termsUrl);
 
-  String? get privacyUrl => _legalUrl(
-    wellKnown?.appPublic.legal.privacyUrl,
-    InstanceConstants.defaultPrivacyUrl,
-  );
-
-  String? _legalUrl(String? configured, String defaultUrl) {
-    if (configured != null) {
-      return configured;
-    }
-    if (wellKnown?.features.selfHosted ?? false) {
-      return null;
-    }
-    return defaultUrl;
-  }
+  String? get privacyUrl =>
+      partyInstanceLegalUrl(wellKnown?.appPublic.legal.privacyUrl);
 
   String get productName {
     final String? name = wellKnown?.appPublic.branding.productName.trim();

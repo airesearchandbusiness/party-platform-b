@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -15,7 +16,7 @@ class SlowmodeTracker extends _$SlowmodeTracker {
     if (channelId.isEmpty) {
       return;
     }
-    final DateTime now = DateTime.now();
+    final DateTime now = clock.now();
     final DateTime incoming = sentAt.toUtc();
     final DateTime anchored = incoming.isAfter(now.toUtc())
         ? now.toUtc()
@@ -36,7 +37,7 @@ class SlowmodeTracker extends _$SlowmodeTracker {
       _clearServerCooldown(channelId);
       return;
     }
-    final DateTime expiresAt = DateTime.now().add(
+    final DateTime expiresAt = clock.now().add(
       Duration(milliseconds: retryAfterMs),
     );
     if (_cooldownExpiresAt[channelId] == expiresAt) {
@@ -91,7 +92,7 @@ class SlowmodeTracker extends _$SlowmodeTracker {
     if (channelId.isEmpty || rateLimitPerUser <= 0) {
       return Duration.zero;
     }
-    final DateTime now = DateTime.now();
+    final DateTime now = clock.now();
     final DateTime? serverExpiresAt = _cooldownExpiresAt[channelId];
     final Duration serverRemaining = serverExpiresAt == null
         ? Duration.zero

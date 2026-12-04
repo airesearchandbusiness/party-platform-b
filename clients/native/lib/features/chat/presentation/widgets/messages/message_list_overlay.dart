@@ -23,6 +23,8 @@ class MessageListOverlay extends StatelessWidget {
     required this.loadErrorRetryInFlight,
     required this.onRetryLoadMessages,
     required this.scaleRatio,
+    this.mentionCount = 0,
+    this.onJumpToMention,
     super.key,
   });
 
@@ -37,6 +39,10 @@ class MessageListOverlay extends StatelessWidget {
   final bool loadErrorRetryInFlight;
   final VoidCallback onRetryLoadMessages;
   final double scaleRatio;
+
+  /// Party: unread mentions for the bar's @ chip (lib/party/mention_catchup).
+  final int mentionCount;
+  final VoidCallback? onJumpToMention;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +68,8 @@ class MessageListOverlay extends StatelessWidget {
                     since: unreadSince,
                     onJumpToUnread: onJumpToUnread,
                     onMarkRead: onMarkRead,
+                    mentionCount: mentionCount,
+                    onJumpToMention: onJumpToMention,
                   )
                 : const SizedBox.shrink(),
           ),
@@ -184,6 +192,8 @@ class MessageListNewMessagesBar extends ConsumerWidget {
     required this.since,
     required this.onJumpToUnread,
     required this.onMarkRead,
+    this.mentionCount = 0,
+    this.onJumpToMention,
     super.key,
   });
 
@@ -192,6 +202,12 @@ class MessageListNewMessagesBar extends ConsumerWidget {
   final DateTime? since;
   final VoidCallback onJumpToUnread;
   final VoidCallback onMarkRead;
+
+  /// Party: how many of the unread messages mention the user. Above zero
+  /// the bar shows an @ chip; with [onJumpToMention] the chip jumps to the
+  /// oldest one, without it (no mention loaded yet) it only reports.
+  final int mentionCount;
+  final VoidCallback? onJumpToMention;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -275,6 +291,13 @@ class MessageListNewMessagesBar extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (mentionCount > 0)
+                MessageListMentionChip(
+                  count: mentionCount,
+                  foreground: foreground,
+                  textStyle: textStyle,
+                  onTap: onJumpToMention,
+                ),
               InkWell(
                 onTap: onMarkRead,
                 hoverColor: overlayColor,
@@ -306,6 +329,63 @@ class MessageListNewMessagesBar extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Party: the @ chip on the new-messages bar: an outlined pill with the
+/// mention glyph and the count, so it reads by shape and text, not colour.
+class MessageListMentionChip extends StatelessWidget {
+  const MessageListMentionChip({
+    required this.count,
+    required this.foreground,
+    required this.textStyle,
+    this.onTap,
+    super.key,
+  });
+
+  final int count;
+  final Color foreground;
+  final TextStyle textStyle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final Widget pill = Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(color: foreground, width: 1.5),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+            child: Text(
+              l10n.partyMentionChipLabel(count),
+              maxLines: 1,
+              softWrap: false,
+              style: textStyle.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+      ),
+    );
+    final VoidCallback? tap = onTap;
+    return Semantics(
+      button: tap != null,
+      label: tap != null
+          ? l10n.partyMentionChipSemantics(count)
+          : l10n.partyMentionChipCountOnlySemantics(count),
+      excludeSemantics: true,
+      child: tap == null
+          ? pill
+          : InkWell(
+              key: const ValueKey<String>('message-list-mention-chip'),
+              onTap: tap,
+              child: pill,
+            ),
     );
   }
 }

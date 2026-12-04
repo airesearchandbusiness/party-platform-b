@@ -9,6 +9,7 @@ import 'package:drift/drift.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
@@ -27,6 +28,8 @@ import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
+import 'package:fluxer_app/party/mention_catchup/mention_jump_anchor.dart';
+import 'package:fluxer_app/party/read_hold/read_hold.dart';
 import 'package:fluxer_app/shared/services/guild_member_hydration_service.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart';
@@ -35,6 +38,7 @@ import 'package:fluxer_dart/gateway.dart';
 import '../../../../helpers/message_realtime_test_helpers.dart';
 import '../../../../helpers/noop_guild_member_hydration_service.dart';
 import '../../../../helpers/open_test_database.dart';
+import '../../../../party/read_hold/support/read_hold_driver.dart';
 
 String _snowflakeForUtc(DateTime utc) {
   final int internal = (utc.millisecondsSinceEpoch - kSnowflakeEpochMs) << 22;
@@ -2428,7 +2432,10 @@ void main() {
   Future<
     ({FluxerDatabase db, ProviderContainer container, _ChatAdapter adapter})
   >
-  openReadChannelAtTail(String tailId) async {
+  openReadChannelAtTail(
+    String tailId, {
+    List<Override> overrides = const <Override>[],
+  }) async {
     final db = openTestDatabase();
     await db.channelDao.upsertChannel(
       ChannelsCompanion.insert(
@@ -2450,7 +2457,7 @@ void main() {
         _messageJson(id: tailId, channelId: 'channel-1', authorId: 'other'),
       ],
     );
-    final container = _container(db, adapter);
+    final container = _container(db, adapter, overrides: overrides);
     addTearDown(container.dispose);
     await container
         .read(chatViewModelProvider.notifier)
@@ -2562,6 +2569,351 @@ void main() {
     final readState = await opened.db.readStateDao.getReadState('channel-1');
     expect(readState?.lastMessageId, liveId);
     expect(container.read(chatViewModelProvider).stickyUnreadMessageId, null);
+  });
+
+  group('Party: read hold while the window is away', () {
+    // As the list does after each layout: the viewport samples the new tail.
+    Future<void> settleAck(
+      ProviderContainer container, {
+      bool followsLiveTail = false,
+    }) async {
+      await _flushAsync();
+      _updateViewport(
+        container,
+        nearLoadedTail: true,
+        followsLiveTail: followsLiveTail,
+      );
+      await _flushAsync();
+      await container
+          .read(chatViewModelProvider.notifier)
+          .flushScheduledReadAckRetryForTest();
+      await _flushAsync();
+    }
+
+    test('hidden at the tail: live messages stay unread, and the return '
+        'acks them after the dwell with the divider on the first', () async {
+      final String tailId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
+      final String firstAwayId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
+      final String secondAwayId = _snowflakeForUtc(
+        DateTime.utc(2026, 5, 6, 13),
+      );
+      final ReadHoldDriver hold = ReadHoldDriver();
+      final opened = await openReadChannelAtTail(
+        tailId,
+        overrides: hold.overrides,
+      );
+      final ProviderContainer container = opened.container;
+
+      hold.hide();
+      await _flushAsync();
+      emitLiveMessage(container, firstAwayId);
+      emitLiveMessage(container, secondAwayId);
+      await settleAck(container);
+
+      var readState = await opened.db.readStateDao.getReadState('channel-1');
+      expect(readState?.lastMessageId, tailId);
+      expect(opened.adapter.ackedMessageIds, isNot(contains(secondAwayId)));
+      expect(container.read(chatViewModelProvider).stickyUnreadMessageId, null);
+
+      hold.focus();
+      await settleAck(container);
+      readState = await opened.db.readStateDao.getReadState('channel-1');
+      expect(readState?.lastMessageId, tailId, reason: 'dwell not over yet');
+
+      expect(hold.dwellPending, isTrue);
+      hold.elapseDwell();
+      await settleAck(container);
+      readState = await opened.db.readStateDao.getReadState('channel-1');
+      expect(readState?.lastMessageId, secondAwayId);
+      expect(
+        container.read(chatViewModelProvider).stickyUnreadMessageId,
+        firstAwayId,
+      );
+    });
+
+    test('hidden while following the live tail: the return sets the divider '
+        'on exactly the first away message', () async {
+      final String tailId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
+      final String liveId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
+      final String firstAwayId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 13));
+      final String secondAwayId = _snowflakeForUtc(
+        DateTime.utc(2026, 5, 6, 14),
+      );
+      final ReadHoldDriver hold = ReadHoldDriver();
+      final opened = await openReadChannelAtTail(
+        tailId,
+        overrides: hold.overrides,
+      );
+      final ProviderContainer container = opened.container;
+      _updateViewport(container, nearLoadedTail: true, followsLiveTail: true);
+      await _flushAsync();
+      emitLiveMessage(container, liveId);
+      await settleAck(container, followsLiveTail: true);
+      expect(
+        (await opened.db.readStateDao.getReadState('channel-1'))?.lastMessageId,
+        liveId,
+      );
+
+      emitLiveMessage(container, firstAwayId);
+      hold.hide();
+      emitLiveMessage(container, secondAwayId);
+      await settleAck(container, followsLiveTail: true);
+      expect(
+        (await opened.db.readStateDao.getReadState('channel-1'))?.lastMessageId,
+        isNot(secondAwayId),
+      );
+
+      hold
+        ..focus()
+        ..elapseDwell();
+      await settleAck(container, followsLiveTail: true);
+      final readState = await opened.db.readStateDao.getReadState('channel-1');
+      expect(readState?.lastMessageId, secondAwayId);
+      final String? sticky = container
+          .read(chatViewModelProvider)
+          .stickyUnreadMessageId;
+      expect(sticky, firstAwayId);
+    });
+
+    test('a return with nothing new leaves no stale divider for the next '
+        'live message', () async {
+      final String tailId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
+      final String liveId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
+      final ReadHoldDriver hold = ReadHoldDriver();
+      final opened = await openReadChannelAtTail(
+        tailId,
+        overrides: hold.overrides,
+      );
+      final ProviderContainer container = opened.container;
+
+      hold.hide();
+      await settleAck(container);
+      hold
+        ..focus()
+        ..elapseDwell();
+      await settleAck(container);
+
+      emitLiveMessage(container, liveId);
+      await settleAck(container);
+      final readState = await opened.db.readStateDao.getReadState('channel-1');
+      expect(readState?.lastMessageId, liveId);
+      expect(container.read(chatViewModelProvider).stickyUnreadMessageId, null);
+    });
+
+    test('with the setting off, a visible unfocused window acks as '
+        'upstream', () async {
+      final String tailId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
+      final String liveId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
+      final ReadHoldDriver hold = ReadHoldDriver();
+      final opened = await openReadChannelAtTail(
+        tailId,
+        overrides: hold.overrides,
+      );
+      final ProviderContainer container = opened.container;
+
+      hold.unfocus();
+      await _flushAsync();
+      emitLiveMessage(container, liveId);
+      await settleAck(container);
+
+      final readState = await opened.db.readStateDao.getReadState('channel-1');
+      expect(readState?.lastMessageId, liveId);
+      expect(hold.dwellPending, isFalse);
+      expect(container.read(chatViewModelProvider).stickyUnreadMessageId, null);
+    });
+
+    test(
+      'a message arriving inside the attention hold after a minimise is '
+      'still acked (accepted window), and one after the hold is not',
+      () async {
+        final String tailId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 11));
+        final String insideId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 12));
+        final String afterId = _snowflakeForUtc(DateTime.utc(2026, 5, 6, 13));
+        final ReadHoldDriver hold = ReadHoldDriver();
+        final opened = await openReadChannelAtTail(
+          tailId,
+          overrides: hold.overrides,
+        );
+        final ProviderContainer container = opened.container
+          ..listen<bool>(partyReadAttentionProvider, (_, _) {});
+
+        // The window is minimised, but the attention hold has not run out.
+        hold.minimiseWithinHold();
+        await _flushAsync();
+        expect(container.read(partyReadAttentionProvider), isTrue);
+        emitLiveMessage(container, insideId);
+        await settleAck(container);
+        expect(
+          (await opened.db.readStateDao.getReadState(
+            'channel-1',
+          ))?.lastMessageId,
+          insideId,
+        );
+
+        // The hold runs out.
+        hold.hide();
+        await _flushAsync();
+        expect(container.read(partyReadAttentionProvider), isFalse);
+        emitLiveMessage(container, afterId);
+        await settleAck(container);
+        expect(
+          (await opened.db.readStateDao.getReadState(
+            'channel-1',
+          ))?.lastMessageId,
+          insideId,
+        );
+      },
+    );
+  });
+
+  group('Party: mention catch-up', () {
+    Map<String, Object?> messageJson(String id, Set<String> mentions) =>
+        <String, Object?>{
+          ..._messageJson(id: id, channelId: 'channel-1', authorId: 'other'),
+          'mention_everyone': mentions.contains(id),
+        };
+
+    Future<({ProviderContainer container, ChatViewModel notifier})> open(
+      List<String> ids, {
+      required Set<String> mentions,
+      required String ackId,
+    }) async {
+      final db = openTestDatabase();
+      await db.channelDao.upsertChannel(
+        ChannelsCompanion.insert(
+          id: 'channel-1',
+          guildId: 'guild-1',
+          name: 'general',
+          lastMessageId: Value(ids.last),
+        ),
+      );
+      await db.readStateDao.upsertReadState(
+        ReadStatesCompanion(
+          channelId: const Value('channel-1'),
+          lastMessageId: Value(ackId),
+          mentionCount: Value(mentions.length),
+        ),
+      );
+      final List<Map<String, Object?>> page = <Map<String, Object?>>[
+        for (final String id in ids.reversed) messageJson(id, mentions),
+      ];
+      final adapter = _ChatAdapter(initialMessages: page, aroundMessages: page);
+      final container = _container(db, adapter);
+      addTearDown(container.dispose);
+      final notifier = container.read(chatViewModelProvider.notifier);
+      await notifier.switchChannel('channel-1');
+      await _flushAsync();
+      return (container: container, notifier: notifier);
+    }
+
+    test('the jumps highlight the mention and raise the scroll signal, and '
+        'repeated presses step through the mentions', () async {
+      final List<String> ids = <String>[
+        for (int hour = 9; hour <= 14; hour++)
+          _snowflakeForUtc(DateTime.utc(2026, 5, 6, hour)),
+      ];
+      final opened = await open(
+        ids,
+        mentions: <String>{ids[2], ids[4]},
+        ackId: ids[1],
+      );
+      final ChatViewModel notifier = opened.notifier;
+      ChatViewState read() => opened.container.read(chatViewModelProvider);
+      expect(read().messages.map((m) => m.id), containsAll(ids));
+
+      expect(notifier.jumpToMentionId(ids[2]), isTrue);
+      expect(read().highlightedMessageId, ids[2]);
+      expect(read().scrollToMessageSignal?.$1, ids[2]);
+      final int firstSignal = read().scrollToMessageSignal!.$2;
+
+      expect(notifier.jumpToAdjacentMention(older: false), isTrue);
+      expect(read().highlightedMessageId, ids[4]);
+      expect(read().scrollToMessageSignal?.$1, ids[4]);
+      expect(read().scrollToMessageSignal!.$2, greaterThan(firstSignal));
+
+      expect(notifier.jumpToAdjacentMention(older: false), isFalse);
+      expect(notifier.jumpToAdjacentMention(older: true), isTrue);
+      expect(read().highlightedMessageId, ids[2]);
+      expect(notifier.jumpToAdjacentMention(older: true), isFalse);
+      expect(
+        notifier.jumpToMentionId('not-loaded'),
+        isFalse,
+        reason: 'only a loaded message can be jumped to',
+      );
+    });
+
+    test('after jump to present, the next press starts from the present and '
+        'reaches a mention that arrived meanwhile', () async {
+      final List<String> ids = <String>[
+        for (int hour = 9; hour <= 14; hour++)
+          _snowflakeForUtc(DateTime.utc(2026, 5, 6, hour)),
+      ];
+      final String newMentionId = _snowflakeForUtc(
+        DateTime.utc(2026, 5, 6, 15),
+      );
+      final opened = await open(
+        ids,
+        mentions: <String>{ids[2], ids[4]},
+        ackId: ids[1],
+      );
+      final ChatViewModel notifier = opened.notifier;
+      ChatViewState read() => opened.container.read(chatViewModelProvider);
+
+      expect(notifier.jumpToAdjacentMention(older: true), isTrue);
+      expect(read().highlightedMessageId, ids[4]);
+      expect(notifier.jumpToAdjacentMention(older: true), isTrue);
+      expect(read().highlightedMessageId, ids[2]);
+      expect(
+        opened.container.read(mentionJumpAnchorProvider)?.messageId,
+        ids[2],
+      );
+
+      notifier.scrollToBottom();
+      expect(opened.container.read(mentionJumpAnchorProvider), null);
+      opened.container
+          .read(messageRealtimeBusProvider)
+          .emit(
+            testMessageCreated(
+              MessageCreateEvent(
+                message: MessageResponseSchema.fromJson(
+                  messageJson(newMentionId, <String>{newMentionId}),
+                ),
+              ),
+              snapshot: const MessagePersistSnapshot(
+                mentionsCurrentUser: true,
+                isDm: false,
+                acknowledgedByGateway: false,
+              ),
+            ),
+          );
+      await _flushAsync();
+      expect(read().messages.map((m) => m.id), contains(newMentionId));
+
+      expect(notifier.jumpToAdjacentMention(older: true), isTrue);
+      expect(read().highlightedMessageId, newMentionId);
+    });
+
+    test('jump to first unread and a channel switch also reset the mention '
+        'trail', () async {
+      final List<String> ids = <String>[
+        for (int hour = 9; hour <= 14; hour++)
+          _snowflakeForUtc(DateTime.utc(2026, 5, 6, hour)),
+      ];
+      final opened = await open(
+        ids,
+        mentions: <String>{ids[2], ids[4]},
+        ackId: ids[1],
+      );
+      final ChatViewModel notifier = opened.notifier;
+      expect(notifier.jumpToMentionId(ids[2]), isTrue);
+      await notifier.jumpToFirstUnread();
+      expect(opened.container.read(mentionJumpAnchorProvider), null);
+
+      expect(notifier.jumpToMentionId(ids[2]), isTrue);
+      await notifier.switchChannel('channel-2');
+      await _flushAsync();
+      expect(opened.container.read(mentionJumpAnchorProvider), null);
+    });
   });
 
   test('unread channel loads a page around the ack', () async {
@@ -5416,6 +5768,7 @@ ProviderContainer _container(
   _ChatAdapter adapter, {
   bool foreground = true,
   bool overrideForeground = true,
+  List<Override> overrides = const <Override>[],
 }) {
   final dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
     ..httpClientAdapter = adapter;
@@ -5438,6 +5791,7 @@ ProviderContainer _container(
       guildMemberHydrationServiceProvider.overrideWithValue(
         NoopGuildMemberHydrationService(database: db),
       ),
+      ...overrides,
     ],
   );
   _flushContainer = container;

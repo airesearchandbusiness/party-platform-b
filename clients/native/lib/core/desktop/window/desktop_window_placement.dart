@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:fluxer_app/party/narrow_shell/party_window_size.dart';
 import 'package:screen_retriever/screen_retriever.dart';
 
-const Size kDesktopWindowMinimumSize = Size(800, 600);
+// Party: small enough for a side column beside a game.
+const Size kDesktopWindowMinimumSize = kPartyMinimumWindowSize;
 const double _kMaxWorkAreaFraction = 0.9;
 const double _kMinVisibleTitlebarWidth = 120;
 const double _kMinVisibleTitlebarHeight = 24;

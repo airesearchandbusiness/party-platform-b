@@ -6,6 +6,8 @@ import 'package:fluxer_app/features/input/domain/global_shortcut_matcher.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
+import 'package:fluxer_app/party/global_keys/global_input_support.dart';
+import 'package:fluxer_app/party/global_keys/mac_global_input_source.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
 
 import '../../../helpers/fake_mac_permissions.dart';
@@ -85,7 +87,9 @@ void main() {
     log = <String>[];
     container = ProviderContainer(
       overrides: [
-        macInputHookProvider.overrideWithValue(hook),
+        globalInputSourceProvider.overrideWithValue(
+          MacGlobalInputSource(hook: hook),
+        ),
         keybindPreferencesProvider.overrideWith(_FakePreferences.new),
       ],
     );
@@ -134,7 +138,7 @@ void main() {
     await grant();
     expect(
       container.read(globalShortcutsProvider),
-      const GlobalShortcutsState(startFailed: true),
+      const GlobalShortcutsState(startFailed: true, supported: true),
     );
   });
 
@@ -149,5 +153,29 @@ void main() {
     expect(log, <String>['ptt:press', 'ptt:release']);
     expect(hook.stops, 1);
     expect(container.read(globalShortcutsProvider).running, isFalse);
+  });
+
+  test('detaching stops the hook even if the listener throws', () async {
+    void throwing(GlobalShortcutTransition transition) {
+      log.add(transition.toString());
+      if (transition.phase == GlobalShortcutPhase.release) {
+        throw StateError('listener unmounted');
+      }
+    }
+
+    final GlobalShortcuts notifier = container.read(
+      globalShortcutsProvider.notifier,
+    )..attach(throwing);
+    await grant();
+    hook.emit!(_event(MacInputEventType.keyDown));
+    expect(() => notifier.detach(throwing), throwsStateError);
+    await pumpEventQueue();
+    expect(log, <String>['ptt:press', 'ptt:release']);
+    expect(hook.stops, 1, reason: 'the hook must not keep running');
+    expect(container.read(globalShortcutsProvider).running, isFalse);
+
+    // The listener is gone: later hook events reach nobody.
+    hook.emit?.call(_event(MacInputEventType.keyDown));
+    expect(log, hasLength(2));
   });
 }

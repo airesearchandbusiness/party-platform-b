@@ -59,6 +59,11 @@ class AppUiForeground extends _$AppUiForeground {
   }
 }
 
+/// Party: the delayed background trim; tests record it instead.
+@visibleForTesting
+void Function(WidgetRef ref, {required bool aggressive}) backgroundMemoryTrim =
+    trimFluxerAppMemory;
+
 class AppUiLifecycleObserver extends ConsumerStatefulWidget {
   const AppUiLifecycleObserver({required this.child, super.key});
 
@@ -124,9 +129,27 @@ class _AppUiLifecycleObserverState extends ConsumerState<AppUiLifecycleObserver>
       return;
     }
     _desktopWindowHidden = hidden;
-    if (hidden && mounted) {
-      trimFluxerAppMemory(ref, aggressive: true);
+    // Party: a hide to the tray or taskbar, often just between rounds, only
+    // schedules the soft trim after kBackgroundMemoryTrimDelay, so a quick
+    // restore finds its caches warm. The aggressive trim runs from
+    // lib/party/background once Party has really been left alone. It shares
+    // the lifecycle's timer, so a hide that also reports
+    // AppLifecycleState.hidden trims once.
+    if (!hidden) {
+      _backgroundTrimTimer?.cancel();
+      _backgroundTrimTimer = null;
+      return;
     }
+    _scheduleBackgroundTrim();
+  }
+
+  void _scheduleBackgroundTrim() {
+    _backgroundTrimTimer ??= Timer(kBackgroundMemoryTrimDelay, () {
+      _backgroundTrimTimer = null;
+      if (mounted) {
+        backgroundMemoryTrim(ref, aggressive: false);
+      }
+    });
   }
 
   @override
@@ -142,12 +165,7 @@ class _AppUiLifecycleObserverState extends ConsumerState<AppUiLifecycleObserver>
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
       pauseFluxerAppMedia();
-      _backgroundTrimTimer ??= Timer(kBackgroundMemoryTrimDelay, () {
-        _backgroundTrimTimer = null;
-        if (mounted) {
-          trimFluxerAppMemory(ref, aggressive: false);
-        }
-      });
+      _scheduleBackgroundTrim();
       if (Platform.isAndroid) {
         unawaited(DynamicAppIconFlutterPlus.applyPendingIcon());
       }

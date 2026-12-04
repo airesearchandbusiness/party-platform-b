@@ -63,6 +63,8 @@ class VoiceVideoClaims {
   static VoiceMediaParticipant? _focusParticipant;
   static TrackSource? _focusSource;
   static VideoQuality? _focusQuality;
+  // Party: see setHiddenSuspend.
+  static bool _hiddenSuspended = false;
 
   static void setBackgroundFocus({
     required bool backgrounded,
@@ -85,8 +87,23 @@ class VoiceVideoClaims {
     }
   }
 
+  /// Party: while the window is hidden behind a game, camera and
+  /// screen-share video nobody can see is unsubscribed after the grace.
+  /// Screen-share audio stays subscribed; live claims resubscribe when it
+  /// ends. Set by lib/party/background/hidden_video_suspend_binding.dart.
+  static void setHiddenSuspend({required bool suspended}) {
+    if (_hiddenSuspended == suspended) {
+      return;
+    }
+    _hiddenSuspended = suspended;
+    for (final VoiceVideoClaims claims in _live.toList()) {
+      claims._sync();
+    }
+  }
+
   @visibleForTesting
   static void debugResetBackgroundFocus() {
+    _hiddenSuspended = false;
     setBackgroundFocus(backgrounded: false);
   }
 
@@ -133,7 +150,11 @@ class VoiceVideoClaims {
   }
 
   bool _isSuspended(TrackSource source) {
-    return _backgrounded && source == TrackSource.camera && !_isFocus(source);
+    return ((_backgrounded && source == TrackSource.camera) ||
+            (_hiddenSuspended &&
+                (source == TrackSource.camera ||
+                    source == TrackSource.screenShareVideo))) &&
+        !_isFocus(source);
   }
 
   void _suspend(TrackSource source, _SourceClaims state) {
@@ -146,7 +167,8 @@ class VoiceVideoClaims {
         return;
       }
       state.signature = null;
-      _unsubscribe(source);
+      // Party: a suspension keeps screen-share audio playing.
+      _unsubscribe(source, keepScreenShareAudio: true);
     });
   }
 
@@ -229,11 +251,11 @@ class VoiceVideoClaims {
     );
   }
 
-  void _unsubscribe(TrackSource source) {
+  void _unsubscribe(TrackSource source, {bool keepScreenShareAudio = false}) {
     unawaited(
       _run(() async {
         await _participant.setVideoWanted(source, wanted: false);
-        if (source == TrackSource.screenShareVideo) {
+        if (source == TrackSource.screenShareVideo && !keepScreenShareAudio) {
           await _participant.setScreenShareAudioWanted(wanted: false);
         }
       }),

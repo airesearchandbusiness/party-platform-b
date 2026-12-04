@@ -3,7 +3,17 @@ import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/utils/channel_jump_link.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 
-const String appProtocolScheme = 'party';
+/// Scheme of in-app links in Fluxer content: the platform's markdown parser
+/// and web app only linkify `fluxer:`, so links the app builds for users to
+/// copy into messages use it.
+const String appProtocolScheme = 'fluxer';
+
+/// Party's OS-registered URL scheme (Android intent filters, Windows
+/// registry); deep links the OS hands to the app arrive with it.
+const String partyUrlScheme = 'party';
+
+bool isAppProtocolScheme(String scheme) =>
+    scheme == appProtocolScheme || scheme == partyUrlScheme;
 
 const Set<String> kInviteShortLinkHosts = <String>{'fluxer.gg'};
 
@@ -29,10 +39,10 @@ Uri? parseFluxerAppLinkUri(String href) {
   if (!href.startsWith('fluxer:')) {
     return null;
   }
-  if (href.startsWith('party://') || href.startsWith('party:/')) {
+  if (href.startsWith('fluxer://') || href.startsWith('fluxer:/')) {
     final String normalized =
-        href.startsWith('party:/') && !href.startsWith('party://')
-        ? 'party://${href.substring('party:/'.length)}'
+        href.startsWith('fluxer:/') && !href.startsWith('fluxer://')
+        ? 'fluxer://${href.substring('fluxer:/'.length)}'
         : href;
     return normalizeAppProtocolDeepLinkUri(Uri.parse(normalized));
   }
@@ -41,7 +51,7 @@ Uri? parseFluxerAppLinkUri(String href) {
 }
 
 Uri normalizeAppProtocolDeepLinkUri(Uri uri) {
-  if (uri.scheme != appProtocolScheme) {
+  if (!isAppProtocolScheme(uri.scheme)) {
     return uri;
   }
   final String host = uri.host;
@@ -58,7 +68,7 @@ Uri normalizeAppProtocolDeepLinkUri(Uri uri) {
 
 Uri normalizeInviteDeepLinkUri(Uri uri) {
   final Uri protocolNormalized = normalizeAppProtocolDeepLinkUri(uri);
-  if (protocolNormalized.scheme == appProtocolScheme) {
+  if (isAppProtocolScheme(protocolNormalized.scheme)) {
     return protocolNormalized;
   }
   final String host = protocolNormalized.host.toLowerCase();

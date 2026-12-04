@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
@@ -19,9 +18,13 @@ import 'package:fluxer_app/features/voice/utils/connection/session_navigation.da
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
+import 'package:fluxer_app/party/voice_connection/voice_reconnect_indicator.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
+import 'package:fluxer_app/party/voice_status_chip/server_mute_badge.dart';
+import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
-import 'package:fluxer_dart/gateway.dart';
 
 class VoiceCallBar extends ConsumerWidget {
   const VoiceCallBar({super.key});
@@ -114,9 +117,14 @@ class VoiceCallBar extends ConsumerWidget {
         !ref.watch(voicePipOnSessionCallRouteProvider)) {
       return const SizedBox.shrink();
     }
+    // Party: a call being restored is still the player's call (name, Leave),
+    // not a new "Connecting..." one; the primary line says the state.
+    final bool restoring = ref.watch(
+      voiceConnectionPhaseProvider.select((p) => p.isRestoring),
+    );
     final VoiceSessionState voice = VoiceSessionState(
-      isConnecting: isInVoice && !isConnected,
-      isConnected: isConnected,
+      isConnecting: isInVoice && !isConnected && !restoring,
+      isConnected: isConnected || restoring,
       errorMessage: errorMessage,
       guildId: guildId,
       channelId: channelId,
@@ -176,12 +184,9 @@ class VoiceCallBar extends ConsumerWidget {
       );
       subtitle = dmName ?? voice.channelId ?? '';
     }
-    final String? connectionId = voice.activeConnectionId;
-    final VoiceState? selfVoiceState = connectionId == null
-        ? null
-        : ref.watch(voiceStateForConnectionProvider(connectionId));
-    final bool isMuted = selfVoiceState?.selfMute ?? false;
-    final bool isDeafened = selfVoiceState?.selfDeaf ?? false;
+    final SelfAudioState selfAudio = ref.watch(selfAudioStateProvider);
+    final bool isMuted = selfAudio.muted;
+    final bool isDeafened = selfAudio.deafened;
     return RepaintBoundary(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -220,7 +225,14 @@ class VoiceCallBar extends ConsumerWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 Text(
-                                  primaryLine,
+                                  restoring && voice.errorMessage == null
+                                      ? voiceReconnectingLabel(
+                                          l10n,
+                                          attempt: ref.watch(
+                                            voiceReconnectAttemptProvider,
+                                          ),
+                                        )
+                                      : primaryLine,
                                   style: context.textStyles.channelName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -249,6 +261,11 @@ class VoiceCallBar extends ConsumerWidget {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ],
+                                // Party: what the player's own microphone is
+                                // doing, on its own line so a narrow window
+                                // keeps room for the title.
+                                const SizedBox(height: 4),
+                                const VoiceSelfStatusChip(),
                               ],
                             ),
                           ),
@@ -256,18 +273,28 @@ class VoiceCallBar extends ConsumerWidget {
                         if (voice.errorMessage == null &&
                             voice.isInVoice) ...<Widget>[
                           const SizedBox(width: 8),
+                          // Party: icon and colour also show a server mute.
                           _ControlIconButton(
-                            icon: isMuted
+                            icon: selfAudio.micOff
                                 ? PhosphorIconsFill.microphoneSlash
                                 : PhosphorIconsFill.microphone,
-                            color: isMuted
+                            color: selfAudio.micOff
                                 ? context.colors.statusDanger
                                 : context.colors.backgroundTertiary,
-                            tooltip: isMuted
-                                ? l10n.voiceControlUnmute
-                                : l10n.voiceControlMute,
-                            semanticLabel: l10n.voiceControlMute,
+                            tooltip: selfAudioTooltip(
+                              l10n,
+                              isMuted
+                                  ? l10n.voiceControlUnmute
+                                  : l10n.voiceControlMute,
+                              selfAudio,
+                            ),
+                            semanticLabel: selfAudioTooltip(
+                              l10n,
+                              l10n.voiceControlMute,
+                              selfAudio,
+                            ),
                             toggled: isMuted,
+                            serverMuteLock: true,
                             onPressed: () {
                               unawaited(
                                 ref
@@ -278,16 +305,26 @@ class VoiceCallBar extends ConsumerWidget {
                           ),
                           const SizedBox(width: 8),
                           _ControlIconButton(
-                            icon: isDeafened
+                            icon: selfAudio.speakerOff
                                 ? PhosphorIconsFill.speakerSlash
                                 : PhosphorIconsFill.speakerHigh,
-                            color: isDeafened
+                            color: selfAudio.speakerOff
                                 ? context.colors.statusDanger
                                 : context.colors.backgroundTertiary,
-                            tooltip: isDeafened
-                                ? l10n.voiceControlUndeafen
-                                : l10n.voiceControlDeafen,
-                            semanticLabel: l10n.voiceControlDeafen,
+                            tooltip: selfAudioTooltip(
+                              l10n,
+                              isDeafened
+                                  ? l10n.voiceControlUndeafen
+                                  : l10n.voiceControlDeafen,
+                              selfAudio,
+                              deafen: true,
+                            ),
+                            semanticLabel: selfAudioTooltip(
+                              l10n,
+                              l10n.voiceControlDeafen,
+                              selfAudio,
+                              deafen: true,
+                            ),
                             toggled: isDeafened,
                             onPressed: () {
                               unawaited(
@@ -332,10 +369,14 @@ class VoiceCallBar extends ConsumerWidget {
   }
 
   Widget _buildStatusIcon(BuildContext context) {
-    return PhosphorIcon(
-      PhosphorIconsBold.phone,
-      color: context.colors.textSecondary,
+    // Party: the phone becomes the reconnect glyph while the call is dropped.
+    return VoiceReconnectAwareIcon(
       size: 22,
+      child: PhosphorIcon(
+        PhosphorIconsBold.phone,
+        color: context.colors.textSecondary,
+        size: 22,
+      ),
     );
   }
 }
@@ -348,6 +389,7 @@ class _ControlIconButton extends StatelessWidget {
     required this.tooltip,
     required this.semanticLabel,
     this.toggled = false,
+    this.serverMuteLock = false,
   });
 
   final PhosphorIconData icon;
@@ -357,8 +399,17 @@ class _ControlIconButton extends StatelessWidget {
   final String semanticLabel;
   final bool toggled;
 
+  /// Party: the mute button; adds the status chip's lock while a moderator
+  /// or the server mutes the player.
+  final bool serverMuteLock;
+
   @override
   Widget build(BuildContext context) {
+    final Widget glyph = PhosphorIcon(
+      icon,
+      size: 18,
+      color: context.colors.textPrimary,
+    );
     return Semantics(
       button: true,
       label: semanticLabel,
@@ -377,11 +428,13 @@ class _ControlIconButton extends StatelessWidget {
               height: 36,
               child: Center(
                 child: ExcludeSemantics(
-                  child: PhosphorIcon(
-                    icon,
-                    size: 18,
-                    color: context.colors.textPrimary,
-                  ),
+                  child: serverMuteLock
+                      ? SelfMuteButtonGlyph(
+                          glyph: glyph,
+                          size: 18,
+                          color: context.colors.textPrimary,
+                        )
+                      : glyph,
                 ),
               ),
             ),

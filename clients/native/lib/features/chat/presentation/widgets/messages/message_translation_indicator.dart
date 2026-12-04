@@ -1,9 +1,9 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
-import 'package:fluxer_app/features/ui/animation/animation_controller_visibility_extension.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/ambient_animation_lifecycle.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/app_locale_display.dart';
 
@@ -110,7 +110,9 @@ class _ShimmeringTranslationStatus extends StatefulWidget {
 
 class _ShimmeringTranslationStatusState
     extends State<_ShimmeringTranslationStatus>
-    with SingleTickerProviderStateMixin {
+    with
+        SingleTickerProviderStateMixin,
+        AmbientAnimationLifecycle<_ShimmeringTranslationStatus> {
   static const Duration _kDuration = Duration(milliseconds: 1400);
 
   late final AnimationController _controller;
@@ -132,9 +134,11 @@ class _ShimmeringTranslationStatusState
     final TextStyle style = _translationFooterStyle(context);
     final Color base = style.color ?? context.colors.textTertiaryMuted;
     final bool animationsEnabled = !MediaQuery.disableAnimationsOf(context);
-    _controller.syncWithVisibility(
+    syncAmbientAnimation(
+      _controller,
       isVisible: true,
       animationsEnabled: animationsEnabled,
+      restingValue: 0.5,
     );
     final Color maskColor = animationsEnabled ? Colors.white : base;
     final Widget status = _TranslationFooter(

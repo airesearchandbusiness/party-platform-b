@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/desktop/updater/oxygen_update_provider.dart';
 import 'package:fluxer_app/core/desktop/updater/oxygen_updater.dart';
-import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
@@ -10,12 +9,12 @@ import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
-import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
-import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
+import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
 
 @immutable
 class DesktopTrayAccount {
@@ -54,6 +53,7 @@ class DesktopTrayMenuState {
     required this.selfDeaf,
     required this.updaterEnabled,
     required this.updateAvailable,
+    this.voiceImposed,
   });
 
   final FluxerLocalizations l10n;
@@ -68,6 +68,11 @@ class DesktopTrayMenuState {
   final bool updaterEnabled;
   final bool updateAvailable;
 
+  /// Party: what keeps the player from being heard that the Mute and
+  /// Deafen items cannot lift (a server mute or deafen, a microphone that
+  /// is not working), shown above them; null when nothing is.
+  final String? voiceImposed;
+
   @override
   bool operator ==(Object other) =>
       other is DesktopTrayMenuState &&
@@ -81,7 +86,8 @@ class DesktopTrayMenuState {
       other.selfMute == selfMute &&
       other.selfDeaf == selfDeaf &&
       other.updaterEnabled == updaterEnabled &&
-      other.updateAvailable == updateAvailable;
+      other.updateAvailable == updateAvailable &&
+      other.voiceImposed == voiceImposed;
 
   @override
   int get hashCode => Object.hash(
@@ -96,6 +102,7 @@ class DesktopTrayMenuState {
     selfDeaf,
     updaterEnabled,
     updateAvailable,
+    voiceImposed,
   );
 }
 
@@ -104,17 +111,14 @@ final Provider<DesktopTrayMenuState> desktopTrayMenuStateProvider =
       final String? currentUserId = ref.watch(currentUserIdProvider);
       final VoiceSessionState voice = ref.watch(voiceSessionProvider);
       final bool inVoice = voice.isInVoice;
-      final String? connectionId = voice.activeConnectionId;
-      final VoiceState? selfVoiceState = inVoice && connectionId != null
-          ? ref.watch(voiceStateForConnectionProvider(connectionId))
-          : null;
-      final localVoice = ref.watch(localVoiceStateProvider);
+      final SelfAudioState selfAudio = ref.watch(selfAudioStateProvider);
+      final FluxerLocalizations l10n = ref.watch(appLocalizationsProvider);
       final String? channelId = voice.channelId;
       final List<StoredAccount> storedAccounts = ref.watch(
         accountManagerProvider.select((state) => state.accounts),
       );
       return DesktopTrayMenuState(
-        l10n: ref.watch(appLocalizationsProvider),
+        l10n: l10n,
         productName: ref.watch(
           instanceRuntimeConfigProvider.select((config) => config.productName),
         ),
@@ -134,12 +138,18 @@ final Provider<DesktopTrayMenuState> desktopTrayMenuStateProvider =
         voiceChannelLabel: inVoice && channelId != null
             ? ref.watch(channelByIdProvider(channelId).select(_channelLabel))
             : null,
-        selfMute: inVoice
-            ? (selfVoiceState?.selfMute ?? false)
-            : localVoice.selfMute,
-        selfDeaf: inVoice
-            ? (selfVoiceState?.selfDeaf ?? false)
-            : localVoice.selfDeaf,
+        // The checks stay the player's own choice: they are what clicking
+        // the items toggles.
+        selfMute: selfAudio.muted,
+        selfDeaf: selfAudio.deafened,
+        voiceImposed: inVoice
+            ? ref.watch(
+                selfTransmitViewProvider.select(
+                  (SelfTransmitView? view) =>
+                      selfTransmitImposedLabel(l10n, view),
+                ),
+              )
+            : null,
         updaterEnabled: OxygenUpdater.isInitialized,
         updateAvailable:
             ref.watch(oxygenUpdateProvider) == OxygenUpdateStatus.available,

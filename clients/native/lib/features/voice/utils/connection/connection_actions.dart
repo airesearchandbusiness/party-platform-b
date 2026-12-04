@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
@@ -25,6 +26,7 @@ import 'package:fluxer_app/features/voice/utils/e2ee/p2p_mode.dart';
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_rejoin/pending_voice_join.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -199,6 +201,7 @@ Future<bool?> _resolveJoinP2p({
   required String channelId,
   required Channel? channel,
   required bool startP2p,
+  bool Function()? blockPrompt,
 }) async {
   if (startP2p) {
     return true;
@@ -214,6 +217,10 @@ Future<bool?> _resolveJoinP2p({
           container.read(voiceP2pEnabledProvider));
   if (!needsAgreement) {
     return false;
+  }
+  // Party: see joinVoiceChannelWithConfirmation's blockPrompt.
+  if (blockPrompt?.call() ?? false) {
+    return null;
   }
   final BuildContext? modalContext = _modalContext(context);
   if (modalContext == null) {
@@ -236,6 +243,10 @@ Future<bool?> _resolveJoinP2p({
   return agreed ? true : null;
 }
 
+/// Party: [blockPrompt], when given, is asked right before the join would
+/// open the P2P agreement (or "channel full") modal or the other-device
+/// chooser; when it returns true none opens and the join is cancelled. The
+/// global rejoin key uses it so nothing opens unseen behind a game.
 Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
   required WidgetRef ref,
   required String? guildId,
@@ -250,6 +261,7 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
   bool initialSelfVideo = false,
   bool startP2p = false,
   bool skipConfirmation = false,
+  bool Function()? blockPrompt,
 }) async {
   final ProviderContainer? container = _providerContainer(context);
   if (container == null) {
@@ -258,6 +270,42 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
       '(channelId=$channelId).',
     );
     return VoiceJoinResult.failed;
+  }
+  // Party: a join before READY waits for the connection ("Joining #channel
+  // when connected…") instead of failing, then starts over, so every check
+  // below runs on fresh state. A newer join or Cancel ends the wait. The
+  // caller's widget may be gone by READY, so the restart falls back to the
+  // root navigator for its prompts.
+  if (!container.read(gatewayReadyProvider)) {
+    return await partyJoinWhenGatewayReady<VoiceJoinResult>(
+      container,
+      channelId: channelId,
+      channelName: channel?.name,
+      join: () => joinVoiceChannelWithConfirmation(
+        ref: ref,
+        guildId: guildId,
+        channelId: channelId,
+        context: _modalContext(context),
+        channel: channel,
+        startOutgoingCall: startOutgoingCall,
+        ringSilently: ringSilently,
+        outboundRingRecipients: outboundRingRecipients,
+        initialSelfMute: initialSelfMute,
+        initialSelfDeaf: initialSelfDeaf,
+        initialSelfVideo: initialSelfVideo,
+        startP2p: startP2p,
+        skipConfirmation: skipConfirmation,
+        blockPrompt: blockPrompt,
+      ),
+      onCancelled: VoiceJoinResult.cancelled,
+      onTimedOut: () async {
+        container
+            .read(voiceSessionProvider.notifier)
+            .reportJoinError(kVoiceSessionErrorGatewayNotReady);
+        await _showJoinFailureIfNeeded(container, null);
+        return VoiceJoinResult.failed;
+      },
+    );
   }
   final AdvancedPreferencesState advancedPrefs = container.read(
     advancedPreferencesProvider,
@@ -293,6 +341,7 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
     channelId: channelId,
     channel: channel,
     startP2p: startP2p,
+    blockPrompt: blockPrompt,
   );
   if (p2p == null) {
     return VoiceJoinResult.cancelled;
@@ -377,6 +426,9 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
   } else {
     if (!modalContext.mounted) {
       return VoiceJoinResult.failed;
+    }
+    if (blockPrompt?.call() ?? false) {
+      return VoiceJoinResult.cancelled;
     }
     choice = await showVoiceConnectionConfirmModal(
       modalContext,

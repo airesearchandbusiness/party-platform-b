@@ -80,7 +80,7 @@ class InlineMessageEditNotifier
 bool inlineMessageEditEnabled({
   required bool touchPrimary,
   required double windowWidth,
-}) => !touchPrimary && windowWidth >= kDesktopPointerUiMinWidth;
+}) => !touchPrimary && windowWidth >= desktopPointerUiMinWidth();
 
 bool readInlineMessageEditEnabled(Ref ref) {
   final ui.FlutterView? view =

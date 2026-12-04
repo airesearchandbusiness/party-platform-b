@@ -1,0 +1,40 @@
+// The one file every Party package edits to put a section on the Gaming
+// settings page. Add one import and one list line; nothing else lives here,
+// so parallel additions merge cleanly (see .gitattributes in this folder).
+// How to write a section: lib/party/README.md.
+
+import 'package:fluxer_app/party/audio_devices/audio_devices_settings_entry.dart';
+import 'package:fluxer_app/party/background/hidden_saver_settings_entry.dart';
+import 'package:fluxer_app/party/cues/self_cue_settings.dart';
+import 'package:fluxer_app/party/desktop_toasts/desktop_alerts_settings_section.dart';
+import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_settings.dart';
+import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
+import 'package:fluxer_app/party/narrow_shell/narrow_shell_section.dart';
+import 'package:fluxer_app/party/quiet_status/game_mode_summary_settings_section.dart';
+import 'package:fluxer_app/party/read_hold/read_hold_settings_section.dart';
+import 'package:fluxer_app/party/settings/party_settings_entry.dart';
+import 'package:fluxer_app/party/theme/party_comfort_section.dart';
+import 'package:fluxer_app/party/triage/game_mode_settings_section.dart';
+import 'package:fluxer_app/party/voice_rejoin/rejoin_settings.dart';
+import 'package:fluxer_app/party/voice_speaking/voice_speaking_settings.dart';
+import 'package:fluxer_app/party/window/window_pin_section.dart';
+
+/// The sections of the Gaming settings page, top to bottom.
+const List<PartySettingsEntry> partyGamingSettingsRegistry =
+    <PartySettingsEntry>[
+      // One const PartySettingsEntry per line, with a trailing comma.
+      kPartyReadabilitySettingsEntry,
+      kGameModeSettingsEntry,
+      kGameModeSummarySettingsEntry,
+      kGlobalVoiceKeysSettingsEntry,
+      kPartyRejoinVoiceSettingsEntry,
+      kAudioDevicesSettingsEntry,
+      kPartyOwnCuesSettingsEntry,
+      kWindowPinSettingsEntry,
+      kDesktopAlertsSettingsEntry,
+      kVoiceSpeakingSettingsEntry,
+      kDesktopVoiceIndicatorsSettingsEntry,
+      kHiddenSaverSettingsEntry,
+      kReadHoldSettingsEntry,
+      kNarrowShellSettingsEntry,
+    ];

@@ -1,18 +1,10 @@
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
-const implicitlyTrustedDomains = <String>[
-  'fluxer.com',
-  '*.fluxer.com',
-  'fluxer.app',
-  '*.fluxer.app',
-  'fluxer.dev',
-  '*.fluxer.dev',
-  'fluxer.gg',
-  'fluxer.gift',
-  'fluxerusercontent.com',
-  'fluxerstatic.com',
-  'fluxerstatus.com',
-];
+/// Domains whose links open without the external-link warning. Upstream
+/// lists Fluxer's own domains here, including fluxerusercontent.com, which
+/// serves files any Fluxer user uploads. None of them is Party's instance,
+/// so in Party they get the same warning as any other site.
+const implicitlyTrustedDomains = <String>[];
 
 bool trustAllDomains(List<String> trustedDomains) {
   return trustedDomains.contains('*');

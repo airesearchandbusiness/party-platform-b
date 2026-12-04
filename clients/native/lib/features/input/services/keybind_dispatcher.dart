@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/input/domain/keybind_combo_matcher.dart';
 import 'package:fluxer_app/features/input/domain/keybind_dispatch_context.dart';
 import 'package:fluxer_app/features/input/domain/keybind_resolution.dart';
 import 'package:fluxer_app/features/input/domain/keybind_section.dart';
+import 'package:fluxer_app/party/keybinds/keybind_action_gate.dart';
 
 const Set<KeybindAction> kVoiceFullscreenAllowedKeybindActions =
     <KeybindAction>{
@@ -145,12 +146,7 @@ class KeybindDispatcher {
         !context.channelHasUnread) {
       return false;
     }
-    if (entry.action == KeybindAction.voiceAnswerCall &&
-        !context.hasIncomingCall) {
-      return false;
-    }
-    if (entry.action == KeybindAction.voiceDeclineCall &&
-        !context.hasIncomingCall) {
+    if (!keybindActionAllowed(entry.action, context)) {
       return false;
     }
     if (entry.action == KeybindAction.chatFocusTextarea &&

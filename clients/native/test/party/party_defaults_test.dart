@@ -13,8 +13,12 @@ void main() {
     expect(snapshot.gatewayUrl, 'wss://65.109.219.246:8443/gateway');
     expect(snapshot.productName, 'Party');
     snapshot.apply();
-    for (final endpoint in [InstanceEndpoints.media, InstanceEndpoints.staticCdn,
-      InstanceEndpoints.invite, InstanceEndpoints.webApp]) {
+    for (final endpoint in [
+      InstanceEndpoints.media,
+      InstanceEndpoints.staticCdn,
+      InstanceEndpoints.invite,
+      InstanceEndpoints.webApp,
+    ]) {
       expect(Uri.parse(endpoint).host, '65.109.219.246');
       expect(Uri.parse(endpoint).port, 8443);
     }

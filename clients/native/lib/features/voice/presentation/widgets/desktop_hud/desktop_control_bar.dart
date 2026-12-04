@@ -19,6 +19,8 @@ import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_action
 import 'package:fluxer_app/features/voice/utils/voice_diagnostics_report.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
+import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -37,8 +39,9 @@ class VoiceDesktopControlBar extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final VoiceState? selfState = ref.watch(activeSelfVoiceStateProvider);
-    final bool isMuted = selfState?.selfMute ?? false;
-    final bool isDeafened = selfState?.selfDeaf ?? false;
+    final SelfAudioState selfAudio = ref.watch(selfAudioStateProvider);
+    final bool isMuted = selfAudio.muted;
+    final bool isDeafened = selfAudio.deafened;
     final bool isVideoOn = selfState?.selfVideo ?? false;
     final bool isScreenSharing = selfState?.selfStream ?? false;
     final bool canScreenShare = ref
@@ -100,7 +103,7 @@ class VoiceDesktopControlBar extends ConsumerWidget {
       ),
     );
 
-    return DecoratedBox(
+    final Widget bar = DecoratedBox(
       decoration: BoxDecoration(
         color: kVoiceHudSurface,
         borderRadius: BorderRadius.circular(kVoiceHudBarRadius),
@@ -113,15 +116,25 @@ class VoiceDesktopControlBar extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: kVoiceHudButtonGap,
           children: <Widget>[
+            // Party: icon and tone also show a mute by a moderator or the
+            // server; the tooltip says why.
             VoiceHudControlButton(
-              icon: isMuted
+              icon: selfAudio.micOff
                   ? PhosphorIconsFill.microphoneSlash
                   : PhosphorIconsFill.microphone,
-              tone: isMuted ? VoiceHudTone.danger : VoiceHudTone.neutral,
-              tooltip: isMuted
-                  ? l10n.voiceControlUnmute
-                  : l10n.voiceControlMute,
-              semanticLabel: l10n.voiceControlMute,
+              tone: selfAudio.micOff
+                  ? VoiceHudTone.danger
+                  : VoiceHudTone.neutral,
+              tooltip: selfAudioTooltip(
+                l10n,
+                isMuted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
+                selfAudio,
+              ),
+              semanticLabel: selfAudioTooltip(
+                l10n,
+                l10n.voiceControlMute,
+                selfAudio,
+              ),
               toggled: isMuted,
               onPressed: (_) => unawaited(session.toggleSelfMute()),
               onSecondaryPressed: openInputMenu,
@@ -129,14 +142,26 @@ class VoiceDesktopControlBar extends ConsumerWidget {
               onSettingsPressed: openInputMenu,
             ),
             VoiceHudControlButton(
-              icon: isDeafened
+              icon: selfAudio.speakerOff
                   ? PhosphorIconsFill.speakerSlash
                   : PhosphorIconsFill.speakerHigh,
-              tone: isDeafened ? VoiceHudTone.danger : VoiceHudTone.neutral,
-              tooltip: isDeafened
-                  ? l10n.voiceControlUndeafen
-                  : l10n.voiceControlDeafen,
-              semanticLabel: l10n.voiceControlDeafen,
+              tone: selfAudio.speakerOff
+                  ? VoiceHudTone.danger
+                  : VoiceHudTone.neutral,
+              tooltip: selfAudioTooltip(
+                l10n,
+                isDeafened
+                    ? l10n.voiceControlUndeafen
+                    : l10n.voiceControlDeafen,
+                selfAudio,
+                deafen: true,
+              ),
+              semanticLabel: selfAudioTooltip(
+                l10n,
+                l10n.voiceControlDeafen,
+                selfAudio,
+                deafen: true,
+              ),
               toggled: isDeafened,
               onPressed: (_) => unawaited(session.toggleSelfDeafen()),
               onSecondaryPressed: openOutputMenu,
@@ -191,5 +216,8 @@ class VoiceDesktopControlBar extends ConsumerWidget {
         ),
       ),
     );
+    // Party: what the player's own microphone is doing, on a row above the
+    // bar, so the bar keeps its width and is not scaled down further.
+    return VoiceHudSelfStatusChipSlot(bar: bar);
   }
 }

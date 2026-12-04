@@ -5,13 +5,13 @@ import 'package:fluxer_app/features/settings/providers/preferences/voice_setting
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_menu.dart';
-import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_media_devices_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/utils/media/voice_media_device_label.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_app/party/audio_devices/preferred_audio_devices.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 
 enum VoiceHudDeviceKind { input, output, camera }
 
@@ -40,7 +40,7 @@ class VoiceHudDeviceMenu extends ConsumerWidget {
       voiceSettingsProvider.notifier,
     );
     final VoiceMediaDevicesState devices = ref.watch(voiceMediaDevicesProvider);
-    final VoiceState? selfState = ref.watch(activeSelfVoiceStateProvider);
+    final SelfAudioState selfAudio = ref.watch(selfAudioStateProvider);
     final VoiceSession session = ref.read(voiceSessionProvider.notifier);
     final (
       String header,
@@ -78,6 +78,12 @@ class VoiceHudDeviceMenu extends ConsumerWidget {
             label: voiceMediaDeviceLabel(l10n, device),
             isSelected: device.deviceId == selectedId,
             onPressed: () {
+              recordUserDevicePick(
+                ref.read,
+                role: kind.partyAudioRole,
+                deviceId: device.deviceId,
+                connected: options,
+              );
               unawaited(select(device.deviceId));
               onClose();
             },
@@ -86,12 +92,12 @@ class VoiceHudDeviceMenu extends ConsumerWidget {
         switch (kind) {
           VoiceHudDeviceKind.input => FluxerMenuCheckboxItem(
             label: l10n.voiceControlMute,
-            isChecked: selfState?.selfMute ?? false,
+            isChecked: selfAudio.muted,
             onPressed: () => unawaited(session.toggleSelfMute()),
           ),
           VoiceHudDeviceKind.output => FluxerMenuCheckboxItem(
             label: l10n.voiceControlDeafen,
-            isChecked: selfState?.selfDeaf ?? false,
+            isChecked: selfAudio.deafened,
             onPressed: () => unawaited(session.toggleSelfDeafen()),
           ),
           VoiceHudDeviceKind.camera => FluxerMenuCheckboxItem(

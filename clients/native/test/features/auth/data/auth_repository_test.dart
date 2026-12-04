@@ -120,6 +120,52 @@ void main() {
       expect((allowCredentials.single as Map<String, dynamic>)['id'], 'Y3JlZA');
     });
 
+    test(
+      'SSO completion sends the client binding from SSO start back',
+      () async {
+        final List<Map<String, Object?>> bodies = <Map<String, Object?>>[];
+        final AuthRepository ssoRepository = AuthRepository(
+          FluxerClient(
+            Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
+              ..httpClientAdapter = _SsoCompleteAdapter(bodies),
+          ),
+          db,
+          tokenStorage,
+          readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
+        );
+
+        await ssoRepository.completeSso(
+          code: 'c',
+          state: 'mobile:s',
+          clientBinding: 'bind-1',
+        );
+        await ssoRepository.completeSsoReauth(
+          code: 'c',
+          state: 'mobile:s',
+          clientBinding: 'bind-2',
+        );
+        await ssoRepository.completeSso(
+          code: 'c',
+          state: 'mobile:s',
+          clientBinding: '',
+        );
+
+        expect(bodies, <Map<String, Object?>>[
+          <String, Object?>{
+            'code': 'c',
+            'state': 'mobile:s',
+            'client_binding': 'bind-1',
+          },
+          <String, Object?>{
+            'code': 'c',
+            'state': 'mobile:s',
+            'client_binding': 'bind-2',
+          },
+          <String, Object?>{'code': 'c', 'state': 'mobile:s'},
+        ]);
+      },
+    );
+
     test('login returns an MFA challenge for MFA-required responses', () async {
       final dio = Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))
         ..httpClientAdapter = const _JsonResponseAdapter(
@@ -245,8 +291,11 @@ void main() {
       },
     );
 
+    // Upstream expected this session to be rewritten to the default
+    // instance. Party's default is its own server, so that moved a Fluxer
+    // session and its token onto Party; the session must stay on Fluxer.
     test(
-      'migrateLegacyInstanceEndpoints rewrites official instance snapshots',
+      'migrateLegacyInstanceEndpoints never moves a Fluxer session to Party',
       () async {
         const InstanceConfigSnapshot legacy = InstanceConfigSnapshot(
           apiBaseUrl: 'https://api.fluxer.app/v1',
@@ -262,20 +311,25 @@ void main() {
           userId: 'user-1',
           apiBaseUrl: 'https://api.fluxer.app/v1',
         );
+        await db.recentInstancesDao.touchRecentInstance(domain: 'fluxer.app');
 
         await repository.migrateLegacyInstanceEndpoints();
 
         final InstanceConfigSnapshot restored = await repository
             .resolveInstanceSnapshotForUser('user-1');
-        expect(restored.apiBaseUrl, InstanceConstants.defaultApiBaseUrl);
-        expect(restored.gatewayUrl, InstanceConstants.defaultGatewayUrl);
-        expect(
-          restored.displayDomain,
-          InstanceConstants.defaultInstanceInputUrl,
-        );
+        expect(restored.apiBaseUrl, 'https://api.fluxer.app/v1');
+        expect(restored.apiBaseUrl, isNot(InstanceConstants.defaultApiBaseUrl));
+        expect(restored.gatewayUrl, 'wss://gateway.fluxer.app');
+        expect(restored.displayDomain, 'fluxer.app');
         expect(
           await tokenStorage.readApiBaseUrl('user-1'),
-          InstanceConstants.defaultApiBaseUrl,
+          'https://api.fluxer.app/v1',
+        );
+        expect(
+          (await db.recentInstancesDao.getRecentInstances()).map(
+            (RecentInstance recent) => recent.domain,
+          ),
+          contains('fluxer.app'),
         );
       },
     );
@@ -364,7 +418,8 @@ void main() {
 
       expect(avatarUrls, <String, String?>{
         'official-user':
-            'https://fluxerusercontent.com/avatars/official-user/abc.webp?size=80',
+            '${InstanceEndpoints.defaultMedia}'
+            '/avatars/official-user/abc.webp?size=80',
         'self-hosted-user':
             'https://media.chat.example/avatars/self-hosted-user/def.webp?size=80',
       });
@@ -1038,6 +1093,41 @@ class _RawResponseAdapter implements HttpClientAdapter {
       statusMessage: statusMessage,
       headers: <String, List<String>>{
         Headers.contentTypeHeader: <String>['text/html'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _SsoCompleteAdapter implements HttpClientAdapter {
+  _SsoCompleteAdapter(this.bodies);
+
+  final List<Map<String, Object?>> bodies;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    expect(options.uri.path, '/v1/auth/sso/complete');
+    bodies.add(
+      Map<String, Object?>.from(jsonDecode(jsonEncode(options.data)) as Map),
+    );
+    return ResponseBody.fromString(
+      jsonEncode(<String, Object?>{
+        'mfa': true,
+        'ticket': 'mfa-ticket',
+        'allowed_methods': <String>['totp'],
+        'totp': true,
+        'webauthn': false,
+        'backup_codes': false,
+      }),
+      200,
+      headers: <String, List<String>>{
+        Headers.contentTypeHeader: <String>[Headers.jsonContentType],
       },
     );
   }

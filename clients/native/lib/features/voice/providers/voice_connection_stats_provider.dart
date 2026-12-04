@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/services/mesh/voice_mesh_transport.dart';
+import 'package:fluxer_app/party/background/hidden_budget_provider.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -68,17 +69,26 @@ class VoiceConnectionStatsNotifier extends _$VoiceConnectionStatsNotifier {
       _latencyTimer?.cancel();
       unawaited(_listener?.dispose());
     });
-    _foreground = ref.read(appUiForegroundProvider);
-    ref.listen<bool>(appUiForegroundProvider, (_, bool foreground) {
-      _foreground = foreground;
-      if (!foreground) {
+    // Party: a hidden window with the saver on counts as background, so
+    // nothing polls while Party is in the tray (lib/party/background).
+    bool canPoll() =>
+        ref.read(appUiForegroundProvider) &&
+        ref.read(partyHiddenStatsPollingProvider);
+    void onForeground() {
+      _foreground = canPoll();
+      if (!_foreground) {
         _stopLatencyPolling();
         return;
       }
       if (ref.read(voiceSessionProvider).isInVoice) {
         _startPolling();
       }
-    });
+    }
+
+    _foreground = canPoll();
+    ref
+      ..listen<bool>(appUiForegroundProvider, (_, _) => onForeground())
+      ..listen<bool>(partyHiddenStatsPollingProvider, (_, _) => onForeground());
     ref.listen<VoiceSessionState>(voiceSessionProvider, _syncSession);
     final VoiceSessionState voice = ref.read(voiceSessionProvider);
     scheduleMicrotask(() {

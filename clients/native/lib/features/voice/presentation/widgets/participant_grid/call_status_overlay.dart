@@ -6,6 +6,8 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
+import 'package:fluxer_app/party/voice_connection/voice_reconnect_indicator.dart';
 
 class VoiceCallStatusOverlay extends ConsumerWidget {
   const VoiceCallStatusOverlay({
@@ -52,8 +54,15 @@ class VoiceCallStatusOverlay extends ConsumerWidget {
             children: <Widget>[
               if (reconnecting || connecting)
                 VoiceCallStatusPill(
-                  label: reconnecting
-                      ? l10n.gatewayReconnectingToast
+                  // Party: say what is reconnecting (voice, not the app), and
+                  // keep saying it through the app's own recovery.
+                  label:
+                      reconnecting ||
+                          ref.watch(voiceConnectionPhaseProvider).isRestoring
+                      ? voiceReconnectingLabel(
+                          l10n,
+                          attempt: ref.watch(voiceReconnectAttemptProvider),
+                        )
                       : l10n.voiceChannelStatusConnecting,
                 ),
               if (joinError != null) VoiceJoinErrorBanner(message: joinError),

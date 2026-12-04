@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/profile/providers/user_presence_provider.dar
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar_status_badge.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/window_attention_scope.dart';
 
 const _kFallbackColors = [
   Color(0xFF5865F2),
@@ -300,20 +301,26 @@ class FluxerNetworkAvatarImage extends StatelessWidget {
 
     Widget networkImage(String url, {required Widget Function() onError}) {
       final bool animated = url.contains('animated=true');
+      // Party: an animated avatar holds its frame while Party is not focused;
+      // one that loads meanwhile appears at once instead of on a paused fade.
+      final bool paused =
+          animated && !WindowAttentionScope.contentAnimationActiveOf(context);
       final Widget image = CachedNetworkImage(
         imageUrl: url,
         width: size,
         height: size,
         memCacheWidth: animated ? null : (size * devicePixelRatio).round(),
         fit: BoxFit.cover,
-        fadeInDuration: fadeInDuration,
+        fadeInDuration: paused ? Duration.zero : fadeInDuration,
         fadeInCurve: Curves.linear,
         fadeOutDuration: Duration.zero,
         useOldImageOnUrlChange: true,
         placeholder: (_, _) => placeholder(),
         errorBuilder: (_, _, _) => onError(),
       );
-      return animated ? AllowImageFrameAnimation(child: image) : image;
+      return animated
+          ? AllowImageFrameAnimation(child: PauseWhenUnfocused(child: image))
+          : image;
     }
 
     final String? url = imageUrl;

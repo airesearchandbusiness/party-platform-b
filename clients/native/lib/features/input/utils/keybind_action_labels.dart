@@ -111,6 +111,8 @@ String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
       return l10n.keybindActionMarkAllInboxRead;
     case KeybindAction.chatToggleMemberList:
       return l10n.keybindActionToggleMemberList;
+    case KeybindAction.partyToggleChannelPanel:
+      return l10n.partyChannelPanelKeybindLabel;
     case KeybindAction.chatToggleEmoji:
       return l10n.keybindActionToggleEmojiPicker;
     case KeybindAction.chatToggleGif:
@@ -123,6 +125,12 @@ String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
       return l10n.keybindActionScrollChatDown;
     case KeybindAction.chatJumpOldestUnread:
       return l10n.keybindActionJumpOldestUnread;
+    case KeybindAction.chatJumpToPresent:
+      return l10n.partyKeybindActionJumpToPresent;
+    case KeybindAction.chatPreviousMention:
+      return l10n.partyKeybindActionPreviousMention;
+    case KeybindAction.chatNextMention:
+      return l10n.partyKeybindActionNextMention;
     case KeybindAction.chatFocusTextarea:
       return l10n.keybindActionFocusComposer;
     case KeybindAction.chatUpload:
@@ -143,6 +151,8 @@ String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
       return l10n.voiceControlScreenShare;
     case KeybindAction.voiceDisconnect:
       return l10n.voiceControlDisconnect;
+    case KeybindAction.partyVoiceRejoinLast:
+      return l10n.partyVoiceRejoinKeybindLabel;
     case KeybindAction.voiceAnswerCall:
       return l10n.keybindActionAnswerCall;
     case KeybindAction.voiceDeclineCall:
@@ -207,6 +217,8 @@ String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
       return l10n.keybindActionSwitchAccountSlot(
         kAccountSwitcherSlotActions.indexOf(action) + 1,
       );
+    case KeybindAction.partyToggleGameMode:
+      return l10n.partyGameModeKeybindLabel;
   }
 }
 

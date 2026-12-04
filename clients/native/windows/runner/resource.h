@@ -25,12 +25,16 @@
 #define IDI_BADGE_DARK_9                      139
 #define IDI_BADGE_DARK_10                     140
 #define IDI_BADGE_DARK_11                     141
+#define IDI_VOICE_MUTED                       151
+#define IDI_VOICE_DEAFENED                    152
+#define IDI_VOICE_RECONNECTING                153
+#define IDI_VOICE_DISCONNECTED                154
 
 // Next default values for new objects
 //
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        142
+#define _APS_NEXT_RESOURCE_VALUE        155
 #define _APS_NEXT_COMMAND_VALUE         40001
 #define _APS_NEXT_CONTROL_VALUE         1001
 #define _APS_NEXT_SYMED_VALUE           101

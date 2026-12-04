@@ -55,12 +55,17 @@ enum KeybindAction {
   chatMarkInboxRead,
   chatMarkAllInboxRead,
   chatToggleMemberList,
+  partyToggleChannelPanel,
   chatToggleEmoji,
   chatToggleGif,
   chatToggleSticker,
   chatScrollUp,
   chatScrollDown,
   chatJumpOldestUnread,
+  // Party: lib/party/mention_catchup.
+  chatJumpToPresent,
+  chatPreviousMention,
+  chatNextMention,
   chatFocusTextarea,
   chatUpload,
   chatCopyChannelLink,
@@ -71,6 +76,7 @@ enum KeybindAction {
   voiceToggleVideo,
   voiceToggleScreenShare,
   voiceDisconnect,
+  partyVoiceRejoinLast,
   voiceAnswerCall,
   voiceDeclineCall,
   voiceStartDmCall,
@@ -107,6 +113,7 @@ enum KeybindAction {
   systemSwitchAccountSlot7,
   systemSwitchAccountSlot8,
   systemSwitchAccountSlot9,
+  partyToggleGameMode,
 }
 
 const List<KeybindAction> kAccountSwitcherSlotActions = <KeybindAction>[

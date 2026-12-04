@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/push/android/media/cache.dart';
 import 'package:fluxer_app/core/push/android/media/instance_urls.dart';
 import 'package:fluxer_app/core/push/android/pipeline.dart';
@@ -178,7 +179,7 @@ void main() {
         'icon': 'https://cdn.example/icon.png',
         'author_id': '7',
       }, endpoints: endpoints),
-      'https://fluxerstatic.com/avatars/1.png',
+      '${InstanceEndpoints.defaultStaticCdn}/avatars/1.png',
     );
   });
 
@@ -188,13 +189,13 @@ void main() {
       pushAuthorAvatarUrl(<String, String>{
         'author_id': '7',
       }, endpoints: endpoints),
-      'https://fluxerstatic.com/avatars/1.png',
+      '${InstanceEndpoints.defaultStaticCdn}/avatars/1.png',
     );
     expect(
       pushAuthorAvatarUrl(<String, String>{
-        'icon': 'https://fluxerstatic.com/avatars/3.png',
+        'icon': '${InstanceEndpoints.defaultStaticCdn}/avatars/3.png',
       }, endpoints: endpoints),
-      'https://fluxerstatic.com/avatars/3.png',
+      '${InstanceEndpoints.defaultStaticCdn}/avatars/3.png',
     );
     expect(
       pushNotificationStaticImageUrl(
@@ -225,14 +226,15 @@ void main() {
     expect(
       pushAuthorAvatarUrl(<String, String>{
         'author_avatar_url':
-            'https://fluxerusercontent.com/avatars/1/deadbeef.webp?size=256',
+            '${InstanceEndpoints.defaultMedia}/avatars/1/deadbeef.webp?size=256',
       }, endpoints: endpoints),
       'https://media.selfhosted.test/avatars/1/deadbeef.webp?format=png&animated=false&size=256',
     );
     expect(
       pushAttachmentImageUrl(<String, String>{
         'has_media': 'true',
-        'image_url': 'https://fluxerusercontent.com/attachments/1/preview.webp',
+        'image_url':
+            '${InstanceEndpoints.defaultMedia}/attachments/1/preview.webp',
       }, endpoints: endpoints),
       'https://media.selfhosted.test/attachments/1/preview.webp?width=720&format=webp&animated=false',
     );
@@ -243,15 +245,21 @@ void main() {
     expect(
       pushAttachmentImageUrl(<String, String>{
         'image_url':
-            'https://fluxerusercontent.com/attachments/1/2/cat.gif?ex=9&is=8&hm=ab&height=4000&animated=true',
+            '${InstanceEndpoints.defaultMedia}/attachments/1/2/cat.gif?ex=9&is=8&hm=ab&height=4000&animated=true',
       }, endpoints: endpoints),
-      'https://fluxerusercontent.com/attachments/1/2/cat.gif?ex=9&is=8&hm=ab&width=720&format=webp&animated=false',
+      '${InstanceEndpoints.defaultMedia}/attachments/1/2/cat.gif?ex=9&is=8&hm=ab&width=720&format=webp&animated=false',
     );
     expect(
       pushAttachmentImageUrl(<String, String>{
         'image_url': 'https://images.example.org/photo.jpg?w=4000',
       }, endpoints: endpoints),
       'https://images.example.org/photo.jpg?w=4000',
+    );
+    expect(
+      pushAttachmentImageUrl(<String, String>{
+        'image_url': '${InstanceEndpoints.defaultStaticCdn}/emoji/1f600.png',
+      }, endpoints: endpoints),
+      '${InstanceEndpoints.defaultStaticCdn}/emoji/1f600.png',
     );
   });
 

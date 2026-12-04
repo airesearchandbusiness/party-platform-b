@@ -91,7 +91,9 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   String get gatewayConnectedToast => '接続済み';
 
   @override
-  String get gatewayOfflineToast => 'オフラインです。オンラインに戻るとFluxerは自動的に再接続します。';
+  String gatewayOfflineToast(String productName) {
+    return 'オフラインです。オンラインに戻るとFluxerは自動的に再接続します。';
+  }
 
   @override
   String get sessionExpiredToast => 'セッションの有効期限が切れました。もう一度サインインしてください。';
@@ -10408,7 +10410,7 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
 
   @override
   String audioAndVideoExternalProcessorWarning(String processor) {
-    return 'Looks like you\'re using $processor. Stacking Fluxer\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
+    return 'Looks like you\'re using $processor. Stacking this app\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
   }
 
   @override
@@ -10856,7 +10858,7 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
 
   @override
   String get notificationsPushDeliveryBackgroundAllowAccessibility =>
-      'Background delivery restricted. Allow Fluxer to run in the background so notifications arrive on time';
+      'Background delivery restricted. Allow this app to run in the background so notifications arrive on time';
 
   @override
   String get notificationsPushDeliveryRelayLabel => 'Fluxer Pushリレー';
@@ -10996,8 +10998,9 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   String get appIconAndroidChangeTitle => 'アプリアイコンを変更しますか？';
 
   @override
-  String get appIconAndroidChangeDescription =>
-      '新しいホーム画面アイコンを適用するため、Fluxerが再起動します。';
+  String appIconAndroidChangeDescription(String productName) {
+    return '新しいホーム画面アイコンを適用するため、Fluxerが再起動します。';
+  }
 
   @override
   String get appIconAndroidChangeConfirm => 'アイコンを変更';
@@ -11928,6 +11931,11 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   @override
   String instanceInsecureConnection(String domain) {
     return '$domainは安全な接続（https）を使用していません。Fluxerがhttpで接続するのは、ローカルネットワーク上のインスタンスだけです。';
+  }
+
+  @override
+  String instanceOfficialFluxerUnsupported(String domain) {
+    return '$domain is the official Fluxer service. This Party app connects only to Party servers. Use the Fluxer app for $domain, or enter a Party server address.';
   }
 
   @override
@@ -16850,8 +16858,9 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   String get appLockConfigure => 'Configure';
 
   @override
-  String get appLockSettingDescription =>
-      'Fluxer asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
+  String appLockSettingDescription(String productName) {
+    return '$productName asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
+  }
 
   @override
   String get appLockTimeoutLabel => 'Lock after';
@@ -16881,8 +16890,9 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   String get appLockTurnOffConfirmTitle => 'Turn off app lock?';
 
   @override
-  String get appLockTurnOffConfirmBody =>
-      'Fluxer will open without asking for your PIN.';
+  String appLockTurnOffConfirmBody(String productName) {
+    return '$productName will open without asking for your PIN.';
+  }
 
   @override
   String get appLockEnterCurrentPinTitle => 'Enter your PIN';
@@ -16911,7 +16921,9 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
       'Too many attempts. Wait before trying again.';
 
   @override
-  String get appLockUnlockTitle => 'Unlock Fluxer';
+  String appLockUnlockTitle(String productName) {
+    return 'Unlock $productName';
+  }
 
   @override
   String appLockUnlockSubtitlePin(int digits) {
@@ -16937,7 +16949,9 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
       'Every account on this device will be signed out and app lock will be turned off.';
 
   @override
-  String get appLockBiometricReason => 'Unlock Fluxer';
+  String appLockBiometricReason(String productName) {
+    return 'Unlock $productName';
+  }
 
   @override
   String get appLockPinFieldLabel => 'PIN';
@@ -16982,7 +16996,9 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   String get appLockChangePinButton => 'Change PIN';
 
   @override
-  String get appLockRowDescription => 'Require a PIN to open Fluxer';
+  String appLockRowDescription(String productName) {
+    return 'Require a PIN to open $productName';
+  }
 
   @override
   String appLockRowDescriptionEnabled(String duration) {
@@ -16990,12 +17006,13 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   }
 
   @override
-  String get appLockRowDescriptionEnabledImmediately =>
-      'On. Locks as soon as you leave Fluxer.';
+  String appLockRowDescriptionEnabledImmediately(String productName) {
+    return 'On. Locks as soon as you leave $productName.';
+  }
 
   @override
-  String appLockRowDescriptionWithBiometric(String method) {
-    return 'Require a PIN or $method to open Fluxer';
+  String appLockRowDescriptionWithBiometric(String method, String productName) {
+    return 'Require a PIN or $method to open $productName';
   }
 
   @override
@@ -18583,4 +18600,881 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   String accountSwitcherNoMatches(String query) {
     return 'No accounts match \"$query\".';
   }
+
+  @override
+  String get partySettingsNavGaming => 'Gaming';
+
+  @override
+  String get partySettingsGamingSearchKeywords =>
+      'game, games, gamer, gaming, play, playing, match, in-game';
+
+  @override
+  String get partySettingsResetSectionTitle => 'Reset';
+
+  @override
+  String partySettingsResetSectionDescription(String productName) {
+    return 'Put every Gaming setting back to its default on this device, including any not shown here. Other $productName settings stay as they are.';
+  }
+
+  @override
+  String get partySettingsResetButton => 'Reset to defaults';
+
+  @override
+  String get partySettingsResetConfirmTitle => 'Reset gaming settings?';
+
+  @override
+  String get partySettingsResetConfirmDescription =>
+      'Every Gaming setting goes back to its default on this device. This can\'t be undone.';
+
+  @override
+  String get partySettingsResetConfirmAction => 'Reset';
+
+  @override
+  String get partySettingsGamingEmpty =>
+      'There are no gaming settings for this device right now.';
+
+  @override
+  String partyPauseAnimationsWhenUnfocusedLabel(String productName) {
+    return 'Pause GIFs and animated images when $productName is not focused';
+  }
+
+  @override
+  String partyPauseAnimationsWhenUnfocusedDescription(String productName) {
+    return 'Applies on this device. While another window, such as a game, has focus, GIFs, stickers, animated emoji, avatars and server icons hold a still frame, leaving more CPU and GPU for the game, and play again as soon as you switch back. Loading spinners and other small indicators always rest while $productName is not focused.';
+  }
+
+  @override
+  String partyGlobalKeysPromptBoth(String muteKey, String deafenKey) {
+    return 'Use $muteKey and $deafenKey to mute and deafen while a game is focused?';
+  }
+
+  @override
+  String partyGlobalKeysPromptMute(String key) {
+    return 'Use $key to mute while a game is focused?';
+  }
+
+  @override
+  String partyGlobalKeysPromptDeafen(String key) {
+    return 'Use $key to deafen while a game is focused?';
+  }
+
+  @override
+  String get partyGlobalKeysUseInGames => 'Use in games';
+
+  @override
+  String partyGlobalKeysConsentDescription(String productName) {
+    return '$productName will also react to these keys while other apps are focused. Those apps still receive the keys too, so a browser or meeting app that uses the same shortcut will also respond.';
+  }
+
+  @override
+  String get partyGlobalKeysBadgeWorks => 'Works in games';
+
+  @override
+  String partyGlobalKeysBadgeFocusedOnly(String productName) {
+    return 'Only while $productName is focused';
+  }
+
+  @override
+  String get partyGlobalKeysBadgeAsk => 'Ask to use in games';
+
+  @override
+  String get partyGlobalVoiceKeysSectionTitle => 'Voice keys in games';
+
+  @override
+  String get partyGlobalVoiceKeysLabel => 'System-wide voice keys';
+
+  @override
+  String partyGlobalVoiceKeysDescription(String productName) {
+    return 'Lets your mute, deafen and push-to-talk keys work while a game is focused. $productName only listens for the keys you bind.';
+  }
+
+  @override
+  String get partyGlobalDefaultKeysLabel =>
+      'Use the default mute and deafen keys in games';
+
+  @override
+  String get partyGlobalDefaultKeysDescription =>
+      'Other apps still receive these keys, so a browser shortcut on the same keys runs too.';
+
+  @override
+  String partyGlobalKeysStartFailed(String productName) {
+    return '$productName couldn\'t register system-wide keys. Your keys work only while $productName is focused.';
+  }
+
+  @override
+  String get partySoundMention => 'Mention';
+
+  @override
+  String get partySoundPttActive => 'Push-to-talk on';
+
+  @override
+  String get partySoundPttInactive => 'Push-to-talk off';
+
+  @override
+  String get partySoundVoiceConnection => 'Voice connection lost and back';
+
+  @override
+  String get partyVoiceSelfStateNotSynced =>
+      'Not synced yet: others may still see your old state';
+
+  @override
+  String partyVoiceReconnectAttempt(int attempt) {
+    return 'Reconnecting to voice, attempt $attempt';
+  }
+
+  @override
+  String get partyPttNoKeyToast => 'Push-to-talk has no key';
+
+  @override
+  String get partyPttBindKeyAction => 'Bind a key';
+
+  @override
+  String get partyPttNoKeyWarning =>
+      'Push-to-talk has no key. Your mic stays closed until you bind one.';
+
+  @override
+  String get partyGameModeTitle => 'Game mode';
+
+  @override
+  String get partyGameModeSwitchDescription =>
+      'Only calls, DMs, mentions and your voice channel\'s chat alert you. Other messages wait in your unread badges. Friends don\'t see this.';
+
+  @override
+  String get partyGameModeLetThroughLabel => 'What still reaches you';
+
+  @override
+  String get partyGameModeLetThroughCallsDmsMentions =>
+      'Calls, DMs and mentions';
+
+  @override
+  String get partyGameModeLetThroughCallsOnly => 'Calls only';
+
+  @override
+  String get partyGameModeAutoInVoiceLabel => 'Turn on while I\'m in voice';
+
+  @override
+  String get partyGameModeStreamerBreakthroughLabel =>
+      'Streamer mode: still alert me for DMs and mentions';
+
+  @override
+  String get partyGameModeStreamerBreakthroughDescription =>
+      'Shows a notification without the sender or message. No sound if streamer mode mutes sounds.';
+
+  @override
+  String get partyGameModeIndicatorTooltip =>
+      'Game mode is on: only calls, DMs and mentions alert you. Click to turn off.';
+
+  @override
+  String get partyGameModeIndicatorTooltipCallsOnly =>
+      'Game mode is on: only calls alert you. Click to turn off.';
+
+  @override
+  String get partyGameModeKeybindLabel => 'Toggle Game mode';
+
+  @override
+  String get partyStreamerDmAlert => 'New direct message';
+
+  @override
+  String get partyStreamerMentionAlert => 'You were mentioned';
+
+  @override
+  String get partyTtsDirectAndMentionsName => 'DMs and mentions only';
+
+  @override
+  String get partyTtsDirectAndMentionsDescription =>
+      'Narrates direct messages and messages that mention you by name, in any channel.';
+
+  @override
+  String get partyReadabilityTitle => 'Readability';
+
+  @override
+  String get partyReadabilityDescription =>
+      'Colors and text for long sessions in a dark room.';
+
+  @override
+  String get partyReadabilityContrastLabel => 'Color contrast';
+
+  @override
+  String get partyReadabilityContrastStandard => 'Standard (recommended)';
+
+  @override
+  String get partyReadabilityContrastStandardDescription =>
+      'Lifts text and status colors that are too faint to read.';
+
+  @override
+  String get partyReadabilityContrastHigh => 'High';
+
+  @override
+  String get partyReadabilityContrastHighDescription =>
+      'Stronger text for small, distant or dim screens.';
+
+  @override
+  String get partyReadabilityContrastAsDesigned => 'Theme colors as designed';
+
+  @override
+  String get partyReadabilityContrastAsDesignedDescription =>
+      'Shows the theme exactly as it was made, even where text is faint.';
+
+  @override
+  String get partyReadabilitySofterTextLabel => 'Softer white text';
+
+  @override
+  String get partyReadabilitySofterTextDescription =>
+      'Dims the brightest text in dark themes to reduce glare. Text stays well above the readable minimum.';
+
+  @override
+  String get partyReadabilityLegibleNamesLabel =>
+      'Make dark name colors readable';
+
+  @override
+  String get partyReadabilityLegibleNamesDescription =>
+      'Lightens or darkens role colors that are hard to read on your theme. The color keeps its hue.';
+
+  @override
+  String partyReadabilityNote(String productName) {
+    return '$productName adjusts faint colors on top of your theme.';
+  }
+
+  @override
+  String get partyReadabilitySystemHighContrastNote =>
+      'Your system\'s high contrast setting is on, so Standard works like High.';
+
+  @override
+  String partyWindowPinTooltipPin(String productName) {
+    return 'Keep $productName on top';
+  }
+
+  @override
+  String partyWindowPinTooltipUnpin(String productName) {
+    return 'Stop keeping $productName on top';
+  }
+
+  @override
+  String get partyWindowPinSectionTitle => 'Window';
+
+  @override
+  String partyWindowPinSwitchLabel(String productName) {
+    return 'Keep $productName on top of other windows';
+  }
+
+  @override
+  String get partyWindowPinSwitchDescription =>
+      'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.';
+
+  @override
+  String get partyReadHoldSectionTitle => 'Unread messages';
+
+  @override
+  String get partyReadHoldSwitchLabel =>
+      'Keep messages unread while another window has focus';
+
+  @override
+  String partyReadHoldSwitchDescription(String productName) {
+    return 'Messages that arrive while a game or another window has focus stay unread until you click back into $productName, even if you can see them on another monitor. Messages that arrive while $productName is minimised or in the tray always stay unread.';
+  }
+
+  @override
+  String partyMentionChipLabel(int count) {
+    return '@ $count';
+  }
+
+  @override
+  String partyMentionChipSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions, jump to the first',
+      one: '1 mention, jump to it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMentionChipCountOnlySemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread mentions',
+      one: '1 unread mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMentionBadgeSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Jump to bottom, $count unread mentions',
+      one: 'Jump to bottom, 1 unread mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyKeybindActionJumpToPresent => 'Jump to present';
+
+  @override
+  String get partyKeybindActionPreviousMention => 'Previous mention in channel';
+
+  @override
+  String get partyKeybindActionNextMention => 'Next mention in channel';
+
+  @override
+  String get partyMentionNoOlderLoaded => 'No older mentions loaded';
+
+  @override
+  String get partyMentionNoNewerLoaded => 'No newer mentions loaded';
+
+  @override
+  String partyMentionJumpAnnouncement(String author, String channel) {
+    return 'Mention from $author in $channel';
+  }
+
+  @override
+  String partyMentionJumpAnnouncementFrom(String author) {
+    return 'Mention from $author';
+  }
+
+  @override
+  String get partyMentionJumpAnnouncementPlain => 'Jumped to mention';
+
+  @override
+  String get partySelfCueVolumeTitle => 'Your own sounds';
+
+  @override
+  String get partySelfCueVolumeLabel => 'Mute and push-to-talk sound volume';
+
+  @override
+  String get partySelfCueVolumeDescription =>
+      'Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.';
+
+  @override
+  String partySelfCueVolumeValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String partyAudioDeviceInputLost(String deviceName) {
+    return 'Microphone disconnected. Using $deviceName.';
+  }
+
+  @override
+  String partyAudioDeviceOutputLost(String deviceName) {
+    return 'Headset disconnected. Sound is now on $deviceName.';
+  }
+
+  @override
+  String partyAudioDeviceHeadsetLost(
+    String microphoneName,
+    String speakerName,
+  ) {
+    return 'Headset disconnected. Using $microphoneName and $speakerName.';
+  }
+
+  @override
+  String partyAudioDeviceReturned(String deviceName) {
+    return 'Back on $deviceName.';
+  }
+
+  @override
+  String get partyAudioDeviceOutputLostToSpeaker =>
+      'Headset disconnected. Sound is on the speaker.';
+
+  @override
+  String get partyAudioDeviceUseEarpieceAction => 'Use earpiece';
+
+  @override
+  String get partyAudioDeviceMicSilenced =>
+      'Android has paused your microphone for another app';
+
+  @override
+  String get partyAudioDeviceMicBack => 'Microphone is back';
+
+  @override
+  String get partyAudioDeviceDefaultMicrophone => 'the default microphone';
+
+  @override
+  String get partyAudioDeviceDefaultSpeakers => 'the default speakers';
+
+  @override
+  String get partyAudioDeviceYourHeadset => 'your headset';
+
+  @override
+  String partyAudioDeviceNotConnected(String deviceName) {
+    return '$deviceName (not connected)';
+  }
+
+  @override
+  String get partyAudioDeviceSavedDevice => 'Your chosen device';
+
+  @override
+  String get partyAudioDevicesTitle => 'Audio devices';
+
+  @override
+  String partyAudioDevicesDescription(String productName) {
+    return 'If your headset or microphone is unplugged during a call, $productName keeps you in the call on the default device and tells you where your sound went.';
+  }
+
+  @override
+  String get partyAudioDevicesReturnLabel =>
+      'Switch back to my headset when it is reconnected';
+
+  @override
+  String get partyAudioDeviceYourBluetoothHeadset => 'your Bluetooth headset';
+
+  @override
+  String partyVoiceRejoinLabel(String channel) {
+    return 'Rejoin #$channel';
+  }
+
+  @override
+  String get partyVoiceRejoinWhenConnected => 'Rejoin when connected';
+
+  @override
+  String partyVoiceRejoinSemantics(String channel, String guild) {
+    return 'Rejoin voice channel $channel in $guild';
+  }
+
+  @override
+  String get partyVoiceRejoinDismiss => 'Dismiss';
+
+  @override
+  String partyVoiceJoinPendingLabel(String channel) {
+    return 'Joining #$channel when connected…';
+  }
+
+  @override
+  String get partyVoiceJoinPendingLabelNoChannel =>
+      'Joining voice when connected…';
+
+  @override
+  String partyVoiceJoinGatewayNotReady(String channel) {
+    return 'Couldn\'t connect to the server in time, so you weren\'t put in #$channel. Check your connection and try again.';
+  }
+
+  @override
+  String get partyVoiceJoinGatewayNotReadyNoChannel =>
+      'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.';
+
+  @override
+  String partyVoiceRejoinNeedsAnswer(String channel) {
+    return 'Rejoining #$channel needs your answer, so nothing opened while another window was in front.';
+  }
+
+  @override
+  String get partyVoiceRejoinNeedsAnswerAction => 'Rejoin';
+
+  @override
+  String get partyVoiceRejoinKeybindLabel => 'Rejoin last voice channel';
+
+  @override
+  String get partyVoiceRejoinSectionTitle => 'Rejoin voice';
+
+  @override
+  String partyRejoinVoiceOnLaunchLabel(String productName) {
+    return 'Rejoin my last voice channel when I open $productName';
+  }
+
+  @override
+  String partyRejoinVoiceOnLaunchDescription(String productName) {
+    return 'Desktop app only. Not when $productName starts with your computer, and not if you were last in voice more than 7 days ago.';
+  }
+
+  @override
+  String partyVoiceJoinConnectingLabel(String channel) {
+    return 'Joining #$channel…';
+  }
+
+  @override
+  String get partyVoiceJoinConnectingLabelNoChannel => 'Joining voice…';
+
+  @override
+  String get partyChannelPanelKeybindLabel => 'Show or hide the channel list';
+
+  @override
+  String get partyChannelPanelShowTooltip => 'Show channels';
+
+  @override
+  String get partyChannelPanelHideTooltip => 'Hide channels';
+
+  @override
+  String partyChannelPanelMentionsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions or unread messages',
+      one: '1 mention or unread message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyChannelPanelDrawerLabel => 'Communities and channels';
+
+  @override
+  String get partyChannelPanelShowPermanently => 'Show channels permanently';
+
+  @override
+  String get partySideWindowSectionTitle => 'Narrow window';
+
+  @override
+  String get partySideWindowSectionDescription =>
+      'Below 720 pixels wide, communities and channels fold into a drawer and the voice controls stay at the bottom.';
+
+  @override
+  String get partySideWindowHideLabel => 'Hide the channel list';
+
+  @override
+  String partySideWindowHideHint(String binding) {
+    return 'Folds communities and channels into a drawer. $binding shows them.';
+  }
+
+  @override
+  String get partySideWindowHideHintNoKey =>
+      'Folds communities and channels into a drawer. The channels button at the bottom left shows them.';
+
+  @override
+  String get partyHiddenSaverSectionTitle => 'In the background';
+
+  @override
+  String partyHiddenSaverSwitchLabel(String productName) {
+    return 'Save resources while $productName is minimized';
+  }
+
+  @override
+  String partyHiddenSaverSwitchDescription(String productName) {
+    return 'When $productName is in the tray or minimized, stop animations, pause video you are not seeing and let the display sleep. Voice and stream audio keep working. A window left open on another monitor is not affected.';
+  }
+
+  @override
+  String get partyVoiceGlanceInVoice => 'In voice';
+
+  @override
+  String partyVoiceGlanceInVoiceChannel(String channelName) {
+    return 'In voice: $channelName';
+  }
+
+  @override
+  String get partyVoiceGlanceMuted => 'Muted';
+
+  @override
+  String get partyVoiceGlanceDeafened => 'Deafened';
+
+  @override
+  String get partyVoiceGlanceReconnecting => 'Reconnecting to voice';
+
+  @override
+  String get partyVoiceGlanceGameMode => 'Game mode';
+
+  @override
+  String partyVoiceGlanceWindowTitle(String productName, String state) {
+    return '$productName ($state)';
+  }
+
+  @override
+  String get partyVoiceGlanceSectionTitle => 'Taskbar and tray';
+
+  @override
+  String get partyVoiceGlanceSwitchLabel =>
+      'Show voice state on the taskbar and tray';
+
+  @override
+  String get partyVoiceGlanceSwitchDescription =>
+      'Marks the taskbar button and tray icon when you are muted, deafened, reconnecting or disconnected, and adds your voice state and Game mode to the window title. Turn off if you show your taskbar or this window\'s title on stream.';
+
+  @override
+  String get partyVoiceGlanceDisconnected => 'Disconnected from voice';
+
+  @override
+  String get partySpeakingRingsSectionTitle => 'Who is talking';
+
+  @override
+  String get partySpeakingRingsSwitchLabel =>
+      'Show who is talking in the channel list';
+
+  @override
+  String get partySpeakingRingsSwitchDescription =>
+      'A ring around each person talking in your voice channel, visible even in a narrow window. In the wide desktop layout, your own avatar also shows a ring while you are heard, whether this is on or off.';
+
+  @override
+  String get partyGameModeAutoFullScreenLabel =>
+      'Turn on when a full-screen game is running';
+
+  @override
+  String get partyGameModeAutoFullScreenDescription =>
+      'Also follows Windows quiet hours and presentation mode.';
+
+  @override
+  String get partyQuietLabelGameModeAutomatic => 'Game mode · automatic';
+
+  @override
+  String get partyQuietLabelGameModePaused =>
+      'Game mode · paused until the game closes';
+
+  @override
+  String partyQuietLabelDndUntil(String status, String time) {
+    return '$status · until $time';
+  }
+
+  @override
+  String get partyQuietLabelStreamer => 'Streamer mode · alerts hidden';
+
+  @override
+  String get partyQuietReasonFullScreen =>
+      'Turned on because a full-screen game is running';
+
+  @override
+  String get partyQuietReasonInVoice => 'Turned on because you\'re in voice';
+
+  @override
+  String get partyQuietReasonByYou => 'Turned on by you';
+
+  @override
+  String get partyQuietReasonStreamerAuto =>
+      'Streamer mode turned on because OBS or XSplit is running';
+
+  @override
+  String get partyQuietReasonPaused =>
+      'You turned it off. It turns on again with the next full-screen game.';
+
+  @override
+  String get partyQuietActionResume => 'Click to turn Game mode back on.';
+
+  @override
+  String get partyQuietActionDnd => 'Click to change your status.';
+
+  @override
+  String get partyQuietActionStreamer =>
+      'Click to open streamer mode settings.';
+
+  @override
+  String partyQuietAnnounceGameModeOn(String reason) {
+    return 'Game mode on. $reason';
+  }
+
+  @override
+  String partyGameModeSummaryMessage(String items) {
+    return 'While in Game mode: $items';
+  }
+
+  @override
+  String partyGameModeSummaryDms(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count DMs',
+      one: '1 DM',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyGameModeSummaryMentions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions',
+      one: '1 mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyGameModeSummaryOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other messages',
+      one: '1 other message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyGameModeSummarySeparator => ' · ';
+
+  @override
+  String get partyGameModeSummaryShowMentions => 'Show mentions';
+
+  @override
+  String get partyGameModeSummaryTitle => 'After Game mode';
+
+  @override
+  String get partyGameModeSummarySwitchLabel => 'Show what waited for me';
+
+  @override
+  String get partyGameModeSummarySwitchDescription =>
+      'When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.';
+
+  @override
+  String get partyQuietLabelStreamerSoundsMuted =>
+      'Streamer mode · sounds muted';
+
+  @override
+  String get partyVoiceSelfStatusLive => 'Live';
+
+  @override
+  String get partyVoiceSelfStatusTalking => 'Talking';
+
+  @override
+  String get partyVoiceSelfStatusPushToTalk => 'Push to talk';
+
+  @override
+  String get partyVoiceSelfStatusMuted => 'Muted';
+
+  @override
+  String get partyVoiceSelfStatusDeafened => 'Deafened';
+
+  @override
+  String get partyVoiceSelfStatusServerMuted => 'Muted by server';
+
+  @override
+  String get partyVoiceTrayServerDeafened => 'Deafened by server';
+
+  @override
+  String get partyVoiceSelfStatusReconnecting => 'Reconnecting';
+
+  @override
+  String get partyVoiceSelfStatusConnecting => 'Not live yet';
+
+  @override
+  String get partyVoiceSelfStatusNoPttKey => 'No push-to-talk key';
+
+  @override
+  String get partyVoiceSelfStatusMicBlocked => 'Mic not working';
+
+  @override
+  String get partyVoiceSelfStatusLiveDetail =>
+      'Your mic is on. Others hear you when you speak.';
+
+  @override
+  String get partyVoiceSelfStatusTalkingDetail => 'Others hear you now.';
+
+  @override
+  String partyVoiceSelfStatusPushToTalkDetail(String key) {
+    return 'Hold $key to talk.';
+  }
+
+  @override
+  String get partyVoiceSelfStatusPushToTalkDetailNoKeyName =>
+      'Hold your push-to-talk key to talk.';
+
+  @override
+  String get partyVoiceSelfStatusNoPttKeyDetail =>
+      'Nobody hears you until you bind a push-to-talk key in Keybinds settings.';
+
+  @override
+  String get partyVoiceSelfStatusMicBlockedDetail =>
+      'Your mic could not be opened, so nobody hears you. Check the input device and the microphone permission.';
+
+  @override
+  String get partyVoiceSelfStatusServerMutedDetail =>
+      'A moderator muted you. You cannot unmute yourself.';
+
+  @override
+  String get partyVoiceSelfStatusDeafenedDetail =>
+      'You hear nobody, and nobody hears you.';
+
+  @override
+  String get partyVoiceSelfStatusServerDeafenedDetail =>
+      'A moderator deafened you.';
+
+  @override
+  String get partyVoiceSelfStatusMutedDetail => 'Nobody hears you.';
+
+  @override
+  String get partyVoiceSelfStatusPushToMuteDetail => 'Push to mute is held.';
+
+  @override
+  String get partyVoiceSelfStatusReconnectingDetail =>
+      'The call dropped. Nobody hears you until it is back.';
+
+  @override
+  String get partyVoiceSelfStatusConnectingDetail =>
+      'Joining the call. Nobody hears you yet.';
+
+  @override
+  String get partyVoiceSelfStatusAlsoMuted => 'You are also muted.';
+
+  @override
+  String get partyVoiceSelfStatusAlsoDeafened => 'You are also deafened.';
+
+  @override
+  String get partyVoiceSelfStatusAlsoServerMuted =>
+      'A moderator has also muted you.';
+
+  @override
+  String get partyVoiceSelfStatusPending => 'Waiting for the server to confirm';
+
+  @override
+  String partyVoiceSelfStatusSemantics(String status) {
+    return 'Your microphone: $status';
+  }
+
+  @override
+  String partyCallToastBody(String productName) {
+    return 'Voice call on $productName';
+  }
+
+  @override
+  String get partyDesktopAlertsTitle => 'Calls and notifications';
+
+  @override
+  String get partyDesktopAlertsCallToastLabel =>
+      'Show incoming calls as a Windows notification';
+
+  @override
+  String get partyDesktopAlertsFlashLabel =>
+      'Flash the taskbar for incoming calls';
+
+  @override
+  String get partyDesktopAlertsCollapseLabel => 'One notification per channel';
+
+  @override
+  String get partyDesktopAlertsCollapseDescription =>
+      'New messages in the same channel update one notification instead of adding more.';
+
+  @override
+  String get partyDesktopAlertsRingLabel => 'Ring for calls in streamer mode';
+
+  @override
+  String get partyDesktopAlertsRingDescription =>
+      'When off, and streamer mode mutes sounds, a call flashes the taskbar instead of ringing. It still rings when the flash cannot be seen, for example while the app is hidden in the tray.';
+
+  @override
+  String partyDesktopAlertsMoreMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more messages',
+      one: '+1 more message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyElevatedKeysTitle => 'Voice keys blocked';
+
+  @override
+  String partyElevatedKeysBlocked(String productName, String program) {
+    return 'Voice keys cannot reach $productName while $program runs as administrator.';
+  }
+
+  @override
+  String partyElevatedKeysBlockedUnknown(String productName) {
+    return 'Voice keys cannot reach $productName while a program running as administrator has focus.';
+  }
+
+  @override
+  String partyElevatedKeysFix(String productName) {
+    return 'Run $productName as administrator too, or start the game without administrator rights.';
+  }
+
+  @override
+  String get partyElevatedKeysOpenSettings => 'Open Gaming settings';
+
+  @override
+  String get partyCrashReportingUnavailable =>
+      'Not available in this build. It was made without an error tracker, so no reports are sent.';
 }

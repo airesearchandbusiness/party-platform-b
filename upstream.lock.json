@@ -1,7 +1,7 @@
 {
   "product": "Party",
   "repository": "amirX01/party-platform",
-  "platform": {"repository": "fluxerapp/fluxer", "commit": "872ed5d0543317412e9d2a22a224fddd8089ce52"},
+  "platform": {"repository": "fluxerapp/fluxer", "commit": "872ed5d0543317412e9d2a22a224fddd8089ce52", "tree": "0674084f7ba283282b0d5f13e9eee4f31c4f824d", "pristine": true},
   "native": {"repository": "fluxerapp/flutter_client", "commit": "eae8bd1a741d24133b9554af34b4b1c8ad48b980"},
   "native_dart_sdk": {"repository": "fluxerapp/dart_sdk", "commit": "d8c14063b1214c2ac4393cd10db99b0280940a73"},
   "native_fluxer_core": {"repository": "fluxerapp/fluxer", "commit": "95b3f206238d382366b2c6eafa1375a75e257597"},

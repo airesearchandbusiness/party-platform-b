@@ -32,7 +32,6 @@ import 'package:fluxer_app/features/shell/presentation/splash_reveal_overlay.dar
 import 'package:fluxer_app/features/shell/presentation/widgets/service_status_connection_footer.dart';
 import 'package:fluxer_app/features/shell/providers/service_status/service_status_incident_provider.dart';
 import 'package:fluxer_app/features/shell/utils/splash_quotes.dart';
-import 'package:fluxer_app/features/ui/animation/animation_controller_visibility_extension.dart';
 import 'package:fluxer_app/features/ui/background/starfield_background.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/icons/instance_branding_image.dart';
@@ -40,6 +39,7 @@ import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/ambient_animation_lifecycle.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -50,7 +50,7 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, AmbientAnimationLifecycle<SplashScreen> {
   static const double _logoHeight = 85;
   static const Duration _pulseDuration = Duration(milliseconds: 1300);
   static const Duration _statusPageDisplayDelay = Duration(seconds: 5);
@@ -177,9 +177,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     _revealComplete ??= ref.read(splashRevealCompleteProvider.notifier);
     _revealComplete?.reset();
     ref.read(splashExitAllowedProvider.notifier).reset();
-    _pulseController
-      ..reset()
-      ..repeat();
+    _pulseController.reset();
+    syncAmbientAnimation(_pulseController, isVisible: true);
     _cancelSplashTimers();
     _timersStarted = false;
     _showStatusData = false;
@@ -237,7 +236,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           : StartupShellSource.cache,
     );
     _cancelSplashTimers();
-    _pulseController.stop();
+    syncAmbientAnimation(_pulseController, isVisible: false);
 
     final bool usePageZoomTransition =
         !_enteredForAccountSwitch &&
@@ -374,8 +373,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _pulseController.syncWithVisibility(
-      isVisible: true,
+    syncAmbientAnimation(
+      _pulseController,
+      isVisible: !_exitRevealStarted,
       animationsEnabled: !MediaQuery.disableAnimationsOf(context),
     );
   }

@@ -269,11 +269,11 @@ abstract class FluxerLocalizations {
   /// **'Connected'**
   String get gatewayConnectedToast;
 
-  /// Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own.
+  /// Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'You\'re offline. Fluxer reconnects when you\'re back online.'**
-  String get gatewayOfflineToast;
+  /// **'You\'re offline. {productName} reconnects when you\'re back online.'**
+  String gatewayOfflineToast(String productName);
 
   /// Toast shown when the stored session is rejected by the server and the user is signed out to the login screen.
   ///
@@ -17682,10 +17682,10 @@ abstract class FluxerLocalizations {
   /// **'Audio processing (custom, no suppression)'**
   String get voiceAudioProcessingCustomNoSuppression;
 
-  /// Warning when the input device belongs to external audio software. {processor} is a product name such as NVIDIA Broadcast.
+  /// Warning when the input device belongs to external audio software. {processor} is a product name such as NVIDIA Broadcast. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Looks like you\'re using {processor}. Stacking Fluxer\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.'**
+  /// **'Looks like you\'re using {processor}. Stacking this app\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.'**
   String audioAndVideoExternalProcessorWarning(String processor);
 
   /// Button that switches voice processing to the direct input profile.
@@ -18441,10 +18441,10 @@ abstract class FluxerLocalizations {
   /// **'Restricted'**
   String get notificationsPushDeliveryBackgroundRestricted;
 
-  /// Accessibility label for the row that opens the system prompt to lift battery restrictions.
+  /// Accessibility label for the row that opens the system prompt to lift battery restrictions. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Background delivery restricted. Allow Fluxer to run in the background so notifications arrive on time'**
+  /// **'Background delivery restricted. Allow this app to run in the background so notifications arrive on time'**
   String get notificationsPushDeliveryBackgroundAllowAccessibility;
 
   /// Label for Fluxer Push relay status on notification settings.
@@ -18693,11 +18693,11 @@ abstract class FluxerLocalizations {
   /// **'Change app icon?'**
   String get appIconAndroidChangeTitle;
 
-  /// Body for the confirmation sheet before changing the app icon on Android.
+  /// Body for the confirmation sheet before changing the app icon on Android. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer will restart to apply the new home screen icon.'**
-  String get appIconAndroidChangeDescription;
+  /// **'{productName} will restart to apply the new home screen icon.'**
+  String appIconAndroidChangeDescription(String productName);
 
   /// Confirm button for changing the app icon on Android.
   ///
@@ -18777,10 +18777,10 @@ abstract class FluxerLocalizations {
   /// **'Performance reporting'**
   String get advancedPerformanceReportingTitle;
 
-  /// Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Keep the name Fluxer as is. Fluxer is the company that runs the error tracker.
+  /// Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Do not name a company: who receives reports depends on how the app was built.
   ///
   /// In en, this message translates to:
-  /// **'Help Fluxer fix bugs in this app by sharing crash and performance data. This is off by default.'**
+  /// **'Share crash and performance data to help fix bugs in this app. This is off by default.'**
   String get advancedCrashReportingSectionDescription;
 
   /// Toggle label for opting into crash and performance reporting.
@@ -18789,10 +18789,10 @@ abstract class FluxerLocalizations {
   /// **'Send crash and performance reports'**
   String get advancedPerformanceReportingLabel;
 
-  /// Toggle description for crash and performance reporting. Reports always go to the error tracker run by Fluxer, the company, never to the instance the user is signed in to. They are tied to a random per-install ID and leave out the account ID, instance names and message content. Keep the name Fluxer as is.
+  /// Toggle description for crash and performance reporting. Reports go to the error tracker configured when the app was built, never to the instance the user is signed in to. They are tied to a random per-install ID and leave out the account ID, instance names and message content. Do not name a company.
   ///
   /// In en, this message translates to:
-  /// **'Reports go to Fluxer\'s error tracker, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.'**
+  /// **'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.'**
   String get advancedCrashReportingDescription;
 
   /// Title of the post-crash opt-in sheet for crash and error reporting.
@@ -18801,16 +18801,16 @@ abstract class FluxerLocalizations {
   /// **'Help fix crashes'**
   String get observabilityReportingConsentTitle;
 
-  /// Subtitle on the post-crash crash reporting opt-in sheet. Keep the name Fluxer as is.
+  /// Subtitle on the post-crash crash reporting opt-in sheet. It refers to this app closing unexpectedly.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer closed unexpectedly. Sending a crash report helps us find and fix the problem faster.'**
+  /// **'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.'**
   String get observabilityReportingConsentSubtitle;
 
-  /// Body copy on the post-crash crash reporting opt-in sheet explaining what is collected.
+  /// Body copy on the post-crash crash reporting opt-in sheet explaining what is collected and where it goes. Do not name a company: the error tracker is the one configured when the app was built.
   ///
   /// In en, this message translates to:
-  /// **'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to Fluxer\'s own error tracker. You can turn this off at any time.'**
+  /// **'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.'**
   String get observabilityReportingConsentBody;
 
   /// Hint on the post-crash crash reporting opt-in sheet for finding the setting later.
@@ -20290,22 +20290,22 @@ abstract class FluxerLocalizations {
   /// **'Instance URL'**
   String get instanceUrlLabel;
 
-  /// Placeholder for the instance URL input.
+  /// Placeholder for the instance address input: an example address. chat.example.org is a reserved example domain; keep it or use another example.org address.
   ///
   /// In en, this message translates to:
-  /// **'fluxer.com'**
+  /// **'chat.example.org'**
   String get instanceUrlPlaceholder;
 
-  /// Helper text explaining official vs self-hosted instance URLs.
+  /// Helper text under the instance address field. The two addresses are examples (a reserved example domain, and a documentation IP address with a port); keep them as they are.
   ///
   /// In en, this message translates to:
-  /// **'Use fluxer.com for the official instance, or the exact URL of a self-hosted instance.'**
+  /// **'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.'**
   String get instanceUrlHelper;
 
-  /// Tooltip for the button that resets the instance URL to the official Fluxer instance.
+  /// Label of the button that resets the instance address to the instance this build connects to by default.
   ///
   /// In en, this message translates to:
-  /// **'Reset to Fluxer'**
+  /// **'Reset to default instance'**
   String get resetToDefaultInstance;
 
   /// Button label to connect to a custom Fluxer instance.
@@ -20338,23 +20338,29 @@ abstract class FluxerLocalizations {
   /// **'Couldn\'t read this instance\'s configuration. Check the address and try again.'**
   String get instanceInvalidDiscoveryResponse;
 
-  /// Error when the instance api_code_version is below what this client requires.
+  /// Error when the instance api_code_version is below what this client requires. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'This instance is out of date for this app. Ask whoever runs {domain} to update Fluxer.'**
+  /// **'This instance is out of date for this app. Ask whoever runs {domain} to update its server.'**
   String instanceOutdatedForClient(String domain);
 
-  /// Error when the instance speaks a protocol generation this client does not support.
+  /// Error when the instance speaks a protocol generation this client does not support. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'{domain} runs a newer version of Fluxer than this app. Update the app, then try again.'**
+  /// **'{domain} runs a newer server version than this app supports. Update the app, then try again.'**
   String instanceRequiresNewerClient(String domain);
 
-  /// Error when adding an instance whose address uses http on the public internet. domain is the instance address.
+  /// Error when adding an instance whose address uses http on the public internet. domain is the instance address. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'{domain} doesn\'t use a secure connection (https). Fluxer connects over http only to instances on your local network.'**
+  /// **'{domain} doesn\'t use a secure connection (https). The app connects over http only to instances on your local network.'**
   String instanceInsecureConnection(String domain);
+
+  /// Error when someone enters an official Fluxer address (such as fluxer.app) in the Party app's instance field. The app refuses rather than connecting. domain is the address as shown in the field.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} is the official Fluxer service. This Party app connects only to Party servers. Use the Fluxer app for {domain}, or enter a Party server address.'**
+  String instanceOfficialFluxerUnsupported(String domain);
 
   /// Title on the full-screen instance compatibility blocker.
   ///
@@ -26589,10 +26595,10 @@ abstract class FluxerLocalizations {
   /// **'DMs'**
   String get homeQuickActionDms;
 
-  /// Siri/Shortcuts result when the user is logged out.
+  /// Siri/Shortcuts result when the user is logged out. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Open Fluxer and sign in first.'**
+  /// **'Open the app and sign in first.'**
   String get assistantNeedsLogin;
 
   /// Siri/Shortcuts result when mute or leave runs with no live call.
@@ -26601,10 +26607,10 @@ abstract class FluxerLocalizations {
   /// **'You\'re not in a call.'**
   String get assistantNotInVoice;
 
-  /// Siri/Shortcuts result when a friend, channel, or community cannot be resolved.
+  /// Siri/Shortcuts result when a friend, channel, or community cannot be resolved. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer could not find that.'**
+  /// **'Couldn\'t find that.'**
   String get assistantNotFound;
 
   /// Siri/Shortcuts result when DM actions are blocked by instance config.
@@ -26613,10 +26619,10 @@ abstract class FluxerLocalizations {
   /// **'Direct messages are disabled on this instance.'**
   String get assistantDmsDisabled;
 
-  /// Siri/Shortcuts fallback when an assistant command fails.
+  /// Siri/Shortcuts fallback when an assistant command fails. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer could not complete that.'**
+  /// **'Couldn\'t complete that.'**
   String get assistantFailed;
 
   /// No description provided for @assistantOkMuted.
@@ -26655,10 +26661,10 @@ abstract class FluxerLocalizations {
   /// **'Status set to {status}.'**
   String assistantOkStatusSet(String status);
 
-  /// No description provided for @assistantOkOpened.
+  /// Siri/Shortcuts result when the command opened the app, for example to show direct messages. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Opening Fluxer.'**
+  /// **'Opening the app.'**
   String get assistantOkOpened;
 
   /// No description provided for @assistantOkMessageSent.
@@ -28857,11 +28863,11 @@ abstract class FluxerLocalizations {
   /// **'Configure'**
   String get appLockConfigure;
 
-  /// App lock: appLockSettingDescription
+  /// Description of the app lock setting in its sheet: the app asks for a PIN after it has been in the background for the chosen time. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.'**
-  String get appLockSettingDescription;
+  /// **'{productName} asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.'**
+  String appLockSettingDescription(String productName);
 
   /// App lock: appLockTimeoutLabel
   ///
@@ -28917,11 +28923,11 @@ abstract class FluxerLocalizations {
   /// **'Turn off app lock?'**
   String get appLockTurnOffConfirmTitle;
 
-  /// App lock: appLockTurnOffConfirmBody
+  /// Body of the confirmation shown before turning app lock off. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer will open without asking for your PIN.'**
-  String get appLockTurnOffConfirmBody;
+  /// **'{productName} will open without asking for your PIN.'**
+  String appLockTurnOffConfirmBody(String productName);
 
   /// App lock: appLockEnterCurrentPinTitle
   ///
@@ -28965,11 +28971,11 @@ abstract class FluxerLocalizations {
   /// **'Too many attempts. Wait before trying again.'**
   String get appLockTooManyAttemptsShort;
 
-  /// App lock: appLockUnlockTitle
+  /// Heading of the lock screen shown when the app is locked. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Fluxer'**
-  String get appLockUnlockTitle;
+  /// **'Unlock {productName}'**
+  String appLockUnlockTitle(String productName);
 
   /// App lock: appLockUnlockSubtitlePin
   ///
@@ -29007,11 +29013,11 @@ abstract class FluxerLocalizations {
   /// **'Every account on this device will be signed out and app lock will be turned off.'**
   String get appLockSignOutConfirmBody;
 
-  /// App lock: appLockBiometricReason
+  /// Reason shown in the system fingerprint or face unlock prompt when unlocking the app. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Fluxer'**
-  String get appLockBiometricReason;
+  /// **'Unlock {productName}'**
+  String appLockBiometricReason(String productName);
 
   /// App lock: appLockPinFieldLabel
   ///
@@ -29085,11 +29091,11 @@ abstract class FluxerLocalizations {
   /// **'Change PIN'**
   String get appLockChangePinButton;
 
-  /// App lock: appLockRowDescription
+  /// Settings row description while app lock is off and the device has no fingerprint or face unlock. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'Require a PIN to open Fluxer'**
-  String get appLockRowDescription;
+  /// **'Require a PIN to open {productName}'**
+  String appLockRowDescription(String productName);
 
   /// App lock: settings row description while app lock is on
   ///
@@ -29097,17 +29103,17 @@ abstract class FluxerLocalizations {
   /// **'On. Locks after {duration} in the background.'**
   String appLockRowDescriptionEnabled(String duration);
 
-  /// App lock: settings row description while app lock is on with no delay
+  /// Settings row description while app lock is on with no delay. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'On. Locks as soon as you leave Fluxer.'**
-  String get appLockRowDescriptionEnabledImmediately;
+  /// **'On. Locks as soon as you leave {productName}.'**
+  String appLockRowDescriptionEnabledImmediately(String productName);
 
-  /// App lock: appLockRowDescriptionWithBiometric
+  /// Settings row description while app lock is off; method is the device's biometric unlock, such as fingerprint or Face ID. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'Require a PIN or {method} to open Fluxer'**
-  String appLockRowDescriptionWithBiometric(String method);
+  /// **'Require a PIN or {method} to open {productName}'**
+  String appLockRowDescriptionWithBiometric(String method, String productName);
 
   /// App lock: appLockBiometricSwitchHint
   ///
@@ -31677,6 +31683,1314 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'No accounts match \"{query}\".'**
   String accountSwitcherNoMatches(String query);
+
+  /// Name of the settings page that collects options for using the app while playing a video game (voice, notifications, performance). Shown in the settings navigation list and as the page title. Keep it short: it sits in a narrow sidebar next to names such as "Audio & Video" and "Shortcuts".
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming'**
+  String get partySettingsNavGaming;
+
+  /// Hidden search words: when someone types one of these into the settings search, the Gaming settings page is offered. Never shown on screen. Translate each word into words people would type in your language and keep them separated by commas; you may add or drop words.
+  ///
+  /// In en, this message translates to:
+  /// **'game, games, gamer, gaming, play, playing, match, in-game'**
+  String get partySettingsGamingSearchKeywords;
+
+  /// Heading of the last section on the Gaming settings page, which holds the button that returns the page's settings to their defaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get partySettingsResetSectionTitle;
+
+  /// Explanation under the Reset heading on the Gaming settings page. {productName} is the name of the app. Makes clear that every Gaming setting on this device is affected, including settings for features this device does not show, and that other settings are not.
+  ///
+  /// In en, this message translates to:
+  /// **'Put every Gaming setting back to its default on this device, including any not shown here. Other {productName} settings stay as they are.'**
+  String partySettingsResetSectionDescription(String productName);
+
+  /// Button on the Gaming settings page that asks for confirmation and then returns every Gaming setting to its default. Disabled while every setting already has its default value.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to defaults'**
+  String get partySettingsResetButton;
+
+  /// Title of the confirmation dialog shown after pressing the reset button on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset gaming settings?'**
+  String get partySettingsResetConfirmTitle;
+
+  /// Body of the confirmation dialog for resetting the Gaming settings page. Says what changes and that it cannot be undone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every Gaming setting goes back to its default on this device. This can\'t be undone.'**
+  String get partySettingsResetConfirmDescription;
+
+  /// Confirm button in the dialog that resets the Gaming settings page to defaults. Shown in a warning colour next to a Cancel button.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get partySettingsResetConfirmAction;
+
+  /// Short line shown on the Gaming settings page when none of its sections has anything to show on this device. Plain statement, not an error.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no gaming settings for this device right now.'**
+  String get partySettingsGamingEmpty;
+
+  /// Toggle label in Accessibility settings, Animation group, on desktop. When on, GIFs, stickers, animated emoji, animated avatars and animated server icons stop moving while another window (for example a game) has keyboard focus. It does not cover small loading indicators. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause GIFs and animated images when {productName} is not focused'**
+  String partyPauseAnimationsWhenUnfocusedLabel(String productName);
+
+  /// Helper text under the toggle 'Pause GIFs and animated images when the app is not focused' in Accessibility settings. 'Hold a still frame' means the animation stops on the picture currently shown rather than disappearing. 'Rest' means the small indicators stop moving; this happens whatever the toggle says. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies on this device. While another window, such as a game, has focus, GIFs, stickers, animated emoji, avatars and server icons hold a still frame, leaving more CPU and GPU for the game, and play again as soon as you switch back. Loading spinners and other small indicators always rest while {productName} is not focused.'**
+  String partyPauseAnimationsWhenUnfocusedDescription(String productName);
+
+  /// One-time in-app notice on Windows, shown the first time the user joins a voice channel. Asks whether the keyboard shortcuts for mute and deafen should also work while another window, such as a game, has focus. Placeholders are key combinations as shown on the keyboard, for example 'Ctrl+Shift+M'. Keep it a short question.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {muteKey} and {deafenKey} to mute and deafen while a game is focused?'**
+  String partyGlobalKeysPromptBoth(String muteKey, String deafenKey);
+
+  /// One-time in-app notice on Windows, shown the first time the user joins a voice channel when only the built-in mute shortcut waits for consent. Asks whether it should also work while another window, such as a game, has focus. The placeholder is a key combination such as 'Ctrl+Shift+M'.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {key} to mute while a game is focused?'**
+  String partyGlobalKeysPromptMute(String key);
+
+  /// One-time in-app notice on Windows, shown the first time the user joins a voice channel when only the built-in deafen shortcut waits for consent. Asks whether it should also work while another window, such as a game, has focus. The placeholder is a key combination such as 'Ctrl+Shift+D'.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {key} to deafen while a game is focused?'**
+  String partyGlobalKeysPromptDeafen(String key);
+
+  /// Button that agrees to make the built-in mute and deafen keyboard shortcuts work while a game (or any other window) has focus. Shown on the one-time notice, in the confirmation dialog and as the settings switch's choice. Keep it very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Use in games'**
+  String get partyGlobalKeysUseInGames;
+
+  /// Body of the confirmation dialog that asks whether the built-in mute and deafen shortcuts should work while another window has focus. Explains the trade-off: the keys are not taken away from other apps. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} will also react to these keys while other apps are focused. Those apps still receive the keys too, so a browser or meeting app that uses the same shortcut will also respond.'**
+  String partyGlobalKeysConsentDescription(String productName);
+
+  /// Short status shown next to a keyboard shortcut in settings on Windows when the shortcut also works while a game or another window has focus. Shown with an icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Works in games'**
+  String get partyGlobalKeysBadgeWorks;
+
+  /// Short warning shown next to a keyboard shortcut in settings on Windows when the app could not set up system-wide shortcuts, so the shortcut works only while the app's own window has focus. Shown with a warning icon. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Only while {productName} is focused'**
+  String partyGlobalKeysBadgeFocusedOnly(String productName);
+
+  /// Small button next to the built-in mute and deafen shortcuts in settings on Windows. They do not work while a game has focus until the user agrees; pressing it asks whether they should. Shown with an icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to use in games'**
+  String get partyGlobalKeysBadgeAsk;
+
+  /// Heading of a section on the Gaming settings page (Windows) about keyboard shortcuts for mute, deafen and push-to-talk working while a game has focus.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice keys in games'**
+  String get partyGlobalVoiceKeysSectionTitle;
+
+  /// Switch label on the Gaming settings page (Windows). When on, the mute, deafen and push-to-talk keyboard shortcuts work while another window, such as a game, has focus.
+  ///
+  /// In en, this message translates to:
+  /// **'System-wide voice keys'**
+  String get partyGlobalVoiceKeysLabel;
+
+  /// Helper text under the 'System-wide voice keys' switch. The second sentence reassures that the app does not record other typing. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets your mute, deafen and push-to-talk keys work while a game is focused. {productName} only listens for the keys you bind.'**
+  String partyGlobalVoiceKeysDescription(String productName);
+
+  /// Switch label on the Gaming settings page (Windows). When on, the built-in shortcuts for mute and deafen (Ctrl+Shift+M and Ctrl+Shift+D) also work while a game has focus. Shortcuts the user set up themselves are not affected.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the default mute and deafen keys in games'**
+  String get partyGlobalDefaultKeysLabel;
+
+  /// Helper text under the switch 'Use the default mute and deafen keys in games'. Explains that turning it on does not take the keys away from other apps.
+  ///
+  /// In en, this message translates to:
+  /// **'Other apps still receive these keys, so a browser shortcut on the same keys runs too.'**
+  String get partyGlobalDefaultKeysDescription;
+
+  /// Warning line under the push-to-talk switch in voice settings on Windows, shown when the app could not set up keyboard shortcuts that work while another window has focus. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} couldn\'t register system-wide keys. Your keys work only while {productName} is focused.'**
+  String partyGlobalKeysStartFailed(String productName);
+
+  /// Sound toggle label in Notification sound settings for the sound played when someone mentions you (@you, your role or @everyone) in a message. Until changed, it follows the 'Message' sound toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention'**
+  String get partySoundMention;
+
+  /// Sound toggle label in Notification sound settings for the short sound played when you press your push-to-talk key and your microphone starts transmitting. Until changed, it follows the 'Voice mute' sound toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-to-talk on'**
+  String get partySoundPttActive;
+
+  /// Sound toggle label in Notification sound settings for the short sound played when you release your push-to-talk key and your microphone stops transmitting. Until changed, it follows the 'Voice mute' sound toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-to-talk off'**
+  String get partySoundPttInactive;
+
+  /// Sound toggle label in Notification sound settings. One toggle covers two sounds: one when your voice call connection drops unexpectedly, and one when it is restored. 'Back' means 'restored'.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice connection lost and back'**
+  String get partySoundVoiceConnection;
+
+  /// Added as a second line to the tooltip (and screen reader label) of your own mute and deafen buttons while the app could not send your new mute or deafen state to the server, for example during a connection drop. The button already shows your new choice; this line warns that other people in the call may still see the previous one until the app reconnects.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet: others may still see your old state'**
+  String get partyVoiceSelfStateNotSynced;
+
+  /// Short status label shown in the voice panel and the call screen while a dropped voice call is being reconnected and the app knows which retry it is on. {attempt} is the retry number, starting at 2. Keep it short: it often shows in a narrow side window and is cut off at the end, so put the attempt number last.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting to voice, attempt {attempt}'**
+  String partyVoiceReconnectAttempt(int attempt);
+
+  /// Short notice shown after a keyboard shortcut switches voice input to push-to-talk while no push-to-talk key is bound. The microphone stays closed until the player binds a key.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-to-talk has no key'**
+  String get partyPttNoKeyToast;
+
+  /// Button on the 'Push-to-talk has no key' notice. Opens the voice settings where the player can choose a push-to-talk key.
+  ///
+  /// In en, this message translates to:
+  /// **'Bind a key'**
+  String get partyPttBindKeyAction;
+
+  /// Warning shown in voice input settings when push-to-talk is on but no key is bound. 'Mic' is short for microphone; 'closed' means it transmits nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-to-talk has no key. Your mic stays closed until you bind one.'**
+  String get partyPttNoKeyWarning;
+
+  /// Name of Party's quiet mode for playing games, used as the settings section title and the main switch label. While it is on, only calls, direct messages, mentions of the user and chat in the user's voice channel alert them. Keep it short; it is also the name players say aloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode'**
+  String get partyGameModeTitle;
+
+  /// Helper text under the 'Game mode' switch. 'DMs' means direct messages. 'Unread badges' are the counters on servers and channels. 'Friends don't see this' means Game mode does not change the status other people see.
+  ///
+  /// In en, this message translates to:
+  /// **'Only calls, DMs, mentions and your voice channel\'s chat alert you. Other messages wait in your unread badges. Friends don\'t see this.'**
+  String get partyGameModeSwitchDescription;
+
+  /// Title of a choice in the Game mode settings: which kinds of alerts still get through while Game mode is on.
+  ///
+  /// In en, this message translates to:
+  /// **'What still reaches you'**
+  String get partyGameModeLetThroughLabel;
+
+  /// Option for 'What still reaches you' in Game mode: incoming calls, direct messages and messages that mention the user by name still alert. This is the default.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls, DMs and mentions'**
+  String get partyGameModeLetThroughCallsDmsMentions;
+
+  /// Option for 'What still reaches you' in Game mode: only incoming calls still alert; direct messages and mentions wait in the unread badges too.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls only'**
+  String get partyGameModeLetThroughCallsOnly;
+
+  /// Switch in the Game mode settings: Game mode turns on by itself while the user is connected to a voice channel, and off again when they leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on while I\'m in voice'**
+  String get partyGameModeAutoInVoiceLabel;
+
+  /// Switch in the Game mode settings. Streamer mode normally hides all notifications; with this on, direct messages and mentions of the user still show a notification that hides who sent it and what it says.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamer mode: still alert me for DMs and mentions'**
+  String get partyGameModeStreamerBreakthroughLabel;
+
+  /// Helper text under the switch 'Streamer mode: still alert me for DMs and mentions'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a notification without the sender or message. No sound if streamer mode mutes sounds.'**
+  String get partyGameModeStreamerBreakthroughDescription;
+
+  /// Tooltip and screen reader label of the small controller icon shown beside the mute and deafen buttons while Game mode is on. Clicking the icon turns Game mode off.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode is on: only calls, DMs and mentions alert you. Click to turn off.'**
+  String get partyGameModeIndicatorTooltip;
+
+  /// Same as the Game mode indicator tooltip, for when the user chose that only calls get through.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode is on: only calls alert you. Click to turn off.'**
+  String get partyGameModeIndicatorTooltipCallsOnly;
+
+  /// Name of a keyboard shortcut action in the keybind settings that turns Game mode on or off. Unassigned by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle Game mode'**
+  String get partyGameModeKeybindLabel;
+
+  /// Body of the notification shown in streamer mode for a direct message. It deliberately hides the sender and the message, because the screen may be broadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'New direct message'**
+  String get partyStreamerDmAlert;
+
+  /// Body of the notification shown in streamer mode when someone mentions the user by name in a server. It deliberately hides who and where, because the screen may be broadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'You were mentioned'**
+  String get partyStreamerMentionAlert;
+
+  /// Option in the text-to-speech settings, next to 'Every channel', 'Active channel only' and 'Never automatically': read aloud direct messages and messages that mention the user by name, in any channel.
+  ///
+  /// In en, this message translates to:
+  /// **'DMs and mentions only'**
+  String get partyTtsDirectAndMentionsName;
+
+  /// Helper text for the text-to-speech option 'DMs and mentions only'. 'Narrates' means reads aloud with text-to-speech.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrates direct messages and messages that mention you by name, in any channel.'**
+  String get partyTtsDirectAndMentionsDescription;
+
+  /// Heading of a section on the Gaming settings page that adjusts colors so text stays readable during long sessions in a dark room.
+  ///
+  /// In en, this message translates to:
+  /// **'Readability'**
+  String get partyReadabilityTitle;
+
+  /// Line under the Readability heading on the Gaming settings page. Describes what the section is for.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors and text for long sessions in a dark room.'**
+  String get partyReadabilityDescription;
+
+  /// Title of a choice of three options in the Readability section that sets how much faint theme colors are strengthened so they can be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Color contrast'**
+  String get partyReadabilityContrastLabel;
+
+  /// Option of the Color contrast choice, selected by default. Faint text and status colors of the theme are strengthened to a readable minimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard (recommended)'**
+  String get partyReadabilityContrastStandard;
+
+  /// Help text under the Standard option of the Color contrast choice. 'Status colors' are the small colored dots and icons that show online, idle, do not disturb and similar states.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifts text and status colors that are too faint to read.'**
+  String get partyReadabilityContrastStandardDescription;
+
+  /// Option of the Color contrast choice. Text is made stronger than the standard minimum.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get partyReadabilityContrastHigh;
+
+  /// Help text under the High option of the Color contrast choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Stronger text for small, distant or dim screens.'**
+  String get partyReadabilityContrastHighDescription;
+
+  /// Option of the Color contrast choice that turns the adjustment off, so the theme shows its original colors.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme colors as designed'**
+  String get partyReadabilityContrastAsDesigned;
+
+  /// Help text under the 'Theme colors as designed' option of the Color contrast choice. Warns that some text may then be hard to read.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the theme exactly as it was made, even where text is faint.'**
+  String get partyReadabilityContrastAsDesignedDescription;
+
+  /// Switch in the Readability section. When on, the brightest white text of the dark themes is dimmed slightly.
+  ///
+  /// In en, this message translates to:
+  /// **'Softer white text'**
+  String get partyReadabilitySofterTextLabel;
+
+  /// Help text under the 'Softer white text' switch. Has no effect in the light theme. Do not promise health benefits such as less eye strain.
+  ///
+  /// In en, this message translates to:
+  /// **'Dims the brightest text in dark themes to reduce glare. Text stays well above the readable minimum.'**
+  String get partyReadabilitySofterTextDescription;
+
+  /// Switch in the Readability section, on by default. When on, user names drawn in a role color that is hard to read on the current theme (for example dark blue on a black background) are adjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Make dark name colors readable'**
+  String get partyReadabilityLegibleNamesLabel;
+
+  /// Help text under the 'Make dark name colors readable' switch. 'Role colors' are the colors server admins give to roles, used for member names. 'Keeps its hue' means a blue name stays blue, only lighter or darker.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightens or darkens role colors that are hard to read on your theme. The color keeps its hue.'**
+  String get partyReadabilityLegibleNamesDescription;
+
+  /// Short note at the end of the Readability section, explaining that the adjustments are applied over whichever theme is chosen; colors the user set in their own custom theme are left alone. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} adjusts faint colors on top of your theme.'**
+  String partyReadabilityNote(String productName);
+
+  /// Note shown at the end of the Readability section only while the operating system's high contrast setting is on and the Standard option is selected. 'Standard' and 'High' are the option names of the Color contrast choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your system\'s high contrast setting is on, so Standard works like High.'**
+  String get partyReadabilitySystemHighContrastNote;
+
+  /// Tooltip and screen reader label of the pushpin button in the desktop title bar, shown while the window is not pinned. Clicking it keeps the app's window above other windows, for example beside a windowed game. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {productName} on top'**
+  String partyWindowPinTooltipPin(String productName);
+
+  /// Tooltip of the pushpin button in the desktop title bar, shown while the window is pinned above other windows. Clicking it lets other windows cover the app again. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop keeping {productName} on top'**
+  String partyWindowPinTooltipUnpin(String productName);
+
+  /// Heading of the section of the Gaming settings page (desktop only) about how the app's window behaves next to a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get partyWindowPinSectionTitle;
+
+  /// Switch in the Window section of the Gaming settings page (desktop only). When on, the app's window stays above other windows, including a game running in a window. The same setting as the pushpin button in the title bar. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {productName} on top of other windows'**
+  String partyWindowPinSwitchLabel(String productName);
+
+  /// Help text under the 'Keep the app on top of other windows' switch. 'Windowed' and 'borderless' are game display modes in which the game does not take over the whole screen exclusively; 'exclusive full-screen' is the mode where it does, and then no other window can show above the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.'**
+  String get partyWindowPinSwitchDescription;
+
+  /// Heading of the section of the Gaming settings page (desktop only) about when messages in the open channel are marked as read.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread messages'**
+  String get partyReadHoldSectionTitle;
+
+  /// Switch in the Unread messages section of the Gaming settings page (desktop only). When on, new messages in the open channel are not marked as read while another window, such as a game, has keyboard focus.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep messages unread while another window has focus'**
+  String get partyReadHoldSwitchLabel;
+
+  /// Help text under the 'Keep messages unread while another window has focus' switch. 'Click back into' means giving the app's window keyboard focus again. 'The tray' is the notification area of the desktop taskbar where the app keeps running when its window is closed. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages that arrive while a game or another window has focus stay unread until you click back into {productName}, even if you can see them on another monitor. Messages that arrive while {productName} is minimised or in the tray always stay unread.'**
+  String partyReadHoldSwitchDescription(String productName);
+
+  /// Short chip on the new-messages bar at the top of a chat, showing how many of the unread messages mention the user. The @ sign is the mention symbol; keep it before the number, separated by a space.
+  ///
+  /// In en, this message translates to:
+  /// **'@ {count}'**
+  String partyMentionChipLabel(int count);
+
+  /// Screen reader label of the mention chip on the new-messages bar. Activating it scrolls the chat to the oldest unread message that mentions the user.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mention, jump to it} other{{count} mentions, jump to the first}}'**
+  String partyMentionChipSemantics(int count);
+
+  /// Screen reader label of the mention chip on the new-messages bar when the mentioned messages are not loaded yet, so the chip only reports the number and cannot jump.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread mention} other{{count} unread mentions}}'**
+  String partyMentionChipCountOnlySemantics(int count);
+
+  /// Screen reader label of the jump-to-bottom button in a chat while the channel has unread messages that mention the user. The button itself scrolls to the newest message. Do not say where the mentions are: they may be above or below the part of the chat on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Jump to bottom, 1 unread mention} other{Jump to bottom, {count} unread mentions}}'**
+  String partyMentionBadgeSemantics(int count);
+
+  /// Name of a keyboard shortcut action in the keybinds settings: scroll the open chat to its newest message.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to present'**
+  String get partyKeybindActionJumpToPresent;
+
+  /// Name of a keyboard shortcut action in the keybinds settings: scroll the open chat to the next older message that mentions the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous mention in channel'**
+  String get partyKeybindActionPreviousMention;
+
+  /// Name of a keyboard shortcut action in the keybinds settings: scroll the open chat to the next newer message that mentions the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Next mention in channel'**
+  String get partyKeybindActionNextMention;
+
+  /// Short notice shown briefly when the user presses the previous-mention keyboard shortcut and no older message that mentions them is loaded in the open chat. Tells them the key worked but there is nothing further up to jump to.
+  ///
+  /// In en, this message translates to:
+  /// **'No older mentions loaded'**
+  String get partyMentionNoOlderLoaded;
+
+  /// Short notice shown briefly when the user presses the next-mention keyboard shortcut and no newer message that mentions them is loaded in the open chat. Tells them the key worked but there is nothing further down to jump to.
+  ///
+  /// In en, this message translates to:
+  /// **'No newer mentions loaded'**
+  String get partyMentionNoNewerLoaded;
+
+  /// Spoken by screen readers when the user presses the previous- or next-mention keyboard shortcut and the chat jumps to a message that mentions them. Kept short because it is read each time the key lands. {author} is the display name of who wrote the message; {channel} is the name of the open channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention from {author} in {channel}'**
+  String partyMentionJumpAnnouncement(String author, String channel);
+
+  /// Spoken by screen readers when the user presses the previous- or next-mention keyboard shortcut and the chat jumps to a message that mentions them, in a conversation that has no channel name (for example a direct message). {author} is the display name of who wrote the message.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention from {author}'**
+  String partyMentionJumpAnnouncementFrom(String author);
+
+  /// Spoken by screen readers when the user presses the previous- or next-mention keyboard shortcut and the chat jumps to a message that mentions them, while streamer mode hides personal information, so neither the author nor the channel is named.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumped to mention'**
+  String get partyMentionJumpAnnouncementPlain;
+
+  /// Heading of a section on the Gaming settings page about the short sounds that confirm the user's own actions in a voice call (muting, deafening, push-to-talk).
+  ///
+  /// In en, this message translates to:
+  /// **'Your own sounds'**
+  String get partySelfCueVolumeTitle;
+
+  /// Label of a volume slider (0 to 100%) for the short sounds played when the user mutes or unmutes their microphone, deafens, or presses push-to-talk.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute and push-to-talk sound volume'**
+  String get partySelfCueVolumeLabel;
+
+  /// Help text under the 'Mute and push-to-talk sound volume' slider. 'Other sounds' are message, join and leave sounds, which keep their own volume settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.'**
+  String get partySelfCueVolumeDescription;
+
+  /// Value shown next to and under the own-sounds volume slider. percent is a whole number from 0 to 100.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String partySelfCueVolumeValue(int percent);
+
+  /// Short notice shown (and read by screen readers) during a voice call when the microphone the user chose is unplugged and the app switches to another one. The placeholder is the name of the microphone now in use, or a phrase such as 'the default microphone'.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone disconnected. Using {deviceName}.'**
+  String partyAudioDeviceInputLost(String deviceName);
+
+  /// Short notice shown during a voice call when the headset or speakers the user chose are unplugged and call sound moves to another device. The placeholder is the name of that device, or a phrase such as 'the default speakers'.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected. Sound is now on {deviceName}.'**
+  String partyAudioDeviceOutputLost(String deviceName);
+
+  /// Short notice shown during a voice call when both the chosen microphone and the chosen headphones are unplugged at once (usually one headset). The placeholders are the microphone and the speakers now in use, or phrases such as 'the default microphone' and 'the default speakers'.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected. Using {microphoneName} and {speakerName}.'**
+  String partyAudioDeviceHeadsetLost(String microphoneName, String speakerName);
+
+  /// Short notice shown during a voice call when the user's preferred headset or microphone is plugged in again and the call switches back to it. The placeholder is the device name, or the phrase 'your headset'.
+  ///
+  /// In en, this message translates to:
+  /// **'Back on {deviceName}.'**
+  String partyAudioDeviceReturned(String deviceName);
+
+  /// Notice shown on a phone during a voice call when headphones are unplugged and the call sound now plays out loud through the phone's loudspeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected. Sound is on the speaker.'**
+  String get partyAudioDeviceOutputLostToSpeaker;
+
+  /// Button on the 'sound is on the speaker' notice. Moves call sound to the phone's earpiece (the small speaker held to the ear) so it is no longer played out loud.
+  ///
+  /// In en, this message translates to:
+  /// **'Use earpiece'**
+  String get partyAudioDeviceUseEarpieceAction;
+
+  /// Banner shown on the phone call screen while the Android system has taken the microphone away from the call because another app (for example a recorder or another call) is using it. Others in the call cannot hear the user meanwhile. 'Android' is the operating system name.
+  ///
+  /// In en, this message translates to:
+  /// **'Android has paused your microphone for another app'**
+  String get partyAudioDeviceMicSilenced;
+
+  /// Short notice shown when Android gives the microphone back to the call after it was paused for another app.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone is back'**
+  String get partyAudioDeviceMicBack;
+
+  /// Phrase used inside other notices in place of a device name, for the system's default microphone. Lower case because it appears mid-sentence, as in 'Microphone disconnected. Using the default microphone.'
+  ///
+  /// In en, this message translates to:
+  /// **'the default microphone'**
+  String get partyAudioDeviceDefaultMicrophone;
+
+  /// Phrase used inside other notices in place of a device name, for the system's default sound output. Lower case because it appears mid-sentence, as in 'Sound is now on the default speakers.'
+  ///
+  /// In en, this message translates to:
+  /// **'the default speakers'**
+  String get partyAudioDeviceDefaultSpeakers;
+
+  /// Phrase used inside the 'Back on ...' notice when the name of the reconnected device is not known. Lower case because it appears mid-sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'your headset'**
+  String get partyAudioDeviceYourHeadset;
+
+  /// Entry in the microphone or output device list for the device the user chose when it is currently unplugged. The placeholder is the device name.
+  ///
+  /// In en, this message translates to:
+  /// **'{deviceName} (not connected)'**
+  String partyAudioDeviceNotConnected(String deviceName);
+
+  /// Used in place of a device name in the device list when the chosen device is unplugged and its name is not known, as in 'Your chosen device (not connected)'.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chosen device'**
+  String get partyAudioDeviceSavedDevice;
+
+  /// Title of a section on the Gaming settings page about what happens when a headset or microphone is unplugged or plugged in during a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio devices'**
+  String get partyAudioDevicesTitle;
+
+  /// Description under the 'Audio devices' section title on the Gaming settings page. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'If your headset or microphone is unplugged during a call, {productName} keeps you in the call on the default device and tells you where your sound went.'**
+  String partyAudioDevicesDescription(String productName);
+
+  /// Switch on the Gaming settings page, on by default. When on, a headset or microphone that was unplugged during a call is used again as soon as it is plugged back in.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch back to my headset when it is reconnected'**
+  String get partyAudioDevicesReturnLabel;
+
+  /// Phrase used inside the 'Headset disconnected. Sound is now on ...' notice on a phone, when the call moved to a Bluetooth headset whose name is not known. Lower case because it appears mid-sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'your Bluetooth headset'**
+  String get partyAudioDeviceYourBluetoothHeadset;
+
+  /// Button in the user area at the bottom of the channel list, shown when the user is not in voice. One click puts the user back in the voice channel they were last in. The placeholder is the voice channel's name; the # is part of how channel names are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin #{channel}'**
+  String partyVoiceRejoinLabel(String channel);
+
+  /// Second line of the 'Rejoin #channel' button while the app is still connecting to the server after launch. Clicking then waits for the connection and joins.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin when connected'**
+  String get partyVoiceRejoinWhenConnected;
+
+  /// Screen reader label of the 'Rejoin #channel' button. The first placeholder is the voice channel's name, the second the server (community) it belongs to.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin voice channel {channel} in {guild}'**
+  String partyVoiceRejoinSemantics(String channel, String guild);
+
+  /// Tooltip and screen reader label of the small close (x) button beside 'Rejoin #channel'. Hides the offer until the user is in a voice channel again.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get partyVoiceRejoinDismiss;
+
+  /// Shown in the user area after the user clicked a voice channel while the app is still connecting to the server. The join happens on its own once connected. The placeholder is the voice channel's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining #{channel} when connected…'**
+  String partyVoiceJoinPendingLabel(String channel);
+
+  /// Same as 'Joining #channel when connected…', used when the channel's name is not known (for example a direct call).
+  ///
+  /// In en, this message translates to:
+  /// **'Joining voice when connected…'**
+  String get partyVoiceJoinPendingLabelNoChannel;
+
+  /// Error shown after the user asked to join a voice channel while the app was connecting, and the connection did not come up within about 30 seconds. The placeholder is the voice channel's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect to the server in time, so you weren\'t put in #{channel}. Check your connection and try again.'**
+  String partyVoiceJoinGatewayNotReady(String channel);
+
+  /// Same as the error with a channel name, used when the channel's name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.'**
+  String get partyVoiceJoinGatewayNotReadyNoChannel;
+
+  /// Notice shown in the app after the user pressed the global 'Rejoin last voice channel' shortcut while a game or another window had focus, and the join needs a choice in the app (for example agreeing to a peer-to-peer call or choosing which device to use). The app does not open that prompt behind the game; this notice appears when the user comes back to the app. The placeholder is the voice channel's name; the # is part of how channel names are shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoining #{channel} needs your answer, so nothing opened while another window was in front.'**
+  String partyVoiceRejoinNeedsAnswer(String channel);
+
+  /// Button on the notice 'Rejoining #channel needs your answer…'. Starts the rejoin again, now showing the prompt it needs.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin'**
+  String get partyVoiceRejoinNeedsAnswerAction;
+
+  /// Name of a keyboard shortcut action in the keybind settings. Joins the voice channel the user was last in. Unassigned by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin last voice channel'**
+  String get partyVoiceRejoinKeybindLabel;
+
+  /// Heading of a section on the Gaming settings page about rejoining the last voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin voice'**
+  String get partyVoiceRejoinSectionTitle;
+
+  /// Switch label on the Gaming settings page, off by default. When on, opening the desktop app puts the user back in the voice channel they were last in. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin my last voice channel when I open {productName}'**
+  String partyRejoinVoiceOnLaunchLabel(String productName);
+
+  /// Help text under the 'Rejoin my last voice channel when I open the app' switch. 'Starts with your computer' means the app was launched automatically at sign-in to the computer. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop app only. Not when {productName} starts with your computer, and not if you were last in voice more than 7 days ago.'**
+  String partyRejoinVoiceOnLaunchDescription(String productName);
+
+  /// Shown in the user area right after the app finished connecting to the server, while the voice channel the user asked for earlier is being joined. Replaces 'Joining #channel when connected…'. The placeholder is the voice channel's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining #{channel}…'**
+  String partyVoiceJoinConnectingLabel(String channel);
+
+  /// Same as 'Joining #channel…', used when the channel's name is not known (for example a direct call).
+  ///
+  /// In en, this message translates to:
+  /// **'Joining voice…'**
+  String get partyVoiceJoinConnectingLabelNoChannel;
+
+  /// Name of a keyboard shortcut in the shortcuts settings. In a wide window it hides the column of communities and channels and, pressed again, shows it beside the chat. In a narrow window it opens and closes that list as a drawer. 'Communities' are the groups the user joined, as in the rest of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the channel list'**
+  String get partyChannelPanelKeybindLabel;
+
+  /// Tooltip and screen reader label of the button at the bottom left of a narrow desktop window. It opens a drawer with the list of communities and channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Show channels'**
+  String get partyChannelPanelShowTooltip;
+
+  /// Tooltip and screen reader label of the same button while the drawer of communities and channels is open; it closes the drawer. Also read by screen readers for the dimmed area beside the open drawer, which closes it too.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide channels'**
+  String get partyChannelPanelHideTooltip;
+
+  /// Screen reader text for the badge on the 'Show channels' button. The badge shows '@' and the same number as the app icon badge: mentions, unread direct messages and friend requests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mention or unread message} other{{count} mentions or unread messages}}'**
+  String partyChannelPanelMentionsLabel(int count);
+
+  /// Screen reader name of the drawer that slides in from the side of a narrow desktop window with the list of communities and channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Communities and channels'**
+  String get partyChannelPanelDrawerLabel;
+
+  /// Button at the top of the drawer of communities and channels, shown when the user hid the channel list themselves. It puts the list back beside the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Show channels permanently'**
+  String get partyChannelPanelShowPermanently;
+
+  /// Heading of a section on the Gaming settings page about using the desktop app in a narrow window beside a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrow window'**
+  String get partySideWindowSectionTitle;
+
+  /// Description of the 'Narrow window' section of the Gaming settings page. 720 pixels is the width of the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Below 720 pixels wide, communities and channels fold into a drawer and the voice controls stay at the bottom.'**
+  String get partySideWindowSectionDescription;
+
+  /// Switch label in the 'Narrow window' section of the Gaming settings page. When on, the column of communities and channels is folded into a drawer even in a wide window.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the channel list'**
+  String get partySideWindowHideLabel;
+
+  /// Help text under the 'Hide the channel list' switch. The placeholder is a keyboard shortcut such as 'Ctrl+\'.
+  ///
+  /// In en, this message translates to:
+  /// **'Folds communities and channels into a drawer. {binding} shows them.'**
+  String partySideWindowHideHint(String binding);
+
+  /// Help text under the 'Hide the channel list' switch, used when the user removed the keyboard shortcut that shows the channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Folds communities and channels into a drawer. The channels button at the bottom left shows them.'**
+  String get partySideWindowHideHintNoKey;
+
+  /// Title of a section of the Gaming settings page (desktop only) about what the app does while its window is minimized or hidden in the system tray, for example behind a game.
+  ///
+  /// In en, this message translates to:
+  /// **'In the background'**
+  String get partyHiddenSaverSectionTitle;
+
+  /// Switch in the 'In the background' section of the Gaming settings page (desktop only). When on, the app uses less of the computer (processor, graphics card, network) while its window is minimized or in the system tray, leaving more for a game. 'Minimized' also covers hidden in the tray. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Save resources while {productName} is minimized'**
+  String partyHiddenSaverSwitchLabel(String productName);
+
+  /// Help text under the 'Save resources while the app is minimized' switch. 'The tray' is the system tray (notification area) of the taskbar. 'Video you are not seeing' means other people's cameras and screen shares received in a call. 'Stream audio' is the sound of a screen share. 'Let the display sleep' means the monitor may turn off by itself as usual. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'When {productName} is in the tray or minimized, stop animations, pause video you are not seeing and let the display sleep. Voice and stream audio keep working. A window left open on another monitor is not affected.'**
+  String partyHiddenSaverSwitchDescription(String productName);
+
+  /// Part of the tray icon tooltip and the window title on desktop, shown while the player is connected to a voice channel. Parts are joined with a middle dot, for example 'Party · In voice · Muted'.
+  ///
+  /// In en, this message translates to:
+  /// **'In voice'**
+  String get partyVoiceGlanceInVoice;
+
+  /// Part of the tray icon tooltip on desktop, shown while the player is connected to a voice channel whose name may be shown. Example: 'In voice: General'.
+  ///
+  /// In en, this message translates to:
+  /// **'In voice: {channelName}'**
+  String partyVoiceGlanceInVoiceChannel(String channelName);
+
+  /// Voice state shown in the tray icon tooltip, the window title and as the alternative text of the taskbar button's overlay icon on desktop: the player's microphone is muted.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get partyVoiceGlanceMuted;
+
+  /// Voice state shown in the tray icon tooltip, the window title and as the alternative text of the taskbar button's overlay icon on desktop: the player has turned off all voice audio (and their microphone).
+  ///
+  /// In en, this message translates to:
+  /// **'Deafened'**
+  String get partyVoiceGlanceDeafened;
+
+  /// Voice state shown in the tray icon tooltip, the window title and as the alternative text of the taskbar button's overlay icon on desktop: the voice connection dropped and the app is restoring it.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting to voice'**
+  String get partyVoiceGlanceReconnecting;
+
+  /// Part of the tray icon tooltip and the window title on desktop, and the label of a checkable item in the tray icon menu. Game mode is the app's quiet mode for playing a game: only calls, direct messages and mentions alert the player.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode'**
+  String get partyVoiceGlanceGameMode;
+
+  /// Title of the app's main window on desktop while there is a voice or Game mode state to show. It appears on the taskbar and in window pickers. Example: 'Party (Muted · Game mode)'.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} ({state})'**
+  String partyVoiceGlanceWindowTitle(String productName, String state);
+
+  /// Heading of a section on the Gaming settings page (desktop only) about what the app shows on the Windows taskbar and in the system tray.
+  ///
+  /// In en, this message translates to:
+  /// **'Taskbar and tray'**
+  String get partyVoiceGlanceSectionTitle;
+
+  /// Label of a switch on the Gaming settings page (desktop only). When on, being in voice, muted, deafened, reconnecting or disconnected is shown on the taskbar button, the tray icon, its tooltip and the window title.
+  ///
+  /// In en, this message translates to:
+  /// **'Show voice state on the taskbar and tray'**
+  String get partyVoiceGlanceSwitchLabel;
+
+  /// Explanation under the 'Show voice state on the taskbar and tray' switch on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks the taskbar button and tray icon when you are muted, deafened, reconnecting or disconnected, and adds your voice state and Game mode to the window title. Turn off if you show your taskbar or this window\'s title on stream.'**
+  String get partyVoiceGlanceSwitchDescription;
+
+  /// Voice state shown in the tray icon tooltip, the window title and as the alternative text of the taskbar button's overlay icon on desktop: the voice call dropped and could not be restored, so the player is no longer in voice. Shown until they rejoin or dismiss the error.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected from voice'**
+  String get partyVoiceGlanceDisconnected;
+
+  /// Heading of the section of the Gaming settings page about showing which people in the voice channel are talking.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is talking'**
+  String get partySpeakingRingsSectionTitle;
+
+  /// Switch in the 'Who is talking' section of the Gaming settings page. When on, a coloured ring appears around the small picture (avatar) of each person who is talking right now, in the list of channels next to the voice channel the user is connected to.
+  ///
+  /// In en, this message translates to:
+  /// **'Show who is talking in the channel list'**
+  String get partySpeakingRingsSwitchLabel;
+
+  /// Help text under the 'Show who is talking in the channel list' switch. 'Your own avatar' is the user's profile image in the panel at the bottom of the channel list. That ring exists only in the wide desktop window layout (not on phones or in narrow windows); it shows while other people can hear the user, and the switch does not turn it off. 'This' refers to the switch.
+  ///
+  /// In en, this message translates to:
+  /// **'A ring around each person talking in your voice channel, visible even in a narrow window. In the wide desktop layout, your own avatar also shows a ring while you are heard, whether this is on or off.'**
+  String get partySpeakingRingsSwitchDescription;
+
+  /// Switch in the Game mode settings, Windows only. When on, Game mode turns itself on while a game (or another app) fills the whole screen and has focus, and off again when it closes or loses focus.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on when a full-screen game is running'**
+  String get partyGameModeAutoFullScreenLabel;
+
+  /// Help text under 'Turn on when a full-screen game is running'. 'Quiet hours' is the Windows focus or do-not-disturb feature; 'presentation mode' is the Windows setting used while presenting. While either is on, ordinary message sounds are muted.
+  ///
+  /// In en, this message translates to:
+  /// **'Also follows Windows quiet hours and presentation mode.'**
+  String get partyGameModeAutoFullScreenDescription;
+
+  /// Short status label beside the mute and deafen buttons when Game mode was turned on automatically (by a full-screen game or by joining voice), not by the user. 'Game mode' is the feature name used elsewhere. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode · automatic'**
+  String get partyQuietLabelGameModeAutomatic;
+
+  /// Short status label beside the mute and deafen buttons when the user turned Game mode off while a full-screen game is still running. It turns on again by itself with the next full-screen game. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode · paused until the game closes'**
+  String get partyQuietLabelGameModePaused;
+
+  /// Short status label for the Do Not Disturb status when it ends at a set time. status is the translated name of the Do Not Disturb status; time is when it ends, for example '22:30' or '10:30 PM', with a date in front if it is not today.
+  ///
+  /// In en, this message translates to:
+  /// **'{status} · until {time}'**
+  String partyQuietLabelDndUntil(String status, String time);
+
+  /// Short status label beside the mute and deafen buttons while streamer mode is hiding notifications (and possibly muting sounds). 'Streamer mode' is the existing feature name. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamer mode · alerts hidden'**
+  String get partyQuietLabelStreamer;
+
+  /// Explains, in the tooltip of the Game mode status, why Game mode is on: a full-screen game has focus.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned on because a full-screen game is running'**
+  String get partyQuietReasonFullScreen;
+
+  /// Explains, in the tooltip of the Game mode status, why Game mode is on: the user is in a voice channel and asked for Game mode while in voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned on because you\'re in voice'**
+  String get partyQuietReasonInVoice;
+
+  /// Explains, in the tooltip of a quiet status (Game mode, Do Not Disturb or streamer mode), that the user turned it on themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned on by you'**
+  String get partyQuietReasonByYou;
+
+  /// Explains, in the tooltip of the streamer mode status, that streamer mode turned on by itself because streaming software was detected. OBS and XSplit are product names; do not translate them.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamer mode turned on because OBS or XSplit is running'**
+  String get partyQuietReasonStreamerAuto;
+
+  /// Tooltip text for the paused Game mode status: the user turned Game mode off while a full-screen game was running, and it will turn on by itself again the next time a game goes full screen.
+  ///
+  /// In en, this message translates to:
+  /// **'You turned it off. It turns on again with the next full-screen game.'**
+  String get partyQuietReasonPaused;
+
+  /// Last line of the tooltip of the paused Game mode status, saying what a click does.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to turn Game mode back on.'**
+  String get partyQuietActionResume;
+
+  /// Last line of the tooltip of the Do Not Disturb status beside the mute and deafen buttons; a click opens the status menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to change your status.'**
+  String get partyQuietActionDnd;
+
+  /// Last line of the tooltip of the streamer mode status beside the mute and deafen buttons; a click opens the streamer mode settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to open streamer mode settings.'**
+  String get partyQuietActionStreamer;
+
+  /// Spoken once by the screen reader when Game mode turns on by itself. reason is one of the sentences explaining why, for example 'Turned on because a full-screen game is running'.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode on. {reason}'**
+  String partyQuietAnnounceGameModeOn(String reason);
+
+  /// One-line in-app notice shown when the user comes back to the app after Game mode turned off, listing what waited. items is a list such as '2 DMs · 1 mention · 14 other messages'.
+  ///
+  /// In en, this message translates to:
+  /// **'While in Game mode: {items}'**
+  String partyGameModeSummaryMessage(String items);
+
+  /// Part of the 'While in Game mode' list: how many direct messages (DMs) arrived without alerting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 DM} other{{count} DMs}}'**
+  String partyGameModeSummaryDms(int count);
+
+  /// Part of the 'While in Game mode' list: how many messages mentioning the user arrived without alerting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mention} other{{count} mentions}}'**
+  String partyGameModeSummaryMentions(int count);
+
+  /// Part of the 'While in Game mode' list: how many other messages arrived without alerting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other message} other{{count} other messages}}'**
+  String partyGameModeSummaryOthers(int count);
+
+  /// Separator between the parts of the 'While in Game mode' list, including the spaces around it.
+  ///
+  /// In en, this message translates to:
+  /// **' · '**
+  String get partyGameModeSummarySeparator;
+
+  /// Button on the 'While in Game mode' notice; opens the inbox on its Mentions tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Show mentions'**
+  String get partyGameModeSummaryShowMentions;
+
+  /// Title of a settings section about what happens when Game mode turns off.
+  ///
+  /// In en, this message translates to:
+  /// **'After Game mode'**
+  String get partyGameModeSummaryTitle;
+
+  /// Switch in the 'After Game mode' settings. When on, a one-line notice says how many DMs, mentions and other messages arrived without alerting during Game mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Show what waited for me'**
+  String get partyGameModeSummarySwitchLabel;
+
+  /// Help text under 'Show what waited for me'.
+  ///
+  /// In en, this message translates to:
+  /// **'When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.'**
+  String get partyGameModeSummarySwitchDescription;
+
+  /// Short status label beside the mute and deafen buttons while streamer mode mutes message sounds but still shows notifications. 'Streamer mode' is the existing feature name. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamer mode · sounds muted'**
+  String get partyQuietLabelStreamerSoundsMuted;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label (one or two words): the microphone is open and others hear the player whenever they speak (voice activity mode).
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get partyVoiceSelfStatusLive;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label (one or two words): the microphone is sending the player's voice right now.
+  ///
+  /// In en, this message translates to:
+  /// **'Talking'**
+  String get partyVoiceSelfStatusTalking;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: push-to-talk mode, key not held, so nobody hears the player until they hold the key.
+  ///
+  /// In en, this message translates to:
+  /// **'Push to talk'**
+  String get partyVoiceSelfStatusPushToTalk;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: the player muted their own microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get partyVoiceSelfStatusMuted;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: the player deafened themselves (they hear nobody and their microphone is off).
+  ///
+  /// In en, this message translates to:
+  /// **'Deafened'**
+  String get partyVoiceSelfStatusDeafened;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: a moderator or the server muted the player; they cannot unmute themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted by server'**
+  String get partyVoiceSelfStatusServerMuted;
+
+  /// Greyed-out status line at the top of the voice section of the tray icon's menu (Windows notification area), shown while a moderator or the server has deafened the player in a voice call: they hear nobody and nobody hears them, and the menu's own Deafen item cannot lift it. Matches the chip label 'Muted by server'.
+  ///
+  /// In en, this message translates to:
+  /// **'Deafened by server'**
+  String get partyVoiceTrayServerDeafened;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label (one word if possible): the call dropped and is being restored, so nobody hears the player meanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting'**
+  String get partyVoiceSelfStatusReconnecting;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: the call is still being joined, so nobody hears the player yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not live yet'**
+  String get partyVoiceSelfStatusConnecting;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: push-to-talk is on but no key is bound, so the microphone stays closed.
+  ///
+  /// In en, this message translates to:
+  /// **'No push-to-talk key'**
+  String get partyVoiceSelfStatusNoPttKey;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: the microphone could not be opened (device error, permission denied, or the system gave it to another app).
+  ///
+  /// In en, this message translates to:
+  /// **'Mic not working'**
+  String get partyVoiceSelfStatusMicBlocked;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Live' state.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mic is on. Others hear you when you speak.'**
+  String get partyVoiceSelfStatusLiveDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Talking' state.
+  ///
+  /// In en, this message translates to:
+  /// **'Others hear you now.'**
+  String get partyVoiceSelfStatusTalkingDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Push to talk' state. The placeholder is the bound key or mouse button as shown in the keybind settings, for example 'Ctrl+T' or 'Mouse 4'.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold {key} to talk.'**
+  String partyVoiceSelfStatusPushToTalkDetail(String key);
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Push to talk' state when the key has no printable name.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your push-to-talk key to talk.'**
+  String get partyVoiceSelfStatusPushToTalkDetailNoKeyName;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'No push-to-talk key' state. 'Keybinds' is the name of the settings page for keyboard shortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody hears you until you bind a push-to-talk key in Keybinds settings.'**
+  String get partyVoiceSelfStatusNoPttKeyDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Mic not working' state.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mic could not be opened, so nobody hears you. Check the input device and the microphone permission.'**
+  String get partyVoiceSelfStatusMicBlockedDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Muted by server' state.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator muted you. You cannot unmute yourself.'**
+  String get partyVoiceSelfStatusServerMutedDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Deafened' state.
+  ///
+  /// In en, this message translates to:
+  /// **'You hear nobody, and nobody hears you.'**
+  String get partyVoiceSelfStatusDeafenedDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line added when a moderator or the server deafened the player.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator deafened you.'**
+  String get partyVoiceSelfStatusServerDeafenedDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Muted' state.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody hears you.'**
+  String get partyVoiceSelfStatusMutedDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Muted' state while the player holds the push-to-mute key.
+  ///
+  /// In en, this message translates to:
+  /// **'Push to mute is held.'**
+  String get partyVoiceSelfStatusPushToMuteDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Reconnecting' state.
+  ///
+  /// In en, this message translates to:
+  /// **'The call dropped. Nobody hears you until it is back.'**
+  String get partyVoiceSelfStatusReconnectingDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Tooltip line for the 'Not live yet' state.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining the call. Nobody hears you yet.'**
+  String get partyVoiceSelfStatusConnectingDetail;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Extra tooltip line when a more urgent state (for example reconnecting) is shown but the player is muted too.
+  ///
+  /// In en, this message translates to:
+  /// **'You are also muted.'**
+  String get partyVoiceSelfStatusAlsoMuted;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Extra tooltip line when a more urgent state is shown but the player is deafened too.
+  ///
+  /// In en, this message translates to:
+  /// **'You are also deafened.'**
+  String get partyVoiceSelfStatusAlsoDeafened;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Extra tooltip line when a more urgent state is shown but a moderator muted the player too.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator has also muted you.'**
+  String get partyVoiceSelfStatusAlsoServerMuted;
+
+  /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Extra tooltip line while a mute or unmute the player just made has not been confirmed yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the server to confirm'**
+  String get partyVoiceSelfStatusPending;
+
+  /// Screen reader label of the microphone status chip in a voice call, read when it changes. The placeholder is one of the short status labels, for example 'Muted' or 'Push to talk'.
+  ///
+  /// In en, this message translates to:
+  /// **'Your microphone: {status}'**
+  String partyVoiceSelfStatusSemantics(String status);
+
+  /// Second line of the Windows notification for an incoming voice call, under the caller's name. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice call on {productName}'**
+  String partyCallToastBody(String productName);
+
+  /// Heading of a section of the Gaming settings page (Windows only) about how incoming calls and new messages reach the player while a game is in front of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls and notifications'**
+  String get partyDesktopAlertsTitle;
+
+  /// Switch in the 'Calls and notifications' section of the Gaming settings page. When on, an incoming call shows a Windows notification with Accept and Reject buttons while the app's window is not in front.
+  ///
+  /// In en, this message translates to:
+  /// **'Show incoming calls as a Windows notification'**
+  String get partyDesktopAlertsCallToastLabel;
+
+  /// Switch in the 'Calls and notifications' section of the Gaming settings page. When on, the app's button on the Windows taskbar flashes while a call rings and the window is not in front.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash the taskbar for incoming calls'**
+  String get partyDesktopAlertsFlashLabel;
+
+  /// Switch in the 'Calls and notifications' section of the Gaming settings page. When on, a busy channel keeps a single Windows notification that updates, instead of one notification per message.
+  ///
+  /// In en, this message translates to:
+  /// **'One notification per channel'**
+  String get partyDesktopAlertsCollapseLabel;
+
+  /// Help text under the 'One notification per channel' switch.
+  ///
+  /// In en, this message translates to:
+  /// **'New messages in the same channel update one notification instead of adding more.'**
+  String get partyDesktopAlertsCollapseDescription;
+
+  /// Switch in the 'Calls and notifications' section of the Gaming settings page. Streamer mode can mute the app's sounds; this decides whether the ringing sound for incoming calls still plays then.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring for calls in streamer mode'**
+  String get partyDesktopAlertsRingLabel;
+
+  /// Help text under the 'Ring for calls in streamer mode' switch. The ring is only skipped when the app's button on the Windows taskbar actually flashed for the call, so a call is never both silent and invisible. 'The tray' is the notification area at the end of the Windows taskbar, where a hidden app keeps a small icon instead of a taskbar button.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, and streamer mode mutes sounds, a call flashes the taskbar instead of ringing. It still rings when the flash cannot be seen, for example while the app is hidden in the tray.'**
+  String get partyDesktopAlertsRingDescription;
+
+  /// Third line of a Windows message notification that collects several messages from one channel: how many earlier messages it also stands for. The first two lines show the newest message.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 more message} other{+{count} more messages}}'**
+  String partyDesktopAlertsMoreMessages(int count);
+
+  /// Title of a Windows notification shown once when a game or other program running as administrator has focus. Windows then stops the app from receiving the player's mute, deafen and push-to-talk keys. Keep it short: it is read at a glance during a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice keys blocked'**
+  String get partyElevatedKeysTitle;
+
+  /// Says why the player's mute, deafen and push-to-talk keys do nothing: Windows does not pass keys from a program running as administrator (with elevated rights) to a program that is not. Shown in a Windows notification and as a warning line in the 'Voice keys in games' section of the Gaming settings page. 'Voice keys' are the keyboard shortcuts for mute, deafen and push-to-talk.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice keys cannot reach {productName} while {program} runs as administrator.'**
+  String partyElevatedKeysBlocked(String productName, String program);
+
+  /// Same message as partyElevatedKeysBlocked, used when the app could not read the name of the program running as administrator.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice keys cannot reach {productName} while a program running as administrator has focus.'**
+  String partyElevatedKeysBlockedUnknown(String productName);
+
+  /// Second sentence after partyElevatedKeysBlocked: the two ways to make the voice keys work again. 'Run as administrator' is the Windows command of that name.
+  ///
+  /// In en, this message translates to:
+  /// **'Run {productName} as administrator too, or start the game without administrator rights.'**
+  String partyElevatedKeysFix(String productName);
+
+  /// Button on the short pop-up message that says the voice keys are blocked by a program running as administrator. It opens the Gaming settings page, which explains the problem and the fix. 'Gaming' is the settings page name from partySettingsNavGaming; keep the two the same. Keep it short: it sits on one line next to the message.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Gaming settings'**
+  String get partyElevatedKeysOpenSettings;
+
+  /// Shown under the crash and performance reporting switch in Advanced settings when this build has no error tracker configured, which is why the switch is greyed out. Explains that nothing is sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available in this build. It was made without an error tracker, so no reports are sent.'**
+  String get partyCrashReportingUnavailable;
 }
 
 class _FluxerLocalizationsDelegate

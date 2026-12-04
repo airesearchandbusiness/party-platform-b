@@ -40,6 +40,11 @@ import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/window_attention_scope.dart';
+import 'package:fluxer_app/party/background/hidden_ticker_mode.dart';
+import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_binding.dart';
+import 'package:fluxer_app/party/theme/party_comfort_provider.dart';
+import 'package:fluxer_app/party/theme/party_readability_scope.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/widgets/beta_banner.dart';
 import 'package:fluxer_app/shared/widgets/input_modality_listener.dart';
@@ -78,6 +83,7 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
       FluxerColorTheme active,
       FluxerColorTheme light,
       FluxerColorTheme dark,
+      String? customThemeCss,
     })
     themePref = ref.watch(
       themePreferenceProvider.select(
@@ -86,6 +92,7 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
           active: state.colorTheme,
           light: state.lightColorTheme,
           dark: state.darkColorTheme,
+          customThemeCss: state.customThemeCss,
         ),
       ),
     );
@@ -99,6 +106,12 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
       ),
     );
 
+    // Party: lifts theme colours too faint to read (lib/party/theme).
+    final PartyComfortColors comfort = watchPartyComfortColors(
+      ref,
+      context,
+      customThemeCss: themePref.customThemeCss,
+    );
     final ThemeMode themeMode;
     final ThemeData theme;
     final ThemeData? darkThemeData;
@@ -106,14 +119,16 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
       case FluxerThemeMode.system:
         themeMode = ThemeMode.system;
         theme = cachedFluxerTheme(
-          colorTheme: themePref.light,
+          colorTheme: comfort(themePref.light, FluxerThemeMode.light),
           brightness: Brightness.light,
         );
-        darkThemeData = cachedFluxerTheme(colorTheme: themePref.dark);
+        darkThemeData = cachedFluxerTheme(
+          colorTheme: comfort(themePref.dark, FluxerThemeMode.dark),
+        );
       case FluxerThemeMode.light:
         themeMode = ThemeMode.light;
         theme = cachedFluxerTheme(
-          colorTheme: themePref.active,
+          colorTheme: comfort(themePref.active, FluxerThemeMode.light),
           brightness: Brightness.light,
         );
         darkThemeData = null;
@@ -121,7 +136,9 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
       case FluxerThemeMode.darkLegacy:
       case FluxerThemeMode.coal:
         themeMode = ThemeMode.dark;
-        theme = cachedFluxerTheme(colorTheme: themePref.active);
+        theme = cachedFluxerTheme(
+          colorTheme: comfort(themePref.active, themePref.mode),
+        );
         darkThemeData = theme;
     }
 
@@ -129,7 +146,9 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
       instanceRuntimeConfigProvider.select((config) => config.productName),
     );
     if (isFluxerDesktopOs) {
-      setDesktopMainWindowTitle(productName);
+      setDesktopMainWindowTitle(
+        ref.read(desktopVoiceWindowTitleProvider).current ?? productName,
+      );
     }
 
     return FluxerAppZoomScope(
@@ -213,9 +232,12 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
               enabled: disableAnimations,
               child: FluxerAppTextScale(
                 child: DesktopPointerUiScope(
-                  child: isFluxerNativeAndroid
-                      ? VoiceSystemPipHost(child: AppLockGate(child: content))
-                      : AppLockGate(child: content),
+                  // Party: name and accent colours follow the readability settings.
+                  child: PartyReadabilityScope(
+                    child: isFluxerNativeAndroid
+                        ? VoiceSystemPipHost(child: AppLockGate(child: content))
+                        : AppLockGate(child: content),
+                  ),
                 ),
               ),
             );
@@ -241,7 +263,14 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
                                 materialTheme.scaffoldBackgroundColor,
                           ),
                       child: LegacyMaterialScope(
-                        child: NativePasteShortcuts(child: scaled),
+                        child: NativePasteShortcuts(
+                          // Party: lets animated content pause while Party is
+                          // not the focused window, and stops every ticker
+                          // while it is hidden (lib/party/background).
+                          child: WindowAttentionBinding(
+                            child: PartyHiddenTickerMode(child: scaled),
+                          ),
+                        ),
                       ),
                     ),
                   ),

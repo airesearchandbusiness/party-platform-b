@@ -74,6 +74,9 @@ class LocalSettingsStore {
     jsonEncode(key.codec.encode(value)),
   );
 
+  void remove(DeviceSettingKey<Object?> key) =>
+      _write(deviceSettingId(key), null);
+
   void removeAccount(
     AccountSettingKey<Object?> key, {
     required String userId,

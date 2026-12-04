@@ -14,10 +14,19 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_provider.dart';
+import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
+import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
+import 'package:fluxer_app/party/settings/party_settings_entry.dart';
+import 'package:fluxer_app/party/triage/game_mode.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
+import 'package:riverpod/src/framework.dart' show Override;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/message_realtime_test_helpers.dart';
@@ -44,6 +53,7 @@ class _RecordingSfx implements FluxerSFX {
     FluxerSfxClip clip, {
     double volume = 0.4,
     bool ignoreRingerPolicy = false,
+    bool bypassSuppression = false,
   }) async {
     played.add(clip);
   }
@@ -65,7 +75,12 @@ const MessagePersistSnapshot _dmSnapshot = MessagePersistSnapshot(
   acknowledgedByGateway: false,
 );
 
-ProviderContainer _container(_RecordingSfx sfx, {required bool foreground}) {
+ProviderContainer _container(
+  _RecordingSfx sfx, {
+  required bool foreground,
+  String? activeChannelId,
+  List<Override> extra = const <Override>[],
+}) {
   final FluxerDatabase db = FluxerDatabase.forTesting(
     LazyDatabase(() => throw const CancellationException()),
   );
@@ -73,11 +88,12 @@ ProviderContainer _container(_RecordingSfx sfx, {required bool foreground}) {
     overrides: [
       fluxerDatabaseProvider.overrideWithValue(db),
       fluxerSfxProvider.overrideWithValue(sfx),
-      activeChannelIdProvider.overrideWithValue(null),
+      activeChannelIdProvider.overrideWithValue(activeChannelId),
       notificationPreferencesProvider.overrideWith(
         _TestNotificationPreferences.new,
       ),
       soundPreferencesProvider.overrideWith(_TestSoundPreferences.new),
+      ...extra,
     ],
   );
   addTearDown(container.dispose);
@@ -110,11 +126,15 @@ Future<void> _settle() async {
   await Future<void>.delayed(const Duration(milliseconds: 200));
 }
 
-MessageCreateEvent _createEvent(String id) {
+MessageCreateEvent _createEvent(
+  String id, {
+  String channelId = 'c1',
+  List<String> mentionedUserIds = const <String>[],
+}) {
   return MessageCreateEvent(
     message: MessageResponseSchema.fromJson(<String, dynamic>{
       'id': id,
-      'channel_id': 'c1',
+      'channel_id': channelId,
       'author': <String, dynamic>{
         'id': 'other',
         'username': 'user',
@@ -128,10 +148,93 @@ MessageCreateEvent _createEvent(String id) {
       'pinned': false,
       'mention_everyone': false,
       'tts': false,
-      'mentions': <dynamic>[],
+      'mentions': <dynamic>[
+        for (final String userId in mentionedUserIds)
+          <String, dynamic>{
+            'id': userId,
+            'username': 'user-$userId',
+            'discriminator': '0001',
+            'flags': 0,
+          },
+      ],
       'mention_roles': <dynamic>[],
     }),
   );
+}
+
+/// A message whose first read of its channel id throws a drift
+/// cancellation, which sends the binding down its best-effort fallback.
+class _CancelOnceMessage extends MessageResponseSchema {
+  _CancelOnceMessage(MessageResponseSchema m)
+    : super(
+        id: m.id,
+        channelId: m.channelId,
+        author: m.author,
+        type: m.type,
+        flags: m.flags,
+        content: m.content,
+        timestamp: m.timestamp,
+        pinned: m.pinned,
+        mentionEveryone: m.mentionEveryone,
+        tts: m.tts,
+        mentions: m.mentions,
+        mentionRoles: m.mentionRoles,
+      );
+
+  bool _cancelled = false;
+
+  @override
+  String get channelId {
+    if (!_cancelled) {
+      _cancelled = true;
+      throw const CancellationException();
+    }
+    return super.channelId;
+  }
+}
+
+MessageCreated _cancelOnceCreated(String id) => testMessageCreated(
+  MessageCreateEvent(message: _CancelOnceMessage(_createEvent(id).message)),
+);
+
+/// Pass `activeChannelId: 'elsewhere'` with these: the binding then compares
+/// the active channel with the message's, which is where
+/// [_CancelOnceMessage] throws.
+List<Override> _fallbackOverrides({
+  Set<String> blocked = const <String>{},
+  String status = 'online',
+}) => <Override>[
+  blockedUserIdsProvider.overrideWithValue(blocked),
+  userSettingsStatusProvider.overrideWithValue(
+    UserSettingsResponse.fromJson(<String, Object?>{
+      'status': status,
+      'theme': 'dark',
+      'locale': 'en-US',
+      'synced_preferences': '',
+      'render_embeds': true,
+      'profile_privacy': 0,
+      'privacy_setup_version': 0,
+      'restricted_guilds': <String>[],
+    }),
+  ),
+];
+
+class _InVoice extends VoiceSession {
+  @override
+  VoiceSessionState build() =>
+      const VoiceSessionState(isConnected: true, channelId: 'squad');
+}
+
+void _gameModeOn(ProviderContainer container) =>
+    container.read(partySettingProvider(kGameModeManual).notifier).set(true);
+
+/// Game mode is desktop only, so it never turns on under the mobile form
+/// factor that [main]'s setUp selects. The Game mode tests still check the
+/// sfx gate, so they run as the desktop settings platform; the mobile form
+/// factor stays on for the rest of the sound path.
+void _asDesktopSettingsPlatform() {
+  debugPartySettingsPlatformOverride = PartySettingsPlatform.desktop;
+  addTearDown(() => debugPartySettingsPlatformOverride = null);
 }
 
 void main() {
@@ -194,6 +297,42 @@ void main() {
       expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.message]);
     },
   );
+
+  test('a server message that @mentions me plays the mention sound', () async {
+    final _RecordingSfx sfx = _RecordingSfx();
+    final ProviderContainer container = _container(sfx, foreground: true);
+
+    container
+        .read(messageRealtimeBusProvider)
+        .emit(
+          testMessageCreated(
+            _createEvent('16', mentionedUserIds: const <String>['me']),
+          ),
+        );
+    await _settle();
+
+    expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.mention]);
+  });
+
+  test('an @me in the channel I have open plays the mention sound', () async {
+    final _RecordingSfx sfx = _RecordingSfx();
+    final ProviderContainer container = _container(
+      sfx,
+      foreground: true,
+      activeChannelId: 'c1',
+    );
+
+    container
+        .read(messageRealtimeBusProvider)
+        .emit(
+          testMessageCreated(
+            _createEvent('17', mentionedUserIds: const <String>['me']),
+          ),
+        );
+    await _settle();
+
+    expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.mention]);
+  });
 
   test('backgrounded app plays no message sound', () async {
     final _RecordingSfx sfx = _RecordingSfx();
@@ -263,5 +402,113 @@ void main() {
     await _settle();
 
     expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.directMessage]);
+  });
+
+  group('best-effort fallback after a cancellation', () {
+    test('plays for an allowed author', () async {
+      final _RecordingSfx sfx = _RecordingSfx();
+      final ProviderContainer container = _container(
+        sfx,
+        foreground: true,
+        activeChannelId: 'elsewhere',
+        extra: _fallbackOverrides(),
+      );
+      container.read(messageRealtimeBusProvider).emit(_cancelOnceCreated('20'));
+      await _settle();
+      expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.message]);
+    });
+
+    test('stays silent for a blocked author', () async {
+      final _RecordingSfx sfx = _RecordingSfx();
+      final ProviderContainer container = _container(
+        sfx,
+        foreground: true,
+        activeChannelId: 'elsewhere',
+        extra: _fallbackOverrides(blocked: <String>{'other'}),
+      );
+      container.read(messageRealtimeBusProvider).emit(_cancelOnceCreated('21'));
+      await _settle();
+      expect(sfx.played, isEmpty);
+    });
+
+    test('stays silent in Do Not Disturb', () async {
+      final _RecordingSfx sfx = _RecordingSfx();
+      final ProviderContainer container = _container(
+        sfx,
+        foreground: true,
+        activeChannelId: 'elsewhere',
+        extra: _fallbackOverrides(status: 'dnd'),
+      );
+      container.read(messageRealtimeBusProvider).emit(_cancelOnceCreated('22'));
+      await _settle();
+      expect(sfx.played, isEmpty);
+    });
+
+    test('respects Game mode', () async {
+      _asDesktopSettingsPlatform();
+      final _RecordingSfx sfx = _RecordingSfx();
+      final ProviderContainer container = _container(
+        sfx,
+        foreground: true,
+        activeChannelId: 'elsewhere',
+        extra: _fallbackOverrides(),
+      );
+      _gameModeOn(container);
+      container.read(messageRealtimeBusProvider).emit(_cancelOnceCreated('23'));
+      await _settle();
+      expect(sfx.played, isEmpty);
+    });
+  });
+
+  group('Game mode', () {
+    setUp(_asDesktopSettingsPlatform);
+
+    test('a server message plays no sound', () async {
+      final _RecordingSfx sfx = _RecordingSfx();
+      final ProviderContainer container = _container(sfx, foreground: true);
+      _gameModeOn(container);
+      container
+          .read(messageRealtimeBusProvider)
+          .emit(testMessageCreated(_createEvent('30')));
+      await _settle();
+      expect(sfx.played, isEmpty);
+    });
+
+    test('a DM still plays', () async {
+      final _RecordingSfx sfx = _RecordingSfx();
+      final ProviderContainer container = _container(sfx, foreground: true);
+      _gameModeOn(container);
+      container
+          .read(messageRealtimeBusProvider)
+          .emit(testMessageCreated(_createEvent('31'), snapshot: _dmSnapshot));
+      await _settle();
+      expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.directMessage]);
+    });
+
+    test('a message in my voice channel still plays', () async {
+      final _RecordingSfx sfx = _RecordingSfx();
+      final ProviderContainer container = _container(
+        sfx,
+        foreground: true,
+        extra: <Override>[voiceSessionProvider.overrideWith(_InVoice.new)],
+      );
+      _gameModeOn(container);
+      container
+          .read(messageRealtimeBusProvider)
+          .emit(testMessageCreated(_createEvent('32', channelId: 'squad')));
+      await _settle();
+      expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.message]);
+    });
+  });
+
+  test('a saved Game mode switch is ignored on the mobile platform', () async {
+    final _RecordingSfx sfx = _RecordingSfx();
+    final ProviderContainer container = _container(sfx, foreground: true);
+    _gameModeOn(container);
+    container
+        .read(messageRealtimeBusProvider)
+        .emit(testMessageCreated(_createEvent('33')));
+    await _settle();
+    expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.message]);
   });
 }

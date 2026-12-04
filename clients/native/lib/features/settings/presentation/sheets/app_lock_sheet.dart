@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_biometric_authenticator.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_config.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_controller.dart';
+import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/app_lock/presentation/app_lock_biometric_label.dart';
 import 'package:fluxer_app/features/app_lock/presentation/app_lock_pin_input.dart';
@@ -94,7 +95,9 @@ class _AppLockSheetBodyState extends ConsumerState<_AppLockSheetBody> {
       return;
     }
     final AppLockBiometricResult result = await _controller.verifyBiometric(
-      reason: FluxerLocalizations.of(context).appLockBiometricReason,
+      reason: FluxerLocalizations.of(context).appLockBiometricReason(
+        ref.read(instanceRuntimeConfigProvider).productName,
+      ),
     );
     if (result == AppLockBiometricResult.success && mounted) {
       await _controller.setBiometricEnabled(enabled: true);
@@ -110,7 +113,9 @@ class _AppLockSheetBodyState extends ConsumerState<_AppLockSheetBody> {
     final bool? confirmed = await FluxerConfirmSheet.show(
       context,
       title: l10n.appLockTurnOffConfirmTitle,
-      description: l10n.appLockTurnOffConfirmBody,
+      description: l10n.appLockTurnOffConfirmBody(
+        ref.read(instanceRuntimeConfigProvider).productName,
+      ),
       confirmLabel: l10n.appLockTurnOff,
       isDanger: true,
     );
@@ -125,6 +130,9 @@ class _AppLockSheetBodyState extends ConsumerState<_AppLockSheetBody> {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final layout = context.layout;
     final AppLockState lock = ref.watch(appLockControllerProvider);
+    final String productName = ref.watch(
+      instanceRuntimeConfigProvider.select((config) => config.productName),
+    );
 
     return SingleChildScrollView(
       controller: widget.scrollController,
@@ -145,7 +153,7 @@ class _AppLockSheetBodyState extends ConsumerState<_AppLockSheetBody> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    l10n.appLockSettingDescription,
+                    l10n.appLockSettingDescription(productName),
                     style: context.textStyles.bodySmall.copyWith(
                       color: context.colors.textPrimaryMuted,
                     ),

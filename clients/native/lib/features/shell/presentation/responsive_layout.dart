@@ -48,7 +48,7 @@ double layoutReferenceExtentOf(Size size) => math.min(size.width, size.height);
 
 LayoutMode layoutModeOfSize(Size size, {bool desktopPointer = false}) {
   if (desktopPointer) {
-    return size.width < kDesktopPointerUiMinWidth
+    return size.width < desktopPointerUiMinWidth()
         ? LayoutMode.mobile
         : LayoutMode.desktop;
   }

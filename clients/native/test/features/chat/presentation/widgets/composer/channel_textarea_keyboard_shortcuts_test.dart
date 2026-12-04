@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/channel_textarea.dart';
 import 'package:fluxer_app/features/input/presentation/keybind_scope.dart';
 import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
+import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod/riverpod.dart';
@@ -14,11 +15,15 @@ import '../../../../../helpers/composer_channel_textarea_harness.dart';
 import '../../../../../helpers/input_modality_override.dart';
 import '../../../../../helpers/open_test_database.dart';
 
-Future<ProviderContainer> _pump(WidgetTester tester) async {
+Future<ProviderContainer> _pump(
+  WidgetTester tester, {
+  Size windowSize = const Size(400, 900),
+}) async {
   final ProviderContainer container = await pumpComposerChannelTextareaHarness(
     tester,
     extraOverrides: <Override>[inputModalityOverride(touch: false)],
     home: const Scaffold(body: KeybindScope(child: ChannelTextarea())),
+    windowSize: windowSize,
   );
   await tester.tap(channelComposerField());
   await tester.pump();
@@ -145,7 +150,11 @@ void main() {
   testWidgets('Up on an empty composer edits the last own message', (
     tester,
   ) async {
-    final ProviderContainer container = await _pump(tester);
+    // Below the desktop pointer-UI width the edit happens in the composer.
+    final ProviderContainer container = await _pump(
+      tester,
+      windowSize: Size(desktopPointerUiMinWidth() - 40, 900),
+    );
     readMutableChatViewModel(
       container,
     ).setMessages(<Message>[_ownMessage('1'), _ownMessage('2')]);
@@ -157,4 +166,25 @@ void main() {
     expect(readMutableChatViewModel(container).state.editingMessage?.id, '2');
     await _release(tester);
   });
+
+  testWidgets(
+    'Up on an empty composer edits the last own message inline in a desktop '
+    'side column',
+    (tester) async {
+      // The harness window is 400 px: Party keeps the desktop UI down to that
+      // width on desktops, so the edit opens inline on the message.
+      final ProviderContainer container = await _pump(tester);
+      final MutableChatViewModel chat = readMutableChatViewModel(container)
+        ..setMessages(<Message>[_ownMessage('1'), _ownMessage('2')]);
+      await _type(tester, '');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(chat.isInlineEditActive, isTrue);
+      expect(chat.currentEditMessageId, '2');
+      expect(chat.state.editingMessage, isNull);
+      await _release(tester);
+    },
+  );
 }

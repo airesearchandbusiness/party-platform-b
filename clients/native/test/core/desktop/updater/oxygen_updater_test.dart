@@ -4,28 +4,35 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/build/app_build_environment.dart';
 import 'package:fluxer_app/core/desktop/updater/oxygen_updater.dart';
 
+// Party ships with the update feed disabled (see test/party), so the URL
+// layout is checked against the upstream feed passed explicitly.
+const String _feed = 'https://pkgs.fluxer.com/oxygen';
+
 void main() {
   test('builds channel/platform/arch update urls', () {
     expect(
       oxygenUpdateUrl(
         environment: AppBuildEnvironment.stable,
         abi: Abi.windowsX64,
+        baseUrl: _feed,
       ),
-      'https://pkgs.fluxer.com/oxygen/stable/win32/x64',
+      '$_feed/stable/win32/x64',
     );
     expect(
       oxygenUpdateUrl(
         environment: AppBuildEnvironment.beta,
         abi: Abi.macosArm64,
+        baseUrl: _feed,
       ),
-      'https://pkgs.fluxer.com/oxygen/beta/darwin/arm64',
+      '$_feed/beta/darwin/arm64',
     );
     expect(
       oxygenUpdateUrl(
         environment: AppBuildEnvironment.canary,
         abi: Abi.linuxArm64,
+        baseUrl: _feed,
       ),
-      'https://pkgs.fluxer.com/oxygen/canary/linux/arm64',
+      '$_feed/canary/linux/arm64',
     );
   });
 
@@ -34,6 +41,7 @@ void main() {
       oxygenUpdateUrl(
         environment: AppBuildEnvironment.stable,
         abi: Abi.androidArm64,
+        baseUrl: _feed,
       ),
       isNull,
     );

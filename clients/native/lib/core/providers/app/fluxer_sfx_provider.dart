@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audioplayers/audioplayers.dart' show AudioPlayer;
 import 'package:drift/drift.dart' show CancellationException;
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/audio/fluxer_sfx.dart';
@@ -25,6 +26,9 @@ import 'package:fluxer_app/features/settings/utils/sound/sound_type_utils.dart';
 import 'package:fluxer_app/features/settings/utils/sound/sound_volume_utils.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/callkit_policy.dart';
+import 'package:fluxer_app/party/cues/sfx_bindings.dart';
+import 'package:fluxer_app/party/desktop_toasts/incoming_call_binding.dart';
+import 'package:fluxer_app/party/triage/triage_binding.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'fluxer_sfx_provider.g.dart';
@@ -79,6 +83,7 @@ FluxerSfxClip _clipForKind(MessageNotificationSfxClipKind kind) {
   return switch (kind) {
     MessageNotificationSfxClipKind.message => FluxerSfxClip.message,
     MessageNotificationSfxClipKind.directMessage => FluxerSfxClip.directMessage,
+    MessageNotificationSfxClipKind.mention => FluxerSfxClip.mention,
     MessageNotificationSfxClipKind.sameChannelMessage =>
       FluxerSfxClip.sameChannelMessage,
   };
@@ -120,14 +125,26 @@ Future<void> _playBestEffortMessageSfxAfterCancellation({
           message: evt.event.message,
           snapshot: evt.snapshot,
           currentUserId: uid,
-          blockedUserIds: const <String>{},
-          selfIsDnd: false,
+          // Party: the real blocked set and DND, so a blocked author or DND
+          // stays silent on this path too.
+          blockedUserIds: ref.read(blockedUserIdsProvider),
+          selfIsDnd: isPresenceDoNotDisturb(
+            ref.read(userSettingsStatusProvider)?.status,
+          ),
           deduper: deduper,
           foreground: true,
           viewingChannel: false,
           hasObscuringOverlay: false,
         );
     if (request == null) {
+      return;
+    }
+    if (!partyTriageAllows(
+      ref,
+      evt: evt,
+      uid: uid,
+      output: TriageOutput.sound,
+    )) {
       return;
     }
     _scheduleMessageNotificationSfx(
@@ -142,7 +159,15 @@ Future<void> _playBestEffortMessageSfxAfterCancellation({
 
 @Riverpod(keepAlive: true)
 FluxerSFX fluxerSfx(Ref ref) {
-  final FluxerSFX sfx = FluxerSFX();
+  // Party: sound lanes. Streamer mode, deafen and the burst policy decide at
+  // play time; the player's own cues follow their own volume. The feedback
+  // player is created now so the first mute or push-to-talk cue of a session
+  // does not wait for a native player.
+  final FluxerSFX sfx = FluxerSFX(
+    feedbackPlayer: AudioPlayer(),
+    suppress: partySfxSuppressorFor(ref),
+    feedbackVolumeScale: partySelfCueScaleFor(ref),
+  );
   ref.onDispose(() {
     unawaited(sfx.dispose());
   });
@@ -211,6 +236,14 @@ void fluxerMessageSfxBinding(Ref ref) {
           if (request == null) {
             return;
           }
+          if (!partyTriageAllows(
+            ref,
+            evt: evt,
+            uid: uid,
+            output: TriageOutput.sound,
+          )) {
+            return;
+          }
           _scheduleMessageNotificationSfx(
             ref: ref,
             scheduler: scheduler,
@@ -248,7 +281,9 @@ void fluxerSfxIncomingRingBinding(Ref ref) {
       soundPrefs: soundPrefs,
       soundType: kSoundTypeIncomingRing,
     );
-    if (shouldPlay && soundEnabled) {
+    if (shouldPlay &&
+        soundEnabled &&
+        ref.read(partyIncomingRingAllowedProvider)) {
       final double volume = computeEffectiveSfxVolume(
         prefs: soundPrefs,
         soundType: kSoundTypeIncomingRing,
@@ -279,6 +314,9 @@ void fluxerSfxIncomingRingBinding(Ref ref) {
       syncIncomingRingLoop();
     })
     ..listen(soundPreferencesProvider, (_, _) {
+      syncIncomingRingLoop();
+    })
+    ..listen<bool>(partyIncomingRingAllowedProvider, (_, _) {
       syncIncomingRingLoop();
     });
 }

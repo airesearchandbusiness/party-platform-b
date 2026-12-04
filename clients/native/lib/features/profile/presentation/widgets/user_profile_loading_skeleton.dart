@@ -1,10 +1,10 @@
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/profile/utils/profile_hosted_layout.dart';
-import 'package:fluxer_app/features/ui/animation/animation_controller_visibility_extension.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/ambient_animation_lifecycle.dart';
 
 const double _kBannerHeight = 184;
 const double _kAvatarSize = 80;
@@ -26,7 +26,9 @@ class UserProfileLoadingSkeleton extends StatefulWidget {
 }
 
 class _UserProfileLoadingSkeletonState extends State<UserProfileLoadingSkeleton>
-    with SingleTickerProviderStateMixin {
+    with
+        SingleTickerProviderStateMixin,
+        AmbientAnimationLifecycle<UserProfileLoadingSkeleton> {
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnimation;
 
@@ -67,7 +69,8 @@ class _UserProfileLoadingSkeletonState extends State<UserProfileLoadingSkeleton>
     final double contentPadLeft = layout.s4 + hostedSide.left;
     final double contentPadRight = layout.s4 + hostedSide.right;
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
-    _pulseController.syncWithVisibility(
+    syncAmbientAnimation(
+      _pulseController,
       isVisible: true,
       animationsEnabled: !reduceMotion,
     );

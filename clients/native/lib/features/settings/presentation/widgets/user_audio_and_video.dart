@@ -23,6 +23,8 @@ import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
 import 'package:fluxer_app/features/voice/utils/media/voice_media_device_label.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/audio_devices/preferred_audio_devices.dart';
+import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
 import 'package:livekit_client/livekit_client.dart' show AudioManager;
@@ -83,8 +85,14 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
     required List<VoiceMediaDeviceOption> devices,
     required ValueChanged<String> onChanged,
   }) {
-    final List<VoiceMediaDeviceOption> options = withDefaultVoiceMediaDevice(
-      devices,
+    // Party (w1-audio-devices): an unplugged saved device is listed as
+    // "(not connected)" instead of the picker showing Default.
+    final List<VoiceMediaDeviceOption> options = withMissingSavedAudioDevice(
+      withDefaultVoiceMediaDevice(devices),
+      connected: devices,
+      savedId: value,
+      preferred: ref.watch(preferredAudioDevicesProvider),
+      l10n: l10n,
     );
     final bool isAvailable = options.any(
       (VoiceMediaDeviceOption device) => device.deviceId == value,
@@ -182,16 +190,30 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
                       label: l10n.audioAndVideoInputDeviceLabel,
                       value: settings.inputDeviceId,
                       devices: devices.audioInputs,
-                      onChanged: (String value) =>
-                          unawaited(settingsNotifier.setInputDeviceId(value)),
+                      onChanged: (String value) {
+                        recordUserDevicePick(
+                          ref.read,
+                          role: PreferredAudioRole.input,
+                          deviceId: value,
+                          connected: devices.audioInputs,
+                        );
+                        unawaited(settingsNotifier.setInputDeviceId(value));
+                      },
                     ),
                     _deviceRow(
                       l10n,
                       label: l10n.audioAndVideoOutputDeviceLabel,
                       value: settings.outputDeviceId,
                       devices: devices.audioOutputs,
-                      onChanged: (String value) =>
-                          unawaited(settingsNotifier.setOutputDeviceId(value)),
+                      onChanged: (String value) {
+                        recordUserDevicePick(
+                          ref.read,
+                          role: PreferredAudioRole.output,
+                          deviceId: value,
+                          connected: devices.audioOutputs,
+                        );
+                        unawaited(settingsNotifier.setOutputDeviceId(value));
+                      },
                     ),
                   ],
                 )
@@ -247,7 +269,9 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
                   ),
                 ],
               ),
-              if (!isTouchPrimaryInput(ref))
+              if (pushToTalkSettingsVisible(
+                touchInput: isTouchPrimaryInput(ref),
+              ))
                 FluxerSettingsSubsection(
                   title: l10n.audioAndVideoInputModeTitle,
                   children: const <Widget>[VoicePushToTalkSettings()],

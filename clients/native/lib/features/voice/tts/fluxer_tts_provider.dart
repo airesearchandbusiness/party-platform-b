@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/voice/tts/fluxer_tts.dart';
 import 'package:fluxer_app/features/voice/tts/tts_incoming_message_handler.dart';
 import 'package:fluxer_app/features/voice/tts/tts_locale_utils.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
+import 'package:fluxer_app/party/triage/triage_binding.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'fluxer_tts_provider.g.dart';
@@ -148,6 +149,14 @@ Future<void> _handleMessageCreated({
         !(isExplicitTts && appearance.enableTtsCommand)) {
       return;
     }
+    if (!partyTriageAllows(
+      ref,
+      evt: event,
+      uid: currentUserId,
+      output: TriageOutput.tts,
+    )) {
+      return;
+    }
     final Message message = Message.fromSdk(
       event.event.message,
       currentUserId: currentUserId,
@@ -163,6 +172,7 @@ Future<void> _handleMessageCreated({
       locale: formatTtsLocaleTag(ref.read(effectiveAppLocaleProvider)),
       l10n: ref.read(appLocalizationsProvider),
       deduper: deduper,
+      isDm: event.snapshot.isDm,
     );
     await ref
         .read(fluxerTtsServiceProvider.notifier)
