@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
+import 'package:fluxer_app/party/os_quiet/os_quiet_binding.dart';
+import 'package:fluxer_app/party/os_quiet/os_quiet_sampler.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 
 /// Device-local, desktop only: also keep messages unread while the window is
@@ -10,7 +12,9 @@ import 'package:fluxer_app/party/prefs/party_setting.dart';
 ///
 /// Off by default: a player reading Party on a second monitor sees those
 /// messages, so marking them read is the expected behaviour. A minimised or
-/// tray-hidden window always holds, whatever this says.
+/// tray-hidden window always holds, whatever this says, and so does a
+/// window behind a full-screen game that Game mode detected (see
+/// [readHoldBehindFullScreenGameProvider]).
 const PartyBoolSetting kHoldReadWhileUnfocused = PartyBoolSetting(
   'party_hold_read_visible_unfocused',
   defaultValue: false,
@@ -31,23 +35,45 @@ typedef ReadHoldTimerFactory =
 final Provider<ReadHoldTimerFactory> readHoldTimerFactoryProvider =
     Provider<ReadHoldTimerFactory>((Ref ref) => Timer.new);
 
+/// Whether Game mode's full-screen detection says a game is in front.
+///
+/// The detector only runs on Windows, while Party is not focused and the
+/// player left "Turn on in full-screen games" on; everywhere else this is
+/// false. It does not know which monitor the game is on, so a player
+/// reading Party on a second monitor beside a full-screen game also keeps
+/// the channel unread until they focus Party. Leaving a message unread
+/// loses nothing; marking a match's mentions read behind a game does.
+final Provider<bool> readHoldBehindFullScreenGameProvider = Provider<bool>(
+  (Ref ref) => ref.watch(
+    partyOsQuietProvider.select((OsQuietState s) => s.fullScreenGame),
+  ),
+  name: 'readHoldBehindFullScreenGame',
+);
+
 /// Whether the user can be reading the open channel, ignoring the dwell.
 ///
 /// [tracksDesktopWindow] is false on Android and iOS (the app lifecycle
 /// already stops acks in the background there) and on a desktop whose window
 /// was never tracked, where holding on a guess would leave every message
 /// unread for good.
+///
+/// [behindFullScreenGame] holds a visible, unfocused window: a window left
+/// open under a full-screen game on the same monitor is visible to Windows
+/// but not to the player. A focused window always reads, so the detector's
+/// grace after the player tabs back cannot hold reads.
 bool resolveReadAttention({
   required bool tracksDesktopWindow,
   required WindowAttention attention,
   required bool holdWhileUnfocused,
+  bool behindFullScreenGame = false,
 }) {
   if (!tracksDesktopWindow) {
     return true;
   }
   return switch (attention) {
     WindowAttention.hidden => false,
-    WindowAttention.visibleUnfocused => !holdWhileUnfocused,
+    WindowAttention.visibleUnfocused =>
+      !holdWhileUnfocused && !behindFullScreenGame,
     WindowAttention.focused => true,
   };
 }
@@ -89,6 +115,10 @@ class PartyReadAttention extends Notifier<bool> {
       ..listen<bool>(
         partySettingProvider(kHoldReadWhileUnfocused),
         (bool? previous, bool next) => _sync(),
+      )
+      ..listen<bool>(
+        readHoldBehindFullScreenGameProvider,
+        (bool? previous, bool next) => _sync(),
       );
     return _target();
   }
@@ -97,6 +127,7 @@ class PartyReadAttention extends Notifier<bool> {
     tracksDesktopWindow: true,
     attention: attention,
     holdWhileUnfocused: ref.read(partySettingProvider(kHoldReadWhileUnfocused)),
+    behindFullScreenGame: ref.read(readHoldBehindFullScreenGameProvider),
   );
 
   bool _target() => _reads(ref.read(windowAttentionProvider));
