@@ -97,8 +97,22 @@ void main() {
       taskbarFlashBackendProvider,
     );
     expect(backend.flashWindow, isNull);
+    expect(backend.isWindowVisible, isNull);
     expect(backend.taskbarObscured, isNull);
-  });
+  }, testOn: '!windows');
+
+  // The Windows counterpart: there user32 always opens, so the real backend
+  // must carry both calls and the full-screen check.
+  test('the real backend is loaded on Windows', () {
+    final ProviderContainer container = ProviderContainer();
+    addTearDown(container.dispose);
+    final TaskbarFlashBackend backend = container.read(
+      taskbarFlashBackendProvider,
+    );
+    expect(backend.flashWindow, isNotNull);
+    expect(backend.isWindowVisible, isNotNull);
+    expect(backend.taskbarObscured, isNotNull);
+  }, testOn: 'windows');
 
   test('the flash stops when the player looks at Party', () {
     final FakeTaskbar fake = FakeTaskbar();
