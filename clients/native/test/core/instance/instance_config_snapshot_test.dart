@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
-import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/instance/well_known_compat.dart';
@@ -105,8 +104,9 @@ void main() {
       expect(snapshot.apiBaseUrl, 'https://fluxer.com/api/v1');
       expect(snapshot.gatewayUrl, 'wss://gateway.fluxer.com');
       expect(snapshot.displayDomain, 'fluxer.com');
-      expect(snapshot.termsUrl, InstanceConstants.defaultTermsUrl);
-      expect(snapshot.privacyUrl, InstanceConstants.defaultPrivacyUrl);
+      // Party: no fallback to Fluxer's legal pages when none are published.
+      expect(snapshot.termsUrl, isNull);
+      expect(snapshot.privacyUrl, isNull);
     });
   });
 

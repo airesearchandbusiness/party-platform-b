@@ -105,33 +105,10 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="party" android:host="settings" android:pathPrefix="/user" />
             </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/channels" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/invite" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/gift" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/users" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/settings/user" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/reset" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/notifications" />
-                <data android:scheme="https" android:host="web.fluxer.app" android:pathPrefix="/you" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/channels" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/invite" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/gift" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/users" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/settings/user" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/reset" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/notifications" />
-                <data android:scheme="https" android:host="web.canary.fluxer.app" android:pathPrefix="/you" />
-            </intent-filter>
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="fluxer.gg" />
-            </intent-filter>
+            <!-- Party: no https App Links. Upstream verified web.fluxer.app,
+                 web.canary.fluxer.app and fluxer.gg, which are not Party's.
+                 Party's links arrive through the party:// scheme above until
+                 Party publishes assetlinks.json for a host of its own. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

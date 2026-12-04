@@ -10686,7 +10686,7 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
 
   @override
   String audioAndVideoExternalProcessorWarning(String processor) {
-    return 'Looks like you\'re using $processor. Stacking Fluxer\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
+    return 'Looks like you\'re using $processor. Stacking this app\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
   }
 
   @override
@@ -11142,7 +11142,7 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
 
   @override
   String get notificationsPushDeliveryBackgroundAllowAccessibility =>
-      'Background delivery restricted. Allow Fluxer to run in the background so notifications arrive on time';
+      'Background delivery restricted. Allow this app to run in the background so notifications arrive on time';
 
   @override
   String get notificationsPushDeliveryRelayLabel => 'ממסר Fluxer Push';
@@ -17341,7 +17341,7 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
 
   @override
   String get appLockSettingDescription =>
-      'Fluxer asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
+      'The app asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
 
   @override
   String get appLockTimeoutLabel => 'Lock after';
@@ -17372,7 +17372,7 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
 
   @override
   String get appLockTurnOffConfirmBody =>
-      'Fluxer will open without asking for your PIN.';
+      'The app will open without asking for your PIN.';
 
   @override
   String get appLockEnterCurrentPinTitle => 'Enter your PIN';
@@ -17401,7 +17401,9 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
       'Too many attempts. Wait before trying again.';
 
   @override
-  String get appLockUnlockTitle => 'Unlock Fluxer';
+  String appLockUnlockTitle(String productName) {
+    return 'Unlock $productName';
+  }
 
   @override
   String appLockUnlockSubtitlePin(int digits) {
@@ -17427,7 +17429,9 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
       'Every account on this device will be signed out and app lock will be turned off.';
 
   @override
-  String get appLockBiometricReason => 'Unlock Fluxer';
+  String appLockBiometricReason(String productName) {
+    return 'Unlock $productName';
+  }
 
   @override
   String get appLockPinFieldLabel => 'PIN';
@@ -17472,7 +17476,7 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   String get appLockChangePinButton => 'Change PIN';
 
   @override
-  String get appLockRowDescription => 'Require a PIN to open Fluxer';
+  String get appLockRowDescription => 'Require a PIN to open the app';
 
   @override
   String appLockRowDescriptionEnabled(String duration) {
@@ -17481,11 +17485,11 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
 
   @override
   String get appLockRowDescriptionEnabledImmediately =>
-      'On. Locks as soon as you leave Fluxer.';
+      'On. Locks as soon as you leave the app.';
 
   @override
   String appLockRowDescriptionWithBiometric(String method) {
-    return 'Require a PIN or $method to open Fluxer';
+    return 'Require a PIN or $method to open the app';
   }
 
   @override

@@ -19,11 +19,11 @@ import 'package:fluxer_app/features/ui/icons/plutonium_product_icon.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/identity/party_links.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 const String kFluxerLabsInviteUrl = 'https://fluxer.gg/fluxer-labs';
-const String kFluxerFeedbackUrl = 'https://feedback.fluxer.com';
 
 bool userSettingsIsMainFluxerInstance(WidgetRef ref) {
   return ref.watch(fluxerBaseUrlProvider) ==
@@ -31,7 +31,8 @@ bool userSettingsIsMainFluxerInstance(WidgetRef ref) {
 }
 
 bool userSettingsShowGiveFeedbackNav(WidgetRef ref) {
-  return userSettingsIsMainFluxerInstance(ref);
+  // Party: upstream's feedback board is not Party's; hidden until Party has one.
+  return PartyLinks.feedback != null && userSettingsIsMainFluxerInstance(ref);
 }
 
 bool userSettingsShowHelpNav(WidgetRef ref) {
@@ -43,7 +44,8 @@ bool userSettingsShowHelpNav(WidgetRef ref) {
 }
 
 bool userSettingsShowFluxerAppPrivacyNav(WidgetRef ref) {
-  return !userSettingsShowHelpNav(ref);
+  // Party: upstream's app privacy policy does not cover Party's app.
+  return PartyLinks.appPrivacyPolicy != null && !userSettingsShowHelpNav(ref);
 }
 
 bool userSettingsShowWhatsNewNav(WidgetRef ref) {
@@ -51,6 +53,11 @@ bool userSettingsShowWhatsNewNav(WidgetRef ref) {
 }
 
 bool userSettingsShowJoinFluxerLabsNav(WidgetRef ref) {
+  // Party: no Labs community; the upstream invite code would resolve on
+  // Party's own instance.
+  if (!PartyLinks.hasLabsCommunity) {
+    return false;
+  }
   if (!(AppBuildConfig.isBeta || AppBuildConfig.isCanary)) {
     return false;
   }

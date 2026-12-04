@@ -269,10 +269,10 @@ abstract class FluxerLocalizations {
   /// **'Connected'**
   String get gatewayConnectedToast;
 
-  /// Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own.
+  /// Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'You\'re offline. Fluxer reconnects when you\'re back online.'**
+  /// **'You\'re offline. The app reconnects when you\'re back online.'**
   String get gatewayOfflineToast;
 
   /// Toast shown when the stored session is rejected by the server and the user is signed out to the login screen.
@@ -17682,10 +17682,10 @@ abstract class FluxerLocalizations {
   /// **'Audio processing (custom, no suppression)'**
   String get voiceAudioProcessingCustomNoSuppression;
 
-  /// Warning when the input device belongs to external audio software. {processor} is a product name such as NVIDIA Broadcast.
+  /// Warning when the input device belongs to external audio software. {processor} is a product name such as NVIDIA Broadcast. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Looks like you\'re using {processor}. Stacking Fluxer\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.'**
+  /// **'Looks like you\'re using {processor}. Stacking this app\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.'**
   String audioAndVideoExternalProcessorWarning(String processor);
 
   /// Button that switches voice processing to the direct input profile.
@@ -18441,10 +18441,10 @@ abstract class FluxerLocalizations {
   /// **'Restricted'**
   String get notificationsPushDeliveryBackgroundRestricted;
 
-  /// Accessibility label for the row that opens the system prompt to lift battery restrictions.
+  /// Accessibility label for the row that opens the system prompt to lift battery restrictions. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Background delivery restricted. Allow Fluxer to run in the background so notifications arrive on time'**
+  /// **'Background delivery restricted. Allow this app to run in the background so notifications arrive on time'**
   String get notificationsPushDeliveryBackgroundAllowAccessibility;
 
   /// Label for Fluxer Push relay status on notification settings.
@@ -18693,10 +18693,10 @@ abstract class FluxerLocalizations {
   /// **'Change app icon?'**
   String get appIconAndroidChangeTitle;
 
-  /// Body for the confirmation sheet before changing the app icon on Android.
+  /// Body for the confirmation sheet before changing the app icon on Android. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer will restart to apply the new home screen icon.'**
+  /// **'The app will restart to apply the new home screen icon.'**
   String get appIconAndroidChangeDescription;
 
   /// Confirm button for changing the app icon on Android.
@@ -18801,10 +18801,10 @@ abstract class FluxerLocalizations {
   /// **'Help fix crashes'**
   String get observabilityReportingConsentTitle;
 
-  /// Subtitle on the post-crash crash reporting opt-in sheet. Keep the name Fluxer as is.
+  /// Subtitle on the post-crash crash reporting opt-in sheet. It refers to this app closing unexpectedly.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer closed unexpectedly. Sending a crash report helps us find and fix the problem faster.'**
+  /// **'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.'**
   String get observabilityReportingConsentSubtitle;
 
   /// Body copy on the post-crash crash reporting opt-in sheet explaining what is collected.
@@ -20290,22 +20290,22 @@ abstract class FluxerLocalizations {
   /// **'Instance URL'**
   String get instanceUrlLabel;
 
-  /// Placeholder for the instance URL input.
+  /// Placeholder for the instance address input: an example address. chat.example.org is a reserved example domain; keep it or use another example.org address.
   ///
   /// In en, this message translates to:
-  /// **'fluxer.com'**
+  /// **'chat.example.org'**
   String get instanceUrlPlaceholder;
 
-  /// Helper text explaining official vs self-hosted instance URLs.
+  /// Helper text under the instance address field. The two addresses are examples (a reserved example domain, and a documentation IP address with a port); keep them as they are.
   ///
   /// In en, this message translates to:
-  /// **'Use fluxer.com for the official instance, or the exact URL of a self-hosted instance.'**
+  /// **'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.'**
   String get instanceUrlHelper;
 
-  /// Tooltip for the button that resets the instance URL to the official Fluxer instance.
+  /// Label of the button that resets the instance address to the instance this build connects to by default.
   ///
   /// In en, this message translates to:
-  /// **'Reset to Fluxer'**
+  /// **'Reset to default instance'**
   String get resetToDefaultInstance;
 
   /// Button label to connect to a custom Fluxer instance.
@@ -20338,22 +20338,22 @@ abstract class FluxerLocalizations {
   /// **'Couldn\'t read this instance\'s configuration. Check the address and try again.'**
   String get instanceInvalidDiscoveryResponse;
 
-  /// Error when the instance api_code_version is below what this client requires.
+  /// Error when the instance api_code_version is below what this client requires. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'This instance is out of date for this app. Ask whoever runs {domain} to update Fluxer.'**
+  /// **'This instance is out of date for this app. Ask whoever runs {domain} to update its server.'**
   String instanceOutdatedForClient(String domain);
 
-  /// Error when the instance speaks a protocol generation this client does not support.
+  /// Error when the instance speaks a protocol generation this client does not support. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'{domain} runs a newer version of Fluxer than this app. Update the app, then try again.'**
+  /// **'{domain} runs a newer server version than this app supports. Update the app, then try again.'**
   String instanceRequiresNewerClient(String domain);
 
-  /// Error when adding an instance whose address uses http on the public internet. domain is the instance address.
+  /// Error when adding an instance whose address uses http on the public internet. domain is the instance address. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'{domain} doesn\'t use a secure connection (https). Fluxer connects over http only to instances on your local network.'**
+  /// **'{domain} doesn\'t use a secure connection (https). The app connects over http only to instances on your local network.'**
   String instanceInsecureConnection(String domain);
 
   /// Error when someone enters an official Fluxer address (such as fluxer.app) in the Party app's instance field. The app refuses rather than connecting. domain is the address as shown in the field.
@@ -26595,10 +26595,10 @@ abstract class FluxerLocalizations {
   /// **'DMs'**
   String get homeQuickActionDms;
 
-  /// Siri/Shortcuts result when the user is logged out.
+  /// Siri/Shortcuts result when the user is logged out. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Open Fluxer and sign in first.'**
+  /// **'Open the app and sign in first.'**
   String get assistantNeedsLogin;
 
   /// Siri/Shortcuts result when mute or leave runs with no live call.
@@ -26607,10 +26607,10 @@ abstract class FluxerLocalizations {
   /// **'You\'re not in a call.'**
   String get assistantNotInVoice;
 
-  /// Siri/Shortcuts result when a friend, channel, or community cannot be resolved.
+  /// Siri/Shortcuts result when a friend, channel, or community cannot be resolved. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer could not find that.'**
+  /// **'Couldn\'t find that.'**
   String get assistantNotFound;
 
   /// Siri/Shortcuts result when DM actions are blocked by instance config.
@@ -26619,10 +26619,10 @@ abstract class FluxerLocalizations {
   /// **'Direct messages are disabled on this instance.'**
   String get assistantDmsDisabled;
 
-  /// Siri/Shortcuts fallback when an assistant command fails.
+  /// Siri/Shortcuts fallback when an assistant command fails. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer could not complete that.'**
+  /// **'Couldn\'t complete that.'**
   String get assistantFailed;
 
   /// No description provided for @assistantOkMuted.
@@ -26661,10 +26661,10 @@ abstract class FluxerLocalizations {
   /// **'Status set to {status}.'**
   String assistantOkStatusSet(String status);
 
-  /// No description provided for @assistantOkOpened.
+  /// Siri/Shortcuts result when the command opened the app, for example to show direct messages. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Opening Fluxer.'**
+  /// **'Opening the app.'**
   String get assistantOkOpened;
 
   /// No description provided for @assistantOkMessageSent.
@@ -28863,10 +28863,10 @@ abstract class FluxerLocalizations {
   /// **'Configure'**
   String get appLockConfigure;
 
-  /// App lock: appLockSettingDescription
+  /// Description of the app lock setting in its sheet: the app asks for a PIN after it has been in the background for the chosen time. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.'**
+  /// **'The app asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.'**
   String get appLockSettingDescription;
 
   /// App lock: appLockTimeoutLabel
@@ -28923,10 +28923,10 @@ abstract class FluxerLocalizations {
   /// **'Turn off app lock?'**
   String get appLockTurnOffConfirmTitle;
 
-  /// App lock: appLockTurnOffConfirmBody
+  /// Body of the confirmation shown before turning app lock off. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Fluxer will open without asking for your PIN.'**
+  /// **'The app will open without asking for your PIN.'**
   String get appLockTurnOffConfirmBody;
 
   /// App lock: appLockEnterCurrentPinTitle
@@ -28971,11 +28971,11 @@ abstract class FluxerLocalizations {
   /// **'Too many attempts. Wait before trying again.'**
   String get appLockTooManyAttemptsShort;
 
-  /// App lock: appLockUnlockTitle
+  /// Heading of the lock screen shown when the app is locked. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Fluxer'**
-  String get appLockUnlockTitle;
+  /// **'Unlock {productName}'**
+  String appLockUnlockTitle(String productName);
 
   /// App lock: appLockUnlockSubtitlePin
   ///
@@ -29013,11 +29013,11 @@ abstract class FluxerLocalizations {
   /// **'Every account on this device will be signed out and app lock will be turned off.'**
   String get appLockSignOutConfirmBody;
 
-  /// App lock: appLockBiometricReason
+  /// Reason shown in the system fingerprint or face unlock prompt when unlocking the app. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Fluxer'**
-  String get appLockBiometricReason;
+  /// **'Unlock {productName}'**
+  String appLockBiometricReason(String productName);
 
   /// App lock: appLockPinFieldLabel
   ///
@@ -29091,10 +29091,10 @@ abstract class FluxerLocalizations {
   /// **'Change PIN'**
   String get appLockChangePinButton;
 
-  /// App lock: appLockRowDescription
+  /// Settings row description while app lock is off and the device has no fingerprint or face unlock. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Require a PIN to open Fluxer'**
+  /// **'Require a PIN to open the app'**
   String get appLockRowDescription;
 
   /// App lock: settings row description while app lock is on
@@ -29103,16 +29103,16 @@ abstract class FluxerLocalizations {
   /// **'On. Locks after {duration} in the background.'**
   String appLockRowDescriptionEnabled(String duration);
 
-  /// App lock: settings row description while app lock is on with no delay
+  /// Settings row description while app lock is on with no delay. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'On. Locks as soon as you leave Fluxer.'**
+  /// **'On. Locks as soon as you leave the app.'**
   String get appLockRowDescriptionEnabledImmediately;
 
-  /// App lock: appLockRowDescriptionWithBiometric
+  /// Settings row description while app lock is off; method is the device's biometric unlock, such as fingerprint or Face ID. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
   ///
   /// In en, this message translates to:
-  /// **'Require a PIN or {method} to open Fluxer'**
+  /// **'Require a PIN or {method} to open the app'**
   String appLockRowDescriptionWithBiometric(String method);
 
   /// App lock: appLockBiometricSwitchHint

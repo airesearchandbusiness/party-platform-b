@@ -7,11 +7,14 @@ import 'package:fluxer_app/features/settings/providers/view_models/user_settings
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/identity/party_links.dart';
 import 'package:fluxer_app/shared/markdown/fluxer_markdown_adapter.dart';
 import 'package:fluxer_app/shared/markdown/native_markdown_parser.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 
-const String kAccessibilityLinkPreviewExampleUrl = 'https://fluxer.app';
+// Party: a sample link to Party's own page, not upstream's site.
+const String kAccessibilityLinkPreviewExampleUrl =
+    PartyLinks.linkPreviewExample;
 const Color _kPreviewUsernameColor = Color(0xFFE91E63);
 
 class UserAccessibilityPreview extends ConsumerWidget {

@@ -5,8 +5,6 @@ abstract final class InstanceConstants {
   static const String defaultInstanceInputUrl = '65.109.219.246:8443';
   static const String canaryApiBaseUrl = 'https://65.109.219.246:8443/api/v1';
   static const String canaryInstanceInputUrl = '65.109.219.246:8443';
-  static const String defaultTermsUrl = 'https://fluxer.com/terms';
-  static const String defaultPrivacyUrl = 'https://fluxer.com/privacy';
   static const String helpCenterUrl =
       'https://github.com/amirX01/party-platform';
   static const String appReleasesUrl =

@@ -11039,7 +11039,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String audioAndVideoExternalProcessorWarning(String processor) {
-    return 'Looks like you\'re using $processor. Stacking Fluxer\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
+    return 'Looks like you\'re using $processor. Stacking this app\'s processing on top can cause pumping or distortion. Direct input passes your audio through untouched.';
   }
 
   @override
@@ -11508,7 +11508,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get notificationsPushDeliveryBackgroundAllowAccessibility =>
-      'Background delivery restricted. Allow Fluxer to run in the background so notifications arrive on time';
+      'Background delivery restricted. Allow this app to run in the background so notifications arrive on time';
 
   @override
   String get notificationsPushDeliveryRelayLabel => 'Рэтранслятар Fluxer Push';
@@ -17959,7 +17959,9 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Занадта шмат спроб. Пачакайце, перш чым паспрабаваць зноў.';
 
   @override
-  String get appLockUnlockTitle => 'Разблакіраваць Fluxer';
+  String appLockUnlockTitle(String productName) {
+    return 'Разблакіраваць Fluxer';
+  }
 
   @override
   String appLockUnlockSubtitlePin(int digits) {
@@ -17986,7 +17988,9 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'З усіх уліковых запісаў на гэтай прыладзе будзе выкананы выхад, а блакіроўка праграмы будзе выключана.';
 
   @override
-  String get appLockBiometricReason => 'Разблакіраваць Fluxer';
+  String appLockBiometricReason(String productName) {
+    return 'Разблакіраваць Fluxer';
+  }
 
   @override
   String get appLockPinFieldLabel => 'PIN-код';

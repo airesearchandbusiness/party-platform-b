@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/app_diagnostic_clipboard_text.dart';
-import 'package:fluxer_app/core/constants/external_urls.dart';
 import 'package:fluxer_app/core/deep_links/user_settings_deep_link.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/platform/alternate_app_icon_settings.dart';
@@ -66,6 +65,7 @@ import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/identity/party_links.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings_page.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -657,7 +657,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
       return;
     }
     if (entry.isFluxerAppPrivacyPolicy) {
-      unawaited(_openLegalUrl(InstanceConstants.defaultPrivacyUrl));
+      unawaited(_openLegalUrl(PartyLinks.appPrivacyPolicy));
       return;
     }
     if (entry.isTermsOfService) {
@@ -681,7 +681,11 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
   }
 
   Future<void> _openFeedback() async {
-    await handleExternalLinkTap(context, kFluxerFeedbackUrl);
+    const String? url = PartyLinks.feedback;
+    if (url == null) {
+      return;
+    }
+    await handleExternalLinkTap(context, url);
   }
 
   Future<void> _openHelp() async {
@@ -689,7 +693,7 @@ class _UserSettingsModalState extends ConsumerState<UserSettingsModal>
   }
 
   Future<void> _openWhatsNew() async {
-    await handleExternalLinkTap(context, ExternalUrls.fluxerPatchNotes);
+    await handleExternalLinkTap(context, PartyLinks.releaseNotes);
   }
 
   Future<void> _openLegalUrl(String? url) async {
@@ -969,9 +973,7 @@ class _MobileSettingsNavBodyState extends ConsumerState<_MobileSettingsNavBody>
                   : () => unawaited(_openLegalUrl(privacyUrl)),
               onOpenFluxerAppPrivacyPolicy:
                   userSettingsShowFluxerAppPrivacyNav(ref)
-                  ? () => unawaited(
-                      _openLegalUrl(InstanceConstants.defaultPrivacyUrl),
-                    )
+                  ? () => unawaited(_openLegalUrl(PartyLinks.appPrivacyPolicy))
                   : null,
               onOpenTerms: termsUrl == null
                   ? null
@@ -1036,7 +1038,11 @@ class _MobileSettingsNavBodyState extends ConsumerState<_MobileSettingsNavBody>
   }
 
   Future<void> _openFeedback() async {
-    await handleExternalLinkTap(context, kFluxerFeedbackUrl);
+    const String? url = PartyLinks.feedback;
+    if (url == null) {
+      return;
+    }
+    await handleExternalLinkTap(context, url);
   }
 
   Future<void> _openHelp() async {
@@ -1044,7 +1050,7 @@ class _MobileSettingsNavBodyState extends ConsumerState<_MobileSettingsNavBody>
   }
 
   Future<void> _openWhatsNew() async {
-    await handleExternalLinkTap(context, ExternalUrls.fluxerPatchNotes);
+    await handleExternalLinkTap(context, PartyLinks.releaseNotes);
   }
 
   Future<void> _openLegalUrl(String? url) async {

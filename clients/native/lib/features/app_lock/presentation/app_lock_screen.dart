@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_biometric_authenticator.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_config.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_controller.dart';
+import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/app_lock/presentation/app_lock_biometric_label.dart';
@@ -119,7 +120,11 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
     try {
       final AppLockBiometricResult result = await ref
           .read(appLockControllerProvider.notifier)
-          .unlockWithBiometric(reason: l10n.appLockBiometricReason);
+          .unlockWithBiometric(
+            reason: l10n.appLockBiometricReason(
+              ref.read(instanceRuntimeConfigProvider).productName,
+            ),
+          );
       if (mounted && result == AppLockBiometricResult.failed) {
         setState(() => _biometricFailed = true);
       }
@@ -218,7 +223,16 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
               ),
               SizedBox(height: layout.s8),
               Center(
-                child: Text(l10n.appLockUnlockTitle, style: textStyles.heading),
+                child: Text(
+                  l10n.appLockUnlockTitle(
+                    ref.watch(
+                      instanceRuntimeConfigProvider.select(
+                        (config) => config.productName,
+                      ),
+                    ),
+                  ),
+                  style: textStyles.heading,
+                ),
               ),
               SizedBox(height: layout.s2),
               Center(
