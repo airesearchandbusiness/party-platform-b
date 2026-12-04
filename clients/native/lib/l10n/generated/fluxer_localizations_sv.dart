@@ -20228,6 +20228,27 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
   }
 
   @override
+  String get partyElevatedKeysTitle => 'Voice keys blocked';
+
+  @override
+  String partyElevatedKeysBlocked(String productName, String program) {
+    return 'Voice keys cannot reach $productName while $program runs as administrator.';
+  }
+
+  @override
+  String partyElevatedKeysBlockedUnknown(String productName) {
+    return 'Voice keys cannot reach $productName while a program running as administrator has focus.';
+  }
+
+  @override
+  String partyElevatedKeysFix(String productName) {
+    return 'Run $productName as administrator too, or start the game without administrator rights.';
+  }
+
+  @override
+  String get partyElevatedKeysOpenSettings => 'Open Gaming settings';
+
+  @override
   String get partyCrashReportingUnavailable =>
       'Not available in this build. It was made without an error tracker, so no reports are sent.';
 }

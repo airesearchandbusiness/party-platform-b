@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/settings/presentation/widgets/keybinds/row_m
 import 'package:fluxer_app/features/settings/presentation/widgets/voice_push_to_talk_settings.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/global_keys/elevation/elevated_notice.dart';
 import 'package:fluxer_app/party/global_keys/global_defaults_consent.dart';
 import 'package:fluxer_app/party/global_keys/global_input_support.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
@@ -454,6 +455,20 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(testL10n.partyGlobalDefaultKeysLabel), findsOneWidget);
+
+      // A game running as administrator shows its line in the section.
+      final String blocked = elevatedKeysNoticeText(
+        testL10n,
+        productName: _kProduct,
+        programName: 'game.exe',
+      );
+      expect(find.text(blocked), findsNothing);
+      container
+          .read(elevatedKeysBlockProvider.notifier)
+          .set(const ElevatedKeysBlock(pid: 1, programName: 'game.exe'));
+      await tester.pump();
+      expect(find.text(blocked), findsOneWidget);
+      container.read(elevatedKeysBlockProvider.notifier).set(null);
 
       container
           .read(partySettingProvider(kPartyGlobalVoiceKeys).notifier)
