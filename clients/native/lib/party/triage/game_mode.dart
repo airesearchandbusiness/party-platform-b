@@ -151,6 +151,10 @@ class GameModeStateNotifier extends Notifier<GameModeState> {
     // never read Game mode; and nothing can tell that a phone game is
     // running. A switch or "in voice" saved before the section became
     // desktop only must not keep it on with no way to turn it off.
+    // The gate follows the settings form factor, not only the OS: a desktop
+    // OS that starts in a small (phone-sized) window, or a LINUX_MOBILE
+    // build, counts as mobile here, exactly as it hides every other
+    // desktop-only settings section.
     if (currentPartySettingsPlatform != PartySettingsPlatform.desktop) {
       _paused = const <GameModeSource>{};
       _pausedVoiceChannel = null;
