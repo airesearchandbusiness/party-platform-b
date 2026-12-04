@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderView, SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -160,6 +161,26 @@ void _expectVoiceControls() {
 
 Finder _drawerPanel() =>
     find.ancestor(of: find.byKey(_kRail), matching: find.byType(FluxerLayer));
+
+/// Every label in the live semantics tree, as a screen reader walks it.
+List<String> _spokenLabels(WidgetTester tester) {
+  final List<String> labels = <String>[];
+  bool visit(SemanticsNode node) {
+    if (node.label.isNotEmpty) {
+      labels.add(node.label);
+    }
+    node.visitChildren(visit);
+    return true;
+  }
+
+  for (final RenderView view in tester.binding.renderViews) {
+    final SemanticsNode? node = view.owner?.semanticsOwner?.rootSemanticsNode;
+    if (node != null) {
+      visit(node);
+    }
+  }
+  return labels;
+}
 
 Future<void> _release(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox.shrink());
@@ -561,6 +582,93 @@ void main() {
     expect(h.railShown, isFalse);
     expect(composer.hasFocus, isTrue);
     await _release(tester);
+  }, variant: _desktop);
+
+  testWidgets('reopening while the drawer slides out moves focus into it', (
+    WidgetTester tester,
+  ) async {
+    final FocusNode composer = FocusNode(debugLabel: 'composer');
+    addTearDown(composer.dispose);
+    final _Harness h = await _pump(
+      tester,
+      reducedMotion: false,
+      content: Focus(focusNode: composer, child: const SizedBox.expand()),
+    );
+    composer.requestFocus();
+    await tester.pump();
+
+    h.drawer.open();
+    await tester.pumpAndSettle();
+    expect(composer.hasFocus, isFalse);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(h.railShown, isTrue, reason: 'still sliding out');
+    expect(composer.hasFocus, isTrue);
+
+    // Reopened before the slide-out ends: the same drawer is reused.
+    h.drawer.open();
+    await tester.pump();
+    await tester.pump();
+    expect(composer.hasFocus, isFalse, reason: 'the trap engages again');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(h.drawerOpen, isFalse);
+    expect(composer.hasFocus, isTrue);
+    await tester.pumpAndSettle();
+    await _release(tester);
+  }, variant: _desktop);
+
+  testWidgets('the open drawer hides the covered chat from screen readers', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    final _Harness h = await _pump(
+      tester,
+      content: Semantics(
+        label: 'covered chat',
+        button: true,
+        onTap: () {},
+        child: const SizedBox.expand(),
+      ),
+    );
+    expect(_spokenLabels(tester), contains('covered chat'));
+
+    await h.openDrawer();
+    await tester.pump();
+    expect(_spokenLabels(tester), isNot(contains('covered chat')));
+    // The scrim is a labelled dismiss target, and the voice row stays.
+    final FluxerLocalizations l10n = testL10n;
+    final Iterable<SemanticsNode> scrims = find
+        .byWidgetPredicate(
+          (Widget w) =>
+              w is Semantics &&
+              w.properties.label == l10n.partyChannelPanelHideTooltip &&
+              w.properties.onTap != null,
+        )
+        .evaluate()
+        .map(
+          (Element e) =>
+              tester.getSemantics(find.byElementPredicate((x) => x == e)),
+        )
+        .where((SemanticsNode n) => n.rect.width == 500);
+    expect(scrims, hasLength(1));
+    expect(
+      scrims.single,
+      matchesSemantics(
+        label: l10n.partyChannelPanelHideTooltip,
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(find.bySemanticsLabel(l10n.partyChannelPanelDrawerLabel), findsOne);
+
+    h.drawer.close();
+    await tester.pump();
+    expect(_spokenLabels(tester), contains('covered chat'));
+    await _release(tester);
+    semantics.dispose();
   }, variant: _desktop);
 
   testWidgets('a full-screen stream stays collapsed with no button', (

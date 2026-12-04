@@ -32170,6 +32170,24 @@ abstract class FluxerLocalizations {
   /// **'No newer mentions loaded'**
   String get partyMentionNoNewerLoaded;
 
+  /// Spoken by screen readers when the user presses the previous- or next-mention keyboard shortcut and the chat jumps to a message that mentions them. Kept short because it is read each time the key lands. {author} is the display name of who wrote the message; {channel} is the name of the open channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention from {author} in {channel}'**
+  String partyMentionJumpAnnouncement(String author, String channel);
+
+  /// Spoken by screen readers when the user presses the previous- or next-mention keyboard shortcut and the chat jumps to a message that mentions them, in a conversation that has no channel name (for example a direct message). {author} is the display name of who wrote the message.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention from {author}'**
+  String partyMentionJumpAnnouncementFrom(String author);
+
+  /// Spoken by screen readers when the user presses the previous- or next-mention keyboard shortcut and the chat jumps to a message that mentions them, while streamer mode hides personal information, so neither the author nor the channel is named.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumped to mention'**
+  String get partyMentionJumpAnnouncementPlain;
+
   /// Heading of a section on the Gaming settings page about the short sounds that confirm the user's own actions in a voice call (muting, deafening, push-to-talk).
   ///
   /// In en, this message translates to:

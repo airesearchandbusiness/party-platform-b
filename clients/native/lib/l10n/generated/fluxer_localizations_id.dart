@@ -19665,6 +19665,19 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   String get partyMentionNoNewerLoaded => 'No newer mentions loaded';
 
   @override
+  String partyMentionJumpAnnouncement(String author, String channel) {
+    return 'Mention from $author in $channel';
+  }
+
+  @override
+  String partyMentionJumpAnnouncementFrom(String author) {
+    return 'Mention from $author';
+  }
+
+  @override
+  String get partyMentionJumpAnnouncementPlain => 'Jumped to mention';
+
+  @override
   String get partySelfCueVolumeTitle => 'Your own sounds';
 
   @override

@@ -57,6 +57,17 @@ class _FluxerLayerState extends State<FluxerLayer> {
     _handle = widget.active
         ? FluxerLayerStack.instance.add(context, _close)
         : null;
+    // Party: a layer kept mounted while it animates out can be made active
+    // again; trap focus again as initState does.
+    final FocusScopeNode? scope = _scope;
+    if (widget.active && scope != null && !scope.hasFocus) {
+      _returnFocus = FocusManager.instance.primaryFocus;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.active && !scope.hasFocus) {
+          scope.requestFocus();
+        }
+      });
+    }
   }
 
   void _close() {

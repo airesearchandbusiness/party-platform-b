@@ -23644,6 +23644,31 @@
   "@partyMentionNoNewerLoaded": {
     "description": "Short notice shown briefly when the user presses the next-mention keyboard shortcut and no newer message that mentions them is loaded in the open chat. Tells them the key worked but there is nothing further down to jump to."
   },
+  "partyMentionJumpAnnouncement": "Mention from {author} in {channel}",
+  "@partyMentionJumpAnnouncement": {
+    "description": "Spoken by screen readers when the user presses the previous- or next-mention keyboard shortcut and the chat jumps to a message that mentions them. Kept short because it is read each time the key lands. {author} is the display name of who wrote the message; {channel} is the name of the open channel.",
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMentionJumpAnnouncementFrom": "Mention from {author}",
+  "@partyMentionJumpAnnouncementFrom": {
+    "description": "Spoken by screen readers when the user presses the previous- or next-mention keyboard shortcut and the chat jumps to a message that mentions them, in a conversation that has no channel name (for example a direct message). {author} is the display name of who wrote the message.",
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMentionJumpAnnouncementPlain": "Jumped to mention",
+  "@partyMentionJumpAnnouncementPlain": {
+    "description": "Spoken by screen readers when the user presses the previous- or next-mention keyboard shortcut and the chat jumps to a message that mentions them, while streamer mode hides personal information, so neither the author nor the channel is named."
+  },
   "partySelfCueVolumeTitle": "Your own sounds",
   "@partySelfCueVolumeTitle": {
     "description": "Heading of a section on the Gaming settings page about the short sounds that confirm the user's own actions in a voice call (muting, deafening, push-to-talk)."
