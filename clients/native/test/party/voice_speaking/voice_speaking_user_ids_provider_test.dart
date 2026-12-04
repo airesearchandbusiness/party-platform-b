@@ -8,6 +8,8 @@ import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
+import 'package:fluxer_app/features/voice/voice_session_errors.dart';
+import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
 import 'package:fluxer_app/party/voice_speaking/voice_speaking_user_ids_provider.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
@@ -105,6 +107,7 @@ void main() {
       required VoiceSessionState session,
       TransmitMode mode = TransmitMode.pushToTalk,
       VoiceActiveSpeakersState speakers = const VoiceActiveSpeakersState(),
+      bool micSilenced = false,
     }) {
       final ProviderContainer c = ProviderContainer(
         overrides: <Override>[
@@ -120,6 +123,9 @@ void main() {
           ),
           voiceTransmitModeProvider.overrideWithValue(mode),
           voiceSettingsProvider.overrideWith(FakeVoiceSettings.new),
+          androidMicSilencedProvider.overrideWith(
+            () => _FakeMicSilenced(micSilenced),
+          ),
         ],
       );
       addTearDown(c.dispose);
@@ -158,6 +164,45 @@ void main() {
       expect(c.read(partySelfTransmittingProvider), isFalse);
     });
 
+    // Push-to-talk held in each case: the chip says "Deafened" or "Mic not
+    // working", and nothing is sent, so the ring must not light.
+    test('is off when deafened by the server', () {
+      final ProviderContainer c = container(session: inGuildVoice);
+      c.read(testGateProvider.notifier).value = true;
+      expect(c.read(partySelfTransmittingProvider), isTrue);
+      c.read(testSelfAudioProvider.notifier).value = const SelfAudioState(
+        serverDeafened: true,
+      );
+      expect(c.read(partySelfTransmittingProvider), isFalse);
+    });
+
+    test('is off while the microphone is not working', () {
+      for (final String error in <String>[
+        kVoiceSessionErrorMicPublish,
+        kVoiceSessionErrorMicPermission,
+      ]) {
+        final ProviderContainer c = container(
+          session: inGuildVoice.copyWith(errorMessage: error),
+        );
+        c.read(testGateProvider.notifier).value = true;
+        expect(c.read(partySelfTransmittingProvider), isFalse, reason: error);
+      }
+
+      final ProviderContainer blocked = container(session: inGuildVoice);
+      blocked.read(testGateProvider.notifier).value = true;
+      blocked.read(testSelfAudioProvider.notifier).value = const SelfAudioState(
+        micBlocked: true,
+      );
+      expect(blocked.read(partySelfTransmittingProvider), isFalse);
+
+      final ProviderContainer silenced = container(
+        session: inGuildVoice,
+        micSilenced: true,
+      );
+      silenced.read(testGateProvider.notifier).value = true;
+      expect(silenced.read(partySelfTransmittingProvider), isFalse);
+    });
+
     test('with automatic voice activity follows speaker detection', () {
       final ProviderContainer quiet = container(
         session: inGuildVoice,
@@ -181,4 +226,13 @@ void main() {
   test('the fake voice settings use automatic voice activity', () {
     expect(voiceActivityGateApplies(const VoiceSettingsState()), isFalse);
   });
+}
+
+class _FakeMicSilenced extends AndroidMicSilenced {
+  _FakeMicSilenced(this.initial);
+
+  final bool initial;
+
+  @override
+  bool build() => initial;
 }

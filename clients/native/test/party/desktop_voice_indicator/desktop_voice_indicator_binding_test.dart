@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/party/bindings/party_shell_bindings.dart';
 import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_binding.dart';
 import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_settings.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/indicator_test_support.dart';
@@ -202,5 +205,66 @@ void main() {
     await c.read(streamerModeProvider.notifier).setManualEnabled(value: true);
     expect(c.read(desktopVoiceIndicatorProvider).tooltip, '$_p · In voice');
     expect(c.read(desktopVoiceIndicatorProvider).windowTitle, '$_p (In voice)');
+  });
+
+  group('what the chip and the mute buttons show', () {
+    DesktopVoiceGlyph glyphWith(ProviderContainer c, SelfAudioState audio) {
+      voiceInputs(c).setAudio(VoiceConnectionPhase.connected, audio);
+      return c.read(desktopVoiceIndicatorProvider).glyph;
+    }
+
+    test('a server mute or deafen marks the tray and taskbar', () async {
+      final RecordingIndicatorSink sink = RecordingIndicatorSink();
+      final ProviderContainer c = await startIndicatorContainer(sink: sink);
+      c.listen<void>(desktopVoiceIndicatorBindingProvider, (_, _) {});
+
+      expect(
+        glyphWith(c, const SelfAudioState(serverMuted: true)),
+        DesktopVoiceGlyph.muted,
+      );
+      await c.pump();
+      expect(sink.titles.last, '$_p (Muted)');
+      expect(sink.overlays.last, (1, 'Muted'));
+
+      expect(
+        glyphWith(c, const SelfAudioState(serverDeafened: true)),
+        DesktopVoiceGlyph.deafened,
+      );
+      await c.pump();
+      expect(sink.overlays.last, (2, 'Deafened'));
+      expect(
+        c.read(desktopVoiceIndicatorProvider).tooltip,
+        '$_p · In voice: General · Deafened',
+      );
+    });
+
+    test('a microphone that is not working reads as muted', () async {
+      final ProviderContainer c = await startIndicatorContainer();
+      expect(
+        glyphWith(c, const SelfAudioState(micBlocked: true)),
+        DesktopVoiceGlyph.muted,
+      );
+      expect(glyphWith(c, const SelfAudioState()), DesktopVoiceGlyph.inVoice);
+      indicatorSession(c).set(
+        const VoiceSessionState(
+          isConnected: true,
+          errorMessage: kVoiceSessionErrorMicPublish,
+        ),
+      );
+      expect(
+        c.read(desktopVoiceIndicatorProvider).glyph,
+        DesktopVoiceGlyph.muted,
+      );
+      indicatorSession(c).set(
+        const VoiceSessionState(
+          isConnected: true,
+          errorMessage: kVoiceSessionErrorMicPermission,
+        ),
+      );
+      expect(
+        c.read(desktopVoiceIndicatorProvider).glyph,
+        DesktopVoiceGlyph.muted,
+      );
+    });
   });
 }

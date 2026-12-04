@@ -16,6 +16,7 @@ import 'package:fluxer_app/party/quiet_status/game_mode_summary.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
 import 'package:fluxer_app/party/voice_rejoin/last_voice_recorder.dart';
 import 'package:fluxer_app/party/voice_rejoin/pending_join_notice.dart';
+import 'package:fluxer_app/party/voice_status_chip/self_transmit_announcer.dart';
 import 'package:fluxer_app/party/voice_transmit/ptt_cue_controller.dart';
 import 'package:fluxer_app/party/window/always_on_top.dart';
 
@@ -40,4 +41,5 @@ final List<ProviderListenable<Object?>> partyShellBindings =
       hiddenVideoSuspendBindingProvider,
       partyRemoteAudioStatsMonitorBindingProvider,
       elevatedNoticeWatcherProvider,
+      selfTransmitAnnouncerBindingProvider,
     ];

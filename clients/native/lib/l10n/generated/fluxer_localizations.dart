@@ -32746,6 +32746,12 @@ abstract class FluxerLocalizations {
   /// **'Muted by server'**
   String get partyVoiceSelfStatusServerMuted;
 
+  /// Greyed-out status line at the top of the voice section of the tray icon's menu (Windows notification area), shown while a moderator or the server has deafened the player in a voice call: they hear nobody and nobody hears them, and the menu's own Deafen item cannot lift it. Matches the chip label 'Muted by server'.
+  ///
+  /// In en, this message translates to:
+  /// **'Deafened by server'**
+  String get partyVoiceTrayServerDeafened;
+
   /// On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label (one word if possible): the call dropped and is being restored, so nobody hears the player meanwhile.
   ///
   /// In en, this message translates to:

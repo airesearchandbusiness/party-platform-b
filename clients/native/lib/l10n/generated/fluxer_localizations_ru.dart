@@ -20243,6 +20243,9 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get partyVoiceSelfStatusServerMuted => 'Muted by server';
 
   @override
+  String get partyVoiceTrayServerDeafened => 'Deafened by server';
+
+  @override
   String get partyVoiceSelfStatusReconnecting => 'Reconnecting';
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' show TZDateTime;
 
@@ -32,12 +34,17 @@ class FakeWindowsNotifications extends FlutterLocalNotificationsPlatform
   /// When true, `show` throws, as the native plugin does on failure.
   bool failShows = false;
 
+  /// When set, `show` waits for it before it records the notification, so
+  /// a test can change things while a show is in flight.
+  Completer<void>? holdShows;
+
   void reset() {
     shown.clear();
     updates.clear();
     cancelled.clear();
     live.clear();
     failShows = false;
+    holdShows = null;
   }
 
   @override
@@ -61,6 +68,7 @@ class FakeWindowsNotifications extends FlutterLocalNotificationsPlatform
     String? payload,
     WindowsNotificationDetails? notificationDetails,
   }) async {
+    await holdShows?.future;
     if (failShows) {
       throw Exception('show failed');
     }

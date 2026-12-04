@@ -7,7 +7,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
@@ -20,9 +19,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_s
 import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider.dart'
     show voiceActivityGateApplies;
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
-import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
@@ -76,12 +73,6 @@ class VoiceSelfStatusHeldGate extends Notifier<bool> {
   }
 }
 
-/// Session errors that mean the call could not open or publish the
-/// microphone while the player's own audio state still says unmuted.
-bool _micFailed(VoiceSessionState state) =>
-    state.errorMessage == kVoiceSessionErrorMicPublish ||
-    state.errorMessage == kVoiceSessionErrorMicPermission;
-
 /// The chip's view of the player's own microphone, or null outside a call.
 ///
 /// Outside a call it watches only the connection phase, so it costs nothing
@@ -110,7 +101,9 @@ final Provider<SelfTransmitView?> selfTransmitViewProvider =
         ),
       );
       final bool androidMicSilenced = ref.watch(androidMicSilencedProvider);
-      final bool micFailed = ref.watch(voiceSessionProvider.select(_micFailed));
+      final bool micFailed = ref.watch(
+        voiceSessionProvider.select(voiceSessionMicFailed),
+      );
       final SelfTransmitStatus? status = resolveSelfTransmitStatus(
         phase: phase,
         audio: audio,
@@ -146,13 +139,10 @@ const double _kChipVerticalPadding = 4;
 const double _kLabelFontSize = 14;
 const double _kLabelLineHeight = 18;
 
-/// The chips mounted now, oldest first. Only the oldest is a screen reader
-/// live region, so a change is spoken once even when the sidebar, the call
-/// bar and the call screen all show a chip.
-final List<_VoiceSelfStatusChipState> _mountedChips =
-    <_VoiceSelfStatusChipState>[];
-
 /// The chip. Empty outside a call.
+///
+/// It is not a live region: a change is spoken once, by
+/// selfTransmitAnnouncerBindingProvider, whichever chips are on screen.
 ///
 /// [background] is the colour the chip fills itself with; it defaults to
 /// the theme's tertiary background. Pass it where the chip sits on a fixed
@@ -171,30 +161,6 @@ class VoiceSelfStatusChip extends ConsumerStatefulWidget {
 }
 
 class _VoiceSelfStatusChipState extends ConsumerState<VoiceSelfStatusChip> {
-  @override
-  void initState() {
-    super.initState();
-    _mountedChips.add(this);
-  }
-
-  @override
-  void dispose() {
-    final bool wasLiveRegion = identical(_mountedChips.firstOrNull, this);
-    _mountedChips.remove(this);
-    final _VoiceSelfStatusChipState? next = _mountedChips.firstOrNull;
-    if (wasLiveRegion && next != null) {
-      // The next chip takes over the live region after this frame.
-      SchedulerBinding.instance.addPostFrameCallback((Duration _) {
-        if (next.mounted) {
-          next._takeOverLiveRegion();
-        }
-      });
-    }
-    super.dispose();
-  }
-
-  void _takeOverLiveRegion() => setState(() {});
-
   @override
   Widget build(BuildContext context) {
     debugOnVoiceSelfStatusChipBuild?.call();
@@ -237,7 +203,6 @@ class _VoiceSelfStatusChipState extends ConsumerState<VoiceSelfStatusChip> {
     // through unreadable contrast, and a step is readable at every frame.
     return Semantics(
       container: true,
-      liveRegion: identical(_mountedChips.firstOrNull, this),
       label: selfTransmitSemanticsLabel(l10n, status),
       hint: selfTransmitSemanticsHint(l10n, view, pttKeyLabel: pttKeyLabel),
       child: ExcludeSemantics(

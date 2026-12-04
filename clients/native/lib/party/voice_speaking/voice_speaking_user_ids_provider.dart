@@ -16,8 +16,11 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
 import 'package:fluxer_app/features/voice/services/mesh/voice_mesh_transport.dart';
+import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
 import 'package:fluxer_app/party/voice_speaking/speaking_user_ids.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
+import 'package:fluxer_app/party/voice_status_chip/self_transmit_status.dart'
+    show voiceSessionMicFailed;
 import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
 import 'package:fluxer_dart/gateway.dart' show VoiceState;
 import 'package:livekit_client/livekit_client.dart' show LocalParticipant, Room;
@@ -204,11 +207,22 @@ final Provider<bool> partySelfTransmittingProvider = Provider<bool>((Ref ref) {
   if (!inVoice) {
     return false;
   }
-  final bool muted = ref.watch(
-    selfAudioStateProvider.select(
-      (SelfAudioState s) => s.muted || s.deafened || s.serverMuted,
-    ),
-  );
+  // Everything the voice status chip ranks above a talking state: a ring
+  // that lit while the chip says "Mic not working" or "Deafened" would
+  // tell a push-to-talk player they are heard when nothing is sent.
+  final bool muted =
+      ref.watch(
+        selfAudioStateProvider.select(
+          (SelfAudioState s) =>
+              s.muted ||
+              s.deafened ||
+              s.serverMuted ||
+              s.serverDeafened ||
+              s.micBlocked,
+        ),
+      ) ||
+      ref.watch(androidMicSilencedProvider) ||
+      ref.watch(voiceSessionProvider.select(voiceSessionMicFailed));
   if (muted) {
     return false;
   }

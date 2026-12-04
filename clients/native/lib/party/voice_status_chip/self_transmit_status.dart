@@ -4,6 +4,8 @@
 // w1-ptt-safety and w1-audio-devices, so the rules are tested as a table.
 
 import 'package:flutter/foundation.dart' show immutable;
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_state.dart';
@@ -59,6 +61,14 @@ enum SelfTransmitStatus {
     _ => this,
   };
 }
+
+/// Whether the session reports that the call could not open or publish the
+/// microphone, which the player's own audio state does not record. Every
+/// surface that says whether the player is heard (the chip, the transmit
+/// ring, the tray and taskbar) reads this one rule.
+bool voiceSessionMicFailed(VoiceSessionState state) =>
+    state.errorMessage == kVoiceSessionErrorMicPublish ||
+    state.errorMessage == kVoiceSessionErrorMicPermission;
 
 /// Resolves [SelfTransmitStatus], or null outside a call (the phase is idle
 /// or failed).
@@ -250,8 +260,29 @@ String selfTransmitLabel(FluxerLocalizations l10n, SelfTransmitStatus status) =>
       SelfTransmitStatus.live => l10n.partyVoiceSelfStatusLive,
     };
 
-/// The screen reader label: the steady state, so a live region speaks when
-/// the state changes and not with every word the player says.
+/// What keeps the player from being heard that their own Mute and Deafen
+/// cannot lift, for a surface whose controls are those toggles (the tray
+/// menu): the microphone not working, a server mute or a server deafen, in
+/// the chip's precedence. Null when nothing is imposed, or while joining or
+/// reconnecting.
+String? selfTransmitImposedLabel(
+  FluxerLocalizations l10n,
+  SelfTransmitView? view,
+) {
+  if (view == null) {
+    return null;
+  }
+  return switch (view.status) {
+    SelfTransmitStatus.connecting || SelfTransmitStatus.reconnecting => null,
+    SelfTransmitStatus.micBlocked => l10n.partyVoiceSelfStatusMicBlocked,
+    _ when view.audio.serverMuted => l10n.partyVoiceSelfStatusServerMuted,
+    _ when view.audio.serverDeafened => l10n.partyVoiceTrayServerDeafened,
+    _ => null,
+  };
+}
+
+/// The screen reader label: the steady state, so it is announced when the
+/// state changes and not with every word the player says.
 String selfTransmitSemanticsLabel(
   FluxerLocalizations l10n,
   SelfTransmitStatus status,

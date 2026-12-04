@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
+import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
 
 @immutable
 class DesktopTrayAccount {
@@ -52,6 +53,7 @@ class DesktopTrayMenuState {
     required this.selfDeaf,
     required this.updaterEnabled,
     required this.updateAvailable,
+    this.voiceImposed,
   });
 
   final FluxerLocalizations l10n;
@@ -66,6 +68,11 @@ class DesktopTrayMenuState {
   final bool updaterEnabled;
   final bool updateAvailable;
 
+  /// Party: what keeps the player from being heard that the Mute and
+  /// Deafen items cannot lift (a server mute or deafen, a microphone that
+  /// is not working), shown above them; null when nothing is.
+  final String? voiceImposed;
+
   @override
   bool operator ==(Object other) =>
       other is DesktopTrayMenuState &&
@@ -79,7 +86,8 @@ class DesktopTrayMenuState {
       other.selfMute == selfMute &&
       other.selfDeaf == selfDeaf &&
       other.updaterEnabled == updaterEnabled &&
-      other.updateAvailable == updateAvailable;
+      other.updateAvailable == updateAvailable &&
+      other.voiceImposed == voiceImposed;
 
   @override
   int get hashCode => Object.hash(
@@ -94,6 +102,7 @@ class DesktopTrayMenuState {
     selfDeaf,
     updaterEnabled,
     updateAvailable,
+    voiceImposed,
   );
 }
 
@@ -103,12 +112,13 @@ final Provider<DesktopTrayMenuState> desktopTrayMenuStateProvider =
       final VoiceSessionState voice = ref.watch(voiceSessionProvider);
       final bool inVoice = voice.isInVoice;
       final SelfAudioState selfAudio = ref.watch(selfAudioStateProvider);
+      final FluxerLocalizations l10n = ref.watch(appLocalizationsProvider);
       final String? channelId = voice.channelId;
       final List<StoredAccount> storedAccounts = ref.watch(
         accountManagerProvider.select((state) => state.accounts),
       );
       return DesktopTrayMenuState(
-        l10n: ref.watch(appLocalizationsProvider),
+        l10n: l10n,
         productName: ref.watch(
           instanceRuntimeConfigProvider.select((config) => config.productName),
         ),
@@ -128,8 +138,18 @@ final Provider<DesktopTrayMenuState> desktopTrayMenuStateProvider =
         voiceChannelLabel: inVoice && channelId != null
             ? ref.watch(channelByIdProvider(channelId).select(_channelLabel))
             : null,
+        // The checks stay the player's own choice: they are what clicking
+        // the items toggles.
         selfMute: selfAudio.muted,
         selfDeaf: selfAudio.deafened,
+        voiceImposed: inVoice
+            ? ref.watch(
+                selfTransmitViewProvider.select(
+                  (SelfTransmitView? view) =>
+                      selfTransmitImposedLabel(l10n, view),
+                ),
+              )
+            : null,
         updaterEnabled: OxygenUpdater.isInitialized,
         updateAvailable:
             ref.watch(oxygenUpdateProvider) == OxygenUpdateStatus.available,
