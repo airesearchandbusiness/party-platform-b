@@ -9,6 +9,7 @@ import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/quiet_status/game_mode_summary.dart';
 import 'package:fluxer_app/party/quiet_status/game_mode_summary_settings_section.dart';
+import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
 import 'package:fluxer_app/party/triage/game_mode_controller.dart';
 import 'package:fluxer_app/party/triage/triage_stats.dart';
@@ -239,5 +240,15 @@ void main() {
     expect(kGameModeSummarySettingsEntry.settings, <Object>[kGameModeSummary]);
     expect(kGameModeSummary.name, 'party_game_mode_summary');
     expect(kGameModeSummary.defaultValue, isTrue);
+  });
+
+  test('the section is desktop only, like Game mode', () {
+    expect(kGameModeSummarySettingsEntry.platforms, <PartySettingsPlatform>{
+      PartySettingsPlatform.desktop,
+    });
+    expect(
+      kGameModeSummarySettingsEntry.isAvailableOn(PartySettingsPlatform.mobile),
+      isFalse,
+    );
   });
 }

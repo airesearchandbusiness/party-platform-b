@@ -21,6 +21,8 @@ import 'package:fluxer_app/features/settings/providers/preferences/sound_prefere
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
+import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -225,6 +227,15 @@ class _InVoice extends VoiceSession {
 
 void _gameModeOn(ProviderContainer container) =>
     container.read(partySettingProvider(kGameModeManual).notifier).set(true);
+
+/// Game mode is desktop only, so it never turns on under the mobile form
+/// factor that [main]'s setUp selects. The Game mode tests still check the
+/// sfx gate, so they run as the desktop settings platform; the mobile form
+/// factor stays on for the rest of the sound path.
+void _asDesktopSettingsPlatform() {
+  debugPartySettingsPlatformOverride = PartySettingsPlatform.desktop;
+  addTearDown(() => debugPartySettingsPlatformOverride = null);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -434,6 +445,7 @@ void main() {
     });
 
     test('respects Game mode', () async {
+      _asDesktopSettingsPlatform();
       final _RecordingSfx sfx = _RecordingSfx();
       final ProviderContainer container = _container(
         sfx,
@@ -449,6 +461,8 @@ void main() {
   });
 
   group('Game mode', () {
+    setUp(_asDesktopSettingsPlatform);
+
     test('a server message plays no sound', () async {
       final _RecordingSfx sfx = _RecordingSfx();
       final ProviderContainer container = _container(sfx, foreground: true);
@@ -485,5 +499,16 @@ void main() {
       await _settle();
       expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.message]);
     });
+  });
+
+  test('a saved Game mode switch is ignored on the mobile platform', () async {
+    final _RecordingSfx sfx = _RecordingSfx();
+    final ProviderContainer container = _container(sfx, foreground: true);
+    _gameModeOn(container);
+    container
+        .read(messageRealtimeBusProvider)
+        .emit(testMessageCreated(_createEvent('33')));
+    await _settle();
+    expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.message]);
   });
 }

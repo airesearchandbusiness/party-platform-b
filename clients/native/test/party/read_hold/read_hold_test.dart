@@ -7,11 +7,24 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_read_viewport_provider.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
+import 'package:fluxer_app/party/os_quiet/os_quiet_binding.dart';
+import 'package:fluxer_app/party/os_quiet/os_quiet_sampler.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/read_hold/read_hold.dart';
 
 import '../../helpers/open_test_database.dart';
 import 'support/fake_window.dart';
+
+/// Stands in for Game mode's full-screen detector: the test says what
+/// Windows reports.
+class _FakeSampler extends OsQuietSampler {
+  @override
+  OsQuietState build() => OsQuietState.none;
+
+  // A setter would not read like the system report it stands in for.
+  // ignore: use_setters_to_change_properties
+  void report(OsQuietState value) => state = value;
+}
 
 class _Harness {
   _Harness({bool? shown = true, bool focused = true}) {
@@ -20,6 +33,9 @@ class _Harness {
       overrides: [
         fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
         appUiForegroundProvider.overrideWithValue(true),
+        // Windows, with the full-screen detector reporting by hand.
+        osQuietProbeProvider.overrideWithValue(() => const OsQuietSample()),
+        osQuietSamplerProvider.overrideWith(_FakeSampler.new),
         ...window.overrides,
       ],
     );
@@ -38,6 +54,16 @@ class _Harness {
   void holdWhileUnfocused({required bool enabled}) => container
       .read(partySettingProvider(kHoldReadWhileUnfocused).notifier)
       .set(enabled);
+
+  void autoFullScreen({required bool enabled}) => container
+      .read(partySettingProvider(kGameModeAutoFullScreen).notifier)
+      .set(enabled);
+
+  /// Game mode's detector reports a full-screen game in front, or none.
+  void fullScreenGame({required bool inFront}) =>
+      (container.read(osQuietSamplerProvider.notifier) as _FakeSampler).report(
+        OsQuietState(fullScreenGame: inFront),
+      );
 }
 
 void main() {
@@ -92,10 +118,38 @@ void main() {
             tracksDesktopWindow: false,
             attention: attention,
             holdWhileUnfocused: true,
+            behindFullScreenGame: true,
           ),
           isTrue,
         );
       }
+    });
+
+    test('a visible unfocused window behind a full-screen game never reads, '
+        'whatever the setting', () {
+      for (final bool hold in <bool>[false, true]) {
+        expect(
+          resolveReadAttention(
+            tracksDesktopWindow: true,
+            attention: WindowAttention.visibleUnfocused,
+            holdWhileUnfocused: hold,
+            behindFullScreenGame: true,
+          ),
+          isFalse,
+        );
+      }
+    });
+
+    test('a focused window reads even with a stale full-screen game', () {
+      expect(
+        resolveReadAttention(
+          tracksDesktopWindow: true,
+          attention: WindowAttention.focused,
+          holdWhileUnfocused: true,
+          behindFullScreenGame: true,
+        ),
+        isTrue,
+      );
     });
   });
 
@@ -143,6 +197,58 @@ void main() {
         h.window.focus(focused: false);
         async.elapse(kWindowAttentionPauseHold);
         expect(h.reading, isFalse);
+      });
+    });
+
+    test('a detected full-screen game holds a visible unfocused window '
+        'with the setting off, and the window reads again after the dwell '
+        'once the game is gone', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness();
+        addTearDown(h.container.dispose);
+        h.window.focus(focused: false);
+        async.elapse(kWindowAttentionPauseHold);
+        expect(h.reading, isTrue);
+
+        h.fullScreenGame(inFront: true);
+        async.flushMicrotasks();
+        expect(h.reading, isFalse);
+
+        h.fullScreenGame(inFront: false);
+        async.elapse(kReadHoldRefocusDwell - const Duration(milliseconds: 1));
+        expect(h.reading, isFalse);
+        async.elapse(const Duration(milliseconds: 1));
+        expect(h.reading, isTrue);
+        expect(h.published, <bool>[false, true]);
+      });
+    });
+
+    test('a focused window reads while the detector still reports the game '
+        '(its grace after the player tabs back)', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness();
+        addTearDown(h.container.dispose);
+        h.window.focus(focused: false);
+        async.elapse(kWindowAttentionPauseHold);
+        h.fullScreenGame(inFront: true);
+        async.flushMicrotasks();
+        expect(h.reading, isFalse);
+
+        h.window.focus(focused: true);
+        async.elapse(kReadHoldRefocusDwell);
+        expect(h.reading, isTrue);
+      });
+    });
+
+    test('with full-screen detection turned off a game does not hold', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness()..autoFullScreen(enabled: false);
+        addTearDown(h.container.dispose);
+        h.window.focus(focused: false);
+        async.elapse(kWindowAttentionPauseHold);
+        h.fullScreenGame(inFront: true);
+        async.flushMicrotasks();
+        expect(h.reading, isTrue);
       });
     });
 
@@ -242,6 +348,25 @@ void main() {
       h.window.show(shown: true);
       async.elapse(kReadHoldRefocusDwell);
       expect(h.container.read(chatReadViewportProvider).canAutoAck, isTrue);
+    });
+  });
+
+  test('the chat read viewport cannot auto-ack behind a detected '
+      'full-screen game', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness();
+      addTearDown(h.container.dispose);
+      h.container.read(chatReadViewportProvider.notifier)
+        ..setActiveChannel('channel-1')
+        ..setViewportActive(channelId: 'channel-1', isActive: true);
+      h.window.focus(focused: false);
+      async.elapse(kWindowAttentionPauseHold);
+      expect(h.container.read(chatReadViewportProvider).canAutoAck, isTrue);
+
+      h.fullScreenGame(inFront: true);
+      async.flushMicrotasks();
+      expect(h.container.read(chatReadViewportProvider).foreground, isFalse);
+      expect(h.container.read(chatReadViewportProvider).canAutoAck, isFalse);
     });
   });
 }

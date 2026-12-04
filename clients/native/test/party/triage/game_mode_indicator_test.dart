@@ -11,6 +11,8 @@ import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
+import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/theme/contrast.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
 import 'package:fluxer_app/party/triage/game_mode_controller.dart';
@@ -68,6 +70,18 @@ void main() {
     await _pump(tester);
     expect(find.byType(UserPanelControlButton), findsNothing);
     expect(tester.getSize(find.byType(PartyGameModeIndicator)), Size.zero);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('stays hidden on a phone even with Game mode saved on', (
+    WidgetTester tester,
+  ) async {
+    debugPartySettingsPlatformOverride = PartySettingsPlatform.mobile;
+    addTearDown(() => debugPartySettingsPlatformOverride = null);
+    final ProviderContainer c = await _pump(tester);
+    await _turnOn(tester, c);
+    expect(find.byType(UserPanelControlButton), findsNothing);
+    expect(find.byIcon(kGameModeIndicatorIcon), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

@@ -102,6 +102,11 @@ class GameModeSwitchRow extends ConsumerWidget
 }
 
 /// The Game mode section of the Gaming settings page.
+///
+/// Desktop only: on a phone the game runs in front of Party, so Party is in
+/// the background and every alert is a push notification, which never sees
+/// Game mode (iOS shows it without running the app at all). See
+/// [gameModeStateProvider].
 const PartySettingsEntry kGameModeSettingsEntry = PartySettingsEntry(
   id: 'party-game-mode',
   title: _title,
@@ -119,4 +124,5 @@ const PartySettingsEntry kGameModeSettingsEntry = PartySettingsEntry(
     kStreamerBreakthrough,
   ],
   builder: gameModeSettingsRows,
+  platforms: <PartySettingsPlatform>{PartySettingsPlatform.desktop},
 );
