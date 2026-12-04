@@ -71,7 +71,9 @@ jobs:
 
   test:
     # The suite takes about an hour on one runner, so it is split into shards
-    # that run in parallel; flutter test assigns each test file to one shard.
+    # that run in parallel. Each shard gets every fourth test file: flutter
+    # test's own --total-shards splits tests, not files, so every shard would
+    # still compile every file, and compiling is most of the cost.
     name: Client tests (shard ${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -107,7 +109,12 @@ jobs:
       - name: Tests
         env:
           SHARD: ${{ matrix.shard }}
-        run: bash tool/flutter_test_ci.sh --total-shards=4 --shard-index="$((SHARD - 1))"
+          SHARDS: 4
+        run: |
+          mapfile -t files < <(find test -name '*_test.dart' | LC_ALL=C sort |
+            awk -v n="$SHARDS" -v i="$SHARD" 'NR % n == i % n')
+          echo "Shard $SHARD of $SHARDS: ${#files[@]} test files"
+          bash tool/flutter_test_ci.sh "${files[@]}"
       - name: Party defaults with the address the release build compiles in
         if: matrix.shard == 1
         run: flutter test test/party --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1
