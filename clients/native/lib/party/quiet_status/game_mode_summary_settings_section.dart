@@ -23,11 +23,14 @@ List<Widget> gameModeSummarySettingsRows(BuildContext context, WidgetRef ref) {
   ];
 }
 
-/// The "After Game mode" section of the Gaming settings page.
+/// The "After Game mode" section of the Gaming settings page. Desktop
+/// only, like Game mode itself: the summary follows a Game mode session,
+/// and Game mode never turns on elsewhere.
 const PartySettingsEntry kGameModeSummarySettingsEntry = PartySettingsEntry(
   id: 'party-game-mode-summary',
   title: _title,
   searchTerms: <PartySettingsText>[_switchTerm],
   settings: <PartySetting<Object?>>[kGameModeSummary],
+  platforms: <PartySettingsPlatform>{PartySettingsPlatform.desktop},
   builder: gameModeSummarySettingsRows,
 );
