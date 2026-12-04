@@ -23,6 +23,10 @@ class FakeVoiceInputs extends Notifier<(VoiceConnectionPhase, SelfAudioState)> {
     bool muted = false,
     bool deaf = false,
   }) => state = (phase, SelfAudioState(muted: muted || deaf, deafened: deaf));
+
+  /// Sets the whole audio state, for the server and microphone flags.
+  void setAudio(VoiceConnectionPhase phase, SelfAudioState audio) =>
+      state = (phase, audio);
 }
 
 final NotifierProvider<FakeVoiceInputs, (VoiceConnectionPhase, SelfAudioState)>
@@ -31,9 +35,13 @@ fakeVoiceInputsProvider =
       FakeVoiceInputs.new,
     );
 
-class _IdleVoiceSession extends VoiceSession {
+/// The voice session, idle until a test sets it.
+class FakeIndicatorSession extends VoiceSession {
   @override
   VoiceSessionState build() => const VoiceSessionState();
+
+  // ignore: use_setters_to_change_properties -- reads as a step in the tests
+  void set(VoiceSessionState next) => state = next;
 }
 
 /// Records what the binding applies.
@@ -62,7 +70,7 @@ Future<ProviderContainer> startIndicatorContainer({
   final ProviderContainer container = ProviderContainer(
     overrides: <Override>[
       fluxerDatabaseProvider.overrideWithValue(db),
-      voiceSessionProvider.overrideWith(_IdleVoiceSession.new),
+      voiceSessionProvider.overrideWith(FakeIndicatorSession.new),
       voiceConnectionPhaseProvider.overrideWith(
         (Ref ref) => ref.watch(fakeVoiceInputsProvider).$1,
       ),
@@ -85,6 +93,9 @@ Future<ProviderContainer> startIndicatorContainer({
 
 void setSetting<T>(ProviderContainer c, PartySetting<T> setting, T value) =>
     c.read(partySettingProvider(setting).notifier).set(value);
+
+FakeIndicatorSession indicatorSession(ProviderContainer c) =>
+    c.read(voiceSessionProvider.notifier) as FakeIndicatorSession;
 
 FakeVoiceInputs voiceInputs(ProviderContainer c) =>
     c.read(fakeVoiceInputsProvider.notifier);

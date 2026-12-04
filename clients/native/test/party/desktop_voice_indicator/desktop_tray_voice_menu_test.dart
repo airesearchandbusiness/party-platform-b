@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray_actions.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray_menu.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray_state.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_state.dart';
+import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tray_manager/tray_manager.dart';
 
@@ -15,6 +19,7 @@ DesktopTrayMenuState _state({
   bool inVoice = false,
   bool mute = false,
   bool deaf = false,
+  String? imposed,
 }) => DesktopTrayMenuState(
   l10n: testL10n,
   productName: 'Party',
@@ -27,6 +32,7 @@ DesktopTrayMenuState _state({
   selfDeaf: deaf,
   updaterEnabled: false,
   updateAvailable: false,
+  voiceImposed: imposed,
 );
 
 Menu _menu(
@@ -145,4 +151,105 @@ void main() {
     });
     expect(c.read(gameModeStateProvider).pausedSources, isEmpty);
   });
+
+  test(
+    'what Mute and Deafen cannot lift is a greyed-out line above them',
+    () async {
+      final (_, DesktopTrayActions actions) = await start();
+      final String mute = testL10n.desktopTrayMuteMic;
+      final Menu menu = _menu(
+        _state(
+          inVoice: true,
+          imposed: testL10n.partyVoiceSelfStatusServerMuted,
+        ),
+        actions,
+      );
+      expect(_labels(menu).take(3), <String>[
+        testL10n.partyVoiceSelfStatusServerMuted,
+        mute,
+        testL10n.desktopTrayDeafen,
+      ]);
+      final MenuItem line = menu.items!.first;
+      expect(line.disabled, isTrue);
+      expect(line.type, isNot('checkbox'));
+      // The check stays the player's own choice: it is what a click toggles.
+      expect(_item(menu, mute).checked, isFalse);
+
+      expect(_labels(_menu(_state(inVoice: true), actions)).first, mute);
+    },
+  );
+
+  test(
+    'the menu state names a server mute or deafen and a failed mic',
+    () async {
+      final ProviderContainer c = await startIndicatorContainer(
+        overrides: <Override>[
+          selfTransmitViewProvider.overrideWith(
+            (Ref ref) => ref.watch(_viewProvider),
+          ),
+        ],
+      );
+      indicatorSession(
+        c,
+      ).set(const VoiceSessionState(isConnected: true, channelId: 'voice-1'));
+      String? imposed(SelfTransmitView? view) {
+        c.read(_viewProvider.notifier).set(view);
+        return c.read(desktopTrayMenuStateProvider).voiceImposed;
+      }
+
+      expect(imposed(null), isNull);
+      expect(
+        imposed(const SelfTransmitView(status: SelfTransmitStatus.live)),
+        isNull,
+      );
+      expect(
+        imposed(
+          const SelfTransmitView(
+            status: SelfTransmitStatus.serverMuted,
+            audio: SelfAudioState(serverMuted: true),
+          ),
+        ),
+        testL10n.partyVoiceSelfStatusServerMuted,
+      );
+      expect(
+        imposed(
+          const SelfTransmitView(
+            status: SelfTransmitStatus.deafened,
+            audio: SelfAudioState(serverDeafened: true),
+          ),
+        ),
+        testL10n.partyVoiceTrayServerDeafened,
+      );
+      expect(
+        imposed(
+          const SelfTransmitView(
+            status: SelfTransmitStatus.micBlocked,
+            micFailed: true,
+          ),
+        ),
+        testL10n.partyVoiceSelfStatusMicBlocked,
+      );
+      // The player's own mute is the checked item, not a line.
+      expect(
+        imposed(
+          const SelfTransmitView(
+            status: SelfTransmitStatus.muted,
+            audio: SelfAudioState(muted: true),
+          ),
+        ),
+        isNull,
+      );
+    },
+  );
+}
+
+final NotifierProvider<_View, SelfTransmitView?> _viewProvider =
+    NotifierProvider<_View, SelfTransmitView?>(_View.new);
+
+class _View extends Notifier<SelfTransmitView?> {
+  @override
+  SelfTransmitView? build() => null;
+
+  // ignore: use_setters_to_change_properties -- reads as a step in the tests
+  void set(SelfTransmitView? next) => state = next;
 }

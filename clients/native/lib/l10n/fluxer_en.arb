@@ -24124,6 +24124,10 @@
   "@partyVoiceSelfStatusServerMuted": {
     "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label: a moderator or the server muted the player; they cannot unmute themselves."
   },
+  "partyVoiceTrayServerDeafened": "Deafened by server",
+  "@partyVoiceTrayServerDeafened": {
+    "description": "Greyed-out status line at the top of the voice section of the tray icon's menu (Windows notification area), shown while a moderator or the server has deafened the player in a voice call: they hear nobody and nobody hears them, and the menu's own Deafen item cannot lift it. Matches the chip label 'Muted by server'."
+  },
   "partyVoiceSelfStatusReconnecting": "Reconnecting",
   "@partyVoiceSelfStatusReconnecting": {
     "description": "On the always-visible chip that tells the player what their own microphone is doing in a voice call (next to the voice controls in the sidebar, the call bar and the call screen's control bar). Short label (one word if possible): the call dropped and is being restored, so nobody hears the player meanwhile."

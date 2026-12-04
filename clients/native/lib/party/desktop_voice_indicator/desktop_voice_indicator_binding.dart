@@ -28,6 +28,7 @@ import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
+import 'package:fluxer_app/party/voice_status_chip/self_transmit_status.dart';
 
 export 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator.dart';
 
@@ -146,11 +147,17 @@ desktopVoiceIndicatorProvider = Provider<DesktopVoiceIndicatorState>((Ref ref) {
   String? channelName;
   if (enabled) {
     final VoiceConnectionPhase phase = ref.watch(voiceConnectionPhaseProvider);
-    final (bool muted, bool deafened) = ref.watch(
+    // What the chip and the mute buttons show, not only the player's own
+    // choice: a server mute or deafen, and a microphone that was blocked or
+    // could not be published, also mean nobody hears them.
+    final (bool audioMuted, bool deafened) = ref.watch(
       selfAudioStateProvider.select(
-        (SelfAudioState s) => (s.muted, s.deafened),
+        (SelfAudioState s) => (s.micOff || s.micBlocked, s.speakerOff),
       ),
     );
+    final bool muted =
+        audioMuted ||
+        ref.watch(voiceSessionProvider.select(voiceSessionMicFailed));
     glyph = resolveDesktopVoiceGlyph(
       inVoice: phase == VoiceConnectionPhase.connected,
       reconnecting: phase.isRestoring,

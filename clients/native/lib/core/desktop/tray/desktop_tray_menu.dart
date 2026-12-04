@@ -96,9 +96,11 @@ class _MenuBuilder {
     item(accountsMenu, l10n.accountManageTitle, actions.openAccountSwitcher);
   }
 
-  // Party: the voice block comes first, with constant labels and a check
-  // for the current state (also before joining, where mute and deafen
-  // apply to the next call), then a checked Game mode item.
+  // Party: the voice block comes first: a greyed-out line for a server
+  // mute or deafen or a microphone that is not working, which the items
+  // below cannot lift; constant labels with a check for the player's own
+  // choice (also before joining, where mute and deafen apply to the next
+  // call); then a checked Game mode item.
   void voiceSection(
     DesktopTrayMenuState state,
     DesktopTrayActions actions, {
@@ -109,6 +111,11 @@ class _MenuBuilder {
     }
     final FluxerLocalizations l10n = state.l10n;
     final String? channelLabel = state.voiceChannelLabel;
+    final String? imposed = state.voiceImposed;
+    if (imposed != null) {
+      // Greyed out: a status line, not an action.
+      root.add(MenuItem(label: imposed, disabled: true));
+    }
     item(
       root,
       l10n.desktopTrayMuteMic,

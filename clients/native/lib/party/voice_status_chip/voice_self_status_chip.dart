@@ -19,9 +19,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_s
 import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider.dart'
     show voiceActivityGateApplies;
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
-import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
-import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
@@ -75,12 +73,6 @@ class VoiceSelfStatusHeldGate extends Notifier<bool> {
   }
 }
 
-/// Session errors that mean the call could not open or publish the
-/// microphone while the player's own audio state still says unmuted.
-bool _micFailed(VoiceSessionState state) =>
-    state.errorMessage == kVoiceSessionErrorMicPublish ||
-    state.errorMessage == kVoiceSessionErrorMicPermission;
-
 /// The chip's view of the player's own microphone, or null outside a call.
 ///
 /// Outside a call it watches only the connection phase, so it costs nothing
@@ -109,7 +101,9 @@ final Provider<SelfTransmitView?> selfTransmitViewProvider =
         ),
       );
       final bool androidMicSilenced = ref.watch(androidMicSilencedProvider);
-      final bool micFailed = ref.watch(voiceSessionProvider.select(_micFailed));
+      final bool micFailed = ref.watch(
+        voiceSessionProvider.select(voiceSessionMicFailed),
+      );
       final SelfTransmitStatus? status = resolveSelfTransmitStatus(
         phase: phase,
         audio: audio,
