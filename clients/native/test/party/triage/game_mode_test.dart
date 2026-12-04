@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
+import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
 import 'package:fluxer_app/party/triage/game_mode_controller.dart';
 import 'package:fluxer_app/party/triage/triage_policy.dart';
@@ -54,6 +56,24 @@ void main() {
       expect(state(c).active, isFalse);
     },
   );
+
+  test('on a phone it stays off, whatever was saved: push notifications '
+      'never see Game mode there', () async {
+    debugPartySettingsPlatformOverride = PartySettingsPlatform.mobile;
+    addTearDown(() => debugPartySettingsPlatformOverride = null);
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    setPartySetting(c, kGameModeAutoInVoice, true);
+    fakeVoice(c).connect('v1');
+    c
+        .read(gameModeAutoSourcesProvider.notifier)
+        .setSource(GameModeSource.fullScreen, active: true);
+    expect(state(c).active, isFalse);
+    expect(state(c).sources, isEmpty);
+
+    c.read(gameModeControllerProvider).toggleFromUser();
+    expect(state(c).active, isFalse);
+  });
 
   test('a reported full-screen game turns it on', () async {
     final ProviderContainer c = await startTriageContainer();

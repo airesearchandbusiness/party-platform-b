@@ -51,10 +51,19 @@ T _value<T>(ProviderContainer c, PartySetting<T> setting) =>
     c.read(partySettingProvider(setting));
 
 void main() {
-  test('the section is registered on every platform', () {
+  // Was "registered on every platform". On a phone the game is in front,
+  // so every alert is a push notification and push never reads Game mode:
+  // showing the section there promised something it could not do.
+  test('the section is registered for desktop only', () {
     expect(partyGamingSettingsRegistry, contains(kGameModeSettingsEntry));
     expect(kGameModeSettingsEntry.id, 'party-game-mode');
-    expect(kGameModeSettingsEntry.platforms, kAllPartySettingsPlatforms);
+    expect(kGameModeSettingsEntry.platforms, <PartySettingsPlatform>{
+      PartySettingsPlatform.desktop,
+    });
+    expect(
+      kGameModeSettingsEntry.isAvailableOn(PartySettingsPlatform.mobile),
+      isFalse,
+    );
     expect(kGameModeSettingsEntry.settings, <PartySetting<Object?>>[
       kGameModeManual,
       kGameModeLetThrough,

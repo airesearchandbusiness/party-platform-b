@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
+import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/triage/triage_policy.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 
@@ -144,6 +146,16 @@ class GameModeStateNotifier extends Notifier<GameModeState> {
 
   @override
   GameModeState build() {
+    // Game mode is desktop only. On a phone the game is in front, so Party
+    // is in the background and alerts arrive as push notifications, which
+    // never read Game mode; and nothing can tell that a phone game is
+    // running. A switch or "in voice" saved before the section became
+    // desktop only must not keep it on with no way to turn it off.
+    if (currentPartySettingsPlatform != PartySettingsPlatform.desktop) {
+      _paused = const <GameModeSource>{};
+      _pausedVoiceChannel = null;
+      return const GameModeState();
+    }
     final bool manual = ref.watch(partySettingProvider(kGameModeManual));
     final bool autoInVoice = ref.watch(
       partySettingProvider(kGameModeAutoInVoice),
