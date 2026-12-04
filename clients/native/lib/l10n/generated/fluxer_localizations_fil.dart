@@ -94,8 +94,9 @@ class FluxerLocalizationsFil extends FluxerLocalizations {
   String get gatewayConnectedToast => 'Connected';
 
   @override
-  String get gatewayOfflineToast =>
-      'You\'re offline. The app reconnects when you\'re back online.';
+  String gatewayOfflineToast(String productName) {
+    return 'You\'re offline. $productName reconnects when you\'re back online.';
+  }
 
   @override
   String get sessionExpiredToast =>
@@ -11386,8 +11387,9 @@ class FluxerLocalizationsFil extends FluxerLocalizations {
   String get appIconAndroidChangeTitle => 'Change app icon?';
 
   @override
-  String get appIconAndroidChangeDescription =>
-      'The app will restart to apply the new home screen icon.';
+  String appIconAndroidChangeDescription(String productName) {
+    return '$productName will restart to apply the new home screen icon.';
+  }
 
   @override
   String get appIconAndroidChangeConfirm => 'Change icon';
@@ -11431,7 +11433,7 @@ class FluxerLocalizationsFil extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingSectionDescription =>
-      'Help Fluxer fix bugs in this app by sharing crash and performance data. This is off by default.';
+      'Share crash and performance data to help fix bugs in this app. This is off by default.';
 
   @override
   String get advancedPerformanceReportingLabel =>
@@ -11439,7 +11441,7 @@ class FluxerLocalizationsFil extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingDescription =>
-      'Reports go to Fluxer\'s error tracker, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
+      'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
 
   @override
   String get observabilityReportingConsentTitle => 'Help fix crashes';
@@ -11450,7 +11452,7 @@ class FluxerLocalizationsFil extends FluxerLocalizations {
 
   @override
   String get observabilityReportingConsentBody =>
-      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to Fluxer\'s own error tracker. You can turn this off at any time.';
+      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -17480,8 +17482,9 @@ class FluxerLocalizationsFil extends FluxerLocalizations {
   String get appLockConfigure => 'Configure';
 
   @override
-  String get appLockSettingDescription =>
-      'The app asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
+  String appLockSettingDescription(String productName) {
+    return '$productName asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
+  }
 
   @override
   String get appLockTimeoutLabel => 'Lock after';
@@ -17511,8 +17514,9 @@ class FluxerLocalizationsFil extends FluxerLocalizations {
   String get appLockTurnOffConfirmTitle => 'Turn off app lock?';
 
   @override
-  String get appLockTurnOffConfirmBody =>
-      'The app will open without asking for your PIN.';
+  String appLockTurnOffConfirmBody(String productName) {
+    return '$productName will open without asking for your PIN.';
+  }
 
   @override
   String get appLockEnterCurrentPinTitle => 'Enter your PIN';
@@ -17616,7 +17620,9 @@ class FluxerLocalizationsFil extends FluxerLocalizations {
   String get appLockChangePinButton => 'Change PIN';
 
   @override
-  String get appLockRowDescription => 'Require a PIN to open the app';
+  String appLockRowDescription(String productName) {
+    return 'Require a PIN to open $productName';
+  }
 
   @override
   String appLockRowDescriptionEnabled(String duration) {
@@ -17624,12 +17630,13 @@ class FluxerLocalizationsFil extends FluxerLocalizations {
   }
 
   @override
-  String get appLockRowDescriptionEnabledImmediately =>
-      'On. Locks as soon as you leave the app.';
+  String appLockRowDescriptionEnabledImmediately(String productName) {
+    return 'On. Locks as soon as you leave $productName.';
+  }
 
   @override
-  String appLockRowDescriptionWithBiometric(String method) {
-    return 'Require a PIN or $method to open the app';
+  String appLockRowDescriptionWithBiometric(String method, String productName) {
+    return 'Require a PIN or $method to open $productName';
   }
 
   @override
@@ -20053,4 +20060,8 @@ class FluxerLocalizationsFil extends FluxerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get partyCrashReportingUnavailable =>
+      'Not available in this build. It was made without an error tracker, so no reports are sent.';
 }

@@ -4,6 +4,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_reconnect_provider.dart';
+import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
@@ -259,7 +260,13 @@ class _GatewayReconnectBannerState
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool deviceOffline = ref.watch(gatewayDeviceOfflineProvider);
     final String reconnectingMessage = deviceOffline
-        ? l10n.gatewayOfflineToast
+        ? l10n.gatewayOfflineToast(
+            ref.watch(
+              instanceRuntimeConfigProvider.select(
+                (config) => config.productName,
+              ),
+            ),
+          )
         : l10n.gatewayReconnectingToast;
     final String connectedMessage = l10n.gatewayConnectedToast;
     final bool connected =

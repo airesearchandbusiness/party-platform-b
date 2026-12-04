@@ -5,57 +5,151 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Upstream hosts the client must not send a Party player to.
 final RegExp _upstreamHost = RegExp(
-  r'(?:[a-z0-9-]+\.)*(?:fluxer\.(?:com|app|gg|dev)|fluxerstatus\.com)',
+  r'(?:[a-z0-9-]+\.)*(?:fluxer\.(?:com|app|gg|dev)|fluxerstatus\.com)\b',
   caseSensitive: false,
 );
 
-/// Files in lib/ that may still name an upstream host in code, with the
-/// reason each is kept. A file that stops matching must be removed here, so
-/// the list never hides a new link.
-const Map<String, String> _allowedLibFiles = <String, String>{
+/// An upstream reference as written in code: the host with its scheme or
+/// mailbox and its path, so `https://fluxer.com/terms` and `fluxer.com` are
+/// different entries.
+final RegExp _upstreamReference = RegExp(
+  r'(?:https?://|[\w.+-]+@)?(?:[a-z0-9-]+\.)*'
+  r'(?:fluxer\.(?:com|app|gg|dev)|fluxerstatus\.com)\b(?::\d+)?(?:/[\w./-]*)?',
+  caseSensitive: false,
+);
+
+/// Why a lib/ file may name upstream, and exactly which references it may
+/// hold. Anything else in the file, a new URL on an allowed host included,
+/// fails the scan.
+class _Allowed {
+  const _Allowed(this.reason, this.references);
+
+  final String reason;
+  final Set<String> references;
+}
+
+const Set<String> _officialWebHosts = <String>{
+  'fluxer.com',
+  'canary.fluxer.com',
+  'fluxer.app',
+  'canary.fluxer.app',
+  'web.fluxer.app',
+  'web.canary.fluxer.app',
+  'web.fluxer.com',
+  'web.canary.fluxer.com',
+};
+
+/// Files in lib/ that may still name an upstream host in code. A reference
+/// that stops appearing must be removed here, so the list never hides a new
+/// link.
+const Map<String, _Allowed> _allowedLib = <String, _Allowed>{
   // (b) Protocol, recognition and refusal: never a page the player is sent to.
-  'lib/core/instance/instance_constants.dart':
-      'officialInstanceHosts: addresses Party refuses to connect to',
-  'lib/core/instance/instance_config_snapshot.dart':
-      'official api_public hosts in the well-known protocol',
-  'lib/core/deep_links/deep_link_path_policy.dart':
-      'recognises upstream links pasted in chat; not an App Link',
-  'lib/core/utils/channel_jump_link.dart':
-      'recognises upstream message links pasted in chat',
+  'lib/core/instance/instance_constants.dart': _Allowed(
+    'officialInstanceHosts: addresses Party refuses to connect to',
+    _officialWebHosts,
+  ),
+  'lib/core/instance/instance_config_snapshot.dart': _Allowed(
+    'official api_public hosts in the well-known protocol',
+    <String>{'fluxer.com', 'canary.fluxer.com'},
+  ),
+  'lib/core/deep_links/deep_link_path_policy.dart': _Allowed(
+    'recognises upstream links pasted in chat; not an App Link',
+    <String>{'fluxer.gg', 'fluxer.com', 'fluxer.app', 'canary.fluxer.com'},
+  ),
+  'lib/core/utils/channel_jump_link.dart': _Allowed(
+    'recognises upstream message links pasted in chat',
+    _officialWebHosts,
+  ),
   'lib/features/guilds/utils/invites/invite_link_parser.dart':
-      'recognises upstream invite links pasted in chat',
+      _Allowed('recognises upstream invite links pasted in chat', <String>{
+        'https://fluxer.app/invite',
+        'https://canary.fluxer.app/invite',
+        'https://web.fluxer.app/invite',
+        'https://web.canary.fluxer.app/invite',
+        'https://fluxer.gg/invite',
+        'https://fluxer.gg',
+        'https://fluxer.com/invite',
+      }),
   'lib/features/gifts/utils/gift_code_utils.dart':
-      'recognises upstream gift links pasted in chat',
+      _Allowed('recognises upstream gift links pasted in chat', <String>{
+        'https://fluxer.app/gift',
+        'https://canary.fluxer.app/gift',
+        'https://web.fluxer.app/gift',
+        'https://web.canary.fluxer.app/gift',
+        'https://fluxer.com/gift',
+        'https://canary.fluxer.com/gift',
+      }),
   'lib/features/themes/utils/shared_theme_links.dart':
-      'recognises upstream theme links pasted in chat',
-  'lib/shared/markdown/fluxer_markdown_adapter.dart':
-      'resolves the fluxer: scheme to a path before routing in the app',
-  'lib/shared/external_links/first_party_site_link.dart':
-      'the Fluxer-owned domains Party warns about before opening',
-  'lib/features/auth/data/passkey_relying_party.dart':
-      'WebAuthn relying party id for migrated passkeys',
-  'lib/core/push/web_push/web_push_relay.dart':
-      'Fluxer operates the push relay; its notice names the real operator',
-  'lib/features/settings/utils/oauth_authorize_url.dart':
-      'API documentation for the protocol Party speaks; Party has none',
+      _Allowed('recognises upstream theme links pasted in chat', <String>{
+        'https://fluxer.app/theme',
+        'https://canary.fluxer.app/theme',
+        'https://web.fluxer.app/theme',
+        'https://web.canary.fluxer.app/theme',
+        'https://fluxer.com/theme',
+        'https://canary.fluxer.com/theme',
+      }),
+  'lib/shared/markdown/fluxer_markdown_adapter.dart': _Allowed(
+    'resolves the fluxer: scheme to a path before routing in the app',
+    <String>{'https://fluxer.app', 'https://fluxer.app/'},
+  ),
+  'lib/shared/external_links/first_party_site_link.dart': _Allowed(
+    'the Fluxer-owned domains Party warns about before opening',
+    <String>{
+      'fluxer.com',
+      'canary.fluxer.com',
+      'fluxer.app',
+      'canary.fluxer.app',
+    },
+  ),
+  'lib/features/auth/data/passkey_relying_party.dart': _Allowed(
+    'WebAuthn relying party id for migrated passkeys',
+    <String>{'fluxer.com'},
+  ),
+  'lib/core/push/web_push/web_push_relay.dart': _Allowed(
+    'Fluxer operates the push relay; its notice names the real operator',
+    <String>{'https://push.fluxer.com', 'https://fluxer.com/push-relay'},
+  ),
+  'lib/features/settings/utils/oauth_authorize_url.dart': _Allowed(
+    'API documentation for the protocol Party speaks; Party has none',
+    <String>{'https://fluxer.dev', 'fluxer.dev'},
+  ),
   // (b) Shown only on an official Fluxer instance, which Party refuses.
-  'lib/core/constants/external_urls.dart':
-      'status page; the footer and poller run only on official instances',
+  'lib/core/constants/external_urls.dart': _Allowed(
+    'status page; the footer and poller run only on official instances',
+    <String>{'https://fluxerstatus.com'},
+  ),
   'lib/features/settings/presentation/widgets/privacy/privacy_age_range_unlock.dart':
-      'mature-content help; offered only on official instances',
+      _Allowed(
+        'mature-content help; offered only on official instances',
+        <String>{'https://fluxer.com/help/unlock-mature-content'},
+      ),
   // (c) Gated off in Party; kept so upstream merges stay small.
-  'lib/features/settings/presentation/user_settings_nav.dart':
-      'Labs invite; the entry is hidden by PartyLinks.hasLabsCommunity',
+  'lib/features/settings/presentation/user_settings_nav.dart': _Allowed(
+    'Labs invite; the entry is hidden by PartyLinks.hasLabsCommunity',
+    <String>{'https://fluxer.gg/fluxer-labs'},
+  ),
   'lib/features/settings/presentation/widgets/premium/store/premium_store_page.dart':
-      'premium store; shown only when the instance enables premium',
+      _Allowed(
+        'premium store; shown only when the instance enables premium',
+        <String>{'https://fluxer.com/donate'},
+      ),
   'lib/features/settings/presentation/widgets/premium/store/premium_store_marketing.dart':
-      'premium store; shown only when the instance enables premium',
-  'lib/features/ui/plutonium_upsell/fluxer_plutonium_upsell.dart':
-      'premium upsell; shown only when premium commerce is on',
-  'lib/core/constants/contact_emails.dart':
-      'upstream support address in rare account-limit copy; Party has none',
-  'lib/features/shell/utils/splash_quotes.dart':
-      'a joke quote on the splash screen, not a link',
+      _Allowed(
+        'premium store; shown only when the instance enables premium',
+        <String>{'https://fluxer.app/help/visionary'},
+      ),
+  'lib/features/ui/plutonium_upsell/fluxer_plutonium_upsell.dart': _Allowed(
+    'premium upsell; shown only when premium commerce is on',
+    <String>{'https://fluxer.app/plutonium'},
+  ),
+  'lib/core/constants/contact_emails.dart': _Allowed(
+    'upstream support address in rare account-limit copy; Party has none',
+    <String>{'support@fluxer.com'},
+  ),
+  'lib/features/shell/utils/splash_quotes.dart': _Allowed(
+    'a joke quote on the splash screen, not a link',
+    <String>{'irc.fluxer.com:6667'},
+  ),
 };
 
 /// English messages that still say "Fluxer", with the reason. Each names
@@ -66,10 +160,6 @@ const Map<String, String> _allowedEnglishFluxer = <String, String>{
   'notificationsPushRelaySectionDescription': 'the relay is operated by Fluxer',
   'notificationsPushRelayConsentLabel': 'the relay is operated by Fluxer',
   'pushRelayConsentDescription': 'the relay is operated by Fluxer',
-  'advancedCrashReportingSectionDescription':
-      'unsure: names the build-time error tracker; Party builds have no key',
-  'advancedCrashReportingDescription':
-      'unsure: names the build-time error tracker; Party builds have no key',
   'userSettingsNavFluxerAppPrivacyPolicy': 'entry hidden in Party',
   'userSettingsJoinFluxerLabs': 'entry hidden in Party',
   'operatorPassWallReleaseListDescription': 'premium pass; premium is off',
@@ -97,8 +187,6 @@ const Map<String, String> _allowedEnglishFluxer = <String, String>{
   'ageRangeUnlockUnderAdultGoogle': 'official instances only',
   'ageRangeUnlockFailed': 'official instances only',
   'ageRangeUnlockDateOfBirthRequired': 'official instances only',
-  'observabilityReportingConsentBody':
-      'unsure: names the build-time error tracker; Party builds have no key',
 };
 
 Directory _projectRoot() {
@@ -117,30 +205,57 @@ bool _isGenerated(String path) =>
     path.endsWith('.g.dart') ||
     path.endsWith('.freezed.dart');
 
-/// Hosts named in a Dart file's code, ignoring whole-line comments (which
-/// cite upstream bug reports and send no one anywhere).
-Set<String> upstreamHostsInCode(String source) => <String>{
+/// Upstream references in a Dart file's code, ignoring whole-line comments
+/// (which cite upstream bug reports and send no one anywhere).
+Set<String> upstreamReferencesInCode(String source) => <String>{
   for (final String line in const LineSplitter().convert(source))
     if (!line.trimLeft().startsWith('//'))
-      for (final RegExpMatch match in _upstreamHost.allMatches(line))
+      for (final RegExpMatch match in _upstreamReference.allMatches(line))
         match.group(0)!.toLowerCase(),
 };
 
 void main() {
   final Directory root = _projectRoot();
 
-  test('the scan sees hosts in code and skips comment lines', () {
+  test('the scan sees each reference with its path and skips comments', () {
     expect(
-      upstreamHostsInCode(
+      upstreamReferencesInCode(
         "const String a = 'https://feedback.fluxer.com';\n"
         '// https://fluxer.app/x\n'
-        "  final b = 'fluxerstatus.com';",
+        "  final b = 'fluxerstatus.com';\n"
+        "const t = 'https://fluxer.com/terms', m = 'support@fluxer.com';\n"
+        r"final p = 'https://fluxer.app${uri.path}';",
       ),
-      <String>{'feedback.fluxer.com', 'fluxerstatus.com'},
+      <String>{
+        'https://feedback.fluxer.com',
+        'fluxerstatus.com',
+        'https://fluxer.com/terms',
+        'support@fluxer.com',
+        'https://fluxer.app',
+      },
     );
   });
 
-  test('lib/ names upstream hosts only where the allow-list says why', () {
+  test('the removed links count as new even in an allowed file', () {
+    // Each was removed by this change from a file that stays allowed for
+    // another reason; putting it back must fail the scan.
+    const Map<String, String> removed = <String, String>{
+      'lib/core/instance/instance_constants.dart': 'https://fluxer.com/terms',
+      'lib/core/constants/external_urls.dart': 'https://fluxer.app/download',
+      'lib/features/settings/presentation/user_settings_nav.dart':
+          'https://feedback.fluxer.com',
+    };
+    for (final MapEntry<String, String> e in removed.entries) {
+      final Set<String> found = upstreamReferencesInCode("'${e.value}'");
+      expect(
+        found.difference(_allowedLib[e.key]!.references),
+        isNotEmpty,
+        reason: e.key,
+      );
+    }
+  });
+
+  test('lib/ names upstream only where the allow-list says why', () {
     final Map<String, Set<String>> found = <String, Set<String>>{};
     for (final FileSystemEntity entity in Directory(
       '${root.path}/lib',
@@ -152,21 +267,30 @@ void main() {
       if (_isGenerated(path)) {
         continue;
       }
-      final Set<String> hosts = upstreamHostsInCode(entity.readAsStringSync());
-      if (hosts.isNotEmpty) {
-        found[path] = hosts;
+      final Set<String> references = upstreamReferencesInCode(
+        entity.readAsStringSync(),
+      );
+      if (references.isNotEmpty) {
+        found[path] = references;
       }
     }
     final Map<String, Set<String>> unexpected = <String, Set<String>>{
       for (final MapEntry<String, Set<String>> e in found.entries)
-        if (!_allowedLibFiles.containsKey(e.key)) e.key: e.value,
+        if (e.value.difference(_allowedLib[e.key]?.references ?? <String>{})
+            case final Set<String> extra when extra.isNotEmpty)
+          e.key: extra,
     };
     expect(unexpected, isEmpty, reason: 'new upstream links in lib/');
-    final List<String> stale = <String>[
-      for (final String path in _allowedLibFiles.keys)
-        if (!found.containsKey(path)) path,
-    ];
+    final Map<String, Set<String>> stale = <String, Set<String>>{
+      for (final MapEntry<String, _Allowed> e in _allowedLib.entries)
+        if (e.value.references.difference(found[e.key] ?? <String>{})
+            case final Set<String> gone when gone.isNotEmpty)
+          e.key: gone,
+    };
     expect(stale, isEmpty, reason: 'remove these from the allow-list');
+    for (final _Allowed allowed in _allowedLib.values) {
+      expect(allowed.reason, isNotEmpty);
+    }
   });
 
   group('English strings', () {

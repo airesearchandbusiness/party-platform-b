@@ -269,11 +269,11 @@ abstract class FluxerLocalizations {
   /// **'Connected'**
   String get gatewayConnectedToast;
 
-  /// Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
+  /// Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'You\'re offline. The app reconnects when you\'re back online.'**
-  String get gatewayOfflineToast;
+  /// **'You\'re offline. {productName} reconnects when you\'re back online.'**
+  String gatewayOfflineToast(String productName);
 
   /// Toast shown when the stored session is rejected by the server and the user is signed out to the login screen.
   ///
@@ -18693,11 +18693,11 @@ abstract class FluxerLocalizations {
   /// **'Change app icon?'**
   String get appIconAndroidChangeTitle;
 
-  /// Body for the confirmation sheet before changing the app icon on Android. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
+  /// Body for the confirmation sheet before changing the app icon on Android. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'The app will restart to apply the new home screen icon.'**
-  String get appIconAndroidChangeDescription;
+  /// **'{productName} will restart to apply the new home screen icon.'**
+  String appIconAndroidChangeDescription(String productName);
 
   /// Confirm button for changing the app icon on Android.
   ///
@@ -18777,10 +18777,10 @@ abstract class FluxerLocalizations {
   /// **'Performance reporting'**
   String get advancedPerformanceReportingTitle;
 
-  /// Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Keep the name Fluxer as is. Fluxer is the company that runs the error tracker.
+  /// Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Do not name a company: who receives reports depends on how the app was built.
   ///
   /// In en, this message translates to:
-  /// **'Help Fluxer fix bugs in this app by sharing crash and performance data. This is off by default.'**
+  /// **'Share crash and performance data to help fix bugs in this app. This is off by default.'**
   String get advancedCrashReportingSectionDescription;
 
   /// Toggle label for opting into crash and performance reporting.
@@ -18789,10 +18789,10 @@ abstract class FluxerLocalizations {
   /// **'Send crash and performance reports'**
   String get advancedPerformanceReportingLabel;
 
-  /// Toggle description for crash and performance reporting. Reports always go to the error tracker run by Fluxer, the company, never to the instance the user is signed in to. They are tied to a random per-install ID and leave out the account ID, instance names and message content. Keep the name Fluxer as is.
+  /// Toggle description for crash and performance reporting. Reports go to the error tracker configured when the app was built, never to the instance the user is signed in to. They are tied to a random per-install ID and leave out the account ID, instance names and message content. Do not name a company.
   ///
   /// In en, this message translates to:
-  /// **'Reports go to Fluxer\'s error tracker, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.'**
+  /// **'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.'**
   String get advancedCrashReportingDescription;
 
   /// Title of the post-crash opt-in sheet for crash and error reporting.
@@ -18807,10 +18807,10 @@ abstract class FluxerLocalizations {
   /// **'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.'**
   String get observabilityReportingConsentSubtitle;
 
-  /// Body copy on the post-crash crash reporting opt-in sheet explaining what is collected.
+  /// Body copy on the post-crash crash reporting opt-in sheet explaining what is collected and where it goes. Do not name a company: the error tracker is the one configured when the app was built.
   ///
   /// In en, this message translates to:
-  /// **'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to Fluxer\'s own error tracker. You can turn this off at any time.'**
+  /// **'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.'**
   String get observabilityReportingConsentBody;
 
   /// Hint on the post-crash crash reporting opt-in sheet for finding the setting later.
@@ -28863,11 +28863,11 @@ abstract class FluxerLocalizations {
   /// **'Configure'**
   String get appLockConfigure;
 
-  /// Description of the app lock setting in its sheet: the app asks for a PIN after it has been in the background for the chosen time. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
+  /// Description of the app lock setting in its sheet: the app asks for a PIN after it has been in the background for the chosen time. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'The app asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.'**
-  String get appLockSettingDescription;
+  /// **'{productName} asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.'**
+  String appLockSettingDescription(String productName);
 
   /// App lock: appLockTimeoutLabel
   ///
@@ -28923,11 +28923,11 @@ abstract class FluxerLocalizations {
   /// **'Turn off app lock?'**
   String get appLockTurnOffConfirmTitle;
 
-  /// Body of the confirmation shown before turning app lock off. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
+  /// Body of the confirmation shown before turning app lock off. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'The app will open without asking for your PIN.'**
-  String get appLockTurnOffConfirmBody;
+  /// **'{productName} will open without asking for your PIN.'**
+  String appLockTurnOffConfirmBody(String productName);
 
   /// App lock: appLockEnterCurrentPinTitle
   ///
@@ -29091,11 +29091,11 @@ abstract class FluxerLocalizations {
   /// **'Change PIN'**
   String get appLockChangePinButton;
 
-  /// Settings row description while app lock is off and the device has no fingerprint or face unlock. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
+  /// Settings row description while app lock is off and the device has no fingerprint or face unlock. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'Require a PIN to open the app'**
-  String get appLockRowDescription;
+  /// **'Require a PIN to open {productName}'**
+  String appLockRowDescription(String productName);
 
   /// App lock: settings row description while app lock is on
   ///
@@ -29103,17 +29103,17 @@ abstract class FluxerLocalizations {
   /// **'On. Locks after {duration} in the background.'**
   String appLockRowDescriptionEnabled(String duration);
 
-  /// Settings row description while app lock is on with no delay. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
+  /// Settings row description while app lock is on with no delay. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'On. Locks as soon as you leave the app.'**
-  String get appLockRowDescriptionEnabledImmediately;
+  /// **'On. Locks as soon as you leave {productName}.'**
+  String appLockRowDescriptionEnabledImmediately(String productName);
 
-  /// Settings row description while app lock is off; method is the device's biometric unlock, such as fingerprint or Face ID. Party: the English text no longer names the product (the app may run under another name); translators can drop the brand the same way.
+  /// Settings row description while app lock is off; method is the device's biometric unlock, such as fingerprint or Face ID. productName is the app's name as the server brands it, for example Party; use it instead of a fixed brand name.
   ///
   /// In en, this message translates to:
-  /// **'Require a PIN or {method} to open the app'**
-  String appLockRowDescriptionWithBiometric(String method);
+  /// **'Require a PIN or {method} to open {productName}'**
+  String appLockRowDescriptionWithBiometric(String method, String productName);
 
   /// App lock: appLockBiometricSwitchHint
   ///
@@ -32931,6 +32931,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{+1 more message} other{+{count} more messages}}'**
   String partyDesktopAlertsMoreMessages(int count);
+
+  /// Shown under the crash and performance reporting switch in Advanced settings when this build has no error tracker configured, which is why the switch is greyed out. Explains that nothing is sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available in this build. It was made without an error tracker, so no reports are sent.'**
+  String get partyCrashReportingUnavailable;
 }
 
 class _FluxerLocalizationsDelegate

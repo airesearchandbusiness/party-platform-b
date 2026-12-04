@@ -113,7 +113,9 @@ class _AppLockSheetBodyState extends ConsumerState<_AppLockSheetBody> {
     final bool? confirmed = await FluxerConfirmSheet.show(
       context,
       title: l10n.appLockTurnOffConfirmTitle,
-      description: l10n.appLockTurnOffConfirmBody,
+      description: l10n.appLockTurnOffConfirmBody(
+        ref.read(instanceRuntimeConfigProvider).productName,
+      ),
       confirmLabel: l10n.appLockTurnOff,
       isDanger: true,
     );
@@ -128,6 +130,9 @@ class _AppLockSheetBodyState extends ConsumerState<_AppLockSheetBody> {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final layout = context.layout;
     final AppLockState lock = ref.watch(appLockControllerProvider);
+    final String productName = ref.watch(
+      instanceRuntimeConfigProvider.select((config) => config.productName),
+    );
 
     return SingleChildScrollView(
       controller: widget.scrollController,
@@ -148,7 +153,7 @@ class _AppLockSheetBodyState extends ConsumerState<_AppLockSheetBody> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    l10n.appLockSettingDescription,
+                    l10n.appLockSettingDescription(productName),
                     style: context.textStyles.bodySmall.copyWith(
                       color: context.colors.textPrimaryMuted,
                     ),

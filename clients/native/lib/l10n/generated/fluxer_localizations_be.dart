@@ -99,8 +99,9 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get gatewayConnectedToast => 'Падключана';
 
   @override
-  String get gatewayOfflineToast =>
-      'Вы не ў сетцы. Fluxer падключыцца зноў, калі з’явіцца сетка.';
+  String gatewayOfflineToast(String productName) {
+    return 'Вы не ў сетцы. Fluxer падключыцца зноў, калі з’явіцца сетка.';
+  }
 
   @override
   String get sessionExpiredToast =>
@@ -11657,8 +11658,9 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get appIconAndroidChangeTitle => 'Змяніць значок праграмы?';
 
   @override
-  String get appIconAndroidChangeDescription =>
-      'Fluxer перазапусціцца, каб прымяніць новы значок на галоўным экране.';
+  String appIconAndroidChangeDescription(String productName) {
+    return 'Fluxer перазапусціцца, каб прымяніць новы значок на галоўным экране.';
+  }
 
   @override
   String get appIconAndroidChangeConfirm => 'Змяніць значок';
@@ -17896,8 +17898,9 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get appLockConfigure => 'Наладзіць';
 
   @override
-  String get appLockSettingDescription =>
-      'Fluxer будзе пытацца ваш PIN-код, калі праграма прабудзе ў фоне выбраны вамі час. Блакіроўка дзейнічае для ўсіх уліковых запісаў на гэтай прыладзе.';
+  String appLockSettingDescription(String productName) {
+    return 'Fluxer будзе пытацца ваш PIN-код, калі праграма прабудзе ў фоне выбраны вамі час. Блакіроўка дзейнічае для ўсіх уліковых запісаў на гэтай прыладзе.';
+  }
 
   @override
   String get appLockTimeoutLabel => 'Блакіраваць праз';
@@ -17927,8 +17930,9 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get appLockTurnOffConfirmTitle => 'Выключыць блакіроўку праграмы?';
 
   @override
-  String get appLockTurnOffConfirmBody =>
-      'Fluxer будзе адкрывацца без PIN-кода.';
+  String appLockTurnOffConfirmBody(String productName) {
+    return 'Fluxer будзе адкрывацца без PIN-кода.';
+  }
 
   @override
   String get appLockEnterCurrentPinTitle => 'Увядзіце PIN-код';
@@ -18035,7 +18039,9 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get appLockChangePinButton => 'Змяніць PIN-код';
 
   @override
-  String get appLockRowDescription => 'Патрабаваць PIN-код для адкрыцця Fluxer';
+  String appLockRowDescription(String productName) {
+    return 'Патрабаваць PIN-код для адкрыцця Fluxer';
+  }
 
   @override
   String appLockRowDescriptionEnabled(String duration) {
@@ -18043,11 +18049,12 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   }
 
   @override
-  String get appLockRowDescriptionEnabledImmediately =>
-      'Уключана. Блакіруецца адразу, як толькі вы выходзіце з Fluxer.';
+  String appLockRowDescriptionEnabledImmediately(String productName) {
+    return 'Уключана. Блакіруецца адразу, як толькі вы выходзіце з Fluxer.';
+  }
 
   @override
-  String appLockRowDescriptionWithBiometric(String method) {
+  String appLockRowDescriptionWithBiometric(String method, String productName) {
     return 'Патрабаваць PIN-код або $method для адкрыцця Fluxer';
   }
 
@@ -20473,4 +20480,8 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get partyCrashReportingUnavailable =>
+      'Not available in this build. It was made without an error tracker, so no reports are sent.';
 }
