@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/input/providers/keybind_preferences_provider
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/global_keys/elevation/elevated_notice.dart';
 import 'package:fluxer_app/party/global_keys/global_defaults_consent.dart';
 import 'package:fluxer_app/party/global_keys/global_input_support.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_first_join_prompt.dart';
@@ -331,6 +332,7 @@ List<Widget> _rows(BuildContext context, WidgetRef ref) {
       enabled: enabled,
     ),
     const GlobalKeysStartFailedLine(),
+    const ElevatedKeysLine(),
   ];
 }
 

@@ -20179,4 +20179,22 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get partyElevatedKeysTitle => 'Voice keys blocked';
+
+  @override
+  String partyElevatedKeysBlocked(String productName, String program) {
+    return 'Voice keys cannot reach $productName while $program runs as administrator.';
+  }
+
+  @override
+  String partyElevatedKeysBlockedUnknown(String productName) {
+    return 'Voice keys cannot reach $productName while a program running as administrator has focus.';
+  }
+
+  @override
+  String partyElevatedKeysFix(String productName) {
+    return 'Run $productName as administrator too, or start the game without administrator rights.';
+  }
 }

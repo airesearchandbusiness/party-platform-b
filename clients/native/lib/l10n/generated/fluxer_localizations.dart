@@ -32931,6 +32931,30 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{+1 more message} other{+{count} more messages}}'**
   String partyDesktopAlertsMoreMessages(int count);
+
+  /// Title of a Windows notification shown once when a game or other program running as administrator has focus. Windows then stops the app from receiving the player's mute, deafen and push-to-talk keys. Keep it short: it is read at a glance during a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice keys blocked'**
+  String get partyElevatedKeysTitle;
+
+  /// Says why the player's mute, deafen and push-to-talk keys do nothing: Windows does not pass keys from a program running as administrator (with elevated rights) to a program that is not. Shown in a Windows notification and as a warning line in the 'Voice keys in games' section of the Gaming settings page. 'Voice keys' are the keyboard shortcuts for mute, deafen and push-to-talk.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice keys cannot reach {productName} while {program} runs as administrator.'**
+  String partyElevatedKeysBlocked(String productName, String program);
+
+  /// Same message as partyElevatedKeysBlocked, used when the app could not read the name of the program running as administrator.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice keys cannot reach {productName} while a program running as administrator has focus.'**
+  String partyElevatedKeysBlockedUnknown(String productName);
+
+  /// Second sentence after partyElevatedKeysBlocked: the two ways to make the voice keys work again. 'Run as administrator' is the Windows command of that name.
+  ///
+  /// In en, this message translates to:
+  /// **'Run {productName} as administrator too, or start the game without administrator rights.'**
+  String partyElevatedKeysFix(String productName);
 }
 
 class _FluxerLocalizationsDelegate

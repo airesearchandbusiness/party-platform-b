@@ -24267,5 +24267,43 @@
         "type": "int"
       }
     }
+  },
+  "partyElevatedKeysTitle": "Voice keys blocked",
+  "@partyElevatedKeysTitle": {
+    "description": "Title of a Windows notification shown once when a game or other program running as administrator has focus. Windows then stops the app from receiving the player's mute, deafen and push-to-talk keys. Keep it short: it is read at a glance during a game."
+  },
+  "partyElevatedKeysBlocked": "Voice keys cannot reach {productName} while {program} runs as administrator.",
+  "@partyElevatedKeysBlocked": {
+    "description": "Says why the player's mute, deafen and push-to-talk keys do nothing: Windows does not pass keys from a program running as administrator (with elevated rights) to a program that is not. Shown in a Windows notification and as a warning line in the 'Voice keys in games' section of the Gaming settings page. 'Voice keys' are the keyboard shortcuts for mute, deafen and push-to-talk.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      },
+      "program": {
+        "type": "String",
+        "example": "game.exe"
+      }
+    }
+  },
+  "partyElevatedKeysBlockedUnknown": "Voice keys cannot reach {productName} while a program running as administrator has focus.",
+  "@partyElevatedKeysBlockedUnknown": {
+    "description": "Same message as partyElevatedKeysBlocked, used when the app could not read the name of the program running as administrator.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyElevatedKeysFix": "Run {productName} as administrator too, or start the game without administrator rights.",
+  "@partyElevatedKeysFix": {
+    "description": "Second sentence after partyElevatedKeysBlocked: the two ways to make the voice keys work again. 'Run as administrator' is the Windows command of that name.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
   }
 }
