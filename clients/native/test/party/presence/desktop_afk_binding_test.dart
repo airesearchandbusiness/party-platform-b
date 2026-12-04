@@ -63,6 +63,10 @@ class _Harness {
           }
           return inVoice;
         },
+        fullScreenGame: () {
+          gameReads += 1;
+          return fullScreenGame;
+        },
       );
     });
   }
@@ -80,6 +84,12 @@ class _Harness {
 
   Duration? idle = Duration.zero;
   bool inVoice = false;
+
+  /// What the full-screen game check answers; null is unknown.
+  bool? fullScreenGame = false;
+
+  /// How often the binding asked whether a full-screen game is in front.
+  int gameReads = 0;
 
   /// How many of the next voice reads throw.
   int voiceReadFailures = 0;
@@ -361,6 +371,122 @@ void main() {
       async.elapse(const Duration(minutes: 1));
       expect(reads, 3);
       expect(async.pendingTimers, isEmpty);
+    });
+  });
+
+  group('full-screen game in front', () {
+    test('a controller-only player in a full-screen game is not away', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness()
+          ..fullScreenGame = true
+          ..idle = const Duration(hours: 1)
+          ..bind();
+        addTearDown(h.container.dispose);
+
+        async.elapse(const Duration(minutes: 10));
+        expect(h.connection.presenceUpdates, isEmpty);
+        // Present, so the poll stays at the slow rate.
+        expect(h.gameReads, 1 + 10 * 4);
+      });
+    });
+
+    test('the game closing reports away on the next poll', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness()
+          ..fullScreenGame = true
+          ..idle = const Duration(hours: 1)
+          ..bind();
+        addTearDown(h.container.dispose);
+        expect(h.connection.presenceUpdates, isEmpty);
+
+        h.fullScreenGame = false;
+        async.elapse(kPartyDesktopAfkPollPresent);
+        expect(h.afkSent(), <bool>[true]);
+      });
+    });
+
+    test('a game brought to the front while away sends the foreground '
+        'presence on the next fast poll, once', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness()
+          ..idle = const Duration(hours: 1)
+          ..bind();
+        addTearDown(h.container.dispose);
+        expect(h.afkSent(), <bool>[true]);
+
+        // Controller only: Windows still sees no input.
+        h.fullScreenGame = true;
+        async.elapse(kPartyDesktopAfkPollAway);
+        expect(h.afkSent(), <bool>[true, false]);
+
+        // Still in the game: no duplicate presence.
+        async.elapse(const Duration(minutes: 5));
+        expect(h.afkSent(), <bool>[true, false]);
+
+        // Game closed: away again, once.
+        h.fullScreenGame = false;
+        async.elapse(kPartyDesktopAfkPollPresent + const Duration(minutes: 1));
+        expect(h.afkSent(), <bool>[true, false, true]);
+      });
+    });
+
+    test('an unknown game reading counts as no game', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness()
+          ..fullScreenGame = null
+          ..idle = const Duration(hours: 1)
+          ..bind();
+        addTearDown(h.container.dispose);
+        expect(h.afkSent(), <bool>[true]);
+      });
+    });
+
+    test('is not checked before the timeout or in voice', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness()
+          ..fullScreenGame = true
+          ..idle = const Duration(minutes: 2)
+          ..bind();
+        addTearDown(h.container.dispose);
+
+        async.elapse(const Duration(minutes: 1));
+        expect(h.gameReads, 0);
+
+        h
+          ..idle = const Duration(hours: 1)
+          ..inVoice = true;
+        async.elapse(const Duration(minutes: 1));
+        expect(h.gameReads, 0);
+        expect(h.connection.presenceUpdates, isEmpty);
+      });
+    });
+
+    test('in voice with no game is still not away', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness()
+          ..inVoice = true
+          ..fullScreenGame = false
+          ..idle = const Duration(hours: 1)
+          ..bind();
+        addTearDown(h.container.dispose);
+
+        async.elapse(const Duration(minutes: 1));
+        expect(h.connection.presenceUpdates, isEmpty);
+      });
+    });
+
+    test('off Windows the game is never checked', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness()
+          ..idle = const Duration(hours: 1)
+          ..bind();
+        addTearDown(h.container.dispose);
+
+        async.elapse(const Duration(minutes: 1));
+        expect(h.gameReads, 0);
+        expect(h.connection.presenceUpdates, isEmpty);
+      });
     });
   });
 

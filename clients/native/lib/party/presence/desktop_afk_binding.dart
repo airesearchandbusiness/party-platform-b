@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provi
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/party/presence/desktop_afk.dart';
+import 'package:fluxer_app/party/presence/desktop_afk_fullscreen.dart';
 import 'package:fluxer_app/party/presence/windows_idle_time.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -44,9 +45,15 @@ final Provider<bool Function()> partyDesktopInVoiceProvider =
 /// phone instead.
 ///
 /// The player is away when Windows has seen no keyboard or mouse input for
-/// the user's "push inactive timeout" (default 5 minutes) and they are not in
-/// voice. Only the `afk` flag changes: the visible status (online, idle, do
-/// not disturb, invisible) is always the one in the user's settings.
+/// the user's "push inactive timeout" (default 5 minutes), they are not in
+/// voice and no full-screen game is in front. Windows does not count
+/// controller input, so a controller-only player in a game looks idle; the
+/// game in front keeps them present. The game check runs only once the
+/// timeout has passed (see [partyDesktopFullScreenGameProvider]), and a game
+/// brought to the front while away ends away on the next poll.
+///
+/// Only the `afk` flag changes: the visible status (online, idle, do not
+/// disturb, invisible) is always the one in the user's settings.
 ///
 /// A no-op on every platform other than Windows: Android and iOS use the app
 /// lifecycle (see `bindGatewayPresenceCoordinator`), and Linux and macOS have
@@ -57,13 +64,11 @@ final Provider<bool Function()> partyDesktopInVoiceProvider =
 /// in step like the mobile path: re-sent on settings changes, a new gateway
 /// connection and session recovery, de-duplicated with
 /// [sameGatewayPresence].
-///
-/// Known limit: Windows does not count controller (XInput) input, so a
-/// controller-only player outside voice can be marked away mid-game.
 void bindPartyDesktopAfk(
   Ref ref, {
   PartyIdleSource? idleSource,
   bool Function()? inVoice,
+  PartyFullScreenGameSource? fullScreenGame,
 }) {
   if (defaultTargetPlatform != TargetPlatform.windows) {
     return;
@@ -72,6 +77,8 @@ void bindPartyDesktopAfk(
       idleSource ?? ref.read(partyDesktopIdleSourceProvider);
   final bool Function() readInVoice =
       inVoice ?? ref.read(partyDesktopInVoiceProvider);
+  final PartyFullScreenGameSource readFullScreenGame =
+      fullScreenGame ?? ref.read(partyDesktopFullScreenGameProvider);
 
   GatewayPresence? lastSent;
   GatewayConnection? lastConnection;
@@ -81,10 +88,23 @@ void bindPartyDesktopAfk(
 
   void sync() {
     final UserSettingsResponse? settings = ref.read(userSettingsStatusProvider);
+    final Duration? idle = readIdle();
+    final Duration afkTimeout = partyAfkTimeoutFromSeconds(
+      settings?.afkTimeout,
+    );
+    final bool inVoice = readInVoice();
+    final bool idleReached = desktopAfkIdleReached(
+      idle: idle,
+      afkTimeout: afkTimeout,
+      inVoice: inVoice,
+    );
     afk = desktopShouldReportAfk(
-      idle: readIdle(),
-      afkTimeout: partyAfkTimeoutFromSeconds(settings?.afkTimeout),
-      inVoice: readInVoice(),
+      idle: idle,
+      afkTimeout: afkTimeout,
+      inVoice: inVoice,
+      // Asked only past the timeout, so a player at the keyboard costs no
+      // Windows call.
+      fullScreenGameInFront: idleReached ? readFullScreenGame() : null,
     );
     if (!ref.read(gatewayHasAuthTokenProvider)) {
       return;
