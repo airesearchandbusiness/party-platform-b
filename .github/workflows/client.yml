@@ -70,9 +70,15 @@ jobs:
         run: bash tool/flutter_analyze.sh
 
   test:
-    name: Client tests
+    # The suite takes about an hour on one runner, so it is split into shards
+    # that run in parallel; flutter test assigns each test file to one shard.
+    name: Client tests (shard ${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -99,8 +105,9 @@ jobs:
           flutter pub get
           dart run build_runner build
       - name: Tests
-        run: bash tool/flutter_test_ci.sh
+        run: bash tool/flutter_test_ci.sh --total-shards=4 --shard-index=$(( ${{ matrix.shard }} - 1 ))
       - name: Party defaults with the address the release build compiles in
+        if: matrix.shard == 1
         run: flutter test test/party --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1
 
   package-tests:
