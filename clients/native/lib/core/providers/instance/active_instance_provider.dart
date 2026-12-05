@@ -14,9 +14,6 @@ part 'active_instance_provider.g.dart';
 // Party-owned builds use PARTY_BASE_URL.
 const _kPartyBaseUrl = String.fromEnvironment('PARTY_BASE_URL');
 const _kLegacyFluxerBaseUrl = String.fromEnvironment('FLUXER_BASE_URL');
-const _kConfiguredBaseUrl = _kPartyBaseUrl.isNotEmpty
-    ? _kPartyBaseUrl
-    : _kLegacyFluxerBaseUrl;
 
 @Riverpod(keepAlive: true)
 class ActiveInstance extends _$ActiveInstance {
@@ -27,7 +24,10 @@ class ActiveInstance extends _$ActiveInstance {
 
   @override
   InstanceConfigSnapshot build() {
-    final String configuredBaseUrl = _kConfiguredBaseUrl.trim();
+    final String configuredBaseUrl = (_kPartyBaseUrl.isNotEmpty
+            ? _kPartyBaseUrl
+            : _kLegacyFluxerBaseUrl)
+        .trim();
     if (configuredBaseUrl.isNotEmpty &&
         configuredBaseUrl != InstanceConstants.defaultApiBaseUrl) {
       return InstanceConfigSnapshot(
