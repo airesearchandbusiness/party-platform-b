@@ -10,7 +10,13 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'active_instance_provider.g.dart';
 
 // ignore: do_not_use_environment -- compile-time override for the API base URL
-const _kFluxerBaseUrl = String.fromEnvironment('FLUXER_BASE_URL');
+// Keep the legacy define as a compatibility fallback for upstream tooling while
+// Party-owned builds use PARTY_BASE_URL.
+const _kPartyBaseUrl = String.fromEnvironment('PARTY_BASE_URL');
+const _kLegacyFluxerBaseUrl = String.fromEnvironment('FLUXER_BASE_URL');
+const _kConfiguredBaseUrl = _kPartyBaseUrl.isNotEmpty
+    ? _kPartyBaseUrl
+    : _kLegacyFluxerBaseUrl;
 
 @Riverpod(keepAlive: true)
 class ActiveInstance extends _$ActiveInstance {
@@ -21,7 +27,7 @@ class ActiveInstance extends _$ActiveInstance {
 
   @override
   InstanceConfigSnapshot build() {
-    final String configuredBaseUrl = _kFluxerBaseUrl.trim();
+    final String configuredBaseUrl = _kConfiguredBaseUrl.trim();
     if (configuredBaseUrl.isNotEmpty &&
         configuredBaseUrl != InstanceConstants.defaultApiBaseUrl) {
       return InstanceConfigSnapshot(
