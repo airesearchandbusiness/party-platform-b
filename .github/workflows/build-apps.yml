@@ -49,7 +49,7 @@ jobs:
           flutter pub get
           dart run build_runner build
       - name: Test project defaults
-        run: flutter test test/party --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1
+        run: flutter test test/party --dart-define=PARTY_BASE_URL=https://65.109.219.246:8443/api/v1
       - name: Configure private Android signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -77,7 +77,7 @@ jobs:
           flutter build apk --release --flavor stableUnifiedpush \
             --build-name "$PARTY_VERSION" --build-number "$GITHUB_RUN_NUMBER" \
             --dart-define=APP_ENVIRONMENT=stable --dart-define=PUSH_PROVIDER=unifiedpush \
-            --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1
+            --dart-define=PARTY_BASE_URL=https://65.109.219.246:8443/api/v1
           mkdir -p ../../artifacts/android
           cp build/app/outputs/flutter-apk/app-stableunifiedpush-release.apk ../../artifacts/android/Party-Android.apk
           shasum -a 256 ../../artifacts/android/Party-Android.apk > ../../artifacts/android/SHA256SUMS.txt
@@ -127,14 +127,14 @@ jobs:
           bash tool/prefetch_native_rust_toolchains.sh
           dart run build_runner build
       - name: Test project defaults
-        run: flutter test test/party --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1
+        run: flutter test test/party --dart-define=PARTY_BASE_URL=https://65.109.219.246:8443/api/v1
       - name: Build Windows app
         env:
           PARTY_VERSION: ${{ inputs.version }}
         run: |
           flutter build windows --release --build-name "$PARTY_VERSION" --build-number "$GITHUB_RUN_NUMBER" \
             --dart-define=APP_ENVIRONMENT=stable \
-            --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1
+            --dart-define=PARTY_BASE_URL=https://65.109.219.246:8443/api/v1
       - name: Package installer and portable app
         env:
           PARTY_VERSION: ${{ inputs.version }}
