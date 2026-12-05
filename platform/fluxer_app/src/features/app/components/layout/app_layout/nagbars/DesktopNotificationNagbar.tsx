@@ -82,9 +82,11 @@ export const DesktopNotificationNagbar = observer(({isMobile}: {isMobile: boolea
 			try {
 				const permission = await permissionPromise;
 				NotificationUtils.handlePermissionResult(i18n, permission);
-				if (permission === 'granted' && isPwaMobile) {
+				if (permission === 'granted') {
+					// Web Push is supported for ordinary desktop web sessions as well as PWAs.
+					// Keep the backend subscription in sync immediately after permission is granted.
 					await PushSubscriptionService.registerPushSubscription();
-					await refresh();
+					if (isPwaMobile) await refresh();
 				}
 			} finally {
 				NagbarCommands.dismissNagbar('desktopNotificationDismissed');

@@ -342,7 +342,7 @@ export const RootComponent: React.FC<{children?: React.ReactNode}> = observer(({
 			if (event.data?.type === 'PUSH_SUBSCRIPTION_CHANGE') {
 				if (PushSubscriptionService.isWebPushBlockedForNativeDesktop()) {
 					void PushSubscriptionService.cleanupNativeDesktopWebPushSubscriptions('service-worker-message');
-				} else if (isInstalledPwa()) {
+				} else {
 					void PushSubscriptionService.registerPushSubscription();
 				}
 				return;
