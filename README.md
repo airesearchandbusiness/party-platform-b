@@ -1,13 +1,13 @@
 # Party
 
-An early gamer/community communication platform based on Fluxer, with a self-hosted server and customized Windows/Android clients.
+A community communication platform for gamers and communities, with a self-hosted server and customized Windows/Android clients. Party is an independent product with its own branding, deployment, and roadmap.
 
 **Status: private-playtest alpha.** The current release is [v0.1.2-alpha.1](https://github.com/amirX01/party-platform/releases/tag/v0.1.2-alpha.1). This is a private-playtest integration, not a claim of Discord feature parity or production readiness.
 
 - Target instance: `https://65.109.219.246:8443`
 - Windows and Android downloads: [Releases](https://github.com/amirX01/party-platform/releases)
-- `platform/`: full pinned Fluxer platform source (server, web, existing Electron client).
-- `clients/native/`: customized Flutter/Oxygen source, retaining other platform targets.
+- `platform/`: pinned server, web, and desktop platform source.
+- `clients/native/`: customized Party client source, retaining other platform targets.
 - `deploy/`: bounded initial deployment behind the existing reverse proxy.
 - `upstream.lock.json`: exact upstream provenance and the initial server release.
 
@@ -24,19 +24,19 @@ git clone --recurse-submodules https://github.com/amirX01/party-platform.git
 cd party-platform
 ```
 
-The native client requires both pinned submodules. The Flutter build's Fluxer submodule intentionally differs from the platform snapshot because its native build hooks depend on that revision.
+The native client requires both pinned upstream submodules. Their source identity and licenses are preserved; Party-owned branding and deployment configuration are applied around them.
 
 ## Build and release
 
 The manually triggered **Build Party apps** GitHub workflow builds the Windows app and Android APK. Release publishing is a separate step after build and smoke-test review.
 
-Android release signing uses this repository's private signing secrets; signing keys do not belong in Git. The first Android build uses the upstream OSS/UnifiedPush profile, without Fluxer's Firebase, billing, or telemetry credentials. Reliable push while the app is not running requires a configured UnifiedPush distributor, or a later Firebase integration owned by this project.
+Android release signing uses this repository's private signing secrets; signing keys do not belong in Git. The first Android build uses the upstream OSS/UnifiedPush profile, without third-party Firebase, billing, or telemetry credentials. Reliable push while the app is not running requires a configured UnifiedPush distributor, or a later push integration owned by this project.
 
 Windows binaries initially have no commercial Authenticode signing certificate. They will be distributed with SHA-256 checksums; Windows may show an unknown-publisher prompt. Android packages are signed with a project-specific key.
 
 ## Initial server
 
-Copy `deploy/fluxer.env.example` to the ignored `deploy/fluxer.env`, set a pinned `FLUXER_VERSION` in `deploy/.env`, and review the addresses and free ports before starting Compose. The initial deployment uses the upstream release image with Party configuration; `platform/` is provided for subsequent development and source builds.
+Copy `deploy/fluxer.env.example` to the ignored `deploy/fluxer.env`, set a pinned upstream image version in `deploy/.env`, and review the addresses and free ports before starting Compose. The initial deployment uses the upstream release image with Party configuration; `platform/` is provided for subsequent development and source builds.
 
 The example has a 1.5 GiB memory cap and one CPU because the pilot host also runs other services. These are pilot constraints, not production sizing recommendations. Preserve the named data volume and keep off-host backups. Complete the first-run setup before inviting users.
 
