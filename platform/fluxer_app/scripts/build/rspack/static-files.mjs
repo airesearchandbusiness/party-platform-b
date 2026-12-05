@@ -33,10 +33,10 @@ function resolveStaticCdnEndpoint(staticCdnEndpoint) {
 function generateManifest(staticCdnEndpoint) {
 	const cdn = resolveStaticCdnEndpoint(staticCdnEndpoint);
 	const manifest = {
-		name: 'Fluxer',
-		short_name: 'Fluxer',
+		name: 'Party',
+		short_name: 'Party',
 		description:
-			'Fluxer is a free and open source instant messaging and VoIP platform built for friends, groups, and communities.',
+			'Party is a free and open source instant messaging and VoIP platform built for friends, groups, and communities.',
 		id: '/',
 		start_url: '/app',
 		display: 'standalone',

@@ -9,6 +9,7 @@ import {http} from '@app/features/platform/transport/RestTransport';
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import {hasUnavailableElectronNativeContext, isElectron} from '@app/features/ui/utils/NativeUtils';
 import {isInstalledPwa} from '@app/features/ui/utils/PwaUtils';
+import {shouldAttemptPushRegistration} from '@app/features/platform/push/PushRegistrationPolicy';
 
 interface PushSubscriptionListResponse {
 	subscriptions: Array<{
@@ -42,6 +43,10 @@ let nativeDesktopCleanupPromise: Promise<void> | null = null;
 
 export function isWebPushBlockedForNativeDesktop(): boolean {
 	return isElectron() || hasUnavailableElectronNativeContext();
+}
+
+export function shouldAttemptPushRegistration(permission: NotificationPermission): boolean {
+	return permission === 'granted';
 }
 
 const getPublicVapidKey = (): string | null => {
@@ -209,7 +214,7 @@ export async function registerPushSubscription(): Promise<string | null> {
 		logger.debug('VAPID public key is not configured');
 		return null;
 	}
-	if (Notification.permission !== 'granted') {
+	if (!shouldAttemptPushRegistration(Notification.permission)) {
 		logger.debug('Notification permission is not granted; skipping push subscription');
 		return null;
 	}

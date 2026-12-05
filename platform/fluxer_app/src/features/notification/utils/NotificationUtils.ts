@@ -4,6 +4,7 @@ import Authentication from '@app/features/auth/state/Authentication';
 import {unwrapDesktopLocalResourceURL} from '@app/features/messaging/utils/DesktopLocalResourceTarget';
 import * as RouterUtils from '@app/features/navigation/utils/RouterUtils';
 import {getNotificationIconURL} from '@app/features/notification/utils/NotificationIconURL';
+import * as PushSubscriptionService from '@app/features/platform/push/PushSubscriptionService';
 import {SoundType} from '@app/features/notification/utils/SoundUtils';
 import type {NotificationAlertOptions} from '@app/features/platform/notifications/NotificationAlertOptions';
 import {getNotificationAlertOptions} from '@app/features/platform/notifications/NotificationAlertOptions';
@@ -184,6 +185,9 @@ const applyGrantedPermission = async (i18n: I18n): Promise<void> => {
 	const NotificationCommands = await import('@app/features/ui/commands/NotificationCommands');
 	NotificationCommands.permissionGranted();
 	playNotificationSoundIfEnabled();
+	if (PushSubscriptionService.shouldAttemptPushRegistration(Notification.permission) && isInstalledPwa()) {
+		await PushSubscriptionService.registerPushSubscription();
+	}
 	const icon = getCurrentUserAvatar() ?? '';
 	const isPwa = !isDesktop() && isInstalledPwa();
 	let body: MessageDescriptor;
