@@ -45,10 +45,6 @@ export function isWebPushBlockedForNativeDesktop(): boolean {
 	return isElectron() || hasUnavailableElectronNativeContext();
 }
 
-export function shouldAttemptPushRegistration(permission: NotificationPermission): boolean {
-	return permission === 'granted';
-}
-
 const getPublicVapidKey = (): string | null => {
 	return RuntimeConfig.getSnapshotOrNull()?.publicPushVapidKey ?? null;
 };
