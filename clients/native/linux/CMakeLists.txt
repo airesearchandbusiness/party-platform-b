@@ -3,7 +3,7 @@ project(runner LANGUAGES CXX)
 
 set(BINARY_NAME "fluxer_oxygen")
 set(APPLICATION_ID "com.fluxer.oxygen")
-set(APPLICATION_NAME "Fluxer Oxygen")
+set(APPLICATION_NAME "Party")
 
 cmake_policy(SET CMP0063 NEW)
 
