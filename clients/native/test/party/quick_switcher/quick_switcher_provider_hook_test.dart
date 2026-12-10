@@ -1,6 +1,9 @@
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart'
+    show FluxerDatabase;
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -29,7 +32,6 @@ import 'package:fluxer_app/party/quick_switcher/quick_switcher_settings.dart';
 import 'package:fluxer_dart/gateway.dart' show VoiceState;
 
 import '../../helpers/instance_runtime_config_override.dart';
-import '../../helpers/open_test_database.dart';
 import '../../helpers/test_account_user_id.dart';
 import '../../helpers/test_l10n.dart';
 import '../voice_rejoin/support/rejoin_fakes.dart' show FakeVoiceSession;
@@ -120,14 +122,22 @@ class _ThrowingVoiceStates extends VoiceStatesMap {
       throw StateError('voice states unavailable');
 }
 
-Future<ProviderContainer> _open({
+/// Runs one switcher scenario in its own container and in-memory database,
+/// and closes both before returning. Scenarios run one after another: the
+/// test config fails a test when two FluxerDatabase instances are open at
+/// once (drift's "created multiple times" warning).
+Future<T> _scenario<T>({
   required bool ranking,
+  required T Function(QuickSwitcherState state) read,
   bool throwingVoiceStates = false,
   String query = '',
 }) async {
+  final FluxerDatabase database = FluxerDatabase.forTesting(
+    NativeDatabase.memory(),
+  );
   final ProviderContainer container = ProviderContainer(
     overrides: <Override>[
-      fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+      fluxerDatabaseProvider.overrideWithValue(database),
       instanceRuntimeConfigOverride(),
       quickSwitcherRepositoryProvider.overrideWithValue(_Repo()),
       dmViewModelProvider.overrideWith(_Dms.new),
@@ -145,29 +155,44 @@ Future<ProviderContainer> _open({
         ).overrideWith(_ThrowingVoiceStates.new),
     ],
   );
-  addTearDown(container.dispose);
-  container
-      .read(partySettingProvider(kPartySwitcherRanking).notifier)
-      .set(ranking);
-  if (!throwingVoiceStates) {
+  try {
     container
-        .read(voiceStatesMapProvider(kTestAccountUserId).notifier)
-        .updateBulk(const <VoiceState>[
-          VoiceState(userId: 'u1', channelId: _lobby, guildId: 'g'),
-          VoiceState(userId: 'u2', channelId: _lobby, guildId: 'g'),
-        ]);
+        .read(partySettingProvider(kPartySwitcherRanking).notifier)
+        .set(ranking);
+    if (!throwingVoiceStates) {
+      container
+          .read(voiceStatesMapProvider(kTestAccountUserId).notifier)
+          .updateBulk(const <VoiceState>[
+            VoiceState(userId: 'u1', channelId: _lobby, guildId: 'g'),
+            VoiceState(userId: 'u2', channelId: _lobby, guildId: 'g'),
+          ]);
+    }
+    container.listen(quickSwitcherProvider, (_, _) {});
+    container.read(quickSwitcherProvider.notifier).open(testL10n);
+    for (int i = 0; i < 20; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(container.read(quickSwitcherProvider).candidateSets, isNotNull);
+    if (query.isNotEmpty) {
+      container.read(quickSwitcherProvider.notifier).setQuery(query);
+    }
+    return read(container.read(quickSwitcherProvider));
+  } finally {
+    container.dispose();
+    await database.close();
   }
-  container.listen(quickSwitcherProvider, (_, _) {});
-  container.read(quickSwitcherProvider.notifier).open(testL10n);
-  for (int i = 0; i < 20; i++) {
-    await Future<void>.delayed(Duration.zero);
-  }
-  expect(container.read(quickSwitcherProvider).candidateSets, isNotNull);
-  if (query.isNotEmpty) {
-    container.read(quickSwitcherProvider.notifier).setQuery(query);
-  }
-  return container;
 }
+
+Future<List<String>> _results({
+  required bool ranking,
+  bool throwingVoiceStates = false,
+  String query = '',
+}) => _scenario(
+  ranking: ranking,
+  throwingVoiceStates: throwingVoiceStates,
+  query: query,
+  read: (QuickSwitcherState s) => describeResults(s.results),
+);
 
 List<String> _upstreamDefault() => describeResults(
   generateQuickSwitcherDefaultResults(
@@ -187,19 +212,19 @@ List<String> _upstreamDefault() => describeResults(
   ),
 );
 
-List<String> _results(ProviderContainer c) =>
-    describeResults(c.read(quickSwitcherProvider).results);
-
 void main() {
   test('setting off: the empty list is exactly upstream', () async {
-    final ProviderContainer c = await _open(ranking: false);
     expect(_upstreamDefault(), <String>['text:$_general', 'text:$_raid']);
-    expect(_results(c), _upstreamDefault());
+    expect(await _results(ranking: false), _upstreamDefault());
   });
 
   test('setting on: mentions and busy voice come first', () async {
-    final ProviderContainer c = await _open(ranking: true);
-    expect(_results(c), <String>[
+    final (List<String>, int) on = await _scenario(
+      ranking: true,
+      read: (QuickSwitcherState s) =>
+          (describeResults(s.results), s.selectedIndex),
+    );
+    expect(on.$1, <String>[
       'header:${testL10n.partyQuickSwitcherSectionMentions}',
       'text:$_raid',
       'header:${testL10n.partyQuickSwitcherSectionVoiceActive}',
@@ -207,36 +232,40 @@ void main() {
       'header:${testL10n.partyQuickSwitcherSectionRecent}',
       'text:$_general',
     ]);
-    expect(c.read(quickSwitcherProvider).selectedIndex, -1);
+    expect(on.$2, -1);
   });
 
   test('typed search ranks the busy voice channel and the mention', () async {
-    final ProviderContainer off = await _open(ranking: false, query: '!');
-    expect(_results(off).skip(1), <String>['voice:$_squad', 'voice:$_lobby']);
-    final ProviderContainer on = await _open(ranking: true, query: '!');
-    expect(_results(on).skip(1), <String>['voice:$_lobby', 'voice:$_squad']);
+    final List<String> voiceOff = await _results(ranking: false, query: '!');
+    expect(voiceOff.skip(1), <String>['voice:$_squad', 'voice:$_lobby']);
+    final List<String> voiceOn = await _results(ranking: true, query: '!');
+    expect(voiceOn.skip(1), <String>['voice:$_lobby', 'voice:$_squad']);
 
-    final ProviderContainer textOff = await _open(ranking: false, query: '#');
-    expect(_results(textOff).skip(1).first, 'text:$_raid');
-    final ProviderContainer general = await _open(ranking: true, query: 'a');
-    expect(
-      _results(general).where((String r) => r.startsWith('voice:')),
-      <String>['voice:$_lobby', 'voice:$_squad'],
-    );
+    // Upstream puts the newer channel first; the ranking lifts the mention.
+    final List<String> textOff = await _results(ranking: false, query: '#');
+    expect(textOff.skip(1), <String>['text:$_general', 'text:$_raid']);
+    final List<String> textOn = await _results(ranking: true, query: '#');
+    expect(textOn.skip(1), <String>['text:$_raid', 'text:$_general']);
+
+    final List<String> general = await _results(ranking: true, query: 'a');
+    expect(general.where((String r) => r.startsWith('voice:')), <String>[
+      'voice:$_lobby',
+      'voice:$_squad',
+    ]);
   });
 
   test('signals that throw leave upstream results', () async {
-    final ProviderContainer c = await _open(
-      ranking: true,
-      throwingVoiceStates: true,
+    expect(
+      await _results(ranking: true, throwingVoiceStates: true),
+      _upstreamDefault(),
     );
-    expect(_results(c), _upstreamDefault());
-    final ProviderContainer off = await _open(ranking: false, query: '!');
-    final ProviderContainer broken = await _open(
+    final List<String> off = await _results(ranking: false, query: '!');
+    final List<String> broken = await _results(
       ranking: true,
       throwingVoiceStates: true,
       query: '!',
     );
-    expect(_results(broken), _results(off));
+    expect(off.skip(1), <String>['voice:$_squad', 'voice:$_lobby']);
+    expect(broken, off);
   });
 }
