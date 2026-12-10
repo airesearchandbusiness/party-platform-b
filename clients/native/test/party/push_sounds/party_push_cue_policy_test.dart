@@ -38,7 +38,7 @@ PartyPushCueSnapshot _snapshot({
   bool streamerMutesSounds = false,
   String username = 'neo',
   String? globalName = 'Thomas',
-  Map<String, String> guildNicknames = const <String, String>{'g1': 'Chosen'},
+  Map<String, String> guildNicknames = const <String, String>{},
 }) => PartyPushCueSnapshot(
   userId: userId,
   partySounds: partySounds,
@@ -55,11 +55,39 @@ PartyPushChannelChoice _resolve(
   bool soundEnabled = true,
   PartyPushCueSnapshot? snapshot,
   bool noSnapshot = false,
+  Map<String, PartyUpstreamChannelState> upstreamChannels =
+      const <String, PartyUpstreamChannelState>{},
 }) => resolvePartyPushChannel(
   payload: payload,
   body: body,
   soundEnabled: soundEnabled,
   snapshot: noSnapshot ? null : snapshot ?? _snapshot(),
+  upstreamChannels: upstreamChannels,
+);
+
+const PartyPushCueSnapshot _nicknamed = PartyPushCueSnapshot(
+  userId: _me,
+  partySounds: true,
+  mentionSound: true,
+  streamerMutesSounds: false,
+  username: 'neo',
+  globalName: 'Thomas',
+  guildNicknames: <String, String>{'g1': 'Chosen'},
+);
+
+AndroidNotificationChannel _channel(
+  String id, {
+  Importance importance = Importance.high,
+  bool playSound = true,
+  AndroidNotificationSound? sound,
+  bool enableVibration = true,
+}) => AndroidNotificationChannel(
+  id,
+  id,
+  importance: importance,
+  playSound: playSound,
+  sound: sound,
+  enableVibration: enableVibration,
 );
 
 void main() {
@@ -168,16 +196,256 @@ void main() {
 
     test('the nickname counts only in its own guild', () {
       expect(
-        _resolve(_guild, body: '@Chosen look'),
+        _resolve(_guild, body: '@Chosen look', snapshot: _nicknamed),
         PartyPushChannelChoice.partyMention,
       );
       expect(
-        _resolve(const <String, String>{
-          'guild_id': 'g2',
-          'target_user_id': _me,
-        }, body: '@Chosen look'),
+        _resolve(
+          const <String, String>{'guild_id': 'g2', 'target_user_id': _me},
+          body: '@Chosen look',
+          snapshot: _nicknamed,
+        ),
         PartyPushChannelChoice.upstream,
       );
+    });
+
+    test('with a nickname, the username and global name are someone else', () {
+      expect(
+        _resolve(_guild, body: '@Thomas look', snapshot: _nicknamed),
+        PartyPushChannelChoice.upstream,
+      );
+      expect(
+        _resolve(_guild, body: '@neo look', snapshot: _nicknamed),
+        PartyPushChannelChoice.upstream,
+      );
+      expect(
+        _resolve(
+          const <String, String>{'guild_id': 'g2', 'target_user_id': _me},
+          body: '@Thomas look',
+          snapshot: _nicknamed,
+        ),
+        PartyPushChannelChoice.partyMention,
+      );
+    });
+
+    test('streamer muting does not depend on the Party sounds setting', () {
+      final PartyPushCueSnapshot offMuted = _snapshot(
+        partySounds: false,
+        streamerMutesSounds: true,
+      );
+      expect(
+        _resolve(_dm, snapshot: offMuted),
+        PartyPushChannelChoice.silentDirectMessage,
+      );
+      expect(
+        _resolve(_guild, snapshot: offMuted),
+        PartyPushChannelChoice.silentMessage,
+      );
+    });
+  });
+
+  group('resolvePartyPushChannel respects the upstream channels', () {
+    const Map<String, PartyUpstreamChannelState> quietDm =
+        <String, PartyUpstreamChannelState>{
+          kAndroidPushDirectMessageChannelId:
+              PartyUpstreamChannelState.quietened,
+        };
+    const Map<String, PartyUpstreamChannelState> quietMessages =
+        <String, PartyUpstreamChannelState>{
+          kAndroidPushMessageChannelId: PartyUpstreamChannelState.quietened,
+        };
+    const Map<String, PartyUpstreamChannelState> customDm =
+        <String, PartyUpstreamChannelState>{
+          kAndroidPushDirectMessageChannelId:
+              PartyUpstreamChannelState.customised,
+        };
+    const Map<String, PartyUpstreamChannelState> customMessages =
+        <String, PartyUpstreamChannelState>{
+          kAndroidPushMessageChannelId: PartyUpstreamChannelState.customised,
+        };
+    final PartyPushCueSnapshot muted = _snapshot(streamerMutesSounds: true);
+
+    test('a blocked or silenced DM channel keeps DMs upstream', () {
+      expect(
+        _resolve(_dm, upstreamChannels: quietDm),
+        PartyPushChannelChoice.upstream,
+      );
+      expect(
+        _resolve(_dm, upstreamChannels: quietDm, snapshot: muted),
+        PartyPushChannelChoice.upstream,
+      );
+      // Only the DM channel was touched: mentions still get Party's sound.
+      expect(
+        _resolve(_guild, upstreamChannels: quietDm),
+        PartyPushChannelChoice.partyMention,
+      );
+    });
+
+    test('a blocked or silenced Messages channel keeps mentions upstream', () {
+      expect(
+        _resolve(_guild, upstreamChannels: quietMessages),
+        PartyPushChannelChoice.upstream,
+      );
+      expect(
+        _resolve(
+          _guild,
+          upstreamChannels: quietMessages,
+          snapshot: _snapshot(mentionSound: false),
+        ),
+        PartyPushChannelChoice.upstream,
+      );
+      expect(
+        _resolve(_guild, upstreamChannels: quietMessages, snapshot: muted),
+        PartyPushChannelChoice.upstream,
+      );
+      expect(
+        _resolve(_dm, upstreamChannels: quietMessages),
+        PartyPushChannelChoice.partyDirectMessage,
+      );
+    });
+
+    test('another sound or no vibration keeps the channel upstream', () {
+      expect(
+        _resolve(_dm, upstreamChannels: customDm),
+        PartyPushChannelChoice.upstream,
+      );
+      expect(
+        _resolve(_guild, upstreamChannels: customMessages),
+        PartyPushChannelChoice.upstream,
+      );
+    });
+
+    test('streamer mode still silences a customised channel', () {
+      expect(
+        _resolve(_dm, upstreamChannels: customDm, snapshot: muted),
+        PartyPushChannelChoice.silentDirectMessage,
+      );
+      expect(
+        _resolve(_guild, upstreamChannels: customMessages, snapshot: muted),
+        PartyPushChannelChoice.silentMessage,
+      );
+    });
+
+    test('standard channels change nothing', () {
+      const Map<String, PartyUpstreamChannelState> standard =
+          <String, PartyUpstreamChannelState>{
+            kAndroidPushDirectMessageChannelId:
+                PartyUpstreamChannelState.standard,
+            kAndroidPushMessageChannelId: PartyUpstreamChannelState.standard,
+          };
+      expect(
+        _resolve(_dm, upstreamChannels: standard),
+        PartyPushChannelChoice.partyDirectMessage,
+      );
+      expect(
+        _resolve(_guild, upstreamChannels: standard),
+        PartyPushChannelChoice.partyMention,
+      );
+    });
+  });
+
+  group('partyUpstreamChannelStates', () {
+    test('reads each upstream sounding channel', () {
+      final Map<String, PartyUpstreamChannelState> states =
+          partyUpstreamChannelStates(<AndroidNotificationChannel>[
+            _channel(
+              kAndroidPushMessageChannelId,
+              sound: kPushNotificationMessageAndroidSound,
+            ),
+            _channel(
+              kAndroidPushDirectMessageChannelId,
+              sound: kPushNotificationDirectMessageAndroidSound,
+            ),
+            _channel(
+              kAndroidPushForumThreadCreatedChannelId,
+              importance: Importance.none,
+              sound: kPushNotificationMessageAndroidSound,
+            ),
+            _channel(kAndroidPushSilentMessageChannelId, playSound: false),
+            _channel(kPartyPushDirectMessageChannelId, playSound: false),
+          ]);
+      expect(states, <String, PartyUpstreamChannelState>{
+        kAndroidPushMessageChannelId: PartyUpstreamChannelState.standard,
+        kAndroidPushDirectMessageChannelId: PartyUpstreamChannelState.standard,
+        kAndroidPushForumThreadCreatedChannelId:
+            PartyUpstreamChannelState.quietened,
+      });
+    });
+
+    test('blocked, lowered or soundless is quietened', () {
+      for (final AndroidNotificationChannel channel
+          in <AndroidNotificationChannel>[
+            _channel(
+              kAndroidPushDirectMessageChannelId,
+              importance: Importance.none,
+              sound: kPushNotificationDirectMessageAndroidSound,
+            ),
+            _channel(
+              kAndroidPushDirectMessageChannelId,
+              importance: Importance.min,
+              sound: kPushNotificationDirectMessageAndroidSound,
+            ),
+            _channel(
+              kAndroidPushDirectMessageChannelId,
+              importance: Importance.low,
+              sound: kPushNotificationDirectMessageAndroidSound,
+            ),
+            _channel(kAndroidPushDirectMessageChannelId, playSound: false),
+          ]) {
+        expect(
+          partyUpstreamChannelStates(<AndroidNotificationChannel>[channel]),
+          <String, PartyUpstreamChannelState>{
+            kAndroidPushDirectMessageChannelId:
+                PartyUpstreamChannelState.quietened,
+          },
+          reason: '${channel.importance} ${channel.playSound}',
+        );
+      }
+    });
+
+    test('default importance is not lowered', () {
+      expect(
+        partyUpstreamChannelStates(<AndroidNotificationChannel>[
+          _channel(
+            kAndroidPushMessageChannelId,
+            importance: Importance.defaultImportance,
+            sound: kPushNotificationMessageAndroidSound,
+          ),
+        ]),
+        <String, PartyUpstreamChannelState>{
+          kAndroidPushMessageChannelId: PartyUpstreamChannelState.standard,
+        },
+      );
+    });
+
+    test('another sound or no vibration is customised', () {
+      for (final AndroidNotificationChannel channel
+          in <AndroidNotificationChannel>[
+            _channel(
+              kAndroidPushMessageChannelId,
+              sound: kPushNotificationDirectMessageAndroidSound,
+            ),
+            _channel(
+              kAndroidPushMessageChannelId,
+              sound: const UriAndroidNotificationSound(
+                'content://media/internal/audio/media/42',
+              ),
+            ),
+            _channel(kAndroidPushMessageChannelId),
+            _channel(
+              kAndroidPushMessageChannelId,
+              sound: kPushNotificationMessageAndroidSound,
+              enableVibration: false,
+            ),
+          ]) {
+        expect(
+          partyUpstreamChannelStates(<AndroidNotificationChannel>[channel]),
+          <String, PartyUpstreamChannelState>{
+            kAndroidPushMessageChannelId: PartyUpstreamChannelState.customised,
+          },
+          reason: '${channel.sound?.sound} ${channel.enableVibration}',
+        );
+      }
     });
   });
 
@@ -208,25 +476,19 @@ void main() {
     });
 
     test('matches a global name and a nickname', () {
-      final PartyPushCueSnapshot snapshot = _snapshot();
-      final List<String> forG1 = partyPushNamesFor(snapshot, 'g1');
-      expect(forG1, <String>['neo', 'Thomas', 'Chosen']);
-      expect(pushBodyMentionsPlayer('@Thomas push', forG1), isTrue);
+      final List<String> forG1 = partyPushNamesFor(_nicknamed, 'g1');
+      expect(forG1, <String>['Chosen']);
       expect(pushBodyMentionsPlayer('@Chosen push', forG1), isTrue);
-      expect(partyPushNamesFor(snapshot, null), <String>['neo', 'Thomas']);
+      final List<String> elsewhere = partyPushNamesFor(_nicknamed, null);
+      expect(elsewhere, <String>['neo', 'Thomas']);
+      expect(pushBodyMentionsPlayer('@Thomas push', elsewhere), isTrue);
+      expect(partyPushNamesFor(_nicknamed, 'g2'), <String>['neo', 'Thomas']);
     });
 
     test('drops repeated names', () {
-      expect(
-        partyPushNamesFor(
-          _snapshot(
-            globalName: 'neo',
-            guildNicknames: const <String, String>{'g1': 'neo'},
-          ),
-          'g1',
-        ),
-        <String>['neo'],
-      );
+      expect(partyPushNamesFor(_snapshot(globalName: 'neo'), 'g1'), <String>[
+        'neo',
+      ]);
     });
 
     test('treats regex characters in a name literally', () {

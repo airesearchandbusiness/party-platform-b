@@ -2,6 +2,13 @@
 // mirrored from the UI isolate (which owns the settings) into
 // SharedPreferences, as upstream mirrors its sound switches in
 // core/push/notification/sound_settings.dart.
+//
+// Stored in two parts: the per-account part (Mention switch, which syncs per
+// account, and the player's names) under 'party_push_cue.<userId>', and the
+// device part (streamer mode and the Gaming setting, both device-local)
+// under 'party_push_cue.device'. So a push to another signed-in account
+// follows streamer mode as it is now, not as it was when that account was
+// last active.
 
 import 'dart:async';
 import 'dart:convert';
@@ -9,8 +16,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The player's sound choices and names, for one account, as the push
-/// isolate reads them.
+/// The player's sound choices and names, as the push isolate reads them:
+/// one account's part joined with this device's part.
 @immutable
 class PartyPushCueSnapshot {
   const PartyPushCueSnapshot({
@@ -26,14 +33,14 @@ class PartyPushCueSnapshot {
   /// The account this snapshot belongs to.
   final String userId;
 
-  /// The Gaming setting "Party sounds for DMs and mentions".
+  /// The Gaming setting "Party sounds for DMs and mentions" (device part).
   final bool partySounds;
 
   /// The Mention switch in Settings > Notifications > Sounds (after its
   /// inheritance from Message and "disable all sounds").
   final bool mentionSound;
 
-  /// Streamer mode is on with "Disable all sound effects".
+  /// Streamer mode is on with "Disable all sound effects" (device part).
   final bool streamerMutesSounds;
 
   final String username;
@@ -42,48 +49,59 @@ class PartyPushCueSnapshot {
   /// The player's nickname per guild id, for guilds where one is set.
   final Map<String, String> guildNicknames;
 
-  Map<String, Object?> toJson() => <String, Object?>{
+  /// The per-account part, stored under [partyPushCueSnapshotKey].
+  Map<String, Object?> accountToJson() => <String, Object?>{
     'user_id': userId,
-    'party_sounds': partySounds,
     'mention_sound': mentionSound,
-    'streamer_mutes_sounds': streamerMutesSounds,
     'username': username,
     'global_name': globalName,
     'guild_nicknames': guildNicknames,
   };
 
-  /// The snapshot in [json], or null when a field is missing or has the
-  /// wrong type.
-  static PartyPushCueSnapshot? fromJson(Object? json) {
-    if (json is! Map<String, Object?>) {
+  /// The device part, stored under [kPartyPushCueDeviceKey].
+  Map<String, Object?> deviceToJson() => <String, Object?>{
+    'party_sounds': partySounds,
+    'streamer_mutes_sounds': streamerMutesSounds,
+  };
+
+  /// The snapshot made of the [account] and [device] parts, or null when a
+  /// field of either is missing or has the wrong type.
+  static PartyPushCueSnapshot? fromJson({
+    required Object? account,
+    required Object? device,
+  }) {
+    if (account is! Map<String, Object?> || device is! Map<String, Object?>) {
       return null;
     }
-    if (json case {
-      'user_id': final String userId,
+    if (device case {
       'party_sounds': final bool partySounds,
-      'mention_sound': final bool mentionSound,
       'streamer_mutes_sounds': final bool streamerMutesSounds,
-      'username': final String username,
-      'global_name': final String? globalName,
-      'guild_nicknames': final Map<String, Object?> rawNicknames,
     }) {
-      final Map<String, String> nicknames = <String, String>{};
-      for (final MapEntry<String, Object?> entry in rawNicknames.entries) {
-        final Object? nick = entry.value;
-        if (nick is! String) {
-          return null;
+      if (account case {
+        'user_id': final String userId,
+        'mention_sound': final bool mentionSound,
+        'username': final String username,
+        'global_name': final String? globalName,
+        'guild_nicknames': final Map<String, Object?> rawNicknames,
+      }) {
+        final Map<String, String> nicknames = <String, String>{};
+        for (final MapEntry<String, Object?> entry in rawNicknames.entries) {
+          final Object? nick = entry.value;
+          if (nick is! String) {
+            return null;
+          }
+          nicknames[entry.key] = nick;
         }
-        nicknames[entry.key] = nick;
+        return PartyPushCueSnapshot(
+          userId: userId,
+          partySounds: partySounds,
+          mentionSound: mentionSound,
+          streamerMutesSounds: streamerMutesSounds,
+          username: username,
+          globalName: globalName,
+          guildNicknames: Map<String, String>.unmodifiable(nicknames),
+        );
       }
-      return PartyPushCueSnapshot(
-        userId: userId,
-        partySounds: partySounds,
-        mentionSound: mentionSound,
-        streamerMutesSounds: streamerMutesSounds,
-        username: username,
-        globalName: globalName,
-        guildNicknames: Map<String, String>.unmodifiable(nicknames),
-      );
     }
     return null;
   }
@@ -115,11 +133,17 @@ class PartyPushCueSnapshot {
   );
 
   @override
-  String toString() => 'PartyPushCueSnapshot(${jsonEncode(toJson())})';
+  String toString() =>
+      'PartyPushCueSnapshot(${jsonEncode(accountToJson())}, '
+      '${jsonEncode(deviceToJson())})';
 }
 
-/// The SharedPreferences key of [userId]'s snapshot.
+/// The SharedPreferences key of [userId]'s part of the snapshot.
 String partyPushCueSnapshotKey(String userId) => 'party_push_cue.$userId';
+
+/// The SharedPreferences key of the device part of the snapshot, shared by
+/// every account on this device.
+const String kPartyPushCueDeviceKey = 'party_push_cue.device';
 
 /// Reads one string from SharedPreferences; a seam for tests.
 typedef PartyPushCueStringReader = Future<String?> Function(String key);
@@ -134,21 +158,30 @@ Future<String?> _readString(String key) =>
 Future<void> _writeString(String key, String value) =>
     SharedPreferencesAsync().setString(key, value);
 
-/// The snapshot in [raw], or null when [raw] is null or not a valid
-/// snapshot.
-PartyPushCueSnapshot? decodePartyPushCueSnapshot(String? raw) {
+Object? _decodeJson(String? raw) {
   if (raw == null || raw.isEmpty) {
     return null;
   }
   try {
-    return PartyPushCueSnapshot.fromJson(jsonDecode(raw));
+    return jsonDecode(raw);
   } on FormatException {
     return null;
   }
 }
 
-/// The stored snapshot of [userId]. Null (upstream behaviour) for a null or
-/// empty id, a missing or broken value, or any storage error; never throws.
+/// The snapshot stored as the [account] and [device] strings, or null when
+/// either is missing or not valid.
+PartyPushCueSnapshot? decodePartyPushCueSnapshot({
+  required String? account,
+  required String? device,
+}) => PartyPushCueSnapshot.fromJson(
+  account: _decodeJson(account),
+  device: _decodeJson(device),
+);
+
+/// The stored snapshot of [userId], with this device's part. Null (upstream
+/// behaviour) for a null or empty id, a missing or broken value, or any
+/// storage error; never throws.
 Future<PartyPushCueSnapshot?> readPartyPushCueSnapshot(
   String? userId, {
   PartyPushCueStringReader readString = _readString,
@@ -158,7 +191,8 @@ Future<PartyPushCueSnapshot?> readPartyPushCueSnapshot(
   }
   try {
     final PartyPushCueSnapshot? snapshot = decodePartyPushCueSnapshot(
-      await readString(partyPushCueSnapshotKey(userId)),
+      account: await readString(partyPushCueSnapshotKey(userId)),
+      device: await readString(kPartyPushCueDeviceKey),
     );
     return snapshot?.userId == userId ? snapshot : null;
   } on Object {
@@ -166,17 +200,22 @@ Future<PartyPushCueSnapshot?> readPartyPushCueSnapshot(
   }
 }
 
-/// Stores [snapshot] under its account. Storage errors are swallowed, as in
-/// upstream's writePushNotificationSoundSettings: the push isolate then
-/// keeps the previous snapshot or upstream behaviour.
+/// Stores [snapshot]: its account part under its account, its device part
+/// for every account. Storage errors are swallowed, as in upstream's
+/// writePushNotificationSoundSettings: the push isolate then keeps the
+/// previous snapshot or upstream behaviour.
 Future<void> writePartyPushCueSnapshot(
   PartyPushCueSnapshot snapshot, {
   PartyPushCueStringWriter writeString = _writeString,
 }) async {
   try {
     await writeString(
+      kPartyPushCueDeviceKey,
+      jsonEncode(snapshot.deviceToJson()),
+    );
+    await writeString(
       partyPushCueSnapshotKey(snapshot.userId),
-      jsonEncode(snapshot.toJson()),
+      jsonEncode(snapshot.accountToJson()),
     );
   } on Object {
     return;

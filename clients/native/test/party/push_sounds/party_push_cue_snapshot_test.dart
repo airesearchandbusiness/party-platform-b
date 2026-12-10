@@ -33,8 +33,14 @@ PartyPushCueSnapshot _copy({
 
 void main() {
   group('PartyPushCueSnapshot JSON', () {
+    PartyPushCueSnapshot? decode(PartyPushCueSnapshot s) =>
+        PartyPushCueSnapshot.fromJson(
+          account: jsonDecode(jsonEncode(s.accountToJson())),
+          device: jsonDecode(jsonEncode(s.deviceToJson())),
+        );
+
     test('round-trips, with and without a global name', () {
-      expect(PartyPushCueSnapshot.fromJson(_base.toJson()), _base);
+      expect(decode(_base), _base);
       const PartyPushCueSnapshot bare = PartyPushCueSnapshot(
         userId: 'u2',
         partySounds: false,
@@ -42,33 +48,124 @@ void main() {
         streamerMutesSounds: true,
         username: 'x',
       );
+      expect(decode(bare), bare);
       expect(
-        PartyPushCueSnapshot.fromJson(jsonDecode(jsonEncode(bare.toJson()))),
-        bare,
+        decodePartyPushCueSnapshot(
+          account: jsonEncode(_base.accountToJson()),
+          device: jsonEncode(_base.deviceToJson()),
+        ),
+        _base,
       );
-      expect(decodePartyPushCueSnapshot(jsonEncode(_base.toJson())), _base);
+    });
+
+    test('device-wide choices live only in the device part', () {
+      expect(_base.deviceToJson().keys, <String>[
+        'party_sounds',
+        'streamer_mutes_sounds',
+      ]);
+      expect(_base.accountToJson().keys, <String>[
+        'user_id',
+        'mention_sound',
+        'username',
+        'global_name',
+        'guild_nicknames',
+      ]);
     });
 
     test('a missing or ill-typed field reads as null', () {
-      for (final String key in _base.toJson().keys) {
-        final Map<String, Object?> missing = _base.toJson()..remove(key);
-        expect(PartyPushCueSnapshot.fromJson(missing), isNull, reason: key);
-        final Map<String, Object?> wrong = _base.toJson()..[key] = 42;
-        expect(PartyPushCueSnapshot.fromJson(wrong), isNull, reason: key);
+      for (final String key in _base.accountToJson().keys) {
+        final Map<String, Object?> missing = _base.accountToJson()..remove(key);
+        expect(
+          PartyPushCueSnapshot.fromJson(
+            account: missing,
+            device: _base.deviceToJson(),
+          ),
+          isNull,
+          reason: key,
+        );
+        final Map<String, Object?> wrong = _base.accountToJson()..[key] = 42;
+        expect(
+          PartyPushCueSnapshot.fromJson(
+            account: wrong,
+            device: _base.deviceToJson(),
+          ),
+          isNull,
+          reason: key,
+        );
       }
-      final Map<String, Object?> badNick = _base.toJson()
+      for (final String key in _base.deviceToJson().keys) {
+        final Map<String, Object?> missing = _base.deviceToJson()..remove(key);
+        expect(
+          PartyPushCueSnapshot.fromJson(
+            account: _base.accountToJson(),
+            device: missing,
+          ),
+          isNull,
+          reason: key,
+        );
+        final Map<String, Object?> wrong = _base.deviceToJson()..[key] = 42;
+        expect(
+          PartyPushCueSnapshot.fromJson(
+            account: _base.accountToJson(),
+            device: wrong,
+          ),
+          isNull,
+          reason: key,
+        );
+      }
+      final Map<String, Object?> badNick = _base.accountToJson()
         ..['guild_nicknames'] = <String, Object?>{'g1': 7};
-      expect(PartyPushCueSnapshot.fromJson(badNick), isNull);
-      expect(PartyPushCueSnapshot.fromJson(<Object?>[]), isNull);
-      expect(PartyPushCueSnapshot.fromJson(null), isNull);
+      expect(
+        PartyPushCueSnapshot.fromJson(
+          account: badNick,
+          device: _base.deviceToJson(),
+        ),
+        isNull,
+      );
+      expect(
+        PartyPushCueSnapshot.fromJson(
+          account: <Object?>[],
+          device: _base.deviceToJson(),
+        ),
+        isNull,
+      );
+      expect(
+        PartyPushCueSnapshot.fromJson(
+          account: _base.accountToJson(),
+          device: null,
+        ),
+        isNull,
+      );
+      expect(
+        PartyPushCueSnapshot.fromJson(
+          account: null,
+          device: _base.deviceToJson(),
+        ),
+        isNull,
+      );
     });
 
     test('corrupt JSON and a wrong type decode as null', () {
-      expect(decodePartyPushCueSnapshot('{not json'), isNull);
-      expect(decodePartyPushCueSnapshot('"text"'), isNull);
-      expect(decodePartyPushCueSnapshot('[1, 2]'), isNull);
-      expect(decodePartyPushCueSnapshot(''), isNull);
-      expect(decodePartyPushCueSnapshot(null), isNull);
+      final String device = jsonEncode(_base.deviceToJson());
+      final String account = jsonEncode(_base.accountToJson());
+      for (final String? raw in <String?>[
+        '{not json',
+        '"text"',
+        '[1, 2]',
+        '',
+        null,
+      ]) {
+        expect(
+          decodePartyPushCueSnapshot(account: raw, device: device),
+          isNull,
+          reason: '$raw',
+        );
+        expect(
+          decodePartyPushCueSnapshot(account: account, device: raw),
+          isNull,
+          reason: '$raw',
+        );
+      }
     });
 
     test('equality covers every field', () {
@@ -88,20 +185,47 @@ void main() {
   });
 
   group('read and write', () {
-    test('write stores JSON under the account key; read decodes it', () async {
+    test(
+      'write stores the account and device parts; read joins them',
+      () async {
+        final Map<String, String> store = <String, String>{};
+        await writePartyPushCueSnapshot(
+          _base,
+          writeString: (String key, String value) async => store[key] = value,
+        );
+        expect(
+          store.keys,
+          unorderedEquals(<String>[
+            'party_push_cue.u1',
+            kPartyPushCueDeviceKey,
+          ]),
+        );
+        expect(
+          await readPartyPushCueSnapshot(
+            'u1',
+            readString: (String key) async => store[key],
+          ),
+          _base,
+        );
+      },
+    );
+
+    test('another account reads the device part as it is now', () async {
       final Map<String, String> store = <String, String>{};
+      Future<void> write(String key, String value) async => store[key] = value;
+      final PartyPushCueSnapshot other = _copy(userId: 'u2', username: 'smith');
+      await writePartyPushCueSnapshot(other, writeString: write);
       await writePartyPushCueSnapshot(
-        _base,
-        writeString: (String key, String value) async => store[key] = value,
+        _copy(partySounds: false, streamerMutesSounds: true),
+        writeString: write,
       );
-      expect(store.keys, <String>['party_push_cue.u1']);
-      expect(
-        await readPartyPushCueSnapshot(
-          'u1',
-          readString: (String key) async => store[key],
-        ),
-        _base,
+      final PartyPushCueSnapshot? read = await readPartyPushCueSnapshot(
+        'u2',
+        readString: (String key) async => store[key],
       );
+      expect(read?.username, 'smith');
+      expect(read?.streamerMutesSounds, isTrue);
+      expect(read?.partySounds, isFalse);
     });
 
     test(
@@ -119,14 +243,18 @@ void main() {
         expect(
           await readPartyPushCueSnapshot(
             'u1',
-            readString: (String key) async => '{"user_id": 1',
+            readString: (String key) async => key == kPartyPushCueDeviceKey
+                ? jsonEncode(_base.deviceToJson())
+                : '{"user_id": 1',
           ),
           isNull,
         );
         expect(
           await readPartyPushCueSnapshot(
             'u1',
-            readString: (String key) async => '{"user_id": "u1"}',
+            readString: (String key) async => key == kPartyPushCueDeviceKey
+                ? jsonEncode(_base.deviceToJson())
+                : '{"user_id": "u1"}',
           ),
           isNull,
         );
@@ -140,7 +268,9 @@ void main() {
         expect(
           await readPartyPushCueSnapshot(
             'u2',
-            readString: (String key) async => jsonEncode(_base.toJson()),
+            readString: (String key) async => key == kPartyPushCueDeviceKey
+                ? jsonEncode(_base.deviceToJson())
+                : jsonEncode(_base.accountToJson()),
           ),
           isNull,
         );

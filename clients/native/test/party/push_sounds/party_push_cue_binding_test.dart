@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/settings/utils/sound/sound_type_utils.dart';
 import 'package:fluxer_app/party/bindings/party_shell_bindings.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/push_sounds/party_push_cue_binding.dart';
+import 'package:fluxer_app/party/push_sounds/party_push_cue_policy.dart';
 import 'package:fluxer_app/party/push_sounds/party_push_cue_snapshot.dart';
 import 'package:fluxer_app/party/push_sounds/party_push_sounds_settings.dart';
 import 'package:fluxer_app/shared/providers/user_profile.dart';
@@ -84,6 +85,7 @@ void main() {
 
   late FluxerDatabase db;
   late List<PartyPushCueSnapshot> writes;
+  late Map<String, String> strings;
   late int databaseReads;
   late _FakeSyncedStore store;
 
@@ -91,6 +93,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     db = FluxerDatabase.forTesting(NativeDatabase.memory());
     writes = <PartyPushCueSnapshot>[];
+    strings = <String, String>{};
     databaseReads = 0;
   });
 
@@ -112,6 +115,11 @@ void main() {
           PartyPushCueSnapshot snapshot,
         ) async {
           writes.add(snapshot);
+          await writePartyPushCueSnapshot(
+            snapshot,
+            writeString: (String key, String value) async =>
+                strings[key] = value,
+          );
         }),
         syncedPreferencesStoreProvider.overrideWith(
           (Ref ref) => store = _FakeSyncedStore(ref)..hydrated = hydrated,
@@ -184,6 +192,49 @@ void main() {
     await _settle();
     expect(writes.last.streamerMutesSounds, isFalse);
     expect(writes, hasLength(3));
+  });
+
+  test('streamer mode and the Gaming switch reach other accounts', () async {
+    // Account u2 was active earlier and left its part behind.
+    await writePartyPushCueSnapshot(
+      const PartyPushCueSnapshot(
+        userId: 'u2',
+        partySounds: true,
+        mentionSound: true,
+        streamerMutesSounds: false,
+        username: 'trinity',
+      ),
+      writeString: (String key, String value) async => strings[key] = value,
+    );
+    Future<PartyPushCueSnapshot?> readU2() => readPartyPushCueSnapshot(
+      'u2',
+      readString: (String key) async => strings[key],
+    );
+    expect(
+      _choiceForDm(await readU2()),
+      PartyPushChannelChoice.partyDirectMessage,
+    );
+
+    final ProviderContainer container = await start();
+    (container.read(streamerModeProvider.notifier) as _FakeStreamerMode).mute(
+      value: true,
+    );
+    await _settle();
+    expect(
+      _choiceForDm(await readU2()),
+      PartyPushChannelChoice.silentDirectMessage,
+    );
+
+    (container.read(streamerModeProvider.notifier) as _FakeStreamerMode).mute(
+      value: false,
+    );
+    container
+        .read(partySettingProvider(kPartyPhonePushSounds).notifier)
+        .set(false);
+    await _settle();
+    final PartyPushCueSnapshot? u2 = await readU2();
+    expect(u2?.username, 'trinity');
+    expect(_choiceForDm(u2), PartyPushChannelChoice.upstream);
   });
 
   test('the Mention sound switch is mirrored', () async {
@@ -260,6 +311,18 @@ void main() {
     expect(writes.last.globalName, isNull);
   });
 }
+
+PartyPushChannelChoice _choiceForDm(PartyPushCueSnapshot? snapshot) =>
+    resolvePartyPushChannel(
+      payload: const <String, String>{
+        'guild_id': '@me',
+        'target_user_id': 'u2',
+      },
+      body: 'hi',
+      soundEnabled: true,
+      snapshot: snapshot,
+      upstreamChannels: const <String, PartyUpstreamChannelState>{},
+    );
 
 Future<void> _settle() async {
   for (int i = 0; i < 20; i++) {

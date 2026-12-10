@@ -28,19 +28,82 @@ enum PartyPushChannelChoice {
   silentMessage,
 }
 
+/// How the player left one of upstream's sounding channels in Android's
+/// settings.
+enum PartyUpstreamChannelState {
+  /// As upstream created it, or not created yet.
+  standard,
+
+  /// Still sounds, but with another sound or without vibration.
+  customised,
+
+  /// Turned off, lowered below default importance (no sound, no pop-up),
+  /// or set to no sound.
+  quietened,
+}
+
+/// Upstream's sounding channels a Party channel stands in for, with the
+/// sound each was created with.
+const Map<String, String> _kUpstreamChannelSounds = <String, String>{
+  kAndroidPushMessageChannelId: kPushNotificationMessageSoundRaw,
+  kAndroidPushDirectMessageChannelId: kPushNotificationDirectMessageSoundRaw,
+  kAndroidPushForumThreadCreatedChannelId: kPushNotificationMessageSoundRaw,
+};
+
+/// The state of each of upstream's sounding channels in [channels] (as
+/// `getNotificationChannels` reports them). Channels not listed are
+/// [PartyUpstreamChannelState.standard].
+Map<String, PartyUpstreamChannelState> partyUpstreamChannelStates(
+  Iterable<AndroidNotificationChannel> channels,
+) {
+  final Map<String, PartyUpstreamChannelState> states =
+      <String, PartyUpstreamChannelState>{};
+  for (final AndroidNotificationChannel channel in channels) {
+    final String? createdSound = _kUpstreamChannelSounds[channel.id];
+    if (createdSound == null) {
+      continue;
+    }
+    final int importance = channel.importance.value;
+    final bool lowered =
+        importance != Importance.unspecified.value &&
+        importance < Importance.defaultImportance.value;
+    final AndroidNotificationSound? sound = channel.sound;
+    if (lowered || !channel.playSound) {
+      states[channel.id] = PartyUpstreamChannelState.quietened;
+    } else if (sound is! RawResourceAndroidNotificationSound ||
+        sound.sound != createdSound ||
+        !channel.enableVibration) {
+      states[channel.id] = PartyUpstreamChannelState.customised;
+    } else {
+      states[channel.id] = PartyUpstreamChannelState.standard;
+    }
+  }
+  return states;
+}
+
 /// Picks the channel for a message notification.
+///
+/// [upstreamChannels] is how the player left upstream's channels in
+/// Android's settings ([partyUpstreamChannelStates]); the one that counts
+/// is the channel upstream would post this notification on.
 ///
 /// In order:
 /// 1. [PartyPushChannelChoice.upstream] for a clear payload, when upstream
 ///    already mutes it ([soundEnabled] false: the Message or DM sound switch
-///    is off), without a snapshot, with Party sounds turned off, or when the
-///    snapshot belongs to another account.
-/// 2. Silent when streamer mode mutes sounds.
-/// 3. A DM uses the Party DM channel.
-/// 4. A new forum post stays upstream.
-/// 5. A server message whose text names the player uses the Party mention
+///    is off), without a snapshot, or when the snapshot belongs to another
+///    account.
+/// 2. Upstream when the player turned that upstream channel off, lowered it
+///    or took its sound away: Party never brings back a notification or a
+///    sound the player removed there.
+/// 3. Silent when streamer mode mutes sounds, whatever the Party sounds
+///    setting (upstream's silent channels need no Party channel).
+/// 4. Upstream when Party sounds are turned off, or when the player gave
+///    that upstream channel another sound or took its vibration away.
+/// 5. A DM uses the Party DM channel.
+/// 6. A new forum post stays upstream.
+/// 7. A server message whose text names the player uses the Party mention
 ///    channel, or is silent when the Mention sound is off (as on desktop).
-/// 6. Anything else stays upstream.
+/// 8. Anything else stays upstream.
 ///
 /// Known limit: with the Message sound off and Mention explicitly on, a
 /// mention stays silent on the phone, because rule 1 defers to upstream's
@@ -50,12 +113,18 @@ PartyPushChannelChoice resolvePartyPushChannel({
   required String? body,
   required bool soundEnabled,
   required PartyPushCueSnapshot? snapshot,
+  required Map<String, PartyUpstreamChannelState> upstreamChannels,
 }) {
   if (isNotificationClearPayload(payload) ||
       !soundEnabled ||
       snapshot == null ||
-      !snapshot.partySounds ||
       snapshot.userId != payload['target_user_id']) {
+    return PartyPushChannelChoice.upstream;
+  }
+  final PartyUpstreamChannelState upstreamState =
+      upstreamChannels[androidPushChannelId(payload)] ??
+      PartyUpstreamChannelState.standard;
+  if (upstreamState == PartyUpstreamChannelState.quietened) {
     return PartyPushChannelChoice.upstream;
   }
   final bool directMessage = isDmPushPayload(payload);
@@ -63,6 +132,10 @@ PartyPushChannelChoice resolvePartyPushChannel({
     return directMessage
         ? PartyPushChannelChoice.silentDirectMessage
         : PartyPushChannelChoice.silentMessage;
+  }
+  if (!snapshot.partySounds ||
+      upstreamState == PartyUpstreamChannelState.customised) {
+    return PartyPushChannelChoice.upstream;
   }
   if (directMessage) {
     return PartyPushChannelChoice.partyDirectMessage;
@@ -81,16 +154,23 @@ PartyPushChannelChoice resolvePartyPushChannel({
   return PartyPushChannelChoice.upstream;
 }
 
-/// The names the player can be mentioned by in [guildId]: username, global
-/// name and the guild nickname, without nulls or repeats.
+/// The names the player can be mentioned by in [guildId].
+///
+/// The server renders a mention with the guild nickname when there is one,
+/// so in a guild where the player has a nickname only that counts: there
+/// `@username` or `@global name` is almost always another member with the
+/// same name. Elsewhere, the global name and username, without nulls or
+/// repeats.
 List<String> partyPushNamesFor(PartyPushCueSnapshot snapshot, String? guildId) {
   final String? nickname = guildId == null
       ? null
       : snapshot.guildNicknames[guildId];
+  if (nickname != null && nickname.trim().isNotEmpty) {
+    return <String>[nickname];
+  }
   return <String>{
     snapshot.username,
     ?snapshot.globalName,
-    ?nickname,
   }.toList(growable: false);
 }
 

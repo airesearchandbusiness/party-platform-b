@@ -20429,6 +20429,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
 
   @override
   String partyPhonePushSoundsDescription(String productName) {
-    return 'Android only. A direct message plays the $productName DM sound and a server message that names you plays the mention sound, each on its own notification channel. The Mention sound switch in Sounds and streamer mode\'s sound setting silence them without hiding the notification. Set each sound\'s volume and vibration in Android\'s notification settings. Turn this off to go back to the standard notification sounds.';
+    return 'DMs and mentions of you play their own $productName sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.';
   }
 }

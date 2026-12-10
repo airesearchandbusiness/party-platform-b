@@ -32,9 +32,8 @@ import 'package:fluxer_app/core/push/notification/time.dart';
 import 'package:fluxer_app/core/push/push_message.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/party/desktop_toasts/incoming_call_policy.dart';
-import 'package:fluxer_app/party/push_sounds/party_push_channels.dart';
+import 'package:fluxer_app/party/push_sounds/party_push_android.dart';
 import 'package:fluxer_app/party/push_sounds/party_push_cue_policy.dart';
-import 'package:fluxer_app/party/push_sounds/party_push_cue_snapshot.dart';
 
 export 'package:fluxer_app/core/push/android/channels.dart'
     show androidPushChannelId;
@@ -234,22 +233,9 @@ final class LocalPushNotifications {
         playSound: false,
       ),
     );
-    // Party: the DM and mention channels with Party's sounds, set up in a
-    // separate try so a failure here never hides upstream's channels.
-    try {
-      for (final AndroidNotificationChannel channel in partyAndroidPushChannels(
-        l10n,
-      )) {
-        await android.createNotificationChannel(channel);
-      }
-      for (final String retired in kPartyRetiredPushChannelIds) {
-        await android.deleteNotificationChannel(channelId: retired);
-      }
-    } on Object catch (e, st) {
-      if (kDebugMode) {
-        debugPrint('[LocalPushNotifications] Party channel: $e\n$st');
-      }
-    }
+    // Party: the DM and mention channels with Party's sounds; never throws,
+    // so it cannot hide upstream's channels.
+    await setUpPartyAndroidPushChannels(android, l10n);
   }
 
   void _onNotificationResponse(NotificationResponse response) {
@@ -579,13 +565,17 @@ final class LocalPushNotifications {
     replyPayload[kLocalNotificationMessageIdKey] = latest.messageId;
     final String payloadJson = jsonEncode(replyPayload);
     final bool soundEnabled = await isPushNotificationSoundEnabled(payload);
-    // Party: DM and mention sounds; never throws (null reads as upstream).
-    final PartyPushChannelChoice partyChoice = resolvePartyPushChannel(
-      payload: payload,
-      body: latest.body,
-      soundEnabled: soundEnabled,
-      snapshot: await readPartyPushCueSnapshot(payload['target_user_id']),
-    );
+    // Party: DM and mention sounds; never throws (any failure is upstream).
+    final PartyPushChannelChoice partyChoice =
+        await choosePartyAndroidPushChannel(
+          android: _plugin
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >(),
+          payload: payload,
+          body: latest.body,
+          soundEnabled: soundEnabled,
+        );
     final String? storedIconPath = payload[kPushConversationIconPathKey];
     final String? conversationIconPath =
         storedIconPath != null && File(storedIconPath).existsSync()
