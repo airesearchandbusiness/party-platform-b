@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
+import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_speaking/voice_speaking_user_ids_provider.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
@@ -201,6 +202,79 @@ void main() {
       );
       silenced.read(testGateProvider.notifier).value = true;
       expect(silenced.read(partySelfTransmittingProvider), isFalse);
+    });
+
+    // The chip says "Reconnecting" in each restoring phase; media is down
+    // (LiveKit keeps isConnected true through a full reconnect), so a held
+    // push-to-talk key must not light the ring. A region swap keeps media
+    // flowing and resolves to connected, so it keeps the ring.
+    test('is off while the call is being restored', () {
+      final List<(String, VoiceSessionState, bool)> cases =
+          <(String, VoiceSessionState, bool)>[
+            ('connected', inGuildVoice, true),
+            (
+              'sdk reconnecting',
+              inGuildVoice.copyWith(
+                isReconnecting: true,
+                reconnectKind: VoiceReconnectKind.sdkReconnecting,
+              ),
+              false,
+            ),
+            (
+              'sdk resuming',
+              inGuildVoice.copyWith(
+                isReconnecting: true,
+                reconnectKind: VoiceReconnectKind.sdkResuming,
+              ),
+              false,
+            ),
+            (
+              'reconnecting with no kind',
+              inGuildVoice.copyWith(isReconnecting: true),
+              false,
+            ),
+            (
+              'app recovery',
+              inGuildVoice.copyWith(
+                isConnected: false,
+                isConnecting: true,
+                isReconnecting: true,
+                reconnectKind: VoiceReconnectKind.appRecovery,
+              ),
+              false,
+            ),
+            (
+              'region swap',
+              inGuildVoice.copyWith(
+                isReconnecting: true,
+                reconnectKind: VoiceReconnectKind.regionSwap,
+              ),
+              true,
+            ),
+          ];
+      for (final (String name, VoiceSessionState session, bool lit) in cases) {
+        final ProviderContainer c = container(session: session);
+        c.read(testGateProvider.notifier).value = true;
+        expect(
+          c.read(partySelfTransmittingProvider),
+          lit,
+          reason: '$name: phase ${c.read(voiceConnectionPhaseProvider)}',
+        );
+      }
+    });
+
+    test('lights again when the reconnect ends with the key still held', () {
+      final ProviderContainer c = container(
+        session: inGuildVoice.copyWith(
+          isReconnecting: true,
+          reconnectKind: VoiceReconnectKind.sdkReconnecting,
+        ),
+      );
+      c.read(testGateProvider.notifier).value = true;
+      expect(c.read(partySelfTransmittingProvider), isFalse);
+      (c.read(voiceSessionProvider.notifier) as FakeVoiceSession).value =
+          inGuildVoice;
+      expect(c.read(partySelfTransmittingProvider), isTrue);
     });
 
     test('with automatic voice activity follows speaker detection', () {
