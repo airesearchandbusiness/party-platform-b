@@ -79,59 +79,110 @@ void _announceLanding({
   final String? guildId = (channelRow?.guildId.isEmpty ?? true)
       ? null
       : channelRow!.guildId;
+  final bool hidePersonalInformation = ref
+      .read(streamerModeProvider)
+      .shouldHidePersonalInformation;
+  final String? channelName = channelRow?.name;
+  final _AuthorName? author = target == null || hidePersonalInformation
+      ? null
+      : _AuthorName.hold(
+          ref: ref,
+          container: ProviderScope.containerOf(context, listen: false),
+          message: target,
+          guildId: guildId,
+        );
   ref
       .read(mentionJumpAnnouncerProvider)
       .schedule(
         view: view,
         textDirection: Directionality.of(context),
-        message: mentionJumpAnnouncement(
+        message: () => mentionJumpAnnouncement(
           l10n: l10n,
-          hidePersonalInformation: ref
-              .read(streamerModeProvider)
-              .shouldHidePersonalInformation,
-          author: target == null
-              ? null
-              : _authorDisplayName(ref: ref, message: target, guildId: guildId),
-          channel: channelRow?.name,
+          hidePersonalInformation: hidePersonalInformation,
+          author: author?.resolve(),
+          channel: channelName,
         ),
+        release: author?.release,
       );
 }
 
 /// The author's name as the chat row shows it: the server or group DM
 /// nickname over the global name or username, resolved as
-/// [watchMessageAuthorDisplay] does, but read once because this runs in a
-/// key handler. Null when only the account ID is known, so the announcement
-/// never reads out a snowflake.
-String? _authorDisplayName({
-  required WidgetRef ref,
-  required Message message,
-  required String? guildId,
-}) {
-  GuildUserDisplay? guildDisplay;
-  if (!messagePrefersPersistedAuthorDisplay(message)) {
-    final String? me = ref.read(currentUserIdProvider);
-    final (String, String?) key = (message.authorId, guildId);
-    guildDisplay =
-        (me != null && message.authorId == me
-                ? ref.read(guildUserDisplayFromDbProvider(key))
-                : ref.read(guildUserDisplayProvider(key)))
-            .value;
-  }
-  String? channelNickname;
-  if (guildId == null) {
-    for (final DmConversation dm
-        in ref.read(dmViewModelProvider).conversations) {
-      if (dm.id == message.channelId) {
-        channelNickname = dm.channelNicks[message.authorId];
-        break;
+/// [watchMessageAuthorDisplay] does.
+///
+/// The landed row may not be built (a mention scrolled out of the lazily
+/// built list), so nothing may be watching the author's display and the
+/// first read is still loading. [_AuthorName.hold] therefore keeps that display alive
+/// until the announcement fires, when [resolve] reads it; the debounce gives
+/// the database time to answer. If it still has not, the message's own
+/// author fields are used, never the account ID.
+class _AuthorName {
+  _AuthorName._(
+    this._message,
+    this._display,
+    this._channelNickname,
+    this._productName,
+  );
+
+  factory _AuthorName.hold({
+    required WidgetRef ref,
+    required ProviderContainer container,
+    required Message message,
+    required String? guildId,
+  }) {
+    ProviderSubscription<AsyncValue<GuildUserDisplay?>>? display;
+    if (!messagePrefersPersistedAuthorDisplay(message)) {
+      final String? me = ref.read(currentUserIdProvider);
+      final (String, String?) key = (message.authorId, guildId);
+      display = container.listen<AsyncValue<GuildUserDisplay?>>(
+        me != null && message.authorId == me
+            ? guildUserDisplayFromDbProvider(key)
+            : guildUserDisplayProvider(key),
+        (_, _) {},
+      );
+    }
+    String? channelNickname;
+    if (guildId == null) {
+      for (final DmConversation dm
+          in ref.read(dmViewModelProvider).conversations) {
+        if (dm.id == message.channelId) {
+          channelNickname = dm.channelNicks[message.authorId];
+          break;
+        }
       }
     }
+    return _AuthorName._(
+      message,
+      display,
+      channelNickname,
+      ref.read(instanceRuntimeConfigProvider).productName,
+    );
   }
-  final String name = resolveMessageAuthorDisplay(
-    message: message,
-    guildDisplay: guildDisplay,
-    channelNickname: channelNickname,
-    productName: ref.read(instanceRuntimeConfigProvider).productName,
-  ).displayName.trim();
-  return name.isEmpty || name == message.authorId ? null : name;
+
+  final Message _message;
+  final ProviderSubscription<AsyncValue<GuildUserDisplay?>>? _display;
+  final String? _channelNickname;
+  final String _productName;
+
+  /// The name to speak, or null when only the account ID is known, so the
+  /// announcement never reads out a snowflake.
+  String? resolve() {
+    final ProviderSubscription<AsyncValue<GuildUserDisplay?>>? display =
+        _display;
+    final GuildUserDisplay? guildDisplay = display == null || display.closed
+        ? null
+        : display.read().value;
+    final String name = resolveMessageAuthorDisplay(
+      message: _message,
+      guildDisplay: guildDisplay,
+      channelNickname: _channelNickname,
+      productName: _productName,
+    ).displayName.trim();
+    return name.isEmpty || name == _message.authorId ? null : name;
+  }
+
+  /// Lets the held display go.
+  void release() {
+    _display?.close();
+  }
 }

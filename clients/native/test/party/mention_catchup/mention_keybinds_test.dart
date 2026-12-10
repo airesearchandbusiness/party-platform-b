@@ -452,6 +452,58 @@ void main() {
       await finish(tester);
     });
 
+    testWidgets('a mention whose row was never built is still spoken by '
+        'the nickname, and the name is let go afterwards', (
+      WidgetTester tester,
+    ) async {
+      await pumpHandlers(tester);
+      await tester.runAsync(() async {
+        await database.userDao.upsertUser(
+          UsersCompanion.insert(
+            id: 'id-xX_n1ghtowl_Xx',
+            username: 'xX_n1ghtowl_Xx',
+          ),
+        );
+        await database.memberDao.upsertMember(
+          MembersCompanion.insert(
+            userId: 'id-xX_n1ghtowl_Xx',
+            guildId: 'g1',
+            nick: const Value('Owl'),
+            roleIdsJson: const Value('[]'),
+          ),
+        );
+      });
+      final Provider<AsyncValue<GuildUserDisplay?>> display =
+          guildUserDisplayProvider(('id-xX_n1ghtowl_Xx', 'g1'));
+      // Nothing shows this author: the landed row is off screen.
+      expect(container.read(display.exists), isFalse);
+      chat
+        ..messages = <Message>[_mention('m1', 'xX_n1ghtowl_Xx')]
+        ..landings.add('m1');
+      expect(await registry.invoke(KeybindAction.chatNextMention), isTrue);
+      // While the keys rest, the database answers.
+      for (
+        int i = 0;
+        i < 50 && container.read(display).value?.displayName != 'Owl';
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+      }
+      await tester.pump(kMentionJumpAnnounceDelay);
+      expect(tester.takeAnnouncements(), <Matcher>[
+        isAccessibilityAnnouncement('Mention from Owl in raids'),
+      ]);
+      await tester.pump();
+      expect(
+        container.read(display.exists),
+        isFalse,
+        reason: 'the announcement no longer holds the display',
+      );
+      await finish(tester);
+    });
+
     testWidgets('an author known only by ID is not read out', (
       WidgetTester tester,
     ) async {
