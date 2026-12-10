@@ -123,8 +123,12 @@ keys too.
   program that is not. While you are in voice and the game has focus, Party
   notices this within 5 seconds and tells you once per game, in a silent
   Windows notification that does not take focus: "Voice keys cannot reach
-  Party while game.exe runs as administrator." To fix it, run Party as
-  administrator too, or start the game without administrator rights.
+  Party while game.exe runs as administrator." To fix it, start the game
+  without administrator rights, or run Party as administrator too. The first
+  is better: while Party runs as administrator, Windows does not let you
+  drag files into it from File Explorer, and links you open from Party start
+  a browser that also runs as administrator. Invite and sign-in links, the
+  tray icon and the taskbar status icon keep working.
   Clicking the notification opens the Gaming page. Windows may hold the
   notification in the notification centre while a full-screen game runs
   (Do Not Disturb or Focus Assist), so the next time you switch to Party
@@ -508,6 +512,9 @@ game. They need a check before anyone relies on them:
 - The notice for a game running as administrator, with an elevated game
   or an elevated Notepad in front while in voice with a push-to-talk key.
   A game whose anti-cheat refuses to be inspected gives no notice.
+- Party run as administrator: a party:// invite or sign-in link reaches the
+  running Party instead of starting a second one, and the tray icon and
+  taskbar status icon come back after File Explorer restarts.
 - Push-to-talk release after lock, sleep, a keyboard unplug and a lost
   key-up.
 - Full-screen detection with exclusive and borderless games, multiple

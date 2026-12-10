@@ -32974,10 +32974,10 @@ abstract class FluxerLocalizations {
   /// **'Voice keys cannot reach {productName} while a program running as administrator has focus.'**
   String partyElevatedKeysBlockedUnknown(String productName);
 
-  /// Second sentence after partyElevatedKeysBlocked: the two ways to make the voice keys work again. 'Run as administrator' is the Windows command of that name.
+  /// Text after partyElevatedKeysBlocked: the two ways to make the voice keys work again, the preferred one first, then what running the app as administrator costs. 'Run as administrator' is the Windows command of that name; 'File Explorer' is the Windows file manager.
   ///
   /// In en, this message translates to:
-  /// **'Run {productName} as administrator too, or start the game without administrator rights.'**
+  /// **'Start the game without administrator rights, or run {productName} as administrator too. While {productName} runs as administrator, files cannot be dragged into it from File Explorer, and links open in a browser that also runs as administrator.'**
   String partyElevatedKeysFix(String productName);
 
   /// Button on the short pop-up message that says the voice keys are blocked by a program running as administrator. It opens the Gaming settings page, which explains the problem and the fix. 'Gaming' is the settings page name from partySettingsNavGaming; keep the two the same. Keep it short: it sits on one line next to the message.
