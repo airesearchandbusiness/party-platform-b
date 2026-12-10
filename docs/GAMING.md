@@ -326,6 +326,13 @@ shows again when you focus Party.
 On Android, Party also shows a banner while Android has paused your
 microphone for another app, and says when it is back.
 
+Default output on Windows: when your output device is Default, Party plays
+through the device Windows uses as its default playback device (Settings >
+System > Sound, or the speaker icon). If Windows changes it during a call,
+for example when you plug in a headset, the call moves with it. Windows'
+separate default communication device is not used. Windows only; macOS and
+Linux are unchanged.
+
 Where: **Settings > Gaming > Audio devices > Switch back to my headset when
 it is reconnected**. Default on. The setting is desktop only; the notices
 show on all platforms.
@@ -522,6 +529,12 @@ game. They need a check before anyone relies on them:
   timeout.
 - Headset and Bluetooth unplug and replug during a call on Windows, and
   the Android paused-microphone banner.
+- Default output on Windows 10 and 11: an explicit device, then Default,
+  during a call; changing the default in the sound tray during a call; a
+  USB headset that becomes the default when plugged in, then unplugged back
+  to the speakers; a Bluetooth headset connecting and disconnecting;
+  reconnect while on Default; starting the mic test with Default set; app
+  exit with no crash.
 - Save resources while minimized: display sleep, paused video and memory
   use over a long session.
 - The narrow window at 400 to 720 pixels with 125% and 150% display scaling

@@ -29,6 +29,8 @@ bool FlutterWindow::OnCreate() {
       flutter_controller_->engine()->messenger(), GetHandle());
   global_input_ = std::make_unique<GlobalInput>(
       flutter_controller_->engine()->messenger(), GetHandle());
+  default_audio_output_ = std::make_unique<DefaultAudioOutput>(
+      flutter_controller_->engine()->messenger(), GetHandle());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   const std::vector<std::string>& arguments =
@@ -49,6 +51,8 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  // Party: unregisters the Core Audio callback while the messenger lives.
+  default_audio_output_ = nullptr;
   global_input_ = nullptr;
   taskbar_badge_ = nullptr;
   if (flutter_controller_) {
@@ -67,6 +71,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
   if (global_input_) {
     global_input_->HandleMessage(message, wparam, lparam);
+  }
+  if (default_audio_output_) {
+    default_audio_output_->HandleMessage(message);
   }
   if (flutter_controller_) {
     std::optional<LRESULT> result =

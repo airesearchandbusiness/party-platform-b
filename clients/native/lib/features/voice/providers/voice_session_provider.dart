@@ -88,6 +88,7 @@ import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_preset
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
 import 'package:fluxer_app/party/audio_devices/audio_device_binding.dart';
+import 'package:fluxer_app/party/audio_devices/default_output_binding.dart';
 import 'package:fluxer_app/party/audio_devices/device_change_plan.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
@@ -4644,9 +4645,17 @@ class VoiceSession extends _$VoiceSession {
   }
 
   Future<void> _applyAudioOutputDevice(String outputDeviceId) async {
-    if (Platform.isAndroid ||
-        outputDeviceId == kDefaultVoiceDeviceId ||
-        outputDeviceId.isEmpty) {
+    if (Platform.isAndroid || outputDeviceId.isEmpty) {
+      return;
+    }
+    if (outputDeviceId == kDefaultVoiceDeviceId) {
+      // Party (w4-default-output): on Windows, Default plays on the Windows
+      // default device (a no-op elsewhere); see default_output_binding.dart.
+      try {
+        await ref.read(defaultAudioOutputHookProvider)();
+      } on Object {
+        // The call goes on, on the device it had.
+      }
       return;
     }
     try {
