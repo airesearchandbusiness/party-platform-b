@@ -248,6 +248,11 @@ Directory _projectRoot() {
   throw StateError('pubspec.yaml not found');
 }
 
+/// [entity]'s path under [root] with `/` separators, whatever the host uses
+/// (Windows lists `lib\core\...`), so it matches the allow-list keys.
+String _relativePosixPath(Directory root, FileSystemEntity entity) =>
+    entity.path.substring(root.path.length + 1).replaceAll(r'\', '/');
+
 bool _isGenerated(String path) =>
     path.startsWith('lib/l10n/generated/') ||
     path.endsWith('.g.dart') ||
@@ -284,6 +289,25 @@ void main() {
     );
   });
 
+  test('paths match the allow-list on Windows too', () {
+    // The Windows release job runs this scan; Dart lists entries there with
+    // backslashes, which matched no allow-list key and skipped no generated
+    // file.
+    final String path = _relativePosixPath(
+      Directory(r'C:\party\clients\native'),
+      File(r'C:\party\clients\native\lib\l10n\generated\fluxer_en.dart'),
+    );
+    expect(path, 'lib/l10n/generated/fluxer_en.dart');
+    expect(_isGenerated(path), isTrue);
+    expect(
+      _relativePosixPath(
+        Directory(r'C:\party\clients\native'),
+        File(r'C:\party\clients\native\lib\core\instance\x.dart'),
+      ),
+      'lib/core/instance/x.dart',
+    );
+  });
+
   test('the removed links count as new even in an allowed file', () {
     // Each was removed by this change from a file that stays allowed for
     // another reason; putting it back must fail the scan.
@@ -311,7 +335,7 @@ void main() {
       if (entity is! File || !entity.path.endsWith('.dart')) {
         continue;
       }
-      final String path = entity.path.substring(root.path.length + 1);
+      final String path = _relativePosixPath(root, entity);
       if (_isGenerated(path)) {
         continue;
       }
