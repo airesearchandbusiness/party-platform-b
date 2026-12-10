@@ -72,7 +72,7 @@ Details: [Party keeps the CPU and GPU for the game](https://github.com/amirX01/p
 
 Details: [Headset unplugged during a call](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#headset-unplugged-during-a-call) in the gamer guide.
 
-- **Browser sign-in returns to Party:** signing in through the browser comes back to Party's own sign-in screen instead of hanging or opening another app. No setting.
+- **Browser sign-in returns to Party:** sign-in returns from the browser are now handled by Party's own sign-in activity. Not yet tried on a phone. No setting.
 - **Paused microphone:** a banner shows while Android has paused your microphone for another app, and says when it is back. No setting.
 - **Game mode is not offered on phones:** on a phone the game runs in front of Party, so every alert is a push notification, which Game mode cannot hold back. The switch is hidden instead of promising quiet it cannot keep.
 - **No Fluxer App Links:** Android no longer opens Fluxer's web links in Party. Party links open through `party://` links.
@@ -92,7 +92,7 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 - **IP certificate renewal needs ports 80 and 443** of the public address to reach the host Caddy. See [Certificate renewal](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#certificate-renewal) for the expiry check.
 - **Firewall:** the UDP 7882 rule could sit behind a drop rule, where it never matches. Run `sudo bash /opt/party-platform/deploy/party-firewall.sh --check` once. The unit now follows `netfilter-persistent.service`: install the new `party-firewall.service`, then run `sudo systemctl daemon-reload` and `sudo systemctl reenable party-firewall`. See [Firewall](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#firewall).
 - **Android signing:** the APK is signed in a separate job. Publishing refuses an APK whose signer differs from 0.1.0's, whose version code is not above 0.1.0's, or that is signed with the public debug key. See [Releases](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#releases).
-- **Checking the APK signer:** the repository README's "Verifying the Android package" section has the `apksigner` and `keytool` commands. Party's signing fingerprint is not published yet, so compare it with an earlier Party APK you already trust.
+- **Checking the APK signer:** [Verifying the Android package](https://github.com/amirX01/party-platform/blob/main/README.md#verifying-the-android-package) in the repository README has the `apksigner` and `keytool` commands. Party's signing fingerprint is not published yet, so compare it with an earlier Party APK you already trust.
 
 ## Known limits
 
@@ -100,6 +100,7 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 - Android uses the OSS UnifiedPush profile. Background push needs a UnifiedPush distributor; no project Firebase integration is configured. The new DM and mention sounds play on desktop and inside the app, not through Android push notifications.
 - Any full-screen game or app left in front keeps you present on Windows, however long you are gone, so DMs and mentions stay on the PC. Close the game or lock the PC to hand them to your phone. Being away does not change your status from Online to Idle.
 - Keeping messages unread behind a full-screen game cannot tell which monitor the game is on, so a channel open on a second monitor beside the game is still marked read.
+- If the Fluxer app is also installed on your phone, Android may ask which app should finish sign-in. Choose Party.
 - Mouse buttons and controllers cannot be system-wide voice keys.
 - Choosing "Default" as the output device does nothing on Windows.
 - Two help messages, about paused messaging and blocked premium features, still name support@fluxer.com as the contact. Party has no support address yet.
@@ -130,6 +131,7 @@ None of these has been run on a real device with a real game. If you try one, te
 - `Party-Windows-Setup.exe` installed over a 0.1.0 install.
 - The one-time copy of the old Windows database on first start, and signing in again when it is not copied.
 - The Android APK installed over 0.1.0 on a phone.
+- Browser sign-in on Android, with and without the Fluxer app installed.
 
 ## Verified
 
@@ -141,4 +143,4 @@ These are checks on the source, not on a device.
 - CI is green at that commit, including the Windows build and the four client test shards.
 - Before publishing, the release workflow re-checks every checksum, the Windows startup evidence and the APK signer.
 
-Upstream licenses and attribution are preserved. See the repository README for source and licensing information.
+Upstream licenses and attribution are preserved. See [Upstream and licensing](https://github.com/amirX01/party-platform/blob/main/README.md#upstream-and-licensing) in the repository README for source and licensing information.

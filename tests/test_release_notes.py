@@ -21,7 +21,8 @@ LINK_TARGET = re.compile(r'\]\(([^)\s]*)')
 URL_HOST = re.compile(r'https?://([^/\s)>\]"\'#?:]+)', re.IGNORECASE)
 PLACEHOLDERS = ('TODO', 'TBD', 'XXX', '<run', '<sha', '<fingerprint', '{{')
 FLUXER_DOMAINS = ('fluxer.app', 'fluxer.gg', 'fluxer.com')
-DOC_LINK = re.compile(r'^https://github\.com/amirX01/party-platform/blob/main/docs/([\w.-]+\.md)#(.+)$')
+# README.md at the root, or a Markdown file under docs/.
+DOC_LINK = re.compile(r'^https://github\.com/amirX01/party-platform/blob/main/((?:docs/)?[\w.-]+\.md)#(.+)$')
 FENCE = re.compile(r'^\s*(```|~~~)')
 HEADING = re.compile(r'^#{1,6}\s+(.*?)\s*#*\s*$')
 
@@ -62,14 +63,15 @@ def anchors(text):
 
 
 def read_doc(name):
-    path = DOCS / name
+    path = ROOT / name
     return path.read_text(encoding='utf-8') if path.is_file() else None
 
 
 def problems(text: str, docs=read_doc) -> list[str]:
     """One message for each rule the release notes break; empty when they are fit to publish.
 
-    docs(name) returns the text of docs/<name>, or None when it does not exist.
+    docs(name) returns the text of the repository file name (README.md or docs/<file>.md),
+    or None when it does not exist.
     """
     found = []
     targets = LINK_TARGET.findall(text)
@@ -99,9 +101,9 @@ def problems(text: str, docs=read_doc) -> list[str]:
         name, anchor = match.groups()
         doc = docs(name)
         if doc is None:
-            missing.append(f'docs/{name} does not exist')
+            missing.append(f'{name} does not exist')
         elif anchor not in anchors(doc):
-            missing.append(f'docs/{name} has no heading for #{anchor}')
+            missing.append(f'{name} has no heading for #{anchor}')
     if missing:
         found.append(f'(e) anchor links name no heading: {missing}')
     return found
@@ -109,6 +111,8 @@ def problems(text: str, docs=read_doc) -> list[str]:
 
 GUIDE = '# Guide\n\n## In voice\n\n### Am I transmitting?\n\n```sh\n# Not a heading\n```\n'
 BLOB = 'https://github.com/amirX01/party-platform/blob/main/docs/'
+REPO = 'https://github.com/amirX01/party-platform/blob/main/'
+README = '# Party\n\n## Verifying the Android package\n'
 
 
 class ProblemsTest(unittest.TestCase):
@@ -132,11 +136,14 @@ class ProblemsTest(unittest.TestCase):
         ('anchor with punctuation', f'See [it]({BLOB}GUIDE.md#am-i-transmitting).\n', []),
         ('anchor from a fenced comment', f'See [it]({BLOB}GUIDE.md#not-a-heading).\n', ['(e)']),
         ('missing doc', f'See [it]({BLOB}NOPE.md#in-voice).\n', ['(e)']),
+        ('readme anchor', f'See [it]({REPO}README.md#verifying-the-android-package).\n', []),
+        ('mistyped readme anchor', f'See [it]({REPO}README.md#verify-the-apk).\n', ['(e)']),
+        ('only root readme or docs', f'See [it]({REPO}clients/README.md#x).\n', []),
         ('several rules', '# Title\n\nTBD, see [guide](GAMING.md).\n', ['(a)', '(b)', '(c)']),
     ]
 
     def test_cases(self):
-        docs = {'GUIDE.md': GUIDE}.get
+        docs = {'docs/GUIDE.md': GUIDE, 'README.md': README}.get
         for name, text, expected in self.CASES:
             with self.subTest(name):
                 self.assertEqual([message[:3] for message in problems(text, docs)], expected)
