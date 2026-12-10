@@ -59,12 +59,19 @@ typedef OsQuietProbe = OsQuietSample Function();
 ///
 /// [OsQuietSample.foregroundFullScreen] keeps its meaning: only the states
 /// that need the check use the reading's full-screen answer, so [mapQuns]
-/// is unchanged. The placement is carried for every reading.
+/// is unchanged. The placement is carried only when the window in front is
+/// itself full screen; otherwise it is [FullScreenPlacement.unknown], which
+/// holds reads. Exclusive Direct3D counts as a game whatever is in front,
+/// so without this a browser focused on another monitor would stand in for
+/// a game still drawing over Party.
 ///
-/// Exclusive Direct3D therefore now costs one `FindWindowExW` walk plus
-/// three cheap calls per sample while Party is unfocused (every
-/// [kOsQuietSampleInterval]); desktop away pays the same once per idle
-/// check. Both are small next to the game.
+/// Cost: every unfocused sample in the states that need the check
+/// (including the ordinary desktop, [Quns.acceptsNotifications]) and in
+/// exclusive Direct3D reads the foreground window, as before. Only when
+/// that window is full screen does the reading add one `FindWindowExW`
+/// walk plus `IsIconic` and `DwmGetWindowAttribute` for Party's frame,
+/// every [kOsQuietSampleInterval] while a game is in front; desktop away
+/// pays the same once per idle check. Both are small next to the game.
 ///
 /// [readQuns] and [readForeground] are for tests.
 OsQuietSample readWindowsOsQuietSample({
@@ -81,7 +88,9 @@ OsQuietSample readWindowsOsQuietSample({
   return OsQuietSample(
     quns: quns,
     foregroundFullScreen: needsCheck && reading.fullScreen,
-    placement: reading.placement,
+    placement: reading.fullScreen
+        ? reading.placement
+        : FullScreenPlacement.unknown,
   );
 }
 

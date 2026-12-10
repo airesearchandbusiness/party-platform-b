@@ -179,4 +179,42 @@ void main() {
       });
     }
   });
+
+  group('foregroundReadingFor', () {
+    test('an ordinary window in front never pays for the placement', () {
+      int calls = 0;
+      final ForegroundReading reading = foregroundReadingFor(
+        fullScreen: false,
+        placement: () {
+          calls++;
+          return FullScreenPlacement.besideParty;
+        },
+      );
+      expect(calls, 0);
+      expect(reading, kNoForegroundReading);
+    });
+
+    test('a full-screen window in front works out the placement once', () {
+      int calls = 0;
+      final ForegroundReading reading = foregroundReadingFor(
+        fullScreen: true,
+        placement: () {
+          calls++;
+          return FullScreenPlacement.besideParty;
+        },
+      );
+      expect(calls, 1);
+      expect(reading.fullScreen, isTrue);
+      expect(reading.placement, FullScreenPlacement.besideParty);
+    });
+
+    test('without a placement reader the placement is unknown', () {
+      final ForegroundReading reading = foregroundReadingFor(
+        fullScreen: true,
+        placement: null,
+      );
+      expect(reading.fullScreen, isTrue);
+      expect(reading.placement, FullScreenPlacement.unknown);
+    });
+  });
 }

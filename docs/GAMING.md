@@ -530,7 +530,9 @@ game. They need a check before anyone relies on them:
   borderless games; Party maximised on the second monitor; mixed display
   scaling; monitors left of or above the primary; Party straddling two
   monitors; Party pinned on top over a borderless game on the same
-  monitor (still counts as covered).
+  monitor (still counts as covered); an exclusive full-screen game on
+  monitor 1 over Party while another app is focused on monitor 2
+  (messages must stay unread).
 - The Windows call notification while a game runs with Focus Assist on.
 - The taskbar flash, the taskbar button mark and the tray icon marks.
 - Starting with the computer without taking focus, and the first restore

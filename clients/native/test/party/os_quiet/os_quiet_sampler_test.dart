@@ -447,6 +447,32 @@ void main() {
       expect(sample.placement, FullScreenPlacement.besideParty);
     });
 
+    test('exclusive Direct3D with an ordinary window in front gives an '
+        'unknown placement, so a browser on another monitor never reads as '
+        'the game being beside Party', () {
+      for (final FullScreenPlacement placement in FullScreenPlacement.values) {
+        final OsQuietSample sample = readWindowsOsQuietSample(
+          readQuns: () => Quns.runningD3dFullScreen,
+          readForeground: () => (fullScreen: false, placement: placement),
+        );
+        expect(
+          sample.placement,
+          FullScreenPlacement.unknown,
+          reason: '$placement',
+        );
+        expect(
+          readingBesideParty(
+            mapQuns(
+              sample.quns,
+              foregroundFullScreen: sample.foregroundFullScreen,
+            ),
+            sample.placement,
+          ),
+          isFalse,
+        );
+      }
+    });
+
     test('the states needing the check carry the reading as it is', () {
       for (final int quns in <int>[
         Quns.busy,
@@ -463,7 +489,12 @@ void main() {
             readForeground: () => reading,
           );
           expect(sample.foregroundFullScreen, reading.fullScreen);
-          expect(sample.placement, reading.placement);
+          expect(
+            sample.placement,
+            reading.fullScreen
+                ? reading.placement
+                : FullScreenPlacement.unknown,
+          );
         }
       }
     });

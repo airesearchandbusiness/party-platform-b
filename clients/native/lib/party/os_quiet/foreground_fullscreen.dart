@@ -282,10 +282,11 @@ const ForegroundReading kNoForegroundReading = (
 /// The placement reuses the monitor already read for the full-screen check
 /// and costs one `FindWindowExW` walk for Party's window ([findPartyWindow]),
 /// `IsIconic` and one `DwmGetWindowAttribute` for Party's visible frame. It
-/// is worked out whenever the foreground window and its monitor were read,
-/// even when the full-screen answer is false; the caller decides
-/// when it matters. Any failure there keeps that answer and
-/// gives [FullScreenPlacement.unknown].
+/// is worked out only when the window in front is full screen (see
+/// [foregroundReadingFor]): an ordinary window in front pays nothing more
+/// than the full-screen check, and its monitor never stands in for a
+/// game's. Any failure there keeps that answer and gives
+/// [FullScreenPlacement.unknown].
 ///
 /// [kNoForegroundReading] on every platform other than Windows (the
 /// libraries are then never opened) and when a Win32 call fails before the
@@ -299,6 +300,23 @@ ForegroundReading windowsForegroundReading({
 /// not worked out. False off Windows and when any Win32 call fails.
 bool windowsForegroundIsFullScreen() =>
     _readForeground(findPartyWindow: null).fullScreen;
+
+/// Builds one reading from the full-screen answer. [placement] is called
+/// only when [fullScreen] is true; otherwise, or when it is null, the
+/// placement is [FullScreenPlacement.unknown]. A window in front that is
+/// not full screen is not the game, so where its monitor is says nothing
+/// about the game, and skipping the work keeps the ordinary desktop sample
+/// (Party unfocused, a browser in front) as cheap as before placement.
+@visibleForTesting
+ForegroundReading foregroundReadingFor({
+  required bool fullScreen,
+  required FullScreenPlacement Function()? placement,
+}) => (
+  fullScreen: fullScreen,
+  placement: fullScreen && placement != null
+      ? placement()
+      : FullScreenPlacement.unknown,
+);
 
 /// Reads the foreground window; with [findPartyWindow] null the placement
 /// is skipped and reads as unknown.
@@ -345,11 +363,11 @@ ForegroundReading _readForeground({required int? Function()? findPartyWindow}) {
           (api.getWindowLongPtr(hwnd, _kGwlStyle) & kWsCaption) == kWsCaption,
       maximised: api.isZoomed(hwnd) != 0,
     );
-    return (
+    return foregroundReadingFor(
       fullScreen: fullScreen,
       placement: findPartyWindow == null
-          ? FullScreenPlacement.unknown
-          : _partyPlacement(api, gameMonitor, findPartyWindow),
+          ? null
+          : () => _partyPlacement(api, gameMonitor, findPartyWindow),
     );
   } on Object catch (error) {
     debugPrint('Party: foreground window check failed: $error');
