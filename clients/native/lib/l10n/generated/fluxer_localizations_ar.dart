@@ -20136,4 +20136,78 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   @override
   String get partyCrashReportingUnavailable =>
       'Not available in this build. It was made without an error tracker, so no reports are sent.';
+
+  @override
+  String get partyQuickSwitcherSectionMentions => 'Mentions';
+
+  @override
+  String get partyQuickSwitcherSectionVoiceActive => 'Voice with people in it';
+
+  @override
+  String get partyQuickSwitcherSectionRecentVoice => 'Your recent voice';
+
+  @override
+  String get partyQuickSwitcherSectionRecent => 'Recent and unread';
+
+  @override
+  String partyQuickSwitcherVoicePeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people in voice',
+      one: '1 person in voice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyQuickSwitcherMentions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions',
+      one: '1 mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyQuickSwitcherUnread => 'unread';
+
+  @override
+  String get partyQuickSwitcherVoiceKind => 'voice channel';
+
+  @override
+  String get partyQuickSwitcherTextKind => 'text channel';
+
+  @override
+  String get partyQuickSwitcherJoinHint => 'Ctrl+Enter to join';
+
+  @override
+  String partyQuickSwitcherResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyQuickSwitcherVoiceJoinUnavailable(String channel) {
+    return 'Can\'t join $channel right now';
+  }
+
+  @override
+  String get partyQuickSwitcherRankingSectionTitle => 'Quick switcher';
+
+  @override
+  String get partyQuickSwitcherRankingLabel =>
+      'Put mentions and busy voice channels first';
+
+  @override
+  String get partyQuickSwitcherRankingDescription =>
+      'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.';
 }

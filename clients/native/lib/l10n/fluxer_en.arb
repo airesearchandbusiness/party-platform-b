@@ -24397,5 +24397,85 @@
   "partyCrashReportingUnavailable": "Not available in this build. It was made without an error tracker, so no reports are sent.",
   "@partyCrashReportingUnavailable": {
     "description": "Shown under the crash and performance reporting switch in Advanced settings when this build has no error tracker configured, which is why the switch is greyed out. Explains that nothing is sent."
+  },
+  "partyQuickSwitcherSectionMentions": "Mentions",
+  "@partyQuickSwitcherSectionMentions": {
+    "description": "Section header in the quick switcher (Ctrl+K) when nothing is typed yet. Lists channels and direct messages with unread messages that mention the user, most mentions first."
+  },
+  "partyQuickSwitcherSectionVoiceActive": "Voice with people in it",
+  "@partyQuickSwitcherSectionVoiceActive": {
+    "description": "Section header in the quick switcher (Ctrl+K) when nothing is typed yet. Lists voice channels that currently have people connected, busiest first."
+  },
+  "partyQuickSwitcherSectionRecentVoice": "Your recent voice",
+  "@partyQuickSwitcherSectionRecentVoice": {
+    "description": "Section header in the quick switcher (Ctrl+K) when nothing is typed yet. Lists the voice channels the user joined most recently on this device."
+  },
+  "partyQuickSwitcherSectionRecent": "Recent and unread",
+  "@partyQuickSwitcherSectionRecent": {
+    "description": "Section header in the quick switcher (Ctrl+K) when nothing is typed yet, above the remaining recently visited and unread channels. Shown only when sections such as Mentions appear above it."
+  },
+  "partyQuickSwitcherVoicePeople": "{count, plural, =1{1 person in voice} other{{count} people in voice}}",
+  "@partyQuickSwitcherVoicePeople": {
+    "description": "Part of the screen reader label of a voice channel row in the quick switcher. Says how many people are connected to that voice channel, including the user if they are in it. Parts of the label are joined with commas.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyQuickSwitcherMentions": "{count, plural, =1{1 mention} other{{count} mentions}}",
+  "@partyQuickSwitcherMentions": {
+    "description": "Part of the screen reader label of a row in the quick switcher. Says how many unread messages in that channel or conversation mention the user. Lower case because it follows other parts after a comma.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyQuickSwitcherUnread": "unread",
+  "@partyQuickSwitcherUnread": {
+    "description": "Part of the screen reader label of a row in the quick switcher, for a channel that has unread messages but no mentions. Lower case because it follows other parts after a comma."
+  },
+  "partyQuickSwitcherVoiceKind": "voice channel",
+  "@partyQuickSwitcherVoiceKind": {
+    "description": "Part of the screen reader label of a row in the quick switcher, saying the row is a voice channel. Lower case because it follows the channel and community names after a comma."
+  },
+  "partyQuickSwitcherTextKind": "text channel",
+  "@partyQuickSwitcherTextKind": {
+    "description": "Part of the screen reader label of a row in the quick switcher, saying the row is a text channel or thread. Lower case because it follows the channel and community names after a comma."
+  },
+  "partyQuickSwitcherJoinHint": "Ctrl+Enter to join",
+  "@partyQuickSwitcherJoinHint": {
+    "description": "Last part of the screen reader label of a voice channel row in the quick switcher. Tells the user that pressing Control and Enter joins the voice channel. Keep the key names as they appear on a keyboard."
+  },
+  "partyQuickSwitcherResultsCount": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@partyQuickSwitcherResultsCount": {
+    "description": "Spoken by screen readers in the quick switcher shortly after the user stops typing a search. Says how many results the search found; section headers are not counted.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyQuickSwitcherVoiceJoinUnavailable": "Can't join {channel} right now",
+  "@partyQuickSwitcherVoiceJoinUnavailable": {
+    "description": "Spoken by screen readers when the user presses Control and Enter on a voice channel in the quick switcher but cannot join it, for example without permission or when it is full. The switcher stays open. {channel} is the voice channel's name.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partyQuickSwitcherRankingSectionTitle": "Quick switcher",
+  "@partyQuickSwitcherRankingSectionTitle": {
+    "description": "Heading of a section on the Gaming settings page about the quick switcher, the search window opened with Control and K."
+  },
+  "partyQuickSwitcherRankingLabel": "Put mentions and busy voice channels first",
+  "@partyQuickSwitcherRankingLabel": {
+    "description": "Label of an on/off switch on the Gaming settings page. When on, the quick switcher lists channels that mention the user and voice channels with people in them before other results."
+  },
+  "partyQuickSwitcherRankingDescription": "Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.",
+  "@partyQuickSwitcherRankingDescription": {
+    "description": "Help text under the quick switcher switch on the Gaming settings page. Ctrl+K is the keyboard shortcut that opens the quick switcher; keep it as written on a keyboard. Explains what the switch changes and that turning it off brings back the usual order."
   }
 }

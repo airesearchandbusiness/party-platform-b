@@ -32991,6 +32991,96 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Not available in this build. It was made without an error tracker, so no reports are sent.'**
   String get partyCrashReportingUnavailable;
+
+  /// Section header in the quick switcher (Ctrl+K) when nothing is typed yet. Lists channels and direct messages with unread messages that mention the user, most mentions first.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentions'**
+  String get partyQuickSwitcherSectionMentions;
+
+  /// Section header in the quick switcher (Ctrl+K) when nothing is typed yet. Lists voice channels that currently have people connected, busiest first.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice with people in it'**
+  String get partyQuickSwitcherSectionVoiceActive;
+
+  /// Section header in the quick switcher (Ctrl+K) when nothing is typed yet. Lists the voice channels the user joined most recently on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recent voice'**
+  String get partyQuickSwitcherSectionRecentVoice;
+
+  /// Section header in the quick switcher (Ctrl+K) when nothing is typed yet, above the remaining recently visited and unread channels. Shown only when sections such as Mentions appear above it.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent and unread'**
+  String get partyQuickSwitcherSectionRecent;
+
+  /// Part of the screen reader label of a voice channel row in the quick switcher. Says how many people are connected to that voice channel, including the user if they are in it. Parts of the label are joined with commas.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person in voice} other{{count} people in voice}}'**
+  String partyQuickSwitcherVoicePeople(int count);
+
+  /// Part of the screen reader label of a row in the quick switcher. Says how many unread messages in that channel or conversation mention the user. Lower case because it follows other parts after a comma.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mention} other{{count} mentions}}'**
+  String partyQuickSwitcherMentions(int count);
+
+  /// Part of the screen reader label of a row in the quick switcher, for a channel that has unread messages but no mentions. Lower case because it follows other parts after a comma.
+  ///
+  /// In en, this message translates to:
+  /// **'unread'**
+  String get partyQuickSwitcherUnread;
+
+  /// Part of the screen reader label of a row in the quick switcher, saying the row is a voice channel. Lower case because it follows the channel and community names after a comma.
+  ///
+  /// In en, this message translates to:
+  /// **'voice channel'**
+  String get partyQuickSwitcherVoiceKind;
+
+  /// Part of the screen reader label of a row in the quick switcher, saying the row is a text channel or thread. Lower case because it follows the channel and community names after a comma.
+  ///
+  /// In en, this message translates to:
+  /// **'text channel'**
+  String get partyQuickSwitcherTextKind;
+
+  /// Last part of the screen reader label of a voice channel row in the quick switcher. Tells the user that pressing Control and Enter joins the voice channel. Keep the key names as they appear on a keyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl+Enter to join'**
+  String get partyQuickSwitcherJoinHint;
+
+  /// Spoken by screen readers in the quick switcher shortly after the user stops typing a search. Says how many results the search found; section headers are not counted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
+  String partyQuickSwitcherResultsCount(int count);
+
+  /// Spoken by screen readers when the user presses Control and Enter on a voice channel in the quick switcher but cannot join it, for example without permission or when it is full. The switcher stays open. {channel} is the voice channel's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t join {channel} right now'**
+  String partyQuickSwitcherVoiceJoinUnavailable(String channel);
+
+  /// Heading of a section on the Gaming settings page about the quick switcher, the search window opened with Control and K.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick switcher'**
+  String get partyQuickSwitcherRankingSectionTitle;
+
+  /// Label of an on/off switch on the Gaming settings page. When on, the quick switcher lists channels that mention the user and voice channels with people in them before other results.
+  ///
+  /// In en, this message translates to:
+  /// **'Put mentions and busy voice channels first'**
+  String get partyQuickSwitcherRankingLabel;
+
+  /// Help text under the quick switcher switch on the Gaming settings page. Ctrl+K is the keyboard shortcut that opens the quick switcher; keep it as written on a keyboard. Explains what the switch changes and that turning it off brings back the usual order.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.'**
+  String get partyQuickSwitcherRankingDescription;
 }
 
 class _FluxerLocalizationsDelegate

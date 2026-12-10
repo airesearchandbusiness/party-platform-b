@@ -29,6 +29,7 @@ import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_unread_
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_providers.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/recent_channel_visits_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/quick_switcher/quick_switcher_hooks.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'quick_switcher_provider.g.dart';
@@ -319,35 +320,38 @@ class QuickSwitcher extends _$QuickSwitcher {
     );
     final List<QuickSwitcherResult> results;
     final String trimmed = state.query.trim();
+    // Party: player ranking (lib/party/quick_switcher); empty when off.
+    final PartySwitcherSignals signals = partyQuickSwitcherSignals(
+      ref,
+      unreadByChannelId: state.unreadByChannelId,
+    );
     if (trimmed.isEmpty) {
       final List<Guild> guilds = ref.read(guildListViewModelProvider).guilds;
-      results = generateQuickSwitcherDefaultResults(
-        QuickSwitcherDefaultInput(
-          resolver: QuickSwitcherChannelResolver(
-            l10n: l10n,
-            guildChannelsById: <String, Channel>{
-              for (final Channel channel in _guildChannels) channel.id: channel,
-            },
-            conversationsById: <String, DmConversation>{
-              for (final DmConversation convo in _conversations)
-                convo.id: convo,
-            },
-            guildsById: <String, Guild>{
-              for (final Guild guild in guilds) guild.id: guild,
-            },
-          ),
-          recentVisits: ref.read(recentChannelVisitsProvider),
-          unreadChannels: _loadUnreadChannels(),
-          excludedChannelIds: excludedChannelIds,
+      final QuickSwitcherDefaultInput upstreamInput = QuickSwitcherDefaultInput(
+        resolver: QuickSwitcherChannelResolver(
+          l10n: l10n,
+          guildChannelsById: <String, Channel>{
+            for (final Channel channel in _guildChannels) channel.id: channel,
+          },
+          conversationsById: <String, DmConversation>{
+            for (final DmConversation convo in _conversations) convo.id: convo,
+          },
+          guildsById: <String, Guild>{
+            for (final Guild guild in guilds) guild.id: guild,
+          },
         ),
+        recentVisits: ref.read(recentChannelVisitsProvider),
+        unreadChannels: _loadUnreadChannels(),
+        excludedChannelIds: excludedChannelIds,
       );
+      results = partyQuickSwitcherDefaultResults(upstreamInput, signals, l10n);
     } else if (state.queryMode != null) {
       final String rawSearch = quickSwitcherQueryModeSearch(state.query);
       results = generateQuickSwitcherQueryModeResults(
         communityName: _userQueryCommunityName(),
         queryMode: state.queryMode!,
         search: rawSearch,
-        sets: sets,
+        sets: partyRankCandidateSets(sets, signals),
         l10n: l10n,
         memberSearchResults: _memberSearchResults,
         currentUserId: ref.read(currentUserIdProvider),
@@ -360,7 +364,7 @@ class QuickSwitcher extends _$QuickSwitcher {
       results = <QuickSwitcherResult>[
         ...generateQuickSwitcherGeneralResults(
           search: trimmed,
-          sets: sets,
+          sets: partyRankCandidateSets(sets, signals),
           l10n: l10n,
         ),
         ...generateQuickSwitcherAccountResults(

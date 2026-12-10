@@ -488,6 +488,46 @@ message says "No older mentions loaded" or "No newer mentions loaded".
 
 Desktop keys; the badge shows on all platforms.
 
+### Quick switcher (Ctrl+K)
+
+With nothing typed, the quick switcher opens with short sections, in this
+order:
+
+1. **Mentions**: channels and DMs with unread mentions of you, most first.
+2. **Voice with people in it**: busiest first.
+3. **Your recent voice**: the voice channels you joined last, without the
+   one you are in.
+4. **Recent and unread**: the standard list, without anything already
+   shown above.
+
+Typed searches, and "!" voice searches, put voice channels with people in
+them and your recent voice channels first, and put channels and threads
+that mention you first among text channels.
+
+Voice rows show a people icon and how many people are in the channel. Like
+the channel list, the count includes you.
+
+**Ctrl+Enter** on a voice row joins it. It still asks first when **Confirm
+before joining voice channels** is on. If you cannot join (no permission,
+the channel is full), the switcher stays open and says so. Plain Enter is
+unchanged and still follows the double-click preference. On the voice
+channel you are already in, Ctrl+Enter opens it.
+
+A screen reader hears each row as you move with the arrow keys or
+Ctrl+N/Ctrl+P: name, community, kind of channel, mentions or unread, people
+in voice, and "Ctrl+Enter to join" on voice rows. Names of the people in a
+channel are never read. Shortly after you stop typing, it hears how many
+results there are.
+
+Recent voice channels are kept per account on this device and survive a
+restart.
+
+Where: **Settings > Gaming > Quick switcher > Put mentions and busy voice
+channels first**. Default on. Off brings back the standard order exactly.
+The sections and the ranking apply on phones too; the keys, the people
+count and the screen reader labels are on the desktop switcher. The
+setting does not change Ctrl+Enter, the labels or the count.
+
 ### Text-to-speech for DMs and mentions
 
 **Settings > Notifications > Text-to-speech notifications > Automatic
@@ -527,4 +567,8 @@ game. They need a check before anyone relies on them:
 - The narrow window at 400 to 720 pixels with 125% and 150% display scaling
   and app zoom.
 - Readability colours with Windows High Contrast on.
+- Quick switcher announcements and row labels with NVDA and Narrator.
+- Ctrl+Enter join in the quick switcher with real keyboard layouts (AltGr,
+  numpad Enter, IME composition), including that it never also fires the
+  plain Enter action.
 - Any of the desktop features on macOS and Linux.

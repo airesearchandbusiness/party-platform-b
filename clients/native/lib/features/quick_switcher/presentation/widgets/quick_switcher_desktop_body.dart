@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/quick_switcher/utils/quick_switcher_navigati
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/quick_switcher/quick_switcher_hooks.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 const double kQuickSwitcherDesktopWidth = 576;
@@ -60,6 +61,17 @@ class _QuickSwitcherDesktopBodyState
   }
 
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    // Party: Ctrl+Enter joins the selected voice channel.
+    final KeyEventResult? party = partyQuickSwitcherHandleKey(
+      context: context,
+      ref: ref,
+      event: event,
+      onClose: widget.onClose,
+      execute: _execute,
+    );
+    if (party != null) {
+      return party;
+    }
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
@@ -81,6 +93,7 @@ class _QuickSwitcherDesktopBodyState
     }
     _keyboardNavigating = true;
     ref.read(quickSwitcherProvider.notifier).moveSelection(delta);
+    partyQuickSwitcherSelectionMoved(context, ref); // Party: screen reader.
     WidgetsBinding.instance.addPostFrameCallback((_) => _revealSelected());
     return KeyEventResult.handled;
   }
@@ -173,6 +186,7 @@ class _QuickSwitcherDesktopBodyState
                 : _buildResults(context, results, unreadByChannelId),
           ),
         const _QuickSwitcherDesktopFooter(),
+        const PartyQuickSwitcherAnnouncements(), // Party: no size.
       ],
     );
   }
@@ -500,7 +514,13 @@ class _QuickSwitcherDesktopRow extends ConsumerWidget {
       onHover: (_) => onPointerMove(),
       child: FluxerTappable(
         onTap: onTap,
-        semanticLabel: _title,
+        semanticLabel: partyQuickSwitcherRowLabel(
+          l10n: FluxerLocalizations.of(context),
+          result: result,
+          mentionCount: unreadState.mentionCount,
+          hasUnread: unreadState.hasUnread,
+          voicePeople: partyWatchVoiceRowPeople(ref, result),
+        ),
         excludeChildSemantics: true,
         builder: (BuildContext context, Set<WidgetState> states) {
           return Container(
@@ -548,6 +568,14 @@ class _QuickSwitcherDesktopRow extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (result case QuickSwitcherVoiceChannelResult(
+                  :final String guildId,
+                  :final String channelId,
+                ))
+                  PartyVoiceRowOccupancy(
+                    guildId: guildId,
+                    channelId: channelId,
+                  ),
                 if (subtitle != null && _subtitleIsMeta) ...<Widget>[
                   const SizedBox(width: 12),
                   ConstrainedBox(
