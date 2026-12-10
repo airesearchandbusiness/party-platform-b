@@ -98,6 +98,32 @@ jobs:
             echo "::error::$BUILD_SHA is not on $DEFAULT_BRANCH (compare status: $status)"
             exit 1
           fi
+          # Build Party apps runs only test/party. The full client suite (Client checks) and
+          # the release tooling and policy tests (Checks) must also have passed on this commit.
+          for workflow in client.yml ci.yml; do
+            gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?head_sha=$BUILD_SHA&status=success&per_page=100" > "runs-$workflow.json"
+          done
+          python3 - <<'PY'
+          import json, os, sys
+          sha, repo, branch = os.environ['BUILD_SHA'], os.environ['GH_REPO'], os.environ['DEFAULT_BRANCH']
+          errors = []
+          for workflow, title in (('client.yml', 'Client checks'), ('ci.yml', 'Checks')):
+              runs = json.load(open(f'runs-{workflow}.json')).get('workflow_runs') or []
+              # A pull-request run tests a merge commit, not this one; only runs of the commit
+              # itself on the default branch of this repository count.
+              passed = [run for run in runs
+                        if run.get('conclusion') == 'success'
+                        and run.get('head_sha') == sha
+                        and run.get('path') == f'.github/workflows/{workflow}'
+                        and run.get('event') in ('push', 'workflow_dispatch')
+                        and run.get('head_branch') == branch
+                        and (run.get('head_repository') or {}).get('full_name') == repo]
+              if not passed:
+                  errors.append(f'::error::{title} ({workflow}) has no successful run of {sha} on {branch}; '
+                                'start it or re-run its failed or cancelled run at that commit first')
+          if errors:
+              sys.exit('\n'.join(errors))
+          PY
           gh run download "$BUILD_RUN" --name party-android --name party-windows --dir incoming
       - name: Verify packages and prepare public filenames
         run: |

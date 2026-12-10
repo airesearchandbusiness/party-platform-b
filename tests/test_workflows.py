@@ -425,14 +425,29 @@ def run_record(**changes):
     return json.dumps({**record, **changes})
 
 
+def check_run(workflow, **changes):
+    """One entry of the workflow runs list for Client checks or Checks at the reviewed commit."""
+    record = {'conclusion': 'success', 'head_sha': SHA, 'path': f'.github/workflows/{workflow}',
+              'event': 'push', 'head_branch': 'main', 'head_repository': {'full_name': REPO}}
+    return {**record, **changes}
+
+
+def check_runs(workflow, runs):
+    import json
+    url = f'repos/{REPO}/actions/workflows/{workflow}/runs?head_sha={SHA}&status=success&per_page=100'
+    return gh('api', url, stdout=json.dumps({'total_count': len(runs), 'workflow_runs': runs}))
+
+
 class PublishReviewedRunTest(StepTestCase):
     workflow, job = 'publish-alpha.yml', 'publish'
     step = 'Verify reviewed build and download its artifacts'
     DOWNLOAD = gh('run', 'download', '123', '--name', 'party-android', '--name', 'party-windows', '--dir', 'incoming')
 
-    def verify(self, record, status='ahead'):
+    def verify(self, record, status='ahead', client=None, checks=None):
         rules = [gh('api', f'repos/{REPO}/actions/runs/123', stdout=record),
                  gh('api', f'repos/{REPO}/compare/{SHA}...main', '--jq', '.status', stdout=status + '\n'),
+                 check_runs('client.yml', [check_run('client.yml')] if client is None else client),
+                 check_runs('ci.yml', [check_run('ci.yml')] if checks is None else checks),
                  self.DOWNLOAD]
         return self.run_step(self.step, {**PUBLISH_ENV, 'DEFAULT_BRANCH': 'main'}, rules)
 
@@ -467,6 +482,44 @@ class PublishReviewedRunTest(StepTestCase):
         for status in ('diverged', 'behind'):
             with self.subTest(status=status):
                 self.assertRefused(self.verify(run_record(), status), f'{SHA} is not on main (compare status: {status})')
+
+    # Build Party apps runs only test/party; the full suite and Checks must have passed too.
+    def test_dispatched_full_client_suite_run_is_accepted(self):
+        run = self.verify(run_record(), client=[check_run('client.yml', event='workflow_dispatch')])
+        self.assertPasses(run)
+        self.assertEqual(run.calls[-1], self.DOWNLOAD['argv'])
+
+    def test_commit_without_passing_client_checks_is_refused(self):
+        self.assertRefused(self.verify(run_record(), client=[]),
+                           f'Client checks (client.yml) has no successful run of {SHA} on main')
+
+    def test_commit_without_passing_checks_is_refused(self):
+        # A later push to main cancels the earlier commit's Checks run.
+        self.assertRefused(self.verify(run_record(), checks=[]),
+                           f'Checks (ci.yml) has no successful run of {SHA} on main')
+
+    def test_both_missing_check_results_are_reported(self):
+        run = self.verify(run_record(), client=[], checks=[])
+        self.assertRefused(run, 'Client checks (client.yml) has no successful run')
+        self.assertIn('Checks (ci.yml) has no successful run', run.output)
+
+    def test_check_runs_that_do_not_vouch_for_the_commit_are_refused(self):
+        cases = {
+            'failed': {'conclusion': 'failure'},
+            'cancelled': {'conclusion': 'cancelled'},
+            'other commit': {'head_sha': OTHER_SHA},
+            'pull request': {'event': 'pull_request', 'head_branch': 'patch'},
+            'fork': {'head_repository': {'full_name': 'someone/party-platform'}},
+            'other branch': {'head_branch': 'experiment'},
+            'other workflow': {'path': '.github/workflows/copy.yml'},
+        }
+        for case, changes in cases.items():
+            for workflow, title in (('client.yml', 'Client checks'), ('ci.yml', 'Checks')):
+                with self.subTest(case=case, workflow=workflow):
+                    runs = {'client': None, 'checks': None}
+                    runs['client' if workflow == 'client.yml' else 'checks'] = [check_run(workflow, **changes)]
+                    self.assertRefused(self.verify(run_record(), **runs),
+                                       f'{title} ({workflow}) has no successful run of {SHA}')
 
 
 SIGNER_KEY = 'a' * 64
