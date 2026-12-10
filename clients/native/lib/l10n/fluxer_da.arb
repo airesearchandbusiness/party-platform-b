@@ -6293,18 +6293,6 @@
     "@instanceUrlLabel": {
         "description": "Label for the self-hosted instance URL input on the login screen."
     },
-    "instanceUrlPlaceholder": "Indtast instans-URL (f.eks. fluxer.com)",
-    "@instanceUrlPlaceholder": {
-        "description": "Placeholder for the self-hosted instance URL input."
-    },
-    "instanceUrlHelper": "Brug fluxer.com til den officielle instans, eller den nøjagtige URL for en selvhostet instans.",
-    "@instanceUrlHelper": {
-        "description": "Helper text explaining official vs self-hosted instance URLs."
-    },
-    "resetToDefaultInstance": "Nulstil til Fluxer",
-    "@resetToDefaultInstance": {
-        "description": "Tooltip for the button that resets the instance URL to the official Fluxer instance."
-    },
     "instanceConnect": "Forbind",
     "@instanceConnect": {
         "description": "Button label to connect to a custom Fluxer instance."
@@ -15645,25 +15633,13 @@
     "@homeQuickActionDms": {
         "description": "Home screen quick action that opens Direct Messages."
     },
-    "assistantNeedsLogin": "Åbn Fluxer, og log ind først.",
-    "@assistantNeedsLogin": {
-        "description": "Siri/Shortcuts result when the user is logged out."
-    },
     "assistantNotInVoice": "Du er ikke i et opkald.",
     "@assistantNotInVoice": {
         "description": "Siri/Shortcuts result when mute or leave runs with no live call."
     },
-    "assistantNotFound": "Fluxer kunne ikke finde det.",
-    "@assistantNotFound": {
-        "description": "Siri/Shortcuts result when a friend, channel, or community cannot be resolved."
-    },
     "assistantDmsDisabled": "Direkte beskeder er deaktiveret på denne instans.",
     "@assistantDmsDisabled": {
         "description": "Siri/Shortcuts result when DM actions are blocked by instance config."
-    },
-    "assistantFailed": "Fluxer kunne ikke udføre det.",
-    "@assistantFailed": {
-        "description": "Siri/Shortcuts fallback when an assistant command fails."
     },
     "assistantOkMuted": "Mikrofonen er slået fra.",
     "assistantOkUnmuted": "Mikrofonen er slået til.",
@@ -15678,7 +15654,6 @@
             }
         }
     },
-    "assistantOkOpened": "Åbner Fluxer.",
     "applicationsTitle": "Apps",
     "@applicationsTitle": {
         "description": "Title for the developer Applications settings tab."
@@ -18049,10 +18024,6 @@
     "@appIconAndroidChangeTitle": {
         "description": "Title for the confirmation sheet before changing the app icon on Android."
     },
-    "appIconAndroidChangeDescription": "Fluxer genstarter for at bruge det nye ikon på startskærmen.",
-    "@appIconAndroidChangeDescription": {
-        "description": "Body for the confirmation sheet before changing the app icon on Android."
-    },
     "appIconOptionGreyscale": "Gråtoner",
     "@appIconOptionGreyscale": {
         "description": "App icon option for the greyscale alternate icon."
@@ -18076,14 +18047,6 @@
     "appIconOptionGreyscaleBrutalist": "Brutalistisk i gråtoner",
     "@appIconOptionGreyscaleBrutalist": {
         "description": "App icon option for the greyscale brutalist alternate icon."
-    },
-    "advancedCrashReportingSectionDescription": "Hjælp Fluxer med at rette fejl i denne app ved at dele data om nedbrud og ydeevne. Dette er slået fra som standard.",
-    "@advancedCrashReportingSectionDescription": {
-        "description": "Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Keep the name Fluxer as is. Fluxer is the company that runs the error tracker."
-    },
-    "advancedCrashReportingDescription": "Rapporter sendes til Fluxers fejlsporing, også når du er logget ind på en anden instans. De er knyttet til et tilfældigt id for denne installation og indeholder ikke dit konto-id, instansnavne eller beskedindhold.",
-    "@advancedCrashReportingDescription": {
-        "description": "Toggle description for crash and performance reporting. Reports always go to the error tracker run by Fluxer, the company, never to the instance the user is signed in to, and leave out instance names, IDs and message content. Keep the name Fluxer as is."
     },
     "observabilityReportingConsentTitle": "Hjælp med at rette nedbrud",
     "@observabilityReportingConsentTitle": {
@@ -18110,24 +18073,6 @@
     "instanceInvalidDiscoveryResponse": "Kunne ikke læse denne instans' konfiguration. Tjek adressen, og prøv igen.",
     "@instanceInvalidDiscoveryResponse": {
         "description": "Error when the instance discovery document cannot be parsed."
-    },
-    "instanceOutdatedForClient": "Denne instans er for gammel til denne app. Bed den, der driver {domain}, om at opdatere Fluxer.",
-    "@instanceOutdatedForClient": {
-        "description": "Error when the instance api_code_version is below what this client requires.",
-        "placeholders": {
-            "domain": {
-                "type": "String"
-            }
-        }
-    },
-    "instanceRequiresNewerClient": "{domain} kører en nyere version af Fluxer end denne app. Opdater appen, og prøv igen.",
-    "@instanceRequiresNewerClient": {
-        "description": "Error when the instance speaks a protocol generation this client does not support.",
-        "placeholders": {
-            "domain": {
-                "type": "String"
-            }
-        }
     },
     "instanceCompatibilityTitle": "Denne instans kan ikke bruges",
     "@instanceCompatibilityTitle": {
@@ -18800,10 +18745,6 @@
     "animatedImageUseStatic": "Upload et statisk billede i stedet.",
     "@animatedImageUseStatic": {
         "description": "Body of the dialog shown when an animated image can't be used on this account."
-    },
-    "gatewayOfflineToast": "Du er offline. Fluxer opretter forbindelse igen, når du er online.",
-    "@gatewayOfflineToast": {
-        "description": "Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own."
     },
     "accountDeletionScheduledNotice": "Din konto bliver slettet den {date}. Hvis du logger ind inden da, annulleres sletningen.",
     "@accountDeletionScheduledNotice": {
@@ -19529,14 +19470,6 @@
     "@storePlutoniumRetry": {
         "description": "Button on the Plutonium page that loads the plans again after a failure."
     },
-    "observabilityReportingConsentSubtitle": "Fluxer lukkede uventet. Når du sender en nedbrudsrapport, hjælper du os med at finde og rette problemet hurtigere.",
-    "@observabilityReportingConsentSubtitle": {
-        "description": "Subtitle on the post-crash crash reporting opt-in sheet. Keep the name Fluxer as is."
-    },
-    "observabilityReportingConsentBody": "Rapporter indeholder nedbrudslogfiler, fejl, ydeevnedata, tidsmålinger af netværksanmodninger og de skærme og tryk, der førte til et problem, knyttet til et tilfældigt ID for denne installation. De indeholder aldrig beskedindhold, og de sendes kun til Fluxers egen fejlsporing. Du kan slå det fra når som helst.",
-    "@observabilityReportingConsentBody": {
-        "description": "Body copy on the post-crash crash reporting opt-in sheet explaining what is collected."
-    },
     "observabilityReportingConsentDecline": "Spørg ikke igen",
     "@observabilityReportingConsentDecline": {
         "description": "Secondary button that permanently dismisses the post-crash crash reporting opt-in sheet."
@@ -19583,16 +19516,6 @@
     "userSettingsNavHelp": "Hjælp og support",
     "@userSettingsNavHelp": {
         "description": "User settings navigation item that opens the help center on the official instance."
-    },
-    "instanceInsecureConnection": "{domain} bruger ikke en sikker forbindelse (https). Fluxer forbinder kun via http til instanser på dit lokale netværk.",
-    "@instanceInsecureConnection": {
-        "description": "Error when adding an instance whose address uses http on the public internet. domain is the instance address.",
-        "placeholders": {
-            "domain": {
-                "type": "String",
-                "example": "chat.example.com"
-            }
-        }
     },
     "friendsPageTitle": "Mine venner",
     "@friendsPageTitle": {

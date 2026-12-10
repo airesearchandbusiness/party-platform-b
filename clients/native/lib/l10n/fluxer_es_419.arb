@@ -6277,14 +6277,6 @@
     "@instanceUrlLabel": {
         "description": "Label for the self-hosted instance URL input on the login screen."
     },
-    "instanceUrlPlaceholder": "fluxer.com",
-    "@instanceUrlPlaceholder": {
-        "description": "Placeholder for the self-hosted instance URL input."
-    },
-    "resetToDefaultInstance": "Restablecer a Fluxer",
-    "@resetToDefaultInstance": {
-        "description": "Tooltip for the button that resets the instance URL to the official Fluxer instance."
-    },
     "instanceConnect": "Conectar",
     "@instanceConnect": {
         "description": "Button label to connect to a custom Fluxer instance."
@@ -16056,10 +16048,6 @@
     "@savedMessagesRemovedToast": {
         "description": "Toast confirming a message bookmark was removed."
     },
-    "instanceUrlHelper": "Usa fluxer.com para la instancia oficial o la URL exacta de una instancia propia.",
-    "@instanceUrlHelper": {
-        "description": "Helper text explaining official vs self-hosted instance URLs."
-    },
     "guildSettingsDeleteCommunity": "Eliminar comunidad",
     "@guildSettingsDeleteCommunity": {
         "description": "Destructive footer button in community settings. Opens the delete-community confirmation."
@@ -16076,25 +16064,13 @@
     "@guildSettingsDeleteCommunityFailed": {
         "description": "Error toast when deleting a community fails."
     },
-    "assistantNeedsLogin": "Abre Fluxer e inicia sesión primero.",
-    "@assistantNeedsLogin": {
-        "description": "Siri/Shortcuts result when the user is logged out."
-    },
     "assistantNotInVoice": "No estás en ninguna llamada.",
     "@assistantNotInVoice": {
         "description": "Siri/Shortcuts result when mute or leave runs with no live call."
     },
-    "assistantNotFound": "Fluxer no pudo encontrar eso.",
-    "@assistantNotFound": {
-        "description": "Siri/Shortcuts result when a friend, channel, or community cannot be resolved."
-    },
     "assistantDmsDisabled": "Los mensajes directos están desactivados en esta instancia.",
     "@assistantDmsDisabled": {
         "description": "Siri/Shortcuts result when DM actions are blocked by instance config."
-    },
-    "assistantFailed": "Fluxer no pudo completar la acción.",
-    "@assistantFailed": {
-        "description": "Siri/Shortcuts fallback when an assistant command fails."
     },
     "assistantOkMuted": "Silenciado.",
     "assistantOkUnmuted": "Silenciamiento desactivado",
@@ -16109,7 +16085,6 @@
             }
         }
     },
-    "assistantOkOpened": "Abriendo Fluxer.",
     "assistantOkMessageSent": "Mensaje enviado.",
     "assistantOkCustomStatusSet": "Estado personalizado actualizado.",
     "assistantOkCustomStatusCleared": "Estado personalizado borrado.",
@@ -18055,10 +18030,6 @@
     "@appIconAndroidChangeTitle": {
         "description": "Title for the confirmation sheet before changing the app icon on Android."
     },
-    "appIconAndroidChangeDescription": "Fluxer se reiniciará para aplicar el nuevo ícono de la pantalla de inicio.",
-    "@appIconAndroidChangeDescription": {
-        "description": "Body for the confirmation sheet before changing the app icon on Android."
-    },
     "appIconOptionGreyscale": "Escala de grises",
     "@appIconOptionGreyscale": {
         "description": "App icon option for the greyscale alternate icon."
@@ -18082,14 +18053,6 @@
     "appIconOptionGreyscaleBrutalist": "Brutalista en escala de grises",
     "@appIconOptionGreyscaleBrutalist": {
         "description": "App icon option for the greyscale brutalist alternate icon."
-    },
-    "advancedCrashReportingSectionDescription": "Ayuda a Fluxer a corregir errores en esta app compartiendo datos de fallos y rendimiento. Esta opción está desactivada de forma predeterminada.",
-    "@advancedCrashReportingSectionDescription": {
-        "description": "Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Keep the name Fluxer as is. Fluxer is the company that runs the error tracker."
-    },
-    "advancedCrashReportingDescription": "Los informes se envían al sistema de seguimiento de errores de Fluxer, incluso si iniciaste sesión en otra instancia. Están vinculados a un ID aleatorio de esta instalación y no incluyen el ID de tu cuenta, nombres de instancias ni el contenido de los mensajes.",
-    "@advancedCrashReportingDescription": {
-        "description": "Toggle description for crash and performance reporting. Reports always go to the error tracker run by Fluxer, the company, never to the instance the user is signed in to, and leave out instance names, IDs and message content. Keep the name Fluxer as is."
     },
     "observabilityReportingConsentTitle": "Ayuda a corregir fallos",
     "@observabilityReportingConsentTitle": {
@@ -18116,24 +18079,6 @@
     "instanceInvalidDiscoveryResponse": "No se pudo leer la configuración de esta instancia. Revisa la dirección y vuelve a intentarlo.",
     "@instanceInvalidDiscoveryResponse": {
         "description": "Error when the instance discovery document cannot be parsed."
-    },
-    "instanceOutdatedForClient": "Esta instancia está desactualizada para esta app. Pídele a quien administra {domain} que actualice Fluxer.",
-    "@instanceOutdatedForClient": {
-        "description": "Error when the instance api_code_version is below what this client requires.",
-        "placeholders": {
-            "domain": {
-                "type": "String"
-            }
-        }
-    },
-    "instanceRequiresNewerClient": "{domain} usa una versión de Fluxer más reciente que esta app. Actualiza la app y vuelve a intentarlo.",
-    "@instanceRequiresNewerClient": {
-        "description": "Error when the instance speaks a protocol generation this client does not support.",
-        "placeholders": {
-            "domain": {
-                "type": "String"
-            }
-        }
     },
     "instanceCompatibilityTitle": "No se puede usar esta instancia",
     "@instanceCompatibilityTitle": {
@@ -18795,10 +18740,6 @@
     "animatedImageUseStatic": "Sube una imagen estática en su lugar.",
     "@animatedImageUseStatic": {
         "description": "Body of the dialog shown when an animated image can't be used on this account."
-    },
-    "gatewayOfflineToast": "No tienes conexión. Fluxer se volverá a conectar cuando vuelvas a estar en línea.",
-    "@gatewayOfflineToast": {
-        "description": "Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own."
     },
     "accountDeletionScheduledNotice": "Tu cuenta se eliminará el {date}. Si inicias sesión antes de esa fecha, se cancela la eliminación.",
     "@accountDeletionScheduledNotice": {
@@ -19524,14 +19465,6 @@
     "@storePlutoniumRetry": {
         "description": "Button on the Plutonium page that loads the plans again after a failure."
     },
-    "observabilityReportingConsentSubtitle": "Fluxer se cerró de forma inesperada. Enviar un reporte de fallos nos ayuda a encontrar y corregir el problema más rápido.",
-    "@observabilityReportingConsentSubtitle": {
-        "description": "Subtitle on the post-crash crash reporting opt-in sheet. Keep the name Fluxer as is."
-    },
-    "observabilityReportingConsentBody": "Los reportes incluyen registros de fallos, errores, datos de rendimiento, tiempos de las solicitudes de red y las pantallas y toques que llevaron a un problema, vinculados a un ID aleatorio de esta instalación. Nunca incluyen el contenido de los mensajes y solo se envían al sistema de seguimiento de errores propio de Fluxer. Puedes desactivar esto en cualquier momento.",
-    "@observabilityReportingConsentBody": {
-        "description": "Body copy on the post-crash crash reporting opt-in sheet explaining what is collected."
-    },
     "observabilityReportingConsentDecline": "No volver a preguntar",
     "@observabilityReportingConsentDecline": {
         "description": "Secondary button that permanently dismisses the post-crash crash reporting opt-in sheet."
@@ -19578,16 +19511,6 @@
     "userSettingsNavHelp": "Ayuda y soporte",
     "@userSettingsNavHelp": {
         "description": "User settings navigation item that opens the help center on the official instance."
-    },
-    "instanceInsecureConnection": "{domain} no usa una conexión segura (https). Fluxer solo se conecta por http a instancias de tu red local.",
-    "@instanceInsecureConnection": {
-        "description": "Error when adding an instance whose address uses http on the public internet. domain is the instance address.",
-        "placeholders": {
-            "domain": {
-                "type": "String",
-                "example": "chat.example.com"
-            }
-        }
     },
     "friendsPageTitle": "Mis amigos",
     "@friendsPageTitle": {

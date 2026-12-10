@@ -90,10 +90,6 @@
     "@gatewayConnectedToast": {
         "description": "Banner shown when the gateway connection is restored."
     },
-    "gatewayOfflineToast": "Вы не ў сетцы. Fluxer падключыцца зноў, калі з’явіцца сетка.",
-    "@gatewayOfflineToast": {
-        "description": "Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own."
-    },
     "sessionExpiredToast": "Тэрмін дзеяння вашага сеанса скончыўся. Увайдзіце зноў.",
     "@sessionExpiredToast": {
         "description": "Toast shown when the stored session is rejected by the server and the user is signed out to the login screen."
@@ -13495,10 +13491,6 @@
     "@appIconAndroidChangeTitle": {
         "description": "Title for the confirmation sheet before changing the app icon on Android."
     },
-    "appIconAndroidChangeDescription": "Fluxer перазапусціцца, каб прымяніць новы значок на галоўным экране.",
-    "@appIconAndroidChangeDescription": {
-        "description": "Body for the confirmation sheet before changing the app icon on Android."
-    },
     "appIconAndroidChangeConfirm": "Змяніць значок",
     "@appIconAndroidChangeConfirm": {
         "description": "Confirm button for changing the app icon on Android."
@@ -13551,29 +13543,13 @@
     "@advancedPerformanceReportingTitle": {
         "description": "Advanced settings section title for crash and performance reporting."
     },
-    "advancedCrashReportingSectionDescription": "Дапамажыце Fluxer выпраўляць памылкі ў гэтай праграме: дзяліцеся данымі пра збоі і прадукцыйнасць. Прадвызначана гэта выключана.",
-    "@advancedCrashReportingSectionDescription": {
-        "description": "Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Keep the name Fluxer as is. Fluxer is the company that runs the error tracker."
-    },
     "advancedPerformanceReportingLabel": "Адпраўляць справаздачы пра збоі і прадукцыйнасць",
     "@advancedPerformanceReportingLabel": {
         "description": "Toggle label for opting into crash and performance reporting."
     },
-    "advancedCrashReportingDescription": "Справаздачы трапляюць у сістэму адсочвання памылак Fluxer, нават калі вы ўвайшлі на іншым экзэмпляры. Яны звязаны з выпадковым ID гэтага ўсталявання і не ўтрымліваюць ID вашага ўліковага запісу, назваў экзэмпляраў або змесціва паведамленняў.",
-    "@advancedCrashReportingDescription": {
-        "description": "Toggle description for crash and performance reporting. Reports always go to the error tracker run by Fluxer, the company, never to the instance the user is signed in to. They are tied to a random per-install ID and leave out the account ID, instance names and message content. Keep the name Fluxer as is."
-    },
     "observabilityReportingConsentTitle": "Дапамажыце выправіць збоі",
     "@observabilityReportingConsentTitle": {
         "description": "Title of the post-crash opt-in sheet for crash and error reporting."
-    },
-    "observabilityReportingConsentSubtitle": "Fluxer нечакана закрыўся. Справаздача пра збой дапаможа нам хутчэй знайсці і выправіць праблему.",
-    "@observabilityReportingConsentSubtitle": {
-        "description": "Subtitle on the post-crash crash reporting opt-in sheet. Keep the name Fluxer as is."
-    },
-    "observabilityReportingConsentBody": "Справаздачы ўтрымліваюць журналы збояў, памылкі, даныя пра прадукцыйнасць, час выканання сеткавых запытаў, а таксама экраны і націсканні, якія папярэднічалі праблеме, і звязаны з выпадковым ID гэтага ўсталявання. Яны ніколі не ўтрымліваюць змесціва паведамленняў і трапляюць толькі ва ўласную сістэму адсочвання памылак Fluxer. Выключыць гэта можна ў любы час.",
-    "@observabilityReportingConsentBody": {
-        "description": "Body copy on the post-crash crash reporting opt-in sheet explaining what is collected."
     },
     "observabilityReportingConsentEnableLater": "Каб уключыць пазней, адкрыйце Налады → Дадаткова → {reportingToggle}.",
     "@observabilityReportingConsentEnableLater": {
@@ -14149,18 +14125,6 @@
     "@instanceUrlLabel": {
         "description": "Label for the self-hosted instance URL input on the login screen."
     },
-    "instanceUrlPlaceholder": "fluxer.com",
-    "@instanceUrlPlaceholder": {
-        "description": "Placeholder for the instance URL input."
-    },
-    "instanceUrlHelper": "Для афіцыйнага экзэмпляра ўвядзіце fluxer.com, а для ўласнага — дакладны URL экзэмпляра.",
-    "@instanceUrlHelper": {
-        "description": "Helper text explaining official vs self-hosted instance URLs."
-    },
-    "resetToDefaultInstance": "Вярнуць Fluxer",
-    "@resetToDefaultInstance": {
-        "description": "Tooltip for the button that resets the instance URL to the official Fluxer instance."
-    },
     "instanceConnect": "Падключыць",
     "@instanceConnect": {
         "description": "Button label to connect to a custom Fluxer instance."
@@ -14185,34 +14149,6 @@
     "instanceInvalidDiscoveryResponse": "Не ўдалося прачытаць канфігурацыю гэтага экзэмпляра. Праверце адрас і паспрабуйце яшчэ раз.",
     "@instanceInvalidDiscoveryResponse": {
         "description": "Error when the instance discovery document cannot be parsed."
-    },
-    "instanceOutdatedForClient": "Гэты экзэмпляр састарэў для гэтай праграмы. Папрасіце адміністратара {domain} абнавіць Fluxer.",
-    "@instanceOutdatedForClient": {
-        "description": "Error when the instance api_code_version is below what this client requires.",
-        "placeholders": {
-            "domain": {
-                "type": "String"
-            }
-        }
-    },
-    "instanceRequiresNewerClient": "На {domain} працуе навейшая версія Fluxer, чым гэта праграма. Абнавіце праграму і паспрабуйце яшчэ раз.",
-    "@instanceRequiresNewerClient": {
-        "description": "Error when the instance speaks a protocol generation this client does not support.",
-        "placeholders": {
-            "domain": {
-                "type": "String"
-            }
-        }
-    },
-    "instanceInsecureConnection": "{domain} не выкарыстоўвае абароненае злучэнне (https). Па http Fluxer падключаецца толькі да экзэмпляраў у вашай лакальнай сетцы.",
-    "@instanceInsecureConnection": {
-        "description": "Error when adding an instance whose address uses http on the public internet. domain is the instance address.",
-        "placeholders": {
-            "domain": {
-                "type": "String",
-                "example": "chat.example.com"
-            }
-        }
     },
     "instanceCompatibilityTitle": "Гэты экзэмпляр нельга выкарыстаць",
     "@instanceCompatibilityTitle": {
@@ -18642,25 +18578,13 @@
     "@homeQuickActionDms": {
         "description": "Home screen quick action that opens Direct Messages."
     },
-    "assistantNeedsLogin": "Спачатку адкрыйце Fluxer і ўвайдзіце.",
-    "@assistantNeedsLogin": {
-        "description": "Siri/Shortcuts result when the user is logged out."
-    },
     "assistantNotInVoice": "Вы не ў выкліку.",
     "@assistantNotInVoice": {
         "description": "Siri/Shortcuts result when mute or leave runs with no live call."
     },
-    "assistantNotFound": "Fluxer не ўдалося гэта знайсці.",
-    "@assistantNotFound": {
-        "description": "Siri/Shortcuts result when a friend, channel, or community cannot be resolved."
-    },
     "assistantDmsDisabled": "Асабістыя паведамленні адключаны на гэтым экзэмпляры.",
     "@assistantDmsDisabled": {
         "description": "Siri/Shortcuts result when DM actions are blocked by instance config."
-    },
-    "assistantFailed": "Fluxer не ўдалося гэта выканаць.",
-    "@assistantFailed": {
-        "description": "Siri/Shortcuts fallback when an assistant command fails."
     },
     "assistantOkMuted": "Мікрафон выключаны.",
     "assistantOkUnmuted": "Мікрафон уключаны.",
@@ -18675,7 +18599,6 @@
             }
         }
     },
-    "assistantOkOpened": "Fluxer адкрываецца.",
     "assistantOkMessageSent": "Паведамленне адпраўлена.",
     "assistantOkCustomStatusSet": "Уласны статус абноўлены.",
     "assistantOkCustomStatusCleared": "Уласны статус ачышчаны.",
@@ -20119,10 +20042,6 @@
     "@appLockConfigure": {
         "description": "App lock: appLockConfigure"
     },
-    "appLockSettingDescription": "Fluxer будзе пытацца ваш PIN-код, калі праграма прабудзе ў фоне выбраны вамі час. Блакіроўка дзейнічае для ўсіх уліковых запісаў на гэтай прыладзе.",
-    "@appLockSettingDescription": {
-        "description": "App lock: appLockSettingDescription"
-    },
     "appLockTimeoutLabel": "Блакіраваць праз",
     "@appLockTimeoutLabel": {
         "description": "App lock: appLockTimeoutLabel"
@@ -20158,10 +20077,6 @@
     "appLockTurnOffConfirmTitle": "Выключыць блакіроўку праграмы?",
     "@appLockTurnOffConfirmTitle": {
         "description": "App lock: appLockTurnOffConfirmTitle"
-    },
-    "appLockTurnOffConfirmBody": "Fluxer будзе адкрывацца без PIN-кода.",
-    "@appLockTurnOffConfirmBody": {
-        "description": "App lock: appLockTurnOffConfirmBody"
     },
     "appLockEnterCurrentPinTitle": "Увядзіце PIN-код",
     "@appLockEnterCurrentPinTitle": {
@@ -20201,10 +20116,6 @@
     "@appLockTooManyAttemptsShort": {
         "description": "App lock: appLockTooManyAttemptsShort"
     },
-    "appLockUnlockTitle": "Разблакіраваць Fluxer",
-    "@appLockUnlockTitle": {
-        "description": "App lock: appLockUnlockTitle"
-    },
     "appLockUnlockSubtitlePin": "Увядзіце PIN-код (колькасць лічбаў: {digits})",
     "@appLockUnlockSubtitlePin": {
         "description": "App lock: appLockUnlockSubtitlePin",
@@ -20238,10 +20149,6 @@
     "appLockSignOutConfirmBody": "З усіх уліковых запісаў на гэтай прыладзе будзе выкананы выхад, а блакіроўка праграмы будзе выключана.",
     "@appLockSignOutConfirmBody": {
         "description": "App lock: appLockSignOutConfirmBody"
-    },
-    "appLockBiometricReason": "Разблакіраваць Fluxer",
-    "@appLockBiometricReason": {
-        "description": "App lock: appLockBiometricReason"
     },
     "appLockPinFieldLabel": "PIN-код",
     "@appLockPinFieldLabel": {
@@ -20306,28 +20213,11 @@
     "@appLockChangePinButton": {
         "description": "App lock: appLockChangePinButton"
     },
-    "appLockRowDescription": "Патрабаваць PIN-код для адкрыцця Fluxer",
-    "@appLockRowDescription": {
-        "description": "App lock: appLockRowDescription"
-    },
     "appLockRowDescriptionEnabled": "Уключана. Блакіруецца пасля {duration} у фоне.",
     "@appLockRowDescriptionEnabled": {
         "description": "App lock: settings row description while app lock is on",
         "placeholders": {
             "duration": {
-                "type": "String"
-            }
-        }
-    },
-    "appLockRowDescriptionEnabledImmediately": "Уключана. Блакіруецца адразу, як толькі вы выходзіце з Fluxer.",
-    "@appLockRowDescriptionEnabledImmediately": {
-        "description": "App lock: settings row description while app lock is on with no delay"
-    },
-    "appLockRowDescriptionWithBiometric": "Патрабаваць PIN-код або {method} для адкрыцця Fluxer",
-    "@appLockRowDescriptionWithBiometric": {
-        "description": "App lock: appLockRowDescriptionWithBiometric",
-        "placeholders": {
-            "method": {
                 "type": "String"
             }
         }

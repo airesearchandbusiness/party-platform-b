@@ -11962,18 +11962,6 @@
     "@instanceUrlLabel": {
         "description": "Label for the self-hosted instance URL input on the login screen."
     },
-    "instanceUrlPlaceholder": "Unesite URL instance (npr. fluxer.com)",
-    "@instanceUrlPlaceholder": {
-        "description": "Placeholder for the self-hosted instance URL input."
-    },
-    "instanceUrlHelper": "Koristite fluxer.com za službenu instancu ili točan URL samostalno hostirane instance.",
-    "@instanceUrlHelper": {
-        "description": "Helper text explaining official vs self-hosted instance URLs."
-    },
-    "resetToDefaultInstance": "Vrati na Fluxer",
-    "@resetToDefaultInstance": {
-        "description": "Tooltip for the button that resets the instance URL to the official Fluxer instance."
-    },
     "instanceConnect": "Poveži",
     "@instanceConnect": {
         "description": "Button label to connect to a custom Fluxer instance."
@@ -15608,25 +15596,13 @@
     "@homeQuickActionDms": {
         "description": "Home screen quick action that opens Direct Messages."
     },
-    "assistantNeedsLogin": "Prvo otvorite Fluxer i prijavite se.",
-    "@assistantNeedsLogin": {
-        "description": "Siri/Shortcuts result when the user is logged out."
-    },
     "assistantNotInVoice": "Niste u pozivu.",
     "@assistantNotInVoice": {
         "description": "Siri/Shortcuts result when mute or leave runs with no live call."
     },
-    "assistantNotFound": "Fluxer to nije mogao pronaći.",
-    "@assistantNotFound": {
-        "description": "Siri/Shortcuts result when a friend, channel, or community cannot be resolved."
-    },
     "assistantDmsDisabled": "Izravne poruke su onemogućene na ovoj instanci.",
     "@assistantDmsDisabled": {
         "description": "Siri/Shortcuts result when DM actions are blocked by instance config."
-    },
-    "assistantFailed": "Fluxer to nije mogao dovršiti.",
-    "@assistantFailed": {
-        "description": "Siri/Shortcuts fallback when an assistant command fails."
     },
     "assistantOkMuted": "Mikrofon utišan.",
     "assistantOkUnmuted": "Mikrofon uključen.",
@@ -15641,7 +15617,6 @@
             }
         }
     },
-    "assistantOkOpened": "Otvaram Fluxer.",
     "lookAndFeelChatWallpaperTitle": "Pozadina chata",
     "@lookAndFeelChatWallpaperTitle": {
         "description": "Look and Feel section title for chat wallpaper presets."
@@ -18073,10 +18048,6 @@
     "@appIconAndroidChangeTitle": {
         "description": "Title for the confirmation sheet before changing the app icon on Android."
     },
-    "appIconAndroidChangeDescription": "Fluxer će se ponovno pokrenuti kako bi primijenio novu ikonu na početnom zaslonu.",
-    "@appIconAndroidChangeDescription": {
-        "description": "Body for the confirmation sheet before changing the app icon on Android."
-    },
     "appIconOptionGreyscale": "Sivi tonovi",
     "@appIconOptionGreyscale": {
         "description": "App icon option for the greyscale alternate icon."
@@ -18100,14 +18071,6 @@
     "appIconOptionGreyscaleBrutalist": "Brutalistička u sivim tonovima",
     "@appIconOptionGreyscaleBrutalist": {
         "description": "App icon option for the greyscale brutalist alternate icon."
-    },
-    "advancedCrashReportingSectionDescription": "Pomozite Fluxeru ispraviti pogreške u ovoj aplikaciji dijeljenjem podataka o rušenjima i performansama. Ovo je prema zadanim postavkama isključeno.",
-    "@advancedCrashReportingSectionDescription": {
-        "description": "Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Keep the name Fluxer as is. Fluxer is the company that runs the error tracker."
-    },
-    "advancedCrashReportingDescription": "Izvješća idu u Fluxerov sustav za praćenje pogrešaka, čak i kada ste prijavljeni na drugu instancu. Povezana su s nasumičnim ID-om ove instalacije i ne sadrže ID vašeg računa, nazive instanci ni sadržaj poruka.",
-    "@advancedCrashReportingDescription": {
-        "description": "Toggle description for crash and performance reporting. Reports always go to the error tracker run by Fluxer, the company, never to the instance the user is signed in to, and leave out instance names, IDs and message content. Keep the name Fluxer as is."
     },
     "observabilityReportingConsentTitle": "Pomozite ispraviti rušenja",
     "@observabilityReportingConsentTitle": {
@@ -18134,24 +18097,6 @@
     "instanceInvalidDiscoveryResponse": "Nije moguće pročitati konfiguraciju ove instance. Provjerite adresu i pokušajte ponovno.",
     "@instanceInvalidDiscoveryResponse": {
         "description": "Error when the instance discovery document cannot be parsed."
-    },
-    "instanceOutdatedForClient": "Ova je instanca zastarjela za ovu aplikaciju. Zamolite onoga tko vodi {domain} da ažurira Fluxer.",
-    "@instanceOutdatedForClient": {
-        "description": "Error when the instance api_code_version is below what this client requires.",
-        "placeholders": {
-            "domain": {
-                "type": "String"
-            }
-        }
-    },
-    "instanceRequiresNewerClient": "{domain} koristi noviju verziju Fluxera od ove aplikacije. Ažurirajte aplikaciju pa pokušajte ponovno.",
-    "@instanceRequiresNewerClient": {
-        "description": "Error when the instance speaks a protocol generation this client does not support.",
-        "placeholders": {
-            "domain": {
-                "type": "String"
-            }
-        }
     },
     "instanceCompatibilityTitle": "Ova se instanca ne može koristiti",
     "@instanceCompatibilityTitle": {
@@ -18817,10 +18762,6 @@
     "animatedImageUseStatic": "Umjesto toga prenesite statičnu sliku.",
     "@animatedImageUseStatic": {
         "description": "Body of the dialog shown when an animated image can't be used on this account."
-    },
-    "gatewayOfflineToast": "Niste povezani s internetom. Fluxer će se ponovno povezati kada se vratite na mrežu.",
-    "@gatewayOfflineToast": {
-        "description": "Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own."
     },
     "accountDeletionScheduledNotice": "Vaš će račun biti izbrisan {date}. Ako se prijavite prije toga, brisanje se otkazuje.",
     "@accountDeletionScheduledNotice": {
@@ -19546,14 +19487,6 @@
     "@storePlutoniumRetry": {
         "description": "Button on the Plutonium page that loads the plans again after a failure."
     },
-    "observabilityReportingConsentSubtitle": "Fluxer se neočekivano zatvorio. Slanjem izvješća o rušenju pomažete nam brže pronaći i ispraviti problem.",
-    "@observabilityReportingConsentSubtitle": {
-        "description": "Subtitle on the post-crash crash reporting opt-in sheet. Keep the name Fluxer as is."
-    },
-    "observabilityReportingConsentBody": "Izvješća sadrže zapise o rušenju, pogreške, podatke o performansama, trajanje mrežnih zahtjeva te zaslone i dodire koji su doveli do problema, povezane s nasumičnim ID-om ove instalacije. Nikada ne sadrže sadržaj poruka i šalju se samo Fluxerovu vlastitom sustavu za praćenje pogrešaka. Ovo možete isključiti u bilo kojem trenutku.",
-    "@observabilityReportingConsentBody": {
-        "description": "Body copy on the post-crash crash reporting opt-in sheet explaining what is collected."
-    },
     "observabilityReportingConsentDecline": "Ne pitaj ponovno",
     "@observabilityReportingConsentDecline": {
         "description": "Secondary button that permanently dismisses the post-crash crash reporting opt-in sheet."
@@ -19600,16 +19533,6 @@
     "userSettingsNavHelp": "Pomoć i podrška",
     "@userSettingsNavHelp": {
         "description": "User settings navigation item that opens the help center on the official instance."
-    },
-    "instanceInsecureConnection": "{domain} ne koristi sigurnu vezu (https). Fluxer se putem http povezuje samo s instancama u vašoj lokalnoj mreži.",
-    "@instanceInsecureConnection": {
-        "description": "Error when adding an instance whose address uses http on the public internet. domain is the instance address.",
-        "placeholders": {
-            "domain": {
-                "type": "String",
-                "example": "chat.example.com"
-            }
-        }
     },
     "friendsPageTitle": "Moji prijatelji",
     "@friendsPageTitle": {

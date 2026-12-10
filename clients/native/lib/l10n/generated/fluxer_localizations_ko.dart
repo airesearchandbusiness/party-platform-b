@@ -92,7 +92,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String gatewayOfflineToast(String productName) {
-    return '오프라인 상태입니다. 다시 온라인이 되면 Fluxer가 다시 연결됩니다.';
+    return 'You\'re offline. $productName reconnects when you\'re back online.';
   }
 
   @override
@@ -10991,7 +10991,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String appIconAndroidChangeDescription(String productName) {
-    return '새 홈 화면 아이콘을 적용하기 위해 Fluxer가 다시 시작됩니다.';
+    return '$productName will restart to apply the new home screen icon.';
   }
 
   @override
@@ -11035,25 +11035,25 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingSectionDescription =>
-      '충돌 및 성능 데이터를 공유하여 Fluxer가 이 앱의 버그를 고칠 수 있도록 도와주세요. 기본적으로 꺼져 있습니다.';
+      'Share crash and performance data to help fix bugs in this app. This is off by default.';
 
   @override
   String get advancedPerformanceReportingLabel => '충돌 및 성능 보고서 보내기';
 
   @override
   String get advancedCrashReportingDescription =>
-      '다른 인스턴스에 로그인되어 있더라도 보고서는 Fluxer의 오류 추적 시스템으로 전송됩니다. 보고서는 이 설치의 임의 ID에 연결되며, 계정 ID, 인스턴스 이름, 메시지 내용은 포함되지 않습니다.';
+      'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
 
   @override
   String get observabilityReportingConsentTitle => '충돌 문제 해결에 도움 주기';
 
   @override
   String get observabilityReportingConsentSubtitle =>
-      'Fluxer가 예기치 않게 종료되었습니다. 충돌 보고서를 보내 주시면 문제를 더 빨리 찾아 해결하는 데 도움이 됩니다.';
+      'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
 
   @override
   String get observabilityReportingConsentBody =>
-      '보고서에는 충돌 로그, 오류, 성능 데이터, 네트워크 요청 시간, 문제가 발생하기까지의 화면과 탭 기록이 포함되며, 이 설치에 대한 임의 ID와 연결됩니다. 메시지 내용은 절대 포함되지 않으며, 보고서는 Fluxer 자체 오류 추적기로만 전송됩니다. 언제든지 이 기능을 끌 수 있습니다.';
+      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -11875,14 +11875,14 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get instanceUrlLabel => '인스턴스 URL';
 
   @override
-  String get instanceUrlPlaceholder => '인스턴스 URL 입력 (예: fluxer.com)';
+  String get instanceUrlPlaceholder => 'chat.example.org';
 
   @override
   String get instanceUrlHelper =>
-      '공식 인스턴스에는 fluxer.com을 사용하거나 자체 호스팅 인스턴스의 정확한 URL을 사용하세요.';
+      'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
 
   @override
-  String get resetToDefaultInstance => 'Fluxer로 재설정';
+  String get resetToDefaultInstance => 'Reset to default instance';
 
   @override
   String get instanceConnect => '연결';
@@ -11904,17 +11904,17 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String instanceOutdatedForClient(String domain) {
-    return '이 인스턴스는 이 앱을 지원하기에는 버전이 오래되었습니다. $domain 운영자에게 Fluxer 업데이트를 요청하세요.';
+    return 'This instance is out of date for this app. Ask whoever runs $domain to update its server.';
   }
 
   @override
   String instanceRequiresNewerClient(String domain) {
-    return '$domain은(는) 이 앱보다 최신 버전의 Fluxer를 실행 중입니다. 앱을 업데이트한 후 다시 시도해 주세요.';
+    return '$domain runs a newer server version than this app supports. Update the app, then try again.';
   }
 
   @override
   String instanceInsecureConnection(String domain) {
-    return '$domain은(는) 보안 연결(https)을 사용하지 않습니다. Fluxer는 로컬 네트워크에 있는 인스턴스에만 http로 연결합니다.';
+    return '$domain doesn\'t use a secure connection (https). The app connects over http only to instances on your local network.';
   }
 
   @override
@@ -15516,19 +15516,19 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get homeQuickActionDms => 'DM';
 
   @override
-  String get assistantNeedsLogin => 'Fluxer를 열고 먼저 로그인하세요.';
+  String get assistantNeedsLogin => 'Open the app and sign in first.';
 
   @override
   String get assistantNotInVoice => '통화 중이 아닙니다.';
 
   @override
-  String get assistantNotFound => 'Fluxer에서 찾을 수 없습니다.';
+  String get assistantNotFound => 'Couldn\'t find that.';
 
   @override
   String get assistantDmsDisabled => '이 인스턴스에서는 DM이 비활성화되어 있습니다.';
 
   @override
-  String get assistantFailed => 'Fluxer가 작업을 완료할 수 없습니다.';
+  String get assistantFailed => 'Couldn\'t complete that.';
 
   @override
   String get assistantOkMuted => '마이크를 음소거했습니다.';
@@ -15551,7 +15551,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   }
 
   @override
-  String get assistantOkOpened => 'Fluxer를 엽니다.';
+  String get assistantOkOpened => 'Opening the app.';
 
   @override
   String get assistantOkMessageSent => '메시지 전송 완료.';

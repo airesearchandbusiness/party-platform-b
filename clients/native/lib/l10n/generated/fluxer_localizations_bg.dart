@@ -95,7 +95,7 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
 
   @override
   String gatewayOfflineToast(String productName) {
-    return 'Нямаш интернет връзка. Fluxer ще се свърже отново, когато връзката се възстанови.';
+    return 'You\'re offline. $productName reconnects when you\'re back online.';
   }
 
   @override
@@ -11548,7 +11548,7 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
 
   @override
   String appIconAndroidChangeDescription(String productName) {
-    return 'Fluxer ще се рестартира, за да приложи новата икона на началния екран.';
+    return '$productName will restart to apply the new home screen icon.';
   }
 
   @override
@@ -11594,7 +11594,7 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingSectionDescription =>
-      'Помогни на Fluxer да оправя грешки в това приложение, като споделяш данни за сривове и производителност. По подразбиране това е изключено.';
+      'Share crash and performance data to help fix bugs in this app. This is off by default.';
 
   @override
   String get advancedPerformanceReportingLabel =>
@@ -11602,7 +11602,7 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingDescription =>
-      'Отчетите отиват в системата за проследяване на грешки на Fluxer, дори когато си влязъл в друга инстанция. Те са свързани със случаен идентификатор за тази инсталация и не съдържат идентификатора на акаунта ти, имена на инстанции или съдържание на съобщения.';
+      'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
 
   @override
   String get observabilityReportingConsentTitle =>
@@ -11610,11 +11610,11 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
 
   @override
   String get observabilityReportingConsentSubtitle =>
-      'Fluxer се затвори неочаквано. Изпращането на отчет за срив ни помага да открием и оправим проблема по-бързо.';
+      'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
 
   @override
   String get observabilityReportingConsentBody =>
-      'Отчетите съдържат дневници на сривове, грешки, данни за производителността, времена на мрежовите заявки и екраните и докосванията, довели до проблема, свързани със случаен ID за тази инсталация. Те никога не съдържат съдържание на съобщения и отиват само в собствената система за проследяване на грешки на Fluxer. Можеш да изключиш това по всяко време.';
+      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -12513,15 +12513,14 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   String get instanceUrlLabel => 'URL на инстанцията';
 
   @override
-  String get instanceUrlPlaceholder =>
-      'Въведете URL на инстанцията (напр. fluxer.com)';
+  String get instanceUrlPlaceholder => 'chat.example.org';
 
   @override
   String get instanceUrlHelper =>
-      'Използвайте fluxer.com за официалния инстанс или точния URL адрес на самохостван инстанс.';
+      'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
 
   @override
-  String get resetToDefaultInstance => 'Възстановяване до Fluxer';
+  String get resetToDefaultInstance => 'Reset to default instance';
 
   @override
   String get instanceConnect => 'Свързване';
@@ -12543,17 +12542,17 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
 
   @override
   String instanceOutdatedForClient(String domain) {
-    return 'Тази инстанция е твърде стара за това приложение. Помоли администратора на $domain да обнови Fluxer.';
+    return 'This instance is out of date for this app. Ask whoever runs $domain to update its server.';
   }
 
   @override
   String instanceRequiresNewerClient(String domain) {
-    return '$domain използва по-нова версия на Fluxer от това приложение. Обнови приложението и опитай отново.';
+    return '$domain runs a newer server version than this app supports. Update the app, then try again.';
   }
 
   @override
   String instanceInsecureConnection(String domain) {
-    return '$domain не използва защитена връзка (https). Fluxer се свързва през http само с инстанции в локалната ти мрежа.';
+    return '$domain doesn\'t use a secure connection (https). The app connects over http only to instances on your local network.';
   }
 
   @override
@@ -16376,21 +16375,20 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   String get homeQuickActionDms => 'Лични съобщения';
 
   @override
-  String get assistantNeedsLogin =>
-      'Първо отворете Fluxer и влезте в профила си.';
+  String get assistantNeedsLogin => 'Open the app and sign in first.';
 
   @override
   String get assistantNotInVoice => 'Не сте в разговор.';
 
   @override
-  String get assistantNotFound => 'Fluxer не можа да намери това.';
+  String get assistantNotFound => 'Couldn\'t find that.';
 
   @override
   String get assistantDmsDisabled =>
       'Директните съобщения са деактивирани в този екземпляр.';
 
   @override
-  String get assistantFailed => 'Fluxer не можа да изпълни това.';
+  String get assistantFailed => 'Couldn\'t complete that.';
 
   @override
   String get assistantOkMuted => 'Микрофонът е изключен.';
@@ -16413,7 +16411,7 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   }
 
   @override
-  String get assistantOkOpened => 'Отварям Fluxer.';
+  String get assistantOkOpened => 'Opening the app.';
 
   @override
   String get assistantOkMessageSent => 'Съобщението е изпратено.';

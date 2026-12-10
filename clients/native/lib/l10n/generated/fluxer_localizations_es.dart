@@ -96,7 +96,7 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
 
   @override
   String gatewayOfflineToast(String productName) {
-    return 'No tienes conexión. Fluxer se volverá a conectar cuando vuelvas a estar en línea.';
+    return 'You\'re offline. $productName reconnects when you\'re back online.';
   }
 
   @override
@@ -11576,7 +11576,7 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
 
   @override
   String appIconAndroidChangeDescription(String productName) {
-    return 'Fluxer se reiniciará para aplicar el nuevo icono de la pantalla de inicio.';
+    return '$productName will restart to apply the new home screen icon.';
   }
 
   @override
@@ -11622,7 +11622,7 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingSectionDescription =>
-      'Ayuda a Fluxer a corregir errores en esta aplicación compartiendo datos de fallos y de rendimiento. Está desactivado de forma predeterminada.';
+      'Share crash and performance data to help fix bugs in this app. This is off by default.';
 
   @override
   String get advancedPerformanceReportingLabel =>
@@ -11630,18 +11630,18 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingDescription =>
-      'Los informes se envían al sistema de seguimiento de errores de Fluxer, aunque hayas iniciado sesión en otra instancia. Están vinculados a un ID aleatorio de esta instalación y no incluyen el ID de tu cuenta, nombres de instancias ni el contenido de los mensajes.';
+      'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
 
   @override
   String get observabilityReportingConsentTitle => 'Ayuda a corregir fallos';
 
   @override
   String get observabilityReportingConsentSubtitle =>
-      'Fluxer se ha cerrado de forma inesperada. Enviar un informe de errores nos ayuda a encontrar y solucionar el problema más rápido.';
+      'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
 
   @override
   String get observabilityReportingConsentBody =>
-      'Los informes incluyen registros de fallos, errores, datos de rendimiento, tiempos de las solicitudes de red y las pantallas y toques que llevaron al problema, vinculados a un ID aleatorio de esta instalación. Nunca incluyen el contenido de los mensajes y solo se envían al sistema de seguimiento de errores propio de Fluxer. Puedes desactivarlo en cualquier momento.';
+      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -12535,15 +12535,14 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   String get instanceUrlLabel => 'URL de la instancia';
 
   @override
-  String get instanceUrlPlaceholder =>
-      'Introduce la URL de la instancia (p. ej., fluxer.com)';
+  String get instanceUrlPlaceholder => 'chat.example.org';
 
   @override
   String get instanceUrlHelper =>
-      'Usa fluxer.com para la instancia oficial o la URL exacta de una instancia autohospedada.';
+      'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
 
   @override
-  String get resetToDefaultInstance => 'Restablecer a Fluxer';
+  String get resetToDefaultInstance => 'Reset to default instance';
 
   @override
   String get instanceConnect => 'Conectar';
@@ -12565,17 +12564,17 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
 
   @override
   String instanceOutdatedForClient(String domain) {
-    return 'Esta instancia está desactualizada para esta aplicación. Pide a quien gestione $domain que actualice Fluxer.';
+    return 'This instance is out of date for this app. Ask whoever runs $domain to update its server.';
   }
 
   @override
   String instanceRequiresNewerClient(String domain) {
-    return '$domain usa una versión de Fluxer más reciente que esta aplicación. Actualiza la aplicación e inténtalo de nuevo.';
+    return '$domain runs a newer server version than this app supports. Update the app, then try again.';
   }
 
   @override
   String instanceInsecureConnection(String domain) {
-    return '$domain no usa una conexión segura (https). Fluxer solo se conecta por http a instancias de tu red local.';
+    return '$domain doesn\'t use a secure connection (https). The app connects over http only to instances on your local network.';
   }
 
   @override
@@ -16391,20 +16390,20 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   String get homeQuickActionDms => 'Mensajes directos';
 
   @override
-  String get assistantNeedsLogin => 'Abre Fluxer e inicia sesión primero.';
+  String get assistantNeedsLogin => 'Open the app and sign in first.';
 
   @override
   String get assistantNotInVoice => 'No estás en una llamada.';
 
   @override
-  String get assistantNotFound => 'Fluxer no ha podido encontrar eso.';
+  String get assistantNotFound => 'Couldn\'t find that.';
 
   @override
   String get assistantDmsDisabled =>
       'Los mensajes directos están deshabilitados en esta instancia.';
 
   @override
-  String get assistantFailed => 'Fluxer no ha podido completar eso.';
+  String get assistantFailed => 'Couldn\'t complete that.';
 
   @override
   String get assistantOkMuted => 'Micrófono silenciado.';
@@ -16427,7 +16426,7 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   }
 
   @override
-  String get assistantOkOpened => 'Abriendo Fluxer.';
+  String get assistantOkOpened => 'Opening the app.';
 
   @override
   String get assistantOkMessageSent => 'Mensaje enviado.';
@@ -20534,11 +20533,6 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
 
   @override
   String get gatewayConnectedToast => 'Conexión Restablecida';
-
-  @override
-  String gatewayOfflineToast(String productName) {
-    return 'No tienes conexión. Fluxer se volverá a conectar cuando vuelvas a estar en línea.';
-  }
 
   @override
   String get sessionExpiredToast =>
@@ -31420,11 +31414,6 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   String get appIconAndroidChangeTitle => '¿Cambiar el ícono de la app?';
 
   @override
-  String appIconAndroidChangeDescription(String productName) {
-    return 'Fluxer se reiniciará para aplicar el nuevo ícono de la pantalla de inicio.';
-  }
-
-  @override
   String get appIconAndroidChangeConfirm => 'Cambiar ícono';
 
   @override
@@ -31466,27 +31455,11 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   String get advancedPerformanceReportingTitle => 'Informes de rendimiento';
 
   @override
-  String get advancedCrashReportingSectionDescription =>
-      'Ayuda a Fluxer a corregir errores en esta app compartiendo datos de fallos y rendimiento. Esta opción está desactivada de forma predeterminada.';
-
-  @override
   String get advancedPerformanceReportingLabel =>
       'Enviar informes de errores y rendimiento';
 
   @override
-  String get advancedCrashReportingDescription =>
-      'Los informes se envían al sistema de seguimiento de errores de Fluxer, incluso si iniciaste sesión en otra instancia. Están vinculados a un ID aleatorio de esta instalación y no incluyen el ID de tu cuenta, nombres de instancias ni el contenido de los mensajes.';
-
-  @override
   String get observabilityReportingConsentTitle => 'Ayuda a corregir fallos';
-
-  @override
-  String get observabilityReportingConsentSubtitle =>
-      'Fluxer se cerró de forma inesperada. Enviar un reporte de fallos nos ayuda a encontrar y corregir el problema más rápido.';
-
-  @override
-  String get observabilityReportingConsentBody =>
-      'Los reportes incluyen registros de fallos, errores, datos de rendimiento, tiempos de las solicitudes de red y las pantallas y toques que llevaron a un problema, vinculados a un ID aleatorio de esta instalación. Nunca incluyen el contenido de los mensajes y solo se envían al sistema de seguimiento de errores propio de Fluxer. Puedes desactivar esto en cualquier momento.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -32346,16 +32319,6 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   String get instanceUrlLabel => 'URL de la instancia';
 
   @override
-  String get instanceUrlPlaceholder => 'fluxer.com';
-
-  @override
-  String get instanceUrlHelper =>
-      'Usa fluxer.com para la instancia oficial o la URL exacta de una instancia propia.';
-
-  @override
-  String get resetToDefaultInstance => 'Restablecer a Fluxer';
-
-  @override
   String get instanceConnect => 'Conectar';
 
   @override
@@ -32372,21 +32335,6 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   @override
   String get instanceInvalidDiscoveryResponse =>
       'No se pudo leer la configuración de esta instancia. Revisa la dirección y vuelve a intentarlo.';
-
-  @override
-  String instanceOutdatedForClient(String domain) {
-    return 'Esta instancia está desactualizada para esta app. Pídele a quien administra $domain que actualice Fluxer.';
-  }
-
-  @override
-  String instanceRequiresNewerClient(String domain) {
-    return '$domain usa una versión de Fluxer más reciente que esta app. Actualiza la app y vuelve a intentarlo.';
-  }
-
-  @override
-  String instanceInsecureConnection(String domain) {
-    return '$domain no usa una conexión segura (https). Fluxer solo se conecta por http a instancias de tu red local.';
-  }
 
   @override
   String get instanceCompatibilityTitle => 'No se puede usar esta instancia';
@@ -36155,20 +36103,11 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   String get homeQuickActionDms => 'Mensajes directos';
 
   @override
-  String get assistantNeedsLogin => 'Abre Fluxer e inicia sesión primero.';
-
-  @override
   String get assistantNotInVoice => 'No estás en ninguna llamada.';
-
-  @override
-  String get assistantNotFound => 'Fluxer no pudo encontrar eso.';
 
   @override
   String get assistantDmsDisabled =>
       'Los mensajes directos están desactivados en esta instancia.';
-
-  @override
-  String get assistantFailed => 'Fluxer no pudo completar la acción.';
 
   @override
   String get assistantOkMuted => 'Silenciado.';
@@ -36189,9 +36128,6 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   String assistantOkStatusSet(String status) {
     return 'Estado establecido como $status.';
   }
-
-  @override
-  String get assistantOkOpened => 'Abriendo Fluxer.';
 
   @override
   String get assistantOkMessageSent => 'Mensaje enviado.';
