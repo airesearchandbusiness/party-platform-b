@@ -6,7 +6,6 @@
 #include <vector>
 
 #include "flutter/generated_plugin_registrant.h"
-#include "uipi_message_filter.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -30,11 +29,6 @@ bool FlutterWindow::OnCreate() {
       flutter_controller_->engine()->messenger(), GetHandle());
   global_input_ = std::make_unique<GlobalInput>(
       flutter_controller_->engine()->messenger(), GetHandle());
-
-  // When Party runs as administrator, let the link hand-off, tray and taskbar
-  // messages from lower-integrity senders through (see uipi_message_filter.h).
-  AllowLowerIntegrityMessages(GetHandle());
-
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   const std::vector<std::string>& arguments =
