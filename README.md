@@ -17,7 +17,7 @@ An early gamer/community communication platform based on Fluxer, with a self-hos
 
 Registration is invitation-only. Open the operator-provided registration link in a browser, create your username/password, then use that account in the apps. The private friend link joins **Party Playtest**, with a `general` text channel and `Lobby` voice channel. Download the ARM64 APK for a modern 64-bit Android phone; the universal APK supports ARM32/x86_64 as well. Android 7.0+ and Windows x64 are the initial package targets.
 
-See [release notes](docs/RELEASE-v0.1.0-alpha.1.md), [validation](docs/VALIDATION.md) and [operations](docs/OPERATIONS.md).
+See [release notes](docs/RELEASE-v0.1.0-alpha.1.md), [validation](docs/VALIDATION.md), [operations](docs/OPERATIONS.md) and [decision records](docs/decisions/).
 
 ## For gamers
 
