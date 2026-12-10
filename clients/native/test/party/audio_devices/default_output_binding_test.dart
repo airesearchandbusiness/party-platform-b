@@ -328,11 +328,11 @@ void main() {
       final Completer<void> gate = Completer<void>();
       rig.selector.gate = gate;
 
-      unawaited(rig.applier.apply(force: true));
+      unawaited(rig.applier.apply(force: true, retryWhenUnlisted: true));
       async.flushMicrotasks();
       expect(rig.source.reads, 1);
-      unawaited(rig.applier.apply(force: true));
-      unawaited(rig.applier.apply(force: true));
+      unawaited(rig.applier.apply(force: true, retryWhenUnlisted: true));
+      unawaited(rig.applier.apply(force: true, retryWhenUnlisted: true));
       async.flushMicrotasks();
       expect(rig.source.reads, 1);
 
@@ -358,6 +358,57 @@ void main() {
       async.elapse(_settle);
 
       expect(rig.selector.selected, <String>[_headset, _headset]);
+      rig.container.dispose();
+    });
+  });
+
+  test(
+    'the hook never waits for the list retry when the default is absent',
+    () {
+      fakeAsync((FakeAsync async) {
+        final _Rig rig = _Rig();
+        rig.source.id = _headset;
+        rig.enumerator.outputs = <String>[_speakers];
+        bool done = false;
+        unawaited(rig.hook().then((_) => done = true));
+        async.flushMicrotasks();
+
+        expect(done, isTrue);
+        expect(rig.enumerator.calls, 1);
+        expect(async.pendingTimers, isEmpty);
+        expect(rig.selector.selected, isEmpty);
+        expect(
+          _infoLogs(),
+          contains(contains('Default output left as it is (notListed)')),
+        );
+        rig.container.dispose();
+      });
+    },
+  );
+
+  test('the hook cuts a running list-retry wait short', () {
+    fakeAsync((FakeAsync async) {
+      final _Rig rig = _Rig();
+      rig.source.id = _headset;
+      rig.enumerator.outputs = <String>[_speakers];
+      rig.source.change();
+      async
+        ..elapse(const Duration(milliseconds: 300))
+        ..flushMicrotasks();
+      // The follow binding is now waiting 500 ms for the list to catch up.
+      expect(rig.enumerator.calls, 1);
+
+      rig.enumerator.outputs = <String>[_speakers, _headset];
+      bool done = false;
+      unawaited(rig.hook().then((_) => done = true));
+      async.flushMicrotasks();
+
+      expect(done, isTrue);
+      expect(rig.enumerator.calls, 2);
+      expect(rig.selector.selected, <String>[_headset]);
+      async.elapse(_settle);
+      expect(rig.enumerator.calls, 2);
+      expect(rig.selector.selected, <String>[_headset]);
       rig.container.dispose();
     });
   });

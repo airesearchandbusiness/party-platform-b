@@ -79,50 +79,102 @@ class DefaultOutputApplier {
   bool _rerun = false;
   bool _rerunForce = false;
 
+  /// Whether every call folded into the next run allows the list retry;
+  /// null while none is folded.
+  bool? _rerunRetry;
+
+  /// Completes the list-retry wait early when another call arrives.
+  Completer<bool>? _retryWake;
+
   /// Selects the Windows default device when the output is Default.
   ///
   /// [force] selects it even when it is [lastAppliedId] (another selection
-  /// may have moved the engine since). A call made while one runs is folded
-  /// into one more run at the end; its future completes with that run.
-  Future<void> apply({required bool force}) {
+  /// may have moved the engine since). [retryWhenUnlisted] waits
+  /// [kAudioDeviceListRefreshDebounce] and lists the devices once more when
+  /// the default is not listed yet: only the follow binding asks for it,
+  /// because the engine's list can lag behind a change event. The hook does
+  /// not, so a join or reconnect never waits for it before the microphone
+  /// starts.
+  ///
+  /// A call made while one runs cuts a list-retry wait short and is folded
+  /// into one more run at the end, which retries only when every folded
+  /// call asked for it; its future completes with that run.
+  Future<void> apply({required bool force, required bool retryWhenUnlisted}) {
     final Completer<void>? running = _running;
     if (running != null) {
       _rerun = true;
       _rerunForce = _rerunForce || force;
+      _rerunRetry = (_rerunRetry ?? true) && retryWhenUnlisted;
+      final Completer<bool>? wake = _retryWake;
+      if (wake != null && !wake.isCompleted) {
+        wake.complete(false);
+      }
       return running.future;
     }
     final Completer<void> completer = Completer<void>();
     _running = completer;
-    unawaited(_run(force: force, completer: completer));
+    unawaited(
+      _run(
+        force: force,
+        retryWhenUnlisted: retryWhenUnlisted,
+        completer: completer,
+      ),
+    );
     return completer.future;
   }
 
   Future<void> _run({
     required bool force,
+    required bool retryWhenUnlisted,
     required Completer<void> completer,
   }) async {
     bool nextForce = force;
+    bool nextRetry = retryWhenUnlisted;
     try {
       while (true) {
-        await _applyOnce(force: nextForce);
+        await _applyOnce(force: nextForce, retryWhenUnlisted: nextRetry);
         if (!_rerun || !_ref.mounted) {
           break;
         }
         nextForce = _rerunForce;
+        nextRetry = _rerunRetry ?? false;
         _rerun = false;
         _rerunForce = false;
+        _rerunRetry = null;
       }
     } on Object catch (e, st) {
       talker.error('[Party][Audio] Default output failed: $e', e, st);
     } finally {
       _rerun = false;
       _rerunForce = false;
+      _rerunRetry = null;
       _running = null;
       completer.complete();
     }
   }
 
-  Future<void> _applyOnce({required bool force}) async {
+  /// Waits for the engine's device list to catch up. Returns false when
+  /// another call cut the wait short (its run lists the devices again).
+  Future<bool> _waitForListRefresh() async {
+    final Completer<bool> wake = Completer<bool>();
+    _retryWake = wake;
+    final Timer timer = Timer(kAudioDeviceListRefreshDebounce, () {
+      if (!wake.isCompleted) {
+        wake.complete(true);
+      }
+    });
+    try {
+      return await wake.future;
+    } finally {
+      timer.cancel();
+      _retryWake = null;
+    }
+  }
+
+  Future<void> _applyOnce({
+    required bool force,
+    required bool retryWhenUnlisted,
+  }) async {
     final SystemDefaultOutputSource? source = _ref.read(
       systemDefaultOutputSourceProvider,
     );
@@ -138,10 +190,12 @@ class DefaultOutputApplier {
       return;
     }
     DefaultOutputAction action = _decide(listed, systemId, force: force);
-    if (action case DefaultOutputUnresolved(gap: DefaultOutputGap.notListed)) {
+    if (action case DefaultOutputUnresolved(
+      gap: DefaultOutputGap.notListed,
+    ) when retryWhenUnlisted) {
       // The engine's device list can lag behind Windows: try once more.
-      await Future<void>.delayed(kAudioDeviceListRefreshDebounce);
-      if (!_ref.mounted) {
+      final bool waited = await _waitForListRefresh();
+      if (!waited || !_ref.mounted) {
         return;
       }
       listed = await _listOutputs();
@@ -211,7 +265,9 @@ final Provider<DefaultOutputApplier> defaultOutputApplierProvider =
 
 /// What VoiceSession and the mic test run when the output is Default:
 /// selects the Windows default device (always, even when it was selected
-/// before). Elsewhere it completes at once and does nothing.
+/// before). It never waits for the list retry: VoiceSession awaits it
+/// before the microphone starts. Elsewhere it completes at once and does
+/// nothing.
 final Provider<Future<void> Function()> defaultAudioOutputHookProvider =
     Provider<Future<void> Function()>((Ref ref) {
       if (ref.watch(systemDefaultOutputSourceProvider) == null) {
@@ -220,7 +276,7 @@ final Provider<Future<void> Function()> defaultAudioOutputHookProvider =
       final DefaultOutputApplier applier = ref.watch(
         defaultOutputApplierProvider,
       );
-      return () => applier.apply(force: true);
+      return () => applier.apply(force: true, retryWhenUnlisted: false);
     });
 
 /// Follows a change of the Windows default device during a call while the
@@ -244,7 +300,11 @@ final Provider<void> defaultOutputBindingProvider = Provider<void>((Ref ref) {
             )) {
           return;
         }
-        unawaited(ref.read(defaultOutputApplierProvider).apply(force: false));
+        unawaited(
+          ref
+              .read(defaultOutputApplierProvider)
+              .apply(force: false, retryWhenUnlisted: true),
+        );
       });
     });
     ref.onDispose(() {
