@@ -1,15 +1,22 @@
 import 'dart:ui' show FlutterView;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
+import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/mention_catchup/mention_jump_announcer.dart';
+import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
+import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 
 /// The previous/next mention keys: step to the adjacent loaded mention, or,
 /// when there is none that way, say so in a short toast.
@@ -66,9 +73,12 @@ void _announceLanding({
       break;
     }
   }
-  final String? channel = chat.channelId.isEmpty
+  final Channel? channelRow = chat.channelId.isEmpty
       ? null
-      : ref.read(channelByIdProvider(chat.channelId)).value?.name;
+      : ref.read(channelByIdProvider(chat.channelId)).value;
+  final String? guildId = (channelRow?.guildId.isEmpty ?? true)
+      ? null
+      : channelRow!.guildId;
   ref
       .read(mentionJumpAnnouncerProvider)
       .schedule(
@@ -81,10 +91,47 @@ void _announceLanding({
               .shouldHidePersonalInformation,
           author: target == null
               ? null
-              : (target.authorName.isNotEmpty
-                    ? target.authorName
-                    : target.authorId),
-          channel: channel,
+              : _authorDisplayName(ref: ref, message: target, guildId: guildId),
+          channel: channelRow?.name,
         ),
       );
+}
+
+/// The author's name as the chat row shows it: the server or group DM
+/// nickname over the global name or username, resolved as
+/// [watchMessageAuthorDisplay] does, but read once because this runs in a
+/// key handler. Null when only the account ID is known, so the announcement
+/// never reads out a snowflake.
+String? _authorDisplayName({
+  required WidgetRef ref,
+  required Message message,
+  required String? guildId,
+}) {
+  GuildUserDisplay? guildDisplay;
+  if (!messagePrefersPersistedAuthorDisplay(message)) {
+    final String? me = ref.read(currentUserIdProvider);
+    final (String, String?) key = (message.authorId, guildId);
+    guildDisplay =
+        (me != null && message.authorId == me
+                ? ref.read(guildUserDisplayFromDbProvider(key))
+                : ref.read(guildUserDisplayProvider(key)))
+            .value;
+  }
+  String? channelNickname;
+  if (guildId == null) {
+    for (final DmConversation dm
+        in ref.read(dmViewModelProvider).conversations) {
+      if (dm.id == message.channelId) {
+        channelNickname = dm.channelNicks[message.authorId];
+        break;
+      }
+    }
+  }
+  final String name = resolveMessageAuthorDisplay(
+    message: message,
+    guildDisplay: guildDisplay,
+    channelNickname: channelNickname,
+    productName: ref.read(instanceRuntimeConfigProvider).productName,
+  ).displayName.trim();
+  return name.isEmpty || name == message.authorId ? null : name;
 }

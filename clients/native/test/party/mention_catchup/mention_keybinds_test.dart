@@ -1,7 +1,10 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/semantics.dart' show Assertiveness;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart'
+    show FluxerDatabase, MembersCompanion, UsersCompanion;
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
@@ -23,6 +26,9 @@ import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/mention_catchup/mention_jump_announcer.dart';
+import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
+import 'package:fluxer_app/shared/utils/guild_user_display.dart'
+    show GuildUserDisplay;
 
 import '../../helpers/open_test_database.dart';
 import '../../helpers/pump_fluxer_app.dart';
@@ -306,16 +312,18 @@ void main() {
     late _RecordingChatViewModel chat;
     late ProviderContainer container;
     late KeybindHandlerRegistry registry;
+    late FluxerDatabase database;
 
     Future<void> pumpHandlers(
       WidgetTester tester, {
       bool hidePersonal = false,
     }) async {
       chat = _RecordingChatViewModel();
+      database = openTestDatabase();
       await tester.pumpWidget(
         pumpFluxerApp(
           overrides: [
-            fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+            fluxerDatabaseProvider.overrideWithValue(database),
             chatViewModelProvider.overrideWith(() => chat),
             channelByIdProvider(_kChannel).overrideWith(
               (Ref ref) => Stream<Channel?>.value(
@@ -396,6 +404,66 @@ void main() {
         ),
       ]);
       expect(toastMessages(), isEmpty);
+      await finish(tester);
+    });
+
+    testWidgets('the author is spoken by the name the chat shows: the '
+        'server nickname, not the account name', (WidgetTester tester) async {
+      await pumpHandlers(tester);
+      await tester.runAsync(() async {
+        await database.userDao.upsertUser(
+          UsersCompanion.insert(
+            id: 'id-xX_n1ghtowl_Xx',
+            username: 'xX_n1ghtowl_Xx',
+          ),
+        );
+        await database.memberDao.upsertMember(
+          MembersCompanion.insert(
+            userId: 'id-xX_n1ghtowl_Xx',
+            guildId: 'g1',
+            nick: const Value('Owl'),
+            roleIdsJson: const Value('[]'),
+          ),
+        );
+      });
+      // The landed message's row shows its author, which keeps the name
+      // resolved.
+      final ProviderSubscription<AsyncValue<GuildUserDisplay?>> row = container
+          .listen(
+            guildUserDisplayProvider(('id-xX_n1ghtowl_Xx', 'g1')),
+            (_, _) {},
+          );
+      // Wait until the row shows the nickname, as the chat would.
+      for (int i = 0; i < 50 && row.read().value?.displayName != 'Owl'; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+      }
+      expect(row.read().value?.displayName, 'Owl');
+      chat
+        ..messages = <Message>[_mention('m1', 'xX_n1ghtowl_Xx')]
+        ..landings.add('m1');
+      expect(await registry.invoke(KeybindAction.chatNextMention), isTrue);
+      await tester.pump(kMentionJumpAnnounceDelay);
+      expect(tester.takeAnnouncements(), <Matcher>[
+        isAccessibilityAnnouncement('Mention from Owl in raids'),
+      ]);
+      await finish(tester);
+    });
+
+    testWidgets('an author known only by ID is not read out', (
+      WidgetTester tester,
+    ) async {
+      await pumpHandlers(tester);
+      chat
+        ..messages = <Message>[_mention('m1', '')]
+        ..landings.add('m1');
+      expect(await registry.invoke(KeybindAction.chatNextMention), isTrue);
+      await tester.pump(kMentionJumpAnnounceDelay);
+      expect(tester.takeAnnouncements(), <Matcher>[
+        isAccessibilityAnnouncement(testL10n.partyMentionJumpAnnouncementPlain),
+      ]);
       await finish(tester);
     });
 
