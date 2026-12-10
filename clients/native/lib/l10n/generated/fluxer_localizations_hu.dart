@@ -95,7 +95,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String gatewayOfflineToast(String productName) {
-    return 'Nincs internetkapcsolat. A Fluxer újracsatlakozik, amint újra online leszel.';
+    return 'You\'re offline. $productName reconnects when you\'re back online.';
   }
 
   @override
@@ -11541,7 +11541,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String appIconAndroidChangeDescription(String productName) {
-    return 'A Fluxer újraindul, hogy alkalmazza az új kezdőképernyő-ikont.';
+    return '$productName will restart to apply the new home screen icon.';
   }
 
   @override
@@ -11586,7 +11586,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingSectionDescription =>
-      'Segíts a Fluxernek kijavítani az alkalmazás hibáit az összeomlási és teljesítményadatok megosztásával. Ez alapértelmezetten ki van kapcsolva.';
+      'Share crash and performance data to help fix bugs in this app. This is off by default.';
 
   @override
   String get advancedPerformanceReportingLabel =>
@@ -11594,7 +11594,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingDescription =>
-      'A jelentések a Fluxer hibakövetőjébe kerülnek, akkor is, ha egy másik példányba vagy bejelentkezve. Egy ehhez a telepítéshez tartozó véletlenszerű azonosítóhoz kapcsolódnak, és nem tartalmazzák a fiókod azonosítóját, a példányneveket vagy az üzenettartalmat.';
+      'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
 
   @override
   String get observabilityReportingConsentTitle =>
@@ -11602,11 +11602,11 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String get observabilityReportingConsentSubtitle =>
-      'A Fluxer váratlanul bezárult. Egy összeomlási jelentés elküldésével segítesz nekünk gyorsabban megtalálni és kijavítani a problémát.';
+      'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
 
   @override
   String get observabilityReportingConsentBody =>
-      'A jelentések összeomlási naplókat, hibákat, teljesítményadatokat, hálózati kérések időzítéseit, valamint a problémához vezető képernyőket és koppintásokat tartalmaznak, ehhez a telepítéshez tartozó véletlenszerű azonosítóhoz kapcsolva. Üzenettartalmat soha nem tartalmaznak, és csak a Fluxer saját hibakövető rendszerébe kerülnek. Ezt bármikor kikapcsolhatod.';
+      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -12496,15 +12496,14 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get instanceUrlLabel => 'Példány URL';
 
   @override
-  String get instanceUrlPlaceholder =>
-      'Add meg a példány URL-jét (pl. fluxer.com)';
+  String get instanceUrlPlaceholder => 'chat.example.org';
 
   @override
   String get instanceUrlHelper =>
-      'Használd a fluxer.com címet a hivatalos példányhoz, vagy egy saját üzemeltetésű példány pontos URL-jét.';
+      'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
 
   @override
-  String get resetToDefaultInstance => 'Visszaállítás Fluxer-re';
+  String get resetToDefaultInstance => 'Reset to default instance';
 
   @override
   String get instanceConnect => 'Csatlakozás';
@@ -12526,17 +12525,17 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String instanceOutdatedForClient(String domain) {
-    return 'Ez a példány elavult ehhez az alkalmazáshoz. Kérd meg a(z) $domain üzemeltetőjét, hogy frissítse a Fluxert.';
+    return 'This instance is out of date for this app. Ask whoever runs $domain to update its server.';
   }
 
   @override
   String instanceRequiresNewerClient(String domain) {
-    return 'A(z) $domain a Fluxer újabb verzióját futtatja, mint ez az alkalmazás. Frissítsd az alkalmazást, majd próbáld újra.';
+    return '$domain runs a newer server version than this app supports. Update the app, then try again.';
   }
 
   @override
   String instanceInsecureConnection(String domain) {
-    return 'A(z) $domain nem használ biztonságos kapcsolatot (https). A Fluxer csak a helyi hálózatodon lévő példányokhoz csatlakozik http-n keresztül.';
+    return '$domain doesn\'t use a secure connection (https). The app connects over http only to instances on your local network.';
   }
 
   @override
@@ -16344,21 +16343,20 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get homeQuickActionDms => 'Személyes üzenetek';
 
   @override
-  String get assistantNeedsLogin =>
-      'Először nyisd meg a Fluxert, és jelentkezz be.';
+  String get assistantNeedsLogin => 'Open the app and sign in first.';
 
   @override
   String get assistantNotInVoice => 'Nem vagy hívásban.';
 
   @override
-  String get assistantNotFound => 'A Fluxer nem találta.';
+  String get assistantNotFound => 'Couldn\'t find that.';
 
   @override
   String get assistantDmsDisabled =>
       'A közvetlen üzenetek le vannak tiltva ezen a példányon.';
 
   @override
-  String get assistantFailed => 'A Fluxer nem tudta befejezni.';
+  String get assistantFailed => 'Couldn\'t complete that.';
 
   @override
   String get assistantOkMuted => 'Mikrofon némítva.';
@@ -16381,7 +16379,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get assistantOkOpened => 'Fluxer megnyitása.';
+  String get assistantOkOpened => 'Opening the app.';
 
   @override
   String get assistantOkMessageSent => 'Üzenet elküldve.';

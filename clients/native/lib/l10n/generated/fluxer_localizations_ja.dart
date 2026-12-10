@@ -92,7 +92,7 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
 
   @override
   String gatewayOfflineToast(String productName) {
-    return 'オフラインです。オンラインに戻るとFluxerは自動的に再接続します。';
+    return 'You\'re offline. $productName reconnects when you\'re back online.';
   }
 
   @override
@@ -10999,7 +10999,7 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
 
   @override
   String appIconAndroidChangeDescription(String productName) {
-    return '新しいホーム画面アイコンを適用するため、Fluxerが再起動します。';
+    return '$productName will restart to apply the new home screen icon.';
   }
 
   @override
@@ -11043,25 +11043,25 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingSectionDescription =>
-      'クラッシュとパフォーマンスのデータを共有して、Fluxerがこのアプリのバグを修正できるようにご協力ください。この設定はデフォルトでオフです。';
+      'Share crash and performance data to help fix bugs in this app. This is off by default.';
 
   @override
   String get advancedPerformanceReportingLabel => 'クラッシュおよびパフォーマンスレポートを送信する';
 
   @override
   String get advancedCrashReportingDescription =>
-      'レポートは、別のインスタンスにサインインしている場合でも、Fluxerのエラートラッカーに送信されます。レポートはこのインストールのランダムなIDに紐づけられ、アカウントID、インスタンス名、メッセージの内容は含まれません。';
+      'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
 
   @override
   String get observabilityReportingConsentTitle => 'クラッシュの修正にご協力ください';
 
   @override
   String get observabilityReportingConsentSubtitle =>
-      'Fluxerが予期せず終了しました。クラッシュレポートを送信していただくと、問題をより早く見つけて修正できます。';
+      'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
 
   @override
   String get observabilityReportingConsentBody =>
-      'レポートには、クラッシュログ、エラー、パフォーマンスデータ、ネットワークリクエストの所要時間、問題が起きるまでに表示した画面とタップが含まれ、このインストール用のランダムなIDに紐づけられます。メッセージの内容が含まれることはなく、送信先はFluxer自身のエラートラッカーだけです。この設定はいつでもオフにできます。';
+      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -11891,14 +11891,14 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   String get instanceUrlLabel => 'インスタンスURL';
 
   @override
-  String get instanceUrlPlaceholder => 'インスタンスURLを入力 (例: fluxer.com)';
+  String get instanceUrlPlaceholder => 'chat.example.org';
 
   @override
   String get instanceUrlHelper =>
-      '公式インスタンスにはfluxer.comを、セルフホスト型インスタンスには正確なURLを使用してください。';
+      'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
 
   @override
-  String get resetToDefaultInstance => 'Fluxerにリセット';
+  String get resetToDefaultInstance => 'Reset to default instance';
 
   @override
   String get instanceConnect => '接続';
@@ -11920,17 +11920,17 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
 
   @override
   String instanceOutdatedForClient(String domain) {
-    return 'このインスタンスはこのアプリに対して古いバージョンです。$domainの運営者にFluxerの更新を依頼してください。';
+    return 'This instance is out of date for this app. Ask whoever runs $domain to update its server.';
   }
 
   @override
   String instanceRequiresNewerClient(String domain) {
-    return '$domainはこのアプリより新しいバージョンのFluxerを使用しています。アプリを更新してから、もう一度お試しください。';
+    return '$domain runs a newer server version than this app supports. Update the app, then try again.';
   }
 
   @override
   String instanceInsecureConnection(String domain) {
-    return '$domainは安全な接続（https）を使用していません。Fluxerがhttpで接続するのは、ローカルネットワーク上のインスタンスだけです。';
+    return '$domain doesn\'t use a secure connection (https). The app connects over http only to instances on your local network.';
   }
 
   @override
@@ -15530,19 +15530,19 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   String get homeQuickActionDms => 'ダイレクトメッセージ';
 
   @override
-  String get assistantNeedsLogin => 'まずFluxerを開いてサインインしてください。';
+  String get assistantNeedsLogin => 'Open the app and sign in first.';
 
   @override
   String get assistantNotInVoice => '通話に参加していません。';
 
   @override
-  String get assistantNotFound => 'Fluxerでそれを見つけられませんでした。';
+  String get assistantNotFound => 'Couldn\'t find that.';
 
   @override
   String get assistantDmsDisabled => 'このインスタンスではダイレクトメッセージが無効になっています。';
 
   @override
-  String get assistantFailed => 'Fluxerがその操作を完了できませんでした。';
+  String get assistantFailed => 'Couldn\'t complete that.';
 
   @override
   String get assistantOkMuted => 'マイクをミュートしました。';
@@ -15565,7 +15565,7 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   }
 
   @override
-  String get assistantOkOpened => 'Fluxerを開いています。';
+  String get assistantOkOpened => 'Opening the app.';
 
   @override
   String get assistantOkMessageSent => 'メッセージを送信しました。';

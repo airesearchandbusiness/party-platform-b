@@ -100,7 +100,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String gatewayOfflineToast(String productName) {
-    return 'Вы не ў сетцы. Fluxer падключыцца зноў, калі з’явіцца сетка.';
+    return 'You\'re offline. $productName reconnects when you\'re back online.';
   }
 
   @override
@@ -11659,7 +11659,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String appIconAndroidChangeDescription(String productName) {
-    return 'Fluxer перазапусціцца, каб прымяніць новы значок на галоўным экране.';
+    return '$productName will restart to apply the new home screen icon.';
   }
 
   @override
@@ -11705,7 +11705,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingSectionDescription =>
-      'Дапамажыце Fluxer выпраўляць памылкі ў гэтай праграме: дзяліцеся данымі пра збоі і прадукцыйнасць. Прадвызначана гэта выключана.';
+      'Share crash and performance data to help fix bugs in this app. This is off by default.';
 
   @override
   String get advancedPerformanceReportingLabel =>
@@ -11713,18 +11713,18 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingDescription =>
-      'Справаздачы трапляюць у сістэму адсочвання памылак Fluxer, нават калі вы ўвайшлі на іншым экзэмпляры. Яны звязаны з выпадковым ID гэтага ўсталявання і не ўтрымліваюць ID вашага ўліковага запісу, назваў экзэмпляраў або змесціва паведамленняў.';
+      'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
 
   @override
   String get observabilityReportingConsentTitle => 'Дапамажыце выправіць збоі';
 
   @override
   String get observabilityReportingConsentSubtitle =>
-      'Fluxer нечакана закрыўся. Справаздача пра збой дапаможа нам хутчэй знайсці і выправіць праблему.';
+      'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
 
   @override
   String get observabilityReportingConsentBody =>
-      'Справаздачы ўтрымліваюць журналы збояў, памылкі, даныя пра прадукцыйнасць, час выканання сеткавых запытаў, а таксама экраны і націсканні, якія папярэднічалі праблеме, і звязаны з выпадковым ID гэтага ўсталявання. Яны ніколі не ўтрымліваюць змесціва паведамленняў і трапляюць толькі ва ўласную сістэму адсочвання памылак Fluxer. Выключыць гэта можна ў любы час.';
+      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -12619,14 +12619,14 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get instanceUrlLabel => 'URL экзэмпляра';
 
   @override
-  String get instanceUrlPlaceholder => 'fluxer.com';
+  String get instanceUrlPlaceholder => 'chat.example.org';
 
   @override
   String get instanceUrlHelper =>
-      'Для афіцыйнага экзэмпляра ўвядзіце fluxer.com, а для ўласнага — дакладны URL экзэмпляра.';
+      'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
 
   @override
-  String get resetToDefaultInstance => 'Вярнуць Fluxer';
+  String get resetToDefaultInstance => 'Reset to default instance';
 
   @override
   String get instanceConnect => 'Падключыць';
@@ -12648,17 +12648,17 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String instanceOutdatedForClient(String domain) {
-    return 'Гэты экзэмпляр састарэў для гэтай праграмы. Папрасіце адміністратара $domain абнавіць Fluxer.';
+    return 'This instance is out of date for this app. Ask whoever runs $domain to update its server.';
   }
 
   @override
   String instanceRequiresNewerClient(String domain) {
-    return 'На $domain працуе навейшая версія Fluxer, чым гэта праграма. Абнавіце праграму і паспрабуйце яшчэ раз.';
+    return '$domain runs a newer server version than this app supports. Update the app, then try again.';
   }
 
   @override
   String instanceInsecureConnection(String domain) {
-    return '$domain не выкарыстоўвае абароненае злучэнне (https). Па http Fluxer падключаецца толькі да экзэмпляраў у вашай лакальнай сетцы.';
+    return '$domain doesn\'t use a secure connection (https). The app connects over http only to instances on your local network.';
   }
 
   @override
@@ -16458,20 +16458,20 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get homeQuickActionDms => 'АЧ';
 
   @override
-  String get assistantNeedsLogin => 'Спачатку адкрыйце Fluxer і ўвайдзіце.';
+  String get assistantNeedsLogin => 'Open the app and sign in first.';
 
   @override
   String get assistantNotInVoice => 'Вы не ў выкліку.';
 
   @override
-  String get assistantNotFound => 'Fluxer не ўдалося гэта знайсці.';
+  String get assistantNotFound => 'Couldn\'t find that.';
 
   @override
   String get assistantDmsDisabled =>
       'Асабістыя паведамленні адключаны на гэтым экзэмпляры.';
 
   @override
-  String get assistantFailed => 'Fluxer не ўдалося гэта выканаць.';
+  String get assistantFailed => 'Couldn\'t complete that.';
 
   @override
   String get assistantOkMuted => 'Мікрафон выключаны.';
@@ -16494,7 +16494,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   }
 
   @override
-  String get assistantOkOpened => 'Fluxer адкрываецца.';
+  String get assistantOkOpened => 'Opening the app.';
 
   @override
   String get assistantOkMessageSent => 'Паведамленне адпраўлена.';
@@ -17899,7 +17899,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String appLockSettingDescription(String productName) {
-    return 'Fluxer будзе пытацца ваш PIN-код, калі праграма прабудзе ў фоне выбраны вамі час. Блакіроўка дзейнічае для ўсіх уліковых запісаў на гэтай прыладзе.';
+    return '$productName asks for your PIN after it has been in the background for the time you choose. App lock applies to every account on this device.';
   }
 
   @override
@@ -17931,7 +17931,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String appLockTurnOffConfirmBody(String productName) {
-    return 'Fluxer будзе адкрывацца без PIN-кода.';
+    return '$productName will open without asking for your PIN.';
   }
 
   @override
@@ -17964,7 +17964,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String appLockUnlockTitle(String productName) {
-    return 'Разблакіраваць Fluxer';
+    return 'Unlock $productName';
   }
 
   @override
@@ -17993,7 +17993,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String appLockBiometricReason(String productName) {
-    return 'Разблакіраваць Fluxer';
+    return 'Unlock $productName';
   }
 
   @override
@@ -18040,7 +18040,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String appLockRowDescription(String productName) {
-    return 'Патрабаваць PIN-код для адкрыцця Fluxer';
+    return 'Require a PIN to open $productName';
   }
 
   @override
@@ -18050,12 +18050,12 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String appLockRowDescriptionEnabledImmediately(String productName) {
-    return 'Уключана. Блакіруецца адразу, як толькі вы выходзіце з Fluxer.';
+    return 'On. Locks as soon as you leave $productName.';
   }
 
   @override
   String appLockRowDescriptionWithBiometric(String method, String productName) {
-    return 'Патрабаваць PIN-код або $method для адкрыцця Fluxer';
+    return 'Require a PIN or $method to open $productName';
   }
 
   @override

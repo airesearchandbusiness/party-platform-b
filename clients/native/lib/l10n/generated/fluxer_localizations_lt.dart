@@ -99,7 +99,7 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
 
   @override
   String gatewayOfflineToast(String productName) {
-    return 'Esate neprisijungę prie interneto. Fluxer vėl prisijungs, kai ryšys atsiras.';
+    return 'You\'re offline. $productName reconnects when you\'re back online.';
   }
 
   @override
@@ -11556,7 +11556,7 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
 
   @override
   String appIconAndroidChangeDescription(String productName) {
-    return 'Fluxer bus paleista iš naujo, kad būtų pritaikyta nauja pagrindinio ekrano piktograma.';
+    return '$productName will restart to apply the new home screen icon.';
   }
 
   @override
@@ -11601,7 +11601,7 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingSectionDescription =>
-      'Padėkite Fluxer taisyti šios programėlės klaidas bendrindami gedimų ir našumo duomenis. Pagal numatytuosius nustatymus tai išjungta.';
+      'Share crash and performance data to help fix bugs in this app. This is off by default.';
 
   @override
   String get advancedPerformanceReportingLabel =>
@@ -11609,18 +11609,18 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingDescription =>
-      'Ataskaitos siunčiamos į Fluxer klaidų sekimo sistemą, net jei esate prisijungę prie kito egzemplioriaus. Jos susietos su atsitiktiniu šio įdiegimo ID, ir jose nėra jūsų paskyros ID, egzempliorių pavadinimų ar žinučių turinio.';
+      'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
 
   @override
   String get observabilityReportingConsentTitle => 'Padėkite taisyti gedimus';
 
   @override
   String get observabilityReportingConsentSubtitle =>
-      'Fluxer netikėtai užsidarė. Išsiuntę gedimo ataskaitą padėsite mums greičiau rasti ir ištaisyti problemą.';
+      'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
 
   @override
   String get observabilityReportingConsentBody =>
-      'Ataskaitose yra gedimų žurnalai, klaidos, našumo duomenys, tinklo užklausų trukmės ir ekranai bei bakstelėjimai, po kurių kilo problema. Jie susiejami su atsitiktiniu šio įdiegimo ID. Ataskaitose niekada nebūna žinučių turinio, ir jos siunčiamos tik į paties Fluxer klaidų sekimo sistemą. Tai galite bet kada išjungti.';
+      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -12508,15 +12508,14 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
   String get instanceUrlLabel => 'Instancijos URL';
 
   @override
-  String get instanceUrlPlaceholder =>
-      'Įveskite instance URL (pvz., fluxer.com)';
+  String get instanceUrlPlaceholder => 'chat.example.org';
 
   @override
   String get instanceUrlHelper =>
-      'Naudokite fluxer.com oficialiam egzemplioriui arba tikslų savarankiškai priglobto egzemplioriaus URL.';
+      'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
 
   @override
-  String get resetToDefaultInstance => 'Atstatyti į Fluxer';
+  String get resetToDefaultInstance => 'Reset to default instance';
 
   @override
   String get instanceConnect => 'Prisijungti';
@@ -12538,17 +12537,17 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
 
   @override
   String instanceOutdatedForClient(String domain) {
-    return 'Šis egzempliorius per senas šiai programėlei. Paprašykite $domain administratoriaus atnaujinti Fluxer.';
+    return 'This instance is out of date for this app. Ask whoever runs $domain to update its server.';
   }
 
   @override
   String instanceRequiresNewerClient(String domain) {
-    return '$domain naudoja naujesnę Fluxer versiją nei ši programėlė. Atnaujinkite programėlę ir bandykite dar kartą.';
+    return '$domain runs a newer server version than this app supports. Update the app, then try again.';
   }
 
   @override
   String instanceInsecureConnection(String domain) {
-    return '$domain nenaudoja saugaus ryšio (https). Fluxer per http jungiasi tik prie instancijų jūsų vietiniame tinkle.';
+    return '$domain doesn\'t use a secure connection (https). The app connects over http only to instances on your local network.';
   }
 
   @override
@@ -16344,21 +16343,20 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
   String get homeQuickActionDms => 'Tiesioginiai pranešimai';
 
   @override
-  String get assistantNeedsLogin =>
-      'Pirmiausia atidarykite Fluxer ir prisijunkite.';
+  String get assistantNeedsLogin => 'Open the app and sign in first.';
 
   @override
   String get assistantNotInVoice => 'Jūs nedalyvaujate skambutyje.';
 
   @override
-  String get assistantNotFound => 'Fluxer to nerado.';
+  String get assistantNotFound => 'Couldn\'t find that.';
 
   @override
   String get assistantDmsDisabled =>
       'Tiesioginės žinutės šiame egzemplioriuje išjungtos.';
 
   @override
-  String get assistantFailed => 'Fluxer negalėjo to atlikti.';
+  String get assistantFailed => 'Couldn\'t complete that.';
 
   @override
   String get assistantOkMuted => 'Mikrofonas nutildytas.';
@@ -16381,7 +16379,7 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
   }
 
   @override
-  String get assistantOkOpened => 'Atidaromas Fluxer.';
+  String get assistantOkOpened => 'Opening the app.';
 
   @override
   String get assistantOkMessageSent => 'Žinutė išsiųsta.';
