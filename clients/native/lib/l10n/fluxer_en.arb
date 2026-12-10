@@ -24380,9 +24380,9 @@
       }
     }
   },
-  "partyElevatedKeysFix": "Run {productName} as administrator too, or start the game without administrator rights.",
+  "partyElevatedKeysFix": "Start the game without administrator rights, or run {productName} as administrator too. While {productName} runs as administrator, files cannot be dragged into it from File Explorer, and links open in a browser that also runs as administrator.",
   "@partyElevatedKeysFix": {
-    "description": "Second sentence after partyElevatedKeysBlocked: the two ways to make the voice keys work again. 'Run as administrator' is the Windows command of that name.",
+    "description": "Text after partyElevatedKeysBlocked: the two ways to make the voice keys work again, the preferred one first, then what running the app as administrator costs. 'Run as administrator' is the Windows command of that name; 'File Explorer' is the Windows file manager.",
     "placeholders": {
       "productName": {
         "type": "String",
