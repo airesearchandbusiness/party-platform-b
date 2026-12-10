@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/os_quiet/foreground_fullscreen.dart';
+import 'package:fluxer_app/party/os_quiet/fullscreen_placement.dart';
 import 'package:fluxer_app/party/os_quiet/os_quiet_mapping.dart';
 import 'package:fluxer_app/party/os_quiet/windows_user_notification_state.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
@@ -30,13 +31,21 @@ const Duration kOsQuietFocusGrace = Duration(minutes: 1);
 /// One raw reading of the system.
 @immutable
 class OsQuietSample {
-  const OsQuietSample({this.quns, this.foregroundFullScreen = false});
+  const OsQuietSample({
+    this.quns,
+    this.foregroundFullScreen = false,
+    this.placement = FullScreenPlacement.unknown,
+  });
 
   /// The `SHQueryUserNotificationState` value, or null when unknown.
   final int? quns;
 
   /// Whether the foreground window covers its monitor and is not Party's.
   final bool foregroundFullScreen;
+
+  /// Where the foreground window's monitor is relative to Party's window.
+  /// Read only when a full-screen game can be in front; otherwise unknown.
+  final FullScreenPlacement placement;
 }
 
 /// Reads the system once. Must be cheap: it runs every
@@ -44,16 +53,52 @@ class OsQuietSample {
 typedef OsQuietProbe = OsQuietSample Function();
 
 /// The Windows probe: the notification state, plus the foreground window
-/// check only when the state alone cannot tell (see
-/// [qunsNeedsForegroundCheck]).
-OsQuietSample readWindowsOsQuietSample() {
-  final int? quns = windowsUserNotificationState();
+/// reading when a full-screen game can be in front: the states where the
+/// value alone cannot tell (see [qunsNeedsForegroundCheck]) and exclusive
+/// Direct3D full screen, whose monitor the reading still has to find.
+///
+/// [OsQuietSample.foregroundFullScreen] keeps its meaning: only the states
+/// that need the check use the reading's full-screen answer, so [mapQuns]
+/// is unchanged. The placement is carried for every reading.
+///
+/// Exclusive Direct3D therefore now costs one `FindWindowExW` walk plus
+/// three cheap calls per sample while Party is unfocused (every
+/// [kOsQuietSampleInterval]); desktop away pays the same once per idle
+/// check. Both are small next to the game.
+///
+/// [readQuns] and [readForeground] are for tests.
+OsQuietSample readWindowsOsQuietSample({
+  @visibleForTesting int? Function() readQuns = windowsUserNotificationState,
+  @visibleForTesting
+  ForegroundReading Function() readForeground = windowsForegroundReading,
+}) {
+  final int? quns = readQuns();
+  final bool needsCheck = qunsNeedsForegroundCheck(quns);
+  if (!needsCheck && quns != Quns.runningD3dFullScreen) {
+    return OsQuietSample(quns: quns);
+  }
+  final ForegroundReading reading = readForeground();
   return OsQuietSample(
     quns: quns,
-    foregroundFullScreen:
-        qunsNeedsForegroundCheck(quns) && windowsForegroundIsFullScreen(),
+    foregroundFullScreen: needsCheck && reading.fullScreen,
+    placement: reading.placement,
   );
 }
+
+/// Whether one [reading] shows a game beside Party's window: a game is
+/// likely in front and its monitor does not overlap Party's window.
+bool readingBesideParty(
+  OsQuietReading reading,
+  FullScreenPlacement placement,
+) => reading.gameLikely && placement == FullScreenPlacement.besideParty;
+
+/// Whether the game counts as beside Party after hysteresis: [besideRun]
+/// readings in a row said beside, and the game itself is settled. Covered
+/// or unknown applies at once; beside needs as many readings as the game.
+bool settleBesideParty({
+  required int besideRun,
+  required bool fullScreenGame,
+}) => fullScreenGame && besideRun >= kOsQuietHysteresis;
 
 /// The system probe, or null where there is none (every platform but
 /// Windows). Off Windows nothing samples and no library is opened.
@@ -79,7 +124,11 @@ final Provider<Set<int?>> _loggedQunsProvider = Provider<Set<int?>>(
 /// What the system says, after hysteresis.
 @immutable
 class OsQuietState {
-  const OsQuietState({this.osQuiet = false, this.fullScreenGame = false});
+  const OsQuietState({
+    this.osQuiet = false,
+    this.fullScreenGame = false,
+    this.gameBesideParty = false,
+  });
 
   static const OsQuietState none = OsQuietState();
 
@@ -89,18 +138,26 @@ class OsQuietState {
   /// A full-screen game has focus.
   final bool fullScreenGame;
 
+  /// The settled game's monitor is wholly beside Party's window, so the
+  /// player can see Party. False when the game covers Party, when that
+  /// cannot be worked out and when there is no game. Only read hold uses
+  /// it; Game mode and desktop away do not.
+  final bool gameBesideParty;
+
   @override
   bool operator ==(Object other) =>
       other is OsQuietState &&
       other.osQuiet == osQuiet &&
-      other.fullScreenGame == fullScreenGame;
+      other.fullScreenGame == fullScreenGame &&
+      other.gameBesideParty == gameBesideParty;
 
   @override
-  int get hashCode => Object.hash(osQuiet, fullScreenGame);
+  int get hashCode => Object.hash(osQuiet, fullScreenGame, gameBesideParty);
 
   @override
   String toString() =>
-      'OsQuietState(osQuiet: $osQuiet, fullScreenGame: $fullScreenGame)';
+      'OsQuietState(osQuiet: $osQuiet, fullScreenGame: $fullScreenGame, '
+      'gameBesideParty: $gameBesideParty)';
 }
 
 /// Samples the system only while Party is not the focused window: once
@@ -119,6 +176,10 @@ class OsQuietSampler extends Notifier<OsQuietState> {
   /// Positive: readings in a row that said yes; negative: that said no.
   int _gameRun = 0;
   int _quietRun = 0;
+
+  /// Readings in a row that showed a game beside Party; any other reading
+  /// resets it to 0.
+  int _besideRun = 0;
 
   @override
   OsQuietState build() {
@@ -171,7 +232,8 @@ class OsQuietSampler extends Notifier<OsQuietState> {
         _gameRun = 0;
       }
       _quietRun = 0;
-      state = OsQuietState(fullScreenGame: keepGame);
+      _besideRun = 0;
+      _publish(OsQuietState(fullScreenGame: keepGame));
     });
   }
 
@@ -221,13 +283,37 @@ class OsQuietSampler extends Notifier<OsQuietState> {
     }
     _gameRun = _nextRun(_gameRun, yes: reading.gameLikely);
     _quietRun = _nextRun(_quietRun, yes: reading.osQuiet);
-    final OsQuietState next = OsQuietState(
-      osQuiet: _settle(_quietRun, current: state.osQuiet),
-      fullScreenGame: _settle(_gameRun, current: state.fullScreenGame),
+    _besideRun = readingBesideParty(reading, sample.placement)
+        ? _besideRun + 1
+        : 0;
+    final bool fullScreenGame = _settle(
+      _gameRun,
+      current: state.fullScreenGame,
     );
-    if (next != state) {
-      state = next;
+    _publish(
+      OsQuietState(
+        osQuiet: _settle(_quietRun, current: state.osQuiet),
+        fullScreenGame: fullScreenGame,
+        gameBesideParty: settleBesideParty(
+          besideRun: _besideRun,
+          fullScreenGame: fullScreenGame,
+        ),
+      ),
+    );
+  }
+
+  /// Sets [next] when it differs, logging once each time the settled
+  /// [OsQuietState.gameBesideParty] flips.
+  void _publish(OsQuietState next) {
+    if (next == state) {
+      return;
     }
+    if (next.gameBesideParty != state.gameBesideParty) {
+      ref.read(osQuietLogProvider)(
+        '[OsQuiet] game beside Party: ${next.gameBesideParty}',
+      );
+    }
+    state = next;
   }
 
   static int _nextRun(int run, {required bool yes}) {

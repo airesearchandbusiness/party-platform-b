@@ -59,11 +59,20 @@ class _Harness {
       .read(partySettingProvider(kGameModeAutoFullScreen).notifier)
       .set(enabled);
 
-  /// Game mode's detector reports a full-screen game in front, or none.
-  void fullScreenGame({required bool inFront}) =>
+  /// Game mode's detector reports a full-screen game in front, or none;
+  /// [beside] says the game's monitor is wholly beside Party's window.
+  void fullScreenGame({required bool inFront, bool beside = false}) =>
       (container.read(osQuietSamplerProvider.notifier) as _FakeSampler).report(
-        OsQuietState(fullScreenGame: inFront),
+        OsQuietState(fullScreenGame: inFront, gameBesideParty: beside),
       );
+
+  /// Unfocused and settled, then the game reported as given.
+  void unfocusedWithGame(FakeAsync async, {required bool beside}) {
+    window.focus(focused: false);
+    async.elapse(kWindowAttentionPauseHold + kReadHoldRefocusDwell);
+    fullScreenGame(inFront: true, beside: beside);
+    async.flushMicrotasks();
+  }
 }
 
 void main() {
@@ -250,6 +259,138 @@ void main() {
         async.flushMicrotasks();
         expect(h.reading, isTrue);
       });
+    });
+
+    group('a game on another monitor beside Party', () {
+      test('with the setting off, a window restored beside the game reads '
+          'only after the dwell', () {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness(focused: false);
+          addTearDown(h.container.dispose);
+          h.window.show(shown: false);
+          async.elapse(kWindowAttentionPauseHold);
+          expect(h.reading, isFalse);
+          h.fullScreenGame(inFront: true, beside: true);
+          async.flushMicrotasks();
+          expect(h.reading, isFalse);
+
+          h.window.show(shown: true);
+          async.flushMicrotasks();
+          expect(
+            h.container.read(windowAttentionProvider),
+            WindowAttention.visibleUnfocused,
+          );
+          async.elapse(kReadHoldRefocusDwell - const Duration(milliseconds: 1));
+          expect(h.reading, isFalse);
+          async.elapse(const Duration(milliseconds: 1));
+          expect(h.reading, isTrue);
+        });
+      });
+
+      test('with the setting off, a game starting beside a reading window '
+          'does not hold', () {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness();
+          addTearDown(h.container.dispose);
+          h.unfocusedWithGame(async, beside: true);
+          expect(h.reading, isTrue);
+          expect(h.published, isEmpty);
+          expect(
+            h.container.read(readHoldBehindFullScreenGameProvider),
+            isFalse,
+          );
+        });
+      });
+
+      test('with the setting on, it holds', () {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness()..holdWhileUnfocused(enabled: true);
+          addTearDown(h.container.dispose);
+          h.unfocusedWithGame(async, beside: true);
+          expect(h.reading, isFalse);
+        });
+      });
+
+      test('a game covering Party holds with the setting off', () {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness();
+          addTearDown(h.container.dispose);
+          h.unfocusedWithGame(async, beside: false);
+          expect(h.reading, isFalse);
+          expect(
+            h.container.read(readHoldBehindFullScreenGameProvider),
+            isTrue,
+          );
+        });
+      });
+
+      test('a game whose placement is unknown holds, as before', () {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness();
+          addTearDown(h.container.dispose);
+          h.window.focus(focused: false);
+          async.elapse(kWindowAttentionPauseHold);
+          h.fullScreenGame(inFront: true);
+          async.flushMicrotasks();
+          expect(h.reading, isFalse);
+        });
+      });
+
+      test('beside flipping to covering mid-read drops at once', () {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness();
+          addTearDown(h.container.dispose);
+          h.unfocusedWithGame(async, beside: true);
+          expect(h.reading, isTrue);
+
+          h.fullScreenGame(inFront: true);
+          async.flushMicrotasks();
+          expect(h.reading, isFalse);
+          expect(h.published, <bool>[false]);
+        });
+      });
+
+      test('covering flipping to beside rises only after the dwell', () {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness();
+          addTearDown(h.container.dispose);
+          h.unfocusedWithGame(async, beside: false);
+          expect(h.reading, isFalse);
+
+          h.fullScreenGame(inFront: true, beside: true);
+          async.elapse(kReadHoldRefocusDwell - const Duration(milliseconds: 1));
+          expect(h.reading, isFalse);
+          async.elapse(const Duration(milliseconds: 1));
+          expect(h.reading, isTrue);
+          expect(h.published, <bool>[false, true]);
+        });
+      });
+
+      for (final bool beside in <bool>[false, true]) {
+        test('a focused window reads (beside: $beside)', () {
+          fakeAsync((FakeAsync async) {
+            final _Harness h = _Harness()..holdWhileUnfocused(enabled: true);
+            addTearDown(h.container.dispose);
+            h.fullScreenGame(inFront: true, beside: beside);
+            async.elapse(kReadHoldRefocusDwell);
+            expect(h.reading, isTrue);
+          });
+        });
+
+        test('with full-screen detection off, placement changes nothing '
+            '(beside: $beside)', () {
+          fakeAsync((FakeAsync async) {
+            final _Harness h = _Harness()..autoFullScreen(enabled: false);
+            addTearDown(h.container.dispose);
+            h.unfocusedWithGame(async, beside: beside);
+            expect(h.reading, isTrue);
+            expect(
+              h.container.read(readHoldBehindFullScreenGameProvider),
+              isFalse,
+            );
+          });
+        });
+      }
     });
 
     test('turning the setting on while unfocused holds at once', () {

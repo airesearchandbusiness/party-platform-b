@@ -84,6 +84,11 @@ an Alt-Tab or a loading screen changes nothing. Exclusive full-screen and
 borderless full-screen games both count. A maximised ordinary window, such
 as a browser, does not.
 
+Party also checks whether the game's monitor is the one Party's window is
+on. Game mode turns on either way: a game on another monitor is still a
+game being played. Only unread messages use it (see
+[Messages stay unread](#messages-stay-unread)).
+
 The same setting also follows Windows quiet hours (Focus Assist, Do not
 disturb) and presentation mode: while Windows asks for quiet, ordinary
 message sounds stay silent.
@@ -467,6 +472,14 @@ until you come back, and the "NEW" line marks the first one. Coming back
 for under half a second, for example while Alt-Tabbing past Party, does not
 mark them read.
 
+While a full-screen game that Party detected (see
+[Full-screen game detection](#full-screen-game-detection)) is on the same
+monitor as Party, or overlaps Party's window, messages also stay unread:
+Windows says Party is on screen, but the game hides it. With Party wholly
+on another monitor beside the game, you can see it, so the switch below
+decides, as for any other window. When Windows cannot tell where Party is,
+messages stay unread.
+
 Optionally, messages that arrive while a game or another window has focus
 also stay unread, even when you can see them on another monitor.
 
@@ -512,6 +525,12 @@ game. They need a check before anyone relies on them:
   key-up.
 - Full-screen detection with exclusive and borderless games, multiple
   monitors, and Windows quiet hours on Windows 10 and 11.
+- Which monitor a full-screen game is on, for unread messages: the game
+  on monitor 1 with Party on monitor 2, and the reverse, for exclusive and
+  borderless games; Party maximised on the second monitor; mixed display
+  scaling; monitors left of or above the primary; Party straddling two
+  monitors; Party pinned on top over a borderless game on the same
+  monitor (still counts as covered).
 - The Windows call notification while a game runs with Focus Assist on.
 - The taskbar flash, the taskbar button mark and the tray icon marks.
 - Starting with the computer without taking focus, and the first restore

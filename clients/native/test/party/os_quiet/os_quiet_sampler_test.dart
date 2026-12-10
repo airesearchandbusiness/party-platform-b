@@ -3,15 +3,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
+import 'package:fluxer_app/party/os_quiet/foreground_fullscreen.dart';
+import 'package:fluxer_app/party/os_quiet/fullscreen_placement.dart';
+import 'package:fluxer_app/party/os_quiet/os_quiet_mapping.dart';
 import 'package:fluxer_app/party/os_quiet/os_quiet_sampler.dart';
 import 'package:fluxer_app/party/os_quiet/windows_user_notification_state.dart';
+import 'package:fluxer_app/party/triage/game_mode.dart';
 
 import 'os_quiet_test_support.dart';
 
+/// Game mode with the full-screen source applying and paused by the player.
+class _PausedFullScreenGame extends GameModeStateNotifier {
+  @override
+  GameModeState build() => const GameModeState(
+    sources: <GameModeSource>{GameModeSource.fullScreen},
+    pausedSources: <GameModeSource>{GameModeSource.fullScreen},
+  );
+}
+
 class _Harness {
-  _Harness({WindowAttention initial = WindowAttention.focused}) {
+  _Harness({
+    WindowAttention initial = WindowAttention.focused,
+    bool gamePaused = false,
+  }) {
     container = ProviderContainer(
       overrides: [
+        if (gamePaused)
+          gameModeStateProvider.overrideWith(_PausedFullScreenGame.new),
         osQuietProbeProvider.overrideWithValue(probe.call),
         osQuietLogProvider.overrideWithValue(logs.add),
         windowAttentionProvider.overrideWith(
@@ -212,6 +230,242 @@ void main() {
       expect(calls, 3);
       expect(container.read(osQuietSamplerProvider), OsQuietState.none);
       container.dispose();
+    });
+  });
+
+  group('game beside Party', () {
+    test('readingBesideParty needs a likely game and a beside placement', () {
+      const OsQuietReading game = OsQuietReading(gameLikely: true);
+      const OsQuietReading quietOnly = OsQuietReading(osQuiet: true);
+      final List<(OsQuietReading, FullScreenPlacement, bool)> cases =
+          <(OsQuietReading, FullScreenPlacement, bool)>[
+            (game, FullScreenPlacement.besideParty, true),
+            (game, FullScreenPlacement.coversParty, false),
+            (game, FullScreenPlacement.unknown, false),
+            (OsQuietReading.none, FullScreenPlacement.besideParty, false),
+            (quietOnly, FullScreenPlacement.besideParty, false),
+          ];
+      for (final (
+            OsQuietReading reading,
+            FullScreenPlacement placement,
+            bool expected,
+          )
+          in cases) {
+        expect(
+          readingBesideParty(reading, placement),
+          expected,
+          reason: '$reading, $placement',
+        );
+      }
+    });
+
+    test('settleBesideParty needs the settled game and enough readings', () {
+      final List<(int, bool, bool)> cases = <(int, bool, bool)>[
+        (0, true, false),
+        (kOsQuietHysteresis - 1, true, false),
+        (kOsQuietHysteresis, true, true),
+        (kOsQuietHysteresis + 5, true, true),
+        (kOsQuietHysteresis, false, false),
+        (kOsQuietHysteresis + 5, false, false),
+      ];
+      for (final (int run, bool game, bool expected) in cases) {
+        expect(
+          settleBesideParty(besideRun: run, fullScreenGame: game),
+          expected,
+          reason: 'run $run, game $game',
+        );
+      }
+    });
+
+    test('two beside readings settle the game and beside together', () {
+      for (final void Function(FakeProbe) beside in <void Function(FakeProbe)>[
+        (FakeProbe p) => p.gameBeside(),
+        (FakeProbe p) => p.borderlessBeside(),
+      ]) {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness();
+          beside(h.probe);
+          h.attention(WindowAttention.visibleUnfocused);
+          async.elapse(Duration.zero);
+          expect(h.state, OsQuietState.none);
+          async.elapse(kOsQuietSampleInterval);
+          expect(
+            h.state,
+            const OsQuietState(fullScreenGame: true, gameBesideParty: true),
+          );
+          h.container.dispose();
+        });
+      }
+    });
+
+    test('one covering or unknown reading drops beside at once while the '
+        'game stays', () {
+      for (final void Function(FakeProbe) other in <void Function(FakeProbe)>[
+        (FakeProbe p) => p.gameCovering(),
+        (FakeProbe p) => p.borderlessUnknown(),
+        (FakeProbe p) => p.game(),
+      ]) {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness();
+          h.probe.gameBeside();
+          h.attention(WindowAttention.visibleUnfocused);
+          async.elapse(kOsQuietSampleInterval);
+          expect(h.state.gameBesideParty, isTrue);
+
+          other(h.probe);
+          async.elapse(kOsQuietSampleInterval);
+          expect(h.state, const OsQuietState(fullScreenGame: true));
+
+          // Beside again needs two readings in a row, like the game.
+          h.probe.gameBeside();
+          async.elapse(kOsQuietSampleInterval);
+          expect(h.state.gameBesideParty, isFalse);
+          async.elapse(kOsQuietSampleInterval);
+          expect(h.state.gameBesideParty, isTrue);
+          h.container.dispose();
+        });
+      }
+    });
+
+    test('one reading without the game drops beside while the settled game '
+        'stays (errs toward unread)', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness();
+        h.probe.gameBeside();
+        h.attention(WindowAttention.visibleUnfocused);
+        async.elapse(kOsQuietSampleInterval);
+        expect(h.state.gameBesideParty, isTrue);
+
+        h.probe.normalBeside();
+        async.elapse(kOsQuietSampleInterval);
+        expect(h.state, const OsQuietState(fullScreenGame: true));
+        h.container.dispose();
+      });
+    });
+
+    test('beside without a game never sets beside', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness();
+        h.probe.normalBeside();
+        h.attention(WindowAttention.visibleUnfocused);
+        async.elapse(kOsQuietSampleInterval * 4);
+        expect(h.state, OsQuietState.none);
+        h.container.dispose();
+      });
+    });
+
+    test('grace expiry clears beside, and keeps a paused game', () {
+      for (final bool paused in <bool>[false, true]) {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness(gamePaused: paused);
+          h.probe.gameBeside();
+          h.attention(WindowAttention.visibleUnfocused);
+          async.elapse(kOsQuietSampleInterval);
+          expect(h.state.gameBesideParty, isTrue);
+
+          h.attention(WindowAttention.focused);
+          async.elapse(kOsQuietFocusGrace - const Duration(seconds: 1));
+          // Focused: the settled value is kept, sampling has stopped.
+          expect(h.state.gameBesideParty, isTrue);
+          async.elapse(const Duration(seconds: 1));
+          expect(h.state, OsQuietState(fullScreenGame: paused));
+
+          // Leaving again: beside needs two fresh readings.
+          h.attention(WindowAttention.visibleUnfocused);
+          async.elapse(Duration.zero);
+          expect(h.state.gameBesideParty, isFalse);
+          async.elapse(kOsQuietSampleInterval);
+          expect(h.state.gameBesideParty, isTrue);
+          h.container.dispose();
+        });
+      }
+    });
+
+    test('logs once each time the settled beside value flips', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness();
+        h.probe.gameBeside();
+        h.attention(WindowAttention.visibleUnfocused);
+        async.elapse(kOsQuietSampleInterval * 4);
+        List<String> besideLogs() => h.logs
+            .where((String l) => l.contains('game beside Party'))
+            .toList();
+        expect(besideLogs(), <String>['[OsQuiet] game beside Party: true']);
+
+        h.probe.gameCovering();
+        async.elapse(kOsQuietSampleInterval * 3);
+        expect(besideLogs(), <String>[
+          '[OsQuiet] game beside Party: true',
+          '[OsQuiet] game beside Party: false',
+        ]);
+
+        h.probe.gameBeside();
+        async.elapse(kOsQuietSampleInterval * 3);
+        expect(besideLogs(), hasLength(3));
+        expect(besideLogs().last, '[OsQuiet] game beside Party: true');
+        h.container.dispose();
+      });
+    });
+  });
+
+  group('readWindowsOsQuietSample', () {
+    const ForegroundReading besideFullScreen = (
+      fullScreen: true,
+      placement: FullScreenPlacement.besideParty,
+    );
+
+    test('reads the foreground window only when a game can be in front', () {
+      for (final int? quns in <int?>[
+        null,
+        Quns.notPresent,
+        Quns.presentationMode,
+        Quns.app,
+      ]) {
+        int reads = 0;
+        final OsQuietSample sample = readWindowsOsQuietSample(
+          readQuns: () => quns,
+          readForeground: () {
+            reads++;
+            return besideFullScreen;
+          },
+        );
+        expect(reads, 0, reason: '$quns');
+        expect(sample.quns, quns);
+        expect(sample.foregroundFullScreen, isFalse);
+        expect(sample.placement, FullScreenPlacement.unknown);
+      }
+    });
+
+    test('exclusive Direct3D carries the placement but keeps the full-screen '
+        'flag off, so mapQuns reads it as before', () {
+      final OsQuietSample sample = readWindowsOsQuietSample(
+        readQuns: () => Quns.runningD3dFullScreen,
+        readForeground: () => besideFullScreen,
+      );
+      expect(sample.quns, Quns.runningD3dFullScreen);
+      expect(sample.foregroundFullScreen, isFalse);
+      expect(sample.placement, FullScreenPlacement.besideParty);
+    });
+
+    test('the states needing the check carry the reading as it is', () {
+      for (final int quns in <int>[
+        Quns.busy,
+        Quns.acceptsNotifications,
+        Quns.quietTime,
+      ]) {
+        for (final ForegroundReading reading in <ForegroundReading>[
+          besideFullScreen,
+          kNoForegroundReading,
+          (fullScreen: false, placement: FullScreenPlacement.coversParty),
+        ]) {
+          final OsQuietSample sample = readWindowsOsQuietSample(
+            readQuns: () => quns,
+            readForeground: () => reading,
+          );
+          expect(sample.foregroundFullScreen, reading.fullScreen);
+          expect(sample.placement, reading.placement);
+        }
+      }
     });
   });
 }

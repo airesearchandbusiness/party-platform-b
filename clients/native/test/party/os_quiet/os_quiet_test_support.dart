@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
+import 'package:fluxer_app/party/os_quiet/fullscreen_placement.dart';
 import 'package:fluxer_app/party/os_quiet/os_quiet_sampler.dart';
 import 'package:fluxer_app/party/os_quiet/windows_user_notification_state.dart';
 
@@ -33,6 +34,35 @@ class FakeProbe {
   void normal() => next = const OsQuietSample(quns: Quns.acceptsNotifications);
 
   void quietHours() => next = const OsQuietSample(quns: Quns.quietTime);
+
+  /// An exclusive Direct3D game on another monitor than Party's window.
+  void gameBeside() => next = const OsQuietSample(
+    quns: Quns.runningD3dFullScreen,
+    placement: FullScreenPlacement.besideParty,
+  );
+
+  /// A borderless full-screen game on another monitor than Party's window.
+  void borderlessBeside() => next = const OsQuietSample(
+    quns: Quns.busy,
+    foregroundFullScreen: true,
+    placement: FullScreenPlacement.besideParty,
+  );
+
+  /// An exclusive Direct3D game on Party's monitor.
+  void gameCovering() => next = const OsQuietSample(
+    quns: Quns.runningD3dFullScreen,
+    placement: FullScreenPlacement.coversParty,
+  );
+
+  /// A borderless full-screen game whose monitor could not be compared.
+  void borderlessUnknown() =>
+      next = const OsQuietSample(quns: Quns.busy, foregroundFullScreen: true);
+
+  /// No game, while the foreground window is on another monitor.
+  void normalBeside() => next = const OsQuietSample(
+    quns: Quns.acceptsNotifications,
+    placement: FullScreenPlacement.besideParty,
+  );
 }
 
 FakeWindowAttention fakeAttention(ProviderContainer container) =>
