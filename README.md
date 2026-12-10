@@ -17,11 +17,11 @@ An early gamer/community communication platform based on Fluxer, with a self-hos
 
 Registration is invitation-only. Open the operator-provided registration link in a browser, create your username/password, then use that account in the apps. The private friend link joins **Party Playtest**, with a `general` text channel and `Lobby` voice channel. Download the ARM64 APK for a modern 64-bit Android phone; the universal APK supports ARM32/x86_64 as well. Android 7.0+ and Windows x64 are the initial package targets.
 
-See [release notes](docs/RELEASE-v0.1.0-alpha.1.md), [validation](docs/VALIDATION.md) and [operations](docs/OPERATIONS.md).
+Release notes: [v0.1.0-alpha.1](docs/RELEASE-v0.1.0-alpha.1.md), the current release, and the [notes for the next alpha](docs/RELEASE-v0.1.1-alpha.1.md), v0.1.1-alpha.1. See also [validation](docs/VALIDATION.md) and [operations](docs/OPERATIONS.md).
 
 ## For gamers
 
-The client has features for playing while you talk: Game mode, which lets only calls, DMs and mentions through during a match; mute, deafen and push-to-talk keys that work while a game has focus (Windows); a narrow side-column layout; a quieter app in the tray; voice rejoin after a crash; and catch-up after a match. Most settings are in **Settings > Gaming**. [docs/GAMING.md](docs/GAMING.md) describes each feature, its default, its keys and its platforms. These features are not in the v0.1.0-alpha.1 packages, and none of them has been run on a real device with a real game yet; the guide lists what needs a check.
+The client has features for playing while you talk: Game mode, which lets only calls, DMs and mentions through during a match; mute, deafen and push-to-talk keys that work while a game has focus (Windows); a narrow side-column layout; a quieter app in the tray; voice rejoin after a crash; and catch-up after a match. Most settings are in **Settings > Gaming**. [docs/GAMING.md](docs/GAMING.md) describes each feature, its default, its keys and its platforms. These features are not in the v0.1.0-alpha.1 packages; they first ship in v0.1.1-alpha.1. None of them has been run on a real device with a real game yet; the guide lists what needs a check.
 
 ## Source checkout
 

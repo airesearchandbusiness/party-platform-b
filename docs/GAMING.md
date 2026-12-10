@@ -3,7 +3,8 @@
 This guide covers what Party's client adds for people who play games while
 they talk. It is grouped by the situation you are in. Each feature lists
 what it does, when it starts, where its setting is, its default, any keys,
-and the platforms it works on.
+and the platforms it works on. These features first ship in v0.1.1-alpha.1;
+its [release notes](RELEASE-v0.1.1-alpha.1.md) say what changed since 0.1.0.
 
 Most settings are on one page: **Settings > Gaming**. It comes after
 **Audio & video** in the settings list, and settings search finds it under
