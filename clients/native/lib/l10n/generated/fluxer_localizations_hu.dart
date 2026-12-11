@@ -20716,6 +20716,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       'Server sent no voice details. Try again.';
 
   @override
+  String get partyCalmMotionSectionTitle => 'Calm motion';
+
+  @override
+  String get partyCalmMotionDuringGameLabel =>
+      'Calm motion while a full-screen game is running';
+
+  @override
+  String get partyCalmMotionDuringGameDescription =>
+      'Until the game closes, transitions are instant instead of sliding or fading. While reduced motion syncs with your system, animated emoji and GIFs also pause and Accessibility shows Reduce motion as on, unless you keep them playing there.';
+
+  @override
+  String get partyCalmMotionNeedsDetectionHint =>
+      'Needs \"Turn on when a full-screen game is running\" in Game mode.';
+
+  @override
+  String get partyCalmMotionSearchKeywords =>
+      'motion, animation, calm, reduce, transitions';
+
+  @override
   String get partyFirstRunTitle => 'Join your friends\' community';
 
   @override

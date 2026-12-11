@@ -33452,6 +33452,36 @@ abstract class FluxerLocalizations {
   /// **'Server sent no voice details. Try again.'**
   String get partyVoiceErrorNoServerDetailsShort;
 
+  /// Heading of a section on the Gaming settings page (Windows only). The section lets the player make the app's transitions instant instead of animated while a full-screen game is running, so nothing moves at the edge of their vision during a match.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm motion'**
+  String get partyCalmMotionSectionTitle;
+
+  /// Label of an on/off switch in the Calm motion section of the Gaming settings page. When on, the app turns on reduced motion only while a full-screen game is detected, and turns it off again when the game closes.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm motion while a full-screen game is running'**
+  String get partyCalmMotionDuringGameLabel;
+
+  /// Explanation under the partyCalmMotionDuringGameLabel switch. Screens and panels still change, they just appear at once without an animation. The second sentence warns about side effects the player will notice during a game: when the Accessibility switch 'Sync reduced motion setting with system' (accessibilitySyncReducedMotionWithSystemLabel) is on, animated emoji and GIFs stop playing and the Accessibility switch 'Reduce motion' (accessibilityReducedMotionOverrideLabel) reads as on, unless the player chose to keep them playing on the Accessibility page. 'Reduce motion' must match the translation of accessibilityReducedMotionOverrideLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Until the game closes, transitions are instant instead of sliding or fading. While reduced motion syncs with your system, animated emoji and GIFs also pause and Accessibility shows Reduce motion as on, unless you keep them playing there.'**
+  String get partyCalmMotionDuringGameDescription;
+
+  /// Shown under the Calm motion switch instead of its explanation while the switch is disabled because full-screen game detection is off. The quoted text must match the translation of partyGameModeAutoFullScreenLabel, and 'Game mode' must match partyGameModeTitle, so the player can find that setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs \"Turn on when a full-screen game is running\" in Game mode.'**
+  String get partyCalmMotionNeedsDetectionHint;
+
+  /// Comma-separated search words that find the Calm motion section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a way to reduce animations.
+  ///
+  /// In en, this message translates to:
+  /// **'motion, animation, calm, reduce, transitions'**
+  String get partyCalmMotionSearchKeywords;
+
   /// Heading of the panel shown on the home view to a player who has just signed in and is not in any community yet. 'Community' is the group a friend invited them to; use the same word as for 'Join a community' elsewhere. Do not use the word for 'server', which on this panel means the instance the player is signed in to.
   ///
   /// In en, this message translates to:

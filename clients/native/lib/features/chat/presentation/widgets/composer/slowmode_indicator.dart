@@ -17,8 +17,28 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 const Duration _kTickInterval = Duration(seconds: 1);
 const Duration _kShakeDuration = Duration(milliseconds: 300);
+// Party: how long the reduced-motion highlight stays on, and how far its
+// border sits outside the pill.
+const Duration _kHighlightHold = Duration(milliseconds: 600);
+const double _kHighlightOutset = 4;
+
+/// Party: the still border shown by the reduced-motion nudge.
+const Key kSlowmodeHighlightKey = ValueKey<String>('slowmode-highlight');
 const int _kSecondsPerMinute = 60;
 const int _kSecondsPerHour = 3600;
+
+/// Party: how the indicator nudges the player when a send hits slowmode.
+enum SlowmodeNudge {
+  /// A short sideways shake.
+  shake,
+
+  /// A still border for a moment, with no movement (reduced motion).
+  highlight,
+}
+
+/// Party: the nudge for the current reduced-motion setting.
+SlowmodeNudge slowmodeNudgeFor({required bool reduceMotion}) =>
+    reduceMotion ? SlowmodeNudge.highlight : SlowmodeNudge.shake;
 
 class SlowmodeIndicator extends ConsumerStatefulWidget {
   const SlowmodeIndicator({
@@ -39,6 +59,8 @@ class SlowmodeIndicator extends ConsumerStatefulWidget {
 class _SlowmodeIndicatorState extends ConsumerState<SlowmodeIndicator>
     with SingleTickerProviderStateMixin {
   Timer? _ticker;
+  Timer? _highlightTimer;
+  bool _highlighted = false;
   late final AnimationController _shakeController;
   late final Animation<double> _shakeOffset;
 
@@ -79,12 +101,29 @@ class _SlowmodeIndicatorState extends ConsumerState<SlowmodeIndicator>
   @override
   void dispose() {
     _ticker?.cancel();
+    _highlightTimer?.cancel();
     _shakeController.dispose();
     super.dispose();
   }
 
   void _playShake() {
-    _shakeController.forward(from: 0);
+    // Party: under reduced motion, a still highlight instead of the shake.
+    // A Timer, not the shake controller: an engine-level accessibility flag
+    // would shorten the controller to a near-instant flash.
+    switch (slowmodeNudgeFor(
+      reduceMotion: MediaQuery.disableAnimationsOf(context),
+    )) {
+      case SlowmodeNudge.shake:
+        _shakeController.forward(from: 0);
+      case SlowmodeNudge.highlight:
+        _highlightTimer?.cancel();
+        setState(() => _highlighted = true);
+        _highlightTimer = Timer(_kHighlightHold, () {
+          if (mounted) {
+            setState(() => _highlighted = false);
+          }
+        });
+    }
   }
 
   void _ensureTicker(bool active) {
@@ -127,22 +166,31 @@ class _SlowmodeIndicatorState extends ConsumerState<SlowmodeIndicator>
         .remainingFor(channelId, rateLimit);
     final showCountdown = remaining > Duration.zero && !isImmune;
     _ensureTicker(showCountdown);
+    final Widget pill = _SlowmodePill(
+      remaining: showCountdown ? remaining : null,
+      rateLimitSeconds: rateLimit,
+      isImmune: isImmune,
+      compact: widget.compact,
+      emphasised: _highlighted,
+    );
     return Padding(
       padding: EdgeInsetsDirectional.only(start: widget.leadingSpacing),
+      // Party: the AnimatedBuilder stays in place (so the pill's subtree is
+      // never remounted); the offset is zero when the nudge is a highlight.
       child: AnimatedBuilder(
         animation: _shakeOffset,
         builder: (BuildContext context, Widget? child) {
+          final bool still =
+              slowmodeNudgeFor(
+                reduceMotion: MediaQuery.disableAnimationsOf(context),
+              ) ==
+              SlowmodeNudge.highlight;
           return Transform.translate(
-            offset: Offset(_shakeOffset.value, 0),
+            offset: still ? Offset.zero : Offset(_shakeOffset.value, 0),
             child: child,
           );
         },
-        child: _SlowmodePill(
-          remaining: showCountdown ? remaining : null,
-          rateLimitSeconds: rateLimit,
-          isImmune: isImmune,
-          compact: widget.compact,
-        ),
+        child: pill,
       ),
     );
   }
@@ -154,12 +202,17 @@ class _SlowmodePill extends StatelessWidget {
     required this.rateLimitSeconds,
     required this.isImmune,
     required this.compact,
+    this.emphasised = false,
   });
 
   final Duration? remaining;
   final int rateLimitSeconds;
   final bool isImmune;
   final bool compact;
+
+  /// Party: draws a still danger border (the reduced-motion nudge). Text
+  /// and tooltip are unchanged, so the state is not shown by colour alone.
+  final bool emphasised;
 
   @override
   Widget build(BuildContext context) {
@@ -231,7 +284,7 @@ class _SlowmodePill extends StatelessWidget {
         ],
       ),
     );
-    return FluxerTooltip(
+    final Widget tooltipped = FluxerTooltip(
       message: tooltip,
       child: Semantics(
         label: label,
@@ -247,6 +300,34 @@ class _SlowmodePill extends StatelessWidget {
                 ),
               ),
       ),
+    );
+    // Party: the Stack is always built, so the tooltip and semantics keep
+    // their place in the tree when the highlight turns on and off, and
+    // passthrough keeps the pill's upstream constraints. The border
+    // sits just outside the pill and takes no space, so nothing around it
+    // moves.
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
+      children: <Widget>[
+        tooltipped,
+        if (emphasised)
+          PositionedDirectional(
+            start: -_kHighlightOutset,
+            end: -_kHighlightOutset,
+            top: -_kHighlightOutset / 2,
+            bottom: -_kHighlightOutset / 2,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                key: kSlowmodeHighlightKey,
+                decoration: BoxDecoration(
+                  border: Border.all(color: colors.textDanger, width: 1.5),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 

@@ -170,7 +170,10 @@ class ComposerAutocompletePanelStrip extends StatelessWidget {
                   );
                   return ClipRect(
                     child: AnimatedSize(
-                      duration: _kAutocompletePanelExpandDuration,
+                      // Party: appears at once under reduced motion.
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : _kAutocompletePanelExpandDuration,
                       curve: Curves.easeOutCubic,
                       alignment: Alignment.bottomCenter,
                       child: isOpen
