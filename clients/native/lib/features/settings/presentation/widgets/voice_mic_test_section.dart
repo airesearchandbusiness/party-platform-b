@@ -20,6 +20,8 @@ import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
 import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/audio_devices/default_output_binding.dart';
+import 'package:fluxer_app/party/audio_devices/mic_test_output.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:livekit_client/livekit_client.dart';
 
@@ -124,11 +126,14 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
     if (AudioManager.instance.canSwitchSpeakerphone) {
       return;
     }
-    if (outputDeviceId == kDefaultVoiceDeviceId || outputDeviceId.isEmpty) {
-      return;
-    }
     try {
-      await Helper.selectAudioOutput(outputDeviceId);
+      // Party (w4-default-output): on Windows, Default plays on the Windows
+      // default device (a no-op elsewhere); a named device as before.
+      await applyMicTestOutput(
+        outputDeviceId: outputDeviceId,
+        defaultHook: ref.read(defaultAudioOutputHookProvider),
+        select: Helper.selectAudioOutput,
+      );
     } on Object catch (error, stackTrace) {
       talker.warning('Failed to set mic test output device', error, stackTrace);
     }
