@@ -83,12 +83,18 @@ void main() {
       );
     });
 
+    test('only an explicit ok confirms the buttons', () async {
+      expect(
+        await filterWithReply(<String, Object>{'mouse': 'ok'}),
+        GlobalInputFilterResult.mouseButtonsRunning,
+      );
+    });
+
     test('everything else is ok', () async {
       for (final Object? answer in <Object?>[
         null,
         <String, Object>{'mouse': 'off'},
         <String, Object>{'mouse': 'idle'},
-        <String, Object>{'mouse': 'ok'},
         <String, Object>{'mouse': 'something new'},
         <String, Object>{},
         'unexpected',

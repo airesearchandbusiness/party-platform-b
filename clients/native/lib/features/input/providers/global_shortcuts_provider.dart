@@ -55,8 +55,10 @@ class GlobalShortcutsState {
   final bool mouseButtonsFailed;
 
   /// Party, Windows: the runner answered 'ok' for the mouse buttons now in
-  /// the filter while the listener runs. Lowered as soon as the button set
-  /// changes, before the new answer arrives.
+  /// the filter while the listener runs
+  /// ([GlobalInputFilterResult.mouseButtonsRunning]). A null reply, a
+  /// missing channel or any other answer never sets it. Lowered as soon as
+  /// the button set changes, before the new answer arrives.
   final bool mouseConfirmed;
 
   /// Party, Windows: whether mouse binds may be treated as global in the
@@ -368,7 +370,7 @@ class GlobalShortcuts extends _$GlobalShortcuts {
     final bool confirmed =
         _isWindowsSource &&
         filter.mouseButtons.isNotEmpty &&
-        result == GlobalInputFilterResult.ok;
+        result == GlobalInputFilterResult.mouseButtonsRunning;
     _confirmedButtons = confirmed ? filter.mouseButtons.toSet() : const <int>{};
     return confirmed;
   }

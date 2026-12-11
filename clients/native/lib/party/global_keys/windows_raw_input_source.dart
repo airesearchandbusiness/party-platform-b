@@ -89,9 +89,16 @@ class WindowsRawInputSource implements GlobalInputSource {
             'mouseButtons': windowsReportableMouseButtons(filter.mouseButtons),
           });
       // A runner without mouse support replies null: treated as 'off'.
-      if (reply is Map<Object?, Object?> && reply['mouse'] == 'failed') {
-        talker.warning('[GlobalInput] mouse buttons refused');
-        return GlobalInputFilterResult.mouseButtonsFailed;
+      if (reply is Map<Object?, Object?>) {
+        switch (reply['mouse']) {
+          case 'failed':
+            talker.warning('[GlobalInput] mouse buttons refused');
+            return GlobalInputFilterResult.mouseButtonsFailed;
+          case 'ok':
+            // Only an explicit 'ok' confirms the buttons are read, so mouse
+            // binds fail closed to the window on any other answer.
+            return GlobalInputFilterResult.mouseButtonsRunning;
+        }
       }
     } on MissingPluginException catch (error, stackTrace) {
       talker.warning('[GlobalInput] setFilter unavailable', error, stackTrace);

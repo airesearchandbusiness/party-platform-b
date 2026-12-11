@@ -448,6 +448,49 @@ void main() {
       );
     });
 
+    test('an answer that does not confirm the buttons fails closed to the '
+        'window', () async {
+      // A null reply or a missing channel maps to plain ok: it says nothing
+      // about the mouse buttons, so they must not count as global.
+      source.filterResult = GlobalInputFilterResult.ok;
+      final ProviderContainer container = await start(
+        custom: [_ptt(_kMouse)],
+        mouseOptIn: true,
+      );
+      final GlobalShortcutsState state = stateOf(container);
+      expect(state.running, isTrue);
+      expect(source.filter!.mouseButtons, <int>[4]);
+      expect(state.mouseButtonsFailed, isFalse);
+      expect(state.mouseConfirmed, isFalse);
+      expect(state.mouseButtonsActive, isFalse);
+
+      final bool global =
+          resolveEffectiveKeybinds(
+                defaults: buildDefaultKeybinds(),
+                customKeybinds: [
+                  CustomKeybindEntry(
+                    id: 'ptt',
+                    action: keybindActionId(KeybindAction.voicePushToTalk),
+                    combo: _kMouse,
+                  ),
+                ],
+                disableBuiltinKeybinds: false,
+                globalMouseButtons: state.mouseButtonsActive,
+              )
+              .firstWhere(
+                (DefaultKeybind e) => e.action == KeybindAction.voicePushToTalk,
+              )
+              .global;
+      expect(global, isFalse);
+
+      // An explicit confirmation on a later sync turns it on.
+      source.filterResult = null;
+      setSetting(container, kPartyGlobalDefaultsConfirmed, value: true);
+      await pumpEventQueue();
+      expect(stateOf(container).mouseConfirmed, isTrue);
+      expect(stateOf(container).mouseButtonsActive, isTrue);
+    });
+
     test('turning the opt-in off mid-hold releases it and clears the '
         'failure', () async {
       final ProviderContainer container = await start(

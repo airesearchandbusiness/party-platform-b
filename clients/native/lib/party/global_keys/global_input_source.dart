@@ -28,8 +28,15 @@ enum GlobalInputStartResult {
 /// How a filter request ended.
 enum GlobalInputFilterResult {
   /// The filter applies. Also the answer when no mouse buttons were asked
-  /// for, or the listener has not started yet.
+  /// for, the listener has not started yet, or the platform did not say
+  /// whether it reads the mouse buttons (an older runner, or no channel).
+  /// It never confirms mouse buttons.
   ok,
+
+  /// The filter applies, and the platform said explicitly that it reads the
+  /// requested mouse buttons system-wide. The only answer that lets mouse
+  /// binds count as global in the window.
+  mouseButtonsRunning,
 
   /// The keys apply, but the platform refused to read the requested mouse
   /// buttons: those binds work only while the app is focused.

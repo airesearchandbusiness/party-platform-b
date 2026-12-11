@@ -17,8 +17,11 @@ class FakeGlobalInputSource implements GlobalInputSource {
 
   GlobalInputStartResult result = GlobalInputStartResult.ok;
 
-  /// What [setFilter] answers.
-  GlobalInputFilterResult filterResult = GlobalInputFilterResult.ok;
+  /// What [setFilter] answers. When null, it answers like the Windows
+  /// runner: [GlobalInputFilterResult.mouseButtonsRunning] for a filter with
+  /// mouse buttons while the listener runs, and
+  /// [GlobalInputFilterResult.ok] otherwise.
+  GlobalInputFilterResult? filterResult;
 
   /// When set, [setFilter] answers only once this completes (a runner that
   /// is still starting the mouse listener).
@@ -60,7 +63,10 @@ class FakeGlobalInputSource implements GlobalInputSource {
     if (gate != null) {
       await gate.future;
     }
-    return filterResult;
+    return filterResult ??
+        (running && filter.mouseButtons.isNotEmpty
+            ? GlobalInputFilterResult.mouseButtonsRunning
+            : GlobalInputFilterResult.ok);
   }
 
   /// Sends a key the way the Windows runner reports it.
