@@ -125,12 +125,29 @@ void main() {
       );
       await mouse.addPointer(location: Offset.zero);
       addTearDown(mouse.removePointer);
+      expect(_tagOpacity(tester), 1);
+
+      // Hover: the tag fades out with the overlay's panel duration (200 ms)
+      // instead of vanishing in one frame.
       await mouse.moveTo(tester.getCenter(pip));
       await tester.pump();
-      expect(_tagFor(_tileId), findsNothing);
+      await tester.pump(const Duration(milliseconds: 100));
+      final double fadingOut = _tagOpacity(tester);
+      expect(fadingOut, greaterThan(0));
+      expect(fadingOut, lessThan(1));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(_tagOpacity(tester), 0);
 
+      // Mouse leaves: the tag fades back in while the overlay fades out, so
+      // the two names never sit at full strength together.
       await mouse.moveTo(Offset.zero);
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final double fadingIn = _tagOpacity(tester);
+      expect(fadingIn, greaterThan(0));
+      expect(fadingIn, lessThan(1));
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(_tagOpacity(tester), 1);
       expect(_tagFor(_tileId), findsOneWidget);
       await tester.pumpAndSettle();
     });
@@ -304,3 +321,14 @@ class _RecordingCoordinator extends VoiceSystemPipCoordinator {
   @override
   void reportPipSize(Size size) => reported.add(size);
 }
+
+/// The current opacity of the desktop name tag's fade.
+double _tagOpacity(WidgetTester tester) => tester
+    .widget<FadeTransition>(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('party-pip-name-tag-fade')),
+        matching: find.byType(FadeTransition),
+      ),
+    )
+    .opacity
+    .value;

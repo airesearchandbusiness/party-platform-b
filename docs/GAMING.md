@@ -465,9 +465,9 @@ call tiles and on the small floating video (picture-in-picture):
 
 The picture-in-picture shows a small tag with the person's name and their
 mute and deafen icons. On desktop it hides while you hover the
-picture-in-picture, where the hover overlay shows the name. Where: **Settings
-> Gaming > Picture-in-picture > Show names in picture-in-picture**. Default
-on. All platforms; the Android system picture-in-picture window (outside
+picture-in-picture, where the hover overlay shows the name. Where:
+**Settings > Gaming > Picture-in-picture > Show names in
+picture-in-picture**. Default on. All platforms; the Android system picture-in-picture window (outside
 the app) is Android only. The locks, the tooltip wording and the screen
 reader words have no setting.
 

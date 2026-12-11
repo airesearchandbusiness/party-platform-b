@@ -646,8 +646,8 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
                       onReturnToCall: expandFromPip,
                     ),
               ),
-            // Party: whose video this is. Hidden on desktop while the hover
-            // overlay shows the name.
+            // Party: whose video this is. On desktop it fades out while the
+            // hover overlay shows the name, in step with that overlay's fade.
             PositionedDirectional(
               start: 6,
               end: 6,
@@ -657,9 +657,15 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
                       valueListenable: _pipHovered,
                       builder:
                           (BuildContext context, bool hovered, Widget? _) =>
-                              hovered || _dragging
-                              ? const SizedBox.shrink()
-                              : PartyPipNameTag(tileId: tileId),
+                              AnimatedOpacity(
+                                key: const ValueKey<String>(
+                                  'party-pip-name-tag-fade',
+                                ),
+                                opacity: hovered || _dragging ? 0 : 1,
+                                duration: context.motion.panel,
+                                curve: Curves.ease,
+                                child: PartyPipNameTag(tileId: tileId),
+                              ),
                     )
                   : PartyPipNameTag(tileId: tileId),
             ),
