@@ -20214,4 +20214,32 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   @override
   String get partyCrashReportingUnavailable =>
       'Not available in this build. It was made without an error tracker, so no reports are sent.';
+
+  @override
+  String partyNotificationChannelDirectMessages(String productName) {
+    return '$productName direct messages';
+  }
+
+  @override
+  String partyNotificationChannelMentions(String productName) {
+    return '$productName mentions';
+  }
+
+  @override
+  String partyNotificationChannelDescription(String productName) {
+    return 'Plays the $productName sound for these notifications. Change the sound or vibration here.';
+  }
+
+  @override
+  String get partyPhonePushSoundsTitle => 'Phone notification sounds';
+
+  @override
+  String partyPhonePushSoundsLabel(String productName) {
+    return '$productName sounds for DMs and mentions';
+  }
+
+  @override
+  String partyPhonePushSoundsDescription(String productName) {
+    return 'DMs and mentions of you play their own $productName sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.';
+  }
 }

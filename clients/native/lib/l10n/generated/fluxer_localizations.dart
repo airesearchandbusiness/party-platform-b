@@ -32991,6 +32991,42 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Not available in this build. It was made without an error tracker, so no reports are sent.'**
   String get partyCrashReportingUnavailable;
+
+  /// Name of an Android notification channel, shown in the phone's system settings under this app's notifications. Direct messages posted on this channel play the app's own direct message sound. Keep it short; Android lists it next to 'Direct messages'.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} direct messages'**
+  String partyNotificationChannelDirectMessages(String productName);
+
+  /// Name of an Android notification channel, shown in the phone's system settings under this app's notifications. Server messages that mention the user by name are posted on this channel and play the app's mention sound. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} mentions'**
+  String partyNotificationChannelMentions(String productName);
+
+  /// Description of the two Android notification channels named by partyNotificationChannelDirectMessages and partyNotificationChannelMentions, shown under the channel name in the phone's system notification settings. 'Here' means that system settings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays the {productName} sound for these notifications. Change the sound or vibration here.'**
+  String partyNotificationChannelDescription(String productName);
+
+  /// Heading of a section on the Gaming settings page, shown on Android phones only. The section has one switch about the sounds of push notifications on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone notification sounds'**
+  String get partyPhonePushSoundsTitle;
+
+  /// Label of the on/off switch in the 'Phone notification sounds' section of the Gaming settings page (Android only). When on, phone notifications for direct messages and for messages that mention the user play the app's own direct message and mention sounds instead of the generic message sound. DMs means direct messages.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} sounds for DMs and mentions'**
+  String partyPhonePushSoundsLabel(String productName);
+
+  /// Explanation under the 'Phone notification sounds' switch on the Gaming settings page (Android only). Means: phone notifications for direct messages (DMs) and for messages that mention the user play the app's own sounds, the same ones the desktop app plays. 'Android's notification settings' is the phone's system settings screen for this app's notifications. Keep it short: it is read at a glance.
+  ///
+  /// In en, this message translates to:
+  /// **'DMs and mentions of you play their own {productName} sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.'**
+  String partyPhonePushSoundsDescription(String productName);
 }
 
 class _FluxerLocalizationsDelegate

@@ -10,6 +10,7 @@ import 'package:fluxer_app/party/desktop_toasts/desktop_alerts_settings_section.
 import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_settings.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
 import 'package:fluxer_app/party/narrow_shell/narrow_shell_section.dart';
+import 'package:fluxer_app/party/push_sounds/party_push_sounds_settings.dart';
 import 'package:fluxer_app/party/quiet_status/game_mode_summary_settings_section.dart';
 import 'package:fluxer_app/party/read_hold/read_hold_settings_section.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
@@ -30,6 +31,7 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       kPartyRejoinVoiceSettingsEntry,
       kAudioDevicesSettingsEntry,
       kPartyOwnCuesSettingsEntry,
+      kPartyPhonePushSoundsSettingsEntry,
       kWindowPinSettingsEntry,
       kDesktopAlertsSettingsEntry,
       kVoiceSpeakingSettingsEntry,

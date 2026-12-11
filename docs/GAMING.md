@@ -307,10 +307,57 @@ volume**. Default 100%. All platforms.
 
 Party also adds distinct sounds for **Mention**, **Push-to-talk on**,
 **Push-to-talk off** and **Voice connection lost and back** in
-**Settings > Notifications > Sounds**. Your own sounds are never cut off by
-other sounds. Join and leave sounds are limited: one sound per burst of
-arrivals (and one per burst of departures) within 2 seconds, none above
-25 people in the call, and none while you are deafened.
+**Settings > Notifications > Sounds**. Android phone notifications use the
+DM and mention sounds too (see the next section). Your own sounds are never
+cut off by other sounds. Join and leave sounds are limited: one sound per
+burst of arrivals (and one per burst of departures) within 2 seconds, none
+above 25 people in the call, and none while you are deafened.
+
+### Phone notification sounds
+
+With the phone beside the keyboard, you can tell by ear whether a
+notification is a DM, a mention of you, or ordinary chatter, without
+picking the phone up. On Android a direct message plays Party's DM sound,
+on a channel called "Party direct messages", and a server message that
+names you plays Party's mention sound, on a channel called "Party
+mentions". Other messages keep the standard message sound. These are the
+same sounds the desktop app plays.
+
+- The **Mention** switch in **Settings > Notifications > Sounds** silences
+  a mention on the phone without hiding it. The **Message** and **Direct
+  message** switches work as before.
+- Streamer mode's **Disable all sound effects** silences phone message
+  notifications without hiding them, whether this setting is on or off.
+- If you turned off, lowered or silenced the standard **Direct messages**
+  or **Messages** channel in Android's settings, Party respects it and
+  keeps those notifications there. The same goes if you gave that channel
+  another sound or turned its vibration off: Party never overrides a
+  choice you made there.
+- On first run Android takes each Party channel's sound and importance
+  from Party. After that, the volume, vibration and sound of each channel
+  are yours to change in Android's notification settings for Party.
+- Turn the setting off to go back to the standard notification channels
+  exactly as they were, including any changes you made to them. The Party
+  channels stay listed in Android's settings, unused.
+- Streamer mode and this setting apply to every account signed in on the
+  phone.
+
+Where: **Settings > Gaming > Phone notification sounds > Party sounds for
+DMs and mentions**. Default on. Android only.
+
+Known limits:
+
+- Mentions are recognised from the notification text. A hidden or shortened
+  preview, a server nickname the app has not loaded yet, or a role or
+  another member with the same name as you can miss a mention or play the
+  mention sound for someone else. In a server where you have a nickname,
+  only the nickname counts.
+- With the **Message** sound off, mentions stay silent on the phone even
+  when **Mention** is on.
+- Game mode does not apply on the phone.
+- A **Mention** switch or nickname changed on another device reaches the
+  phone's notifications the next time you open Party on the phone.
+- iOS is unchanged.
 
 ### Who is talking
 
@@ -569,4 +616,11 @@ game. They need a check before anyone relies on them:
 - The narrow window at 400 to 720 pixels with 125% and 150% display scaling
   and app zoom.
 - Readability colours with Windows High Contrast on.
+- Phone notification sounds on Android: the Party channels and their names
+  in system settings, the sounds in the foreground and in the background,
+  the sounds kept in a release build, an upgrade keeping the standard
+  channels and your changes to them, existing channel customisations
+  carried over (a standard channel you turned off, lowered, silenced or
+  gave another sound keeps DMs or mentions there), Do Not Disturb and
+  vibration, and mentions recognised in real notification text.
 - Any of the desktop features on macOS and Linux.
