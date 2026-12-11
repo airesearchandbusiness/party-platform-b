@@ -24829,5 +24829,103 @@
   "partyVoiceErrorNoServerDetailsShort": "Server sent no voice details. Try again.",
   "@partyVoiceErrorNoServerDetailsShort": {
     "description": "Short form of partyVoiceErrorNoServerDetails (the server answered without the address or token needed for voice) for the voice call bar, the strip that stays on screen during a call. Shown there after a failed voice join; the full sentence is shown in the join banner and read by screen readers. It names the likely cause, not a certainty. Must fit in two short lines of about 20 characters each on a phone, so keep it as short as the English."
+  },
+  "partyLinkQualitySectionTitle": "Voice connection quality",
+  "@partyLinkQualitySectionTitle": {
+    "description": "Heading of a section on the Gaming settings page about measuring the quality of the user's own voice connection (round trip, packet loss, jitter)."
+  },
+  "partyLinkQualitySectionDescription": "Shows how well your own microphone reaches the voice server, measured during the call, so you can tell whether choppy voice comes from your connection.",
+  "@partyLinkQualitySectionDescription": {
+    "description": "Description under the Voice connection quality heading on the Gaming settings page."
+  },
+  "partyLinkQualitySwitchLabel": "Measure my voice connection",
+  "@partyLinkQualitySwitchLabel": {
+    "description": "Label of an on/off switch. When on, the voice call bar and the connection details show the measured quality of the user's own connection instead of an estimate."
+  },
+  "partyLinkQualitySearchConnection": "Connection",
+  "@partyLinkQualitySearchConnection": {
+    "description": "Extra search word that finds the Voice connection quality settings section. A single word, as a user would type it into settings search."
+  },
+  "partyLinkQualitySearchPing": "Ping",
+  "@partyLinkQualitySearchPing": {
+    "description": "Extra search word that finds the Voice connection quality settings section. Gamer term for network round-trip time; keep the common local gaming word."
+  },
+  "partyLinkQualitySearchLatency": "Latency",
+  "@partyLinkQualitySearchLatency": {
+    "description": "Extra search word that finds the Voice connection quality settings section. Means network delay."
+  },
+  "partyLinkQualityGood": "Good",
+  "@partyLinkQualityGood": {
+    "description": "Quality level of the user's own voice connection: low delay and no noticeable loss. Shown in the call bar tooltip and the connection details."
+  },
+  "partyLinkQualityFair": "Fair",
+  "@partyLinkQualityFair": {
+    "description": "Quality level of the user's own voice connection: some delay, jitter or packet loss that others may start to notice."
+  },
+  "partyLinkQualityPoor": "Poor",
+  "@partyLinkQualityPoor": {
+    "description": "Quality level of the user's own voice connection: high delay or packet loss; others likely hear the user cut out."
+  },
+  "partyLinkQualityTooltip": "Your connection: {level} · {latency}",
+  "@partyLinkQualityTooltip": {
+    "description": "Tooltip and screen reader label of the signal icon in the voice call bar. {level} is Good, Fair or Poor; {latency} is the measured round trip, already formatted like '42 ms'.",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "Good"
+      },
+      "latency": {
+        "type": "String",
+        "example": "42 ms"
+      }
+    }
+  },
+  "partyLinkQualityTooltipNoRtt": "Your connection: {level}",
+  "@partyLinkQualityTooltipNoRtt": {
+    "description": "Tooltip and screen reader label of the signal icon in the voice call bar when the round trip could not be measured. {level} is Good, Fair or Poor.",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "Poor"
+      }
+    }
+  },
+  "partyLinkQualityDetailsTitle": "Your connection",
+  "@partyLinkQualityDetailsTitle": {
+    "description": "Section heading in the voice connection details popout, above the measured values of the user's own connection."
+  },
+  "partyLinkQualityQualityLabel": "Quality",
+  "@partyLinkQualityQualityLabel": {
+    "description": "Row label in the voice connection details; the value is Good, Fair or Poor."
+  },
+  "partyLinkQualityRoundTripLabel": "Round trip",
+  "@partyLinkQualityRoundTripLabel": {
+    "description": "Row label in the voice connection details; the value is the time, in milliseconds, for audio to reach the voice server and for its answer to come back."
+  },
+  "partyLinkQualityLossLabel": "Packet loss",
+  "@partyLinkQualityLossLabel": {
+    "description": "Row label in the voice connection details; the value is the share of the user's audio packets lost on the way to the voice server. Also a settings search word."
+  },
+  "partyLinkQualityJitterLabel": "Jitter",
+  "@partyLinkQualityJitterLabel": {
+    "description": "Row label in the voice connection details; the value is how much the arrival time of the user's audio packets varies, in milliseconds. Also a settings search word."
+  },
+  "partyLinkQualityLossValue": "{percent} %",
+  "@partyLinkQualityLossValue": {
+    "description": "Packet loss value in the voice connection details. {percent} is a number with one decimal, for example 1.5. Follow your language's spacing before the percent sign.",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "1.5"
+      }
+    }
+  },
+  "partyLinkQualityNotMeasured": "Not measured",
+  "@partyLinkQualityNotMeasured": {
+    "description": "Value shown in the voice connection details when this number could not be read from the connection. Nothing is estimated in its place."
+  },
+  "partyLinkQualityEstimatedNote": "Estimated by the voice server; your microphone is not sending.",
+  "@partyLinkQualityEstimatedNote": {
+    "description": "Footnote under the user's connection values in the voice connection details, shown when no value could be measured (for example while muted), so the quality level comes from the voice server's own estimate."
   }
 }

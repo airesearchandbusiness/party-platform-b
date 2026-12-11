@@ -33451,6 +33451,120 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Server sent no voice details. Try again.'**
   String get partyVoiceErrorNoServerDetailsShort;
+
+  /// Heading of a section on the Gaming settings page about measuring the quality of the user's own voice connection (round trip, packet loss, jitter).
+  ///
+  /// In en, this message translates to:
+  /// **'Voice connection quality'**
+  String get partyLinkQualitySectionTitle;
+
+  /// Description under the Voice connection quality heading on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows how well your own microphone reaches the voice server, measured during the call, so you can tell whether choppy voice comes from your connection.'**
+  String get partyLinkQualitySectionDescription;
+
+  /// Label of an on/off switch. When on, the voice call bar and the connection details show the measured quality of the user's own connection instead of an estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure my voice connection'**
+  String get partyLinkQualitySwitchLabel;
+
+  /// Extra search word that finds the Voice connection quality settings section. A single word, as a user would type it into settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get partyLinkQualitySearchConnection;
+
+  /// Extra search word that finds the Voice connection quality settings section. Gamer term for network round-trip time; keep the common local gaming word.
+  ///
+  /// In en, this message translates to:
+  /// **'Ping'**
+  String get partyLinkQualitySearchPing;
+
+  /// Extra search word that finds the Voice connection quality settings section. Means network delay.
+  ///
+  /// In en, this message translates to:
+  /// **'Latency'**
+  String get partyLinkQualitySearchLatency;
+
+  /// Quality level of the user's own voice connection: low delay and no noticeable loss. Shown in the call bar tooltip and the connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get partyLinkQualityGood;
+
+  /// Quality level of the user's own voice connection: some delay, jitter or packet loss that others may start to notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get partyLinkQualityFair;
+
+  /// Quality level of the user's own voice connection: high delay or packet loss; others likely hear the user cut out.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get partyLinkQualityPoor;
+
+  /// Tooltip and screen reader label of the signal icon in the voice call bar. {level} is Good, Fair or Poor; {latency} is the measured round trip, already formatted like '42 ms'.
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection: {level} · {latency}'**
+  String partyLinkQualityTooltip(String level, String latency);
+
+  /// Tooltip and screen reader label of the signal icon in the voice call bar when the round trip could not be measured. {level} is Good, Fair or Poor.
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection: {level}'**
+  String partyLinkQualityTooltipNoRtt(String level);
+
+  /// Section heading in the voice connection details popout, above the measured values of the user's own connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection'**
+  String get partyLinkQualityDetailsTitle;
+
+  /// Row label in the voice connection details; the value is Good, Fair or Poor.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get partyLinkQualityQualityLabel;
+
+  /// Row label in the voice connection details; the value is the time, in milliseconds, for audio to reach the voice server and for its answer to come back.
+  ///
+  /// In en, this message translates to:
+  /// **'Round trip'**
+  String get partyLinkQualityRoundTripLabel;
+
+  /// Row label in the voice connection details; the value is the share of the user's audio packets lost on the way to the voice server. Also a settings search word.
+  ///
+  /// In en, this message translates to:
+  /// **'Packet loss'**
+  String get partyLinkQualityLossLabel;
+
+  /// Row label in the voice connection details; the value is how much the arrival time of the user's audio packets varies, in milliseconds. Also a settings search word.
+  ///
+  /// In en, this message translates to:
+  /// **'Jitter'**
+  String get partyLinkQualityJitterLabel;
+
+  /// Packet loss value in the voice connection details. {percent} is a number with one decimal, for example 1.5. Follow your language's spacing before the percent sign.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} %'**
+  String partyLinkQualityLossValue(String percent);
+
+  /// Value shown in the voice connection details when this number could not be read from the connection. Nothing is estimated in its place.
+  ///
+  /// In en, this message translates to:
+  /// **'Not measured'**
+  String get partyLinkQualityNotMeasured;
+
+  /// Footnote under the user's connection values in the voice connection details, shown when no value could be measured (for example while muted), so the quality level comes from the voice server's own estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated by the voice server; your microphone is not sending.'**
+  String get partyLinkQualityEstimatedNote;
 }
 
 class _FluxerLocalizationsDelegate

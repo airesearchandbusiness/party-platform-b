@@ -479,6 +479,47 @@ one sound when it comes back. A shorter blip makes no sound.
 No setting; the sound is **Voice connection lost and back** in
 **Settings > Notifications > Sounds**. All platforms.
 
+### Is it my connection?
+
+When voice is choppy, the signal icon in the call bar tells you whether
+your own connection is the cause. In a server voice call it shows
+**Good**, **Fair** or **Poor** for the path from your microphone to the
+voice server, measured during the call: the round trip, the share of your
+audio packets lost on the way, and jitter (how unevenly they arrive),
+together with the voice server's own rating of your connection. The worst
+of them decides:
+
+| Level | When |
+| --- | --- |
+| Good | Round trip under 150 ms, loss under 2 %, jitter under 30 ms. |
+| Fair | Round trip from 150 ms, loss from 2 % or jitter from 30 ms. |
+| Poor | Round trip from 300 ms, loss from 5 %, jitter from 50 ms, or the voice server rates your connection poor or lost. |
+
+The level does not jump with every reading: a worse level shows after it
+has lasted about 4 seconds, a better one after about 6. A lost connection
+shows Poor at once. The tooltip names the level in words, for example
+"Your connection: Fair · 180 ms", so the colour is never the only cue.
+
+Click or tap the status line in the call bar (for example "In voice
+chat") for the connection details. The **Your connection** section lists Quality, Round trip, Packet loss and Jitter.
+A value that could not be read says **Not measured**; Party never fills in
+a guess. While a measured round trip shows there, the older Ping row,
+which is an estimate, is hidden, so you never see two different pings.
+
+When your microphone is not sending (muted, or push-to-talk released),
+there is often nothing to measure. The level then comes from the voice
+server's rating alone, and the details say "Estimated by the voice server;
+your microphone is not sending."
+
+Direct (peer-to-peer) calls keep the old ping estimate, and so does any
+call while nothing is known yet.
+
+Where: **Settings > Gaming > Voice connection quality > Measure my voice
+connection**. Default on. All platforms. Off shows exactly the earlier
+icon, tooltip and Ping rows. The reading is one statistics call every 2
+seconds while Party is on screen in a call; it stops while Party is
+hidden, minimized or in the background.
+
 ### When voice won't connect
 
 When a voice join fails, the join banner and the call screen say in one
@@ -621,7 +662,8 @@ When Party is in the tray or minimized, it stops animations, pauses camera
 and screen-share video you are not seeing, stops polling call statistics
 and lets the display sleep. Voice and stream audio keep working. After 5
 minutes hidden, outside voice, Party also frees memory once. A window left
-open on another monitor is not affected.
+open on another monitor is not affected. The voice connection quality
+reading (see "Is it my connection?") stops while Party is hidden too.
 
 Where: **Settings > Gaming > In the background > Save resources while Party
 is minimized**. Default on. Desktop.
@@ -915,4 +957,13 @@ game. They need a check before anyone relies on them:
   layouts (German ^, French ²); the macOS rows and the Steam row on a real
   Mac; and a modifier-only push-to-talk on Ctrl opening on Ctrl+K.
 - The call-screen tooltips with keys at 125% and 150% display scaling.
+- **Is it my connection?**: whether each platform's WebRTC (Windows,
+  Android, macOS, iOS, Linux) fills the round trip, jitter and loss Party
+  reads from the microphone's sender statistics, and the candidate-pair
+  round trip used when they are missing; what the values do while muted or
+  with push-to-talk released; whether Good, Fair and Poor match how choppy
+  voice sounds on a throttled or lossy link (for example with clumsy on
+  Windows); the CPU cost of the extra statistics read every 2 seconds
+  during a long session with a game running; and how often a live voice
+  server updates its own rating.
 - Any of the desktop features on macOS and Linux.
