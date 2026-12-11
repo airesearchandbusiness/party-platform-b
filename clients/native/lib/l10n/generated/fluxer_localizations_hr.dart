@@ -20438,7 +20438,7 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
 
   @override
   String get partyVoiceErrorTls =>
-      'The server\'s security certificate couldn\'t be verified. Check your PC\'s date and time; if it keeps happening, tell the server admin.';
+      'The server\'s security certificate couldn\'t be verified. Check your device\'s date and time; if it keeps happening, tell the server admin.';
 
   @override
   String get partyVoiceErrorMediaBlocked =>
@@ -20469,4 +20469,35 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
 
   @override
   String get partyVoiceErrorDetailsCopied => 'Copied error details';
+
+  @override
+  String get partyVoiceErrorNoNetworkShort =>
+      'You\'re offline. Rejoin once you\'re online.';
+
+  @override
+  String get partyVoiceErrorServerUnreachableShort =>
+      'Can\'t reach the voice server. Try again.';
+
+  @override
+  String get partyVoiceErrorTlsShort => 'Certificate failed. Check your clock.';
+
+  @override
+  String get partyVoiceErrorMediaBlockedShort =>
+      'Voice audio blocked. Firewall or VPN?';
+
+  @override
+  String get partyVoiceErrorNotAllowedShort =>
+      'Voice server refused the join. Try again.';
+
+  @override
+  String get partyVoiceErrorChatReconnectingShort =>
+      'Chat is reconnecting. Rejoin when online.';
+
+  @override
+  String get partyVoiceErrorLostBeforeJoinShort =>
+      'Lost connection before joining voice.';
+
+  @override
+  String get partyVoiceErrorNoServerDetailsShort =>
+      'Server sent no voice details. Try again.';
 }

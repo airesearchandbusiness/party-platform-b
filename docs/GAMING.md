@@ -428,23 +428,26 @@ No setting; the sound is **Voice connection lost and back** in
 
 ### When voice won't connect
 
-When a voice join fails, the call bar, the join banner and the call screen
-say in one short sentence what most likely went wrong, instead of one
-generic "Couldn't connect to this call". The same sentence goes to the
-join-failed dialog, the phone's call screen and screen readers.
+When a voice join fails, the join banner and the call screen say in one
+short sentence what most likely went wrong, instead of one generic
+"Couldn't connect to this call". The same sentence goes to the join-failed
+dialog, the phone's call screen and screen readers. The call bar, which has
+room for two short lines, shows a shorter form that starts with the cause
+(the second column of the table), so it is not cut off on a phone or in a
+narrow window.
 
-| What you see | What to try |
-| --- | --- |
-| You're offline. | Check your internet, then join again. Party does not retry by itself. |
-| Can't reach the voice server. | Check your connection, or wait a minute. The server may be down. |
-| The server's security certificate couldn't be verified. | Check the date and time on your PC. If it keeps happening, tell the server admin. Never turn off certificate checks. |
-| Reached the server, but voice audio couldn't get through. | A firewall, VPN or router is likely blocking voice. Voice needs UDP port 7882, or TCP port 7881, to the server. |
-| The voice server refused this join. | Try again. If it keeps happening, ask an admin to check your voice permissions. |
-| Chat is reconnecting. | Wait until chat is back online, then join again. |
-| Lost connection before joining voice. | Try again in a moment. |
-| Voice took too long to connect. | Try again. |
-| The server didn't send voice connection details. | Try again in a moment. |
-| Couldn't connect to this call. | Party could not tell the cause. Use **Copy details** and send the line to the server admin. |
+| What you see | In the call bar | What to try |
+| --- | --- | --- |
+| You're offline. | You're offline. | Check your internet, then join again. Party does not retry by itself. |
+| Can't reach the voice server. | Can't reach the voice server. | Check your connection, or wait a minute. The server may be down. |
+| The server's security certificate couldn't be verified. | Certificate failed. Check your clock. | Check the date and time on your device. If it keeps happening, tell the server admin. Never turn off certificate checks. |
+| Reached the server, but voice audio couldn't get through. | Voice audio blocked. Firewall or VPN? | A firewall, VPN or router is likely blocking voice. Voice needs UDP port 7882, or TCP port 7881, to the server. |
+| The voice server refused this join. | Voice server refused the join. | Try again. If it keeps happening, ask an admin to check your voice permissions. |
+| Chat is reconnecting. | Chat is reconnecting. | Wait until chat is back online, then join again. |
+| Lost connection before joining voice. | Lost connection before joining voice. | Try again in a moment. |
+| Voice took too long to connect. | Voice took too long to connect. | Try again. |
+| The server didn't send voice connection details. | Server sent no voice details. | Try again in a moment. |
+| Couldn't connect to this call. | Couldn't connect to this call. | Party could not tell the cause. Use **Copy details** and send the line to the server admin. |
 
 The sentence is a best guess from the error the connection returned, not a
 certainty. Microphone permission, a full channel, user and connection

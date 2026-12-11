@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -9,6 +12,7 @@ import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/core/theme/fluxer_fonts.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
@@ -54,6 +58,44 @@ final Map<String, String> _partyCodes = <String, String>{
   kVoiceSessionErrorPartyNoServerDetails:
       testL10n.partyVoiceErrorNoServerDetails,
 };
+
+/// Each Party code with the short sentence the call bar shows for it.
+final Map<String, String> _callBarSentences = <String, String>{
+  kVoiceSessionErrorPartyNoNetwork: testL10n.partyVoiceErrorNoNetworkShort,
+  kVoiceSessionErrorPartyServerUnreachable:
+      testL10n.partyVoiceErrorServerUnreachableShort,
+  kVoiceSessionErrorPartyTls: testL10n.partyVoiceErrorTlsShort,
+  kVoiceSessionErrorPartyMediaBlocked:
+      testL10n.partyVoiceErrorMediaBlockedShort,
+  kVoiceSessionErrorPartyNotAllowed: testL10n.partyVoiceErrorNotAllowedShort,
+  kVoiceSessionErrorPartyChatReconnecting:
+      testL10n.partyVoiceErrorChatReconnectingShort,
+  kVoiceSessionErrorPartyLostBeforeJoin:
+      testL10n.partyVoiceErrorLostBeforeJoinShort,
+  kVoiceSessionErrorPartyJoinTimedOut: testL10n.partyVoiceErrorJoinTimedOut,
+  kVoiceSessionErrorPartyNoServerDetails:
+      testL10n.partyVoiceErrorNoServerDetailsShort,
+};
+
+/// Loads the app's real sans font, so line breaks match what players see.
+/// The test font has other glyph widths, and a fit check against it would
+/// prove nothing.
+Future<void> _loadAppFont() async {
+  final FontLoader loader = FontLoader(FluxerFonts.sans);
+  for (final String weight in <String>['Regular', 'Medium', 'SemiBold']) {
+    final List<int> bytes = File(
+      'assets/fonts/IBMPlexSans-$weight.ttf',
+    ).readAsBytesSync();
+    loader.addFont(
+      Future<ByteData>.value(ByteData.sublistView(Uint8List.fromList(bytes))),
+    );
+  }
+  await loader.load();
+}
+
+/// Whether the call bar cut [sentence] short.
+bool _cutShort(WidgetTester tester, String sentence) =>
+    tester.renderObject<RenderParagraph>(find.text(sentence)).didExceedMaxLines;
 
 VoiceFailureRecord _record(String code) => VoiceFailureRecord(
   code: code,
@@ -215,11 +257,13 @@ ProviderContainer _container(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
 
 void main() {
+  setUpAll(_loadAppFont);
+
   group('call bar', () {
     for (final double width in <double>[360, 320]) {
-      for (final MapEntry<String, String> entry in _partyCodes.entries) {
-        testWidgets('${entry.key} at $width px: sentence and button, no '
-            'overflow', (WidgetTester tester) async {
+      for (final MapEntry<String, String> entry in _callBarSentences.entries) {
+        testWidgets('${entry.key} at $width px: whole short sentence and '
+            'button, no overflow', (WidgetTester tester) async {
           await _pump(
             tester,
             child: const VoiceCallBar(),
@@ -229,6 +273,11 @@ void main() {
           );
           expect(tester.takeException(), isNull);
           expect(find.text(entry.value), findsOneWidget);
+          expect(
+            _cutShort(tester, entry.value),
+            isFalse,
+            reason: 'the call bar must show the whole sentence',
+          );
           expect(
             find.text(testL10n.partyVoiceCopyErrorDetails),
             findsOneWidget,
@@ -263,7 +312,7 @@ void main() {
         record: _record(kVoiceSessionErrorPartyTls),
         width: 320,
       );
-      final Finder sentence = find.text(testL10n.partyVoiceErrorTls);
+      final Finder sentence = find.text(testL10n.partyVoiceErrorTlsShort);
       final Finder button = find.text(testL10n.partyVoiceCopyErrorDetails);
       expect(
         tester.getTopLeft(button).dy,
@@ -273,6 +322,18 @@ void main() {
       await tester.pump();
       expect(clipboard.writes, hasLength(1));
       expect(clipboard.writes.single, startsWith('Party voice: cause='));
+      await _dispose(tester);
+    });
+
+    testWidgets('the full sentences would be cut short in the bar, so the '
+        'fit check can fail', (WidgetTester tester) async {
+      await _pump(
+        tester,
+        child: const VoiceCallBar(),
+        code: testL10n.partyVoiceErrorMediaBlocked,
+        width: 360,
+      );
+      expect(_cutShort(tester, testL10n.partyVoiceErrorMediaBlocked), isTrue);
       await _dispose(tester);
     });
 
@@ -298,13 +359,31 @@ void main() {
         code: kVoiceSessionErrorPartyTls,
         record: _record(kVoiceSessionErrorPartyMediaBlocked),
       );
-      expect(find.text(testL10n.partyVoiceErrorTls), findsOneWidget);
+      expect(find.text(testL10n.partyVoiceErrorTlsShort), findsOneWidget);
       expect(find.text(testL10n.partyVoiceCopyErrorDetails), findsNothing);
       await _dispose(tester);
     });
   });
 
   group('join error banner', () {
+    for (final MapEntry<String, String> entry in _partyCodes.entries) {
+      testWidgets('${entry.key} at 320 px: the full sentence, uncut', (
+        WidgetTester tester,
+      ) async {
+        await _pump(
+          tester,
+          child: VoiceJoinErrorBanner(message: entry.key),
+          code: entry.key,
+          record: _record(entry.key),
+          width: 320,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text(entry.value), findsOneWidget);
+        expect(_cutShort(tester, entry.value), isFalse);
+        await _dispose(tester);
+      });
+    }
+
     testWidgets('shows the button below the sentence when a record is '
         'visible', (WidgetTester tester) async {
       await _pump(
