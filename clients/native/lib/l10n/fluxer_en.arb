@@ -24565,5 +24565,31 @@
         "example": "Party"
       }
     }
+  },
+  "partyChatSendWaitingForConnection": "Waiting for connection. Sends when you're back online.",
+  "@partyChatSendWaitingForConnection": {
+    "description": "Status line shown under the user's own chat message while it is held because the network connection is down. The app sends it automatically once the connection is back; the user does not need to do anything. Read at a glance, often while playing a game."
+  },
+  "partyChatSendRetryingSoon": "Connection dropped. Trying again…",
+  "@partyChatSendRetryingSoon": {
+    "description": "Status line shown under the user's own chat message while the app resends it automatically after a network error. 'Trying again' means sending the message again; the user does not need to do anything. Read at a glance, often while playing a game."
+  },
+  "partyChatSendBlipSectionTitle": "Sending messages",
+  "@partyChatSendBlipSectionTitle": {
+    "description": "Heading of a section on the Gaming settings page about what happens when sending a chat message fails because the network connection dropped briefly."
+  },
+  "partyChatSendBlipSwitchLabel": "Resend messages after a network blip",
+  "@partyChatSendBlipSwitchLabel": {
+    "description": "Label of an on/off switch on the Gaming settings page. When on, a chat message that failed because the network connection dropped for a moment (a 'blip') is sent again automatically."
+  },
+  "partyChatSendBlipSwitchDescription": "If a message fails because the connection dropped, {productName} tries again up to 3 times before showing it as failed. Each try reuses the same message ID, so the server can drop a copy it already has.",
+  "@partyChatSendBlipSwitchDescription": {
+    "description": "Explanation under the 'Resend messages after a network blip' switch on the Gaming settings page. 'Message ID' is an identifier the app attaches to each message so the server can recognise a repeated send and keep only one copy. Keep the number 3.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
   }
 }

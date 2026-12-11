@@ -89,14 +89,18 @@ class MutableChatViewModel extends ChatViewModel {
   final List<String?> sentTexts = <String?>[];
   final List<List<String>> sentStickerIds = <List<String>>[];
 
+  /// What [sendMessage] reports: false plays a send the client refused.
+  bool sendConsumed = true;
+
   @override
-  Future<void> sendMessage({
+  Future<bool> sendMessage({
     String? text,
     bool tts = false,
     List<String> stickerIds = const <String>[],
   }) async {
     sentTexts.add(text);
     sentStickerIds.add(stickerIds);
+    return sendConsumed;
   }
 }
 

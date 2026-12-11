@@ -636,6 +636,43 @@ direct messages and messages that mention you by name, in any channel.
 Do Not Disturb turns text-to-speech off, and streamer mode's "Disable all
 sound effects" blocks it.
 
+## Sending messages when the connection drops
+
+A message you send while the network blips stays in the chat, dimmed, with
+a line under it that says what it is waiting for:
+
+- **Waiting for connection. Sends when you're back online.** Party has
+  lost its connection. The message goes out on its own as soon as the
+  connection is back.
+- **Connection dropped. Trying again…** The send failed on a dropped
+  connection while Party still looked connected. Party sends it again on
+  its own, up to 3 times, waiting about 2, 4 and 8 seconds (about 15
+  seconds in all). Each try uses the same message ID, so the server can
+  drop a copy it already has.
+
+Each line has its own icon (a crossed-out Wi-Fi symbol, or circling
+arrows), so it does not depend on colour, and a screen reader hears it
+when it changes. If the last try also fails, the message shows as failed
+with one short notice instead of an error dialog over your game. A failed
+message keeps **Retry**, **Delete** and **Copy text**.
+
+Where: **Settings > Gaming > Sending messages > Resend messages after a
+network blip**. Default on. Off brings back the standard behaviour: the
+message fails at once and an error dialog opens. Errors that are not a
+dropped connection (no permission, slowmode, rate limits, server errors)
+are never retried this way and keep their standard messages. All
+platforms.
+
+Typed text is not lost when Party refuses to send it. If a message is not
+sent because the channel or your permissions are still loading (often
+just after a reconnect), slowmode is active, or you cannot post there, the
+text goes back into the message box, unless you have already typed
+something new or switched channel. A sticker you picked is not put back.
+This is not behind the switch.
+
+Messages with attachments keep their own upload retry and are not resent
+this way.
+
 ## Needs a check on real hardware
 
 These features have unit and widget tests, and CI compiles a Windows debug
@@ -698,6 +735,14 @@ game. They need a check before anyone relies on them:
   gave another sound keeps DMs or mentions there), Do Not Disturb and
   vibration, and mentions recognised in real notification text.
 - Quick switcher announcements and row labels with NVDA and Narrator.
+- Sending during a network blip: pull the network cable or switch Wi-Fi
+  while a message is sending on Windows; sleep and resume Windows with a
+  message still sending; an Android phone moving from Wi-Fi to mobile data
+  mid-send; and, from a second client, that no message appears twice. The
+  server's handling of a repeated message ID has not been checked against
+  a live instance.
+- The "Waiting for connection" and "Trying again" lines under a message
+  with NVDA, Narrator and TalkBack, and under long messages.
 - Ctrl+Enter join in the quick switcher with real keyboard layouts (AltGr,
   numpad Enter, IME composition), including that it never also fires the
   plain Enter action.

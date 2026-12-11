@@ -91,6 +91,7 @@ import 'package:fluxer_app/features/threads/presentation/thread_messages.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/chat_send/send_pending_caption.dart';
 import 'package:fluxer_app/party/names/legible_name_color.dart';
 import 'package:fluxer_app/party/theme/party_readability_scope.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -1661,6 +1662,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       if (msg.flags & messageFlagFailedToMentionSomeRolesInThread != 0)
         wrapPart(ThreadFailedToMentionRolesNote(message: msg)),
       if (msg.hasFailed) wrapPart(_buildDeliveryStatus(context, msg)),
+      // Party: send blips (lib/party/chat_send). Not wrapped in wrapPart: a
+      // 50% dim would push the muted caption below readable contrast.
+      if (msg.isSending) PartySendPendingCaption(message: msg),
     ];
   }
 

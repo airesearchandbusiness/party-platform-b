@@ -101,8 +101,12 @@ import 'package:fluxer_app/features/ui/input/inline_token_clipboard.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/chat_send/chat_send_blip_policy.dart';
+import 'package:fluxer_app/party/chat_send/chat_send_blip_settings.dart';
+import 'package:fluxer_app/party/chat_send/chat_send_blips.dart';
 import 'package:fluxer_app/party/mention_catchup/mention_jump_anchor.dart';
 import 'package:fluxer_app/party/mention_catchup/mention_navigation.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/read_hold/foreground_divider_arm.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
@@ -811,6 +815,8 @@ class ChatViewModel extends _$ChatViewModel {
     _localSends.clear();
     _retrySendOptions.clear();
     _sendsAwaitingReconnect.clear();
+    // Party: send blips (lib/party/chat_send).
+    _partyBlips.forgetAll();
     _maybeCreatedSends.clear();
     _maybeCreatedLookups.clear();
     _maybeCreatedResolvers.clear();
@@ -828,6 +834,9 @@ class ChatViewModel extends _$ChatViewModel {
 
   @override
   ChatViewState build() {
+    // Party: send blips (lib/party/chat_send). Kept in a field because Ref
+    // cannot be read during dispose.
+    _partyBlips = ref.read(partyChatSendBlipsProvider.notifier);
     ref.listen<String?>(currentUserIdProvider, (
       String? previous,
       String? next,
@@ -896,6 +905,8 @@ class ChatViewModel extends _$ChatViewModel {
         _jumpHighlightTimer?.cancel();
         _frameBatcher?.dispose();
         unawaited(_eventsSub?.cancel());
+        // Party: send blips (lib/party/chat_send).
+        _partyBlips.releaseFromDispose();
       });
     final String? userId = ref.read(currentUserIdProvider);
     if (userId != null) {
@@ -903,6 +914,9 @@ class ChatViewModel extends _$ChatViewModel {
     }
     return ChatViewState.empty;
   }
+
+  // Party: send blips (lib/party/chat_send).
+  late PartyChatSendBlips _partyBlips;
 
   // Party: losing the foreground arms the sticky divider so the NEW line
   // marks the first message that arrived while away (lib/party/read_hold).
@@ -1451,6 +1465,8 @@ class ChatViewModel extends _$ChatViewModel {
     required Message sent,
   }) {
     _untrackLocalSend(optimisticMessageId);
+    // Party: send blips (lib/party/chat_send).
+    _partyBlips.forget(optimisticMessageId);
     if (state.channelId != channelId) {
       return;
     }
@@ -4913,12 +4929,15 @@ class ChatViewModel extends _$ChatViewModel {
     }
   }
 
-  Future<void> sendMessage({
+  /// Party: returns whether the send was consumed (false when the client
+  /// refused it), so the composer can put refused text back
+  /// (lib/party/chat_send).
+  Future<bool> sendMessage({
     String? text,
     bool tts = false,
     List<String> stickerIds = const <String>[],
-  }) async {
-    await _sendContent(
+  }) {
+    return _sendContent(
       text ?? state.messageText.trim(),
       clearMessageText: true,
       tts: tts,
@@ -5242,7 +5261,7 @@ class ChatViewModel extends _$ChatViewModel {
     );
   }
 
-  Future<void> _sendContent(
+  Future<bool> _sendContent(
     String text, {
     required bool clearMessageText,
     List<String> stickerIds = const [],
@@ -5256,7 +5275,7 @@ class ChatViewModel extends _$ChatViewModel {
         talker.error('[ChatViewModel] edit failed unexpectedly', error, st);
         _showUnexpectedSendError();
       }
-      return;
+      return true;
     }
     final String? claimNonce = _claimComposerFiles();
     final String key = <String?>[
@@ -5265,9 +5284,12 @@ class ChatViewModel extends _$ChatViewModel {
       ...stickerIds,
     ].join('\u0000');
     if (claimNonce == null && _preparingSendKeys.contains(key)) {
-      return;
+      return true;
     }
     _preparingSendKeys.add(key);
+    // Party: send blips (lib/party/chat_send). Stays false when preparing
+    // threw; that path already showed a toast.
+    bool sendConsumed = false;
     try {
       await _afterPreparingSends(() async {
         bool consumed = false;
@@ -5280,6 +5302,7 @@ class ChatViewModel extends _$ChatViewModel {
             favoriteMemeId: favoriteMemeId,
             tts: tts,
           );
+          sendConsumed = consumed;
           if (consumed) {
             unawaited(_askForPushPermissionAfterSend());
           }
@@ -5292,6 +5315,7 @@ class ChatViewModel extends _$ChatViewModel {
     } finally {
       _preparingSendKeys.remove(key);
     }
+    return sendConsumed;
   }
 
   Future<void> _askForPushPermissionAfterSend() async {
@@ -5992,6 +6016,8 @@ class ChatViewModel extends _$ChatViewModel {
       return;
     }
     _untrackLocalSend(nonce);
+    // Party: send blips (lib/party/chat_send).
+    _partyBlips.forget(nonce);
     final Message? local = _inFlightOptimisticMessages.remove(nonce);
     if (local == null) {
       return;
@@ -6131,12 +6157,51 @@ class ChatViewModel extends _$ChatViewModel {
     if (deliveredMatchForLocalSend(state.messages, local) != null) {
       return;
     }
+    // Party: send blips (lib/party/chat_send). A connection error while the
+    // gateway still reads connected is resent quietly with the same nonce.
+    final bool partyConnectionError =
+        error is DioException && isTransientConnectionError(error);
+    final bool partyBlipEnabled = ref.read(
+      partySettingProvider(kPartyChatSendBlipRetry),
+    );
+    final int? partyNonceMs = snowflakeTimestampMsOrNull(local.clientNonce);
+    final PartySendBlipDecision partyBlip = decidePartySendBlip(
+      enabled: partyBlipEnabled,
+      isTransientConnectionError: partyConnectionError,
+      hasAttachments: local.attachments.isNotEmpty,
+      upstreamWouldAwaitReconnect: _shouldAwaitReconnect(error),
+      attemptsSoFar: _partyBlips.attemptsFor(optimisticMessageId),
+      sinceNonce: partyNonceMs == null
+          ? null
+          : DateTime.now().difference(
+              DateTime.fromMillisecondsSinceEpoch(partyNonceMs),
+            ),
+      dedupeWindow: _kSendNonceDedupeWindow,
+      random: ref.read(partySendBlipRandomProvider),
+    );
+    if (partyBlip.action == PartySendBlipAction.retryAfterDelay) {
+      // A reconnect bump before the timer resends early through the
+      // upstream drain; the timer then finds nothing to do.
+      _sendsAwaitingReconnect[optimisticMessageId] = ref.read(
+        gatewaySessionRecoveryProvider,
+      );
+      _partyBlips.scheduleRetry(
+        optimisticMessageId,
+        partyBlip.delay!,
+        () => _partyResendBlip(optimisticMessageId),
+      );
+      return;
+    }
     if (local.attachments.isEmpty && _shouldAwaitReconnect(error)) {
       _sendsAwaitingReconnect[optimisticMessageId] = ref.read(
         gatewaySessionRecoveryProvider,
       );
+      // Party: send blips (lib/party/chat_send).
+      _partyBlips.noteParked(optimisticMessageId);
       return;
     }
+    // Party: send blips (lib/party/chat_send).
+    _partyBlips.forget(optimisticMessageId);
     final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
     final String failedMessage = l10n.chatMessageFailedToSend;
     final List<Message> nextMessages = List<Message>.from(state.messages);
@@ -6173,8 +6238,42 @@ class ChatViewModel extends _$ChatViewModel {
       write: (messages: nextMessages, origin: MessagesOrigin.localMutation),
     );
     if (!isSlowmodeRateLimitedError(error)) {
-      unawaited(_showSendFailureDialog(error, apiErrorCode));
+      // Party: send blips (lib/party/chat_send). A dropped connection ends
+      // with the failed bubble and one toast, not a dialog over the game.
+      if (partyShouldSuppressSendErrorDialog(
+        enabled: partyBlipEnabled,
+        isTransientConnectionError: partyConnectionError,
+      )) {
+        _showUnexpectedSendError();
+      } else {
+        unawaited(_showSendFailureDialog(error, apiErrorCode));
+      }
     }
+  }
+
+  // Party: send blips (lib/party/chat_send). Runs when a quiet resend is
+  // due. The reconnect drain, a delete or an adoption may have handled the
+  // message already; a message in another channel stays parked for the
+  // upstream resend on return.
+  void _partyResendBlip(String id) {
+    if (!ref.mounted || !_sendsAwaitingReconnect.containsKey(id)) {
+      return;
+    }
+    final int index = state.messages.indexWhere((Message m) => m.id == id);
+    if (index == -1) {
+      _partyBlips.noteParked(id);
+      return;
+    }
+    final Message message = state.messages[index];
+    _sendsAwaitingReconnect.remove(id);
+    if (!message.isSending) {
+      _partyBlips.forget(id);
+      return;
+    }
+    if (_adoptDeliveredMatch(message)) {
+      return;
+    }
+    unawaited(_resendLocalMessage(message));
   }
 
   Future<void> _showSendFailureDialog(
@@ -6331,6 +6430,8 @@ class ChatViewModel extends _$ChatViewModel {
     }
     _retrySendOptions.remove(message.id);
     _sendsAwaitingReconnect.remove(message.id);
+    // Party: send blips (lib/party/chat_send).
+    _partyBlips.forget(message.id);
     final List<Message>? next = _removeIds(state.messages, {message.id});
     if (next == null) {
       return;
@@ -6374,6 +6475,8 @@ class ChatViewModel extends _$ChatViewModel {
     }
     _retrySendOptions.remove(message.id);
     _untrackLocalSend(message.clientNonce);
+    // Party: send blips (lib/party/chat_send).
+    _partyBlips.forget(message.id);
     state = state.copyWith(
       write: (
         messages: _replaceOptimisticWithDelivered(
