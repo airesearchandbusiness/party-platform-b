@@ -115,8 +115,24 @@ keys too.
 - On Windows, **Settings > Shortcuts** shows next to each bind whether it
   works in games: "Works in games", "Only while Party is focused", or a
   button "Ask to use in games". Other systems do not show these labels.
-- On Windows, mouse buttons are not read while a game has focus. A
-  push-to-talk bound to a mouse button still works while Party is focused.
+- On Windows, voice keys on the mouse work in games only after you turn
+  on **Mouse buttons in games** (off by default). Then **Push to talk**,
+  **Push to mute**, **Push to talk (priority)**, **Voice activity
+  priority**, **Mute**, **Deafen** and **Rejoin last voice channel** bound
+  to the middle button, Mouse 4 (back) or Mouse 5 (forward) work while a
+  game has focus. The game still gets every click: Party only listens.
+  Left and right buttons can never be bound. Other actions on a mouse
+  button, such as the voice activity toggle, still work only while Party
+  is focused, so a stray click in a game cannot open your microphone. With
+  the switch off, a mouse bind works only while Party is focused, as
+  before. If Party cannot read the mouse buttons, the Gaming page says
+  "Party couldn't read mouse buttons in games. Mouse voice keys work only
+  while Party is focused.", those binds keep working while Party is
+  focused, and your keyboard keys are not affected. Party does not keep
+  retrying in the background: it tries again when you change which mouse
+  buttons are bound, turn the switch off and on, or restart the voice
+  keys. A new mouse bind counts as working in games only once Windows has
+  confirmed it; until then it works while Party is focused.
 - If Windows refuses the listener, the Gaming page says so, and your keys
   work only while Party is focused.
 - Windows does not pass keys from a game running as administrator to a
@@ -124,7 +140,9 @@ keys too.
   notices this within 5 seconds and tells you once per game, in a silent
   Windows notification that does not take focus: "Voice keys cannot reach
   Party while game.exe runs as administrator." To fix it, run Party as
-  administrator too, or start the game without administrator rights.
+  administrator too, or start the game without administrator rights. The
+  same applies to mouse buttons: a game running as administrator also
+  hides them from Party.
   Clicking the notification opens the Gaming page. Windows may hold the
   notification in the notification centre while a full-screen game runs
   (Do Not Disturb or Focus Assist), so the next time you switch to Party
@@ -142,6 +160,7 @@ Where: **Settings > Gaming > Voice keys in games**.
 |---|---|---|
 | System-wide voice keys | On | Windows |
 | Use the default mute and deafen keys in games | Off until you agree | Windows |
+| Mouse buttons in games | Off | Windows |
 
 On macOS, the existing **Global keybind** option works as it did before
 Party's changes. Linux has no system-wide keys.
@@ -277,7 +296,10 @@ No setting. All platforms.
   button.
 - A held push-to-talk key is released when its key-up is lost, and, on
   Windows, when the keyboard is unplugged or the PC locks or sleeps, so
-  push-to-talk does not stick open.
+  push-to-talk does not stick open. With **Mouse buttons in games** on, a
+  push-to-talk held on a mouse button is released the same way: when its
+  button-up is lost, when the PC locks or sleeps, on the secure desktop
+  (UAC, Ctrl+Alt+Del), or when the mouse is unplugged.
 - A short sound plays when push-to-talk opens and closes the microphone.
 - A push-to-talk key on a letter still types that letter in a text field.
   That press is silent.
@@ -510,6 +532,12 @@ game. They need a check before anyone relies on them:
   A game whose anti-cheat refuses to be inspected gives no notice.
 - Push-to-talk release after lock, sleep, a keyboard unplug and a lost
   key-up.
+- **Mouse buttons in games**: whether the middle and side buttons reach
+  Party behind borderless and exclusive full-screen games (if they do not,
+  no error is shown); 1 kHz and 8 kHz mice, and the effect on frame time;
+  vendor software (G Hub, Synapse) that remaps side buttons to keys, which
+  then arrive as keyboard keys instead; release after a lost button-up,
+  lock, sleep and a wireless receiver unplug; games with anti-cheat.
 - Full-screen detection with exclusive and borderless games, multiple
   monitors, and Windows quiet hours on Windows 10 and 11.
 - The Windows call notification while a game runs with Focus Assist on.
