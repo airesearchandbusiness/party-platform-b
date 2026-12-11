@@ -177,20 +177,23 @@ Party's changes. Linux has no system-wide keys.
 
 ### Finding your keys and spotting clashes
 
-- **Cheat sheet.** Press **Ctrl+/** while Party is focused to see every
+- **Cheat sheet.** Press **Ctrl+/** while Party is focused and no dialog
+  is open (the key does nothing while Settings is open) to see every
   shortcut (**Ctrl+.** on keyboard layouts without a **/** key; **Cmd**
   instead of Ctrl on a Mac). It now also lists the voice keys you bound
   yourself, such as **Push to talk**, **Push to mute**, **Disconnect**,
   **Rejoin last voice channel** and **Video**, with your keys. Actions you
   have not bound stay off the list.
 - **Settings > Shortcuts** names that key at the top and has a **Show all
-  shortcuts** button that opens the same cheat sheet. The line is hidden
+  shortcuts** button that opens the same cheat sheet from inside Settings. The line is hidden
   when nothing opens the cheat sheet (you removed its key, or turned off
   the built-in shortcuts) and on touch screens.
 - **Call screen.** The tooltips of the mute, deafen, video, screen share and
   disconnect buttons show the key, for example "Mute (Ctrl+Shift+M)".
   Video and disconnect have no default key, so they show a key only once
-  you bind one. The **Hide keyboard hints in tooltips** setting removes the
+  you bind one. A built-in key that one of your own binds took over (a
+  custom Mute on Ctrl+Shift+S, say) is not shown on the button it no
+  longer runs. The **Hide keyboard hints in tooltips** setting removes the
   keys from these tooltips too. Screen readers still hear the plain name.
 - **Warnings in Settings > Shortcuts.** Each of your own binds, and each
   built-in row one of them replaces, can show a warning line with an icon:

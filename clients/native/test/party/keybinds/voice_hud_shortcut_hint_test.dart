@@ -10,7 +10,10 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/deskt
 import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/keybinds/keybind_issue_lines.dart';
+import 'package:fluxer_app/party/keybinds/reserved_keys.dart';
 
+import '../../helpers/input_modality_override.dart';
 import '../../helpers/open_test_database.dart';
 import '../../helpers/test_l10n.dart';
 import '../voice_status_chip/support/chip_test_support.dart';
@@ -25,6 +28,7 @@ Future<void> _pump(
   WidgetTester tester, {
   KeybindPreferencesState keybinds = kVoiceActivity,
   bool hideKeyboardHints = false,
+  bool touch = false,
 }) async {
   tester.view.physicalSize = const Size(1200, 800);
   tester.view.devicePixelRatio = 1;
@@ -34,6 +38,7 @@ Future<void> _pump(
     chipTestApp(
       overrides: <Override>[
         fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+        partyKeybindPlatformProvider.overrideWithValue(KeybindPlatform.windows),
         ...chipCallOverrides(session: session, keybinds: keybinds),
         activeSelfVoiceStateProvider.overrideWith((Ref ref) => null),
         screenShareCapabilityProvider.overrideWith(
@@ -42,7 +47,14 @@ Future<void> _pump(
         if (hideKeyboardHints)
           appearancePreferencesProvider.overrideWith(_HiddenHints.new),
       ],
-      child: const Center(child: VoiceDesktopControlBar()),
+      child: touch
+          // The shared chip overrides fix a pointer device at the root, so
+          // a touch device is set in a nested scope.
+          ? ProviderScope(
+              overrides: <Override>[inputModalityOverride(touch: true)],
+              child: const Center(child: VoiceDesktopControlBar()),
+            )
+          : const Center(child: VoiceDesktopControlBar()),
     ),
   );
   await tester.pump();
@@ -123,6 +135,46 @@ void main() {
     expect(_tooltip('${testL10n.voiceControlDisconnect} (F8)'), findsOneWidget);
     expect(_semantics(testL10n.voiceControlDisconnect), findsOneWidget);
     expect(_semanticsContaining('(F8)'), findsNothing);
+    await _unmount(tester);
+  });
+
+  testWidgets('a touch layout shows the bare label', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, touch: true);
+
+    expect(_tooltip(testL10n.voiceControlMute), findsOneWidget);
+    expect(_tooltip('Mute (Ctrl+Shift+M)'), findsNothing);
+    await _unmount(tester);
+  });
+
+  testWidgets('a built-in key another bind took over is not advertised', (
+    WidgetTester tester,
+  ) async {
+    await _pump(
+      tester,
+      keybinds: KeybindPreferencesState(
+        customKeybinds: <CustomKeybindEntry>[
+          CustomKeybindEntry(
+            id: 'mute',
+            action: keybindActionId(KeybindAction.voiceToggleMute),
+            combo: const StoredKeybindCombo(
+              key: 'S',
+              code: 'KeyS',
+              ctrl: true,
+              shift: true,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    expect(
+      _tooltip(testL10n.voiceControlStartScreenShare),
+      findsOneWidget,
+      reason: 'Ctrl+Shift+S now mutes, so screen share shows no key',
+    );
+    expect(_tooltip('Mute (Ctrl+Shift+S)'), findsOneWidget);
     await _unmount(tester);
   });
 }

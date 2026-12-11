@@ -20564,7 +20564,7 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
 
   @override
   String partyShortcutsCheatsheetHint(String keys) {
-    return 'Press $keys in this window to see all your shortcuts.';
+    return 'Outside Settings, press $keys to see all your shortcuts.';
   }
 
   @override

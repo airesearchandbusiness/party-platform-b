@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/input/utils/custom_keybind_chips.dart';
+import 'package:fluxer_app/party/keybinds/reserved_keys.dart';
 import 'package:fluxer_app/party/keybinds/shortcut_hint.dart';
 
 import '../../helpers/test_l10n.dart';
@@ -155,6 +156,68 @@ void main() {
           ),
         ),
         <String>[testL10n.keybindMouseButtonBack],
+      );
+    });
+  });
+
+  group('isDefaultShadowed', () {
+    const StoredKeybindCombo ctrlShiftS = StoredKeybindCombo(
+      key: 'S',
+      code: 'KeyS',
+      ctrl: true,
+      shift: true,
+    );
+
+    test('no customs: no built-in is shadowed', () {
+      for (final KeybindPlatform platform in KeybindPlatform.values) {
+        expect(
+          isDefaultShadowed(
+            KeybindAction.voiceToggleScreenShare,
+            const KeybindPreferencesState(),
+            platform,
+          ),
+          isFalse,
+        );
+      }
+    });
+
+    test('a custom Mute on Ctrl+Shift+S takes the screen share key', () {
+      final KeybindPreferencesState prefs = KeybindPreferencesState(
+        customKeybinds: <CustomKeybindEntry>[
+          _custom(KeybindAction.voiceToggleMute, ctrlShiftS),
+        ],
+      );
+      expect(
+        isDefaultShadowed(
+          KeybindAction.voiceToggleScreenShare,
+          prefs,
+          KeybindPlatform.windows,
+        ),
+        isTrue,
+      );
+      expect(
+        isDefaultShadowed(
+          KeybindAction.voiceToggleMute,
+          prefs,
+          KeybindPlatform.windows,
+        ),
+        isFalse,
+        reason: 'Mute runs from its own custom bind',
+      );
+    });
+
+    test('a custom of the same action does not shadow it', () {
+      expect(
+        isDefaultShadowed(
+          KeybindAction.voiceToggleScreenShare,
+          KeybindPreferencesState(
+            customKeybinds: <CustomKeybindEntry>[
+              _custom(KeybindAction.voiceToggleScreenShare, ctrlShiftS),
+            ],
+          ),
+          KeybindPlatform.windows,
+        ),
+        isFalse,
       );
     });
   });

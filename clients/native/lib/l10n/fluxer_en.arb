@@ -24650,9 +24650,9 @@
       }
     }
   },
-  "partyShortcutsCheatsheetHint": "Press {keys} in this window to see all your shortcuts.",
+  "partyShortcutsCheatsheetHint": "Outside Settings, press {keys} to see all your shortcuts.",
   "@partyShortcutsCheatsheetHint": {
-    "description": "Hint at the top of Settings > Shortcuts. {keys} is the shortcut that opens the keyboard shortcuts overview, written with plus signs (for example 'Ctrl+/'). It works while the app's window is focused.",
+    "description": "Hint at the top of Settings > Shortcuts. {keys} is the shortcut that opens the keyboard shortcuts overview, written with plus signs (for example 'Ctrl+/'). The shortcut works while the app's window is focused and no dialog, such as Settings, is open; inside Settings the button next to this line opens the overview instead.",
     "placeholders": {
       "keys": {
         "type": "String",

@@ -33232,10 +33232,10 @@ abstract class FluxerLocalizations {
   /// **'{label} ({keys})'**
   String partyShortcutTooltip(String label, String keys);
 
-  /// Hint at the top of Settings > Shortcuts. {keys} is the shortcut that opens the keyboard shortcuts overview, written with plus signs (for example 'Ctrl+/'). It works while the app's window is focused.
+  /// Hint at the top of Settings > Shortcuts. {keys} is the shortcut that opens the keyboard shortcuts overview, written with plus signs (for example 'Ctrl+/'). The shortcut works while the app's window is focused and no dialog, such as Settings, is open; inside Settings the button next to this line opens the overview instead.
   ///
   /// In en, this message translates to:
-  /// **'Press {keys} in this window to see all your shortcuts.'**
+  /// **'Outside Settings, press {keys} to see all your shortcuts.'**
   String partyShortcutsCheatsheetHint(String keys);
 
   /// Button next to partyShortcutsCheatsheetHint in Settings > Shortcuts that opens the keyboard shortcuts overview.
