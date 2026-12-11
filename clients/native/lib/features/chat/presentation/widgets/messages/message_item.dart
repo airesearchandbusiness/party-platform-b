@@ -925,6 +925,12 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       jumpHighlighted: showJumpHighlight,
       inboxPreview: widget.inboxPreviewMode,
       shapeCues: PartyReadabilityScope.shapeCuesOf(context),
+      // Same condition as _messageRowChrome's AnimatedContainer path, which
+      // lays the bar out as padding.
+      borderInsetsContent:
+          context.motion.slow != Duration.zero &&
+          !MediaQuery.disableAnimationsOf(context) &&
+          (_animateJumpHighlight || widget.isJumpHighlighted),
     );
     final Color rowBackgroundColor = showJumpHighlight
         ? _kJumpHighlightBg

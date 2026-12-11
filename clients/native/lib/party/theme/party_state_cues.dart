@@ -48,8 +48,10 @@ final class PartyMessageMark {
   /// Width of the start bar; 0 when [kind] is [PartyMessageMarkKind.none].
   final double barWidth;
 
-  /// Start padding of the row's content. The bar is painted by a
-  /// DecoratedBox and takes no layout space, so this alone places the text.
+  /// Start padding of the row's content. A still row paints the bar through
+  /// a DecoratedBox, which takes no layout space, so this alone places the
+  /// text. While the row's chrome animates (see `borderInsetsContent` on
+  /// [partyMessageMark]) the bar is added to it.
   final double startPadding;
 
   @override
@@ -76,11 +78,20 @@ final class PartyMessageMark {
 /// on a mention gets a [kPartyMentionBarWidth] bar and keeps the padding of a
 /// row without a bar, so its text lines up with the rows around it. The jump
 /// bar is the same in both states.
+///
+/// [borderInsetsContent] is true while the row's chrome is an
+/// AnimatedContainer (the jump highlight and its fade-out), which counts the
+/// bar's width as padding. A mention in that state keeps upstream's 2 px bar
+/// and padding, so its text stays where the jump highlight left it while the
+/// highlight fades; the wider bar appears once the fade has ended. Without
+/// this, the text would step out by 2 px and slide out by 2 more as the bar
+/// widened, then snap back. With [shapeCues] off it has no effect.
 PartyMessageMark partyMessageMark({
   required bool mentioned,
   required bool jumpHighlighted,
   required bool inboxPreview,
   required bool shapeCues,
+  bool borderInsetsContent = false,
 }) {
   final double plainPadding = inboxPreview
       ? kPartyInboxRowStartPadding
@@ -96,7 +107,7 @@ PartyMessageMark partyMessageMark({
     );
   }
   if (mentioned) {
-    return shapeCues
+    return shapeCues && !borderInsetsContent
         ? PartyMessageMark(
             kind: PartyMessageMarkKind.mention,
             barWidth: kPartyMentionBarWidth,

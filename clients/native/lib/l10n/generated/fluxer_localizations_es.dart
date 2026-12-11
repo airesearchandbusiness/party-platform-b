@@ -19801,7 +19801,7 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
 
   @override
   String get partyReadabilityShapeCuesDescription =>
-      'Mentions of you get a thicker bar, the open channel gets an outline and unread channels are bold.';
+      'Mentions of you get a thicker bar, unread channels are bold and, on desktop, the open channel gets an outline.';
 
   @override
   String partyReadabilityNote(String productName) {

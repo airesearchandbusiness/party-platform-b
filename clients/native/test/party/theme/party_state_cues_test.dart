@@ -152,6 +152,50 @@ void main() {
       }
     }
 
+    test('while the row chrome animates a mention keeps upstream layout, '
+        'so bar + padding of a chat row stays at the plain padding', () {
+      for (final bool inbox in _bools) {
+        for (final bool shapes in _bools) {
+          final PartyMessageMark mark = partyMessageMark(
+            mentioned: true,
+            jumpHighlighted: false,
+            inboxPreview: inbox,
+            shapeCues: shapes,
+            borderInsetsContent: true,
+          );
+          final PartyMessageMark upstream = _upstreamMark(
+            mentioned: true,
+            jumpHighlighted: false,
+            inboxPreview: inbox,
+          );
+          expect(mark, upstream, reason: 'inbox: $inbox, shapes: $shapes');
+          // AnimatedContainer lays the bar out as padding, so the text of a
+          // chat row stays at the plain padding. (Inbox previews never show
+          // the jump highlight, so their chrome never animates.)
+          if (!inbox) {
+            expect(mark.barWidth + mark.startPadding, 16);
+          }
+        }
+      }
+    });
+
+    test('borderInsetsContent changes nothing but an animating mention', () {
+      for (final bool inbox in _bools) {
+        for (final bool shapes in _bools) {
+          for (final bool jump in _bools) {
+            PartyMessageMark mark({required bool insets}) => partyMessageMark(
+              mentioned: false,
+              jumpHighlighted: jump,
+              inboxPreview: inbox,
+              shapeCues: shapes,
+              borderInsetsContent: insets,
+            );
+            expect(mark(insets: true), mark(insets: false));
+          }
+        }
+      }
+    });
+
     test('a mention bar differs from the jump bar by width only when on', () {
       for (final bool inbox in _bools) {
         double width({required bool jump, required bool shapes}) =>

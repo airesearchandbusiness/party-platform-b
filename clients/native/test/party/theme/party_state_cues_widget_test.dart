@@ -12,6 +12,7 @@ import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
@@ -187,6 +188,33 @@ void main() {
     expect(off.color, on.color);
     expect(_textStart(tester), onStart);
   });
+
+  messageItemTestWidgets(
+    'jumping to a mention: the text does not move while the highlight fades',
+    (WidgetTester tester) async {
+      final double plain = await _plainTextStart(tester);
+
+      await tester.pumpWidget(_app(_item(mentioned: true, jump: true)));
+      await tester.pump();
+      expect(_textStart(tester), plain);
+
+      await tester.pumpWidget(_app(_item(mentioned: true)));
+      final Duration fade = tester
+          .element(find.byType(MessageItem))
+          .motion
+          .slow;
+      expect(fade, greaterThan(Duration.zero));
+      // Every frame of the fade, then past its end (onEnd swaps the
+      // AnimatedContainer for a DecoratedBox).
+      for (int frame = 0; frame <= 12; frame++) {
+        await tester.pump(fade ~/ 10);
+        expect(_textStart(tester), plain, reason: 'frame $frame');
+      }
+      await tester.pumpAndSettle();
+      expect(_startBar(tester)!.width, kPartyMentionBarWidth);
+      expect(_textStart(tester), plain);
+    },
+  );
 
   messageItemTestWidgets(
     'inbox preview: a mention keeps the text where plain rows have it',

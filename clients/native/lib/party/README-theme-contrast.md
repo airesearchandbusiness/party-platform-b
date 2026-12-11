@@ -76,7 +76,10 @@ colour (`lib/party/theme/party_state_cues.dart`):
 
 - A message that mentions you gets a 4 px start bar instead of 2 px, so it
   differs from the 2 px jump-to-message bar by width. The bar is painted,
-  not laid out, so the text stays where it is in a plain row.
+  not laid out, so the text stays where it is in a plain row. While a jump
+  highlight on a mentioned message fades out, the row is an
+  AnimatedContainer that lays the bar out as padding; the mention keeps the
+  2 px bar until the fade ends, so the text does not move.
 - The open channel in the server sidebar gets a 1 px outline,
   `partySelectedOutlineColor`: `textTertiaryMuted` with its tone moved to
   3:1 on the list and on the selected fill (raw when the theme is shown as

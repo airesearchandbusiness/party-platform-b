@@ -32062,10 +32062,10 @@ abstract class FluxerLocalizations {
   /// **'Show unread, open and mentioned with shapes, not only color'**
   String get partyReadabilityShapeCuesLabel;
 
-  /// Help text under the 'Show unread, open and mentioned with shapes, not only color' switch. 'Bar' is the colored stripe at the start of a message; 'outline' is a thin line around the highlighted channel row; 'bold' means a heavier font for the channel name.
+  /// Help text under the 'Show unread, open and mentioned with shapes, not only color' switch. 'Bar' is the colored stripe at the start of a message; 'outline' is a thin line around the highlighted channel row; 'bold' means a heavier font for the channel name. 'On desktop' qualifies only the outline: it is drawn on computers and in the web app, not on phones or tablets.
   ///
   /// In en, this message translates to:
-  /// **'Mentions of you get a thicker bar, the open channel gets an outline and unread channels are bold.'**
+  /// **'Mentions of you get a thicker bar, unread channels are bold and, on desktop, the open channel gets an outline.'**
   String get partyReadabilityShapeCuesDescription;
 
   /// Short note at the end of the Readability section, explaining that the adjustments are applied over whichever theme is chosen; colors the user set in their own custom theme are left alone. The placeholder is the app's name.
