@@ -20486,4 +20486,54 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
   String partyPhonePushSoundsDescription(String productName) {
     return 'DMs and mentions of you play their own $productName sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.';
   }
+
+  @override
+  String partyOwnDeviceNoticeGuarded(
+    int count,
+    String channel,
+    String productName,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You\'re also in $channel on $count other devices. $productName isn\'t playing them here.',
+      one:
+          'You\'re also in $channel on another device. $productName isn\'t playing it here.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyOwnDeviceNoticeUnguarded(int count, String channel) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You\'re also in $channel on $count other devices. You may hear yourself.',
+      one: 'You\'re also in $channel on another device. You may hear yourself.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyOwnDeviceThisCall => 'this call';
+
+  @override
+  String get partyOwnDeviceLeaveThereAction => 'Leave there';
+
+  @override
+  String get partyOwnDevicesSectionTitle => 'Your other devices';
+
+  @override
+  String get partyOwnDevicesMuteSwitchLabel =>
+      'Don\'t play my other devices here';
+
+  @override
+  String get partyOwnDevicesMuteSwitchDescription =>
+      'When you\'re in the same voice call on this device and another one, this device doesn\'t play the other one\'s microphone, so you don\'t hear yourself. Others in the call still hear both until you leave on one.';
+
+  @override
+  String get partyOwnDevicesSearchKeywords =>
+      'echo, phone, second device, two devices, hear myself, other device';
 }
