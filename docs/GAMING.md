@@ -461,6 +461,10 @@ Default off. Desktop.
 | Color contrast: "Standard (recommended)", "High" or "Theme colors as designed" | Standard | Standard lifts text and status colours that are too faint to read. High makes text stronger for small, distant or dim screens. While your system's high contrast setting is on, Standard works like High. |
 | Softer white text | Off | Dims the brightest text in dark themes to reduce glare. |
 | Make dark name colors readable | On | Lightens or darkens role colours that are hard to read on your theme, keeping the hue. |
+| Show unread, open and mentioned with shapes, not only color | On | A message that mentions you gets a thicker bar than a jumped-to message, the open channel gets an outline (desktop and web only), and unread channels are bold on desktop as well as touch. |
+
+The shape cues change how upstream draws these rows; turning the switch off
+restores them exactly.
 
 Where: **Settings > Gaming > Readability**. All platforms.
 

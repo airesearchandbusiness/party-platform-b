@@ -52,7 +52,8 @@ Material You (`lib/party/theme/party_comfort_colors.dart`, applied in
   them so the order of emphasis stays.
 - Never moved: any token the user's custom CSS sets for the current theme,
   `brandPrimary` (the theme's and user's accent, see the known failures), and
-  the selected-row fills (they need a cue beyond colour).
+  the selected-row fills (still below 3:1; on desktop and web the shape cues
+  below add an outline, so the fill is no longer the only cue there).
 - Widgets (read through `PartyReadabilityScope`, placed in `app.dart`): the
   count pill (`FluxerBadge`, every unread, mention and rail count) uses
   `partyMentionBadgeFill`, the danger colour darkened until white reaches
@@ -66,6 +67,25 @@ Material You (`lib/party/theme/party_comfort_colors.dart`, applied in
   editor preview) are not lifted, because the override keeps the outer
   theme's chat surface; that chat area also shows the raw theme tokens of
   the other tone, so the contrast level does not reach it yet.
+
+### Shape cues
+
+"Show unread, open and mentioned with shapes, not only color"
+(`kPartyShapeCues`, on by default) gives three states a cue that is not a
+colour (`lib/party/theme/party_state_cues.dart`):
+
+- A message that mentions you gets a 4 px start bar instead of 2 px, so it
+  differs from the 2 px jump-to-message bar by width. The bar is painted,
+  not laid out, so the text stays where it is in a plain row.
+- The open channel in the server sidebar gets a 1 px outline,
+  `partySelectedOutlineColor`: `textTertiaryMuted` with its tone moved to
+  3:1 on the list and on the selected fill (raw when the theme is shown as
+  designed). `FluxerSelectableRow` does not draw it on mobile form factors.
+- Unread channels are semibold with a pointer as well as on touch.
+
+The 4 px focus ring keeps 3:1 next to these cues on every theme
+(`test/party/theme/party_state_cues_test.dart`). Turning the switch off
+restores upstream's rows exactly.
 
 ## Scope decisions
 
@@ -93,10 +113,10 @@ Material You (`lib/party/theme/party_comfort_colors.dart`, applied in
 
 | Theme | Pairs | Pass | Fail |
 | --- | ---: | ---: | ---: |
-| dark | 87 | 82 | 5 |
-| dark_legacy | 87 | 82 | 5 |
-| light | 87 | 83 | 4 |
-| coal | 87 | 82 | 5 |
+| dark | 88 | 83 | 5 |
+| dark_legacy | 88 | 83 | 5 |
+| light | 88 | 84 | 4 |
+| coal | 88 | 83 | 5 |
 
 Surfaces:
 
@@ -195,6 +215,7 @@ Surfaces:
 | `focusPrimary` on `backgroundSecondaryAlt` | focus ring | WCAG 1.4.11 non-text | 3 | 6.50 | 6.22 | 3.98 | 7.79 |
 | `focusPrimary` on `backgroundTertiary` | focus ring | WCAG 1.4.11 non-text | 3 | 5.95 | 5.59 | 3.73 | 7.54 |
 | `focusPrimary` on `backgroundFloating` | focus ring | WCAG 1.4.11 non-text | 3 | 8.16 | 8.16 | 3.00 | 8.16 |
+| `partySelectedOutline` on `chatBackground` | open channel outline, desktop (party_state_cues.dart) | WCAG 1.4.11 non-text | 3 | 6.23 | 5.08 | 6.26 | 7.34 |
 | `surfaceInteractiveSelectedBg` on `chatBackground` | selected row, desktop (fluxer_selectable_row.dart) | WCAG 1.4.11 non-text | 3 | **1.34 fail** | **1.34 fail** | **1.22 fail** | **1.14 fail** |
 | `backgroundModifierSelected` on `chatBackground` | selected channel, touch | WCAG 1.4.11 non-text | 3 | **1.34 fail** | **1.34 fail** | **1.22 fail** | **1.14 fail** |
 | `listItemSelectedBg` on `chatBackground` | selected DM, touch (dm_list.dart) | WCAG 1.4.11 non-text | 3 | **1.10 fail** | **1.10 fail** | **1.12 fail** | **1.05 fail** |

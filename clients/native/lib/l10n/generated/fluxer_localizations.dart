@@ -32056,6 +32056,18 @@ abstract class FluxerLocalizations {
   /// **'Lightens or darkens role colors that are hard to read on your theme. The color keeps its hue.'**
   String get partyReadabilityLegibleNamesDescription;
 
+  /// Switch in the Readability section, on by default. When on, states that were shown mostly by color also get a shape: messages that mention the user get a thicker bar at their start, the channel that is open gets an outline, and channels with unread messages get a bolder name. 'Open' means the channel currently shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show unread, open and mentioned with shapes, not only color'**
+  String get partyReadabilityShapeCuesLabel;
+
+  /// Help text under the 'Show unread, open and mentioned with shapes, not only color' switch. 'Bar' is the colored stripe at the start of a message; 'outline' is a thin line around the highlighted channel row; 'bold' means a heavier font for the channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentions of you get a thicker bar, the open channel gets an outline and unread channels are bold.'**
+  String get partyReadabilityShapeCuesDescription;
+
   /// Short note at the end of the Readability section, explaining that the adjustments are applied over whichever theme is chosen; colors the user set in their own custom theme are left alone. The placeholder is the app's name.
   ///
   /// In en, this message translates to:

@@ -5,6 +5,8 @@ import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/theme/party_comfort_colors.dart';
 import 'package:fluxer_app/party/theme/party_comfort_provider.dart';
 import 'package:fluxer_app/party/theme/party_comfort_settings.dart';
+import 'package:fluxer_app/party/theme/party_state_cues.dart'
+    as party_state_cues;
 
 /// Publishes the readability choices that widgets apply themselves (name
 /// colours, the mention accent and the count badge fill) to the widgets
@@ -34,9 +36,18 @@ class PartyReadabilityScope extends ConsumerWidget {
           ?.themeAsDesigned ??
       kPartyContrastLevel.defaultValue == PartyContrastLevel.asDesigned;
 
+  /// Whether "Show unread, open and mentioned with shapes, not only color"
+  /// is on (party_state_cues.dart).
+  static bool shapeCuesOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_PartyReadability>()
+          ?.shapeCues ??
+      kPartyShapeCues.defaultValue;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => _PartyReadability(
     legibleNames: ref.watch(partySettingProvider(kPartyLegibleNameColours)),
+    shapeCues: ref.watch(partySettingProvider(kPartyShapeCues)),
     themeAsDesigned: ref.watch(
       partyComfortOptionsProvider.select(
         (PartyComfortOptions options) =>
@@ -51,16 +62,19 @@ class _PartyReadability extends InheritedWidget {
   const _PartyReadability({
     required this.legibleNames,
     required this.themeAsDesigned,
+    required this.shapeCues,
     required super.child,
   });
 
   final bool legibleNames;
   final bool themeAsDesigned;
+  final bool shapeCues;
 
   @override
   bool updateShouldNotify(_PartyReadability oldWidget) =>
       legibleNames != oldWidget.legibleNames ||
-      themeAsDesigned != oldWidget.themeAsDesigned;
+      themeAsDesigned != oldWidget.themeAsDesigned ||
+      shapeCues != oldWidget.shapeCues;
 }
 
 /// Widget colours that follow the contrast level.
@@ -78,4 +92,13 @@ extension PartyReadableAccentsX on BuildContext {
   Color get partyBadgeFillColor => PartyReadabilityScope.themeAsDesignedOf(this)
       ? colors.statusDanger
       : partyMentionBadgeFill(colors);
+
+  /// The outline around the open channel's fill
+  /// ([party_state_cues.partySelectedOutlineColor]), or the raw
+  /// `textTertiaryMuted` when the theme is shown as designed.
+  Color get partySelectedOutlineColor =>
+      party_state_cues.partySelectedOutlineColor(
+        colors,
+        asDesigned: PartyReadabilityScope.themeAsDesignedOf(this),
+      );
 }
