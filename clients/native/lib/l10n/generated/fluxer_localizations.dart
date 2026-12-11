@@ -32992,6 +32992,24 @@ abstract class FluxerLocalizations {
   /// **'Not available in this build. It was made without an error tracker, so no reports are sent.'**
   String get partyCrashReportingUnavailable;
 
+  /// Switch label in the 'Voice keys in games' section of the Gaming settings page (Windows). When on, voice keys bound to the middle mouse button or the two side buttons (often called Mouse 4 and Mouse 5) also work while another program, such as a game, has focus. Off by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Mouse buttons in games'**
+  String get partyGlobalMouseButtonsLabel;
+
+  /// Description under the 'Mouse buttons in games' switch on the Gaming settings page (Windows). 'Side mouse buttons' are the extra thumb buttons on many mice. The listed actions (push to talk, priority push to talk, push to mute, voice activity priority, mute, deafen, rejoining the last voice channel) are the only ones a mouse button can trigger while a game is focused; any other action bound to a mouse button, such as switching between voice activity and push to talk, still works only inside the app. 'The game still receives the click' means the app only listens and never takes the click away from the game. Left and right mouse buttons can never be bound as voice keys. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets the middle and side mouse buttons work in games for push to talk, priority push to talk, push to mute, voice activity priority, mute, deafen and rejoining voice. Other actions on these buttons work only while {productName} is focused. The game still receives the click. Left and right buttons can\'t be used.'**
+  String partyGlobalMouseButtonsDescription(String productName);
+
+  /// Warning line on the Gaming settings page (Windows), shown when 'Mouse buttons in games' is on but the app could not start reading mouse buttons while another window has focus. Worded like the neighbouring line for keyboard keys ('... couldn't register system-wide keys ...'). Voice keys on mouse buttons then work only while the app's own window is focused. Keyboard voice keys are not affected. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} couldn\'t read mouse buttons in games. Mouse voice keys work only while {productName} is focused.'**
+  String partyGlobalMouseButtonsFailed(String productName);
+
   /// Section header in the quick switcher (Ctrl+K) when nothing is typed yet. Lists channels and direct messages with unread messages that mention the user, most mentions first.
   ///
   /// In en, this message translates to:

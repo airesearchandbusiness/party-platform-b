@@ -1,23 +1,32 @@
 // Runs windows/runner/global_input.cpp against the stub Win32 and Flutter
 // headers in stubs/, with scripted Raw Input and key state, and checks what
-// it reports to Dart. Built and run by global_input_native_test.dart; exits
+// it reports to Dart. Mouse buttons run through a fake MouseButtonListener
+// (the real one, global_mouse_thread.cpp, is Windows-only), and the pure
+// decode in global_mouse_buttons.h is checked table by table. Built and run by global_input_native_test.dart; exits
 // non-zero and names the failed check when one fails.
 
 #include <windows.h>
+#include <wtsapi32.h>
 
 #include <cstdio>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
 #include "global_input.h"
+#include "global_mouse_buttons.h"
 
 namespace {
 
 // Scripted platform state.
 RAWINPUT g_next_input = {};
 std::map<int, bool> g_async_down;
+WINEVENTPROC g_desktop_switch_proc = nullptr;
+// Whether the runner's watchdog timer (kWatchdogTimerId) is armed, as
+// SetTimer and KillTimer leave it.
+bool g_watchdog_armed = false;
 
 using Channel = flutter::MethodChannel<flutter::EncodableValue>;
 
@@ -272,6 +281,447 @@ void OtherDeviceRemoved() {
   Check(Count("onReleaseAll") == 0, "a device removal never releases all");
 }
 
+// ---- Mouse buttons ----
+
+// What GlobalInput asked of its mouse listener.
+struct MouseLog {
+  bool start_result = true;
+  int starts = 0;
+  int stops = 0;
+  bool running = false;
+  std::vector<unsigned> masks;  // Every Start and SetMask mask, in order.
+};
+
+class FakeMouseListener : public MouseButtonListener {
+ public:
+  explicit FakeMouseListener(MouseLog* log) : log_(log) {}
+  bool Start(HWND, unsigned mask) override {
+    ++log_->starts;
+    log_->masks.push_back(mask);
+    log_->running = log_->start_result;
+    return log_->start_result;
+  }
+  void SetMask(unsigned mask) override { log_->masks.push_back(mask); }
+  void Stop() override {
+    ++log_->stops;
+    log_->running = false;
+  }
+
+ private:
+  MouseLog* log_;
+};
+
+// Keeps the reply, as Dart would receive it.
+class CapturingResult : public flutter::MethodResult<flutter::EncodableValue> {
+ public:
+  explicit CapturingResult(flutter::EncodableValue* out) : out_(out) {}
+
+ protected:
+  void SuccessInternal(const flutter::EncodableValue* value) override {
+    *out_ = value == nullptr ? flutter::EncodableValue() : *value;
+  }
+
+ private:
+  flutter::EncodableValue* out_;
+};
+
+flutter::EncodableValue CallWithReply(const std::string& method,
+                                      flutter::EncodableValue args) {
+  flutter::EncodableValue reply;
+  Channel::LastHandler()(
+      flutter::MethodCall<flutter::EncodableValue>(
+          method, std::make_unique<flutter::EncodableValue>(std::move(args))),
+      std::make_unique<CapturingResult>(&reply));
+  return reply;
+}
+
+flutter::EncodableList IntList(const std::vector<int>& values) {
+  flutter::EncodableList list;
+  for (int value : values) {
+    list.push_back(flutter::EncodableValue(static_cast<int32_t>(value)));
+  }
+  return list;
+}
+
+// Sends setFilter and returns its 'mouse' reply ("" when there is none).
+std::string MouseFilter(const std::vector<int>& scan_codes,
+                        const std::vector<int>& buttons) {
+  flutter::EncodableMap args;
+  args[flutter::EncodableValue("scanCodes")] =
+      flutter::EncodableValue(IntList(scan_codes));
+  args[flutter::EncodableValue("modifiers")] = flutter::EncodableValue(false);
+  args[flutter::EncodableValue("mouseButtons")] =
+      flutter::EncodableValue(IntList(buttons));
+  const flutter::EncodableValue reply =
+      CallWithReply("setFilter", flutter::EncodableValue(std::move(args)));
+  const auto* map = std::get_if<flutter::EncodableMap>(&reply);
+  if (map == nullptr) {
+    return "";
+  }
+  auto it = map->find(flutter::EncodableValue("mouse"));
+  const std::string* value =
+      it == map->end() ? nullptr : std::get_if<std::string>(&it->second);
+  return value == nullptr ? "" : *value;
+}
+
+void StartListener() { CallFromDart("start", flutter::EncodableValue()); }
+
+// One report from the mouse listener; the live button state follows it, as
+// on Windows.
+void MouseReport(GlobalInput& input, HANDLE device, USHORT flags) {
+  for (const MouseButtonTransition& transition :
+       DecodeMouseButtonFlags(flags, kReportableMouseButtonMask)) {
+    g_async_down[static_cast<int>(
+        MouseButtonVirtualKey(transition.button))] = transition.down;
+  }
+  input.HandleMessage(kPartyMouseButtonsMessage, flags,
+                      reinterpret_cast<LPARAM>(device));
+}
+
+std::vector<std::pair<int, bool>> OnMouseEvents() {
+  std::vector<std::pair<int, bool>> events;
+  for (const auto& call : Channel::Calls()) {
+    if (call.method != "onMouse") {
+      continue;
+    }
+    const auto* map = std::get_if<flutter::EncodableMap>(&call.arguments);
+    if (map == nullptr) {
+      continue;
+    }
+    auto it = map->find(flutter::EncodableValue("button"));
+    const int32_t* button =
+        it == map->end() ? nullptr : std::get_if<int32_t>(&it->second);
+    events.emplace_back(button == nullptr ? -1 : *button, Flag(map, "down"));
+  }
+  return events;
+}
+
+const flutter::EncodableMap* LastOnMouse() {
+  const auto& calls = Channel::Calls();
+  for (auto it = calls.rbegin(); it != calls.rend(); ++it) {
+    if (it->method == "onMouse") {
+      return std::get_if<flutter::EncodableMap>(&it->arguments);
+    }
+  }
+  return nullptr;
+}
+
+void ResetPlatform() {
+  Channel::Calls().clear();
+  g_async_down.clear();
+  g_desktop_switch_proc = nullptr;
+  g_watchdog_armed = false;
+}
+
+using Transitions = std::vector<std::pair<int, bool>>;
+
+Transitions Decode(USHORT flags, unsigned mask) {
+  Transitions out;
+  for (const MouseButtonTransition& t : DecodeMouseButtonFlags(flags, mask)) {
+    out.emplace_back(t.button, t.down);
+  }
+  return out;
+}
+
+// (a) The pure decode, over every flag combination and mask.
+void MouseDecodeTable() {
+  Check(MouseMaskForButtons({}) == 0, "no buttons, no mask");
+  Check(MouseMaskForButtons({0, 2}) == 0, "left and right add nothing");
+  Check(MouseMaskForButtons({-1, 5, 99}) == 0, "unknown buttons add nothing");
+  Check(MouseMaskForButtons({1}) == 0x0030, "middle is 0x0030");
+  Check(MouseMaskForButtons({3}) == 0x00C0, "back is 0x00C0");
+  Check(MouseMaskForButtons({4}) == 0x0300, "forward is 0x0300");
+  Check(MouseMaskForButtons({0, 1, 2, 3, 4, 5}) == 0x03F0,
+        "every button gives only middle, back and forward");
+  Check(kReportableMouseButtonMask == 0x03F0, "the mask limit is 0x03F0");
+
+  Check(MouseButtonVirtualKey(1) == VK_MBUTTON, "middle reads VK_MBUTTON");
+  Check(MouseButtonVirtualKey(3) == VK_XBUTTON1, "back reads VK_XBUTTON1");
+  Check(MouseButtonVirtualKey(4) == VK_XBUTTON2, "forward reads VK_XBUTTON2");
+  Check(MouseButtonVirtualKey(0) == 0 && MouseButtonVirtualKey(2) == 0,
+        "left and right have no virtual key here");
+  Check(IsReportableMouseButton(1) && IsReportableMouseButton(3) &&
+            IsReportableMouseButton(4) && !IsReportableMouseButton(0) &&
+            !IsReportableMouseButton(2) && !IsReportableMouseButton(5),
+        "only 1, 3 and 4 are reportable");
+
+  const USHORT kLeftRightWheel =
+      RI_MOUSE_LEFT_BUTTON_DOWN | RI_MOUSE_LEFT_BUTTON_UP |
+      RI_MOUSE_RIGHT_BUTTON_DOWN | RI_MOUSE_RIGHT_BUTTON_UP | RI_MOUSE_WHEEL |
+      RI_MOUSE_HWHEEL;
+  Check(Decode(kLeftRightWheel, 0xFFFFFFFFu).empty(),
+        "left, right and wheel never decode, even with a full mask");
+  Check(Decode(RI_MOUSE_MIDDLE_BUTTON_DOWN | RI_MOUSE_MIDDLE_BUTTON_UP,
+               0x0030) == Transitions{{1, true}, {1, false}},
+        "down and up in one report give down then up");
+  Check(Decode(RI_MOUSE_BUTTON_5_DOWN | RI_MOUSE_MIDDLE_BUTTON_UP |
+                   RI_MOUSE_BUTTON_4_DOWN,
+               0x03F0) == Transitions{{1, false}, {3, true}, {4, true}},
+        "transitions come out in button order");
+  Check(Decode(RI_MOUSE_BUTTON_4_DOWN, MouseMaskForButtons({1})).empty(),
+        "a button outside the mask is dropped");
+
+  // Every one of the 4096 flag words against every mask a filter can make.
+  const std::vector<std::set<int>> filters = {
+      {}, {0}, {1}, {2}, {3}, {4}, {0, 2}, {1, 3}, {1, 4}, {3, 4}, {0, 1, 2, 3, 4}};
+  const std::map<int, std::pair<unsigned, unsigned>> flag_of = {
+      {1, {0x0010, 0x0020}}, {3, {0x0040, 0x0080}}, {4, {0x0100, 0x0200}}};
+  bool all_ok = true;
+  for (const std::set<int>& filter : filters) {
+    const unsigned mask = MouseMaskForButtons(filter);
+    for (unsigned word = 0; word <= 0x0FFF; ++word) {
+      const Transitions got = Decode(static_cast<USHORT>(word), mask);
+      Transitions want;
+      for (int button : {1, 3, 4}) {
+        if (filter.count(button) == 0) {
+          continue;
+        }
+        if ((word & flag_of.at(button).first) != 0) {
+          want.emplace_back(button, true);
+        }
+        if ((word & flag_of.at(button).second) != 0) {
+          want.emplace_back(button, false);
+        }
+      }
+      all_ok = all_ok && got == want;
+    }
+  }
+  Check(all_ok, "the decode matches the table for every flag word and mask");
+}
+
+// (b) Which mask the listener gets, and the setFilter reply.
+void MouseFilterReplies() {
+  ResetPlatform();
+  MouseLog log;
+  GlobalInput input(nullptr, reinterpret_cast<HWND>(1),
+                    std::make_unique<FakeMouseListener>(&log));
+
+  Check(MouseFilter({}, {}) == "off", "no buttons before start: 'off'");
+  Check(MouseFilter({}, {4}) == "idle", "buttons before start: 'idle'");
+  Check(log.starts == 0, "buttons before start do not start the listener");
+
+  StartListener();
+  Check(log.starts == 0, "start() alone does not start the mouse listener");
+
+  Check(MouseFilter({}, {0, 2}) == "off", "only left and right: 'off'");
+  Check(log.starts == 0, "left and right never start the listener");
+
+  Check(MouseFilter({}, {0, 2, 1}) == "ok", "middle after start: 'ok'");
+  Check(log.starts == 1 && log.masks.back() == 0x0030,
+        "the listener gets the middle-only mask");
+
+  Check(MouseFilter({}, {1, 4}) == "ok", "a wider filter: 'ok'");
+  Check(log.starts == 1 && log.masks.back() == 0x0330,
+        "a running listener gets the new mask, not a second start");
+}
+
+// (c) A refused mouse listener does not touch the keyboard.
+void MouseListenerRefused() {
+  ResetPlatform();
+  MouseLog log;
+  log.start_result = false;
+  GlobalInput input(nullptr, reinterpret_cast<HWND>(1),
+                    std::make_unique<FakeMouseListener>(&log));
+  MouseFilter({kScanV}, {});
+  StartListener();
+  Check(MouseFilter({kScanV}, {3}) == "failed", "a refused start: 'failed'");
+  Check(log.starts == 1, "the refused start was tried once");
+  Check(MouseFilter({kScanV}, {3}) == "failed" && log.starts == 1,
+        "the same buttons after a failure are not retried");
+  Check(MouseFilter({kScanV, 0x1E}, {3}) == "failed" && log.starts == 1,
+        "an unrelated filter change does not retry either");
+  Check(MouseFilter({kScanV}, {3, 4}) == "failed" && log.starts == 2,
+        "a different button set is tried again");
+
+  Key(input, Device(1), kScanV, false, kVkV, true);
+  Check(Count("onKey") == 1 && Flag(LastOnKey(), "down"),
+        "keys still report after the mouse listener failed");
+
+  MouseReport(input, Device(2), RI_MOUSE_BUTTON_4_DOWN);
+  Check(Count("onMouse") == 0, "a failed listener's buttons decode to nothing");
+
+  MouseFilter({kScanV}, {});
+  Check(MouseFilter({kScanV}, {3, 4}) == "failed" && log.starts == 3,
+        "after the buttons left the filter, they are tried again");
+  CallFromDart("stop", flutter::EncodableValue());
+  StartListener();
+  Check(MouseFilter({kScanV}, {3, 4}) == "failed" && log.starts == 4,
+        "after stop() and start(), they are tried again");
+}
+
+// (d) (g) (j) Press, repeat, modifiers and the watchdog.
+void MouseHoldAndWatchdog() {
+  ResetPlatform();
+  MouseLog log;
+  GlobalInput input(nullptr, reinterpret_cast<HWND>(1),
+                    std::make_unique<FakeMouseListener>(&log));
+  StartListener();
+  MouseFilter({}, {3});
+  HANDLE mouse = Device(2);
+
+  Key(input, Device(1), kScanCtrl, false, VK_LCONTROL, true);
+  MouseReport(input, mouse, RI_MOUSE_BUTTON_4_DOWN);
+  Check(OnMouseEvents() == Transitions{{3, true}}, "Mouse 4 down is reported");
+  Check(Flag(LastOnMouse(), "ctrl") && !Flag(LastOnMouse(), "shift") &&
+            !Flag(LastOnMouse(), "alt") && !Flag(LastOnMouse(), "meta"),
+        "onMouse carries the modifiers that are down");
+
+  MouseReport(input, mouse, RI_MOUSE_BUTTON_4_DOWN);
+  Check(OnMouseEvents().size() == 1, "a repeated down is not re-reported");
+
+  // The button-up is lost: only the live state shows the button up.
+  g_async_down[VK_XBUTTON1] = false;
+  WatchdogTick(input);
+  Check(OnMouseEvents().size() == 1, "one up read does not release");
+  WatchdogTick(input);
+  Check(OnMouseEvents() == Transitions{{3, true}, {3, false}},
+        "two up reads release exactly once");
+  WatchdogTick(input);
+  MouseReport(input, mouse, RI_MOUSE_BUTTON_4_UP);
+  Check(OnMouseEvents().size() == 2, "the late button-up posts nothing");
+}
+
+// A held button alone arms the watchdog, so a lost button-up is polled
+// even while no key is held; the last release disarms it.
+void MouseHoldArmsWatchdog() {
+  ResetPlatform();
+  MouseLog log;
+  GlobalInput input(nullptr, reinterpret_cast<HWND>(1),
+                    std::make_unique<FakeMouseListener>(&log));
+  StartListener();
+  MouseFilter({}, {3});
+  HANDLE mouse = Device(2);
+  Check(!g_watchdog_armed, "nothing held: the watchdog is not armed");
+
+  MouseReport(input, mouse, RI_MOUSE_BUTTON_4_DOWN);
+  Check(OnMouseEvents() == Transitions{{3, true}}, "Mouse 4 down is reported");
+  Check(g_watchdog_armed, "a held button alone arms the watchdog");
+
+  MouseReport(input, mouse, RI_MOUSE_BUTTON_4_UP);
+  Check(!g_watchdog_armed, "the button-up disarms the watchdog");
+
+  // The same for a key, with no button held.
+  MouseFilter({kScanV}, {3});
+  Key(input, Device(1), kScanV, false, kVkV, true);
+  Check(g_watchdog_armed, "a held key arms the watchdog");
+  Key(input, Device(1), kScanV, false, kVkV, false);
+  Check(!g_watchdog_armed, "the key-up disarms the watchdog");
+}
+
+// (e) (i) Device removal.
+void MouseDeviceRemoved() {
+  ResetPlatform();
+  MouseLog log;
+  GlobalInput input(nullptr, reinterpret_cast<HWND>(1),
+                    std::make_unique<FakeMouseListener>(&log));
+  StartListener();
+  MouseFilter({kScanV}, {1, 3, 4});
+  HANDLE a = Device(1);
+  HANDLE b = Device(2);
+
+  Key(input, a, kScanV, false, kVkV, true);
+  MouseReport(input, a, RI_MOUSE_MIDDLE_BUTTON_DOWN);
+  MouseReport(input, b, RI_MOUSE_BUTTON_4_DOWN);
+  MouseReport(input, nullptr, RI_MOUSE_BUTTON_5_DOWN);  // Injected.
+  Check(OnMouseEvents().size() == 3, "three buttons held");
+
+  input.HandleMessage(kPartyMouseDeviceRemovedMessage, 0,
+                      reinterpret_cast<LPARAM>(a));
+  Check(OnMouseEvents() ==
+            Transitions{{1, true}, {3, true}, {4, true}, {1, false}},
+        "removing device A releases only A's button");
+  Check(Count("onKey") == 2 && !Flag(LastOnKey(), "down"),
+        "removing device A releases A's key");
+  Check(Count("onReleaseAll") == 0, "a mouse removal never releases all");
+
+  input.HandleMessage(kPartyMouseDeviceRemovedMessage, 0, 0);
+  Check(OnMouseEvents().size() == 4,
+        "an injected hold survives a device removal");
+
+  MouseReport(input, b, RI_MOUSE_BUTTON_4_UP);
+  MouseReport(input, nullptr, RI_MOUSE_BUTTON_5_UP);
+  Check(OnMouseEvents().size() == 6, "the other holds still release normally");
+}
+
+// (f) Lock, suspend and the desktop switch release every button.
+void MouseReleaseAll() {
+  struct Case {
+    const char* name;
+    void (*fire)(GlobalInput&);
+  };
+  const Case cases[] = {
+      {"lock",
+       [](GlobalInput& input) {
+         input.HandleMessage(WM_WTSSESSION_CHANGE, WTS_SESSION_LOCK, 0);
+       }},
+      {"suspend",
+       [](GlobalInput& input) {
+         input.HandleMessage(WM_POWERBROADCAST, PBT_APMSUSPEND, 0);
+       }},
+      {"desktop switch",
+       [](GlobalInput&) {
+         g_desktop_switch_proc(nullptr, EVENT_SYSTEM_DESKTOPSWITCH, nullptr, 0,
+                               0, 0, 0);
+       }},
+  };
+  for (const Case& test : cases) {
+    ResetPlatform();
+    MouseLog log;
+    GlobalInput input(nullptr, reinterpret_cast<HWND>(1),
+                      std::make_unique<FakeMouseListener>(&log));
+    StartListener();
+    MouseFilter({}, {1});
+    MouseReport(input, Device(2), RI_MOUSE_MIDDLE_BUTTON_DOWN);
+    test.fire(input);
+    const std::string what = std::string(test.name) + " fires onReleaseAll";
+    Check(Count("onReleaseAll") == 1, what.c_str());
+    MouseReport(input, Device(2), RI_MOUSE_MIDDLE_BUTTON_UP);
+    const std::string after =
+        std::string("after ") + test.name + ", the button-up posts nothing";
+    Check(OnMouseEvents() == Transitions{{1, true}}, after.c_str());
+  }
+}
+
+// (h) (k) Stopping, and a narrower filter.
+void MouseStopAndShrink() {
+  ResetPlatform();
+  MouseLog log;
+  GlobalInput input(nullptr, reinterpret_cast<HWND>(1),
+                    std::make_unique<FakeMouseListener>(&log));
+  StartListener();
+  MouseFilter({}, {1, 4});
+  Check(log.running, "the listener runs");
+
+  // The filter shrinks to the middle button; a report posted before that
+  // still carries Mouse 5.
+  MouseFilter({}, {1});
+  MouseReport(input, Device(2), RI_MOUSE_BUTTON_5_DOWN);
+  Check(Count("onMouse") == 0, "a report after the mask shrank is ignored");
+
+  Check(MouseFilter({kScanV}, {}) == "off", "a filter without buttons: 'off'");
+  Check(!log.running && log.stops == 1,
+        "a filter without buttons stops the listener");
+  MouseReport(input, Device(2), RI_MOUSE_MIDDLE_BUTTON_DOWN);
+  Check(Count("onMouse") == 0, "a stopped listener's report is ignored");
+
+  MouseFilter({}, {1});
+  Check(log.running && log.starts == 2, "buttons again restart the listener");
+  CallFromDart("stop", flutter::EncodableValue());
+  Check(!log.running && log.stops == 2, "stop() stops the listener");
+  MouseReport(input, Device(2), RI_MOUSE_MIDDLE_BUTTON_DOWN);
+  Check(Count("onMouse") == 0, "nothing is reported after stop()");
+}
+
+// (l) No listener at all.
+void MouseWithoutListener() {
+  ResetPlatform();
+  GlobalInput input(nullptr, reinterpret_cast<HWND>(1));
+  StartListener();
+  Check(MouseFilter({}, {1}) == "failed",
+        "without a mouse listener a button request replies 'failed'");
+  Check(MouseFilter({}, {}) == "off", "and no buttons still reply 'off'");
+}
+
 }  // namespace
 
 // Stub Win32 functions.
@@ -302,10 +752,21 @@ UINT GetRawInputData(HRAWINPUT handle, UINT, void* data, UINT* size, UINT) {
 UINT MapVirtualKeyW(UINT, UINT) { return 0; }
 UINT MapVirtualKeyExW(UINT, UINT, HKL) { return 0; }
 HKL GetKeyboardLayout(DWORD) { return nullptr; }
-UINT_PTR SetTimer(HWND, UINT_PTR id, UINT, TIMERPROC) { return id; }
-BOOL KillTimer(HWND, UINT_PTR) { return 1; }
-HWINEVENTHOOK SetWinEventHook(DWORD, DWORD, void*, WINEVENTPROC, DWORD,
+UINT_PTR SetTimer(HWND, UINT_PTR id, UINT, TIMERPROC) {
+  if (id == 0x50A7) {
+    g_watchdog_armed = true;
+  }
+  return id;
+}
+BOOL KillTimer(HWND, UINT_PTR id) {
+  if (id == 0x50A7) {
+    g_watchdog_armed = false;
+  }
+  return 1;
+}
+HWINEVENTHOOK SetWinEventHook(DWORD, DWORD, void*, WINEVENTPROC proc, DWORD,
                               DWORD, DWORD) {
+  g_desktop_switch_proc = proc;
   return reinterpret_cast<HWINEVENTHOOK>(1);
 }
 BOOL UnhookWinEvent(HWINEVENTHOOK) { return 1; }
@@ -318,6 +779,15 @@ int main() {
   LaggedRealChord();
   LostModifierKeyUpThenLaggedKey();
   OtherDeviceRemoved();
+  MouseDecodeTable();
+  MouseFilterReplies();
+  MouseListenerRefused();
+  MouseHoldAndWatchdog();
+  MouseHoldArmsWatchdog();
+  MouseDeviceRemoved();
+  MouseReleaseAll();
+  MouseStopAndShrink();
+  MouseWithoutListener();
   if (g_failures == 0) {
     std::printf("all checks passed\n");
   }

@@ -39,6 +39,8 @@ enum GlobalKeybindStatus {
 /// (not Windows, the bind is not global, or the listener simply has not
 /// been asked to start yet). With the kill switch off ([enabled] false) a
 /// global bind works only while the app is focused, and says so.
+/// [mouseFailed] is true for a mouse bind while Windows refuses the mouse
+/// listener: that bind, too, works only while the app is focused.
 GlobalKeybindStatus? globalKeybindStatus({
   required bool global,
   required bool builtInDefault,
@@ -46,6 +48,7 @@ GlobalKeybindStatus? globalKeybindStatus({
   required bool enabled,
   required bool defaultsConfirmed,
   required GlobalShortcutsState shortcuts,
+  bool mouseFailed = false,
 }) {
   if (!isWindowsGlobalInputPlatform || !global) {
     return null;
@@ -56,7 +59,7 @@ GlobalKeybindStatus? globalKeybindStatus({
   if (builtInDefault && !defaultsConfirmed) {
     return GlobalKeybindStatus.askToUseInGames;
   }
-  if (!listenable || shortcuts.startFailed) {
+  if (!listenable || shortcuts.startFailed || mouseFailed) {
     return GlobalKeybindStatus.focusedOnly;
   }
   return shortcuts.running ? GlobalKeybindStatus.worksInGames : null;
@@ -131,13 +134,19 @@ class CustomKeybindGlobalStatus extends ConsumerWidget {
       combo: entry.combo,
       isMacOS: false,
     );
+    final GlobalShortcutsState shortcuts = ref.watch(globalShortcutsProvider);
     final GlobalKeybindStatus? status = globalKeybindStatus(
       global: entry.isActive && isGlobalCustomKeybind(entry) && binding != null,
       builtInDefault: false,
-      listenable: binding != null && windowsCanListenFor(binding),
+      listenable:
+          binding != null &&
+          windowsCanListenFor(binding, mouseButtons: shortcuts.mouseOptIn),
       enabled: ref.watch(partySettingProvider(kPartyGlobalVoiceKeys)),
       defaultsConfirmed: true,
-      shortcuts: ref.watch(globalShortcutsProvider),
+      shortcuts: shortcuts,
+      mouseFailed:
+          binding?.trigger is MouseShortcutTrigger &&
+          shortcuts.mouseButtonsFailed,
     );
     if (status == null) {
       return const SizedBox.shrink();
@@ -268,15 +277,71 @@ class GlobalKeysStartFailedLine extends ConsumerWidget {
   }
 }
 
+/// One warning line, shown on Windows when Mouse buttons in games is on but
+/// Windows refused the mouse listener; empty otherwise.
+class GlobalMouseButtonsFailedLine extends ConsumerWidget {
+  const GlobalMouseButtonsFailedLine({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!isWindowsGlobalInputPlatform ||
+        !ref.watch(
+          globalShortcutsProvider.select(
+            (GlobalShortcutsState state) =>
+                state.supported && state.mouseOptIn && state.mouseButtonsFailed,
+          ),
+        )) {
+      return const SizedBox.shrink();
+    }
+    final String productName = ref.watch(
+      instanceRuntimeConfigProvider.select((config) => config.productName),
+    );
+    final colors = context.colors;
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: context.layout.s2),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Icon(
+              PhosphorIconsFill.warning,
+              size: 16,
+              color: colors.statusWarning,
+            ),
+            SizedBox(width: context.layout.s2),
+            Expanded(
+              child: Text(
+                FluxerLocalizations.of(
+                  context,
+                ).partyGlobalMouseButtonsFailed(productName),
+                style: context.textStyles.smallText.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Whether the push-to-talk key works while a game is focused: on Windows,
-/// the listener runs and the active push-to-talk bind is global and a key
-/// the listener can report (not a mouse button).
+/// the listener runs and the active push-to-talk bind is global and one the
+/// listener can report (a key, or a middle or side mouse button while the
+/// mouse listener works).
 bool watchPushToTalkWorksInGames(WidgetRef ref) {
   if (!isWindowsGlobalInputPlatform) {
     return false;
   }
   final bool running = ref.watch(
     globalShortcutsProvider.select((GlobalShortcutsState s) => s.running),
+  );
+  final bool mouseButtons = ref.watch(
+    globalShortcutsProvider.select(
+      (GlobalShortcutsState s) => s.mouseButtonsActive,
+    ),
   );
   final CustomKeybindEntry? primary = ref.watch(
     keybindPreferencesProvider.select(
@@ -288,7 +353,11 @@ bool watchPushToTalkWorksInGames(WidgetRef ref) {
       primary != null &&
       primary.isActive &&
       isGlobalCustomKeybind(primary) &&
-      globalInputCanReport(primary.combo);
+      globalInputCanReport(
+        primary.combo,
+        action: KeybindAction.voicePushToTalk,
+        mouseButtons: mouseButtons,
+      );
 }
 
 /// Windows: whether the built-in chord of [action] would be global but
@@ -310,6 +379,8 @@ String _switchLabel(FluxerLocalizations l10n, String productName) =>
     l10n.partyGlobalVoiceKeysLabel;
 String _defaultsLabel(FluxerLocalizations l10n, String productName) =>
     l10n.partyGlobalDefaultKeysLabel;
+String _mouseButtonsLabel(FluxerLocalizations l10n, String productName) =>
+    l10n.partyGlobalMouseButtonsLabel;
 
 bool _isWindows() => isWindowsGlobalInputPlatform;
 
@@ -331,7 +402,14 @@ List<Widget> _rows(BuildContext context, WidgetRef ref) {
       description: l10n.partyGlobalDefaultKeysDescription,
       enabled: enabled,
     ),
+    PartySwitchSetting(
+      setting: kPartyGlobalMouseButtons,
+      label: l10n.partyGlobalMouseButtonsLabel,
+      description: l10n.partyGlobalMouseButtonsDescription(productName),
+      enabled: enabled,
+    ),
     const GlobalKeysStartFailedLine(),
+    const GlobalMouseButtonsFailedLine(),
     const ElevatedKeysLine(),
   ];
 }
@@ -340,10 +418,15 @@ List<Widget> _rows(BuildContext context, WidgetRef ref) {
 const PartySettingsEntry kGlobalVoiceKeysSettingsEntry = PartySettingsEntry(
   id: 'party-global-voice-keys',
   title: _sectionTitle,
-  searchTerms: <PartySettingsText>[_switchLabel, _defaultsLabel],
+  searchTerms: <PartySettingsText>[
+    _switchLabel,
+    _defaultsLabel,
+    _mouseButtonsLabel,
+  ],
   settings: <PartySetting<Object?>>[
     kPartyGlobalVoiceKeys,
     kPartyGlobalDefaultsConfirmed,
+    kPartyGlobalMouseButtons,
   ],
   platforms: <PartySettingsPlatform>{PartySettingsPlatform.desktop},
   isAvailable: _isWindows,

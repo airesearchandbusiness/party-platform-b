@@ -150,4 +150,18 @@ void main() {
       );
     });
   });
+
+  test('releaseMouse releases mouse holds and keeps keyboard holds', () {
+    final HeldActionTracker tracker = HeldActionTracker()
+      ..press(KeybindAction.voicePushToTalk, mouseButton: 4)
+      ..press(KeybindAction.voicePushToMute, key: PhysicalKeyboardKey.keyV);
+
+    final List<HeldAction> released = tracker.releaseMouse();
+
+    expect(released.map((HeldAction hold) => hold.action), <KeybindAction>[
+      KeybindAction.voicePushToTalk,
+    ]);
+    expect(tracker.isHeld(KeybindAction.voicePushToMute), isTrue);
+    expect(tracker.releaseMouse(), isEmpty);
+  });
 }

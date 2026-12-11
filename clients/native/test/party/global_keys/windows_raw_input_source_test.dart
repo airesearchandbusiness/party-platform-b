@@ -43,6 +43,7 @@ void main() {
     expect(calls.single.arguments, <String, Object>{
       'scanCodes': <int>[0x32, 0xE01C],
       'modifiers': false,
+      'mouseButtons': <int>[],
     });
   });
 
@@ -53,7 +54,119 @@ void main() {
     expect(calls.single.arguments, <String, Object>{
       'scanCodes': <int>[],
       'modifiers': true,
+      'mouseButtons': <int>[],
     });
+  });
+
+  test('setFilter sends only the middle and side buttons', () async {
+    await WindowsRawInputSource().setFilter(
+      const GlobalInputFilter(mouseButtons: <int>[4, 0, 2, 1, 4, 3]),
+    );
+    expect(
+      (calls.single.arguments as Map<Object?, Object?>)['mouseButtons'],
+      <int>[1, 3, 4],
+    );
+  });
+
+  group('setFilter reply', () {
+    Future<GlobalInputFilterResult> filterWithReply(Object? answer) {
+      reply = (MethodCall call) => answer;
+      return WindowsRawInputSource().setFilter(
+        const GlobalInputFilter(mouseButtons: <int>[3]),
+      );
+    }
+
+    test('a refused mouse listener is reported', () async {
+      expect(
+        await filterWithReply(<String, Object>{'mouse': 'failed'}),
+        GlobalInputFilterResult.mouseButtonsFailed,
+      );
+    });
+
+    test('only an explicit ok confirms the buttons', () async {
+      expect(
+        await filterWithReply(<String, Object>{'mouse': 'ok'}),
+        GlobalInputFilterResult.mouseButtonsRunning,
+      );
+    });
+
+    test('everything else is ok', () async {
+      for (final Object? answer in <Object?>[
+        null,
+        <String, Object>{'mouse': 'off'},
+        <String, Object>{'mouse': 'idle'},
+        <String, Object>{'mouse': 'something new'},
+        <String, Object>{},
+        'unexpected',
+      ]) {
+        expect(
+          await filterWithReply(answer),
+          GlobalInputFilterResult.ok,
+          reason: '$answer',
+        );
+      }
+    });
+
+    test('a runner without the channel is ok', () async {
+      messenger().setMockMethodCallHandler(_channel, null);
+      expect(
+        await WindowsRawInputSource().setFilter(
+          const GlobalInputFilter(mouseButtons: <int>[3]),
+        ),
+        GlobalInputFilterResult.ok,
+      );
+    });
+
+    test('other errors propagate', () async {
+      messenger().setMockMethodCallHandler(
+        _channel,
+        (MethodCall call) async => throw PlatformException(code: 'boom'),
+      );
+      await expectLater(
+        WindowsRawInputSource().setFilter(const GlobalInputFilter()),
+        throwsA(isA<PlatformException>()),
+      );
+    });
+  });
+
+  test('start forwards mouse buttons until stop', () async {
+    final List<GlobalShortcutMouseEvent> buttons = <GlobalShortcutMouseEvent>[];
+    final WindowsRawInputSource source = WindowsRawInputSource();
+    await source.start(
+      onKey: (_) {},
+      onMouse: buttons.add,
+      onReleaseAll: () {},
+    );
+
+    await fromNative('onMouse', <String, Object>{
+      'down': true,
+      'button': 3,
+      'ctrl': false,
+      'alt': true,
+      'shift': false,
+      'meta': false,
+    });
+    expect(buttons.single.down, isTrue);
+    expect(buttons.single.button, 3);
+    expect(buttons.single.modifiers, <KeybindModifier>{KeybindModifier.alt});
+
+    // Left, right, unknown buttons and malformed payloads never reach Dart's
+    // matcher, even if a runner sent them.
+    for (final Object? payload in <Object?>[
+      <String, Object>{'down': true, 'button': 0},
+      <String, Object>{'down': true, 'button': 2},
+      <String, Object>{'down': true, 'button': 5},
+      <String, Object>{'down': 'yes', 'button': 3},
+      <String, Object>{'button': 3},
+      null,
+    ]) {
+      await fromNative('onMouse', payload);
+    }
+    expect(buttons, hasLength(1));
+
+    await source.stop();
+    await fromNative('onMouse', <String, Object>{'down': false, 'button': 3});
+    expect(buttons, hasLength(1), reason: 'onMouse after stop is ignored');
   });
 
   test('start reports ok and forwards keys and release-all', () async {
@@ -106,6 +219,33 @@ void main() {
       ),
       GlobalInputStartResult.failed,
     );
+  });
+
+  test('decodes only well-formed reportable mouse payloads', () {
+    expect(decodeWindowsGlobalMouseEvent(null), isNull);
+    expect(
+      decodeWindowsGlobalMouseEvent(<String, Object>{'down': true}),
+      isNull,
+    );
+    for (final int button in <int>[0, 2, 5, -1]) {
+      expect(
+        decodeWindowsGlobalMouseEvent(<String, Object>{
+          'down': true,
+          'button': button,
+        }),
+        isNull,
+        reason: 'button $button',
+      );
+    }
+    for (final int button in <int>[1, 3, 4]) {
+      expect(
+        decodeWindowsGlobalMouseEvent(<String, Object>{
+          'down': false,
+          'button': button,
+        })?.button,
+        button,
+      );
+    }
   });
 
   test('ignores malformed key payloads', () {

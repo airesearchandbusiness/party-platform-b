@@ -102,6 +102,18 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       (_, GlobalShortcutsState next) => _setGlobalRouting(active: next.running),
       fireImmediately: true,
     );
+    // Party: mouse binds become global only while the mouse listener works.
+    // A mouse hold started under the old routing is released first: its
+    // button-up would no longer match it. Keyboard holds are kept.
+    ref.listenManual<bool>(
+      globalShortcutsProvider.select(
+        (GlobalShortcutsState s) => s.mouseButtonsActive,
+      ),
+      (_, _) {
+        _invokeReleases(_held.releaseMouse());
+        _applyKeybindPreferences(ref.read(keybindPreferencesProvider));
+      },
+    );
     _globalShortcuts.attach(_handleGlobalShortcut);
     // Party: leaving voice drops every hold, so none survives into the next
     // call.
@@ -195,6 +207,8 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       defaults: buildDefaultKeybinds(),
       customKeybinds: preferences.customKeybinds,
       disableBuiltinKeybinds: preferences.disableBuiltinKeybinds,
+      // Party: mouse binds are global only while the mouse listener works.
+      globalMouseButtons: ref.read(globalShortcutsProvider).mouseButtonsActive,
     );
   }
 

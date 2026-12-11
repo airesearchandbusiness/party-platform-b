@@ -20177,6 +20177,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
       'Not available in this build. It was made without an error tracker, so no reports are sent.';
 
   @override
+  String get partyGlobalMouseButtonsLabel => 'Mouse buttons in games';
+
+  @override
+  String partyGlobalMouseButtonsDescription(String productName) {
+    return 'Lets the middle and side mouse buttons work in games for push to talk, priority push to talk, push to mute, voice activity priority, mute, deafen and rejoining voice. Other actions on these buttons work only while $productName is focused. The game still receives the click. Left and right buttons can\'t be used.';
+  }
+
+  @override
+  String partyGlobalMouseButtonsFailed(String productName) {
+    return '$productName couldn\'t read mouse buttons in games. Mouse voice keys work only while $productName is focused.';
+  }
+
+  @override
   String get partyQuickSwitcherSectionMentions => 'Mentions';
 
   @override

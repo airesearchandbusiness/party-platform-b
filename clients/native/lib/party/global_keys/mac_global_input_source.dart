@@ -41,13 +41,16 @@ class MacGlobalInputSource implements GlobalInputSource {
   Future<void> stop() => _hook.stop();
 
   @override
-  Future<void> setFilter(GlobalInputFilter filter) => _hook.setFilter(
-    keycodes: <int>[
-      for (final String code in filter.keyCodes) ?kMacKeyCodeForDomCode[code],
-    ],
-    buttons: filter.mouseButtons,
-    modifiers: filter.modifiers,
-  );
+  Future<GlobalInputFilterResult> setFilter(GlobalInputFilter filter) async {
+    await _hook.setFilter(
+      keycodes: <int>[
+        for (final String code in filter.keyCodes) ?kMacKeyCodeForDomCode[code],
+      ],
+      buttons: filter.mouseButtons,
+      modifiers: filter.modifiers,
+    );
+    return GlobalInputFilterResult.ok;
+  }
 
   static void _dispatch(
     MacInputEvent event, {

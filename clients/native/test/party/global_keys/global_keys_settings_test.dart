@@ -20,8 +20,10 @@ import 'package:fluxer_app/party/global_keys/elevation/elevated_notice.dart';
 import 'package:fluxer_app/party/global_keys/global_defaults_consent.dart';
 import 'package:fluxer_app/party/global_keys/global_input_support.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
+import 'package:fluxer_app/party/global_keys/global_mouse_policy.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings_page.dart';
+import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 import '../../helpers/input_modality_override.dart';
@@ -71,6 +73,18 @@ const GlobalShortcutsState _kRunning = GlobalShortcutsState(
 const GlobalShortcutsState _kFailed = GlobalShortcutsState(
   startFailed: true,
   supported: true,
+);
+const GlobalShortcutsState _kMouseRunning = GlobalShortcutsState(
+  running: true,
+  supported: true,
+  mouseOptIn: true,
+  mouseConfirmed: true,
+);
+const GlobalShortcutsState _kMouseFailed = GlobalShortcutsState(
+  running: true,
+  supported: true,
+  mouseOptIn: true,
+  mouseButtonsFailed: true,
 );
 
 /// Runs [body] with Windows as the target platform, restoring it after.
@@ -167,6 +181,127 @@ void main() {
         expect(status(enabled: false, global: false), isNull);
         expect(status(global: false), isNull);
         expect(status(shortcuts: const GlobalShortcutsState()), isNull);
+      });
+    });
+
+    test('a refused mouse listener makes a mouse bind focused-only', () async {
+      await _onWindows(() async {
+        expect(
+          globalKeybindStatus(
+            global: true,
+            builtInDefault: false,
+            listenable: true,
+            enabled: true,
+            defaultsConfirmed: true,
+            shortcuts: _kMouseFailed,
+            mouseFailed: true,
+          ),
+          GlobalKeybindStatus.focusedOnly,
+        );
+        // Without mouseFailed the same state still works (a key bind).
+        expect(
+          globalKeybindStatus(
+            global: true,
+            builtInDefault: false,
+            listenable: true,
+            enabled: true,
+            defaultsConfirmed: true,
+            shortcuts: _kMouseFailed,
+          ),
+          GlobalKeybindStatus.worksInGames,
+        );
+      });
+    });
+  });
+
+  test('mouseButtonsActive needs voice keys, the opt-in, a confirmation '
+      'and no refusal', () {
+    expect(_kMouseRunning.mouseButtonsActive, isTrue);
+    expect(
+      _kMouseRunning.copyWith(mouseConfirmed: false).mouseButtonsActive,
+      isFalse,
+      reason: 'the runner has not answered yet',
+    );
+    expect(_kMouseFailed.mouseButtonsActive, isFalse);
+    expect(_kRunning.mouseButtonsActive, isFalse, reason: 'opt-in off');
+    expect(
+      const GlobalShortcutsState(mouseOptIn: true).mouseButtonsActive,
+      isFalse,
+      reason: 'voice keys off',
+    );
+    expect(_kMouseRunning, isNot(_kMouseFailed));
+    // A refusal also withdraws the confirmation (the provider never holds
+    // both), which is the state _kMouseFailed describes.
+    expect(
+      _kMouseRunning.copyWith(mouseButtonsFailed: true, mouseConfirmed: false),
+      _kMouseFailed,
+    );
+    expect(
+      _kMouseRunning
+          .copyWith(mouseButtonsFailed: true, mouseConfirmed: false)
+          .hashCode,
+      _kMouseFailed.hashCode,
+    );
+    // mouseConfirmed takes part in equality.
+    expect(
+      _kMouseRunning.copyWith(mouseButtonsFailed: true),
+      isNot(_kMouseFailed),
+    );
+    expect(
+      _kMouseRunning,
+      isNot(_kMouseRunning.copyWith(mouseConfirmed: false)),
+    );
+  });
+
+  group('a custom mouse bind', () {
+    final KeybindPreferencesState preferences = _pushToTalkOn(
+      const StoredKeybindCombo(mouseButton: 3),
+    );
+
+    Future<void> pumpStatus(
+      WidgetTester tester,
+      GlobalShortcutsState shortcuts,
+    ) => _pump(
+      tester,
+      CustomKeybindGlobalStatus(entry: preferences.customKeybinds.single),
+      preferences: preferences,
+      shortcuts: shortcuts,
+    );
+
+    testWidgets('is focused-only with the opt-in off', (
+      WidgetTester tester,
+    ) async {
+      await _onWindows(() async {
+        await pumpStatus(tester, _kRunning);
+        expect(
+          find.text(testL10n.partyGlobalKeysBadgeFocusedOnly(_kProduct)),
+          findsOneWidget,
+        );
+        await releaseTestWidgetTree(tester);
+      });
+    });
+
+    testWidgets('works in games with the opt-in on', (
+      WidgetTester tester,
+    ) async {
+      await _onWindows(() async {
+        await pumpStatus(tester, _kMouseRunning);
+        expect(find.text(testL10n.partyGlobalKeysBadgeWorks), findsOneWidget);
+        await releaseTestWidgetTree(tester);
+      });
+    });
+
+    testWidgets('is focused-only when Windows refused the mouse listener', (
+      WidgetTester tester,
+    ) async {
+      await _onWindows(() async {
+        await pumpStatus(tester, _kMouseFailed);
+        expect(find.text(testL10n.partyGlobalKeysBadgeWorks), findsNothing);
+        expect(
+          find.text(testL10n.partyGlobalKeysBadgeFocusedOnly(_kProduct)),
+          findsOneWidget,
+        );
+        await releaseTestWidgetTree(tester);
       });
     });
   });
@@ -308,6 +443,41 @@ void main() {
         expect(
           find.text(testL10n.audioAndVideoPushToTalkDescription),
           findsOneWidget,
+        );
+        expect(
+          find.text(testL10n.audioAndVideoPushToTalkGlobalDescription),
+          findsNothing,
+        );
+        await releaseTestWidgetTree(tester);
+      });
+    });
+
+    testWidgets('says global for a mouse button while the mouse listener '
+        'works', (WidgetTester tester) async {
+      await _onWindows(() async {
+        await _pump(
+          tester,
+          const SingleChildScrollView(child: VoicePushToTalkSettings()),
+          preferences: _pushToTalkOn(const StoredKeybindCombo(mouseButton: 4)),
+          shortcuts: _kMouseRunning,
+        );
+        expect(
+          find.text(testL10n.audioAndVideoPushToTalkGlobalDescription),
+          findsOneWidget,
+        );
+        await releaseTestWidgetTree(tester);
+      });
+    });
+
+    testWidgets('says focused-only for a mouse button Windows refused', (
+      WidgetTester tester,
+    ) async {
+      await _onWindows(() async {
+        await _pump(
+          tester,
+          const SingleChildScrollView(child: VoicePushToTalkSettings()),
+          preferences: _pushToTalkOn(const StoredKeybindCombo(mouseButton: 4)),
+          shortcuts: _kMouseFailed,
         );
         expect(
           find.text(testL10n.audioAndVideoPushToTalkGlobalDescription),
@@ -476,6 +646,9 @@ void main() {
       container
           .read(partySettingProvider(kPartyGlobalDefaultsConfirmed).notifier)
           .set(true);
+      container
+          .read(partySettingProvider(kPartyGlobalMouseButtons).notifier)
+          .set(true);
       await tester.pumpAndSettle();
       await tester.tap(
         find.widgetWithText(FluxerButton, testL10n.partySettingsResetButton),
@@ -497,7 +670,160 @@ void main() {
         container.read(partySettingProvider(kPartyGlobalDefaultsConfirmed)),
         isFalse,
       );
+      expect(
+        container.read(partySettingProvider(kPartyGlobalMouseButtons)),
+        isFalse,
+      );
       await releaseTestWidgetTree(tester);
+    });
+  });
+
+  group('Mouse buttons in games', () {
+    test('the switch description names every action that works in games '
+        'on a mouse button', () {
+      // One phrase per action in kWindowsGlobalMouseActions, as the English
+      // description words it; a new action must be added to both.
+      const Map<KeybindAction, String> phrases = <KeybindAction, String>{
+        KeybindAction.voicePushToTalk: 'for push to talk,',
+        KeybindAction.voicePushToTalkPriority: 'priority push to talk',
+        KeybindAction.voicePushToMute: 'push to mute',
+        KeybindAction.voicePriorityVad: 'voice activity priority',
+        KeybindAction.voiceToggleMute: ' mute,',
+        KeybindAction.voiceToggleDeafen: 'deafen',
+        KeybindAction.partyVoiceRejoinLast: 'rejoining voice',
+      };
+      expect(phrases.keys.toSet(), kWindowsGlobalMouseActions);
+      final String description = testL10n.partyGlobalMouseButtonsDescription(
+        _kProduct,
+      );
+      for (final MapEntry<KeybindAction, String> entry in phrases.entries) {
+        expect(description, contains(entry.value), reason: '${entry.key}');
+      }
+    });
+
+    Future<ProviderContainer> pumpSection(
+      WidgetTester tester,
+      GlobalShortcutsState shortcuts,
+    ) async {
+      useExampleGamingSections(entries: const [kGlobalVoiceKeysSettingsEntry]);
+      tester.view
+        ..physicalSize = const Size(1400, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        pumpFluxerApp(
+          overrides: [
+            fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+            inputModalityOverride(touch: false),
+            globalShortcutsProvider.overrideWith(() => _Shortcuts(shortcuts)),
+          ],
+          child: Builder(
+            builder: (BuildContext context) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(size: const Size(1400, 900)),
+              child: const Scaffold(body: PartyGamingSettingsPage()),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return ProviderScope.containerOf(
+        tester.element(find.byType(PartyGamingSettingsPage)),
+      );
+    }
+
+    FluxerSettingsSwitchItem mouseSwitch(WidgetTester tester) =>
+        tester.widget<FluxerSettingsSwitchItem>(
+          find.byWidgetPredicate(
+            (Widget w) =>
+                w is FluxerSettingsSwitchItem &&
+                w.label == testL10n.partyGlobalMouseButtonsLabel,
+          ),
+        );
+
+    testWidgets('is off by default and follows the voice keys switch', (
+      WidgetTester tester,
+    ) async {
+      await _onWindows(() async {
+        final ProviderContainer container = await pumpSection(
+          tester,
+          _kRunning,
+        );
+        expect(
+          find.text(testL10n.partyGlobalMouseButtonsDescription(_kProduct)),
+          findsOneWidget,
+        );
+        expect(mouseSwitch(tester).value, isFalse);
+        expect(mouseSwitch(tester).enabled, isTrue);
+
+        container
+            .read(partySettingProvider(kPartyGlobalVoiceKeys).notifier)
+            .set(false);
+        await tester.pump();
+        expect(mouseSwitch(tester).enabled, isFalse);
+        expect(
+          find.text(testL10n.partyGlobalMouseButtonsFailed(_kProduct)),
+          findsNothing,
+        );
+        await releaseTestWidgetTree(tester);
+      });
+    });
+
+    testWidgets('a refusal shows one live-region line', (
+      WidgetTester tester,
+    ) async {
+      await _onWindows(() async {
+        await pumpSection(tester, _kMouseFailed);
+        final Finder line = find.text(
+          testL10n.partyGlobalMouseButtonsFailed(_kProduct),
+        );
+        expect(line, findsOneWidget);
+        expect(
+          find.ancestor(
+            of: line,
+            matching: find.byWidgetPredicate(
+              (Widget w) =>
+                  w is Semantics && (w.properties.liveRegion ?? false),
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(GlobalMouseButtonsFailedLine),
+            matching: _icon(PhosphorIconsFill.warning),
+          ),
+          findsOneWidget,
+        );
+        await releaseTestWidgetTree(tester);
+      });
+    });
+
+    testWidgets('no line while the mouse listener works or is off', (
+      WidgetTester tester,
+    ) async {
+      await _onWindows(() async {
+        await pumpSection(tester, _kMouseRunning);
+        expect(
+          find.text(testL10n.partyGlobalMouseButtonsFailed(_kProduct)),
+          findsNothing,
+        );
+        await releaseTestWidgetTree(tester);
+      });
+    });
+
+    test('settings search finds the section by the switch label', () {
+      final List<String> terms = <String>[
+        for (final PartySettingsText term
+            in kGlobalVoiceKeysSettingsEntry.searchTerms)
+          term(testL10n, _kProduct),
+      ];
+      expect(terms, contains(testL10n.partyGlobalMouseButtonsLabel));
+      expect(
+        kGlobalVoiceKeysSettingsEntry.settings,
+        contains(kPartyGlobalMouseButtons),
+      );
     });
   });
 

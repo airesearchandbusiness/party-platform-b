@@ -25,6 +25,24 @@ enum GlobalInputStartResult {
   permissionDenied,
 }
 
+/// How a filter request ended.
+enum GlobalInputFilterResult {
+  /// The filter applies. Also the answer when no mouse buttons were asked
+  /// for, the listener has not started yet, or the platform did not say
+  /// whether it reads the mouse buttons (an older runner, or no channel).
+  /// It never confirms mouse buttons.
+  ok,
+
+  /// The filter applies, and the platform said explicitly that it reads the
+  /// requested mouse buttons system-wide. The only answer that lets mouse
+  /// binds count as global in the window.
+  mouseButtonsRunning,
+
+  /// The keys apply, but the platform refused to read the requested mouse
+  /// buttons: those binds work only while the app is focused.
+  mouseButtonsFailed,
+}
+
 /// What the native side may report. Everything else is dropped natively, so
 /// the app never sees keys the player has not bound.
 @immutable
@@ -38,7 +56,8 @@ class GlobalInputFilter {
   /// W3C `code` values (physical keys) of the bound keys.
   final List<String> keyCodes;
 
-  /// Mouse buttons of the bound mouse triggers (macOS only).
+  /// Mouse buttons of the bound mouse triggers (macOS, and Windows when
+  /// Mouse buttons in games is on).
   final List<int> mouseButtons;
 
   /// Whether modifier keys are reported on their own; true only when a
@@ -87,5 +106,8 @@ abstract interface class GlobalInputSource {
 
   Future<void> stop();
 
-  Future<void> setFilter(GlobalInputFilter filter);
+  /// Sets what is reported. On Windows the mouse listener starts only once
+  /// [start] has succeeded, so the filter is sent again after a start to
+  /// learn whether the mouse buttons can be read.
+  Future<GlobalInputFilterResult> setFilter(GlobalInputFilter filter);
 }
