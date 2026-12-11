@@ -24,6 +24,10 @@ List<DefaultKeybind> resolveEffectiveKeybinds({
   required List<DefaultKeybind> defaults,
   required List<CustomKeybindEntry> customKeybinds,
   required bool disableBuiltinKeybinds,
+  // Party: whether the Windows listener reads mouse buttons
+  // (GlobalShortcutsState.mouseButtonsActive). False keeps mouse binds
+  // focused-only, as before.
+  bool globalMouseButtons = false,
 }) {
   final Map<KeybindAction, DefaultKeybind> defaultsByAction =
       <KeybindAction, DefaultKeybind>{
@@ -58,7 +62,12 @@ List<DefaultKeybind> resolveEffectiveKeybinds({
             : base?.editableFocusBehavior,
         conflictPriority: (base?.conflictPriority ?? 0) + 1,
         global:
-            isGlobalCustomKeybind(custom) && globalInputCanReport(custom.combo),
+            isGlobalCustomKeybind(custom) &&
+            globalInputCanReport(
+              custom.combo,
+              action: action,
+              mouseButtons: globalMouseButtons,
+            ),
         ignoreWhileTyping: base?.ignoreWhileTyping ?? false,
       ),
     );

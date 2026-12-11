@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fluxer_app/features/input/domain/global_shortcut_matcher.dart';
 import 'package:fluxer_app/features/input/domain/keybind_dom_codes.dart';
 import 'package:fluxer_app/party/global_keys/global_input_source.dart';
@@ -14,11 +16,19 @@ class FakeGlobalInputSource implements GlobalInputSource {
   bool isSupported = true;
 
   GlobalInputStartResult result = GlobalInputStartResult.ok;
+
+  /// What [setFilter] answers.
+  GlobalInputFilterResult filterResult = GlobalInputFilterResult.ok;
+
+  /// When set, [setFilter] answers only once this completes (a runner that
+  /// is still starting the mouse listener).
+  Completer<void>? filterGate;
   int starts = 0;
   int stops = 0;
   bool running = false;
   final List<GlobalInputFilter> filters = <GlobalInputFilter>[];
   late void Function(GlobalShortcutKeyEvent event) _onKey;
+  late void Function(GlobalShortcutMouseEvent event) _onMouse;
   late void Function() _onReleaseAll;
 
   GlobalInputFilter? get filter => filters.isEmpty ? null : filters.last;
@@ -31,6 +41,7 @@ class FakeGlobalInputSource implements GlobalInputSource {
   }) async {
     starts++;
     _onKey = onKey;
+    _onMouse = onMouse;
     _onReleaseAll = onReleaseAll;
     running = result == GlobalInputStartResult.ok;
     return result;
@@ -43,7 +54,14 @@ class FakeGlobalInputSource implements GlobalInputSource {
   }
 
   @override
-  Future<void> setFilter(GlobalInputFilter filter) async => filters.add(filter);
+  Future<GlobalInputFilterResult> setFilter(GlobalInputFilter filter) async {
+    filters.add(filter);
+    final Completer<void>? gate = filterGate;
+    if (gate != null) {
+      await gate.future;
+    }
+    return filterResult;
+  }
 
   /// Sends a key the way the Windows runner reports it.
   void key(
@@ -57,6 +75,15 @@ class FakeGlobalInputSource implements GlobalInputSource {
       code: code,
       modifiers: modifiers,
     ),
+  );
+
+  /// Sends a mouse button the way the Windows runner reports it.
+  void mouse(
+    int button, {
+    required bool down,
+    Set<KeybindModifier> modifiers = const <KeybindModifier>{},
+  }) => _onMouse(
+    GlobalShortcutMouseEvent(down: down, button: button, modifiers: modifiers),
   );
 
   void releaseAll() => _onReleaseAll();
