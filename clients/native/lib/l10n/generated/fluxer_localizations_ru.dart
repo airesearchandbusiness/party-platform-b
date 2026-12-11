@@ -20742,7 +20742,7 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
 
   @override
   String get partyCalmMotionDuringGameDescription =>
-      'Transitions change instantly instead of sliding or fading, until the game closes. Changes stay visible.';
+      'Until the game closes, transitions are instant instead of sliding or fading. While reduced motion syncs with your system, animated emoji and GIFs also pause and Accessibility shows Reduce motion as on, unless you keep them playing there.';
 
   @override
   String get partyCalmMotionNeedsDetectionHint =>

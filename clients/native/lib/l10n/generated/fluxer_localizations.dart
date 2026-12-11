@@ -33464,10 +33464,10 @@ abstract class FluxerLocalizations {
   /// **'Calm motion while a full-screen game is running'**
   String get partyCalmMotionDuringGameLabel;
 
-  /// Explanation under the partyCalmMotionDuringGameLabel switch. 'Changes stay visible' means nothing is hidden: screens and panels still change, they just appear at once without an animation.
+  /// Explanation under the partyCalmMotionDuringGameLabel switch. Screens and panels still change, they just appear at once without an animation. The second sentence warns about side effects the player will notice during a game: when the Accessibility switch 'Sync reduced motion setting with system' (accessibilitySyncReducedMotionWithSystemLabel) is on, animated emoji and GIFs stop playing and the Accessibility switch 'Reduce motion' (accessibilityReducedMotionOverrideLabel) reads as on, unless the player chose to keep them playing on the Accessibility page. 'Reduce motion' must match the translation of accessibilityReducedMotionOverrideLabel.
   ///
   /// In en, this message translates to:
-  /// **'Transitions change instantly instead of sliding or fading, until the game closes. Changes stay visible.'**
+  /// **'Until the game closes, transitions are instant instead of sliding or fading. While reduced motion syncs with your system, animated emoji and GIFs also pause and Accessibility shows Reduce motion as on, unless you keep them playing there.'**
   String get partyCalmMotionDuringGameDescription;
 
   /// Shown under the Calm motion switch instead of its explanation while the switch is disabled because full-screen game detection is off. The quoted text must match the translation of partyGameModeAutoFullScreenLabel, and 'Game mode' must match partyGameModeTitle, so the player can find that setting.

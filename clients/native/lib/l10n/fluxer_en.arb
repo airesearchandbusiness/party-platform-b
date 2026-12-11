@@ -24838,9 +24838,9 @@
   "@partyCalmMotionDuringGameLabel": {
     "description": "Label of an on/off switch in the Calm motion section of the Gaming settings page. When on, the app turns on reduced motion only while a full-screen game is detected, and turns it off again when the game closes."
   },
-  "partyCalmMotionDuringGameDescription": "Transitions change instantly instead of sliding or fading, until the game closes. Changes stay visible.",
+  "partyCalmMotionDuringGameDescription": "Until the game closes, transitions are instant instead of sliding or fading. While reduced motion syncs with your system, animated emoji and GIFs also pause and Accessibility shows Reduce motion as on, unless you keep them playing there.",
   "@partyCalmMotionDuringGameDescription": {
-    "description": "Explanation under the partyCalmMotionDuringGameLabel switch. 'Changes stay visible' means nothing is hidden: screens and panels still change, they just appear at once without an animation."
+    "description": "Explanation under the partyCalmMotionDuringGameLabel switch. Screens and panels still change, they just appear at once without an animation. The second sentence warns about side effects the player will notice during a game: when the Accessibility switch 'Sync reduced motion setting with system' (accessibilitySyncReducedMotionWithSystemLabel) is on, animated emoji and GIFs stop playing and the Accessibility switch 'Reduce motion' (accessibilityReducedMotionOverrideLabel) reads as on, unless the player chose to keep them playing on the Accessibility page. 'Reduce motion' must match the translation of accessibilityReducedMotionOverrideLabel."
   },
   "partyCalmMotionNeedsDetectionHint": "Needs \"Turn on when a full-screen game is running\" in Game mode.",
   "@partyCalmMotionNeedsDetectionHint": {

@@ -175,23 +175,23 @@ class _SlowmodeIndicatorState extends ConsumerState<SlowmodeIndicator>
     );
     return Padding(
       padding: EdgeInsetsDirectional.only(start: widget.leadingSpacing),
-      // Party: no translate at all when the nudge is a highlight.
-      child:
-          slowmodeNudgeFor(
+      // Party: the AnimatedBuilder stays in place (so the pill's subtree is
+      // never remounted); the offset is zero when the nudge is a highlight.
+      child: AnimatedBuilder(
+        animation: _shakeOffset,
+        builder: (BuildContext context, Widget? child) {
+          final bool still =
+              slowmodeNudgeFor(
                 reduceMotion: MediaQuery.disableAnimationsOf(context),
               ) ==
-              SlowmodeNudge.highlight
-          ? pill
-          : AnimatedBuilder(
-              animation: _shakeOffset,
-              builder: (BuildContext context, Widget? child) {
-                return Transform.translate(
-                  offset: Offset(_shakeOffset.value, 0),
-                  child: child,
-                );
-              },
-              child: pill,
-            ),
+              SlowmodeNudge.highlight;
+          return Transform.translate(
+            offset: still ? Offset.zero : Offset(_shakeOffset.value, 0),
+            child: child,
+          );
+        },
+        child: pill,
+      ),
     );
   }
 }
@@ -301,30 +301,32 @@ class _SlowmodePill extends StatelessWidget {
               ),
       ),
     );
-    if (!emphasised) {
-      return tooltipped;
-    }
-    // Party: the border sits just outside the pill and takes no space, so
-    // nothing around it moves.
+    // Party: the Stack is always built, so the tooltip and semantics keep
+    // their place in the tree when the highlight turns on and off, and
+    // passthrough keeps the pill's upstream constraints. The border
+    // sits just outside the pill and takes no space, so nothing around it
+    // moves.
     return Stack(
       clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
       children: <Widget>[
         tooltipped,
-        PositionedDirectional(
-          start: -_kHighlightOutset,
-          end: -_kHighlightOutset,
-          top: -_kHighlightOutset / 2,
-          bottom: -_kHighlightOutset / 2,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              key: kSlowmodeHighlightKey,
-              decoration: BoxDecoration(
-                border: Border.all(color: colors.textDanger, width: 1.5),
-                borderRadius: BorderRadius.circular(6),
+        if (emphasised)
+          PositionedDirectional(
+            start: -_kHighlightOutset,
+            end: -_kHighlightOutset,
+            top: -_kHighlightOutset / 2,
+            bottom: -_kHighlightOutset / 2,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                key: kSlowmodeHighlightKey,
+                decoration: BoxDecoration(
+                  border: Border.all(color: colors.textDanger, width: 1.5),
+                  borderRadius: BorderRadius.circular(6),
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }

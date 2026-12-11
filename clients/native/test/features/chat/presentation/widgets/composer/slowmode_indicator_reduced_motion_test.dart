@@ -138,6 +138,68 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('the highlight does not remount the pill text or tooltip', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await _pump(
+      tester,
+      disableAnimations: true,
+    );
+    final Finder label = find.text('Slowmode is enabled');
+    final Element before = tester.element(label);
+    _bump(container);
+    await tester.pump();
+    expect(find.byKey(kSlowmodeHighlightKey), findsOneWidget);
+    expect(identical(tester.element(label), before), isTrue);
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.byKey(kSlowmodeHighlightKey), findsNothing);
+    expect(identical(tester.element(label), before), isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('switching reduced motion does not remount the pill', (
+    WidgetTester tester,
+  ) async {
+    final ValueNotifier<bool> reduce = ValueNotifier<bool>(false);
+    addTearDown(reduce.dispose);
+    final ProviderContainer container = _container();
+    final FluxerColorTheme colorTheme = buildDarkColorTheme();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: kTestLocale,
+          localizationsDelegates: fluxerLocalizationsDelegates,
+          supportedLocales: FluxerLocalizations.supportedLocales,
+          theme: buildFluxerTheme(
+            colorTheme: colorTheme,
+            textTheme: FluxerTextTheme.fromColors(colorTheme),
+            layoutTheme: FluxerLayoutTheme.scaled(),
+          ),
+          home: ValueListenableBuilder<bool>(
+            valueListenable: reduce,
+            builder: (BuildContext context, bool value, Widget? child) =>
+                MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(disableAnimations: value),
+                  child: child!,
+                ),
+            child: const Scaffold(body: Center(child: SlowmodeIndicator())),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    final Finder label = find.text('Slowmode is enabled');
+    final Element before = tester.element(label);
+    reduce.value = true;
+    await tester.pump();
+    expect(identical(tester.element(label), before), isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('without reduced motion the shake still moves the pill', (
     WidgetTester tester,
   ) async {
