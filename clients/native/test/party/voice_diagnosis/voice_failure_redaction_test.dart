@@ -57,6 +57,28 @@ void main() {
       ('IPv6', 'host 2001:db8:85a3::8a2e:370:7334 down', 'host $_r down'),
       ('IPv6 with brackets and port', 'to [::1]:7881 failed', 'to $_r failed'),
       ('IPv6 compressed', 'from fe80::1 x', 'from $_r x'),
+      (
+        'IPv4-mapped IPv6',
+        'address = ::ffff:192.168.1.20, port = 443',
+        'address = $_r, port = 443',
+      ),
+      ('IPv6 with a zone', 'from fe80::1%wlan0 x', 'from $_r x'),
+      (
+        'failed host lookup',
+        "Failed host lookup: 'voice.myclan.example' (OS Error: x)",
+        "Failed host lookup: '$_r' (OS Error: x)",
+      ),
+      (
+        'host name address',
+        'address = lk.myclan.example, port = 44312',
+        'address = $_r, port = 44312',
+      ),
+      ('host name with port', 'to voice.example.org:7881.', 'to $_r.'),
+      (
+        'source file names stay',
+        'at websocket.dart and handshake.cc:393',
+        'at websocket.dart and handshake.cc:393',
+      ),
       ('wss URL', 'wss://voice.example.org/rtc?x=1 closed', '$_r closed'),
       ('ws URL', 'ws://10.0.0.1:7880/rtc closed', '$_r closed'),
       ('http URL', 'GET http://a.example/b failed', 'GET $_r failed'),
