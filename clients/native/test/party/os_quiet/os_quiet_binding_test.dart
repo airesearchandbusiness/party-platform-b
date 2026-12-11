@@ -127,6 +127,35 @@ void main() {
     },
   );
 
+  test('where the game is relative to Party never reaches Game mode', () async {
+    final ProviderContainer c = await _start();
+    _report(c, _game);
+    final GameModeState before = c.read(gameModeStateProvider);
+    expect(before.active, isTrue);
+    final List<GameModeState> changes = <GameModeState>[];
+    c.listen<GameModeState>(
+      gameModeStateProvider,
+      (GameModeState? previous, GameModeState next) => changes.add(next),
+    );
+
+    for (final bool beside in <bool>[true, false, true]) {
+      _report(c, OsQuietState(fullScreenGame: true, gameBesideParty: beside));
+      expect(c.read(gameModeAutoSourcesProvider), <GameModeSource>{
+        GameModeSource.fullScreen,
+      });
+      expect(c.read(gameModeStateProvider), before);
+    }
+    expect(changes, isEmpty);
+
+    // A pause also survives the game moving between monitors.
+    c.read(gameModeControllerProvider).turnOffForNow();
+    _report(c, const OsQuietState(fullScreenGame: true));
+    expect(c.read(gameModeStateProvider).active, isFalse);
+    expect(c.read(gameModeStateProvider).pausedSources, <GameModeSource>{
+      GameModeSource.fullScreen,
+    });
+  });
+
   test(
     'Windows quiet hours reach the triage context only with the setting',
     () async {
