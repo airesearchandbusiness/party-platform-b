@@ -6293,18 +6293,6 @@
     "@instanceUrlLabel": {
         "description": "Label for the self-hosted instance URL input on the login screen."
     },
-    "instanceUrlPlaceholder": "Wprowadź adres URL instancji (np. fluxer.com)",
-    "@instanceUrlPlaceholder": {
-        "description": "Placeholder for the self-hosted instance URL input."
-    },
-    "instanceUrlHelper": "Użyj fluxer.com dla oficjalnej instancji lub dokładnego adresu URL instancji hostowanej samodzielnie.",
-    "@instanceUrlHelper": {
-        "description": "Helper text explaining official vs self-hosted instance URLs."
-    },
-    "resetToDefaultInstance": "Resetuj do Fluxer",
-    "@resetToDefaultInstance": {
-        "description": "Tooltip for the button that resets the instance URL to the official Fluxer instance."
-    },
     "instanceConnect": "Połącz",
     "@instanceConnect": {
         "description": "Button label to connect to a custom Fluxer instance."
@@ -15653,25 +15641,13 @@
     "@homeQuickActionDms": {
         "description": "Home screen quick action that opens Direct Messages."
     },
-    "assistantNeedsLogin": "Najpierw otwórz Fluxer i zaloguj się.",
-    "@assistantNeedsLogin": {
-        "description": "Siri/Shortcuts result when the user is logged out."
-    },
     "assistantNotInVoice": "Nie jesteś w trakcie rozmowy.",
     "@assistantNotInVoice": {
         "description": "Siri/Shortcuts result when mute or leave runs with no live call."
     },
-    "assistantNotFound": "Fluxer nie mógł tego znaleźć.",
-    "@assistantNotFound": {
-        "description": "Siri/Shortcuts result when a friend, channel, or community cannot be resolved."
-    },
     "assistantDmsDisabled": "Wiadomości prywatne są wyłączone w tej instancji.",
     "@assistantDmsDisabled": {
         "description": "Siri/Shortcuts result when DM actions are blocked by instance config."
-    },
-    "assistantFailed": "Fluxer nie mógł tego ukończyć.",
-    "@assistantFailed": {
-        "description": "Siri/Shortcuts fallback when an assistant command fails."
     },
     "assistantOkMuted": "Mikrofon wyciszony.",
     "assistantOkUnmuted": "Mikrofon włączony.",
@@ -15686,7 +15662,6 @@
             }
         }
     },
-    "assistantOkOpened": "Otwieram Fluxer.",
     "applicationsTitle": "Aplikacje",
     "@applicationsTitle": {
         "description": "Title for the developer Applications settings tab."
@@ -18068,10 +18043,6 @@
     "@appIconAndroidChangeTitle": {
         "description": "Title for the confirmation sheet before changing the app icon on Android."
     },
-    "appIconAndroidChangeDescription": "Fluxer uruchomi się ponownie, aby zastosować nową ikonę na ekranie głównym.",
-    "@appIconAndroidChangeDescription": {
-        "description": "Body for the confirmation sheet before changing the app icon on Android."
-    },
     "appIconOptionGreyscale": "Odcienie szarości",
     "@appIconOptionGreyscale": {
         "description": "App icon option for the greyscale alternate icon."
@@ -18095,14 +18066,6 @@
     "appIconOptionGreyscaleBrutalist": "Brutalistyczna w odcieniach szarości",
     "@appIconOptionGreyscaleBrutalist": {
         "description": "App icon option for the greyscale brutalist alternate icon."
-    },
-    "advancedCrashReportingSectionDescription": "Pomóż naprawiać błędy w tej aplikacji Fluxer, udostępniając dane o awariach i wydajności. Domyślnie ta opcja jest wyłączona.",
-    "@advancedCrashReportingSectionDescription": {
-        "description": "Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Keep the name Fluxer as is. Fluxer is the company that runs the error tracker."
-    },
-    "advancedCrashReportingDescription": "Raporty trafiają do systemu śledzenia błędów Fluxera, nawet gdy korzystasz z innej instancji. Są powiązane z losowym identyfikatorem tej instalacji i nie zawierają identyfikatora Twojego konta, nazw instancji ani treści wiadomości.",
-    "@advancedCrashReportingDescription": {
-        "description": "Toggle description for crash and performance reporting. Reports always go to the error tracker run by Fluxer, the company, never to the instance the user is signed in to, and leave out instance names, IDs and message content. Keep the name Fluxer as is."
     },
     "observabilityReportingConsentTitle": "Pomóż naprawiać awarie",
     "@observabilityReportingConsentTitle": {
@@ -18129,24 +18092,6 @@
     "instanceInvalidDiscoveryResponse": "Nie udało się odczytać konfiguracji tej instancji. Sprawdź adres i spróbuj ponownie.",
     "@instanceInvalidDiscoveryResponse": {
         "description": "Error when the instance discovery document cannot be parsed."
-    },
-    "instanceOutdatedForClient": "Ta instancja jest zbyt stara dla tej aplikacji. Poproś osobę zarządzającą {domain} o zaktualizowanie Fluxera.",
-    "@instanceOutdatedForClient": {
-        "description": "Error when the instance api_code_version is below what this client requires.",
-        "placeholders": {
-            "domain": {
-                "type": "String"
-            }
-        }
-    },
-    "instanceRequiresNewerClient": "{domain} działa na nowszej wersji Fluxera niż ta aplikacja. Zaktualizuj aplikację i spróbuj ponownie.",
-    "@instanceRequiresNewerClient": {
-        "description": "Error when the instance speaks a protocol generation this client does not support.",
-        "placeholders": {
-            "domain": {
-                "type": "String"
-            }
-        }
     },
     "instanceCompatibilityTitle": "Nie można użyć tej instancji",
     "@instanceCompatibilityTitle": {
@@ -18800,10 +18745,6 @@
     "animatedImageUseStatic": "Prześlij zamiast tego statyczny obraz.",
     "@animatedImageUseStatic": {
         "description": "Body of the dialog shown when an animated image can't be used on this account."
-    },
-    "gatewayOfflineToast": "Jesteś offline. Fluxer połączy się ponownie, gdy wrócisz do sieci.",
-    "@gatewayOfflineToast": {
-        "description": "Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own."
     },
     "accountDeletionScheduledNotice": "Twoje konto zostanie usunięte {date}. Zalogowanie się przed tym dniem anuluje usunięcie.",
     "@accountDeletionScheduledNotice": {
@@ -19529,14 +19470,6 @@
     "@storePlutoniumRetry": {
         "description": "Button on the Plutonium page that loads the plans again after a failure."
     },
-    "observabilityReportingConsentSubtitle": "Fluxer nieoczekiwanie się zamknął. Wysłanie raportu o awarii pomoże nam szybciej znaleźć i naprawić problem.",
-    "@observabilityReportingConsentSubtitle": {
-        "description": "Subtitle on the post-crash crash reporting opt-in sheet. Keep the name Fluxer as is."
-    },
-    "observabilityReportingConsentBody": "Raporty zawierają logi awarii, błędy, dane o wydajności, czasy żądań sieciowych oraz ekrany i stuknięcia, które doprowadziły do problemu, powiązane z losowym identyfikatorem tej instalacji. Nigdy nie zawierają treści wiadomości i trafiają wyłącznie do własnego systemu śledzenia błędów Fluxer. Możesz to wyłączyć w dowolnym momencie.",
-    "@observabilityReportingConsentBody": {
-        "description": "Body copy on the post-crash crash reporting opt-in sheet explaining what is collected."
-    },
     "observabilityReportingConsentDecline": "Nie pytaj ponownie",
     "@observabilityReportingConsentDecline": {
         "description": "Secondary button that permanently dismisses the post-crash crash reporting opt-in sheet."
@@ -19583,16 +19516,6 @@
     "userSettingsNavHelp": "Pomoc i wsparcie",
     "@userSettingsNavHelp": {
         "description": "User settings navigation item that opens the help center on the official instance."
-    },
-    "instanceInsecureConnection": "{domain} nie używa bezpiecznego połączenia (https). Fluxer łączy się przez http tylko z instancjami w Twojej sieci lokalnej.",
-    "@instanceInsecureConnection": {
-        "description": "Error when adding an instance whose address uses http on the public internet. domain is the instance address.",
-        "placeholders": {
-            "domain": {
-                "type": "String",
-                "example": "chat.example.com"
-            }
-        }
     },
     "friendsPageTitle": "Moi znajomi",
     "@friendsPageTitle": {

@@ -6293,18 +6293,6 @@
     "@instanceUrlLabel": {
         "description": "Label for the self-hosted instance URL input on the login screen."
     },
-    "instanceUrlPlaceholder": "Add meg a példány URL-jét (pl. fluxer.com)",
-    "@instanceUrlPlaceholder": {
-        "description": "Placeholder for the self-hosted instance URL input."
-    },
-    "instanceUrlHelper": "Használd a fluxer.com címet a hivatalos példányhoz, vagy egy saját üzemeltetésű példány pontos URL-jét.",
-    "@instanceUrlHelper": {
-        "description": "Helper text explaining official vs self-hosted instance URLs."
-    },
-    "resetToDefaultInstance": "Visszaállítás Fluxer-re",
-    "@resetToDefaultInstance": {
-        "description": "Tooltip for the button that resets the instance URL to the official Fluxer instance."
-    },
     "instanceConnect": "Csatlakozás",
     "@instanceConnect": {
         "description": "Button label to connect to a custom Fluxer instance."
@@ -15645,25 +15633,13 @@
     "@homeQuickActionDms": {
         "description": "Home screen quick action that opens Direct Messages."
     },
-    "assistantNeedsLogin": "Először nyisd meg a Fluxert, és jelentkezz be.",
-    "@assistantNeedsLogin": {
-        "description": "Siri/Shortcuts result when the user is logged out."
-    },
     "assistantNotInVoice": "Nem vagy hívásban.",
     "@assistantNotInVoice": {
         "description": "Siri/Shortcuts result when mute or leave runs with no live call."
     },
-    "assistantNotFound": "A Fluxer nem találta.",
-    "@assistantNotFound": {
-        "description": "Siri/Shortcuts result when a friend, channel, or community cannot be resolved."
-    },
     "assistantDmsDisabled": "A közvetlen üzenetek le vannak tiltva ezen a példányon.",
     "@assistantDmsDisabled": {
         "description": "Siri/Shortcuts result when DM actions are blocked by instance config."
-    },
-    "assistantFailed": "A Fluxer nem tudta befejezni.",
-    "@assistantFailed": {
-        "description": "Siri/Shortcuts fallback when an assistant command fails."
     },
     "assistantOkMuted": "Mikrofon némítva.",
     "assistantOkUnmuted": "Mikrofon némítása feloldva.",
@@ -15678,7 +15654,6 @@
             }
         }
     },
-    "assistantOkOpened": "Fluxer megnyitása.",
     "applicationsTitle": "Alkalmazások",
     "@applicationsTitle": {
         "description": "Title for the developer Applications settings tab."
@@ -18060,10 +18035,6 @@
     "@appIconAndroidChangeTitle": {
         "description": "Title for the confirmation sheet before changing the app icon on Android."
     },
-    "appIconAndroidChangeDescription": "A Fluxer újraindul, hogy alkalmazza az új kezdőképernyő-ikont.",
-    "@appIconAndroidChangeDescription": {
-        "description": "Body for the confirmation sheet before changing the app icon on Android."
-    },
     "appIconOptionGreyscale": "Szürkeárnyalatos",
     "@appIconOptionGreyscale": {
         "description": "App icon option for the greyscale alternate icon."
@@ -18087,14 +18058,6 @@
     "appIconOptionGreyscaleBrutalist": "Szürkeárnyalatos brutalista",
     "@appIconOptionGreyscaleBrutalist": {
         "description": "App icon option for the greyscale brutalist alternate icon."
-    },
-    "advancedCrashReportingSectionDescription": "Segíts a Fluxernek kijavítani az alkalmazás hibáit az összeomlási és teljesítményadatok megosztásával. Ez alapértelmezetten ki van kapcsolva.",
-    "@advancedCrashReportingSectionDescription": {
-        "description": "Advanced settings section description for opt-in crash and performance reporting, which is off until the user turns it on. Keep the name Fluxer as is. Fluxer is the company that runs the error tracker."
-    },
-    "advancedCrashReportingDescription": "A jelentések a Fluxer hibakövetőjébe kerülnek, akkor is, ha egy másik példányba vagy bejelentkezve. Egy ehhez a telepítéshez tartozó véletlenszerű azonosítóhoz kapcsolódnak, és nem tartalmazzák a fiókod azonosítóját, a példányneveket vagy az üzenettartalmat.",
-    "@advancedCrashReportingDescription": {
-        "description": "Toggle description for crash and performance reporting. Reports always go to the error tracker run by Fluxer, the company, never to the instance the user is signed in to, and leave out instance names, IDs and message content. Keep the name Fluxer as is."
     },
     "observabilityReportingConsentTitle": "Segíts az összeomlások javításában",
     "@observabilityReportingConsentTitle": {
@@ -18121,24 +18084,6 @@
     "instanceInvalidDiscoveryResponse": "Nem sikerült beolvasni a példány konfigurációját. Ellenőrizd a címet, és próbáld újra.",
     "@instanceInvalidDiscoveryResponse": {
         "description": "Error when the instance discovery document cannot be parsed."
-    },
-    "instanceOutdatedForClient": "Ez a példány elavult ehhez az alkalmazáshoz. Kérd meg a(z) {domain} üzemeltetőjét, hogy frissítse a Fluxert.",
-    "@instanceOutdatedForClient": {
-        "description": "Error when the instance api_code_version is below what this client requires.",
-        "placeholders": {
-            "domain": {
-                "type": "String"
-            }
-        }
-    },
-    "instanceRequiresNewerClient": "A(z) {domain} a Fluxer újabb verzióját futtatja, mint ez az alkalmazás. Frissítsd az alkalmazást, majd próbáld újra.",
-    "@instanceRequiresNewerClient": {
-        "description": "Error when the instance speaks a protocol generation this client does not support.",
-        "placeholders": {
-            "domain": {
-                "type": "String"
-            }
-        }
     },
     "instanceCompatibilityTitle": "Ez a példány nem használható",
     "@instanceCompatibilityTitle": {
@@ -18800,10 +18745,6 @@
     "animatedImageUseStatic": "Tölts fel helyette egy állóképet.",
     "@animatedImageUseStatic": {
         "description": "Body of the dialog shown when an animated image can't be used on this account."
-    },
-    "gatewayOfflineToast": "Nincs internetkapcsolat. A Fluxer újracsatlakozik, amint újra online leszel.",
-    "@gatewayOfflineToast": {
-        "description": "Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own."
     },
     "accountDeletionScheduledNotice": "A fiókod {date} napján törlődik. Ha előtte bejelentkezel, a törlés megszakad.",
     "@accountDeletionScheduledNotice": {
@@ -19529,14 +19470,6 @@
     "@storePlutoniumRetry": {
         "description": "Button on the Plutonium page that loads the plans again after a failure."
     },
-    "observabilityReportingConsentSubtitle": "A Fluxer váratlanul bezárult. Egy összeomlási jelentés elküldésével segítesz nekünk gyorsabban megtalálni és kijavítani a problémát.",
-    "@observabilityReportingConsentSubtitle": {
-        "description": "Subtitle on the post-crash crash reporting opt-in sheet. Keep the name Fluxer as is."
-    },
-    "observabilityReportingConsentBody": "A jelentések összeomlási naplókat, hibákat, teljesítményadatokat, hálózati kérések időzítéseit, valamint a problémához vezető képernyőket és koppintásokat tartalmaznak, ehhez a telepítéshez tartozó véletlenszerű azonosítóhoz kapcsolva. Üzenettartalmat soha nem tartalmaznak, és csak a Fluxer saját hibakövető rendszerébe kerülnek. Ezt bármikor kikapcsolhatod.",
-    "@observabilityReportingConsentBody": {
-        "description": "Body copy on the post-crash crash reporting opt-in sheet explaining what is collected."
-    },
     "observabilityReportingConsentDecline": "Ne kérdezze többet",
     "@observabilityReportingConsentDecline": {
         "description": "Secondary button that permanently dismisses the post-crash crash reporting opt-in sheet."
@@ -19583,16 +19516,6 @@
     "userSettingsNavHelp": "Súgó és támogatás",
     "@userSettingsNavHelp": {
         "description": "User settings navigation item that opens the help center on the official instance."
-    },
-    "instanceInsecureConnection": "A(z) {domain} nem használ biztonságos kapcsolatot (https). A Fluxer csak a helyi hálózatodon lévő példányokhoz csatlakozik http-n keresztül.",
-    "@instanceInsecureConnection": {
-        "description": "Error when adding an instance whose address uses http on the public internet. domain is the instance address.",
-        "placeholders": {
-            "domain": {
-                "type": "String",
-                "example": "chat.example.com"
-            }
-        }
     },
     "friendsPageTitle": "Ismerőseim",
     "@friendsPageTitle": {

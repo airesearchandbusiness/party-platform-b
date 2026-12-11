@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/push/android/conversation/history.dart';
 import 'package:fluxer_app/core/push/notification/localization.dart';
 import 'package:fluxer_app/core/push/notification/payload.dart';
 import 'package:fluxer_app/core/push/notification/sound.dart';
+import 'package:fluxer_app/party/push_sounds/party_push_cue_policy.dart';
 
 String resolvePushSenderName(String? title) {
   final String? messageTitle = _nonEmpty(title);
@@ -156,10 +157,20 @@ AndroidNotificationDetails buildAndroidConversationNotificationDetails({
   String? shortcutId,
   String? conversationIconPath,
   Map<String, String> imageUris = const <String, String>{},
+  // Party: the channel picked by resolvePartyPushChannel; upstream keeps
+  // the code path below unchanged.
+  PartyPushChannelChoice partyChoice = PartyPushChannelChoice.upstream,
 }) {
   final PushConversationLine? latest = lines.isEmpty ? null : lines.last;
+  // Party: channel id, name, description and sound of a Party choice.
+  final PartyAndroidPushChannel? partyChannel =
+      partyChoice == PartyPushChannelChoice.upstream
+      ? null
+      : partyAndroidPushChannelFor(partyChoice, payload);
   final AndroidNotificationSound? androidSound = alert && soundEnabled
-      ? resolvePushNotificationAndroidSound(payload)
+      ? (partyChannel == null
+            ? resolvePushNotificationAndroidSound(payload)
+            : partyChannel.sound)
       : null;
   final String? largeIconPath =
       resolvePushGroupConversation(payload, title: title)
@@ -169,9 +180,12 @@ AndroidNotificationDetails buildAndroidConversationNotificationDetails({
       ? null
       : FilePathAndroidBitmap(largeIconPath);
   return AndroidNotificationDetails(
-    androidPushChannelId(payload, soundEnabled: soundEnabled),
-    androidPushChannelName(payload, soundEnabled: soundEnabled),
+    partyChannel?.id ??
+        androidPushChannelId(payload, soundEnabled: soundEnabled),
+    partyChannel?.name ??
+        androidPushChannelName(payload, soundEnabled: soundEnabled),
     channelDescription:
+        partyChannel?.description ??
         pushNotificationLocalizations().notificationChannelDescription,
     importance: Importance.high,
     priority: Priority.high,

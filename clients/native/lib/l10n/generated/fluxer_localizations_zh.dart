@@ -91,7 +91,7 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String gatewayOfflineToast(String productName) {
-    return '你已离线。恢复联网后，Fluxer 会自动重新连接。';
+    return 'You\'re offline. $productName reconnects when you\'re back online.';
   }
 
   @override
@@ -10770,7 +10770,7 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String appIconAndroidChangeDescription(String productName) {
-    return 'Fluxer 将重启以应用新的主屏幕图标。';
+    return '$productName will restart to apply the new home screen icon.';
   }
 
   @override
@@ -10814,25 +10814,25 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingSectionDescription =>
-      '共享崩溃和性能数据，帮助 Fluxer 修复此应用中的错误。此功能默认关闭。';
+      'Share crash and performance data to help fix bugs in this app. This is off by default.';
 
   @override
   String get advancedPerformanceReportingLabel => '发送崩溃和性能报告';
 
   @override
   String get advancedCrashReportingDescription =>
-      '报告会发送到 Fluxer 的错误追踪服务，即使你登录的是其他实例也是如此。报告会关联到此次安装的随机 ID，不包含你的账号 ID、实例名称或消息内容。';
+      'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
 
   @override
   String get observabilityReportingConsentTitle => '帮助修复崩溃';
 
   @override
   String get observabilityReportingConsentSubtitle =>
-      'Fluxer 意外关闭。发送崩溃报告可以帮助我们更快地找到并修复问题。';
+      'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
 
   @override
   String get observabilityReportingConsentBody =>
-      '报告包含崩溃日志、错误、性能数据、网络请求耗时，以及导致问题的界面和点按操作，并关联到此次安装的随机 ID。报告绝不包含消息内容，且只会发送到 Fluxer 自己的错误追踪系统。你可以随时关闭此功能。';
+      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -11641,13 +11641,14 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get instanceUrlLabel => '实例 URL';
 
   @override
-  String get instanceUrlPlaceholder => '输入实例 URL（例如 fluxer.com）';
+  String get instanceUrlPlaceholder => 'chat.example.org';
 
   @override
-  String get instanceUrlHelper => '官方实例请使用 fluxer.com，自托管实例请使用确切的 URL。';
+  String get instanceUrlHelper =>
+      'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
 
   @override
-  String get resetToDefaultInstance => '重置为 Fluxer';
+  String get resetToDefaultInstance => 'Reset to default instance';
 
   @override
   String get instanceConnect => '连接';
@@ -11668,17 +11669,17 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String instanceOutdatedForClient(String domain) {
-    return '此实例的版本对本应用来说过旧。请联系 $domain 的运营者更新 Fluxer。';
+    return 'This instance is out of date for this app. Ask whoever runs $domain to update its server.';
   }
 
   @override
   String instanceRequiresNewerClient(String domain) {
-    return '$domain 运行的 Fluxer 版本比本应用更新。请更新应用后重试。';
+    return '$domain runs a newer server version than this app supports. Update the app, then try again.';
   }
 
   @override
   String instanceInsecureConnection(String domain) {
-    return '$domain 未使用安全连接（https）。Fluxer 仅通过 http 连接你本地网络中的实例。';
+    return '$domain doesn\'t use a secure connection (https). The app connects over http only to instances on your local network.';
   }
 
   @override
@@ -15212,19 +15213,19 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get homeQuickActionDms => '私信';
 
   @override
-  String get assistantNeedsLogin => '请先打开 Fluxer 并登录。';
+  String get assistantNeedsLogin => 'Open the app and sign in first.';
 
   @override
   String get assistantNotInVoice => '你不在通话中。';
 
   @override
-  String get assistantNotFound => 'Fluxer 找不到该内容。';
+  String get assistantNotFound => 'Couldn\'t find that.';
 
   @override
   String get assistantDmsDisabled => '此实例已禁用私信。';
 
   @override
-  String get assistantFailed => 'Fluxer 无法完成此操作。';
+  String get assistantFailed => 'Couldn\'t complete that.';
 
   @override
   String get assistantOkMuted => '已将麦克风静音。';
@@ -15247,7 +15248,7 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   }
 
   @override
-  String get assistantOkOpened => '正在打开 Fluxer。';
+  String get assistantOkOpened => 'Opening the app.';
 
   @override
   String get assistantOkMessageSent => '消息已发送。';
@@ -19100,7 +19101,7 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String partyElevatedKeysFix(String productName) {
-    return 'Run $productName as administrator too, or start the game without administrator rights.';
+    return 'Start the game without administrator rights, or run $productName as administrator too. While $productName runs as administrator, files cannot be dragged into it from File Explorer, and links open in a browser that also runs as administrator.';
   }
 
   @override
@@ -19109,6 +19110,131 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   @override
   String get partyCrashReportingUnavailable =>
       'Not available in this build. It was made without an error tracker, so no reports are sent.';
+
+  @override
+  String get partyGlobalMouseButtonsLabel => 'Mouse buttons in games';
+
+  @override
+  String partyGlobalMouseButtonsDescription(String productName) {
+    return 'Lets the middle and side mouse buttons work in games for push to talk, priority push to talk, push to mute, voice activity priority, mute, deafen and rejoining voice. Other actions on these buttons work only while $productName is focused. The game still receives the click. Left and right buttons can\'t be used.';
+  }
+
+  @override
+  String partyGlobalMouseButtonsFailed(String productName) {
+    return '$productName couldn\'t read mouse buttons in games. Mouse voice keys work only while $productName is focused.';
+  }
+
+  @override
+  String get partyQuickSwitcherSectionMentions => 'Mentions';
+
+  @override
+  String get partyQuickSwitcherSectionVoiceActive => 'Voice with people in it';
+
+  @override
+  String get partyQuickSwitcherSectionRecentVoice => 'Your recent voice';
+
+  @override
+  String get partyQuickSwitcherSectionRecent => 'Recent and unread';
+
+  @override
+  String partyQuickSwitcherVoicePeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people in voice',
+      one: '1 person in voice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyQuickSwitcherMentions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions',
+      one: '1 mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyQuickSwitcherUnread => 'unread';
+
+  @override
+  String get partyQuickSwitcherVoiceKind => 'voice channel';
+
+  @override
+  String get partyQuickSwitcherTextKind => 'text channel';
+
+  @override
+  String get partyQuickSwitcherJoinHint => 'Ctrl+Enter to join';
+
+  @override
+  String partyQuickSwitcherResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyQuickSwitcherVoiceJoinUnavailable(String channel) {
+    return 'Can\'t join $channel right now';
+  }
+
+  @override
+  String get partyQuickSwitcherRankingSectionTitle => 'Quick switcher';
+
+  @override
+  String get partyQuickSwitcherRankingLabel =>
+      'Put mentions and busy voice channels first';
+
+  @override
+  String get partyQuickSwitcherRankingDescription =>
+      'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.';
+
+  @override
+  String get partyQuickSwitcherInVoice => 'you are in this channel';
+
+  @override
+  String get partyQuickSwitcherConnectedBadge => 'Connected';
+
+  @override
+  String get partyQuickSwitcherJoinFooterHint =>
+      'Ctrl+Enter joins the selected voice channel';
+
+  @override
+  String partyNotificationChannelDirectMessages(String productName) {
+    return '$productName direct messages';
+  }
+
+  @override
+  String partyNotificationChannelMentions(String productName) {
+    return '$productName mentions';
+  }
+
+  @override
+  String partyNotificationChannelDescription(String productName) {
+    return 'Plays the $productName sound for these notifications. Change the sound or vibration here.';
+  }
+
+  @override
+  String get partyPhonePushSoundsTitle => 'Phone notification sounds';
+
+  @override
+  String partyPhonePushSoundsLabel(String productName) {
+    return '$productName sounds for DMs and mentions';
+  }
+
+  @override
+  String partyPhonePushSoundsDescription(String productName) {
+    return 'DMs and mentions of you play their own $productName sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -19196,11 +19322,6 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
 
   @override
   String get gatewayConnectedToast => '已連線';
-
-  @override
-  String gatewayOfflineToast(String productName) {
-    return '您目前離線。恢復連線後，Fluxer 會自動重新連線。';
-  }
 
   @override
   String get sessionExpiredToast => '您的連線已過期。請重新登入。';
@@ -29295,11 +29416,6 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   String get appIconAndroidChangeTitle => '要變更應用程式圖示嗎？';
 
   @override
-  String appIconAndroidChangeDescription(String productName) {
-    return 'Fluxer 將重新啟動以套用新的主畫面圖示。';
-  }
-
-  @override
   String get appIconAndroidChangeConfirm => '更換圖示';
 
   @override
@@ -29339,26 +29455,10 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   String get advancedPerformanceReportingTitle => '效能報告';
 
   @override
-  String get advancedCrashReportingSectionDescription =>
-      '分享當機和效能資料，協助 Fluxer 修正此應用程式的錯誤。此功能預設為關閉。';
-
-  @override
   String get advancedPerformanceReportingLabel => '傳送當機和效能報告';
 
   @override
-  String get advancedCrashReportingDescription =>
-      '即使您登入的是其他伺服器，報告也會傳送到 Fluxer 的錯誤追蹤系統。報告會連結到這次安裝的隨機 ID，不包含您的帳號 ID、伺服器名稱或訊息內容。';
-
-  @override
   String get observabilityReportingConsentTitle => '協助修正當機問題';
-
-  @override
-  String get observabilityReportingConsentSubtitle =>
-      'Fluxer 意外關閉了。傳送當機報告可以幫助我們更快找出並修正問題。';
-
-  @override
-  String get observabilityReportingConsentBody =>
-      '報告內容包括當機記錄、錯誤、效能資料、網路請求時間，以及問題發生前的畫面和點按操作，並連結到此次安裝的隨機 ID。報告絕不包含訊息內容，而且只會傳送到 Fluxer 自己的錯誤追蹤系統。您可以隨時關閉此功能。';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -30135,15 +30235,6 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   String get instanceUrlLabel => '伺服器網址';
 
   @override
-  String get instanceUrlPlaceholder => '輸入伺服器網址 (例如 fluxer.com)';
-
-  @override
-  String get instanceUrlHelper => '官方伺服器請使用 fluxer.com，自架伺服器請使用確切的網址。';
-
-  @override
-  String get resetToDefaultInstance => '重設為 Fluxer';
-
-  @override
   String get instanceConnect => '連線';
 
   @override
@@ -30159,21 +30250,6 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
 
   @override
   String get instanceInvalidDiscoveryResponse => '無法讀取此伺服器的設定。請檢查網址後再試一次。';
-
-  @override
-  String instanceOutdatedForClient(String domain) {
-    return '此伺服器的版本對這個應用程式來說太舊了。請聯絡 $domain 的管理者更新 Fluxer。';
-  }
-
-  @override
-  String instanceRequiresNewerClient(String domain) {
-    return '$domain 執行的 Fluxer 版本比這個應用程式新。請更新應用程式後再試一次。';
-  }
-
-  @override
-  String instanceInsecureConnection(String domain) {
-    return '$domain 未使用安全連線（https）。Fluxer 只會透過 http 連線到您區域網路中的伺服器。';
-  }
 
   @override
   String get instanceCompatibilityTitle => '無法使用此伺服器';
@@ -33664,19 +33740,10 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   String get homeQuickActionDms => '私訊';
 
   @override
-  String get assistantNeedsLogin => '請先開啟 Fluxer 並登入。';
-
-  @override
   String get assistantNotInVoice => '您沒有在通話中。';
 
   @override
-  String get assistantNotFound => 'Fluxer 找不到該項目。';
-
-  @override
   String get assistantDmsDisabled => '此伺服器已停用私訊功能。';
-
-  @override
-  String get assistantFailed => 'Fluxer 無法完成該操作。';
 
   @override
   String get assistantOkMuted => '已將麥克風靜音。';
@@ -33697,9 +33764,6 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   String assistantOkStatusSet(String status) {
     return '狀態已設為「$status」。';
   }
-
-  @override
-  String get assistantOkOpened => '正在開啟 Fluxer。';
 
   @override
   String get assistantOkMessageSent => '訊息已傳送。';

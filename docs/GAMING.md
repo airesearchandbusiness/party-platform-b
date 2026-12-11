@@ -3,7 +3,8 @@
 This guide covers what Party's client adds for people who play games while
 they talk. It is grouped by the situation you are in. Each feature lists
 what it does, when it starts, where its setting is, its default, any keys,
-and the platforms it works on.
+and the platforms it works on. These features first ship in v0.1.1-alpha.1;
+its [release notes](RELEASE-v0.1.1-alpha.1.md) say what changed since 0.1.0.
 
 Most settings are on one page: **Settings > Gaming**. It comes after
 **Audio & video** in the settings list, and settings search finds it under
@@ -84,6 +85,11 @@ an Alt-Tab or a loading screen changes nothing. Exclusive full-screen and
 borderless full-screen games both count. A maximised ordinary window, such
 as a browser, does not.
 
+Party also checks whether the game's monitor is the one Party's window is
+on. Game mode turns on either way: a game on another monitor is still a
+game being played. Only unread messages use it (see
+[Messages stay unread](#messages-stay-unread)).
+
 The same setting also follows Windows quiet hours (Focus Assist, Do not
 disturb) and presentation mode: while Windows asks for quiet, ordinary
 message sounds stay silent.
@@ -115,16 +121,38 @@ keys too.
 - On Windows, **Settings > Shortcuts** shows next to each bind whether it
   works in games: "Works in games", "Only while Party is focused", or a
   button "Ask to use in games". Other systems do not show these labels.
-- On Windows, mouse buttons are not read while a game has focus. A
-  push-to-talk bound to a mouse button still works while Party is focused.
+- On Windows, voice keys on the mouse work in games only after you turn
+  on **Mouse buttons in games** (off by default). Then **Push to talk**,
+  **Push to mute**, **Push to talk (priority)**, **Voice activity
+  priority**, **Mute**, **Deafen** and **Rejoin last voice channel** bound
+  to the middle button, Mouse 4 (back) or Mouse 5 (forward) work while a
+  game has focus. The game still gets every click: Party only listens.
+  Left and right buttons can never be bound. Other actions on a mouse
+  button, such as the voice activity toggle, still work only while Party
+  is focused, so a stray click in a game cannot open your microphone. With
+  the switch off, a mouse bind works only while Party is focused, as
+  before. If Party cannot read the mouse buttons, the Gaming page says
+  "Party couldn't read mouse buttons in games. Mouse voice keys work only
+  while Party is focused.", those binds keep working while Party is
+  focused, and your keyboard keys are not affected. Party does not keep
+  retrying in the background: it tries again when you change which mouse
+  buttons are bound, turn the switch off and on, or restart the voice
+  keys. A new mouse bind counts as working in games only once Windows has
+  confirmed it; until then it works while Party is focused.
 - If Windows refuses the listener, the Gaming page says so, and your keys
   work only while Party is focused.
 - Windows does not pass keys from a game running as administrator to a
   program that is not. While you are in voice and the game has focus, Party
   notices this within 5 seconds and tells you once per game, in a silent
   Windows notification that does not take focus: "Voice keys cannot reach
-  Party while game.exe runs as administrator." To fix it, run Party as
-  administrator too, or start the game without administrator rights.
+  Party while game.exe runs as administrator." To fix it, start the game
+  without administrator rights, or run Party as administrator too. The first
+  is better: while Party runs as administrator, Windows does not let you
+  drag files into it from File Explorer, and links you open from Party start
+  a browser that also runs as administrator. Invite and sign-in links, the
+  tray icon and the taskbar status icon keep working. The
+  same applies to mouse buttons: a game running as administrator also
+  hides them from Party.
   Clicking the notification opens the Gaming page. Windows may hold the
   notification in the notification centre while a full-screen game runs
   (Do Not Disturb or Focus Assist), so the next time you switch to Party
@@ -142,6 +170,7 @@ Where: **Settings > Gaming > Voice keys in games**.
 |---|---|---|
 | System-wide voice keys | On | Windows |
 | Use the default mute and deafen keys in games | Off until you agree | Windows |
+| Mouse buttons in games | Off | Windows |
 
 On macOS, the existing **Global keybind** option works as it did before
 Party's changes. Linux has no system-wide keys.
@@ -277,7 +306,10 @@ No setting. All platforms.
   button.
 - A held push-to-talk key is released when its key-up is lost, and, on
   Windows, when the keyboard is unplugged or the PC locks or sleeps, so
-  push-to-talk does not stick open.
+  push-to-talk does not stick open. With **Mouse buttons in games** on, a
+  push-to-talk held on a mouse button is released the same way: when its
+  button-up is lost, when the PC locks or sleeps, on the secure desktop
+  (UAC, Ctrl+Alt+Del), or when the mouse is unplugged.
 - A short sound plays when push-to-talk opens and closes the microphone.
 - A push-to-talk key on a letter still types that letter in a text field.
   That press is silent.
@@ -297,10 +329,57 @@ volume**. Default 100%. All platforms.
 
 Party also adds distinct sounds for **Mention**, **Push-to-talk on**,
 **Push-to-talk off** and **Voice connection lost and back** in
-**Settings > Notifications > Sounds**. Your own sounds are never cut off by
-other sounds. Join and leave sounds are limited: one sound per burst of
-arrivals (and one per burst of departures) within 2 seconds, none above
-25 people in the call, and none while you are deafened.
+**Settings > Notifications > Sounds**. Android phone notifications use the
+DM and mention sounds too (see the next section). Your own sounds are never
+cut off by other sounds. Join and leave sounds are limited: one sound per
+burst of arrivals (and one per burst of departures) within 2 seconds, none
+above 25 people in the call, and none while you are deafened.
+
+### Phone notification sounds
+
+With the phone beside the keyboard, you can tell by ear whether a
+notification is a DM, a mention of you, or ordinary chatter, without
+picking the phone up. On Android a direct message plays Party's DM sound,
+on a channel called "Party direct messages", and a server message that
+names you plays Party's mention sound, on a channel called "Party
+mentions". Other messages keep the standard message sound. These are the
+same sounds the desktop app plays.
+
+- The **Mention** switch in **Settings > Notifications > Sounds** silences
+  a mention on the phone without hiding it. The **Message** and **Direct
+  message** switches work as before.
+- Streamer mode's **Disable all sound effects** silences phone message
+  notifications without hiding them, whether this setting is on or off.
+- If you turned off, lowered or silenced the standard **Direct messages**
+  or **Messages** channel in Android's settings, Party respects it and
+  keeps those notifications there. The same goes if you gave that channel
+  another sound or turned its vibration off: Party never overrides a
+  choice you made there.
+- On first run Android takes each Party channel's sound and importance
+  from Party. After that, the volume, vibration and sound of each channel
+  are yours to change in Android's notification settings for Party.
+- Turn the setting off to go back to the standard notification channels
+  exactly as they were, including any changes you made to them. The Party
+  channels stay listed in Android's settings, unused.
+- Streamer mode and this setting apply to every account signed in on the
+  phone.
+
+Where: **Settings > Gaming > Phone notification sounds > Party sounds for
+DMs and mentions**. Default on. Android only.
+
+Known limits:
+
+- Mentions are recognised from the notification text. A hidden or shortened
+  preview, a server nickname the app has not loaded yet, or a role or
+  another member with the same name as you can miss a mention or play the
+  mention sound for someone else. In a server where you have a nickname,
+  only the nickname counts.
+- With the **Message** sound off, mentions stay silent on the phone even
+  when **Mention** is on.
+- Game mode does not apply on the phone.
+- A **Mention** switch or nickname changed on another device reaches the
+  phone's notifications the next time you open Party on the phone.
+- iOS is unchanged.
 
 ### Who is talking
 
@@ -329,6 +408,13 @@ microphone for another app, and says when it is back.
 Where: **Settings > Gaming > Audio devices > Switch back to my headset when
 it is reconnected**. Default on. The setting is desktop only; the notices
 show on all platforms.
+
+Default output on Windows: when your output device is Default, Party plays
+through the device Windows uses as its default playback device (Settings >
+System > Sound, or the speaker icon). If Windows changes it during a call,
+for example when you plug in a headset, the call moves with it. Windows'
+separate default communication device is not used. Windows only; macOS and
+Linux are unchanged. Always on; there is no setting.
 
 ### Reconnecting
 
@@ -467,6 +553,14 @@ until you come back, and the "NEW" line marks the first one. Coming back
 for under half a second, for example while Alt-Tabbing past Party, does not
 mark them read.
 
+While a full-screen game that Party detected (see
+[Full-screen game detection](#full-screen-game-detection)) is on the same
+monitor as Party, or overlaps Party's window, messages also stay unread:
+Windows says Party is on screen, but the game hides it. With Party wholly
+on another monitor beside the game, you can see it, so the switch below
+decides, as for any other window. When Windows cannot tell where Party is,
+messages stay unread.
+
 Optionally, messages that arrive while a game or another window has focus
 also stay unread, even when you can see them on another monitor.
 
@@ -488,6 +582,52 @@ message says "No older mentions loaded" or "No newer mentions loaded".
 
 Desktop keys; the badge shows on all platforms.
 
+### Quick switcher (Ctrl+K)
+
+With nothing typed, the quick switcher opens with short sections, in this
+order:
+
+1. **Mentions**: channels and DMs with unread mentions of you, most first.
+2. **Voice with people in it**: busiest first.
+3. **Your recent voice**: the voice channels you joined last.
+4. **Recent and unread**: the standard list, without anything already
+   shown above.
+
+Neither voice section lists the channel you are already in.
+
+Typed searches, and "!" voice searches, put voice channels with people in
+them and your recent voice channels first, and put channels and threads
+that mention you first among text channels.
+
+Voice rows show a people icon and how many people are in the channel. Like
+the channel list, the count includes you. The channel you are in also shows
+a speaker icon and **Connected**.
+
+**Ctrl+Enter** on a voice row joins it. It still asks first when **Confirm
+before joining voice channels** is on. While the results include voice
+channels, a line under the switcher says "Ctrl+Enter joins the selected
+voice channel". If you cannot join (no permission, the channel is full),
+the switcher stays open and that line shows "Can't join ... right now" with
+a warning icon until you move the selection or type; a screen reader also
+announces it. Plain Enter is unchanged and still follows the double-click
+preference. On the voice channel you are already in, Ctrl+Enter opens it.
+
+A screen reader hears each row as you move with the arrow keys or
+Ctrl+N/Ctrl+P: name, community, kind of channel, mentions or unread, people
+in voice, and "Ctrl+Enter to join" on voice rows ("you are in this
+channel" on the one you are in). Names of the people in a channel are
+never read. Shortly after you stop typing, it hears how many
+results there are.
+
+Recent voice channels are kept per account on this device and survive a
+restart.
+
+Where: **Settings > Gaming > Quick switcher > Put mentions and busy voice
+channels first**. Default on. Off brings back the standard order exactly.
+The sections and the ranking apply on phones too; the keys, the people
+count, the join hint and the screen reader labels are on the desktop
+switcher. The setting does not change Ctrl+Enter, the labels or the count.
+
 ### Text-to-speech for DMs and mentions
 
 **Settings > Notifications > Text-to-speech notifications > Automatic
@@ -508,10 +648,27 @@ game. They need a check before anyone relies on them:
 - The notice for a game running as administrator, with an elevated game
   or an elevated Notepad in front while in voice with a push-to-talk key.
   A game whose anti-cheat refuses to be inspected gives no notice.
+- Party run as administrator: a party:// invite or sign-in link reaches the
+  running Party instead of starting a second one, and the tray icon and
+  taskbar status icon come back after File Explorer restarts.
 - Push-to-talk release after lock, sleep, a keyboard unplug and a lost
   key-up.
+- **Mouse buttons in games**: whether the middle and side buttons reach
+  Party behind borderless and exclusive full-screen games (if they do not,
+  no error is shown); 1 kHz and 8 kHz mice, and the effect on frame time;
+  vendor software (G Hub, Synapse) that remaps side buttons to keys, which
+  then arrive as keyboard keys instead; release after a lost button-up,
+  lock, sleep and a wireless receiver unplug; games with anti-cheat.
 - Full-screen detection with exclusive and borderless games, multiple
   monitors, and Windows quiet hours on Windows 10 and 11.
+- Which monitor a full-screen game is on, for unread messages: the game
+  on monitor 1 with Party on monitor 2, and the reverse, for exclusive and
+  borderless games; Party maximised on the second monitor; mixed display
+  scaling; monitors left of or above the primary; Party straddling two
+  monitors; Party pinned on top over a borderless game on the same
+  monitor (still counts as covered); an exclusive full-screen game on
+  monitor 1 over Party while another app is focused on monitor 2
+  (messages must stay unread).
 - The Windows call notification while a game runs with Focus Assist on.
 - The taskbar flash, the taskbar button mark and the tray icon marks.
 - Starting with the computer without taking focus, and the first restore
@@ -522,9 +679,26 @@ game. They need a check before anyone relies on them:
   timeout.
 - Headset and Bluetooth unplug and replug during a call on Windows, and
   the Android paused-microphone banner.
+- Default output on Windows 10 and 11: an explicit device, then Default,
+  during a call; changing the default in the sound tray during a call; a
+  USB headset that becomes the default when plugged in, then unplugged back
+  to the speakers; a Bluetooth headset connecting and disconnecting;
+  reconnect while on Default; starting the mic test with Default set; app
+  exit with no crash.
 - Save resources while minimized: display sleep, paused video and memory
   use over a long session.
 - The narrow window at 400 to 720 pixels with 125% and 150% display scaling
   and app zoom.
 - Readability colours with Windows High Contrast on.
+- Phone notification sounds on Android: the Party channels and their names
+  in system settings, the sounds in the foreground and in the background,
+  the sounds kept in a release build, an upgrade keeping the standard
+  channels and your changes to them, existing channel customisations
+  carried over (a standard channel you turned off, lowered, silenced or
+  gave another sound keeps DMs or mentions there), Do Not Disturb and
+  vibration, and mentions recognised in real notification text.
+- Quick switcher announcements and row labels with NVDA and Narrator.
+- Ctrl+Enter join in the quick switcher with real keyboard layouts (AltGr,
+  numpad Enter, IME composition), including that it never also fires the
+  plain Enter action.
 - Any of the desktop features on macOS and Linux.

@@ -189,6 +189,54 @@ const Map<String, String> _allowedEnglishFluxer = <String, String>{
   'ageRangeUnlockDateOfBirthRequired': 'official instances only',
 };
 
+/// Keys whose English text Party reworded. No other locale file may carry
+/// them: a translation of the old text would win over the new English, so
+/// they fall back to English until a person retranslates them
+/// (docs/decisions/0001-english-fallback-for-reworded-strings.md). Rewording
+/// another key means adding it here and deleting its translations.
+const Set<String> _rewordedKeys = <String>{
+  'advancedCrashReportingDescription',
+  'advancedCrashReportingSectionDescription',
+  'appIconAndroidChangeDescription',
+  'appLockBiometricReason',
+  'appLockRowDescription',
+  'appLockRowDescriptionEnabledImmediately',
+  'appLockRowDescriptionWithBiometric',
+  'appLockSettingDescription',
+  'appLockTurnOffConfirmBody',
+  'appLockUnlockTitle',
+  'assistantFailed',
+  'assistantNeedsLogin',
+  'assistantNotFound',
+  'assistantOkOpened',
+  'audioAndVideoExternalProcessorWarning',
+  'gatewayOfflineToast',
+  'instanceInsecureConnection',
+  'instanceOutdatedForClient',
+  'instanceRequiresNewerClient',
+  'instanceUrlHelper',
+  'instanceUrlPlaceholder',
+  'notificationsPushDeliveryBackgroundAllowAccessibility',
+  'observabilityReportingConsentBody',
+  'observabilityReportingConsentSubtitle',
+  'resetToDefaultInstance',
+};
+
+/// Translations (file:key) that name Fluxer although their English source
+/// does not, with the reason. Neither is a Party rewording.
+const Map<String, String> _allowedTranslatedFluxer = <String, String>{
+  'fluxer_ko.arb:premiumDisclaimerRefund': 'premium checkout; premium is off',
+  'fluxer_es_419.arb:reconnectingTitle':
+      'renders the upstream "We fluxed up!" pun; the English is the same joke',
+};
+
+/// The messages of an ARB file, without its @-metadata.
+Map<String, String> _arbMessages(File file) => <String, String>{
+  for (final MapEntry<String, dynamic> e
+      in (jsonDecode(file.readAsStringSync()) as Map<String, dynamic>).entries)
+    if (!e.key.startsWith('@') && e.value is String) e.key: e.value as String,
+};
+
 Directory _projectRoot() {
   Directory? current = Directory.current;
   while (current != null) {
@@ -199,6 +247,11 @@ Directory _projectRoot() {
   }
   throw StateError('pubspec.yaml not found');
 }
+
+/// [entity]'s path under [root] with `/` separators, whatever the host uses
+/// (Windows lists `lib\core\...`), so it matches the allow-list keys.
+String _relativePosixPath(Directory root, FileSystemEntity entity) =>
+    entity.path.substring(root.path.length + 1).replaceAll(r'\', '/');
 
 bool _isGenerated(String path) =>
     path.startsWith('lib/l10n/generated/') ||
@@ -236,6 +289,25 @@ void main() {
     );
   });
 
+  test('paths match the allow-list on Windows too', () {
+    // The Windows release job runs this scan; Dart lists entries there with
+    // backslashes, which matched no allow-list key and skipped no generated
+    // file.
+    final String path = _relativePosixPath(
+      Directory(r'C:\party\clients\native'),
+      File(r'C:\party\clients\native\lib\l10n\generated\fluxer_en.dart'),
+    );
+    expect(path, 'lib/l10n/generated/fluxer_en.dart');
+    expect(_isGenerated(path), isTrue);
+    expect(
+      _relativePosixPath(
+        Directory(r'C:\party\clients\native'),
+        File(r'C:\party\clients\native\lib\core\instance\x.dart'),
+      ),
+      'lib/core/instance/x.dart',
+    );
+  });
+
   test('the removed links count as new even in an allowed file', () {
     // Each was removed by this change from a file that stays allowed for
     // another reason; putting it back must fail the scan.
@@ -263,7 +335,7 @@ void main() {
       if (entity is! File || !entity.path.endsWith('.dart')) {
         continue;
       }
-      final String path = entity.path.substring(root.path.length + 1);
+      final String path = _relativePosixPath(root, entity);
       if (_isGenerated(path)) {
         continue;
       }
@@ -329,6 +401,85 @@ void main() {
         isEmpty,
         reason: 'remove these from the allow-list',
       );
+    });
+  });
+
+  group('Translated and regional strings', () {
+    final Map<String, String> english = _arbMessages(
+      File('${root.path}/lib/l10n/fluxer_en.arb'),
+    );
+    final Map<String, Map<String, String>> locales =
+        <String, Map<String, String>>{
+          for (final FileSystemEntity entity in Directory(
+            '${root.path}/lib/l10n',
+          ).listSync())
+            if (entity is File &&
+                entity.path.endsWith('.arb') &&
+                entity.uri.pathSegments.last != 'fluxer_en.arb')
+              entity.uri.pathSegments.last: _arbMessages(entity),
+        };
+
+    test('the scan sees every locale file', () {
+      expect(locales, contains('fluxer_en_US.arb'));
+      expect(locales, contains('fluxer_en_GB.arb'));
+      expect(locales, contains('fluxer_de.arb'));
+    });
+
+    // A translation is stale when its English source was reworded away from
+    // Fluxer but the translation still names Fluxer or one of its hosts:
+    // gen-l10n uses a translation whenever one exists, so the old text wins.
+    test('no locale keeps Fluxer where the English no longer has it', () {
+      final RegExp brand = RegExp('fluxer', caseSensitive: false);
+      final Set<String> stale = <String>{
+        for (final MapEntry<String, Map<String, String>> locale
+            in locales.entries)
+          for (final MapEntry<String, String> e in locale.value.entries)
+            if (english[e.key] case final String source
+                when !brand.hasMatch(source) && brand.hasMatch(e.value))
+              '${locale.key}:${e.key}',
+      };
+      expect(
+        stale.difference(_allowedTranslatedFluxer.keys.toSet()),
+        isEmpty,
+        reason:
+            'delete the stale translation so the English text is used '
+            'until it is retranslated',
+      );
+      expect(
+        _allowedTranslatedFluxer.keys.toSet().difference(stale),
+        isEmpty,
+        reason: 'remove these from the allow-list',
+      );
+    });
+
+    test('no locale keeps a translation of a reworded key', () {
+      expect(english.keys, containsAll(_rewordedKeys));
+      final Set<String> stale = <String>{
+        for (final MapEntry<String, Map<String, String>> locale
+            in locales.entries)
+          for (final String key in locale.value.keys)
+            if (_rewordedKeys.contains(key)) '${locale.key}:$key',
+      };
+      expect(
+        stale,
+        isEmpty,
+        reason:
+            'delete the stale translation so the English text is used '
+            'until a person retranslates it',
+      );
+    });
+
+    test('no locale hard-codes a name where the English uses productName', () {
+      final Set<String> missing = <String>{
+        for (final MapEntry<String, Map<String, String>> locale
+            in locales.entries)
+          for (final MapEntry<String, String> e in locale.value.entries)
+            if (english[e.key] case final String source
+                when source.contains('{productName}') &&
+                    !e.value.contains('{productName}'))
+              '${locale.key}:${e.key}',
+      };
+      expect(missing, isEmpty);
     });
   });
 

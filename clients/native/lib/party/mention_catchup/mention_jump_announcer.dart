@@ -34,22 +34,37 @@ String mentionJumpAnnouncement({
 /// not queue one announcement per press.
 class MentionJumpAnnouncer {
   Timer? _timer;
+  void Function()? _release;
 
-  /// Replaces any pending announcement with [message], spoken assertively
-  /// on [view] after [kMentionJumpAnnounceDelay]: the player pressed a key
-  /// and is waiting for the answer.
+  /// Replaces any pending announcement with the one [message] builds,
+  /// spoken assertively on [view] after [kMentionJumpAnnounceDelay]: the
+  /// player pressed a key and is waiting for the answer.
+  ///
+  /// [message] runs when the timer fires, not now, so a name that is still
+  /// loading when the key is pressed can be spoken once it has resolved.
+  /// [release] runs exactly once, when the announcement is spoken, replaced
+  /// or cancelled; it lets the caller keep what [message] reads alive until
+  /// then.
   void schedule({
     required FlutterView view,
-    required String message,
+    required String Function() message,
     required TextDirection textDirection,
+    void Function()? release,
   }) {
-    _timer?.cancel();
+    cancel();
+    _release = release;
     _timer = Timer(kMentionJumpAnnounceDelay, () {
       _timer = null;
+      final String text;
+      try {
+        text = message();
+      } finally {
+        _releaseHeld();
+      }
       unawaited(
         SemanticsService.sendAnnouncement(
           view,
-          message,
+          text,
           textDirection,
           assertiveness: Assertiveness.assertive,
         ),
@@ -61,6 +76,13 @@ class MentionJumpAnnouncer {
   void cancel() {
     _timer?.cancel();
     _timer = null;
+    _releaseHeld();
+  }
+
+  void _releaseHeld() {
+    final void Function()? release = _release;
+    _release = null;
+    release?.call();
   }
 }
 

@@ -31,6 +31,9 @@ class GlobalShortcutsState {
     this.startFailed = false,
     this.supported = false,
     this.pendingDefaultConsent = false,
+    this.mouseOptIn = false,
+    this.mouseButtonsFailed = false,
+    this.mouseConfirmed = false,
   });
 
   final bool running;
@@ -43,16 +46,44 @@ class GlobalShortcutsState {
   /// consent before they work while another window is focused.
   final bool pendingDefaultConsent;
 
+  /// Party, Windows: whether Mouse buttons in games is on (with the voice
+  /// keys switch on), so mouse binds are offered to the listener.
+  final bool mouseOptIn;
+
+  /// Party, Windows: Windows refused the mouse listener; mouse binds work
+  /// only while the app is focused.
+  final bool mouseButtonsFailed;
+
+  /// Party, Windows: the runner answered 'ok' for the mouse buttons now in
+  /// the filter while the listener runs
+  /// ([GlobalInputFilterResult.mouseButtonsRunning]). A null reply, a
+  /// missing channel or any other answer never sets it. Lowered as soon as
+  /// the button set changes, before the new answer arrives.
+  final bool mouseConfirmed;
+
+  /// Party, Windows: whether mouse binds may be treated as global in the
+  /// window. True only once the runner confirmed it reads the buttons, so
+  /// the in-window path never suppresses a push-to-talk that only it can
+  /// see (fail closed).
+  bool get mouseButtonsActive =>
+      supported && mouseOptIn && mouseConfirmed && !mouseButtonsFailed;
+
   GlobalShortcutsState copyWith({
     bool? running,
     bool? startFailed,
     bool? supported,
     bool? pendingDefaultConsent,
+    bool? mouseOptIn,
+    bool? mouseButtonsFailed,
+    bool? mouseConfirmed,
   }) => GlobalShortcutsState(
     running: running ?? this.running,
     startFailed: startFailed ?? this.startFailed,
     supported: supported ?? this.supported,
     pendingDefaultConsent: pendingDefaultConsent ?? this.pendingDefaultConsent,
+    mouseOptIn: mouseOptIn ?? this.mouseOptIn,
+    mouseButtonsFailed: mouseButtonsFailed ?? this.mouseButtonsFailed,
+    mouseConfirmed: mouseConfirmed ?? this.mouseConfirmed,
   );
 
   @override
@@ -61,11 +92,21 @@ class GlobalShortcutsState {
       other.running == running &&
       other.startFailed == startFailed &&
       other.supported == supported &&
-      other.pendingDefaultConsent == pendingDefaultConsent;
+      other.pendingDefaultConsent == pendingDefaultConsent &&
+      other.mouseOptIn == mouseOptIn &&
+      other.mouseButtonsFailed == mouseButtonsFailed &&
+      other.mouseConfirmed == mouseConfirmed;
 
   @override
-  int get hashCode =>
-      Object.hash(running, startFailed, supported, pendingDefaultConsent);
+  int get hashCode => Object.hash(
+    running,
+    startFailed,
+    supported,
+    pendingDefaultConsent,
+    mouseOptIn,
+    mouseButtonsFailed,
+    mouseConfirmed,
+  );
 }
 
 @Riverpod(keepAlive: true)
@@ -76,6 +117,8 @@ class GlobalShortcuts extends _$GlobalShortcuts {
   late GlobalInputSource _source;
   bool _sourceUsed = false;
   bool _pendingDefaultConsent = false;
+  // Party: the mouse buttons the runner last confirmed it reads.
+  Set<int> _confirmedButtons = const <int>{};
   Future<void> _queue = Future<void>.value();
 
   @override
@@ -106,6 +149,8 @@ class GlobalShortcuts extends _$GlobalShortcuts {
       for (final PartyBoolSetting setting in <PartyBoolSetting>[
         kPartyGlobalVoiceKeys,
         kPartyGlobalDefaultsConfirmed,
+        // Party: Mouse buttons in games.
+        kPartyGlobalMouseButtons,
       ]) {
         ref.listen<bool>(
           partySettingProvider(setting),
@@ -119,6 +164,7 @@ class GlobalShortcuts extends _$GlobalShortcuts {
     return GlobalShortcutsState(
       supported: _enabled,
       pendingDefaultConsent: _enabled && split.awaitingConsent.isNotEmpty,
+      mouseOptIn: _enabled && _mouseOptIn,
     );
   }
 
@@ -155,6 +201,11 @@ class GlobalShortcuts extends _$GlobalShortcuts {
       !_isWindowsSource ||
       ref.read(partySettingProvider(kPartyGlobalVoiceKeys));
 
+  /// Party: Mouse buttons in games (Windows listener only; off by default).
+  bool get _mouseOptIn =>
+      _isWindowsSource &&
+      ref.read(partySettingProvider(kPartyGlobalMouseButtons));
+
   GlobalDefaultsConsentSplit _resolve(KeybindPreferencesState preferences) =>
       splitGlobalDefaultsConsent(
         resolveGlobalShortcutBindings(
@@ -171,11 +222,17 @@ class GlobalShortcuts extends _$GlobalShortcuts {
 
   void _applyPreferences(KeybindPreferencesState preferences) {
     final GlobalDefaultsConsentSplit split = _resolve(preferences);
-    // The Windows listener reads the keyboard only: binds it cannot report
-    // (mouse buttons) stay with the in-app dispatcher, and must not start a
-    // system-wide listener on their own.
+    // The Windows listener reads the keyboard (and, Party opt-in, the middle
+    // and side mouse buttons): binds it cannot report stay with the in-app
+    // dispatcher, and must not start a system-wide listener on their own.
+    final bool mouseButtons = _mouseOptIn;
     _bindings = _isWindowsSource
-        ? split.effective.where(windowsCanListenFor).toList()
+        ? split.effective
+              .where(
+                (GlobalShortcutBinding binding) =>
+                    windowsCanListenFor(binding, mouseButtons: mouseButtons),
+              )
+              .toList()
         : split.effective;
     _pendingDefaultConsent = split.awaitingConsent.isNotEmpty;
     _emit(_matcher.setBindings(_bindings));
@@ -198,10 +255,23 @@ class GlobalShortcuts extends _$GlobalShortcuts {
     if (!ref.mounted) {
       return;
     }
+    // Party: mouse binds count as global only once the runner confirms
+    // the exact button set; a different set drops the confirmation before
+    // it is asked for, so nothing is treated as global while Windows has
+    // not answered.
+    final bool mouseOptIn = _enabled && _mouseOptIn;
+    final Set<int> buttons = _wantsHook && mouseOptIn
+        ? _filterButtons().toSet()
+        : const <int>{};
+    if (!state.running || !setEquals(buttons, _confirmedButtons)) {
+      _confirmedButtons = const <int>{};
+    }
     _setState(
       state.copyWith(
         supported: _enabled,
         pendingDefaultConsent: _enabled && _pendingDefaultConsent,
+        mouseOptIn: mouseOptIn,
+        mouseConfirmed: _confirmedButtons.isNotEmpty,
       ),
     );
     try {
@@ -210,21 +280,38 @@ class GlobalShortcuts extends _$GlobalShortcuts {
           await _stopSource();
           _emit(_matcher.releaseAll());
         }
-        _setState(state.copyWith(running: false, startFailed: false));
+        _setState(
+          state.copyWith(
+            running: false,
+            startFailed: false,
+            mouseOptIn: mouseOptIn,
+            mouseButtonsFailed: false,
+            mouseConfirmed: false,
+          ),
+        );
         return;
       }
       _sourceUsed = true;
-      await _source.setFilter(
-        GlobalInputFilter(
-          keyCodes: _filterKeyCodes(),
-          mouseButtons: _filterButtons(),
-          modifiers: _bindings.any(
-            (GlobalShortcutBinding binding) =>
-                binding.trigger is ModifierShortcutTrigger,
-          ),
+      final GlobalInputFilter filter = GlobalInputFilter(
+        keyCodes: _filterKeyCodes(),
+        mouseButtons: _filterButtons(),
+        modifiers: _bindings.any(
+          (GlobalShortcutBinding binding) =>
+              binding.trigger is ModifierShortcutTrigger,
         ),
       );
-      if (!ref.mounted || state.running) {
+      GlobalInputFilterResult filterResult = await _source.setFilter(filter);
+      if (!ref.mounted) {
+        return;
+      }
+      if (state.running) {
+        _setState(
+          state.copyWith(
+            mouseOptIn: mouseOptIn,
+            mouseButtonsFailed: _mouseFailed(filter, filterResult),
+            mouseConfirmed: _confirmMouse(filter, filterResult),
+          ),
+        );
         return;
       }
       final GlobalInputStartResult result = await _source.start(
@@ -234,16 +321,36 @@ class GlobalShortcuts extends _$GlobalShortcuts {
       );
       if (result != GlobalInputStartResult.ok) {
         talker.warning('[GlobalShortcuts] Hook did not start: ${result.name}');
+      } else if (_isWindowsSource && filter.mouseButtons.isNotEmpty) {
+        // Party: the Windows runner starts reading mouse buttons only once
+        // the listener runs, so ask again to learn whether it could.
+        filterResult = await _source.setFilter(filter);
       }
+      // Before the start, the runner only answers 'idle' for the buttons.
+      final bool mouseConfirmed = result == GlobalInputStartResult.ok
+          ? _confirmMouse(filter, filterResult)
+          : _confirmMouse(filter, GlobalInputFilterResult.mouseButtonsFailed);
       _setState(
         state.copyWith(
           running: result == GlobalInputStartResult.ok,
           startFailed: result == GlobalInputStartResult.failed,
+          mouseOptIn: mouseOptIn,
+          mouseButtonsFailed:
+              result == GlobalInputStartResult.ok &&
+              _mouseFailed(filter, filterResult),
+          mouseConfirmed: mouseConfirmed,
         ),
       );
     } on Object catch (error, stackTrace) {
       talker.warning('[GlobalShortcuts] Sync failed', error, stackTrace);
-      _setState(state.copyWith(running: false, startFailed: true));
+      _confirmedButtons = const <int>{};
+      _setState(
+        state.copyWith(
+          running: false,
+          startFailed: true,
+          mouseConfirmed: false,
+        ),
+      );
     }
   }
 
@@ -257,6 +364,23 @@ class GlobalShortcuts extends _$GlobalShortcuts {
       talker.warning('[GlobalShortcuts] Stop failed', error, stackTrace);
     }
   }
+
+  /// Records whether the runner confirmed [filter]'s mouse buttons.
+  bool _confirmMouse(GlobalInputFilter filter, GlobalInputFilterResult result) {
+    final bool confirmed =
+        _isWindowsSource &&
+        filter.mouseButtons.isNotEmpty &&
+        result == GlobalInputFilterResult.mouseButtonsRunning;
+    _confirmedButtons = confirmed ? filter.mouseButtons.toSet() : const <int>{};
+    return confirmed;
+  }
+
+  static bool _mouseFailed(
+    GlobalInputFilter filter,
+    GlobalInputFilterResult result,
+  ) =>
+      filter.mouseButtons.isNotEmpty &&
+      result == GlobalInputFilterResult.mouseButtonsFailed;
 
   List<String> _filterKeyCodes() => <String>[
     for (final GlobalShortcutBinding binding in _bindings)

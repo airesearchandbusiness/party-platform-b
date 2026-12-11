@@ -97,7 +97,7 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
 
   @override
   String gatewayOfflineToast(String productName) {
-    return 'Vous êtes hors ligne. Fluxer se reconnectera dès que vous serez de nouveau en ligne.';
+    return 'You\'re offline. $productName reconnects when you\'re back online.';
   }
 
   @override
@@ -11615,7 +11615,7 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
 
   @override
   String appIconAndroidChangeDescription(String productName) {
-    return 'Fluxer va redémarrer pour appliquer la nouvelle icône de l\'écran d\'accueil.';
+    return '$productName will restart to apply the new home screen icon.';
   }
 
   @override
@@ -11660,7 +11660,7 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingSectionDescription =>
-      'Aidez Fluxer à corriger les bugs de cette application en partageant les données de plantage et de performances. Cette option est désactivée par défaut.';
+      'Share crash and performance data to help fix bugs in this app. This is off by default.';
 
   @override
   String get advancedPerformanceReportingLabel =>
@@ -11668,7 +11668,7 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
 
   @override
   String get advancedCrashReportingDescription =>
-      'Les rapports sont envoyés au système de suivi des erreurs de Fluxer, même si vous êtes connecté à une autre instance. Ils sont associés à un identifiant aléatoire propre à cette installation et n\'incluent ni l\'identifiant de votre compte, ni les noms d\'instance, ni le contenu des messages.';
+      'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
 
   @override
   String get observabilityReportingConsentTitle =>
@@ -11676,11 +11676,11 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
 
   @override
   String get observabilityReportingConsentSubtitle =>
-      'Fluxer s\'est fermé de façon inattendue. Envoyer un rapport de plantage nous aide à trouver et à corriger le problème plus rapidement.';
+      'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
 
   @override
   String get observabilityReportingConsentBody =>
-      'Les rapports contiennent les journaux de plantage, les erreurs, les données de performance, la durée des requêtes réseau ainsi que les écrans et les appuis qui ont mené au problème, associés à un identifiant aléatoire propre à cette installation. Ils ne contiennent jamais le contenu des messages et sont envoyés uniquement à l\'outil de suivi des erreurs de Fluxer. Vous pouvez désactiver cette option à tout moment.';
+      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -12579,15 +12579,14 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
   String get instanceUrlLabel => 'URL de l\'instance';
 
   @override
-  String get instanceUrlPlaceholder =>
-      'Entrez l\'URL de l\'instance (par ex. fluxer.com)';
+  String get instanceUrlPlaceholder => 'chat.example.org';
 
   @override
   String get instanceUrlHelper =>
-      'Utilisez fluxer.com pour l\'instance officielle, ou l\'URL exacte d\'une instance auto-hébergée.';
+      'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
 
   @override
-  String get resetToDefaultInstance => 'Réinitialiser à Fluxer';
+  String get resetToDefaultInstance => 'Reset to default instance';
 
   @override
   String get instanceConnect => 'Se connecter';
@@ -12609,17 +12608,17 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
 
   @override
   String instanceOutdatedForClient(String domain) {
-    return 'Cette instance n\'est pas à jour pour cette application. Demandez à la personne qui gère $domain de mettre à jour Fluxer.';
+    return 'This instance is out of date for this app. Ask whoever runs $domain to update its server.';
   }
 
   @override
   String instanceRequiresNewerClient(String domain) {
-    return '$domain utilise une version de Fluxer plus récente que cette application. Mettez l\'application à jour, puis réessayez.';
+    return '$domain runs a newer server version than this app supports. Update the app, then try again.';
   }
 
   @override
   String instanceInsecureConnection(String domain) {
-    return '$domain n\'utilise pas de connexion sécurisée (https). Fluxer ne se connecte en http qu\'aux instances de votre réseau local.';
+    return '$domain doesn\'t use a secure connection (https). The app connects over http only to instances on your local network.';
   }
 
   @override
@@ -16458,20 +16457,20 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
   String get homeQuickActionDms => 'MP';
 
   @override
-  String get assistantNeedsLogin => 'Ouvrez Fluxer et connectez-vous d’abord.';
+  String get assistantNeedsLogin => 'Open the app and sign in first.';
 
   @override
   String get assistantNotInVoice => 'Vous n\'êtes pas en appel.';
 
   @override
-  String get assistantNotFound => 'Fluxer n’a pas trouvé cela.';
+  String get assistantNotFound => 'Couldn\'t find that.';
 
   @override
   String get assistantDmsDisabled =>
       'Les messages privés sont désactivés sur cette instance.';
 
   @override
-  String get assistantFailed => 'Fluxer n’a pas pu terminer cette action.';
+  String get assistantFailed => 'Couldn\'t complete that.';
 
   @override
   String get assistantOkMuted => 'Micro coupé.';
@@ -16494,7 +16493,7 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
   }
 
   @override
-  String get assistantOkOpened => 'Ouverture de Fluxer.';
+  String get assistantOkOpened => 'Opening the app.';
 
   @override
   String get assistantOkMessageSent => 'Message envoyé.';
@@ -20497,7 +20496,7 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
 
   @override
   String partyElevatedKeysFix(String productName) {
-    return 'Run $productName as administrator too, or start the game without administrator rights.';
+    return 'Start the game without administrator rights, or run $productName as administrator too. While $productName runs as administrator, files cannot be dragged into it from File Explorer, and links open in a browser that also runs as administrator.';
   }
 
   @override
@@ -20506,4 +20505,129 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
   @override
   String get partyCrashReportingUnavailable =>
       'Not available in this build. It was made without an error tracker, so no reports are sent.';
+
+  @override
+  String get partyGlobalMouseButtonsLabel => 'Mouse buttons in games';
+
+  @override
+  String partyGlobalMouseButtonsDescription(String productName) {
+    return 'Lets the middle and side mouse buttons work in games for push to talk, priority push to talk, push to mute, voice activity priority, mute, deafen and rejoining voice. Other actions on these buttons work only while $productName is focused. The game still receives the click. Left and right buttons can\'t be used.';
+  }
+
+  @override
+  String partyGlobalMouseButtonsFailed(String productName) {
+    return '$productName couldn\'t read mouse buttons in games. Mouse voice keys work only while $productName is focused.';
+  }
+
+  @override
+  String get partyQuickSwitcherSectionMentions => 'Mentions';
+
+  @override
+  String get partyQuickSwitcherSectionVoiceActive => 'Voice with people in it';
+
+  @override
+  String get partyQuickSwitcherSectionRecentVoice => 'Your recent voice';
+
+  @override
+  String get partyQuickSwitcherSectionRecent => 'Recent and unread';
+
+  @override
+  String partyQuickSwitcherVoicePeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people in voice',
+      one: '1 person in voice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyQuickSwitcherMentions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions',
+      one: '1 mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyQuickSwitcherUnread => 'unread';
+
+  @override
+  String get partyQuickSwitcherVoiceKind => 'voice channel';
+
+  @override
+  String get partyQuickSwitcherTextKind => 'text channel';
+
+  @override
+  String get partyQuickSwitcherJoinHint => 'Ctrl+Enter to join';
+
+  @override
+  String partyQuickSwitcherResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyQuickSwitcherVoiceJoinUnavailable(String channel) {
+    return 'Can\'t join $channel right now';
+  }
+
+  @override
+  String get partyQuickSwitcherRankingSectionTitle => 'Quick switcher';
+
+  @override
+  String get partyQuickSwitcherRankingLabel =>
+      'Put mentions and busy voice channels first';
+
+  @override
+  String get partyQuickSwitcherRankingDescription =>
+      'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.';
+
+  @override
+  String get partyQuickSwitcherInVoice => 'you are in this channel';
+
+  @override
+  String get partyQuickSwitcherConnectedBadge => 'Connected';
+
+  @override
+  String get partyQuickSwitcherJoinFooterHint =>
+      'Ctrl+Enter joins the selected voice channel';
+
+  @override
+  String partyNotificationChannelDirectMessages(String productName) {
+    return '$productName direct messages';
+  }
+
+  @override
+  String partyNotificationChannelMentions(String productName) {
+    return '$productName mentions';
+  }
+
+  @override
+  String partyNotificationChannelDescription(String productName) {
+    return 'Plays the $productName sound for these notifications. Change the sound or vibration here.';
+  }
+
+  @override
+  String get partyPhonePushSoundsTitle => 'Phone notification sounds';
+
+  @override
+  String partyPhonePushSoundsLabel(String productName) {
+    return '$productName sounds for DMs and mentions';
+  }
+
+  @override
+  String partyPhonePushSoundsDescription(String productName) {
+    return 'DMs and mentions of you play their own $productName sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.';
+  }
 }

@@ -11,9 +11,11 @@ import 'package:fluxer_app/party/prefs/party_setting.dart';
 /// visible but another window (a game) has keyboard focus.
 ///
 /// Off by default: a player reading Party on a second monitor sees those
-/// messages, so marking them read is the expected behaviour. A minimised or
-/// tray-hidden window always holds, whatever this says, and so does a
-/// window behind a full-screen game that Game mode detected (see
+/// messages, so marking them read is the expected behaviour, also when a
+/// full-screen game runs on the other monitor. A minimised or tray-hidden
+/// window always holds, whatever this says, and so does a window under a
+/// full-screen game that Game mode detected on its monitor, or whose
+/// monitor could not be worked out (see
 /// [readHoldBehindFullScreenGameProvider]).
 const PartyBoolSetting kHoldReadWhileUnfocused = PartyBoolSetting(
   'party_hold_read_visible_unfocused',
@@ -35,17 +37,22 @@ typedef ReadHoldTimerFactory =
 final Provider<ReadHoldTimerFactory> readHoldTimerFactoryProvider =
     Provider<ReadHoldTimerFactory>((Ref ref) => Timer.new);
 
-/// Whether Game mode's full-screen detection says a game is in front.
+/// Whether Game mode's full-screen detection says a game is in front of
+/// Party's window.
 ///
 /// The detector only runs on Windows, while Party is not focused and the
 /// player left "Turn on in full-screen games" on; everywhere else this is
-/// false. It does not know which monitor the game is on, so a player
-/// reading Party on a second monitor beside a full-screen game also keeps
-/// the channel unread until they focus Party. Leaving a message unread
-/// loses nothing; marking a match's mentions read behind a game does.
+/// false. It holds when the game's monitor overlaps Party's window, and
+/// also when that cannot be worked out (Party's window not found or
+/// minimised, or a system call failed): leaving a message unread loses
+/// nothing; marking a match's mentions read behind a game does. A window
+/// wholly on another monitor beside the game is a visible, unfocused
+/// window like any other, and [kHoldReadWhileUnfocused] decides.
 final Provider<bool> readHoldBehindFullScreenGameProvider = Provider<bool>(
   (Ref ref) => ref.watch(
-    partyOsQuietProvider.select((OsQuietState s) => s.fullScreenGame),
+    partyOsQuietProvider.select(
+      (OsQuietState s) => s.fullScreenGame && !s.gameBesideParty,
+    ),
   ),
   name: 'readHoldBehindFullScreenGame',
 );
@@ -58,9 +65,11 @@ final Provider<bool> readHoldBehindFullScreenGameProvider = Provider<bool>(
 /// unread for good.
 ///
 /// [behindFullScreenGame] holds a visible, unfocused window: a window left
-/// open under a full-screen game on the same monitor is visible to Windows
-/// but not to the player. A focused window always reads, so the detector's
-/// grace after the player tabs back cannot hold reads.
+/// open under a full-screen game on the same monitor (or where the monitor
+/// is unknown) is visible to Windows but not to the player. A window beside
+/// the game on another monitor passes false here. A focused window always
+/// reads, so the detector's grace after the player tabs back cannot hold
+/// reads.
 bool resolveReadAttention({
   required bool tracksDesktopWindow,
   required WindowAttention attention,

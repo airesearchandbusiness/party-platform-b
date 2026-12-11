@@ -130,6 +130,13 @@ class HeldActionTracker {
   /// Releases every hold; returns them.
   List<HeldAction> releaseAll() => release(_held.keys);
 
+  /// Releases every hold started by a mouse button; keyboard holds are left
+  /// alone. Returns the released holds.
+  List<HeldAction> releaseMouse() => release(<KeybindAction>[
+    for (final HeldAction hold in _held.values)
+      if (hold.mouseButton != null) hold.action,
+  ]);
+
   /// Releases every keyboard hold whose key is not in [pressed] (a lost
   /// key-up); mouse holds are left alone. Returns the released holds.
   List<HeldAction> releaseMissing(Set<PhysicalKeyboardKey> pressed) =>

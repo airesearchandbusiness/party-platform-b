@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
@@ -17,12 +18,16 @@ import 'package:fluxer_app/features/settings/utils/sound/sound_type_utils.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
+import 'package:fluxer_app/features/voice/voice_session_errors.dart';
+import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
 import 'package:fluxer_app/party/bindings/party_shell_bindings.dart';
+import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/party/voice_transmit/ptt_cue_controller.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 import '../../helpers/input_modality_override.dart';
+import '../../helpers/open_test_database.dart';
 import '../../helpers/test_account_user_id.dart';
 import '../support/recording_fluxer_sfx.dart';
 
@@ -49,19 +54,33 @@ class _Preferences extends KeybindPreferences {
   );
 }
 
+const VoiceSessionState _connected = VoiceSessionState(
+  isConnected: true,
+  channelId: 'voice',
+  activeConnectionId: 'connection',
+);
+
 class _Session extends VoiceSession {
-  _Session({required this.inVoice});
+  _Session({required this.inVoice, this.initial});
 
   final bool inVoice;
+  final VoiceSessionState? initial;
 
   @override
-  VoiceSessionState build() => inVoice
-      ? const VoiceSessionState(
-          isConnected: true,
-          channelId: 'voice',
-          activeConnectionId: 'connection',
-        )
-      : const VoiceSessionState();
+  VoiceSessionState build() =>
+      initial ?? (inVoice ? _connected : const VoiceSessionState());
+
+  // ignore: use_setters_to_change_properties -- mirrors a session update.
+  void set(VoiceSessionState next) => state = next;
+}
+
+class _MicSilenced extends AndroidMicSilenced {
+  _MicSilenced({required this.initial});
+
+  final bool initial;
+
+  @override
+  bool build() => initial;
 }
 
 class _Rig {
@@ -72,6 +91,9 @@ class _Rig {
 
   VoiceTransmitHold get hold =>
       container.read(voiceTransmitHoldProvider.notifier);
+
+  _Session get session =>
+      container.read(voiceSessionProvider.notifier) as _Session;
 
   List<FluxerSfxClip> get cues => sfx.oneShots;
 }
@@ -84,6 +106,8 @@ _Rig _rig({
   bool serverMute = false,
   Map<String, bool> disabledSounds = const <String, bool>{},
   bool viaShellBindings = false,
+  VoiceSessionState? session,
+  bool androidMicSilenced = false,
 }) {
   final RecordingFluxerSfx sfx = RecordingFluxerSfx();
   final ProviderContainer container = ProviderContainer(
@@ -93,7 +117,12 @@ _Rig _rig({
         () => _Preferences(pushToTalk: pushToTalk),
       ),
       inputModalityOverride(touch: false),
-      voiceSessionProvider.overrideWith(() => _Session(inVoice: inVoice)),
+      voiceSessionProvider.overrideWith(
+        () => _Session(inVoice: inVoice, initial: session),
+      ),
+      androidMicSilencedProvider.overrideWith(
+        () => _MicSilenced(initial: androidMicSilenced),
+      ),
       // The server's echo for the active connection.
       voiceStateForConnectionProvider('connection').overrideWithValue(
         inVoice
@@ -108,6 +137,10 @@ _Rig _rig({
             : null,
       ),
       fluxerSfxProvider.overrideWithValue(sfx),
+      // As in the shell, the bindings read the local database (for example
+      // the push-sound nicknames); give them an in-memory one.
+      if (viaShellBindings)
+        fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
     ],
   );
   addTearDown(container.dispose);
@@ -268,6 +301,137 @@ void main() {
       final _Rig rig = _rig(selfDeaf: true);
       _pressAndRelease(async, rig);
       expect(rig.cues, isEmpty);
+    });
+  });
+
+  // Every state the voice status chip ranks above push-to-talk: nobody hears
+  // the player, so the "you're live" cue must stay silent on a gate edge.
+  // Behind a full-screen game the cue is the only signal the player gets.
+  final List<(String, VoiceSessionState, bool, bool)> silentStates =
+      <(String, VoiceSessionState, bool, bool)>[
+        (
+          'mic publish failed',
+          _connected.copyWith(errorMessage: kVoiceSessionErrorMicPublish),
+          false,
+          false,
+        ),
+        (
+          'mic permission denied',
+          _connected.copyWith(errorMessage: kVoiceSessionErrorMicPermission),
+          false,
+          false,
+        ),
+        ('Android gave the mic to another app', _connected, true, false),
+        ('the mic could not be opened', _connected, false, true),
+        (
+          'sdk reconnecting',
+          _connected.copyWith(
+            isReconnecting: true,
+            reconnectKind: VoiceReconnectKind.sdkReconnecting,
+          ),
+          false,
+          false,
+        ),
+        (
+          'sdk resuming',
+          _connected.copyWith(
+            isReconnecting: true,
+            reconnectKind: VoiceReconnectKind.sdkResuming,
+          ),
+          false,
+          false,
+        ),
+        (
+          'app recovery',
+          _connected.copyWith(
+            isConnected: false,
+            isConnecting: true,
+            isReconnecting: true,
+            reconnectKind: VoiceReconnectKind.appRecovery,
+          ),
+          false,
+          false,
+        ),
+        (
+          'still joining',
+          const VoiceSessionState(
+            isConnecting: true,
+            channelId: 'voice',
+            activeConnectionId: 'connection',
+          ),
+          false,
+          false,
+        ),
+      ];
+  for (final (
+        String name,
+        VoiceSessionState session,
+        bool silenced,
+        bool micBlocked,
+      )
+      in silentStates) {
+    test('no cue while $name', () {
+      fakeAsync((FakeAsync async) {
+        final _Rig rig = _rig(session: session, androidMicSilenced: silenced);
+        if (micBlocked) {
+          rig.container
+              .read(selfAudioIntentProvider.notifier)
+              .revert(
+                rig.container.read(selfAudioIntentProvider),
+                micBlocked: true,
+              );
+          expect(rig.container.read(selfAudioStateProvider).micBlocked, isTrue);
+        }
+        _pressAndRelease(async, rig);
+        expect(rig.cues, isEmpty);
+      });
+    });
+  }
+
+  test('a region swap keeps the cue: media keeps flowing', () {
+    fakeAsync((FakeAsync async) {
+      final _Rig rig = _rig(
+        session: _connected.copyWith(
+          isReconnecting: true,
+          reconnectKind: VoiceReconnectKind.regionSwap,
+        ),
+      );
+      _pressAndRelease(async, rig);
+      expect(rig.cues, <FluxerSfxClip>[
+        FluxerSfxClip.pttActive,
+        FluxerSfxClip.pttInactive,
+      ]);
+    });
+  });
+
+  test('a reconnect that starts mid-hold silences the release cue, and '
+      'the cue comes back once the call is back', () {
+    fakeAsync((FakeAsync async) {
+      final _Rig rig = _rig();
+      rig.hold.pressPushToTalk();
+      async.elapse(Duration.zero);
+      expect(rig.cues, <FluxerSfxClip>[FluxerSfxClip.pttActive]);
+
+      rig.session.set(
+        _connected.copyWith(
+          isReconnecting: true,
+          reconnectKind: VoiceReconnectKind.sdkReconnecting,
+        ),
+      );
+      rig.hold.releasePushToTalk();
+      async
+        ..elapse(const Duration(milliseconds: _releaseDelayMs + 10))
+        ..elapse(Duration.zero);
+      _pressAndRelease(async, rig);
+      expect(rig.cues, <FluxerSfxClip>[FluxerSfxClip.pttActive]);
+
+      rig.session.set(_connected);
+      _pressAndRelease(async, rig);
+      expect(rig.cues, <FluxerSfxClip>[
+        FluxerSfxClip.pttActive,
+        FluxerSfxClip.pttActive,
+        FluxerSfxClip.pttInactive,
+      ]);
     });
   });
 

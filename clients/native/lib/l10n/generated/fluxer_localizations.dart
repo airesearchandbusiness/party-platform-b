@@ -32974,10 +32974,10 @@ abstract class FluxerLocalizations {
   /// **'Voice keys cannot reach {productName} while a program running as administrator has focus.'**
   String partyElevatedKeysBlockedUnknown(String productName);
 
-  /// Second sentence after partyElevatedKeysBlocked: the two ways to make the voice keys work again. 'Run as administrator' is the Windows command of that name.
+  /// Text after partyElevatedKeysBlocked: the two ways to make the voice keys work again, the preferred one first, then what running the app as administrator costs. 'Run as administrator' is the Windows command of that name; 'File Explorer' is the Windows file manager.
   ///
   /// In en, this message translates to:
-  /// **'Run {productName} as administrator too, or start the game without administrator rights.'**
+  /// **'Start the game without administrator rights, or run {productName} as administrator too. While {productName} runs as administrator, files cannot be dragged into it from File Explorer, and links open in a browser that also runs as administrator.'**
   String partyElevatedKeysFix(String productName);
 
   /// Button on the short pop-up message that says the voice keys are blocked by a program running as administrator. It opens the Gaming settings page, which explains the problem and the fix. 'Gaming' is the settings page name from partySettingsNavGaming; keep the two the same. Keep it short: it sits on one line next to the message.
@@ -32991,6 +32991,168 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Not available in this build. It was made without an error tracker, so no reports are sent.'**
   String get partyCrashReportingUnavailable;
+
+  /// Switch label in the 'Voice keys in games' section of the Gaming settings page (Windows). When on, voice keys bound to the middle mouse button or the two side buttons (often called Mouse 4 and Mouse 5) also work while another program, such as a game, has focus. Off by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Mouse buttons in games'**
+  String get partyGlobalMouseButtonsLabel;
+
+  /// Description under the 'Mouse buttons in games' switch on the Gaming settings page (Windows). 'Side mouse buttons' are the extra thumb buttons on many mice. The listed actions (push to talk, priority push to talk, push to mute, voice activity priority, mute, deafen, rejoining the last voice channel) are the only ones a mouse button can trigger while a game is focused; any other action bound to a mouse button, such as switching between voice activity and push to talk, still works only inside the app. 'The game still receives the click' means the app only listens and never takes the click away from the game. Left and right mouse buttons can never be bound as voice keys. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets the middle and side mouse buttons work in games for push to talk, priority push to talk, push to mute, voice activity priority, mute, deafen and rejoining voice. Other actions on these buttons work only while {productName} is focused. The game still receives the click. Left and right buttons can\'t be used.'**
+  String partyGlobalMouseButtonsDescription(String productName);
+
+  /// Warning line on the Gaming settings page (Windows), shown when 'Mouse buttons in games' is on but the app could not start reading mouse buttons while another window has focus. Worded like the neighbouring line for keyboard keys ('... couldn't register system-wide keys ...'). Voice keys on mouse buttons then work only while the app's own window is focused. Keyboard voice keys are not affected. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} couldn\'t read mouse buttons in games. Mouse voice keys work only while {productName} is focused.'**
+  String partyGlobalMouseButtonsFailed(String productName);
+
+  /// Section header in the quick switcher (Ctrl+K) when nothing is typed yet. Lists channels and direct messages with unread messages that mention the user, most mentions first.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentions'**
+  String get partyQuickSwitcherSectionMentions;
+
+  /// Section header in the quick switcher (Ctrl+K) when nothing is typed yet. Lists voice channels that currently have people connected, busiest first.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice with people in it'**
+  String get partyQuickSwitcherSectionVoiceActive;
+
+  /// Section header in the quick switcher (Ctrl+K) when nothing is typed yet. Lists the voice channels the user joined most recently on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recent voice'**
+  String get partyQuickSwitcherSectionRecentVoice;
+
+  /// Section header in the quick switcher (Ctrl+K) when nothing is typed yet, above the remaining recently visited and unread channels. Shown only when sections such as Mentions appear above it.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent and unread'**
+  String get partyQuickSwitcherSectionRecent;
+
+  /// Part of the screen reader label of a voice channel row in the quick switcher. Says how many people are connected to that voice channel, including the user if they are in it. Parts of the label are joined with commas.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person in voice} other{{count} people in voice}}'**
+  String partyQuickSwitcherVoicePeople(int count);
+
+  /// Part of the screen reader label of a row in the quick switcher. Says how many unread messages in that channel or conversation mention the user. Lower case because it follows other parts after a comma.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mention} other{{count} mentions}}'**
+  String partyQuickSwitcherMentions(int count);
+
+  /// Part of the screen reader label of a row in the quick switcher, for a channel that has unread messages but no mentions. Lower case because it follows other parts after a comma.
+  ///
+  /// In en, this message translates to:
+  /// **'unread'**
+  String get partyQuickSwitcherUnread;
+
+  /// Part of the screen reader label of a row in the quick switcher, saying the row is a voice channel. Lower case because it follows the channel and community names after a comma.
+  ///
+  /// In en, this message translates to:
+  /// **'voice channel'**
+  String get partyQuickSwitcherVoiceKind;
+
+  /// Part of the screen reader label of a row in the quick switcher, saying the row is a text channel or thread. Lower case because it follows the channel and community names after a comma.
+  ///
+  /// In en, this message translates to:
+  /// **'text channel'**
+  String get partyQuickSwitcherTextKind;
+
+  /// Last part of the screen reader label of a voice channel row in the quick switcher. Tells the user that pressing Control and Enter joins the voice channel. Keep the key names as they appear on a keyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl+Enter to join'**
+  String get partyQuickSwitcherJoinHint;
+
+  /// Spoken by screen readers in the quick switcher shortly after the user stops typing a search. Says how many results the search found; section headers are not counted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
+  String partyQuickSwitcherResultsCount(int count);
+
+  /// Shown at the bottom of the quick switcher, and spoken by screen readers, when the user presses Control and Enter on a voice channel but cannot join it, for example without permission or when it is full. The switcher stays open. {channel} is the voice channel's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t join {channel} right now'**
+  String partyQuickSwitcherVoiceJoinUnavailable(String channel);
+
+  /// Heading of a section on the Gaming settings page about the quick switcher, the search window opened with Control and K.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick switcher'**
+  String get partyQuickSwitcherRankingSectionTitle;
+
+  /// Label of an on/off switch on the Gaming settings page. When on, the quick switcher lists channels that mention the user and voice channels with people in them before other results.
+  ///
+  /// In en, this message translates to:
+  /// **'Put mentions and busy voice channels first'**
+  String get partyQuickSwitcherRankingLabel;
+
+  /// Help text under the quick switcher switch on the Gaming settings page. Ctrl+K is the keyboard shortcut that opens the quick switcher; keep it as written on a keyboard. Explains what the switch changes and that turning it off brings back the usual order.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.'**
+  String get partyQuickSwitcherRankingDescription;
+
+  /// Last part of the screen reader label of a voice channel row in the quick switcher, used instead of the join hint when the user is already connected to that voice channel. Lowercase because it follows other parts after a comma.
+  ///
+  /// In en, this message translates to:
+  /// **'you are in this channel'**
+  String get partyQuickSwitcherInVoice;
+
+  /// Short marker shown on a voice channel row in the quick switcher when the user is already connected to that voice channel. Keep it to one short word if you can.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get partyQuickSwitcherConnectedBadge;
+
+  /// Hint shown at the bottom of the quick switcher while its results include voice channels. Tells the user that pressing Control and Enter joins the highlighted voice channel. Keep the key names as they appear on a keyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl+Enter joins the selected voice channel'**
+  String get partyQuickSwitcherJoinFooterHint;
+
+  /// Name of an Android notification channel, shown in the phone's system settings under this app's notifications. Direct messages posted on this channel play the app's own direct message sound. Keep it short; Android lists it next to 'Direct messages'.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} direct messages'**
+  String partyNotificationChannelDirectMessages(String productName);
+
+  /// Name of an Android notification channel, shown in the phone's system settings under this app's notifications. Server messages that mention the user by name are posted on this channel and play the app's mention sound. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} mentions'**
+  String partyNotificationChannelMentions(String productName);
+
+  /// Description of the two Android notification channels named by partyNotificationChannelDirectMessages and partyNotificationChannelMentions, shown under the channel name in the phone's system notification settings. 'Here' means that system settings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays the {productName} sound for these notifications. Change the sound or vibration here.'**
+  String partyNotificationChannelDescription(String productName);
+
+  /// Heading of a section on the Gaming settings page, shown on Android phones only. The section has one switch about the sounds of push notifications on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone notification sounds'**
+  String get partyPhonePushSoundsTitle;
+
+  /// Label of the on/off switch in the 'Phone notification sounds' section of the Gaming settings page (Android only). When on, phone notifications for direct messages and for messages that mention the user play the app's own direct message and mention sounds instead of the generic message sound. DMs means direct messages.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} sounds for DMs and mentions'**
+  String partyPhonePushSoundsLabel(String productName);
+
+  /// Explanation under the 'Phone notification sounds' switch on the Gaming settings page (Android only). Means: phone notifications for direct messages (DMs) and for messages that mention the user play the app's own sounds, the same ones the desktop app plays. 'Android's notification settings' is the phone's system settings screen for this app's notifications. Keep it short: it is read at a glance.
+  ///
+  /// In en, this message translates to:
+  /// **'DMs and mentions of you play their own {productName} sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.'**
+  String partyPhonePushSoundsDescription(String productName);
 }
 
 class _FluxerLocalizationsDelegate

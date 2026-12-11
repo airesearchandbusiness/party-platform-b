@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
 import 'package:fluxer_app/features/voice/services/mesh/voice_mesh_transport.dart';
 import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
+import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_speaking/speaking_user_ids.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/party/voice_status_chip/self_transmit_status.dart'
@@ -208,8 +209,14 @@ final Provider<bool> partySelfTransmittingProvider = Provider<bool>((Ref ref) {
     return false;
   }
   // Everything the voice status chip ranks above a talking state: a ring
-  // that lit while the chip says "Mic not working" or "Deafened" would
-  // tell a push-to-talk player they are heard when nothing is sent.
+  // that lit while the chip says "Reconnecting", "Mic not working" or
+  // "Deafened" would tell a push-to-talk player they are heard when nothing
+  // is sent. LiveKit keeps isConnected true through a full reconnect, so
+  // the shared phase (the one the chip reads) decides, not the flag.
+  if (ref.watch(voiceConnectionPhaseProvider) !=
+      VoiceConnectionPhase.connected) {
+    return false;
+  }
   final bool muted =
       ref.watch(
         selfAudioStateProvider.select(

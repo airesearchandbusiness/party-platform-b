@@ -164,7 +164,10 @@ Party now?" with `windowAttentionProvider`, a `WindowAttention`:
 
 - `hidden`: minimised, in the tray, or the app is in the background;
 - `visibleUnfocused`: on screen (often a second monitor) while another
-  window, such as a game, has keyboard focus;
+  window, such as a game, has keyboard focus. Read hold also uses where
+  a detected full-screen game is (`OsQuietState.gameBesideParty`),
+  holding only when the game's monitor overlaps Party's window or that is
+  unknown;
 - `focused`: the player is looking at Party.
 
 A drop waits `kWindowAttentionPauseHold` (300 ms) and is cancelled if

@@ -3,6 +3,8 @@
 #include <flutter/standard_method_codec.h>
 #include <wtsapi32.h>
 
+#include "global_mouse_buttons.h"
+
 #include <string>
 #include <utility>
 #include <variant>
@@ -132,8 +134,9 @@ bool ReadInt(const flutter::EncodableValue& value, int* out) {
 
 GlobalInput* GlobalInput::instance_ = nullptr;
 
-GlobalInput::GlobalInput(flutter::BinaryMessenger* messenger, HWND window)
-    : window_(window) {
+GlobalInput::GlobalInput(flutter::BinaryMessenger* messenger, HWND window,
+                         std::unique_ptr<MouseButtonListener> mouse)
+    : window_(window), mouse_(std::move(mouse)) {
   channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
       messenger, "party/global_input",
       &flutter::StandardMethodCodec::GetInstance());
@@ -144,6 +147,7 @@ GlobalInput::GlobalInput(flutter::BinaryMessenger* messenger, HWND window)
         const std::string& method = call.method_name();
         if (method == "setFilter") {
           std::set<int> filter;
+          std::set<int> buttons;
           bool modifiers = false;
           if (const auto* args =
                   std::get_if<flutter::EncodableMap>(call.arguments())) {
@@ -163,9 +167,24 @@ GlobalInput::GlobalInput(flutter::BinaryMessenger* messenger, HWND window)
                 modifiers = *flag;
               }
             }
+            // Optional: an older Dart side that does not send it asks for
+            // no buttons. Only the middle and side buttons are kept.
+            if (const auto* value = FindArgument(*args, "mouseButtons")) {
+              if (const auto* list =
+                      std::get_if<flutter::EncodableList>(value)) {
+                for (const flutter::EncodableValue& item : *list) {
+                  int button = 0;
+                  if (ReadInt(item, &button) &&
+                      IsReportableMouseButton(button)) {
+                    buttons.insert(button);
+                  }
+                }
+              }
+            }
           }
           filter_ = std::move(filter);
           report_modifiers_ = modifiers;
+          mouse_buttons_ = std::move(buttons);
           // Forget held keys that are no longer reported; Dart releases
           // the bindings it dropped itself.
           for (auto it = down_keys_.begin(); it != down_keys_.end();) {
@@ -176,8 +195,20 @@ GlobalInput::GlobalInput(flutter::BinaryMessenger* messenger, HWND window)
               it = down_keys_.erase(it);
             }
           }
+          for (auto it = down_buttons_.begin(); it != down_buttons_.end();) {
+            if (mouse_buttons_.count(it->first) != 0) {
+              ++it;
+            } else {
+              button_missed_reads_.erase(it->first);
+              it = down_buttons_.erase(it);
+            }
+          }
+          const std::string mouse = UpdateMouseListener();
           UpdateWatchdog();
-          result->Success();
+          result->Success(flutter::EncodableValue(flutter::EncodableMap{
+              {flutter::EncodableValue("mouse"),
+               flutter::EncodableValue(mouse)},
+          }));
           return;
         }
         if (method == "start") {
@@ -258,6 +289,9 @@ bool GlobalInput::Start() {
 }
 
 void GlobalInput::Stop() {
+  // The mouse listener only ever runs while started_, but stop it first
+  // whatever the state, so no thread outlives a stop.
+  StopMouseListener();
   if (!started_) {
     return;
   }
@@ -282,7 +316,52 @@ void GlobalInput::Stop() {
   down_keys_.clear();
   missed_reads_.clear();
   modifiers_down_.clear();
+  down_buttons_.clear();
+  button_missed_reads_.clear();
   UpdateWatchdog();
+}
+
+std::string GlobalInput::UpdateMouseListener() {
+  if (mouse_buttons_.empty()) {
+    StopMouseListener();
+    return "off";
+  }
+  if (!started_) {
+    // Start() never starts the mouse listener; Dart sends the filter again
+    // once the keyboard listener runs, so a mouse failure has a reply.
+    StopMouseListener();
+    return "idle";
+  }
+  if (!mouse_) {
+    return "failed";
+  }
+  const unsigned mask = MouseMaskForButtons(mouse_buttons_);
+  if (mouse_running_) {
+    mouse_mask_ = mask;
+    mouse_->SetMask(mask);
+    return "ok";
+  }
+  if (mask == mouse_failed_mask_) {
+    // Start blocks this (platform) thread for up to a second when it
+    // fails; the same buttons are not retried until the filter's button
+    // set changes or the listener stops.
+    return "failed";
+  }
+  mouse_running_ = mouse_->Start(window_, mask);
+  mouse_mask_ = mouse_running_ ? mask : 0;
+  mouse_failed_mask_ = mouse_running_ ? 0 : mask;
+  return mouse_running_ ? "ok" : "failed";
+}
+
+void GlobalInput::StopMouseListener() {
+  mouse_mask_ = 0;
+  mouse_failed_mask_ = 0;
+  down_buttons_.clear();
+  button_missed_reads_.clear();
+  if (mouse_running_) {
+    mouse_running_ = false;
+    mouse_->Stop();
+  }
 }
 
 void GlobalInput::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
@@ -318,7 +397,40 @@ void GlobalInput::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
         CheckHeldKeys();
       }
       break;
+    case kPartyMouseButtonsMessage:
+      HandleMouseButtons(static_cast<USHORT>(wparam),
+                         reinterpret_cast<HANDLE>(lparam));
+      break;
+    case kPartyMouseDeviceRemovedMessage:
+      // Only the removed mouse's buttons (and any keys it pressed).
+      ReleaseDevice(reinterpret_cast<HANDLE>(lparam));
+      break;
   }
+}
+
+void GlobalInput::HandleMouseButtons(USHORT flags, HANDLE device) {
+  // Decoded against the current mask: a report posted before the filter
+  // shrank or the listener stopped decodes to nothing.
+  for (const MouseButtonTransition& transition :
+       DecodeMouseButtonFlags(flags, mouse_mask_)) {
+    const int button = transition.button;
+    if (transition.down) {
+      if (down_buttons_.count(button) != 0) {
+        button_missed_reads_[button] = 0;
+        continue;
+      }
+      down_buttons_[button] = HeldKey{MouseButtonVirtualKey(button), device};
+      button_missed_reads_[button] = 0;
+      PostMouse(button, true);
+    } else {
+      if (down_buttons_.erase(button) == 0) {
+        continue;
+      }
+      button_missed_reads_.erase(button);
+      PostMouse(button, false);
+    }
+  }
+  UpdateWatchdog();
 }
 
 void GlobalInput::HandleRawInput(HRAWINPUT handle) {
@@ -410,15 +522,12 @@ bool GlobalInput::IsReported(int scan_code) const {
          (report_modifiers_ && IsModifier(scan_code));
 }
 
-void GlobalInput::PostKey(int scan_code, bool down) {
+flutter::EncodableMap GlobalInput::ModifierFlags() const {
   auto held = [this](int left, int right) {
     return modifiers_down_.count(left) != 0 ||
            modifiers_down_.count(right) != 0;
   };
-  flutter::EncodableMap event = {
-      {flutter::EncodableValue("down"), flutter::EncodableValue(down)},
-      {flutter::EncodableValue("scanCode"),
-       flutter::EncodableValue(scan_code)},
+  return flutter::EncodableMap{
       {flutter::EncodableValue("ctrl"),
        flutter::EncodableValue(held(kControlLeft, kControlRight))},
       {flutter::EncodableValue("alt"),
@@ -428,14 +537,31 @@ void GlobalInput::PostKey(int scan_code, bool down) {
       {flutter::EncodableValue("meta"),
        flutter::EncodableValue(held(kMetaLeft, kMetaRight))},
   };
+}
+
+void GlobalInput::PostKey(int scan_code, bool down) {
+  flutter::EncodableMap event = ModifierFlags();
+  event[flutter::EncodableValue("down")] = flutter::EncodableValue(down);
+  event[flutter::EncodableValue("scanCode")] =
+      flutter::EncodableValue(scan_code);
   channel_->InvokeMethod(
       "onKey", std::make_unique<flutter::EncodableValue>(std::move(event)));
+}
+
+void GlobalInput::PostMouse(int button, bool down) {
+  flutter::EncodableMap event = ModifierFlags();
+  event[flutter::EncodableValue("down")] = flutter::EncodableValue(down);
+  event[flutter::EncodableValue("button")] = flutter::EncodableValue(button);
+  channel_->InvokeMethod(
+      "onMouse", std::make_unique<flutter::EncodableValue>(std::move(event)));
 }
 
 void GlobalInput::ReleaseAll() {
   down_keys_.clear();
   missed_reads_.clear();
   modifiers_down_.clear();
+  down_buttons_.clear();
+  button_missed_reads_.clear();
   UpdateWatchdog();
   channel_->InvokeMethod("onReleaseAll", nullptr);
 }
@@ -457,6 +583,17 @@ void GlobalInput::ReleaseDevice(HANDLE device) {
     missed_reads_.erase(scan_code);
     modifiers_down_.erase(scan_code);
     PostKey(scan_code, false);
+  }
+  std::vector<int> released_buttons;
+  for (const auto& [button, held] : down_buttons_) {
+    if (held.device == device) {
+      released_buttons.push_back(button);
+    }
+  }
+  for (int button : released_buttons) {
+    down_buttons_.erase(button);
+    button_missed_reads_.erase(button);
+    PostMouse(button, false);
   }
   UpdateWatchdog();
 }
@@ -535,12 +672,27 @@ void GlobalInput::CheckHeldKeys() {
       ++it;
     }
   }
+  // Mouse buttons whose button-up was lost, read the same way.
+  std::vector<int> released_buttons;
+  for (const auto& [button, held] : down_buttons_) {
+    int& missed = button_missed_reads_[button];
+    missed = IsVirtualKeyDown(held.virtual_key) ? 0 : missed + 1;
+    if (missed >= kMissedReadsForRelease) {
+      released_buttons.push_back(button);
+    }
+  }
+  for (int button : released_buttons) {
+    down_buttons_.erase(button);
+    button_missed_reads_.erase(button);
+    PostMouse(button, false);
+  }
   UpdateWatchdog();
 }
 
 void GlobalInput::UpdateWatchdog() {
   const bool needed =
-      started_ && (!down_keys_.empty() || !modifiers_down_.empty());
+      started_ && (!down_keys_.empty() || !modifiers_down_.empty() ||
+                   !down_buttons_.empty());
   if (needed && !watchdog_running_) {
     watchdog_running_ =
         ::SetTimer(window_, kWatchdogTimerId, kWatchdogIntervalMs, nullptr) !=

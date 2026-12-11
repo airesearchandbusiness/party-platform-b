@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/party/os_quiet/fullscreen_placement.dart';
+import 'package:fluxer_app/party/win32/party_main_window.dart';
 
 /// A screen rectangle in physical pixels (`RECT`): left and top inclusive,
 /// right and bottom exclusive.
@@ -119,6 +121,7 @@ final class _ForegroundApi {
     required this.getCurrentProcessId,
     required this.getWindowLongPtr,
     required this.isZoomed,
+    required this.isIconic,
   });
 
   factory _ForegroundApi.load() {
@@ -168,6 +171,10 @@ final class _ForegroundApi {
           .lookupFunction<Int32 Function(IntPtr), int Function(int)>(
             'IsZoomed',
           ),
+      isIconic: user32
+          .lookupFunction<Int32 Function(IntPtr), int Function(int)>(
+            'IsIconic',
+          ),
     );
   }
 
@@ -180,6 +187,7 @@ final class _ForegroundApi {
   final int Function() getCurrentProcessId;
   final int Function(int, int) getWindowLongPtr;
   final int Function(int) isZoomed;
+  final int Function(int) isIconic;
 }
 
 _ForegroundApi? _api;
@@ -207,20 +215,118 @@ _ForegroundApi? _loadApi() {
 ScreenRect _toScreenRect(_Rect r) =>
     ScreenRect(r.left, r.top, r.right, r.bottom);
 
+/// `DWMWA_EXTENDED_FRAME_BOUNDS` from dwmapi.h: a window's visible frame,
+/// without the invisible resize border `GetWindowRect` includes.
+const int kDwmwaExtendedFrameBounds = 9;
+
+/// The one dwmapi function Party calls. Loaded on its own so a missing
+/// dwmapi only loses the placement, never the full-screen check.
+final class _DwmApi {
+  _DwmApi._({required this.getWindowAttribute});
+
+  factory _DwmApi.load() {
+    final DynamicLibrary dwmapi = DynamicLibrary.open('dwmapi.dll');
+    return _DwmApi._(
+      getWindowAttribute: dwmapi
+          .lookupFunction<
+            Int32 Function(IntPtr, Uint32, Pointer<Void>, Uint32),
+            int Function(int, int, Pointer<Void>, int)
+          >('DwmGetWindowAttribute'),
+    );
+  }
+
+  /// `DwmGetWindowAttribute(hwnd, attribute, &value, size)`; 0 (`S_OK`)
+  /// on success.
+  final int Function(int, int, Pointer<Void>, int) getWindowAttribute;
+}
+
+_DwmApi? _dwm;
+bool _dwmLoadAttempted = false;
+
+/// Whether this process has tried to open dwmapi for Party's window frame.
+/// Tests use it to prove the library is never touched off Windows.
+@visibleForTesting
+bool get debugDwmLoadAttempted => _dwmLoadAttempted;
+
+_DwmApi? _loadDwm() {
+  if (_dwmLoadAttempted) {
+    return _dwm;
+  }
+  _dwmLoadAttempted = true;
+  try {
+    _dwm = _DwmApi.load();
+  } on Object catch (error) {
+    debugPrint('Party: window frame check unavailable: $error');
+    _dwm = null;
+  }
+  return _dwm;
+}
+
+/// One reading of the window in front: whether it is a full-screen app
+/// (see [isForegroundFullScreen]) and where its monitor is relative to
+/// Party's window (see [resolveFullScreenPlacement]).
+typedef ForegroundReading = ({bool fullScreen, FullScreenPlacement placement});
+
+/// The reading when nothing could be read.
+const ForegroundReading kNoForegroundReading = (
+  fullScreen: false,
+  placement: FullScreenPlacement.unknown,
+);
+
 /// Whether the window in front covers its whole monitor without a title bar
-/// and is another app's (see [isForegroundFullScreen]). Borderless games
-/// count; maximised ordinary windows do not; a
-/// video played full screen, which is a known false positive.
+/// and is another app's (see [isForegroundFullScreen]), and where that
+/// monitor is relative to Party's window. Borderless games count; maximised
+/// ordinary windows do not; a video played full screen does, which is a
+/// known false positive.
 ///
-/// False on every platform other than Windows (the libraries are then never
-/// opened) and when any Win32 call fails.
-bool windowsForegroundIsFullScreen() {
+/// The placement reuses the monitor already read for the full-screen check
+/// and costs one `FindWindowExW` walk for Party's window ([findPartyWindow]),
+/// `IsIconic` and one `DwmGetWindowAttribute` for Party's visible frame. It
+/// is worked out only when the window in front is full screen (see
+/// [foregroundReadingFor]): an ordinary window in front pays nothing more
+/// than the full-screen check, and its monitor never stands in for a
+/// game's. Any failure there keeps that answer and gives
+/// [FullScreenPlacement.unknown].
+///
+/// [kNoForegroundReading] on every platform other than Windows (the
+/// libraries are then never opened) and when a Win32 call fails before the
+/// monitor is known.
+ForegroundReading windowsForegroundReading({
+  @visibleForTesting int? Function() findPartyWindow = findPartyMainWindow,
+}) => _readForeground(findPartyWindow: findPartyWindow);
+
+/// Whether the window in front is a full-screen app: the
+/// [windowsForegroundReading] answer without the placement, which is then
+/// not worked out. False off Windows and when any Win32 call fails.
+bool windowsForegroundIsFullScreen() =>
+    _readForeground(findPartyWindow: null).fullScreen;
+
+/// Builds one reading from the full-screen answer. [placement] is called
+/// only when [fullScreen] is true; otherwise, or when it is null, the
+/// placement is [FullScreenPlacement.unknown]. A window in front that is
+/// not full screen is not the game, so where its monitor is says nothing
+/// about the game, and skipping the work keeps the ordinary desktop sample
+/// (Party unfocused, a browser in front) as cheap as before placement.
+@visibleForTesting
+ForegroundReading foregroundReadingFor({
+  required bool fullScreen,
+  required FullScreenPlacement Function()? placement,
+}) => (
+  fullScreen: fullScreen,
+  placement: fullScreen && placement != null
+      ? placement()
+      : FullScreenPlacement.unknown,
+);
+
+/// Reads the foreground window; with [findPartyWindow] null the placement
+/// is skipped and reads as unknown.
+ForegroundReading _readForeground({required int? Function()? findPartyWindow}) {
   if (!Platform.isWindows) {
-    return false;
+    return kNoForegroundReading;
   }
   final _ForegroundApi? api = _loadApi();
   if (api == null) {
-    return false;
+    return kNoForegroundReading;
   }
   final Pointer<_Rect> rect = calloc<_Rect>();
   final Pointer<_MonitorInfo> info = calloc<_MonitorInfo>();
@@ -231,39 +337,99 @@ bool windowsForegroundIsFullScreen() {
   try {
     final int hwnd = api.getForegroundWindow();
     if (hwnd == 0 || api.getWindowRect(hwnd, rect) == 0) {
-      return false;
+      return kNoForegroundReading;
     }
     final int monitor = api.monitorFromWindow(hwnd, _kMonitorDefaultToNull);
     if (monitor == 0) {
-      return false;
+      return kNoForegroundReading;
     }
     info.ref.cbSize = sizeOf<_MonitorInfo>();
     if (api.getMonitorInfo(monitor, info) == 0) {
-      return false;
+      return kNoForegroundReading;
     }
+    final ScreenRect gameMonitor = _toScreenRect(info.ref.rcMonitor);
     final int classLength = api.getClassName(
       hwnd,
       className,
       _kClassNameCapacity,
     );
     api.getWindowThreadProcessId(hwnd, pid);
-    return isForegroundFullScreen(
+    final bool fullScreen = isForegroundFullScreen(
       window: _toScreenRect(rect.ref),
-      monitor: _toScreenRect(info.ref.rcMonitor),
+      monitor: gameMonitor,
       windowClass: classLength > 0 ? className.toDartString() : '',
       ownProcess: pid.value == api.getCurrentProcessId(),
       captioned:
           (api.getWindowLongPtr(hwnd, _kGwlStyle) & kWsCaption) == kWsCaption,
       maximised: api.isZoomed(hwnd) != 0,
     );
+    return foregroundReadingFor(
+      fullScreen: fullScreen,
+      placement: findPartyWindow == null
+          ? null
+          : () => _partyPlacement(api, gameMonitor, findPartyWindow),
+    );
   } on Object catch (error) {
     debugPrint('Party: foreground window check failed: $error');
-    return false;
+    return kNoForegroundReading;
   } finally {
     calloc
       ..free(rect)
       ..free(info)
       ..free(className)
       ..free(pid);
+  }
+}
+
+/// Where [gameMonitor] is relative to Party's visible frame. Never throws:
+/// every failure reads as [FullScreenPlacement.unknown].
+///
+/// Party's frame comes from `DWMWA_EXTENDED_FRAME_BOUNDS`, not
+/// `GetWindowRect`: the runner window has a resize border that Windows 10
+/// and 11 draw invisibly outside the frame, so a Party maximised on the
+/// next monitor would report a rectangle reaching a few pixels into the
+/// game's and read as covered. Both rectangles are physical pixels of the
+/// same per-monitor-aware process.
+FullScreenPlacement _partyPlacement(
+  _ForegroundApi api,
+  ScreenRect gameMonitor,
+  int? Function() findPartyWindow,
+) {
+  final Pointer<_Rect> frame = calloc<_Rect>();
+  try {
+    final _DwmApi? dwm = _loadDwm();
+    if (dwm == null) {
+      return FullScreenPlacement.unknown;
+    }
+    final int? hwnd = findPartyWindow();
+    if (hwnd == null) {
+      return FullScreenPlacement.unknown;
+    }
+    if (api.isIconic(hwnd) != 0) {
+      return resolveFullScreenPlacement(
+        gameMonitor: gameMonitor,
+        partyFrame: null,
+        partyMinimised: true,
+      );
+    }
+    final int result = dwm.getWindowAttribute(
+      hwnd,
+      kDwmwaExtendedFrameBounds,
+      frame.cast<Void>(),
+      sizeOf<_Rect>(),
+    );
+    if (result != 0) {
+      return FullScreenPlacement.unknown;
+    }
+    return resolveFullScreenPlacement(
+      gameMonitor: gameMonitor,
+      partyFrame: _toScreenRect(frame.ref),
+      partyMinimised: false,
+    );
+  } on Object catch (error) {
+    debugPrint('Party: reading Party window placement failed: $error');
+    return FullScreenPlacement.unknown;
+  } finally {
+    calloc.free(frame);
   }
 }

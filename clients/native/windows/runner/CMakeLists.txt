@@ -2,8 +2,10 @@ cmake_minimum_required(VERSION 3.14)
 project(runner LANGUAGES CXX)
 
 add_executable(${BINARY_NAME} WIN32
+  "default_audio_output.cpp"
   "flutter_window.cpp"
   "global_input.cpp"
+  "global_mouse_thread.cpp"
   "main.cpp"
   "taskbar_badge.cpp"
   "utils.cpp"
