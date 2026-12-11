@@ -1490,6 +1490,63 @@ void main() {
       },
     );
 
+    test('a retry due in another channel is resent on return even when the '
+        'gateway never drops', () async {
+      final (container, adapter, serverMessageId, _, timers) =
+          await setUpBlip();
+      final db = container.read(fluxerDatabaseProvider);
+      await db.channelDao.upsertChannel(
+        ChannelsCompanion.insert(id: 'channel-2', guildId: '', name: 'dm2'),
+      );
+      adapter.connectionErrorSends = 1;
+      final notifier = container.read(chatViewModelProvider.notifier);
+
+      await notifier.sendMessage(text: 'rotate B');
+      await _flushAsync();
+      await notifier.switchChannel('channel-2');
+      await _flushAsync();
+      timers.fireAll();
+      await _flushAsync();
+      expect(adapter.messagePostCount, 1);
+
+      await notifier.switchChannel('channel-1');
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 2);
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messages.single.id, serverMessageId);
+      expect(state.messages.single.isSending, isFalse);
+      expect(container.read(partyChatSendBlipsProvider), isEmpty);
+    });
+
+    test('a resend in flight shows as resending, not as waiting for the '
+        'connection', () async {
+      final (container, adapter, _, _, timers) = await setUpBlip();
+      adapter.connectionErrorSends = 1;
+      addTearDown(adapter.releaseSend);
+      final notifier = container.read(chatViewModelProvider.notifier);
+
+      await notifier.sendMessage(text: 'rotate B');
+      await _flushAsync();
+      adapter.holdSend = true;
+      timers.fireAll();
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 2);
+      expect(
+        entryFor(container),
+        const PartySendBlipEntry(
+          attempts: 1,
+          retryScheduled: false,
+          resending: true,
+        ),
+      );
+
+      adapter.releaseSend();
+      await _flushAsync();
+      expect(entryFor(container), isNull);
+    });
+
     test('a 400 failure still fails at once with the dialog path', () async {
       final (container, adapter, _, _, timers) = await setUpBlip();
       adapter

@@ -6261,6 +6261,12 @@ class ChatViewModel extends _$ChatViewModel {
     }
     final int index = state.messages.indexWhere((Message m) => m.id == id);
     if (index == -1) {
+      // The player left the channel. The upstream channel-return drain only
+      // resends ids stored under an older recovery generation, and during a
+      // blip the gateway may never drop, so no bump follows: store one below
+      // the current generation so returning to the channel resends it.
+      _sendsAwaitingReconnect[id] =
+          ref.read(gatewaySessionRecoveryProvider) - 1;
       _partyBlips.noteParked(id);
       return;
     }

@@ -22,7 +22,7 @@ void main() {
     addTearDown(container.dispose);
   });
 
-  test('a scheduled retry fires once and stops showing as scheduled', () {
+  test('a scheduled retry fires once and then shows as resending', () {
     int due = 0;
     bool? scheduledWhenDue;
     blips().scheduleRetry('m1', const Duration(seconds: 2), () {
@@ -45,7 +45,31 @@ void main() {
     expect(scheduledWhenDue, isFalse);
     expect(
       container.read(partySendBlipEntryProvider('m1')),
-      const PartySendBlipEntry(attempts: 1, retryScheduled: false),
+      const PartySendBlipEntry(
+        attempts: 1,
+        retryScheduled: false,
+        resending: true,
+      ),
+    );
+  });
+
+  test('a resend in flight stops showing as resending once it is parked or '
+      'rescheduled', () {
+    blips().scheduleRetry('m1', const Duration(seconds: 2), () {});
+    timers.fireAll();
+    expect(container.read(partySendBlipEntryProvider('m1'))?.resending, isTrue);
+
+    blips().scheduleRetry('m1', const Duration(seconds: 4), () {});
+    expect(
+      container.read(partySendBlipEntryProvider('m1')),
+      const PartySendBlipEntry(attempts: 2, retryScheduled: true),
+    );
+
+    timers.fireAll();
+    blips().noteParked('m1');
+    expect(
+      container.read(partySendBlipEntryProvider('m1')),
+      const PartySendBlipEntry(attempts: 2, retryScheduled: false),
     );
   });
 
@@ -145,7 +169,11 @@ void main() {
     expect(all, hasLength(4));
     expect(m1, <PartySendBlipEntry?>[
       const PartySendBlipEntry(attempts: 1, retryScheduled: true),
-      const PartySendBlipEntry(attempts: 1, retryScheduled: false),
+      const PartySendBlipEntry(
+        attempts: 1,
+        retryScheduled: false,
+        resending: true,
+      ),
       null,
     ]);
   });

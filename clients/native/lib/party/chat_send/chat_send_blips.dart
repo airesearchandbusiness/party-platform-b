@@ -28,6 +28,7 @@ final class PartySendBlipEntry {
   const PartySendBlipEntry({
     required this.attempts,
     required this.retryScheduled,
+    this.resending = false,
   });
 
   /// Quiet resends scheduled so far for this message.
@@ -36,19 +37,25 @@ final class PartySendBlipEntry {
   /// Whether a quiet resend is waiting on its timer.
   final bool retryScheduled;
 
+  /// Whether a quiet resend has come due and its request is in flight.
+  /// Keeps the caption on "trying again" instead of flipping to "waiting for
+  /// connection" while the gateway still reads connected.
+  final bool resending;
+
   @override
   bool operator ==(Object other) =>
       other is PartySendBlipEntry &&
       other.attempts == attempts &&
-      other.retryScheduled == retryScheduled;
+      other.retryScheduled == retryScheduled &&
+      other.resending == resending;
 
   @override
-  int get hashCode => Object.hash(attempts, retryScheduled);
+  int get hashCode => Object.hash(attempts, retryScheduled, resending);
 
   @override
   String toString() =>
       'PartySendBlipEntry(attempts: $attempts, '
-      'retryScheduled: $retryScheduled)';
+      'retryScheduled: $retryScheduled, resending: $resending)';
 }
 
 /// Tracks own messages held or resent after a network blip, keyed by the
@@ -70,7 +77,7 @@ final class PartyChatSendBlips
   int attemptsFor(String id) => state[id]?.attempts ?? 0;
 
   /// The message is held until the gateway reconnects (upstream's park).
-  /// Keeps the attempt count; no resend timer runs.
+  /// Keeps the attempt count; no resend timer runs and nothing is in flight.
   void noteParked(String id) {
     _timers.remove(id)?.cancel();
     _put(
@@ -81,7 +88,7 @@ final class PartyChatSendBlips
 
   /// Schedules a quiet resend of [id] after [delay]. Replaces any earlier
   /// timer for the same message. When the timer fires the entry stops
-  /// showing as scheduled, then [onDue] runs.
+  /// showing as scheduled and is marked as resending, then [onDue] runs.
   void scheduleRetry(String id, Duration delay, void Function() onDue) {
     _timers.remove(id)?.cancel();
     _put(
@@ -98,7 +105,11 @@ final class PartyChatSendBlips
       if (entry != null) {
         _put(
           id,
-          PartySendBlipEntry(attempts: entry.attempts, retryScheduled: false),
+          PartySendBlipEntry(
+            attempts: entry.attempts,
+            retryScheduled: false,
+            resending: true,
+          ),
         );
       }
       onDue();

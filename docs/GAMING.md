@@ -648,7 +648,10 @@ a line under it that says what it is waiting for:
   connection while Party still looked connected. Party sends it again on
   its own, up to 3 times, waiting about 2, 4 and 8 seconds (about 15
   seconds in all). Each try uses the same message ID, so the server can
-  drop a copy it already has.
+  drop a copy it already has. The line stays the same while a try is on
+  its way, so it does not flicker between the two messages. If you switch
+  to another channel while a try is waiting, it goes out when you come
+  back.
 
 Each line has its own icon (a crossed-out Wi-Fi symbol, or circling
 arrows), so it does not depend on colour, and a screen reader hears it

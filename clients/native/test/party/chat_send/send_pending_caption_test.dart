@@ -37,8 +37,9 @@ Future<ProviderContainer> _pump(
   WidgetTester tester, {
   required bool connected,
   Message? message,
+  FakeBlipTimers? fakeTimers,
 }) async {
-  final FakeBlipTimers timers = FakeBlipTimers();
+  final FakeBlipTimers timers = fakeTimers ?? FakeBlipTimers();
   final Message shown = message ?? _message();
   await tester.pumpWidget(
     pumpFluxerApp(
@@ -107,6 +108,25 @@ void main() {
     await tester.pump();
     expect(find.text(testL10n.partyChatSendRetryingSoon), findsNothing);
     expect(find.byType(PhosphorIcon), findsNothing);
+  });
+
+  testWidgets('a resend in flight keeps saying it is trying again while the '
+      'gateway reads connected', (WidgetTester tester) async {
+    final FakeBlipTimers timers = FakeBlipTimers();
+    final ProviderContainer container = await _pump(
+      tester,
+      connected: true,
+      fakeTimers: timers,
+    );
+    container
+        .read(partyChatSendBlipsProvider.notifier)
+        .scheduleRetry(_message().id, const Duration(seconds: 2), () {});
+    await tester.pump();
+    timers.fireAll();
+    await tester.pump();
+    expect(find.text(testL10n.partyChatSendRetryingSoon), findsOneWidget);
+    expect(_icon(PhosphorIconsBold.arrowsClockwise), findsOneWidget);
+    expect(find.text(testL10n.partyChatSendWaitingForConnection), findsNothing);
   });
 
   testWidgets('a message that is no longer sending shows nothing', (

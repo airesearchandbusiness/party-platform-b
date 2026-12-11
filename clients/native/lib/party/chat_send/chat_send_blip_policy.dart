@@ -90,24 +90,28 @@ enum PartySendPendingState {
   /// Held until the connection is back.
   waitingForConnection,
 
-  /// A quiet resend is scheduled.
+  /// A quiet resend is scheduled or in flight.
   retryingSoon,
 }
 
 /// Picks the caption for an own message.
 ///
 /// [hasEntry] is whether the send-blip controller tracks the message, and
-/// [retryScheduled] whether a quiet resend is pending for it.
+/// [retryScheduled] whether a quiet resend is pending for it, and
+/// [resending] whether that resend has come due and is in flight. A resend
+/// in flight reads as "trying again", never as "waiting for connection",
+/// because the client is not waiting for anything: it is sending.
 PartySendPendingState partySendPendingCaptionFor({
   required bool isSending,
   required bool hasEntry,
   required bool retryScheduled,
+  required bool resending,
   required bool gatewayConnected,
 }) {
   if (!isSending) {
     return PartySendPendingState.none;
   }
-  if (retryScheduled) {
+  if (retryScheduled || resending) {
     return PartySendPendingState.retryingSoon;
   }
   if (hasEntry || !gatewayConnected) {

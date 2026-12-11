@@ -61,6 +61,7 @@ class PartySendPendingCaption extends ConsumerWidget {
       isSending: message.isSending,
       hasEntry: entry != null,
       retryScheduled: entry?.retryScheduled ?? false,
+      resending: entry?.resending ?? false,
       gatewayConnected: connected,
     );
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);

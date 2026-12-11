@@ -120,46 +120,57 @@ void main() {
   group('partySendPendingCaptionFor', () {
     for (final bool hasEntry in <bool>[false, true]) {
       for (final bool retryScheduled in <bool>[false, true]) {
-        for (final bool connected in <bool>[false, true]) {
-          test('not sending: none (entry $hasEntry, retry $retryScheduled, '
-              'connected $connected)', () {
-            expect(
-              partySendPendingCaptionFor(
-                isSending: false,
-                hasEntry: hasEntry,
-                retryScheduled: retryScheduled,
-                gatewayConnected: connected,
-              ),
-              PartySendPendingState.none,
-            );
-          });
+        for (final bool resending in <bool>[false, true]) {
+          for (final bool connected in <bool>[false, true]) {
+            test('not sending: none (entry $hasEntry, retry $retryScheduled, '
+                'resending $resending, connected $connected)', () {
+              expect(
+                partySendPendingCaptionFor(
+                  isSending: false,
+                  hasEntry: hasEntry,
+                  retryScheduled: retryScheduled,
+                  resending: resending,
+                  gatewayConnected: connected,
+                ),
+                PartySendPendingState.none,
+              );
+            });
+          }
         }
       }
     }
 
-    final List<(bool, bool, bool, PartySendPendingState)> sendingRows =
-        <(bool, bool, bool, PartySendPendingState)>[
-          // (hasEntry, retryScheduled, connected, expected)
-          (false, false, true, PartySendPendingState.none),
-          (false, false, false, PartySendPendingState.waitingForConnection),
-          (true, false, true, PartySendPendingState.waitingForConnection),
-          (true, false, false, PartySendPendingState.waitingForConnection),
-          (true, true, true, PartySendPendingState.retryingSoon),
-          (true, true, false, PartySendPendingState.retryingSoon),
-          (false, true, true, PartySendPendingState.retryingSoon),
-          (false, true, false, PartySendPendingState.retryingSoon),
-        ];
-    for (final (bool, bool, bool, PartySendPendingState) row in sendingRows) {
-      test('sending, entry ${row.$1}, retry ${row.$2}, connected ${row.$3}: '
-          '${row.$4.name}', () {
+    final List<(bool, bool, bool, bool, PartySendPendingState)>
+    sendingRows = <(bool, bool, bool, bool, PartySendPendingState)>[
+      // (hasEntry, retryScheduled, resending, connected, expected)
+      (false, false, false, true, PartySendPendingState.none),
+      (false, false, false, false, PartySendPendingState.waitingForConnection),
+      // Parked: tracked, nothing scheduled or in flight.
+      (true, false, false, true, PartySendPendingState.waitingForConnection),
+      (true, false, false, false, PartySendPendingState.waitingForConnection),
+      (true, true, false, true, PartySendPendingState.retryingSoon),
+      (true, true, false, false, PartySendPendingState.retryingSoon),
+      (false, true, false, true, PartySendPendingState.retryingSoon),
+      (false, true, false, false, PartySendPendingState.retryingSoon),
+      // Timer fired, resend in flight: still "trying again", never a
+      // false "waiting for connection" while the gateway is connected.
+      (true, false, true, true, PartySendPendingState.retryingSoon),
+      (true, false, true, false, PartySendPendingState.retryingSoon),
+      (false, false, true, true, PartySendPendingState.retryingSoon),
+    ];
+    for (final (bool, bool, bool, bool, PartySendPendingState) row
+        in sendingRows) {
+      test('sending, entry ${row.$1}, retry ${row.$2}, resending ${row.$3}, '
+          'connected ${row.$4}: ${row.$5.name}', () {
         expect(
           partySendPendingCaptionFor(
             isSending: true,
             hasEntry: row.$1,
             retryScheduled: row.$2,
-            gatewayConnected: row.$3,
+            resending: row.$3,
+            gatewayConnected: row.$4,
           ),
-          row.$4,
+          row.$5,
         );
       });
     }
