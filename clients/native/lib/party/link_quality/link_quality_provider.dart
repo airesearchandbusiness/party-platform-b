@@ -51,12 +51,13 @@ final class _LiveKitLinkRoomView implements PartyLinkRoomView {
       if (participant == null) {
         return null;
       }
-      final List<LocalTrackPublication<LocalAudioTrack>> publications =
-          participant.audioTrackPublications;
-      if (publications.isEmpty) {
-        return null;
-      }
-      final LocalAudioTrack? track = publications.first.track;
+      // The microphone by its source, as the session's microphone gate
+      // finds it (VoiceSessionNotifier._applyMicrophoneGate): screen-share
+      // audio is a LocalAudioTrack too and must not be measured instead.
+      final LocalTrack? local = participant
+          .getTrackPublicationBySource(TrackSource.microphone)
+          ?.track;
+      final LocalAudioTrack? track = local is LocalAudioTrack ? local : null;
       final RTCRtpSender? sender = track?.sender;
       if (sender == null) {
         return null;
@@ -107,6 +108,7 @@ class LinkQualityView {
     this.lossPercent,
     this.jitterMs,
     this.measured = false,
+    this.serverQuality = ConnectionQuality.unknown,
   });
 
   static const LinkQualityView hidden = LinkQualityView();
@@ -120,6 +122,10 @@ class LinkQualityView {
   /// is the voice server's estimate alone.
   final bool measured;
 
+  /// The voice server's own rating of the connection, shown next to the
+  /// measured values so a Poor level from the server alone is explained.
+  final ConnectionQuality serverQuality;
+
   @override
   bool operator ==(Object other) =>
       other is LinkQualityView &&
@@ -127,16 +133,17 @@ class LinkQualityView {
       other.rttMs == rttMs &&
       other.lossPercent == lossPercent &&
       other.jitterMs == jitterMs &&
-      other.measured == measured;
+      other.measured == measured &&
+      other.serverQuality == serverQuality;
 
   @override
   int get hashCode =>
-      Object.hash(level, rttMs, lossPercent, jitterMs, measured);
+      Object.hash(level, rttMs, lossPercent, jitterMs, measured, serverQuality);
 
   @override
   String toString() =>
       'LinkQualityView($level, rtt: $rttMs, loss: $lossPercent, '
-      'jitter: $jitterMs, measured: $measured)';
+      'jitter: $jitterMs, measured: $measured, server: $serverQuality)';
 }
 
 /// Polls the microphone sender's stats while a LiveKit call is on screen.
@@ -148,7 +155,14 @@ class LinkQualityView {
 /// resets to [LinkQualityView.hidden].
 class PartyLinkQualityNotifier extends Notifier<LinkQualityView> {
   Timer? _timer;
+
+  /// True while a tick waits for its read, at most [kLinkStatsReadTimeout].
   bool _inFlight = false;
+
+  /// The native read still running, which can outlive the tick's timeout,
+  /// and the call it belongs to. No new native read starts on that call
+  /// until it completes, so a stalled stats thread never piles up calls.
+  (PartyLinkRoomView, Future<List<StatsReport>?>)? _nativeRead;
   DateTime? _lastReadAt;
   int _generation = 0;
   LinkStatsSnapshot? _previous;
@@ -202,11 +216,32 @@ class PartyLinkQualityNotifier extends Notifier<LinkQualityView> {
     if (_inFlight || generation != _generation) {
       return;
     }
+    final (PartyLinkRoomView, Future<List<StatsReport>?>)? running =
+        _nativeRead;
+    if (running != null && running.$1 == view) {
+      // The last native read has not come back yet: do not stack another
+      // one on it. The level follows the voice server's rating meanwhile.
+      _apply(view.connectionQuality, null);
+      return;
+    }
     _inFlight = true;
     _lastReadAt = clock.now();
     List<StatsReport>? reports;
     try {
-      reports = await view.readSenderStats().timeout(kLinkStatsReadTimeout);
+      final Future<List<StatsReport>?> read = view.readSenderStats();
+      final (PartyLinkRoomView, Future<List<StatsReport>?>) entry = (
+        view,
+        read,
+      );
+      _nativeRead = entry;
+      unawaited(
+        read.then<void>((_) {}, onError: (Object _) {}).whenComplete(() {
+          if (identical(_nativeRead, entry)) {
+            _nativeRead = null;
+          }
+        }),
+      );
+      reports = await read.timeout(kLinkStatsReadTimeout);
     } on Object catch (_) {
       reports = null;
     } finally {
@@ -248,6 +283,7 @@ class PartyLinkQualityNotifier extends Notifier<LinkQualityView> {
             lossPercent: loss,
             jitterMs: jitter,
             measured: rtt != null || loss != null || jitter != null,
+            serverQuality: quality,
           );
   }
 }

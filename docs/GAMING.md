@@ -501,24 +501,30 @@ shows Poor at once. The tooltip names the level in words, for example
 "Your connection: Fair · 180 ms", so the colour is never the only cue.
 
 Click or tap the status line in the call bar (for example "In voice
-chat") for the connection details. The **Your connection** section lists Quality, Round trip, Packet loss and Jitter.
-A value that could not be read says **Not measured**; Party never fills in
-a guess. While a measured round trip shows there, the older Ping row,
-which is an estimate, is hidden, so you never see two different pings.
+chat") for the connection details. The **Your connection** section lists
+Quality, Voice server rating, Round trip, Packet loss and Jitter. The voice
+server rating explains a Poor level when your own numbers look fine. A
+value that could not be read says **Not measured**; Party never fills in a
+guess. While a measured round trip or jitter shows there, the older Ping
+or Jitter row is hidden, so you never see two different values for the
+same thing.
 
-When your microphone is not sending (muted, or push-to-talk released),
-there is often nothing to measure. The level then comes from the voice
-server's rating alone, and the details say "Estimated by the voice server;
-your microphone is not sending."
+When nothing could be measured, the level comes from the voice server's
+rating alone, and the details say "Estimated by the voice server; nothing
+could be measured from your microphone right now." That happens most often
+while your microphone is not sending (muted, or push-to-talk released), but
+also when a reading takes too long or your device gives no statistics.
 
 Direct (peer-to-peer) calls keep the old ping estimate, and so does any
 call while nothing is known yet.
 
 Where: **Settings > Gaming > Voice connection quality > Measure my voice
 connection**. Default on. All platforms. Off shows exactly the earlier
-icon, tooltip and Ping rows. The reading is one statistics call every 2
-seconds while Party is on screen in a call; it stops while Party is
-hidden, minimized or in the background.
+icon, tooltip, Ping and Jitter rows. The reading is one statistics call every 2
+seconds while Party is on screen in a call. It stops while Party is
+hidden or minimized when **Save resources while minimized** is on (the
+default), and while the app is in the background on phones. If a reading
+has not come back, Party does not start another one until it has.
 
 ### When voice won't connect
 

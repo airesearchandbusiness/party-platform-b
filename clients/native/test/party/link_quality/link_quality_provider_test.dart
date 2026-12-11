@@ -156,7 +156,8 @@ void main() {
     });
   });
 
-  test('a pending read never adds a read before the next tick', () {
+  test('a native read still running starts no other read; ticks meanwhile '
+      'follow ConnectionQuality alone', () {
     fakeAsync((FakeAsync async) {
       final FakeLinkRoomView room = FakeLinkRoomView()..onRead = null;
       final _Harness h = _Harness(view: room);
@@ -166,14 +167,28 @@ void main() {
       h.setPolling(on: false);
       async.elapse(Duration.zero);
       h.setPolling(on: true);
-      async
-        ..elapse(Duration.zero)
-        ..elapse(const Duration(milliseconds: 1999));
+      async.elapse(Duration.zero);
       expect(room.reads, 1);
-      async.elapse(const Duration(milliseconds: 1));
+
+      // The tick stops waiting after the timeout, but the native call may
+      // still be running: no tick stacks another one on it.
+      async.elapse(kLinkQualityTick);
+      expect(room.reads, 1);
+      expect(h.view.level, LinkQualityLevel.good);
+      expect(h.view.measured, isFalse);
+      room.connectionQuality = ConnectionQuality.lost;
+      async.elapse(kLinkQualityTick * 5);
+      expect(room.reads, 1);
+      expect(h.view.level, LinkQualityLevel.poor);
+
+      // Once the native call returns, the next tick reads again.
+      room
+        ..connectionQuality = ConnectionQuality.excellent
+        ..onRead = () async => _stats();
+      room.pending.single.complete(null);
+      async.elapse(kLinkQualityTick);
       expect(room.reads, 2);
-      async.elapse(const Duration(seconds: 4));
-      expect(room.reads, 4);
+      expect(h.view.rttMs, 40);
       h.dispose();
     });
   });
@@ -192,7 +207,7 @@ void main() {
       expect(h.view.measured, isFalse);
       expect(h.view.rttMs, isNull);
       async.elapse(const Duration(seconds: 4));
-      expect(room.reads, 3);
+      expect(room.reads, 1);
       h.dispose();
     });
   });
@@ -208,6 +223,7 @@ void main() {
       expect(h.view.rttMs, isNull);
       expect(h.view.lossPercent, isNull);
       expect(h.view.jitterMs, isNull);
+      expect(h.view.serverQuality, ConnectionQuality.excellent);
       h.dispose();
     });
   });

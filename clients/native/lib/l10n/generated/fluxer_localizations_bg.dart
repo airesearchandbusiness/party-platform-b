@@ -20818,5 +20818,14 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
 
   @override
   String get partyLinkQualityEstimatedNote =>
-      'Estimated by the voice server; your microphone is not sending.';
+      'Estimated by the voice server; nothing could be measured from your microphone right now.';
+
+  @override
+  String get partyLinkQualityServerLabel => 'Voice server rating';
+
+  @override
+  String get partyLinkQualityServerExcellent => 'Excellent';
+
+  @override
+  String get partyLinkQualityServerLost => 'Lost';
 }

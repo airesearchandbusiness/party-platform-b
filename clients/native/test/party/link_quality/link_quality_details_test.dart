@@ -12,6 +12,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_classifier.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_details.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_provider.dart';
+import 'package:livekit_client/livekit_client.dart' show ConnectionQuality;
 
 import '../../helpers/input_modality_override.dart';
 import '../../helpers/test_l10n.dart';
@@ -59,6 +60,7 @@ const LinkQualityView _measured = LinkQualityView(
   lossPercent: 2.26,
   jitterMs: 12.34,
   measured: true,
+  serverQuality: ConnectionQuality.excellent,
 );
 
 const LinkQualityView _estimated = LinkQualityView(
@@ -98,6 +100,8 @@ void main() {
         expect(find.text(testL10n.partyLinkQualityDetailsTitle), findsOne);
         expect(find.text('Quality'), findsOneWidget);
         expect(find.text('Fair'), findsOneWidget);
+        expect(find.text('Voice server rating'), findsOneWidget);
+        expect(find.text('Excellent'), findsOneWidget);
         expect(find.text('Round trip'), findsOneWidget);
         expect(find.text('160 ms'), findsOneWidget);
         expect(find.text('Packet loss'), findsOneWidget);
@@ -120,13 +124,44 @@ void main() {
           ),
         );
         expect(find.text('Poor'), findsOneWidget);
-        expect(find.text('Not measured'), findsNWidgets(3));
+        // Round trip, packet loss, jitter and the unknown server rating.
+        expect(find.text('Not measured'), findsNWidgets(4));
         expect(
           find.text(
-            'Estimated by the voice server; your microphone is not sending.',
+            'Estimated by the voice server; nothing could be measured from '
+            'your microphone right now.',
           ),
           findsOneWidget,
         );
+      });
+
+      testWidgets('names the server rating that made the level Poor', (
+        WidgetTester tester,
+      ) async {
+        await tester.pumpWidget(
+          _app(
+            overrides: <Override>[
+              _linkQuality(
+                const LinkQualityView(
+                  level: LinkQualityLevel.poor,
+                  rttMs: 40,
+                  lossPercent: 0,
+                  jitterMs: 3,
+                  measured: true,
+                  serverQuality: ConnectionQuality.lost,
+                ),
+              ),
+            ],
+            child: SizedBox(
+              width: 300,
+              child: PartyLinkQualityDetails(desktop: desktop),
+            ),
+          ),
+        );
+        expect(find.text('Poor'), findsOneWidget);
+        expect(find.text('Voice server rating'), findsOneWidget);
+        expect(find.text('Lost'), findsOneWidget);
+        expect(find.text('40 ms'), findsOneWidget);
       });
     });
 
@@ -151,6 +186,11 @@ void main() {
           ),
         );
         await tester.pump();
+        if (desktop) {
+          // The desktop Jitter row sits in the collapsed Advanced section.
+          await tester.tap(find.text('Advanced'));
+          await tester.pump();
+        }
       }
 
       testWidgets('hidden: the upstream Ping row shows, no Party section', (
@@ -159,6 +199,8 @@ void main() {
         await pumpPopout(tester, LinkQualityView.hidden);
         expect(find.text('Ping'), findsOneWidget);
         expect(find.text('90 ms'), findsOneWidget);
+        expect(find.text('Jitter'), findsOneWidget);
+        expect(find.text('Network'), findsOneWidget);
         expect(find.text('Your connection'), findsNothing);
         await tester.pumpWidget(const SizedBox.shrink());
       });
@@ -171,6 +213,12 @@ void main() {
         expect(find.text('160 ms'), findsOneWidget);
         expect(find.text('Ping'), findsNothing);
         expect(find.text('90 ms'), findsNothing);
+        // Only the measured jitter; the upstream row would say unavailable.
+        expect(find.text('Jitter'), findsOneWidget);
+        expect(find.text('12.3 ms'), findsOneWidget);
+        // On mobile the Network section has no rows left, so it goes too;
+        // on desktop it still lists send and receive.
+        expect(find.text('Network'), desktop ? findsOneWidget : findsNothing);
         await tester.pumpWidget(const SizedBox.shrink());
       });
 
@@ -181,6 +229,9 @@ void main() {
         expect(find.text('Your connection'), findsOneWidget);
         expect(find.text('Ping'), findsOneWidget);
         expect(find.text('90 ms'), findsOneWidget);
+        // Party's jitter says Not measured, so the upstream row stays.
+        expect(find.text('Jitter'), findsNWidgets(2));
+        expect(find.text('Network'), findsOneWidget);
         await tester.pumpWidget(const SizedBox.shrink());
       });
     });

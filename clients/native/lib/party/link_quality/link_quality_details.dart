@@ -5,6 +5,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_classifier.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_indicator.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_provider.dart';
+import 'package:livekit_client/livekit_client.dart' show ConnectionQuality;
 
 /// The "Your connection" section of the voice connection details popout.
 /// Each value that could not be read says "Not measured"; nothing is
@@ -35,6 +36,10 @@ class PartyLinkQualityDetails extends ConsumerWidget {
     final double? jitter = view.jitterMs;
     final List<(String, String)> rows = <(String, String)>[
       (l10n.partyLinkQualityQualityLabel, level),
+      (
+        l10n.partyLinkQualityServerLabel,
+        _serverRating(l10n, view.serverQuality) ?? notMeasured,
+      ),
       (
         l10n.partyLinkQualityRoundTripLabel,
         rtt == null ? notMeasured : l10n.voiceConnectionLatencyMs(rtt),
@@ -110,28 +115,78 @@ class PartyLinkQualityDetails extends ConsumerWidget {
             ),
           ),
         ],
-        // The gap the popout puts between its sections.
-        SizedBox(height: desktop ? 12 : context.layout.s3),
+        // The gap the popout puts between its sections. On mobile the
+        // upstream Network section below is hidden while both of its values
+        // show here, and the gap after it then follows this section.
+        if (desktop || !_hidesUpstreamNetwork(view))
+          SizedBox(height: desktop ? 12 : context.layout.s3),
       ],
     );
   }
 }
 
-/// Hides the upstream Ping row while Party shows a measured round trip, so
-/// two different pings are never on screen at once.
-class PartyUpstreamPingGate extends ConsumerWidget {
-  const PartyUpstreamPingGate({required this.child, super.key});
+String? _serverRating(FluxerLocalizations l10n, ConnectionQuality quality) =>
+    switch (quality) {
+      ConnectionQuality.excellent => l10n.partyLinkQualityServerExcellent,
+      ConnectionQuality.good => l10n.partyLinkQualityGood,
+      ConnectionQuality.poor => l10n.partyLinkQualityPoor,
+      ConnectionQuality.lost => l10n.partyLinkQualityServerLost,
+      ConnectionQuality.unknown => null,
+    };
+
+bool _shown(LinkQualityView view) => view.level != LinkQualityLevel.hidden;
+
+bool _hidesUpstreamPing(LinkQualityView view) =>
+    _shown(view) && view.rttMs != null;
+
+bool _hidesUpstreamJitter(LinkQualityView view) =>
+    _shown(view) && view.jitterMs != null;
+
+bool _hidesUpstreamNetwork(LinkQualityView view) =>
+    _hidesUpstreamPing(view) && _hidesUpstreamJitter(view);
+
+/// Hides an upstream popout widget while Party shows its own measured value
+/// for the same quantity, so two different values are never on screen at
+/// once.
+abstract class _PartyUpstreamGate extends ConsumerWidget {
+  const _PartyUpstreamGate({required this.child, super.key});
 
   final Widget child;
 
+  bool hides(LinkQualityView view);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bool measuredRtt = ref.watch(
-      partyLinkQualityProvider.select(
-        (LinkQualityView view) =>
-            view.level != LinkQualityLevel.hidden && view.rttMs != null,
-      ),
-    );
-    return measuredRtt ? const SizedBox.shrink() : child;
+    final bool hidden = ref.watch(partyLinkQualityProvider.select(hides));
+    return hidden ? const SizedBox.shrink() : child;
   }
+}
+
+/// Hides the upstream Ping row while Party shows a measured round trip, so
+/// two different pings are never on screen at once.
+class PartyUpstreamPingGate extends _PartyUpstreamGate {
+  const PartyUpstreamPingGate({required super.child, super.key});
+
+  @override
+  bool hides(LinkQualityView view) => _hidesUpstreamPing(view);
+}
+
+/// Hides an upstream Jitter row while Party shows a measured jitter. On
+/// LiveKit calls the upstream row is always unavailable, so it would
+/// otherwise contradict the measured value right above it.
+class PartyUpstreamJitterGate extends _PartyUpstreamGate {
+  const PartyUpstreamJitterGate({required super.child, super.key});
+
+  @override
+  bool hides(LinkQualityView view) => _hidesUpstreamJitter(view);
+}
+
+/// Hides the mobile popout's upstream Network section while both of its
+/// rows (Ping and Jitter) are hidden by the gates above, so no title is
+/// left without rows.
+class PartyUpstreamNetworkGate extends _PartyUpstreamGate {
+  const PartyUpstreamNetworkGate({required super.child, super.key});
+
+  @override
+  bool hides(LinkQualityView view) => _hidesUpstreamNetwork(view);
 }

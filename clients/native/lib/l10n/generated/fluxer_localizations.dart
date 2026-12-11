@@ -33560,11 +33560,29 @@ abstract class FluxerLocalizations {
   /// **'Not measured'**
   String get partyLinkQualityNotMeasured;
 
-  /// Footnote under the user's connection values in the voice connection details, shown when no value could be measured (for example while muted), so the quality level comes from the voice server's own estimate.
+  /// Footnote under the user's connection values in the voice connection details, shown when no value could be measured (for example while muted, or when the device gives no statistics), so the quality level comes from the voice server's own estimate. It must not claim why nothing was measured.
   ///
   /// In en, this message translates to:
-  /// **'Estimated by the voice server; your microphone is not sending.'**
+  /// **'Estimated by the voice server; nothing could be measured from your microphone right now.'**
   String get partyLinkQualityEstimatedNote;
+
+  /// Label of a row in the user's connection details in a voice call. The value is the voice server's own rating of the user's connection (for example Good or Lost), shown so the user can see when the overall quality comes from the server rather than from the measured values.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice server rating'**
+  String get partyLinkQualityServerLabel;
+
+  /// Value of the voice server rating row in the user's connection details: the voice server rates the user's connection as excellent.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get partyLinkQualityServerExcellent;
+
+  /// Value of the voice server rating row in the user's connection details: the voice server has lost contact with the user's connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get partyLinkQualityServerLost;
 }
 
 class _FluxerLocalizationsDelegate
