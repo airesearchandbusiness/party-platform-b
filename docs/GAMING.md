@@ -175,6 +175,59 @@ Where: **Settings > Gaming > Voice keys in games**.
 On macOS, the existing **Global keybind** option works as it did before
 Party's changes. Linux has no system-wide keys.
 
+### Finding your keys and spotting clashes
+
+- **Cheat sheet.** Press **Ctrl+/** while Party is focused and no dialog
+  is open (the key does nothing while Settings is open) to see every
+  shortcut (**Ctrl+.** on keyboard layouts without a **/** key; **Cmd**
+  instead of Ctrl on a Mac). It now also lists the voice keys you bound
+  yourself, such as **Push to talk**, **Push to mute**, **Disconnect**,
+  **Rejoin last voice channel** and **Video**, with your keys. Actions you
+  have not bound stay off the list.
+- **Settings > Shortcuts** names that key at the top and has a **Show all
+  shortcuts** button that opens the same cheat sheet from inside Settings. The line is hidden
+  when nothing opens the cheat sheet (you removed its key, or turned off
+  the built-in shortcuts) and on touch screens.
+- **Call screen.** The tooltips of the mute, deafen, video, screen share and
+  disconnect buttons show the key, for example "Mute (Ctrl+Shift+M)".
+  Video and disconnect have no default key, so they show a key only once
+  you bind one. A built-in key that one of your own binds took over (a
+  custom Mute on Ctrl+Shift+S, say) is not shown on the button it no
+  longer runs. The **Hide keyboard hints in tooltips** setting removes the
+  keys from these tooltips too. Screen readers still hear the plain name.
+- **Warnings in Settings > Shortcuts.** Each of your own binds, and each
+  built-in row one of them replaces, can show a warning line with an icon:
+  - "Conflicts with ...": another bind uses the same keys. This now also
+    covers your bind taking over a built-in key: a custom **Mute** on
+    Ctrl+Shift+S beats **Screen share**, and both rows say so. Hidden
+    built-ins that still work, such as Ctrl+, for Settings and the zoom
+    keys, count too.
+  - "... uses this key, so the bind may never fire.": Windows keeps the key
+    (Alt+Tab, Alt+Shift+Tab, Alt+Esc, Alt+F4, Ctrl+Esc, Ctrl+Alt+Delete and
+    every other Windows-key chord, the Windows key alone included), Task
+    Manager (Ctrl+Shift+Esc) or Xbox Game Bar (Win+G, Win+Alt+R). On a Mac:
+    Cmd+Tab, Cmd+Space, Cmd+Q, Cmd+H, Cmd+M, Ctrl+Space and
+    Cmd+Shift+3, 4 and 5. Shown for every bind, in games or not.
+  - "... uses this key by default. In a game, pressing it also does that.":
+    a game overlay reacts to the same key, for binds that work in games.
+    Steam overlay (Shift+Tab, F12) on Windows and Mac; Discord overlay
+    (Shift+\`), NVIDIA overlay (Alt+Z, Alt+F1, Alt+F9, Alt+F10) and AMD
+    overlay (Alt+R) on Windows only.
+  - "Pressing ... for ... also triggers this bind.": a push-to-talk style
+    bind on a modifier alone, such as Ctrl, also holds while you press any
+    shortcut with that modifier, for example Ctrl+K.
+  - "Games use this key. Pressing it in a game also runs this bind.": a
+    bind that works in games on W, A, S, D, Space, Tab, Esc or Enter with
+    no Ctrl, Alt or Shift.
+
+  Linux shows only the "Conflicts with" and modifier warnings. The lists
+  are Party's best knowledge of the default settings of those apps; if you
+  rebound an overlay, Party does not know.
+- Warnings never block, change or remove a bind. There is no setting.
+- **Screen share** is **Ctrl+Shift+S**, one Shift away from Ctrl+S (sticker
+  picker). It works only while Party is focused, never in a game. While you
+  share, one press ends the stream at once, with no question.
+
 ### Calls that reach you behind a game
 
 When someone calls and Party is not the focused window, Party can show a
@@ -851,4 +904,11 @@ game. They need a check before anyone relies on them:
   Android and iOS, including what CallKit and ConnectionService do (a
   phone may rejoin on its own); the notice seen, and announced by NVDA,
   Narrator and TalkBack, while a full-screen game has focus.
+- Keybind warnings: whether Windows, Xbox Game Bar, the Steam, Discord,
+  NVIDIA and AMD overlays really keep or also act on the listed keys with
+  their default settings; whether the shortcut recorder can capture
+  Windows-key chords and Alt+Tab at all; the Shift+\` row with non-US
+  layouts (German ^, French ²); the macOS rows and the Steam row on a real
+  Mac; and a modifier-only push-to-talk on Ctrl opening on Ctrl+K.
+- The call-screen tooltips with keys at 125% and 150% display scaling.
 - Any of the desktop features on macOS and Linux.

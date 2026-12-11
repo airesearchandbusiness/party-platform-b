@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/ui/voice/voice_channel_control_panel_settings.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/active_share_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_control_button.dart';
@@ -19,6 +20,7 @@ import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_action
 import 'package:fluxer_app/features/voice/utils/voice_diagnostics_report.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/keybinds/shortcut_hint.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -116,6 +118,8 @@ class VoiceDesktopControlBar extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: kVoiceHudButtonGap,
           children: <Widget>[
+            // Party: tooltips also name the button's key; semanticLabel
+            // keeps the plain name for screen readers.
             // Party: icon and tone also show a mute by a moderator or the
             // server; the tooltip says why.
             VoiceHudControlButton(
@@ -125,10 +129,15 @@ class VoiceDesktopControlBar extends ConsumerWidget {
               tone: selfAudio.micOff
                   ? VoiceHudTone.danger
                   : VoiceHudTone.neutral,
-              tooltip: selfAudioTooltip(
-                l10n,
-                isMuted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
-                selfAudio,
+              tooltip: partyTooltipWithKeys(
+                context,
+                ref,
+                KeybindAction.voiceToggleMute,
+                selfAudioTooltip(
+                  l10n,
+                  isMuted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
+                  selfAudio,
+                ),
               ),
               semanticLabel: selfAudioTooltip(
                 l10n,
@@ -148,13 +157,18 @@ class VoiceDesktopControlBar extends ConsumerWidget {
               tone: selfAudio.speakerOff
                   ? VoiceHudTone.danger
                   : VoiceHudTone.neutral,
-              tooltip: selfAudioTooltip(
-                l10n,
-                isDeafened
-                    ? l10n.voiceControlUndeafen
-                    : l10n.voiceControlDeafen,
-                selfAudio,
-                deafen: true,
+              tooltip: partyTooltipWithKeys(
+                context,
+                ref,
+                KeybindAction.voiceToggleDeafen,
+                selfAudioTooltip(
+                  l10n,
+                  isDeafened
+                      ? l10n.voiceControlUndeafen
+                      : l10n.voiceControlDeafen,
+                  selfAudio,
+                  deafen: true,
+                ),
               ),
               semanticLabel: selfAudioTooltip(
                 l10n,
@@ -173,7 +187,13 @@ class VoiceDesktopControlBar extends ConsumerWidget {
                   ? PhosphorIconsFill.camera
                   : PhosphorIconsFill.cameraSlash,
               tone: isVideoOn ? VoiceHudTone.success : VoiceHudTone.neutral,
-              tooltip: l10n.voiceControlVideo,
+              tooltip: partyTooltipWithKeys(
+                context,
+                ref,
+                KeybindAction.voiceToggleVideo,
+                l10n.voiceControlVideo,
+              ),
+              semanticLabel: l10n.voiceControlVideo,
               toggled: isVideoOn,
               onPressed: isConnected
                   ? (_) => unawaited(session.toggleSelfVideo())
@@ -188,9 +208,14 @@ class VoiceDesktopControlBar extends ConsumerWidget {
                 tone: isScreenSharing
                     ? VoiceHudTone.success
                     : VoiceHudTone.neutral,
-                tooltip: isScreenSharing
-                    ? l10n.voiceScreenShareEndTooltip
-                    : l10n.voiceControlStartScreenShare,
+                tooltip: partyTooltipWithKeys(
+                  context,
+                  ref,
+                  KeybindAction.voiceToggleScreenShare,
+                  isScreenSharing
+                      ? l10n.voiceScreenShareEndTooltip
+                      : l10n.voiceControlStartScreenShare,
+                ),
                 semanticLabel: l10n.voiceControlScreenShare,
                 toggled: isScreenSharing,
                 onPressed: isConnected ? (_) => toggleScreenShare() : null,
@@ -208,7 +233,13 @@ class VoiceDesktopControlBar extends ConsumerWidget {
             VoiceHudControlButton(
               icon: PhosphorIconsFill.phoneX,
               tone: VoiceHudTone.disconnect,
-              tooltip: l10n.voiceControlDisconnect,
+              tooltip: partyTooltipWithKeys(
+                context,
+                ref,
+                KeybindAction.voiceDisconnect,
+                l10n.voiceControlDisconnect,
+              ),
+              semanticLabel: l10n.voiceControlDisconnect,
               onPressed: (_) =>
                   unawaited(endPhoneVoiceCall(context: context, ref: ref)),
             ),

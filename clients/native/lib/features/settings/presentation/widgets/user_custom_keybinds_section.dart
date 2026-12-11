@@ -14,6 +14,8 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
+import 'package:fluxer_app/party/keybinds/keybind_issue_lines.dart';
+import 'package:fluxer_app/party/keybinds/keybind_issues.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 const Set<KeybindAction> _kUnassignableActions = <KeybindAction>{
@@ -28,47 +30,6 @@ const Set<KeybindAction> _kUnassignableActions = <KeybindAction>{
 List<KeybindAction> assignableKeybindActions() => KeybindAction.values
     .where((KeybindAction action) => !_kUnassignableActions.contains(action))
     .toList(growable: false);
-
-bool _combosConflict(StoredKeybindCombo a, StoredKeybindCombo b) {
-  if (!a.hasTriggerInput || !b.hasTriggerInput) {
-    return false;
-  }
-  final bool sameTrigger = a.mouseButton != null || b.mouseButton != null
-      ? a.mouseButton == b.mouseButton
-      : (a.code != null && a.code!.isNotEmpty && a.code == b.code) ||
-            (a.key.isNotEmpty && a.key.toLowerCase() == b.key.toLowerCase());
-  return sameTrigger &&
-      a.ctrlOrMeta == b.ctrlOrMeta &&
-      a.ctrl == b.ctrl &&
-      a.alt == b.alt &&
-      a.shift == b.shift &&
-      a.meta == b.meta;
-}
-
-Map<String, String> _conflictLabels(
-  FluxerLocalizations l10n,
-  List<CustomKeybindEntry> entries,
-) {
-  final Map<String, String> result = <String, String>{};
-  for (final CustomKeybindEntry target in entries) {
-    if (!target.enabled) {
-      continue;
-    }
-    for (final CustomKeybindEntry other in entries) {
-      if (identical(other, target) || !other.enabled) {
-        continue;
-      }
-      if (_combosConflict(target.combo, other.combo)) {
-        final KeybindAction? action = other.resolvedAction;
-        result[target.id] = action == null
-            ? l10n.keybindsUnassignedAction
-            : keybindActionLabel(l10n, action);
-        break;
-      }
-    }
-  }
-  return result;
-}
 
 class UserCustomKeybindsSection extends ConsumerWidget {
   const UserCustomKeybindsSection({required this.searchQuery, super.key});
@@ -120,7 +81,9 @@ class UserCustomKeybindsSection extends ConsumerWidget {
               ).any((String chip) => chip.toLowerCase().contains(query));
         })
         .toList(growable: false);
-    final Map<String, String> conflicts = _conflictLabels(l10n, customs);
+    // Party: every warning for the player's binds (same keys, keys Windows
+    // or an overlay uses, game keys); lib/party/keybinds/keybind_issues.dart.
+    final KeybindIssueReport issues = ref.watch(partyKeybindIssuesProvider);
     final bool hasOverrides =
         preferences.customKeybinds.isNotEmpty ||
         preferences.disableBuiltinKeybinds;
@@ -145,7 +108,7 @@ class UserCustomKeybindsSection extends ConsumerWidget {
             child: Text(l10n.keybindsNoCustomMatch, style: emptyStyle),
           ),
         for (final CustomKeybindEntry entry in entries) ...[
-          _CustomKeybindRow(entry: entry, conflictLabel: conflicts[entry.id]),
+          _CustomKeybindRow(entry: entry, issues: issues.forCustom(entry.id)),
           SizedBox(height: layout.s3),
         ],
         Wrap(
@@ -189,10 +152,10 @@ class UserCustomKeybindsSection extends ConsumerWidget {
 }
 
 class _CustomKeybindRow extends ConsumerWidget {
-  const _CustomKeybindRow({required this.entry, required this.conflictLabel});
+  const _CustomKeybindRow({required this.entry, required this.issues});
 
   final CustomKeybindEntry entry;
-  final String? conflictLabel;
+  final List<KeybindIssue> issues;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -285,28 +248,10 @@ class _CustomKeybindRow extends ConsumerWidget {
               Text(l10n.keybindsChooseActionHint, style: hintStyle),
             ],
             CustomKeybindGlobalStatus(entry: entry),
-            if (conflictLabel != null) ...<Widget>[
+            // Party: warnings, each an icon and a line of text.
+            if (issues.isNotEmpty) ...<Widget>[
               SizedBox(height: layout.s2),
-              Semantics(
-                liveRegion: true,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(
-                      PhosphorIconsFill.warning,
-                      size: 14,
-                      color: colors.statusWarning,
-                    ),
-                    SizedBox(width: layout.s1),
-                    Flexible(
-                      child: Text(
-                        l10n.keybindsConflictsWith(conflictLabel!),
-                        style: hintStyle.copyWith(color: colors.statusWarning),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              KeybindIssueLines(issues: issues),
             ],
           ],
         ),

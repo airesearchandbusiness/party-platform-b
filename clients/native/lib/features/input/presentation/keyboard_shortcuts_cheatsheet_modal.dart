@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/ui/overlay/fluxer_open_surface.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/keybinds/cheatsheet_extras.dart';
 
 class KeyboardShortcutsCheatsheetModal {
   KeyboardShortcutsCheatsheetModal._();
@@ -47,7 +48,11 @@ class KeyboardShortcutsCheatsheetBody extends ConsumerWidget {
     final List<KeybindCheatsheetSectionData> sections =
         <KeybindCheatsheetSectionData>[];
     for (final ShortcutSectionRows group in groupShortcutRowsBySection(
-      visibleDefaultKeybinds(),
+      // Party: also the hidden voice actions the player bound.
+      <DefaultKeybind>[
+        ...visibleDefaultKeybinds(),
+        ...partyCheatsheetExtraEntries(buildDefaultKeybinds(), preferences),
+      ],
     )) {
       final List<KeybindCheatsheetRowData> rows = <KeybindCheatsheetRowData>[
         for (final List<DefaultKeybind> merged in group.rows)

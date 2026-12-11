@@ -24566,6 +24566,104 @@
       }
     }
   },
+  "partyKeybindIssueSystemTakes": "{owner} uses this key, so the bind may never fire.",
+  "@partyKeybindIssueSystemTakes": {
+    "description": "Warning under a keybind in Settings > Shortcuts. The operating system or a system tool ({owner}, for example 'Windows' or 'Xbox Game Bar') keeps this key combination for itself, so the app may never receive the key press. 'Bind' means the user's keyboard shortcut. Shown with a warning icon; keep it short.",
+    "placeholders": {
+      "owner": {
+        "type": "String",
+        "example": "Xbox Game Bar"
+      }
+    }
+  },
+  "partyKeybindIssueOtherAppAlso": "{owner} uses this key by default. In a game, pressing it also does that.",
+  "@partyKeybindIssueOtherAppAlso": {
+    "description": "Warning under a keybind that works while a game is focused. Another program ({owner}, a game overlay such as 'Steam overlay') reacts to the same key with its default settings, so one press does both things. 'That' means whatever the other program does with the key. Shown with a warning icon; keep it short.",
+    "placeholders": {
+      "owner": {
+        "type": "String",
+        "example": "Steam overlay"
+      }
+    }
+  },
+  "partyKeybindIssuePartOf": "Pressing {keys} for {label} also triggers this bind.",
+  "@partyKeybindIssuePartOf": {
+    "description": "Warning under a push-to-talk style keybind set to a single modifier key such as Ctrl. {keys} is another shortcut that includes that modifier, written with plus signs (for example 'Ctrl+K'); {label} is the name of what that shortcut does (for example 'Quick switcher'). Pressing that shortcut also holds this bind, for example opening the microphone. Shown with a warning icon.",
+    "placeholders": {
+      "keys": {
+        "type": "String",
+        "example": "Ctrl+K"
+      },
+      "label": {
+        "type": "String",
+        "example": "Quick switcher"
+      }
+    }
+  },
+  "partyKeybindIssueGameKey": "Games use this key. Pressing it in a game also runs this bind.",
+  "@partyKeybindIssueGameKey": {
+    "description": "Warning under a keybind that works while a game is focused and uses a key games use for movement or menus (W, A, S, D, Space, Tab, Esc, Enter), with no Ctrl, Alt or Shift. Every press in the game also runs the bind. Shown with a warning icon; keep it short."
+  },
+  "partyKeyOwnerWindows": "Windows",
+  "@partyKeyOwnerWindows": {
+    "description": "Name of Microsoft Windows, the operating system, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is."
+  },
+  "partyKeyOwnerTaskManager": "Task Manager",
+  "@partyKeyOwnerTaskManager": {
+    "description": "Name of Windows Task Manager, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is."
+  },
+  "partyKeyOwnerXboxGameBar": "Xbox Game Bar",
+  "@partyKeyOwnerXboxGameBar": {
+    "description": "Name of Xbox Game Bar, the Windows game overlay, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is."
+  },
+  "partyKeyOwnerSteamOverlay": "Steam overlay",
+  "@partyKeyOwnerSteamOverlay": {
+    "description": "Name of the Steam in-game overlay, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is."
+  },
+  "partyKeyOwnerDiscordOverlay": "Discord overlay",
+  "@partyKeyOwnerDiscordOverlay": {
+    "description": "Name of the Discord in-game overlay, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is."
+  },
+  "partyKeyOwnerNvidiaOverlay": "NVIDIA overlay",
+  "@partyKeyOwnerNvidiaOverlay": {
+    "description": "Name of the NVIDIA in-game overlay (GeForce Experience / NVIDIA app), shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is."
+  },
+  "partyKeyOwnerAmdOverlay": "AMD overlay",
+  "@partyKeyOwnerAmdOverlay": {
+    "description": "Name of the AMD in-game overlay (AMD Software), shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is."
+  },
+  "partyKeyOwnerMacos": "macOS",
+  "@partyKeyOwnerMacos": {
+    "description": "Name of Apple's macOS, the operating system, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is."
+  },
+  "partyShortcutTooltip": "{label} ({keys})",
+  "@partyShortcutTooltip": {
+    "description": "Tooltip on a call control button that also shows its keyboard shortcut. {label} is the button's tooltip (for example 'Mute'); {keys} is the shortcut written with plus signs (for example 'Ctrl+Shift+M'). Keep the parentheses unless your language writes this differently.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Mute"
+      },
+      "keys": {
+        "type": "String",
+        "example": "Ctrl+Shift+M"
+      }
+    }
+  },
+  "partyShortcutsCheatsheetHint": "Outside Settings, press {keys} to see all your shortcuts.",
+  "@partyShortcutsCheatsheetHint": {
+    "description": "Hint at the top of Settings > Shortcuts. {keys} is the shortcut that opens the keyboard shortcuts overview, written with plus signs (for example 'Ctrl+/'). The shortcut works while the app's window is focused and no dialog, such as Settings, is open; inside Settings the button next to this line opens the overview instead.",
+    "placeholders": {
+      "keys": {
+        "type": "String",
+        "example": "Ctrl+/"
+      }
+    }
+  },
+  "partyShortcutsCheatsheetOpen": "Show all shortcuts",
+  "@partyShortcutsCheatsheetOpen": {
+    "description": "Button next to partyShortcutsCheatsheetHint in Settings > Shortcuts that opens the keyboard shortcuts overview."
+  },
   "partyChatSendWaitingForConnection": "Waiting for connection. Sends when you're back online.",
   "@partyChatSendWaitingForConnection": {
     "description": "Status line shown under the user's own chat message while it is held because the network connection is down. The app sends it automatically once the connection is back; the user does not need to do anything. Read at a glance, often while playing a game."
