@@ -20567,6 +20567,62 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   String partyPhonePushSoundsDescription(String productName) {
     return 'DMs and mentions of you play their own $productName sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.';
   }
+
+  @override
+  String partyKeybindIssueSystemTakes(String owner) {
+    return '$owner uses this key, so the bind may never fire.';
+  }
+
+  @override
+  String partyKeybindIssueOtherAppAlso(String owner) {
+    return '$owner uses this key by default. In a game, pressing it also does that.';
+  }
+
+  @override
+  String partyKeybindIssuePartOf(String keys, String label) {
+    return 'Pressing $keys for $label also triggers this bind.';
+  }
+
+  @override
+  String get partyKeybindIssueGameKey =>
+      'Games use this key. Pressing it in a game also runs this bind.';
+
+  @override
+  String get partyKeyOwnerWindows => 'Windows';
+
+  @override
+  String get partyKeyOwnerTaskManager => 'Task Manager';
+
+  @override
+  String get partyKeyOwnerXboxGameBar => 'Xbox Game Bar';
+
+  @override
+  String get partyKeyOwnerSteamOverlay => 'Steam overlay';
+
+  @override
+  String get partyKeyOwnerDiscordOverlay => 'Discord overlay';
+
+  @override
+  String get partyKeyOwnerNvidiaOverlay => 'NVIDIA overlay';
+
+  @override
+  String get partyKeyOwnerAmdOverlay => 'AMD overlay';
+
+  @override
+  String get partyKeyOwnerMacos => 'macOS';
+
+  @override
+  String partyShortcutTooltip(String label, String keys) {
+    return '$label ($keys)';
+  }
+
+  @override
+  String partyShortcutsCheatsheetHint(String keys) {
+    return 'Press $keys in this window to see all your shortcuts.';
+  }
+
+  @override
+  String get partyShortcutsCheatsheetOpen => 'Show all shortcuts';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).

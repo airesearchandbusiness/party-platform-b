@@ -33153,6 +33153,96 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'DMs and mentions of you play their own {productName} sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.'**
   String partyPhonePushSoundsDescription(String productName);
+
+  /// Warning under a keybind in Settings > Shortcuts. The operating system or a system tool ({owner}, for example 'Windows' or 'Xbox Game Bar') keeps this key combination for itself, so the app may never receive the key press. 'Bind' means the user's keyboard shortcut. Shown with a warning icon; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner} uses this key, so the bind may never fire.'**
+  String partyKeybindIssueSystemTakes(String owner);
+
+  /// Warning under a keybind that works while a game is focused. Another program ({owner}, a game overlay such as 'Steam overlay') reacts to the same key with its default settings, so one press does both things. 'That' means whatever the other program does with the key. Shown with a warning icon; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner} uses this key by default. In a game, pressing it also does that.'**
+  String partyKeybindIssueOtherAppAlso(String owner);
+
+  /// Warning under a push-to-talk style keybind set to a single modifier key such as Ctrl. {keys} is another shortcut that includes that modifier, written with plus signs (for example 'Ctrl+K'); {label} is the name of what that shortcut does (for example 'Quick switcher'). Pressing that shortcut also holds this bind, for example opening the microphone. Shown with a warning icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressing {keys} for {label} also triggers this bind.'**
+  String partyKeybindIssuePartOf(String keys, String label);
+
+  /// Warning under a keybind that works while a game is focused and uses a key games use for movement or menus (W, A, S, D, Space, Tab, Esc, Enter), with no Ctrl, Alt or Shift. Every press in the game also runs the bind. Shown with a warning icon; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Games use this key. Pressing it in a game also runs this bind.'**
+  String get partyKeybindIssueGameKey;
+
+  /// Name of Microsoft Windows, the operating system, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows'**
+  String get partyKeyOwnerWindows;
+
+  /// Name of Windows Task Manager, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Manager'**
+  String get partyKeyOwnerTaskManager;
+
+  /// Name of Xbox Game Bar, the Windows game overlay, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Xbox Game Bar'**
+  String get partyKeyOwnerXboxGameBar;
+
+  /// Name of the Steam in-game overlay, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Steam overlay'**
+  String get partyKeyOwnerSteamOverlay;
+
+  /// Name of the Discord in-game overlay, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Discord overlay'**
+  String get partyKeyOwnerDiscordOverlay;
+
+  /// Name of the NVIDIA in-game overlay (GeForce Experience / NVIDIA app), shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'NVIDIA overlay'**
+  String get partyKeyOwnerNvidiaOverlay;
+
+  /// Name of the AMD in-game overlay (AMD Software), shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'AMD overlay'**
+  String get partyKeyOwnerAmdOverlay;
+
+  /// Name of Apple's macOS, the operating system, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'macOS'**
+  String get partyKeyOwnerMacos;
+
+  /// Tooltip on a call control button that also shows its keyboard shortcut. {label} is the button's tooltip (for example 'Mute'); {keys} is the shortcut written with plus signs (for example 'Ctrl+Shift+M'). Keep the parentheses unless your language writes this differently.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({keys})'**
+  String partyShortcutTooltip(String label, String keys);
+
+  /// Hint at the top of Settings > Shortcuts. {keys} is the shortcut that opens the keyboard shortcuts overview, written with plus signs (for example 'Ctrl+/'). It works while the app's window is focused.
+  ///
+  /// In en, this message translates to:
+  /// **'Press {keys} in this window to see all your shortcuts.'**
+  String partyShortcutsCheatsheetHint(String keys);
+
+  /// Button next to partyShortcutsCheatsheetHint in Settings > Shortcuts that opens the keyboard shortcuts overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all shortcuts'**
+  String get partyShortcutsCheatsheetOpen;
 }
 
 class _FluxerLocalizationsDelegate
