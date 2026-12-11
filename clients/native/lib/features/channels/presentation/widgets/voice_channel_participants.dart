@@ -11,14 +11,14 @@ import 'package:fluxer_app/features/guilds/providers/guild_permissions_provider.
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/list/fluxer_selectable_row.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
-import 'package:fluxer_app/features/ui/voice/fluxer_live_badge.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/voice_participant_context_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/voice_participant_menu_data.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_badges/voice_participant_badge_icons.dart';
+import 'package:fluxer_app/party/voice_badges/voice_participant_badges.dart';
 import 'package:fluxer_app/party/voice_speaking/speaking_avatar_ring.dart';
-import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 class VoiceChannelParticipantsList extends ConsumerWidget {
@@ -163,12 +163,11 @@ class _VoiceChannelParticipantTile extends ConsumerWidget {
         ),
       ),
     );
-    final bool showMic = flags.guildMute || flags.selfMute;
-    final bool micDanger = flags.guildMute;
-    final bool showDeaf = flags.guildDeaf || flags.selfDeaf;
-    final bool deafDanger = flags.guildDeaf;
-    final bool hasIcons =
-        flags.selfVideo || showMic || showDeaf || flags.selfStream;
+    // Party: one badge set for every surface (lib/party/voice_badges).
+    final List<VoiceParticipantBadge> badges = resolveVoiceParticipantBadges(
+      VoiceBadgeInput.fromSidebarFlags(flags),
+    );
+    final bool hasIcons = badges.isNotEmpty;
     if (usesDesktopPointerUi(context)) {
       final String accountUserId = watchAccountUserId(ref);
       final bool isCurrentUser = p.userId == accountUserId;
@@ -231,15 +230,7 @@ class _VoiceChannelParticipantTile extends ConsumerWidget {
               ),
               if (hasIcons) ...<Widget>[
                 const SizedBox(width: 6),
-                _VoiceParticipantStatusIcons(
-                  selfVideo: flags.selfVideo,
-                  showMic: showMic,
-                  micDanger: micDanger,
-                  showDeaf: showDeaf,
-                  deafDanger: deafDanger,
-                  selfStream: flags.selfStream,
-                  desktop: true,
-                ),
+                _VoiceParticipantStatusIcons(badges: badges, desktop: true),
               ],
             ],
           );
@@ -305,14 +296,7 @@ class _VoiceChannelParticipantTile extends ConsumerWidget {
             ),
             if (hasIcons) ...<Widget>[
               const SizedBox(width: 4),
-              _VoiceParticipantStatusIcons(
-                selfVideo: flags.selfVideo,
-                showMic: showMic,
-                micDanger: micDanger,
-                showDeaf: showDeaf,
-                deafDanger: deafDanger,
-                selfStream: flags.selfStream,
-              ),
+              _VoiceParticipantStatusIcons(badges: badges),
             ],
           ],
         ),
@@ -323,95 +307,31 @@ class _VoiceChannelParticipantTile extends ConsumerWidget {
 
 class _VoiceParticipantStatusIcons extends StatelessWidget {
   const _VoiceParticipantStatusIcons({
-    required this.selfVideo,
-    required this.showMic,
-    required this.micDanger,
-    required this.showDeaf,
-    required this.deafDanger,
-    required this.selfStream,
+    required this.badges,
     this.desktop = false,
   });
 
   final bool desktop;
-  final bool selfVideo;
-  final bool showMic;
-  final bool micDanger;
-  final bool showDeaf;
-  final bool deafDanger;
-  final bool selfStream;
-
-  Widget _buildDesktop(BuildContext context) {
-    final Color muted = context.colors.textPrimaryMuted;
-    const Color guildAction = Color(0xFFEF4444);
-    final List<Widget> icons = <Widget>[
-      if (selfVideo)
-        PhosphorIcon(PhosphorIconsFill.videoCamera, size: 16, color: muted),
-      if (showMic)
-        PhosphorIcon(
-          PhosphorIconsFill.microphoneSlash,
-          size: 16,
-          color: micDanger ? guildAction : muted,
-        ),
-      if (showDeaf)
-        PhosphorIcon(
-          PhosphorIconsFill.speakerSlash,
-          size: 16,
-          color: deafDanger ? guildAction : muted,
-        ),
-      if (selfStream) const FluxerLiveBadge(),
-    ];
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        for (int i = 0; i < icons.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(width: 4),
-          icons[i],
-        ],
-      ],
-    );
-  }
+  final List<VoiceParticipantBadge> badges;
 
   @override
   Widget build(BuildContext context) {
+    // Party: a lock on server badges, and the badge words for screen
+    // readers (lib/party/voice_badges). Colours as before.
     if (desktop) {
-      return _buildDesktop(context);
+      return PartyVoiceBadgeRow(
+        badges: badges,
+        size: 16,
+        mutedColor: context.colors.textPrimaryMuted,
+        dangerColor: const Color(0xFFEF4444),
+      );
     }
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        if (selfVideo)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 4),
-            child: PhosphorIcon(
-              PhosphorIconsFill.videoCamera,
-              size: 14,
-              color: context.colors.textSecondary,
-            ),
-          ),
-        if (showMic)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 4),
-            child: PhosphorIcon(
-              PhosphorIconsFill.microphoneSlash,
-              size: 14,
-              color: micDanger
-                  ? context.colors.statusDanger
-                  : context.colors.textSecondary,
-            ),
-          ),
-        if (showDeaf)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 4),
-            child: PhosphorIcon(
-              PhosphorIconsFill.speakerSlash,
-              size: 14,
-              color: deafDanger
-                  ? context.colors.statusDanger
-                  : context.colors.textSecondary,
-            ),
-          ),
-        if (selfStream) const FluxerLiveBadge(),
-      ],
+    return PartyVoiceBadgeRow(
+      badges: badges,
+      size: 14,
+      endPadding: true,
+      mutedColor: context.colors.textSecondary,
+      dangerColor: context.colors.statusDanger,
     );
   }
 }

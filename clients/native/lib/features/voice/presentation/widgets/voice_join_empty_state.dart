@@ -3,6 +3,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_diagnosis/voice_failure_copy_button.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -440,12 +441,20 @@ class VoiceJoinErrorBanner extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              resolved,
-              style: context.textStyles.bodySmall.copyWith(
-                color: context.colors.textPrimary,
-                height: 1.35,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  resolved,
+                  style: context.textStyles.bodySmall.copyWith(
+                    color: context.colors.textPrimary,
+                    height: 1.35,
+                  ),
+                ),
+                // Party: voice diagnosis
+                VoiceFailureCopyButton(code: message),
+              ],
             ),
           ),
         ],

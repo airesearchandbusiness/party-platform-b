@@ -23,6 +23,7 @@ import 'package:fluxer_app/features/voice/utils/pip/pip_snap.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_visibility.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_badges/pip_participant.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 
@@ -543,12 +544,11 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
 
     final Positioned pip = Positioned.fromRect(
       rect: pipRect,
-      child: Semantics(
-        container: true,
-        button: true,
-        label: FluxerLocalizations.of(context).voicePipReturnToCallLabel,
+      // Party: the label also names the person and their state.
+      child: PartyPipSemantics(
+        tileId: tileId,
+        returnLabel: FluxerLocalizations.of(context).voicePipReturnToCallLabel,
         onTap: expandFromPip,
-        excludeSemantics: true,
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
@@ -646,6 +646,29 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
                       onReturnToCall: expandFromPip,
                     ),
               ),
+            // Party: whose video this is. On desktop it fades out while the
+            // hover overlay shows the name, in step with that overlay's fade.
+            PositionedDirectional(
+              start: 6,
+              end: 6,
+              bottom: 6,
+              child: _desktop
+                  ? ValueListenableBuilder<bool>(
+                      valueListenable: _pipHovered,
+                      builder:
+                          (BuildContext context, bool hovered, Widget? _) =>
+                              AnimatedOpacity(
+                                key: const ValueKey<String>(
+                                  'party-pip-name-tag-fade',
+                                ),
+                                opacity: hovered || _dragging ? 0 : 1,
+                                duration: context.motion.panel,
+                                curve: Curves.ease,
+                                child: PartyPipNameTag(tileId: tileId),
+                              ),
+                    )
+                  : PartyPipNameTag(tileId: tileId),
+            ),
           ],
         ),
       ),

@@ -25,6 +25,47 @@ Platforms used below:
 Key names are written for Windows and Linux. On macOS, Ctrl in a default key
 is Cmd. You can change or remove every key in **Settings > Shortcuts**.
 
+## Getting in for the first time
+
+### Joining your friends' community
+
+When you sign in and are not in any community yet, the home view shows
+"Join your friends' community" above the friends list, which stays
+usable below it, so a friend request still shows. On a phone it sits at
+the top of the conversation list. It has a field for the invite link,
+**Join**, **Add a friend**, **Create a community** (only on
+servers that let you create one) and **Not now**. The example under the
+title uses this server's real invite address. The panel appears only once
+Party is connected and your community list has loaded, so it does not
+flash at startup, and it stays away while a community is unavailable
+during an outage. It goes away by itself once you are in a community.
+
+The field and the **Join community** dialog read these forms:
+
+- `https://<server>/invite/CODE`, with or without `www.`, a port, a
+  trailing slash, or anything after `?` or `#`;
+- `party://invite/CODE` (and `fluxer://invite/CODE`);
+- the bare code;
+- a link pasted with the text around it, in `<...>`, `(...)` or quotes, or
+  followed by a full stop or other punctuation.
+
+If the text cannot be read as an invite, **Join** stays off and pressing
+Enter says the invite is invalid.
+
+An invite for a different server is not sent to this one. The field says
+"This invite is for another server" and names both servers, and **Join**
+stays off. A sign-up link (one with `registration_url`) is named as a
+sign-up link, not an invite.
+
+At sign-in, you can paste a friend's invite link into the server address
+field. Party connects to that link's server and joins the community after
+you sign in or create your account.
+
+**Not now** hides the panel until you sign out. Joining stays available
+from **+** in the community list.
+
+Platforms: All. Setting: none. Keys: none.
+
 ## In a match, with Party behind the game
 
 ### Game mode
@@ -175,6 +216,59 @@ Where: **Settings > Gaming > Voice keys in games**.
 On macOS, the existing **Global keybind** option works as it did before
 Party's changes. Linux has no system-wide keys.
 
+### Finding your keys and spotting clashes
+
+- **Cheat sheet.** Press **Ctrl+/** while Party is focused and no dialog
+  is open (the key does nothing while Settings is open) to see every
+  shortcut (**Ctrl+.** on keyboard layouts without a **/** key; **Cmd**
+  instead of Ctrl on a Mac). It now also lists the voice keys you bound
+  yourself, such as **Push to talk**, **Push to mute**, **Disconnect**,
+  **Rejoin last voice channel** and **Video**, with your keys. Actions you
+  have not bound stay off the list.
+- **Settings > Shortcuts** names that key at the top and has a **Show all
+  shortcuts** button that opens the same cheat sheet from inside Settings. The line is hidden
+  when nothing opens the cheat sheet (you removed its key, or turned off
+  the built-in shortcuts) and on touch screens.
+- **Call screen.** The tooltips of the mute, deafen, video, screen share and
+  disconnect buttons show the key, for example "Mute (Ctrl+Shift+M)".
+  Video and disconnect have no default key, so they show a key only once
+  you bind one. A built-in key that one of your own binds took over (a
+  custom Mute on Ctrl+Shift+S, say) is not shown on the button it no
+  longer runs. The **Hide keyboard hints in tooltips** setting removes the
+  keys from these tooltips too. Screen readers still hear the plain name.
+- **Warnings in Settings > Shortcuts.** Each of your own binds, and each
+  built-in row one of them replaces, can show a warning line with an icon:
+  - "Conflicts with ...": another bind uses the same keys. This now also
+    covers your bind taking over a built-in key: a custom **Mute** on
+    Ctrl+Shift+S beats **Screen share**, and both rows say so. Hidden
+    built-ins that still work, such as Ctrl+, for Settings and the zoom
+    keys, count too.
+  - "... uses this key, so the bind may never fire.": Windows keeps the key
+    (Alt+Tab, Alt+Shift+Tab, Alt+Esc, Alt+F4, Ctrl+Esc, Ctrl+Alt+Delete and
+    every other Windows-key chord, the Windows key alone included), Task
+    Manager (Ctrl+Shift+Esc) or Xbox Game Bar (Win+G, Win+Alt+R). On a Mac:
+    Cmd+Tab, Cmd+Space, Cmd+Q, Cmd+H, Cmd+M, Ctrl+Space and
+    Cmd+Shift+3, 4 and 5. Shown for every bind, in games or not.
+  - "... uses this key by default. In a game, pressing it also does that.":
+    a game overlay reacts to the same key, for binds that work in games.
+    Steam overlay (Shift+Tab, F12) on Windows and Mac; Discord overlay
+    (Shift+\`), NVIDIA overlay (Alt+Z, Alt+F1, Alt+F9, Alt+F10) and AMD
+    overlay (Alt+R) on Windows only.
+  - "Pressing ... for ... also triggers this bind.": a push-to-talk style
+    bind on a modifier alone, such as Ctrl, also holds while you press any
+    shortcut with that modifier, for example Ctrl+K.
+  - "Games use this key. Pressing it in a game also runs this bind.": a
+    bind that works in games on W, A, S, D, Space, Tab, Esc or Enter with
+    no Ctrl, Alt or Shift.
+
+  Linux shows only the "Conflicts with" and modifier warnings. The lists
+  are Party's best knowledge of the default settings of those apps; if you
+  rebound an overlay, Party does not know.
+- Warnings never block, change or remove a bind. There is no setting.
+- **Screen share** is **Ctrl+Shift+S**, one Shift away from Ctrl+S (sticker
+  picker). It works only while Party is focused, never in a game. While you
+  share, one press ends the stream at once, with no question.
+
 ### Calls that reach you behind a game
 
 When someone calls and Party is not the focused window, Party can show a
@@ -228,6 +322,34 @@ Loading spinners and other small indicators always rest while Party is not
 focused. A quick Alt-Tab and back (under 0.3 seconds) changes nothing.
 
 Where: **Settings > Accessibility > Animation**. Default on. Desktop.
+
+[Calm motion](#calm-motion) complements this pause and does not replace
+it: it stills transitions while a game runs, even while Party is focused.
+
+### Calm motion
+
+**Calm motion while a full-screen game is running**: while a full-screen
+game is detected, Party turns reduced motion on, and turns it off again
+when the game closes. Transitions, typing dots, the speaking ring and the
+other parts that already follow reduced motion change instantly instead of
+sliding or fading. Nothing is hidden: every change stays visible, it just
+does not move. A game on another monitor beside Party counts as well.
+
+It needs [Full-screen game detection](#full-screen-game-detection)
+("Turn on when a full-screen game is running" in Game mode). While that is
+off, the switch is greyed out and says so; your choice is kept for when
+detection is back on.
+
+What else changes during the game:
+
+- With "Sync reduced motion setting with system" on (the default),
+  animated emoji, GIFs and stickers also pause during the game, unless you
+  chose to keep them playing under reduced motion in
+  **Settings > Accessibility**, and the Accessibility "Reduce motion" row
+  shows as on until the game closes.
+- With Sync off, only the transitions change.
+
+Where: **Settings > Gaming > Calm motion**. Default off. Windows.
 
 ### Party does not take focus
 
@@ -391,6 +513,33 @@ whatever this setting says.
 Where: **Settings > Gaming > Who is talking > Show who is talking in the
 channel list**. Default on. All platforms.
 
+### Who is muted, deafened or streaming
+
+Other people's mute and deafen icons look the same in the channel list, on
+call tiles and on the small floating video (picture-in-picture):
+
+- A small lock on the microphone or speaker icon means a moderator or the
+  server set it, and that person cannot lift it themselves. The icon alone,
+  with no lock, is their own choice. This reads without colour; the colours
+  are as before.
+- The channel list also shows the camera icon and the Live badge, as
+  before.
+- Call tile tooltips now say "Muted by server" and "Deafened by server"
+  (before: "Community muted" and "Community deafened"), the same words as
+  your own status.
+- Screen readers hear these words in the channel list and on call tiles,
+  plus "Camera on" and "Streaming". The picture-in-picture is read as
+  "Return to call", then the person's name and their mute and deafen
+  state.
+
+The picture-in-picture shows a small tag with the person's name and their
+mute and deafen icons. On desktop it hides while you hover the
+picture-in-picture, where the hover overlay shows the name. Where:
+**Settings > Gaming > Picture-in-picture > Show names in
+picture-in-picture**. Default on. All platforms; the Android system picture-in-picture window (outside
+the app) is Android only. The locks, the tooltip wording and the screen
+reader words have no setting.
+
 ### Headset unplugged during a call
 
 If your headset or microphone is unplugged during a call, Party keeps you
@@ -426,6 +575,141 @@ one sound when it comes back. A shorter blip makes no sound.
 No setting; the sound is **Voice connection lost and back** in
 **Settings > Notifications > Sounds**. All platforms.
 
+### Is it my connection?
+
+When voice is choppy, the signal icon next to your voice status (in the
+user area at the bottom left) tells you whether
+your own connection is the cause. In a server voice call it shows
+**Good**, **Fair** or **Poor** for the path from your microphone to the
+voice server, measured during the call: the round trip, the share of your
+audio packets lost on the way, and jitter (how unevenly they arrive),
+together with the voice server's own rating of your connection. The worst
+of them decides:
+
+| Level | When |
+| --- | --- |
+| Good | Round trip under 150 ms, loss under 2 %, jitter under 30 ms. |
+| Fair | Round trip from 150 ms, loss from 2 % or jitter from 30 ms. |
+| Poor | Round trip from 300 ms, loss from 5 %, jitter from 50 ms, or the voice server rates your connection poor or lost. |
+
+The level does not jump with every reading: a worse level shows after it
+has lasted about 4 seconds, a better one after about 6. A lost connection
+shows Poor at once. The tooltip names the level in words, for example
+"Your connection: Fair · 180 ms", so the colour is never the only cue.
+
+Click or tap that voice status line (for example "In voice
+chat") for the connection details. The **Your connection** section lists
+Quality, Voice server rating, Round trip, Packet loss and Jitter. The voice
+server rating explains a Poor level when your own numbers look fine. A
+value that could not be read says **Not measured**; Party never fills in a
+guess. While a measured round trip or jitter shows there, the older Ping
+or Jitter row is hidden, so you never see two different values for the
+same thing.
+
+When nothing could be measured, the level comes from the voice server's
+rating alone, and the details say "Estimated by the voice server; nothing
+could be measured from your microphone right now." That happens most often
+while your microphone is not sending (muted, or push-to-talk released), but
+also when a reading takes too long or your device gives no statistics.
+
+Direct (peer-to-peer) calls keep the old ping estimate, and so does any
+call while nothing is known yet.
+
+Where: **Settings > Gaming > Voice connection quality > Measure my voice
+connection**. Default on. All platforms. Off shows exactly the earlier
+icon, tooltip, Ping and Jitter rows. The reading is one statistics call every 2
+seconds while Party is on screen in a call. It stops while Party is
+hidden or minimized when **Save resources while minimized** is on (the
+default), and while the app is in the background on phones. If a reading
+has not come back, Party does not start another one until it has.
+
+### When voice won't connect
+
+When a voice join fails, the join banner and the call screen say in one
+short sentence what most likely went wrong, instead of one generic
+"Couldn't connect to this call". The same sentence goes to the join-failed
+dialog, the phone's call screen and screen readers. The call bar, which has
+room for two short lines, shows a shorter form that starts with the cause
+(the second column of the table), so it is not cut off on a phone or in a
+narrow window.
+
+| What you see | In the call bar | What to try |
+| --- | --- | --- |
+| You're offline. | You're offline. | Check your internet, then join again. Party does not retry by itself. |
+| Can't reach the voice server. | Can't reach the voice server. | Check your connection, or wait a minute. The server may be down. |
+| The server's security certificate couldn't be verified. | Certificate failed. Check your clock. | Check the date and time on your device. If it keeps happening, tell the server admin. Never turn off certificate checks. |
+| Reached the server, but voice audio couldn't get through. | Voice audio blocked. Firewall or VPN? | A firewall, VPN or router is likely blocking voice. Voice needs UDP port 7882, or TCP port 7881, to the server. |
+| The voice server refused this join. | Voice server refused the join. | Try again. If it keeps happening, ask an admin to check your voice permissions. |
+| Chat is reconnecting. | Chat is reconnecting. | Wait until chat is back online, then join again. |
+| Lost connection before joining voice. | Lost connection before joining voice. | Try again in a moment. |
+| Voice took too long to connect. | Voice took too long to connect. | Try again. |
+| The server didn't send voice connection details. | Server sent no voice details. | Try again in a moment. |
+| Couldn't connect to this call. | Couldn't connect to this call. | Party could not tell the cause. Use **Copy details** and send the line to the server admin. |
+
+The sentence is a best guess from the error the connection returned, not a
+certainty. Microphone permission, a full channel, user and connection
+limits, a missing connect permission and "chat wasn't ready in time" keep
+their own wording.
+
+Below the sentence, **Copy details** copies one line for a bug report or
+the server admin, for example:
+
+`Party voice: cause=udp_blocked stage=media error=MediaConnectException http=- gateway=connected offline=no e2ee=yes transport=livekit platform=windows at=2026-12-11T10:04:05Z msg="Ice connection failed"`
+
+It names the cause, the step that failed, the error type, the HTTP status,
+the chat connection state, whether the device was offline, whether the call
+was encrypted, the transport, the platform, the time (UTC) and a shortened
+error text. It never contains IP addresses, links, tokens, user, server or
+channel IDs, email addresses or folder names: those are removed before the
+line is made.
+
+No setting. All platforms. Before this, five of these cases showed English
+text that was never translated, and the rest showed the generic sentence.
+
+### Same call on two devices
+
+If you are in a voice call on this device and join the same call on
+another of your devices (your phone beside the PC, say), this device stops
+playing the other device's microphone, so you don't hear yourself back with
+a delay. It does not mute anything: your microphone here is untouched, and
+your saved per-user volumes and mutes are not changed. Turn the switch off
+and the other device plays again at its usual volume.
+
+It also shows one notice: "You're also in #squad on another device. Party
+isn't playing it here." (with the switch off: "... You may hear
+yourself."). The notice does not appear when this device joined second
+(the join prompt already asked there), while the call is reconnecting, or
+when **Show new device alerts** is off (**Settings > Advanced > Voice**).
+That upstream switch also turns off the prompt you get when joining a call
+you are already in on another device. A device that leaves and comes back
+counts as new. If a second device joins before you used **Leave there**
+on the first notice and while the first device is still in the call, the
+new notice counts both devices, and **Leave there** covers both.
+
+**Leave there** asks the server to disconnect your other device from the
+call, the same request "Switch to this device" sends. If that device is
+still in the call 3 seconds later, or the request could not be sent, the
+notice is replaced by "Couldn't disconnect your other devices. Try again in
+a moment.", with a **Retry** button that sends the request again for the
+devices still in the call.
+
+Where: **Settings > Gaming > Your other devices > Don't play my other
+devices here**. Default on: playback of your own other device is off unless
+you turn the switch off. Desktop and mobile.
+
+Limits:
+
+- The other device keeps playing this one unless it also runs Party with
+  the switch on.
+- Everyone else in the call hears both microphones until you leave on one
+  device.
+- An upstream Fluxer client on the other device may just show that it was
+  disconnected.
+- Two people sharing one account in the same call would not hear each
+  other while the switch is on.
+- Peer-to-peer (P2P) calls are not covered: whether one can hold your own
+  second device has not been checked.
+
 ## Party in a narrow side column
 
 ### Narrow window
@@ -445,6 +729,35 @@ Default off. Desktop.
 
 Key: **Show or hide the channel list**, default `Ctrl+\`.
 
+### Voice page in a narrow window
+
+When the voice page is narrower than 600 pixels, the people in the call
+are listed in a column of compact tiles you scroll through, one or two
+across. Talking rings and names stay on every tile; they no longer fade
+out with the control bar, and each name sits below the avatar so it never
+hides the talking ring. A pinned person, the person you focused, or a
+screen share you are watching sits full width above the list at 16:9.
+The control bar (mute, deafen, camera, share, disconnect) has its own row
+below the list, never fades and never covers anyone. The chat and full
+screen buttons sit beside it, stacked when they do not fit side by side.
+Voice chat covers the whole page instead of squeezing the call into a
+sliver; close it to get back to the call, which keeps running underneath,
+and the keyboard focus goes back to the chat button. The header keeps its
+normal width in a very narrow window, so the channel name stays readable;
+a fade at its edge shows there are more buttons, and the mouse wheel over
+the header scrolls to them. If the window is too short for the header, a
+row of people and the control bar together, the whole page scrolls instead
+of cutting anything off.
+
+From 640 pixels the page goes back to the normal stage. Between 600 and
+640 pixels it keeps whichever layout it had, so dragging the window edge
+there does not flip the layout back and forth.
+
+Where: **Settings > Gaming > Narrow window > Compact voice page**.
+Default on. Desktop.
+
+Turning it off restores the normal stage exactly.
+
 ### Keep Party on top
 
 Keeps Party's window above other windows, such as a windowed or borderless
@@ -461,8 +774,21 @@ Default off. Desktop.
 | Color contrast: "Standard (recommended)", "High" or "Theme colors as designed" | Standard | Standard lifts text and status colours that are too faint to read. High makes text stronger for small, distant or dim screens. While your system's high contrast setting is on, Standard works like High. |
 | Softer white text | Off | Dims the brightest text in dark themes to reduce glare. |
 | Make dark name colors readable | On | Lightens or darkens role colours that are hard to read on your theme, keeping the hue. |
+| Show unread, open and mentioned with shapes, not only color | On | A message that mentions you gets a thicker bar than a jumped-to message, the open channel gets an outline (desktop and web only), and unread channels are bold on desktop as well as touch. |
+
+The shape cues change how upstream draws these rows; turning the switch off
+restores them exactly.
 
 Where: **Settings > Gaming > Readability**. All platforms.
+
+Reduced motion: on Windows, Party now follows **Settings > Accessibility >
+Visual effects > Animation effects** while "Sync reduced motion setting
+with system" is on, which is the default. Before, that row said it
+followed the system but Windows never reported the switch, so Party kept
+animating. A change in Windows applies the next time Party is focused.
+macOS reports nothing, so Mac players use the manual "Reduce motion"
+switch. For reduced motion all the time, whatever Windows says, turn Sync
+off and "Reduce motion" on in **Settings > Accessibility**.
 
 ## Party hidden in the tray
 
@@ -477,7 +803,8 @@ When Party is in the tray or minimized, it stops animations, pauses camera
 and screen-share video you are not seeing, stops polling call statistics
 and lets the display sleep. Voice and stream audio keep working. After 5
 minutes hidden, outside voice, Party also frees memory once. A window left
-open on another monitor is not affected.
+open on another monitor is not affected. The voice connection quality
+reading (see "Is it my connection?") stops while Party is hidden too.
 
 Where: **Settings > Gaming > In the background > Save resources while Party
 is minimized**. Default on. Desktop.
@@ -636,12 +963,58 @@ direct messages and messages that mention you by name, in any channel.
 Do Not Disturb turns text-to-speech off, and streamer mode's "Disable all
 sound effects" blocks it.
 
+## Sending messages when the connection drops
+
+A message you send while the network blips stays in the chat, dimmed, with
+a line under it that says what it is waiting for:
+
+- **Waiting for connection. Sends when you're back online.** Party has
+  lost its connection. The message goes out on its own as soon as the
+  connection is back.
+- **Connection dropped. Trying again…** The send failed on a dropped
+  connection while Party still looked connected. Party sends it again on
+  its own, up to 3 times, waiting about 2, 4 and 8 seconds (about 15
+  seconds in all). Each try uses the same message ID, so the server can
+  drop a copy it already has. The line stays the same while a try is on
+  its way, so it does not flicker between the two messages. If you switch
+  to another channel while a try is waiting, it goes out when you come
+  back.
+
+Each line has its own icon (a crossed-out Wi-Fi symbol, or circling
+arrows), so it does not depend on colour, and a screen reader hears it
+when it changes. If the last try also fails, the message shows as failed
+with one short notice instead of an error dialog over your game. A failed
+message keeps **Retry**, **Delete** and **Copy text**.
+
+Where: **Settings > Gaming > Sending messages > Resend messages after a
+network blip**. Default on. Off brings back the standard behaviour: the
+message fails at once and an error dialog opens. Errors that are not a
+dropped connection (no permission, slowmode, rate limits, server errors)
+are never retried this way and keep their standard messages. All
+platforms.
+
+Typed text is not lost when Party refuses to send it. If a message is not
+sent because the channel or your permissions are still loading (often
+just after a reconnect), slowmode is active, or you cannot post there, the
+text goes back into the message box, unless you have already typed
+something new or switched channel. A sticker you picked is not put back.
+This is not behind the switch.
+
+Messages with attachments keep their own upload retry and are not resent
+this way.
+
 ## Needs a check on real hardware
 
 These features have unit and widget tests, and CI compiles a Windows debug
 build. None of the items below has been run on a real device with a real
 game. They need a check before anyone relies on them:
 
+- **Who is muted, deafened or streaming**: the name tag in the Android
+  system picture-in-picture window (small, OS-sized, under the OS
+  controls) and in the in-app picture-in-picture on small phones; what
+  TalkBack, VoiceOver and Narrator say for a channel-list row, a call tile
+  and the picture-in-picture; and whether the 12 to 16 pixel lock is
+  legible on high-DPI and low-DPI screens.
 - System-wide voice keys (Windows Raw Input) with real games, including
   games with anti-cheat, and key presses sent by Stream Deck, AutoHotkey,
   Steam Input or G Hub.
@@ -688,8 +1061,19 @@ game. They need a check before anyone relies on them:
 - Save resources while minimized: display sleep, paused video and memory
   use over a long session.
 - The narrow window at 400 to 720 pixels with 125% and 150% display scaling
-  and app zoom.
+  and app zoom. On the voice page there: live camera and screen-share
+  video in the people list and in the tile on top (size, frame cost, and
+  whether video quality follows the smaller tiles), dragging the window
+  across 600 to 640 pixels during a live call without an audible or
+  visible glitch, the full screen button from a narrow window and back,
+  and Narrator reading the people list and the call controls. At the
+  smallest window size the pinned voice bar leaves the page little height,
+  so the voice page scrolls as a whole there; check how it feels.
 - Readability colours with Windows High Contrast on.
+- The Windows "Animation effects" switch being picked up when Party is
+  focused again, on Windows 10 and 11 (x64 and arm64).
+- Calm motion with a real full-screen game, including a game on a second
+  monitor beside Party, and that it turns off when the game closes.
 - Phone notification sounds on Android: the Party channels and their names
   in system settings, the sounds in the foreground and in the background,
   the sounds kept in a release build, an upgrade keeping the standard
@@ -698,7 +1082,53 @@ game. They need a check before anyone relies on them:
   gave another sound keeps DMs or mentions there), Do Not Disturb and
   vibration, and mentions recognised in real notification text.
 - Quick switcher announcements and row labels with NVDA and Narrator.
+- **When voice won't connect**: a firewall or VPN blocking UDP 7882 and
+  TCP 7881 should give "voice audio couldn't get through" (it might give
+  the 35-second time-out or "can't reach the voice server" instead); an
+  expired or invalid certificate on the server should give the certificate
+  sentence on Windows, Android and macOS, whose TLS stacks word the error
+  differently; pulling the network should give "You're offline" before the
+  join fails; and Copy details should reach the clipboard with its toast on
+  each desktop platform, with the button and the sentence read correctly by
+  a screen reader.
+- Sending during a network blip: pull the network cable or switch Wi-Fi
+  while a message is sending on Windows; sleep and resume Windows with a
+  message still sending; an Android phone moving from Wi-Fi to mobile data
+  mid-send; and, from a second client, that no message appears twice. The
+  server's handling of a repeated message ID has not been checked against
+  a live instance.
+- The "Waiting for connection" and "Trying again" lines under a message
+  with NVDA, Narrator and TalkBack, and under long messages.
 - Ctrl+Enter join in the quick switcher with real keyboard layouts (AltGr,
   numpad Enter, IME composition), including that it never also fires the
   plain Enter action.
+- Same call on two devices: the echo actually gone with a PC and a phone
+  in one call; muting a remote track (volume 0) actually silencing it on
+  Windows, Android and iOS; Leave there disconnecting the other device on
+  Android and iOS, including what CallKit and ConnectionService do (a
+  phone may rejoin on its own); the notice seen, and announced by NVDA,
+  Narrator and TalkBack, while a full-screen game has focus.
+- Keybind warnings: whether Windows, Xbox Game Bar, the Steam, Discord,
+  NVIDIA and AMD overlays really keep or also act on the listed keys with
+  their default settings; whether the shortcut recorder can capture
+  Windows-key chords and Alt+Tab at all; the Shift+\` row with non-US
+  layouts (German ^, French ²); the macOS rows and the Steam row on a real
+  Mac; and a modifier-only push-to-talk on Ctrl opening on Ctrl+K.
+- The call-screen tooltips with keys at 125% and 150% display scaling.
+- **Is it my connection?**: whether each platform's WebRTC (Windows,
+  Android, macOS, iOS, Linux) fills the round trip, jitter and loss Party
+  reads from the microphone's sender statistics, and the candidate-pair
+  round trip used when they are missing; what the values do while muted or
+  with push-to-talk released; whether Good, Fair and Poor match how choppy
+  voice sounds on a throttled or lossy link (for example with clumsy on
+  Windows); the CPU cost of the extra statistics read every 2 seconds
+  during a long session with a game running; and how often a live voice
+  server updates its own rating.
 - Any of the desktop features on macOS and Linux.
+- Joining your friends' community: pasting an invite from the Android
+  long-press clipboard and the Windows clipboard into the first-run panel
+  and into the **Join community** dialog; the panel and the phone card at
+  400 pixels with 125% and 150% display scaling; how TalkBack, NVDA and
+  Narrator read the inline invite error; and an invite pasted into the
+  sign-in server field reaching the community after a real registration or
+  login on the live instance.

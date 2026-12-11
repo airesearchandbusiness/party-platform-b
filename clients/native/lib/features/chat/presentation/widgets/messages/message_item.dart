@@ -91,8 +91,10 @@ import 'package:fluxer_app/features/threads/presentation/thread_messages.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/chat_send/send_pending_caption.dart';
 import 'package:fluxer_app/party/names/legible_name_color.dart';
 import 'package:fluxer_app/party/theme/party_readability_scope.dart';
+import 'package:fluxer_app/party/theme/party_state_cues.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/markdown/message_markdown_settings.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
@@ -917,7 +919,20 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     _syncKeyboardFocused(isKeyboardFocused && showDesktopActionBar);
     final bool showMentionHighlight =
         shouldHighlightMention && !showJumpHighlight;
-    final bool hasLeftAccentBar = showJumpHighlight || showMentionHighlight;
+    // Party: a mention's start bar is wider than the jump bar while shape
+    // cues are on (party_state_cues.dart); off restores upstream.
+    final PartyMessageMark mark = partyMessageMark(
+      mentioned: showMentionHighlight,
+      jumpHighlighted: showJumpHighlight,
+      inboxPreview: widget.inboxPreviewMode,
+      shapeCues: PartyReadabilityScope.shapeCuesOf(context),
+      // Same condition as _messageRowChrome's AnimatedContainer path, which
+      // lays the bar out as padding.
+      borderInsetsContent:
+          context.motion.slow != Duration.zero &&
+          !MediaQuery.disableAnimationsOf(context) &&
+          (_animateJumpHighlight || widget.isJumpHighlighted),
+    );
     final Color rowBackgroundColor = showJumpHighlight
         ? _kJumpHighlightBg
         : showMentionHighlight
@@ -932,7 +947,10 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           )
         : showMentionHighlight
         ? BorderDirectional(
-            start: BorderSide(color: context.partyMentionAccentColor, width: 2),
+            start: BorderSide(
+              color: context.partyMentionAccentColor,
+              width: mark.barWidth,
+            ),
           )
         : null;
     final Color? hoverTintColor = showJumpHighlight
@@ -1029,13 +1047,13 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                 ? EdgeInsets.zero
                 : widget.inboxPreviewMode
                 ? EdgeInsetsDirectional.only(
-                    start: hasLeftAccentBar ? 7 : 8,
+                    start: mark.startPadding,
                     end: 8,
                     top: isGrouped ? 2 : 8,
                     bottom: isGrouped ? 2 : 8,
                   )
                 : EdgeInsetsDirectional.only(
-                    start: hasLeftAccentBar ? 14 : kMessageRowPaddingHorizontal,
+                    start: mark.startPadding,
                     end: showDesktopActionBar
                         ? kMessageRowPaddingHorizontal +
                               _kMessageActionBarOffset
@@ -1661,6 +1679,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       if (msg.flags & messageFlagFailedToMentionSomeRolesInThread != 0)
         wrapPart(ThreadFailedToMentionRolesNote(message: msg)),
       if (msg.hasFailed) wrapPart(_buildDeliveryStatus(context, msg)),
+      // Party: send blips (lib/party/chat_send). Not wrapped in wrapPart: a
+      // 50% dim would push the muted caption below readable contrast.
+      if (msg.isSending) PartySendPendingCaption(message: msg),
     ];
   }
 

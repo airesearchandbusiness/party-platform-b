@@ -5,6 +5,8 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_p
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_badges/voice_participant_badge_icons.dart';
+import 'package:fluxer_app/party/voice_badges/voice_participant_badges.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -50,9 +52,6 @@ class VoiceDesktopTileNameplate extends StatelessWidget {
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool compact = tileWidth <= kVoiceDesktopTileCompactWidth;
-    final bool serverMuted = voice.mute || voice.suppress;
-    final bool muted = serverMuted || voice.selfMute;
-    final bool deafened = voice.deaf || voice.selfDeaf;
     final Color statusColor = context.colors.textPrimaryMuted;
     final Color dangerColor = context.colors.statusDanger;
     final String? connectionId = voice.connectionId;
@@ -76,21 +75,19 @@ class VoiceDesktopTileNameplate extends StatelessWidget {
               children: <Widget>[
                 if (onOpenMenu != null && tileWidth > _kMenuMinTileWidth)
                   _menuButton(l10n, compact: compact),
-                if (muted)
-                  _statusIcon(
-                    icon: PhosphorIconsFill.microphoneSlash,
-                    tooltip: serverMuted
-                        ? l10n.voiceParticipantTooltipCommunityMuted
-                        : l10n.voiceParticipantTooltipMuted,
-                    color: serverMuted ? dangerColor : statusColor,
-                  ),
-                if (deafened)
-                  _statusIcon(
-                    icon: PhosphorIconsFill.speakerSlash,
-                    tooltip: voice.deaf
-                        ? l10n.voiceParticipantTooltipCommunityDeafened
-                        : l10n.voiceParticipantTooltipDeafened,
-                    color: voice.deaf ? dangerColor : statusColor,
+                // Party: server badges carry a lock (lib/party/voice_badges).
+                for (final VoiceParticipantBadge badge
+                    in resolveVoiceParticipantBadges(
+                      VoiceBadgeInput.fromVoiceState(voice),
+                      includeMedia: false,
+                    ))
+                  PartyVoiceBadgeIcon(
+                    badge: badge,
+                    size: _kIconSize,
+                    color: voiceParticipantBadgeIsServerImposed(badge)
+                        ? dangerColor
+                        : statusColor,
+                    tooltip: voiceParticipantBadgeLabel(l10n, badge),
                   ),
                 _statusIcon(
                   icon: voice.isMobile

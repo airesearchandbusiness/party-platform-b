@@ -30,6 +30,8 @@ import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile_builder.da
 import 'package:fluxer_app/features/voice/utils/pip/pip_morph.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/narrow_voice/narrow_voice_participants.dart';
+import 'package:fluxer_app/party/narrow_voice/narrow_voice_scope.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 
 class VoiceParticipantGrid extends ConsumerStatefulWidget {
@@ -274,6 +276,16 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
         call: call,
         cardBuilder: cardBuilder,
         onBackgroundTap: actions.toggleOverlay,
+      );
+    }
+    // Party: the narrow voice page lists people in a column.
+    if (PartyNarrowVoiceScope.isNarrow(context)) {
+      return PartyNarrowVoiceLayout(
+        size: size,
+        tiles: tiles,
+        layout: layout,
+        call: call,
+        cardBuilder: cardBuilder,
       );
     }
     return VoiceDesktopLayout(

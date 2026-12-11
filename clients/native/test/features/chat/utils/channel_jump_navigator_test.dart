@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/deep_links/deep_link_handler.dart';
 import 'package:fluxer_app/core/providers/app/splash_exit_allowed_provider.dart';
@@ -13,6 +15,7 @@ import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/utils/channel_jump_link.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
+import 'package:fluxer_dart/export.dart' show FluxerClient;
 
 import '../../../helpers/open_test_database.dart';
 
@@ -117,13 +120,23 @@ void main() {
 
     late FluxerDatabase database;
     late ProviderContainer container;
+    late _NotFoundAdapter api;
 
     setUp(() {
       database = openTestDatabase();
+      // A missing channel is looked up on the server as a thread. Answer
+      // here, so the test never reaches a real instance.
+      api = _NotFoundAdapter();
       container = ProviderContainer(
         overrides: [
           fluxerDatabaseProvider.overrideWithValue(database),
           activeChannelIdProvider.overrideWithValue(null),
+          fluxerClientProvider.overrideWithValue(
+            FluxerClient(
+              Dio(BaseOptions(baseUrl: 'https://api.test'))
+                ..httpClientAdapter = api,
+            ),
+          ),
         ],
       );
     });
@@ -146,6 +159,7 @@ void main() {
           link: link,
         );
         expect(resolution, isA<ChannelJumpAccessDenied>());
+        expect(api.paths, <String>['/channels/$channelId']);
       },
     );
 
@@ -308,4 +322,28 @@ final class _RecordingDeepLinkHandler extends DeepLinkHandler {
   void handlePath(String path) {
     handledPaths.add(path);
   }
+}
+
+/// Answers every request with 404 and records its path.
+class _NotFoundAdapter implements HttpClientAdapter {
+  final List<String> paths = <String>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    paths.add(options.uri.path);
+    return ResponseBody.fromString(
+      '{"code":"UNKNOWN_CHANNEL","message":"Unknown channel"}',
+      404,
+      headers: <String, List<String>>{
+        Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/shell/hosted_ui/hosted_ui_chat_scaffold.dart
 import 'package:fluxer_app/features/shell/presentation/mobile_chat_back_scope.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/first_run/first_run_landing.dart';
 
 class DMLayout extends ConsumerWidget {
   final String? channelId;
@@ -27,7 +28,7 @@ class DMLayout extends ConsumerWidget {
         color: context.colors.chatBackground,
         child: isMobileLayout(context)
             ? const SizedBox.shrink()
-            : const FriendsList(),
+            : const PartyFirstRunLanding(fallback: FriendsList()),
       );
     }
 

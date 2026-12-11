@@ -32056,6 +32056,18 @@ abstract class FluxerLocalizations {
   /// **'Lightens or darkens role colors that are hard to read on your theme. The color keeps its hue.'**
   String get partyReadabilityLegibleNamesDescription;
 
+  /// Switch in the Readability section, on by default. When on, states that were shown mostly by color also get a shape: messages that mention the user get a thicker bar at their start, the channel that is open gets an outline, and channels with unread messages get a bolder name. 'Open' means the channel currently shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show unread, open and mentioned with shapes, not only color'**
+  String get partyReadabilityShapeCuesLabel;
+
+  /// Help text under the 'Show unread, open and mentioned with shapes, not only color' switch. 'Bar' is the colored stripe at the start of a message; 'outline' is a thin line around the highlighted channel row; 'bold' means a heavier font for the channel name. 'On desktop' qualifies only the outline: it is drawn on computers and in the web app, not on phones or tablets.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentions of you get a thicker bar, unread channels are bold and, on desktop, the open channel gets an outline.'**
+  String get partyReadabilityShapeCuesDescription;
+
   /// Short note at the end of the Readability section, explaining that the adjustments are applied over whichever theme is chosen; colors the user set in their own custom theme are left alone. The placeholder is the app's name.
   ///
   /// In en, this message translates to:
@@ -33153,6 +33165,562 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'DMs and mentions of you play their own {productName} sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.'**
   String partyPhonePushSoundsDescription(String productName);
+
+  /// Warning under a keybind in Settings > Shortcuts. The operating system or a system tool ({owner}, for example 'Windows' or 'Xbox Game Bar') keeps this key combination for itself, so the app may never receive the key press. 'Bind' means the user's keyboard shortcut. Shown with a warning icon; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner} uses this key, so the bind may never fire.'**
+  String partyKeybindIssueSystemTakes(String owner);
+
+  /// Warning under a keybind that works while a game is focused. Another program ({owner}, a game overlay such as 'Steam overlay') reacts to the same key with its default settings, so one press does both things. 'That' means whatever the other program does with the key. Shown with a warning icon; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner} uses this key by default. In a game, pressing it also does that.'**
+  String partyKeybindIssueOtherAppAlso(String owner);
+
+  /// Warning under a push-to-talk style keybind set to a single modifier key such as Ctrl. {keys} is another shortcut that includes that modifier, written with plus signs (for example 'Ctrl+K'); {label} is the name of what that shortcut does (for example 'Quick switcher'). Pressing that shortcut also holds this bind, for example opening the microphone. Shown with a warning icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressing {keys} for {label} also triggers this bind.'**
+  String partyKeybindIssuePartOf(String keys, String label);
+
+  /// Warning under a keybind that works while a game is focused and uses a key games use for movement or menus (W, A, S, D, Space, Tab, Esc, Enter), with no Ctrl, Alt or Shift. Every press in the game also runs the bind. Shown with a warning icon; keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Games use this key. Pressing it in a game also runs this bind.'**
+  String get partyKeybindIssueGameKey;
+
+  /// Name of Microsoft Windows, the operating system, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows'**
+  String get partyKeyOwnerWindows;
+
+  /// Name of Windows Task Manager, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Manager'**
+  String get partyKeyOwnerTaskManager;
+
+  /// Name of Xbox Game Bar, the Windows game overlay, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Xbox Game Bar'**
+  String get partyKeyOwnerXboxGameBar;
+
+  /// Name of the Steam in-game overlay, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Steam overlay'**
+  String get partyKeyOwnerSteamOverlay;
+
+  /// Name of the Discord in-game overlay, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Discord overlay'**
+  String get partyKeyOwnerDiscordOverlay;
+
+  /// Name of the NVIDIA in-game overlay (GeForce Experience / NVIDIA app), shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'NVIDIA overlay'**
+  String get partyKeyOwnerNvidiaOverlay;
+
+  /// Name of the AMD in-game overlay (AMD Software), shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'AMD overlay'**
+  String get partyKeyOwnerAmdOverlay;
+
+  /// Name of Apple's macOS, the operating system, shown in a warning under a keybind in Settings > Shortcuts, as the {owner} of partyKeybindIssueSystemTakes or partyKeybindIssueOtherAppAlso. Product name, keep as is.
+  ///
+  /// In en, this message translates to:
+  /// **'macOS'**
+  String get partyKeyOwnerMacos;
+
+  /// Tooltip on a call control button that also shows its keyboard shortcut. {label} is the button's tooltip (for example 'Mute'); {keys} is the shortcut written with plus signs (for example 'Ctrl+Shift+M'). Keep the parentheses unless your language writes this differently.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({keys})'**
+  String partyShortcutTooltip(String label, String keys);
+
+  /// Hint at the top of Settings > Shortcuts. {keys} is the shortcut that opens the keyboard shortcuts overview, written with plus signs (for example 'Ctrl+/'). The shortcut works while the app's window is focused and no dialog, such as Settings, is open; inside Settings the button next to this line opens the overview instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside Settings, press {keys} to see all your shortcuts.'**
+  String partyShortcutsCheatsheetHint(String keys);
+
+  /// Button next to partyShortcutsCheatsheetHint in Settings > Shortcuts that opens the keyboard shortcuts overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all shortcuts'**
+  String get partyShortcutsCheatsheetOpen;
+
+  /// Status line shown under the user's own chat message while it is held because the network connection is down. The app sends it automatically once the connection is back; the user does not need to do anything. Read at a glance, often while playing a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for connection. Sends when you\'re back online.'**
+  String get partyChatSendWaitingForConnection;
+
+  /// Status line shown under the user's own chat message while the app resends it automatically after a network error. 'Trying again' means sending the message again; the user does not need to do anything. Read at a glance, often while playing a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection dropped. Trying again…'**
+  String get partyChatSendRetryingSoon;
+
+  /// Heading of a section on the Gaming settings page about what happens when sending a chat message fails because the network connection dropped briefly.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending messages'**
+  String get partyChatSendBlipSectionTitle;
+
+  /// Label of an on/off switch on the Gaming settings page. When on, a chat message that failed because the network connection dropped for a moment (a 'blip') is sent again automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend messages after a network blip'**
+  String get partyChatSendBlipSwitchLabel;
+
+  /// Explanation under the 'Resend messages after a network blip' switch on the Gaming settings page. 'Message ID' is an identifier the app attaches to each message so the server can recognise a repeated send and keep only one copy. Keep the number 3.
+  ///
+  /// In en, this message translates to:
+  /// **'If a message fails because the connection dropped, {productName} tries again up to 3 times before showing it as failed. Each try reuses the same message ID, so the server can drop a copy it already has.'**
+  String partyChatSendBlipSwitchDescription(String productName);
+
+  /// Notice shown for 10 seconds at the bottom of the app while the user is in a voice call, when the same user account joins the same call from another device (for example their phone while they are on their PC). This device does not play the other device's microphone, so the user does not hear themselves. 'channel' is the voice channel name with a leading # (for example '#squad') or the phrase 'this call'. 'count' is how many other devices joined. 'productName' is the app's name. The notice has a 'Leave there' button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You\'re also in {channel} on another device. {productName} isn\'t playing it here.} other{You\'re also in {channel} on {count} other devices. {productName} isn\'t playing them here.}}'**
+  String partyOwnDeviceNoticeGuarded(
+    int count,
+    String channel,
+    String productName,
+  );
+
+  /// Same notice as partyOwnDeviceNoticeGuarded, used when the user turned off the setting that stops this device playing their other devices: this device plays the other device's microphone, so the user may hear their own voice with a delay. 'channel' is the voice channel name with a leading # (for example '#squad') or the phrase 'this call'. 'count' is how many other devices joined.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You\'re also in {channel} on another device. You may hear yourself.} other{You\'re also in {channel} on {count} other devices. You may hear yourself.}}'**
+  String partyOwnDeviceNoticeUnguarded(int count, String channel);
+
+  /// Used in place of a channel name inside the 'You're also in {channel} on another device' notice when the call has no channel name, such as a direct message call, or the name is not loaded yet. Lower case because it appears in the middle of a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'this call'**
+  String get partyOwnDeviceThisCall;
+
+  /// Button on the 'You're also in #squad on another device' notice. Disconnects the user's other device from the voice call and keeps this device in it. Keep it very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave there'**
+  String get partyOwnDeviceLeaveThereAction;
+
+  /// Heading of a section on the Gaming settings page about being in the same voice call on two of the user's own devices (for example a PC and a phone).
+  ///
+  /// In en, this message translates to:
+  /// **'Your other devices'**
+  String get partyOwnDevicesSectionTitle;
+
+  /// Label of the on/off switch in the 'Your other devices' section of the Gaming settings page, on by default. When on, if the user is in the same voice call on this device and another of their own devices, this device does not play the other device's microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t play my other devices here'**
+  String get partyOwnDevicesMuteSwitchLabel;
+
+  /// Explanation under the 'Don't play my other devices here' switch on the Gaming settings page. 'Others in the call still hear both' means the other people in the call hear the user's microphone from both devices until the user leaves the call on one of them.
+  ///
+  /// In en, this message translates to:
+  /// **'When you\'re in the same voice call on this device and another one, this device doesn\'t play the other one\'s microphone, so you don\'t hear yourself. Others in the call still hear both until you leave on one.'**
+  String get partyOwnDevicesMuteSwitchDescription;
+
+  /// Hidden search words: when someone types one of these into the settings search, the 'Your other devices' section of the Gaming settings page is offered. Never shown on screen. Translate each word into words people would type in your language and keep them separated by commas; you may add or drop words.
+  ///
+  /// In en, this message translates to:
+  /// **'echo, phone, second device, two devices, hear myself, other device'**
+  String get partyOwnDevicesSearchKeywords;
+
+  /// The device has no internet connection, so the voice join failed. The app does not retry by itself: the user has to join again. Shown in the voice join banner, the call status overlay and the join-failed dialog after a failed voice join, and read out by screen readers; the voice call bar shows a shorter form of it. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Join voice again once your internet is back.'**
+  String get partyVoiceErrorNoNetwork;
+
+  /// The voice server did not answer (refused or timed out). Shown in the voice join banner, the call status overlay and the join-failed dialog after a failed voice join, and read out by screen readers; the voice call bar shows a shorter form of it. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the voice server. Check your connection, or try again in a minute.'**
+  String get partyVoiceErrorServerUnreachable;
+
+  /// The secure (TLS) connection to the voice server failed because its certificate could not be verified. A wrong clock on the user's device (computer or phone) is a common cause. Shown in the voice join banner, the call status overlay and the join-failed dialog after a failed voice join, and read out by screen readers; the voice call bar shows a shorter form of it. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'The server\'s security certificate couldn\'t be verified. Check your device\'s date and time; if it keeps happening, tell the server admin.'**
+  String get partyVoiceErrorTls;
+
+  /// The app reached the voice server, but the audio connection itself failed, usually because a firewall, VPN or router blocks it. Shown in the voice join banner, the call status overlay and the join-failed dialog after a failed voice join, and read out by screen readers; the voice call bar shows a shorter form of it. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached the server, but voice audio couldn\'t get through. A firewall, VPN or router may be blocking it.'**
+  String get partyVoiceErrorMediaBlocked;
+
+  /// The voice server rejected the user's join token (HTTP 401 or 403). 'Admin' is the administrator of the community or server. Shown in the voice join banner, the call status overlay and the join-failed dialog after a failed voice join, and read out by screen readers; the voice call bar shows a shorter form of it. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice server refused this join. Try again; if it keeps happening, ask an admin to check your voice permissions.'**
+  String get partyVoiceErrorNotAllowed;
+
+  /// The app's main (chat) connection to the server was not up, so the voice join could not be sent. Shown in the voice join banner, the call status overlay and the join-failed dialog after a failed voice join, and read out by screen readers; the voice call bar shows a shorter form of it. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat is reconnecting. Join voice again once you\'re back online.'**
+  String get partyVoiceErrorChatReconnecting;
+
+  /// The app's main (chat) connection dropped just as the voice join was being sent. Shown in the voice join banner, the call status overlay and the join-failed dialog after a failed voice join, and read out by screen readers; the voice call bar shows a shorter form of it. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost connection before joining voice. Try again in a moment.'**
+  String get partyVoiceErrorLostBeforeJoin;
+
+  /// The voice join did not finish within the time limit. Shown in the voice join banner, the call status overlay and the join-failed dialog after a failed voice join, and read out by screen readers; the voice call bar shows a shorter form of it. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice took too long to connect. Try again.'**
+  String get partyVoiceErrorJoinTimedOut;
+
+  /// The server answered the voice join without the address or token needed to connect to voice. Shown in the voice join banner, the call status overlay and the join-failed dialog after a failed voice join, and read out by screen readers; the voice call bar shows a shorter form of it. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'The server didn\'t send voice connection details. Try again in a moment.'**
+  String get partyVoiceErrorNoServerDetails;
+
+  /// Button in the voice call bar and the voice join banner after a failed voice join. Copies one line of technical details about the failure (with addresses, links, tokens and IDs removed) to the clipboard, to paste into a bug report or send to the server admin. Keep it short: it sits on its own line below the error sentence, in the narrow text column of the voice call bar and the join banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy details'**
+  String get partyVoiceCopyErrorDetails;
+
+  /// Short confirmation toast shown after the user pressed 'Copy details' on a failed voice join and the technical details were copied to the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied error details'**
+  String get partyVoiceErrorDetailsCopied;
+
+  /// Short form of partyVoiceErrorNoNetwork (the device has no internet connection) for the voice call bar, the strip that stays on screen during a call. Shown there after a failed voice join; the full sentence is shown in the join banner and read by screen readers. It names the likely cause, not a certainty. Must fit in two short lines of about 20 characters each on a phone, so keep it as short as the English.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Rejoin once you\'re online.'**
+  String get partyVoiceErrorNoNetworkShort;
+
+  /// Short form of partyVoiceErrorServerUnreachable (the voice server did not answer) for the voice call bar, the strip that stays on screen during a call. Shown there after a failed voice join; the full sentence is shown in the join banner and read by screen readers. It names the likely cause, not a certainty. Must fit in two short lines of about 20 characters each on a phone, so keep it as short as the English.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the voice server. Try again.'**
+  String get partyVoiceErrorServerUnreachableShort;
+
+  /// Short form of partyVoiceErrorTls (the server's security certificate could not be verified; a wrong date and time on the user's device is a common cause; 'clock' is the device's date and time) for the voice call bar, the strip that stays on screen during a call. Shown there after a failed voice join; the full sentence is shown in the join banner and read by screen readers. It names the likely cause, not a certainty. Must fit in two short lines of about 20 characters each on a phone, so keep it as short as the English.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate failed. Check your clock.'**
+  String get partyVoiceErrorTlsShort;
+
+  /// Short form of partyVoiceErrorMediaBlocked (the server was reached but the audio connection failed, probably blocked by a firewall, VPN or router) for the voice call bar, the strip that stays on screen during a call. Shown there after a failed voice join; the full sentence is shown in the join banner and read by screen readers. It names the likely cause, not a certainty. Must fit in two short lines of about 20 characters each on a phone, so keep it as short as the English.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice audio blocked. Firewall or VPN?'**
+  String get partyVoiceErrorMediaBlockedShort;
+
+  /// Short form of partyVoiceErrorNotAllowed (the voice server rejected the join) for the voice call bar, the strip that stays on screen during a call. Shown there after a failed voice join; the full sentence is shown in the join banner and read by screen readers. It names the likely cause, not a certainty. Must fit in two short lines of about 20 characters each on a phone, so keep it as short as the English.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice server refused the join. Try again.'**
+  String get partyVoiceErrorNotAllowedShort;
+
+  /// Short form of partyVoiceErrorChatReconnecting (the main chat connection was down, so the join could not be sent) for the voice call bar, the strip that stays on screen during a call. Shown there after a failed voice join; the full sentence is shown in the join banner and read by screen readers. It names the likely cause, not a certainty. Must fit in two short lines of about 20 characters each on a phone, so keep it as short as the English.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat is reconnecting. Rejoin when online.'**
+  String get partyVoiceErrorChatReconnectingShort;
+
+  /// Short form of partyVoiceErrorLostBeforeJoin (the chat connection dropped as the join was sent) for the voice call bar, the strip that stays on screen during a call. Shown there after a failed voice join; the full sentence is shown in the join banner and read by screen readers. It names the likely cause, not a certainty. Must fit in two short lines of about 20 characters each on a phone, so keep it as short as the English.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost connection before joining voice.'**
+  String get partyVoiceErrorLostBeforeJoinShort;
+
+  /// Short form of partyVoiceErrorNoServerDetails (the server answered without the address or token needed for voice) for the voice call bar, the strip that stays on screen during a call. Shown there after a failed voice join; the full sentence is shown in the join banner and read by screen readers. It names the likely cause, not a certainty. Must fit in two short lines of about 20 characters each on a phone, so keep it as short as the English.
+  ///
+  /// In en, this message translates to:
+  /// **'Server sent no voice details. Try again.'**
+  String get partyVoiceErrorNoServerDetailsShort;
+
+  /// Label of a switch in the Gaming settings, Narrow window section (desktop). When on, the voice call page in a narrow window lists the people in the call in a column and keeps the call controls (mute, deafen, disconnect) always visible below the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact voice page'**
+  String get partyNarrowVoiceLabel;
+
+  /// Help text under the partyNarrowVoiceLabel switch. '600 pixels' is the width of the voice page (the part of the window that shows the call). 'Call controls' are the mute, deafen, share and disconnect buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Below 600 pixels wide, people in the call are listed in a column and the call controls stay in view.'**
+  String get partyNarrowVoiceHint;
+
+  /// Screen reader label of the scrolling list of people in a voice call, shown on the voice page in a narrow window.
+  ///
+  /// In en, this message translates to:
+  /// **'People in the call'**
+  String get partyNarrowVoiceParticipantsLabel;
+
+  /// Heading of a section on the Gaming settings page (Windows only). The section lets the player make the app's transitions instant instead of animated while a full-screen game is running, so nothing moves at the edge of their vision during a match.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm motion'**
+  String get partyCalmMotionSectionTitle;
+
+  /// Label of an on/off switch in the Calm motion section of the Gaming settings page. When on, the app turns on reduced motion only while a full-screen game is detected, and turns it off again when the game closes.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm motion while a full-screen game is running'**
+  String get partyCalmMotionDuringGameLabel;
+
+  /// Explanation under the partyCalmMotionDuringGameLabel switch. Screens and panels still change, they just appear at once without an animation. The second sentence warns about side effects the player will notice during a game: when the Accessibility switch 'Sync reduced motion setting with system' (accessibilitySyncReducedMotionWithSystemLabel) is on, animated emoji and GIFs stop playing and the Accessibility switch 'Reduce motion' (accessibilityReducedMotionOverrideLabel) reads as on, unless the player chose to keep them playing on the Accessibility page. 'Reduce motion' must match the translation of accessibilityReducedMotionOverrideLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Until the game closes, transitions are instant instead of sliding or fading. While reduced motion syncs with your system, animated emoji and GIFs also pause and Accessibility shows Reduce motion as on, unless you keep them playing there.'**
+  String get partyCalmMotionDuringGameDescription;
+
+  /// Shown under the Calm motion switch instead of its explanation while the switch is disabled because full-screen game detection is off. The quoted text must match the translation of partyGameModeAutoFullScreenLabel, and 'Game mode' must match partyGameModeTitle, so the player can find that setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs \"Turn on when a full-screen game is running\" in Game mode.'**
+  String get partyCalmMotionNeedsDetectionHint;
+
+  /// Comma-separated search words that find the Calm motion section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a way to reduce animations.
+  ///
+  /// In en, this message translates to:
+  /// **'motion, animation, calm, reduce, transitions'**
+  String get partyCalmMotionSearchKeywords;
+
+  /// Heading of the panel shown on the home view to a player who has just signed in and is not in any community yet. 'Community' is the group a friend invited them to; use the same word as for 'Join a community' elsewhere. Do not use the word for 'server', which on this panel means the instance the player is signed in to.
+  ///
+  /// In en, this message translates to:
+  /// **'Join your friends\' community'**
+  String get partyFirstRunTitle;
+
+  /// Text under partyFirstRunTitle. {example} is a sample invite address for this server, such as https://chat.example.com/invite/abc123; keep it unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the invite link a friend sent you. It looks like {example}.'**
+  String partyFirstRunBody(String example);
+
+  /// Button on the first-run panel that joins the community of the pasted invite link. Keep it short; it sits next to the invite field.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get partyFirstRunJoin;
+
+  /// Button on the first-run panel that hides the panel until the player signs out.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get partyFirstRunNotNow;
+
+  /// Button on the first-run panel that opens the flow for creating a new community.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a community'**
+  String get partyFirstRunCreate;
+
+  /// Button on the first-run panel that opens the page for sending a friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a friend'**
+  String get partyFirstRunAddFriend;
+
+  /// Error shown under an invite field when the pasted invite link belongs to a different server than the one the player is signed in to. {otherHost} and {hereHost} are server addresses such as chat.example.com or 203.0.113.5:8443; keep them unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite is for another server, {otherHost}. You\'re signed in to {hereHost}. Ask your friend for an invite to this server, or sign in to {otherHost}.'**
+  String partyInviteOtherServer(String otherHost, String hereHost);
+
+  /// Error shown under an invite field when the pasted link is a server's account registration link rather than an invite to a community.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a sign-up link, not an invite. Open it before you sign in to create an account.'**
+  String get partyInviteIsSignUpLink;
+
+  /// Heading of a section on the Gaming settings page about measuring the quality of the user's own voice connection (round trip, packet loss, jitter).
+  ///
+  /// In en, this message translates to:
+  /// **'Voice connection quality'**
+  String get partyLinkQualitySectionTitle;
+
+  /// Description under the Voice connection quality heading on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows how well your own microphone reaches the voice server, measured during the call, so you can tell whether choppy voice comes from your connection.'**
+  String get partyLinkQualitySectionDescription;
+
+  /// Label of an on/off switch. When on, the voice call bar and the connection details show the measured quality of the user's own connection instead of an estimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure my voice connection'**
+  String get partyLinkQualitySwitchLabel;
+
+  /// Extra search word that finds the Voice connection quality settings section. A single word, as a user would type it into settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get partyLinkQualitySearchConnection;
+
+  /// Extra search word that finds the Voice connection quality settings section. Gamer term for network round-trip time; keep the common local gaming word.
+  ///
+  /// In en, this message translates to:
+  /// **'Ping'**
+  String get partyLinkQualitySearchPing;
+
+  /// Extra search word that finds the Voice connection quality settings section. Means network delay.
+  ///
+  /// In en, this message translates to:
+  /// **'Latency'**
+  String get partyLinkQualitySearchLatency;
+
+  /// Quality level of the user's own voice connection: low delay and no noticeable loss. Shown in the call bar tooltip and the connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get partyLinkQualityGood;
+
+  /// Quality level of the user's own voice connection: some delay, jitter or packet loss that others may start to notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get partyLinkQualityFair;
+
+  /// Quality level of the user's own voice connection: high delay or packet loss; others likely hear the user cut out.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get partyLinkQualityPoor;
+
+  /// Tooltip and screen reader label of the signal icon in the voice call bar. {level} is Good, Fair or Poor; {latency} is the measured round trip, already formatted like '42 ms'.
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection: {level} · {latency}'**
+  String partyLinkQualityTooltip(String level, String latency);
+
+  /// Tooltip and screen reader label of the signal icon in the voice call bar when the round trip could not be measured. {level} is Good, Fair or Poor.
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection: {level}'**
+  String partyLinkQualityTooltipNoRtt(String level);
+
+  /// Section heading in the voice connection details popout, above the measured values of the user's own connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection'**
+  String get partyLinkQualityDetailsTitle;
+
+  /// Row label in the voice connection details; the value is Good, Fair or Poor.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get partyLinkQualityQualityLabel;
+
+  /// Row label in the voice connection details; the value is the time, in milliseconds, for audio to reach the voice server and for its answer to come back.
+  ///
+  /// In en, this message translates to:
+  /// **'Round trip'**
+  String get partyLinkQualityRoundTripLabel;
+
+  /// Row label in the voice connection details; the value is the share of the user's audio packets lost on the way to the voice server. Also a settings search word.
+  ///
+  /// In en, this message translates to:
+  /// **'Packet loss'**
+  String get partyLinkQualityLossLabel;
+
+  /// Row label in the voice connection details; the value is how much the arrival time of the user's audio packets varies, in milliseconds. Also a settings search word.
+  ///
+  /// In en, this message translates to:
+  /// **'Jitter'**
+  String get partyLinkQualityJitterLabel;
+
+  /// Packet loss value in the voice connection details. {percent} is a number with one decimal, for example 1.5. Follow your language's spacing before the percent sign.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} %'**
+  String partyLinkQualityLossValue(String percent);
+
+  /// Value shown in the voice connection details when this number could not be read from the connection. Nothing is estimated in its place.
+  ///
+  /// In en, this message translates to:
+  /// **'Not measured'**
+  String get partyLinkQualityNotMeasured;
+
+  /// Footnote under the user's connection values in the voice connection details, shown when no value could be measured (for example while muted, or when the device gives no statistics), so the quality level comes from the voice server's own estimate. It must not claim why nothing was measured.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated by the voice server; nothing could be measured from your microphone right now.'**
+  String get partyLinkQualityEstimatedNote;
+
+  /// Label of a row in the user's connection details in a voice call. The value is the voice server's own rating of the user's connection (for example Good or Lost), shown so the user can see when the overall quality comes from the server rather than from the measured values.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice server rating'**
+  String get partyLinkQualityServerLabel;
+
+  /// Value of the voice server rating row in the user's connection details: the voice server rates the user's connection as excellent.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get partyLinkQualityServerExcellent;
+
+  /// Value of the voice server rating row in the user's connection details: the voice server has lost contact with the user's connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get partyLinkQualityServerLost;
+
+  /// State of another person in a voice channel: a moderator or the server muted them, so they cannot unmute themselves. Shown as the tooltip of the microphone icon (drawn with a small lock) on their call tile, and read by screen readers in the channel-list row, on the call tile and on the small floating picture-in-picture video. Same wording as partyVoiceSelfStatusServerMuted, which is about the player themselves; this one is about someone else. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted by server'**
+  String get partyVoiceBadgeServerMuted;
+
+  /// State of another person in a voice channel: a moderator or the server deafened them, so they hear nothing and cannot undo it themselves. Shown as the tooltip of the speaker icon (drawn with a small lock) on their call tile, and read by screen readers in the channel-list row, on the call tile and on the picture-in-picture video. Same wording as partyVoiceTrayServerDeafened, which is about the player; this one is about someone else. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Deafened by server'**
+  String get partyVoiceBadgeServerDeafened;
+
+  /// State of another person in a voice channel: their camera is on. Read by screen readers in the channel-list row and on the call tile, next to the person's name and their mute state. Not shown as visible text.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera on'**
+  String get partyVoiceBadgeCameraOn;
+
+  /// State of another person in a voice channel: they are sharing their screen (the LIVE badge). Read by screen readers in the channel-list row and on the call tile, next to the person's name and their mute state. Not shown as visible text.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming'**
+  String get partyVoiceBadgeStreaming;
+
+  /// Title of a section on the Gaming settings page about the small floating video window that stays on screen while the player is in a call but looking at another page (picture-in-picture). Use the usual term for picture-in-picture on the platform.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture-in-picture'**
+  String get partyPipNamesSectionTitle;
+
+  /// Label of an on/off switch in the Picture-in-picture section of the Gaming settings page. When on, the small floating video shows the name of the person in it.
+  ///
+  /// In en, this message translates to:
+  /// **'Show names in picture-in-picture'**
+  String get partyPipNamesSwitchLabel;
+
+  /// Description under the switch partyPipNamesSwitchLabel on the Gaming settings page. Explains that the small floating video (picture-in-picture) shows the person's name and their mute and deafen icons, with a small lock icon when a moderator, not the person, muted or deafened them.
+  ///
+  /// In en, this message translates to:
+  /// **'Show who is on the small floating video, with a lock when a moderator muted or deafened them.'**
+  String get partyPipNamesSwitchDescription;
 }
 
 class _FluxerLocalizationsDelegate

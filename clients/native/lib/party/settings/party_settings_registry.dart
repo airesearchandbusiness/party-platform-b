@@ -5,11 +5,15 @@
 
 import 'package:fluxer_app/party/audio_devices/audio_devices_settings_entry.dart';
 import 'package:fluxer_app/party/background/hidden_saver_settings_entry.dart';
+import 'package:fluxer_app/party/calm_motion/calm_motion_settings.dart';
+import 'package:fluxer_app/party/chat_send/chat_send_blip_settings.dart';
 import 'package:fluxer_app/party/cues/self_cue_settings.dart';
 import 'package:fluxer_app/party/desktop_toasts/desktop_alerts_settings_section.dart';
 import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_settings.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
+import 'package:fluxer_app/party/link_quality/link_quality_settings.dart';
 import 'package:fluxer_app/party/narrow_shell/narrow_shell_section.dart';
+import 'package:fluxer_app/party/own_devices/own_device_settings.dart';
 import 'package:fluxer_app/party/push_sounds/party_push_sounds_settings.dart';
 import 'package:fluxer_app/party/quick_switcher/quick_switcher_settings.dart';
 import 'package:fluxer_app/party/quiet_status/game_mode_summary_settings_section.dart';
@@ -17,6 +21,7 @@ import 'package:fluxer_app/party/read_hold/read_hold_settings_section.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/theme/party_comfort_section.dart';
 import 'package:fluxer_app/party/triage/game_mode_settings_section.dart';
+import 'package:fluxer_app/party/voice_badges/voice_badges_settings.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_settings.dart';
 import 'package:fluxer_app/party/voice_speaking/voice_speaking_settings.dart';
 import 'package:fluxer_app/party/window/window_pin_section.dart';
@@ -30,15 +35,20 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       kGameModeSummarySettingsEntry,
       kGlobalVoiceKeysSettingsEntry,
       kPartyRejoinVoiceSettingsEntry,
+      kPartyOwnDevicesSettingsEntry,
       kAudioDevicesSettingsEntry,
       kPartyOwnCuesSettingsEntry,
       kPartyPhonePushSoundsSettingsEntry,
       kWindowPinSettingsEntry,
       kDesktopAlertsSettingsEntry,
       kVoiceSpeakingSettingsEntry,
+      kVoiceBadgesSettingsEntry,
       kDesktopVoiceIndicatorsSettingsEntry,
       kHiddenSaverSettingsEntry,
+      kCalmMotionSettingsEntry,
       kReadHoldSettingsEntry,
       kNarrowShellSettingsEntry,
       kPartyQuickSwitcherSettingsEntry,
+      kPartyChatSendBlipSettingsEntry,
+      kLinkQualitySettingsEntry,
     ];

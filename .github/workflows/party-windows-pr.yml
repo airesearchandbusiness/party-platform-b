@@ -37,6 +37,10 @@ jobs:
           submodules: recursive
           # The build runs third-party tooling; do not leave the token in .git/config.
           persist-credentials: false
+      # The Windows image dropped unzip, which the Flutter setup needs.
+      - name: Provide unzip for the Flutter setup
+        working-directory: .
+        run: bash scripts/provide_unzip.sh
       - uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
         with:
           channel: stable

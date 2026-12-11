@@ -19621,6 +19621,14 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
       'Lightens or darkens role colors that are hard to read on your theme. The color keeps its hue.';
 
   @override
+  String get partyReadabilityShapeCuesLabel =>
+      'Show unread, open and mentioned with shapes, not only color';
+
+  @override
+  String get partyReadabilityShapeCuesDescription =>
+      'Mentions of you get a thicker bar, unread channels are bold and, on desktop, the open channel gets an outline.';
+
+  @override
   String partyReadabilityNote(String productName) {
     return '$productName adjusts faint colors on top of your theme.';
   }
@@ -20392,4 +20400,356 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
   String partyPhonePushSoundsDescription(String productName) {
     return 'DMs and mentions of you play their own $productName sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.';
   }
+
+  @override
+  String partyKeybindIssueSystemTakes(String owner) {
+    return '$owner uses this key, so the bind may never fire.';
+  }
+
+  @override
+  String partyKeybindIssueOtherAppAlso(String owner) {
+    return '$owner uses this key by default. In a game, pressing it also does that.';
+  }
+
+  @override
+  String partyKeybindIssuePartOf(String keys, String label) {
+    return 'Pressing $keys for $label also triggers this bind.';
+  }
+
+  @override
+  String get partyKeybindIssueGameKey =>
+      'Games use this key. Pressing it in a game also runs this bind.';
+
+  @override
+  String get partyKeyOwnerWindows => 'Windows';
+
+  @override
+  String get partyKeyOwnerTaskManager => 'Task Manager';
+
+  @override
+  String get partyKeyOwnerXboxGameBar => 'Xbox Game Bar';
+
+  @override
+  String get partyKeyOwnerSteamOverlay => 'Steam overlay';
+
+  @override
+  String get partyKeyOwnerDiscordOverlay => 'Discord overlay';
+
+  @override
+  String get partyKeyOwnerNvidiaOverlay => 'NVIDIA overlay';
+
+  @override
+  String get partyKeyOwnerAmdOverlay => 'AMD overlay';
+
+  @override
+  String get partyKeyOwnerMacos => 'macOS';
+
+  @override
+  String partyShortcutTooltip(String label, String keys) {
+    return '$label ($keys)';
+  }
+
+  @override
+  String partyShortcutsCheatsheetHint(String keys) {
+    return 'Outside Settings, press $keys to see all your shortcuts.';
+  }
+
+  @override
+  String get partyShortcutsCheatsheetOpen => 'Show all shortcuts';
+
+  @override
+  String get partyChatSendWaitingForConnection =>
+      'Waiting for connection. Sends when you\'re back online.';
+
+  @override
+  String get partyChatSendRetryingSoon => 'Connection dropped. Trying again…';
+
+  @override
+  String get partyChatSendBlipSectionTitle => 'Sending messages';
+
+  @override
+  String get partyChatSendBlipSwitchLabel =>
+      'Resend messages after a network blip';
+
+  @override
+  String partyChatSendBlipSwitchDescription(String productName) {
+    return 'If a message fails because the connection dropped, $productName tries again up to 3 times before showing it as failed. Each try reuses the same message ID, so the server can drop a copy it already has.';
+  }
+
+  @override
+  String partyOwnDeviceNoticeGuarded(
+    int count,
+    String channel,
+    String productName,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You\'re also in $channel on $count other devices. $productName isn\'t playing them here.',
+      one:
+          'You\'re also in $channel on another device. $productName isn\'t playing it here.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyOwnDeviceNoticeUnguarded(int count, String channel) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You\'re also in $channel on $count other devices. You may hear yourself.',
+      one: 'You\'re also in $channel on another device. You may hear yourself.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyOwnDeviceThisCall => 'this call';
+
+  @override
+  String get partyOwnDeviceLeaveThereAction => 'Leave there';
+
+  @override
+  String get partyOwnDevicesSectionTitle => 'Your other devices';
+
+  @override
+  String get partyOwnDevicesMuteSwitchLabel =>
+      'Don\'t play my other devices here';
+
+  @override
+  String get partyOwnDevicesMuteSwitchDescription =>
+      'When you\'re in the same voice call on this device and another one, this device doesn\'t play the other one\'s microphone, so you don\'t hear yourself. Others in the call still hear both until you leave on one.';
+
+  @override
+  String get partyOwnDevicesSearchKeywords =>
+      'echo, phone, second device, two devices, hear myself, other device';
+
+  @override
+  String get partyVoiceErrorNoNetwork =>
+      'You\'re offline. Join voice again once your internet is back.';
+
+  @override
+  String get partyVoiceErrorServerUnreachable =>
+      'Can\'t reach the voice server. Check your connection, or try again in a minute.';
+
+  @override
+  String get partyVoiceErrorTls =>
+      'The server\'s security certificate couldn\'t be verified. Check your device\'s date and time; if it keeps happening, tell the server admin.';
+
+  @override
+  String get partyVoiceErrorMediaBlocked =>
+      'Reached the server, but voice audio couldn\'t get through. A firewall, VPN or router may be blocking it.';
+
+  @override
+  String get partyVoiceErrorNotAllowed =>
+      'The voice server refused this join. Try again; if it keeps happening, ask an admin to check your voice permissions.';
+
+  @override
+  String get partyVoiceErrorChatReconnecting =>
+      'Chat is reconnecting. Join voice again once you\'re back online.';
+
+  @override
+  String get partyVoiceErrorLostBeforeJoin =>
+      'Lost connection before joining voice. Try again in a moment.';
+
+  @override
+  String get partyVoiceErrorJoinTimedOut =>
+      'Voice took too long to connect. Try again.';
+
+  @override
+  String get partyVoiceErrorNoServerDetails =>
+      'The server didn\'t send voice connection details. Try again in a moment.';
+
+  @override
+  String get partyVoiceCopyErrorDetails => 'Copy details';
+
+  @override
+  String get partyVoiceErrorDetailsCopied => 'Copied error details';
+
+  @override
+  String get partyVoiceErrorNoNetworkShort =>
+      'You\'re offline. Rejoin once you\'re online.';
+
+  @override
+  String get partyVoiceErrorServerUnreachableShort =>
+      'Can\'t reach the voice server. Try again.';
+
+  @override
+  String get partyVoiceErrorTlsShort => 'Certificate failed. Check your clock.';
+
+  @override
+  String get partyVoiceErrorMediaBlockedShort =>
+      'Voice audio blocked. Firewall or VPN?';
+
+  @override
+  String get partyVoiceErrorNotAllowedShort =>
+      'Voice server refused the join. Try again.';
+
+  @override
+  String get partyVoiceErrorChatReconnectingShort =>
+      'Chat is reconnecting. Rejoin when online.';
+
+  @override
+  String get partyVoiceErrorLostBeforeJoinShort =>
+      'Lost connection before joining voice.';
+
+  @override
+  String get partyVoiceErrorNoServerDetailsShort =>
+      'Server sent no voice details. Try again.';
+
+  @override
+  String get partyNarrowVoiceLabel => 'Compact voice page';
+
+  @override
+  String get partyNarrowVoiceHint =>
+      'Below 600 pixels wide, people in the call are listed in a column and the call controls stay in view.';
+
+  @override
+  String get partyNarrowVoiceParticipantsLabel => 'People in the call';
+
+  @override
+  String get partyCalmMotionSectionTitle => 'Calm motion';
+
+  @override
+  String get partyCalmMotionDuringGameLabel =>
+      'Calm motion while a full-screen game is running';
+
+  @override
+  String get partyCalmMotionDuringGameDescription =>
+      'Until the game closes, transitions are instant instead of sliding or fading. While reduced motion syncs with your system, animated emoji and GIFs also pause and Accessibility shows Reduce motion as on, unless you keep them playing there.';
+
+  @override
+  String get partyCalmMotionNeedsDetectionHint =>
+      'Needs \"Turn on when a full-screen game is running\" in Game mode.';
+
+  @override
+  String get partyCalmMotionSearchKeywords =>
+      'motion, animation, calm, reduce, transitions';
+
+  @override
+  String get partyFirstRunTitle => 'Join your friends\' community';
+
+  @override
+  String partyFirstRunBody(String example) {
+    return 'Paste the invite link a friend sent you. It looks like $example.';
+  }
+
+  @override
+  String get partyFirstRunJoin => 'Join';
+
+  @override
+  String get partyFirstRunNotNow => 'Not now';
+
+  @override
+  String get partyFirstRunCreate => 'Create a community';
+
+  @override
+  String get partyFirstRunAddFriend => 'Add a friend';
+
+  @override
+  String partyInviteOtherServer(String otherHost, String hereHost) {
+    return 'This invite is for another server, $otherHost. You\'re signed in to $hereHost. Ask your friend for an invite to this server, or sign in to $otherHost.';
+  }
+
+  @override
+  String get partyInviteIsSignUpLink =>
+      'This is a sign-up link, not an invite. Open it before you sign in to create an account.';
+
+  @override
+  String get partyLinkQualitySectionTitle => 'Voice connection quality';
+
+  @override
+  String get partyLinkQualitySectionDescription =>
+      'Shows how well your own microphone reaches the voice server, measured during the call, so you can tell whether choppy voice comes from your connection.';
+
+  @override
+  String get partyLinkQualitySwitchLabel => 'Measure my voice connection';
+
+  @override
+  String get partyLinkQualitySearchConnection => 'Connection';
+
+  @override
+  String get partyLinkQualitySearchPing => 'Ping';
+
+  @override
+  String get partyLinkQualitySearchLatency => 'Latency';
+
+  @override
+  String get partyLinkQualityGood => 'Good';
+
+  @override
+  String get partyLinkQualityFair => 'Fair';
+
+  @override
+  String get partyLinkQualityPoor => 'Poor';
+
+  @override
+  String partyLinkQualityTooltip(String level, String latency) {
+    return 'Your connection: $level · $latency';
+  }
+
+  @override
+  String partyLinkQualityTooltipNoRtt(String level) {
+    return 'Your connection: $level';
+  }
+
+  @override
+  String get partyLinkQualityDetailsTitle => 'Your connection';
+
+  @override
+  String get partyLinkQualityQualityLabel => 'Quality';
+
+  @override
+  String get partyLinkQualityRoundTripLabel => 'Round trip';
+
+  @override
+  String get partyLinkQualityLossLabel => 'Packet loss';
+
+  @override
+  String get partyLinkQualityJitterLabel => 'Jitter';
+
+  @override
+  String partyLinkQualityLossValue(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get partyLinkQualityNotMeasured => 'Not measured';
+
+  @override
+  String get partyLinkQualityEstimatedNote =>
+      'Estimated by the voice server; nothing could be measured from your microphone right now.';
+
+  @override
+  String get partyLinkQualityServerLabel => 'Voice server rating';
+
+  @override
+  String get partyLinkQualityServerExcellent => 'Excellent';
+
+  @override
+  String get partyLinkQualityServerLost => 'Lost';
+
+  @override
+  String get partyVoiceBadgeServerMuted => 'Muted by server';
+
+  @override
+  String get partyVoiceBadgeServerDeafened => 'Deafened by server';
+
+  @override
+  String get partyVoiceBadgeCameraOn => 'Camera on';
+
+  @override
+  String get partyVoiceBadgeStreaming => 'Streaming';
+
+  @override
+  String get partyPipNamesSectionTitle => 'Picture-in-picture';
+
+  @override
+  String get partyPipNamesSwitchLabel => 'Show names in picture-in-picture';
+
+  @override
+  String get partyPipNamesSwitchDescription =>
+      'Show who is on the small floating video, with a lock when a moderator muted or deafened them.';
 }

@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_search.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/narrow_shell/channel_panel_state.dart';
 import 'package:fluxer_app/party/narrow_shell/narrow_shell_section.dart';
+import 'package:fluxer_app/party/narrow_voice/narrow_voice_settings.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings_page.dart';
@@ -29,6 +32,7 @@ void main() {
     });
     expect(kNarrowShellSettingsEntry.settings, <PartySetting<Object?>>[
       kPartyChannelPanelHidden,
+      kPartyNarrowVoicePage,
     ]);
     expect(kNarrowShellSettingsEntry.title(testL10n, 'Party'), 'Narrow window');
     expect(
@@ -52,6 +56,29 @@ void main() {
     expect(
       partySideWindowHideHint(testL10n, null),
       testL10n.partySideWindowHideHintNoKey,
+    );
+  });
+
+  test('the compact voice page is on by default, under a Party name', () {
+    expect(kPartyNarrowVoicePage.name, 'party_narrow_voice_page');
+    expect(kPartyNarrowVoicePage.defaultValue, isTrue);
+  });
+
+  test('settings search for "compact voice" finds the section', () {
+    debugPartySettingsPlatformOverride = PartySettingsPlatform.desktop;
+    addTearDown(() => debugPartySettingsPlatformOverride = null);
+    final List<UserSettingsSearchHit> hits = searchUserSettings(
+      l10n: testL10n,
+      query: 'compact voice',
+      visibleSections: <UserSettingsSection>{UserSettingsSection.partyGaming},
+      isTouchPrimary: false,
+    );
+    expect(
+      hits.any(
+        (UserSettingsSearchHit hit) =>
+            hit.fieldId == kNarrowShellSettingsEntry.id,
+      ),
+      isTrue,
     );
   });
 
@@ -88,9 +115,56 @@ void main() {
       find.text(testL10n.partySideWindowHideHint(r'Ctrl+\')),
       findsOneWidget,
     );
-    await tester.tap(find.byType(FluxerSettingsSwitchItem));
+    await tester.tap(find.byType(FluxerSettingsSwitchItem).first);
     await tester.pumpAndSettle();
     expect(c.read(partySettingProvider(kPartyChannelPanelHidden)), isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('the compact voice page switch shows and writes its setting', (
+    WidgetTester tester,
+  ) async {
+    tester.view
+      ..physicalSize = _kDesktopSize
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    useExampleGamingSections(
+      entries: const <PartySettingsEntry>[kNarrowShellSettingsEntry],
+    );
+    await tester.pumpWidget(
+      pumpFluxerApp(
+        overrides: [
+          fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+          inputModalityOverride(touch: false),
+          ...narrowShellOverrides(),
+        ],
+        child: Builder(
+          builder: (BuildContext context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(size: _kDesktopSize),
+            child: const Scaffold(body: PartyGamingSettingsPage()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final ProviderContainer c = ProviderScope.containerOf(
+      tester.element(find.byType(PartyGamingSettingsPage)),
+    );
+
+    expect(find.text(testL10n.partyNarrowVoiceLabel), findsOneWidget);
+    expect(find.text(testL10n.partyNarrowVoiceHint), findsOneWidget);
+    expect(c.read(partySettingProvider(kPartyNarrowVoicePage)), isTrue);
+    final Finder voiceSwitch = find.ancestor(
+      of: find.text(testL10n.partyNarrowVoiceLabel),
+      matching: find.byType(FluxerSettingsSwitchItem),
+    );
+    await tester.tap(voiceSwitch);
+    await tester.pumpAndSettle();
+    expect(c.read(partySettingProvider(kPartyNarrowVoicePage)), isFalse);
+    expect(c.read(partySettingProvider(kPartyChannelPanelHidden)), isFalse);
+    await tester.tap(voiceSwitch);
+    await tester.pumpAndSettle();
+    expect(c.read(partySettingProvider(kPartyNarrowVoicePage)), isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

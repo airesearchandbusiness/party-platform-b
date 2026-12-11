@@ -14,6 +14,9 @@ import 'package:fluxer_app/features/settings/presentation/widgets/user_custom_ke
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/keybinds/keybind_issue_lines.dart';
+import 'package:fluxer_app/party/keybinds/keybind_issues.dart';
+import 'package:fluxer_app/party/keybinds/shortcuts_cheatsheet_hint.dart';
 
 class DefaultShortcutsList extends ConsumerWidget {
   const DefaultShortcutsList({required this.searchQuery, super.key});
@@ -163,6 +166,12 @@ class _ShortcutRow extends ConsumerWidget {
     final bool assignable = entries.any(
       (DefaultKeybind entry) => !entry.informationalOnly,
     );
+    // Party: built-ins a custom of another action shadows say so.
+    final KeybindIssueReport report = ref.watch(partyKeybindIssuesProvider);
+    final List<KeybindIssue> issues = <KeybindIssue>[
+      for (final DefaultKeybind entry in entries)
+        ...report.forDefault(entry.action),
+    ];
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -180,11 +189,17 @@ class _ShortcutRow extends ConsumerWidget {
           child: Row(
             children: <Widget>[
               Expanded(
-                child: Text(
-                  keybindActionLabel(l10n, primary.action),
-                  style: textStyles.bodySmall.copyWith(
-                    color: colors.textPrimary,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      keybindActionLabel(l10n, primary.action),
+                      style: textStyles.bodySmall.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    if (issues.isNotEmpty) KeybindIssueLines(issues: issues),
+                  ],
                 ),
               ),
               SizedBox(width: layout.s3),
@@ -273,6 +288,8 @@ class _UserShortcutsState extends State<UserShortcuts> {
             hintText: l10n.keybindsSearchShortcuts,
           ),
           SizedBox(height: layout.s4),
+          // Party: names the shortcuts overview key, with a button to open it.
+          const PartyShortcutsCheatsheetHint(),
           UserCustomKeybindsSection(searchQuery: _searchQuery),
           SizedBox(height: layout.s4),
           DefaultShortcutsList(searchQuery: _searchQuery),

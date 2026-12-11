@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_search_index.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings_page.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/settings/party_settings_registry.dart';
+import 'package:fluxer_app/party/settings/party_settings_search.dart';
 import 'package:fluxer_app/party/theme/party_comfort_section.dart';
 import 'package:fluxer_app/party/theme/party_comfort_settings.dart';
 
@@ -67,6 +69,8 @@ void main() {
     expect(find.text(testL10n.partyReadabilityContrastAsDesigned), findsOne);
     expect(find.text(testL10n.partyReadabilitySofterTextLabel), findsOne);
     expect(find.text(testL10n.partyReadabilityLegibleNamesLabel), findsOne);
+    expect(find.text(testL10n.partyReadabilityShapeCuesLabel), findsOne);
+    expect(find.text(testL10n.partyReadabilityShapeCuesDescription), findsOne);
     final String productName = container
         .read(instanceRuntimeConfigProvider)
         .productName;
@@ -81,6 +85,36 @@ void main() {
     expect(_value(container, kPartyContrastLevel), PartyContrastLevel.standard);
     expect(_value(container, kPartySofterText), isFalse);
     expect(_value(container, kPartyLegibleNameColours), isTrue);
+    expect(_value(container, kPartyShapeCues), isTrue);
+  });
+
+  testWidgets('the shape cues switch writes its setting', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await _pumpPage(tester);
+
+    await tester.ensureVisible(
+      find.text(testL10n.partyReadabilityShapeCuesLabel),
+    );
+    await tester.tap(find.text(testL10n.partyReadabilityShapeCuesLabel));
+    await tester.pumpAndSettle();
+    expect(_value(container, kPartyShapeCues), isFalse);
+
+    await tester.tap(find.text(testL10n.partyReadabilityShapeCuesLabel));
+    await tester.pumpAndSettle();
+    expect(_value(container, kPartyShapeCues), isTrue);
+  });
+
+  test('settings search finds the section by the shape cues label', () {
+    expect(kPartyReadabilitySettingsEntry.settings, contains(kPartyShapeCues));
+    final UserSettingsSearchDescriptor descriptor =
+        partyGamingSettingsSearchDescriptors().singleWhere(
+          (UserSettingsSearchDescriptor d) => d.id == 'party:party-readability',
+        );
+    expect(<String>[
+      for (final UserSettingsSearchLabel keyword in descriptor.keywords)
+        keyword(testL10n, productName: 'Party'),
+    ], contains(testL10n.partyReadabilityShapeCuesLabel));
   });
 
   testWidgets('choosing an option and switches write the settings', (
@@ -119,6 +153,7 @@ void main() {
     container
         .read(partySettingProvider(kPartyLegibleNameColours).notifier)
         .set(false);
+    container.read(partySettingProvider(kPartyShapeCues).notifier).set(false);
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(
@@ -139,6 +174,7 @@ void main() {
     expect(_value(container, kPartyContrastLevel), PartyContrastLevel.standard);
     expect(_value(container, kPartySofterText), isFalse);
     expect(_value(container, kPartyLegibleNameColours), isTrue);
+    expect(_value(container, kPartyShapeCues), isTrue);
   });
 
   testWidgets('says when the system high contrast setting makes Standard '
