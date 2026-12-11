@@ -30,6 +30,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/theme/contrast.dart';
 import 'package:fluxer_app/party/theme/party_comfort_colors.dart';
 import 'package:fluxer_app/party/theme/party_comfort_settings.dart';
+import 'package:fluxer_app/party/theme/party_state_cues.dart';
 
 /// The theme a mode shows, as Party ships it, or null for a mode that only
 /// picks one of the others.
@@ -424,10 +425,27 @@ final List<_Pair> _pairs = <_Pair>[
     use: 'focus ring',
   ),
 
+  // The 1 px outline around the open channel's fill on desktop and web
+  // (party_state_cues.dart, drawn by fluxer_selectable_row.dart while shape
+  // cues are on). It is the non-colour cue for "this channel is open", so it
+  // is held to 1.4.11 on the list; party_state_cues_test.dart also checks it
+  // on the selected fill.
+  _Pair(
+    _Ink.derived(
+      'partySelectedOutline',
+      (FluxerColorTheme colors) =>
+          partySelectedOutlineColor(colors, asDesigned: false),
+    ),
+    const <_Ink>[_chat],
+    _Rule.nonText,
+    use: 'open channel outline, desktop (party_state_cues.dart)',
+  ),
+
   // Selected-row fills against the list (WCAG 1.4.11, 3:1). In the channel
   // list the selected row and an unread row both get the textPrimary label
-  // (guild_sidebar_channel_tile.dart), so the fill is the only cue for which
-  // channel is open.
+  // (guild_sidebar_channel_tile.dart). With shape cues on, desktop rows also
+  // get the outline above, which is the cue that does not rely on the fill;
+  // touch rows still rely on bold for unread and on the fill for selection.
   ..._on(
     'surfaceInteractiveSelectedBg',
     <_Ink>[_chat],
@@ -488,9 +506,11 @@ dark_legacy  2.12  `brandPrimary` on `backgroundSecondaryAlt`
 coal         2.87  `brandPrimary` on `chatBackground`
 coal         2.66  `brandPrimary` on `backgroundSecondaryAlt`
 
-# Selected rows: 4-10% overlays that no theme brings near 3:1. A fix needs a
-# cue beyond the fill (a selection bar, a heavier label) or a much stronger
-# fill, which the floor does not attempt. Coal is the faintest (gap G6).
+# Selected rows: 4-10% overlays that no theme brings near 3:1, and the floor
+# does not attempt a much stronger fill. On desktop and web the open channel
+# also gets a 3:1 outline while shape cues are on (party_state_cues.dart),
+# so there the fill is no longer the only cue; touch layouts and the DM list
+# still rely on the fill alone. Coal is the faintest (gap G6).
 dark         1.34  `surfaceInteractiveSelectedBg` on `chatBackground`
 dark         1.34  `backgroundModifierSelected` on `chatBackground`
 dark         1.10  `listItemSelectedBg` on `chatBackground`

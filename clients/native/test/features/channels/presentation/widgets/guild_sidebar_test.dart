@@ -18,6 +18,7 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_kind.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
@@ -46,16 +47,22 @@ import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart'
 import 'package:fluxer_app/features/guilds/providers/guild_mute_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_permissions_provider.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_read_state_provider.dart';
+import 'package:fluxer_app/features/input/providers/keyboard_mode_provider.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
 import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/sensitive_content_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_sheet_motion.dart';
+import 'package:fluxer_app/features/ui/focus_ring/fluxer_focus_ring_painter.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/material_ui.dart' hide SensitiveContent;
+import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/theme/contrast.dart';
+import 'package:fluxer_app/party/theme/party_comfort_settings.dart';
+import 'package:fluxer_app/party/theme/party_readability_scope.dart';
 import 'package:fluxer_dart/export.dart' show FluxerClient;
 import 'package:go_router/go_router.dart';
 import 'package:riverpod/src/framework.dart' show Override;
@@ -2329,6 +2336,205 @@ void main() {
       },
     );
   });
+
+  group('GuildSidebar shape cues on desktop', () {
+    final FluxerColorTheme colors = buildDarkColorTheme();
+    FluxerSelectableRow rowOf(WidgetTester tester, String name) =>
+        tester.widget<FluxerSelectableRow>(
+          find.ancestor(
+            of: find.text(name),
+            matching: find.byType(FluxerSelectableRow),
+          ),
+        );
+    FontWeight? weightOf(WidgetTester tester, String name) =>
+        tester.widget<Text>(findAppText(name)).style?.fontWeight;
+
+    // c1 'general' is open, c2 'random' is unread; c3 'news' is read.
+    Future<void> pumpDesktop(
+      WidgetTester tester, {
+      bool selectedUnread = false,
+    }) async {
+      _setWideSurface(tester);
+      await tester.pumpWidget(
+        _buildShapeCuesTestApp(
+          overrides: _buildOverrides(
+            channelListState: _shapeCuesState(selectedChannelId: 'c1'),
+            selectedChannelId: 'c1',
+            unread: <String, UnreadState>{
+              'c1': selectedUnread
+                  ? const UnreadState(hasUnread: true, hasUnreadMessages: true)
+                  : const UnreadState(),
+              'c2': const UnreadState(hasUnread: true, hasUnreadMessages: true),
+              'c3': const UnreadState(),
+            },
+          )..add(inputModalityOverride(touch: false)),
+        ),
+      );
+      await _pumpSidebar(tester);
+    }
+
+    void setShapeCues(WidgetTester tester, {required bool on}) {
+      ProviderScope.containerOf(
+        tester.element(find.byType(GuildSidebar)),
+      ).read(partySettingProvider(kPartyShapeCues).notifier).set(on);
+    }
+
+    testWidgets('the open channel gets a 3:1 outline and unread is bold', (
+      tester,
+    ) async {
+      await pumpDesktop(tester);
+
+      final Color? outline = rowOf(tester, 'general').selectedBorderColor;
+      expect(outline, isNotNull);
+      final Color fill = compositeOver(
+        colors.surfaceInteractiveSelectedBg,
+        colors.chatBackground,
+      );
+      expect(
+        contrastRatio(outline!, fill),
+        greaterThanOrEqualTo(kWcagMinimumNonTextContrast),
+      );
+      expect(
+        contrastRatio(outline, colors.chatBackground),
+        greaterThanOrEqualTo(kWcagMinimumNonTextContrast),
+      );
+      expect(rowOf(tester, 'random').selectedBorderColor, isNull);
+      // The row draws it as a 1 px border on this (non-mobile) platform.
+      final Container box = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.ancestor(
+                of: find.text('general'),
+                matching: find.byType(FluxerSelectableRow),
+              ),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final Border border =
+          (box.foregroundDecoration! as BoxDecoration).border! as Border;
+      expect(border.top.color, outline);
+      expect(border.top.width, 1);
+
+      expect(weightOf(tester, 'random'), FontWeight.w600);
+      expect(weightOf(tester, 'news'), FontWeight.w500);
+      expect(weightOf(tester, 'general'), FontWeight.w500);
+      await releaseTestWidgetTree(tester);
+    });
+
+    testWidgets('a selected unread channel stays regular', (tester) async {
+      await pumpDesktop(tester, selectedUnread: true);
+      expect(weightOf(tester, 'general'), FontWeight.w500);
+      expect(rowOf(tester, 'general').selectedBorderColor, isNotNull);
+      await releaseTestWidgetTree(tester);
+    });
+
+    testWidgets('switch off: no outline and unread is regular (upstream)', (
+      tester,
+    ) async {
+      await pumpDesktop(tester);
+      setShapeCues(tester, on: false);
+      await _pumpSidebar(tester);
+
+      expect(rowOf(tester, 'general').selectedBorderColor, isNull);
+      expect(weightOf(tester, 'random'), FontWeight.w500);
+      expect(weightOf(tester, 'news'), FontWeight.w500);
+      await releaseTestWidgetTree(tester);
+    });
+
+    testWidgets('the focus ring and the outline are drawn together', (
+      tester,
+    ) async {
+      await pumpDesktop(tester);
+      final Finder selected = find.ancestor(
+        of: find.text('general'),
+        matching: find.byType(FluxerSelectableRow),
+      );
+      final Finder ring = find.descendant(
+        of: selected,
+        matching: find.byType(FluxerFocusRing),
+      );
+      ProviderScope.containerOf(
+        tester.element(find.byType(GuildSidebar)),
+      ).read(keyboardModeProvider.notifier).enter();
+      Focus.of(tester.element(ring)).requestFocus();
+      await _pumpSidebar(tester);
+
+      expect(tester.widget<FluxerFocusRing>(ring).focused, isTrue);
+      final FluxerFocusRingPainter painter =
+          tester
+                  .widget<CustomPaint>(
+                    find
+                        .descendant(
+                          of: ring,
+                          matching: find.byType(CustomPaint),
+                        )
+                        .first,
+                  )
+                  .foregroundPainter!
+              as FluxerFocusRingPainter;
+      expect(painter.visible, isTrue);
+      expect(painter.color, colors.focusPrimary);
+      expect(
+        tester.widget<FluxerSelectableRow>(selected).selectedBorderColor,
+        isNotNull,
+      );
+      await releaseTestWidgetTree(tester);
+    });
+  });
+}
+
+ChannelListState _shapeCuesState({String? selectedChannelId}) =>
+    ChannelListState(
+      guild: const Guild(id: _guildId, name: 'Test Guild'),
+      categories: [
+        ChannelCategory(
+          id: 'cat1',
+          name: 'My Category',
+          channels: [
+            _channel('c1', 'general'),
+            _channel('c2', 'random'),
+            _channel('c3', 'news'),
+          ],
+        ),
+      ],
+      selectedChannelId: selectedChannelId,
+      hasReceivedInitialChannelList: true,
+    );
+
+/// [_buildTestApp] with the readability scope the app puts above every
+/// route, so the shape cues switch can be turned off.
+Widget _buildShapeCuesTestApp({required List<Override> overrides}) {
+  final colorTheme = buildDarkColorTheme();
+  return ProviderScope(
+    overrides: overrides,
+    child: MaterialApp.router(
+      localizationsDelegates: fluxerLocalizationsDelegates,
+      supportedLocales: FluxerLocalizations.supportedLocales,
+      theme: buildFluxerTheme(
+        colorTheme: colorTheme,
+        textTheme: FluxerTextTheme.fromColors(colorTheme),
+        layoutTheme: FluxerLayoutTheme.scaled(),
+      ),
+      routerConfig: GoRouter(
+        initialLocation: '/channels/$_guildId',
+        routes: [
+          GoRoute(
+            path: '/channels/$_guildId/:channelId',
+            builder: (context, state) => const Scaffold(
+              body: PartyReadabilityScope(child: GuildSidebar()),
+            ),
+          ),
+          GoRoute(
+            path: '/channels/$_guildId',
+            builder: (context, state) => const Scaffold(
+              body: PartyReadabilityScope(child: GuildSidebar()),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 int _visibleScrollIndicatorCount(WidgetTester tester) {

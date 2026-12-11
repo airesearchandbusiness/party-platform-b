@@ -18,11 +18,13 @@ const PartySettingsEntry kPartyReadabilitySettingsEntry = PartySettingsEntry(
     _contrastLabel,
     _softerTextLabel,
     _legibleNamesLabel,
+    _shapeCuesLabel,
   ],
   settings: <PartySetting<Object?>>[
     kPartyContrastLevel,
     kPartySofterText,
     kPartyLegibleNameColours,
+    kPartyShapeCues,
   ],
   builder: partyReadabilityRows,
 );
@@ -37,6 +39,8 @@ String _softerTextLabel(FluxerLocalizations l10n, String productName) =>
     l10n.partyReadabilitySofterTextLabel;
 String _legibleNamesLabel(FluxerLocalizations l10n, String productName) =>
     l10n.partyReadabilityLegibleNamesLabel;
+String _shapeCuesLabel(FluxerLocalizations l10n, String productName) =>
+    l10n.partyReadabilityShapeCuesLabel;
 
 /// The rows of [kPartyReadabilitySettingsEntry].
 List<Widget> partyReadabilityRows(BuildContext context, WidgetRef ref) {
@@ -72,6 +76,11 @@ List<Widget> partyReadabilityRows(BuildContext context, WidgetRef ref) {
       setting: kPartyLegibleNameColours,
       label: l10n.partyReadabilityLegibleNamesLabel,
       description: l10n.partyReadabilityLegibleNamesDescription,
+    ),
+    PartySwitchSetting(
+      setting: kPartyShapeCues,
+      label: l10n.partyReadabilityShapeCuesLabel,
+      description: l10n.partyReadabilityShapeCuesDescription,
     ),
     const PartyReadabilityNote(),
   ];

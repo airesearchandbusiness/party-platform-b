@@ -100,6 +100,14 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
         );
 
     final bool desktopPointer = usesDesktopPointerUi(context);
+    // Party: bold unread labels on desktop and an outline on the open
+    // channel while shape cues are on (party_state_cues.dart).
+    final PartyChannelRowCues cues = partyChannelRowCues(
+      selected: isSelected,
+      unreadHighlight: channelUnreadState.isHighlight,
+      desktopPointer: desktopPointer,
+      shapeCues: PartyReadabilityScope.shapeCuesOf(context),
+    );
     final bool voiceJoinRequiresDoubleClick =
         isVoice &&
         desktopPointer &&
@@ -195,6 +203,9 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
           isSelected: isSelected,
           isActive: isOver,
           selectedColor: context.colors.backgroundModifierSelected,
+          selectedBorderColor: cues.selectedOutline
+              ? context.partySelectedOutlineColor
+              : null,
           borderRadius: context.layout.radiusLg,
           margin: EdgeInsets.symmetric(
             horizontal: context.layout.s2,
@@ -284,12 +295,7 @@ class _ChannelTile extends ConsumerWidget with _ChannelMenuActions {
                                 unread: channelUnreadState.isHighlight,
                               ),
                             ),
-                      fontWeight:
-                          channelUnreadState.isHighlight &&
-                              !isSelected &&
-                              !desktopPointer
-                          ? FontWeight.w600
-                          : FontWeight.w500,
+                      fontWeight: cues.labelWeight,
                       height: 20 / 16,
                     ),
                   ),

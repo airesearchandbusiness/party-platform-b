@@ -19702,6 +19702,14 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'Lightens or darkens role colors that are hard to read on your theme. The color keeps its hue.';
 
   @override
+  String get partyReadabilityShapeCuesLabel =>
+      'Show unread, open and mentioned with shapes, not only color';
+
+  @override
+  String get partyReadabilityShapeCuesDescription =>
+      'Mentions of you get a thicker bar, unread channels are bold and, on desktop, the open channel gets an outline.';
+
+  @override
   String partyReadabilityNote(String productName) {
     return '$productName adjusts faint colors on top of your theme.';
   }

@@ -36,3 +36,11 @@ const PartyBoolSetting kPartyLegibleNameColours = PartyBoolSetting(
   'party_legible_name_colours',
   defaultValue: true,
 );
+
+/// Device-local: draw a thicker mention bar, an outline on the open channel
+/// and bold unread channels on desktop, so these states do not rely on
+/// colour alone. On by default.
+const PartyBoolSetting kPartyShapeCues = PartyBoolSetting(
+  'party_shape_cues',
+  defaultValue: true,
+);
