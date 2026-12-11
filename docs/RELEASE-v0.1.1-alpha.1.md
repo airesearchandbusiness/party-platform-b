@@ -30,6 +30,8 @@ Details: [In voice](https://github.com/amirX01/party-platform/blob/main/docs/GAM
 - **Rejoin your last voice channel:** after a crash, a restart or leaving on purpose, the user area offers "Rejoin #channel" for 7 days. An optional key rejoins it, and Party can rejoin when you open it. **Settings > Gaming > Rejoin voice**. Desktop.
 - **When voice won't connect:** a failed join says in one short sentence what most likely went wrong, such as "You're offline", "Can't reach the voice server", a certificate problem, or "voice audio couldn't get through" (a firewall or VPN blocking UDP 7882 and TCP 7881), instead of one generic message. **Copy details** copies one line for the server admin with no addresses, links, tokens or IDs in it. No setting. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#when-voice-wont-connect).
 - **Same call on two devices:** join a call you are already in on another of your devices and this device stops playing that device's microphone, so you don't hear yourself back. One notice offers **Leave there**, with **Retry** if the other device does not leave. **Settings > Gaming > Your other devices**. Default on. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#same-call-on-two-devices).
+- **Is it my connection?** A signal icon next to your voice status says Good, Fair or Poor, measured from your own microphone's connection (round trip, jitter and loss) together with the voice server's rating. A level changes only after it holds for a few seconds, and the label says it in words, not only colour. Clicking the status line shows the numbers. **Settings > Gaming > Voice connection quality > Measure my voice connection**. Default on; reads the call's statistics every 2 seconds while Party is on screen. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#is-it-my-connection).
+- **Who is muted, deafened or streaming:** other people's mute, deafen, camera and stream show as the same set of icons in the channel list, on call tiles and in picture-in-picture. A moderator's mute or deafen gets a small lock and the tooltip "Muted by server" or "Deafened by server", and screen readers hear the same words. Picture-in-picture shows the person's name. **Settings > Gaming > Picture-in-picture > Show names in picture-in-picture**. Default on. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#who-is-muted-deafened-or-streaming).
 
 ## In a match
 
@@ -48,6 +50,7 @@ Details: [In a match, with Party behind the game](https://github.com/amirX01/par
 Details: [Party in a narrow side column](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#party-in-a-narrow-side-column) and [Party hidden in the tray](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#party-hidden-in-the-tray) in the gamer guide.
 
 - **Narrow window:** below 720 pixels wide, channels fold into a drawer and the voice controls stay at the bottom. The window can be as narrow as 400 pixels. `Ctrl+\` shows or hides the channel list. **Settings > Gaming > Narrow window**. Desktop.
+- **Voice page in a narrow window:** below 600 pixels wide, the voice page lists people in a column of compact tiles whose names and talking rings never fade, puts a pinned person or a watched stream full width on top, and gives the control bar its own row that never covers anyone. Voice chat covers the page instead of squeezing the call. From 640 pixels it is the usual voice page again. **Settings > Gaming > Narrow window > Compact voice page**. Default on. Desktop. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#voice-page-in-a-narrow-window).
 - **Keep on top:** keeps Party above a windowed or borderless game. **Settings > Gaming > Window**. Desktop.
 - **Readability:** faint text and dark role colours are lifted to a readable contrast, with a softer white text option. **Settings > Gaming > Readability**. All.
 - **Save resources while minimized:** in the tray or minimized, Party stops animations, pauses video you cannot see and lets the display sleep. Voice keeps working. **Settings > Gaming > In the background**. Desktop.
@@ -74,6 +77,15 @@ Details: [Party keeps the CPU and GPU for the game](https://github.com/amirX01/p
 - **Your own mute and deafen:** each change is announced once to screen readers. No setting. All.
 - **Shapes, not only colour:** a message that mentions you gets a thicker bar, the open channel an outline, and unread channels are bold on desktop too. **Settings > Gaming > Readability > Show unread, open and mentioned with shapes, not only color**. Default on. All; the outline is desktop and web.
 - **Finding your keys:** the cheat sheet (Ctrl+/) lists the voice keys you bound, call-screen tooltips show the key, and **Settings > Shortcuts** warns when a bind clashes with another bind, a Windows or overlay key, or a key games use. Warnings never change a bind. No setting. Desktop. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#finding-your-keys-and-spotting-clashes).
+- **Reduced motion follows Windows:** with "Sync reduced motion setting with system" on (the default), turning off Windows' **Animation effects** now turns on reduced motion in Party, as it already did on other systems. No new setting. Windows. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#calm-motion).
+- **Calm motion while a game is running:** an optional switch makes transitions instant until a full-screen game closes. **Settings > Gaming > Calm motion**. Default off; needs full-screen game detection. Windows. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#calm-motion).
+
+## Getting in
+
+Details: [Getting in for the first time](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#getting-in-for-the-first-time) in the gamer guide.
+
+- **Join your friends' community:** when you are signed in but not in any community yet, the home view offers a field for the invite link with **Join**, **Add a friend**, **Create a community** (where the server allows it) and **Not now**, above the friends list. On a phone it sits at the top of the conversation list. No setting. All.
+- **Paste the invite however you got it:** the invite field, the **Join community** dialog and the sign-in server field accept a full invite link, `party://` and `fluxer://` links, a bare code, or a link copied with brackets, quotes or the rest of a chat line around it. An invite from another server says which server it is for instead of failing with "invalid invite". Pasted into the sign-in server field, an invite link connects to that server and joins its community after you sign in. No setting. All.
 
 ## Android
 
@@ -137,7 +149,11 @@ None of these has been run on a real device with a real game. If you try one, te
 - Default output on Windows 10 and 11: changing the default device during a call, and USB and Bluetooth headsets becoming the default.
 - Phone notification sounds on Android: the Party channels in system settings, the sounds in the foreground and background and in a release build, and existing channel changes being kept.
 - Save resources while minimized: display sleep, paused video and memory use over a long session.
-- The narrow window at 400 to 720 pixels with 125% and 150% display scaling and app zoom.
+- The narrow window at 400 to 720 pixels with 125% and 150% display scaling and app zoom, including the compact voice page: live camera and screen-share video in the list, resizing across 600 to 640 pixels during a call, and Narrator reading the people list and controls. At 400 by 420 the voice page scrolls as a whole; tell us how it feels.
+- Measured connection quality: whether each platform fills the round trip, jitter and loss Party reads, what they do while muted or with push-to-talk released, whether Good, Fair and Poor match how choppy voice sounds, and the CPU cost of the extra statistics read every 2 seconds with a game running.
+- Windows Animation effects being picked up when Party is focused again (Windows 10 and 11, x64 and arm64), and calm motion with a real full-screen game, including one on a second monitor.
+- The name tag in Android's system picture-in-picture window and on small phones, how legible the server lock is, and what TalkBack, VoiceOver and Narrator say for the voice badges.
+- Joining from the first-run panel: pasting an invite from the Android and Windows clipboards, the panel at 400 pixels with 125% and 150% scaling, screen readers reading the invite error, and an invite pasted at sign-in joining after a real registration.
 - Readability colours with Windows High Contrast on.
 - Ctrl+Enter in the quick switcher with real keyboard layouts (AltGr, numpad Enter, IME composition).
 - Voice error wording: a firewall or VPN blocking voice, an invalid server certificate on Windows, Android and macOS, and pulling the network before a join; Copy details on each desktop platform.

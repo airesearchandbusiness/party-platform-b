@@ -577,7 +577,8 @@ No setting; the sound is **Voice connection lost and back** in
 
 ### Is it my connection?
 
-When voice is choppy, the signal icon in the call bar tells you whether
+When voice is choppy, the signal icon next to your voice status (in the
+user area at the bottom left) tells you whether
 your own connection is the cause. In a server voice call it shows
 **Good**, **Fair** or **Poor** for the path from your microphone to the
 voice server, measured during the call: the round trip, the share of your
@@ -596,7 +597,7 @@ has lasted about 4 seconds, a better one after about 6. A lost connection
 shows Poor at once. The tooltip names the level in words, for example
 "Your connection: Fair · 180 ms", so the colour is never the only cue.
 
-Click or tap the status line in the call bar (for example "In voice
+Click or tap that voice status line (for example "In voice
 chat") for the connection details. The **Your connection** section lists
 Quality, Voice server rating, Round trip, Packet loss and Jitter. The voice
 server rating explains a Poor level when your own numbers look fine. A
@@ -733,10 +734,10 @@ Key: **Show or hide the channel list**, default `Ctrl+\`.
 When the voice page is narrower than 600 pixels, the people in the call
 are listed in a column of compact tiles you scroll through, one or two
 across. Talking rings and names stay on every tile; they no longer fade
-out with the call bar, and each name sits below the avatar so it never
+out with the control bar, and each name sits below the avatar so it never
 hides the talking ring. A pinned person, the person you focused, or a
 screen share you are watching sits full width above the list at 16:9.
-The call bar (mute, deafen, camera, share, disconnect) has its own row
+The control bar (mute, deafen, camera, share, disconnect) has its own row
 below the list, never fades and never covers anyone. The chat and full
 screen buttons sit beside it, stacked when they do not fit side by side.
 Voice chat covers the whole page instead of squeezing the call into a
@@ -745,7 +746,7 @@ and the keyboard focus goes back to the chat button. The header keeps its
 normal width in a very narrow window, so the channel name stays readable;
 a fade at its edge shows there are more buttons, and the mouse wheel over
 the header scrolls to them. If the window is too short for the header, a
-row of people and the call bar together, the whole page scrolls instead
+row of people and the control bar together, the whole page scrolls instead
 of cutting anything off.
 
 From 640 pixels the page goes back to the normal stage. Between 600 and
