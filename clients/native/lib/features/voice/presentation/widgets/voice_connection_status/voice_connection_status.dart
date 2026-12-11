@@ -31,6 +31,7 @@ import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/link_quality/link_quality_indicator.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_connection/voice_reconnect_indicator.dart';
 import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
@@ -541,13 +542,17 @@ class _VoiceLatencyIcon extends ConsumerWidget {
       }),
     );
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    return Tooltip(
-      message: latencyMs == null
-          ? l10n.voiceMeasuringLatency
-          : l10n.voicePingMs(latencyMs),
-      child: VoiceSignalStrengthIcon(
-        tone: tone,
-        desktop: usesDesktopPointerUi(context),
+    // Party: the measured link level replaces this estimate while known
+    // (lib/party/link_quality); otherwise the Tooltip shows unchanged.
+    return PartyLinkQualityIndicator(
+      fallback: Tooltip(
+        message: latencyMs == null
+            ? l10n.voiceMeasuringLatency
+            : l10n.voicePingMs(latencyMs),
+        child: VoiceSignalStrengthIcon(
+          tone: tone,
+          desktop: usesDesktopPointerUi(context),
+        ),
       ),
     );
   }

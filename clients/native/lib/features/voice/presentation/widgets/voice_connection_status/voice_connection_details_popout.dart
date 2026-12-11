@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/features/voice/providers/voice_connection_stats_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/link_quality/link_quality_details.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -115,24 +116,38 @@ class _VoiceConnectionDetailsPopoutState
               ],
             ),
             SizedBox(height: layout.s3),
-            _Section(
-              title: l10n.voiceConnectionNetworkSection,
-              children: <Widget>[
-                _Row(
-                  label: l10n.voiceConnectionPingLabel,
-                  value: stats.currentLatencyMs == null
-                      ? unavailable
-                      : l10n.voiceConnectionLatencyMs(stats.currentLatencyMs!),
-                ),
-                _Row(
-                  label: l10n.voiceConnectionJitterLabel,
-                  value: stats.jitterMs == null
-                      ? unavailable
-                      : l10n.voiceConnectionJitterMs(
-                          stats.jitterMs!.toStringAsFixed(1),
-                        ),
-                ),
-              ],
+            // Party: the measured "Your connection" section and its gap,
+            // empty while nothing is known (lib/party/link_quality).
+            const PartyLinkQualityDetails(desktop: false),
+            // Party: hidden while both of its rows are hidden.
+            PartyUpstreamNetworkGate(
+              child: _Section(
+                title: l10n.voiceConnectionNetworkSection,
+                children: <Widget>[
+                  // Party: hidden while a measured round trip shows above.
+                  PartyUpstreamPingGate(
+                    child: _Row(
+                      label: l10n.voiceConnectionPingLabel,
+                      value: stats.currentLatencyMs == null
+                          ? unavailable
+                          : l10n.voiceConnectionLatencyMs(
+                              stats.currentLatencyMs!,
+                            ),
+                    ),
+                  ),
+                  // Party: hidden while a measured jitter shows above.
+                  PartyUpstreamJitterGate(
+                    child: _Row(
+                      label: l10n.voiceConnectionJitterLabel,
+                      value: stats.jitterMs == null
+                          ? unavailable
+                          : l10n.voiceConnectionJitterMs(
+                              stats.jitterMs!.toStringAsFixed(1),
+                            ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             SizedBox(height: layout.s3),
             Semantics(
@@ -241,16 +256,23 @@ class _VoiceConnectionDetailsPopoutState
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
+                        // Party: the measured "Your connection" section
+                        // and its gap, empty while nothing is known.
+                        const PartyLinkQualityDetails(desktop: true),
                         _DesktopSection(
                           title: l10n.voiceConnectionSessionSection,
                           children: <Widget>[
-                            _DesktopRow(
-                              label: l10n.voiceConnectionPingLabel,
-                              value: stats.currentLatencyMs == null
-                                  ? unavailable
-                                  : l10n.voiceConnectionLatencyMs(
-                                      stats.currentLatencyMs!,
-                                    ),
+                            // Party: hidden while a measured round trip
+                            // shows above.
+                            PartyUpstreamPingGate(
+                              child: _DesktopRow(
+                                label: l10n.voiceConnectionPingLabel,
+                                value: stats.currentLatencyMs == null
+                                    ? unavailable
+                                    : l10n.voiceConnectionLatencyMs(
+                                        stats.currentLatencyMs!,
+                                      ),
+                              ),
                             ),
                             _DesktopRow(
                               label: l10n.voiceConnectionDurationLabel,
@@ -295,13 +317,17 @@ class _VoiceConnectionDetailsPopoutState
                                             .toStringAsFixed(1),
                                       ),
                               ),
-                              _DesktopRow(
-                                label: l10n.voiceConnectionJitterLabel,
-                                value: stats.jitterMs == null
-                                    ? unavailable
-                                    : l10n.voiceConnectionJitterMs(
-                                        stats.jitterMs!.toStringAsFixed(1),
-                                      ),
+                              // Party: hidden while a measured jitter
+                              // shows above.
+                              PartyUpstreamJitterGate(
+                                child: _DesktopRow(
+                                  label: l10n.voiceConnectionJitterLabel,
+                                  value: stats.jitterMs == null
+                                      ? unavailable
+                                      : l10n.voiceConnectionJitterMs(
+                                          stats.jitterMs!.toStringAsFixed(1),
+                                        ),
+                                ),
                               ),
                             ],
                           ),

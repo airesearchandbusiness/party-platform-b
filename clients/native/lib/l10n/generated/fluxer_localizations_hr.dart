@@ -20635,6 +20635,80 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
       'Server sent no voice details. Try again.';
 
   @override
+  String get partyLinkQualitySectionTitle => 'Voice connection quality';
+
+  @override
+  String get partyLinkQualitySectionDescription =>
+      'Shows how well your own microphone reaches the voice server, measured during the call, so you can tell whether choppy voice comes from your connection.';
+
+  @override
+  String get partyLinkQualitySwitchLabel => 'Measure my voice connection';
+
+  @override
+  String get partyLinkQualitySearchConnection => 'Connection';
+
+  @override
+  String get partyLinkQualitySearchPing => 'Ping';
+
+  @override
+  String get partyLinkQualitySearchLatency => 'Latency';
+
+  @override
+  String get partyLinkQualityGood => 'Good';
+
+  @override
+  String get partyLinkQualityFair => 'Fair';
+
+  @override
+  String get partyLinkQualityPoor => 'Poor';
+
+  @override
+  String partyLinkQualityTooltip(String level, String latency) {
+    return 'Your connection: $level · $latency';
+  }
+
+  @override
+  String partyLinkQualityTooltipNoRtt(String level) {
+    return 'Your connection: $level';
+  }
+
+  @override
+  String get partyLinkQualityDetailsTitle => 'Your connection';
+
+  @override
+  String get partyLinkQualityQualityLabel => 'Quality';
+
+  @override
+  String get partyLinkQualityRoundTripLabel => 'Round trip';
+
+  @override
+  String get partyLinkQualityLossLabel => 'Packet loss';
+
+  @override
+  String get partyLinkQualityJitterLabel => 'Jitter';
+
+  @override
+  String partyLinkQualityLossValue(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get partyLinkQualityNotMeasured => 'Not measured';
+
+  @override
+  String get partyLinkQualityEstimatedNote =>
+      'Estimated by the voice server; nothing could be measured from your microphone right now.';
+
+  @override
+  String get partyLinkQualityServerLabel => 'Voice server rating';
+
+  @override
+  String get partyLinkQualityServerExcellent => 'Excellent';
+
+  @override
+  String get partyLinkQualityServerLost => 'Lost';
+
+  @override
   String get partyVoiceBadgeServerMuted => 'Muted by server';
 
   @override
