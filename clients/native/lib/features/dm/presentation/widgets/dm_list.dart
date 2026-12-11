@@ -56,6 +56,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/first_run/first_run_landing.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/pages/add_friend_page.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -310,6 +311,7 @@ class _DMListState extends ConsumerState<DMList> {
               if (isMobile) ...[
                 _buildMobileHeader(context),
                 Divider(color: context.colors.borderColor, height: 1),
+                const PartyFirstRunCard(),
               ] else if (desktop) ...[
                 const DmListQuickSwitcherHeader(),
                 _buildDesktopNav(context),

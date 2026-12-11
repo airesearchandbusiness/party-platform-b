@@ -20692,4 +20692,33 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
   @override
   String get partyVoiceErrorNoServerDetailsShort =>
       'Server sent no voice details. Try again.';
+
+  @override
+  String get partyFirstRunTitle => 'Join your friends\' server';
+
+  @override
+  String partyFirstRunBody(String example) {
+    return 'Paste the invite link a friend sent you. It looks like $example.';
+  }
+
+  @override
+  String get partyFirstRunJoin => 'Join';
+
+  @override
+  String get partyFirstRunNotNow => 'Not now';
+
+  @override
+  String get partyFirstRunCreate => 'Create a community';
+
+  @override
+  String get partyFirstRunAddFriend => 'Add a friend';
+
+  @override
+  String partyInviteOtherServer(String otherHost, String hereHost) {
+    return 'This invite is for another server, $otherHost. You\'re signed in to $hereHost. Ask your friend for an invite to this server, or sign in to $otherHost.';
+  }
+
+  @override
+  String get partyInviteIsSignUpLink =>
+      'This is a sign-up link, not an invite. Open it before you sign in to create an account.';
 }

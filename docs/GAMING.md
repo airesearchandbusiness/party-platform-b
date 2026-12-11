@@ -25,6 +25,43 @@ Platforms used below:
 Key names are written for Windows and Linux. On macOS, Ctrl in a default key
 is Cmd. You can change or remove every key in **Settings > Shortcuts**.
 
+## Getting in for the first time
+
+### Joining your friends' server
+
+When you sign in and are not in any community yet, the home view shows
+"Join your friends' server" instead of an empty friends list. On a phone
+it sits at the top of the conversation list. It has a field for the
+invite link, **Join**, **Add a friend**, **Create a community** (only on
+servers that let you create one) and **Not now**. The example under the
+title uses this server's real invite address. The panel appears only once
+Party is connected and your community list has loaded, so it does not
+flash at startup, and it stays away while a community is unavailable
+during an outage. It goes away by itself once you are in a community.
+
+The field and the **Join community** dialog read these forms:
+
+- `https://<server>/invite/CODE`, with or without `www.`, a port, a
+  trailing slash, or anything after `?` or `#`;
+- `party://invite/CODE` (and `fluxer://invite/CODE`);
+- the bare code;
+- a link pasted with the text around it, in `<...>` or quotes, or followed
+  by a full stop or other punctuation.
+
+An invite for a different server is not sent to this one. The field says
+"This invite is for another server" and names both servers, and **Join**
+stays off. A sign-up link (one with `registration_url`) is named as a
+sign-up link, not an invite.
+
+At sign-in, you can paste a friend's invite link into the server address
+field. Party connects to that link's server and joins the community after
+you sign in or create your account.
+
+**Not now** hides the panel until you sign out. Joining stays available
+from **+** in the community list.
+
+Platforms: All. Setting: none. Keys: none.
+
 ## In a match, with Party behind the game
 
 ### Game mode
@@ -916,3 +953,10 @@ game. They need a check before anyone relies on them:
   Mac; and a modifier-only push-to-talk on Ctrl opening on Ctrl+K.
 - The call-screen tooltips with keys at 125% and 150% display scaling.
 - Any of the desktop features on macOS and Linux.
+- Joining your friends' server: pasting an invite from the Android
+  long-press clipboard and the Windows clipboard into the first-run panel
+  and into the **Join community** dialog; the panel and the phone card at
+  400 pixels with 125% and 150% display scaling; how TalkBack, NVDA and
+  Narrator read the inline invite error; and an invite pasted into the
+  sign-in server field reaching the community after a real registration or
+  login on the live instance.
