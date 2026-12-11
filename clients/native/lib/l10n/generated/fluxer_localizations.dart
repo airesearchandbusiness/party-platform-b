@@ -33451,6 +33451,24 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Server sent no voice details. Try again.'**
   String get partyVoiceErrorNoServerDetailsShort;
+
+  /// Label of a switch in the Gaming settings, Narrow window section (desktop). When on, the voice call page in a narrow window lists the people in the call in a column and keeps the call controls (mute, deafen, disconnect) always visible below the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact voice page'**
+  String get partyNarrowVoiceLabel;
+
+  /// Help text under the partyNarrowVoiceLabel switch. '600 pixels' is the width of the voice page (the part of the window that shows the call). 'Call controls' are the mute, deafen, share and disconnect buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Below 600 pixels wide, people in the call are listed in a column and the call controls stay in view.'**
+  String get partyNarrowVoiceHint;
+
+  /// Screen reader label of the scrolling list of people in a voice call, shown on the voice page in a narrow window.
+  ///
+  /// In en, this message translates to:
+  /// **'People in the call'**
+  String get partyNarrowVoiceParticipantsLabel;
 }
 
 class _FluxerLocalizationsDelegate
