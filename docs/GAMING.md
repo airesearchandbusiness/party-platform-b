@@ -560,6 +560,52 @@ message says "No older mentions loaded" or "No newer mentions loaded".
 
 Desktop keys; the badge shows on all platforms.
 
+### Quick switcher (Ctrl+K)
+
+With nothing typed, the quick switcher opens with short sections, in this
+order:
+
+1. **Mentions**: channels and DMs with unread mentions of you, most first.
+2. **Voice with people in it**: busiest first.
+3. **Your recent voice**: the voice channels you joined last.
+4. **Recent and unread**: the standard list, without anything already
+   shown above.
+
+Neither voice section lists the channel you are already in.
+
+Typed searches, and "!" voice searches, put voice channels with people in
+them and your recent voice channels first, and put channels and threads
+that mention you first among text channels.
+
+Voice rows show a people icon and how many people are in the channel. Like
+the channel list, the count includes you. The channel you are in also shows
+a speaker icon and **Connected**.
+
+**Ctrl+Enter** on a voice row joins it. It still asks first when **Confirm
+before joining voice channels** is on. While the results include voice
+channels, a line under the switcher says "Ctrl+Enter joins the selected
+voice channel". If you cannot join (no permission, the channel is full),
+the switcher stays open and that line shows "Can't join ... right now" with
+a warning icon until you move the selection or type; a screen reader also
+announces it. Plain Enter is unchanged and still follows the double-click
+preference. On the voice channel you are already in, Ctrl+Enter opens it.
+
+A screen reader hears each row as you move with the arrow keys or
+Ctrl+N/Ctrl+P: name, community, kind of channel, mentions or unread, people
+in voice, and "Ctrl+Enter to join" on voice rows ("you are in this
+channel" on the one you are in). Names of the people in a channel are
+never read. Shortly after you stop typing, it hears how many
+results there are.
+
+Recent voice channels are kept per account on this device and survive a
+restart.
+
+Where: **Settings > Gaming > Quick switcher > Put mentions and busy voice
+channels first**. Default on. Off brings back the standard order exactly.
+The sections and the ranking apply on phones too; the keys, the people
+count, the join hint and the screen reader labels are on the desktop
+switcher. The setting does not change Ctrl+Enter, the labels or the count.
+
 ### Text-to-speech for DMs and mentions
 
 **Settings > Notifications > Text-to-speech notifications > Automatic
@@ -623,4 +669,8 @@ game. They need a check before anyone relies on them:
   carried over (a standard channel you turned off, lowered, silenced or
   gave another sound keeps DMs or mentions there), Do Not Disturb and
   vibration, and mentions recognised in real notification text.
+- Quick switcher announcements and row labels with NVDA and Narrator.
+- Ctrl+Enter join in the quick switcher with real keyboard layouts (AltGr,
+  numpad Enter, IME composition), including that it never also fires the
+  plain Enter action.
 - Any of the desktop features on macOS and Linux.
