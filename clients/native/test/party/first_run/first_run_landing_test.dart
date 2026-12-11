@@ -1,11 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart'
+    show FluxerDatabase;
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
+import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
+import 'package:fluxer_app/features/friends/domain/friend.dart';
+import 'package:fluxer_app/features/friends/presentation/widgets/friends_list.dart';
 import 'package:fluxer_app/features/guilds/providers/add_guild_enabled_provider.dart';
 import 'package:fluxer_app/features/guilds/services/join_community_service.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
@@ -19,7 +27,26 @@ import 'package:fluxer_app/party/first_run/party_invite_hosts.dart';
 import '../../helpers/core_test_provider_overrides.dart';
 import '../../helpers/instance_runtime_config_override.dart';
 import '../../helpers/message_item_test_overrides.dart';
+import '../../helpers/open_test_database.dart';
 import '../../helpers/test_l10n.dart';
+
+const Friend _bob = Friend(
+  id: '300',
+  username: 'bob',
+  globalName: 'Bob',
+  discriminator: '0002',
+  status: 'online',
+  friendStatus: FriendStatus.pendingIncoming,
+);
+
+class _StaticDmViewModel extends DmViewModel {
+  _StaticDmViewModel(this._state);
+
+  final DmViewState _state;
+
+  @override
+  DmViewState build() => _state;
+}
 
 final PartyInviteHosts _here = PartyInviteHosts(
   inviteBases: <Uri>[Uri.parse('https://chat.example.com/invite')],
@@ -47,10 +74,12 @@ Widget _app({
   bool shown = true,
   bool addGuildEnabled = true,
   double textScale = 1,
+  List<Override> extra = const <Override>[],
 }) {
   final colorTheme = buildDarkColorTheme();
   return ProviderScope(
     overrides: mergeProviderOverrides(<Override>[
+      ...extra,
       instanceRuntimeConfigOverride(),
       ...messageItemTestProviderOverrides(),
       firstRunLandingProvider.overrideWith(
@@ -84,6 +113,16 @@ Widget _app({
   );
 }
 
+/// A desktop home pane. The test font draws every glyph as a full square,
+/// so text runs far taller than with the real font; the panel is capped at
+/// 60% of the pane and scrolls, and a pane this size keeps every control in
+/// view without scrolling.
+void _useDesktopPane(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1280, 1000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 Finder get _joinButton =>
     find.widgetWithText(FluxerButton, testL10n.partyFirstRunJoin);
 
@@ -94,6 +133,7 @@ bool _joinEnabled(WidgetTester tester) {
 
 void main() {
   testWidgets('hidden: the fallback renders', (WidgetTester tester) async {
+    _useDesktopPane(tester);
     await tester.pumpWidget(
       _app(
         shown: false,
@@ -111,6 +151,7 @@ void main() {
   testWidgets('shown: the example uses this server invite address', (
     WidgetTester tester,
   ) async {
+    _useDesktopPane(tester);
     await tester.pumpWidget(
       _app(
         child: const PartyFirstRunLanding(
@@ -120,7 +161,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byKey(_fallbackKey), findsNothing);
+    // The panel sits above the fallback (the friends list), not over it.
+    expect(find.byKey(_fallbackKey), findsOneWidget);
     expect(find.text(testL10n.partyFirstRunTitle), findsOneWidget);
     expect(
       find.text(
@@ -135,6 +177,7 @@ void main() {
   testWidgets('party://invite/abc enables Join, which sends the raw text', (
     WidgetTester tester,
   ) async {
+    _useDesktopPane(tester);
     final _FakeJoin join = _FakeJoin();
     await tester.pumpWidget(
       _app(
@@ -160,6 +203,7 @@ void main() {
   testWidgets('Enter submits once, even when pressed twice', (
     WidgetTester tester,
   ) async {
+    _useDesktopPane(tester);
     final _FakeJoin join = _FakeJoin();
     await tester.pumpWidget(
       _app(
@@ -182,9 +226,145 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('Join tapped twice before a rebuild submits once', (
+    WidgetTester tester,
+  ) async {
+    _useDesktopPane(tester);
+    final List<String> calls = <String>[];
+    final Completer<void> pending = Completer<void>();
+    await tester.pumpWidget(
+      _app(
+        child: PartyFirstRunLanding(
+          fallback: const SizedBox(key: _fallbackKey),
+          joinInvite: (WidgetRef ref, String raw, FluxerLocalizations l10n) {
+            calls.add(raw);
+            return pending.future;
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'abc123');
+    await tester.pump();
+
+    // No pump between the taps: the button still holds the enabled
+    // onPressed from the last build, so only the _submitting guard stops
+    // the second submit.
+    await tester.tap(_joinButton);
+    await tester.tap(_joinButton);
+    expect(calls, <String>['abc123']);
+
+    pending.complete();
+    await tester.pump();
+  });
+
+  testWidgets('a caret move or click into the field keeps the join error', (
+    WidgetTester tester,
+  ) async {
+    _useDesktopPane(tester);
+    final _FakeJoin join = _FakeJoin()
+      ..error = const JoinCommunityException(message: 'Invite expired');
+    await tester.pumpWidget(
+      _app(
+        child: PartyFirstRunLanding(
+          fallback: const SizedBox(key: _fallbackKey),
+          joinInvite: join.call,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'abc123');
+    await tester.pump();
+    await tester.tap(_joinButton);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Invite expired'), findsOneWidget);
+
+    final TextField field = tester.widget<TextField>(find.byType(TextField));
+    field.controller!.selection = const TextSelection.collapsed(offset: 2);
+    await tester.pump();
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(find.text('Invite expired'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'abc12');
+    await tester.pump();
+    expect(find.text('Invite expired'), findsNothing);
+  });
+
+  testWidgets('Enter on unreadable text says the invite is invalid', (
+    WidgetTester tester,
+  ) async {
+    _useDesktopPane(tester);
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    final _FakeJoin join = _FakeJoin();
+    await tester.pumpWidget(
+      _app(
+        child: PartyFirstRunLanding(
+          fallback: const SizedBox(key: _fallbackKey),
+          joinInvite: join.call,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.enterText(
+      find.byType(TextField),
+      'https://chat.example.com/channels/1/2',
+    );
+    await tester.pump();
+    expect(find.text(testL10n.addGuildInviteInvalid), findsNothing);
+
+    await tester.testTextInput.receiveAction(TextInputAction.go);
+    await tester.pump();
+
+    expect(join.calls, isEmpty);
+    expect(
+      tester.getSemantics(find.text(testL10n.addGuildInviteInvalid)),
+      isSemantics(isLiveRegion: true, label: testL10n.addGuildInviteInvalid),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('a pending friend request stays visible under the panel', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final FluxerDatabase db = openTestDatabase();
+    await tester.pumpWidget(
+      _app(
+        extra: coreTestProviderOverrides(
+          database: db,
+          extra: <Override>[
+            dmViewModelProvider.overrideWith(
+              () => _StaticDmViewModel(
+                const DmViewState(
+                  conversations: <DmConversation>[],
+                  friendsList: <Friend>[_bob],
+                  activeTab: FriendsTab.pending,
+                  searchQuery: '',
+                ),
+              ),
+            ),
+          ],
+        ),
+        child: const PartyFirstRunLanding(fallback: FriendsList()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text(testL10n.partyFirstRunTitle), findsOneWidget);
+    expect(find.text('Bob'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await releaseTestWidgetTree(tester);
+  });
+
   testWidgets(
     'an other-server invite names that server and keeps Join disabled',
     (WidgetTester tester) async {
+      _useDesktopPane(tester);
       final _FakeJoin join = _FakeJoin();
       await tester.pumpWidget(
         _app(
@@ -221,6 +401,7 @@ void main() {
   testWidgets('a JoinCommunityException shows its text in a live region', (
     WidgetTester tester,
   ) async {
+    _useDesktopPane(tester);
     final SemanticsHandle semantics = tester.ensureSemantics();
     final _FakeJoin join = _FakeJoin()
       ..error = const JoinCommunityException(message: 'Invite expired');
@@ -259,6 +440,7 @@ void main() {
   });
 
   testWidgets('Not now hides the panel', (WidgetTester tester) async {
+    _useDesktopPane(tester);
     await tester.pumpWidget(
       _app(
         child: const PartyFirstRunLanding(
@@ -278,6 +460,7 @@ void main() {
   testWidgets('Create is absent when communities cannot be added', (
     WidgetTester tester,
   ) async {
+    _useDesktopPane(tester);
     await tester.pumpWidget(
       _app(
         addGuildEnabled: false,
@@ -293,6 +476,7 @@ void main() {
   });
 
   testWidgets('buttons are at least 44 px tall', (WidgetTester tester) async {
+    _useDesktopPane(tester);
     await tester.pumpWidget(
       _app(
         child: const PartyFirstRunLanding(
@@ -350,6 +534,7 @@ void main() {
   });
 
   testWidgets('Party does not take focus', (WidgetTester tester) async {
+    _useDesktopPane(tester);
     await tester.pumpWidget(
       _app(
         child: const PartyFirstRunLanding(

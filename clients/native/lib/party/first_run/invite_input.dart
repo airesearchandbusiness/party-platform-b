@@ -130,7 +130,7 @@ class PartyInviteHosts {
 
 final RegExp _codePattern = RegExp(r'^[A-Za-z0-9-]{2,32}$');
 final RegExp _schemePattern = RegExp('^([A-Za-z][A-Za-z0-9+.-]*):');
-final RegExp _trailingPunctuation = RegExp(r'[.,;:!?)]+$');
+const String _trailingPunctuation = '.,;:!?)';
 const List<(String, String)> _wrappers = <(String, String)>[
   ('<', '>'),
   ('"', '"'),
@@ -201,9 +201,27 @@ String _extractToken(String raw) {
         break;
       }
     }
-    token = token.replaceFirst(_trailingPunctuation, '');
+    token = _stripTrailingPunctuation(token);
   }
   return token;
+}
+
+/// Drops trailing `.,;:!?)` one character at a time. A `)` goes only while
+/// it has no matching `(`, so `(link).` keeps its pair for the wrapper pass.
+String _stripTrailingPunctuation(String token) {
+  String result = token;
+  while (result.isNotEmpty) {
+    final String last = result[result.length - 1];
+    if (!_trailingPunctuation.contains(last)) {
+      break;
+    }
+    if (last == ')' &&
+        '('.allMatches(result).length >= ')'.allMatches(result).length) {
+      break;
+    }
+    result = result.substring(0, result.length - 1);
+  }
+  return result;
 }
 
 InviteInput _classifyAppProtocol(String token) {

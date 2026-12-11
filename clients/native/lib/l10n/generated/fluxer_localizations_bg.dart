@@ -20756,7 +20756,7 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
       'Server sent no voice details. Try again.';
 
   @override
-  String get partyFirstRunTitle => 'Join your friends\' server';
+  String get partyFirstRunTitle => 'Join your friends\' community';
 
   @override
   String partyFirstRunBody(String example) {

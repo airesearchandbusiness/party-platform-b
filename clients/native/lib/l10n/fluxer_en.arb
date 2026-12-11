@@ -24830,9 +24830,9 @@
   "@partyVoiceErrorNoServerDetailsShort": {
     "description": "Short form of partyVoiceErrorNoServerDetails (the server answered without the address or token needed for voice) for the voice call bar, the strip that stays on screen during a call. Shown there after a failed voice join; the full sentence is shown in the join banner and read by screen readers. It names the likely cause, not a certainty. Must fit in two short lines of about 20 characters each on a phone, so keep it as short as the English."
   },
-  "partyFirstRunTitle": "Join your friends' server",
+  "partyFirstRunTitle": "Join your friends' community",
   "@partyFirstRunTitle": {
-    "description": "Heading of the panel shown on the home view to a player who has just signed in and is not in any community yet. 'Server' means the community a friend invited them to."
+    "description": "Heading of the panel shown on the home view to a player who has just signed in and is not in any community yet. 'Community' is the group a friend invited them to; use the same word as for 'Join a community' elsewhere. Do not use the word for 'server', which on this panel means the instance the player is signed in to."
   },
   "partyFirstRunBody": "Paste the invite link a friend sent you. It looks like {example}.",
   "@partyFirstRunBody": {

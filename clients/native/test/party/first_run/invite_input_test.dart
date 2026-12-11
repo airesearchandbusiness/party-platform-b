@@ -47,6 +47,16 @@ final List<_Row> _rows = <_Row>[
     _defaultHere,
   ),
   (
+    '(https://65.109.219.246:8443/invite/abc).',
+    const InviteCodeHere('abc'),
+    _defaultHere,
+  ),
+  (
+    'here https://65.109.219.246:8443/invite/abc).',
+    const InviteCodeHere('abc'),
+    _defaultHere,
+  ),
+  (
     'join: https://65.109.219.246:8443/invite/abc!',
     const InviteCodeHere('abc'),
     _defaultHere,

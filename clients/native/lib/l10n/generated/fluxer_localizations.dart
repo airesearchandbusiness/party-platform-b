@@ -33452,10 +33452,10 @@ abstract class FluxerLocalizations {
   /// **'Server sent no voice details. Try again.'**
   String get partyVoiceErrorNoServerDetailsShort;
 
-  /// Heading of the panel shown on the home view to a player who has just signed in and is not in any community yet. 'Server' means the community a friend invited them to.
+  /// Heading of the panel shown on the home view to a player who has just signed in and is not in any community yet. 'Community' is the group a friend invited them to; use the same word as for 'Join a community' elsewhere. Do not use the word for 'server', which on this panel means the instance the player is signed in to.
   ///
   /// In en, this message translates to:
-  /// **'Join your friends\' server'**
+  /// **'Join your friends\' community'**
   String get partyFirstRunTitle;
 
   /// Text under partyFirstRunTitle. {example} is a sample invite address for this server, such as https://chat.example.com/invite/abc123; keep it unchanged.

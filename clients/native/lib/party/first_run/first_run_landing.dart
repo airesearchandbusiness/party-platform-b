@@ -15,7 +15,6 @@ import 'package:fluxer_app/party/first_run/first_run_landing_provider.dart';
 import 'package:fluxer_app/party/first_run/invite_input.dart';
 import 'package:fluxer_app/party/first_run/invite_input_messages.dart';
 import 'package:fluxer_app/party/first_run/party_invite_hosts.dart';
-import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/pages/add_friend_page.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 
@@ -31,7 +30,12 @@ Future<void> _joinCommunityViaInvite(
 ) => joinCommunityViaInvite(ref: ref, rawInput: raw, l10n: l10n);
 
 /// The home view for a player who is in no community yet: a centred
-/// "Join your friends' server" panel. Shows [fallback] otherwise.
+/// "Join your friends' community" panel above [fallback]. Shows only
+/// [fallback] otherwise.
+///
+/// The panel sits above the fallback rather than replacing it, because the
+/// fallback is the friends list the Friends button opens: a pending friend
+/// request must stay visible there.
 class PartyFirstRunLanding extends ConsumerWidget {
   const PartyFirstRunLanding({
     required this.fallback,
@@ -47,22 +51,46 @@ class PartyFirstRunLanding extends ConsumerWidget {
     if (ref.watch(firstRunLandingProvider) == FirstRunLanding.hidden) {
       return fallback;
     }
-    return ColoredBox(
-      color: context.colors.chatBackground,
-      child: Center(
-        child: SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Padding(
-              padding: EdgeInsets.all(context.layout.s6),
-              child: _FirstRunPanel(
-                compact: false,
-                joinInvite: joinInvite ?? _joinCommunityViaInvite,
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double maxPanelHeight = constraints.hasBoundedHeight
+            ? constraints.maxHeight * 0.6
+            : double.infinity;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: maxPanelHeight),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: context.colors.chatBackground,
+                  border: Border(
+                    bottom: BorderSide(color: context.colors.borderColor),
+                  ),
+                ),
+                child: SingleChildScrollView(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 420),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: context.layout.s6,
+                          vertical: context.layout.s4,
+                        ),
+                        child: _FirstRunPanel(
+                          compact: false,
+                          joinInvite: joinInvite ?? _joinCommunityViaInvite,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      ),
+            Expanded(child: fallback),
+          ],
+        );
+      },
     );
   }
 }
@@ -115,6 +143,7 @@ class _FirstRunPanelState extends ConsumerState<_FirstRunPanel> {
   final TextEditingController _controller = TextEditingController();
   bool _submitting = false;
   String? _submitError;
+  String _lastText = '';
 
   @override
   void initState() {
@@ -131,9 +160,17 @@ class _FirstRunPanelState extends ConsumerState<_FirstRunPanel> {
   }
 
   void _onChanged() {
-    // Rebuilds for the live classification; an error from the last submit
-    // no longer applies to edited text.
-    setState(() => _submitError = null);
+    // Rebuilds for the live classification. An error from the last submit
+    // no longer applies once the text is edited, but a caret move or a
+    // click into the field must not wipe it before it has been read.
+    final String text = _controller.text;
+    final bool edited = text != _lastText;
+    _lastText = text;
+    setState(() {
+      if (edited) {
+        _submitError = null;
+      }
+    });
   }
 
   InviteInput _classify() => classifyInviteInput(
@@ -142,10 +179,26 @@ class _FirstRunPanelState extends ConsumerState<_FirstRunPanel> {
   );
 
   Future<void> _submit() async {
-    if (_submitting || _classify() is! InviteCodeHere) {
+    if (_submitting) {
       return;
     }
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final InviteInput input = _classify();
+    if (input is InviteUnreadable) {
+      // Enter on text the reader cannot use says why instead of doing
+      // nothing behind a greyed-out Join.
+      setState(
+        () => _submitError = inviteInputErrorText(
+          input,
+          l10n,
+          hereHost: hereDisplayHost(ref.read(partyInviteHostsProvider)),
+        ),
+      );
+      return;
+    }
+    if (input is! InviteCodeHere) {
+      return;
+    }
     final String raw = _controller.text;
     setState(() {
       _submitting = true;
@@ -192,7 +245,7 @@ class _FirstRunPanelState extends ConsumerState<_FirstRunPanel> {
       FluxerButton.primary(
         label: l10n.partyFirstRunJoin,
         isLoading: _submitting,
-        fitContent: compact,
+        fitContent: true,
         onPressed: canJoin ? () => unawaited(_submit()) : null,
       ),
     );
@@ -246,24 +299,6 @@ class _FirstRunPanelState extends ConsumerState<_FirstRunPanel> {
           ? CrossAxisAlignment.stretch
           : CrossAxisAlignment.center,
       children: <Widget>[
-        if (!compact) ...<Widget>[
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              color: context.colors.backgroundTertiary,
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: PhosphorIcon(
-                PhosphorIconsFill.users,
-                size: 36,
-                color: context.colors.interactiveNormal,
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
         Semantics(
           header: true,
           child: Text(
@@ -285,17 +320,16 @@ class _FirstRunPanelState extends ConsumerState<_FirstRunPanel> {
           textAlign: compact ? TextAlign.start : TextAlign.center,
         ),
         SizedBox(height: gap),
-        if (compact)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              Expanded(child: field),
-              SizedBox(width: context.layout.s2),
-              join,
-            ],
-          )
-        else
-          field,
+        // Join sits beside the field so the panel stays short enough to
+        // leave room for the friends list below it.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: <Widget>[
+            Expanded(child: field),
+            SizedBox(width: context.layout.s2),
+            join,
+          ],
+        ),
         if (errorText != null) ...<Widget>[
           SizedBox(height: context.layout.s2),
           Semantics(
@@ -311,10 +345,6 @@ class _FirstRunPanelState extends ConsumerState<_FirstRunPanel> {
           ),
         ],
         SizedBox(height: gap),
-        if (!compact) ...<Widget>[
-          SizedBox(width: double.infinity, child: join),
-          SizedBox(height: gap),
-        ],
         Wrap(
           alignment: compact ? WrapAlignment.start : WrapAlignment.center,
           spacing: context.layout.s2,
