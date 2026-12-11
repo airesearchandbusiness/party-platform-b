@@ -12,7 +12,9 @@
 #include <memory>
 
 // Posted to the main window when Windows changes its default playback device
-// (Party). The runner uses no other WM_APP message.
+// (Party). The runner's other private WM_APP ids are WM_APP + 0x50A and
+// 0x50B (global_input.h) and WM_APP + 0x50C (global_mouse_thread.cpp); keep
+// new ones distinct from all four.
 constexpr UINT kDefaultAudioOutputChangedMessage = WM_APP + 0x50;
 
 class DefaultAudioOutputNotificationClient;
