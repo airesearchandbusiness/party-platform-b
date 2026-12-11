@@ -92,6 +92,7 @@ import 'package:fluxer_app/party/audio_devices/default_output_binding.dart';
 import 'package:fluxer_app/party/audio_devices/device_change_plan.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
+import 'package:fluxer_app/party/voice_diagnosis/voice_failure_record_provider.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_dart/export.dart';
@@ -424,7 +425,10 @@ class VoiceSession extends _$VoiceSession {
       unawaited(
         _handleLiveKitConnectFailure(
           generation: generation,
-          errorMessage: kVoiceSessionErrorTransportFailed,
+          // Party: voice diagnosis
+          errorMessage: _partyDiagnoseFailure(
+            VoiceFailureStage.liveKitWatchdog,
+          ),
           reason: 'livekit_watchdog',
         ),
       );
@@ -574,6 +578,17 @@ class VoiceSession extends _$VoiceSession {
     );
   }
 
+  // Party: voice diagnosis. Names the likely cause of a failed join, keeps
+  // its redacted details for "Copy details" and returns the error code to
+  // show. Never throws.
+  String _partyDiagnoseFailure(VoiceFailureStage stage, {Object? error}) =>
+      partyDiagnoseVoiceFailure(
+        ref,
+        stage: stage,
+        session: state,
+        error: error,
+      );
+
   void _armConnectWatchdog(int generation) {
     _cancelConnectWatchdog();
     _connectWatchdogArmedGeneration = generation;
@@ -614,7 +629,8 @@ class VoiceSession extends _$VoiceSession {
       state = state.copyWith(
         isConnecting: false,
         isConnected: false,
-        errorMessage: 'Voice connection timed out.',
+        // Party: voice diagnosis
+        errorMessage: _partyDiagnoseFailure(VoiceFailureStage.joinWatchdog),
         clearRoom: true,
         clearChannel: true,
         clearActiveConnectionId: true,
@@ -834,9 +850,8 @@ class VoiceSession extends _$VoiceSession {
         '`VOICE_SERVER_UPDATE` will follow.',
       );
       state = state.copyWith(
-        errorMessage:
-            'Chat is reconnecting. Please wait until you are online, then try '
-            'again.',
+        // Party: voice diagnosis
+        errorMessage: _partyDiagnoseFailure(VoiceFailureStage.gatewayNotReady),
       );
       return false;
     }
@@ -987,9 +1002,8 @@ class VoiceSession extends _$VoiceSession {
       state = state.copyWith(
         isConnecting: false,
         isConnected: false,
-        errorMessage:
-            'Lost connection before joining voice. Please try again in a '
-            'moment.',
+        // Party: voice diagnosis
+        errorMessage: _partyDiagnoseFailure(VoiceFailureStage.lostBeforeJoin),
         clearChannel: true,
         clearActiveConnectionId: true,
         clearRoom: true,
@@ -1115,7 +1129,8 @@ class VoiceSession extends _$VoiceSession {
       _runVoiceAsync(
         () => _handleLiveKitConnectFailure(
           generation: _connectGeneration,
-          errorMessage: 'Voice server did not return connection details.',
+          // Party: voice diagnosis
+          errorMessage: _partyDiagnoseFailure(VoiceFailureStage.serverDetails),
           reason: 'missing_server_details',
           failedChannelId: resolvedChannelId,
         ),
@@ -1431,8 +1446,12 @@ class VoiceSession extends _$VoiceSession {
   }
 
   Future<void> _leaveAfterFailedConversion() async {
+    // Party: voice diagnosis (read before leaving, while the mesh is set)
+    final String errorMessage = _partyDiagnoseFailure(
+      VoiceFailureStage.meshConversion,
+    );
     await leaveVoice(endCall: false);
-    state = state.copyWith(errorMessage: kVoiceSessionErrorTransportFailed);
+    state = state.copyWith(errorMessage: errorMessage);
   }
 
   void handleVoiceSignal(VoiceSignalEvent event) {
@@ -1921,7 +1940,11 @@ class VoiceSession extends _$VoiceSession {
         _cancelConnectWatchdog();
         state = state.copyWith(
           isConnecting: false,
-          errorMessage: 'Could not connect to voice.',
+          // Party: voice diagnosis
+          errorMessage: _partyDiagnoseFailure(
+            VoiceFailureStage.keySetup,
+            error: e,
+          ),
         );
       }
       return;
@@ -2041,7 +2064,13 @@ class VoiceSession extends _$VoiceSession {
         _startWithVideoAfterConnect = false;
         await _handleLiveKitConnectFailure(
           generation: attempt,
-          errorMessage: kVoiceSessionErrorTransportFailed,
+          // Party: voice diagnosis
+          errorMessage: _partyDiagnoseFailure(
+            e is MediaConnectException
+                ? VoiceFailureStage.media
+                : VoiceFailureStage.signal,
+            error: e,
+          ),
           reason: 'livekit_connect',
         );
       }
@@ -4114,8 +4143,12 @@ class VoiceSession extends _$VoiceSession {
     talker.warning(
       '[Voice] Voice transport recovery gave up (channelId=$channelId).',
     );
+    // Party: voice diagnosis (read before leaving, while the call is set)
+    final String errorMessage = _partyDiagnoseFailure(
+      VoiceFailureStage.recoveryGaveUp,
+    );
     await leaveVoice(endCall: false);
-    state = state.copyWith(errorMessage: kVoiceSessionErrorTransportFailed);
+    state = state.copyWith(errorMessage: errorMessage);
   }
 
   Future<void> _onLiveKitRoomConnected({

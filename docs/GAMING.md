@@ -426,6 +426,46 @@ one sound when it comes back. A shorter blip makes no sound.
 No setting; the sound is **Voice connection lost and back** in
 **Settings > Notifications > Sounds**. All platforms.
 
+### When voice won't connect
+
+When a voice join fails, the call bar, the join banner and the call screen
+say in one short sentence what most likely went wrong, instead of one
+generic "Couldn't connect to this call". The same sentence goes to the
+join-failed dialog, the phone's call screen and screen readers.
+
+| What you see | What to try |
+| --- | --- |
+| You're offline. | Check your internet, then join again. Party does not retry by itself. |
+| Can't reach the voice server. | Check your connection, or wait a minute. The server may be down. |
+| The server's security certificate couldn't be verified. | Check the date and time on your PC. If it keeps happening, tell the server admin. Never turn off certificate checks. |
+| Reached the server, but voice audio couldn't get through. | A firewall, VPN or router is likely blocking voice. Voice needs UDP port 7882, or TCP port 7881, to the server. |
+| The voice server refused this join. | Try again. If it keeps happening, ask an admin to check your voice permissions. |
+| Chat is reconnecting. | Wait until chat is back online, then join again. |
+| Lost connection before joining voice. | Try again in a moment. |
+| Voice took too long to connect. | Try again. |
+| The server didn't send voice connection details. | Try again in a moment. |
+| Couldn't connect to this call. | Party could not tell the cause. Use **Copy details** and send the line to the server admin. |
+
+The sentence is a best guess from the error the connection returned, not a
+certainty. Microphone permission, a full channel, user and connection
+limits, a missing connect permission and "chat wasn't ready in time" keep
+their own wording.
+
+Below the sentence, **Copy details** copies one line for a bug report or
+the server admin, for example:
+
+`Party voice: cause=udp_blocked stage=media error=MediaConnectException http=- gateway=connected offline=no e2ee=yes transport=livekit platform=windows at=2026-12-11T10:04:05Z msg="Ice connection failed"`
+
+It names the cause, the step that failed, the error type, the HTTP status,
+the chat connection state, whether the device was offline, whether the call
+was encrypted, the transport, the platform, the time (UTC) and a shortened
+error text. It never contains IP addresses, links, tokens, user, server or
+channel IDs, email addresses or folder names: those are removed before the
+line is made.
+
+No setting. All platforms. Before this, five of these cases showed English
+text that was never translated, and the rest showed the generic sentence.
+
 ## Party in a narrow side column
 
 ### Narrow window
@@ -698,6 +738,15 @@ game. They need a check before anyone relies on them:
   gave another sound keeps DMs or mentions there), Do Not Disturb and
   vibration, and mentions recognised in real notification text.
 - Quick switcher announcements and row labels with NVDA and Narrator.
+- **When voice won't connect**: a firewall or VPN blocking UDP 7882 and
+  TCP 7881 should give "voice audio couldn't get through" (it might give
+  the 35-second time-out or "can't reach the voice server" instead); an
+  expired or invalid certificate on the server should give the certificate
+  sentence on Windows, Android and macOS, whose TLS stacks word the error
+  differently; pulling the network should give "You're offline" before the
+  join fails; and Copy details should reach the clipboard with its toast on
+  each desktop platform, with the button and the sentence read correctly by
+  a screen reader.
 - Ctrl+Enter join in the quick switcher with real keyboard layouts (AltGr,
   numpad Enter, IME composition), including that it never also fires the
   plain Enter action.

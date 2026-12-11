@@ -33153,6 +33153,72 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'DMs and mentions of you play their own {productName} sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.'**
   String partyPhonePushSoundsDescription(String productName);
+
+  /// The device has no internet connection, so the voice join failed. The app does not retry by itself: the user has to join again. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Join voice again once your internet is back.'**
+  String get partyVoiceErrorNoNetwork;
+
+  /// The voice server did not answer (refused or timed out). Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the voice server. Check your connection, or try again in a minute.'**
+  String get partyVoiceErrorServerUnreachable;
+
+  /// The secure (TLS) connection to the voice server failed because its certificate could not be verified. A wrong clock on the computer is a common cause. 'PC' means the user's computer. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'The server\'s security certificate couldn\'t be verified. Check your PC\'s date and time; if it keeps happening, tell the server admin.'**
+  String get partyVoiceErrorTls;
+
+  /// The app reached the voice server, but the audio connection itself failed, usually because a firewall, VPN or router blocks it. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached the server, but voice audio couldn\'t get through. A firewall, VPN or router may be blocking it.'**
+  String get partyVoiceErrorMediaBlocked;
+
+  /// The voice server rejected the user's join token (HTTP 401 or 403). 'Admin' is the administrator of the community or server. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice server refused this join. Try again; if it keeps happening, ask an admin to check your voice permissions.'**
+  String get partyVoiceErrorNotAllowed;
+
+  /// The app's main (chat) connection to the server was not up, so the voice join could not be sent. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat is reconnecting. Join voice again once you\'re back online.'**
+  String get partyVoiceErrorChatReconnecting;
+
+  /// The app's main (chat) connection dropped just as the voice join was being sent. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost connection before joining voice. Try again in a moment.'**
+  String get partyVoiceErrorLostBeforeJoin;
+
+  /// The voice join did not finish within the time limit. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice took too long to connect. Try again.'**
+  String get partyVoiceErrorJoinTimedOut;
+
+  /// The server answered the voice join without the address or token needed to connect to voice. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
+  ///
+  /// In en, this message translates to:
+  /// **'The server didn\'t send voice connection details. Try again in a moment.'**
+  String get partyVoiceErrorNoServerDetails;
+
+  /// Button in the voice call bar and the voice join banner after a failed voice join. Copies one line of technical details about the failure (with addresses, links, tokens and IDs removed) to the clipboard, to paste into a bug report or send to the server admin. Keep it short: it sits next to the Dismiss button in a narrow bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy details'**
+  String get partyVoiceCopyErrorDetails;
+
+  /// Short confirmation toast shown after the user pressed 'Copy details' on a failed voice join and the technical details were copied to the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied error details'**
+  String get partyVoiceErrorDetailsCopied;
 }
 
 class _FluxerLocalizationsDelegate

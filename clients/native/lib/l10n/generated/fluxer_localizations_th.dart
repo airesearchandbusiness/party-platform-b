@@ -20165,4 +20165,46 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
   String partyPhonePushSoundsDescription(String productName) {
     return 'DMs and mentions of you play their own $productName sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.';
   }
+
+  @override
+  String get partyVoiceErrorNoNetwork =>
+      'You\'re offline. Join voice again once your internet is back.';
+
+  @override
+  String get partyVoiceErrorServerUnreachable =>
+      'Can\'t reach the voice server. Check your connection, or try again in a minute.';
+
+  @override
+  String get partyVoiceErrorTls =>
+      'The server\'s security certificate couldn\'t be verified. Check your PC\'s date and time; if it keeps happening, tell the server admin.';
+
+  @override
+  String get partyVoiceErrorMediaBlocked =>
+      'Reached the server, but voice audio couldn\'t get through. A firewall, VPN or router may be blocking it.';
+
+  @override
+  String get partyVoiceErrorNotAllowed =>
+      'The voice server refused this join. Try again; if it keeps happening, ask an admin to check your voice permissions.';
+
+  @override
+  String get partyVoiceErrorChatReconnecting =>
+      'Chat is reconnecting. Join voice again once you\'re back online.';
+
+  @override
+  String get partyVoiceErrorLostBeforeJoin =>
+      'Lost connection before joining voice. Try again in a moment.';
+
+  @override
+  String get partyVoiceErrorJoinTimedOut =>
+      'Voice took too long to connect. Try again.';
+
+  @override
+  String get partyVoiceErrorNoServerDetails =>
+      'The server didn\'t send voice connection details. Try again in a moment.';
+
+  @override
+  String get partyVoiceCopyErrorDetails => 'Copy details';
+
+  @override
+  String get partyVoiceErrorDetailsCopied => 'Copied error details';
 }

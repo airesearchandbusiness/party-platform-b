@@ -1,4 +1,5 @@
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/voice_diagnosis/voice_failure_cause.dart';
 import 'package:fluxer_app/party/voice_rejoin/pending_voice_join.dart';
 
 const String kVoiceSessionErrorCameraPermission = 'VOICE_ERR_CAMERA_PERM';
@@ -120,7 +121,78 @@ String resolveVoiceSessionErrorMessage(
       return l10n.voiceJoinChannelUnavailable;
     case kVoiceSessionErrorGatewayNotReady:
       return partyGatewayNotReadyMessage(l10n);
+    // Party: plain connection causes
+    case kVoiceSessionErrorPartyNoNetwork:
+      return l10n.partyVoiceErrorNoNetwork;
+    case kVoiceSessionErrorPartyServerUnreachable:
+      return l10n.partyVoiceErrorServerUnreachable;
+    case kVoiceSessionErrorPartyTls:
+      return l10n.partyVoiceErrorTls;
+    case kVoiceSessionErrorPartyMediaBlocked:
+      return l10n.partyVoiceErrorMediaBlocked;
+    case kVoiceSessionErrorPartyNotAllowed:
+      return l10n.partyVoiceErrorNotAllowed;
+    case kVoiceSessionErrorPartyChatReconnecting:
+      return l10n.partyVoiceErrorChatReconnecting;
+    case kVoiceSessionErrorPartyLostBeforeJoin:
+      return l10n.partyVoiceErrorLostBeforeJoin;
+    case kVoiceSessionErrorPartyJoinTimedOut:
+      return l10n.partyVoiceErrorJoinTimedOut;
+    case kVoiceSessionErrorPartyNoServerDetails:
+      return l10n.partyVoiceErrorNoServerDetails;
     default:
       return message;
   }
 }
+
+// Party: plain connection causes
+//
+// One code per likely cause of a failed voice join, so the player reads
+// "Can't reach the voice server" instead of one generic sentence. Set by
+// the voice session through partyDiagnoseVoiceFailure
+// (lib/party/voice_diagnosis/voice_failure_record_provider.dart).
+
+const String kVoiceSessionErrorPartyNoNetwork = 'VOICE_ERR_PARTY_NO_NETWORK';
+
+const String kVoiceSessionErrorPartyServerUnreachable =
+    'VOICE_ERR_PARTY_SERVER_UNREACHABLE';
+
+const String kVoiceSessionErrorPartyTls = 'VOICE_ERR_PARTY_TLS';
+
+const String kVoiceSessionErrorPartyMediaBlocked =
+    'VOICE_ERR_PARTY_MEDIA_BLOCKED';
+
+const String kVoiceSessionErrorPartyNotAllowed = 'VOICE_ERR_PARTY_NOT_ALLOWED';
+
+/// The chat connection was not up when the join was asked for. Not
+/// [kVoiceSessionErrorGatewayNotReady], which means a pending join gave up
+/// waiting and keeps its own wording.
+const String kVoiceSessionErrorPartyChatReconnecting =
+    'VOICE_ERR_PARTY_CHAT_RECONNECTING';
+
+const String kVoiceSessionErrorPartyLostBeforeJoin =
+    'VOICE_ERR_PARTY_LOST_BEFORE_JOIN';
+
+const String kVoiceSessionErrorPartyJoinTimedOut =
+    'VOICE_ERR_PARTY_JOIN_TIMED_OUT';
+
+const String kVoiceSessionErrorPartyNoServerDetails =
+    'VOICE_ERR_PARTY_NO_SERVER_DETAILS';
+
+/// The error code shown for [cause]. Unknown keeps the upstream
+/// [kVoiceSessionErrorTransportFailed] wording whenever the cause is unsure.
+String voiceSessionErrorCodeForCause(
+  VoiceFailureCause cause,
+) => switch (cause) {
+  VoiceFailureCause.noNetwork => kVoiceSessionErrorPartyNoNetwork,
+  VoiceFailureCause.serverUnreachable =>
+    kVoiceSessionErrorPartyServerUnreachable,
+  VoiceFailureCause.tlsProblem => kVoiceSessionErrorPartyTls,
+  VoiceFailureCause.mediaBlocked => kVoiceSessionErrorPartyMediaBlocked,
+  VoiceFailureCause.notAllowed => kVoiceSessionErrorPartyNotAllowed,
+  VoiceFailureCause.gatewayNotReady => kVoiceSessionErrorPartyChatReconnecting,
+  VoiceFailureCause.lostBeforeJoin => kVoiceSessionErrorPartyLostBeforeJoin,
+  VoiceFailureCause.joinTimedOut => kVoiceSessionErrorPartyJoinTimedOut,
+  VoiceFailureCause.noServerDetails => kVoiceSessionErrorPartyNoServerDetails,
+  VoiceFailureCause.unknown => kVoiceSessionErrorTransportFailed,
+};

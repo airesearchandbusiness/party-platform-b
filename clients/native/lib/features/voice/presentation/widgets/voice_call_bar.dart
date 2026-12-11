@@ -20,6 +20,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_connection/voice_reconnect_indicator.dart';
+import 'package:fluxer_app/party/voice_diagnosis/voice_failure_copy_button.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/party/voice_status_chip/server_mute_badge.dart';
 import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
@@ -260,6 +261,10 @@ class VoiceCallBar extends ConsumerWidget {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
+                                  // Party: voice diagnosis. Below the
+                                  // sentence, not beside Dismiss: a narrow
+                                  // bar has no room for a second button.
+                                  const VoiceFailureCopyButton(),
                                 ],
                                 // Party: what the player's own microphone is
                                 // doing, on its own line so a narrow window

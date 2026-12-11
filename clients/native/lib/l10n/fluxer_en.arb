@@ -24565,5 +24565,49 @@
         "example": "Party"
       }
     }
+  },
+  "partyVoiceErrorNoNetwork": "You're offline. Join voice again once your internet is back.",
+  "@partyVoiceErrorNoNetwork": {
+    "description": "The device has no internet connection, so the voice join failed. The app does not retry by itself: the user has to join again. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is."
+  },
+  "partyVoiceErrorServerUnreachable": "Can't reach the voice server. Check your connection, or try again in a minute.",
+  "@partyVoiceErrorServerUnreachable": {
+    "description": "The voice server did not answer (refused or timed out). Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is."
+  },
+  "partyVoiceErrorTls": "The server's security certificate couldn't be verified. Check your PC's date and time; if it keeps happening, tell the server admin.",
+  "@partyVoiceErrorTls": {
+    "description": "The secure (TLS) connection to the voice server failed because its certificate could not be verified. A wrong clock on the computer is a common cause. 'PC' means the user's computer. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is."
+  },
+  "partyVoiceErrorMediaBlocked": "Reached the server, but voice audio couldn't get through. A firewall, VPN or router may be blocking it.",
+  "@partyVoiceErrorMediaBlocked": {
+    "description": "The app reached the voice server, but the audio connection itself failed, usually because a firewall, VPN or router blocks it. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is."
+  },
+  "partyVoiceErrorNotAllowed": "The voice server refused this join. Try again; if it keeps happening, ask an admin to check your voice permissions.",
+  "@partyVoiceErrorNotAllowed": {
+    "description": "The voice server rejected the user's join token (HTTP 401 or 403). 'Admin' is the administrator of the community or server. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is."
+  },
+  "partyVoiceErrorChatReconnecting": "Chat is reconnecting. Join voice again once you're back online.",
+  "@partyVoiceErrorChatReconnecting": {
+    "description": "The app's main (chat) connection to the server was not up, so the voice join could not be sent. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is."
+  },
+  "partyVoiceErrorLostBeforeJoin": "Lost connection before joining voice. Try again in a moment.",
+  "@partyVoiceErrorLostBeforeJoin": {
+    "description": "The app's main (chat) connection dropped just as the voice join was being sent. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is."
+  },
+  "partyVoiceErrorJoinTimedOut": "Voice took too long to connect. Try again.",
+  "@partyVoiceErrorJoinTimedOut": {
+    "description": "The voice join did not finish within the time limit. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is."
+  },
+  "partyVoiceErrorNoServerDetails": "The server didn't send voice connection details. Try again in a moment.",
+  "@partyVoiceErrorNoServerDetails": {
+    "description": "The server answered the voice join without the address or token needed to connect to voice. Shown in the voice call bar and in the voice join banner after a failed voice join. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is."
+  },
+  "partyVoiceCopyErrorDetails": "Copy details",
+  "@partyVoiceCopyErrorDetails": {
+    "description": "Button in the voice call bar and the voice join banner after a failed voice join. Copies one line of technical details about the failure (with addresses, links, tokens and IDs removed) to the clipboard, to paste into a bug report or send to the server admin. Keep it short: it sits next to the Dismiss button in a narrow bar."
+  },
+  "partyVoiceErrorDetailsCopied": "Copied error details",
+  "@partyVoiceErrorDetailsCopied": {
+    "description": "Short confirmation toast shown after the user pressed 'Copy details' on a failed voice join and the technical details were copied to the clipboard."
   }
 }
