@@ -28,6 +28,8 @@ Details: [In voice](https://github.com/amirX01/party-platform/blob/main/docs/GAM
 - **Headset unplugged during a call:** Party keeps you in the call on the default device, says where the sound went, and can switch back when the headset returns. **Settings > Gaming > Audio devices**. The setting is Desktop; the notices show on All.
 - **Default output follows Windows:** with the output device set to Default, Party plays through Windows' default playback device, and a call moves with it when Windows changes it, for example when you plug in a headset. No setting. Windows.
 - **Rejoin your last voice channel:** after a crash, a restart or leaving on purpose, the user area offers "Rejoin #channel" for 7 days. An optional key rejoins it, and Party can rejoin when you open it. **Settings > Gaming > Rejoin voice**. Desktop.
+- **When voice won't connect:** a failed join says in one short sentence what most likely went wrong, such as "You're offline", "Can't reach the voice server", a certificate problem, or "voice audio couldn't get through" (a firewall or VPN blocking UDP 7882 and TCP 7881), instead of one generic message. **Copy details** copies one line for the server admin with no addresses, links, tokens or IDs in it. No setting. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#when-voice-wont-connect).
+- **Same call on two devices:** join a call you are already in on another of your devices and this device stops playing that device's microphone, so you don't hear yourself back. One notice offers **Leave there**, with **Retry** if the other device does not leave. **Settings > Gaming > Your other devices**. Default on. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#same-call-on-two-devices).
 
 ## In a match
 
@@ -60,6 +62,7 @@ Details: [Catching up after a match](https://github.com/amirX01/party-platform/b
 - **Jump through mentions:** Alt+PageUp and Alt+PageDown jump to the previous and next mention of you, and say where they jumped for screen readers. Shift+PageDown goes back to the newest messages. The jump-to-bottom button shows the number of unread mentions below you. Keys are Desktop; the count shows on All.
 - **Quick switcher (Ctrl+K):** with nothing typed, it opens on your mentions, voice channels with people in them and your recent voice channels. Searches put busy and recent voice channels and mentions first. **Ctrl+Enter** joins the selected voice channel, and screen readers hear each row. **Settings > Gaming > Quick switcher > Put mentions and busy voice channels first**. All; the keys and screen reader labels are Desktop. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#quick-switcher-ctrlk).
 - **Text-to-speech "DMs and mentions only":** reads direct messages and messages that mention you by name. **Settings > Notifications > Text-to-speech notifications**. All.
+- **Sending through a network blip:** a message sent while the connection drops stays in the chat with a line saying what it waits for, then goes out on its own, up to 3 tries with the same message ID. Text that Party refuses to send goes back into the message box. **Settings > Gaming > Sending messages**. Default on. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#sending-messages-when-the-connection-drops).
 
 ## Accessibility
 
@@ -69,6 +72,8 @@ Details: [Party keeps the CPU and GPU for the game](https://github.com/amirX01/p
 - **Readability colours:** "Standard" lifts colours that are too faint to read, and "High" makes text stronger for small, distant or dim screens. **Settings > Gaming > Readability**. All.
 - **Narrow drawer:** while the channel drawer is open in a narrow window, the chat behind it is hidden from screen readers. No setting. Desktop.
 - **Your own mute and deafen:** each change is announced once to screen readers. No setting. All.
+- **Shapes, not only colour:** a message that mentions you gets a thicker bar, the open channel an outline, and unread channels are bold on desktop too. **Settings > Gaming > Readability > Show unread, open and mentioned with shapes, not only color**. Default on. All; the outline is desktop and web.
+- **Finding your keys:** the cheat sheet (Ctrl+/) lists the voice keys you bound, call-screen tooltips show the key, and **Settings > Shortcuts** warns when a bind clashes with another bind, a Windows or overlay key, or a key games use. Warnings never change a bind. No setting. Desktop. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#finding-your-keys-and-spotting-clashes).
 
 ## Android
 
@@ -105,6 +110,7 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 - If the Fluxer app is also installed on your phone, Android may ask which app should finish sign-in. Choose Party.
 - Controllers cannot be system-wide voice keys. Mouse buttons can only with **Mouse buttons in games** on, and only the middle, Mouse 4 and Mouse 5 buttons.
 - Default output follows Windows' default playback device, not its separate default communication device.
+- **Same call on two devices** only stops playback on a device running Party with the switch on, and does not cover peer-to-peer calls. Everyone else in the call hears both microphones until you leave on one device.
 - Two help messages, about paused messaging and blocked premium features, still name support@fluxer.com as the contact. Party has no support address yet.
 - No macOS or Linux packages are published.
 - One Iran-hosted network reset IP-based HTTPS connections to Finland during testing. Unrestricted access from every ISP is not established.
@@ -134,6 +140,10 @@ None of these has been run on a real device with a real game. If you try one, te
 - The narrow window at 400 to 720 pixels with 125% and 150% display scaling and app zoom.
 - Readability colours with Windows High Contrast on.
 - Ctrl+Enter in the quick switcher with real keyboard layouts (AltGr, numpad Enter, IME composition).
+- Voice error wording: a firewall or VPN blocking voice, an invalid server certificate on Windows, Android and macOS, and pulling the network before a join; Copy details on each desktop platform.
+- Same call on two devices: the echo gone with a PC and a phone in one call, and Leave there on Android and iOS.
+- Sending during a network blip: a pulled cable, sleep and resume, Wi-Fi to mobile data, and no message appearing twice on a live server.
+- Keybind warnings: whether Windows, Xbox Game Bar and the Steam, Discord, NVIDIA and AMD overlays really keep the listed keys, and the call-screen tooltips at 125% and 150% scaling.
 - Any of the desktop features on macOS and Linux.
 - Screen readers (NVDA, Narrator and TalkBack) on the narrow drawer, the mention keys, the quick switcher and the voice-state announcements, and the redacted call notification replacing the named one while a call rings.
 - `Party-Windows-Setup.exe` installed over a 0.1.0 install.
