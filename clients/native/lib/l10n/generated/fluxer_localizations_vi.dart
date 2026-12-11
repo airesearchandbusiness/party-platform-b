@@ -20334,6 +20334,25 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   }
 
   @override
+  String get partyChatSendWaitingForConnection =>
+      'Waiting for connection. Sends when you\'re back online.';
+
+  @override
+  String get partyChatSendRetryingSoon => 'Connection dropped. Trying again…';
+
+  @override
+  String get partyChatSendBlipSectionTitle => 'Sending messages';
+
+  @override
+  String get partyChatSendBlipSwitchLabel =>
+      'Resend messages after a network blip';
+
+  @override
+  String partyChatSendBlipSwitchDescription(String productName) {
+    return 'If a message fails because the connection dropped, $productName tries again up to 3 times before showing it as failed. Each try reuses the same message ID, so the server can drop a copy it already has.';
+  }
+
+  @override
   String partyOwnDeviceNoticeGuarded(
     int count,
     String channel,

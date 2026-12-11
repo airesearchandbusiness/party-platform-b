@@ -468,6 +468,7 @@ line is made.
 
 No setting. All platforms. Before this, five of these cases showed English
 text that was never translated, and the rest showed the generic sentence.
+
 ### Same call on two devices
 
 If you are in a voice call on this device and join the same call on
@@ -722,6 +723,46 @@ direct messages and messages that mention you by name, in any channel.
 Do Not Disturb turns text-to-speech off, and streamer mode's "Disable all
 sound effects" blocks it.
 
+## Sending messages when the connection drops
+
+A message you send while the network blips stays in the chat, dimmed, with
+a line under it that says what it is waiting for:
+
+- **Waiting for connection. Sends when you're back online.** Party has
+  lost its connection. The message goes out on its own as soon as the
+  connection is back.
+- **Connection dropped. Trying again…** The send failed on a dropped
+  connection while Party still looked connected. Party sends it again on
+  its own, up to 3 times, waiting about 2, 4 and 8 seconds (about 15
+  seconds in all). Each try uses the same message ID, so the server can
+  drop a copy it already has. The line stays the same while a try is on
+  its way, so it does not flicker between the two messages. If you switch
+  to another channel while a try is waiting, it goes out when you come
+  back.
+
+Each line has its own icon (a crossed-out Wi-Fi symbol, or circling
+arrows), so it does not depend on colour, and a screen reader hears it
+when it changes. If the last try also fails, the message shows as failed
+with one short notice instead of an error dialog over your game. A failed
+message keeps **Retry**, **Delete** and **Copy text**.
+
+Where: **Settings > Gaming > Sending messages > Resend messages after a
+network blip**. Default on. Off brings back the standard behaviour: the
+message fails at once and an error dialog opens. Errors that are not a
+dropped connection (no permission, slowmode, rate limits, server errors)
+are never retried this way and keep their standard messages. All
+platforms.
+
+Typed text is not lost when Party refuses to send it. If a message is not
+sent because the channel or your permissions are still loading (often
+just after a reconnect), slowmode is active, or you cannot post there, the
+text goes back into the message box, unless you have already typed
+something new or switched channel. A sticker you picked is not put back.
+This is not behind the switch.
+
+Messages with attachments keep their own upload retry and are not resent
+this way.
+
 ## Needs a check on real hardware
 
 These features have unit and widget tests, and CI compiles a Windows debug
@@ -793,6 +834,14 @@ game. They need a check before anyone relies on them:
   join fails; and Copy details should reach the clipboard with its toast on
   each desktop platform, with the button and the sentence read correctly by
   a screen reader.
+- Sending during a network blip: pull the network cable or switch Wi-Fi
+  while a message is sending on Windows; sleep and resume Windows with a
+  message still sending; an Android phone moving from Wi-Fi to mobile data
+  mid-send; and, from a second client, that no message appears twice. The
+  server's handling of a repeated message ID has not been checked against
+  a live instance.
+- The "Waiting for connection" and "Trying again" lines under a message
+  with NVDA, Narrator and TalkBack, and under long messages.
 - Ctrl+Enter join in the quick switcher with real keyboard layouts (AltGr,
   numpad Enter, IME composition), including that it never also fires the
   plain Enter action.

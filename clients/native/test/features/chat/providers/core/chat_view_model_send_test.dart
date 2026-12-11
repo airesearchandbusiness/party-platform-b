@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui show Locale;
 
@@ -42,6 +43,10 @@ import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/chat_send/chat_send_blip_policy.dart';
+import 'package:fluxer_app/party/chat_send/chat_send_blip_settings.dart';
+import 'package:fluxer_app/party/chat_send/chat_send_blips.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/shared/services/guild_member_hydration_service.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart';
@@ -51,6 +56,7 @@ import 'package:riverpod/src/framework.dart' show Override;
 import '../../../../helpers/message_realtime_test_helpers.dart';
 import '../../../../helpers/noop_guild_member_hydration_service.dart';
 import '../../../../helpers/open_test_database.dart';
+import '../../../../party/chat_send/support/fake_blip_timers.dart';
 
 String _snowflakeForUtc(DateTime utc) {
   final int internal = (utc.millisecondsSinceEpoch - kSnowflakeEpochMs) << 22;
@@ -1198,6 +1204,10 @@ void main() {
 
     test('fails when the gateway is still connected', () async {
       final (container, adapter, _, connection) = await setUpOffline();
+      // Party: pins the upstream path; the quiet resend has its own group.
+      container
+          .read(partySettingProvider(kPartyChatSendBlipRetry).notifier)
+          .set(false);
       connection.current = GatewayState.connected;
       adapter.connectionErrorSends = 1;
       final notifier = container.read(chatViewModelProvider.notifier);
@@ -1289,6 +1299,362 @@ void main() {
 
       expect(adapter.messagePostCount, 1);
       expect(container.read(chatViewModelProvider).messages, isEmpty);
+    });
+  });
+
+  group('Party: sends during a network blip', () {
+    Future<
+      (
+        ProviderContainer,
+        _SendAdapter,
+        String,
+        _StateGatewayConnection,
+        FakeBlipTimers,
+      )
+    >
+    setUpBlip() async {
+      final _StateGatewayConnection connection = _StateGatewayConnection()
+        ..current = GatewayState.connected;
+      addTearDown(connection.dispose);
+      final FakeBlipTimers timers = FakeBlipTimers();
+      final (container, adapter, serverMessageId) = await setUpChannel(
+        overrides: <Override>[
+          gatewayHasAuthTokenProvider.overrideWithValue(true),
+          gatewayConnectionProvider.overrideWithValue(connection),
+          partySendBlipTimerFactoryProvider.overrideWithValue(timers.call),
+          partySendBlipRandomProvider.overrideWithValue(Random(42)),
+        ],
+      );
+      return (container, adapter, serverMessageId, connection, timers);
+    }
+
+    PartySendBlipEntry? entryFor(ProviderContainer container) {
+      final List<Message> messages = container
+          .read(chatViewModelProvider)
+          .messages;
+      if (messages.isEmpty) {
+        return null;
+      }
+      return container.read(partySendBlipEntryProvider(messages.single.id));
+    }
+
+    test(
+      'one connection error is resent quietly with the same nonce',
+      () async {
+        final (container, adapter, serverMessageId, _, timers) =
+            await setUpBlip();
+        adapter.connectionErrorSends = 1;
+        final notifier = container.read(chatViewModelProvider.notifier);
+
+        await notifier.sendMessage(text: 'rotate B');
+        await _flushAsync();
+
+        final String? firstNonce = adapter.lastBody?['nonce'] as String?;
+        expect(firstNonce, isNotNull);
+        expect(adapter.messagePostCount, 1);
+        expect(
+          container.read(chatViewModelProvider).messages.single.isSending,
+          isTrue,
+        );
+        expect(container.read(toastProvider), isEmpty);
+        expect(
+          entryFor(container),
+          const PartySendBlipEntry(attempts: 1, retryScheduled: true),
+        );
+        expect(
+          timers.active.single.delay.inMilliseconds,
+          inInclusiveRange(1500, 2500),
+        );
+
+        timers.fireAll();
+        await _flushAsync();
+
+        final ChatViewState state = container.read(chatViewModelProvider);
+        expect(adapter.messagePostCount, 2);
+        expect(adapter.lastBody?['nonce'], firstNonce);
+        expect(state.messages.single.id, serverMessageId);
+        expect(state.messages.single.isSending, isFalse);
+        expect(state.messages.single.hasFailed, isFalse);
+        expect(container.read(partyChatSendBlipsProvider), isEmpty);
+        expect(container.read(toastProvider), isEmpty);
+      },
+    );
+
+    test('four connection errors in a row end as failed with one toast and '
+        'no dialog', () async {
+      final (container, adapter, _, _, timers) = await setUpBlip();
+      adapter.connectionErrorSends = 4;
+      final notifier = container.read(chatViewModelProvider.notifier);
+
+      await notifier.sendMessage(text: 'rotate B');
+      await _flushAsync();
+      for (int retry = 1; retry <= kPartySendBlipMaxRetries; retry++) {
+        expect(entryFor(container)?.attempts, retry);
+        timers.fireAll();
+        await _flushAsync();
+      }
+
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(adapter.messagePostCount, 4);
+      expect(timers.created, hasLength(3));
+      expect(timers.active, isEmpty);
+      expect(state.messages.single.hasFailed, isTrue);
+      expect(container.read(partyChatSendBlipsProvider), isEmpty);
+      // The toast replaces the dialog: the dialog path shows no toast (see
+      // the 400 case below), so exactly one danger toast here means the
+      // dialog was not chosen.
+      final FluxerToast toast = container.read(toastProvider).single.toast;
+      expect(
+        toast.message,
+        container.read(appLocalizationsProvider).chatMessageFailedToSend,
+      );
+      expect(toast.variant, FluxerToastVariant.danger);
+    });
+
+    test('a reconnect before the timer resends once; the stale timer then '
+        'posts nothing', () async {
+      final (container, adapter, serverMessageId, _, timers) =
+          await setUpBlip();
+      adapter.connectionErrorSends = 1;
+      final notifier = container.read(chatViewModelProvider.notifier);
+
+      await notifier.sendMessage(text: 'rotate B');
+      await _flushAsync();
+      container.read(gatewaySessionRecoveryProvider.notifier).bump();
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 2);
+      expect(
+        container.read(chatViewModelProvider).messages.single.id,
+        serverMessageId,
+      );
+
+      timers.created.single.fire(evenIfCancelled: true);
+      await _flushAsync();
+      expect(adapter.messagePostCount, 2);
+    });
+
+    test('cancelling during a scheduled retry stops it', () async {
+      final (container, adapter, _, _, timers) = await setUpBlip();
+      adapter.connectionErrorSends = 1;
+      final notifier = container.read(chatViewModelProvider.notifier);
+
+      await notifier.sendMessage(text: 'rotate B');
+      await _flushAsync();
+      notifier.cancelSendingMessage(
+        container.read(chatViewModelProvider).messages.single.id,
+      );
+      await _flushAsync();
+
+      expect(timers.created.single.cancelled, isTrue);
+      expect(container.read(partyChatSendBlipsProvider), isEmpty);
+      timers.created.single.fire(evenIfCancelled: true);
+      await _flushAsync();
+      expect(adapter.messagePostCount, 1);
+      expect(container.read(chatViewModelProvider).messages, isEmpty);
+    });
+
+    test(
+      'a retry due in another channel waits and is resent on return',
+      () async {
+        final (container, adapter, serverMessageId, _, timers) =
+            await setUpBlip();
+        final db = container.read(fluxerDatabaseProvider);
+        await db.channelDao.upsertChannel(
+          ChannelsCompanion.insert(id: 'channel-2', guildId: '', name: 'dm2'),
+        );
+        adapter.connectionErrorSends = 1;
+        final notifier = container.read(chatViewModelProvider.notifier);
+
+        await notifier.sendMessage(text: 'rotate B');
+        await _flushAsync();
+        await notifier.switchChannel('channel-2');
+        await _flushAsync();
+        timers.fireAll();
+        await _flushAsync();
+
+        expect(adapter.messagePostCount, 1);
+        expect(container.read(chatViewModelProvider).messages, isEmpty);
+
+        container.read(gatewaySessionRecoveryProvider.notifier).bump();
+        await _flushAsync();
+        expect(adapter.messagePostCount, 1);
+
+        await notifier.switchChannel('channel-1');
+        await _flushAsync();
+
+        expect(adapter.messagePostCount, 2);
+        final ChatViewState state = container.read(chatViewModelProvider);
+        expect(state.messages.single.id, serverMessageId);
+        expect(state.messages.single.isSending, isFalse);
+      },
+    );
+
+    test('a retry due in another channel is resent on return even when the '
+        'gateway never drops', () async {
+      final (container, adapter, serverMessageId, _, timers) =
+          await setUpBlip();
+      final db = container.read(fluxerDatabaseProvider);
+      await db.channelDao.upsertChannel(
+        ChannelsCompanion.insert(id: 'channel-2', guildId: '', name: 'dm2'),
+      );
+      adapter.connectionErrorSends = 1;
+      final notifier = container.read(chatViewModelProvider.notifier);
+
+      await notifier.sendMessage(text: 'rotate B');
+      await _flushAsync();
+      await notifier.switchChannel('channel-2');
+      await _flushAsync();
+      timers.fireAll();
+      await _flushAsync();
+      expect(adapter.messagePostCount, 1);
+
+      await notifier.switchChannel('channel-1');
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 2);
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messages.single.id, serverMessageId);
+      expect(state.messages.single.isSending, isFalse);
+      expect(container.read(partyChatSendBlipsProvider), isEmpty);
+    });
+
+    test('a resend in flight shows as resending, not as waiting for the '
+        'connection', () async {
+      final (container, adapter, _, _, timers) = await setUpBlip();
+      adapter.connectionErrorSends = 1;
+      addTearDown(adapter.releaseSend);
+      final notifier = container.read(chatViewModelProvider.notifier);
+
+      await notifier.sendMessage(text: 'rotate B');
+      await _flushAsync();
+      adapter.holdSend = true;
+      timers.fireAll();
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 2);
+      expect(
+        entryFor(container),
+        const PartySendBlipEntry(
+          attempts: 1,
+          retryScheduled: false,
+          resending: true,
+        ),
+      );
+
+      adapter.releaseSend();
+      await _flushAsync();
+      expect(entryFor(container), isNull);
+    });
+
+    test('a 400 failure still fails at once with the dialog path', () async {
+      final (container, adapter, _, _, timers) = await setUpBlip();
+      adapter
+        ..failureCode = 'PARTY_TEST_UNKNOWN_ERROR'
+        ..failureStatus = 400;
+      final notifier = container.read(chatViewModelProvider.notifier);
+
+      await notifier.sendMessage(text: 'rotate B');
+      await _flushAsync();
+
+      expect(timers.created, isEmpty);
+      expect(adapter.messagePostCount, 1);
+      expect(
+        container.read(chatViewModelProvider).messages.single.hasFailed,
+        isTrue,
+      );
+      expect(container.read(toastProvider), isEmpty);
+    });
+
+    test('with the switch off the message fails at once', () async {
+      final (container, adapter, _, _, timers) = await setUpBlip();
+      container
+          .read(partySettingProvider(kPartyChatSendBlipRetry).notifier)
+          .set(false);
+      adapter.connectionErrorSends = 1;
+      final notifier = container.read(chatViewModelProvider.notifier);
+
+      await notifier.sendMessage(text: 'rotate B');
+      await _flushAsync();
+
+      expect(timers.created, isEmpty);
+      expect(adapter.messagePostCount, 1);
+      expect(
+        container.read(chatViewModelProvider).messages.single.hasFailed,
+        isTrue,
+      );
+      expect(container.read(partyChatSendBlipsProvider), isEmpty);
+      // Upstream's dialog path, not the Party toast.
+      expect(container.read(toastProvider), isEmpty);
+    });
+
+    test(
+      'a parked send is noted so its caption waits for the connection',
+      () async {
+        final (container, adapter, _, connection, timers) = await setUpBlip();
+        connection.current = GatewayState.reconnecting;
+        adapter.connectionErrorSends = 1;
+        final notifier = container.read(chatViewModelProvider.notifier);
+
+        await notifier.sendMessage(text: 'rotate B');
+        await _flushAsync();
+
+        expect(timers.created, isEmpty);
+        expect(
+          entryFor(container),
+          const PartySendBlipEntry(attempts: 0, retryScheduled: false),
+        );
+      },
+    );
+
+    test('sendMessage reports true for a normal send', () async {
+      final (container, _, _, _, _) = await setUpBlip();
+      expect(
+        await container
+            .read(chatViewModelProvider.notifier)
+            .sendMessage(text: 'gg'),
+        isTrue,
+      );
+    });
+
+    test('sendMessage reports false before a channel is open', () async {
+      final ProviderContainer container = _container(
+        openTestDatabase(),
+        _SendAdapter(serverMessageId: _snowflakeForUtc(DateTime.utc(2026))),
+      );
+      addTearDown(container.dispose);
+      expect(
+        await container
+            .read(chatViewModelProvider.notifier)
+            .sendMessage(text: 'gg'),
+        isFalse,
+      );
+    });
+
+    test('sendMessage reports false while guild permissions are still '
+        'loading', () async {
+      final db = openTestDatabase();
+      await db.guildDao.upsertServer(
+        ServersCompanion.insert(id: 'guild-1', name: 'Guild'),
+      );
+      await db.channelDao.upsertChannel(
+        ChannelsCompanion.insert(
+          id: 'channel-1',
+          guildId: 'guild-1',
+          name: 'general',
+        ),
+      );
+      final _SendAdapter adapter = _SendAdapter(
+        serverMessageId: _snowflakeForUtc(DateTime.utc(2026, 6, 16, 12)),
+      );
+      final container = _container(db, adapter);
+      addTearDown(container.dispose);
+      final notifier = container.read(chatViewModelProvider.notifier);
+      await notifier.switchChannel('channel-1');
+      await _flushAsync();
+
+      expect(await notifier.sendMessage(text: 'hi'), isFalse);
+      expect(adapter.messagePostCount, 0);
     });
   });
 

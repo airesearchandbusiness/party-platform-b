@@ -116,6 +116,7 @@ import 'package:fluxer_app/features/ui/input/inline_token_clipboard.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/chat_send/composer_unsent_restore.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -2537,12 +2538,34 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         .read(pendingComposerStickerProvider.notifier)
         .take(channelId);
     _resetComposerInputAfterSend();
+    // Party: text the client refused to send goes back into the composer
+    // (lib/party/chat_send).
+    final String sentChannelId = channelId;
     unawaited(
-      vm.sendMessage(
-        text: baseContent.trim(),
-        tts: tts,
-        stickerIds: <String>[?pendingSticker?.id],
-      ),
+      vm
+          .sendMessage(
+            text: baseContent.trim(),
+            tts: tts,
+            stickerIds: <String>[?pendingSticker?.id],
+          )
+          .then((bool consumed) {
+            if (!mounted) {
+              return;
+            }
+            if (partyShouldRestoreUnsentText(
+              consumed: consumed,
+              sentChannelId: sentChannelId,
+              currentChannelId: ref.read(
+                chatViewModelProvider.select((s) => s.channelId),
+              ),
+              composerWireTextNow: _controller.toWireText(),
+              unsentWireText: wireText,
+            )) {
+              unawaited(
+                _textSession.applyWireTextFromState(wireText, force: true),
+              );
+            }
+          }),
     );
   }
 

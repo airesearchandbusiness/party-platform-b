@@ -33154,6 +33154,36 @@ abstract class FluxerLocalizations {
   /// **'DMs and mentions of you play their own {productName} sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.'**
   String partyPhonePushSoundsDescription(String productName);
 
+  /// Status line shown under the user's own chat message while it is held because the network connection is down. The app sends it automatically once the connection is back; the user does not need to do anything. Read at a glance, often while playing a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for connection. Sends when you\'re back online.'**
+  String get partyChatSendWaitingForConnection;
+
+  /// Status line shown under the user's own chat message while the app resends it automatically after a network error. 'Trying again' means sending the message again; the user does not need to do anything. Read at a glance, often while playing a game.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection dropped. Trying again…'**
+  String get partyChatSendRetryingSoon;
+
+  /// Heading of a section on the Gaming settings page about what happens when sending a chat message fails because the network connection dropped briefly.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending messages'**
+  String get partyChatSendBlipSectionTitle;
+
+  /// Label of an on/off switch on the Gaming settings page. When on, a chat message that failed because the network connection dropped for a moment (a 'blip') is sent again automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend messages after a network blip'**
+  String get partyChatSendBlipSwitchLabel;
+
+  /// Explanation under the 'Resend messages after a network blip' switch on the Gaming settings page. 'Message ID' is an identifier the app attaches to each message so the server can recognise a repeated send and keep only one copy. Keep the number 3.
+  ///
+  /// In en, this message translates to:
+  /// **'If a message fails because the connection dropped, {productName} tries again up to 3 times before showing it as failed. Each try reuses the same message ID, so the server can drop a copy it already has.'**
+  String partyChatSendBlipSwitchDescription(String productName);
+
   /// Notice shown for 10 seconds at the bottom of the app while the user is in a voice call, when the same user account joins the same call from another device (for example their phone while they are on their PC). This device does not play the other device's microphone, so the user does not hear themselves. 'channel' is the voice channel name with a leading # (for example '#squad') or the phrase 'this call'. 'count' is how many other devices joined. 'productName' is the app's name. The notice has a 'Leave there' button.
   ///
   /// In en, this message translates to:

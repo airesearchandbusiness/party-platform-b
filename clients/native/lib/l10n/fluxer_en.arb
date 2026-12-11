@@ -24566,6 +24566,32 @@
       }
     }
   },
+  "partyChatSendWaitingForConnection": "Waiting for connection. Sends when you're back online.",
+  "@partyChatSendWaitingForConnection": {
+    "description": "Status line shown under the user's own chat message while it is held because the network connection is down. The app sends it automatically once the connection is back; the user does not need to do anything. Read at a glance, often while playing a game."
+  },
+  "partyChatSendRetryingSoon": "Connection dropped. Trying again…",
+  "@partyChatSendRetryingSoon": {
+    "description": "Status line shown under the user's own chat message while the app resends it automatically after a network error. 'Trying again' means sending the message again; the user does not need to do anything. Read at a glance, often while playing a game."
+  },
+  "partyChatSendBlipSectionTitle": "Sending messages",
+  "@partyChatSendBlipSectionTitle": {
+    "description": "Heading of a section on the Gaming settings page about what happens when sending a chat message fails because the network connection dropped briefly."
+  },
+  "partyChatSendBlipSwitchLabel": "Resend messages after a network blip",
+  "@partyChatSendBlipSwitchLabel": {
+    "description": "Label of an on/off switch on the Gaming settings page. When on, a chat message that failed because the network connection dropped for a moment (a 'blip') is sent again automatically."
+  },
+  "partyChatSendBlipSwitchDescription": "If a message fails because the connection dropped, {productName} tries again up to 3 times before showing it as failed. Each try reuses the same message ID, so the server can drop a copy it already has.",
+  "@partyChatSendBlipSwitchDescription": {
+    "description": "Explanation under the 'Resend messages after a network blip' switch on the Gaming settings page. 'Message ID' is an identifier the app attaches to each message so the server can recognise a repeated send and keep only one copy. Keep the number 3.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
   "partyOwnDeviceNoticeGuarded": "{count, plural, =1{You're also in {channel} on another device. {productName} isn't playing it here.} other{You're also in {channel} on {count} other devices. {productName} isn't playing them here.}}",
   "@partyOwnDeviceNoticeGuarded": {
     "description": "Notice shown for 10 seconds at the bottom of the app while the user is in a voice call, when the same user account joins the same call from another device (for example their phone while they are on their PC). This device does not play the other device's microphone, so the user does not hear themselves. 'channel' is the voice channel name with a leading # (for example '#squad') or the phrase 'this call'. 'count' is how many other devices joined. 'productName' is the app's name. The notice has a 'Leave there' button.",
