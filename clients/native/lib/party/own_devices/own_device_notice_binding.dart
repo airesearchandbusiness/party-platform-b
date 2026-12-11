@@ -100,8 +100,10 @@ final Provider<void> partyOwnDeviceNoticeBindingProvider = Provider<void>((
   final Toast disposeToasts = ref.read(toastProvider.notifier);
   Toast toasts() => ref.read(toastProvider.notifier);
   // Not readAccountUserId: that throws without a signed-in user, and a
-  // binding's build must not throw.
-  final String? accountUserId = accountUserIdOrNull(ref);
+  // binding's build must not throw. Watched, so an account switch inside the
+  // shell rebuilds the binding with fresh state against the new account's
+  // voice states (onDispose hides the old notice).
+  final String? accountUserId = accountUserIdOrNull(ref, watch: true);
 
   void hideNotice() {
     final FluxerToast? toast = shown;
@@ -118,17 +120,30 @@ final Provider<void> partyOwnDeviceNoticeBindingProvider = Provider<void>((
     confirmIds = <String>{};
   }
 
-  void showFailure() {
+  // Declared ahead so showFailure's retry action can call it.
+  late final void Function(String forCallKey, Set<String> ids) leaveThere;
+
+  /// Replaces the notice with upstream's failure message. Its Retry action
+  /// sends the disconnect again for [failedIds] that are still listed, since
+  /// those devices are already "seen" and no new notice would offer it. It
+  /// is tracked like the notice, so it goes away with the devices or the
+  /// call.
+  void showFailure(String forCallKey, Set<String> failedIds) {
     cancelConfirm();
     hideNotice();
-    toasts().show(
-      FluxerToast(
-        message: ref
-            .read(appLocalizationsProvider)
-            .voiceMultiDeviceDisconnectFailed,
-        variant: FluxerToastVariant.danger,
+    final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
+    final FluxerToast toast = FluxerToast(
+      message: l10n.voiceMultiDeviceDisconnectFailed,
+      variant: FluxerToastVariant.danger,
+      duration: kPartyOwnDeviceNoticeDuration,
+      action: FluxerToastAction(
+        label: l10n.retry,
+        onPressed: () => leaveThere(forCallKey, failedIds),
       ),
     );
+    shown = toast;
+    shownIds = failedIds;
+    toasts().show(toast);
   }
 
   String? readGatewaySessionId() {
@@ -160,7 +175,7 @@ final Provider<void> partyOwnDeviceNoticeBindingProvider = Provider<void>((
       if (vs.connectionId case final String id) id,
   };
 
-  void leaveThere(String forCallKey, List<VoiceState> newcomers) {
+  leaveThere = (String forCallKey, Set<String> ids) {
     if (disposed || callKey == null || callKey != forCallKey) {
       // The call ended or changed since the notice was shown.
       return;
@@ -168,15 +183,15 @@ final Provider<void> partyOwnDeviceNoticeBindingProvider = Provider<void>((
     final _CallInputs call = _callInputs(ref.read(voiceSessionProvider));
     final Set<String> listed = idsOf(currentOthers(call));
     final List<String> targets = <String>[
-      for (final VoiceState vs in newcomers)
-        if (vs.connectionId case final String id when listed.contains(id)) id,
+      for (final String id in ids)
+        if (listed.contains(id)) id,
     ];
     hideNotice();
     if (targets.isEmpty) {
       return;
     }
     if (readGatewaySessionId() == null) {
-      showFailure();
+      showFailure(forCallKey, targets.toSet());
       return;
     }
     final PartyOwnDeviceDisconnect disconnect = ref.read(
@@ -198,7 +213,7 @@ final Provider<void> partyOwnDeviceNoticeBindingProvider = Provider<void>((
       }
     }
     if (!sent) {
-      showFailure();
+      showFailure(forCallKey, targets.toSet());
       return;
     }
     cancelConfirm();
@@ -211,14 +226,15 @@ final Provider<void> partyOwnDeviceNoticeBindingProvider = Provider<void>((
       final Set<String> still = idsOf(
         currentOthers(_callInputs(ref.read(voiceSessionProvider))),
       );
-      if (confirmIds.any(still.contains)) {
-        showFailure();
-      }
+      final Set<String> failed = confirmIds.where(still.contains).toSet();
       confirmIds = <String>{};
+      if (failed.isNotEmpty) {
+        showFailure(forCallKey, failed);
+      }
     });
-  }
+  };
 
-  void showNotice(String forCallKey, List<VoiceState> newcomers) {
+  void showNotice(String forCallKey, Set<String> ids) {
     hideNotice();
     final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
     final String? channelName = ref.read(_ownDeviceChannelNameProvider);
@@ -227,7 +243,7 @@ final Provider<void> partyOwnDeviceNoticeBindingProvider = Provider<void>((
       channelLabel: channelName == null
           ? l10n.partyOwnDeviceThisCall
           : '#$channelName',
-      count: newcomers.length,
+      count: ids.length,
       guardOn: ref.read(partyOwnDevicePlaybackGuardProvider),
       productName: ref.read(instanceRuntimeConfigProvider).productName,
     );
@@ -237,11 +253,11 @@ final Provider<void> partyOwnDeviceNoticeBindingProvider = Provider<void>((
       duration: kPartyOwnDeviceNoticeDuration,
       action: FluxerToastAction(
         label: l10n.partyOwnDeviceLeaveThereAction,
-        onPressed: () => leaveThere(forCallKey, newcomers),
+        onPressed: () => leaveThere(forCallKey, ids),
       ),
     );
     shown = toast;
-    shownIds = idsOf(newcomers);
+    shownIds = ids;
     toasts().show(toast);
   }
 
@@ -287,7 +303,13 @@ final Provider<void> partyOwnDeviceNoticeBindingProvider = Provider<void>((
     }
     final String? key = callKey;
     if (decision.show && key != null) {
-      showNotice(key, decision.newcomers);
+      // A notice still up covers devices the player has not answered yet.
+      // The replacement names them too, so its count and its Leave there
+      // cover every unanswered device, not just the latest one.
+      showNotice(key, <String>{
+        if (shown != null) ...shownIds.where(listed.contains),
+        ...idsOf(decision.newcomers),
+      });
     }
   }
 
@@ -323,7 +345,6 @@ final Provider<void> partyOwnDeviceNoticeBindingProvider = Provider<void>((
       voiceSessionProvider.select(_callInputs),
       (_, _) => safeEvaluate(),
     )
-    ..listen<String?>(currentUserIdProvider, (_, _) => safeEvaluate())
     ..listen<bool>(
       voiceSettingsProvider.select(
         (VoiceSettingsState s) => s.suppressNewDeviceAlerts,

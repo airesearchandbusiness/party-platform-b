@@ -439,14 +439,19 @@ It also shows one notice: "You're also in #squad on another device. Party
 isn't playing it here." (with the switch off: "... You may hear
 yourself."). The notice does not appear when this device joined second
 (the join prompt already asked there), while the call is reconnecting, or
-when **Suppress new device alerts** is on in voice settings. A device that
-leaves and comes back counts as new.
+when **Show new device alerts** is off (**Settings > Advanced > Voice**).
+That upstream switch also turns off the prompt you get when joining a call
+you are already in on another device. A device that leaves and comes back
+counts as new. If a second device joins before you used **Leave there**
+on the first notice and while the first device is still in the call, the
+new notice counts both devices, and **Leave there** covers both.
 
 **Leave there** asks the server to disconnect your other device from the
 call, the same request "Switch to this device" sends. If that device is
 still in the call 3 seconds later, or the request could not be sent, the
 notice is replaced by "Couldn't disconnect your other devices. Try again in
-a moment."
+a moment.", with a **Retry** button that sends the request again for the
+devices still in the call.
 
 Where: **Settings > Gaming > Your other devices > Don't play my other
 devices here**. Default on: playback of your own other device is off unless

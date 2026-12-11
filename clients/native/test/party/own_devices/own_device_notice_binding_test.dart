@@ -126,7 +126,6 @@ class _Harness {
         voiceSettingsProvider.overrideWith(
           () => _Settings(suppressed: suppressed),
         ),
-        currentUserIdProvider.overrideWithValue(_me),
         gatewayConnectionProvider.overrideWithValue(gateway),
         toastProvider.overrideWith(() => toasts),
         partyOwnDevicePlaybackGuardProvider.overrideWithValue(guardOn),
@@ -158,7 +157,9 @@ class _Harness {
           ),
           ...initialStates,
         ]);
-    container.listen<void>(partyOwnDeviceNoticeBindingProvider, (_, _) {});
+    container
+      ..read(currentUserIdProvider.notifier).set(_me)
+      ..listen<void>(partyOwnDeviceNoticeBindingProvider, (_, _) {});
   }
 
   late final ProviderContainer container;
@@ -171,9 +172,17 @@ class _Harness {
     String connectionId, {
     String? guildId = _guild,
     String channelId = _channel,
+    String userId = _me,
   }) => container
-      .read(voiceStatesMapProvider(_me).notifier)
-      .update(_vs(connectionId, guildId: guildId, channelId: channelId));
+      .read(voiceStatesMapProvider(userId).notifier)
+      .update(
+        _vs(
+          connectionId,
+          guildId: guildId,
+          channelId: channelId,
+          userId: userId,
+        ),
+      );
 
   void leave(String connectionId) => container
       .read(voiceStatesMapProvider(_me).notifier)
@@ -195,8 +204,9 @@ VoiceState _vs(
   String? guildId = _guild,
   String? channelId = _channel,
   String sessionId = 'phone-session',
+  String userId = _me,
 }) => VoiceState(
-  userId: _me,
+  userId: userId,
   guildId: guildId,
   channelId: channelId,
   connectionId: connectionId,
@@ -396,11 +406,87 @@ void main() {
 
   test('a second newcomer replaces the notice instead of stacking', () {
     fakeAsync((FakeAsync async) {
-      final _Harness h = _Harness()..join('phone');
+      final _Harness h = _Harness();
+      async.flushMicrotasks();
+      h.join('phone');
       final FluxerToast first = h.toasts.visible.single;
       h.join('tablet');
       expect(h.toasts.hiddenToasts, contains(first));
-      expect(h.toasts.visible, hasLength(1));
+      final FluxerToast second = h.toasts.visible.single;
+      // The phone is still unanswered, so the replacement covers both.
+      expect(second.message, _guarded(2));
+      second.action!.onPressed();
+      expect(h.disconnects, <_Call>[
+        (guildId: _guild, connectionId: 'phone'),
+        (guildId: _guild, connectionId: 'tablet'),
+      ]);
+      h.dispose();
+    });
+  });
+
+  test('a second newcomer after the first left names only the second', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness();
+      async.flushMicrotasks();
+      h
+        ..join('phone')
+        ..leave('phone')
+        ..join('tablet');
+      expect(h.toasts.visible.single.message, _guarded(1));
+      h.toasts.visible.single.action!.onPressed();
+      expect(h.disconnects, <_Call>[(guildId: _guild, connectionId: 'tablet')]);
+      h.dispose();
+    });
+  });
+
+  test('the failure message offers Retry, which sends again', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness()..join('phone');
+      h.toasts.visible.single.action!.onPressed();
+      async.elapse(const Duration(seconds: 3));
+      final FluxerToast failure = h.failures.single;
+      expect(h.toasts.visible.single, same(failure));
+      expect(failure.action?.label, testL10n.retry);
+      failure.action!.onPressed();
+      expect(h.disconnects, <_Call>[
+        (guildId: _guild, connectionId: 'phone'),
+        (guildId: _guild, connectionId: 'phone'),
+      ]);
+      expect(h.toasts.visible, isEmpty);
+      // This time the phone leaves in time: no second failure.
+      h.leave('phone');
+      async.elapse(const Duration(seconds: 5));
+      expect(h.failures, hasLength(1));
+      h.dispose();
+    });
+  });
+
+  test('the failure message goes away when the device leaves', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness(throwingDisconnect: true)..join('phone');
+      h.toasts.visible.single.action!.onPressed();
+      expect(h.toasts.visible.single, same(h.failures.single));
+      h.leave('phone');
+      expect(h.toasts.visible, isEmpty);
+      h.dispose();
+    });
+  });
+
+  test('after an account switch the new account is watched', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness()..join('phone');
+      final FluxerToast oldNotice = h.toasts.visible.single;
+      h.container.read(currentUserIdProvider.notifier).set('me2');
+      // Riverpod rebuilds listened providers on a zero-length timer.
+      async.elapse(Duration.zero);
+      // The old account's notice goes with the rebuild.
+      expect(h.toasts.hiddenToasts, contains(oldNotice));
+      h.container.read(voiceStatesMapProvider('me2').notifier).updateBulk(
+        <VoiceState>[_vs(_local, userId: 'me2', sessionId: _gatewaySession)],
+      );
+      expect(h.toasts.visible, isEmpty);
+      h.join('me2-phone', userId: 'me2');
+      expect(h.toasts.visible.single.message, _guarded(1));
       h.dispose();
     });
   });
