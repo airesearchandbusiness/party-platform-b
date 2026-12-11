@@ -3,6 +3,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/pip/voice_pip_vid
 import 'package:fluxer_app/features/voice/providers/voice_system_pip_providers.dart';
 import 'package:fluxer_app/features/voice/services/voice_system_pip_coordinator.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_badges/pip_participant.dart';
 
 class VoiceSystemPipHost extends ConsumerWidget {
   const VoiceSystemPipHost({required this.child, super.key});
@@ -45,7 +46,19 @@ class VoiceSystemPipView extends ConsumerWidget {
           if (tileId == null) {
             return const SizedBox.expand();
           }
-          return VoicePipVideo(tileId: tileId, blocked: false);
+          // Party: whose video this is (lib/party/voice_badges).
+          return Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              VoicePipVideo(tileId: tileId, blocked: false),
+              PositionedDirectional(
+                start: 6,
+                end: 6,
+                bottom: 6,
+                child: PartyPipNameTag(tileId: tileId),
+              ),
+            ],
+          );
         },
       ),
     );

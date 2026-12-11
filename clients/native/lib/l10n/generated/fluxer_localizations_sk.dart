@@ -20432,4 +20432,26 @@ class FluxerLocalizationsSk extends FluxerLocalizations {
   @override
   String get partyVoiceErrorNoServerDetailsShort =>
       'Server sent no voice details. Try again.';
+
+  @override
+  String get partyVoiceBadgeServerMuted => 'Muted by server';
+
+  @override
+  String get partyVoiceBadgeServerDeafened => 'Deafened by server';
+
+  @override
+  String get partyVoiceBadgeCameraOn => 'Camera on';
+
+  @override
+  String get partyVoiceBadgeStreaming => 'Streaming';
+
+  @override
+  String get partyPipNamesSectionTitle => 'Picture-in-picture';
+
+  @override
+  String get partyPipNamesSwitchLabel => 'Show names in picture-in-picture';
+
+  @override
+  String get partyPipNamesSwitchDescription =>
+      'Show who is on the small floating video, with a lock when a moderator muted or deafened them.';
 }

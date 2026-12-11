@@ -19,6 +19,7 @@ import 'package:fluxer_app/party/read_hold/read_hold_settings_section.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/theme/party_comfort_section.dart';
 import 'package:fluxer_app/party/triage/game_mode_settings_section.dart';
+import 'package:fluxer_app/party/voice_badges/voice_badges_settings.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_settings.dart';
 import 'package:fluxer_app/party/voice_speaking/voice_speaking_settings.dart';
 import 'package:fluxer_app/party/window/window_pin_section.dart';
@@ -39,6 +40,7 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       kWindowPinSettingsEntry,
       kDesktopAlertsSettingsEntry,
       kVoiceSpeakingSettingsEntry,
+      kVoiceBadgesSettingsEntry,
       kDesktopVoiceIndicatorsSettingsEntry,
       kHiddenSaverSettingsEntry,
       kReadHoldSettingsEntry,

@@ -33451,6 +33451,48 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Server sent no voice details. Try again.'**
   String get partyVoiceErrorNoServerDetailsShort;
+
+  /// State of another person in a voice channel: a moderator or the server muted them, so they cannot unmute themselves. Shown as the tooltip of the microphone icon (drawn with a small lock) on their call tile, and read by screen readers in the channel-list row, on the call tile and on the small floating picture-in-picture video. Same wording as partyVoiceSelfStatusServerMuted, which is about the player themselves; this one is about someone else. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted by server'**
+  String get partyVoiceBadgeServerMuted;
+
+  /// State of another person in a voice channel: a moderator or the server deafened them, so they hear nothing and cannot undo it themselves. Shown as the tooltip of the speaker icon (drawn with a small lock) on their call tile, and read by screen readers in the channel-list row, on the call tile and on the picture-in-picture video. Same wording as partyVoiceTrayServerDeafened, which is about the player; this one is about someone else. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Deafened by server'**
+  String get partyVoiceBadgeServerDeafened;
+
+  /// State of another person in a voice channel: their camera is on. Read by screen readers in the channel-list row and on the call tile, next to the person's name and their mute state. Not shown as visible text.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera on'**
+  String get partyVoiceBadgeCameraOn;
+
+  /// State of another person in a voice channel: they are sharing their screen (the LIVE badge). Read by screen readers in the channel-list row and on the call tile, next to the person's name and their mute state. Not shown as visible text.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming'**
+  String get partyVoiceBadgeStreaming;
+
+  /// Title of a section on the Gaming settings page about the small floating video window that stays on screen while the player is in a call but looking at another page (picture-in-picture). Use the usual term for picture-in-picture on the platform.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture-in-picture'**
+  String get partyPipNamesSectionTitle;
+
+  /// Label of an on/off switch in the Picture-in-picture section of the Gaming settings page. When on, the small floating video shows the name of the person in it.
+  ///
+  /// In en, this message translates to:
+  /// **'Show names in picture-in-picture'**
+  String get partyPipNamesSwitchLabel;
+
+  /// Description under the switch partyPipNamesSwitchLabel on the Gaming settings page. Explains that the small floating video (picture-in-picture) shows the person's name and their mute and deafen icons, with a small lock icon when a moderator, not the person, muted or deafened them.
+  ///
+  /// In en, this message translates to:
+  /// **'Show who is on the small floating video, with a lock when a moderator muted or deafened them.'**
+  String get partyPipNamesSwitchDescription;
 }
 
 class _FluxerLocalizationsDelegate

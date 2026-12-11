@@ -1,7 +1,8 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/voice/utils/audio/voice_state_audio.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/voice_badges/voice_participant_badge_icons.dart';
+import 'package:fluxer_app/party/voice_badges/voice_participant_badges.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -20,7 +21,6 @@ class VoiceTouchTileNameplate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final bool serverMuted = voice.mute || voice.suppress;
     final Color dangerColor = context.colors.statusDanger;
     return ExcludeSemantics(
       child: Align(
@@ -39,21 +39,19 @@ class VoiceTouchTileNameplate extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: context.layout.s1,
               children: <Widget>[
-                if (isVoiceStateMuted(voice))
-                  _statusIcon(
-                    icon: PhosphorIconsFill.microphoneSlash,
-                    tooltip: serverMuted
-                        ? l10n.voiceParticipantTooltipCommunityMuted
-                        : l10n.voiceParticipantTooltipMuted,
-                    color: serverMuted ? dangerColor : Colors.white,
-                  ),
-                if (voice.selfDeaf || voice.deaf)
-                  _statusIcon(
-                    icon: PhosphorIconsFill.speakerSlash,
-                    tooltip: voice.deaf
-                        ? l10n.voiceParticipantTooltipCommunityDeafened
-                        : l10n.voiceParticipantTooltipDeafened,
-                    color: voice.deaf ? dangerColor : Colors.white,
+                // Party: server badges carry a lock (lib/party/voice_badges).
+                for (final VoiceParticipantBadge badge
+                    in resolveVoiceParticipantBadges(
+                      VoiceBadgeInput.fromVoiceState(voice),
+                      includeMedia: false,
+                    ))
+                  PartyVoiceBadgeIcon(
+                    badge: badge,
+                    size: _kIconSize,
+                    color: voiceParticipantBadgeIsServerImposed(badge)
+                        ? dangerColor
+                        : Colors.white,
+                    tooltip: voiceParticipantBadgeLabel(l10n, badge),
                   ),
                 _statusIcon(
                   icon: voice.isMobile

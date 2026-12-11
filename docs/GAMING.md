@@ -444,6 +444,33 @@ whatever this setting says.
 Where: **Settings > Gaming > Who is talking > Show who is talking in the
 channel list**. Default on. All platforms.
 
+### Who is muted, deafened or streaming
+
+Other people's mute and deafen icons look the same in the channel list, on
+call tiles and on the small floating video (picture-in-picture):
+
+- A small lock on the microphone or speaker icon means a moderator or the
+  server set it, and that person cannot lift it themselves. The icon alone,
+  with no lock, is their own choice. This reads without colour; the colours
+  are as before.
+- The channel list also shows the camera icon and the Live badge, as
+  before.
+- Call tile tooltips now say "Muted by server" and "Deafened by server"
+  (before: "Community muted" and "Community deafened"), the same words as
+  your own status.
+- Screen readers hear these words in the channel list and on call tiles,
+  plus "Camera on" and "Streaming". The picture-in-picture is read as
+  "Return to call", then the person's name and their mute and deafen
+  state.
+
+The picture-in-picture shows a small tag with the person's name and their
+mute and deafen icons. On desktop it hides while you hover the
+picture-in-picture, where the hover overlay shows the name. Where: **Settings
+> Gaming > Picture-in-picture > Show names in picture-in-picture**. Default
+on. All platforms; the Android system picture-in-picture window (outside
+the app) is Android only. The locks, the tooltip wording and the screen
+reader words have no setting.
+
 ### Headset unplugged during a call
 
 If your headset or microphone is unplugged during a call, Party keeps you
@@ -826,6 +853,12 @@ These features have unit and widget tests, and CI compiles a Windows debug
 build. None of the items below has been run on a real device with a real
 game. They need a check before anyone relies on them:
 
+- **Who is muted, deafened or streaming**: the name tag in the Android
+  system picture-in-picture window (small, OS-sized, under the OS
+  controls) and in the in-app picture-in-picture on small phones; what
+  TalkBack, VoiceOver and Narrator say for a channel-list row, a call tile
+  and the picture-in-picture; and whether the 12 to 16 pixel lock is
+  legible on high-DPI and low-DPI screens.
 - System-wide voice keys (Windows Raw Input) with real games, including
   games with anti-cheat, and key presses sent by Stream Deck, AutoHotkey,
   Steam Input or G Hub.
