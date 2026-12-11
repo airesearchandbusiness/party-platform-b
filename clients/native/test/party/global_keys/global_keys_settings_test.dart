@@ -20,6 +20,7 @@ import 'package:fluxer_app/party/global_keys/elevation/elevated_notice.dart';
 import 'package:fluxer_app/party/global_keys/global_defaults_consent.dart';
 import 'package:fluxer_app/party/global_keys/global_input_support.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
+import 'package:fluxer_app/party/global_keys/global_mouse_policy.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings_page.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
@@ -678,6 +679,28 @@ void main() {
   });
 
   group('Mouse buttons in games', () {
+    test('the switch description names every action that works in games '
+        'on a mouse button', () {
+      // One phrase per action in kWindowsGlobalMouseActions, as the English
+      // description words it; a new action must be added to both.
+      const Map<KeybindAction, String> phrases = <KeybindAction, String>{
+        KeybindAction.voicePushToTalk: 'for push to talk,',
+        KeybindAction.voicePushToTalkPriority: 'priority push to talk',
+        KeybindAction.voicePushToMute: 'push to mute',
+        KeybindAction.voicePriorityVad: 'voice activity priority',
+        KeybindAction.voiceToggleMute: ' mute,',
+        KeybindAction.voiceToggleDeafen: 'deafen',
+        KeybindAction.partyVoiceRejoinLast: 'rejoining voice',
+      };
+      expect(phrases.keys.toSet(), kWindowsGlobalMouseActions);
+      final String description = testL10n.partyGlobalMouseButtonsDescription(
+        _kProduct,
+      );
+      for (final MapEntry<KeybindAction, String> entry in phrases.entries) {
+        expect(description, contains(entry.value), reason: '${entry.key}');
+      }
+    });
+
     Future<ProviderContainer> pumpSection(
       WidgetTester tester,
       GlobalShortcutsState shortcuts,

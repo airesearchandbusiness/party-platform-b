@@ -19483,7 +19483,7 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
 
   @override
   String partyGlobalMouseButtonsDescription(String productName) {
-    return 'Lets the middle and side mouse buttons work in games for push to talk, push to mute, mute, deafen and rejoining voice. Other actions on these buttons work only while $productName is focused. The game still receives the click. Left and right buttons can\'t be used.';
+    return 'Lets the middle and side mouse buttons work in games for push to talk, priority push to talk, push to mute, voice activity priority, mute, deafen and rejoining voice. Other actions on these buttons work only while $productName is focused. The game still receives the click. Left and right buttons can\'t be used.';
   }
 
   @override
