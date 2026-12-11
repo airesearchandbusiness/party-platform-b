@@ -29,7 +29,7 @@ export 'package:fluxer_app/party/quick_switcher/quick_switcher_row_label.dart'
 export 'package:fluxer_app/party/quick_switcher/quick_switcher_signals.dart'
     show partyQuickSwitcherSignals;
 export 'package:fluxer_app/party/quick_switcher/voice_row_occupancy.dart'
-    show PartyVoiceRowOccupancy, partyWatchVoiceRowPeople;
+    show PartyVoiceRowOccupancy, partyWatchInVoiceRow, partyWatchVoiceRowPeople;
 
 QuickSwitcherResult? _selected(QuickSwitcherState state) {
   final int index = state.selectedIndex;
@@ -140,6 +140,9 @@ void partyQuickSwitcherSelectionMoved(BuildContext context, WidgetRef ref) {
           mentionCount: unread.mentionCount,
           hasUnread: unread.hasUnread,
           voicePeople: people,
+          inVoice:
+              selected is QuickSwitcherVoiceChannelResult &&
+              _isInVoiceChannel(ref, selected),
         ),
         textDirection: Directionality.of(context),
       );

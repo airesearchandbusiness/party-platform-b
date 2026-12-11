@@ -296,4 +296,30 @@ void main() {
       expect(_ids(stored()), <String>['other', 'vc']);
     });
   });
+
+  test('a recorder that starts while connected records the channel', () async {
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+        currentUserIdProvider.overrideWithValue(kTestAccountUserId),
+        voiceSessionProvider.overrideWith(
+          () => FakeVoiceSession(
+            const VoiceSessionState(
+              isConnected: true,
+              guildId: 'g',
+              channelId: 'vc',
+            ),
+          ),
+        ),
+        partyRejoinClockProvider.overrideWithValue(() => 99),
+      ],
+    );
+    addTearDown(container.dispose);
+    // Riverpod asserts if a provider writes another one while it builds.
+    container.listen<void>(partyRecentVoiceRecorderProvider, (_, _) {});
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(partyRecentVoiceChannelsProvider), <RecentVoiceEntry>[
+      const RecentVoiceEntry(guildId: 'g', channelId: 'vc', connectedAtMs: 99),
+    ]);
+  });
 }

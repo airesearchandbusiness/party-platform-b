@@ -18,12 +18,14 @@ void main() {
     int mentions = 0,
     bool hasUnread = false,
     int people = 0,
+    bool inVoice = false,
   }) => partyQuickSwitcherRowLabel(
     l10n: l10n,
     result: result,
     mentionCount: mentions,
     hasUnread: hasUnread,
     voicePeople: people,
+    inVoice: inVoice,
   );
 
   const QuickSwitcherVoiceChannelResult voice = QuickSwitcherVoiceChannelResult(
@@ -55,6 +57,19 @@ void main() {
       name: 'voice, empty',
       actual: label(voice),
       expected: 'Squad, Night Raid, $voiceKind, $hint',
+    ),
+    (
+      name: 'voice, already in it: no join hint',
+      actual: label(voice, people: 2, inVoice: true),
+      expected:
+          'Squad, Night Raid, $voiceKind, '
+          '${l10n.partyQuickSwitcherVoicePeople(2)}, '
+          '${l10n.partyQuickSwitcherInVoice}',
+    ),
+    (
+      name: 'text, inVoice ignored for non-voice',
+      actual: label(text, inVoice: true),
+      expected: 'general, Night Raid, $textKind',
     ),
     (
       name: 'voice, one person',

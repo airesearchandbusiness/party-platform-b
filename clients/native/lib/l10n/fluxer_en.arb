@@ -24459,7 +24459,7 @@
   },
   "partyQuickSwitcherVoiceJoinUnavailable": "Can't join {channel} right now",
   "@partyQuickSwitcherVoiceJoinUnavailable": {
-    "description": "Spoken by screen readers when the user presses Control and Enter on a voice channel in the quick switcher but cannot join it, for example without permission or when it is full. The switcher stays open. {channel} is the voice channel's name.",
+    "description": "Shown at the bottom of the quick switcher, and spoken by screen readers, when the user presses Control and Enter on a voice channel but cannot join it, for example without permission or when it is full. The switcher stays open. {channel} is the voice channel's name.",
     "placeholders": {
       "channel": {
         "type": "String"
@@ -24477,5 +24477,17 @@
   "partyQuickSwitcherRankingDescription": "Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.",
   "@partyQuickSwitcherRankingDescription": {
     "description": "Help text under the quick switcher switch on the Gaming settings page. Ctrl+K is the keyboard shortcut that opens the quick switcher; keep it as written on a keyboard. Explains what the switch changes and that turning it off brings back the usual order."
+  },
+  "partyQuickSwitcherInVoice": "you are in this channel",
+  "@partyQuickSwitcherInVoice": {
+    "description": "Last part of the screen reader label of a voice channel row in the quick switcher, used instead of the join hint when the user is already connected to that voice channel. Lowercase because it follows other parts after a comma."
+  },
+  "partyQuickSwitcherConnectedBadge": "Connected",
+  "@partyQuickSwitcherConnectedBadge": {
+    "description": "Short marker shown on a voice channel row in the quick switcher when the user is already connected to that voice channel. Keep it to one short word if you can."
+  },
+  "partyQuickSwitcherJoinFooterHint": "Ctrl+Enter joins the selected voice channel",
+  "@partyQuickSwitcherJoinFooterHint": {
+    "description": "Hint shown at the bottom of the quick switcher while its results include voice channels. Tells the user that pressing Control and Enter joins the highlighted voice channel. Keep the key names as they appear on a keyboard."
   }
 }

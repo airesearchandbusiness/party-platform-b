@@ -20403,4 +20403,14 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
   @override
   String get partyQuickSwitcherRankingDescription =>
       'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.';
+
+  @override
+  String get partyQuickSwitcherInVoice => 'you are in this channel';
+
+  @override
+  String get partyQuickSwitcherConnectedBadge => 'Connected';
+
+  @override
+  String get partyQuickSwitcherJoinFooterHint =>
+      'Ctrl+Enter joins the selected voice channel';
 }

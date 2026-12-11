@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
@@ -30,15 +32,23 @@ final Provider<void> partyRecentVoiceRecorderProvider = Provider<void>((
       if (previous != null && previous == next) {
         return;
       }
-      ref
-          .read(partyRecentVoiceChannelsProvider.notifier)
-          .record(
-            RecentVoiceEntry(
-              guildId: guildId,
-              channelId: channelId,
-              connectedAtMs: ref.read(partyRejoinClockProvider)(),
-            ),
-          );
+      final RecentVoiceEntry entry = RecentVoiceEntry(
+        guildId: guildId,
+        channelId: channelId,
+        connectedAtMs: ref.read(partyRejoinClockProvider)(),
+      );
+      if (previous != null) {
+        ref.read(partyRecentVoiceChannelsProvider.notifier).record(entry);
+        return;
+      }
+      // The first call runs while this provider is still building (the
+      // shell started while already connected). Riverpod forbids writing
+      // another provider then, so the write waits a microtask.
+      scheduleMicrotask(() {
+        if (ref.mounted) {
+          ref.read(partyRecentVoiceChannelsProvider.notifier).record(entry);
+        }
+      });
     },
     fireImmediately: true,
   );

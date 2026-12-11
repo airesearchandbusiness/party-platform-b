@@ -3,11 +3,13 @@ import 'dart:ui' show FlutterView;
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/quick_switcher/quick_switcher_row_label.dart';
+import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 /// How long the keys or typing must rest before the switcher speaks, so a
 /// held arrow key or fast typing is heard once, where it stopped.
@@ -50,6 +52,11 @@ class PartyQuickSwitcherAnnouncer {
   final PartyAnnounce announce;
   Timer? _timer;
 
+  /// The last [alert], shown on screen under the results until the query
+  /// or the selection changes, so a sighted player sees why nothing
+  /// happened, not only a screen reader user.
+  final ValueNotifier<String?> notice = ValueNotifier<String?>(null);
+
   /// Whether a message is waiting to be spoken.
   bool get hasPending => _timer != null;
 
@@ -62,12 +69,19 @@ class PartyQuickSwitcherAnnouncer {
   }) => _schedule(view, message, textDirection, Assertiveness.assertive);
 
   /// Something the player asked for did not happen, for example a voice
-  /// channel that cannot be joined. Assertive.
+  /// channel that cannot be joined. Shown as [notice] and spoken
+  /// assertively.
   void alert({
     required FlutterView? view,
     required String message,
     required TextDirection textDirection,
-  }) => _schedule(view, message, textDirection, Assertiveness.assertive);
+  }) {
+    notice.value = message;
+    _schedule(view, message, textDirection, Assertiveness.assertive);
+  }
+
+  /// Hides the on-screen [notice].
+  void clearNotice() => notice.value = null;
 
   /// A search settled with [message] (the number of results). Polite.
   void resultsSettled({
@@ -98,7 +112,10 @@ class PartyQuickSwitcherAnnouncer {
     _timer = null;
   }
 
-  void dispose() => cancel();
+  void dispose() {
+    cancel();
+    notice.dispose();
+  }
 }
 
 /// The announcer of the open switcher. Kept alive by
@@ -115,7 +132,13 @@ partyQuickSwitcherAnnouncerProvider =
 
 /// Keeps the announcer alive while the desktop switcher is open and speaks
 /// the number of results once typing rests. Nothing is said on open with
-/// nothing typed, or while the query is unchanged. Takes no space.
+/// nothing typed, or while the query is unchanged.
+///
+/// It also draws one line under upstream's footer, and only when there is
+/// something to say: why a Ctrl+Enter join did not happen, or, while the
+/// results include voice channels, that Ctrl+Enter joins the selected one.
+/// The line is hidden from screen readers: the alert is announced and every
+/// voice row's label already carries the join key.
 class PartyQuickSwitcherAnnouncements extends ConsumerStatefulWidget {
   const PartyQuickSwitcherAnnouncements({super.key});
 
@@ -133,6 +156,10 @@ class _PartyQuickSwitcherAnnouncementsState
     final PartyQuickSwitcherAnnouncer announcer = ref.watch(
       partyQuickSwitcherAnnouncerProvider,
     );
+    ref.listen<int>(
+      quickSwitcherProvider.select((QuickSwitcherState s) => s.selectedIndex),
+      (int? previous, int next) => announcer.clearNotice(),
+    );
     ref.listen<(String, List<QuickSwitcherResult>)>(
       quickSwitcherProvider.select(
         (QuickSwitcherState s) => (s.query, s.results),
@@ -144,7 +171,13 @@ class _PartyQuickSwitcherAnnouncementsState
         final (String query, List<QuickSwitcherResult> results) = next;
         final bool queryChanged = query != _lastQuery;
         _lastQuery = query;
+        if (queryChanged) {
+          announcer.clearNotice();
+        }
         if (query.trim().isEmpty) {
+          // Back to the default list: a count still waiting for the old
+          // query would describe rows that are gone.
+          announcer.cancel();
           return;
         }
         // Results that arrive later for the same query (warm-up, member
@@ -162,6 +195,76 @@ class _PartyQuickSwitcherAnnouncementsState
         );
       },
     );
-    return const SizedBox.shrink();
+    final bool hasVoiceRows = ref.watch(
+      quickSwitcherProvider.select(
+        (QuickSwitcherState s) => s.results.any(
+          (QuickSwitcherResult r) => r is QuickSwitcherVoiceChannelResult,
+        ),
+      ),
+    );
+    return ValueListenableBuilder<String?>(
+      valueListenable: announcer.notice,
+      builder: (BuildContext context, String? notice, Widget? _) {
+        if (notice != null) {
+          return _PartyStatusLine(message: notice, isWarning: true);
+        }
+        if (hasVoiceRows) {
+          return _PartyStatusLine(
+            message: FluxerLocalizations.of(
+              context,
+            ).partyQuickSwitcherJoinFooterHint,
+            isWarning: false,
+          );
+        }
+        return const SizedBox.shrink();
+      },
+    );
+  }
+}
+
+class _PartyStatusLine extends StatelessWidget {
+  const _PartyStatusLine({required this.message, required this.isWarning});
+
+  final String message;
+  final bool isWarning;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return ExcludeSemantics(
+      child: ColoredBox(
+        color: colors.backgroundSecondary,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 8),
+          child: Row(
+            children: <Widget>[
+              if (isWarning) ...<Widget>[
+                PhosphorIcon(
+                  PhosphorIconsFill.warningCircle,
+                  size: 14,
+                  color: colors.statusWarning,
+                ),
+                const SizedBox(width: 6),
+              ],
+              Expanded(
+                child: Text(
+                  message,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textStyles.timestamp.copyWith(
+                    fontSize: 11,
+                    height: 16 / 11,
+                    fontWeight: isWarning ? FontWeight.w600 : FontWeight.w400,
+                    color: isWarning
+                        ? colors.textPrimary
+                        : colors.textPrimaryMuted,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

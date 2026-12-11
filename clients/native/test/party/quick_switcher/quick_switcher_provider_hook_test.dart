@@ -27,8 +27,10 @@ import 'package:fluxer_app/features/quick_switcher/domain/recent_channel_visit.d
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_provider.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/quick_switcher/quick_switcher_settings.dart';
+import 'package:fluxer_app/party/quick_switcher/recent_voice_channels.dart';
 import 'package:fluxer_dart/gateway.dart' show VoiceState;
 
 import '../../helpers/instance_runtime_config_override.dart';
@@ -76,8 +78,15 @@ final List<QuickSwitcherUnreadChannel> _unread = <QuickSwitcherUnreadChannel>[
 ];
 
 class _Repo implements QuickSwitcherRepository {
+  _Repo([this.extraChannels = const <Channel>[]]);
+
+  final List<Channel> extraChannels;
+
   @override
-  Future<List<Channel>> getGuildChannels() async => _channels;
+  Future<List<Channel>> getGuildChannels() async => <Channel>[
+    ..._channels,
+    ...extraChannels,
+  ];
 
   @override
   Future<String?> getChannelParentId(String channelId) async => null;
@@ -131,6 +140,10 @@ Future<T> _scenario<T>({
   required T Function(QuickSwitcherState state) read,
   bool throwingVoiceStates = false,
   String query = '',
+  List<Channel> extraChannels = const <Channel>[],
+  List<VoiceState> extraVoiceStates = const <VoiceState>[],
+  List<RecentVoiceEntry> recentVoice = const <RecentVoiceEntry>[],
+  VoiceSessionState session = const VoiceSessionState(),
 }) async {
   final FluxerDatabase database = FluxerDatabase.forTesting(
     NativeDatabase.memory(),
@@ -139,7 +152,7 @@ Future<T> _scenario<T>({
     overrides: <Override>[
       fluxerDatabaseProvider.overrideWithValue(database),
       instanceRuntimeConfigOverride(),
-      quickSwitcherRepositoryProvider.overrideWithValue(_Repo()),
+      quickSwitcherRepositoryProvider.overrideWithValue(_Repo(extraChannels)),
       dmViewModelProvider.overrideWith(_Dms.new),
       guildListViewModelProvider.overrideWith(_Guilds.new),
       favoriteChannelsProvider.overrideWith((Ref ref) => Stream.value([])),
@@ -148,7 +161,7 @@ Future<T> _scenario<T>({
       currentUserIdProvider.overrideWithValue(kTestAccountUserId),
       accountManagerProvider.overrideWith(_NoAccounts.new),
       switcherAccountsProvider.overrideWithValue(const <StoredAccount>[]),
-      voiceSessionProvider.overrideWith(FakeVoiceSession.new),
+      voiceSessionProvider.overrideWith(() => FakeVoiceSession(session)),
       if (throwingVoiceStates)
         voiceStatesMapProvider(
           kTestAccountUserId,
@@ -162,11 +175,17 @@ Future<T> _scenario<T>({
     if (!throwingVoiceStates) {
       container
           .read(voiceStatesMapProvider(kTestAccountUserId).notifier)
-          .updateBulk(const <VoiceState>[
-            VoiceState(userId: 'u1', channelId: _lobby, guildId: 'g'),
-            VoiceState(userId: 'u2', channelId: _lobby, guildId: 'g'),
+          .updateBulk(<VoiceState>[
+            const VoiceState(userId: 'u1', channelId: _lobby, guildId: 'g'),
+            const VoiceState(userId: 'u2', channelId: _lobby, guildId: 'g'),
+            ...extraVoiceStates,
           ]);
     }
+    // Oldest first: each record puts the entry at the front.
+    for (final RecentVoiceEntry entry in recentVoice.reversed) {
+      container.read(partyRecentVoiceChannelsProvider.notifier).record(entry);
+    }
+    expect(container.read(partyRecentVoiceChannelsProvider), recentVoice);
     container.listen(quickSwitcherProvider, (_, _) {});
     container.read(quickSwitcherProvider.notifier).open(testL10n);
     for (int i = 0; i < 20; i++) {
@@ -187,10 +206,18 @@ Future<List<String>> _results({
   required bool ranking,
   bool throwingVoiceStates = false,
   String query = '',
+  List<Channel> extraChannels = const <Channel>[],
+  List<VoiceState> extraVoiceStates = const <VoiceState>[],
+  List<RecentVoiceEntry> recentVoice = const <RecentVoiceEntry>[],
+  VoiceSessionState session = const VoiceSessionState(),
 }) => _scenario(
   ranking: ranking,
   throwingVoiceStates: throwingVoiceStates,
   query: query,
+  extraChannels: extraChannels,
+  extraVoiceStates: extraVoiceStates,
+  recentVoice: recentVoice,
+  session: session,
   read: (QuickSwitcherState s) => describeResults(s.results),
 );
 
@@ -251,6 +278,71 @@ void main() {
     expect(general.where((String r) => r.startsWith('voice:')), <String>[
       'voice:$_lobby',
       'voice:$_squad',
+    ]);
+  });
+
+  test('recent voice and the connected channel reach the switcher', () async {
+    // den: used recently, empty. attic: newer than den, empty, never used.
+    // squad: the player is in it with one other person.
+    const String den = '280000000000000000';
+    const String attic = '295000000000000000';
+    const List<Channel> extra = <Channel>[
+      Channel(id: den, guildId: 'g', name: 'Den', type: ChannelType.guildVoice),
+      Channel(
+        id: attic,
+        guildId: 'g',
+        name: 'Attic',
+        type: ChannelType.guildVoice,
+      ),
+    ];
+    const List<VoiceState> inSquad = <VoiceState>[
+      VoiceState(userId: kTestAccountUserId, channelId: _squad, guildId: 'g'),
+      VoiceState(userId: 'u3', channelId: _squad, guildId: 'g'),
+    ];
+    const List<RecentVoiceEntry> recent = <RecentVoiceEntry>[
+      RecentVoiceEntry(guildId: 'g', channelId: _squad, connectedAtMs: 2),
+      RecentVoiceEntry(guildId: 'g', channelId: den, connectedAtMs: 1),
+    ];
+    const VoiceSessionState inSquadSession = VoiceSessionState(
+      isConnected: true,
+      guildId: 'g',
+      channelId: _squad,
+    );
+    Future<List<String>> run({required bool ranking, String query = ''}) =>
+        _results(
+          ranking: ranking,
+          query: query,
+          extraChannels: extra,
+          extraVoiceStates: inSquad,
+          recentVoice: recent,
+          session: inSquadSession,
+        );
+
+    // The channel the player is in is in neither voice section.
+    expect(await run(ranking: true), <String>[
+      'header:${testL10n.partyQuickSwitcherSectionMentions}',
+      'text:$_raid',
+      'header:${testL10n.partyQuickSwitcherSectionVoiceActive}',
+      'voice:$_lobby',
+      'header:${testL10n.partyQuickSwitcherSectionRecentVoice}',
+      'voice:$den',
+      'header:${testL10n.partyQuickSwitcherSectionRecent}',
+      'text:$_general',
+    ]);
+
+    // Upstream: newest first. Ranked: most people, then recent above the
+    // newer channel nobody used.
+    expect((await run(ranking: false, query: '!')).skip(1), <String>[
+      'voice:$_squad',
+      'voice:$attic',
+      'voice:$_lobby',
+      'voice:$den',
+    ]);
+    expect((await run(ranking: true, query: '!')).skip(1), <String>[
+      'voice:$_lobby',
+      'voice:$_squad',
+      'voice:$den',
+      'voice:$attic',
     ]);
   });
 

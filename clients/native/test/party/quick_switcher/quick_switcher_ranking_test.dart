@@ -412,6 +412,19 @@ void main() {
       ]);
     });
 
+    test('the channel the player is in is not offered as busy voice', () {
+      final List<PartySwitcherPick> picks = partyDefaultPicks(
+        unread: const <QuickSwitcherUnreadChannel>[],
+        s: _signals(
+          occupancy: <String, int>{'mine': 4, 'other': 1},
+          recent: <String>['mine', 'old'],
+          connected: 'mine',
+        ),
+        excluded: const <String>{},
+      );
+      expect(ids(picks), <String>['voiceActive:other', 'recentVoice:old']);
+    });
+
     test('caps: 5 mentions, 5 busy voice channels, 3 recent', () {
       final List<PartySwitcherPick> picks = partyDefaultPicks(
         unread: <QuickSwitcherUnreadChannel>[

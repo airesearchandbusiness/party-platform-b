@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.d
 import 'package:fluxer_app/features/quick_switcher/presentation/widgets/quick_switcher_desktop_body.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/quick_switcher/quick_switcher_announcer.dart';
 import 'package:fluxer_app/party/quick_switcher/quick_switcher_voice_join.dart';
@@ -54,12 +55,28 @@ class _Seeded extends QuickSwitcher {
       _general,
     ],
   );
+
+  /// What a recompute would leave behind after the player typed [query].
+  void seed(String query, List<QuickSwitcherResult> results) =>
+      state = state.copyWith(query: query, results: results);
 }
 
 class _Harness {
+  _Harness({this.session = const VoiceSessionState(), this.refuseWith});
+
+  final VoiceSessionState session;
+
+  /// When set, the fake join reports this instead of joining.
+  final String? refuseWith;
   final List<(String, Assertiveness)> spoken = <(String, Assertiveness)>[];
   final List<String> joins = <String>[];
   int closes = 0;
+
+  _Seeded switcher(WidgetTester tester) =>
+      ProviderScope.containerOf(
+            tester.element(find.byType(QuickSwitcherDesktopBody)),
+          ).read(quickSwitcherProvider.notifier)
+          as _Seeded;
 
   Future<void> pump(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -67,7 +84,7 @@ class _Harness {
         overrides: [
           fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
           quickSwitcherProvider.overrideWith(_Seeded.new),
-          voiceSessionProvider.overrideWith(FakeVoiceSession.new),
+          voiceSessionProvider.overrideWith(() => FakeVoiceSession(session)),
           guildChannelVoiceParticipantCountProvider(
             'g',
             'vc',
@@ -91,6 +108,11 @@ class _Harness {
             required VoidCallback onClose,
             required void Function(String message) announce,
           }) async {
+            final String? refusal = refuseWith;
+            if (refusal != null) {
+              announce(refusal);
+              return;
+            }
             joins.add(result.channelId);
           }),
         ],
@@ -223,6 +245,193 @@ void main() {
     await tester.pump();
     expect(h.joins, isEmpty);
     expect(h.closes, 1, reason: 'upstream closes, then navigates');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  group('results count', () {
+    testWidgets('nothing is said on open with nothing typed', (
+      WidgetTester tester,
+    ) async {
+      final _Harness h = _Harness();
+      await h.pump(tester);
+      await tester.pump(kPartyQuickSwitcherAnnounceDelay * 3);
+      expect(h.spoken, isEmpty);
+
+      // Clearing a typed query goes back to the default list: no count.
+      h.switcher(tester).seed('sq', const <QuickSwitcherResult>[_squad]);
+      await tester.pump(const Duration(milliseconds: 50));
+      h.switcher(tester).seed('  ', const <QuickSwitcherResult>[
+        _squad,
+        _empty,
+        _general,
+      ]);
+      await tester.pump(kPartyQuickSwitcherAnnounceDelay * 3);
+      expect(h.spoken, isEmpty);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('a settled search says the count once, headers excluded', (
+      WidgetTester tester,
+    ) async {
+      final _Harness h = _Harness();
+      await h.pump(tester);
+      h.switcher(tester).seed('sq', const <QuickSwitcherResult>[
+        QuickSwitcherHeaderResult(title: 'Voice'),
+        _squad,
+        _general,
+      ]);
+      await tester.pump(kPartyQuickSwitcherAnnounceDelay);
+      await tester.pump();
+      expect(h.spoken, <(String, Assertiveness)>[
+        (testL10n.partyQuickSwitcherResultsCount(2), Assertiveness.polite),
+      ]);
+
+      // Later results for the same query, after the count was spoken.
+      h.switcher(tester).seed('sq', const <QuickSwitcherResult>[
+        _squad,
+        _empty,
+        _general,
+      ]);
+      await tester.pump(kPartyQuickSwitcherAnnounceDelay * 2);
+      expect(h.spoken, hasLength(1));
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('later results for a pending query update the count', (
+      WidgetTester tester,
+    ) async {
+      final _Harness h = _Harness();
+      await h.pump(tester);
+      h.switcher(tester).seed('sq', const <QuickSwitcherResult>[_squad]);
+      await tester.pump(const Duration(milliseconds: 100));
+      h.switcher(tester).seed('sq', const <QuickSwitcherResult>[
+        _squad,
+        _empty,
+        _general,
+      ]);
+      await tester.pump(kPartyQuickSwitcherAnnounceDelay);
+      await tester.pump();
+      expect(h.spoken, <(String, Assertiveness)>[
+        (testL10n.partyQuickSwitcherResultsCount(3), Assertiveness.polite),
+      ]);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('fast typing is heard once, for the last query', (
+      WidgetTester tester,
+    ) async {
+      final _Harness h = _Harness();
+      await h.pump(tester);
+      h.switcher(tester).seed('s', const <QuickSwitcherResult>[
+        _squad,
+        _empty,
+        _general,
+      ]);
+      await tester.pump(const Duration(milliseconds: 150));
+      h.switcher(tester).seed('sq', const <QuickSwitcherResult>[_squad]);
+      await tester.pump(kPartyQuickSwitcherAnnounceDelay);
+      await tester.pump();
+      expect(h.spoken, <(String, Assertiveness)>[
+        (testL10n.partyQuickSwitcherResultsCount(1), Assertiveness.polite),
+      ]);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  });
+
+  testWidgets('the join key is shown while voice rows are listed', (
+    WidgetTester tester,
+  ) async {
+    final _Harness h = _Harness();
+    await h.pump(tester);
+    final Finder hint = find.text(testL10n.partyQuickSwitcherJoinFooterHint);
+    expect(hint, findsOneWidget);
+
+    h.switcher(tester).seed('gen', const <QuickSwitcherResult>[_general]);
+    await tester.pump();
+    expect(hint, findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a refused join is shown on screen and spoken', (
+    WidgetTester tester,
+  ) async {
+    final String refusal = testL10n.partyQuickSwitcherVoiceJoinUnavailable(
+      'Squad',
+    );
+    final _Harness h = _Harness(refuseWith: refusal);
+    await h.pump(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump(kPartyQuickSwitcherAnnounceDelay);
+    h.spoken.clear();
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    expect(find.text(refusal), findsOneWidget);
+    expect(
+      find.text(testL10n.partyQuickSwitcherJoinFooterHint),
+      findsNothing,
+      reason: 'the refusal replaces the hint',
+    );
+    expect(h.closes, 0);
+    await tester.pump(kPartyQuickSwitcherAnnounceDelay);
+    expect(h.spoken, <(String, Assertiveness)>[
+      (refusal, Assertiveness.assertive),
+    ]);
+
+    // It stays until the player moves on.
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text(refusal), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(find.text(refusal), findsNothing);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    expect(find.text(refusal), findsOneWidget);
+    h.switcher(tester).seed('x', const <QuickSwitcherResult>[_squad]);
+    await tester.pump();
+    expect(find.text(refusal), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('the channel the player is in says so instead of the join key', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    final _Harness h = _Harness(
+      session: const VoiceSessionState(
+        isConnected: true,
+        guildId: 'g',
+        channelId: 'vc',
+      ),
+    );
+    await h.pump(tester);
+    expect(
+      find.bySemanticsLabel(
+        'Squad, Night Raid, ${testL10n.partyQuickSwitcherVoiceKind}, '
+        '${testL10n.partyQuickSwitcherVoicePeople(3)}, '
+        '${testL10n.partyQuickSwitcherInVoice}',
+      ),
+      findsOneWidget,
+    );
+    final Finder occupancy = find.byType(PartyVoiceRowOccupancy);
+    expect(
+      find.descendant(
+        of: occupancy.first,
+        matching: find.text(testL10n.partyQuickSwitcherConnectedBadge),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(testL10n.partyQuickSwitcherConnectedBadge),
+      findsOneWidget,
+      reason: 'only the channel the player is in',
+    );
+    semantics.dispose();
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

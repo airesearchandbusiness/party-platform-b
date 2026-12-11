@@ -207,7 +207,8 @@ int _timeOf(QuickSwitcherUnreadChannel entry) =>
 
 /// The channels of the Party sections, in order: mentions (most first),
 /// voice channels with people in them (most first), then recent voice
-/// (newest first, without the channel the player is in). A channel appears
+/// (newest first). The voice sections leave out the channel the player is
+/// already in: there is nothing to switch to. A channel appears
 /// once, and [excluded] channels never. Channels are not resolved here; the
 /// caller drops those it cannot show.
 List<PartySwitcherPick> partyDefaultPicks({
@@ -264,7 +265,7 @@ List<PartySwitcherPick> partyDefaultPicks({
     if (taken >= kPartySwitcherMaxVoiceActivePicks) {
       break;
     }
-    if (!used.add(entry.key)) {
+    if (entry.key == s.connectedVoiceChannelId || !used.add(entry.key)) {
       continue;
     }
     picks.add(

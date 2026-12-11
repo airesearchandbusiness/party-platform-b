@@ -186,7 +186,7 @@ class _QuickSwitcherDesktopBodyState
                 : _buildResults(context, results, unreadByChannelId),
           ),
         const _QuickSwitcherDesktopFooter(),
-        const PartyQuickSwitcherAnnouncements(), // Party: no size.
+        const PartyQuickSwitcherAnnouncements(), // Party: speech, hint line.
       ],
     );
   }
@@ -520,6 +520,7 @@ class _QuickSwitcherDesktopRow extends ConsumerWidget {
           mentionCount: unreadState.mentionCount,
           hasUnread: unreadState.hasUnread,
           voicePeople: partyWatchVoiceRowPeople(ref, result),
+          inVoice: partyWatchInVoiceRow(ref, result),
         ),
         excludeChildSemantics: true,
         builder: (BuildContext context, Set<WidgetState> states) {

@@ -33058,7 +33058,7 @@ abstract class FluxerLocalizations {
   /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
   String partyQuickSwitcherResultsCount(int count);
 
-  /// Spoken by screen readers when the user presses Control and Enter on a voice channel in the quick switcher but cannot join it, for example without permission or when it is full. The switcher stays open. {channel} is the voice channel's name.
+  /// Shown at the bottom of the quick switcher, and spoken by screen readers, when the user presses Control and Enter on a voice channel but cannot join it, for example without permission or when it is full. The switcher stays open. {channel} is the voice channel's name.
   ///
   /// In en, this message translates to:
   /// **'Can\'t join {channel} right now'**
@@ -33081,6 +33081,24 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.'**
   String get partyQuickSwitcherRankingDescription;
+
+  /// Last part of the screen reader label of a voice channel row in the quick switcher, used instead of the join hint when the user is already connected to that voice channel. Lowercase because it follows other parts after a comma.
+  ///
+  /// In en, this message translates to:
+  /// **'you are in this channel'**
+  String get partyQuickSwitcherInVoice;
+
+  /// Short marker shown on a voice channel row in the quick switcher when the user is already connected to that voice channel. Keep it to one short word if you can.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get partyQuickSwitcherConnectedBadge;
+
+  /// Hint shown at the bottom of the quick switcher while its results include voice channels. Tells the user that pressing Control and Enter joins the highlighted voice channel. Keep the key names as they appear on a keyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl+Enter joins the selected voice channel'**
+  String get partyQuickSwitcherJoinFooterHint;
 }
 
 class _FluxerLocalizationsDelegate
