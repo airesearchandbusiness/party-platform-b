@@ -24,6 +24,9 @@ namespace {
 RAWINPUT g_next_input = {};
 std::map<int, bool> g_async_down;
 WINEVENTPROC g_desktop_switch_proc = nullptr;
+// Whether the runner's watchdog timer (kWatchdogTimerId) is armed, as
+// SetTimer and KillTimer leave it.
+bool g_watchdog_armed = false;
 
 using Channel = flutter::MethodChannel<flutter::EncodableValue>;
 
@@ -407,6 +410,7 @@ void ResetPlatform() {
   Channel::Calls().clear();
   g_async_down.clear();
   g_desktop_switch_proc = nullptr;
+  g_watchdog_armed = false;
 }
 
 using Transitions = std::vector<std::pair<int, bool>>;
@@ -577,6 +581,33 @@ void MouseHoldAndWatchdog() {
   Check(OnMouseEvents().size() == 2, "the late button-up posts nothing");
 }
 
+// A held button alone arms the watchdog, so a lost button-up is polled
+// even while no key is held; the last release disarms it.
+void MouseHoldArmsWatchdog() {
+  ResetPlatform();
+  MouseLog log;
+  GlobalInput input(nullptr, reinterpret_cast<HWND>(1),
+                    std::make_unique<FakeMouseListener>(&log));
+  StartListener();
+  MouseFilter({}, {3});
+  HANDLE mouse = Device(2);
+  Check(!g_watchdog_armed, "nothing held: the watchdog is not armed");
+
+  MouseReport(input, mouse, RI_MOUSE_BUTTON_4_DOWN);
+  Check(OnMouseEvents() == Transitions{{3, true}}, "Mouse 4 down is reported");
+  Check(g_watchdog_armed, "a held button alone arms the watchdog");
+
+  MouseReport(input, mouse, RI_MOUSE_BUTTON_4_UP);
+  Check(!g_watchdog_armed, "the button-up disarms the watchdog");
+
+  // The same for a key, with no button held.
+  MouseFilter({kScanV}, {3});
+  Key(input, Device(1), kScanV, false, kVkV, true);
+  Check(g_watchdog_armed, "a held key arms the watchdog");
+  Key(input, Device(1), kScanV, false, kVkV, false);
+  Check(!g_watchdog_armed, "the key-up disarms the watchdog");
+}
+
 // (e) (i) Device removal.
 void MouseDeviceRemoved() {
   ResetPlatform();
@@ -721,8 +752,18 @@ UINT GetRawInputData(HRAWINPUT handle, UINT, void* data, UINT* size, UINT) {
 UINT MapVirtualKeyW(UINT, UINT) { return 0; }
 UINT MapVirtualKeyExW(UINT, UINT, HKL) { return 0; }
 HKL GetKeyboardLayout(DWORD) { return nullptr; }
-UINT_PTR SetTimer(HWND, UINT_PTR id, UINT, TIMERPROC) { return id; }
-BOOL KillTimer(HWND, UINT_PTR) { return 1; }
+UINT_PTR SetTimer(HWND, UINT_PTR id, UINT, TIMERPROC) {
+  if (id == 0x50A7) {
+    g_watchdog_armed = true;
+  }
+  return id;
+}
+BOOL KillTimer(HWND, UINT_PTR id) {
+  if (id == 0x50A7) {
+    g_watchdog_armed = false;
+  }
+  return 1;
+}
 HWINEVENTHOOK SetWinEventHook(DWORD, DWORD, void*, WINEVENTPROC proc, DWORD,
                               DWORD, DWORD) {
   g_desktop_switch_proc = proc;
@@ -742,6 +783,7 @@ int main() {
   MouseFilterReplies();
   MouseListenerRefused();
   MouseHoldAndWatchdog();
+  MouseHoldArmsWatchdog();
   MouseDeviceRemoved();
   MouseReleaseAll();
   MouseStopAndShrink();
