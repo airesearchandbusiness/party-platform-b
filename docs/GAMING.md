@@ -728,6 +728,35 @@ Default off. Desktop.
 
 Key: **Show or hide the channel list**, default `Ctrl+\`.
 
+### Voice page in a narrow window
+
+When the voice page is narrower than 600 pixels, the people in the call
+are listed in a column of compact tiles you scroll through, one or two
+across. Talking rings and names stay on every tile; they no longer fade
+out with the call bar, and each name sits below the avatar so it never
+hides the talking ring. A pinned person, the person you focused, or a
+screen share you are watching sits full width above the list at 16:9.
+The call bar (mute, deafen, camera, share, disconnect) has its own row
+below the list, never fades and never covers anyone. The chat and full
+screen buttons sit beside it, stacked when they do not fit side by side.
+Voice chat covers the whole page instead of squeezing the call into a
+sliver; close it to get back to the call, which keeps running underneath,
+and the keyboard focus goes back to the chat button. The header keeps its
+normal width in a very narrow window, so the channel name stays readable;
+a fade at its edge shows there are more buttons, and the mouse wheel over
+the header scrolls to them. If the window is too short for the header, a
+row of people and the call bar together, the whole page scrolls instead
+of cutting anything off.
+
+From 640 pixels the page goes back to the normal stage. Between 600 and
+640 pixels it keeps whichever layout it had, so dragging the window edge
+there does not flip the layout back and forth.
+
+Where: **Settings > Gaming > Narrow window > Compact voice page**.
+Default on. Desktop.
+
+Turning it off restores the normal stage exactly.
+
 ### Keep Party on top
 
 Keeps Party's window above other windows, such as a windowed or borderless
@@ -1031,7 +1060,14 @@ game. They need a check before anyone relies on them:
 - Save resources while minimized: display sleep, paused video and memory
   use over a long session.
 - The narrow window at 400 to 720 pixels with 125% and 150% display scaling
-  and app zoom.
+  and app zoom. On the voice page there: live camera and screen-share
+  video in the people list and in the tile on top (size, frame cost, and
+  whether video quality follows the smaller tiles), dragging the window
+  across 600 to 640 pixels during a live call without an audible or
+  visible glitch, the full screen button from a narrow window and back,
+  and Narrator reading the people list and the call controls. At the
+  smallest window size the pinned voice bar leaves the page little height,
+  so the voice page scrolls as a whole there; check how it feels.
 - Readability colours with Windows High Contrast on.
 - The Windows "Animation effects" switch being picked up when Party is
   focused again, on Windows 10 and 11 (x64 and arm64).

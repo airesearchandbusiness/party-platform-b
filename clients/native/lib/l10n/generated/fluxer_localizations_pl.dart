@@ -20746,6 +20746,16 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
       'Server sent no voice details. Try again.';
 
   @override
+  String get partyNarrowVoiceLabel => 'Compact voice page';
+
+  @override
+  String get partyNarrowVoiceHint =>
+      'Below 600 pixels wide, people in the call are listed in a column and the call controls stay in view.';
+
+  @override
+  String get partyNarrowVoiceParticipantsLabel => 'People in the call';
+
+  @override
   String get partyCalmMotionSectionTitle => 'Calm motion';
 
   @override

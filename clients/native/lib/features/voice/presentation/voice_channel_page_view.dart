@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
@@ -28,6 +29,11 @@ import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/channel_chat_jump.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/narrow_shell/channel_panel_state.dart';
+import 'package:fluxer_app/party/narrow_voice/narrow_voice_layout.dart';
+import 'package:fluxer_app/party/narrow_voice/narrow_voice_settings.dart';
+import 'package:fluxer_app/party/narrow_voice/narrow_voice_stage.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 
@@ -57,6 +63,8 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
   String? _openedUnconsumedJumpTarget;
   String? _chatJumpTarget;
   late final VoiceDesktopFullscreen _fullscreen;
+  // Party: the narrow voice page's mode, kept for its resize hysteresis.
+  PartyVoicePageMode _partyVoicePageMode = PartyVoicePageMode.wide;
 
   @override
   void initState() {
@@ -123,6 +131,17 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
   void _closeDesktopChat() {
     _isChatPanelOpen = false;
     _chatJumpTarget = null;
+  }
+
+  // Party: closing the chat that covers the narrow page gives focus back to
+  // the chat button, which was out of reach while the chat covered it.
+  void _partyCloseCoveringChat() {
+    setState(_closeDesktopChat);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        partyNarrowVoiceFocusKeyed(context, kDesktopVoiceChatToggleKey);
+      }
+    });
   }
 
   void _openChatForJumpIfNeeded({
@@ -196,25 +215,56 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
       useDesktopChat: !usePhoneVoiceOverlay,
       channelName: name,
     );
+    // Party: the compact voice page applies to the desktop pointer page only;
+    // otherwise no LayoutBuilder is added and the tree is upstream's.
+    final bool partyNarrowEnabled =
+        !usePhoneVoiceOverlay &&
+        partyChannelPanelFoldsOn(defaultTargetPlatform) &&
+        ref.watch(partySettingProvider(kPartyNarrowVoicePage));
+    if (!partyNarrowEnabled) {
+      _partyVoicePageMode = PartyVoicePageMode.wide;
+    }
+    Widget page(BuildContext context, {required bool partyNarrow}) {
+      final Widget content = inThisChannel
+          ? _buildConnected(
+              context,
+              usePhoneVoiceOverlay: usePhoneVoiceOverlay,
+              showChatToggle: !usePhoneVoiceOverlay && textChatSupported,
+              partyNarrow: partyNarrow,
+            )
+          : _buildEmpty(channel: channel);
+      if (usePhoneVoiceOverlay) {
+        return content;
+      }
+      return _wrapWithDesktopChat(
+        context,
+        content: content,
+        channelName: name,
+        textChatSupported: textChatSupported,
+        jumpTarget: jumpTarget,
+        showFloatingToggle: !inThisChannel,
+        partyNarrow: partyNarrow,
+      );
+    }
+
     return ChatSurfaceTheme(
       builder: (BuildContext context) {
-        final Widget content = inThisChannel
-            ? _buildConnected(
-                context,
-                usePhoneVoiceOverlay: usePhoneVoiceOverlay,
-                showChatToggle: !usePhoneVoiceOverlay && textChatSupported,
-              )
-            : _buildEmpty(channel: channel);
-        if (usePhoneVoiceOverlay) {
-          return content;
+        if (!partyNarrowEnabled) {
+          return page(context, partyNarrow: false);
         }
-        return _wrapWithDesktopChat(
-          context,
-          content: content,
-          channelName: name,
-          textChatSupported: textChatSupported,
-          jumpTarget: jumpTarget,
-          showFloatingToggle: !inThisChannel,
+        return LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            _partyVoicePageMode = resolvePartyVoicePageMode(
+              width: constraints.maxWidth,
+              enabled: true,
+              platform: defaultTargetPlatform,
+              previous: _partyVoicePageMode,
+            );
+            return page(
+              context,
+              partyNarrow: _partyVoicePageMode == PartyVoicePageMode.narrow,
+            );
+          },
         );
       },
     );
@@ -227,9 +277,45 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     required bool textChatSupported,
     required String? jumpTarget,
     required bool showFloatingToggle,
+    bool partyNarrow = false,
   }) {
     if (!textChatSupported) {
       return content;
+    }
+    // Party: in a narrow page the chat covers the call instead of squeezing
+    // it; the content keeps its place so opening chat does not remount it.
+    if (partyNarrow) {
+      final bool covered =
+          _isChatPanelOpen && !ref.watch(voiceDesktopFullscreenProvider);
+      return Stack(
+        children: <Widget>[
+          ExcludeFocus(
+            excluding: covered,
+            child: ExcludeSemantics(excluding: covered, child: content),
+          ),
+          if (showFloatingToggle)
+            PositionedDirectional(
+              top: 12,
+              end: 12,
+              child: _DesktopVoiceChatToggle(
+                key: kDesktopVoiceChatToggleKey,
+                channelId: widget.channelId,
+                isOpen: _isChatPanelOpen,
+                onTap: _toggleDesktopChat,
+              ),
+            ),
+          if (covered)
+            Positioned.fill(
+              child: _DesktopVoiceChatDock(
+                channelId: widget.channelId,
+                channelName: channelName,
+                targetMessageId: jumpTarget ?? _chatJumpTarget,
+                onClose: _partyCloseCoveringChat,
+                width: null,
+              ),
+            ),
+        ],
+      );
     }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -258,51 +344,42 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
             channelName: channelName,
             targetMessageId: jumpTarget ?? _chatJumpTarget,
             onClose: () => setState(_closeDesktopChat),
+            width: _kDesktopChatPanelWidth,
           ),
       ],
     );
   }
 
-  Widget _buildDesktopStage(
+  List<Widget> _cornerControls(
     BuildContext context, {
     required bool showChatToggle,
+    required bool fullScreen,
   }) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final bool fullScreen = ref.watch(voiceDesktopFullscreenProvider);
-    final Widget stage = VoiceDesktopStage(
-      header: ChannelHeader(
-        channelId: widget.channelId,
-        forceVoiceCallStyle: true,
-      ),
-      cornerControls: <Widget>[
-        if (showChatToggle && !fullScreen)
-          VoiceDesktopCornerButton(
-            key: kDesktopVoiceChatToggleKey,
-            icon: PhosphorIconsFill.chatTeardrop,
-            tooltip: l10n.voiceControlChat,
-            toggled: _isChatPanelOpen,
-            onPressed: _toggleDesktopChat,
-            badge: VoiceChatUnreadBadge(channelId: widget.channelId),
-          ),
+    return <Widget>[
+      if (showChatToggle && !fullScreen)
         VoiceDesktopCornerButton(
-          icon: fullScreen
-              ? PhosphorIconsBold.cornersIn
-              : PhosphorIconsBold.cornersOut,
-          tooltip: fullScreen
-              ? l10n.voiceScreenShareExitFullscreenTooltip
-              : l10n.voiceScreenShareEnterFullscreenTooltip,
-          toggled: fullScreen,
-          onPressed: () => unawaited(_fullscreen.toggle()),
+          key: kDesktopVoiceChatToggleKey,
+          icon: PhosphorIconsFill.chatTeardrop,
+          tooltip: l10n.voiceControlChat,
+          toggled: _isChatPanelOpen,
+          onPressed: _toggleDesktopChat,
+          badge: VoiceChatUnreadBadge(channelId: widget.channelId),
         ),
-      ],
-      child: RepaintBoundary(
-        child: VoiceParticipantGrid(
-          key: const ValueKey<String>('voice-participant-grid'),
-          guildId: widget.guildId,
-          channelId: widget.channelId,
-        ),
+      VoiceDesktopCornerButton(
+        icon: fullScreen
+            ? PhosphorIconsBold.cornersIn
+            : PhosphorIconsBold.cornersOut,
+        tooltip: fullScreen
+            ? l10n.voiceScreenShareExitFullscreenTooltip
+            : l10n.voiceScreenShareEnterFullscreenTooltip,
+        toggled: fullScreen,
+        onPressed: () => unawaited(_fullscreen.toggle()),
       ),
-    );
+    ];
+  }
+
+  Widget _withFullScreenEscape(Widget stage, {required bool fullScreen}) {
     if (!fullScreen) {
       return stage;
     }
@@ -313,6 +390,59 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
       },
       child: Focus(autofocus: true, child: stage),
     );
+  }
+
+  Widget _buildDesktopStage(
+    BuildContext context, {
+    required bool showChatToggle,
+  }) {
+    final bool fullScreen = ref.watch(voiceDesktopFullscreenProvider);
+    final Widget stage = VoiceDesktopStage(
+      header: ChannelHeader(
+        channelId: widget.channelId,
+        forceVoiceCallStyle: true,
+      ),
+      cornerControls: _cornerControls(
+        context,
+        showChatToggle: showChatToggle,
+        fullScreen: fullScreen,
+      ),
+      child: RepaintBoundary(
+        child: VoiceParticipantGrid(
+          key: const ValueKey<String>('voice-participant-grid'),
+          guildId: widget.guildId,
+          channelId: widget.channelId,
+        ),
+      ),
+    );
+    return _withFullScreenEscape(stage, fullScreen: fullScreen);
+  }
+
+  // Party: the narrow voice page, same header, grid and buttons in a column.
+  Widget _buildNarrowStage(
+    BuildContext context, {
+    required bool showChatToggle,
+  }) {
+    final bool fullScreen = ref.watch(voiceDesktopFullscreenProvider);
+    final Widget stage = PartyNarrowVoiceStage(
+      header: ChannelHeader(
+        channelId: widget.channelId,
+        forceVoiceCallStyle: true,
+      ),
+      cornerControls: _cornerControls(
+        context,
+        showChatToggle: showChatToggle,
+        fullScreen: fullScreen,
+      ),
+      child: RepaintBoundary(
+        child: VoiceParticipantGrid(
+          key: const ValueKey<String>('voice-participant-grid'),
+          guildId: widget.guildId,
+          channelId: widget.channelId,
+        ),
+      ),
+    );
+    return _withFullScreenEscape(stage, fullScreen: fullScreen);
   }
 
   Widget _buildEmpty({required Channel? channel}) {
@@ -327,6 +457,7 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     BuildContext context, {
     required bool usePhoneVoiceOverlay,
     required bool showChatToggle,
+    bool partyNarrow = false,
   }) {
     return LocalCameraOrientationSync(
       child: ColoredBox(
@@ -342,6 +473,8 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
                   ),
                 ),
               )
+            : partyNarrow
+            ? _buildNarrowStage(context, showChatToggle: showChatToggle)
             : _buildDesktopStage(context, showChatToggle: showChatToggle),
       ),
     );
@@ -406,6 +539,7 @@ class _DesktopVoiceChatDock extends StatelessWidget {
     required this.channelId,
     required this.channelName,
     required this.onClose,
+    required this.width,
     this.targetMessageId,
   });
 
@@ -413,11 +547,13 @@ class _DesktopVoiceChatDock extends StatelessWidget {
   final String channelName;
   final String? targetMessageId;
   final VoidCallback onClose;
+  // Party: null fills the page (the narrow page's covering chat).
+  final double? width;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: _kDesktopChatPanelWidth,
+      width: width,
       decoration: BoxDecoration(
         color: context.colors.chatBackground,
         border: BorderDirectional(

@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_s
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_visibility.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/narrow_voice/narrow_voice_scope.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 class VoiceDesktopTile extends StatefulWidget {
@@ -118,22 +119,33 @@ class _VoiceDesktopTileState extends State<VoiceDesktopTile> {
         ? kVoiceDesktopTileHudCompactInset
         : kVoiceDesktopTileHudInset;
     final Widget? devicePill = _devicePill(context, compact: compact);
+    // Party: on the narrow voice page the name never fades, so the avatar
+    // and its ring sit above the name band instead of under it (0 elsewhere).
+    final EdgeInsets partyLift = EdgeInsets.only(
+      bottom: partyNarrowVoiceAvatarLift(
+        context,
+        showsAvatar: widget.ringAroundAvatar && !widget.isScreenShare,
+      ),
+    );
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        widget.media,
+        Padding(padding: partyLift, child: widget.media),
         if (!widget.isScreenShare)
-          VoiceSpeakingRingLayer(
-            enabled:
-                widget.speakingRingEnabled &&
-                (widget.ringAroundAvatar || !_isFocusMain),
-            identity: widget.speakingIdentity,
-            aroundAvatar: widget.ringAroundAvatar,
-            avatarSizeOf: voiceDesktopTileAvatarSize,
-            borderRadius: borderRadius,
-            ringWidth: widget.ringAroundAvatar
-                ? kVoiceSpeakingRingWidth
-                : kVoiceDesktopTileSpeakingWidth,
+          Padding(
+            padding: partyLift,
+            child: VoiceSpeakingRingLayer(
+              enabled:
+                  widget.speakingRingEnabled &&
+                  (widget.ringAroundAvatar || !_isFocusMain),
+              identity: widget.speakingIdentity,
+              aroundAvatar: widget.ringAroundAvatar,
+              avatarSizeOf: voiceDesktopTileAvatarSize,
+              borderRadius: borderRadius,
+              ringWidth: widget.ringAroundAvatar
+                  ? kVoiceSpeakingRingWidth
+                  : kVoiceDesktopTileSpeakingWidth,
+            ),
           ),
         ?widget.overlay,
         if (widget.onWatch != null)
