@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "global_mouse_thread.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -27,8 +28,10 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   taskbar_badge_ = std::make_unique<TaskbarBadge>(
       flutter_controller_->engine()->messenger(), GetHandle());
+  // Party: the mouse listener is only started when the player opts in.
   global_input_ = std::make_unique<GlobalInput>(
-      flutter_controller_->engine()->messenger(), GetHandle());
+      flutter_controller_->engine()->messenger(), GetHandle(),
+      std::make_unique<GlobalMouseThread>());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   const std::vector<std::string>& arguments =

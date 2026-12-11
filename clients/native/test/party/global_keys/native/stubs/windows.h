@@ -1,6 +1,7 @@
-// Test stub: only the Win32 surface windows/runner/global_input.cpp uses, so
-// its logic can be compiled and run on any host. Behaviour comes from
-// global_input_harness.cpp, which defines the functions declared here.
+// Test stub: only the Win32 surface windows/runner/global_input.cpp and the
+// header-only global_mouse_buttons.h use, so their logic can be compiled and
+// run on any host. Behaviour comes from global_input_harness.cpp, which
+// defines the functions declared here.
 #ifndef PARTY_TEST_STUB_WINDOWS_H_
 #define PARTY_TEST_STUB_WINDOWS_H_
 
@@ -34,6 +35,7 @@ constexpr UINT WM_INPUT_DEVICE_CHANGE = 0x00FE;
 constexpr UINT WM_INPUT = 0x00FF;
 constexpr UINT WM_POWERBROADCAST = 0x0218;
 constexpr UINT WM_WTSSESSION_CHANGE = 0x02B1;
+constexpr UINT WM_APP = 0x8000;
 constexpr WPARAM GIDC_ARRIVAL = 1;
 constexpr WPARAM GIDC_REMOVAL = 2;
 constexpr WPARAM PBT_APMSUSPEND = 0x0004;
@@ -48,12 +50,28 @@ constexpr USHORT RI_KEY_E0 = 2;
 constexpr USHORT RI_KEY_E1 = 4;
 constexpr USHORT KEYBOARD_OVERRUN_MAKE_CODE = 0xFF;
 
+constexpr USHORT RI_MOUSE_LEFT_BUTTON_DOWN = 0x0001;
+constexpr USHORT RI_MOUSE_LEFT_BUTTON_UP = 0x0002;
+constexpr USHORT RI_MOUSE_RIGHT_BUTTON_DOWN = 0x0004;
+constexpr USHORT RI_MOUSE_RIGHT_BUTTON_UP = 0x0008;
+constexpr USHORT RI_MOUSE_MIDDLE_BUTTON_DOWN = 0x0010;
+constexpr USHORT RI_MOUSE_MIDDLE_BUTTON_UP = 0x0020;
+constexpr USHORT RI_MOUSE_BUTTON_4_DOWN = 0x0040;
+constexpr USHORT RI_MOUSE_BUTTON_4_UP = 0x0080;
+constexpr USHORT RI_MOUSE_BUTTON_5_DOWN = 0x0100;
+constexpr USHORT RI_MOUSE_BUTTON_5_UP = 0x0200;
+constexpr USHORT RI_MOUSE_WHEEL = 0x0400;
+constexpr USHORT RI_MOUSE_HWHEEL = 0x0800;
+
 constexpr UINT MAPVK_VSC_TO_VK_EX = 3;
 constexpr UINT MAPVK_VK_TO_VSC_EX = 4;
 
 constexpr DWORD EVENT_SYSTEM_DESKTOPSWITCH = 0x0020;
 constexpr DWORD WINEVENT_OUTOFCONTEXT = 0x0000;
 
+constexpr int VK_MBUTTON = 0x04;
+constexpr int VK_XBUTTON1 = 0x05;
+constexpr int VK_XBUTTON2 = 0x06;
 constexpr int VK_CLEAR = 0x0C;
 constexpr int VK_PAUSE = 0x13;
 constexpr int VK_PRIOR = 0x21;
