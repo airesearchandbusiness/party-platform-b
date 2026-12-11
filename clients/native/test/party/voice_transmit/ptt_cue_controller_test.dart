@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
@@ -26,6 +27,7 @@ import 'package:fluxer_app/party/voice_transmit/ptt_cue_controller.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 import '../../helpers/input_modality_override.dart';
+import '../../helpers/open_test_database.dart';
 import '../../helpers/test_account_user_id.dart';
 import '../support/recording_fluxer_sfx.dart';
 
@@ -135,6 +137,10 @@ _Rig _rig({
             : null,
       ),
       fluxerSfxProvider.overrideWithValue(sfx),
+      // As in the shell, the bindings read the local database (for example
+      // the push-sound nicknames); give them an in-memory one.
+      if (viaShellBindings)
+        fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
     ],
   );
   addTearDown(container.dispose);
