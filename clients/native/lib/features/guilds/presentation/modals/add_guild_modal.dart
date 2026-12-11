@@ -16,7 +16,6 @@ import 'package:fluxer_app/features/guilds/providers/add_guild_enabled_provider.
 import 'package:fluxer_app/features/guilds/services/create_community_service.dart';
 import 'package:fluxer_app/features/guilds/services/join_community_service.dart';
 import 'package:fluxer_app/features/guilds/utils/discord_template_parser.dart';
-import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
@@ -28,6 +27,9 @@ import 'package:fluxer_app/features/ui/stepped_carousel/fluxer_stepped_carousel.
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/first_run/invite_input.dart';
+import 'package:fluxer_app/party/first_run/invite_input_messages.dart';
+import 'package:fluxer_app/party/first_run/party_invite_hosts.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 
@@ -113,7 +115,6 @@ class _AddGuildFlowState extends ConsumerState<_AddGuildFlow> {
   bool _templateUrlHasText = false;
   bool _importNameHasText = false;
   String _invitePlaceholder = '';
-  List<String> _instanceInviteUrlBases = const <String>[];
 
   @override
   void initState() {
@@ -143,18 +144,28 @@ class _AddGuildFlowState extends ConsumerState<_AddGuildFlow> {
   }
 
   void _onInviteInputChanged() {
-    final bool isValid =
-        parseInviteCode(
-          _inviteController.text,
-          inviteUrlBases: _instanceInviteUrlBases,
-        ) !=
-        null;
-    if (_inviteErrorText == null && isValid == _inviteCodeValid) {
+    // Party: the shared invite reader; another server's invite or a sign-up
+    // link says so while typing instead of failing on submit.
+    final PartyInviteHosts here = ref.read(partyInviteHostsProvider);
+    final InviteInput input = classifyInviteInput(
+      _inviteController.text,
+      here: here,
+    );
+    final bool isValid = input is InviteCodeHere;
+    final String? errorText =
+        input is InviteOtherServer || input is InviteSignUpLink
+        ? inviteInputErrorText(
+            input,
+            FluxerLocalizations.of(context),
+            hereHost: hereDisplayHost(here),
+          )
+        : null;
+    if (_inviteErrorText == errorText && isValid == _inviteCodeValid) {
       return;
     }
     setState(() {
       _inviteCodeValid = isValid;
-      _inviteErrorText = null;
+      _inviteErrorText = errorText;
     });
   }
 
@@ -227,14 +238,13 @@ class _AddGuildFlowState extends ConsumerState<_AddGuildFlow> {
         return;
       }
       setState(() {
-        _instanceInviteUrlBases = <String>[inviteBase];
         _invitePlaceholder = '$inviteBase/$randomCode';
         _inviteCodeValid =
-            parseInviteCode(
-              _inviteController.text,
-              inviteUrlBases: _instanceInviteUrlBases,
-            ) !=
-            null;
+            classifyInviteInput(
+                  _inviteController.text,
+                  here: ref.read(partyInviteHostsProvider),
+                )
+                is InviteCodeHere;
       });
     } on Object {
       if (!mounted) {

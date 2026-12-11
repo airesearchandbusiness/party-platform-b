@@ -10,7 +10,9 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/auth/providers/add_account_instance_guard_provider.dart';
+import 'package:fluxer_app/features/auth/providers/pending_invite_code_provider.dart';
 import 'package:fluxer_app/features/auth/providers/pending_registration_url_code_provider.dart';
+import 'package:fluxer_app/party/first_run/invite_input.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -81,6 +83,7 @@ class InstanceSelectorState {
 @Riverpod(keepAlive: true)
 class InstanceSelector extends _$InstanceSelector {
   int _connectSeq = 0;
+  String? _pastedInviteCode;
   static const InstanceEndpointNormalizer _normalizer =
       InstanceEndpointNormalizer();
 
@@ -161,12 +164,18 @@ class InstanceSelector extends _$InstanceSelector {
     if (current == null) {
       return false;
     }
-    final String url = input.trim();
+    String url = input.trim();
     final String? registrationUrlCode = parseRegistrationUrlCode(url);
     if (registrationUrlCode != null) {
       ref
           .read(pendingRegistrationUrlCodeProvider.notifier)
           .store(registrationUrlCode);
+    }
+    // Party: a friend's invite URL pasted here connects to its server; the
+    // code is kept for sign-in only once the connection succeeds.
+    final ({String origin, String code})? invite = inviteUrlServerOrigin(url);
+    if (invite != null) {
+      url = invite.origin;
     }
     // Empty input and the default instance's own address both select the
     // built-in default, so the same server never gets a second, discovered
@@ -190,7 +199,7 @@ class InstanceSelector extends _$InstanceSelector {
               : null,
         ),
       );
-      return true;
+      return _keepPastedInvite(invite);
     }
     final int connectId = ++_connectSeq;
     state = AsyncData(
@@ -236,7 +245,7 @@ class InstanceSelector extends _$InstanceSelector {
             clearError: true,
           ),
         );
-        return true;
+        return _keepPastedInvite(invite);
       }
       final List<RecentInstance> recentInstances = await ref
           .read(activeInstanceProvider.notifier)
@@ -256,7 +265,7 @@ class InstanceSelector extends _$InstanceSelector {
           clearError: true,
         ),
       );
-      return true;
+      return _keepPastedInvite(invite);
     } on InstanceDiscoveryException catch (error) {
       if (connectId != _connectSeq) {
         return false;
@@ -300,6 +309,24 @@ class InstanceSelector extends _$InstanceSelector {
       );
       return false;
     }
+  }
+
+  /// Party: stores the code of an invite URL pasted as the server address
+  /// once its server is selected, and drops one stored earlier for another
+  /// address. Returns true for the caller's success path.
+  bool _keepPastedInvite(({String origin, String code})? invite) {
+    final PendingInviteCode pending = ref.read(
+      pendingInviteCodeProvider.notifier,
+    );
+    if (invite != null) {
+      pending.store(invite.code);
+      _pastedInviteCode = invite.code;
+    } else if (_pastedInviteCode != null &&
+        ref.read(pendingInviteCodeProvider) == _pastedInviteCode) {
+      pending.consume();
+      _pastedInviteCode = null;
+    }
+    return true;
   }
 
   void cancelPendingConnection() {

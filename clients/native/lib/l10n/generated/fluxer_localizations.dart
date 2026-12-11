@@ -33452,6 +33452,54 @@ abstract class FluxerLocalizations {
   /// **'Server sent no voice details. Try again.'**
   String get partyVoiceErrorNoServerDetailsShort;
 
+  /// Heading of the panel shown on the home view to a player who has just signed in and is not in any community yet. 'Community' is the group a friend invited them to; use the same word as for 'Join a community' elsewhere. Do not use the word for 'server', which on this panel means the instance the player is signed in to.
+  ///
+  /// In en, this message translates to:
+  /// **'Join your friends\' community'**
+  String get partyFirstRunTitle;
+
+  /// Text under partyFirstRunTitle. {example} is a sample invite address for this server, such as https://chat.example.com/invite/abc123; keep it unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the invite link a friend sent you. It looks like {example}.'**
+  String partyFirstRunBody(String example);
+
+  /// Button on the first-run panel that joins the community of the pasted invite link. Keep it short; it sits next to the invite field.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get partyFirstRunJoin;
+
+  /// Button on the first-run panel that hides the panel until the player signs out.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get partyFirstRunNotNow;
+
+  /// Button on the first-run panel that opens the flow for creating a new community.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a community'**
+  String get partyFirstRunCreate;
+
+  /// Button on the first-run panel that opens the page for sending a friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a friend'**
+  String get partyFirstRunAddFriend;
+
+  /// Error shown under an invite field when the pasted invite link belongs to a different server than the one the player is signed in to. {otherHost} and {hereHost} are server addresses such as chat.example.com or 203.0.113.5:8443; keep them unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite is for another server, {otherHost}. You\'re signed in to {hereHost}. Ask your friend for an invite to this server, or sign in to {otherHost}.'**
+  String partyInviteOtherServer(String otherHost, String hereHost);
+
+  /// Error shown under an invite field when the pasted link is a server's account registration link rather than an invite to a community.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a sign-up link, not an invite. Open it before you sign in to create an account.'**
+  String get partyInviteIsSignUpLink;
+
   /// Heading of a section on the Gaming settings page about measuring the quality of the user's own voice connection (round trip, packet loss, jitter).
   ///
   /// In en, this message translates to:

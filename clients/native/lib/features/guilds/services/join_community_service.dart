@@ -7,9 +7,10 @@ import 'package:fluxer_app/features/channels/providers/channel_list_view_model.d
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_code.dart';
-import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 import 'package:fluxer_app/features/shell/utils/shell_popup_navigation.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/first_run/invite_input_messages.dart';
+import 'package:fluxer_app/party/first_run/party_invite_hosts.dart';
 import 'package:fluxer_dart/export.dart';
 
 class JoinCommunityException implements Exception {
@@ -28,14 +29,13 @@ Future<void> joinCommunityViaInvite({
 }) async {
   final client = ref.read(fluxerClientProvider);
   await ref.read(wellKnownProvider.future);
-  final String inviteBase = ref.read(instanceInviteBaseUrlProvider);
-  final String? parsedCode = parseInviteCode(
+  // Party: one reading of every pasted form; another server's invite is
+  // refused here instead of its code being sent to this server.
+  final String parsedCode = partyInviteCodeOrThrow(
     rawInput,
-    inviteUrlBases: <String>[inviteBase],
+    here: ref.read(partyInviteHostsProvider),
+    l10n: l10n,
   );
-  if (parsedCode == null || parsedCode.isEmpty) {
-    throw JoinCommunityException(message: l10n.addGuildInviteInvalid);
-  }
   final InviteResponseSchema schema = await client.invites.getInvite(
     inviteCode: parsedCode,
   );
