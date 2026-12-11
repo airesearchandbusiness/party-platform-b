@@ -20432,4 +20432,23 @@ class FluxerLocalizationsSk extends FluxerLocalizations {
   @override
   String get partyVoiceErrorNoServerDetailsShort =>
       'Server sent no voice details. Try again.';
+
+  @override
+  String get partyCalmMotionSectionTitle => 'Calm motion';
+
+  @override
+  String get partyCalmMotionDuringGameLabel =>
+      'Calm motion while a full-screen game is running';
+
+  @override
+  String get partyCalmMotionDuringGameDescription =>
+      'Transitions change instantly instead of sliding or fading, until the game closes. Changes stay visible.';
+
+  @override
+  String get partyCalmMotionNeedsDetectionHint =>
+      'Needs \"Turn on when a full-screen game is running\" in Game mode.';
+
+  @override
+  String get partyCalmMotionSearchKeywords =>
+      'motion, animation, calm, reduce, transitions';
 }

@@ -42,6 +42,8 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/attention/window_attention_scope.dart';
 import 'package:fluxer_app/party/background/hidden_ticker_mode.dart';
+import 'package:fluxer_app/party/calm_motion/calm_motion.dart';
+import 'package:fluxer_app/party/calm_motion/calm_motion_settings.dart';
 import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_binding.dart';
 import 'package:fluxer_app/party/theme/party_comfort_provider.dart';
 import 'package:fluxer_app/party/theme/party_readability_scope.dart';
@@ -223,10 +225,17 @@ class _FluxerAppState extends ConsumerState<FluxerApp> {
               ref,
               context,
             );
-            final bool disableAnimations = resolveReducedMotion(
-              syncReducedMotionWithSystem: reducedMotionPrefs.sync,
-              reducedMotionOverride: reducedMotionPrefs.override,
-              platformReducedMotion: platformReducedMotion,
+            // Party: calm motion raises reduced motion while a full-screen
+            // game runs (opt-in). Widgets below read the result as the
+            // platform signal, so with Sync on the Accessibility row and the
+            // emoji, GIF and sticker defaults follow it too.
+            final bool disableAnimations = appReducedMotion(
+              upstreamResolved: resolveReducedMotion(
+                syncReducedMotionWithSystem: reducedMotionPrefs.sync,
+                reducedMotionOverride: reducedMotionPrefs.override,
+                platformReducedMotion: platformReducedMotion,
+              ),
+              calmDuringGame: ref.watch(partyCalmMotionDuringGameProvider),
             );
             final Widget scaled = ReducedMotionScope(
               enabled: disableAnimations,

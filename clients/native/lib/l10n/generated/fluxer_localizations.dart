@@ -33451,6 +33451,36 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Server sent no voice details. Try again.'**
   String get partyVoiceErrorNoServerDetailsShort;
+
+  /// Heading of a section on the Gaming settings page (Windows only). The section lets the player make the app's transitions instant instead of animated while a full-screen game is running, so nothing moves at the edge of their vision during a match.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm motion'**
+  String get partyCalmMotionSectionTitle;
+
+  /// Label of an on/off switch in the Calm motion section of the Gaming settings page. When on, the app turns on reduced motion only while a full-screen game is detected, and turns it off again when the game closes.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm motion while a full-screen game is running'**
+  String get partyCalmMotionDuringGameLabel;
+
+  /// Explanation under the partyCalmMotionDuringGameLabel switch. 'Changes stay visible' means nothing is hidden: screens and panels still change, they just appear at once without an animation.
+  ///
+  /// In en, this message translates to:
+  /// **'Transitions change instantly instead of sliding or fading, until the game closes. Changes stay visible.'**
+  String get partyCalmMotionDuringGameDescription;
+
+  /// Shown under the Calm motion switch instead of its explanation while the switch is disabled because full-screen game detection is off. The quoted text must match the translation of partyGameModeAutoFullScreenLabel, and 'Game mode' must match partyGameModeTitle, so the player can find that setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs \"Turn on when a full-screen game is running\" in Game mode.'**
+  String get partyCalmMotionNeedsDetectionHint;
+
+  /// Comma-separated search words that find the Calm motion section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a way to reduce animations.
+  ///
+  /// In en, this message translates to:
+  /// **'motion, animation, calm, reduce, transitions'**
+  String get partyCalmMotionSearchKeywords;
 }
 
 class _FluxerLocalizationsDelegate

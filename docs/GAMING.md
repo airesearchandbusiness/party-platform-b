@@ -282,6 +282,34 @@ focused. A quick Alt-Tab and back (under 0.3 seconds) changes nothing.
 
 Where: **Settings > Accessibility > Animation**. Default on. Desktop.
 
+[Calm motion](#calm-motion) complements this pause and does not replace
+it: it stills transitions while a game runs, even while Party is focused.
+
+### Calm motion
+
+**Calm motion while a full-screen game is running**: while a full-screen
+game is detected, Party turns reduced motion on, and turns it off again
+when the game closes. Transitions, typing dots, the speaking ring and the
+other parts that already follow reduced motion change instantly instead of
+sliding or fading. Nothing is hidden: every change stays visible, it just
+does not move. A game on another monitor beside Party counts as well.
+
+It needs [Full-screen game detection](#full-screen-game-detection)
+("Turn on when a full-screen game is running" in Game mode). While that is
+off, the switch is greyed out and says so; your choice is kept for when
+detection is back on.
+
+What else changes during the game:
+
+- With "Sync reduced motion setting with system" on (the default),
+  animated emoji, GIFs and stickers also pause during the game, unless you
+  chose to keep them playing under reduced motion in
+  **Settings > Accessibility**, and the Accessibility "Reduce motion" row
+  shows as on until the game closes.
+- With Sync off, only the transitions change.
+
+Where: **Settings > Gaming > Calm motion**. Default off. Windows.
+
 ### Party does not take focus
 
 - When Party starts with your computer, it waits on the taskbar or in the
@@ -608,6 +636,15 @@ restores them exactly.
 
 Where: **Settings > Gaming > Readability**. All platforms.
 
+Reduced motion: on Windows, Party now follows **Settings > Accessibility >
+Visual effects > Animation effects** while "Sync reduced motion setting
+with system" is on, which is the default. Before, that row said it
+followed the system but Windows never reported the switch, so Party kept
+animating. A change in Windows applies the next time Party is focused.
+macOS reports nothing, so Mac players use the manual "Reduce motion"
+switch. For reduced motion all the time, whatever Windows says, turn Sync
+off and "Reduce motion" on in **Settings > Accessibility**.
+
 ## Party hidden in the tray
 
 Party's background work keeps running while it is hidden: the taskbar
@@ -874,6 +911,10 @@ game. They need a check before anyone relies on them:
 - The narrow window at 400 to 720 pixels with 125% and 150% display scaling
   and app zoom.
 - Readability colours with Windows High Contrast on.
+- The Windows "Animation effects" switch being picked up when Party is
+  focused again, on Windows 10 and 11 (x64 and arm64).
+- Calm motion with a real full-screen game, including a game on a second
+  monitor beside Party, and that it turns off when the game closes.
 - Phone notification sounds on Android: the Party channels and their names
   in system settings, the sounds in the foreground and in the background,
   the sounds kept in a release build, an upgrade keeping the standard

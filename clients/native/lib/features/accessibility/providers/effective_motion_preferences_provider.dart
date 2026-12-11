@@ -6,6 +6,8 @@ import 'package:fluxer_app/features/accessibility/domain/resolve_reduced_motion.
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/party/calm_motion/calm_motion.dart';
+import 'package:fluxer_app/party/calm_motion/windows_reduced_motion.dart';
 import 'package:fluxer_dart/export.dart' show StickerAnimationOptions;
 
 final androidAnimatorDurationDisabledProvider = StreamProvider<bool>((ref) {
@@ -13,11 +15,16 @@ final androidAnimatorDurationDisabledProvider = StreamProvider<bool>((ref) {
 });
 
 bool platformReducedMotionOf(WidgetRef ref, BuildContext context) {
-  return resolvePlatformReducedMotion(
-    disableAnimations: MediaQuery.disableAnimationsOf(context),
-    androidAnimatorDurationDisabled:
-        ref.watch(androidAnimatorDurationDisabledProvider).value ?? false,
-    useAndroidAnimatorDuration: androidAnimatorDurationScaleSupported,
+  // Party: adds the Windows "Animation effects" switch, which the Windows
+  // engine does not report; an OR, so no other signal is removed.
+  return partyPlatformReducedMotion(
+    upstream: resolvePlatformReducedMotion(
+      disableAnimations: MediaQuery.disableAnimationsOf(context),
+      androidAnimatorDurationDisabled:
+          ref.watch(androidAnimatorDurationDisabledProvider).value ?? false,
+      useAndroidAnimatorDuration: androidAnimatorDurationScaleSupported,
+    ),
+    windowsReducedMotion: ref.watch(partyWindowsReducedMotionProvider),
   );
 }
 
