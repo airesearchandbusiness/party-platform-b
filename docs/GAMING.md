@@ -468,6 +468,49 @@ line is made.
 
 No setting. All platforms. Before this, five of these cases showed English
 text that was never translated, and the rest showed the generic sentence.
+### Same call on two devices
+
+If you are in a voice call on this device and join the same call on
+another of your devices (your phone beside the PC, say), this device stops
+playing the other device's microphone, so you don't hear yourself back with
+a delay. It does not mute anything: your microphone here is untouched, and
+your saved per-user volumes and mutes are not changed. Turn the switch off
+and the other device plays again at its usual volume.
+
+It also shows one notice: "You're also in #squad on another device. Party
+isn't playing it here." (with the switch off: "... You may hear
+yourself."). The notice does not appear when this device joined second
+(the join prompt already asked there), while the call is reconnecting, or
+when **Show new device alerts** is off (**Settings > Advanced > Voice**).
+That upstream switch also turns off the prompt you get when joining a call
+you are already in on another device. A device that leaves and comes back
+counts as new. If a second device joins before you used **Leave there**
+on the first notice and while the first device is still in the call, the
+new notice counts both devices, and **Leave there** covers both.
+
+**Leave there** asks the server to disconnect your other device from the
+call, the same request "Switch to this device" sends. If that device is
+still in the call 3 seconds later, or the request could not be sent, the
+notice is replaced by "Couldn't disconnect your other devices. Try again in
+a moment.", with a **Retry** button that sends the request again for the
+devices still in the call.
+
+Where: **Settings > Gaming > Your other devices > Don't play my other
+devices here**. Default on: playback of your own other device is off unless
+you turn the switch off. Desktop and mobile.
+
+Limits:
+
+- The other device keeps playing this one unless it also runs Party with
+  the switch on.
+- Everyone else in the call hears both microphones until you leave on one
+  device.
+- An upstream Fluxer client on the other device may just show that it was
+  disconnected.
+- Two people sharing one account in the same call would not hear each
+  other while the switch is on.
+- Peer-to-peer (P2P) calls are not covered: whether one can hold your own
+  second device has not been checked.
 
 ## Party in a narrow side column
 
@@ -753,4 +796,10 @@ game. They need a check before anyone relies on them:
 - Ctrl+Enter join in the quick switcher with real keyboard layouts (AltGr,
   numpad Enter, IME composition), including that it never also fires the
   plain Enter action.
+- Same call on two devices: the echo actually gone with a PC and a phone
+  in one call; muting a remote track (volume 0) actually silencing it on
+  Windows, Android and iOS; Leave there disconnecting the other device on
+  Android and iOS, including what CallKit and ConnectionService do (a
+  phone may rejoin on its own); the notice seen, and announced by NVDA,
+  Narrator and TalkBack, while a full-screen game has focus.
 - Any of the desktop features on macOS and Linux.

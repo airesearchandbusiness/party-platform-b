@@ -33154,6 +33154,58 @@ abstract class FluxerLocalizations {
   /// **'DMs and mentions of you play their own {productName} sounds, as on desktop. Change each sound\'s volume and vibration in Android\'s notification settings.'**
   String partyPhonePushSoundsDescription(String productName);
 
+  /// Notice shown for 10 seconds at the bottom of the app while the user is in a voice call, when the same user account joins the same call from another device (for example their phone while they are on their PC). This device does not play the other device's microphone, so the user does not hear themselves. 'channel' is the voice channel name with a leading # (for example '#squad') or the phrase 'this call'. 'count' is how many other devices joined. 'productName' is the app's name. The notice has a 'Leave there' button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You\'re also in {channel} on another device. {productName} isn\'t playing it here.} other{You\'re also in {channel} on {count} other devices. {productName} isn\'t playing them here.}}'**
+  String partyOwnDeviceNoticeGuarded(
+    int count,
+    String channel,
+    String productName,
+  );
+
+  /// Same notice as partyOwnDeviceNoticeGuarded, used when the user turned off the setting that stops this device playing their other devices: this device plays the other device's microphone, so the user may hear their own voice with a delay. 'channel' is the voice channel name with a leading # (for example '#squad') or the phrase 'this call'. 'count' is how many other devices joined.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You\'re also in {channel} on another device. You may hear yourself.} other{You\'re also in {channel} on {count} other devices. You may hear yourself.}}'**
+  String partyOwnDeviceNoticeUnguarded(int count, String channel);
+
+  /// Used in place of a channel name inside the 'You're also in {channel} on another device' notice when the call has no channel name, such as a direct message call, or the name is not loaded yet. Lower case because it appears in the middle of a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'this call'**
+  String get partyOwnDeviceThisCall;
+
+  /// Button on the 'You're also in #squad on another device' notice. Disconnects the user's other device from the voice call and keeps this device in it. Keep it very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave there'**
+  String get partyOwnDeviceLeaveThereAction;
+
+  /// Heading of a section on the Gaming settings page about being in the same voice call on two of the user's own devices (for example a PC and a phone).
+  ///
+  /// In en, this message translates to:
+  /// **'Your other devices'**
+  String get partyOwnDevicesSectionTitle;
+
+  /// Label of the on/off switch in the 'Your other devices' section of the Gaming settings page, on by default. When on, if the user is in the same voice call on this device and another of their own devices, this device does not play the other device's microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t play my other devices here'**
+  String get partyOwnDevicesMuteSwitchLabel;
+
+  /// Explanation under the 'Don't play my other devices here' switch on the Gaming settings page. 'Others in the call still hear both' means the other people in the call hear the user's microphone from both devices until the user leaves the call on one of them.
+  ///
+  /// In en, this message translates to:
+  /// **'When you\'re in the same voice call on this device and another one, this device doesn\'t play the other one\'s microphone, so you don\'t hear yourself. Others in the call still hear both until you leave on one.'**
+  String get partyOwnDevicesMuteSwitchDescription;
+
+  /// Hidden search words: when someone types one of these into the settings search, the 'Your other devices' section of the Gaming settings page is offered. Never shown on screen. Translate each word into words people would type in your language and keep them separated by commas; you may add or drop words.
+  ///
+  /// In en, this message translates to:
+  /// **'echo, phone, second device, two devices, hear myself, other device'**
+  String get partyOwnDevicesSearchKeywords;
+
   /// The device has no internet connection, so the voice join failed. The app does not retry by itself: the user has to join again. Shown in the voice join banner, the call status overlay and the join-failed dialog after a failed voice join, and read out by screen readers; the voice call bar shows a shorter form of it. It names the likely cause, guessed from the error; it is not a certainty, so keep the wording tentative where the English is.
   ///
   /// In en, this message translates to:

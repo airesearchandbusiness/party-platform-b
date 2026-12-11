@@ -90,6 +90,8 @@ import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
 import 'package:fluxer_app/party/audio_devices/audio_device_binding.dart';
 import 'package:fluxer_app/party/audio_devices/default_output_binding.dart';
 import 'package:fluxer_app/party/audio_devices/device_change_plan.dart';
+// Party (w5-own-devices): don't play the player's own other devices.
+import 'package:fluxer_app/party/own_devices/own_device_playback_guard.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_diagnosis/voice_failure_record_provider.dart';
@@ -314,6 +316,11 @@ class VoiceSession extends _$VoiceSession {
       })
       ..listen<Set<String>>(
         blockedUserIdsProvider,
+        (_, _) => unawaited(applyAllParticipantVolumes()),
+      )
+      // Party (w5-own-devices): flipping the switch mid-call applies at once.
+      ..listen<bool>(
+        partyOwnDevicePlaybackGuardProvider,
         (_, _) => unawaited(applyAllParticipantVolumes()),
       )
       ..listen<bool>(
@@ -4892,9 +4899,14 @@ class VoiceSession extends _$VoiceSession {
   }
 
   Map<String, bool> _effectiveLocalMutes(VoiceSettingsState settings) {
-    return effectiveParticipantLocalMutes(
-      participantLocalMutes: settings.participantLocalMutes,
-      blockedUserIds: ref.read(blockedUserIdsProvider),
+    // Party (w5-own-devices): also mutes the player's own other devices.
+    return partyLocalMutesWithOwnDevices(
+      effectiveParticipantLocalMutes(
+        participantLocalMutes: settings.participantLocalMutes,
+        blockedUserIds: ref.read(blockedUserIdsProvider),
+      ),
+      currentUserId: ref.read(currentUserIdProvider),
+      guardOn: ref.read(partyOwnDevicePlaybackGuardProvider),
     );
   }
 
