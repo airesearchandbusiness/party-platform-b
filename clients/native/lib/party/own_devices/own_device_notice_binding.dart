@@ -229,7 +229,12 @@ final Provider<void> partyOwnDeviceNoticeBindingProvider = Provider<void>((
       final Set<String> failed = confirmIds.where(still.contains).toSet();
       confirmIds = <String>{};
       if (failed.isNotEmpty) {
-        showFailure(forCallKey, failed);
+        // A newer notice may be up for a device that joined during the wait.
+        // The failure replaces it, so its Retry covers that device too.
+        showFailure(forCallKey, <String>{
+          ...failed,
+          if (shown != null) ...shownIds.where(still.contains),
+        });
       }
     });
   };

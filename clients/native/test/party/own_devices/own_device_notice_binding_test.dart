@@ -461,6 +461,26 @@ void main() {
     });
   });
 
+  test('a failure during a newer notice keeps that device in Retry', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness()..join('phone');
+      h.toasts.visible.single.action!.onPressed();
+      async.elapse(const Duration(seconds: 1));
+      h.join('tablet');
+      expect(h.toasts.visible.single.message, _guarded(1));
+      async.elapse(const Duration(seconds: 2));
+      final FluxerToast failure = h.failures.single;
+      expect(h.toasts.visible.single, same(failure));
+      failure.action!.onPressed();
+      expect(h.disconnects, <_Call>[
+        (guildId: _guild, connectionId: 'phone'),
+        (guildId: _guild, connectionId: 'phone'),
+        (guildId: _guild, connectionId: 'tablet'),
+      ]);
+      h.dispose();
+    });
+  });
+
   test('the failure message goes away when the device leaves', () {
     fakeAsync((FakeAsync async) {
       final _Harness h = _Harness(throwingDisconnect: true)..join('phone');
