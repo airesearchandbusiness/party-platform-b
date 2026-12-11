@@ -28,8 +28,40 @@ const double kPartyNarrowVoiceTwoColumnsFromWidth = 480;
 /// Space between tiles, and around the list.
 const double kPartyNarrowVoiceGap = 8;
 
-/// Shortest row of an audio-only person, whatever the text scale.
-const double kPartyNarrowVoiceMinAudioHeight = 72;
+/// Height an audio row keeps above the name for the avatar and its
+/// speaking ring: upstream's smallest desktop avatar (44 px) with its ring
+/// and a few pixels to spare.
+const double kPartyNarrowVoiceAvatarArea = 56;
+
+/// Upstream's desktop tile nameplate: its height at text scale 1 (the
+/// plate's minimum, private to upstream) and its inset from the tile edge.
+const double kPartyNarrowVoiceNameplateHeight = 22;
+const double kPartyNarrowVoiceNameplateInset = 6;
+
+/// The band at the bottom of an audio row that the always-shown name
+/// takes at [textScale] (clamped to 1..3): the plate, scaled with the
+/// text, plus its inset. The avatar and its speaking ring sit above it so
+/// the name never covers the ring.
+double partyNarrowVoiceNameplateBand(double textScale) {
+  final double scale = textScale.isFinite ? textScale.clamp(1.0, 3.0) : 1.0;
+  return kPartyNarrowVoiceNameplateInset +
+      kPartyNarrowVoiceNameplateHeight * scale;
+}
+
+/// The least height the people list gets at [textScale], however short
+/// the page: one audio row with the list's padding. A page too short for
+/// that, the header and the call controls scrolls as a whole.
+double partyNarrowVoiceMinListHeight(double textScale) =>
+    kPartyNarrowVoiceAvatarArea +
+    partyNarrowVoiceNameplateBand(textScale) +
+    2 * kPartyNarrowVoiceGap;
+
+/// Shortest row of an audio-only person (at text scale 1): the avatar area
+/// above the name band.
+const double kPartyNarrowVoiceMinAudioHeight =
+    kPartyNarrowVoiceAvatarArea +
+    kPartyNarrowVoiceNameplateInset +
+    kPartyNarrowVoiceNameplateHeight;
 
 /// Tallest a camera or screen-share tile gets in the list.
 const double kPartyNarrowVoiceMaxVideoHeight = 180;
@@ -122,7 +154,8 @@ double _finiteOrZero(double value) => value.isFinite ? math.max(0, value) : 0;
 /// height capped at [kPartyNarrowVoiceMainMaxHeightFraction] of the stage.
 /// Every other tile goes in the list, in order, [columns] per row with a
 /// [kPartyNarrowVoiceGap] between them: audio tiles
-/// `max(72, 44 + 28 * textScale)` high so the name fits at large text,
+/// [kPartyNarrowVoiceAvatarArea] plus [partyNarrowVoiceNameplateBand]
+/// high, so the avatar and its ring clear the name at any text scale,
 /// camera and screen-share tiles 16:9 at column width, at most
 /// [kPartyNarrowVoiceMaxVideoHeight] high. A row is as tall as its tallest
 /// tile.
@@ -180,10 +213,8 @@ PartyNarrowVoicePlan resolvePartyNarrowVoicePlan({
     0,
     (contentWidth - (columnCount - 1) * kPartyNarrowVoiceGap) / columnCount,
   );
-  final double audioHeight = math.max(
-    kPartyNarrowVoiceMinAudioHeight,
-    44 + 28 * scale,
-  );
+  final double audioHeight =
+      kPartyNarrowVoiceAvatarArea + partyNarrowVoiceNameplateBand(scale);
   final double videoHeight = math.min(
     columnWidth * 9 / 16,
     kPartyNarrowVoiceMaxVideoHeight,
@@ -236,13 +267,19 @@ enum PartyNarrowCornerPlacement {
   /// In the same row as the call bar, after it.
   besideBar,
 
+  /// Stacked in a column after the call bar: when they do not fit side by
+  /// side but one does. Keeps the people list a row taller than
+  /// [aboveBar] in the narrowest window.
+  besideBarStacked,
+
   /// In their own row above the call bar.
   aboveBar,
 }
 
 /// Whether [cornerCount] corner buttons fit beside a call bar [barWidth]
 /// wide in a row [rowWidth] wide, with [kVoiceHudCornerGap] between them
-/// and [kVoiceHudCornerMinInset] at each end.
+/// and [kVoiceHudCornerMinInset] at each end: side by side when they all
+/// fit in a row, stacked when one column of them fits, else above the bar.
 PartyNarrowCornerPlacement partyNarrowCornerPlacement({
   required double rowWidth,
   required double barWidth,
@@ -256,7 +293,15 @@ PartyNarrowCornerPlacement partyNarrowCornerPlacement({
       cornerCount * kVoiceHudCornerButtonSize +
       cornerCount * kVoiceHudCornerGap +
       2 * kVoiceHudCornerMinInset;
-  return needed <= rowWidth
-      ? PartyNarrowCornerPlacement.besideBar
+  if (needed <= rowWidth) {
+    return PartyNarrowCornerPlacement.besideBar;
+  }
+  final double stacked =
+      barWidth +
+      kVoiceHudCornerButtonSize +
+      kVoiceHudCornerGap +
+      2 * kVoiceHudCornerMinInset;
+  return cornerCount > 1 && stacked <= rowWidth
+      ? PartyNarrowCornerPlacement.besideBarStacked
       : PartyNarrowCornerPlacement.aboveBar;
 }

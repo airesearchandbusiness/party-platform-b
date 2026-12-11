@@ -137,6 +137,7 @@ Future<ProviderContainer> pumpNarrowVoicePage(
   bool fullScreen = false,
   TargetPlatform platform = TargetPlatform.windows,
   List<Override> extraOverrides = const <Override>[],
+  Widget Function(Widget page)? wrapPage,
 }) async {
   debugDefaultTargetPlatformOverride = platform;
   addTearDown(() => debugDefaultTargetPlatformOverride = null);
@@ -185,10 +186,12 @@ Future<ProviderContainer> pumpNarrowVoicePage(
           ).copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
-        home: const Scaffold(
-          body: VoiceChannelPageView(
-            guildId: kNarrowTestGuildId,
-            channelId: kNarrowTestChannelId,
+        home: Scaffold(
+          body: (wrapPage ?? _unwrapped)(
+            const VoiceChannelPageView(
+              guildId: kNarrowTestGuildId,
+              channelId: kNarrowTestChannelId,
+            ),
           ),
         ),
       ),
@@ -198,6 +201,8 @@ Future<ProviderContainer> pumpNarrowVoicePage(
   await tester.pump(const Duration(milliseconds: 400));
   return container;
 }
+
+Widget _unwrapped(Widget page) => page;
 
 FluxerDatabase? _testDatabase;
 

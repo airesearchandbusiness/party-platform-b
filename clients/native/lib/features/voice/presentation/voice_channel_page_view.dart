@@ -133,6 +133,17 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
     _chatJumpTarget = null;
   }
 
+  // Party: closing the chat that covers the narrow page gives focus back to
+  // the chat button, which was out of reach while the chat covered it.
+  void _partyCloseCoveringChat() {
+    setState(_closeDesktopChat);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        partyNarrowVoiceFocusKeyed(context, kDesktopVoiceChatToggleKey);
+      }
+    });
+  }
+
   void _openChatForJumpIfNeeded({
     required String? jumpTarget,
     required bool textChatSupported,
@@ -299,7 +310,7 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
                 channelId: widget.channelId,
                 channelName: channelName,
                 targetMessageId: jumpTarget ?? _chatJumpTarget,
-                onClose: () => setState(_closeDesktopChat),
+                onClose: _partyCloseCoveringChat,
                 width: null,
               ),
             ),

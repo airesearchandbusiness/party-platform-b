@@ -222,7 +222,8 @@ void main() {
       expect(plan.scrollExtent, 0);
     });
 
-    test('audio rows are at least 72 px and grow with the text', () {
+    test('audio rows leave the avatar clear of the name and grow with the '
+        'text', () {
       double rowHeight(double scale) => resolvePartyNarrowVoicePlan(
         stage: const Size(400, 600),
         textScale: scale,
@@ -230,13 +231,21 @@ void main() {
         tiles: audio(1),
         mainIndex: null,
       ).itemRects.single.height;
-      expect(rowHeight(0), 72);
-      expect(rowHeight(1), 72);
-      expect(rowHeight(1.25), 79);
-      expect(rowHeight(1.5), 86);
-      expect(rowHeight(2), 100);
-      expect(rowHeight(double.nan), 72);
-      expect(rowHeight(10), 44 + 28 * 3);
+      expect(kPartyNarrowVoiceMinAudioHeight, 84);
+      expect(rowHeight(0), 84);
+      expect(rowHeight(1), 84);
+      expect(rowHeight(1.25), 89.5);
+      expect(rowHeight(1.5), 95);
+      expect(rowHeight(2), 106);
+      expect(rowHeight(double.nan), 84);
+      expect(rowHeight(10), 56 + 6 + 22 * 3);
+      for (final double scale in <double>[1, 1.25, 1.5, 2]) {
+        // Above the name band stays exactly the avatar area.
+        expect(
+          rowHeight(scale) - partyNarrowVoiceNameplateBand(scale),
+          kPartyNarrowVoiceAvatarArea,
+        );
+      }
     });
 
     test('one column below 480: rows stack in order', () {
@@ -249,9 +258,9 @@ void main() {
       );
       expect(plan.itemRects, hasLength(5));
       for (int i = 0; i < 5; i++) {
-        expect(plan.itemRects[i], Rect.fromLTWH(8, 8 + i * 80.0, 384, 72));
+        expect(plan.itemRects[i], Rect.fromLTWH(8, 8 + i * 92.0, 384, 84));
       }
-      expect(plan.scrollExtent, 8 + 5 * 72 + 4 * 8 + 8);
+      expect(plan.scrollExtent, 8 + 5 * 84 + 4 * 8 + 8);
       expect(plan.itemTileIndexes, <int>[0, 1, 2, 3, 4]);
     });
 
@@ -263,10 +272,10 @@ void main() {
         tiles: audio(3),
         mainIndex: null,
       );
-      expect(plan.itemRects[0], const Rect.fromLTWH(8, 8, 268, 72));
-      expect(plan.itemRects[1], const Rect.fromLTWH(284, 8, 268, 72));
-      expect(plan.itemRects[2], const Rect.fromLTWH(8, 88, 268, 72));
-      expect(plan.scrollExtent, 168);
+      expect(plan.itemRects[0], const Rect.fromLTWH(8, 8, 268, 84));
+      expect(plan.itemRects[1], const Rect.fromLTWH(284, 8, 268, 84));
+      expect(plan.itemRects[2], const Rect.fromLTWH(8, 100, 268, 84));
+      expect(plan.scrollExtent, 192);
     });
 
     test('camera and screen share tiles are 16:9, at most 180 high', () {
@@ -277,7 +286,7 @@ void main() {
         tiles: mixed,
         mainIndex: null,
       );
-      expect(oneColumn.itemRects[0].height, 72);
+      expect(oneColumn.itemRects[0].height, 84);
       expect(oneColumn.itemRects[1].height, 180);
       expect(oneColumn.itemRects[2].height, 180);
 
@@ -346,6 +355,8 @@ void main() {
     test('the table', () {
       const PartyNarrowCornerPlacement beside =
           PartyNarrowCornerPlacement.besideBar;
+      const PartyNarrowCornerPlacement stacked =
+          PartyNarrowCornerPlacement.besideBarStacked;
       const PartyNarrowCornerPlacement above =
           PartyNarrowCornerPlacement.aboveBar;
       expect(place(360, 0), beside);
@@ -355,7 +366,7 @@ void main() {
       expect(place(400, 1), beside);
       expect(place(560, 1), beside);
       expect(place(360, 2), above);
-      expect(place(400, 2), above);
+      expect(place(400, 2), stacked);
       expect(place(560, 2), beside);
     });
 
@@ -366,7 +377,22 @@ void main() {
           2 * kVoiceHudCornerGap +
           2 * kVoiceHudCornerMinInset;
       expect(place(exact, 2), PartyNarrowCornerPlacement.besideBar);
-      expect(place(exact - 0.5, 2), PartyNarrowCornerPlacement.aboveBar);
+      expect(
+        place(exact - 0.5, 2),
+        PartyNarrowCornerPlacement.besideBarStacked,
+      );
+      const double stackedExact =
+          kVoiceHudBarMaxWidth +
+          kVoiceHudCornerButtonSize +
+          kVoiceHudCornerGap +
+          2 * kVoiceHudCornerMinInset;
+      expect(
+        place(stackedExact, 2),
+        PartyNarrowCornerPlacement.besideBarStacked,
+      );
+      expect(place(stackedExact - 0.5, 2), PartyNarrowCornerPlacement.aboveBar);
+      // One button that does not fit beside the bar has nothing to stack.
+      expect(place(stackedExact - 0.5, 1), PartyNarrowCornerPlacement.aboveBar);
     });
   });
 }

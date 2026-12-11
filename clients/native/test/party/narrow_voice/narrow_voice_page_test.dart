@@ -1,5 +1,11 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/features/shell/presentation/user_area.dart';
+import 'package:fluxer_app/features/ui/voice/voice_call_avatar.dart';
+import 'package:fluxer_app/features/ui/voice/voice_speaking_ring.dart';
+import 'package:fluxer_app/features/ui/voice/voice_tile_metrics.dart';
 import 'package:fluxer_app/features/voice/domain/desktop_tile_presentation.dart';
 import 'package:fluxer_app/features/voice/presentation/voice_channel_page_view.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_layout.dart';
@@ -7,6 +13,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desk
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile_nameplate.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile_watch_overlay.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_control_bar.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_corner_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_control_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_grid.dart';
@@ -16,6 +23,8 @@ import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/narrow_shell/party_narrow_shell.dart';
+import 'package:fluxer_app/party/narrow_voice/narrow_voice_layout.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_participants.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_scope.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_stage.dart';
@@ -95,6 +104,46 @@ ScrollableState _listScrollable(WidgetTester tester) => tester.state(
     of: find.byType(PartyNarrowVoiceLayout),
     matching: find.byType(Scrollable),
   ),
+);
+
+/// The focus node of the first focusable widget inside [finder].
+FocusNode _focusNodeIn(WidgetTester tester, Finder finder) {
+  final Element focus = tester.element(
+    find.descendant(of: finder, matching: find.byType(Focus)).first,
+  );
+  FocusNode? node;
+  focus.visitChildElements(
+    (Element child) => node ??= Focus.of(child, createDependency: false),
+  );
+  return node!;
+}
+
+/// Whether a node of the semantics tree (what screen readers get) has
+/// [label] in its label.
+bool _hasSemanticsLabel(WidgetTester tester, String label) =>
+    _semanticsLabels(tester).any((String text) => text.contains(label));
+
+List<String> _semanticsLabels(WidgetTester tester) {
+  final List<String> labels = <String>[];
+  bool visit(SemanticsNode node) {
+    labels.add(node.label);
+    node.visitChildren(visit);
+    return true;
+  }
+
+  for (final RenderView view in tester.binding.renderViews) {
+    final SemanticsNode? root = view.owner?.semanticsOwner?.rootSemanticsNode;
+    if (root != null) {
+      visit(root);
+    }
+  }
+  return labels;
+}
+
+Finder _fullScreenButton() => find.byWidgetPredicate(
+  (Widget widget) =>
+      widget is VoiceDesktopCornerButton &&
+      widget.tooltip == testL10n.voiceScreenShareEnterFullscreenTooltip,
 );
 
 void main() {
@@ -221,7 +270,7 @@ void main() {
 
   group('the people list', () {
     for (final int count in <int>[1, 4, 12]) {
-      testWidgets('$count people: every tile is reachable and 72 px high', (
+      testWidgets('$count people: every tile is reachable and full height', (
         WidgetTester tester,
       ) async {
         final List<VoiceChannelParticipantData> people =
@@ -243,7 +292,10 @@ void main() {
           await tester.ensureVisible(tile);
           await tester.pump();
           final Rect rect = tester.getRect(tile);
-          expect(rect.height, greaterThanOrEqualTo(72));
+          expect(
+            rect.height,
+            greaterThanOrEqualTo(kPartyNarrowVoiceMinAudioHeight),
+          );
           expect(rect.top, greaterThanOrEqualTo(viewport.top - 0.5));
           expect(rect.bottom, lessThanOrEqualTo(viewport.bottom + 0.5));
           expect(find.byType(VoiceDesktopTileNameplate), findsWidgets);
@@ -332,6 +384,124 @@ void main() {
       );
       expect(tester.getRect(_mainTile()).width, closeTo(400 - 16, 0.5));
       expect(tester.takeException(), isNull);
+      await endNarrowVoicePage(tester);
+    });
+
+    for (final double scale in _kScales) {
+      testWidgets('at text scale $scale the name never covers the avatar or '
+          'its speaking ring', (WidgetTester tester) async {
+        const String longName = 'a-player-with-a-really-long-display-name';
+        await pumpNarrowVoicePage(
+          tester,
+          textScale: scale,
+          participants: <VoiceChannelParticipantData>[
+            narrowTestParticipant(kNarrowTestMe),
+            narrowTestParticipant(longName),
+            narrowTestParticipant('bob'),
+          ],
+        );
+        for (final String who in <String>[kNarrowTestMe, longName, 'bob']) {
+          final Finder tile = _tileOf(who);
+          final Rect avatarArea = tester.getRect(
+            find.descendant(of: tile, matching: find.byType(VoiceCallAvatar)),
+          );
+          final double avatar = voiceDesktopTileAvatarSize(avatarArea.size);
+          final Rect ring = Rect.fromCenter(
+            center: avatarArea.center,
+            width: avatar,
+            height: avatar,
+          ).inflate(kVoiceSpeakingRingWidth);
+          final Rect plate = tester.getRect(
+            find.descendant(
+              of: tile,
+              matching: find.byType(VoiceDesktopTileNameplate),
+            ),
+          );
+          final Rect tileRect = tester.getRect(tile);
+          expect(
+            ring.overlaps(plate),
+            isFalse,
+            reason: '$who at $scale: ring $ring, name $plate',
+          );
+          expect(ring.top, greaterThanOrEqualTo(tileRect.top), reason: who);
+          expect(plate.bottom, lessThanOrEqualTo(tileRect.bottom), reason: who);
+        }
+        expect(tester.takeException(), isNull);
+        await endNarrowVoicePage(tester);
+      });
+    }
+
+    for (final double scale in <double>[1, 1.5]) {
+      testWidgets('in the narrow shell at the smallest window, text scale '
+          '$scale: nothing of ours overflows and a full row of people and '
+          'the controls are in reach', (WidgetTester tester) async {
+        // The shell's pinned voice bar (the real user area, in a call)
+        // takes most of a 400x420 window, which leaves the page too short
+        // for the header, a row of people and the call controls together.
+        await pumpNarrowVoicePage(
+          tester,
+          size: const Size(400, 420),
+          textScale: scale,
+          participants: narrowTestAudioParticipants(6),
+          wrapPage: (Widget page) => PartyNarrowShell(
+            platform: TargetPlatform.windows,
+            navigation: const SizedBox.shrink(),
+            userArea: const UserArea(),
+            content: page,
+          ),
+        );
+        if (scale > 1) {
+          // Upstream's user area overflows its own column at this text
+          // scale in so short a window (not part of the voice page).
+          expect(tester.takeException(), isA<FlutterError>());
+        }
+        expect(tester.takeException(), isNull);
+        final Rect page = tester.getRect(find.byType(VoiceChannelPageView));
+        expect(page.height, lessThan(420));
+        final Rect list = tester.getRect(find.byType(PartyNarrowVoiceLayout));
+        expect(
+          list.height,
+          greaterThanOrEqualTo(partyNarrowVoiceMinListHeight(scale) - 0.5),
+        );
+
+        final Finder first = _tileOf(kNarrowTestMe);
+        await tester.ensureVisible(first);
+        await tester.pump();
+        final Rect row = tester.getRect(first);
+        expect(row.top, greaterThanOrEqualTo(page.top - 0.5));
+        expect(row.bottom, lessThanOrEqualTo(page.bottom + 0.5));
+        expect(first.hitTestable(), findsOneWidget);
+
+        for (final MapEntry<String, Finder> control in _kCallControls.entries) {
+          await tester.ensureVisible(control.value);
+          await tester.pump();
+          expect(
+            control.value.hitTestable(),
+            findsOneWidget,
+            reason: control.key,
+          );
+        }
+        expect(tester.takeException(), isNull);
+        await endNarrowVoicePage(tester);
+      });
+    }
+
+    testWidgets('a page tall enough for everything does not scroll as a '
+        'whole', (WidgetTester tester) async {
+      await pumpNarrowVoicePage(tester, size: const Size(400, 420));
+      final ScrollableState stage = tester.state(
+        find
+            .descendant(
+              of: find.byKey(kPartyNarrowVoiceStageScrollKey),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(stage.position.maxScrollExtent, 0);
+      expect(
+        tester.getRect(find.byType(VoiceDesktopControlBar)).bottom,
+        lessThanOrEqualTo(420),
+      );
       await endNarrowVoicePage(tester);
     });
 
@@ -443,6 +613,83 @@ void main() {
       await endNarrowVoicePage(tester);
     });
 
+    for (final (double width, String where) in <(double, String)>[
+      (400, 'stacked beside the bar'),
+      (560, 'side by side beside the bar'),
+    ]) {
+      testWidgets('at $width px the chat and full-screen buttons go $where', (
+        WidgetTester tester,
+      ) async {
+        await pumpNarrowVoicePage(tester, size: Size(width, 420));
+        final Rect bar = tester.getRect(find.byType(VoiceDesktopControlBar));
+        final Finder chatButton = find.byKey(kDesktopVoiceChatToggleKey);
+        final Rect chat = tester.getRect(chatButton);
+        final Rect full = tester.getRect(_fullScreenButton());
+        final Rect window = Rect.fromLTWH(0, 0, width, 420);
+        for (final Rect corner in <Rect>[chat, full]) {
+          expect(window.contains(corner.topLeft), isTrue);
+          expect(
+            window.contains(corner.bottomRight - const Offset(1, 1)),
+            isTrue,
+          );
+          if (width < 400) {
+            expect(
+              corner.bottom,
+              lessThanOrEqualTo(bar.top),
+              reason: '$corner',
+            );
+          } else {
+            expect(corner.left, greaterThanOrEqualTo(bar.right));
+            expect(corner.top, lessThan(bar.bottom), reason: '$corner');
+            expect(corner.bottom, greaterThan(bar.top), reason: '$corner');
+          }
+        }
+        if (width == 400) {
+          expect(chat.bottom, lessThanOrEqualTo(full.top));
+          expect(chat.left, full.left);
+        } else {
+          expect(chat.top, full.top);
+          expect(chat.right, lessThanOrEqualTo(full.left));
+        }
+        expect(chatButton.hitTestable(), findsOneWidget);
+        expect(_fullScreenButton().hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await endNarrowVoicePage(tester);
+      });
+    }
+
+    testWidgets('the header shows there is more past its edge and the wheel '
+        'scrolls it sideways', (WidgetTester tester) async {
+      await pumpNarrowVoicePage(tester);
+      final Finder header = find.byKey(kPartyNarrowVoiceHeaderScrollKey);
+      final ScrollableState scrollable = tester.state(
+        find.descendant(of: header, matching: find.byType(Scrollable)).first,
+      );
+      expect(scrollable.position.pixels, 0);
+      expect(find.byKey(kPartyNarrowVoiceHeaderFadeStartKey), findsNothing);
+      expect(find.byKey(kPartyNarrowVoiceHeaderFadeEndKey), findsOneWidget);
+      expect(
+        tester.getRect(find.byKey(kPartyNarrowVoiceHeaderFadeEndKey)).right,
+        400,
+      );
+
+      final TestPointer mouse = TestPointer(1, PointerDeviceKind.mouse);
+      await tester.sendEventToBinding(mouse.hover(tester.getCenter(header)));
+      await tester.sendEventToBinding(mouse.scroll(const Offset(0, 100)));
+      await tester.pump();
+      expect(scrollable.position.pixels, 100);
+      expect(find.byKey(kPartyNarrowVoiceHeaderFadeStartKey), findsOneWidget);
+      expect(find.byKey(kPartyNarrowVoiceHeaderFadeEndKey), findsOneWidget);
+
+      await tester.sendEventToBinding(mouse.scroll(const Offset(0, 1000)));
+      await tester.pump();
+      expect(scrollable.position.pixels, scrollable.position.maxScrollExtent);
+      expect(scrollable.position.maxScrollExtent, 640 - 400);
+      expect(find.byKey(kPartyNarrowVoiceHeaderFadeEndKey), findsNothing);
+      expect(tester.takeException(), isNull);
+      await endNarrowVoicePage(tester);
+    });
+
     testWidgets('720 px: the bar and names fade as upstream', (
       WidgetTester tester,
     ) async {
@@ -471,8 +718,12 @@ void main() {
     testWidgets('at 400 px it covers the page and keeps the call mounted', (
       WidgetTester tester,
     ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
       await pumpNarrowVoicePage(tester);
       final State grid = tester.state(find.byType(VoiceParticipantGrid));
+      final Finder mute = _kCallControls['mute']!;
+      final String people = testL10n.partyNarrowVoiceParticipantsLabel;
+      expect(_hasSemanticsLabel(tester, people), isTrue);
 
       await tester.tap(find.byKey(kDesktopVoiceChatToggleKey));
       await tester.pump();
@@ -482,6 +733,17 @@ void main() {
       expect(chat.left, lessThanOrEqualTo(1));
       expect(chat.right, 400);
       expect(tester.state(find.byType(VoiceParticipantGrid)), same(grid));
+
+      // The covered call is out of reach of the keyboard and screen reader.
+      expect(_hasSemanticsLabel(tester, people), isFalse);
+      final FocusNode muteFocus = _focusNodeIn(tester, mute)..requestFocus();
+      await tester.pump();
+      expect(muteFocus.hasFocus, isFalse);
+      final FocusNode chatToggle = _focusNodeIn(
+        tester,
+        find.byKey(kDesktopVoiceChatToggleKey),
+      );
+      expect(chatToggle.hasFocus, isFalse);
 
       await tester.tap(
         _byTooltip(
@@ -494,8 +756,19 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(VoiceChannelChatSurface), findsNothing);
       expect(tester.state(find.byType(VoiceParticipantGrid)), same(grid));
+
+      // Back in reach; focus returns to the chat button.
+      expect(_hasSemanticsLabel(tester, people), isTrue);
+      expect(
+        _focusNodeIn(tester, find.byKey(kDesktopVoiceChatToggleKey)).hasFocus,
+        isTrue,
+      );
+      _focusNodeIn(tester, mute).requestFocus();
+      await tester.pump();
+      expect(_focusNodeIn(tester, mute).hasFocus, isTrue);
       expect(tester.takeException(), isNull);
       await endNarrowVoicePage(tester);
+      semantics.dispose();
     });
 
     testWidgets('at 720 px it docks 360 px wide as before', (

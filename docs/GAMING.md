@@ -590,15 +590,20 @@ Key: **Show or hide the channel list**, default `Ctrl+\`.
 When the voice page is narrower than 600 pixels, the people in the call
 are listed in a column of compact tiles you scroll through, one or two
 across. Talking rings and names stay on every tile; they no longer fade
-out with the call bar. A pinned person, the person you focused, or a
+out with the call bar, and each name sits below the avatar so it never
+hides the talking ring. A pinned person, the person you focused, or a
 screen share you are watching sits full width above the list at 16:9.
 The call bar (mute, deafen, camera, share, disconnect) has its own row
 below the list, never fades and never covers anyone. The chat and full
-screen buttons sit beside it, or in a row just above it when there is no
-room. Voice chat covers the whole page instead of squeezing the call into
-a sliver; close it to get back to the call, which keeps running
-underneath. The header keeps its normal width and scrolls sideways in a
-very narrow window, so the channel name stays readable.
+screen buttons sit beside it, stacked when they do not fit side by side.
+Voice chat covers the whole page instead of squeezing the call into a
+sliver; close it to get back to the call, which keeps running underneath,
+and the keyboard focus goes back to the chat button. The header keeps its
+normal width in a very narrow window, so the channel name stays readable;
+a fade at its edge shows there are more buttons, and the mouse wheel over
+the header scrolls to them. If the window is too short for the header, a
+row of people and the call bar together, the whole page scrolls instead
+of cutting anything off.
 
 From 640 pixels the page goes back to the normal stage. Between 600 and
 640 pixels it keeps whichever layout it had, so dragging the window edge
@@ -901,7 +906,9 @@ game. They need a check before anyone relies on them:
   whether video quality follows the smaller tiles), dragging the window
   across 600 to 640 pixels during a live call without an audible or
   visible glitch, the full screen button from a narrow window and back,
-  and Narrator reading the people list and the call controls.
+  and Narrator reading the people list and the call controls. At the
+  smallest window size the pinned voice bar leaves the page little height,
+  so the voice page scrolls as a whole there; check how it feels.
 - Readability colours with Windows High Contrast on.
 - Phone notification sounds on Android: the Party channels and their names
   in system settings, the sounds in the foreground and in the background,
