@@ -758,6 +758,34 @@ Default on. Desktop.
 
 Turning it off restores the normal stage exactly.
 
+### Short window
+
+In a call with the channel list folded, a short window folds the voice
+panel at the bottom into one row: the channels button, the link-quality
+icon (or the reconnecting arrows while a dropped call is restored), a
+one-line status you click to jump to the call, then mute, deafen,
+disconnect and an Expand arrow. The call gets the height the full panel
+used. Mute and deafen show once, with the same icons, tooltips and keys as
+always, including the lock when a moderator muted you.
+
+It appears when the window is shorter than about 520 pixels, sooner with
+larger text (the height counts as smaller at 150% or 200% text). The full
+panel comes back from 560 pixels, so a window dragged around 520 pixels
+does not flip back and forth. A failed connection and the time outside a
+call keep the full panel, with its retry and rejoin buttons.
+
+Expand brings back the full panel for the rest of the call; Show less,
+above the channels button, folds it again. The next call starts folded.
+Camera, screen share, noise suppression, your account and the settings
+gear are behind Expand; the settings key still works.
+
+Where: **Settings > Gaming > Narrow window > Compact voice panel in short windows**. Default on. Desktop.
+
+The switch only acts in Party's own narrow-window layout, so it changes
+nothing in a docked or wide window, or on phones and tablets.
+
+Turning it off restores the full panel exactly.
+
 ### Keep Party on top
 
 Keeps Party's window above other windows, such as a windowed or borderless
@@ -1066,9 +1094,12 @@ game. They need a check before anyone relies on them:
   whether video quality follows the smaller tiles), dragging the window
   across 600 to 640 pixels during a live call without an audible or
   visible glitch, the full screen button from a narrow window and back,
-  and Narrator reading the people list and the call controls. At the
-  smallest window size the pinned voice bar leaves the page little height,
-  so the voice page scrolls as a whole there; check how it feels.
+  and Narrator reading the people list and the call controls. The compact
+  voice row at 400x420 with 125% and 150% display scaling: that it lines
+  up with the channels button and the custom title bar, Narrator reading
+  the row, the jump to the call, Expand and Show less (and focus moving
+  between them), and whether the voice page still scrolls as a whole
+  there with real people in the call.
 - Readability colours with Windows High Contrast on.
 - The Windows "Animation effects" switch being picked up when Party is
   focused again, on Windows 10 and 11 (x64 and arm64).

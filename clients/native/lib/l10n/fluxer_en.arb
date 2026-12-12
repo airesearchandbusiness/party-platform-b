@@ -25047,5 +25047,21 @@
   "partyPipNamesSwitchDescription": "Show who is on the small floating video, with a lock when a moderator muted or deafened them.",
   "@partyPipNamesSwitchDescription": {
     "description": "Description under the switch partyPipNamesSwitchLabel on the Gaming settings page. Explains that the small floating video (picture-in-picture) shows the person's name and their mute and deafen icons, with a small lock icon when a moderator, not the person, muted or deafened them."
+  },
+  "partyCompactUserAreaLabel": "Compact voice panel in short windows",
+  "@partyCompactUserAreaLabel": {
+    "description": "Label of an on/off switch in the Narrow window section of the Gaming settings page (desktop). When on, the voice panel at the bottom of the window (call status and the mute, deafen and disconnect buttons) shrinks to a single row while the player is in a voice call and the window is short."
+  },
+  "partyCompactUserAreaHint": "In a call in a short window, the voice panel at the bottom shrinks to one row with mute, deafen and disconnect, so the call gets more room.",
+  "@partyCompactUserAreaHint": {
+    "description": "Help text under the partyCompactUserAreaLabel switch. 'Voice panel' is the area at the bottom of the window that shows the voice call status and controls. 'The call gets more room' means the page showing the people in the call gets more height."
+  },
+  "partyCompactUserAreaExpandTooltip": "Show the full voice panel",
+  "@partyCompactUserAreaExpandTooltip": {
+    "description": "Tooltip and screen reader label of an arrow button at the end of the single-row voice panel in a short window. Pressing it shows the full voice panel again (camera, screen share, noise suppression, the account and settings) for the rest of the call."
+  },
+  "partyCompactUserAreaCollapseTooltip": "Show less",
+  "@partyCompactUserAreaCollapseTooltip": {
+    "description": "Tooltip and screen reader label of a small arrow button shown above the channels button after the player expanded the voice panel in a short window. Pressing it shrinks the voice panel back to a single row."
   }
 }

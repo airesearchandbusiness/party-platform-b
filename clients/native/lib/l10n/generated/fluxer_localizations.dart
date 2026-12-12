@@ -33721,6 +33721,30 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Show who is on the small floating video, with a lock when a moderator muted or deafened them.'**
   String get partyPipNamesSwitchDescription;
+
+  /// Label of an on/off switch in the Narrow window section of the Gaming settings page (desktop). When on, the voice panel at the bottom of the window (call status and the mute, deafen and disconnect buttons) shrinks to a single row while the player is in a voice call and the window is short.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact voice panel in short windows'**
+  String get partyCompactUserAreaLabel;
+
+  /// Help text under the partyCompactUserAreaLabel switch. 'Voice panel' is the area at the bottom of the window that shows the voice call status and controls. 'The call gets more room' means the page showing the people in the call gets more height.
+  ///
+  /// In en, this message translates to:
+  /// **'In a call in a short window, the voice panel at the bottom shrinks to one row with mute, deafen and disconnect, so the call gets more room.'**
+  String get partyCompactUserAreaHint;
+
+  /// Tooltip and screen reader label of an arrow button at the end of the single-row voice panel in a short window. Pressing it shows the full voice panel again (camera, screen share, noise suppression, the account and settings) for the rest of the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the full voice panel'**
+  String get partyCompactUserAreaExpandTooltip;
+
+  /// Tooltip and screen reader label of a small arrow button shown above the channels button after the player expanded the voice panel in a short window. Pressing it shrinks the voice panel back to a single row.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get partyCompactUserAreaCollapseTooltip;
 }
 
 class _FluxerLocalizationsDelegate

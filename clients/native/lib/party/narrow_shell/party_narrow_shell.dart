@@ -6,11 +6,17 @@ import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widget
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/overlay/fluxer_layer.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/compact_user_area/compact_user_area.dart';
+import 'package:fluxer_app/party/compact_user_area/compact_user_area_layout.dart';
+import 'package:fluxer_app/party/compact_user_area/compact_user_area_settings.dart';
 import 'package:fluxer_app/party/narrow_shell/channel_panel_button.dart';
 import 'package:fluxer_app/party/narrow_shell/channel_panel_state.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 /// The widest the drawer gets, and its share of a narrow window.
 const double kPartyChannelDrawerMaxWidth = 320;
@@ -27,6 +33,11 @@ const double kPartyChannelDrawerWidthFactor = 0.85;
 /// closes on Escape, a tap on the scrim, the shortcut, or a channel or DM
 /// being chosen. A full-screen stream ([collapsed]) is left as upstream
 /// shows it.
+///
+/// In a call in a short window, the pinned row folds the voice panel into
+/// one row ([PartyCompactUserArea]); Expand brings the full panel back for
+/// the rest of the call and Show less folds it again. See
+/// [resolvePartyUserAreaForm].
 ///
 /// Built for resizing: the mode is resolved during layout from the width
 /// the shell actually gets, with hysteresis, and while the mode does not
@@ -84,11 +95,33 @@ class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
   // What is shown: the width's mode, or a drawer when the player hid it.
   ChannelPanelMode _mode = ChannelPanelMode.docked;
 
-  // What the layout callback last built, and for which mode and docking
-  // offer; any rebuild of this State clears it.
+  // The bottom bar's form, with hysteresis like [_widthMode].
+  PartyUserAreaForm _userAreaForm = PartyUserAreaForm.full;
+
+  // The player expanded the compact bar. For this call only: cleared when
+  // voice ends or the window no longer folds the bar. Never saved.
+  bool _expanded = false;
+
+  // Wrap Expand and Show less, so focus follows the player's press from
+  // one to the other instead of falling out of the window.
+  final FocusNode _expandArea = FocusNode(
+    debugLabel: 'PartyCompactUserAreaExpand',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+  final FocusNode _showLessArea = FocusNode(
+    debugLabel: 'PartyCompactUserAreaShowLess',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  // What the layout callback last built, and for which mode, docking offer
+  // and bottom bar form; any rebuild of this State clears it.
   Widget? _built;
   ChannelPanelMode? _builtMode;
   bool? _builtOfferDocking;
+  bool? _builtCompact;
+  bool? _builtShowLess;
   bool _closeScheduled = false;
 
   // Wraps the drawer: takes focus away from it the moment it starts
@@ -167,6 +200,8 @@ class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
   void dispose() {
     _drawer.detachShell(this);
     _drawerArea.dispose();
+    _expandArea.dispose();
+    _showLessArea.dispose();
     if (_curve != null) {
       _curved.dispose();
     }
@@ -175,6 +210,37 @@ class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
   }
 
   void _close() => _drawer.close();
+
+  void _expand() =>
+      _setExpanded(expanded: true, from: _expandArea, to: _showLessArea);
+
+  void _collapse() =>
+      _setExpanded(expanded: false, from: _showLessArea, to: _expandArea);
+
+  /// Switches the bar's form and, when the pressed button had keyboard
+  /// focus, hands focus to its counterpart once that is built.
+  void _setExpanded({
+    required bool expanded,
+    required FocusNode from,
+    required FocusNode to,
+  }) {
+    final bool hadFocus = from.hasFocus;
+    setState(() => _expanded = expanded);
+    if (!hadFocus) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      for (final FocusNode node in to.descendants) {
+        if (node.canRequestFocus && !node.skipTraversal) {
+          node.requestFocus();
+          return;
+        }
+      }
+    });
+  }
 
   void _scheduleClose() {
     if (_closeScheduled) {
@@ -197,6 +263,15 @@ class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
     final bool hidden =
         folds && ref.watch(partySettingProvider(kPartyChannelPanelHidden));
     final bool open = ref.watch(partyChannelDrawerProvider);
+    final bool compactEnabled =
+        folds && ref.watch(partySettingProvider(kPartyCompactUserArea));
+    final bool inVoice = ref.watch(
+      voiceSessionProvider.select((VoiceSessionState s) => s.isInVoice),
+    );
+    if (!inVoice) {
+      _expanded = false;
+    }
+    final double textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
     _built = null;
 
     return LayoutBuilder(
@@ -225,15 +300,35 @@ class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
         if (open && mode == ChannelPanelMode.docked) {
           _scheduleClose();
         }
+        _userAreaForm = resolvePartyUserAreaForm(
+          shellHeight: constraints.maxHeight,
+          textScale: textScale,
+          enabled: compactEnabled,
+          drawer: mode == ChannelPanelMode.drawer && !widget.collapsed,
+          inVoice: inVoice,
+          previous: _userAreaForm,
+        );
+        final bool foldable = _userAreaForm == PartyUserAreaForm.compact;
+        if (!foldable) {
+          _expanded = false;
+        }
+        final bool compact = foldable && !_expanded;
+        final bool showLess = foldable && _expanded;
         if (_built == null ||
             _builtMode != mode ||
-            _builtOfferDocking != foldedOnlyByPlayer) {
+            _builtOfferDocking != foldedOnlyByPlayer ||
+            _builtCompact != compact ||
+            _builtShowLess != showLess) {
           _builtMode = mode;
           _builtOfferDocking = foldedOnlyByPlayer;
+          _builtCompact = compact;
+          _builtShowLess = showLess;
           _built = _buildFor(
             mode,
             open: open,
             offerDocking: foldedOnlyByPlayer,
+            compact: compact,
+            showLess: showLess,
           );
         }
         return _built!;
@@ -245,6 +340,8 @@ class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
     ChannelPanelMode mode, {
     required bool open,
     required bool offerDocking,
+    required bool compact,
+    required bool showLess,
   }) {
     final bool drawer = mode == ChannelPanelMode.drawer && !widget.collapsed;
     final Widget layout = ResizableShellSidebarLayout(
@@ -285,18 +382,41 @@ class _PartyNarrowShellState extends ConsumerState<PartyNarrowShell>
             ],
           ),
         ),
-        if (drawer) _PinnedVoiceBar(userArea: widget.userArea),
+        if (drawer)
+          _PinnedVoiceBar(
+            userArea: compact
+                ? PartyCompactUserArea(
+                    onExpand: _expand,
+                    expandFocusNode: _expandArea,
+                  )
+                : widget.userArea,
+            compact: compact,
+            showLess: showLess
+                ? Focus(
+                    focusNode: _showLessArea,
+                    child: _ShowLessButton(onPressed: _collapse),
+                  )
+                : null,
+          ),
       ],
     );
   }
 }
 
 /// The bottom row in drawer mode: the channels button, then the user area
-/// with its voice status and controls.
+/// with its voice status and controls (or the compact row in a short
+/// window, [compact]). [showLess], when given, sits above the channels
+/// button while the player has expanded the compact row.
 class _PinnedVoiceBar extends StatelessWidget {
-  const _PinnedVoiceBar({required this.userArea});
+  const _PinnedVoiceBar({
+    required this.userArea,
+    this.compact = false,
+    this.showLess,
+  });
 
   final Widget userArea;
+  final bool compact;
+  final Widget? showLess;
 
   /// Centres the 32 px button on the user area's 58 px row, which sits
   /// above the box's bottom inset.
@@ -305,23 +425,78 @@ class _PinnedVoiceBar extends StatelessWidget {
       1 +
       (kUserAreaDesktopBoxHeight - kUserPanelControlSize) / 2;
 
+  /// Centres the button on the compact row instead, whose height follows
+  /// the text scale.
+  static double _compactButtonBottom(double textScale) =>
+      kUserAreaDesktopBoxInset +
+      1 +
+      (partyCompactUserAreaRowHeight(textScale) - kUserPanelControlSize) / 2;
+
   @override
   Widget build(BuildContext context) {
+    final Widget? showLess = this.showLess;
+    final Widget button;
+    if (compact) {
+      button = Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: kUserAreaDesktopBoxInset,
+          bottom: _compactButtonBottom(
+            MediaQuery.textScalerOf(context).scale(14) / 14,
+          ),
+        ),
+        child: const PartyChannelPanelButton(),
+      );
+    } else if (showLess != null) {
+      button = Padding(
+        padding: const EdgeInsetsDirectional.only(
+          start: kUserAreaDesktopBoxInset,
+          bottom: _buttonBottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            showLess,
+            SizedBox(height: context.layout.s1),
+            const PartyChannelPanelButton(),
+          ],
+        ),
+      );
+    } else {
+      button = const Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: kUserAreaDesktopBoxInset,
+          bottom: _buttonBottom,
+        ),
+        child: PartyChannelPanelButton(),
+      );
+    }
     return ColoredBox(
       color: context.colors.backgroundSecondary,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
-          const Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: kUserAreaDesktopBoxInset,
-              bottom: _buttonBottom,
-            ),
-            child: PartyChannelPanelButton(),
-          ),
+          button,
           Expanded(child: userArea),
         ],
       ),
+    );
+  }
+}
+
+/// Folds the expanded voice panel back into the compact row.
+class _ShowLessButton extends StatelessWidget {
+  const _ShowLessButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return UserPanelControlButton(
+      icon: const PhosphorIcon(PhosphorIconsBold.caretDown),
+      tooltip: FluxerLocalizations.of(
+        context,
+      ).partyCompactUserAreaCollapseTooltip,
+      onPressed: onPressed,
     );
   }
 }

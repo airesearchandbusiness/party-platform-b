@@ -414,12 +414,16 @@ class _DesktopUserIdentityButtonState
     final BorderRadius hoverRadius = BorderRadius.circular(
       layout.radiusMd.topLeft.x + layout.s1,
     );
+    // Party: the name (18 px line) and the status roll (14 px) grow with
+    // the text, so the column does not overflow at 150% or 200% text.
+    // Identical at text scale 1 and below.
+    final double textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
     return FluxerTappable(
       onTap: () => unawaited(_openPopout()),
       builder: (BuildContext context, Set<WidgetState> states) {
         final bool rolled = _open || states.contains(WidgetState.hovered);
         return SizedBox(
-          height: kUserAreaDesktopContentHeight,
+          height: math.max(kUserAreaDesktopContentHeight, 32 * textScale),
           child: Stack(
             clipBehavior: Clip.none,
             children: <Widget>[
@@ -453,7 +457,7 @@ class _DesktopUserIdentityButtonState
                         name,
                         _UserAreaHoverRoll(
                           rolled: rolled,
-                          height: 14,
+                          height: 14 * textScale,
                           defaultChild: defaultState,
                           hoveredChild: hoveredState,
                         ),

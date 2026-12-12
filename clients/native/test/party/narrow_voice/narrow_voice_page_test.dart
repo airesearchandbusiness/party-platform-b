@@ -435,9 +435,9 @@ void main() {
       testWidgets('in the narrow shell at the smallest window, text scale '
           '$scale: nothing of ours overflows and a full row of people and '
           'the controls are in reach', (WidgetTester tester) async {
-        // The shell's pinned voice bar (the real user area, in a call)
-        // takes most of a 400x420 window, which leaves the page too short
-        // for the header, a row of people and the call controls together.
+        // The shell's pinned voice bar (the real user area, in a call,
+        // folded to its compact row in so short a window) still leaves the
+        // page shorter than the window.
         await pumpNarrowVoicePage(
           tester,
           size: const Size(400, 420),
@@ -450,11 +450,6 @@ void main() {
             content: page,
           ),
         );
-        if (scale > 1) {
-          // Upstream's user area overflows its own column at this text
-          // scale in so short a window (not part of the voice page).
-          expect(tester.takeException(), isA<FlutterError>());
-        }
         expect(tester.takeException(), isNull);
         final Rect page = tester.getRect(find.byType(VoiceChannelPageView));
         expect(page.height, lessThan(420));

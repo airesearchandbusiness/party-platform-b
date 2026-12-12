@@ -19595,6 +19595,20 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   @override
   String get partyPipNamesSwitchDescription =>
       'Show who is on the small floating video, with a lock when a moderator muted or deafened them.';
+
+  @override
+  String get partyCompactUserAreaLabel =>
+      'Compact voice panel in short windows';
+
+  @override
+  String get partyCompactUserAreaHint =>
+      'In a call in a short window, the voice panel at the bottom shrinks to one row with mute, deafen and disconnect, so the call gets more room.';
+
+  @override
+  String get partyCompactUserAreaExpandTooltip => 'Show the full voice panel';
+
+  @override
+  String get partyCompactUserAreaCollapseTooltip => 'Show less';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
