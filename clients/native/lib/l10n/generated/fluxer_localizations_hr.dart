@@ -20789,6 +20789,30 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
       'Show who is on the small floating video, with a lock when a moderator muted or deafened them.';
 
   @override
+  String get partyHeaderMoreLabel => 'More channel actions';
+
+  @override
+  String get partyHeaderMoreLabelUnread =>
+      'More channel actions, something unread';
+
+  @override
+  String get partyHeaderCloseSearch => 'Close search';
+
+  @override
+  String get partyCompactHeaderSectionTitle => 'Channel header';
+
+  @override
+  String get partyCompactHeaderSectionDescription =>
+      'How the channel header fits a narrow window.';
+
+  @override
+  String get partyCompactHeaderLabel => 'Fold header buttons into a menu';
+
+  @override
+  String get partyCompactHeaderHint =>
+      'When the channel header is too narrow for all its buttons, search becomes a button and the least used buttons move into a More menu.';
+
+  @override
   String get partyCompactUserAreaLabel =>
       'Compact voice panel in short windows';
 

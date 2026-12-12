@@ -23,11 +23,13 @@ import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/compact_header/compact_header_settings.dart';
 import 'package:fluxer_app/party/narrow_shell/party_narrow_shell.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_layout.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_participants.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_scope.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_stage.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -655,7 +657,13 @@ void main() {
 
     testWidgets('the header shows there is more past its edge and the wheel '
         'scrolls it sideways', (WidgetTester tester) async {
-      await pumpNarrowVoicePage(tester);
+      final ProviderContainer container = await pumpNarrowVoicePage(tester);
+      // With Fold header buttons on the header fits without scrolling; the
+      // sideways scroller is what the page does with it off.
+      container
+          .read(partySettingProvider(kPartyCompactHeader).notifier)
+          .set(false);
+      await tester.pump();
       final Finder header = find.byKey(kPartyNarrowVoiceHeaderScrollKey);
       final ScrollableState scrollable = tester.state(
         find.descendant(of: header, matching: find.byType(Scrollable)).first,

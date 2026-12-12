@@ -3,6 +3,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/compact_header/compact_header_toolbar.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -31,6 +32,19 @@ class ChannelHeaderIconButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Party: in a slot folded into the More menu, register as a menu item.
+    final Widget? folded = partyFoldedHeaderButton(
+      context,
+      icon: icon,
+      label: label,
+      onPressed: onPressed,
+      enabled: enabled,
+      showIndicator: showIndicator,
+      keybindAction: keybindAction,
+    );
+    if (folded != null) {
+      return folded;
+    }
     if (usesDesktopPointerUi(context)) {
       return _DesktopChannelHeaderIconButton(
         icon: icon,
