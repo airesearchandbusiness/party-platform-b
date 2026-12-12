@@ -33721,6 +33721,48 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Show who is on the small floating video, with a lock when a moderator muted or deafened them.'**
   String get partyPipNamesSwitchDescription;
+
+  /// Tooltip and screen-reader label of a button with three dots at the end of the channel header (the bar at the top of a chat with the channel name and buttons such as pins, members and search). It appears only when the window is too narrow for all the header buttons, and opens a menu with the buttons that did not fit.
+  ///
+  /// In en, this message translates to:
+  /// **'More channel actions'**
+  String get partyHeaderMoreLabel;
+
+  /// Same button as partyHeaderMoreLabel, used when one of the buttons inside its menu has something new (for example unread pinned messages), which a small dot on the button also shows. Read by screen readers and shown as the tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'More channel actions, something unread'**
+  String get partyHeaderMoreLabelUnread;
+
+  /// Tooltip and screen-reader label of an X button next to the message search field in the channel header. In a narrow window the search field takes the whole header while it is open; this button closes it and brings back the channel name and buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get partyHeaderCloseSearch;
+
+  /// Title of a section on the Gaming settings page. The channel header is the bar at the top of a chat with the channel name and buttons such as pins, members and search.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel header'**
+  String get partyCompactHeaderSectionTitle;
+
+  /// One-line description under the partyCompactHeaderSectionTitle heading on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'How the channel header fits a narrow window.'**
+  String get partyCompactHeaderSectionDescription;
+
+  /// Label of an on/off switch in the Channel header section of the Gaming settings page. When on and the window is too narrow, some buttons of the channel header move into a menu behind a More button.
+  ///
+  /// In en, this message translates to:
+  /// **'Fold header buttons into a menu'**
+  String get partyCompactHeaderLabel;
+
+  /// Help text under the partyCompactHeaderLabel switch. 'Search becomes a button' means the message search field is replaced by a magnifying-glass button that opens it. 'More menu' is the menu behind the button with three dots labelled partyHeaderMoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'When the channel header is too narrow for all its buttons, search becomes a button and the least used buttons move into a More menu.'**
+  String get partyCompactHeaderHint;
 }
 
 class _FluxerLocalizationsDelegate

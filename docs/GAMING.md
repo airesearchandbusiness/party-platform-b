@@ -742,10 +742,12 @@ below the list, never fades and never covers anyone. The chat and full
 screen buttons sit beside it, stacked when they do not fit side by side.
 Voice chat covers the whole page instead of squeezing the call into a
 sliver; close it to get back to the call, which keeps running underneath,
-and the keyboard focus goes back to the chat button. The header keeps its
-normal width in a very narrow window, so the channel name stays readable;
-a fade at its edge shows there are more buttons, and the mouse wheel over
-the header scrolls to them. If the window is too short for the header, a
+and the keyboard focus goes back to the chat button. The header fits the
+page by folding its buttons (see Channel header in a narrow window below),
+so nothing sits past its edge. With that setting off, the header keeps its
+normal width in a very narrow window as before: a fade at its edge shows
+there are more buttons, and the mouse wheel over the header scrolls to
+them. If the window is too short for the header, a
 row of people and the control bar together, the whole page scrolls instead
 of cutting anything off.
 
@@ -757,6 +759,39 @@ Where: **Settings > Gaming > Narrow window > Compact voice page**.
 Default on. Desktop.
 
 Turning it off restores the normal stage exactly.
+
+### Channel header in a narrow window
+
+The bar at the top of a chat holds the channel name and its buttons. In a
+narrow window, or beside the docked channel list, the buttons no longer
+push the name away or get cut off at the edge. First the search field
+turns into a Search button. If that is still not enough, the least used
+buttons move into a **More channel actions** button (three dots) at the
+end, in this order: new group, add friends, follow, favourite, thread
+buttons, notification settings, inbox, pins, members, search. The call
+buttons in a DM stay out longest, and the update button never moves.
+
+Each menu item has the button's own name, works the same way, is greyed
+out when the button would be, and shows the same shortcut. Pins,
+notification settings, the inbox and the thread list open below the More
+button. A dot on More, and its name for screen readers, tell you when
+something inside is unread, such as new pins. The channel name keeps at
+least 96 pixels, more with larger text.
+
+Pressing Search, or the search shortcut, opens the search field across
+the whole header with a **Close search** button beside it. Escape first
+clears the search, then closes the field and puts the keyboard focus back
+on Search. If you make the window narrower in the middle of a search, the
+field opens across the header with your text; widen it again and the
+field goes back in place, text and all.
+
+Where: **Settings > Gaming > Channel header > Fold header buttons into a
+menu**. Default on. Desktop. Off restores the normal header exactly. With
+it on, a header that has room for every button looks and works exactly as
+before; the fold only acts where the buttons would not fit.
+
+The favourite star's hide-favourites menu (right-click or long press) is
+not available while the star is in the More menu; the star itself is.
 
 ### Keep Party on top
 
@@ -1069,6 +1104,13 @@ game. They need a check before anyone relies on them:
   and Narrator reading the people list and the call controls. At the
   smallest window size the pinned voice bar leaves the page little height,
   so the voice page scrolls as a whole there; check how it feels.
+- **Channel header in a narrow window**: Narrator and NVDA reading the
+  More channel actions button, its "something unread" name and the menu;
+  the pins, notification settings, inbox and thread list popouts opened
+  from More at 125% and 150% display scaling, with app zoom, and on a
+  second monitor; dragging the window edge back and forth across the
+  points where buttons fold, including in the middle of a search; and how
+  the header sits over the custom title bar's drag area.
 - Readability colours with Windows High Contrast on.
 - The Windows "Animation effects" switch being picked up when Party is
   focused again, on Windows 10 and 11 (x64 and arm64).

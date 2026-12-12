@@ -51,6 +51,8 @@ class ChannelHeaderSearchField extends ConsumerStatefulWidget {
     required this.guildId,
     this.dm,
     this.highContrast = false,
+    this.width,
+    this.autofocus = false,
     super.key,
   });
 
@@ -58,6 +60,12 @@ class ChannelHeaderSearchField extends ConsumerStatefulWidget {
   final String? guildId;
   final DmConversation? dm;
   final bool highContrast;
+
+  /// Width of the field; [kChannelHeaderSearchFieldWidth] when null.
+  final double? width;
+
+  /// Whether the field takes focus when it first mounts.
+  final bool autofocus;
 
   @override
   ConsumerState<ChannelHeaderSearchField> createState() =>
@@ -120,6 +128,9 @@ class _ChannelHeaderSearchFieldState
       ref
           .read(channelHeaderSearchProvider.notifier)
           .bindChannel(channelId: widget.channelId, guildId: widget.guildId);
+      if (widget.autofocus && mounted) {
+        _focusNode.requestFocus();
+      }
     });
   }
 
@@ -1504,7 +1515,7 @@ class _ChannelHeaderSearchFieldState
       key: _searchAnchorKey,
       link: _layerLink,
       child: SizedBox(
-        width: kChannelHeaderSearchFieldWidth,
+        width: widget.width ?? kChannelHeaderSearchFieldWidth,
         child: AnimatedContainer(
           duration: context.motion.fast,
           constraints: const BoxConstraints(minHeight: 36),
