@@ -105,21 +105,36 @@ PartyHeaderBar _bar(WidgetTester tester) => PartyHeaderBarScope.peekOf(
   tester.element(find.byType(ChannelHeaderToolbar)),
 )!;
 
-void main() {
-  final Map<HeaderFixture, List<String>> wideActions =
-      <HeaderFixture, List<String>>{};
+/// Every action of `fixture`, sorted, from the inline labels of a 1200 px
+/// header. Each test that needs it computes it itself (then caches it), so
+/// every test runs alone and in any order.
+final Map<HeaderFixture, List<String>> _wideActionsCache =
+    <HeaderFixture, List<String>>{};
 
+Future<List<String>> _wideActions(
+  WidgetTester tester,
+  HeaderFixture fixture,
+) async {
+  final List<String>? cached = _wideActionsCache[fixture];
+  if (cached != null) {
+    return cached;
+  }
+  await pumpChannelHeader(tester, fixture: fixture, width: 1200);
+  expect(tester.takeException(), isNull);
+  expect(_more, findsNothing);
+  final List<String> actions = _inlineActions(tester)..sort();
+  await endHeaderTest(tester);
+  return _wideActionsCache[fixture] = actions;
+}
+
+void main() {
   group('every width and scale', () {
     for (final HeaderFixture fixture in HeaderFixture.values) {
       testWidgets('${fixture.name}: the 1200 px header lists every action', (
         WidgetTester tester,
       ) async {
-        await pumpChannelHeader(tester, fixture: fixture, width: 1200);
-        expect(tester.takeException(), isNull);
-        expect(_more, findsNothing);
-        wideActions[fixture] = _inlineActions(tester)..sort();
-        expect(wideActions[fixture], isNotEmpty);
-        await endHeaderTest(tester);
+        _wideActionsCache.remove(fixture);
+        expect(await _wideActions(tester, fixture), isNotEmpty);
       });
 
       for (final double width in _widths) {
@@ -127,6 +142,10 @@ void main() {
           testWidgets('${fixture.name} at $width px, ${scale}x', (
             WidgetTester tester,
           ) async {
+            final List<String> everyAction = await _wideActions(
+              tester,
+              fixture,
+            );
             await pumpChannelHeader(
               tester,
               fixture: fixture,
@@ -163,7 +182,7 @@ void main() {
             // (b) every action is reachable exactly once.
             final List<String> inline = _inlineActions(tester);
             final List<String> menu = await _menuLabels(tester);
-            expect(<String>[...inline, ...menu]..sort(), wideActions[fixture]);
+            expect(<String>[...inline, ...menu]..sort(), everyAction);
             await endHeaderTest(tester);
           });
         }
@@ -524,22 +543,36 @@ void main() {
       await endHeaderTest(tester);
     });
 
-    testWidgets('Android with touch: no scope and no More', (
-      WidgetTester tester,
-    ) async {
-      await pumpChannelHeader(
-        tester,
-        fixture: HeaderFixture.guildText,
-        width: 800,
-        headerWidth: 260,
-        touch: true,
-        platform: TargetPlatform.android,
-      );
-      tester.takeException();
-      expect(find.byType(PartyHeaderBarScope), findsNothing);
-      expect(_more, findsNothing);
-      await endHeaderTest(tester);
-    });
+    // A 1200 px window keeps the wide header bar, so the toolbar is built
+    // and only the pointer check keeps the fold away.
+    for (final TargetPlatform platform in <TargetPlatform>[
+      TargetPlatform.android,
+      TargetPlatform.windows,
+    ]) {
+      testWidgets('${platform.name} with touch: no scope and no More', (
+        WidgetTester tester,
+      ) async {
+        await pumpChannelHeader(
+          tester,
+          fixture: HeaderFixture.guildText,
+          width: 1200,
+          headerWidth: 260,
+          touch: true,
+          platform: platform,
+        );
+        tester.takeException();
+        expect(find.byType(ChannelHeaderToolbar), findsOneWidget);
+        expect(
+          PartyHeaderBarScope.peekOf(
+            tester.element(find.byType(ChannelHeaderToolbar)),
+          ),
+          isNull,
+        );
+        expect(_more, findsNothing);
+        expect(find.byKey(kPartyHeaderSearchButtonKey), findsNothing);
+        await endHeaderTest(tester);
+      });
+    }
   });
 }
 

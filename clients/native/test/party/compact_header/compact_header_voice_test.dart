@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_left_section.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_toolbar.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/compact_header/compact_header_fold.dart';
@@ -35,13 +36,27 @@ void main() {
           gap: kPartyHeaderGap,
           buttonWidth: kPartyHeaderButtonWidth,
         );
+        if (width == 400) {
+          // Without the fold this header would scroll sideways here.
+          expect(fold.active, isTrue);
+        }
         if (fold.active) {
           expect(
             find.byKey(kPartyHeaderMoreButtonKey).evaluate().isNotEmpty ||
                 find.byKey(kPartyHeaderSearchButtonKey).evaluate().isNotEmpty,
             isTrue,
           );
+          // The name keeps its minimum width.
+          expect(
+            tester.getSize(find.byType(ChannelHeaderLeftSection)).width,
+            greaterThanOrEqualTo(partyHeaderMinTitleWidth(scale) - 0.01),
+          );
         }
+        // Nothing sits past the page's edge.
+        expect(
+          tester.getRect(find.byType(ChannelHeaderToolbar)).right,
+          lessThanOrEqualTo(width + 0.01),
+        );
         await endNarrowVoicePage(tester);
       });
     }

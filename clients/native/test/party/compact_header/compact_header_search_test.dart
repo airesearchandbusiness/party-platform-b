@@ -2,9 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_search_field.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_header_search_provider.dart';
+import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/compact_header/compact_header_scope.dart';
 
+import '../../helpers/test_l10n.dart';
 import 'support/compact_header_fakes.dart';
 
 Finder get _field => find.byType(ChannelHeaderSearchField);
@@ -157,6 +159,34 @@ void main() {
     expect(_field, findsNothing);
     expect(_searchButton, findsOneWidget);
     expect(_focusIn(_searchButton), isTrue);
+    await endHeaderTest(tester);
+  });
+
+  testWidgets('with Search in the More menu, Close refocuses More', (
+    WidgetTester tester,
+  ) async {
+    // A 180 px header: even the Search button folds into More.
+    await pumpChannelHeader(
+      tester,
+      fixture: HeaderFixture.guildText,
+      width: 800,
+      headerWidth: 180,
+    );
+    final Finder more = find.byKey(kPartyHeaderMoreButtonKey);
+    expect(more, findsOneWidget);
+    expect(_field, findsNothing);
+    await tester.tap(more);
+    await _settle(tester);
+    await tester.tap(find.widgetWithText(FluxerMenuItem, testL10n.uiSearch));
+    await _settle(tester);
+    expect(_field, findsOneWidget);
+    expect(_focusIn(_field), isTrue);
+
+    await tester.tap(_close);
+    await _settle(tester);
+    expect(_field, findsNothing);
+    expect(_focusIn(more), isTrue);
+    expect(tester.takeException(), isNull);
     await endHeaderTest(tester);
   });
 

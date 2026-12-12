@@ -307,8 +307,13 @@ class _PartyHeaderBarScopeState extends ConsumerState<PartyHeaderBarScope> {
     }
     setState(() => _expanded = false);
     SchedulerBinding.instance.addPostFrameCallback((Duration _) {
-      if (mounted) {
-        partyHeaderFocusKeyed(context, kPartyHeaderSearchButtonKey);
+      if (!mounted) {
+        return;
+      }
+      // When search itself sits in the More menu its button cannot take
+      // focus, so focus goes to More, where the player opened it from.
+      if (!partyHeaderFocusKeyed(context, kPartyHeaderSearchButtonKey)) {
+        partyHeaderFocusKeyed(context, kPartyHeaderMoreButtonKey);
       }
     });
   }
@@ -513,8 +518,8 @@ class PartyHeaderSlotScope extends InheritedWidget {
 /// Moves keyboard focus to the first focusable node inside the widget keyed
 /// [key] under [root]. Unlike `partyNarrowVoiceFocusKeyed` it skips focus
 /// nodes that cannot take focus, such as the one a tooltip puts around a
-/// header button.
-void partyHeaderFocusKeyed(BuildContext root, Key key) {
+/// header button. Returns whether it found a node to focus.
+bool partyHeaderFocusKeyed(BuildContext root, Key key) {
   Element? keyed;
   void findKeyed(Element element) {
     if (keyed != null) {
@@ -530,7 +535,7 @@ void partyHeaderFocusKeyed(BuildContext root, Key key) {
   root.visitChildElements(findKeyed);
   final Element? target = keyed;
   if (target == null) {
-    return;
+    return false;
   }
   FocusNode? node;
   void findFocus(Element element) {
@@ -559,5 +564,10 @@ void partyHeaderFocusKeyed(BuildContext root, Key key) {
   }
 
   findFocus(target);
-  node?.requestFocus();
+  final FocusNode? found = node;
+  if (found == null) {
+    return false;
+  }
+  found.requestFocus();
+  return true;
 }
