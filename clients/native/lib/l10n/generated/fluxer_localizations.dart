@@ -33722,6 +33722,102 @@ abstract class FluxerLocalizations {
   /// **'Show who is on the small floating video, with a lock when a moderator muted or deafened them.'**
   String get partyPipNamesSwitchDescription;
 
+  /// Title of a section on the Gaming settings page (Windows only). The section lets the player show the name of the game they are playing as their custom status.
+  ///
+  /// In en, this message translates to:
+  /// **'What I\'m playing'**
+  String get partyNowPlayingSectionTitle;
+
+  /// Label of an on/off switch, off by default. When on, the app sets the player's custom status (the short line friends see under their name) to the name of the full-screen game they are playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the game I\'m playing as my custom status'**
+  String get partyNowPlayingSwitch;
+
+  /// Description under the switch partyNowPlayingSwitch. Explains the timing: the status appears after the game has been full screen for 30 seconds and is removed about a minute after the game closes.
+  ///
+  /// In en, this message translates to:
+  /// **'When a game runs full screen for 30 seconds, your status says what you\'re playing. It clears about a minute after the game closes.'**
+  String get partyNowPlayingSwitchSubtitle;
+
+  /// The custom status the app sets for the player while they play a game. Friends and other users see it next to the player's name, so keep it short (the whole status is limited to 128 characters; long game names are shortened). {game} is the game's name as Windows reports it, or a name the player chose. Keep the placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing {game}'**
+  String partyNowPlayingStatusText(String game);
+
+  /// Heading of a choice in the What I'm playing section: what to do when the player has already typed a custom status of their own when a game starts.
+  ///
+  /// In en, this message translates to:
+  /// **'If you already have a custom status'**
+  String get partyNowPlayingExistingLabel;
+
+  /// Option of the choice partyNowPlayingExistingLabel (the default): the player's own custom status stays and the game is not shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get partyNowPlayingExistingKeepMine;
+
+  /// Option of the choice partyNowPlayingExistingLabel: the game replaces the player's own custom status while they play, and their own status (same text, emoji and expiry) comes back after the game closes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the game, then put mine back'**
+  String get partyNowPlayingExistingRestore;
+
+  /// Privacy note in the What I'm playing section. The custom status is account-wide: friends, people in shared communities, and the player's other signed-in devices all see the game's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who can see your status sees the game\'s name. It also shows on your other devices.'**
+  String get partyNowPlayingPrivacy;
+
+  /// Heading of a list in the What I'm playing section: the full-screen apps the app has noticed, so the player can hide or rename them. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps {productName} has seen'**
+  String partyNowPlayingSeenTitle(String productName);
+
+  /// Shown instead of the list partyNowPlayingSeenTitle while it is empty. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Games show up here after {productName} sees them full screen.'**
+  String partyNowPlayingSeenEmpty(String productName);
+
+  /// Label of an on/off switch under one app in the list partyNowPlayingSeenTitle. When on, this app is never shown as the player's custom status.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show this one'**
+  String get partyNowPlayingHide;
+
+  /// Button under one app in the list partyNowPlayingSeenTitle. Opens a dialog to choose the name friends see for this app.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get partyNowPlayingRename;
+
+  /// Title of the dialog opened by partyNowPlayingRename, and the label of its text field: the game name to show in the player's custom status instead of the name Windows reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Name shown to friends'**
+  String get partyNowPlayingRenameTitle;
+
+  /// Button in the rename dialog. Removes the player's chosen name, so the name Windows reports for the app is shown again.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the app\'s name'**
+  String get partyNowPlayingRenameReset;
+
+  /// Button in the rename dialog that saves the name the player typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get partyNowPlayingRenameSave;
+
+  /// Button in the What I'm playing section. Puts the list of apps that are never shown back to the default (browsers and video players), un-hiding any apps the player hid.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset ignored apps'**
+  String get partyNowPlayingResetIgnored;
+
   /// Title of a section on the Gaming settings page. The player lists words, such as their in-game name, a role like tank, or a clan tag, that make a message from someone else count as a mention of them.
   ///
   /// In en, this message translates to:

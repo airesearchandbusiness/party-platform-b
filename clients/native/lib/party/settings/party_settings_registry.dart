@@ -15,6 +15,7 @@ import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
 import 'package:fluxer_app/party/highlight_words/highlight_words_settings.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_settings.dart';
 import 'package:fluxer_app/party/narrow_shell/narrow_shell_section.dart';
+import 'package:fluxer_app/party/now_playing/now_playing_settings.dart';
 import 'package:fluxer_app/party/own_devices/own_device_settings.dart';
 import 'package:fluxer_app/party/push_sounds/party_push_sounds_settings.dart';
 import 'package:fluxer_app/party/quick_switcher/quick_switcher_settings.dart';
@@ -55,4 +56,5 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       kPartyQuickSwitcherSettingsEntry,
       kPartyChatSendBlipSettingsEntry,
       kLinkQualitySettingsEntry,
+      kNowPlayingSettingsEntry,
     ];

@@ -25048,6 +25048,85 @@
   "@partyPipNamesSwitchDescription": {
     "description": "Description under the switch partyPipNamesSwitchLabel on the Gaming settings page. Explains that the small floating video (picture-in-picture) shows the person's name and their mute and deafen icons, with a small lock icon when a moderator, not the person, muted or deafened them."
   },
+  "partyNowPlayingSectionTitle": "What I'm playing",
+  "@partyNowPlayingSectionTitle": {
+    "description": "Title of a section on the Gaming settings page (Windows only). The section lets the player show the name of the game they are playing as their custom status."
+  },
+  "partyNowPlayingSwitch": "Show the game I'm playing as my custom status",
+  "@partyNowPlayingSwitch": {
+    "description": "Label of an on/off switch, off by default. When on, the app sets the player's custom status (the short line friends see under their name) to the name of the full-screen game they are playing."
+  },
+  "partyNowPlayingSwitchSubtitle": "When a game runs full screen for 30 seconds, your status says what you're playing. It clears about a minute after the game closes.",
+  "@partyNowPlayingSwitchSubtitle": {
+    "description": "Description under the switch partyNowPlayingSwitch. Explains the timing: the status appears after the game has been full screen for 30 seconds and is removed about a minute after the game closes."
+  },
+  "partyNowPlayingStatusText": "Playing {game}",
+  "@partyNowPlayingStatusText": {
+    "description": "The custom status the app sets for the player while they play a game. Friends and other users see it next to the player's name, so keep it short (the whole status is limited to 128 characters; long game names are shortened). {game} is the game's name as Windows reports it, or a name the player chose. Keep the placeholder.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "partyNowPlayingExistingLabel": "If you already have a custom status",
+  "@partyNowPlayingExistingLabel": {
+    "description": "Heading of a choice in the What I'm playing section: what to do when the player has already typed a custom status of their own when a game starts."
+  },
+  "partyNowPlayingExistingKeepMine": "Keep mine",
+  "@partyNowPlayingExistingKeepMine": {
+    "description": "Option of the choice partyNowPlayingExistingLabel (the default): the player's own custom status stays and the game is not shown."
+  },
+  "partyNowPlayingExistingRestore": "Show the game, then put mine back",
+  "@partyNowPlayingExistingRestore": {
+    "description": "Option of the choice partyNowPlayingExistingLabel: the game replaces the player's own custom status while they play, and their own status (same text, emoji and expiry) comes back after the game closes."
+  },
+  "partyNowPlayingPrivacy": "Anyone who can see your status sees the game's name. It also shows on your other devices.",
+  "@partyNowPlayingPrivacy": {
+    "description": "Privacy note in the What I'm playing section. The custom status is account-wide: friends, people in shared communities, and the player's other signed-in devices all see the game's name."
+  },
+  "partyNowPlayingSeenTitle": "Apps {productName} has seen",
+  "@partyNowPlayingSeenTitle": {
+    "description": "Heading of a list in the What I'm playing section: the full-screen apps the app has noticed, so the player can hide or rename them. {productName} is the name of the app.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyNowPlayingSeenEmpty": "Games show up here after {productName} sees them full screen.",
+  "@partyNowPlayingSeenEmpty": {
+    "description": "Shown instead of the list partyNowPlayingSeenTitle while it is empty. {productName} is the name of the app.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyNowPlayingHide": "Don't show this one",
+  "@partyNowPlayingHide": {
+    "description": "Label of an on/off switch under one app in the list partyNowPlayingSeenTitle. When on, this app is never shown as the player's custom status."
+  },
+  "partyNowPlayingRename": "Rename",
+  "@partyNowPlayingRename": {
+    "description": "Button under one app in the list partyNowPlayingSeenTitle. Opens a dialog to choose the name friends see for this app."
+  },
+  "partyNowPlayingRenameTitle": "Name shown to friends",
+  "@partyNowPlayingRenameTitle": {
+    "description": "Title of the dialog opened by partyNowPlayingRename, and the label of its text field: the game name to show in the player's custom status instead of the name Windows reports."
+  },
+  "partyNowPlayingRenameReset": "Use the app's name",
+  "@partyNowPlayingRenameReset": {
+    "description": "Button in the rename dialog. Removes the player's chosen name, so the name Windows reports for the app is shown again."
+  },
+  "partyNowPlayingRenameSave": "Save",
+  "@partyNowPlayingRenameSave": {
+    "description": "Button in the rename dialog that saves the name the player typed."
+  },
+  "partyNowPlayingResetIgnored": "Reset ignored apps",
+  "@partyNowPlayingResetIgnored": {
+    "description": "Button in the What I'm playing section. Puts the list of apps that are never shown back to the default (browsers and video players), un-hiding any apps the player hid."
+  },
   "partyHighlightWordsTitle": "Highlight words",
   "@partyHighlightWordsTitle": {
     "description": "Title of a section on the Gaming settings page. The player lists words, such as their in-game name, a role like tank, or a clan tag, that make a message from someone else count as a mention of them."
