@@ -43,6 +43,7 @@ NowPlayingObservation _obs(
   NowPlayingInFront? inFront,
   bool candidateRunning = true,
   bool shownRunning = true,
+  bool shownHidden = false,
   bool statusKnown = true,
   CustomStatusResponse? currentStatus,
   bool enabled = true,
@@ -55,6 +56,7 @@ NowPlayingObservation _obs(
   inFront: inFront,
   candidateRunning: candidateRunning,
   shownRunning: shownRunning,
+  shownHidden: shownHidden,
   statusKnown: statusKnown,
   currentStatus: currentStatus,
   enabled: enabled,
@@ -153,6 +155,43 @@ void main() {
       );
       expect(echo.action, isA<NowPlayingNoAction>());
       expect(echo.state.inFlight, isNotNull);
+    });
+
+    test('in flight while Party owns the status: a stale or foreign status '
+        'is not judged a hand edit', () {
+      NowPlayingState s = _shownElden();
+      s = _step(s, _obs(40, inFront: _elden, currentStatus: _owned(s))).state;
+      final NowPlayingShown before = s.shown!;
+      // Rule i: switching to Hades puts a set in flight over an owned status.
+      s = _step(s, _obs(50, inFront: _hades, currentStatus: _owned(s))).state;
+      final NowPlayingStep switching = decideNowPlaying(
+        s,
+        _obs(80, inFront: _hades, currentStatus: _owned(s)),
+      );
+      expect(switching.action, isA<NowPlayingSetAction>());
+      final NowPlayingStep echo = decideNowPlaying(
+        switching.state,
+        _obs(81, inFront: _hades, currentStatus: _status('old status')),
+      );
+      expect(echo.action, isA<NowPlayingNoAction>());
+      expect(echo.state.shown, same(before));
+      expect(echo.state.releasedText, isNull);
+      // The same while a refresh is in flight (rule j).
+      final int late =
+          40 + (kNowPlayingStatusLifetime - kNowPlayingRefreshBefore).inSeconds;
+      NowPlayingState r = _shownElden();
+      r = _step(r, _obs(40, inFront: _elden, currentStatus: _owned(r))).state;
+      final NowPlayingStep refreshing = decideNowPlaying(
+        r,
+        _obs(late, currentStatus: _owned(r)),
+      );
+      expect(refreshing.action, isA<NowPlayingSetAction>());
+      final NowPlayingStep foreign = decideNowPlaying(
+        refreshing.state,
+        _obs(late + 1, currentStatus: _status('typed elsewhere')),
+      );
+      expect(foreign.action, isA<NowPlayingNoAction>());
+      expect(foreign.state.shown, same(r.shown));
     });
   });
 
@@ -313,6 +352,58 @@ void main() {
       expect(s.savedPrevious, same(mine));
       expect(s.shown!.ownedText, 'Playing ELDEN RING');
     });
+
+    test('a failed set that reached the server is taken back, never saved '
+        "as the player's status", () {
+      final CustomStatusResponse mine = _status(
+        'raid at 9',
+        expiresAt: _at(99999),
+      );
+      NowPlayingState s = _step(
+        const NowPlayingState(),
+        _obs(0, inFront: _elden),
+      ).state;
+      s = _step(
+        s,
+        _obs(
+          30,
+          inFront: _elden,
+          currentStatus: mine,
+          mode: NowPlayingExistingStatusMode.showThenRestore,
+        ),
+        succeeded: false,
+      ).state;
+      expect(s.shown, isNull);
+      // The gateway then shows Party's text: the server applied the set.
+      final NowPlayingStep step = _step(
+        s,
+        _obs(
+          60,
+          inFront: _elden,
+          currentStatus: _status('Playing ELDEN RING'),
+          mode: NowPlayingExistingStatusMode.showThenRestore,
+        ),
+      );
+      final NowPlayingSetAction set = step.action as NowPlayingSetAction;
+      expect(set.savedPrevious, same(mine));
+      expect(step.state.savedPrevious, same(mine));
+      expect(step.state.shown!.ownedText, 'Playing ELDEN RING');
+    });
+
+    test("keepMine takes back Party's own text after a failed set", () {
+      NowPlayingState s = _step(
+        const NowPlayingState(),
+        _obs(0, inFront: _elden),
+      ).state;
+      s = _step(s, _obs(30, inFront: _elden), succeeded: false).state;
+      final NowPlayingStep step = _step(
+        s,
+        _obs(60, inFront: _elden, currentStatus: _status('Playing ELDEN RING')),
+      );
+      final NowPlayingSetAction set = step.action as NowPlayingSetAction;
+      expect(set.savedPrevious, isNull);
+      expect(step.state.shown, isNotNull);
+    });
   });
 
   group('rule f: hand edits', () {
@@ -341,6 +432,65 @@ void main() {
         decideNowPlaying(s, _obs(240, inFront: _hades)).action,
         isA<NowPlayingSetAction>(),
       );
+    });
+
+    test('the released game started again after it closed is a new game', () {
+      NowPlayingState s = _shownElden();
+      s = _step(s, _obs(40, inFront: _elden, currentStatus: _owned(s))).state;
+      s = decideNowPlaying(
+        s,
+        _obs(50, inFront: _elden, currentStatus: _status('mine now')),
+      ).state;
+      expect(s.releasedText, 'Playing ELDEN RING');
+      // Alt-Tab away and back while it runs: still released.
+      s = _step(s, _obs(60)).state;
+      s = _step(s, _obs(100, inFront: _elden)).state;
+      expect(s.releasedText, isNotNull);
+      // It closes; an hour later it is launched again.
+      s = _step(s, _obs(110, candidateRunning: false)).state;
+      expect(s.releasedText, isNull);
+      const NowPlayingInFront relaunched = (
+        pid: 101,
+        exePath: r'C:\Games\eldenring.exe',
+        name: 'ELDEN RING',
+      );
+      s = _step(s, _obs(3700, inFront: relaunched)).state;
+      expect(
+        decideNowPlaying(s, _obs(3730, inFront: relaunched)).action,
+        isA<NowPlayingSetAction>(),
+      );
+    });
+
+    test('a hand edit just after startup adoption blocks that game', () {
+      final NowPlayingAdoption adoption = (
+        ownedText: 'Playing ELDEN RING',
+        expiresAt: _at(9000),
+        savedPrevious: null,
+      );
+      NowPlayingState s = decideNowPlaying(
+        NowPlayingState.initial(adoption: adoption),
+        _obs(0, currentStatus: _status('Playing ELDEN RING')),
+      ).state;
+      expect(s.shown, isNotNull);
+      final NowPlayingStep released = decideNowPlaying(
+        s,
+        _obs(5, currentStatus: _status('typed by hand')),
+      );
+      expect(released.action, isA<NowPlayingReleaseAction>());
+      s = released.state;
+      for (int t = 10; t <= 120; t += 10) {
+        final NowPlayingStep step = decideNowPlaying(
+          s,
+          _obs(
+            t,
+            inFront: _elden,
+            mode: NowPlayingExistingStatusMode.showThenRestore,
+            currentStatus: _status('typed by hand'),
+          ),
+        );
+        expect(step.action, isA<NowPlayingNoAction>(), reason: 't=$t');
+        s = step.state;
+      }
     });
 
     test('a cleared status is a hand edit', () {
@@ -445,6 +595,61 @@ void main() {
     );
     expect(step.action, isA<NowPlayingNoAction>());
     expect(step.state.shown, isNotNull);
+  });
+
+  group('hiding the shown game', () {
+    test('takes it down at once, with no refresh', () {
+      final CustomStatusResponse mine = _status('afk', expiresAt: _at(99999));
+      NowPlayingState s = _shownElden(savedPrevious: mine);
+      s = _step(s, _obs(40, inFront: _elden, currentStatus: _owned(s))).state;
+      const NowPlayingInFront hiddenElden = (
+        pid: 100,
+        exePath: r'C:\Games\eldenring.exe',
+        name: null,
+      );
+      final NowPlayingStep step = _step(
+        s,
+        _obs(
+          41,
+          inFront: hiddenElden,
+          shownHidden: true,
+          currentStatus: _owned(s),
+        ),
+      );
+      expect((step.action as NowPlayingRestoreAction).status, same(mine));
+      s = step.state;
+      expect(s.shown, isNull);
+      expect(s.candidate, isNull);
+      final int late = kNowPlayingStatusLifetime.inSeconds;
+      for (final int t in <int>[50, 100, late]) {
+        expect(
+          decideNowPlaying(
+            s,
+            _obs(t, inFront: hiddenElden, currentStatus: mine),
+          ).action,
+          isA<NowPlayingNoAction>(),
+          reason: 't=$t',
+        );
+      }
+    });
+
+    test('a candidate hidden while it is timed is dropped', () {
+      final NowPlayingState s = _step(
+        const NowPlayingState(),
+        _obs(0, inFront: _elden),
+      ).state;
+      const NowPlayingInFront hiddenElden = (
+        pid: 100,
+        exePath: r'C:\Games\eldenring.exe',
+        name: null,
+      );
+      final NowPlayingStep step = decideNowPlaying(
+        s,
+        _obs(30, inFront: hiddenElden),
+      );
+      expect(step.action, isA<NowPlayingNoAction>());
+      expect(step.state.candidate, isNull);
+    });
   });
 
   group('rule h: the shown game ends', () {

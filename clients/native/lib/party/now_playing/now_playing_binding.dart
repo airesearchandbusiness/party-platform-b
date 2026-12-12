@@ -163,6 +163,11 @@ class _NowPlayingController {
       ..listen<bool>(
         nowPlayingGatewayReadyProvider,
         (bool? previous, bool next) => _evaluate(tick: false),
+      )
+      // Hiding the shown game takes it down at once, not at the next tick.
+      ..listen<List<String>>(
+        partySettingProvider(kNowPlayingIgnored),
+        (List<String>? previous, List<String> next) => _evaluate(tick: false),
       );
     // The first decision may write settings, which a provider must not do
     // while it is being built.
@@ -324,6 +329,7 @@ class _NowPlayingController {
             shown.pid != null &&
             shown.exePath != null &&
             _runs(shown.pid!, shown.exePath!, inFront),
+        shownHidden: shown != null && _isIgnored(shown.exePath),
         statusKnown: account.statusKnown,
         currentStatus: account.customStatus,
         enabled: enabled,
@@ -342,6 +348,15 @@ class _NowPlayingController {
         stackTrace,
       );
     }
+  }
+
+  /// Whether the exe at [exePath] is on the player's hidden list.
+  bool _isIgnored(String? exePath) {
+    if (exePath == null) {
+      return false;
+    }
+    final String key = nowPlayingAppKey(exeNameFromPath(exePath));
+    return _ref.read(partySettingProvider(kNowPlayingIgnored)).contains(key);
   }
 
   bool _runs(int pid, String exePath, NowPlayingInFront? inFront) {
@@ -391,6 +406,11 @@ class _NowPlayingController {
             // Writes are debounced; the record only helps after a crash if
             // it is on disk before the status is.
             await _ref.read(localSettingsStoreProvider).flush();
+            // Torn down, or another account signed in, during the flush:
+            // nothing may be sent any more.
+            if (_disposed || _userId != sentFor) {
+              return;
+            }
           }
           await api.set(
             buildCustomStatusPayload(

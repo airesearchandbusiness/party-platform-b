@@ -182,7 +182,7 @@ class NowPlayingState {
     this.lastFailureAt,
     this.failedText,
     this.failuresForText = 0,
-    this.releasedName,
+    this.releasedText,
     this.adoption,
   });
 
@@ -206,9 +206,11 @@ class NowPlayingState {
   final String? failedText;
   final int failuresForText;
 
-  /// The game whose status the player edited by hand: not shown again until
-  /// another game becomes the candidate.
-  final String? releasedName;
+  /// The status text of the game whose status the player edited by hand.
+  /// That game is not shown again until another game becomes the candidate,
+  /// or until it stops running and is started again. Compared by text, so a
+  /// status adopted at startup (which knows only its text) works the same.
+  final String? releasedText;
 
   /// A record from an earlier run, judged once the status is known.
   final NowPlayingAdoption? adoption;
@@ -225,7 +227,7 @@ class NowPlayingState {
     DateTime? Function()? lastFailureAt,
     String? Function()? failedText,
     int? failuresForText,
-    String? Function()? releasedName,
+    String? Function()? releasedText,
     NowPlayingAdoption? Function()? adoption,
   }) => NowPlayingState(
     candidate: candidate == null ? this.candidate : candidate(),
@@ -236,7 +238,7 @@ class NowPlayingState {
     lastFailureAt: lastFailureAt == null ? this.lastFailureAt : lastFailureAt(),
     failedText: failedText == null ? this.failedText : failedText(),
     failuresForText: failuresForText ?? this.failuresForText,
-    releasedName: releasedName == null ? this.releasedName : releasedName(),
+    releasedText: releasedText == null ? this.releasedText : releasedText(),
     adoption: adoption == null ? this.adoption : adoption(),
   );
 }
@@ -249,13 +251,16 @@ typedef NowPlayingInFront = ({int pid, String exePath, String? name});
 ///
 /// `inFront` is null outside a tick and when no full-screen app is in
 /// front. `candidateRunning` and `shownRunning` are whether the processes
-/// of the state's candidate and shown game still run. `statusText` turns a
-/// game name into the status text (localized and shortened to fit).
+/// of the state's candidate and shown game still run. `shownHidden` is
+/// whether the player has since hidden the shown game's exe ("Don't show
+/// this one"). `statusText` turns a game name into the status text
+/// (localized and shortened to fit).
 typedef NowPlayingObservation = ({
   DateTime now,
   NowPlayingInFront? inFront,
   bool candidateRunning,
   bool shownRunning,
+  bool shownHidden,
   bool statusKnown,
   CustomStatusResponse? currentStatus,
   bool enabled,
@@ -341,12 +346,25 @@ NowPlayingStep decideNowPlaying(
         now.difference(shown.since!) < kNowPlayingEchoGrace) {
       return (state: s, action: _none);
     } else {
+      // The released game stays the candidate while it runs, so its exit
+      // can be seen (and the next launch shown); any other candidate must
+      // be seen in front again, as "another game becomes the candidate".
+      final int? pid = shown.pid;
+      final String? exePath = shown.exePath;
       return (
         state: s.copyWith(
           shown: () => null,
           goneSince: () => null,
           savedPrevious: () => null,
-          releasedName: () => s.candidate?.name ?? shown.name,
+          releasedText: () => shown.ownedText,
+          candidate: () => pid == null || exePath == null
+              ? null
+              : NowPlayingCandidate(
+                  pid: pid,
+                  exePath: exePath,
+                  name: shown.name,
+                  firstSeen: now,
+                ),
         ),
         action: const NowPlayingReleaseAction(),
       );
@@ -362,6 +380,12 @@ NowPlayingStep decideNowPlaying(
     if (s.shown == null) {
       return (state: const NowPlayingState(), action: _none);
     }
+    return backingOff ? (state: s, action: _none) : _end(s, now);
+  }
+
+  // The player hid the shown game: take it down at once, not after the
+  // clear delay, since hiding usually means "friends should not see this".
+  if (s.shown != null && o.shownHidden) {
     return backingOff ? (state: s, action: _none) : _end(s, now);
   }
 
@@ -386,14 +410,22 @@ NowPlayingStep decideNowPlaying(
       candidate.isProcess(inFront.pid, inFront.exePath) &&
       now.difference(candidate.firstSeen) >= kNowPlayingStartDelay;
 
-  if (promotable && candidate.name != s.releasedName) {
-    final String text = o.statusText(candidate.name);
+  final String? promotedText = promotable ? o.statusText(candidate.name) : null;
+  if (promotable && promotedText != null && promotedText != s.releasedText) {
+    final String text = promotedText;
     if (owned != null && owned.ownedText == text) {
       // The shown game itself (perhaps restarted): keep it, track its pid.
       s = s.copyWith(
         shown: () =>
             owned.copyWith(pid: candidate.pid, exePath: candidate.exePath),
       );
+    } else if (owned == null &&
+        _isExactly(current, text) &&
+        !_textBlocked(s, text)) {
+      // Party's own text, from a set that failed on this side but reached
+      // the server: take it back (never save it as the player's status).
+      // Not a new status, so this is allowed while invisible too.
+      return _set(s, candidate, text, now, s.savedPrevious);
     } else if (!o.invisible && !_textBlocked(s, text)) {
       if (owned != null) {
         // Rule i: another game while one is shown.
@@ -401,7 +433,7 @@ NowPlayingStep decideNowPlaying(
       }
       // Rule e: the player's own status.
       if (current == null) {
-        return _set(s, candidate, text, now, s.savedPrevious);
+        return _set(s, candidate, text, now, null);
       }
       if (o.mode == NowPlayingExistingStatusMode.showThenRestore) {
         return _set(s, candidate, text, now, current);
@@ -450,6 +482,12 @@ NowPlayingState completeNowPlayingSend(
       lastFailureAt: () => now,
       failedText: () => text,
       failuresForText: sameText ? s.failuresForText + 1 : 1,
+      // The set may still have reached the server. Keep the player's status
+      // it carried, so taking Party's text back later (rule e) can still
+      // put theirs back afterwards.
+      savedPrevious: sent is NowPlayingSetAction && s.shown == null
+          ? () => sent.savedPrevious
+          : null,
     );
   }
   final NowPlayingState ok = s.copyWith(
@@ -492,12 +530,26 @@ NowPlayingState _trackCandidate(
   NowPlayingObservation o,
 ) {
   NowPlayingState s = state;
-  if (s.candidate != null && !o.candidateRunning) {
-    s = s.copyWith(candidate: () => null);
+  final NowPlayingCandidate? previous = s.candidate;
+  if (previous != null && !o.candidateRunning) {
+    // A released game that closed: its next launch is a new game.
+    final bool releasedGone = o.statusText(previous.name) == s.releasedText;
+    s = s.copyWith(
+      candidate: () => null,
+      releasedText: releasedGone ? () => null : null,
+    );
   }
   final NowPlayingInFront? inFront = o.inFront;
   final String? name = inFront?.name;
-  if (inFront == null || name == null) {
+  if (inFront == null) {
+    return s;
+  }
+  if (name == null) {
+    // The candidate itself was hidden while it was being timed.
+    final NowPlayingCandidate? hidden = s.candidate;
+    if (hidden != null && hidden.isProcess(inFront.pid, inFront.exePath)) {
+      return s.copyWith(candidate: () => null);
+    }
     return s;
   }
   final NowPlayingCandidate? candidate = s.candidate;
@@ -516,6 +568,7 @@ NowPlayingState _trackCandidate(
     );
   }
   final bool otherGame = candidate?.name != name;
+  final bool releasedGame = o.statusText(name) == s.releasedText;
   return s.copyWith(
     candidate: () => NowPlayingCandidate(
       pid: inFront.pid,
@@ -523,7 +576,7 @@ NowPlayingState _trackCandidate(
       name: name,
       firstSeen: o.now,
     ),
-    releasedName: name != s.releasedName ? () => null : null,
+    releasedText: releasedGame ? null : () => null,
     failedText: otherGame ? () => null : null,
     failuresForText: otherGame ? 0 : null,
   );

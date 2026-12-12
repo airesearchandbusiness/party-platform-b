@@ -44,7 +44,7 @@ Details: [In a match, with Party behind the game](https://github.com/amirX01/par
 - **Away from the PC, the phone gets the pings:** when Windows has seen no input for your timeout, and you are not in voice or in a full-screen game, DMs and mentions go to your phone. **Settings > Notifications > Push notification inactive timeout**. Windows.
 - **Party keeps the CPU and GPU for the game:** GIFs and animated images hold a still frame while another window has focus. **Settings > Accessibility > Animation**. Desktop.
 - **Party does not take focus:** starting with your computer, pinning the window and a call flash leave the game in front. No setting. Desktop; the start on the taskbar is Windows.
-- **Show what you're playing:** when a game has been full screen in front for 30 seconds, your custom status becomes "Playing <game>", and it clears about a minute after the game closes. A status you typed yourself is kept, or with **Show the game, then put mine back** it comes back afterwards. Editing the status by hand on any device makes Party leave it alone until the next game. Apps can be hidden or renamed; browsers and video players are hidden by default. Friends, people in shared communities and your other devices see the game's name. **Settings > Gaming > What I'm playing**. Default off. Windows. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#show-what-youre-playing).
+- **Show what you're playing:** when a game has been full screen in front for 30 seconds, your custom status becomes "Playing <game>", and it clears about a minute after the game closes. A status you typed yourself is kept, or with **Show the game, then put mine back** it comes back afterwards. Editing the status by hand on any device makes Party leave it alone until the next game. Apps can be hidden or renamed, and hiding the game that is showing takes it down at once; browsers and video players are hidden by default. Friends, people in shared communities and your other devices see the game's name. **Settings > Gaming > What I'm playing**. Default off. Windows. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#show-what-youre-playing).
 
 ## Narrow column and tray
 
@@ -128,7 +128,7 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 - No macOS or Linux packages are published.
 - One Iran-hosted network reset IP-based HTTPS connections to Finland during testing. Unrestricted access from every ISP is not established.
 - The pilot shares a small host with other services and is capped at one CPU and 1.5 GiB of memory. No concurrent-user capacity, latency or battery benchmark is claimed.
-- **Show what you're playing:** after a crash, a sign-out, an account switch or quitting Party mid-game, the game stays as your custom status for at most 3 hours, or until Party next starts. Windowed games are not detected. A status you typed that reads exactly "Playing <game>" is treated as Party's.
+- **Show what you're playing:** after a crash, a sign-out, an account switch or quitting Party mid-game, the game stays as your custom status for at most 3 hours, or until Party next starts signed in to that account. Windowed games are not detected. A status you typed that reads exactly "Playing <game>" is treated as Party's.
 - Updates are manual through [Releases](https://github.com/amirX01/party-platform/releases). The apps do not update themselves.
 
 ## Needs a check on real hardware

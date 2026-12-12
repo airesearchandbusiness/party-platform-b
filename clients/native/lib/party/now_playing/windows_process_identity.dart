@@ -25,8 +25,8 @@ const int kStillActive = 259;
 const int _kImagePathCapacity = 1024;
 
 /// The file name at the end of a Windows path ("C:\Games\x.exe" gives
-/// "x.exe"). Pure, so it is tested on every platform.
-@visibleForTesting
+/// "x.exe"). Pure, so it is tested on every platform; the binding also uses
+/// it to match the shown game against the hidden list.
 String exeNameFromPath(String path) {
   final int cut = path.lastIndexOf(RegExp(r'[\\/]'));
   return cut < 0 ? path : path.substring(cut + 1);

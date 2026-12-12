@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_binding.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_decision.dart';
+import 'package:fluxer_app/party/now_playing/now_playing_names.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_record.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_settings.dart';
 import 'package:fluxer_app/party/now_playing/windows_process_identity.dart';
@@ -19,6 +20,9 @@ import 'package:fluxer_dart/export.dart'
 const int _eldenPid = 100;
 const String _eldenPath = r'C:\Games\ELDEN RING\Game\eldenring.exe';
 const String _eldenText = 'Playing ELDEN RING';
+const int _hadesPid = 200;
+const String _hadesPath = r'C:\Games\Hades\Hades.exe';
+const String _hadesText = 'Playing Hades';
 
 /// An in-memory store (never loaded, so nothing reaches a database) that
 /// logs each flush with the crash record it would write.
@@ -28,11 +32,15 @@ class _RecordingStore extends LocalSettingsStore {
 
   final List<String> log;
 
+  /// When set, a flush waits for this before it finishes.
+  Completer<void>? flushGate;
+
   @override
-  Future<void> flush() {
+  Future<void> flush() async {
     final NowPlayingRecord? record = kNowPlayingRecord.readFrom(this);
     log.add('flush:${record?.ownedText}');
-    return super.flush();
+    await flushGate?.future;
+    await super.flush();
   }
 }
 
@@ -388,6 +396,75 @@ void main() {
       _elapse(async, 80);
       expect(h.sends, <String>['set:$_eldenText', 'clear']);
       h.dispose();
+    });
+  });
+
+  test('an echo of the old status while a switch to another game is in '
+      'flight does not release the owned status', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness();
+      h.fakeProbe.start(_eldenPid, _eldenPath, product: 'ELDEN RING');
+      async.flushMicrotasks();
+      _elapse(async, 45);
+      expect(h.sends, <String>['set:$_eldenText']);
+      // Hades goes full screen in front while ELDEN RING keeps running.
+      h.gate = Completer<void>();
+      h.fakeProbe.start(_hadesPid, _hadesPath, product: 'Hades');
+      // First seen at the tick at 50 s, shown at the tick at 80 s.
+      _elapse(async, 35);
+      expect(h.sends, <String>['set:$_eldenText', 'set:$_hadesText']);
+      expect(h.record?.ownedText, _hadesText);
+      // The gateway echoes a status from before the switch.
+      h.account.setStatus(_status('old status'));
+      _elapse(async, 2);
+      expect(h.record?.ownedText, _hadesText, reason: 'no release');
+      h.gate!.complete();
+      h.gate = null;
+      async.flushMicrotasks();
+      h.account.setStatus(_status(_hadesText));
+      _elapse(async, 20);
+      expect(h.record?.ownedText, _hadesText);
+      h.fakeProbe
+        ..exit(_hadesPid)
+        ..exit(_eldenPid);
+      _elapse(async, 80);
+      expect(h.sends, <String>['set:$_eldenText', 'set:$_hadesText', 'clear']);
+      h.dispose();
+    });
+  });
+
+  test('hiding the shown game takes it down at once, with no refresh', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness();
+      h.fakeProbe.start(_eldenPid, _eldenPath, product: 'ELDEN RING');
+      async.flushMicrotasks();
+      _elapse(async, 35);
+      expect(h.sends, <String>['set:$_eldenText']);
+      h.container.read(partySettingProvider(kNowPlayingIgnored).notifier).set(
+        <String>[...kNowPlayingDefaultIgnored, 'eldenring.exe'],
+      );
+      async.elapse(Duration.zero);
+      expect(h.sends, <String>['set:$_eldenText', 'clear']);
+      expect(h.record, isNull);
+      async.elapse(kNowPlayingStatusLifetime);
+      expect(h.sends, hasLength(2));
+      h.dispose();
+    });
+  });
+
+  test('disposing while the record is flushed sends nothing', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness();
+      h.store.flushGate = Completer<void>();
+      h.fakeProbe.start(_eldenPid, _eldenPath, product: 'ELDEN RING');
+      async.flushMicrotasks();
+      _elapse(async, 30);
+      expect(h.log, <String>['flush:$_eldenText']);
+      h.dispose();
+      h.store.flushGate!.complete();
+      async.flushMicrotasks();
+      _elapse(async, 60);
+      expect(h.sends, isEmpty);
     });
   });
 

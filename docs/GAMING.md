@@ -424,11 +424,13 @@ How it works:
   game, then put mine back", yours comes back afterwards with the same
   text, emoji and expiry.
 - Edit or clear the status by hand on any device and Party leaves it
-  alone until the next game.
+  alone until the next game: another game, or the same one started again
+  after it closed.
 - **Apps Party has seen** lists the full-screen apps Party noticed while
   the switch was on. **Don't show this one** hides an app; **Rename**
   chooses the name friends see (up to 64 characters), and **Use the app's
-  name** goes back to the exe's name. Browsers, video players, meeting
+  name** goes back to the exe's name. Hiding the game that is showing
+  takes it down at once (your own status comes back if Party kept it). Browsers, video players, meeting
   apps, the Steam client and the Windows shell are hidden by default,
   because a full-screen video looks like a game to Windows (see
   [Full-screen game detection](#full-screen-game-detection)). **Reset
@@ -441,8 +443,8 @@ Known limits:
 
 - Every status Party sets expires after 3 hours, and Party renews it while
   the game runs. If Party crashes, you sign out, switch accounts or quit
-  Party mid-game, the status stays until it expires (at most 3 hours) or
-  until Party next starts and clears it.
+  Party mid-game, the status stays until it expires (at most 3 hours), or
+  until Party next starts signed in to that account and clears it.
 - Windowed games are not detected.
 - A status you typed that reads exactly "Playing <game>" for the game
   Party showed is treated as Party's own and cleared with it.
