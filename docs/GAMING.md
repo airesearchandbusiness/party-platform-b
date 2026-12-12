@@ -805,8 +805,8 @@ Voice chat covers the whole page instead of squeezing the call into a
 sliver; close it to get back to the call, which keeps running underneath,
 and the keyboard focus goes back to the chat button. The header fits the
 page by folding its buttons (see Channel header in a narrow window below),
-so nothing sits past its edge. With that setting off, the header keeps its
-normal width in a very narrow window as before: a fade at its edge shows
+so nothing sits past its edge. With that setting off, or while you are
+using touch input, the header keeps its normal width in a very narrow window as before: a fade at its edge shows
 there are more buttons, and the mouse wheel over the header scrolls to
 them. If the window is too short for the header, a
 row of people and the control bar together, the whole page scrolls instead
@@ -847,8 +847,9 @@ gear are behind Expand; the settings key still works.
 
 Where: **Settings > Gaming > Narrow window > Compact voice panel in short windows**. Default on. Desktop.
 
-The switch only acts in Party's own narrow-window layout, so it changes
-nothing in a docked or wide window, or on phones and tablets.
+The switch only acts while the channel list is folded into a drawer (a
+narrow window, or Hide the channel list at any width). It changes nothing
+while the list is docked, or on phones and tablets.
 
 Turning it off restores the full panel exactly.
 
@@ -884,6 +885,8 @@ before; the fold only acts where the buttons would not fit.
 
 The favourite star's hide-favourites menu (right-click or long press) is
 not available while the star is in the More menu; the star itself is.
+The fold works with a mouse and keyboard; with touch input the header
+keeps its normal layout.
 
 ### Keep Party on top
 
@@ -1255,9 +1258,6 @@ game. They need a check before anyone relies on them:
   the row, the jump to the call, Expand and Show less (and focus moving
   between them), and whether the voice page still scrolls as a whole
   there with real people in the call.
-  and Narrator reading the people list and the call controls. At the
-  smallest window size the pinned voice bar leaves the page little height,
-  so the voice page scrolls as a whole there; check how it feels.
 - **Channel header in a narrow window**: Narrator and NVDA reading the
   More channel actions button, its "something unread" name and the menu;
   the pins, notification settings, inbox and thread list popouts opened
