@@ -457,7 +457,7 @@ class _DesktopUserIdentityButtonState
                         name,
                         _UserAreaHoverRoll(
                           rolled: rolled,
-                          height: 14 * textScale,
+                          height: math.max(14, 14 * textScale),
                           defaultChild: defaultState,
                           hoveredChild: hoveredState,
                         ),

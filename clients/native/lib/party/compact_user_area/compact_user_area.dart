@@ -23,12 +23,14 @@ import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_connection/voice_reconnect_indicator.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/party/voice_status_chip/server_mute_badge.dart';
+import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 
 /// The voice panel folded into one row for a short drawer-mode window in a
-/// call: link quality (or the reconnect glyph), a one-line status that
-/// jumps to the call, then mute, deafen, disconnect and Expand.
+/// call: link quality (or the reconnect glyph), the "am I transmitting?"
+/// chip (or, while joining or restoring, a one-line status) that jumps to
+/// the call, then mute, deafen, disconnect and Expand.
 ///
 /// Mute, deafen and disconnect are the same controls, glyphs, tooltips and
 /// keys as the full panel, so nothing new is learned and a moderator's mute
@@ -154,7 +156,10 @@ class PartyCompactUserArea extends ConsumerWidget {
                           );
                         },
                       ),
-                      SizedBox(width: layout.s1),
+                      // A wider gap on both sides of disconnect, which ends
+                      // the call without asking: a click meant for deafen
+                      // or Expand should not land on it.
+                      SizedBox(width: layout.s3),
                       UserPanelControlButton(
                         icon: const PhosphorIcon(PhosphorIconsFill.phoneX),
                         tooltip: l10n.voiceControlDisconnect,
@@ -167,7 +172,7 @@ class PartyCompactUserArea extends ConsumerWidget {
                           );
                         },
                       ),
-                      SizedBox(width: layout.s1),
+                      SizedBox(width: layout.s3),
                       if (expandFocusNode == null)
                         expand
                       else
@@ -229,8 +234,10 @@ class _CompactSignalSlot extends ConsumerWidget {
   }
 }
 
-/// The call's status in one line, in upstream's words and colours; a tap
-/// (or Enter) jumps to the call, like the full panel's channel link.
+/// The player's own microphone state (the chip) in a settled call, or the
+/// call's status in upstream's words and colours while joining, restoring
+/// or dropped; a tap (or Enter) jumps to the call, like the full panel's
+/// channel link.
 class _CompactStatusLine extends ConsumerWidget {
   const _CompactStatusLine();
 
@@ -269,33 +276,50 @@ class _CompactStatusLine extends ConsumerWidget {
         colors.statusDanger,
       ),
     };
+    // In a settled call "In voice chat" says nothing the row's presence
+    // does not, so the slot shows what the player's own microphone is doing
+    // instead, as every other voice surface does.
+    final bool showChip =
+        status == PartyCompactVoiceStatus.inChat &&
+        ref.watch(
+          selfTransmitViewProvider.select(
+            (SelfTransmitView? view) => view != null,
+          ),
+        );
     final String jumpLabel = l10n.voiceJumpToChannel(
       _channelSourceLabel(ref, l10n, voice),
     );
+    final Widget tappable = FluxerTappable(
+      onTap: () => navigateToActiveVoiceSession(
+        context,
+        voice: ref.read(voiceSessionProvider),
+      ),
+      link: true,
+      semanticLabel: jumpLabel,
+      builder: (BuildContext context, Set<WidgetState> states) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: showChip
+            ? const VoiceSelfStatusChip()
+            : Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: context.textStyles.categoryName.copyWith(
+                  height: 18 / 14,
+                  color: color,
+                ),
+              ),
+      ),
+    );
+    // The chip has its own tooltip; a second one over it would cover it.
+    if (showChip) {
+      return tappable;
+    }
     return Tooltip(
       message: jumpLabel,
       excludeFromSemantics: true,
-      child: FluxerTappable(
-        onTap: () => navigateToActiveVoiceSession(
-          context,
-          voice: ref.read(voiceSessionProvider),
-        ),
-        link: true,
-        semanticLabel: jumpLabel,
-        builder: (BuildContext context, Set<WidgetState> states) => Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            label,
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.ellipsis,
-            style: context.textStyles.categoryName.copyWith(
-              height: 18 / 14,
-              color: color,
-            ),
-          ),
-        ),
-      ),
+      child: tappable,
     );
   }
 

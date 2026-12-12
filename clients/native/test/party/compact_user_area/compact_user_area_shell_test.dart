@@ -20,6 +20,7 @@ import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/voice_connection/voice_reconnect_indicator.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_state.dart';
 import 'package:fluxer_app/party/voice_status_chip/server_mute_badge.dart';
+import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 import '../../helpers/input_modality_override.dart';
@@ -151,6 +152,8 @@ Finder _glyph(IconData icon) =>
 
 Finder get _compact => find.byType(PartyCompactUserArea);
 
+Finder get _chip => find.byType(VoiceSelfStatusChip);
+
 Finder _buttonWith(IconData icon) => find.ancestor(
   of: _glyph(icon),
   matching: find.byType(UserPanelControlButton),
@@ -185,12 +188,39 @@ void main() {
         PhosphorIconsFill.speakerHigh,
         PhosphorIconsFill.phoneX,
       ]) {
-        expect(_glyph(icon), findsOneWidget);
-        final Rect rect = tester.getRect(_glyph(icon));
+        // One button each (the chip also draws a microphone).
+        expect(_buttonWith(icon), findsOneWidget);
+        final Rect rect = tester.getRect(_buttonWith(icon));
         expect(rect.left, greaterThanOrEqualTo(0));
         expect(rect.right, lessThanOrEqualTo(size.width));
         expect(rect.bottom, lessThanOrEqualTo(size.height));
       }
+      // The "am I transmitting?" chip stays in view.
+      expect(find.descendant(of: _compact, matching: _chip), findsOneWidget);
+      final Rect chip = tester.getRect(
+        find.byKey(const ValueKey<String>('voice-self-status-chip')),
+      );
+      expect(chip.width, greaterThan(0));
+      expect(chip.left, greaterThanOrEqualTo(0));
+      expect(chip.right, lessThanOrEqualTo(size.width));
+      expect(chip.bottom, lessThanOrEqualTo(size.height));
+      expect(
+        chip.right,
+        lessThanOrEqualTo(
+          tester.getRect(_buttonWith(PhosphorIconsFill.microphone)).left,
+        ),
+      );
+      // Disconnect keeps a wider gap from deafen and from Expand.
+      final Rect hangUp = tester.getRect(_buttonWith(PhosphorIconsFill.phoneX));
+      expect(
+        hangUp.left -
+            tester.getRect(_buttonWith(PhosphorIconsFill.speakerHigh)).right,
+        greaterThanOrEqualTo(12),
+      );
+      expect(
+        tester.getRect(_expandButton).left - hangUp.right,
+        greaterThanOrEqualTo(12),
+      );
       expect(find.byType(PartyChannelPanelButton), findsOneWidget);
       final double row = partyCompactUserAreaRowHeight(scale);
       final double compactBar = _barHeight(tester, size);
@@ -264,9 +294,9 @@ void main() {
     WidgetTester tester,
   ) async {
     final _Harness h = await _pump(tester);
-    await tester.tap(_glyph(PhosphorIconsFill.microphone));
-    await tester.tap(_glyph(PhosphorIconsFill.speakerHigh));
-    await tester.tap(_glyph(PhosphorIconsFill.phoneX));
+    await tester.tap(_buttonWith(PhosphorIconsFill.microphone));
+    await tester.tap(_buttonWith(PhosphorIconsFill.speakerHigh));
+    await tester.tap(_buttonWith(PhosphorIconsFill.phoneX));
     await tester.pump();
     expect(h.session.muteToggles, 1);
     expect(h.session.deafenToggles, 1);
@@ -347,13 +377,14 @@ void main() {
       ),
       findsOneWidget,
     );
+    // The label keeps the slot while the call is restored.
+    expect(find.descendant(of: _compact, matching: _chip), findsNothing);
     await _release(tester);
 
+    // A settled call shows the microphone chip, not "In voice chat".
     await _pump(tester);
-    expect(
-      find.descendant(of: _compact, matching: find.text(testL10n.voiceInChat)),
-      findsOneWidget,
-    );
+    expect(find.descendant(of: _compact, matching: _chip), findsOneWidget);
+    expect(find.text(testL10n.voiceInChat), findsNothing);
     expect(find.byType(VoiceReconnectGlyph), findsNothing);
     await _release(tester);
   }, variant: _desktop);
@@ -362,7 +393,7 @@ void main() {
     final RecordingRouter router = RecordingRouter();
     addTearDown(router.dispose);
     await _pump(tester, router: router);
-    await tester.tap(find.text(testL10n.voiceInChat));
+    await tester.tap(find.descendant(of: _compact, matching: _chip));
     await tester.pump();
     expect(router.visited, <String>[
       '/channels/$kCompactTestGuildId/$kCompactTestChannelId',
@@ -485,10 +516,13 @@ void main() {
     expect(_compact, findsOneWidget);
     final int builds = _Content.builds;
     final Element first = tester.element(_compact);
+    final Widget firstWidget = tester.widget(_compact);
 
     await h.resize(const Size(400, 540));
     expect(_compact, findsOneWidget);
-    // Same widgets: the cached tree was reused, the row kept its element.
+    // The same widget instance: the shell reused its cached tree instead of
+    // building the bar again. (The element alone would survive a rebuild.)
+    expect(tester.widget(_compact), same(firstWidget));
     expect(tester.element(_compact), same(first));
 
     await h.resize(const Size(400, 565));
@@ -497,6 +531,8 @@ void main() {
     expect(_compact, findsNothing);
     await h.resize(const Size(400, 515));
     expect(_compact, findsOneWidget);
+    // The flips built the bar again.
+    expect(tester.widget(_compact), isNot(same(firstWidget)));
     // The content kept its place: only layout ran for it, never a rebuild
     // of its widget from the shell.
     expect(_Content.builds, builds);

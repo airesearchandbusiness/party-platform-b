@@ -20,6 +20,11 @@ final Finder _identity = find.byWidgetPredicate(
   (Widget w) => w.runtimeType.toString() == '_DesktopUserIdentityButton',
 );
 
+/// The status line under the name, which rolls to the hover text.
+final Finder _roll = find.byWidgetPredicate(
+  (Widget w) => w.runtimeType.toString() == '_UserAreaHoverRoll',
+);
+
 Future<void> _pump(
   WidgetTester tester, {
   required double textScale,
@@ -91,16 +96,28 @@ void main() {
     }
   }
 
-  testWidgets('at text scale 1 the layout is pixel for pixel unchanged', (
-    WidgetTester tester,
-  ) async {
-    await _pump(tester, textScale: 1, session: const VoiceSessionState());
-    expect(tester.getSize(_identity).height, kUserAreaDesktopContentHeight);
-    // Upstream's 58 px row above its 6 px inset and 1 px rule.
-    expect(
-      tester.getSize(find.byKey(_kArea)).height,
-      kUserAreaDesktopBoxHeight + kUserAreaDesktopBoxInset + 1,
+  // The app's text scale goes down to 0.8 (kAppTextScaleMin): at and below
+  // 1 every size is upstream's.
+  for (final double scale in <double>[0.8, 1]) {
+    testWidgets(
+      'at text scale $scale the layout is pixel for pixel unchanged',
+      (WidgetTester tester) async {
+        await _pump(
+          tester,
+          textScale: scale,
+          session: const VoiceSessionState(),
+        );
+        expect(tester.getSize(_identity).height, kUserAreaDesktopContentHeight);
+        // The status roll keeps upstream's 14 px.
+        expect(tester.getSize(_roll).height, 14);
+        // Upstream's 58 px row above its 6 px inset and 1 px rule.
+        expect(
+          tester.getSize(find.byKey(_kArea)).height,
+          kUserAreaDesktopBoxHeight + kUserAreaDesktopBoxInset + 1,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
     );
-    await tester.pumpWidget(const SizedBox.shrink());
-  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+  }
 }

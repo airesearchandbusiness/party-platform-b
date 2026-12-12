@@ -401,8 +401,9 @@ server", "Reconnecting", "Not live yet", "No push-to-talk key" or "Mic not
 working". The icon and the words mean the same thing, so it reads without
 colour. Hover or focus it for a full sentence, such as "Hold F to talk."
 
-Where it shows: the voice status in the sidebar, the call bar and the
-call screen's control bar. No setting. All platforms.
+Where it shows: the voice status in the sidebar (also in the one-row
+panel of a short window), the call bar and the call screen's control bar.
+No setting. All platforms.
 
 ### Mute and deafen you can trust
 
@@ -762,11 +763,14 @@ Turning it off restores the normal stage exactly.
 
 In a call with the channel list folded, a short window folds the voice
 panel at the bottom into one row: the channels button, the link-quality
-icon (or the reconnecting arrows while a dropped call is restored), a
-one-line status you click to jump to the call, then mute, deafen,
-disconnect and an Expand arrow. The call gets the height the full panel
-used. Mute and deafen show once, with the same icons, tooltips and keys as
-always, including the lock when a moderator muted you.
+icon (or the reconnecting arrows while a dropped call is restored), the
+"Am I transmitting?" chip (Live, Talking, Push to talk, Mic not working and
+so on; while joining or reconnecting, the call's status instead), then
+mute, deafen, disconnect and an Expand arrow. Click the chip to jump to the
+call. The call gets the height the full panel used. Mute and deafen show
+once, with the same icons, tooltips and keys as always, including the lock
+when a moderator muted you. Disconnect keeps a wider gap on both sides, so
+a hurried click meant for deafen or Expand does not end the call.
 
 It appears when the window is shorter than about 520 pixels, sooner with
 larger text (the height counts as smaller at 150% or 200% text). The full
