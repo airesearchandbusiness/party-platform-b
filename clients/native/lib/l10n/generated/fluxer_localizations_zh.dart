@@ -19595,6 +19595,81 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   @override
   String get partyPipNamesSwitchDescription =>
       'Show who is on the small floating video, with a lock when a moderator muted or deafened them.';
+
+  @override
+  String get partyHighlightWordsTitle => 'Highlight words';
+
+  @override
+  String get partyHighlightWordsDescription =>
+      'Messages from others with one of these words count as mentions on this device: they get through Game mode, play the mention sound, can be read aloud, and are highlighted.';
+
+  @override
+  String partyHighlightWordsCount(int count, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of $max words',
+      one: '1 of $max words',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyHighlightWordsNone =>
+      'No highlight words. Only @mentions count.';
+
+  @override
+  String get partyHighlightWordsAddHint =>
+      'A word or short phrase, like tank or [KRT]';
+
+  @override
+  String get partyHighlightWordsAdd => 'Add';
+
+  @override
+  String partyHighlightWordsRemove(String word) {
+    return 'Remove $word';
+  }
+
+  @override
+  String partyHighlightWordsPrivacy(String productName) {
+    return 'The list stays on this device. The server, phone push notifications and $productName on your other devices don\'t use it.';
+  }
+
+  @override
+  String get partyHighlightWordsMatchingNote =>
+      'A word counts when it appears whole, in any letter case, in someone else\'s message. Words inside code, links, spoilers and mentions don\'t count, and edited messages are not checked again.';
+
+  @override
+  String partyHighlightWordsErrorTooShort(int min) {
+    return 'Use at least $min characters.';
+  }
+
+  @override
+  String partyHighlightWordsErrorTooLong(int max) {
+    return 'Use at most $max characters.';
+  }
+
+  @override
+  String get partyHighlightWordsErrorDuplicate =>
+      'That word is already in the list.';
+
+  @override
+  String partyHighlightWordsErrorFull(int max) {
+    return 'The list is full. Remove a word to add another (up to $max).';
+  }
+
+  @override
+  String get partyHighlightWordsErrorUnmatchable =>
+      'Leave out backticks, ||, < and ://. Text inside code, spoilers, mentions and links is never matched.';
+
+  @override
+  String get partyHighlightWordsSearchKeyword => 'Keyword';
+
+  @override
+  String get partyHighlightWordsSearchNickname => 'Nickname';
+
+  @override
+  String get partyHighlightWordsSearchClanTag => 'Clan tag';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

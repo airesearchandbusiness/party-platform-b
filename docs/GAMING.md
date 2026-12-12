@@ -77,6 +77,8 @@ your unread badges. Friends do not see that Game mode is on.
 - Your voice channel's chat keeps its sound and speech, but shows no
   notification over the game.
 - Role and @everyone mentions count as ordinary messages and wait.
+- A message with one of your [highlight words](#highlight-words) counts
+  as a mention of you and gets through.
 - If one conversation sends many DMs or mentions of you, only the first
   alerts. Further ones from the same DM or channel stay quiet for 2 minutes.
   A third message in that time, or a mention after plain DMs, alerts once
@@ -776,6 +778,9 @@ Default off. Desktop.
 | Make dark name colors readable | On | Lightens or darkens role colours that are hard to read on your theme, keeping the hue. |
 | Show unread, open and mentioned with shapes, not only color | On | A message that mentions you gets a thicker bar than a jumped-to message, the open channel gets an outline (desktop and web only), and unread channels are bold on desktop as well as touch. |
 
+A message with one of your [highlight words](#highlight-words) gets the
+same bar and tint as a mention.
+
 The shape cues change how upstream draws these rows; turning the switch off
 restores them exactly.
 
@@ -868,7 +873,8 @@ prompt.
 When Game mode turns off, one line says what waited, for example "While in
 Game mode: 2 DMs · 1 mention · 14 other messages", with a **Show mentions**
 button. It appears the next time you look at Party, makes no sound and
-goes away after 10 seconds.
+goes away after 10 seconds. Messages with one of your
+[highlight words](#highlight-words) count as mentions here.
 
 Where: **Settings > Gaming > After Game mode > Show what waited for me**.
 Default on. All platforms.
@@ -906,6 +912,10 @@ or in the tray is always on.
 The jump-to-bottom button shows "@" and the number of unread mentions
 below you. When there is no further mention in what is loaded, a short
 message says "No older mentions loaded" or "No newer mentions loaded".
+
+The keys also stop at messages with one of your
+[highlight words](#highlight-words). The "@" badge does not count them: it
+shows the server's count of real mentions.
 
 Desktop keys; the badge shows on all platforms.
 
@@ -960,8 +970,48 @@ switcher. The setting does not change Ctrl+Enter, the labels or the count.
 **Settings > Notifications > Text-to-speech notifications > Automatic
 message narration** has the option "DMs and mentions only": it reads
 direct messages and messages that mention you by name, in any channel.
+Messages with one of your [highlight words](#highlight-words) are read too.
 Do Not Disturb turns text-to-speech off, and streamer mode's "Disable all
 sound effects" blocks it.
+
+### Highlight words
+
+Add words that should count as a mention of you: your in-game name, a role
+such as "tank", or a clan tag such as "[KRT]". When someone else's message
+has one of them, Party treats it on this device like a message that
+mentions you by name:
+
+- Game mode lets it through, and "What waited" counts it as a mention.
+- It plays the mention sound, and a channel set to "Only @mentions" shows
+  a desktop notification and plays a sound for it.
+- With one notification per channel, it shows the banner again.
+- "DMs and mentions only" text-to-speech reads it.
+- Alt+PageUp and Alt+PageDown stop at it.
+- Its row is highlighted like a mention, with the same wider start bar.
+
+What counts: the whole word or phrase, in any letter case. "tank" matches
+"Tank!" and "(TANK)" but not "tanks" or "stank". A tag that starts or ends
+with punctuation, like "[KRT]", also matches next to letters. Words inside
+code, spoilers, links and mention tokens do not count; the visible text of
+a link and quoted text do. Your own messages never count. Letter case
+follows simple Unicode rules: "É" matches "é", but German "ß" does not
+match "SS", and the Turkish dotted and dotless i do not match a plain "i".
+In Chinese or Japanese, a word counts only next to a space or punctuation.
+
+Where: **Settings > Gaming > Highlight words**. Up to 25 words, 2 to 32
+characters each. Default: none, and with no words nothing changes. All
+platforms.
+
+Limits:
+
+- The list stays on this device. Your other devices do not share it.
+- The "@" badge, unread mention counts and the quick switcher's Mentions
+  section are the server's and do not count highlight words.
+- Push notifications to a phone, and Android's "Party mentions"
+  notification sound, are decided by the server or by the notification
+  text, so highlight words do not change them.
+- A message is checked when it arrives. Editing it later does not add or
+  remove the highlight for alerts.
 
 ## Sending messages when the connection drops
 
@@ -1082,6 +1132,13 @@ game. They need a check before anyone relies on them:
   gave another sound keeps DMs or mentions there), Do Not Disturb and
   vibration, and mentions recognised in real notification text.
 - Quick switcher announcements and row labels with NVDA and Narrator.
+- **Highlight words**: a Windows notification appearing for a highlight
+  word in an "Only @mentions" channel, and its banner showing again with
+  one notification per channel; the mention sound through the audio
+  device; the system voice reading it with "DMs and mentions only"; the
+  sound on Android while Party is in front; the row highlight in light and
+  dark themes; and NVDA, Narrator and TalkBack reading each word's remove
+  button and announcing why a word was turned down.
 - **When voice won't connect**: a firewall or VPN blocking UDP 7882 and
   TCP 7881 should give "voice audio couldn't get through" (it might give
   the 35-second time-out or "can't reach the voice server" instead); an

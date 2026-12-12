@@ -47,6 +47,7 @@ class TtsIncomingMessageContext {
     required this.l10n,
     required this.deduper,
     this.isDm = false,
+    this.highlighted = false,
   });
 
   final Message message;
@@ -63,6 +64,11 @@ class TtsIncomingMessageContext {
   /// Party: whether the message is in a DM, for the "DMs and mentions only"
   /// mode.
   final bool isDm;
+
+  /// Party: whether the message holds one of the player's highlight words
+  /// (lib/party/highlight_words), which counts as a mention for the "DMs
+  /// and mentions only" mode.
+  final bool highlighted;
 }
 
 bool passesIncomingTtsCheapGate(TtsIncomingMessageContext context) {
@@ -77,7 +83,8 @@ bool passesIncomingTtsCheapGate(TtsIncomingMessageContext context) {
     activeChannelId: context.activeChannelId,
     isUrgent:
         context.isDm ||
-        message.mentionedUserIds.contains(context.currentUserId),
+        message.mentionedUserIds.contains(context.currentUserId) ||
+        context.highlighted,
   )) {
     return false;
   }

@@ -20,9 +20,17 @@ int partyChannelToastId(String channelId) =>
     pushMessageNotificationId('party_channel_toast:$channelId');
 
 /// Whether [event] is a direct message or names the player [uid]: the
-/// [PartyUrgency.direct] tier, which pops the banner again.
-bool partyToastIsDirect(MessageCreated event, String uid) =>
-    event.snapshot.isDm || mentionsUserDirectly(event.event.message, uid);
+/// [PartyUrgency.direct] tier, which pops the banner again. [highlighted]
+/// is true when the message holds one of the player's highlight words
+/// (lib/party/highlight_words), which counts as naming them.
+bool partyToastIsDirect(
+  MessageCreated event,
+  String uid, {
+  bool highlighted = false,
+}) =>
+    event.snapshot.isDm ||
+    mentionsUserDirectly(event.event.message, uid) ||
+    highlighted;
 
 /// Whether snowflake [a] is at or before snowflake [b].
 bool _snowflakeAtOrBefore(String a, String b) {

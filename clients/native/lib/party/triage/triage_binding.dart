@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/highlight_words/highlight_words_provider.dart';
 import 'package:fluxer_app/party/os_quiet/os_quiet_binding.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/triage/conversation_alert_window.dart';
@@ -95,7 +96,13 @@ class PartyTriageEngine {
     final MessageResponseSchema message = evt.event.message;
     final TriageContext ctx = readTriageContext(_ref);
     final bool isDm = evt.snapshot.isDm;
-    final bool mentionsMe = mentionsUserDirectly(message, uid);
+    final bool direct = mentionsUserDirectly(message, uid);
+    // A highlight word counts as a direct mention on this device
+    // (lib/party/highlight_words): it gets through, counts as a mention in
+    // "what waited" and alerts like one.
+    final bool highlighted =
+        !direct && partyHighlightMatchesSdk(_ref, message, uid);
+    final bool mentionsMe = direct || highlighted;
     final String? activeChannelId = _ref.read(activeChannelIdProvider);
     final bool viewing =
         activeChannelId != null &&
@@ -136,6 +143,7 @@ class PartyTriageEngine {
           message: message,
           snapshot: evt.snapshot,
           selfIsDnd: false,
+          highlighted: highlighted,
         );
     AlertWindowVerdict verdict = AlertWindowVerdict.alert;
     if (wouldAlert &&

@@ -93,6 +93,62 @@ void main() {
     });
   });
 
+  group('alsoCounts (highlight words)', () {
+    // 125 and 155 hold a highlight word; 135 is mine and 145 is still
+    // sending, both with the word too.
+    final List<Message> withWords = <Message>[
+      ...messages,
+      _message('125'),
+      _message('135', author: _me),
+      _message('145', delivery: MessageDeliveryState.sending),
+      _message('155'),
+    ];
+    bool highlighted(Message m) =>
+        const <String>{'125', '135', '145', '155'}.contains(m.id);
+
+    String? step(String? anchor, {required bool older, bool counts = true}) =>
+        adjacentMentionId(
+          messages: withWords,
+          anchorId: anchor,
+          older: older,
+          currentUserId: _me,
+          alsoCounts: counts ? highlighted : null,
+        );
+
+    test('a highlight-only message is a stop older and newer', () {
+      expect(step('150', older: true), '125');
+      expect(step('110', older: false), '125');
+      expect(step('150', older: false), '155');
+      expect(step('170', older: true), '155');
+    });
+
+    test('without alsoCounts it is skipped', () {
+      expect(step('150', older: true, counts: false), '110');
+      expect(step('150', older: false, counts: false), '170');
+    });
+
+    test('own and local-only messages stay skipped', () {
+      expect(step('140', older: true), '125', reason: '135 is mine');
+      expect(step('130', older: false), '150', reason: '145 is sending');
+      expect(
+        isNavigableMention(
+          _message('1', author: _me),
+          currentUserId: _me,
+          alsoCounts: (Message _) => true,
+        ),
+        isFalse,
+      );
+      expect(
+        isNavigableMention(
+          _message('2', delivery: MessageDeliveryState.failed),
+          currentUserId: _me,
+          alsoCounts: (Message _) => true,
+        ),
+        isFalse,
+      );
+    });
+  });
+
   group('unreadMentionsNewerThan', () {
     int count(String anchor, String? ack) => unreadMentionsNewerThan(
       messages: messages,

@@ -21,6 +21,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/party/desktop_toasts/channel_toast_tracker.dart';
 import 'package:fluxer_app/party/desktop_toasts/incoming_call_policy.dart';
+import 'package:fluxer_app/party/highlight_words/highlight_words.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -193,6 +194,27 @@ void main() {
       expect(
         _bindingsOf(_plugin.shown.last)['partyMore'],
         testL10n.partyDesktopAlertsMoreMessages(1),
+      );
+    });
+
+    test('a highlight word shows the banner again', () async {
+      final ProviderContainer c = await _startBinding();
+      await _emit(c, triageMessage('100000000000000001'), shows: 1);
+      // The test messages say "hello".
+      c.read(partySettingProvider(kHighlightWords).notifier).set(<String>[
+        'hello',
+      ]);
+      await _emit(c, triageMessage('100000000000000002'), shows: 2);
+      expect(_plugin.updates, isEmpty);
+      expect(_plugin.shown.last.id, partyChannelToastId('c1'));
+    });
+
+    test('partyToastIsDirect counts highlighted only when told', () {
+      final MessageCreated plain = triageMessage('100000000000000001');
+      expect(partyToastIsDirect(plain, kTriageTestUid), isFalse);
+      expect(
+        partyToastIsDirect(plain, kTriageTestUid, highlighted: true),
+        isTrue,
       );
     });
 

@@ -92,6 +92,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/chat_send/send_pending_caption.dart';
+import 'package:fluxer_app/party/highlight_words/highlight_words_provider.dart';
 import 'package:fluxer_app/party/names/legible_name_color.dart';
 import 'package:fluxer_app/party/theme/party_readability_scope.dart';
 import 'package:fluxer_app/party/theme/party_state_cues.dart';
@@ -904,8 +905,16 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     final bool prefersPersistedAuthor = messagePrefersPersistedAuthorDisplay(
       msg,
     );
+    // Party: a highlight word (lib/party/highlight_words) highlights the row
+    // like an @mention.
     final bool shouldHighlightMention =
-        msg.isMentioned && !widget.hideMentionHighlight;
+        (msg.isMentioned ||
+            partyHighlightMatchesMessage(
+              ref.watch(highlightWordMatcherProvider),
+              msg,
+              widget.currentUserId,
+            )) &&
+        !widget.hideMentionHighlight;
     final bool showJumpHighlight =
         widget.isJumpHighlighted && !widget.inboxPreviewMode;
     final bool isKeyboardFocused =

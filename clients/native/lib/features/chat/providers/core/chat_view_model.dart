@@ -104,6 +104,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/party/chat_send/chat_send_blip_policy.dart';
 import 'package:fluxer_app/party/chat_send/chat_send_blip_settings.dart';
 import 'package:fluxer_app/party/chat_send/chat_send_blips.dart';
+import 'package:fluxer_app/party/highlight_words/highlight_words_provider.dart';
 import 'package:fluxer_app/party/mention_catchup/mention_jump_anchor.dart';
 import 'package:fluxer_app/party/mention_catchup/mention_navigation.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
@@ -7296,11 +7297,18 @@ class ChatViewModel extends _$ChatViewModel {
         : null;
     // No anchor means the player is at the present, below every loaded
     // message: older then gives the newest mention, newer gives none.
+    final String? currentUserId = ref.read(currentUserIdProvider);
     final String? target = adjacentMentionId(
       messages: state.messages,
       anchorId: lastId,
       older: older,
-      currentUserId: ref.read(currentUserIdProvider),
+      currentUserId: currentUserId,
+      // Party: messages with a highlight word are stops too.
+      alsoCounts: (Message m) => partyHighlightMatchesMessage(
+        ref.read(highlightWordMatcherProvider),
+        m,
+        currentUserId,
+      ),
     );
     if (target == null) {
       return false;
