@@ -44,6 +44,7 @@ Details: [In a match, with Party behind the game](https://github.com/amirX01/par
 - **Away from the PC, the phone gets the pings:** when Windows has seen no input for your timeout, and you are not in voice or in a full-screen game, DMs and mentions go to your phone. **Settings > Notifications > Push notification inactive timeout**. Windows.
 - **Party keeps the CPU and GPU for the game:** GIFs and animated images hold a still frame while another window has focus. **Settings > Accessibility > Animation**. Desktop.
 - **Party does not take focus:** starting with your computer, pinning the window and a call flash leave the game in front. No setting. Desktop; the start on the taskbar is Windows.
+- **Show what you're playing:** when a game has been full screen in front for 30 seconds, your custom status becomes "Playing <game>", and it clears about a minute after the game closes. A status you typed yourself is kept, or with **Show the game, then put mine back** it comes back afterwards. Editing the status by hand on any device makes Party leave it alone until the next game. Apps can be hidden or renamed; browsers and video players are hidden by default. Friends, people in shared communities and your other devices see the game's name. **Settings > Gaming > What I'm playing**. Default off. Windows. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#show-what-youre-playing).
 
 ## Narrow column and tray
 
@@ -127,6 +128,7 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 - No macOS or Linux packages are published.
 - One Iran-hosted network reset IP-based HTTPS connections to Finland during testing. Unrestricted access from every ISP is not established.
 - The pilot shares a small host with other services and is capped at one CPU and 1.5 GiB of memory. No concurrent-user capacity, latency or battery benchmark is claimed.
+- **Show what you're playing:** after a crash, a sign-out, an account switch or quitting Party mid-game, the game stays as your custom status for at most 3 hours, or until Party next starts. Windowed games are not detected. A status you typed that reads exactly "Playing <game>" is treated as Party's.
 - Updates are manual through [Releases](https://github.com/amirX01/party-platform/releases). The apps do not update themselves.
 
 ## Needs a check on real hardware
@@ -152,6 +154,7 @@ None of these has been run on a real device with a real game. If you try one, te
 - The narrow window at 400 to 720 pixels with 125% and 150% display scaling and app zoom, including the compact voice page: live camera and screen-share video in the list, resizing across 600 to 640 pixels during a call, and Narrator reading the people list and controls. At 400 by 420 the voice page scrolls as a whole; tell us how it feels.
 - Measured connection quality: whether each platform fills the round trip, jitter and loss Party reads, what they do while muted or with push-to-talk released, whether Good, Fair and Poor match how choppy voice sounds, and the CPU cost of the extra statistics read every 2 seconds with a game running.
 - Windows Animation effects being picked up when Party is focused again (Windows 10 and 11, x64 and arm64), and calm motion with a real full-screen game, including one on a second monitor.
+- Show what you're playing: the names reported for Steam, Game Pass and Windows Store, anti-cheat-protected and exclusive full-screen games; set and clear timing seen from a friend's client; restoring a status with an emoji; and the server's content check with an unusual game name.
 - The name tag in Android's system picture-in-picture window and on small phones, how legible the server lock is, and what TalkBack, VoiceOver and Narrator say for the voice badges.
 - Joining from the first-run panel: pasting an invite from the Android and Windows clipboards, the panel at 400 pixels with 125% and 150% scaling, screen readers reading the invite error, and an invite pasted at sign-in joining after a real registration.
 - Readability colours with Windows High Contrast on.

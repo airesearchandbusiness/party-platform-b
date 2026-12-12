@@ -391,6 +391,62 @@ Known limits:
 - A controller-only player in a windowed (not full-screen) game, outside
   voice, can still be marked away.
 
+### Show what you're playing
+
+Friends cannot see what you are playing unless you type a custom status
+and remember to clear it. With **Show the game I'm playing as my custom
+status** on, Party does both for you: when a game has been full screen in
+front for 30 seconds, your custom status becomes "Playing ELDEN RING", and
+it clears about a minute after the game closes.
+
+| Setting | Default | Platforms |
+| --- | --- | --- |
+| Show the game I'm playing as my custom status | Off | Windows |
+| If you already have a custom status: "Keep mine" or "Show the game, then put mine back" | Keep mine | Windows |
+
+How it works:
+
+- The game is the full-screen app in front, detected the same way as for
+  [Full-screen game detection](#full-screen-game-detection), and checked
+  every 10 seconds. It must still be in front at least 30 seconds after
+  Party first saw it, so a game you only glance at is not shown.
+- The name is the one in the game's exe (its product name, for example
+  "ELDEN RING"), or the exe's file name when it has none.
+- Alt-Tab to Party or anywhere else keeps the status while the game runs.
+  The status clears 60 seconds after the game closes; start it again
+  within that minute and nothing changes.
+- The server has no "playing" activity, so Party uses your custom status.
+  It shows wherever your custom status shows: to friends, to people in
+  communities you share, and on your other devices. The text ("Playing
+  ...") is in Party's language on this PC.
+- A status you typed yourself is never overwritten with "Keep mine" (the
+  default); the game shows once your own status is gone. With "Show the
+  game, then put mine back", yours comes back afterwards with the same
+  text, emoji and expiry.
+- Edit or clear the status by hand on any device and Party leaves it
+  alone until the next game.
+- **Apps Party has seen** lists the full-screen apps Party noticed while
+  the switch was on. **Don't show this one** hides an app; **Rename**
+  chooses the name friends see (up to 64 characters), and **Use the app's
+  name** goes back to the exe's name. Browsers, video players, meeting
+  apps, the Steam client and the Windows shell are hidden by default,
+  because a full-screen video looks like a game to Windows (see
+  [Full-screen game detection](#full-screen-game-detection)). **Reset
+  ignored apps** puts that list back.
+
+Where: **Settings > Gaming > What I'm playing**. Default off. Windows only;
+the section is not shown elsewhere.
+
+Known limits:
+
+- Every status Party sets expires after 3 hours, and Party renews it while
+  the game runs. If Party crashes, you sign out, switch accounts or quit
+  Party mid-game, the status stays until it expires (at most 3 hours) or
+  until Party next starts and clears it.
+- Windowed games are not detected.
+- A status you typed that reads exactly "Playing <game>" for the game
+  Party showed is treated as Party's own and cleared with it.
+
 ## In voice
 
 ### Am I transmitting?
@@ -1074,6 +1130,13 @@ game. They need a check before anyone relies on them:
   focused again, on Windows 10 and 11 (x64 and arm64).
 - Calm motion with a real full-screen game, including a game on a second
   monitor beside Party, and that it turns off when the game closes.
+- **Show what you're playing**: the names Windows reports for Steam games,
+  Game Pass and other Windows Store games (under WindowsApps, usually
+  without a product name), games protected by anti-cheat (which may refuse
+  to be inspected, so nothing is shown) and exclusive full-screen games;
+  how soon a friend's client shows the status and clears it; the restore of
+  a status with an emoji and an expiry; and the server's content check with
+  an unusual game name.
 - Phone notification sounds on Android: the Party channels and their names
   in system settings, the sounds in the foreground and in the background,
   the sounds kept in a release build, an upgrade keeping the standard
