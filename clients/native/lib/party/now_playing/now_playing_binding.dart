@@ -1,0 +1,474 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart'
+    show currentUserIdProvider;
+import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart'
+    show buildCustomStatusPayload;
+import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
+import 'package:fluxer_app/features/profile/providers/user_status_service.dart';
+import 'package:fluxer_app/l10n/app_locale_provider.dart';
+import 'package:fluxer_app/party/now_playing/now_playing_decision.dart';
+import 'package:fluxer_app/party/now_playing/now_playing_names.dart';
+import 'package:fluxer_app/party/now_playing/now_playing_record.dart';
+import 'package:fluxer_app/party/now_playing/now_playing_settings.dart';
+import 'package:fluxer_app/party/now_playing/windows_process_identity.dart';
+import 'package:fluxer_app/party/os_quiet/foreground_fullscreen.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_dart/export.dart'
+    show CustomStatusPayload, CustomStatusResponse, UserSettingsResponse;
+
+/// The Windows reads the binding needs: the full-screen app in front with
+/// its pid, who a pid is, and whether a pid still runs a given exe.
+typedef NowPlayingProbe = ({
+  ForegroundProcessReading Function() foreground,
+  ProcessIdentity? Function(int pid) identity,
+  bool Function(int pid, String exePath) running,
+});
+
+/// The probe, or null off Windows (nothing then runs and no library opens).
+final Provider<NowPlayingProbe?> nowPlayingProbeProvider =
+    Provider<NowPlayingProbe?>(
+      (Ref ref) => Platform.isWindows
+          ? (
+              foreground: windowsForegroundFullScreenProcess,
+              identity: windowsProcessIdentity,
+              running: windowsProcessRunning,
+            )
+          : null,
+      name: 'nowPlayingProbe',
+    );
+
+/// Sets and clears the account's custom status. Each call writes the
+/// settings row at once, then asks the server, and rolls the row back and
+/// throws when the server refuses.
+typedef NowPlayingStatusApi = ({
+  Future<void> Function(CustomStatusPayload payload) set,
+  Future<void> Function() clear,
+});
+
+final Provider<NowPlayingStatusApi> nowPlayingStatusApiProvider =
+    Provider<NowPlayingStatusApi>((Ref ref) {
+      final UserStatusService service = ref.read(userStatusServiceProvider);
+      return (set: service.setCustomStatus, clear: service.clearCustomStatus);
+    }, name: 'nowPlayingStatusApi');
+
+/// The signed-in account as the decision needs it. `statusKnown` is false
+/// until the account's settings row has loaded.
+typedef NowPlayingAccount = ({
+  String? userId,
+  bool statusKnown,
+  bool invisible,
+  CustomStatusResponse? customStatus,
+});
+
+final Provider<NowPlayingAccount> nowPlayingAccountProvider =
+    Provider<NowPlayingAccount>((Ref ref) {
+      final String? userId = ref.watch(currentUserIdProvider);
+      final UserSettingsResponse? settings = ref.watch(
+        userSettingsStatusProvider,
+      );
+      return (
+        userId: userId,
+        statusKnown: userId != null && settings != null,
+        invisible: settings?.status == 'invisible',
+        customStatus: settings?.customStatus,
+      );
+    }, name: 'nowPlayingAccount');
+
+/// Whether the gateway session is ready, so a send can reach the server.
+final Provider<bool> nowPlayingGatewayReadyProvider = Provider<bool>(
+  (Ref ref) => ref.watch(gatewayReadyProvider),
+  name: 'nowPlayingGatewayReady',
+);
+
+/// Turns a game name into the status text, in the app's language.
+final Provider<String Function(String game)> nowPlayingStatusTemplateProvider =
+    Provider<String Function(String game)>((Ref ref) {
+      final l10n = ref.watch(appLocalizationsProvider);
+      return l10n.partyNowPlayingStatusText;
+    }, name: 'nowPlayingStatusTemplate');
+
+/// The clock of the binding.
+final Provider<DateTime Function()> nowPlayingClockProvider =
+    Provider<DateTime Function()>(
+      (Ref ref) => clock.now,
+      name: 'nowPlayingClock',
+    );
+
+/// Starts the binding's periodic timer.
+typedef NowPlayingTimerFactory =
+    Timer Function(Duration interval, void Function(Timer timer) onTick);
+
+final Provider<NowPlayingTimerFactory> nowPlayingTimerFactoryProvider =
+    Provider<NowPlayingTimerFactory>(
+      (Ref ref) => Timer.periodic,
+      name: 'nowPlayingTimerFactory',
+    );
+
+/// Shell binding: shows the full-screen game in front as the custom status
+/// while "What I'm playing" is on (see [decideNowPlaying] for the rules).
+/// Does nothing without a probe (off Windows).
+final Provider<void> nowPlayingBindingProvider = Provider<void>((Ref ref) {
+  final NowPlayingProbe? probe = ref.watch(nowPlayingProbeProvider);
+  if (probe == null) {
+    return;
+  }
+  final _NowPlayingController controller = _NowPlayingController(ref, probe);
+  ref.onDispose(controller.dispose);
+  controller.start();
+}, name: 'nowPlayingBinding');
+
+/// How long a failed identity lookup is remembered for a pid.
+const Duration _kIdentityRetryAfter = Duration(minutes: 5);
+
+/// At most this many pids are remembered.
+const int _kIdentityCacheSize = 16;
+
+typedef _CachedIdentity = ({ProcessIdentity? identity, DateTime at});
+
+class _NowPlayingController {
+  _NowPlayingController(this._ref, this._probe);
+
+  final Ref _ref;
+  final NowPlayingProbe _probe;
+
+  NowPlayingState _state = const NowPlayingState.initial();
+  String? _userId;
+  Timer? _timer;
+  Future<void>? _sending;
+  bool _disposed = false;
+  final Map<int, _CachedIdentity> _identities = <int, _CachedIdentity>{};
+
+  DateTime _now() => _ref.read(nowPlayingClockProvider)();
+
+  bool get _enabled => _ref.read(partySettingProvider(kNowPlayingEnabled));
+
+  void start() {
+    _ref
+      ..listen<bool>(
+        partySettingProvider(kNowPlayingEnabled),
+        (bool? previous, bool next) => unawaited(_onEnabledChanged(next)),
+      )
+      ..listen<NowPlayingAccount>(
+        nowPlayingAccountProvider,
+        (NowPlayingAccount? previous, NowPlayingAccount next) =>
+            _evaluate(tick: false),
+      )
+      ..listen<bool>(
+        nowPlayingGatewayReadyProvider,
+        (bool? previous, bool next) => _evaluate(tick: false),
+      )
+      // Hiding the shown game takes it down at once, not at the next tick.
+      ..listen<List<String>>(
+        partySettingProvider(kNowPlayingIgnored),
+        (List<String>? previous, List<String> next) => _evaluate(tick: false),
+      );
+    // The first decision may write settings, which a provider must not do
+    // while it is being built.
+    scheduleMicrotask(() {
+      _evaluate(tick: _enabled);
+      _updateTimer();
+    });
+  }
+
+  void dispose() {
+    _disposed = true;
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  Future<void> _onEnabledChanged(bool enabled) async {
+    if (_disposed) {
+      return;
+    }
+    if (enabled) {
+      _evaluate(tick: true);
+      _updateTimer();
+      return;
+    }
+    // Turned off: let a send in flight finish, then end what is shown at
+    // once, then stop ticking unless that send failed and needs a retry.
+    await _sending;
+    if (_disposed) {
+      return;
+    }
+    _evaluate(tick: false);
+    await _sending;
+    if (!_disposed) {
+      _updateTimer();
+    }
+  }
+
+  void _updateTimer() {
+    if (_disposed) {
+      return;
+    }
+    final bool want = _enabled || _state.needsTicks;
+    if (want && _timer == null) {
+      _timer = _ref.read(nowPlayingTimerFactoryProvider)(
+        kNowPlayingPollInterval,
+        (Timer timer) => _evaluate(tick: _enabled),
+      );
+    } else if (!want && _timer != null) {
+      _timer?.cancel();
+      _timer = null;
+    }
+  }
+
+  /// Starts afresh when the signed-in account changes, adopting this
+  /// account's crash record if there is one. A record of another account is
+  /// left alone; the next set replaces it.
+  void _syncAccount() {
+    final String? userId = _ref.read(nowPlayingAccountProvider).userId;
+    if (userId == null || userId == _userId) {
+      return;
+    }
+    _userId = userId;
+    _identities.clear();
+    final NowPlayingRecord? record = _ref.read(
+      partySettingProvider(kNowPlayingRecord),
+    );
+    _state = NowPlayingState.initial(
+      adoption: record != null && record.userId == userId
+          ? (
+              ownedText: record.ownedText,
+              expiresAt: record.expiresAt,
+              savedPrevious: record.savedPrevious,
+            )
+          : null,
+    );
+  }
+
+  ProcessIdentity? _identityOf(int pid, DateTime now) {
+    final _CachedIdentity? cached = _identities[pid];
+    if (cached != null) {
+      final ProcessIdentity? identity = cached.identity;
+      if (identity == null) {
+        if (now.difference(cached.at) < _kIdentityRetryAfter) {
+          return null;
+        }
+      } else if (_probe.running(pid, identity.exePath)) {
+        return identity;
+      }
+      _identities.remove(pid);
+    }
+    final ProcessIdentity? identity = _probe.identity(pid);
+    if (_identities.length >= _kIdentityCacheSize) {
+      _identities.remove(_identities.keys.first);
+    }
+    _identities[pid] = (identity: identity, at: now);
+    return identity;
+  }
+
+  NowPlayingInFront? _readInFront(DateTime now) {
+    final ForegroundProcessReading reading = _probe.foreground();
+    final int? pid = reading.pid;
+    if (!reading.fullScreen || pid == null) {
+      return null;
+    }
+    final ProcessIdentity? identity = _identityOf(pid, now);
+    if (identity == null) {
+      return null;
+    }
+    final String key = nowPlayingAppKey(identity.exeName);
+    _ref
+        .read(partySettingProvider(kNowPlayingSeen).notifier)
+        .set(
+          recordSeen(
+            _ref.read(partySettingProvider(kNowPlayingSeen)),
+            key,
+            identity.productName,
+          ),
+        );
+    return (
+      pid: pid,
+      exePath: identity.exePath,
+      name: friendlyGameName(
+        exeName: identity.exeName,
+        productName: identity.productName,
+        renames: parseRenames(
+          _ref.read(partySettingProvider(kNowPlayingRenames)),
+        ),
+        ignored: _ref.read(partySettingProvider(kNowPlayingIgnored)).toSet(),
+      ),
+    );
+  }
+
+  /// Runs one decision; with [tick] the window in front is read first.
+  void _evaluate({required bool tick}) {
+    if (_disposed) {
+      return;
+    }
+    try {
+      _syncAccount();
+      final DateTime now = _now();
+      final bool enabled = _enabled;
+      final NowPlayingInFront? inFront = tick && enabled
+          ? _readInFront(now)
+          : null;
+      final NowPlayingAccount account = _ref.read(nowPlayingAccountProvider);
+      final String Function(String) template = _ref.read(
+        nowPlayingStatusTemplateProvider,
+      );
+      final NowPlayingCandidate? candidate = _state.candidate;
+      final NowPlayingShown? shown = _state.shown;
+      final NowPlayingStep step = decideNowPlaying(_state, (
+        now: now,
+        inFront: inFront,
+        candidateRunning:
+            candidate != null &&
+            _runs(candidate.pid, candidate.exePath, inFront),
+        shownRunning:
+            shown != null &&
+            shown.pid != null &&
+            shown.exePath != null &&
+            _runs(shown.pid!, shown.exePath!, inFront),
+        shownHidden: shown != null && _isIgnored(shown.exePath),
+        statusKnown: account.statusKnown,
+        currentStatus: account.customStatus,
+        enabled: enabled,
+        signedIn: account.userId != null,
+        gatewayReady: _ref.read(nowPlayingGatewayReadyProvider),
+        invisible: account.invisible,
+        mode: _ref.read(partySettingProvider(kNowPlayingExistingStatus)),
+        statusText: (String game) => nowPlayingStatusText(template, game),
+      ));
+      _state = step.state;
+      _perform(step.action);
+    } on Object catch (error, stackTrace) {
+      talker.warning(
+        '[NowPlaying] decision failed: ${error.runtimeType}',
+        null,
+        stackTrace,
+      );
+    }
+  }
+
+  /// Whether the exe at [exePath] is on the player's hidden list.
+  bool _isIgnored(String? exePath) {
+    if (exePath == null) {
+      return false;
+    }
+    final String key = nowPlayingAppKey(exeNameFromPath(exePath));
+    return _ref.read(partySettingProvider(kNowPlayingIgnored)).contains(key);
+  }
+
+  bool _runs(int pid, String exePath, NowPlayingInFront? inFront) {
+    if (inFront != null &&
+        inFront.pid == pid &&
+        inFront.exePath.toLowerCase() == exePath.toLowerCase()) {
+      return true;
+    }
+    return _probe.running(pid, exePath);
+  }
+
+  void _perform(NowPlayingAction action) {
+    switch (action) {
+      case NowPlayingNoAction():
+        return;
+      case NowPlayingReleaseAction():
+        _ref.read(partySettingProvider(kNowPlayingRecord).notifier).reset();
+        _updateTimer();
+      case NowPlayingSetAction():
+      case NowPlayingClearAction():
+      case NowPlayingRestoreAction():
+        final Future<void> sending = _send(action);
+        _sending = sending;
+        unawaited(sending);
+    }
+  }
+
+  Future<void> _send(NowPlayingAction action) async {
+    final NowPlayingStatusApi api = _ref.read(nowPlayingStatusApiProvider);
+    final String? sentFor = _userId;
+    bool succeeded = false;
+    try {
+      switch (action) {
+        case NowPlayingSetAction(:final String text, :final DateTime expiresAt):
+          final String? userId = _userId;
+          if (userId != null) {
+            _ref
+                .read(partySettingProvider(kNowPlayingRecord).notifier)
+                .set(
+                  NowPlayingRecord(
+                    userId: userId,
+                    ownedText: text,
+                    expiresAt: expiresAt,
+                    savedPrevious: action.savedPrevious,
+                  ),
+                );
+            // Writes are debounced; the record only helps after a crash if
+            // it is on disk before the status is.
+            await _ref.read(localSettingsStoreProvider).flush();
+            // Torn down, or another account signed in, during the flush:
+            // nothing may be sent any more.
+            if (_disposed || _userId != sentFor) {
+              return;
+            }
+          }
+          await api.set(
+            buildCustomStatusPayload(
+              text: text,
+              emojiId: null,
+              emojiName: null,
+              expiresAt: expiresAt,
+            ),
+          );
+        case NowPlayingRestoreAction(:final CustomStatusResponse status):
+          await api.set(
+            buildCustomStatusPayload(
+              text: status.text,
+              emojiId: status.emojiId,
+              emojiName: status.emojiName,
+              expiresAt: status.expiresAt,
+            ),
+          );
+        case NowPlayingClearAction():
+          await api.clear();
+        case NowPlayingNoAction() || NowPlayingReleaseAction():
+          return;
+      }
+      succeeded = true;
+    } on Object catch (error) {
+      // Never the status text or the exe path: both name the game.
+      talker.warning(
+        '[NowPlaying] custom status update failed: ${error.runtimeType}',
+      );
+    }
+    // After dispose, or when another account signed in meanwhile (its
+    // state and record start afresh), the result belongs to no one.
+    if (_disposed || _userId != sentFor) {
+      return;
+    }
+    _state = completeNowPlayingSend(_state, succeeded: succeeded, now: _now());
+    _syncRecord();
+    _updateTimer();
+  }
+
+  /// Keeps the crash record in step with what Party owns after a send.
+  void _syncRecord() {
+    final PartySettingNotifier<NowPlayingRecord?> record = _ref.read(
+      partySettingProvider(kNowPlayingRecord).notifier,
+    );
+    final NowPlayingShown? shown = _state.shown;
+    final String? userId = _userId;
+    if (shown == null || userId == null) {
+      record.reset();
+      return;
+    }
+    record.set(
+      NowPlayingRecord(
+        userId: userId,
+        ownedText: shown.ownedText,
+        expiresAt: shown.expiresAt,
+        savedPrevious: _state.savedPrevious,
+      ),
+    );
+  }
+}

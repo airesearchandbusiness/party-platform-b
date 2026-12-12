@@ -33721,6 +33721,276 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Show who is on the small floating video, with a lock when a moderator muted or deafened them.'**
   String get partyPipNamesSwitchDescription;
+
+  /// Title of a section on the Gaming settings page (Windows only). The section lets the player show the name of the game they are playing as their custom status.
+  ///
+  /// In en, this message translates to:
+  /// **'What I\'m playing'**
+  String get partyNowPlayingSectionTitle;
+
+  /// Label of an on/off switch, off by default. When on, the app sets the player's custom status (the short line friends see under their name) to the name of the full-screen game they are playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the game I\'m playing as my custom status'**
+  String get partyNowPlayingSwitch;
+
+  /// Description under the switch partyNowPlayingSwitch. Explains the timing: the status appears after the game has been full screen for 30 seconds and is removed about a minute after the game closes.
+  ///
+  /// In en, this message translates to:
+  /// **'When a game runs full screen for 30 seconds, your status says what you\'re playing. It clears about a minute after the game closes.'**
+  String get partyNowPlayingSwitchSubtitle;
+
+  /// The custom status the app sets for the player while they play a game. Friends and other users see it next to the player's name, so keep it short (the whole status is limited to 128 characters; long game names are shortened). {game} is the game's name as Windows reports it, or a name the player chose. Keep the placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing {game}'**
+  String partyNowPlayingStatusText(String game);
+
+  /// Heading of a choice in the What I'm playing section: what to do when the player has already typed a custom status of their own when a game starts.
+  ///
+  /// In en, this message translates to:
+  /// **'If you already have a custom status'**
+  String get partyNowPlayingExistingLabel;
+
+  /// Option of the choice partyNowPlayingExistingLabel (the default): the player's own custom status stays and the game is not shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get partyNowPlayingExistingKeepMine;
+
+  /// Option of the choice partyNowPlayingExistingLabel: the game replaces the player's own custom status while they play, and their own status (same text, emoji and expiry) comes back after the game closes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the game, then put mine back'**
+  String get partyNowPlayingExistingRestore;
+
+  /// Privacy note in the What I'm playing section. The custom status is account-wide: friends, people in shared communities, and the player's other signed-in devices all see the game's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who can see your status sees the game\'s name. It also shows on your other devices.'**
+  String get partyNowPlayingPrivacy;
+
+  /// Heading of a list in the What I'm playing section: the full-screen apps the app has noticed, so the player can hide or rename them. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps {productName} has seen'**
+  String partyNowPlayingSeenTitle(String productName);
+
+  /// Shown instead of the list partyNowPlayingSeenTitle while it is empty. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Games show up here after {productName} sees them full screen.'**
+  String partyNowPlayingSeenEmpty(String productName);
+
+  /// Label of an on/off switch under one app in the list partyNowPlayingSeenTitle. When on, this app is never shown as the player's custom status.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show this one'**
+  String get partyNowPlayingHide;
+
+  /// Button under one app in the list partyNowPlayingSeenTitle. Opens a dialog to choose the name friends see for this app.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get partyNowPlayingRename;
+
+  /// Title of the dialog opened by partyNowPlayingRename, and the label of its text field: the game name to show in the player's custom status instead of the name Windows reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Name shown to friends'**
+  String get partyNowPlayingRenameTitle;
+
+  /// Button in the rename dialog. Removes the player's chosen name, so the name Windows reports for the app is shown again.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the app\'s name'**
+  String get partyNowPlayingRenameReset;
+
+  /// Button in the rename dialog that saves the name the player typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get partyNowPlayingRenameSave;
+
+  /// Button in the What I'm playing section. Puts the list of apps that are never shown back to the default (browsers and video players), un-hiding any apps the player hid.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset ignored apps'**
+  String get partyNowPlayingResetIgnored;
+
+  /// Title of a section on the Gaming settings page. The player lists words, such as their in-game name, a role like tank, or a clan tag, that make a message from someone else count as a mention of them.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight words'**
+  String get partyHighlightWordsTitle;
+
+  /// Description under the Highlight words section title on the Gaming settings page. Explains that a message containing one of the listed words is treated like a message that mentions the player by name, but only on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from others with one of these words count as mentions on this device: Game mode, sounds, notifications and speech treat them like an @mention, and the message is highlighted.'**
+  String get partyHighlightWordsDescription;
+
+  /// Summary above the list of highlight words on the Gaming settings page: how many words the player has added and the most they can add. {count} is the number of words (at least 1); {max} is the limit (25).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of {max} words} other{{count} of {max} words}}'**
+  String partyHighlightWordsCount(int count, int max);
+
+  /// Summary on the Gaming settings page when the player has not added any highlight words. Says that only real mentions of the player's name count as mentions.
+  ///
+  /// In en, this message translates to:
+  /// **'No highlight words. Only @mentions count.'**
+  String get partyHighlightWordsNone;
+
+  /// Placeholder text in the field where the player types a new highlight word on the Gaming settings page. 'tank' is an example of a game role and '[KRT]' an example of a clan tag; keep them untranslated or replace them with typical local examples.
+  ///
+  /// In en, this message translates to:
+  /// **'A word or short phrase, like tank or [KRT]'**
+  String get partyHighlightWordsAddHint;
+
+  /// Button next to the highlight word field on the Gaming settings page. Adds the typed word to the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get partyHighlightWordsAdd;
+
+  /// Tooltip and screen reader label of the small X button on one highlight word in the list on the Gaming settings page. {word} is the word that the button removes.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {word}'**
+  String partyHighlightWordsRemove(String word);
+
+  /// Footer of the Highlight words section on the Gaming settings page. Explains that the words are saved only on this device and are not sent anywhere, so other devices and push notifications are not affected. {productName} is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'The list stays on this device. The server, phone push notifications and {productName} on your other devices don\'t use it.'**
+  String partyHighlightWordsPrivacy(String productName);
+
+  /// Second footer of the Highlight words section on the Gaming settings page. Explains how words are matched: whole words only (so 'tank' does not match 'tanks'), case does not matter, some parts of a message are ignored, and a message is checked only when it arrives.
+  ///
+  /// In en, this message translates to:
+  /// **'A word counts when it appears whole, in any letter case, in someone else\'s message. Words inside code, links, spoilers and mentions don\'t count. Alerts are checked when a message arrives; editing it later doesn\'t alert again.'**
+  String get partyHighlightWordsMatchingNote;
+
+  /// Error shown under the highlight word field on the Gaming settings page when the typed word is too short. {min} is the minimum number of characters (2).
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {min} characters.'**
+  String partyHighlightWordsErrorTooShort(int min);
+
+  /// Error shown under the highlight word field on the Gaming settings page when the typed word is too long. {max} is the maximum number of characters (32).
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most {max} characters.'**
+  String partyHighlightWordsErrorTooLong(int max);
+
+  /// Error shown under the highlight word field on the Gaming settings page when the typed word is already in the list (letter case is ignored).
+  ///
+  /// In en, this message translates to:
+  /// **'That word is already in the list.'**
+  String get partyHighlightWordsErrorDuplicate;
+
+  /// Error shown under the highlight word field on the Gaming settings page when the player already has the most words allowed. {max} is that limit (25).
+  ///
+  /// In en, this message translates to:
+  /// **'The list is full. Remove a word to add another (up to {max}).'**
+  String partyHighlightWordsErrorFull(int max);
+
+  /// Error shown under the highlight word field on the Gaming settings page when the word contains characters that mark code (backtick), spoilers (two vertical bars), mentions (<) or links (://). Such a word could never match, because those parts of a message are skipped. Keep the symbols as written.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out backticks, ||, < and ://. Text inside code, spoilers, mentions and links is never matched.'**
+  String get partyHighlightWordsErrorUnmatchable;
+
+  /// Extra search word that finds the Highlight words section in settings search. A synonym for a word that triggers an alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyword'**
+  String get partyHighlightWordsSearchKeyword;
+
+  /// Extra search word that finds the Highlight words section in settings search, because players often add their nickname or in-game name as a highlight word.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get partyHighlightWordsSearchNickname;
+
+  /// Extra search word that finds the Highlight words section in settings search. A clan tag is the short team name players put before their name in games, like [KRT].
+  ///
+  /// In en, this message translates to:
+  /// **'Clan tag'**
+  String get partyHighlightWordsSearchClanTag;
+
+  /// Button on the 'While in Game mode' notice when the only mentions that waited were messages containing one of the player's highlight words (words they chose to count as mentions). Opens the first such message in its channel, because the server's Mentions inbox does not list them.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message'**
+  String get partyGameModeSummaryShowHighlight;
+
+  /// Tooltip and screen-reader label of a button with three dots at the end of the channel header (the bar at the top of a chat with the channel name and buttons such as pins, members and search). It appears only when the window is too narrow for all the header buttons, and opens a menu with the buttons that did not fit.
+  ///
+  /// In en, this message translates to:
+  /// **'More channel actions'**
+  String get partyHeaderMoreLabel;
+
+  /// Same button as partyHeaderMoreLabel, used when one of the buttons inside its menu has something new (for example unread pinned messages), which a small dot on the button also shows. Read by screen readers and shown as the tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'More channel actions, something unread'**
+  String get partyHeaderMoreLabelUnread;
+
+  /// Tooltip and screen-reader label of an X button next to the message search field in the channel header. In a narrow window the search field takes the whole header while it is open; this button closes it and brings back the channel name and buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get partyHeaderCloseSearch;
+
+  /// Title of a section on the Gaming settings page. The channel header is the bar at the top of a chat with the channel name and buttons such as pins, members and search.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel header'**
+  String get partyCompactHeaderSectionTitle;
+
+  /// One-line description under the partyCompactHeaderSectionTitle heading on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'How the channel header fits a narrow window.'**
+  String get partyCompactHeaderSectionDescription;
+
+  /// Label of an on/off switch in the Channel header section of the Gaming settings page. When on and the window is too narrow, some buttons of the channel header move into a menu behind a More button.
+  ///
+  /// In en, this message translates to:
+  /// **'Fold header buttons into a menu'**
+  String get partyCompactHeaderLabel;
+
+  /// Help text under the partyCompactHeaderLabel switch. 'Search becomes a button' means the message search field is replaced by a magnifying-glass button that opens it. 'More menu' is the menu behind the button with three dots labelled partyHeaderMoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'When the channel header is too narrow for all its buttons, search becomes a button and the least used buttons move into a More menu.'**
+  String get partyCompactHeaderHint;
+
+  /// Label of an on/off switch in the Narrow window section of the Gaming settings page (desktop). When on, the voice panel at the bottom of the window (call status and the mute, deafen and disconnect buttons) shrinks to a single row while the player is in a voice call and the window is short.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact voice panel in short windows'**
+  String get partyCompactUserAreaLabel;
+
+  /// Help text under the partyCompactUserAreaLabel switch. 'Voice panel' is the area at the bottom of the window that shows the voice call status and controls. 'The call gets more room' means the page showing the people in the call gets more height.
+  ///
+  /// In en, this message translates to:
+  /// **'In a call in a short window, the voice panel at the bottom shrinks to one row with mute, deafen and disconnect, so the call gets more room.'**
+  String get partyCompactUserAreaHint;
+
+  /// Tooltip and screen reader label of an arrow button at the end of the single-row voice panel in a short window. Pressing it shows the full voice panel again (camera, screen share, noise suppression, the account and settings) for the rest of the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the full voice panel'**
+  String get partyCompactUserAreaExpandTooltip;
+
+  /// Tooltip and screen reader label of a small arrow button shown above the channels button after the player expanded the voice panel in a short window. Pressing it shrinks the voice panel back to a single row.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get partyCompactUserAreaCollapseTooltip;
 }
 
 class _FluxerLocalizationsDelegate

@@ -25047,5 +25047,233 @@
   "partyPipNamesSwitchDescription": "Show who is on the small floating video, with a lock when a moderator muted or deafened them.",
   "@partyPipNamesSwitchDescription": {
     "description": "Description under the switch partyPipNamesSwitchLabel on the Gaming settings page. Explains that the small floating video (picture-in-picture) shows the person's name and their mute and deafen icons, with a small lock icon when a moderator, not the person, muted or deafened them."
+  },
+  "partyNowPlayingSectionTitle": "What I'm playing",
+  "@partyNowPlayingSectionTitle": {
+    "description": "Title of a section on the Gaming settings page (Windows only). The section lets the player show the name of the game they are playing as their custom status."
+  },
+  "partyNowPlayingSwitch": "Show the game I'm playing as my custom status",
+  "@partyNowPlayingSwitch": {
+    "description": "Label of an on/off switch, off by default. When on, the app sets the player's custom status (the short line friends see under their name) to the name of the full-screen game they are playing."
+  },
+  "partyNowPlayingSwitchSubtitle": "When a game runs full screen for 30 seconds, your status says what you're playing. It clears about a minute after the game closes.",
+  "@partyNowPlayingSwitchSubtitle": {
+    "description": "Description under the switch partyNowPlayingSwitch. Explains the timing: the status appears after the game has been full screen for 30 seconds and is removed about a minute after the game closes."
+  },
+  "partyNowPlayingStatusText": "Playing {game}",
+  "@partyNowPlayingStatusText": {
+    "description": "The custom status the app sets for the player while they play a game. Friends and other users see it next to the player's name, so keep it short (the whole status is limited to 128 characters; long game names are shortened). {game} is the game's name as Windows reports it, or a name the player chose. Keep the placeholder.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "partyNowPlayingExistingLabel": "If you already have a custom status",
+  "@partyNowPlayingExistingLabel": {
+    "description": "Heading of a choice in the What I'm playing section: what to do when the player has already typed a custom status of their own when a game starts."
+  },
+  "partyNowPlayingExistingKeepMine": "Keep mine",
+  "@partyNowPlayingExistingKeepMine": {
+    "description": "Option of the choice partyNowPlayingExistingLabel (the default): the player's own custom status stays and the game is not shown."
+  },
+  "partyNowPlayingExistingRestore": "Show the game, then put mine back",
+  "@partyNowPlayingExistingRestore": {
+    "description": "Option of the choice partyNowPlayingExistingLabel: the game replaces the player's own custom status while they play, and their own status (same text, emoji and expiry) comes back after the game closes."
+  },
+  "partyNowPlayingPrivacy": "Anyone who can see your status sees the game's name. It also shows on your other devices.",
+  "@partyNowPlayingPrivacy": {
+    "description": "Privacy note in the What I'm playing section. The custom status is account-wide: friends, people in shared communities, and the player's other signed-in devices all see the game's name."
+  },
+  "partyNowPlayingSeenTitle": "Apps {productName} has seen",
+  "@partyNowPlayingSeenTitle": {
+    "description": "Heading of a list in the What I'm playing section: the full-screen apps the app has noticed, so the player can hide or rename them. {productName} is the name of the app.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyNowPlayingSeenEmpty": "Games show up here after {productName} sees them full screen.",
+  "@partyNowPlayingSeenEmpty": {
+    "description": "Shown instead of the list partyNowPlayingSeenTitle while it is empty. {productName} is the name of the app.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyNowPlayingHide": "Don't show this one",
+  "@partyNowPlayingHide": {
+    "description": "Label of an on/off switch under one app in the list partyNowPlayingSeenTitle. When on, this app is never shown as the player's custom status."
+  },
+  "partyNowPlayingRename": "Rename",
+  "@partyNowPlayingRename": {
+    "description": "Button under one app in the list partyNowPlayingSeenTitle. Opens a dialog to choose the name friends see for this app."
+  },
+  "partyNowPlayingRenameTitle": "Name shown to friends",
+  "@partyNowPlayingRenameTitle": {
+    "description": "Title of the dialog opened by partyNowPlayingRename, and the label of its text field: the game name to show in the player's custom status instead of the name Windows reports."
+  },
+  "partyNowPlayingRenameReset": "Use the app's name",
+  "@partyNowPlayingRenameReset": {
+    "description": "Button in the rename dialog. Removes the player's chosen name, so the name Windows reports for the app is shown again."
+  },
+  "partyNowPlayingRenameSave": "Save",
+  "@partyNowPlayingRenameSave": {
+    "description": "Button in the rename dialog that saves the name the player typed."
+  },
+  "partyNowPlayingResetIgnored": "Reset ignored apps",
+  "@partyNowPlayingResetIgnored": {
+    "description": "Button in the What I'm playing section. Puts the list of apps that are never shown back to the default (browsers and video players), un-hiding any apps the player hid."
+  },
+  "partyHighlightWordsTitle": "Highlight words",
+  "@partyHighlightWordsTitle": {
+    "description": "Title of a section on the Gaming settings page. The player lists words, such as their in-game name, a role like tank, or a clan tag, that make a message from someone else count as a mention of them."
+  },
+  "partyHighlightWordsDescription": "Messages from others with one of these words count as mentions on this device: Game mode, sounds, notifications and speech treat them like an @mention, and the message is highlighted.",
+  "@partyHighlightWordsDescription": {
+    "description": "Description under the Highlight words section title on the Gaming settings page. Explains that a message containing one of the listed words is treated like a message that mentions the player by name, but only on this device."
+  },
+  "partyHighlightWordsCount": "{count, plural, =1{1 of {max} words} other{{count} of {max} words}}",
+  "@partyHighlightWordsCount": {
+    "description": "Summary above the list of highlight words on the Gaming settings page: how many words the player has added and the most they can add. {count} is the number of words (at least 1); {max} is the limit (25).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "partyHighlightWordsNone": "No highlight words. Only @mentions count.",
+  "@partyHighlightWordsNone": {
+    "description": "Summary on the Gaming settings page when the player has not added any highlight words. Says that only real mentions of the player's name count as mentions."
+  },
+  "partyHighlightWordsAddHint": "A word or short phrase, like tank or [KRT]",
+  "@partyHighlightWordsAddHint": {
+    "description": "Placeholder text in the field where the player types a new highlight word on the Gaming settings page. 'tank' is an example of a game role and '[KRT]' an example of a clan tag; keep them untranslated or replace them with typical local examples."
+  },
+  "partyHighlightWordsAdd": "Add",
+  "@partyHighlightWordsAdd": {
+    "description": "Button next to the highlight word field on the Gaming settings page. Adds the typed word to the list."
+  },
+  "partyHighlightWordsRemove": "Remove {word}",
+  "@partyHighlightWordsRemove": {
+    "description": "Tooltip and screen reader label of the small X button on one highlight word in the list on the Gaming settings page. {word} is the word that the button removes.",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "partyHighlightWordsPrivacy": "The list stays on this device. The server, phone push notifications and {productName} on your other devices don't use it.",
+  "@partyHighlightWordsPrivacy": {
+    "description": "Footer of the Highlight words section on the Gaming settings page. Explains that the words are saved only on this device and are not sent anywhere, so other devices and push notifications are not affected. {productName} is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyHighlightWordsMatchingNote": "A word counts when it appears whole, in any letter case, in someone else's message. Words inside code, links, spoilers and mentions don't count. Alerts are checked when a message arrives; editing it later doesn't alert again.",
+  "@partyHighlightWordsMatchingNote": {
+    "description": "Second footer of the Highlight words section on the Gaming settings page. Explains how words are matched: whole words only (so 'tank' does not match 'tanks'), case does not matter, some parts of a message are ignored, and a message is checked only when it arrives."
+  },
+  "partyHighlightWordsErrorTooShort": "Use at least {min} characters.",
+  "@partyHighlightWordsErrorTooShort": {
+    "description": "Error shown under the highlight word field on the Gaming settings page when the typed word is too short. {min} is the minimum number of characters (2).",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "partyHighlightWordsErrorTooLong": "Use at most {max} characters.",
+  "@partyHighlightWordsErrorTooLong": {
+    "description": "Error shown under the highlight word field on the Gaming settings page when the typed word is too long. {max} is the maximum number of characters (32).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "partyHighlightWordsErrorDuplicate": "That word is already in the list.",
+  "@partyHighlightWordsErrorDuplicate": {
+    "description": "Error shown under the highlight word field on the Gaming settings page when the typed word is already in the list (letter case is ignored)."
+  },
+  "partyHighlightWordsErrorFull": "The list is full. Remove a word to add another (up to {max}).",
+  "@partyHighlightWordsErrorFull": {
+    "description": "Error shown under the highlight word field on the Gaming settings page when the player already has the most words allowed. {max} is that limit (25).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "partyHighlightWordsErrorUnmatchable": "Leave out backticks, ||, < and ://. Text inside code, spoilers, mentions and links is never matched.",
+  "@partyHighlightWordsErrorUnmatchable": {
+    "description": "Error shown under the highlight word field on the Gaming settings page when the word contains characters that mark code (backtick), spoilers (two vertical bars), mentions (<) or links (://). Such a word could never match, because those parts of a message are skipped. Keep the symbols as written."
+  },
+  "partyHighlightWordsSearchKeyword": "Keyword",
+  "@partyHighlightWordsSearchKeyword": {
+    "description": "Extra search word that finds the Highlight words section in settings search. A synonym for a word that triggers an alert."
+  },
+  "partyHighlightWordsSearchNickname": "Nickname",
+  "@partyHighlightWordsSearchNickname": {
+    "description": "Extra search word that finds the Highlight words section in settings search, because players often add their nickname or in-game name as a highlight word."
+  },
+  "partyHighlightWordsSearchClanTag": "Clan tag",
+  "@partyHighlightWordsSearchClanTag": {
+    "description": "Extra search word that finds the Highlight words section in settings search. A clan tag is the short team name players put before their name in games, like [KRT]."
+  },
+  "partyGameModeSummaryShowHighlight": "Show message",
+  "@partyGameModeSummaryShowHighlight": {
+    "description": "Button on the 'While in Game mode' notice when the only mentions that waited were messages containing one of the player's highlight words (words they chose to count as mentions). Opens the first such message in its channel, because the server's Mentions inbox does not list them."
+  },
+  "partyHeaderMoreLabel": "More channel actions",
+  "@partyHeaderMoreLabel": {
+    "description": "Tooltip and screen-reader label of a button with three dots at the end of the channel header (the bar at the top of a chat with the channel name and buttons such as pins, members and search). It appears only when the window is too narrow for all the header buttons, and opens a menu with the buttons that did not fit."
+  },
+  "partyHeaderMoreLabelUnread": "More channel actions, something unread",
+  "@partyHeaderMoreLabelUnread": {
+    "description": "Same button as partyHeaderMoreLabel, used when one of the buttons inside its menu has something new (for example unread pinned messages), which a small dot on the button also shows. Read by screen readers and shown as the tooltip."
+  },
+  "partyHeaderCloseSearch": "Close search",
+  "@partyHeaderCloseSearch": {
+    "description": "Tooltip and screen-reader label of an X button next to the message search field in the channel header. In a narrow window the search field takes the whole header while it is open; this button closes it and brings back the channel name and buttons."
+  },
+  "partyCompactHeaderSectionTitle": "Channel header",
+  "@partyCompactHeaderSectionTitle": {
+    "description": "Title of a section on the Gaming settings page. The channel header is the bar at the top of a chat with the channel name and buttons such as pins, members and search."
+  },
+  "partyCompactHeaderSectionDescription": "How the channel header fits a narrow window.",
+  "@partyCompactHeaderSectionDescription": {
+    "description": "One-line description under the partyCompactHeaderSectionTitle heading on the Gaming settings page."
+  },
+  "partyCompactHeaderLabel": "Fold header buttons into a menu",
+  "@partyCompactHeaderLabel": {
+    "description": "Label of an on/off switch in the Channel header section of the Gaming settings page. When on and the window is too narrow, some buttons of the channel header move into a menu behind a More button."
+  },
+  "partyCompactHeaderHint": "When the channel header is too narrow for all its buttons, search becomes a button and the least used buttons move into a More menu.",
+  "@partyCompactHeaderHint": {
+    "description": "Help text under the partyCompactHeaderLabel switch. 'Search becomes a button' means the message search field is replaced by a magnifying-glass button that opens it. 'More menu' is the menu behind the button with three dots labelled partyHeaderMoreLabel."
+  },
+  "partyCompactUserAreaLabel": "Compact voice panel in short windows",
+  "@partyCompactUserAreaLabel": {
+    "description": "Label of an on/off switch in the Narrow window section of the Gaming settings page (desktop). When on, the voice panel at the bottom of the window (call status and the mute, deafen and disconnect buttons) shrinks to a single row while the player is in a voice call and the window is short."
+  },
+  "partyCompactUserAreaHint": "In a call in a short window, the voice panel at the bottom shrinks to one row with mute, deafen and disconnect, so the call gets more room.",
+  "@partyCompactUserAreaHint": {
+    "description": "Help text under the partyCompactUserAreaLabel switch. 'Voice panel' is the area at the bottom of the window that shows the voice call status and controls. 'The call gets more room' means the page showing the people in the call gets more height."
+  },
+  "partyCompactUserAreaExpandTooltip": "Show the full voice panel",
+  "@partyCompactUserAreaExpandTooltip": {
+    "description": "Tooltip and screen reader label of an arrow button at the end of the single-row voice panel in a short window. Pressing it shows the full voice panel again (camera, screen share, noise suppression, the account and settings) for the rest of the call."
+  },
+  "partyCompactUserAreaCollapseTooltip": "Show less",
+  "@partyCompactUserAreaCollapseTooltip": {
+    "description": "Tooltip and screen reader label of a small arrow button shown above the channels button after the player expanded the voice panel in a short window. Pressing it shrinks the voice panel back to a single row."
   }
 }

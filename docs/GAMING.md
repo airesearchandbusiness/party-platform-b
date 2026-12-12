@@ -77,6 +77,8 @@ your unread badges. Friends do not see that Game mode is on.
 - Your voice channel's chat keeps its sound and speech, but shows no
   notification over the game.
 - Role and @everyone mentions count as ordinary messages and wait.
+- A message with one of your [highlight words](#highlight-words) counts
+  as a mention of you and gets through.
 - If one conversation sends many DMs or mentions of you, only the first
   alerts. Further ones from the same DM or channel stay quiet for 2 minutes.
   A third message in that time, or a mention after plain DMs, alerts once
@@ -391,6 +393,64 @@ Known limits:
 - A controller-only player in a windowed (not full-screen) game, outside
   voice, can still be marked away.
 
+### Show what you're playing
+
+Friends cannot see what you are playing unless you type a custom status
+and remember to clear it. With **Show the game I'm playing as my custom
+status** on, Party does both for you: when a game has been full screen in
+front for 30 seconds, your custom status becomes "Playing ELDEN RING", and
+it clears about a minute after the game closes.
+
+| Setting | Default | Platforms |
+| --- | --- | --- |
+| Show the game I'm playing as my custom status | Off | Windows |
+| If you already have a custom status: "Keep mine" or "Show the game, then put mine back" | Keep mine | Windows |
+
+How it works:
+
+- The game is the full-screen app in front, detected the same way as for
+  [Full-screen game detection](#full-screen-game-detection), and checked
+  every 10 seconds. It must still be in front at least 30 seconds after
+  Party first saw it, so a game you only glance at is not shown.
+- The name is the one in the game's exe (its product name, for example
+  "ELDEN RING"), or the exe's file name when it has none.
+- Alt-Tab to Party or anywhere else keeps the status while the game runs.
+  The status clears 60 seconds after the game closes; start it again
+  within that minute and nothing changes.
+- The server has no "playing" activity, so Party uses your custom status.
+  It shows wherever your custom status shows: to friends, to people in
+  communities you share, and on your other devices. The text ("Playing
+  ...") is in Party's language on this PC.
+- A status you typed yourself is never overwritten with "Keep mine" (the
+  default); the game shows once your own status is gone. With "Show the
+  game, then put mine back", yours comes back afterwards with the same
+  text, emoji and expiry.
+- Edit or clear the status by hand on any device and Party leaves it
+  alone until the next game: another game, or the same one started again
+  after it closed.
+- **Apps Party has seen** lists the full-screen apps Party noticed while
+  the switch was on. **Don't show this one** hides an app; **Rename**
+  chooses the name friends see (up to 64 characters), and **Use the app's
+  name** goes back to the exe's name. Hiding the game that is showing
+  takes it down at once (your own status comes back if Party kept it). Browsers, video players, meeting
+  apps, the Steam client and the Windows shell are hidden by default,
+  because a full-screen video looks like a game to Windows (see
+  [Full-screen game detection](#full-screen-game-detection)). **Reset
+  ignored apps** puts that list back.
+
+Where: **Settings > Gaming > What I'm playing**. Default off. Windows only;
+the section is not shown elsewhere.
+
+Known limits:
+
+- Every status Party sets expires after 3 hours, and Party renews it while
+  the game runs. If Party crashes, you sign out, switch accounts or quit
+  Party mid-game, the status stays until it expires (at most 3 hours), or
+  until Party next starts signed in to that account and clears it.
+- Windowed games are not detected.
+- A status you typed that reads exactly "Playing <game>" for the game
+  Party showed is treated as Party's own and cleared with it.
+
 ## In voice
 
 ### Am I transmitting?
@@ -401,8 +461,9 @@ server", "Reconnecting", "Not live yet", "No push-to-talk key" or "Mic not
 working". The icon and the words mean the same thing, so it reads without
 colour. Hover or focus it for a full sentence, such as "Hold F to talk."
 
-Where it shows: the voice status in the sidebar, the call bar and the
-call screen's control bar. No setting. All platforms.
+Where it shows: the voice status in the sidebar (also in the one-row
+panel of a short window), the call bar and the call screen's control bar.
+No setting. All platforms.
 
 ### Mute and deafen you can trust
 
@@ -742,10 +803,12 @@ below the list, never fades and never covers anyone. The chat and full
 screen buttons sit beside it, stacked when they do not fit side by side.
 Voice chat covers the whole page instead of squeezing the call into a
 sliver; close it to get back to the call, which keeps running underneath,
-and the keyboard focus goes back to the chat button. The header keeps its
-normal width in a very narrow window, so the channel name stays readable;
-a fade at its edge shows there are more buttons, and the mouse wheel over
-the header scrolls to them. If the window is too short for the header, a
+and the keyboard focus goes back to the chat button. The header fits the
+page by folding its buttons (see Channel header in a narrow window below),
+so nothing sits past its edge. With that setting off, or while you are
+using touch input, the header keeps its normal width in a very narrow window as before: a fade at its edge shows
+there are more buttons, and the mouse wheel over the header scrolls to
+them. If the window is too short for the header, a
 row of people and the control bar together, the whole page scrolls instead
 of cutting anything off.
 
@@ -757,6 +820,73 @@ Where: **Settings > Gaming > Narrow window > Compact voice page**.
 Default on. Desktop.
 
 Turning it off restores the normal stage exactly.
+
+### Short window
+
+In a call with the channel list folded, a short window folds the voice
+panel at the bottom into one row: the channels button, the link-quality
+icon (or the reconnecting arrows while a dropped call is restored), the
+"Am I transmitting?" chip (Live, Talking, Push to talk, Mic not working and
+so on; while joining or reconnecting, the call's status instead), then
+mute, deafen, disconnect and an Expand arrow. Click the chip to jump to the
+call. The call gets the height the full panel used. Mute and deafen show
+once, with the same icons, tooltips and keys as always, including the lock
+when a moderator muted you. Disconnect keeps a wider gap on both sides, so
+a hurried click meant for deafen or Expand does not end the call.
+
+It appears when the window is shorter than about 520 pixels, sooner with
+larger text (the height counts as smaller at 150% or 200% text). The full
+panel comes back from 560 pixels, so a window dragged around 520 pixels
+does not flip back and forth. A failed connection and the time outside a
+call keep the full panel, with its retry and rejoin buttons.
+
+Expand brings back the full panel for the rest of the call; Show less,
+above the channels button, folds it again. The next call starts folded.
+Camera, screen share, noise suppression, your account and the settings
+gear are behind Expand; the settings key still works.
+
+Where: **Settings > Gaming > Narrow window > Compact voice panel in short windows**. Default on. Desktop.
+
+The switch only acts while the channel list is folded into a drawer (a
+narrow window, or Hide the channel list at any width). It changes nothing
+while the list is docked, or on phones and tablets.
+
+Turning it off restores the full panel exactly.
+
+### Channel header in a narrow window
+
+The bar at the top of a chat holds the channel name and its buttons. In a
+narrow window, or beside the docked channel list, the buttons no longer
+push the name away or get cut off at the edge. First the search field
+turns into a Search button. If that is still not enough, the least used
+buttons move into a **More channel actions** button (three dots) at the
+end, in this order: new group, add friends, follow, favourite, thread
+buttons, notification settings, inbox, pins, members, search. The call
+buttons in a DM stay out longest, and the update button never moves.
+
+Each menu item has the button's own name, works the same way, is greyed
+out when the button would be, and shows the same shortcut. Pins,
+notification settings, the inbox and the thread list open below the More
+button. A dot on More, and its name for screen readers, tell you when
+something inside is unread, such as new pins. The channel name keeps at
+least 96 pixels, more with larger text.
+
+Pressing Search, or the search shortcut, opens the search field across
+the whole header with a **Close search** button beside it. Escape first
+clears the search, then closes the field and puts the keyboard focus back
+on Search. If you make the window narrower in the middle of a search, the
+field opens across the header with your text; widen it again and the
+field goes back in place, text and all.
+
+Where: **Settings > Gaming > Channel header > Fold header buttons into a
+menu**. Default on. Desktop. Off restores the normal header exactly. With
+it on, a header that has room for every button looks and works exactly as
+before; the fold only acts where the buttons would not fit.
+
+The favourite star's hide-favourites menu (right-click or long press) is
+not available while the star is in the More menu; the star itself is.
+The fold works with a mouse and keyboard; with touch input the header
+keeps its normal layout.
 
 ### Keep Party on top
 
@@ -775,6 +905,9 @@ Default off. Desktop.
 | Softer white text | Off | Dims the brightest text in dark themes to reduce glare. |
 | Make dark name colors readable | On | Lightens or darkens role colours that are hard to read on your theme, keeping the hue. |
 | Show unread, open and mentioned with shapes, not only color | On | A message that mentions you gets a thicker bar than a jumped-to message, the open channel gets an outline (desktop and web only), and unread channels are bold on desktop as well as touch. |
+
+A message with one of your [highlight words](#highlight-words) gets the
+same bar and tint as a mention.
 
 The shape cues change how upstream draws these rows; turning the switch off
 restores them exactly.
@@ -868,7 +1001,11 @@ prompt.
 When Game mode turns off, one line says what waited, for example "While in
 Game mode: 2 DMs · 1 mention · 14 other messages", with a **Show mentions**
 button. It appears the next time you look at Party, makes no sound and
-goes away after 10 seconds.
+goes away after 10 seconds. Messages with one of your
+[highlight words](#highlight-words) count as mentions here. **Show
+mentions** opens the server's Mentions inbox, which does not list them, so
+when only highlight words waited the button reads **Show message** and
+opens the first of them instead.
 
 Where: **Settings > Gaming > After Game mode > Show what waited for me**.
 Default on. All platforms.
@@ -906,6 +1043,10 @@ or in the tray is always on.
 The jump-to-bottom button shows "@" and the number of unread mentions
 below you. When there is no further mention in what is loaded, a short
 message says "No older mentions loaded" or "No newer mentions loaded".
+
+The keys also stop at messages with one of your
+[highlight words](#highlight-words). The "@" badge does not count them: it
+shows the server's count of real mentions.
 
 Desktop keys; the badge shows on all platforms.
 
@@ -960,8 +1101,53 @@ switcher. The setting does not change Ctrl+Enter, the labels or the count.
 **Settings > Notifications > Text-to-speech notifications > Automatic
 message narration** has the option "DMs and mentions only": it reads
 direct messages and messages that mention you by name, in any channel.
+Messages with one of your [highlight words](#highlight-words) are read too.
 Do Not Disturb turns text-to-speech off, and streamer mode's "Disable all
 sound effects" blocks it.
+
+### Highlight words
+
+Add words that should count as a mention of you: your in-game name, a role
+such as "tank", or a clan tag such as "[KRT]". When someone else's message
+has one of them, Party treats it on this device like a message that
+mentions you by name:
+
+- Game mode treats it like an @mention: it gets through when mentions are
+  let through, and "What waited" counts it as a mention.
+- It plays the mention sound, and a channel set to "Only @mentions" shows
+  a desktop notification and plays a sound for it.
+- With one notification per channel, it shows the banner again.
+- "DMs and mentions only" text-to-speech reads it.
+- Alt+PageUp and Alt+PageDown stop at it.
+- Its row is highlighted like a mention, with the same wider start bar.
+
+What counts: the whole word or phrase, in any letter case. "tank" matches
+"Tank!" and "(TANK)" but not "tanks" or "stank". A tag that starts or ends
+with punctuation, like "[KRT]", also matches next to letters. Words inside
+code, spoilers, links and mention tokens do not count; the visible text of
+a link, quoted text and italic or underlined text ("_tank_", "__tank__")
+do. An underscore between letters is part of the word, so "tank" does not
+match "tank_main". Your own messages never count. Letter case
+follows simple Unicode rules: "É" matches "é", but German "ß" does not
+match "SS", and the Turkish dotted and dotless i do not match a plain "i".
+In Chinese or Japanese, a word counts only next to a space or punctuation.
+
+Where: **Settings > Gaming > Highlight words**. Up to 25 words, 2 to 32
+characters each. Default: none, and with no words nothing changes. All
+platforms.
+
+Limits:
+
+- The list stays on this device. Your other devices do not share it.
+- The "@" badge, unread mention counts and the quick switcher's Mentions
+  section are the server's and do not count highlight words.
+- Push notifications to a phone, and Android's "Party mentions"
+  notification sound, are decided by the server or by the notification
+  text, so highlight words do not change them.
+- Alerts are checked when a message arrives: editing it later does not
+  alert again. The row highlight follows the message's current text.
+- "What waited" counts highlight words as mentions, but the server's
+  Mentions inbox does not list them (see [What waited](#what-waited)).
 
 ## Sending messages when the connection drops
 
@@ -1066,14 +1252,31 @@ game. They need a check before anyone relies on them:
   whether video quality follows the smaller tiles), dragging the window
   across 600 to 640 pixels during a live call without an audible or
   visible glitch, the full screen button from a narrow window and back,
-  and Narrator reading the people list and the call controls. At the
-  smallest window size the pinned voice bar leaves the page little height,
-  so the voice page scrolls as a whole there; check how it feels.
+  and Narrator reading the people list and the call controls. The compact
+  voice row at 400x420 with 125% and 150% display scaling: that it lines
+  up with the channels button and the custom title bar, Narrator reading
+  the row, the jump to the call, Expand and Show less (and focus moving
+  between them), and whether the voice page still scrolls as a whole
+  there with real people in the call.
+- **Channel header in a narrow window**: Narrator and NVDA reading the
+  More channel actions button, its "something unread" name and the menu;
+  the pins, notification settings, inbox and thread list popouts opened
+  from More at 125% and 150% display scaling, with app zoom, and on a
+  second monitor; dragging the window edge back and forth across the
+  points where buttons fold, including in the middle of a search; and how
+  the header sits over the custom title bar's drag area.
 - Readability colours with Windows High Contrast on.
 - The Windows "Animation effects" switch being picked up when Party is
   focused again, on Windows 10 and 11 (x64 and arm64).
 - Calm motion with a real full-screen game, including a game on a second
   monitor beside Party, and that it turns off when the game closes.
+- **Show what you're playing**: the names Windows reports for Steam games,
+  Game Pass and other Windows Store games (under WindowsApps, usually
+  without a product name), games protected by anti-cheat (which may refuse
+  to be inspected, so nothing is shown) and exclusive full-screen games;
+  how soon a friend's client shows the status and clears it; the restore of
+  a status with an emoji and an expiry; and the server's content check with
+  an unusual game name.
 - Phone notification sounds on Android: the Party channels and their names
   in system settings, the sounds in the foreground and in the background,
   the sounds kept in a release build, an upgrade keeping the standard
@@ -1082,6 +1285,13 @@ game. They need a check before anyone relies on them:
   gave another sound keeps DMs or mentions there), Do Not Disturb and
   vibration, and mentions recognised in real notification text.
 - Quick switcher announcements and row labels with NVDA and Narrator.
+- **Highlight words**: a Windows notification appearing for a highlight
+  word in an "Only @mentions" channel, and its banner showing again with
+  one notification per channel; the mention sound through the audio
+  device; the system voice reading it with "DMs and mentions only"; the
+  sound on Android while Party is in front; the row highlight in light and
+  dark themes; and NVDA, Narrator and TalkBack reading each word's remove
+  button and announcing why a word was turned down.
 - **When voice won't connect**: a firewall or VPN blocking UDP 7882 and
   TCP 7881 should give "voice audio couldn't get through" (it might give
   the 35-second time-out or "can't reach the voice server" instead); an

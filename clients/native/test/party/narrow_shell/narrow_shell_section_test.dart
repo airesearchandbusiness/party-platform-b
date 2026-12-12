@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_search.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/compact_user_area/compact_user_area_settings.dart';
 import 'package:fluxer_app/party/narrow_shell/channel_panel_state.dart';
 import 'package:fluxer_app/party/narrow_shell/narrow_shell_section.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_settings.dart';
@@ -33,6 +34,7 @@ void main() {
     expect(kNarrowShellSettingsEntry.settings, <PartySetting<Object?>>[
       kPartyChannelPanelHidden,
       kPartyNarrowVoicePage,
+      kPartyCompactUserArea,
     ]);
     expect(kNarrowShellSettingsEntry.title(testL10n, 'Party'), 'Narrow window');
     expect(
@@ -62,6 +64,29 @@ void main() {
   test('the compact voice page is on by default, under a Party name', () {
     expect(kPartyNarrowVoicePage.name, 'party_narrow_voice_page');
     expect(kPartyNarrowVoicePage.defaultValue, isTrue);
+  });
+
+  test('the compact voice panel is on by default, under a Party name', () {
+    expect(kPartyCompactUserArea.name, 'party_compact_user_area');
+    expect(kPartyCompactUserArea.defaultValue, isTrue);
+  });
+
+  test('settings search for "short windows" finds the section', () {
+    debugPartySettingsPlatformOverride = PartySettingsPlatform.desktop;
+    addTearDown(() => debugPartySettingsPlatformOverride = null);
+    final List<UserSettingsSearchHit> hits = searchUserSettings(
+      l10n: testL10n,
+      query: 'short windows',
+      visibleSections: <UserSettingsSection>{UserSettingsSection.partyGaming},
+      isTouchPrimary: false,
+    );
+    expect(
+      hits.any(
+        (UserSettingsSearchHit hit) =>
+            hit.fieldId == kNarrowShellSettingsEntry.id,
+      ),
+      isTrue,
+    );
   });
 
   test('settings search for "compact voice" finds the section', () {
@@ -164,6 +189,52 @@ void main() {
     expect(c.read(partySettingProvider(kPartyChannelPanelHidden)), isFalse);
     await tester.tap(voiceSwitch);
     await tester.pumpAndSettle();
+    expect(c.read(partySettingProvider(kPartyNarrowVoicePage)), isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('the compact voice panel switch shows and writes its setting', (
+    WidgetTester tester,
+  ) async {
+    tester.view
+      ..physicalSize = _kDesktopSize
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    useExampleGamingSections(
+      entries: const <PartySettingsEntry>[kNarrowShellSettingsEntry],
+    );
+    await tester.pumpWidget(
+      pumpFluxerApp(
+        overrides: [
+          fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+          inputModalityOverride(touch: false),
+          ...narrowShellOverrides(),
+        ],
+        child: Builder(
+          builder: (BuildContext context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(size: _kDesktopSize),
+            child: const Scaffold(body: PartyGamingSettingsPage()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final ProviderContainer c = ProviderScope.containerOf(
+      tester.element(find.byType(PartyGamingSettingsPage)),
+    );
+
+    expect(find.text(testL10n.partyCompactUserAreaLabel), findsOneWidget);
+    expect(find.text(testL10n.partyCompactUserAreaHint), findsOneWidget);
+    expect(c.read(partySettingProvider(kPartyCompactUserArea)), isTrue);
+    final Finder panelSwitch = find.ancestor(
+      of: find.text(testL10n.partyCompactUserAreaLabel),
+      matching: find.byType(FluxerSettingsSwitchItem),
+    );
+    await tester.ensureVisible(panelSwitch);
+    await tester.pumpAndSettle();
+    await tester.tap(panelSwitch);
+    await tester.pumpAndSettle();
+    expect(c.read(partySettingProvider(kPartyCompactUserArea)), isFalse);
     expect(c.read(partySettingProvider(kPartyNarrowVoicePage)), isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
   });

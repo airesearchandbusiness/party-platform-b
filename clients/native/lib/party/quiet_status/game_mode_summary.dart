@@ -4,6 +4,7 @@ import 'dart:ui' show FlutterView, PlatformDispatcher;
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/deep_links/deep_link_handler.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/talker.dart';
@@ -54,6 +55,8 @@ GameModeHeldCounts addHeldCounts(GameModeHeldCounts a, GameModeHeldCounts b) =>
       mentions: a.mentions + b.mentions,
       others: a.others + b.others,
       firstHeldChannelId: a.firstHeldChannelId ?? b.firstHeldChannelId,
+      highlights: a.highlights + b.highlights,
+      firstHighlightPath: a.firstHighlightPath ?? b.firstHighlightPath,
     );
 
 /// Opens the inbox on its Mentions tab, as the inbox key does.
@@ -62,6 +65,41 @@ void openMentionsInbox(Ref ref) {
       .read(notificationsInboxSegmentProvider.notifier)
       .select(NotificationsInboxTab.mentions);
   ref.read(fluxerRouterProvider).go(RoutePaths.notificationsPath);
+}
+
+/// Opens a held highlight-word message by its route, the way a notification
+/// click does; tests replace it.
+final Provider<void Function(String path)> gameModeOpenPathProvider =
+    Provider<void Function(String path)>(
+      (Ref ref) =>
+          (String path) =>
+              ref.read(deepLinkHandlerProvider.notifier).handlePath(path),
+      name: 'gameModeOpenPath',
+    );
+
+/// The action on the "what waited" line. "Show mentions" opens the server's
+/// Mentions inbox, so it is offered only when the server knows about at
+/// least one held mention. When only highlight words waited, which that
+/// inbox never lists, "Show message" opens the first of them instead.
+FluxerToastAction? gameModeSummaryAction(
+  Ref ref,
+  FluxerLocalizations l10n,
+  GameModeHeldCounts held,
+) {
+  if (held.serverMentions > 0) {
+    return FluxerToastAction(
+      label: l10n.partyGameModeSummaryShowMentions,
+      onPressed: () => openMentionsInbox(ref),
+    );
+  }
+  final String? path = held.firstHighlightPath;
+  if (held.highlights > 0 && path != null) {
+    return FluxerToastAction(
+      label: l10n.partyGameModeSummaryShowHighlight,
+      onPressed: () => ref.read(gameModeOpenPathProvider)(path),
+    );
+  }
+  return null;
 }
 
 /// Speaks [message] through the screen reader, if one is listening.
@@ -119,12 +157,7 @@ final Provider<void> gameModeSummaryBindingProvider = Provider<void>((Ref ref) {
             FluxerToast(
               message: text,
               duration: kGameModeSummaryDuration,
-              action: held.mentions > 0
-                  ? FluxerToastAction(
-                      label: l10n.partyGameModeSummaryShowMentions,
-                      onPressed: () => openMentionsInbox(ref),
-                    )
-                  : null,
+              action: gameModeSummaryAction(ref, l10n, held),
             ),
           );
     }

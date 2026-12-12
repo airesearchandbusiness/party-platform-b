@@ -23,11 +23,13 @@ import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/compact_header/compact_header_settings.dart';
 import 'package:fluxer_app/party/narrow_shell/party_narrow_shell.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_layout.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_participants.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_scope.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_stage.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -435,9 +437,9 @@ void main() {
       testWidgets('in the narrow shell at the smallest window, text scale '
           '$scale: nothing of ours overflows and a full row of people and '
           'the controls are in reach', (WidgetTester tester) async {
-        // The shell's pinned voice bar (the real user area, in a call)
-        // takes most of a 400x420 window, which leaves the page too short
-        // for the header, a row of people and the call controls together.
+        // The shell's pinned voice bar (the real user area, in a call,
+        // folded to its compact row in so short a window) still leaves the
+        // page shorter than the window.
         await pumpNarrowVoicePage(
           tester,
           size: const Size(400, 420),
@@ -450,11 +452,6 @@ void main() {
             content: page,
           ),
         );
-        if (scale > 1) {
-          // Upstream's user area overflows its own column at this text
-          // scale in so short a window (not part of the voice page).
-          expect(tester.takeException(), isA<FlutterError>());
-        }
         expect(tester.takeException(), isNull);
         final Rect page = tester.getRect(find.byType(VoiceChannelPageView));
         expect(page.height, lessThan(420));
@@ -660,7 +657,13 @@ void main() {
 
     testWidgets('the header shows there is more past its edge and the wheel '
         'scrolls it sideways', (WidgetTester tester) async {
-      await pumpNarrowVoicePage(tester);
+      final ProviderContainer container = await pumpNarrowVoicePage(tester);
+      // With Fold header buttons on the header fits without scrolling; the
+      // sideways scroller is what the page does with it off.
+      container
+          .read(partySettingProvider(kPartyCompactHeader).notifier)
+          .set(false);
+      await tester.pump();
       final Finder header = find.byKey(kPartyNarrowVoiceHeaderScrollKey);
       final ScrollableState scrollable = tester.state(
         find.descendant(of: header, matching: find.byType(Scrollable)).first,

@@ -20911,4 +20911,179 @@ class FluxerLocalizationsDe extends FluxerLocalizations {
   @override
   String get partyPipNamesSwitchDescription =>
       'Show who is on the small floating video, with a lock when a moderator muted or deafened them.';
+
+  @override
+  String get partyNowPlayingSectionTitle => 'What I\'m playing';
+
+  @override
+  String get partyNowPlayingSwitch =>
+      'Show the game I\'m playing as my custom status';
+
+  @override
+  String get partyNowPlayingSwitchSubtitle =>
+      'When a game runs full screen for 30 seconds, your status says what you\'re playing. It clears about a minute after the game closes.';
+
+  @override
+  String partyNowPlayingStatusText(String game) {
+    return 'Playing $game';
+  }
+
+  @override
+  String get partyNowPlayingExistingLabel =>
+      'If you already have a custom status';
+
+  @override
+  String get partyNowPlayingExistingKeepMine => 'Keep mine';
+
+  @override
+  String get partyNowPlayingExistingRestore =>
+      'Show the game, then put mine back';
+
+  @override
+  String get partyNowPlayingPrivacy =>
+      'Anyone who can see your status sees the game\'s name. It also shows on your other devices.';
+
+  @override
+  String partyNowPlayingSeenTitle(String productName) {
+    return 'Apps $productName has seen';
+  }
+
+  @override
+  String partyNowPlayingSeenEmpty(String productName) {
+    return 'Games show up here after $productName sees them full screen.';
+  }
+
+  @override
+  String get partyNowPlayingHide => 'Don\'t show this one';
+
+  @override
+  String get partyNowPlayingRename => 'Rename';
+
+  @override
+  String get partyNowPlayingRenameTitle => 'Name shown to friends';
+
+  @override
+  String get partyNowPlayingRenameReset => 'Use the app\'s name';
+
+  @override
+  String get partyNowPlayingRenameSave => 'Save';
+
+  @override
+  String get partyNowPlayingResetIgnored => 'Reset ignored apps';
+
+  @override
+  String get partyHighlightWordsTitle => 'Highlight words';
+
+  @override
+  String get partyHighlightWordsDescription =>
+      'Messages from others with one of these words count as mentions on this device: Game mode, sounds, notifications and speech treat them like an @mention, and the message is highlighted.';
+
+  @override
+  String partyHighlightWordsCount(int count, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of $max words',
+      one: '1 of $max words',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyHighlightWordsNone =>
+      'No highlight words. Only @mentions count.';
+
+  @override
+  String get partyHighlightWordsAddHint =>
+      'A word or short phrase, like tank or [KRT]';
+
+  @override
+  String get partyHighlightWordsAdd => 'Add';
+
+  @override
+  String partyHighlightWordsRemove(String word) {
+    return 'Remove $word';
+  }
+
+  @override
+  String partyHighlightWordsPrivacy(String productName) {
+    return 'The list stays on this device. The server, phone push notifications and $productName on your other devices don\'t use it.';
+  }
+
+  @override
+  String get partyHighlightWordsMatchingNote =>
+      'A word counts when it appears whole, in any letter case, in someone else\'s message. Words inside code, links, spoilers and mentions don\'t count. Alerts are checked when a message arrives; editing it later doesn\'t alert again.';
+
+  @override
+  String partyHighlightWordsErrorTooShort(int min) {
+    return 'Use at least $min characters.';
+  }
+
+  @override
+  String partyHighlightWordsErrorTooLong(int max) {
+    return 'Use at most $max characters.';
+  }
+
+  @override
+  String get partyHighlightWordsErrorDuplicate =>
+      'That word is already in the list.';
+
+  @override
+  String partyHighlightWordsErrorFull(int max) {
+    return 'The list is full. Remove a word to add another (up to $max).';
+  }
+
+  @override
+  String get partyHighlightWordsErrorUnmatchable =>
+      'Leave out backticks, ||, < and ://. Text inside code, spoilers, mentions and links is never matched.';
+
+  @override
+  String get partyHighlightWordsSearchKeyword => 'Keyword';
+
+  @override
+  String get partyHighlightWordsSearchNickname => 'Nickname';
+
+  @override
+  String get partyHighlightWordsSearchClanTag => 'Clan tag';
+
+  @override
+  String get partyGameModeSummaryShowHighlight => 'Show message';
+
+  @override
+  String get partyHeaderMoreLabel => 'More channel actions';
+
+  @override
+  String get partyHeaderMoreLabelUnread =>
+      'More channel actions, something unread';
+
+  @override
+  String get partyHeaderCloseSearch => 'Close search';
+
+  @override
+  String get partyCompactHeaderSectionTitle => 'Channel header';
+
+  @override
+  String get partyCompactHeaderSectionDescription =>
+      'How the channel header fits a narrow window.';
+
+  @override
+  String get partyCompactHeaderLabel => 'Fold header buttons into a menu';
+
+  @override
+  String get partyCompactHeaderHint =>
+      'When the channel header is too narrow for all its buttons, search becomes a button and the least used buttons move into a More menu.';
+
+  @override
+  String get partyCompactUserAreaLabel =>
+      'Compact voice panel in short windows';
+
+  @override
+  String get partyCompactUserAreaHint =>
+      'In a call in a short window, the voice panel at the bottom shrinks to one row with mute, deafen and disconnect, so the call gets more room.';
+
+  @override
+  String get partyCompactUserAreaExpandTooltip => 'Show the full voice panel';
+
+  @override
+  String get partyCompactUserAreaCollapseTooltip => 'Show less';
 }
