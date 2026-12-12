@@ -28,6 +28,8 @@ import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
+import 'package:fluxer_app/party/highlight_words/highlight_word_matcher.dart';
+import 'package:fluxer_app/party/highlight_words/highlight_words_provider.dart';
 import 'package:fluxer_app/party/mention_catchup/mention_jump_anchor.dart';
 import 'package:fluxer_app/party/read_hold/read_hold.dart';
 import 'package:fluxer_app/shared/services/guild_member_hydration_service.dart';
@@ -2767,16 +2769,26 @@ void main() {
   });
 
   group('Party: mention catch-up', () {
-    Map<String, Object?> messageJson(String id, Set<String> mentions) =>
-        <String, Object?>{
-          ..._messageJson(id: id, channelId: 'channel-1', authorId: 'other'),
-          'mention_everyone': mentions.contains(id),
-        };
+    Map<String, Object?> messageJson(
+      String id,
+      Set<String> mentions, {
+      String? content,
+    }) => <String, Object?>{
+      ..._messageJson(
+        id: id,
+        channelId: 'channel-1',
+        authorId: 'other',
+        content: content,
+      ),
+      'mention_everyone': mentions.contains(id),
+    };
 
     Future<({ProviderContainer container, ChatViewModel notifier})> open(
       List<String> ids, {
       required Set<String> mentions,
       required String ackId,
+      Map<String, String> contents = const <String, String>{},
+      List<Override> overrides = const <Override>[],
     }) async {
       final db = openTestDatabase();
       await db.channelDao.upsertChannel(
@@ -2795,10 +2807,11 @@ void main() {
         ),
       );
       final List<Map<String, Object?>> page = <Map<String, Object?>>[
-        for (final String id in ids.reversed) messageJson(id, mentions),
+        for (final String id in ids.reversed)
+          messageJson(id, mentions, content: contents[id]),
       ];
       final adapter = _ChatAdapter(initialMessages: page, aroundMessages: page);
-      final container = _container(db, adapter);
+      final container = _container(db, adapter, overrides: overrides);
       addTearDown(container.dispose);
       final notifier = container.read(chatViewModelProvider.notifier);
       await notifier.switchChannel('channel-1');
@@ -2840,6 +2853,35 @@ void main() {
         isFalse,
         reason: 'only a loaded message can be jumped to',
       );
+    });
+
+    test('Party: a message with a highlight word is a jump stop', () async {
+      final List<String> ids = <String>[
+        for (int hour = 9; hour <= 14; hour++)
+          _snowflakeForUtc(DateTime.utc(2026, 5, 6, hour)),
+      ];
+      final opened = await open(
+        ids,
+        mentions: <String>{ids[1]},
+        ackId: ids[0],
+        contents: <String, String>{ids[3]: 'need a tank?'},
+        overrides: <Override>[
+          highlightWordMatcherProvider.overrideWithValue(
+            HighlightWordMatcher.compile(const <String>['tank']),
+          ),
+        ],
+      );
+      final ChatViewModel notifier = opened.notifier;
+      ChatViewState read() => opened.container.read(chatViewModelProvider);
+
+      // From the present, the newest stop is the highlight, then the real
+      // mention.
+      expect(notifier.jumpToAdjacentMention(older: true), isTrue);
+      expect(read().highlightedMessageId, ids[3]);
+      expect(notifier.jumpToAdjacentMention(older: true), isTrue);
+      expect(read().highlightedMessageId, ids[1]);
+      expect(notifier.jumpToAdjacentMention(older: false), isTrue);
+      expect(read().highlightedMessageId, ids[3]);
     });
 
     test('after jump to present, the next press starts from the present and '

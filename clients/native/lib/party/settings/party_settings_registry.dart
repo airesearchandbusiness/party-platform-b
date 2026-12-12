@@ -12,6 +12,7 @@ import 'package:fluxer_app/party/cues/self_cue_settings.dart';
 import 'package:fluxer_app/party/desktop_toasts/desktop_alerts_settings_section.dart';
 import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_settings.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
+import 'package:fluxer_app/party/highlight_words/highlight_words_settings.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_settings.dart';
 import 'package:fluxer_app/party/narrow_shell/narrow_shell_section.dart';
 import 'package:fluxer_app/party/own_devices/own_device_settings.dart';
@@ -34,6 +35,7 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       kPartyReadabilitySettingsEntry,
       kGameModeSettingsEntry,
       kGameModeSummarySettingsEntry,
+      kHighlightWordsSettingsEntry,
       kGlobalVoiceKeysSettingsEntry,
       kPartyRejoinVoiceSettingsEntry,
       kPartyOwnDevicesSettingsEntry,

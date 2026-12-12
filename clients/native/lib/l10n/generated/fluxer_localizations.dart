@@ -33722,6 +33722,114 @@ abstract class FluxerLocalizations {
   /// **'Show who is on the small floating video, with a lock when a moderator muted or deafened them.'**
   String get partyPipNamesSwitchDescription;
 
+  /// Title of a section on the Gaming settings page. The player lists words, such as their in-game name, a role like tank, or a clan tag, that make a message from someone else count as a mention of them.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight words'**
+  String get partyHighlightWordsTitle;
+
+  /// Description under the Highlight words section title on the Gaming settings page. Explains that a message containing one of the listed words is treated like a message that mentions the player by name, but only on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from others with one of these words count as mentions on this device: Game mode, sounds, notifications and speech treat them like an @mention, and the message is highlighted.'**
+  String get partyHighlightWordsDescription;
+
+  /// Summary above the list of highlight words on the Gaming settings page: how many words the player has added and the most they can add. {count} is the number of words (at least 1); {max} is the limit (25).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of {max} words} other{{count} of {max} words}}'**
+  String partyHighlightWordsCount(int count, int max);
+
+  /// Summary on the Gaming settings page when the player has not added any highlight words. Says that only real mentions of the player's name count as mentions.
+  ///
+  /// In en, this message translates to:
+  /// **'No highlight words. Only @mentions count.'**
+  String get partyHighlightWordsNone;
+
+  /// Placeholder text in the field where the player types a new highlight word on the Gaming settings page. 'tank' is an example of a game role and '[KRT]' an example of a clan tag; keep them untranslated or replace them with typical local examples.
+  ///
+  /// In en, this message translates to:
+  /// **'A word or short phrase, like tank or [KRT]'**
+  String get partyHighlightWordsAddHint;
+
+  /// Button next to the highlight word field on the Gaming settings page. Adds the typed word to the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get partyHighlightWordsAdd;
+
+  /// Tooltip and screen reader label of the small X button on one highlight word in the list on the Gaming settings page. {word} is the word that the button removes.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {word}'**
+  String partyHighlightWordsRemove(String word);
+
+  /// Footer of the Highlight words section on the Gaming settings page. Explains that the words are saved only on this device and are not sent anywhere, so other devices and push notifications are not affected. {productName} is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'The list stays on this device. The server, phone push notifications and {productName} on your other devices don\'t use it.'**
+  String partyHighlightWordsPrivacy(String productName);
+
+  /// Second footer of the Highlight words section on the Gaming settings page. Explains how words are matched: whole words only (so 'tank' does not match 'tanks'), case does not matter, some parts of a message are ignored, and a message is checked only when it arrives.
+  ///
+  /// In en, this message translates to:
+  /// **'A word counts when it appears whole, in any letter case, in someone else\'s message. Words inside code, links, spoilers and mentions don\'t count. Alerts are checked when a message arrives; editing it later doesn\'t alert again.'**
+  String get partyHighlightWordsMatchingNote;
+
+  /// Error shown under the highlight word field on the Gaming settings page when the typed word is too short. {min} is the minimum number of characters (2).
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {min} characters.'**
+  String partyHighlightWordsErrorTooShort(int min);
+
+  /// Error shown under the highlight word field on the Gaming settings page when the typed word is too long. {max} is the maximum number of characters (32).
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most {max} characters.'**
+  String partyHighlightWordsErrorTooLong(int max);
+
+  /// Error shown under the highlight word field on the Gaming settings page when the typed word is already in the list (letter case is ignored).
+  ///
+  /// In en, this message translates to:
+  /// **'That word is already in the list.'**
+  String get partyHighlightWordsErrorDuplicate;
+
+  /// Error shown under the highlight word field on the Gaming settings page when the player already has the most words allowed. {max} is that limit (25).
+  ///
+  /// In en, this message translates to:
+  /// **'The list is full. Remove a word to add another (up to {max}).'**
+  String partyHighlightWordsErrorFull(int max);
+
+  /// Error shown under the highlight word field on the Gaming settings page when the word contains characters that mark code (backtick), spoilers (two vertical bars), mentions (<) or links (://). Such a word could never match, because those parts of a message are skipped. Keep the symbols as written.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out backticks, ||, < and ://. Text inside code, spoilers, mentions and links is never matched.'**
+  String get partyHighlightWordsErrorUnmatchable;
+
+  /// Extra search word that finds the Highlight words section in settings search. A synonym for a word that triggers an alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyword'**
+  String get partyHighlightWordsSearchKeyword;
+
+  /// Extra search word that finds the Highlight words section in settings search, because players often add their nickname or in-game name as a highlight word.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get partyHighlightWordsSearchNickname;
+
+  /// Extra search word that finds the Highlight words section in settings search. A clan tag is the short team name players put before their name in games, like [KRT].
+  ///
+  /// In en, this message translates to:
+  /// **'Clan tag'**
+  String get partyHighlightWordsSearchClanTag;
+
+  /// Button on the 'While in Game mode' notice when the only mentions that waited were messages containing one of the player's highlight words (words they chose to count as mentions). Opens the first such message in its channel, because the server's Mentions inbox does not list them.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message'**
+  String get partyGameModeSummaryShowHighlight;
+
   /// Tooltip and screen-reader label of a button with three dots at the end of the channel header (the bar at the top of a chat with the channel name and buttons such as pins, members and search). It appears only when the window is too narrow for all the header buttons, and opens a menu with the buttons that did not fit.
   ///
   /// In en, this message translates to:

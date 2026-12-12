@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/voice/tts/fluxer_tts.dart';
 import 'package:fluxer_app/features/voice/tts/tts_incoming_message_handler.dart';
 import 'package:fluxer_app/features/voice/tts/tts_locale_utils.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
+import 'package:fluxer_app/party/highlight_words/highlight_words_provider.dart';
 import 'package:fluxer_app/party/triage/triage_binding.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -173,6 +174,12 @@ Future<void> _handleMessageCreated({
       l10n: ref.read(appLocalizationsProvider),
       deduper: deduper,
       isDm: event.snapshot.isDm,
+      // Party: highlight words count as a mention.
+      highlighted: partyHighlightMatchesSdk(
+        ref,
+        event.event.message,
+        currentUserId,
+      ),
     );
     await ref
         .read(fluxerTtsServiceProvider.notifier)

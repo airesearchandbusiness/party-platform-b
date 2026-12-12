@@ -62,6 +62,7 @@ Future<MessageNotificationSfxPlayRequest?> _evaluate({
   bool foreground = true,
   bool viewingChannel = false,
   bool hasObscuringOverlay = false,
+  bool highlighted = false,
 }) {
   return FluxerMessageNotificationSfxEvaluator.evaluateFromSnapshot(
     message: message,
@@ -73,6 +74,7 @@ Future<MessageNotificationSfxPlayRequest?> _evaluate({
     foreground: foreground,
     viewingChannel: viewingChannel,
     hasObscuringOverlay: hasObscuringOverlay,
+    highlighted: highlighted,
   );
 }
 
@@ -422,6 +424,130 @@ void main() {
       expect(request, isNotNull);
       // Party: a direct @mention in a guild plays the mention clip.
       expect(request!.clipKind, MessageNotificationSfxClipKind.mention);
+    });
+  });
+
+  // Party: highlight words (lib/party/highlight_words) count as a mention.
+  group('highlighted', () {
+    MessageResponseSchema guild(String id, {int flags = 0}) => _message(
+      id: id,
+      channelId: 'channel-1',
+      authorId: 'other',
+      flags: flags,
+    );
+
+    test('only mentions + highlighted plays the mention clip', () async {
+      final MessageNotificationSfxPlayRequest? request = await _evaluate(
+        snapshot: _guildOnlyMentions,
+        highlighted: true,
+        message: guild('1000000000000000801'),
+      );
+      expect(request?.clipKind, MessageNotificationSfxClipKind.mention);
+    });
+
+    test('only mentions without highlighted stays silent', () async {
+      expect(
+        await _evaluate(
+          snapshot: _guildOnlyMentions,
+          message: guild('1000000000000000802'),
+        ),
+        isNull,
+      );
+    });
+
+    test('all messages + highlighted plays the mention clip', () async {
+      final MessageNotificationSfxPlayRequest? request = await _evaluate(
+        highlighted: true,
+        message: guild('1000000000000000803'),
+      );
+      expect(request?.clipKind, MessageNotificationSfxClipKind.mention);
+    });
+
+    test('in the viewed channel it sounds like a mention', () async {
+      final MessageNotificationSfxPlayRequest? request = await _evaluate(
+        viewingChannel: true,
+        highlighted: true,
+        message: guild('1000000000000000804'),
+      );
+      expect(request?.clipKind, MessageNotificationSfxClipKind.mention);
+    });
+
+    test('a DM stays on the DM clip', () async {
+      final MessageNotificationSfxPlayRequest? request = await _evaluate(
+        snapshot: const MessagePersistSnapshot(
+          mentionsCurrentUser: false,
+          isDm: true,
+          acknowledgedByGateway: false,
+        ),
+        highlighted: true,
+        message: _message(
+          id: '1000000000000000805',
+          channelId: 'dm-1',
+          authorId: 'other',
+        ),
+      );
+      expect(request?.clipKind, MessageNotificationSfxClipKind.directMessage);
+    });
+
+    test(
+      'suppress notifications, a muted channel and DND still block',
+      () async {
+        expect(
+          await _evaluate(
+            snapshot: _guildOnlyMentions,
+            highlighted: true,
+            message: guild(
+              '1000000000000000806',
+              flags: messageFlagSuppressNotifications,
+            ),
+          ),
+          isNull,
+        );
+        expect(
+          await _evaluate(
+            snapshot: const MessagePersistSnapshot(
+              mentionsCurrentUser: false,
+              isDm: false,
+              acknowledgedByGateway: false,
+              notificationLevel: UserNotificationSettings.onlyMentions,
+              isChannelMuted: true,
+            ),
+            highlighted: true,
+            message: guild('1000000000000000807'),
+          ),
+          isNull,
+        );
+        expect(
+          await _evaluate(
+            snapshot: _guildOnlyMentions,
+            highlighted: true,
+            selfIsDnd: true,
+            message: guild('1000000000000000808'),
+          ),
+          isNull,
+        );
+      },
+    );
+
+    test('passesMessageNotificationRules honours it for only mentions', () {
+      final MessageResponseSchema message = guild('1000000000000000809');
+      expect(
+        passesMessageNotificationRules(
+          message: message,
+          snapshot: _guildOnlyMentions,
+          selfIsDnd: false,
+        ),
+        isFalse,
+      );
+      expect(
+        passesMessageNotificationRules(
+          message: message,
+          snapshot: _guildOnlyMentions,
+          selfIsDnd: false,
+          highlighted: true,
+        ),
+        isTrue,
+      );
     });
   });
 

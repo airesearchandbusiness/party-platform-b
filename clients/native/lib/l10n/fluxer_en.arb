@@ -25048,6 +25048,111 @@
   "@partyPipNamesSwitchDescription": {
     "description": "Description under the switch partyPipNamesSwitchLabel on the Gaming settings page. Explains that the small floating video (picture-in-picture) shows the person's name and their mute and deafen icons, with a small lock icon when a moderator, not the person, muted or deafened them."
   },
+  "partyHighlightWordsTitle": "Highlight words",
+  "@partyHighlightWordsTitle": {
+    "description": "Title of a section on the Gaming settings page. The player lists words, such as their in-game name, a role like tank, or a clan tag, that make a message from someone else count as a mention of them."
+  },
+  "partyHighlightWordsDescription": "Messages from others with one of these words count as mentions on this device: Game mode, sounds, notifications and speech treat them like an @mention, and the message is highlighted.",
+  "@partyHighlightWordsDescription": {
+    "description": "Description under the Highlight words section title on the Gaming settings page. Explains that a message containing one of the listed words is treated like a message that mentions the player by name, but only on this device."
+  },
+  "partyHighlightWordsCount": "{count, plural, =1{1 of {max} words} other{{count} of {max} words}}",
+  "@partyHighlightWordsCount": {
+    "description": "Summary above the list of highlight words on the Gaming settings page: how many words the player has added and the most they can add. {count} is the number of words (at least 1); {max} is the limit (25).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "partyHighlightWordsNone": "No highlight words. Only @mentions count.",
+  "@partyHighlightWordsNone": {
+    "description": "Summary on the Gaming settings page when the player has not added any highlight words. Says that only real mentions of the player's name count as mentions."
+  },
+  "partyHighlightWordsAddHint": "A word or short phrase, like tank or [KRT]",
+  "@partyHighlightWordsAddHint": {
+    "description": "Placeholder text in the field where the player types a new highlight word on the Gaming settings page. 'tank' is an example of a game role and '[KRT]' an example of a clan tag; keep them untranslated or replace them with typical local examples."
+  },
+  "partyHighlightWordsAdd": "Add",
+  "@partyHighlightWordsAdd": {
+    "description": "Button next to the highlight word field on the Gaming settings page. Adds the typed word to the list."
+  },
+  "partyHighlightWordsRemove": "Remove {word}",
+  "@partyHighlightWordsRemove": {
+    "description": "Tooltip and screen reader label of the small X button on one highlight word in the list on the Gaming settings page. {word} is the word that the button removes.",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "partyHighlightWordsPrivacy": "The list stays on this device. The server, phone push notifications and {productName} on your other devices don't use it.",
+  "@partyHighlightWordsPrivacy": {
+    "description": "Footer of the Highlight words section on the Gaming settings page. Explains that the words are saved only on this device and are not sent anywhere, so other devices and push notifications are not affected. {productName} is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyHighlightWordsMatchingNote": "A word counts when it appears whole, in any letter case, in someone else's message. Words inside code, links, spoilers and mentions don't count. Alerts are checked when a message arrives; editing it later doesn't alert again.",
+  "@partyHighlightWordsMatchingNote": {
+    "description": "Second footer of the Highlight words section on the Gaming settings page. Explains how words are matched: whole words only (so 'tank' does not match 'tanks'), case does not matter, some parts of a message are ignored, and a message is checked only when it arrives."
+  },
+  "partyHighlightWordsErrorTooShort": "Use at least {min} characters.",
+  "@partyHighlightWordsErrorTooShort": {
+    "description": "Error shown under the highlight word field on the Gaming settings page when the typed word is too short. {min} is the minimum number of characters (2).",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "partyHighlightWordsErrorTooLong": "Use at most {max} characters.",
+  "@partyHighlightWordsErrorTooLong": {
+    "description": "Error shown under the highlight word field on the Gaming settings page when the typed word is too long. {max} is the maximum number of characters (32).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "partyHighlightWordsErrorDuplicate": "That word is already in the list.",
+  "@partyHighlightWordsErrorDuplicate": {
+    "description": "Error shown under the highlight word field on the Gaming settings page when the typed word is already in the list (letter case is ignored)."
+  },
+  "partyHighlightWordsErrorFull": "The list is full. Remove a word to add another (up to {max}).",
+  "@partyHighlightWordsErrorFull": {
+    "description": "Error shown under the highlight word field on the Gaming settings page when the player already has the most words allowed. {max} is that limit (25).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "partyHighlightWordsErrorUnmatchable": "Leave out backticks, ||, < and ://. Text inside code, spoilers, mentions and links is never matched.",
+  "@partyHighlightWordsErrorUnmatchable": {
+    "description": "Error shown under the highlight word field on the Gaming settings page when the word contains characters that mark code (backtick), spoilers (two vertical bars), mentions (<) or links (://). Such a word could never match, because those parts of a message are skipped. Keep the symbols as written."
+  },
+  "partyHighlightWordsSearchKeyword": "Keyword",
+  "@partyHighlightWordsSearchKeyword": {
+    "description": "Extra search word that finds the Highlight words section in settings search. A synonym for a word that triggers an alert."
+  },
+  "partyHighlightWordsSearchNickname": "Nickname",
+  "@partyHighlightWordsSearchNickname": {
+    "description": "Extra search word that finds the Highlight words section in settings search, because players often add their nickname or in-game name as a highlight word."
+  },
+  "partyHighlightWordsSearchClanTag": "Clan tag",
+  "@partyHighlightWordsSearchClanTag": {
+    "description": "Extra search word that finds the Highlight words section in settings search. A clan tag is the short team name players put before their name in games, like [KRT]."
+  },
+  "partyGameModeSummaryShowHighlight": "Show message",
+  "@partyGameModeSummaryShowHighlight": {
+    "description": "Button on the 'While in Game mode' notice when the only mentions that waited were messages containing one of the player's highlight words (words they chose to count as mentions). Opens the first such message in its channel, because the server's Mentions inbox does not list them."
+  },
   "partyHeaderMoreLabel": "More channel actions",
   "@partyHeaderMoreLabel": {
     "description": "Tooltip and screen-reader label of a button with three dots at the end of the channel header (the bar at the top of a chat with the channel name and buttons such as pins, members and search). It appears only when the window is too narrow for all the header buttons, and opens a menu with the buttons that did not fit."
