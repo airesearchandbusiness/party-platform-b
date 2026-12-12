@@ -164,6 +164,9 @@ class PartyTriageEngine {
               channelId: message.channelId,
               isDm: isDm,
               isMention: mentionsMe,
+              isHighlight: highlighted,
+              guildId: evt.event.guildId,
+              messageId: message.id,
             );
       }
     }

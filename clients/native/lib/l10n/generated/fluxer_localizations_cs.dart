@@ -20793,7 +20793,7 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
 
   @override
   String get partyHighlightWordsDescription =>
-      'Messages from others with one of these words count as mentions on this device: they get through Game mode, play the mention sound, can be read aloud, and are highlighted.';
+      'Messages from others with one of these words count as mentions on this device: Game mode, sounds, notifications and speech treat them like an @mention, and the message is highlighted.';
 
   @override
   String partyHighlightWordsCount(int count, int max) {
@@ -20829,7 +20829,7 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
 
   @override
   String get partyHighlightWordsMatchingNote =>
-      'A word counts when it appears whole, in any letter case, in someone else\'s message. Words inside code, links, spoilers and mentions don\'t count, and edited messages are not checked again.';
+      'A word counts when it appears whole, in any letter case, in someone else\'s message. Words inside code, links, spoilers and mentions don\'t count. Alerts are checked when a message arrives; editing it later doesn\'t alert again.';
 
   @override
   String partyHighlightWordsErrorTooShort(int min) {
@@ -20862,4 +20862,7 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
 
   @override
   String get partyHighlightWordsSearchClanTag => 'Clan tag';
+
+  @override
+  String get partyGameModeSummaryShowHighlight => 'Show message';
 }

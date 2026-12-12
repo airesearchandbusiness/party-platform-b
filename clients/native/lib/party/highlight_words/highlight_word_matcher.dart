@@ -18,14 +18,17 @@ final RegExp _bareUrl = RegExp(
 
 /// [content] with code blocks, inline code, spoilers, mention, channel,
 /// emoji and timestamp tokens, link targets and bare URLs replaced by a
-/// space each. Quotes are left alone: a word in a quote counts.
+/// space each, and underscore emphasis (`_tank_`, `__tank__`) turned into
+/// spaces ([highlightEdgeUnderscores]) so the word inside it counts. Quotes
+/// are left alone: a word in a quote counts.
 String stripUnmatchableSpans(String content) => content
     .replaceAll(_fencedCode, ' ')
     .replaceAll(_inlineCode, ' ')
     .replaceAll(_spoiler, ' ')
     .replaceAll(_angleToken, ' ')
     .replaceAll(_linkTarget, ' ')
-    .replaceAll(_bareUrl, ' ');
+    .replaceAll(_bareUrl, ' ')
+    .replaceAll(highlightEdgeUnderscores, ' ');
 
 /// A letter, a combining mark, a digit or an underscore: what a highlight
 /// word may not touch on a side that is itself such a character.

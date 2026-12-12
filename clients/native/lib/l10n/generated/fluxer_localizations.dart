@@ -33731,7 +33731,7 @@ abstract class FluxerLocalizations {
   /// Description under the Highlight words section title on the Gaming settings page. Explains that a message containing one of the listed words is treated like a message that mentions the player by name, but only on this device.
   ///
   /// In en, this message translates to:
-  /// **'Messages from others with one of these words count as mentions on this device: they get through Game mode, play the mention sound, can be read aloud, and are highlighted.'**
+  /// **'Messages from others with one of these words count as mentions on this device: Game mode, sounds, notifications and speech treat them like an @mention, and the message is highlighted.'**
   String get partyHighlightWordsDescription;
 
   /// Summary above the list of highlight words on the Gaming settings page: how many words the player has added and the most they can add. {count} is the number of words (at least 1); {max} is the limit (25).
@@ -33773,7 +33773,7 @@ abstract class FluxerLocalizations {
   /// Second footer of the Highlight words section on the Gaming settings page. Explains how words are matched: whole words only (so 'tank' does not match 'tanks'), case does not matter, some parts of a message are ignored, and a message is checked only when it arrives.
   ///
   /// In en, this message translates to:
-  /// **'A word counts when it appears whole, in any letter case, in someone else\'s message. Words inside code, links, spoilers and mentions don\'t count, and edited messages are not checked again.'**
+  /// **'A word counts when it appears whole, in any letter case, in someone else\'s message. Words inside code, links, spoilers and mentions don\'t count. Alerts are checked when a message arrives; editing it later doesn\'t alert again.'**
   String get partyHighlightWordsMatchingNote;
 
   /// Error shown under the highlight word field on the Gaming settings page when the typed word is too short. {min} is the minimum number of characters (2).
@@ -33823,6 +33823,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Clan tag'**
   String get partyHighlightWordsSearchClanTag;
+
+  /// Button on the 'While in Game mode' notice when the only mentions that waited were messages containing one of the player's highlight words (words they chose to count as mentions). Opens the first such message in its channel, because the server's Mentions inbox does not list them.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message'**
+  String get partyGameModeSummaryShowHighlight;
 }
 
 class _FluxerLocalizationsDelegate

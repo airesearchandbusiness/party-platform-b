@@ -21,11 +21,12 @@ import '../os_quiet/os_quiet_test_support.dart';
 import '../triage/support/triage_test_support.dart';
 
 class _Harness {
-  _Harness(this.container, this.router, this.announced);
+  _Harness(this.container, this.router, this.announced, this.opened);
 
   final ProviderContainer container;
   final GoRouter router;
   final List<String> announced;
+  final List<String> opened;
 
   void turnOnByHand() {
     setPartySetting(container, kGameModeManual, true);
@@ -47,7 +48,12 @@ class _Harness {
     container.read(gameModeStateProvider);
   }
 
-  void hold({int dms = 0, int mentions = 0, int others = 0}) {
+  void hold({
+    int dms = 0,
+    int mentions = 0,
+    int others = 0,
+    int highlights = 0,
+  }) {
     final GameModeHeldNotifier held = container.read(
       heldSinceGameModeOnProvider.notifier,
     );
@@ -59,6 +65,16 @@ class _Harness {
     }
     for (int i = 0; i < others; i++) {
       held.recordHeld(channelId: 'c', isDm: false, isMention: false);
+    }
+    for (int i = 0; i < highlights; i++) {
+      held.recordHeld(
+        channelId: 'h',
+        isDm: false,
+        isMention: true,
+        isHighlight: true,
+        guildId: 'g1',
+        messageId: 'm$i',
+      );
     }
   }
 
@@ -84,6 +100,7 @@ Future<_Harness> _start({
   );
   addTearDown(router.dispose);
   final List<String> announced = <String>[];
+  final List<String> opened = <String>[];
   final ProviderContainer c = await startTriageContainer(
     overrides: [
       windowAttentionProvider.overrideWith(
@@ -91,10 +108,11 @@ Future<_Harness> _start({
       ),
       fluxerRouterProvider.overrideWithValue(router),
       gameModeAnnouncerProvider.overrideWithValue(announced.add),
+      gameModeOpenPathProvider.overrideWithValue(opened.add),
     ],
   );
   c.listen<void>(gameModeSummaryBindingProvider, (_, _) {});
-  return _Harness(c, router, announced);
+  return _Harness(c, router, announced, opened);
 }
 
 void main() {
@@ -203,6 +221,60 @@ void main() {
       NotificationsInboxTab.mentions,
     );
     expect(h.router.routeInformationProvider.value.uri.path, '/notifications');
+  });
+
+  test('only highlight words waited: no Show mentions, Show message opens the '
+      'first one', () async {
+    final _Harness h = await _start();
+    h
+      ..turnOnByHand()
+      ..hold(highlights: 2)
+      ..turnOff();
+    final FluxerToast toast = h.toasts.single;
+    // They still count as mentions in the line.
+    expect(toast.message, 'While in Game mode: 2 mentions');
+    // The server's Mentions inbox would be empty: not offered.
+    expect(toast.action!.label, testL10n.partyGameModeSummaryShowHighlight);
+    toast.action!.onPressed();
+    expect(h.opened, <String>['/channels/g1/h/m0']);
+    expect(
+      h.router.routeInformationProvider.value.uri.path,
+      isNot('/notifications'),
+    );
+  });
+
+  test('a server mention alongside highlights keeps Show mentions', () async {
+    final _Harness h = await _start();
+    h
+      ..turnOnByHand()
+      ..hold(mentions: 1, highlights: 1)
+      ..turnOff();
+    expect(
+      h.toasts.single.action!.label,
+      testL10n.partyGameModeSummaryShowMentions,
+    );
+  });
+
+  test('highlights carry over with their first message', () {
+    expect(
+      addHeldCounts(
+        const GameModeHeldCounts(
+          mentions: 1,
+          highlights: 1,
+          firstHighlightPath: '/a',
+        ),
+        const GameModeHeldCounts(
+          mentions: 2,
+          highlights: 1,
+          firstHighlightPath: '/b',
+        ),
+      ),
+      const GameModeHeldCounts(
+        mentions: 3,
+        highlights: 2,
+        firstHighlightPath: '/a',
+      ),
+    );
   });
 
   test('with the setting off nothing shows', () async {

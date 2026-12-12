@@ -27,6 +27,7 @@ MessageCreated _says(
   String content, {
   String channelId = 'g',
   String authorId = 'other',
+  String? guildId = 'guild1',
 }) {
   final MessageCreated base = triageMessage(
     id,
@@ -39,7 +40,10 @@ MessageCreated _says(
             as Map<String, Object?>
         ..['content'] = content;
   return MessageCreated(
-    event: MessageCreateEvent(message: MessageResponseSchema.fromJson(json)),
+    event: MessageCreateEvent(
+      message: MessageResponseSchema.fromJson(json),
+      guildId: guildId,
+    ),
     snapshot: base.snapshot,
   );
 }
@@ -77,10 +81,34 @@ void main() {
     final ProviderContainer c = await start(words: <String>['tank']);
     setPartySetting(c, kGameModeLetThrough, GameModeLetThrough.callsOnly);
     expect(decide(c, _says('1', 'need a TANK', channelId: 'ranked')), _held);
+    // Counted as a mention, and remembered as a highlight with where it is,
+    // since the server's Mentions inbox will not list it.
     expect(
       c.read(heldSinceGameModeOnProvider),
-      const GameModeHeldCounts(mentions: 1, firstHeldChannelId: 'ranked'),
+      const GameModeHeldCounts(
+        mentions: 1,
+        firstHeldChannelId: 'ranked',
+        highlights: 1,
+        firstHighlightPath: '/channels/guild1/ranked/1',
+      ),
     );
+  });
+
+  test('a real mention with the word is not counted as a highlight', () async {
+    final ProviderContainer c = await start(words: <String>['tank']);
+    setPartySetting(c, kGameModeLetThrough, GameModeLetThrough.callsOnly);
+    expect(
+      decide(
+        c,
+        triageMessage('2', channelId: 'g', mentions: <String>[kTriageTestUid]),
+      ),
+      _held,
+    );
+    final GameModeHeldCounts held = c.read(heldSinceGameModeOnProvider);
+    expect(held.mentions, 1);
+    expect(held.highlights, 0);
+    expect(held.serverMentions, 1);
+    expect(held.firstHighlightPath, isNull);
   });
 
   test('my own message with the word stays a normal message', () async {

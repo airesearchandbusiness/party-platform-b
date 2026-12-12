@@ -23,6 +23,7 @@ import 'package:fluxer_app/party/desktop_toasts/channel_toast_tracker.dart';
 import 'package:fluxer_app/party/desktop_toasts/incoming_call_policy.dart';
 import 'package:fluxer_app/party/highlight_words/highlight_words.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_dart/export.dart' show UserNotificationSettings;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/instance_runtime_config_override.dart';
@@ -121,6 +122,20 @@ const DesktopMessageNotificationContent _redacted =
       guildId: 'g1',
     );
 
+/// [triageMessage] ("hello") in a channel set to "Only @mentions".
+MessageCreated _onlyMentions(String id) {
+  final MessageCreated base = triageMessage(id);
+  return MessageCreated(
+    event: base.event,
+    snapshot: const MessagePersistSnapshot(
+      mentionsCurrentUser: false,
+      isDm: false,
+      acknowledgedByGateway: false,
+      notificationLevel: UserNotificationSettings.onlyMentions,
+    ),
+  );
+}
+
 ChannelToastTracker _tracker({bool collapse = true}) => ChannelToastTracker(
   collapseSetting: () => collapse,
   moreLabel: (int count) => '+$count',
@@ -207,6 +222,29 @@ void main() {
       await _emit(c, triageMessage('100000000000000002'), shows: 2);
       expect(_plugin.updates, isEmpty);
       expect(_plugin.shown.last.id, partyChannelToastId('c1'));
+    });
+
+    test(
+      'a highlight word in an "Only @mentions" channel shows a toast',
+      () async {
+        final ProviderContainer c = await _startBinding();
+        c.read(partySettingProvider(kHighlightWords).notifier).set(<String>[
+          'hello',
+        ]);
+        await _emit(c, _onlyMentions('100000000000000001'), shows: 1);
+        expect(_plugin.shown.single.id, partyChannelToastId('c1'));
+      },
+    );
+
+    test('without highlight words that channel stays quiet', () async {
+      final ProviderContainer c = await _startBinding();
+      c
+          .read(messageRealtimeBusProvider)
+          .emit(_onlyMentions('100000000000000001'));
+      for (int i = 0; i < 20; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(_plugin.shown, isEmpty);
     });
 
     test('partyToastIsDirect counts highlighted only when told', () {

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
 import 'package:fluxer_app/party/triage/message_urgency.dart';
@@ -52,6 +53,8 @@ class GameModeHeldCounts {
     this.mentions = 0,
     this.others = 0,
     this.firstHeldChannelId,
+    this.highlights = 0,
+    this.firstHighlightPath,
   });
 
   static const GameModeHeldCounts empty = GameModeHeldCounts();
@@ -63,6 +66,18 @@ class GameModeHeldCounts {
   /// The channel of the first held message, to jump to after the match.
   final String? firstHeldChannelId;
 
+  /// How many of [mentions] counted only because of a highlight word
+  /// (lib/party/highlight_words). The server's Mentions inbox does not list
+  /// them.
+  final int highlights;
+
+  /// The route of the first held highlight-word message, to open it after
+  /// the match.
+  final String? firstHighlightPath;
+
+  /// Mentions the server knows about: [mentions] less [highlights].
+  int get serverMentions => mentions - highlights;
+
   int get total => dms + mentions + others;
 
   @override
@@ -71,15 +86,25 @@ class GameModeHeldCounts {
       other.dms == dms &&
       other.mentions == mentions &&
       other.others == others &&
-      other.firstHeldChannelId == firstHeldChannelId;
+      other.firstHeldChannelId == firstHeldChannelId &&
+      other.highlights == highlights &&
+      other.firstHighlightPath == firstHighlightPath;
 
   @override
-  int get hashCode => Object.hash(dms, mentions, others, firstHeldChannelId);
+  int get hashCode => Object.hash(
+    dms,
+    mentions,
+    others,
+    firstHeldChannelId,
+    highlights,
+    firstHighlightPath,
+  );
 
   @override
   String toString() =>
       'GameModeHeldCounts(dms: $dms, mentions: $mentions, others: $others, '
-      'first: $firstHeldChannelId)';
+      'first: $firstHeldChannelId, highlights: $highlights, '
+      'firstHighlight: $firstHighlightPath)';
 }
 
 /// Counts messages held during the current (or last) Game mode session, and
@@ -98,18 +123,30 @@ class GameModeHeldNotifier extends Notifier<GameModeHeldCounts> {
     return GameModeHeldCounts.empty;
   }
 
-  /// Records one held message in [channelId].
+  /// Records one held message in [channelId]. [isHighlight] marks a
+  /// mention that counted only because of a highlight word; with
+  /// [guildId] and [messageId] it also remembers where the first one is.
   void recordHeld({
     required String channelId,
     required bool isDm,
     required bool isMention,
+    bool isHighlight = false,
+    String? guildId,
+    String? messageId,
   }) {
     final GameModeHeldCounts c = state;
+    final bool highlight = !isDm && isMention && isHighlight;
     state = GameModeHeldCounts(
       dms: c.dms + (isDm ? 1 : 0),
       mentions: c.mentions + (!isDm && isMention ? 1 : 0),
       others: c.others + (!isDm && !isMention ? 1 : 0),
       firstHeldChannelId: c.firstHeldChannelId ?? channelId,
+      highlights: c.highlights + (highlight ? 1 : 0),
+      firstHighlightPath:
+          c.firstHighlightPath ??
+          (highlight && guildId != null && messageId != null
+              ? RoutePaths.guildChannelMessage(guildId, channelId, messageId)
+              : null),
     );
   }
 }

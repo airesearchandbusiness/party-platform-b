@@ -874,7 +874,10 @@ When Game mode turns off, one line says what waited, for example "While in
 Game mode: 2 DMs · 1 mention · 14 other messages", with a **Show mentions**
 button. It appears the next time you look at Party, makes no sound and
 goes away after 10 seconds. Messages with one of your
-[highlight words](#highlight-words) count as mentions here.
+[highlight words](#highlight-words) count as mentions here. **Show
+mentions** opens the server's Mentions inbox, which does not list them, so
+when only highlight words waited the button reads **Show message** and
+opens the first of them instead.
 
 Where: **Settings > Gaming > After Game mode > Show what waited for me**.
 Default on. All platforms.
@@ -981,7 +984,8 @@ such as "tank", or a clan tag such as "[KRT]". When someone else's message
 has one of them, Party treats it on this device like a message that
 mentions you by name:
 
-- Game mode lets it through, and "What waited" counts it as a mention.
+- Game mode treats it like an @mention: it gets through when mentions are
+  let through, and "What waited" counts it as a mention.
 - It plays the mention sound, and a channel set to "Only @mentions" shows
   a desktop notification and plays a sound for it.
 - With one notification per channel, it shows the banner again.
@@ -993,7 +997,9 @@ What counts: the whole word or phrase, in any letter case. "tank" matches
 "Tank!" and "(TANK)" but not "tanks" or "stank". A tag that starts or ends
 with punctuation, like "[KRT]", also matches next to letters. Words inside
 code, spoilers, links and mention tokens do not count; the visible text of
-a link and quoted text do. Your own messages never count. Letter case
+a link, quoted text and italic or underlined text ("_tank_", "__tank__")
+do. An underscore between letters is part of the word, so "tank" does not
+match "tank_main". Your own messages never count. Letter case
 follows simple Unicode rules: "É" matches "é", but German "ß" does not
 match "SS", and the Turkish dotted and dotless i do not match a plain "i".
 In Chinese or Japanese, a word counts only next to a space or punctuation.
@@ -1010,8 +1016,10 @@ Limits:
 - Push notifications to a phone, and Android's "Party mentions"
   notification sound, are decided by the server or by the notification
   text, so highlight words do not change them.
-- A message is checked when it arrives. Editing it later does not add or
-  remove the highlight for alerts.
+- Alerts are checked when a message arrives: editing it later does not
+  alert again. The row highlight follows the message's current text.
+- "What waited" counts highlight words as mentions, but the server's
+  Mentions inbox does not list them (see [What waited](#what-waited)).
 
 ## Sending messages when the connection drops
 

@@ -28,6 +28,13 @@ void main() {
           'Дима': (<String>[], _ok('Дима')),
           '名前': (<String>[], _ok('名前')),
           'MiXeD': (<String>[], _ok('MiXeD')),
+          // Underscores at a word edge are emphasis in message text, so the
+          // word drops them; inner ones stay.
+          '_tank_': (<String>[], _ok('tank')),
+          '__main tank__': (<String>[], _ok('main tank')),
+          'tank_main': (<String>[], _ok('tank_main')),
+          '_x_': (<String>[], _no(HighlightWordRejection.tooShort)),
+          '__': (<String>[], _no(HighlightWordRejection.empty)),
           '': (<String>[], _no(HighlightWordRejection.empty)),
           '   ': (<String>[], _no(HighlightWordRejection.empty)),
           '@': (<String>[], _no(HighlightWordRejection.empty)),

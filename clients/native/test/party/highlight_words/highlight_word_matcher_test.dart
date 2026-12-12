@@ -46,6 +46,21 @@ void main() {
     );
   });
 
+  group('underscore emphasis', () {
+    _table(
+      <String>['tank'],
+      <String, bool>{
+        '_tank_': true,
+        '__tank__': true,
+        'need a _tank_ now': true,
+        '*tank*': true,
+        '_tank_main_': false,
+        'my_tank': false,
+      },
+    );
+    _table(<String>['tank_main'], <String, bool>{'_tank_main_': true});
+  });
+
   group('Unicode', () {
     _table(<String>['café'], <String, bool>{'CAFÉ now': true, 'cafés': false});
     _table(
@@ -219,6 +234,7 @@ void main() {
         'a   c   e   f [g]  j k.l/m',
       );
       expect(stripUnmatchableSpans('see https://x.y/z now'), 'see   now');
+      expect(stripUnmatchableSpans('__a_b__ _c_'), ' a_b   c ');
     });
   });
 }

@@ -79,8 +79,19 @@ final class HighlightWordEdit {
 
 final RegExp _innerWhitespace = RegExp(r'\s+');
 
+/// Underscores that do not sit between two letters or digits: markdown
+/// emphasis such as `_tank_` or `__tank__`. The matcher replaces them with a
+/// space in message text, so `snake_case` stays one word while `_tank_`
+/// reads as "tank". Words are cleaned the same way, so a stored word never
+/// keeps an underscore that message text would lose.
+final RegExp highlightEdgeUnderscores = RegExp(
+  r'(?<![\p{L}\p{M}\p{N}])_+|_+(?![\p{L}\p{M}\p{N}])',
+  unicode: true,
+);
+
 /// Cleans [raw] for adding to [existing]: trims it, collapses inner
-/// whitespace to one space, strips one leading `@`, and checks length,
+/// whitespace to one space, strips one leading `@` and any underscores at
+/// the edge of a word ([highlightEdgeUnderscores]), and checks length,
 /// characters, duplicates (ignoring case) and the list size.
 ///
 /// Length is counted in Unicode code points, so "名前" is two characters.
@@ -91,6 +102,12 @@ HighlightWordEdit normalizeHighlightWordInput(
   String word = raw.trim().replaceAll(_innerWhitespace, ' ');
   if (word.startsWith('@')) {
     word = word.substring(1).trim();
+  }
+  if (word.contains('_')) {
+    word = word
+        .replaceAll(highlightEdgeUnderscores, ' ')
+        .trim()
+        .replaceAll(_innerWhitespace, ' ');
   }
   if (word.isEmpty) {
     return const HighlightWordEdit.rejected(HighlightWordRejection.empty);
