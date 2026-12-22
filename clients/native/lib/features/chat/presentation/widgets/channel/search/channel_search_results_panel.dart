@@ -27,12 +27,16 @@ class ChannelSearchResultsPanel extends ConsumerWidget {
     required this.channelId,
     required this.guildId,
     required this.onClose,
+    this.coversChat = false,
     super.key,
   });
 
   final String channelId;
   final String? guildId;
   final VoidCallback onClose;
+
+  /// Party: the panel lies over the chat, so going to a channel closes it.
+  final bool coversChat;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -176,6 +180,9 @@ class ChannelSearchResultsPanel extends ConsumerWidget {
       context: context,
       link: link,
     );
+    if (coversChat && context.mounted) {
+      onClose();
+    }
   }
 
   Future<void> _openScopeMenu({

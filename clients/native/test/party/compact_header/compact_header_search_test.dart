@@ -201,6 +201,74 @@ void main() {
     await endHeaderTest(tester);
   });
 
+  // Where the player goes before coming back to the searched DM: another DM,
+  // a server channel, or a page without a chat header (null).
+  for (final String? elsewhere in const <String?>[
+    kHeaderTestSecondDmId,
+    'text-1',
+    null,
+  ]) {
+    for (final (double width, double textScale) in const <(double, double)>[
+      (400, 1),
+      (400, 1.5),
+    ]) {
+      testWidgets('a search in a DM does not come back after a visit to '
+          '$elsewhere at $width px, text x$textScale', (
+        WidgetTester tester,
+      ) async {
+        final HeaderTestHandle handle = await pumpChannelHeader(
+          tester,
+          fixture: HeaderFixture.dm,
+          width: width,
+          textScale: textScale,
+        );
+        await tester.tap(_searchButton);
+        await _settle(tester);
+        await tester.enterText(find.byType(EditableText), 'boss');
+        handle.container
+            .read(channelHeaderSearchProvider.notifier)
+            .activateSearch(channelId: 'dm-1');
+        await _settle(tester);
+        expect(_close, findsOneWidget);
+
+        Future<void> show(String? channelId) async {
+          await tester.pumpWidget(
+            headerTestApp(
+              container: handle.container,
+              textScale: textScale,
+              child: channelId == null
+                  ? const SizedBox.shrink()
+                  : headerUnderTest(channelId: channelId, width: width),
+            ),
+          );
+          await _settle(tester);
+        }
+
+        // Picking a channel happens in the drawer, away from the field.
+        FocusManager.instance.primaryFocus?.unfocus();
+        await _settle(tester);
+        await show(elsewhere);
+        expect(_field, findsNothing);
+        await show('dm-1');
+        expect(_close, findsNothing);
+        expect(_field, findsNothing);
+        expect(_searchButton, findsOneWidget);
+        final ChannelHeaderSearchState search = handle.container.read(
+          channelHeaderSearchProvider,
+        );
+        expect(search.isActive, isFalse, reason: 'the results panel is gone');
+        expect(search.displayText, isEmpty);
+
+        // Search still opens from the button.
+        await tester.tap(_searchButton);
+        await _settle(tester);
+        expect(_focusIn(_field), isTrue);
+        expect(tester.takeException(), isNull);
+        await endHeaderTest(tester);
+      });
+    }
+  }
+
   testWidgets('the expanded field keeps the voice call style', (
     WidgetTester tester,
   ) async {

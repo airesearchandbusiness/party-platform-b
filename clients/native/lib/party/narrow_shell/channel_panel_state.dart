@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_resolution.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/input/utils/keybind_menu_shortcut.dart';
+import 'package:fluxer_app/features/shell/providers/drawer/drawer_providers.dart';
 import 'package:fluxer_app/features/shell/providers/drawer/reveal_side_provider.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 
@@ -91,7 +92,8 @@ bool partyRouteClosesChannelDrawer(String location, RevealSide revealSide) {
 ///
 /// Closes after navigation to content (see [partyRouteClosesChannelDrawer]),
 /// the same rule the phone drawer follows: browsing to another community
-/// keeps it open so the player can pick a channel there.
+/// keeps it open so the player can pick a channel there. Picking what is
+/// already open closes it too.
 final class PartyChannelDrawerController extends Notifier<bool> {
   ChannelPanelMode? _shellMode;
   bool _foldedOnlyByPlayer = false;
@@ -99,17 +101,28 @@ final class PartyChannelDrawerController extends Notifier<bool> {
 
   @override
   bool build() {
-    ref.listen<String>(shellLocationProvider, (String? previous, String next) {
-      if (state &&
-          previous != next &&
-          partyRouteClosesChannelDrawer(
-            next,
-            ref.read(currentRevealSideProvider),
-          )) {
-        state = false;
-      }
-    });
+    ref
+      ..listen<String>(shellLocationProvider, (String? previous, String next) {
+        if (previous != next) {
+          _closeForContent(next);
+        }
+      })
+      // Picking the channel or DM that is already open changes no route.
+      // Upstream still asks for its content to be revealed and nudges.
+      ..listen<int>(drawerRevealSyncTriggerProvider, (_, _) {
+        _closeForContent(ref.read(shellLocationProvider));
+      });
     return false;
+  }
+
+  void _closeForContent(String location) {
+    if (state &&
+        partyRouteClosesChannelDrawer(
+          location,
+          ref.read(currentRevealSideProvider),
+        )) {
+      state = false;
+    }
   }
 
   /// The mode of the mounted desktop shell; null when none is mounted (a
