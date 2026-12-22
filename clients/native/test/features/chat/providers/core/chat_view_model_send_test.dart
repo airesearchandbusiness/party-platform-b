@@ -1519,6 +1519,44 @@ void main() {
       expect(container.read(partyChatSendBlipsProvider), isEmpty);
     });
 
+    test('a resend that fails after leaving the channel says so once and '
+        'keeps a fresh retry', () async {
+      final (container, adapter, _, _, timers) = await setUpBlip();
+      final db = container.read(fluxerDatabaseProvider);
+      await db.channelDao.upsertChannel(
+        ChannelsCompanion.insert(id: 'channel-2', guildId: '', name: 'dm2'),
+      );
+      adapter.connectionErrorSends = 2;
+      addTearDown(adapter.releaseSend);
+      final notifier = container.read(chatViewModelProvider.notifier);
+
+      await notifier.sendMessage(text: 'rotate B');
+      await _flushAsync();
+      adapter.holdSend = true;
+      timers.fireAll();
+      await _flushAsync();
+      await notifier.switchChannel('channel-2');
+      await _flushAsync();
+      expect(container.read(toastProvider), isEmpty);
+      adapter.releaseSend();
+      await _flushAsync();
+
+      expect(
+        container.read(toastProvider).single.toast.message,
+        container.read(appLocalizationsProvider).chatMessageFailedToSend,
+      );
+      expect(container.read(partyChatSendBlipsProvider), isEmpty);
+      expect(timers.active, isEmpty);
+
+      await notifier.switchChannel('channel-1');
+      await _flushAsync();
+      expect(
+        container.read(chatViewModelProvider).messages.single.hasFailed,
+        isTrue,
+      );
+      expect(adapter.messagePostCount, 2);
+    });
+
     test('a resend in flight shows as resending, not as waiting for the '
         'connection', () async {
       final (container, adapter, _, _, timers) = await setUpBlip();

@@ -447,6 +447,16 @@ Known limits:
   the game runs. If Party crashes, you sign out, switch accounts or quit
   Party mid-game, the status stays until it expires (at most 3 hours), or
   until Party next starts signed in to that account and clears it.
+- While this is on, Party stays connected to the server when it is
+  minimised or in the tray, so it can set, renew and clear the status
+  behind your game. Outside voice it otherwise disconnects after 45
+  seconds.
+- If the server refuses your own status when Party puts it back (for
+  example because its emoji was deleted), Party tries it without the emoji,
+  and gives it up if that is refused too.
+- While Party has no live connection it leaves your status alone, because
+  you may have changed it on another device. It catches up within about 10
+  seconds of reconnecting.
 - Windowed games are not detected.
 - A status you typed that reads exactly "Playing <game>" for the game
   Party showed is treated as Party's own and cleared with it.
@@ -1166,7 +1176,8 @@ a line under it that says what it is waiting for:
   drop a copy it already has. The line stays the same while a try is on
   its way, so it does not flicker between the two messages. If you switch
   to another channel while a try is waiting, it goes out when you come
-  back.
+  back; a try that was already on its way and fails after you left shows
+  the message as failed, with one short notice.
 
 Each line has its own icon (a crossed-out Wi-Fi symbol, or circling
 arrows), so it does not depend on colour, and a screen reader hears it

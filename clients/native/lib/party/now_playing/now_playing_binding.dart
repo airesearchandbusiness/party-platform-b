@@ -2,9 +2,12 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
+import 'package:dio/dio.dart' show DioException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart'
     show currentUserIdProvider;
 import 'package:fluxer_app/core/talker.dart';
@@ -22,6 +25,7 @@ import 'package:fluxer_app/party/os_quiet/foreground_fullscreen.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_dart/export.dart'
     show CustomStatusPayload, CustomStatusResponse, UserSettingsResponse;
+import 'package:fluxer_dart/gateway.dart' show GatewayConnection, GatewayState;
 
 /// The Windows reads the binding needs: the full-screen app in front with
 /// its pid, who a pid is, and whether a pid still runs a given exe.
@@ -81,11 +85,89 @@ final Provider<NowPlayingAccount> nowPlayingAccountProvider =
       );
     }, name: 'nowPlayingAccount');
 
-/// Whether the gateway session is ready, so a send can reach the server.
+/// Whether the gateway session is live and its state applied, so the
+/// account's settings row is the server's current one. A status set on
+/// another device while the socket was down is unknown until then.
+final NotifierProvider<_NowPlayingGatewayLive, bool>
+_nowPlayingGatewayLiveProvider = NotifierProvider<_NowPlayingGatewayLive, bool>(
+  _NowPlayingGatewayLive.new,
+  name: 'nowPlayingGatewayLive',
+);
+
+/// Backs [nowPlayingGatewayReadyProvider]. [gatewayReadyProvider] alone is
+/// not enough: it stays true when the socket drops. The connection reads
+/// connected as soon as READY arrives, before its settings are written, so
+/// after a drop only the recovery bump, which follows that write, counts.
+class _NowPlayingGatewayLive extends Notifier<bool> {
+  @override
+  bool build() {
+    if (!ref.watch(gatewayHasAuthTokenProvider)) {
+      return false;
+    }
+    final GatewayConnection connection = ref.watch(gatewayConnectionProvider);
+    bool isLive() =>
+        ref.read(gatewayReadyProvider) &&
+        connection.state == GatewayState.connected;
+    final StreamSubscription<GatewayState> subscription = connection
+        .stateChanges
+        .listen((GatewayState next) {
+          if (next != GatewayState.connected) {
+            state = false;
+          }
+        });
+    ref
+      ..onDispose(() => unawaited(subscription.cancel()))
+      ..listen<bool>(gatewayReadyProvider, (bool? previous, bool next) {
+        if (!next) {
+          state = false;
+        }
+      })
+      ..listen<int>(
+        gatewaySessionRecoveryProvider,
+        (int? previous, int next) => state = isLive(),
+      );
+    return isLive();
+  }
+}
+
+/// Whether the account's status is known to be the server's current one.
 final Provider<bool> nowPlayingGatewayReadyProvider = Provider<bool>(
-  (Ref ref) => ref.watch(gatewayReadyProvider),
+  (Ref ref) => ref.watch(_nowPlayingGatewayLiveProvider),
   name: 'nowPlayingGatewayReady',
 );
+
+/// Whether the socket has been silent for too long to be trusted, as on
+/// wake from sleep before the drop is noticed. Read at each decision, since
+/// it depends on the clock. It needs no recovery to end: the server's
+/// answer arrives after any change it sent before.
+final Provider<bool Function()> _nowPlayingGatewayStaleProvider =
+    Provider<bool Function()>(
+      (Ref ref) =>
+          () =>
+              ref.read(gatewayHasAuthTokenProvider) &&
+              ref.read(gatewayConnectionProvider).isLikelyStale,
+      name: 'nowPlayingGatewayStale',
+    );
+
+/// Whether the gateway stays connected while Party is minimised or in the
+/// tray: "What I'm playing" is on, on a system that supports it. That is
+/// when a full-screen game runs, and without a session the account's
+/// current status is unknown and nothing could be set, renewed or cleared.
+bool shouldKeepGatewayConnectedForNowPlaying(Ref ref) =>
+    ref.read(nowPlayingProbeProvider) != null &&
+    ref.read(partySettingProvider(kNowPlayingEnabled));
+
+/// Whether [error] means the server turned the content down, rather than
+/// being unreachable, busy, failing or asking to sign in again.
+bool _isRefusal(Object error) {
+  final int? code = error is DioException ? error.response?.statusCode : null;
+  return code != null &&
+      code >= 400 &&
+      code < 500 &&
+      code != 401 &&
+      code != 408 &&
+      code != 429;
+}
 
 /// Turns a game name into the status text, in the app's language.
 final Provider<String Function(String game)> nowPlayingStatusTemplateProvider =
@@ -162,7 +244,9 @@ class _NowPlayingController {
       )
       ..listen<bool>(
         nowPlayingGatewayReadyProvider,
-        (bool? previous, bool next) => _evaluate(tick: false),
+        // The next tick decides, not this change: the settings row that
+        // came with the session may still be on its way here.
+        (bool? previous, bool next) => _updateTimer(),
       )
       // Hiding the shown game takes it down at once, not at the next tick.
       ..listen<List<String>>(
@@ -334,7 +418,9 @@ class _NowPlayingController {
         currentStatus: account.customStatus,
         enabled: enabled,
         signedIn: account.userId != null,
-        gatewayReady: _ref.read(nowPlayingGatewayReadyProvider),
+        gatewayReady:
+            _ref.read(nowPlayingGatewayReadyProvider) &&
+            !_ref.read(_nowPlayingGatewayStaleProvider)(),
         invisible: account.invisible,
         mode: _ref.read(partySettingProvider(kNowPlayingExistingStatus)),
         statusText: (String game) => nowPlayingStatusText(template, game),
@@ -388,6 +474,7 @@ class _NowPlayingController {
     final NowPlayingStatusApi api = _ref.read(nowPlayingStatusApiProvider);
     final String? sentFor = _userId;
     bool succeeded = false;
+    bool refused = false;
     try {
       switch (action) {
         case NowPlayingSetAction(:final String text, :final DateTime expiresAt):
@@ -436,6 +523,7 @@ class _NowPlayingController {
       }
       succeeded = true;
     } on Object catch (error) {
+      refused = _isRefusal(error);
       // Never the status text or the exe path: both name the game.
       talker.warning(
         '[NowPlaying] custom status update failed: ${error.runtimeType}',
@@ -446,7 +534,12 @@ class _NowPlayingController {
     if (_disposed || _userId != sentFor) {
       return;
     }
-    _state = completeNowPlayingSend(_state, succeeded: succeeded, now: _now());
+    _state = completeNowPlayingSend(
+      _state,
+      succeeded: succeeded,
+      now: _now(),
+      refused: refused,
+    );
     _syncRecord();
     _updateTimer();
   }

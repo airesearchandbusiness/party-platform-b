@@ -1,11 +1,15 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_binding.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_decision.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_names.dart';
@@ -16,6 +20,7 @@ import 'package:fluxer_app/party/os_quiet/foreground_fullscreen.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_dart/export.dart'
     show CustomStatusPayload, CustomStatusResponse;
+import 'package:fluxer_dart/gateway.dart' show GatewayConnection, GatewayState;
 
 const int _eldenPid = 100;
 const String _eldenPath = r'C:\Games\ELDEN RING\Game\eldenring.exe';
@@ -123,6 +128,30 @@ class _GatewayNotifier extends Notifier<bool> {
 final NotifierProvider<_GatewayNotifier, bool> _gateway =
     NotifierProvider<_GatewayNotifier, bool>(_GatewayNotifier.new);
 
+/// A connection whose state the test sets.
+class _FakeConnection extends GatewayConnection {
+  _FakeConnection() : super(token: 'test', dio: Dio());
+
+  final StreamController<GatewayState> _changes =
+      StreamController<GatewayState>.broadcast();
+  GatewayState _current = GatewayState.connected;
+  bool stale = false;
+
+  void move(GatewayState next) {
+    _current = next;
+    _changes.add(next);
+  }
+
+  @override
+  GatewayState get state => _current;
+
+  @override
+  Stream<GatewayState> get stateChanges => _changes.stream;
+
+  @override
+  bool get isLikelyStale => stale;
+}
+
 CustomStatusResponse _status(
   String? text, {
   String? emojiName,
@@ -143,6 +172,7 @@ class _Harness {
     List<String>? renames,
     NowPlayingRecord? record,
     CustomStatusResponse? status,
+    _FakeConnection? connection,
   }) {
     store = _RecordingStore(log);
     container = ProviderContainer(
@@ -158,9 +188,13 @@ class _Harness {
         nowPlayingAccountProvider.overrideWith(
           (Ref ref) => ref.watch(_account),
         ),
-        nowPlayingGatewayReadyProvider.overrideWith(
-          (Ref ref) => ref.watch(_gateway),
-        ),
+        gatewayHasAuthTokenProvider.overrideWithValue(connection != null),
+        if (connection != null)
+          gatewayConnectionProvider.overrideWithValue(connection)
+        else
+          nowPlayingGatewayReadyProvider.overrideWith(
+            (Ref ref) => ref.watch(_gateway),
+          ),
         nowPlayingStatusTemplateProvider.overrideWithValue(
           (String game) => 'Playing $game',
         ),
@@ -182,6 +216,9 @@ class _Harness {
     if (status != null) {
       account.setStatus(status);
     }
+    if (connection != null) {
+      container.read(gatewayReadyProvider.notifier).setReady();
+    }
     log.clear();
     container.listen<void>(nowPlayingBindingProvider, (_, _) {});
   }
@@ -194,6 +231,9 @@ class _Harness {
 
   /// Make the next sends fail.
   bool fail = false;
+
+  /// What the server answered to a failing send, if it did.
+  DioException? failure;
 
   /// When set, a send waits for this before it finishes.
   Completer<void>? gate;
@@ -227,6 +267,10 @@ class _Harness {
     await gate?.future;
     if (fail) {
       account.setStatus(before);
+      final DioException? answer = failure;
+      if (answer != null) {
+        throw answer;
+      }
       throw StateError('refused');
     }
   }
@@ -630,6 +674,75 @@ void main() {
     });
   });
 
+  /// What the app does once READY or RESUMED has been applied.
+  void recover(_Harness h) {
+    h.container.read(gatewayReadyProvider.notifier).setReady();
+    h.container.read(gatewaySessionRecoveryProvider.notifier).bump();
+  }
+
+  test('after a dropped socket nothing is sent until the session is applied '
+      'again, so a status typed elsewhere survives', () {
+    fakeAsync((FakeAsync async) {
+      final _FakeConnection connection = _FakeConnection();
+      final _Harness h = _Harness(connection: connection);
+      h.fakeProbe.start(_eldenPid, _eldenPath, product: 'ELDEN RING');
+      async.flushMicrotasks();
+      _elapse(async, 45);
+      expect(h.sends, <String>['set:$_eldenText']);
+      h.fakeProbe.exit(_eldenPid);
+      connection.move(GatewayState.reconnecting);
+      _elapse(async, 300);
+      // READY has arrived, but its settings are not written yet.
+      connection.move(GatewayState.connected);
+      _elapse(async, 20);
+      expect(h.sends, hasLength(1));
+      h.account.setStatus(_status('At work'));
+      recover(h);
+      _elapse(async, 300);
+      expect(h.sends, hasLength(1));
+      expect(h.record, isNull);
+      h.dispose();
+    });
+  });
+
+  test('after a dropped socket the clear is sent once the session is back', () {
+    fakeAsync((FakeAsync async) {
+      final _FakeConnection connection = _FakeConnection();
+      final _Harness h = _Harness(connection: connection);
+      h.fakeProbe.start(_eldenPid, _eldenPath, product: 'ELDEN RING');
+      async.flushMicrotasks();
+      _elapse(async, 45);
+      h.fakeProbe.exit(_eldenPid);
+      connection.move(GatewayState.reconnecting);
+      _elapse(async, 300);
+      connection.move(GatewayState.connected);
+      recover(h);
+      async.elapse(Duration.zero);
+      expect(h.sends, hasLength(1), reason: 'the settings row comes first');
+      _elapse(async, 10);
+      expect(h.sends, <String>['set:$_eldenText', 'clear']);
+      h.dispose();
+    });
+  });
+
+  test('on wake, a socket that is likely dead blocks the overdue tick', () {
+    fakeAsync((FakeAsync async) {
+      final _FakeConnection connection = _FakeConnection();
+      final _Harness h = _Harness(connection: connection);
+      h.fakeProbe.start(_eldenPid, _eldenPath, product: 'ELDEN RING');
+      async.flushMicrotasks();
+      _elapse(async, 45);
+      connection.stale = true;
+      h.fakeProbe.exit(_eldenPid);
+      _elapse(async, 300);
+      expect(h.sends, <String>['set:$_eldenText']);
+      connection.stale = false;
+      _elapse(async, 10);
+      expect(h.sends, <String>['set:$_eldenText', 'clear']);
+      h.dispose();
+    });
+  });
+
   test('a failed set is retried after 30 s, not on every tick, and stops '
       'after 3', () {
     fakeAsync((FakeAsync async) {
@@ -648,6 +761,49 @@ void main() {
       h.dispose();
     });
   });
+
+  for (final (int code, bool givenUp) in <(int, bool)>[
+    (400, true),
+    (401, false),
+    (408, false),
+    (429, false),
+    (503, false),
+  ]) {
+    test('after the expiry a restore that fails with $code is '
+        '${givenUp ? 'given up, record and all' : 'kept'}', () {
+      fakeAsync((FakeAsync async) {
+        final RequestOptions request = RequestOptions();
+        final _Harness h =
+            _Harness(
+                enabled: false,
+                record: NowPlayingRecord(
+                  userId: 'u1',
+                  ownedText: _eldenText,
+                  expiresAt: clock.now().subtract(const Duration(hours: 1)),
+                  savedPrevious: _status('raid at 9'),
+                ),
+              )
+              ..fail = true
+              ..failure = DioException(
+                requestOptions: request,
+                response: Response<Object?>(
+                  requestOptions: request,
+                  statusCode: code,
+                ),
+              );
+        async.flushMicrotasks();
+        _elapse(async, 600);
+        if (givenUp) {
+          expect(h.sends, hasLength(kNowPlayingMaxRestoreRefusals));
+          expect(h.record, isNull);
+        } else {
+          expect(h.sends.length, greaterThan(kNowPlayingMaxRestoreRefusals));
+          expect(h.record?.savedPrevious?.text, 'raid at 9');
+        }
+        h.dispose();
+      });
+    });
+  }
 
   test('refreshes before the sent expiry', () {
     fakeAsync((FakeAsync async) {
