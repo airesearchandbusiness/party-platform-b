@@ -25275,5 +25275,663 @@
   "partyCompactUserAreaCollapseTooltip": "Show less",
   "@partyCompactUserAreaCollapseTooltip": {
     "description": "Tooltip and screen reader label of a small arrow button shown above the channels button after the player expanded the voice panel in a short window. Pressing it shrinks the voice panel back to a single row."
+  },
+  "partyMatchCheckTitle": "Pre-match check",
+  "@partyMatchCheckTitle": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Title of the screen and of its section in the Gaming settings. 'Match' is a game match."
+  },
+  "partyMatchCheckDescription": "See in one place whether your friends will hear you and you will hear them: microphone, sound, push-to-talk, mute, connection, Game mode and notifications. The microphone opens only when you start its test, and nothing is saved.",
+  "@partyMatchCheckDescription": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Description of the settings section that opens the screen."
+  },
+  "partyMatchCheckRun": "Run the check",
+  "@partyMatchCheckRun": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button that opens the screen."
+  },
+  "partyMatchCheckMenuItem": "Pre-match check",
+  "@partyMatchCheckMenuItem": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Item in the call bar's 'More options' menu that opens the screen."
+  },
+  "partyMatchCheckAgain": "Check again",
+  "@partyMatchCheckAgain": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button at the bottom of the screen that reads everything again."
+  },
+  "partyMatchCheckStatusOk": "OK",
+  "@partyMatchCheckStatusOk": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Status word of a check that found nothing wrong."
+  },
+  "partyMatchCheckStatusAttention": "Needs attention",
+  "@partyMatchCheckStatusAttention": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Status word of a check that found a problem."
+  },
+  "partyMatchCheckStatusUnknown": "Can't tell",
+  "@partyMatchCheckStatusUnknown": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Status word of a check with no answer either way. Must not sound like OK or like a problem."
+  },
+  "partyMatchCheckSummaryReady": "Ready. Your friends can hear you and you can hear them.",
+  "@partyMatchCheckSummaryReady": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Headline when every voice check is OK."
+  },
+  "partyMatchCheckSummaryAttention": "{count, plural, =1{1 thing to fix} other{{count} things to fix}}",
+  "@partyMatchCheckSummaryAttention": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Headline: how many voice checks found a problem.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyMatchCheckSummaryUnknown": "{count, plural, =1{Nothing wrong found, 1 not checked} other{Nothing wrong found, {count} not checked}}",
+  "@partyMatchCheckSummaryUnknown": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Headline when no voice check found a problem but some have no answer yet.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyMatchCheckSummaryAlerts": "{count, plural, =1{1 alert setting to look at} other{{count} alert settings to look at}}",
+  "@partyMatchCheckSummaryAlerts": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Second line under the headline: how many of the Game mode and notification checks need attention.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyMatchCheckRowMicrophone": "Microphone",
+  "@partyMatchCheckRowMicrophone": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether a microphone is connected and allowed."
+  },
+  "partyMatchCheckRowMicLevel": "Microphone level",
+  "@partyMatchCheckRowMicLevel": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether the microphone picks up a voice."
+  },
+  "partyMatchCheckRowOutput": "Sound",
+  "@partyMatchCheckRowOutput": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether the player hears the app."
+  },
+  "partyMatchCheckRowInputMode": "Voice activity or push-to-talk",
+  "@partyMatchCheckRowInputMode": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Title of the check of how the microphone opens and whether the push-to-talk key works in games."
+  },
+  "partyMatchCheckRowSelfAudio": "Mute and deafen",
+  "@partyMatchCheckRowSelfAudio": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether the player is muted or deafened."
+  },
+  "partyMatchCheckRowConnection": "Connection",
+  "@partyMatchCheckRowConnection": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Title of the check of the connection."
+  },
+  "partyMatchCheckRowGameMode": "Game mode",
+  "@partyMatchCheckRowGameMode": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Title of the check of Game mode, which silences less important alerts during a game. Same name as the Game mode settings section."
+  },
+  "partyMatchCheckRowNotifications": "Notifications",
+  "@partyMatchCheckRowNotifications": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether notifications can appear."
+  },
+  "partyMatchCheckMicCallFailed": "{productName} couldn't open your microphone for this call.",
+  "@partyMatchCheckMicCallFailed": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the call runs without a microphone.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckMicPermissionNeeded": "{productName} isn't allowed to use the microphone yet.",
+  "@partyMatchCheckMicPermissionNeeded": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the app can still ask the system for permission.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckMicPermissionBlocked": "The system doesn't let {productName} use the microphone.",
+  "@partyMatchCheckMicPermissionBlocked": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone check: permission was refused and must be changed in the system settings.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckMicListUnknown": "{productName} couldn't read the list of microphones.",
+  "@partyMatchCheckMicListUnknown": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the device list could not be read.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckMicPermissionUnknown": "{productName} couldn't read whether it may use the microphone.",
+  "@partyMatchCheckMicPermissionUnknown": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the system gave no answer about the permission.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckMicNotConnected": "{device} isn't connected.",
+  "@partyMatchCheckMicNotConnected": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the chosen microphone is missing.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Arctis Nova"
+      }
+    }
+  },
+  "partyMatchCheckMicNoneFound": "No microphone found.",
+  "@partyMatchCheckMicNoneFound": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone check: no microphone is connected."
+  },
+  "partyMatchCheckMicReady": "{device} is ready to use.",
+  "@partyMatchCheckMicReady": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the microphone is allowed. {device} may be the word 'Default'.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Arctis Nova"
+      }
+    }
+  },
+  "partyMatchCheckMicConnected": "{device} is connected. Start the microphone test to be sure it works.",
+  "@partyMatchCheckMicConnected": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the microphone is listed, but nothing says whether the app is allowed to use it. Must not say it is allowed. {device} may be the word 'Default'.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Arctis Nova"
+      }
+    }
+  },
+  "partyMatchCheckLevelHeardInCall": "The call shows you speaking.",
+  "@partyMatchCheckLevelHeardInCall": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: in a call, the player's voice was picked up."
+  },
+  "partyMatchCheckLevelSaySomething": "Say something. This turns OK when the call shows you speaking.",
+  "@partyMatchCheckLevelSaySomething": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: in a call, nothing was picked up yet."
+  },
+  "partyMatchCheckLevelHeard": "We hear you.",
+  "@partyMatchCheckLevelHeard": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: shown during and after the test when a voice was picked up. Shown next to the level meter."
+  },
+  "partyMatchCheckLevelBelowActivation": "We hear you, but too quietly for your activation level. Lower the level or move the microphone closer.",
+  "@partyMatchCheckLevelBelowActivation": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the voice is below the level the player set for voice activity."
+  },
+  "partyMatchCheckLevelSilent": "Nothing was heard. Speak, then check your headset's own mute switch.",
+  "@partyMatchCheckLevelSilent": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the meter stayed at zero. An observation; do not say the microphone is broken."
+  },
+  "partyMatchCheckLevelFailed": "The microphone couldn't be opened. Another app may be using it.",
+  "@partyMatchCheckLevelFailed": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the test could not start."
+  },
+  "partyMatchCheckLevelPermissionDenied": "The test needs permission to use the microphone.",
+  "@partyMatchCheckLevelPermissionDenied": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the system refused the microphone."
+  },
+  "partyMatchCheckLevelNotRun": "Not tested yet. Press play and speak. Use headphones, because the test may play your voice.",
+  "@partyMatchCheckLevelNotRun": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the test has not been run. 'Play' is the round start button next to the level meter."
+  },
+  "partyMatchCheckLevelStarting": "Opening the microphone.",
+  "@partyMatchCheckLevelStarting": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the test is starting."
+  },
+  "partyMatchCheckLevelListening": "Listening. Speak as you would in a match.",
+  "@partyMatchCheckLevelListening": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the test is running and nothing was heard yet. Shown next to the level meter."
+  },
+  "partyMatchCheckLevelUnclear": "Something came in, but it didn't stand out as a voice. Speak a little louder.",
+  "@partyMatchCheckLevelUnclear": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the level never rose clearly above the room noise."
+  },
+  "partyMatchCheckLevelNoSamples": "The microphone opened, but no level arrived, so this can't be told here.",
+  "@partyMatchCheckLevelNoSamples": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the system delivered no level readings."
+  },
+  "partyMatchCheckOutputVolumeZero": "Your output volume is at 0%.",
+  "@partyMatchCheckOutputVolumeZero": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Sound check: the app's own output volume is zero."
+  },
+  "partyMatchCheckOutputNotConnected": "{device} isn't connected.",
+  "@partyMatchCheckOutputNotConnected": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Sound check: the chosen headphones or speakers are missing.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Arctis Nova"
+      }
+    }
+  },
+  "partyMatchCheckOutputNamedDevice": "The test sound plays on the system default, so {device} can't be checked here.",
+  "@partyMatchCheckOutputNamedDevice": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player chose a device other than the system default.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Arctis Nova"
+      }
+    }
+  },
+  "partyMatchCheckOutputNotHeard": "You didn't hear the test sound. Check the output device and the system volume.",
+  "@partyMatchCheckOutputNotHeard": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player answered No."
+  },
+  "partyMatchCheckOutputHeard": "You heard the test sound.",
+  "@partyMatchCheckOutputHeard": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player answered Yes."
+  },
+  "partyMatchCheckOutputNotTried": "Play a test sound to check.",
+  "@partyMatchCheckOutputNotTried": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Sound check: the test sound has not been played."
+  },
+  "partyMatchCheckOutputQuestion": "Did you hear it?",
+  "@partyMatchCheckOutputQuestion": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Sound check: question after the test sound, followed by the buttons Yes, No and Play again."
+  },
+  "partyMatchCheckModeVoiceActivity": "Your microphone opens when you speak.",
+  "@partyMatchCheckModeVoiceActivity": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the player uses voice activity."
+  },
+  "partyMatchCheckModeNoKey": "Push-to-talk is on, but it has no key, so nobody can hear you.",
+  "@partyMatchCheckModeNoKey": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: no push-to-talk key is set."
+  },
+  "partyMatchCheckModeKeyWorks": "{key} works while a game has the keyboard.",
+  "@partyMatchCheckModeKeyWorks": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the push-to-talk key reaches the app in games. {key} is a key combination.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "Ctrl + V"
+      }
+    }
+  },
+  "partyMatchCheckModeKeyWorksOutsideCall": "{key} works while a game has the keyboard. A game running as administrator can block it; that is only noticed once you are in voice.",
+  "@partyMatchCheckModeKeyWorksOutsideCall": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: as before, plus what could not be checked outside a call. {key} is a key combination.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "Ctrl + V"
+      }
+    }
+  },
+  "partyMatchCheckModeKeyIssue": "{key}: {problem}",
+  "@partyMatchCheckModeKeyIssue": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the push-to-talk key has a problem. {problem} is a complete sentence shown elsewhere in the keybind settings.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "Ctrl + V"
+      },
+      "problem": {
+        "type": "String",
+        "example": "Games use this key. Pressing it in a game also runs this bind."
+      }
+    }
+  },
+  "partyMatchCheckModeKeyNotGlobal": "{key} is set to work only inside {productName}, not in a game.",
+  "@partyMatchCheckModeKeyNotGlobal": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the push-to-talk key is not a global keybind.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "Ctrl + V"
+      },
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckModeKeyNotReportable": "{key} can't work while a game has the keyboard. Choose another key.",
+  "@partyMatchCheckModeKeyNotReportable": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the system cannot report this key to the app in games.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "Ctrl + V"
+      }
+    }
+  },
+  "partyMatchCheckModeListenerOff": "{key} works only while {productName} has the keyboard. Keys in games are off or couldn't start.",
+  "@partyMatchCheckModeListenerOff": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the system-wide key listener is off or failed.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "Ctrl + V"
+      },
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckModeFocusedOnlyPlatform": "{key} works only while {productName} has the keyboard. This system has no way to use it in a game.",
+  "@partyMatchCheckModeFocusedOnlyPlatform": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: system-wide keys do not exist on this system.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "Ctrl + V"
+      },
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckModeKeyUnknown": "{productName} can't tell yet whether push-to-talk works in a game.",
+  "@partyMatchCheckModeKeyUnknown": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: no answer from the key listener.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckSelfServerMuted": "You are muted by the server. Ask a moderator.",
+  "@partyMatchCheckSelfServerMuted": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: only a moderator can undo this."
+  },
+  "partyMatchCheckSelfServerDeafened": "You are deafened by the server. Ask a moderator.",
+  "@partyMatchCheckSelfServerDeafened": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: only a moderator can undo this."
+  },
+  "partyMatchCheckSelfMuted": "You are muted.",
+  "@partyMatchCheckSelfMuted": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: the player muted themselves."
+  },
+  "partyMatchCheckSelfDeafened": "You are deafened, so you hear nobody and nobody hears you.",
+  "@partyMatchCheckSelfDeafened": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: the player deafened themselves."
+  },
+  "partyMatchCheckSelfPending": "Waiting for the server to confirm your last change.",
+  "@partyMatchCheckSelfPending": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: a mute or deafen change is not confirmed."
+  },
+  "partyMatchCheckSelfClear": "You aren't muted or deafened.",
+  "@partyMatchCheckSelfClear": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: nothing is switched off."
+  },
+  "partyMatchCheckLinkRestoring": "Reconnecting to voice.",
+  "@partyMatchCheckLinkRestoring": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Connection check: the call dropped and is coming back."
+  },
+  "partyMatchCheckLinkConnecting": "Joining voice.",
+  "@partyMatchCheckLinkConnecting": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Connection check: the call is starting."
+  },
+  "partyMatchCheckLinkFailed": "The voice connection failed. Leave and join again.",
+  "@partyMatchCheckLinkFailed": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Connection check: the call could not connect."
+  },
+  "partyMatchCheckLinkQuality": "Voice connection: {level}.",
+  "@partyMatchCheckLinkQuality": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Connection check: the measured quality of the call. {level} is Good, Fair or Poor.",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "Good"
+      }
+    }
+  },
+  "partyMatchCheckLinkQualityRtt": "Voice connection: {level}, {ms} ms round trip.",
+  "@partyMatchCheckLinkQualityRtt": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Connection check: the measured quality of the call with the time a signal takes there and back. {level} is Good, Fair or Poor.",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "Fair"
+      },
+      "ms": {
+        "type": "int",
+        "example": "160"
+      }
+    }
+  },
+  "partyMatchCheckLinkUnknown": "Voice quality isn't measured yet.",
+  "@partyMatchCheckLinkUnknown": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Connection check: in a call, no measurement so far."
+  },
+  "partyMatchCheckLinkGatewayConnected": "Connected. Voice quality is measured once you are in a call.",
+  "@partyMatchCheckLinkGatewayConnected": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, the app is connected to its servers."
+  },
+  "partyMatchCheckLinkOffline": "This device has no internet connection.",
+  "@partyMatchCheckLinkOffline": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Connection check: the device is offline."
+  },
+  "partyMatchCheckLinkGatewayConnecting": "{productName} is still connecting.",
+  "@partyMatchCheckLinkGatewayConnecting": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, the app is not connected yet.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckLinkGatewayReconnecting": "{productName} lost its connection and is trying again.",
+  "@partyMatchCheckLinkGatewayReconnecting": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, the app is reconnecting.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckLinkGatewayFailed": "{productName} isn't connected.",
+  "@partyMatchCheckLinkGatewayFailed": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, the app has no connection and is not trying.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckLinkGatewayUnknown": "{productName} can't read its connection right now.",
+  "@partyMatchCheckLinkGatewayUnknown": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, no reading.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckGameModeOn": "Game mode is on.",
+  "@partyMatchCheckGameModeOn": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode is active now."
+  },
+  "partyMatchCheckGameModePaused": "Game mode is paused until the game closes.",
+  "@partyMatchCheckGameModePaused": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Game mode check: the player paused Game mode."
+  },
+  "partyMatchCheckGameModeAutoFullScreen": "Turns on by itself when a full-screen game is running.",
+  "@partyMatchCheckGameModeAutoFullScreen": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode will start automatically."
+  },
+  "partyMatchCheckGameModeAutoInVoice": "Turns on by itself while you are in voice.",
+  "@partyMatchCheckGameModeAutoInVoice": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode will start automatically."
+  },
+  "partyMatchCheckGameModeOff": "Off, and it won't turn on by itself.",
+  "@partyMatchCheckGameModeOff": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode is off and not automatic."
+  },
+  "partyMatchCheckGameModeOffNoDetection": "Off, and it won't turn on by itself. Full-screen games can't be detected on this system.",
+  "@partyMatchCheckGameModeOffNoDetection": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode is off; automatic detection does not exist on this system."
+  },
+  "partyMatchCheckNotificationsAppOff": "Notifications are off in {productName}.",
+  "@partyMatchCheckNotificationsAppOff": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the app's own switch is off.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckNotificationsStreamer": "Streamer mode is hiding notifications.",
+  "@partyMatchCheckNotificationsStreamer": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Notifications check: Streamer mode hides them."
+  },
+  "partyMatchCheckNotificationsBlocked": "The system doesn't let {productName} show notifications.",
+  "@partyMatchCheckNotificationsBlocked": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the system permission is missing.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckNotificationsOn": "{productName} may show notifications.",
+  "@partyMatchCheckNotificationsOn": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the system permission is given.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckNotificationsUnknown": "{productName} couldn't read whether it may show notifications.",
+  "@partyMatchCheckNotificationsUnknown": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the system permission could not be read.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckNotificationsUnreadable": "On in {productName}. {productName} can't read the system's own setting.",
+  "@partyMatchCheckNotificationsUnreadable": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the app's switch is on; the system's switch cannot be read.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMatchCheckActionAllowMic": "Allow microphone",
+  "@partyMatchCheckActionAllowMic": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: asks the system for microphone permission."
+  },
+  "partyMatchCheckActionSystemSettings": "Open system settings",
+  "@partyMatchCheckActionSystemSettings": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: opens the operating system's settings page for the microphone or notifications."
+  },
+  "partyMatchCheckActionAudioSettings": "Open audio settings",
+  "@partyMatchCheckActionAudioSettings": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: opens the app's audio settings."
+  },
+  "partyMatchCheckActionActivationLevel": "Change activation level",
+  "@partyMatchCheckActionActivationLevel": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: opens the voice processing settings, where the level that opens the microphone is set."
+  },
+  "partyMatchCheckActionPlaySound": "Play test sound",
+  "@partyMatchCheckActionPlaySound": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: plays a short sound."
+  },
+  "partyMatchCheckActionChooseKey": "Choose a key",
+  "@partyMatchCheckActionChooseKey": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: opens the input mode settings to set a push-to-talk key."
+  },
+  "partyMatchCheckActionShortcuts": "Open keybinds",
+  "@partyMatchCheckActionShortcuts": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: opens the keybind settings."
+  },
+  "partyMatchCheckActionVoiceKeys": "Open voice keys",
+  "@partyMatchCheckActionVoiceKeys": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: opens the 'Voice keys in games' settings section."
+  },
+  "partyMatchCheckActionUnmute": "Unmute",
+  "@partyMatchCheckActionUnmute": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: turns the player's microphone back on."
+  },
+  "partyMatchCheckActionUndeafen": "Undeafen",
+  "@partyMatchCheckActionUndeafen": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: turns the player's sound back on."
+  },
+  "partyMatchCheckActionRetry": "Try now",
+  "@partyMatchCheckActionRetry": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: reconnects to the servers right away."
+  },
+  "partyMatchCheckActionResumeGameMode": "Turn back on",
+  "@partyMatchCheckActionResumeGameMode": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: ends the pause of Game mode."
+  },
+  "partyMatchCheckActionGameMode": "Open Game mode",
+  "@partyMatchCheckActionGameMode": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: opens the Game mode settings section."
+  },
+  "partyMatchCheckActionNotifications": "Turn on notifications",
+  "@partyMatchCheckActionNotifications": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: turns the app's notifications on."
+  },
+  "partyMatchCheckActionStreamerMode": "Open streamer mode",
+  "@partyMatchCheckActionStreamerMode": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button: opens the Streamer mode settings."
+  },
+  "partyMatchCheckYes": "Yes",
+  "@partyMatchCheckYes": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Answer to 'Did you hear it?' after the test sound."
+  },
+  "partyMatchCheckNo": "No",
+  "@partyMatchCheckNo": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Answer to 'Did you hear it?' after the test sound."
+  },
+  "partyMatchCheckPlayAgain": "Play again",
+  "@partyMatchCheckPlayAgain": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Button that plays the test sound once more."
+  },
+  "partyMatchCheckActionFailed": "That didn't work. Try again.",
+  "@partyMatchCheckActionFailed": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Line under a check whose button failed."
+  },
+  "partyMatchCheckRowSemantics": "{title}: {status}. {reason}",
+  "@partyMatchCheckRowSemantics": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Screen reader text for one check. {title} is its name, {status} is OK, Needs attention or Can't tell, {reason} is a complete sentence.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Microphone"
+      },
+      "status": {
+        "type": "String",
+        "example": "OK"
+      },
+      "reason": {
+        "type": "String",
+        "example": "Default is ready to use."
+      }
+    }
   }
 }

@@ -33991,6 +33991,658 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Show less'**
   String get partyCompactUserAreaCollapseTooltip;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the screen and of its section in the Gaming settings. 'Match' is a game match.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-match check'**
+  String get partyMatchCheckTitle;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Description of the settings section that opens the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'See in one place whether your friends will hear you and you will hear them: microphone, sound, push-to-talk, mute, connection, Game mode and notifications. The microphone opens only when you start its test, and nothing is saved.'**
+  String get partyMatchCheckDescription;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button that opens the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the check'**
+  String get partyMatchCheckRun;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Item in the call bar's 'More options' menu that opens the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-match check'**
+  String get partyMatchCheckMenuItem;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button at the bottom of the screen that reads everything again.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get partyMatchCheckAgain;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Status word of a check that found nothing wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get partyMatchCheckStatusOk;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Status word of a check that found a problem.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get partyMatchCheckStatusAttention;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Status word of a check with no answer either way. Must not sound like OK or like a problem.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t tell'**
+  String get partyMatchCheckStatusUnknown;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Headline when every voice check is OK.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready. Your friends can hear you and you can hear them.'**
+  String get partyMatchCheckSummaryReady;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Headline: how many voice checks found a problem.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing to fix} other{{count} things to fix}}'**
+  String partyMatchCheckSummaryAttention(int count);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Headline when no voice check found a problem but some have no answer yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Nothing wrong found, 1 not checked} other{Nothing wrong found, {count} not checked}}'**
+  String partyMatchCheckSummaryUnknown(int count);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Second line under the headline: how many of the Game mode and notification checks need attention.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 alert setting to look at} other{{count} alert settings to look at}}'**
+  String partyMatchCheckSummaryAlerts(int count);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether a microphone is connected and allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get partyMatchCheckRowMicrophone;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether the microphone picks up a voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone level'**
+  String get partyMatchCheckRowMicLevel;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether the player hears the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get partyMatchCheckRowOutput;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of how the microphone opens and whether the push-to-talk key works in games.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice activity or push-to-talk'**
+  String get partyMatchCheckRowInputMode;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether the player is muted or deafened.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute and deafen'**
+  String get partyMatchCheckRowSelfAudio;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of the connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get partyMatchCheckRowConnection;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of Game mode, which silences less important alerts during a game. Same name as the Game mode settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode'**
+  String get partyMatchCheckRowGameMode;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether notifications can appear.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get partyMatchCheckRowNotifications;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the call runs without a microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} couldn\'t open your microphone for this call.'**
+  String partyMatchCheckMicCallFailed(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the app can still ask the system for permission.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} isn\'t allowed to use the microphone yet.'**
+  String partyMatchCheckMicPermissionNeeded(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: permission was refused and must be changed in the system settings.
+  ///
+  /// In en, this message translates to:
+  /// **'The system doesn\'t let {productName} use the microphone.'**
+  String partyMatchCheckMicPermissionBlocked(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the device list could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} couldn\'t read the list of microphones.'**
+  String partyMatchCheckMicListUnknown(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the system gave no answer about the permission.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} couldn\'t read whether it may use the microphone.'**
+  String partyMatchCheckMicPermissionUnknown(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the chosen microphone is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} isn\'t connected.'**
+  String partyMatchCheckMicNotConnected(String device);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: no microphone is connected.
+  ///
+  /// In en, this message translates to:
+  /// **'No microphone found.'**
+  String get partyMatchCheckMicNoneFound;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the microphone is allowed. {device} may be the word 'Default'.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} is ready to use.'**
+  String partyMatchCheckMicReady(String device);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the microphone is listed, but nothing says whether the app is allowed to use it. Must not say it is allowed. {device} may be the word 'Default'.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} is connected. Start the microphone test to be sure it works.'**
+  String partyMatchCheckMicConnected(String device);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: in a call, the player's voice was picked up.
+  ///
+  /// In en, this message translates to:
+  /// **'The call shows you speaking.'**
+  String get partyMatchCheckLevelHeardInCall;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: in a call, nothing was picked up yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Say something. This turns OK when the call shows you speaking.'**
+  String get partyMatchCheckLevelSaySomething;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: shown during and after the test when a voice was picked up. Shown next to the level meter.
+  ///
+  /// In en, this message translates to:
+  /// **'We hear you.'**
+  String get partyMatchCheckLevelHeard;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the voice is below the level the player set for voice activity.
+  ///
+  /// In en, this message translates to:
+  /// **'We hear you, but too quietly for your activation level. Lower the level or move the microphone closer.'**
+  String get partyMatchCheckLevelBelowActivation;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the meter stayed at zero. An observation; do not say the microphone is broken.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was heard. Speak, then check your headset\'s own mute switch.'**
+  String get partyMatchCheckLevelSilent;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the test could not start.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone couldn\'t be opened. Another app may be using it.'**
+  String get partyMatchCheckLevelFailed;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the system refused the microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'The test needs permission to use the microphone.'**
+  String get partyMatchCheckLevelPermissionDenied;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the test has not been run. 'Play' is the round start button next to the level meter.
+  ///
+  /// In en, this message translates to:
+  /// **'Not tested yet. Press play and speak. Use headphones, because the test may play your voice.'**
+  String get partyMatchCheckLevelNotRun;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the test is starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the microphone.'**
+  String get partyMatchCheckLevelStarting;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the test is running and nothing was heard yet. Shown next to the level meter.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening. Speak as you would in a match.'**
+  String get partyMatchCheckLevelListening;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the level never rose clearly above the room noise.
+  ///
+  /// In en, this message translates to:
+  /// **'Something came in, but it didn\'t stand out as a voice. Speak a little louder.'**
+  String get partyMatchCheckLevelUnclear;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the system delivered no level readings.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone opened, but no level arrived, so this can\'t be told here.'**
+  String get partyMatchCheckLevelNoSamples;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the app's own output volume is zero.
+  ///
+  /// In en, this message translates to:
+  /// **'Your output volume is at 0%.'**
+  String get partyMatchCheckOutputVolumeZero;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the chosen headphones or speakers are missing.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} isn\'t connected.'**
+  String partyMatchCheckOutputNotConnected(String device);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player chose a device other than the system default.
+  ///
+  /// In en, this message translates to:
+  /// **'The test sound plays on the system default, so {device} can\'t be checked here.'**
+  String partyMatchCheckOutputNamedDevice(String device);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player answered No.
+  ///
+  /// In en, this message translates to:
+  /// **'You didn\'t hear the test sound. Check the output device and the system volume.'**
+  String get partyMatchCheckOutputNotHeard;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player answered Yes.
+  ///
+  /// In en, this message translates to:
+  /// **'You heard the test sound.'**
+  String get partyMatchCheckOutputHeard;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the test sound has not been played.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a test sound to check.'**
+  String get partyMatchCheckOutputNotTried;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: question after the test sound, followed by the buttons Yes, No and Play again.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you hear it?'**
+  String get partyMatchCheckOutputQuestion;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the player uses voice activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Your microphone opens when you speak.'**
+  String get partyMatchCheckModeVoiceActivity;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: no push-to-talk key is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-to-talk is on, but it has no key, so nobody can hear you.'**
+  String get partyMatchCheckModeNoKey;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the push-to-talk key reaches the app in games. {key} is a key combination.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} works while a game has the keyboard.'**
+  String partyMatchCheckModeKeyWorks(String key);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: as before, plus what could not be checked outside a call. {key} is a key combination.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} works while a game has the keyboard. A game running as administrator can block it; that is only noticed once you are in voice.'**
+  String partyMatchCheckModeKeyWorksOutsideCall(String key);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the push-to-talk key has a problem. {problem} is a complete sentence shown elsewhere in the keybind settings.
+  ///
+  /// In en, this message translates to:
+  /// **'{key}: {problem}'**
+  String partyMatchCheckModeKeyIssue(String key, String problem);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the push-to-talk key is not a global keybind.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} is set to work only inside {productName}, not in a game.'**
+  String partyMatchCheckModeKeyNotGlobal(String key, String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the system cannot report this key to the app in games.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} can\'t work while a game has the keyboard. Choose another key.'**
+  String partyMatchCheckModeKeyNotReportable(String key);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the system-wide key listener is off or failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} works only while {productName} has the keyboard. Keys in games are off or couldn\'t start.'**
+  String partyMatchCheckModeListenerOff(String key, String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: system-wide keys do not exist on this system.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} works only while {productName} has the keyboard. This system has no way to use it in a game.'**
+  String partyMatchCheckModeFocusedOnlyPlatform(String key, String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: no answer from the key listener.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} can\'t tell yet whether push-to-talk works in a game.'**
+  String partyMatchCheckModeKeyUnknown(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: only a moderator can undo this.
+  ///
+  /// In en, this message translates to:
+  /// **'You are muted by the server. Ask a moderator.'**
+  String get partyMatchCheckSelfServerMuted;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: only a moderator can undo this.
+  ///
+  /// In en, this message translates to:
+  /// **'You are deafened by the server. Ask a moderator.'**
+  String get partyMatchCheckSelfServerDeafened;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: the player muted themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'You are muted.'**
+  String get partyMatchCheckSelfMuted;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: the player deafened themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'You are deafened, so you hear nobody and nobody hears you.'**
+  String get partyMatchCheckSelfDeafened;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: a mute or deafen change is not confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the server to confirm your last change.'**
+  String get partyMatchCheckSelfPending;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: nothing is switched off.
+  ///
+  /// In en, this message translates to:
+  /// **'You aren\'t muted or deafened.'**
+  String get partyMatchCheckSelfClear;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: the call dropped and is coming back.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting to voice.'**
+  String get partyMatchCheckLinkRestoring;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: the call is starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining voice.'**
+  String get partyMatchCheckLinkConnecting;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: the call could not connect.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice connection failed. Leave and join again.'**
+  String get partyMatchCheckLinkFailed;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: the measured quality of the call. {level} is Good, Fair or Poor.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice connection: {level}.'**
+  String partyMatchCheckLinkQuality(String level);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: the measured quality of the call with the time a signal takes there and back. {level} is Good, Fair or Poor.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice connection: {level}, {ms} ms round trip.'**
+  String partyMatchCheckLinkQualityRtt(String level, int ms);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: in a call, no measurement so far.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice quality isn\'t measured yet.'**
+  String get partyMatchCheckLinkUnknown;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, the app is connected to its servers.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected. Voice quality is measured once you are in a call.'**
+  String get partyMatchCheckLinkGatewayConnected;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: the device is offline.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no internet connection.'**
+  String get partyMatchCheckLinkOffline;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, the app is not connected yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} is still connecting.'**
+  String partyMatchCheckLinkGatewayConnecting(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, the app is reconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} lost its connection and is trying again.'**
+  String partyMatchCheckLinkGatewayReconnecting(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, the app has no connection and is not trying.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} isn\'t connected.'**
+  String partyMatchCheckLinkGatewayFailed(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, no reading.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} can\'t read its connection right now.'**
+  String partyMatchCheckLinkGatewayUnknown(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode is active now.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode is on.'**
+  String get partyMatchCheckGameModeOn;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Game mode check: the player paused Game mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode is paused until the game closes.'**
+  String get partyMatchCheckGameModePaused;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode will start automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns on by itself when a full-screen game is running.'**
+  String get partyMatchCheckGameModeAutoFullScreen;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode will start automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns on by itself while you are in voice.'**
+  String get partyMatchCheckGameModeAutoInVoice;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode is off and not automatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Off, and it won\'t turn on by itself.'**
+  String get partyMatchCheckGameModeOff;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode is off; automatic detection does not exist on this system.
+  ///
+  /// In en, this message translates to:
+  /// **'Off, and it won\'t turn on by itself. Full-screen games can\'t be detected on this system.'**
+  String get partyMatchCheckGameModeOffNoDetection;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the app's own switch is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off in {productName}.'**
+  String partyMatchCheckNotificationsAppOff(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Notifications check: Streamer mode hides them.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamer mode is hiding notifications.'**
+  String get partyMatchCheckNotificationsStreamer;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the system permission is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'The system doesn\'t let {productName} show notifications.'**
+  String partyMatchCheckNotificationsBlocked(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the system permission is given.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} may show notifications.'**
+  String partyMatchCheckNotificationsOn(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the system permission could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} couldn\'t read whether it may show notifications.'**
+  String partyMatchCheckNotificationsUnknown(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the app's switch is on; the system's switch cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'On in {productName}. {productName} can\'t read the system\'s own setting.'**
+  String partyMatchCheckNotificationsUnreadable(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: asks the system for microphone permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone'**
+  String get partyMatchCheckActionAllowMic;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the operating system's settings page for the microphone or notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get partyMatchCheckActionSystemSettings;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the app's audio settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open audio settings'**
+  String get partyMatchCheckActionAudioSettings;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the voice processing settings, where the level that opens the microphone is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Change activation level'**
+  String get partyMatchCheckActionActivationLevel;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: plays a short sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Play test sound'**
+  String get partyMatchCheckActionPlaySound;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the input mode settings to set a push-to-talk key.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a key'**
+  String get partyMatchCheckActionChooseKey;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the keybind settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open keybinds'**
+  String get partyMatchCheckActionShortcuts;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the 'Voice keys in games' settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Open voice keys'**
+  String get partyMatchCheckActionVoiceKeys;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: turns the player's microphone back on.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get partyMatchCheckActionUnmute;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: turns the player's sound back on.
+  ///
+  /// In en, this message translates to:
+  /// **'Undeafen'**
+  String get partyMatchCheckActionUndeafen;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: reconnects to the servers right away.
+  ///
+  /// In en, this message translates to:
+  /// **'Try now'**
+  String get partyMatchCheckActionRetry;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: ends the pause of Game mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn back on'**
+  String get partyMatchCheckActionResumeGameMode;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the Game mode settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Game mode'**
+  String get partyMatchCheckActionGameMode;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: turns the app's notifications on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications'**
+  String get partyMatchCheckActionNotifications;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the Streamer mode settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open streamer mode'**
+  String get partyMatchCheckActionStreamerMode;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Answer to 'Did you hear it?' after the test sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get partyMatchCheckYes;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Answer to 'Did you hear it?' after the test sound.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get partyMatchCheckNo;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button that plays the test sound once more.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get partyMatchCheckPlayAgain;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Line under a check whose button failed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Try again.'**
+  String get partyMatchCheckActionFailed;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Screen reader text for one check. {title} is its name, {status} is OK, Needs attention or Can't tell, {reason} is a complete sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: {status}. {reason}'**
+  String partyMatchCheckRowSemantics(
+    String title,
+    String status,
+    String reason,
+  );
 }
 
 class _FluxerLocalizationsDelegate

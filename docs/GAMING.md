@@ -68,6 +68,47 @@ Platforms: All. Setting: none. Keys: none.
 
 ## In a match, with Party behind the game
 
+### Pre-match check
+
+One screen answers "will my friends hear me, and will I hear them?" before
+you queue up. Open it from **Settings > Gaming > Pre-match check > Run the
+check**. In a call on a computer it is also in the call bar, under **More
+options > Pre-match check**.
+
+Each row says **OK**, **Needs attention** or **Can't tell**, gives the
+reason in one line, and has a button where Party can fix it or knows the
+page that does. "Can't tell" is never counted as OK. The rows are:
+
+- **Microphone**: whether the chosen microphone is connected and Party may
+  use it.
+- **Microphone level**: whether Party hears you. Outside a call you press
+  play and speak for a few seconds. In a call the row turns OK when the
+  call shows you speaking.
+- **Sound**: plays a short sound and asks whether you heard it.
+- **Voice activity or push-to-talk**: whether push-to-talk has a key, and
+  whether that key works while a game has the keyboard.
+- **Mute and deafen**: whether you are muted or deafened, by yourself or
+  by the server.
+- **Connection**: the voice connection in a call, otherwise whether Party
+  is connected.
+- **Game mode** (computers only) and **Notifications**: these are about
+  alerts, not voice, so they are counted apart from the rest.
+
+The microphone opens only when you press play. The test stops after 20
+seconds at the latest, and at once when you close the check, hide or
+minimise the window, start to join a call, switch account or choose another
+device. In a call Party never opens a second microphone for this. Nothing
+is recorded or saved, and the check never runs by itself.
+
+What it can't tell you:
+
+- On Windows, whether the microphone and notification switches in Windows
+  Settings are on. Run the microphone test to be sure about the first.
+- Whether an output device you picked by name works: the test sound plays
+  on the system's default device.
+- Whether a game running as administrator keeps your push-to-talk key from
+  Party. That is noticed only once you are in voice.
+
 ### Game mode
 
 Game mode keeps Party quiet while you play. Calls, DMs, mentions of you by
@@ -1195,6 +1236,23 @@ These features have unit and widget tests, and CI compiles a Windows debug
 build. None of the items below has been run on a real device with a real
 game. They need a check before anyone relies on them:
 
+- **Pre-match check**: whether the microphone test gives level readings
+  outside a call on Windows, macOS, Linux and Android (without them the row
+  must say "Can't tell"); whether real voices, loud rooms, quiet headsets
+  and noise suppression are judged right within 4 seconds, and whether a
+  headset muted by its own switch reads as silent; whether the test level
+  matches the call's when the input volume is not 100%; whether the test
+  plays your voice back; that the microphone-in-use sign on Windows and
+  Android goes off promptly after a stop, a hidden window, joining a call or
+  closing the check while the microphone is still opening, also with a
+  Bluetooth headset that changes profile; whether the Android permission
+  question counts as hiding the app, so that play must be pressed again;
+  the test sound on the default device in and out of a call; what Windows
+  returns with its microphone privacy switch off, and whether the row then
+  says so; the buttons that open Windows, Android and macOS settings; the
+  push-to-talk and administrator lines with a real game, and the Game mode
+  line with a real full-screen game; and Narrator, NVDA and TalkBack
+  reading the rows, with the layout at 125% and 150% display scaling.
 - **Who is muted, deafened or streaming**: the name tag in the Android
   system picture-in-picture window (small, OS-sized, under the OS
   controls) and in the in-app picture-in-picture on small phones; what

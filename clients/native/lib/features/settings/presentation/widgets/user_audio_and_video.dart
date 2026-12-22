@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/settings/presentation/widgets/voice_push_to_
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_prompts_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_section_scroll.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/voice_output_route.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
@@ -24,6 +25,7 @@ import 'package:fluxer_app/features/voice/utils/media/voice_media_device_label.d
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/audio_devices/preferred_audio_devices.dart';
+import 'package:fluxer_app/party/match_check/match_check_navigation.dart';
 import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
@@ -273,10 +275,18 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
                 touchInput: isTouchPrimaryInput(ref),
               ))
                 FluxerSettingsSubsection(
+                  // Party (w9-match-check): a scroll target.
+                  key: UserSettingsSectionScrollKeys.keyFor(
+                    kMatchCheckInputModeField,
+                  ),
                   title: l10n.audioAndVideoInputModeTitle,
                   children: const <Widget>[VoicePushToTalkSettings()],
                 ),
               FluxerSettingsSubsection(
+                // Party (w9-match-check): a scroll target.
+                key: UserSettingsSectionScrollKeys.keyFor(
+                  kMatchCheckVoiceProcessingField,
+                ),
                 title: l10n.audioAndVideoVoiceProcessingSectionTitle,
                 children: const <Widget>[VoiceAudioProcessingOptions()],
               ),

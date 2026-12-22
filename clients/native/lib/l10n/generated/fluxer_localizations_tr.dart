@@ -20853,4 +20853,446 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get partyCompactUserAreaCollapseTooltip => 'Show less';
+
+  @override
+  String get partyMatchCheckTitle => 'Pre-match check';
+
+  @override
+  String get partyMatchCheckDescription =>
+      'See in one place whether your friends will hear you and you will hear them: microphone, sound, push-to-talk, mute, connection, Game mode and notifications. The microphone opens only when you start its test, and nothing is saved.';
+
+  @override
+  String get partyMatchCheckRun => 'Run the check';
+
+  @override
+  String get partyMatchCheckMenuItem => 'Pre-match check';
+
+  @override
+  String get partyMatchCheckAgain => 'Check again';
+
+  @override
+  String get partyMatchCheckStatusOk => 'OK';
+
+  @override
+  String get partyMatchCheckStatusAttention => 'Needs attention';
+
+  @override
+  String get partyMatchCheckStatusUnknown => 'Can\'t tell';
+
+  @override
+  String get partyMatchCheckSummaryReady =>
+      'Ready. Your friends can hear you and you can hear them.';
+
+  @override
+  String partyMatchCheckSummaryAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things to fix',
+      one: '1 thing to fix',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchCheckSummaryUnknown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nothing wrong found, $count not checked',
+      one: 'Nothing wrong found, 1 not checked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchCheckSummaryAlerts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alert settings to look at',
+      one: '1 alert setting to look at',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyMatchCheckRowMicrophone => 'Microphone';
+
+  @override
+  String get partyMatchCheckRowMicLevel => 'Microphone level';
+
+  @override
+  String get partyMatchCheckRowOutput => 'Sound';
+
+  @override
+  String get partyMatchCheckRowInputMode => 'Voice activity or push-to-talk';
+
+  @override
+  String get partyMatchCheckRowSelfAudio => 'Mute and deafen';
+
+  @override
+  String get partyMatchCheckRowConnection => 'Connection';
+
+  @override
+  String get partyMatchCheckRowGameMode => 'Game mode';
+
+  @override
+  String get partyMatchCheckRowNotifications => 'Notifications';
+
+  @override
+  String partyMatchCheckMicCallFailed(String productName) {
+    return '$productName couldn\'t open your microphone for this call.';
+  }
+
+  @override
+  String partyMatchCheckMicPermissionNeeded(String productName) {
+    return '$productName isn\'t allowed to use the microphone yet.';
+  }
+
+  @override
+  String partyMatchCheckMicPermissionBlocked(String productName) {
+    return 'The system doesn\'t let $productName use the microphone.';
+  }
+
+  @override
+  String partyMatchCheckMicListUnknown(String productName) {
+    return '$productName couldn\'t read the list of microphones.';
+  }
+
+  @override
+  String partyMatchCheckMicPermissionUnknown(String productName) {
+    return '$productName couldn\'t read whether it may use the microphone.';
+  }
+
+  @override
+  String partyMatchCheckMicNotConnected(String device) {
+    return '$device isn\'t connected.';
+  }
+
+  @override
+  String get partyMatchCheckMicNoneFound => 'No microphone found.';
+
+  @override
+  String partyMatchCheckMicReady(String device) {
+    return '$device is ready to use.';
+  }
+
+  @override
+  String partyMatchCheckMicConnected(String device) {
+    return '$device is connected. Start the microphone test to be sure it works.';
+  }
+
+  @override
+  String get partyMatchCheckLevelHeardInCall => 'The call shows you speaking.';
+
+  @override
+  String get partyMatchCheckLevelSaySomething =>
+      'Say something. This turns OK when the call shows you speaking.';
+
+  @override
+  String get partyMatchCheckLevelHeard => 'We hear you.';
+
+  @override
+  String get partyMatchCheckLevelBelowActivation =>
+      'We hear you, but too quietly for your activation level. Lower the level or move the microphone closer.';
+
+  @override
+  String get partyMatchCheckLevelSilent =>
+      'Nothing was heard. Speak, then check your headset\'s own mute switch.';
+
+  @override
+  String get partyMatchCheckLevelFailed =>
+      'The microphone couldn\'t be opened. Another app may be using it.';
+
+  @override
+  String get partyMatchCheckLevelPermissionDenied =>
+      'The test needs permission to use the microphone.';
+
+  @override
+  String get partyMatchCheckLevelNotRun =>
+      'Not tested yet. Press play and speak. Use headphones, because the test may play your voice.';
+
+  @override
+  String get partyMatchCheckLevelStarting => 'Opening the microphone.';
+
+  @override
+  String get partyMatchCheckLevelListening =>
+      'Listening. Speak as you would in a match.';
+
+  @override
+  String get partyMatchCheckLevelUnclear =>
+      'Something came in, but it didn\'t stand out as a voice. Speak a little louder.';
+
+  @override
+  String get partyMatchCheckLevelNoSamples =>
+      'The microphone opened, but no level arrived, so this can\'t be told here.';
+
+  @override
+  String get partyMatchCheckOutputVolumeZero => 'Your output volume is at 0%.';
+
+  @override
+  String partyMatchCheckOutputNotConnected(String device) {
+    return '$device isn\'t connected.';
+  }
+
+  @override
+  String partyMatchCheckOutputNamedDevice(String device) {
+    return 'The test sound plays on the system default, so $device can\'t be checked here.';
+  }
+
+  @override
+  String get partyMatchCheckOutputNotHeard =>
+      'You didn\'t hear the test sound. Check the output device and the system volume.';
+
+  @override
+  String get partyMatchCheckOutputHeard => 'You heard the test sound.';
+
+  @override
+  String get partyMatchCheckOutputNotTried => 'Play a test sound to check.';
+
+  @override
+  String get partyMatchCheckOutputQuestion => 'Did you hear it?';
+
+  @override
+  String get partyMatchCheckModeVoiceActivity =>
+      'Your microphone opens when you speak.';
+
+  @override
+  String get partyMatchCheckModeNoKey =>
+      'Push-to-talk is on, but it has no key, so nobody can hear you.';
+
+  @override
+  String partyMatchCheckModeKeyWorks(String key) {
+    return '$key works while a game has the keyboard.';
+  }
+
+  @override
+  String partyMatchCheckModeKeyWorksOutsideCall(String key) {
+    return '$key works while a game has the keyboard. A game running as administrator can block it; that is only noticed once you are in voice.';
+  }
+
+  @override
+  String partyMatchCheckModeKeyIssue(String key, String problem) {
+    return '$key: $problem';
+  }
+
+  @override
+  String partyMatchCheckModeKeyNotGlobal(String key, String productName) {
+    return '$key is set to work only inside $productName, not in a game.';
+  }
+
+  @override
+  String partyMatchCheckModeKeyNotReportable(String key) {
+    return '$key can\'t work while a game has the keyboard. Choose another key.';
+  }
+
+  @override
+  String partyMatchCheckModeListenerOff(String key, String productName) {
+    return '$key works only while $productName has the keyboard. Keys in games are off or couldn\'t start.';
+  }
+
+  @override
+  String partyMatchCheckModeFocusedOnlyPlatform(
+    String key,
+    String productName,
+  ) {
+    return '$key works only while $productName has the keyboard. This system has no way to use it in a game.';
+  }
+
+  @override
+  String partyMatchCheckModeKeyUnknown(String productName) {
+    return '$productName can\'t tell yet whether push-to-talk works in a game.';
+  }
+
+  @override
+  String get partyMatchCheckSelfServerMuted =>
+      'You are muted by the server. Ask a moderator.';
+
+  @override
+  String get partyMatchCheckSelfServerDeafened =>
+      'You are deafened by the server. Ask a moderator.';
+
+  @override
+  String get partyMatchCheckSelfMuted => 'You are muted.';
+
+  @override
+  String get partyMatchCheckSelfDeafened =>
+      'You are deafened, so you hear nobody and nobody hears you.';
+
+  @override
+  String get partyMatchCheckSelfPending =>
+      'Waiting for the server to confirm your last change.';
+
+  @override
+  String get partyMatchCheckSelfClear => 'You aren\'t muted or deafened.';
+
+  @override
+  String get partyMatchCheckLinkRestoring => 'Reconnecting to voice.';
+
+  @override
+  String get partyMatchCheckLinkConnecting => 'Joining voice.';
+
+  @override
+  String get partyMatchCheckLinkFailed =>
+      'The voice connection failed. Leave and join again.';
+
+  @override
+  String partyMatchCheckLinkQuality(String level) {
+    return 'Voice connection: $level.';
+  }
+
+  @override
+  String partyMatchCheckLinkQualityRtt(String level, int ms) {
+    return 'Voice connection: $level, $ms ms round trip.';
+  }
+
+  @override
+  String get partyMatchCheckLinkUnknown => 'Voice quality isn\'t measured yet.';
+
+  @override
+  String get partyMatchCheckLinkGatewayConnected =>
+      'Connected. Voice quality is measured once you are in a call.';
+
+  @override
+  String get partyMatchCheckLinkOffline =>
+      'This device has no internet connection.';
+
+  @override
+  String partyMatchCheckLinkGatewayConnecting(String productName) {
+    return '$productName is still connecting.';
+  }
+
+  @override
+  String partyMatchCheckLinkGatewayReconnecting(String productName) {
+    return '$productName lost its connection and is trying again.';
+  }
+
+  @override
+  String partyMatchCheckLinkGatewayFailed(String productName) {
+    return '$productName isn\'t connected.';
+  }
+
+  @override
+  String partyMatchCheckLinkGatewayUnknown(String productName) {
+    return '$productName can\'t read its connection right now.';
+  }
+
+  @override
+  String get partyMatchCheckGameModeOn => 'Game mode is on.';
+
+  @override
+  String get partyMatchCheckGameModePaused =>
+      'Game mode is paused until the game closes.';
+
+  @override
+  String get partyMatchCheckGameModeAutoFullScreen =>
+      'Turns on by itself when a full-screen game is running.';
+
+  @override
+  String get partyMatchCheckGameModeAutoInVoice =>
+      'Turns on by itself while you are in voice.';
+
+  @override
+  String get partyMatchCheckGameModeOff =>
+      'Off, and it won\'t turn on by itself.';
+
+  @override
+  String get partyMatchCheckGameModeOffNoDetection =>
+      'Off, and it won\'t turn on by itself. Full-screen games can\'t be detected on this system.';
+
+  @override
+  String partyMatchCheckNotificationsAppOff(String productName) {
+    return 'Notifications are off in $productName.';
+  }
+
+  @override
+  String get partyMatchCheckNotificationsStreamer =>
+      'Streamer mode is hiding notifications.';
+
+  @override
+  String partyMatchCheckNotificationsBlocked(String productName) {
+    return 'The system doesn\'t let $productName show notifications.';
+  }
+
+  @override
+  String partyMatchCheckNotificationsOn(String productName) {
+    return '$productName may show notifications.';
+  }
+
+  @override
+  String partyMatchCheckNotificationsUnknown(String productName) {
+    return '$productName couldn\'t read whether it may show notifications.';
+  }
+
+  @override
+  String partyMatchCheckNotificationsUnreadable(String productName) {
+    return 'On in $productName. $productName can\'t read the system\'s own setting.';
+  }
+
+  @override
+  String get partyMatchCheckActionAllowMic => 'Allow microphone';
+
+  @override
+  String get partyMatchCheckActionSystemSettings => 'Open system settings';
+
+  @override
+  String get partyMatchCheckActionAudioSettings => 'Open audio settings';
+
+  @override
+  String get partyMatchCheckActionActivationLevel => 'Change activation level';
+
+  @override
+  String get partyMatchCheckActionPlaySound => 'Play test sound';
+
+  @override
+  String get partyMatchCheckActionChooseKey => 'Choose a key';
+
+  @override
+  String get partyMatchCheckActionShortcuts => 'Open keybinds';
+
+  @override
+  String get partyMatchCheckActionVoiceKeys => 'Open voice keys';
+
+  @override
+  String get partyMatchCheckActionUnmute => 'Unmute';
+
+  @override
+  String get partyMatchCheckActionUndeafen => 'Undeafen';
+
+  @override
+  String get partyMatchCheckActionRetry => 'Try now';
+
+  @override
+  String get partyMatchCheckActionResumeGameMode => 'Turn back on';
+
+  @override
+  String get partyMatchCheckActionGameMode => 'Open Game mode';
+
+  @override
+  String get partyMatchCheckActionNotifications => 'Turn on notifications';
+
+  @override
+  String get partyMatchCheckActionStreamerMode => 'Open streamer mode';
+
+  @override
+  String get partyMatchCheckYes => 'Yes';
+
+  @override
+  String get partyMatchCheckNo => 'No';
+
+  @override
+  String get partyMatchCheckPlayAgain => 'Play again';
+
+  @override
+  String get partyMatchCheckActionFailed => 'That didn\'t work. Try again.';
+
+  @override
+  String partyMatchCheckRowSemantics(
+    String title,
+    String status,
+    String reason,
+  ) {
+    return '$title: $status. $reason';
+  }
 }

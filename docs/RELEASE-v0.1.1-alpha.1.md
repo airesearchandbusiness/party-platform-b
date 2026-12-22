@@ -37,6 +37,7 @@ Details: [In voice](https://github.com/amirX01/party-platform/blob/main/docs/GAM
 
 Details: [In a match, with Party behind the game](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#in-a-match-with-party-behind-the-game) and [What waited](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#what-waited) in the gamer guide.
 
+- **Pre-match check:** one screen says whether your friends will hear you and you will hear them: microphone, sound, push-to-talk key, mute, connection, Game mode and notifications, each as "OK", "Needs attention" or "Can't tell", with a button where there is a fix. The microphone opens only when you press play, and nothing is saved. **Settings > Gaming > Pre-match check**, or **More options** in the call bar on desktop. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#pre-match-check).
 - **Game mode:** only calls, DMs, mentions of you and your voice channel's chat alert you; other messages wait in your unread badges. Turn it on by hand, while you are in voice, or when a full-screen game is running. **Settings > Gaming > Game mode**. Desktop; the full-screen game switch is Windows only.
 - **After Game mode:** one quiet line says what waited, such as "2 DMs · 1 mention · 14 other messages". **Settings > Gaming > After Game mode**. Desktop.
 - **Voice keys while a game has focus:** mute, deafen, push-to-talk and rejoin keys work while the game has focus. Party offers the default Ctrl+Shift+M and Ctrl+Shift+D in games only after you agree. Voice keys on the middle button, Mouse 4 or Mouse 5 also work in games once you turn on **Mouse buttons in games** (off by default); the game still gets every click. If a game runs as administrator and keeps the keys from Party, Party tells you once per game. **Settings > Gaming > Voice keys in games**. Windows.
@@ -138,6 +139,7 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 
 None of these has been run on a real device with a real game. If you try one, tell us in **Party Playtest** what you tried, on which device, and what happened.
 
+- Pre-match check: level readings from the microphone test outside a call on each platform, the verdict for real voices, loud rooms and a headset muted by its own switch, the microphone-in-use sign going off after a stop, a hidden window or joining, the test sound, what Windows returns with its microphone switch off, the buttons that open system settings, push-to-talk and Game mode lines with a real game, and Narrator, NVDA and TalkBack.
 - System-wide voice keys (Windows Raw Input) with real games, including games with anti-cheat, and key presses sent by Stream Deck, AutoHotkey, Steam Input or G Hub.
 - The notice for a game running as administrator, with an elevated game or an elevated Notepad in front while in voice with a push-to-talk key. A game whose anti-cheat refuses to be inspected gives no notice.
 - Party run as administrator: a `party://` link reaching the running Party, and the tray and taskbar icons coming back after File Explorer restarts.
