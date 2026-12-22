@@ -191,13 +191,19 @@ class ShotCallerHarness {
     settle();
   }
 
-  void arrive(String userId, {String? channelId = kChannel}) {
+  /// Puts [userId] in [channelId], or out of voice when it is null. A person
+  /// in a private call has no [guildId].
+  void arrive(
+    String userId, {
+    String? guildId = kGuild,
+    String? channelId = kChannel,
+  }) {
     container
         .read(voiceStatesMapProvider(kMe).notifier)
         .update(
           VoiceState(
             userId: userId,
-            guildId: kGuild,
+            guildId: guildId,
             channelId: channelId,
             connectionId: 'conn-$userId',
           ),

@@ -106,6 +106,25 @@ void main() {
     });
   });
 
+  test('works the same in a private call', () {
+    run((ShotCallerHarness h) {
+      h
+        ..arrive(kLead, guildId: null, channelId: 'dm')
+        ..bindMarked()
+        ..duck();
+      expect(h.gain, 0.3);
+      expect(h.applied.last.gain, 0.3);
+      expect(h.applied.last.exempt, const <String>{kLead});
+      // Gone from the call, though still reported as talking.
+      h
+        ..arrive(kLead, guildId: null, channelId: null)
+        ..wait(700);
+      expect(h.gain, 0.3);
+      h.wait(600);
+      expect(h.applied.last.gain, 1);
+    }, session: const VoiceSessionState(isConnected: true, channelId: 'dm'));
+  });
+
   test('uses the chosen level and return speed', () {
     run((ShotCallerHarness h) {
       h
