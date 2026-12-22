@@ -118,6 +118,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/chat_send/composer_unsent_restore.dart';
 import 'package:fluxer_app/party/play_times/play_time_composer.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_composer_slot.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -1011,7 +1012,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     Color? cursorColor,
     bool fitLinesToHeight = false,
   }) {
-    return _composerOpacity(
+    final Widget field = _composerOpacity(
       context: context,
       enabled: perms.isComposerEnabled,
       child: ComposerInputField(
@@ -1044,6 +1045,28 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         fitLinesToHeight: fitLinesToHeight,
       ),
     );
+    // Party: a button beside the field that opens the player's quick
+    // messages. Exactly the field while there are none.
+    return PartyQuickMessageComposerSlot(
+      channelId: channelId,
+      enabled: perms.isComposerEnabled,
+      focusNode: _focusNode,
+      draft: _controller,
+      canInsert: _partyCanInsertQuickMessage,
+      onInsert: _partyInsertQuickMessage,
+      child: field,
+    );
+  }
+
+  bool _partyCanInsertQuickMessage() =>
+      mounted && !_slashSession.isActive && !_voiceRecording.isActive;
+
+  void _partyInsertQuickMessage(String text) {
+    if (!_partyCanInsertQuickMessage()) {
+      return;
+    }
+    _insertGifUrl(text);
+    _focusNode.requestFocus();
   }
 
   @override

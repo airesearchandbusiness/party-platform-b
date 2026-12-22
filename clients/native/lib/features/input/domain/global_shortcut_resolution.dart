@@ -2,6 +2,7 @@ import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_binding.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_key_policy.dart';
 
 const Set<KeybindAction> kGlobalKeybindActions = <KeybindAction>{
   KeybindAction.voiceToggleMute,
@@ -16,6 +17,13 @@ const Set<KeybindAction> kGlobalKeybindActions = <KeybindAction>{
   KeybindAction.voiceDisconnect,
   KeybindAction.partyVoiceRejoinLast,
   KeybindAction.systemOpenAccountSwitcher,
+  // Party: sending a quick message works while a game has focus; opening
+  // the list does not, because it needs Party's window.
+  KeybindAction.partyQuickMessage1,
+  KeybindAction.partyQuickMessage2,
+  KeybindAction.partyQuickMessage3,
+  KeybindAction.partyQuickMessage4,
+  KeybindAction.partyQuickMessage5,
 };
 
 const Set<KeybindAction> kGlobalDefaultKeybindActions = <KeybindAction>{
@@ -27,6 +35,8 @@ bool isGlobalCustomKeybind(CustomKeybindEntry entry) {
   final KeybindAction? action = entry.resolvedAction;
   return action != null &&
       kGlobalKeybindActions.contains(action) &&
+      // Party: a key that is easy to press in a game never sends.
+      partyQuickMessageBindAllowed(action, entry.combo) &&
       (entry.combo.global ?? true);
 }
 

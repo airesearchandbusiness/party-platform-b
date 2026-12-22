@@ -42,6 +42,7 @@ const List<KeybindIssue> _oneOfEachKind = <KeybindIssue>[
     owner: ReservedKeyOwner.steamOverlay,
   ),
   KeybindIssue(kind: KeybindIssueKind.gameKey),
+  KeybindIssue(kind: KeybindIssueKind.quickMessageKey),
 ];
 
 Widget _wrap(Widget child) {
@@ -88,6 +89,10 @@ void main() {
     expect(
       keybindIssueText(testL10n, _oneOfEachKind[4]),
       'Games use this key. Pressing it in a game also runs this bind.',
+    );
+    expect(
+      keybindIssueText(testL10n, _oneOfEachKind[5]),
+      testL10n.partyQuickMessageKeyRefused,
     );
   });
 

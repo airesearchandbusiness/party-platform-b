@@ -77,6 +77,39 @@ void main() {
     );
   });
 
+  // Party: Alt+F4 must not also send a message kept on F4.
+  test('a quick message key fires only with exactly its modifiers', () {
+    const StoredKeybindCombo f6 = StoredKeybindCombo(key: 'F6', code: 'F6');
+    matcher.setBindings(<GlobalShortcutBinding>[
+      _binding(f6, id: 'send', action: KeybindAction.partyQuickMessage1),
+      _binding(f6, id: 'mute', action: KeybindAction.voiceToggleMute),
+    ]);
+    final List<GlobalShortcutTransition> withAlt = matcher.handleKey(
+      _key('F6', modifiers: const <KeybindModifier>{KeybindModifier.alt}),
+    );
+    expect(_log(withAlt), 'mute:press', reason: 'other keys keep their rule');
+    matcher.handleKey(_key('F6', down: false));
+    expect(
+      matcher
+          .handleKey(_key('F6'))
+          .map((GlobalShortcutTransition t) => t.sourceId),
+      contains(anyOf('send', 'mute')),
+    );
+    matcher
+      ..handleKey(_key('F6', down: false))
+      ..setBindings(<GlobalShortcutBinding>[
+        _binding(f6, id: 'send', action: KeybindAction.partyQuickMessage1),
+      ]);
+    expect(
+      matcher.handleKey(
+        _key('F6', modifiers: const <KeybindModifier>{KeybindModifier.shift}),
+      ),
+      isEmpty,
+    );
+    matcher.handleKey(_key('F6', down: false));
+    expect(_log(matcher.handleKey(_key('F6'))), 'send:press');
+  });
+
   test('modifier-only bindings accept either side', () {
     matcher.setBindings(<GlobalShortcutBinding>[
       _binding(

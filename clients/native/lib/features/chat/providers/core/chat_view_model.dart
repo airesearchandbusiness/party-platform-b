@@ -108,6 +108,8 @@ import 'package:fluxer_app/party/highlight_words/highlight_words_provider.dart';
 import 'package:fluxer_app/party/mention_catchup/mention_jump_anchor.dart';
 import 'package:fluxer_app/party/mention_catchup/mention_navigation.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_mentions.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_outcome.dart';
 import 'package:fluxer_app/party/read_hold/foreground_divider_arm.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
@@ -4957,6 +4959,195 @@ class ChatViewModel extends _$ChatViewModel {
 
   Future<void> sendStandaloneMessage(String content) =>
       _sendContent(content.trim(), clearMessageText: false);
+
+  /// Party: sends one quick message to [channelId], which need not be the
+  /// open channel, and reports how it ended (lib/party/quick_messages).
+  ///
+  /// Goes through the normal send pipeline: queued behind sends that are
+  /// still being prepared, optimistic, parked or resent after a network
+  /// blip, kept with Retry when it fails. It leaves the composer alone
+  /// (text, reply, edit, draft and files) and says nothing on screen when
+  /// refused; the caller does. Mentions of everyone and of roles are
+  /// removed.
+  Future<PartyQuickSendOutcome> partySendQuickMessage({
+    required String channelId,
+    required String? guildId,
+    required String content,
+  }) async {
+    final String? userId = ref.read(currentUserIdProvider);
+    if (userId == null) {
+      return PartyQuickSendOutcome.cancelled;
+    }
+    bool stillSame() =>
+        ref.mounted && ref.read(currentUserIdProvider) == userId;
+    // What a throwing preparation reports; the queue has said so on screen.
+    PartyQuickSendOutcome refusal = PartyQuickSendOutcome.failed;
+    Message? prepared;
+    await _afterPreparingSends(() async {
+      if (!stillSame()) {
+        refusal = PartyQuickSendOutcome.cancelled;
+        return;
+      }
+      final (Message?, PartyQuickSendOutcome) result =
+          await _preparePartyQuickMessage(
+            channelId: channelId,
+            guildId: guildId,
+            content: content,
+            userId: userId,
+            stillSame: stillSame,
+          );
+      (prepared, refusal) = result;
+    });
+    final Message? message = prepared;
+    final String? nonce = message?.clientNonce;
+    if (message == null || nonce == null) {
+      return refusal;
+    }
+    if (!stillSame()) {
+      return PartyQuickSendOutcome.cancelled;
+    }
+    // Outside the preparation queue, so a slow delivery never holds back
+    // what the player types next.
+    await _completeSendWithoutAttachments(
+      channelId: channelId,
+      outgoingText: message.content,
+      replyToId: null,
+      replyMention: false,
+      clientNonce: nonce,
+      stickerIds: const <String>[],
+      favoriteMemeId: null,
+      optimisticMessageId: message.id,
+      messageFlags: message.flags,
+    );
+    if (!stillSame()) {
+      return PartyQuickSendOutcome.cancelled;
+    }
+    final Message? local = _localSends[nonce];
+    if (local == null) {
+      return PartyQuickSendOutcome.sent;
+    }
+    return local.hasFailed
+        ? PartyQuickSendOutcome.failed
+        : PartyQuickSendOutcome.waiting;
+  }
+
+  /// Party: the checks of [_sendContentInner] for a quick message, then its
+  /// optimistic row. Returns the tracked message, or why there is none.
+  Future<(Message?, PartyQuickSendOutcome)> _preparePartyQuickMessage({
+    required String channelId,
+    required String? guildId,
+    required String content,
+    required String userId,
+    required bool Function() stillSame,
+  }) async {
+    final GuildComposerAccess? guildBlock = await _resolveGuildComposerBlock(
+      channelId,
+    );
+    if (!stillSame()) {
+      return (null, PartyQuickSendOutcome.cancelled);
+    }
+    if (guildBlock != null) {
+      return (null, PartyQuickSendOutcome.noPermission);
+    }
+    final db.Channel? channelRow = await ref
+        .read(fluxerDatabaseProvider)
+        .channelDao
+        .getChannelById(channelId);
+    if (!stillSame()) {
+      return (null, PartyQuickSendOutcome.cancelled);
+    }
+    if (channelRow == null && guildId != null) {
+      return (null, PartyQuickSendOutcome.channelGone);
+    }
+    ChannelPermissionBitsOutcome? permissionOutcome;
+    if ((channelRow?.guildId ?? '').isNotEmpty) {
+      permissionOutcome =
+          await computeEffectiveGuildChannelPermissionBitsOutcome(
+            ref: ref,
+            channelId: channelId,
+          );
+      if (!stillSame()) {
+        return (null, PartyQuickSendOutcome.cancelled);
+      }
+      if (!permissionOutcome.shouldCache) {
+        return (null, PartyQuickSendOutcome.notReady);
+      }
+      ref
+          .read(channelPermissionCacheProvider(readAccountUserId(ref)).notifier)
+          .cacheEffectiveBits(channelId: channelId, outcome: permissionOutcome);
+      final bool lockedThread =
+          channelRow != null &&
+          isThreadChannelType(channelRow.type) &&
+          (channelRow.threadLocked ?? false) &&
+          !isThreadModerator(
+            withImplicitThreadBits(permissionOutcome.value),
+            isOwner: false,
+            timedOut: false,
+          );
+      if (lockedThread ||
+          !hasPermission(permissionOutcome.value, Permission.sendMessages)) {
+        return (null, PartyQuickSendOutcome.noPermission);
+      }
+    }
+    if (_activeSlowmodeRemaining(
+          channelId: channelId,
+          rateLimit: channelRow?.rateLimitPerUser ?? 0,
+          permissionOutcome: permissionOutcome,
+        ) !=
+        null) {
+      return (null, PartyQuickSendOutcome.slowmode);
+    }
+    final ({String content, int flags}) normalized = _normalizeOutgoing(
+      content,
+    );
+    final String outgoingText = neutralizeMassMentions(normalized.content);
+    if (!hasVisibleContent(outgoingText)) {
+      return (null, PartyQuickSendOutcome.empty);
+    }
+    final db.User? currentUser = await ref
+        .read(fluxerDatabaseProvider)
+        .userDao
+        .getUserById(userId);
+    if (!stillSame()) {
+      return (null, PartyQuickSendOutcome.cancelled);
+    }
+    final bool hasGlobalName =
+        currentUser?.globalName?.trim().isNotEmpty ?? false;
+    final Message optimistic = _buildOptimisticMessage(
+      channelId: channelId,
+      content: outgoingText,
+      replyToId: null,
+      stickerIds: const <String>[],
+      currentUserId: userId,
+      authorName: hasGlobalName
+          ? currentUser!.globalName!
+          : currentUser?.username ?? 'You',
+      authorAvatar: currentUser?.avatar,
+      authorAvatarColor: currentUser?.avatarColor,
+      authorIsBot: currentUser?.bot ?? false,
+      authorIsSystem: currentUser?.system ?? false,
+      clientNonce: clientNonceGenerator.next(),
+      flags: normalized.flags,
+    );
+    _retrySendOptions[optimistic.id] = const _RetrySendOptions(
+      replyMention: false,
+    );
+    _trackLocalSend(optimistic);
+    if (state.channelId == channelId) {
+      state = state.copyWith(
+        write: (
+          messages: [...state.messages, optimistic],
+          origin: MessagesOrigin.ownSend,
+        ),
+        errorMessage: null,
+        scrollToBottomSignal: _scrollToBottomSignalAfterSend(),
+        stickyUnreadMessageId: null,
+        pendingAutoAckMessageId: _pendingAutoAckCovering(optimistic.id),
+      );
+    }
+    unawaited(ref.read(readStateRepositoryProvider).clearSticky(channelId));
+    return (optimistic, PartyQuickSendOutcome.sent);
+  }
 
   Future<void> forwardMessage({
     required String sourceChannelId,

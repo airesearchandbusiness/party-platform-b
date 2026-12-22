@@ -25228,6 +25228,368 @@
   "@partyHighlightWordsSearchClanTag": {
     "description": "Extra search word that finds the Highlight words section in settings search. A clan tag is the short team name players put before their name in games, like [KRT]."
   },
+  "partyQuickMessageTitle": "Quick messages",
+  "@partyQuickMessageTitle": {
+    "description": "Title of the Quick messages section of the Gaming settings page, where the player keeps short messages (for example 'be right back') ready to insert in the message box or send with a key. Also the title of the list that opens from the button next to the message box."
+  },
+  "partyQuickMessageDescription": "Short messages you keep ready. Pick one from the button next to the message box, or put one on a key.",
+  "@partyQuickMessageDescription": {
+    "description": "Description under the title of the Quick messages section of the Gaming settings page on a computer."
+  },
+  "partyQuickMessageDescriptionPhone": "Short messages you keep ready. Pick one from the button next to the message box.",
+  "@partyQuickMessageDescriptionPhone": {
+    "description": "Description under the title of the Quick messages section of the Gaming settings page on a phone or tablet, where keys are not offered."
+  },
+  "partyQuickMessageCount": "{count, plural, =1{1 of {max} messages} other{{count} of {max} messages}}",
+  "@partyQuickMessageCount": {
+    "description": "Count above the field that adds a quick message. {count} is how many the player has, {max} the most allowed (20).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "partyQuickMessageNone": "No quick messages yet. Add one and a button appears next to the message box.",
+  "@partyQuickMessageNone": {
+    "description": "Shown instead of the count in the Quick messages section of the Gaming settings page while the list is empty."
+  },
+  "partyQuickMessageAddHint": "A short message, like \"back in 5\"",
+  "@partyQuickMessageAddHint": {
+    "description": "Hint inside the field that adds a quick message. The example is a chat message saying the player returns in five minutes; use one that sounds natural in your language."
+  },
+  "partyQuickMessageAdd": "Add",
+  "@partyQuickMessageAdd": {
+    "description": "Button next to the field that adds a quick message to the list."
+  },
+  "partyQuickMessageEdit": "Edit \"{message}\"",
+  "@partyQuickMessageEdit": {
+    "description": "Tooltip and screen-reader label of the pencil button on a quick message row. {message} is the text of that message.",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "partyQuickMessageEditField": "Edit quick message",
+  "@partyQuickMessageEditField": {
+    "description": "Screen-reader label of the field that replaces a quick message row while it is edited."
+  },
+  "partyQuickMessageEditSave": "Save message",
+  "@partyQuickMessageEditSave": {
+    "description": "Tooltip and screen-reader label of the check button that saves an edited quick message."
+  },
+  "partyQuickMessageEditCancel": "Cancel editing",
+  "@partyQuickMessageEditCancel": {
+    "description": "Tooltip and screen-reader label of the X button that leaves a quick message unchanged."
+  },
+  "partyQuickMessageMoveUp": "Move \"{message}\" up",
+  "@partyQuickMessageMoveUp": {
+    "description": "Tooltip and screen-reader label of the arrow button that moves a quick message one place up. {message} is its text.",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "partyQuickMessageMoveDown": "Move \"{message}\" down",
+  "@partyQuickMessageMoveDown": {
+    "description": "Tooltip and screen-reader label of the arrow button that moves a quick message one place down. {message} is its text.",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "partyQuickMessageDelete": "Delete \"{message}\"",
+  "@partyQuickMessageDelete": {
+    "description": "Tooltip and screen-reader label of the button that deletes a quick message. {message} is its text.",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "partyQuickMessageErrorTooLong": "Use at most {max} characters.",
+  "@partyQuickMessageErrorTooLong": {
+    "description": "Error under the quick message field when the text is too long. {max} is the limit (200).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "partyQuickMessageErrorDuplicate": "That message is already in the list.",
+  "@partyQuickMessageErrorDuplicate": {
+    "description": "Error under the quick message field when the same text exists, ignoring letter case."
+  },
+  "partyQuickMessageErrorFull": "The list is full. Delete a message to add another (up to {max}).",
+  "@partyQuickMessageErrorFull": {
+    "description": "Shown under the disabled quick message field when the player already has the most messages allowed. {max} is that limit (20).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "partyQuickMessageErrorCommand": "This would run as a command, not send as a message. Start with something else.",
+  "@partyQuickMessageErrorCommand": {
+    "description": "Error under the quick message field when the text is something the message box treats as a command, such as /nick, s/old/new or +:emoji:."
+  },
+  "partyQuickMessagePingWarning": "When it is sent from the list or a key, @everyone, @here and role pings are taken out.",
+  "@partyQuickMessagePingWarning": {
+    "description": "Warning under the quick message field when the text would ping a whole community or a role. Keep @everyone and @here as written."
+  },
+  "partyQuickMessagePickerActionLabel": "Picking a message",
+  "@partyQuickMessagePickerActionLabel": {
+    "description": "Label of a choice in the Quick messages section of the Gaming settings page: what happens when the player picks a message from the list next to the message box."
+  },
+  "partyQuickMessagePickerActionInsert": "Put it in the message box",
+  "@partyQuickMessagePickerActionInsert": {
+    "description": "Option of 'Picking a message': the text is placed in the message box so the player can change it and send it."
+  },
+  "partyQuickMessagePickerActionInsertDescription": "You can change it before sending.",
+  "@partyQuickMessagePickerActionInsertDescription": {
+    "description": "Explains the option 'Put it in the message box'."
+  },
+  "partyQuickMessagePickerActionSend": "Send it at once",
+  "@partyQuickMessagePickerActionSend": {
+    "description": "Option of 'Picking a message': the message is sent to the open chat immediately."
+  },
+  "partyQuickMessagePickerActionSendDescription": "Goes to the chat you have open.",
+  "@partyQuickMessagePickerActionSendDescription": {
+    "description": "Explains the option 'Send it at once'."
+  },
+  "partyQuickMessageDestinationLabel": "Keys send to",
+  "@partyQuickMessageDestinationLabel": {
+    "description": "Label of a choice in the Quick messages section of the Gaming settings page on a computer: which chat receives a quick message sent with a key."
+  },
+  "partyQuickMessageDestinationNone": "Nowhere",
+  "@partyQuickMessageDestinationNone": {
+    "description": "Option of 'Keys send to' and the default: keys do not send anything."
+  },
+  "partyQuickMessageDestinationNoneDescription": "Your keys do nothing until you choose a chat.",
+  "@partyQuickMessageDestinationNoneDescription": {
+    "description": "Explains the option 'Nowhere'."
+  },
+  "partyQuickMessageDestinationCall": "Chat of the call I'm in",
+  "@partyQuickMessageDestinationCall": {
+    "description": "Option of 'Keys send to': the text chat that belongs to the voice call the player is connected to."
+  },
+  "partyQuickMessageDestinationCallDescription": "Does nothing while you are not in a call.",
+  "@partyQuickMessageDestinationCallDescription": {
+    "description": "Explains the option 'Chat of the call I'm in'."
+  },
+  "partyQuickMessageDestinationPinned": "A channel I pick",
+  "@partyQuickMessageDestinationPinned": {
+    "description": "Option of 'Keys send to': one text channel or direct message the player picks."
+  },
+  "partyQuickMessageDestinationPinnedDescription": "Always the same one, whatever is open.",
+  "@partyQuickMessageDestinationPinnedDescription": {
+    "description": "Explains the option 'A channel I pick'."
+  },
+  "partyQuickMessagePinnedCurrent": "Sending to {channel}",
+  "@partyQuickMessagePinnedCurrent": {
+    "description": "Shown under 'Keys send to' with the name of the picked channel or direct message.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partyQuickMessagePinnedNone": "No channel picked yet. Open the channel, then come back here.",
+  "@partyQuickMessagePinnedNone": {
+    "description": "Shown under 'Keys send to' when 'A channel I pick' is chosen but no channel has been picked."
+  },
+  "partyQuickMessagePinnedGone": "{channel} no longer exists or you can't see it. Pick another channel.",
+  "@partyQuickMessagePinnedGone": {
+    "description": "Shown under 'Keys send to' when the picked channel was deleted or hidden from the player. {channel} is its last known name.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partyQuickMessagePinnedUse": "Use {channel}",
+  "@partyQuickMessagePinnedUse": {
+    "description": "Button that picks the channel or direct message open behind Settings as the place keys send to. {channel} is its name, for example '#general in Raid Squad'.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partyQuickMessageChannelInGuild": "{channel} in {guild}",
+  "@partyQuickMessageChannelInGuild": {
+    "description": "A text channel and the community it belongs to, for example '#general in Raid Squad'. Used as {channel} in 'Sending to {channel}', 'Use {channel}' and '{channel} no longer exists or you can't see it', so it must read well there.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "guild": {
+        "type": "String"
+      }
+    }
+  },
+  "partyQuickMessagePinnedClear": "Clear picked channel",
+  "@partyQuickMessagePinnedClear": {
+    "description": "Button that forgets the channel picked for keys."
+  },
+  "partyQuickMessageKeysLabel": "Keys",
+  "@partyQuickMessageKeysLabel": {
+    "description": "Heading above the five rows of the Quick messages section of the Gaming settings page that put a message on a key."
+  },
+  "partyQuickMessageKeysDescription": "Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. One key press sends one message.",
+  "@partyQuickMessageKeysDescription": {
+    "description": "Under the 'Keys' heading: which keys may send a quick message. Keep the key names as they are printed on keyboards in your language."
+  },
+  "partyQuickMessageKeyRow": "Key {number}",
+  "@partyQuickMessageKeyRow": {
+    "description": "Label of one of the five key rows, numbered 1 to 5.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "partyQuickMessageKeyMessageNone": "None",
+  "@partyQuickMessageKeyMessageNone": {
+    "description": "Option of the message list on a key row: this key sends nothing."
+  },
+  "partyQuickMessageKeyClear": "Clear key {number}",
+  "@partyQuickMessageKeyClear": {
+    "description": "Tooltip and screen-reader label of the X button that removes the key from a key row.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "partyQuickMessageKeysFocusedOnly": "These keys work only while {productName} is focused.",
+  "@partyQuickMessageKeysFocusedOnly": {
+    "description": "Shown in the 'Keys' part of the Quick messages section of the Gaming settings page when keys cannot work behind a game: on Windows with 'System-wide voice keys' off, and always on Linux. {productName} is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyQuickMessageKeysNoDestination": "These keys send nothing until you choose a chat under \"Keys send to\".",
+  "@partyQuickMessageKeysNoDestination": {
+    "description": "Warning in the 'Keys' part of the Quick messages section of the Gaming settings page: a key and its message are set, but no place to send to is chosen yet. 'Keys send to' is the label of the choice above it (partyQuickMessageDestinationLabel)."
+  },
+  "partyQuickMessageKeysNoMessage": "Pick a message for this key.",
+  "@partyQuickMessageKeysNoMessage": {
+    "description": "Shown under a key row that has a key but no message."
+  },
+  "partyQuickMessagePrivacy": "Your messages stay on this device. Keys follow the sync option in Shortcuts, so on another device a key can be set with no message on it.",
+  "@partyQuickMessagePrivacy": {
+    "description": "Note at the end of the Quick messages section of the Gaming settings page on a computer. 'Shortcuts' is another settings page."
+  },
+  "partyQuickMessagePrivacyPhone": "Your messages stay on this device.",
+  "@partyQuickMessagePrivacyPhone": {
+    "description": "Note at the end of the Quick messages section of the Gaming settings page on a phone or tablet."
+  },
+  "partyQuickMessageKeyRefused": "This key can't send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.",
+  "@partyQuickMessageKeyRefused": {
+    "description": "Shown when the player tries to put a quick message on a letter without a modifier, on only a modifier, or on a mouse or controller button; and as a warning on the Shortcuts page for such a key."
+  },
+  "partyQuickMessageKeybindOpen": "Open quick messages",
+  "@partyQuickMessageKeybindOpen": {
+    "description": "Name of a keyboard shortcut that opens the list of quick messages next to the message box."
+  },
+  "partyQuickMessageKeybindSend": "Send quick message {number}",
+  "@partyQuickMessageKeybindSend": {
+    "description": "Name of the keyboard shortcuts that send the message on key row 1 to 5.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "partyQuickMessageButtonLabel": "Quick messages",
+  "@partyQuickMessageButtonLabel": {
+    "description": "Tooltip and screen-reader label of the button next to the message box that opens the list of quick messages."
+  },
+  "partyQuickMessageEditList": "Edit quick messages",
+  "@partyQuickMessageEditList": {
+    "description": "Last item of the list of quick messages: opens the settings where they are changed."
+  },
+  "partyQuickMessageToastSent": "Quick message sent",
+  "@partyQuickMessageToastSent": {
+    "description": "Short notice after a key sent a quick message, shown only while the app's window is visible."
+  },
+  "partyQuickMessageToastWaiting": "Quick message not sent yet. {productName} is still trying.",
+  "@partyQuickMessageToastWaiting": {
+    "description": "Notice after a quick message could not be delivered right away and the app keeps trying. {productName} is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyQuickMessageToastNoMessage": "No message on this key. Set one in Settings > Gaming > Quick messages.",
+  "@partyQuickMessageToastNoMessage": {
+    "description": "Notice after pressing a quick message key that has no message."
+  },
+  "partyQuickMessageToastNotChosen": "Choose where keys send quick messages in Settings > Gaming > Quick messages.",
+  "@partyQuickMessageToastNotChosen": {
+    "description": "Notice after pressing a quick message key before the player chose a chat for the keys."
+  },
+  "partyQuickMessageToastNotInCall": "Quick message not sent: you're not in a call.",
+  "@partyQuickMessageToastNotInCall": {
+    "description": "Notice after pressing a quick message key that sends to the call's chat while not connected to a call."
+  },
+  "partyQuickMessageToastOffline": "Quick message not sent: no connection.",
+  "@partyQuickMessageToastOffline": {
+    "description": "Notice after pressing a quick message key while disconnected from the server. The message is not kept."
+  },
+  "partyQuickMessageToastBusy": "Quick message not sent: the last one is still sending.",
+  "@partyQuickMessageToastBusy": {
+    "description": "Notice after pressing a quick message key while the previous message is on its way."
+  },
+  "partyQuickMessageToastCoolingDown": "Quick message not sent: too soon after the last one.",
+  "@partyQuickMessageToastCoolingDown": {
+    "description": "Notice after pressing quick message keys too quickly or too often."
+  },
+  "partyQuickMessageToastNoPermission": "Quick message not sent: you can't write in that channel.",
+  "@partyQuickMessageToastNoPermission": {
+    "description": "Notice after a quick message was refused because the player has no permission to write there."
+  },
+  "partyQuickMessageToastSlowmode": "Quick message not sent: slow mode is on in that channel.",
+  "@partyQuickMessageToastSlowmode": {
+    "description": "Notice after a quick message was refused because the channel limits how often each person may write."
+  },
+  "partyQuickMessageToastNotReady": "Quick message not sent: that channel hasn't loaded yet. Try again.",
+  "@partyQuickMessageToastNotReady": {
+    "description": "Notice after a quick message was refused because the player's permissions in the channel are not known yet."
+  },
+  "partyQuickMessageToastChannelGone": "Quick message not sent: that channel no longer exists.",
+  "@partyQuickMessageToastChannelGone": {
+    "description": "Notice after a quick message was refused because the channel was deleted."
+  },
+  "partyQuickMessageToastEmpty": "Quick message not sent: only pings of everyone or a role were in it.",
+  "@partyQuickMessageToastEmpty": {
+    "description": "Notice after a quick message was refused because nothing was left after removing @everyone, @here and role pings."
+  },
+  "partyQuickMessageSoundLabel": "Quick message sent or not sent",
+  "@partyQuickMessageSoundLabel": {
+    "description": "Name of a sound in the notification sound settings. It plays after the player sends a quick message with a key: one sound for sent, another for not sent."
+  },
+  "partyQuickMessageSearchMacro": "Macro",
+  "@partyQuickMessageSearchMacro": {
+    "description": "Extra search word that finds the Quick messages section in settings search. A key that types or sends a prepared text."
+  },
+  "partyQuickMessageSearchCanned": "Canned message",
+  "@partyQuickMessageSearchCanned": {
+    "description": "Extra search word that finds the Quick messages section in settings search. A prepared message used again and again."
+  },
+  "partyQuickMessageSearchCallout": "Callout",
+  "@partyQuickMessageSearchCallout": {
+    "description": "Extra search word that finds the Quick messages section in settings search. In games, a callout is a short message that tells teammates something."
+  },
   "partyGameModeSummaryShowHighlight": "Show message",
   "@partyGameModeSummaryShowHighlight": {
     "description": "Button on the 'While in Game mode' notice when the only mentions that waited were messages containing one of the player's highlight words (words they chose to count as mentions). Opens the first such message in its channel, because the server's Mentions inbox does not list them."

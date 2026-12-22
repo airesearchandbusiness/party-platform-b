@@ -102,6 +102,7 @@ String keybindIssueText(FluxerLocalizations l10n, KeybindIssue issue) {
       reservedKeyOwnerName(l10n, owner ?? ReservedKeyOwner.windows),
     ),
     KeybindIssueKind.gameKey => l10n.partyKeybindIssueGameKey,
+    KeybindIssueKind.quickMessageKey => l10n.partyQuickMessageKeyRefused,
   };
 }
 

@@ -32,13 +32,15 @@ void main() {
     FluxerSfxClip.voiceDisconnect,
     FluxerSfxClip.voiceConnectionLost,
     FluxerSfxClip.voiceReconnected,
+    FluxerSfxClip.quickMessageSent,
+    FluxerSfxClip.quickMessageNotSent,
   };
 
   group('FluxerSfxClip.respectsRinger', () {
     test('every clip is assigned to exactly one policy', () {
       final Set<FluxerSfxClip> allClips = FluxerSfxClip.values.toSet();
-      expect(FluxerSfxClip.values, hasLength(24));
-      expect(notificationClips.length + sessionFeedbackClips.length, 24);
+      expect(FluxerSfxClip.values, hasLength(26));
+      expect(notificationClips.length + sessionFeedbackClips.length, 26);
       expect(notificationClips.union(sessionFeedbackClips), allClips);
       expect(notificationClips.intersection(sessionFeedbackClips), isEmpty);
     });
@@ -74,6 +76,8 @@ void main() {
             FluxerSfxClip.voiceDisconnect,
             FluxerSfxClip.voiceConnectionLost,
             FluxerSfxClip.voiceReconnected,
+            FluxerSfxClip.quickMessageSent,
+            FluxerSfxClip.quickMessageNotSent,
           },
           SfxLane.notification: <FluxerSfxClip>{
             FluxerSfxClip.message,

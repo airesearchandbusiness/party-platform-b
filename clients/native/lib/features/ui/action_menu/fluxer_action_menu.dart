@@ -289,6 +289,7 @@ class FluxerMenuItem extends StatelessWidget {
     this.shortcut,
     this.enabled = true,
     this.isDanger = false,
+    this.wrapLabel = false,
     super.key,
   }) : assert(
          onPressed != null || onSelect != null,
@@ -305,6 +306,10 @@ class FluxerMenuItem extends StatelessWidget {
   final String? shortcut;
   final bool enabled;
   final bool isDanger;
+
+  /// Party: shows a long label in full in the desktop menu; the touch sheet
+  /// always does (lib/party/quick_messages).
+  final bool wrapLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -337,6 +342,7 @@ class FluxerMenuItem extends StatelessWidget {
       shortcut: shortcut,
       enabled: enabled,
       isDanger: isDanger,
+      wrapLabel: wrapLabel,
       leading: trailingIconWidget == null ? null : iconWidget,
       trailing: trailingIconWidget ?? iconWidget,
     );

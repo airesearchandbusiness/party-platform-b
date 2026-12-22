@@ -200,6 +200,7 @@ class FluxerDesktopMenuRow extends StatefulWidget {
     this.highlighted = false,
     this.submenu,
     this.onHoverChange,
+    this.wrapLabel = false,
     super.key,
   });
 
@@ -227,6 +228,10 @@ class FluxerDesktopMenuRow extends StatefulWidget {
   final bool highlighted;
   final FluxerDesktopSubmenuHandle? submenu;
   final ValueChanged<bool>? onHoverChange;
+
+  /// Party: shows a long label in full on several lines instead of cutting
+  /// it off (lib/party/quick_messages).
+  final bool wrapLabel;
 
   @override
   State<FluxerDesktopMenuRow> createState() => _FluxerDesktopMenuRowState();
@@ -369,8 +374,10 @@ class _FluxerDesktopMenuRowState extends State<FluxerDesktopMenuRow>
                           style: fluxerDesktopMenuLabelStyle(
                             context,
                           ).copyWith(color: foreground),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          maxLines: widget.wrapLabel ? null : 1,
+                          overflow: widget.wrapLabel
+                              ? null
+                              : TextOverflow.ellipsis,
                         ),
                         if (hint != null)
                           ConstrainedBox(

@@ -262,6 +262,71 @@ Where: **Settings > Gaming > Voice keys in games**.
 On macOS, the existing **Global keybind** option works as it did before
 Party's changes. Linux has no system-wide keys.
 
+### Quick messages
+
+Keep short messages ready, such as "brb" or "on my way", and use them with
+a click or a key. With no messages saved, nothing in Party changes.
+
+- **In the message box.** Once you have a message, a lightning button shows
+  next to the message box. It opens your list; picking one puts it at your
+  cursor, for you to change or send. With **Send it at once** it goes
+  straight to the chat you have open instead, and your draft stays. While
+  you edit a message, a pick always goes into the edit.
+- **On keys, also in a game.** Up to five messages can have a key. A key
+  sends only to the place you chose: the chat of the call you are in, or
+  one channel you picked, shown with its community. **Until you choose
+  one, the keys do nothing** but say so, and the settings warn you as soon
+  as a key is set up without a place to send to.
+- **You hear what happened.** One short sound means sent, another means
+  not sent. Not sent can also mean Party is still trying (a send that has
+  not finished after 15 seconds, or one that waits for the connection).
+  With Party's window on screen, a line says why.
+- **One press, one message.** Party waits at least 3 seconds between two
+  messages from keys and sends at most five a minute. A press that comes
+  too soon is dropped, not kept. A press while you are offline is dropped
+  too: a callout that arrives a minute late is worse than none.
+- **A failed message waits where it was going.** If a key's message fails
+  in a channel you do not have open, you find it there with **Retry** the
+  next time you open that channel.
+- **No mass pings.** @everyone, @here and role pings are taken out of
+  everything sent by a key or straight from the list; the words stay, the
+  ping does not. Text you put in the message box keeps them, and Party
+  asks as it always does before you ping a crowd. Pinging one person
+  works.
+- **Which keys.** F1 to F24, or any key together with Ctrl, Alt or Cmd. A
+  plain letter or number, a modifier alone, a mouse button and a gamepad
+  button cannot send a message, so you never send one by typing or
+  playing. The modifiers must match exactly: Alt+F4 does not send the
+  message on F4. A key you have just recorded sends nothing for the first
+  2 seconds.
+
+Where: **Settings > Gaming > Quick messages**. You can also open the list
+itself with a key: bind **Open quick messages** in **Settings >
+Shortcuts**.
+
+| Setting | Default | Platforms |
+|---|---|---|
+| Your messages (up to 20, 200 characters each) | None | All |
+| Picking a message | Put it in the message box | All |
+| Keys send to | Nowhere | Windows, macOS, Linux |
+| Keys (five) | None | Windows, macOS, Linux |
+
+- Keys work while a game has focus on Windows and macOS only. On Windows
+  that needs **System-wide voice keys** (see above), and a game that runs
+  as administrator hides them from Party just like voice keys. On Linux
+  they work only while Party is focused.
+- Your messages and the channel you picked stay on this device, and each
+  account has its own picked channel. The keys themselves are ordinary
+  shortcuts, so they follow the sync choice in Settings > Shortcuts.
+- **Reset** in this section empties the list and puts the two choices back.
+  It does not remove your keys or the picked channel; clear those in their
+  own rows.
+- Where the message box is very narrow (a 320 pixel wide phone or window,
+  or large text on a phone), the button shows only while the box is empty
+  and makes way when you type, so you can still read your text. At 360
+  pixels and normal text size it always shows.
+- A quick message cannot be a slash command.
+
 ### Finding your keys and spotting clashes
 
 - **Cheat sheet.** Press **Ctrl+/** while Party is focused and no dialog
@@ -284,6 +349,8 @@ Party's changes. Linux has no system-wide keys.
   keys from these tooltips too. Screen readers still hear the plain name.
 - **Warnings in Settings > Shortcuts.** Each of your own binds, and each
   built-in row one of them replaces, can show a warning line with an icon:
+  - A key on a quick message that cannot send one, such as a plain letter,
+    says that it does nothing (see **Quick messages** above).
   - "Conflicts with ...": another bind uses the same keys. This now also
     covers your bind taking over a built-in key: a custom **Mute** on
     Ctrl+Shift+S beats **Screen share**, and both rows say so. Hidden
@@ -612,6 +679,9 @@ DM and mention sounds too (see the next section). Your own sounds are never
 cut off by other sounds. Join and leave sounds are limited: one sound per
 burst of arrivals (and one per burst of departures) within 2 seconds, none
 above 25 people in the call, and none while you are deafened.
+
+The two sounds of a quick message key are under **Quick message sent or not
+sent** in the same list. The volume slider above does not change them.
 
 ### Phone notification sounds
 
@@ -1633,6 +1703,17 @@ game. They need a check before anyone relies on them:
   monitor (still counts as covered); an exclusive full-screen game on
   monitor 1 over Party while another app is focused on monitor 2
   (messages must stay unread).
+- **Quick messages** on keys: Windows Raw Input behind borderless and
+  exclusive full-screen games, games run as administrator and games with
+  anti-cheat, and the macOS listener; that recording a key and holding it
+  sends nothing; that a send, its sound and its line never take focus or
+  minimise an exclusive full-screen game; whether the two sounds are heard
+  and told apart over a game; Ctrl+Alt keys on layouts with AltGr; keys
+  sent by Stream Deck, G Hub or AutoHotkey; Narrator, NVDA and TalkBack on
+  the list and the settings; the button beside a real phone keyboard; and,
+  against a live server, that a neutralised ping notifies nobody, that a
+  voice channel's chat accepts the message, and that a repeated send after
+  a real network drop shows once.
 - The Windows call notification while a game runs with Focus Assist on.
 - The taskbar flash, the taskbar button mark and the tray icon marks.
 - Starting with the computer without taking focus, and the first restore

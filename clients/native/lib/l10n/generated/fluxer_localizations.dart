@@ -33920,6 +33920,420 @@ abstract class FluxerLocalizations {
   /// **'Clan tag'**
   String get partyHighlightWordsSearchClanTag;
 
+  /// Title of the Quick messages section of the Gaming settings page, where the player keeps short messages (for example 'be right back') ready to insert in the message box or send with a key. Also the title of the list that opens from the button next to the message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick messages'**
+  String get partyQuickMessageTitle;
+
+  /// Description under the title of the Quick messages section of the Gaming settings page on a computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Short messages you keep ready. Pick one from the button next to the message box, or put one on a key.'**
+  String get partyQuickMessageDescription;
+
+  /// Description under the title of the Quick messages section of the Gaming settings page on a phone or tablet, where keys are not offered.
+  ///
+  /// In en, this message translates to:
+  /// **'Short messages you keep ready. Pick one from the button next to the message box.'**
+  String get partyQuickMessageDescriptionPhone;
+
+  /// Count above the field that adds a quick message. {count} is how many the player has, {max} the most allowed (20).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of {max} messages} other{{count} of {max} messages}}'**
+  String partyQuickMessageCount(int count, int max);
+
+  /// Shown instead of the count in the Quick messages section of the Gaming settings page while the list is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No quick messages yet. Add one and a button appears next to the message box.'**
+  String get partyQuickMessageNone;
+
+  /// Hint inside the field that adds a quick message. The example is a chat message saying the player returns in five minutes; use one that sounds natural in your language.
+  ///
+  /// In en, this message translates to:
+  /// **'A short message, like \"back in 5\"'**
+  String get partyQuickMessageAddHint;
+
+  /// Button next to the field that adds a quick message to the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get partyQuickMessageAdd;
+
+  /// Tooltip and screen-reader label of the pencil button on a quick message row. {message} is the text of that message.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit \"{message}\"'**
+  String partyQuickMessageEdit(String message);
+
+  /// Screen-reader label of the field that replaces a quick message row while it is edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit quick message'**
+  String get partyQuickMessageEditField;
+
+  /// Tooltip and screen-reader label of the check button that saves an edited quick message.
+  ///
+  /// In en, this message translates to:
+  /// **'Save message'**
+  String get partyQuickMessageEditSave;
+
+  /// Tooltip and screen-reader label of the X button that leaves a quick message unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel editing'**
+  String get partyQuickMessageEditCancel;
+
+  /// Tooltip and screen-reader label of the arrow button that moves a quick message one place up. {message} is its text.
+  ///
+  /// In en, this message translates to:
+  /// **'Move \"{message}\" up'**
+  String partyQuickMessageMoveUp(String message);
+
+  /// Tooltip and screen-reader label of the arrow button that moves a quick message one place down. {message} is its text.
+  ///
+  /// In en, this message translates to:
+  /// **'Move \"{message}\" down'**
+  String partyQuickMessageMoveDown(String message);
+
+  /// Tooltip and screen-reader label of the button that deletes a quick message. {message} is its text.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{message}\"'**
+  String partyQuickMessageDelete(String message);
+
+  /// Error under the quick message field when the text is too long. {max} is the limit (200).
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most {max} characters.'**
+  String partyQuickMessageErrorTooLong(int max);
+
+  /// Error under the quick message field when the same text exists, ignoring letter case.
+  ///
+  /// In en, this message translates to:
+  /// **'That message is already in the list.'**
+  String get partyQuickMessageErrorDuplicate;
+
+  /// Shown under the disabled quick message field when the player already has the most messages allowed. {max} is that limit (20).
+  ///
+  /// In en, this message translates to:
+  /// **'The list is full. Delete a message to add another (up to {max}).'**
+  String partyQuickMessageErrorFull(int max);
+
+  /// Error under the quick message field when the text is something the message box treats as a command, such as /nick, s/old/new or +:emoji:.
+  ///
+  /// In en, this message translates to:
+  /// **'This would run as a command, not send as a message. Start with something else.'**
+  String get partyQuickMessageErrorCommand;
+
+  /// Warning under the quick message field when the text would ping a whole community or a role. Keep @everyone and @here as written.
+  ///
+  /// In en, this message translates to:
+  /// **'When it is sent from the list or a key, @everyone, @here and role pings are taken out.'**
+  String get partyQuickMessagePingWarning;
+
+  /// Label of a choice in the Quick messages section of the Gaming settings page: what happens when the player picks a message from the list next to the message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Picking a message'**
+  String get partyQuickMessagePickerActionLabel;
+
+  /// Option of 'Picking a message': the text is placed in the message box so the player can change it and send it.
+  ///
+  /// In en, this message translates to:
+  /// **'Put it in the message box'**
+  String get partyQuickMessagePickerActionInsert;
+
+  /// Explains the option 'Put it in the message box'.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it before sending.'**
+  String get partyQuickMessagePickerActionInsertDescription;
+
+  /// Option of 'Picking a message': the message is sent to the open chat immediately.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it at once'**
+  String get partyQuickMessagePickerActionSend;
+
+  /// Explains the option 'Send it at once'.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes to the chat you have open.'**
+  String get partyQuickMessagePickerActionSendDescription;
+
+  /// Label of a choice in the Quick messages section of the Gaming settings page on a computer: which chat receives a quick message sent with a key.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys send to'**
+  String get partyQuickMessageDestinationLabel;
+
+  /// Option of 'Keys send to' and the default: keys do not send anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Nowhere'**
+  String get partyQuickMessageDestinationNone;
+
+  /// Explains the option 'Nowhere'.
+  ///
+  /// In en, this message translates to:
+  /// **'Your keys do nothing until you choose a chat.'**
+  String get partyQuickMessageDestinationNoneDescription;
+
+  /// Option of 'Keys send to': the text chat that belongs to the voice call the player is connected to.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat of the call I\'m in'**
+  String get partyQuickMessageDestinationCall;
+
+  /// Explains the option 'Chat of the call I'm in'.
+  ///
+  /// In en, this message translates to:
+  /// **'Does nothing while you are not in a call.'**
+  String get partyQuickMessageDestinationCallDescription;
+
+  /// Option of 'Keys send to': one text channel or direct message the player picks.
+  ///
+  /// In en, this message translates to:
+  /// **'A channel I pick'**
+  String get partyQuickMessageDestinationPinned;
+
+  /// Explains the option 'A channel I pick'.
+  ///
+  /// In en, this message translates to:
+  /// **'Always the same one, whatever is open.'**
+  String get partyQuickMessageDestinationPinnedDescription;
+
+  /// Shown under 'Keys send to' with the name of the picked channel or direct message.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to {channel}'**
+  String partyQuickMessagePinnedCurrent(String channel);
+
+  /// Shown under 'Keys send to' when 'A channel I pick' is chosen but no channel has been picked.
+  ///
+  /// In en, this message translates to:
+  /// **'No channel picked yet. Open the channel, then come back here.'**
+  String get partyQuickMessagePinnedNone;
+
+  /// Shown under 'Keys send to' when the picked channel was deleted or hidden from the player. {channel} is its last known name.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} no longer exists or you can\'t see it. Pick another channel.'**
+  String partyQuickMessagePinnedGone(String channel);
+
+  /// Button that picks the channel or direct message open behind Settings as the place keys send to. {channel} is its name, for example '#general in Raid Squad'.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {channel}'**
+  String partyQuickMessagePinnedUse(String channel);
+
+  /// A text channel and the community it belongs to, for example '#general in Raid Squad'. Used as {channel} in 'Sending to {channel}', 'Use {channel}' and '{channel} no longer exists or you can't see it', so it must read well there.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} in {guild}'**
+  String partyQuickMessageChannelInGuild(String channel, String guild);
+
+  /// Button that forgets the channel picked for keys.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear picked channel'**
+  String get partyQuickMessagePinnedClear;
+
+  /// Heading above the five rows of the Quick messages section of the Gaming settings page that put a message on a key.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys'**
+  String get partyQuickMessageKeysLabel;
+
+  /// Under the 'Keys' heading: which keys may send a quick message. Keep the key names as they are printed on keyboards in your language.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. One key press sends one message.'**
+  String get partyQuickMessageKeysDescription;
+
+  /// Label of one of the five key rows, numbered 1 to 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Key {number}'**
+  String partyQuickMessageKeyRow(int number);
+
+  /// Option of the message list on a key row: this key sends nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get partyQuickMessageKeyMessageNone;
+
+  /// Tooltip and screen-reader label of the X button that removes the key from a key row.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear key {number}'**
+  String partyQuickMessageKeyClear(int number);
+
+  /// Shown in the 'Keys' part of the Quick messages section of the Gaming settings page when keys cannot work behind a game: on Windows with 'System-wide voice keys' off, and always on Linux. {productName} is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'These keys work only while {productName} is focused.'**
+  String partyQuickMessageKeysFocusedOnly(String productName);
+
+  /// Warning in the 'Keys' part of the Quick messages section of the Gaming settings page: a key and its message are set, but no place to send to is chosen yet. 'Keys send to' is the label of the choice above it (partyQuickMessageDestinationLabel).
+  ///
+  /// In en, this message translates to:
+  /// **'These keys send nothing until you choose a chat under \"Keys send to\".'**
+  String get partyQuickMessageKeysNoDestination;
+
+  /// Shown under a key row that has a key but no message.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a message for this key.'**
+  String get partyQuickMessageKeysNoMessage;
+
+  /// Note at the end of the Quick messages section of the Gaming settings page on a computer. 'Shortcuts' is another settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Your messages stay on this device. Keys follow the sync option in Shortcuts, so on another device a key can be set with no message on it.'**
+  String get partyQuickMessagePrivacy;
+
+  /// Note at the end of the Quick messages section of the Gaming settings page on a phone or tablet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your messages stay on this device.'**
+  String get partyQuickMessagePrivacyPhone;
+
+  /// Shown when the player tries to put a quick message on a letter without a modifier, on only a modifier, or on a mouse or controller button; and as a warning on the Shortcuts page for such a key.
+  ///
+  /// In en, this message translates to:
+  /// **'This key can\'t send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.'**
+  String get partyQuickMessageKeyRefused;
+
+  /// Name of a keyboard shortcut that opens the list of quick messages next to the message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Open quick messages'**
+  String get partyQuickMessageKeybindOpen;
+
+  /// Name of the keyboard shortcuts that send the message on key row 1 to 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Send quick message {number}'**
+  String partyQuickMessageKeybindSend(int number);
+
+  /// Tooltip and screen-reader label of the button next to the message box that opens the list of quick messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick messages'**
+  String get partyQuickMessageButtonLabel;
+
+  /// Last item of the list of quick messages: opens the settings where they are changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit quick messages'**
+  String get partyQuickMessageEditList;
+
+  /// Short notice after a key sent a quick message, shown only while the app's window is visible.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message sent'**
+  String get partyQuickMessageToastSent;
+
+  /// Notice after a quick message could not be delivered right away and the app keeps trying. {productName} is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent yet. {productName} is still trying.'**
+  String partyQuickMessageToastWaiting(String productName);
+
+  /// Notice after pressing a quick message key that has no message.
+  ///
+  /// In en, this message translates to:
+  /// **'No message on this key. Set one in Settings > Gaming > Quick messages.'**
+  String get partyQuickMessageToastNoMessage;
+
+  /// Notice after pressing a quick message key before the player chose a chat for the keys.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where keys send quick messages in Settings > Gaming > Quick messages.'**
+  String get partyQuickMessageToastNotChosen;
+
+  /// Notice after pressing a quick message key that sends to the call's chat while not connected to a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: you\'re not in a call.'**
+  String get partyQuickMessageToastNotInCall;
+
+  /// Notice after pressing a quick message key while disconnected from the server. The message is not kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: no connection.'**
+  String get partyQuickMessageToastOffline;
+
+  /// Notice after pressing a quick message key while the previous message is on its way.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: the last one is still sending.'**
+  String get partyQuickMessageToastBusy;
+
+  /// Notice after pressing quick message keys too quickly or too often.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: too soon after the last one.'**
+  String get partyQuickMessageToastCoolingDown;
+
+  /// Notice after a quick message was refused because the player has no permission to write there.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: you can\'t write in that channel.'**
+  String get partyQuickMessageToastNoPermission;
+
+  /// Notice after a quick message was refused because the channel limits how often each person may write.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: slow mode is on in that channel.'**
+  String get partyQuickMessageToastSlowmode;
+
+  /// Notice after a quick message was refused because the player's permissions in the channel are not known yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: that channel hasn\'t loaded yet. Try again.'**
+  String get partyQuickMessageToastNotReady;
+
+  /// Notice after a quick message was refused because the channel was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: that channel no longer exists.'**
+  String get partyQuickMessageToastChannelGone;
+
+  /// Notice after a quick message was refused because nothing was left after removing @everyone, @here and role pings.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: only pings of everyone or a role were in it.'**
+  String get partyQuickMessageToastEmpty;
+
+  /// Name of a sound in the notification sound settings. It plays after the player sends a quick message with a key: one sound for sent, another for not sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message sent or not sent'**
+  String get partyQuickMessageSoundLabel;
+
+  /// Extra search word that finds the Quick messages section in settings search. A key that types or sends a prepared text.
+  ///
+  /// In en, this message translates to:
+  /// **'Macro'**
+  String get partyQuickMessageSearchMacro;
+
+  /// Extra search word that finds the Quick messages section in settings search. A prepared message used again and again.
+  ///
+  /// In en, this message translates to:
+  /// **'Canned message'**
+  String get partyQuickMessageSearchCanned;
+
+  /// Extra search word that finds the Quick messages section in settings search. In games, a callout is a short message that tells teammates something.
+  ///
+  /// In en, this message translates to:
+  /// **'Callout'**
+  String get partyQuickMessageSearchCallout;
+
   /// Button on the 'While in Game mode' notice when the only mentions that waited were messages containing one of the player's highlight words (words they chose to count as mentions). Opens the first such message in its channel, because the server's Mentions inbox does not list them.
   ///
   /// In en, this message translates to:

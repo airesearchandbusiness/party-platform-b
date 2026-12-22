@@ -6,7 +6,8 @@ import 'dart:ui' as ui show Locale;
 
 import 'package:cross_file/cross_file.dart';
 import 'package:dio/dio.dart';
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor, Value;
 import 'package:drift/native.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/daos/composer_draft_dao.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
+import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -27,6 +29,7 @@ import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/guild/guild_composer_access_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_immunity_provider.dart';
@@ -39,6 +42,7 @@ import 'package:fluxer_app/features/chat/utils/composer/composer_upload_file.dar
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_send_failure_messages.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_app/features/guilds/services/guild_verification.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
@@ -47,6 +51,7 @@ import 'package:fluxer_app/party/chat_send/chat_send_blip_policy.dart';
 import 'package:fluxer_app/party/chat_send/chat_send_blip_settings.dart';
 import 'package:fluxer_app/party/chat_send/chat_send_blips.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_outcome.dart';
 import 'package:fluxer_app/shared/services/guild_member_hydration_service.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart';
@@ -57,6 +62,7 @@ import '../../../../helpers/message_realtime_test_helpers.dart';
 import '../../../../helpers/noop_guild_member_hydration_service.dart';
 import '../../../../helpers/open_test_database.dart';
 import '../../../../party/chat_send/support/fake_blip_timers.dart';
+import '../../../../party/quick_messages/support/quick_message_fakes.dart';
 
 String _snowflakeForUtc(DateTime utc) {
   final int internal = (utc.millisecondsSinceEpoch - kSnowflakeEpochMs) << 22;
@@ -134,8 +140,9 @@ void main() {
   Future<(ProviderContainer, _SendAdapter, String)> setUpChannel({
     _SendAdapter? adapter,
     List<Override> overrides = const <Override>[],
+    FluxerDatabase? database,
   }) async {
-    final db = openTestDatabase();
+    final db = database ?? openTestDatabase();
     await db.channelDao.upsertChannel(
       ChannelsCompanion.insert(id: 'channel-1', guildId: '', name: 'dm'),
     );
@@ -2202,6 +2209,506 @@ void main() {
     },
   );
 
+  group('Party: a quick message', () {
+    /// The composer's channel is channel-1; channel-2 is another DM and
+    /// guild-channel a guild channel with [everyone] permissions.
+    Future<(ProviderContainer, _SendAdapter, ChatViewModel)> setUpQuick({
+      _SendAdapter? adapter,
+      int? everyone,
+      bool member = true,
+      int slowmode = 0,
+      List<Override> overrides = const <Override>[],
+      FluxerDatabase? database,
+    }) async {
+      final (container, sendAdapter, _) = await setUpChannel(
+        adapter: adapter,
+        overrides: overrides,
+        database: database,
+      );
+      final FluxerDatabase db = container.read(fluxerDatabaseProvider);
+      await db.channelDao.upsertChannel(
+        ChannelsCompanion.insert(id: 'channel-2', guildId: '', name: 'dm2'),
+      );
+      await db.guildDao.upsertServer(
+        ServersCompanion.insert(
+          id: 'guild-1',
+          name: 'Guild',
+          ownerId: const Value('owner'),
+        ),
+      );
+      await db.roleDao.upsertRoles(<RolesCompanion>[
+        RolesCompanion.insert(
+          id: 'guild-1',
+          guildId: 'guild-1',
+          name: '@everyone',
+          permissions: Value(
+            '${everyone ?? Permission.viewChannel.value | Permission.sendMessages.value}',
+          ),
+        ),
+      ]);
+      if (member) {
+        await db.memberDao.upsertMember(
+          MembersCompanion.insert(userId: 'me', guildId: 'guild-1'),
+        );
+      }
+      await db.channelDao.upsertChannel(
+        ChannelsCompanion.insert(
+          id: 'guild-channel',
+          guildId: 'guild-1',
+          name: 'raid',
+          rateLimitPerUser: Value(slowmode),
+        ),
+      );
+      return (
+        container,
+        sendAdapter,
+        container.read(chatViewModelProvider.notifier),
+      );
+    }
+
+    test('goes to a channel that is not open', () async {
+      final (container, adapter, notifier) = await setUpQuick();
+
+      final PartyQuickSendOutcome outcome = await notifier
+          .partySendQuickMessage(
+            channelId: 'guild-channel',
+            guildId: 'guild-1',
+            content: 'on my way',
+          );
+      await _flushAsync();
+
+      expect(outcome, PartyQuickSendOutcome.sent);
+      expect(adapter.postedChannelIds, <String>['guild-channel']);
+      expect(adapter.lastBody?['content'], 'on my way');
+      expect(
+        container.read(chatViewModelProvider).messages,
+        isEmpty,
+        reason: 'the open channel shows nothing of it',
+      );
+      expect(container.read(chatViewModelProvider).channelId, 'channel-1');
+    });
+
+    test('shows in the open channel and leaves the composer alone', () async {
+      final _SendAdapter held = _SendAdapter(
+        serverMessageId: _snowflakeForUtc(DateTime.utc(2026, 6, 16, 12)),
+      )..holdSend = true;
+      final (container, adapter, notifier) = await setUpQuick(
+        adapter: held,
+        overrides: <Override>[
+          maxAttachmentFileBytesProvider.overrideWithValue(25 * 1024 * 1024),
+        ],
+      );
+      addTearDown(adapter.releaseSend);
+      final CloudUploadController files = container.read(
+        cloudUploadControllerProvider(
+          readAccountUserId(container),
+          'channel-1',
+        ).notifier,
+      );
+      await files.addFiles(<ComposerUploadFile>[
+        composerUploadFile(
+          XFile.fromData(Uint8List.fromList(<int>[1, 2, 3]), name: 'a.png'),
+        ),
+      ]);
+      notifier
+        ..startReply(_msg(id: '10', authorId: 'other', content: 'q'))
+        ..updateMessageText('half a sent');
+
+      final Future<PartyQuickSendOutcome> sending = notifier
+          .partySendQuickMessage(
+            channelId: 'channel-1',
+            guildId: null,
+            content: 'brb',
+          );
+      await _flushAsync();
+
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messages.single.content, 'brb');
+      expect(state.messages.single.isSending, isTrue);
+      expect(state.replyingTo?.id, '10');
+      expect(state.messageText, 'half a sent');
+      expect(
+        container
+            .read(
+              cloudUploadControllerProvider(
+                readAccountUserId(container),
+                'channel-1',
+              ),
+            )
+            .items,
+        hasLength(1),
+      );
+
+      adapter.releaseSend();
+      expect(await sending, PartyQuickSendOutcome.sent);
+      expect(adapter.lastBody?['message_reference'], isNull);
+      expect(adapter.lastBody?['attachments'], anyOf(isNull, isEmpty));
+    });
+
+    test('keeps an edit that is under way', () async {
+      final (container, adapter, notifier) = await setUpQuick();
+      notifier.startEdit(_msg(id: '10', authorId: 'me', content: 'old'));
+
+      expect(
+        await notifier.partySendQuickMessage(
+          channelId: 'channel-1',
+          guildId: null,
+          content: 'brb',
+        ),
+        PartyQuickSendOutcome.sent,
+      );
+
+      await _flushAsync();
+      expect(adapter.editRequestCount, 0);
+      expect(container.read(chatViewModelProvider).editingMessage?.id, '10');
+    });
+
+    test(
+      'is refused, unsent and unshown, where the player may not write',
+      () async {
+        final (container, adapter, notifier) = await setUpQuick(
+          everyone: Permission.viewChannel.value,
+        );
+        expect(
+          await notifier.partySendQuickMessage(
+            channelId: 'guild-channel',
+            guildId: 'guild-1',
+            content: 'hi',
+          ),
+          PartyQuickSendOutcome.noPermission,
+        );
+        expect(adapter.messagePostCount, 0);
+        expect(
+          container.read(toastProvider),
+          isEmpty,
+          reason: 'the caller says it',
+        );
+      },
+    );
+
+    test('is refused while permissions are not known', () async {
+      final (_, adapter, notifier) = await setUpQuick(member: false);
+      expect(
+        await notifier.partySendQuickMessage(
+          channelId: 'guild-channel',
+          guildId: 'guild-1',
+          content: 'hi',
+        ),
+        PartyQuickSendOutcome.notReady,
+      );
+      expect(adapter.messagePostCount, 0);
+    });
+
+    test('is refused during slow mode', () async {
+      final (container, adapter, notifier) = await setUpQuick(slowmode: 30);
+      container
+          .read(slowmodeTrackerProvider.notifier)
+          .updateSendTimestamp('guild-channel', DateTime.now());
+      expect(
+        await notifier.partySendQuickMessage(
+          channelId: 'guild-channel',
+          guildId: 'guild-1',
+          content: 'hi',
+        ),
+        PartyQuickSendOutcome.slowmode,
+      );
+      expect(adapter.messagePostCount, 0);
+    });
+
+    test(
+      'a deleted guild channel is gone; a DM without a row is sent',
+      () async {
+        final (_, adapter, notifier) = await setUpQuick();
+        expect(
+          await notifier.partySendQuickMessage(
+            channelId: 'deleted',
+            guildId: 'guild-1',
+            content: 'hi',
+          ),
+          PartyQuickSendOutcome.channelGone,
+        );
+        expect(adapter.messagePostCount, 0);
+
+        expect(
+          await notifier.partySendQuickMessage(
+            channelId: 'new-dm',
+            guildId: null,
+            content: 'hi',
+          ),
+          PartyQuickSendOutcome.sent,
+        );
+        await _flushAsync();
+        expect(adapter.postedChannelIds, <String>['new-dm']);
+      },
+    );
+
+    test('never pings everyone, also not from a failed copy', () async {
+      final _SendAdapter failing = _SendAdapter(
+        serverMessageId: '1',
+        failureCode: 'MISSING_PERMISSIONS',
+        failureStatus: 403,
+      );
+      final (container, adapter, notifier) = await setUpQuick(adapter: failing);
+      expect(
+        await notifier.partySendQuickMessage(
+          channelId: 'channel-1',
+          guildId: null,
+          content: '@everyone push <@&42> mid <@7>',
+        ),
+        PartyQuickSendOutcome.failed,
+      );
+      await _flushAsync();
+      expect(adapter.lastBody?['content'], 'everyone push mid <@7>');
+      final Message failed = container
+          .read(chatViewModelProvider)
+          .messages
+          .single;
+      expect(failed.hasFailed, isTrue);
+      expect(failed.content, 'everyone push mid <@7>');
+
+      expect(
+        await notifier.partySendQuickMessage(
+          channelId: 'channel-1',
+          guildId: null,
+          content: '<@&42>',
+        ),
+        PartyQuickSendOutcome.empty,
+      );
+      expect(adapter.messagePostCount, 1);
+    });
+
+    test('waits for the connection in the open channel', () async {
+      final _StateGatewayConnection connection = _StateGatewayConnection()
+        ..current = GatewayState.reconnecting;
+      addTearDown(connection.dispose);
+      final (container, adapter, notifier) = await setUpQuick(
+        overrides: <Override>[
+          gatewayHasAuthTokenProvider.overrideWithValue(true),
+          gatewayConnectionProvider.overrideWithValue(connection),
+        ],
+      );
+      adapter.connectionErrorSends = 1;
+
+      expect(
+        await notifier.partySendQuickMessage(
+          channelId: 'channel-1',
+          guildId: null,
+          content: 'brb',
+        ),
+        PartyQuickSendOutcome.waiting,
+      );
+      expect(
+        container.read(chatViewModelProvider).messages.single.isSending,
+        isTrue,
+      );
+    });
+
+    test('is kept as failed in a channel that is not open', () async {
+      final _StateGatewayConnection connection = _StateGatewayConnection()
+        ..current = GatewayState.reconnecting;
+      addTearDown(connection.dispose);
+      final (container, adapter, notifier) = await setUpQuick(
+        overrides: <Override>[
+          gatewayHasAuthTokenProvider.overrideWithValue(true),
+          gatewayConnectionProvider.overrideWithValue(connection),
+        ],
+      );
+      adapter.connectionErrorSends = 1;
+
+      expect(
+        await notifier.partySendQuickMessage(
+          channelId: 'channel-2',
+          guildId: null,
+          content: 'brb',
+        ),
+        PartyQuickSendOutcome.failed,
+      );
+
+      await notifier.switchChannel('channel-2');
+      await _flushAsync();
+      final Message kept = container
+          .read(chatViewModelProvider)
+          .messages
+          .single;
+      expect(kept.content, 'brb');
+      expect(kept.hasFailed, isTrue);
+    });
+
+    test('is dropped when the account changes before it is posted', () async {
+      final (container, adapter, notifier) = await setUpQuick();
+
+      final Future<PartyQuickSendOutcome> sending = notifier
+          .partySendQuickMessage(
+            channelId: 'guild-channel',
+            guildId: 'guild-1',
+            content: 'hi',
+          );
+      (container.read(currentUserIdProvider.notifier) as SwitchableUser)
+          .switchTo('someone-else');
+
+      expect(await sending, PartyQuickSendOutcome.cancelled);
+      await _flushAsync();
+      expect(adapter.messagePostCount, 0);
+    });
+
+    // One case per wait of the preparation. Without its check, each of the
+    // first three would report what the next account may do there, and the
+    // last would leave this account's text in the other one's chat.
+    group('is dropped when the account changes', () {
+      void switchAccount(ProviderContainer container) =>
+          (container.read(currentUserIdProvider.notifier) as SwitchableUser)
+              .switchTo('someone-else');
+
+      Future<void> expectNothingLeft(
+        ProviderContainer container,
+        _SendAdapter adapter,
+      ) async {
+        await _flushAsync();
+        expect(adapter.messagePostCount, 0);
+        expect(container.read(chatViewModelProvider).messages, isEmpty);
+        final FluxerDatabase db = container.read(fluxerDatabaseProvider);
+        for (final String user in <String>['me', 'someone-else']) {
+          expect(
+            await db.localMessageSendsDao.getForAuthor(user),
+            isEmpty,
+            reason: 'nothing to resend for $user',
+          );
+        }
+      }
+
+      test('while the community access is checked', () async {
+        final Completer<GuildComposerAccess> access =
+            Completer<GuildComposerAccess>();
+        final (container, adapter, notifier) = await setUpQuick(
+          overrides: <Override>[
+            guildMemberComposerAccessProvider(
+              'guild-1',
+            ).overrideWith((Ref ref) => access.future),
+          ],
+        );
+        final Future<PartyQuickSendOutcome> sending = notifier
+            .partySendQuickMessage(
+              channelId: 'guild-channel',
+              guildId: 'guild-1',
+              content: 'hi',
+            );
+        await _flushAsync();
+        switchAccount(container);
+        access.complete(const GuildComposerAccess(canAccess: false));
+
+        expect(await sending, PartyQuickSendOutcome.cancelled);
+        await expectNothingLeft(container, adapter);
+      });
+
+      for (final (
+            String name,
+            String table,
+            int nth,
+            String channelId,
+            String? guildId,
+          )
+          in <(String, String, int, String, String?)>[
+            // The first read of the row looks up its community.
+            ('the channel is read', 'channels', 2, 'deleted', 'guild-1'),
+            ('permissions are read', 'members', 1, 'guild-channel', 'guild-1'),
+            ('the author is read', 'users', 1, 'channel-1', null),
+          ]) {
+        test('while $name', () async {
+          final _HeldSelect held = _HeldSelect();
+          final FluxerDatabase database = FluxerDatabase.forTesting(
+            NativeDatabase.memory().interceptWith(held),
+          );
+          addTearDown(database.close);
+          final (container, adapter, notifier) = await setUpQuick(
+            database: database,
+            // No member row: the permissions stay unresolved.
+            member: table != 'members',
+            overrides: <Override>[
+              guildMemberComposerAccessProvider('guild-1').overrideWith(
+                (Ref ref) => Future<GuildComposerAccess>.value(
+                  GuildComposerAccess.allowed,
+                ),
+              ),
+            ],
+          );
+          held.arm(table, nth: nth);
+          final Future<PartyQuickSendOutcome> sending = notifier
+              .partySendQuickMessage(
+                channelId: channelId,
+                guildId: guildId,
+                content: 'hi',
+              );
+          await held.reached.timeout(const Duration(seconds: 2));
+          switchAccount(container);
+          await _flushAsync();
+          held.release();
+
+          expect(await sending, PartyQuickSendOutcome.cancelled);
+          await expectNothingLeft(container, adapter);
+        });
+      }
+
+      test('right after it was shown', () async {
+        final (container, adapter, notifier) = await setUpQuick();
+        bool switched = false;
+        container.listen(chatViewModelProvider, (_, ChatViewState next) {
+          if (!switched && next.messages.isNotEmpty) {
+            switched = true;
+            switchAccount(container);
+          }
+        });
+        expect(
+          await notifier.partySendQuickMessage(
+            channelId: 'channel-1',
+            guildId: null,
+            content: 'hi',
+          ),
+          PartyQuickSendOutcome.cancelled,
+        );
+        await _flushAsync();
+        expect(switched, isTrue);
+        expect(adapter.messagePostCount, 0);
+        expect(container.read(chatViewModelProvider).messages, isEmpty);
+      });
+    });
+
+    test('keeps its order and does not hold back a typed message', () async {
+      final _SendAdapter held = _SendAdapter(
+        serverMessageId: _snowflakeForUtc(DateTime.utc(2026, 6, 16, 12)),
+      )..holdSend = true;
+      final (container, adapter, notifier) = await setUpQuick(adapter: held);
+      addTearDown(adapter.releaseSend);
+
+      final Future<PartyQuickSendOutcome> quick = notifier
+          .partySendQuickMessage(
+            channelId: 'channel-1',
+            guildId: null,
+            content: 'first',
+          );
+      await notifier
+          .sendMessage(text: 'second')
+          .timeout(const Duration(seconds: 2));
+      await _flushAsync();
+
+      expect(
+        adapter.messagePostCount,
+        2,
+        reason: 'the typed one is on its way while the quick one hangs',
+      );
+      expect(
+        container
+            .read(chatViewModelProvider)
+            .messages
+            .map((Message m) => m.content),
+        <String>['first', 'second'],
+      );
+      adapter.releaseSend();
+      await quick;
+      await _flushAsync();
+      expect(adapter.postedContents, <String>['first', 'second']);
+    });
+  });
+
   group('forward', () {
     Future<(ProviderContainer, _SendAdapter, ChatViewModel)> setUpForward({
       _SendAdapter? adapter,
@@ -2480,7 +2987,7 @@ ProviderContainer _container(
       appUiForegroundProvider.overrideWithValue(true),
       fluxerDioProvider.overrideWithValue(dio),
       fluxerClientProvider.overrideWithValue(client),
-      currentUserIdProvider.overrideWithValue('me'),
+      currentUserIdProvider.overrideWith(() => SwitchableUser('me')),
       ackBatcherProvider.overrideWith((ref) {
         final batcher = AckBatcher(client: client, batchDelay: Duration.zero);
         ref.onDispose(() {
@@ -2502,6 +3009,41 @@ Future<void> _flushAsync() async {
   }
   SchedulerBinding.instance.handleBeginFrame(Duration.zero);
   SchedulerBinding.instance.handleDrawFrame();
+}
+
+/// Holds back the answer of one chosen database read.
+class _HeldSelect extends QueryInterceptor {
+  String? _table;
+  int _left = 0;
+  final Completer<void> _reached = Completer<void>();
+  final Completer<void> _released = Completer<void>();
+
+  /// Holds the [nth] read from [table] from now on.
+  void arm(String table, {required int nth}) {
+    _table = '"$table"';
+    _left = nth;
+  }
+
+  Future<void> get reached => _reached.future;
+
+  void release() => _released.complete();
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    final String? table = _table;
+    if (table != null &&
+        !_reached.isCompleted &&
+        statement.contains('FROM $table') &&
+        --_left == 0) {
+      _reached.complete();
+      await _released.future;
+    }
+    return await executor.runSelect(statement, args);
+  }
 }
 
 class _SendAdapter implements HttpClientAdapter {
@@ -2527,6 +3069,12 @@ class _SendAdapter implements HttpClientAdapter {
   String? lastSentNonce;
   Map<String, dynamic>? lastBody;
   int messagePostCount = 0;
+
+  /// The channel of each message posted, in order.
+  final List<String> postedChannelIds = <String>[];
+
+  /// The text of each message posted, in order.
+  final List<String?> postedContents = <String?>[];
   final List<String> reactionPuts = <String>[];
   String? lastEditContent;
   int editRequestCount = 0;
@@ -2585,6 +3133,7 @@ class _SendAdapter implements HttpClientAdapter {
     }
     if (options.method == 'POST' && isMessages) {
       messagePostCount++;
+      postedChannelIds.add(options.uri.pathSegments.reversed.elementAt(1));
       if (holdSend) {
         _sendCompleter ??= Completer<void>();
         await _sendCompleter!.future;
@@ -2595,6 +3144,7 @@ class _SendAdapter implements HttpClientAdapter {
           : jsonDecode(raw) as Map<String, dynamic>;
       lastSentNonce = body['nonce'] as String?;
       lastBody = body;
+      postedContents.add(body['content'] as String?);
       if (connectionErrorSends > 0) {
         connectionErrorSends--;
         throw DioException.connectionError(
@@ -2633,7 +3183,7 @@ class _SendAdapter implements HttpClientAdapter {
       }
       final Map<String, Object?> sent = _messageJson(
         id: serverMessageId,
-        channelId: 'channel-1',
+        channelId: postedChannelIds.last,
         authorId: 'me',
         content: body['content'] as String? ?? '',
         nonce: lastSentNonce,

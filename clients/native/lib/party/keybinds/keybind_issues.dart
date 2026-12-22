@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_combo_format.dart';
 import 'package:fluxer_app/features/input/domain/keybind_resolution.dart';
 import 'package:fluxer_app/party/keybinds/reserved_keys.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_key_policy.dart';
 
 /// Why a bind may not do what the player expects.
 enum KeybindIssueKind {
@@ -24,6 +25,9 @@ enum KeybindIssueKind {
 
   /// A key games use (movement, jump, menu) on a bind that works in games.
   gameKey,
+
+  /// A key that may not send a quick message, so the bind does nothing.
+  quickMessageKey,
 }
 
 /// One warning about one bind. Carries data only; the text is made by
@@ -177,9 +181,29 @@ KeybindIssueReport detectKeybindIssues({
     }
   }
 
-  final List<CustomKeybindEntry> listed = customs
-      .where((CustomKeybindEntry entry) => !entry.isBuiltinDisableMarker)
-      .toList(growable: false);
+  // A quick message on a key that may not send one is skipped everywhere, so
+  // nothing else about it can go wrong and it clashes with nothing.
+  bool refused(CustomKeybindEntry entry) {
+    final KeybindAction? action = entry.resolvedAction;
+    return entry.isActive &&
+        action != null &&
+        !partyQuickMessageBindAllowed(action, entry.combo);
+  }
+
+  final List<CustomKeybindEntry> listed = <CustomKeybindEntry>[];
+  for (final CustomKeybindEntry entry in customs) {
+    if (entry.isBuiltinDisableMarker) {
+      continue;
+    }
+    if (refused(entry)) {
+      addCustom(
+        entry.id,
+        const KeybindIssue(kind: KeybindIssueKind.quickMessageKey),
+      );
+    } else {
+      listed.add(entry);
+    }
+  }
 
   // (a) Two of the player's own binds on the same keys. Same loop and
   // first-match order as the settings section had.
@@ -208,7 +232,8 @@ KeybindIssueReport detectKeybindIssues({
   final Set<KeybindAction> overridden = <KeybindAction>{
     for (final CustomKeybindEntry entry in customs)
       if (entry.resolvedAction case final KeybindAction action
-          when entry.isBuiltinDisableMarker || entry.isActive)
+          when entry.isBuiltinDisableMarker ||
+              (entry.isActive && !refused(entry)))
         action,
   };
   final List<_Chord> candidates = <_Chord>[

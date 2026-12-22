@@ -113,6 +113,13 @@ enum KeybindAction {
   systemSwitchAccountSlot7,
   systemSwitchAccountSlot8,
   systemSwitchAccountSlot9,
+  // Party: quick messages (lib/party/quick_messages).
+  partyQuickMessages,
+  partyQuickMessage1,
+  partyQuickMessage2,
+  partyQuickMessage3,
+  partyQuickMessage4,
+  partyQuickMessage5,
   partyToggleGameMode,
 }
 
