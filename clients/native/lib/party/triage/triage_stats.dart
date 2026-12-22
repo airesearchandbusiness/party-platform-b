@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart'
+    show currentUserIdProvider;
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
@@ -108,18 +110,22 @@ class GameModeHeldCounts {
 }
 
 /// Counts messages held during the current (or last) Game mode session, and
-/// starts again from zero each time Game mode turns on.
+/// starts again from zero each time Game mode turns on and for each account.
 class GameModeHeldNotifier extends Notifier<GameModeHeldCounts> {
   @override
   GameModeHeldCounts build() {
-    ref.listen<bool>(
-      gameModeStateProvider.select((GameModeState s) => s.active),
-      (bool? previous, bool next) {
-        if (next && !(previous ?? false)) {
-          state = GameModeHeldCounts.empty;
-        }
-      },
-    );
+    // Rebuilt, so emptied, on an account switch: Game mode belongs to the
+    // device and can stay on across one.
+    ref
+      ..watch(currentUserIdProvider)
+      ..listen<bool>(
+        gameModeStateProvider.select((GameModeState s) => s.active),
+        (bool? previous, bool next) {
+          if (next && !(previous ?? false)) {
+            state = GameModeHeldCounts.empty;
+          }
+        },
+      );
     return GameModeHeldCounts.empty;
   }
 

@@ -206,6 +206,42 @@ void main() {
     },
   );
 
+  test('counts held for one account are not told to the next one', () async {
+    final _Harness h = await _start();
+    h.container.read(currentUserIdProvider.notifier).set('a');
+    h
+      ..turnOnByGame()
+      ..hold(dms: 2, highlights: 1);
+    expect(h.container.read(heldSinceGameModeOnProvider).total, 3);
+
+    // The player switches account while the game keeps Game mode on.
+    h.container.read(currentUserIdProvider.notifier).set('b');
+    await h.container.pump();
+    expect(
+      h.container.read(heldSinceGameModeOnProvider),
+      GameModeHeldCounts.empty,
+    );
+    h
+      ..hold(others: 1)
+      ..turnOff();
+    expect(h.toasts.single.message, 'While in Game mode: 1 other message');
+    expect(h.toasts.single.action, isNull);
+  });
+
+  test('a line still waiting is dropped when the account changes', () async {
+    final _Harness h = await _start(attention: WindowAttention.hidden);
+    h.container.read(currentUserIdProvider.notifier).set('a');
+    await h.container.pump();
+    h
+      ..turnOnByGame()
+      ..hold(dms: 1)
+      ..turnOff();
+    h.container.read(currentUserIdProvider.notifier).set('b');
+    await h.container.pump();
+    h.attention(WindowAttention.focused);
+    expect(h.toasts, isEmpty);
+  });
+
   test('Show mentions opens the inbox on its Mentions tab', () async {
     final _Harness h = await _start();
     h.container

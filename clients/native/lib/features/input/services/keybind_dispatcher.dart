@@ -80,13 +80,41 @@ class KeybindDispatcher {
   List<DefaultKeybind> matchEntries({
     required KeyEvent event,
     required KeybindDispatchContext context,
+  }) => _matchEntries(event: event, context: context);
+
+  // Party: whether [event] presses a hold key that the system-wide listener
+  // owns. The listener starts and releases the hold, but the window still
+  // gets the key, and must treat it as it would without the listener.
+  bool startsGlobalHold({
+    required KeyEvent event,
+    required KeybindDispatchContext context,
+  }) {
+    if (!globalRoutingActive) {
+      return false;
+    }
+    final DefaultKeybind? first = _matchEntries(
+      event: event,
+      context: context,
+      includeGlobalHolds: true,
+    ).firstOrNull;
+    return first != null && _isGlobalHold(first);
+  }
+
+  List<DefaultKeybind> _matchEntries({
+    required KeyEvent event,
+    required KeybindDispatchContext context,
+    bool includeGlobalHolds = false,
   }) {
     final List<DefaultKeybind> matches = <DefaultKeybind>[];
     for (final DefaultKeybind entry in entries) {
       if (!entry.combo.hasTrigger) {
         continue;
       }
-      if (!_canDispatch(entry, context: context)) {
+      if (!_canDispatch(
+        entry,
+        context: context,
+        includeGlobalHolds: includeGlobalHolds,
+      )) {
         continue;
       }
       if (entry.action == KeybindAction.chatFocusTextarea &&
@@ -119,8 +147,10 @@ class KeybindDispatcher {
   bool _canDispatch(
     DefaultKeybind entry, {
     required KeybindDispatchContext context,
+    bool includeGlobalHolds = false,
   }) {
-    if (entry.informationalOnly || _isGlobalHold(entry)) {
+    if (entry.informationalOnly ||
+        (!includeGlobalHolds && _isGlobalHold(entry))) {
       return false;
     }
     if (entry.requiresKeyboardMode && !context.keyboardModeEnabled) {
