@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/ui/voice/voice_speaking_ring.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/shot_caller/shot_caller_marker.dart';
 import 'package:fluxer_app/party/theme/contrast.dart';
 import 'package:fluxer_app/party/voice_speaking/speaking_ring_paint.dart';
 import 'package:fluxer_app/party/voice_speaking/voice_speaking_settings.dart';
@@ -127,6 +128,20 @@ class PartySidebarSpeakingRing extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final Widget avatar = _buildRing(context, ref);
+    // Overlapping avatars (outside false) have no room for the megaphone.
+    // Around the ring, not inside it, so the ring never crosses the glyph.
+    return outside
+        ? PartyShotCallerMarker(
+            guildId: guildId,
+            channelId: channelId,
+            userId: userId,
+            child: avatar,
+          )
+        : avatar;
+  }
+
+  Widget _buildRing(BuildContext context, WidgetRef ref) {
     final bool enabled = ref.watch(
       partySettingProvider(kPartySidebarSpeakingRings),
     );
