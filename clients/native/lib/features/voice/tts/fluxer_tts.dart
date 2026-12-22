@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:fluxer_app/core/audio/app_audio_session_restore.dart';
 import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_session.dart';
 import 'package:fluxer_app/features/voice/tts/tts_rate_utils.dart';
@@ -27,11 +28,29 @@ const SpeakAudio _kFluxerTtsAudio = SpeakAudio(
   duringCalls: SpeakDuringCalls.speak,
 );
 
+/// Party: how many messages may wait behind the one being read. In a burst the
+/// oldest waiting ones are dropped, so speech never falls far behind the chat.
+const int kFluxerTtsMaxWaiting = 3;
+
+typedef _Utterance = ({
+  String text,
+  double? rate,
+  String? locale,
+  FluxerTtsSpeakingTarget? target,
+  void Function()? onEnd,
+  void Function()? onError,
+});
+
 class FluxerTts {
-  FluxerTts({Speak? engine})
-    : _engine = engine ?? Speak(audio: _kFluxerTtsAudio);
+  FluxerTts({@visibleForTesting Speak? engine})
+    : _engine = engine ?? Speak(audio: _kFluxerTtsAudio),
+      _supported = engine != null || Speak.isSupported;
 
   final Speak _engine;
+  final bool _supported;
+  final List<_Utterance> _waiting = <_Utterance>[];
+  int _stoppedGeneration = 0;
+  int _clears = 0;
   bool _disposed = false;
   int _generation = 0;
   bool _isSpeaking = false;
@@ -42,8 +61,15 @@ class FluxerTts {
     return _isSpeaking && _currentTarget?.messageId == messageId;
   }
 
-  Future<bool> isSupported() async => !_disposed && Speak.isSupported;
+  /// Party: changes whenever waiting speech is cleared, so a message still
+  /// being prepared at that moment can tell that it should stay silent.
+  int get clears => _clears;
 
+  Future<bool> isSupported() async => !_disposed && _supported;
+
+  /// Says [text]. With [interrupt] it cuts in and drops what is waiting;
+  /// without, it waits its turn behind what is being said (Party). At most
+  /// [kFluxerTtsMaxWaiting] wait; a dropped one never calls back.
   Future<void> speak({
     required String text,
     double? rate,
@@ -54,33 +80,65 @@ class FluxerTts {
     bool interrupt = true,
   }) async {
     final String trimmed = text.trim();
-    if (trimmed.isEmpty || _disposed || !Speak.isSupported) {
+    if (trimmed.isEmpty || _disposed || !_supported) {
       return;
     }
     if (Platform.isIOS && _isInAppVoiceCallActive()) {
       onError?.call();
       return;
     }
+    final _Utterance utterance = (
+      text: trimmed,
+      rate: rate,
+      locale: locale,
+      target: target,
+      onEnd: onEnd,
+      onError: onError,
+    );
+    if (!interrupt && _isSpeaking) {
+      _waiting.add(utterance);
+      if (_waiting.length > kFluxerTtsMaxWaiting) {
+        _waiting.removeAt(0);
+      }
+      return;
+    }
+    _waiting.clear();
+    await _start(utterance);
+  }
+
+  Future<void> _start(_Utterance utterance) async {
     final int generation = ++_generation;
     if (_isSpeaking) {
       _currentTarget = null;
       _setSpeaking(false);
     }
-    _currentTarget = target;
+    _currentTarget = utterance.target;
     _setSpeaking(true);
     bool failed = false;
     try {
       final SpeakOutcome outcome = await _say(
-        truncateTtsText(trimmed),
-        rate: clampTtsRate(rate ?? kDefaultTtsRate),
-        language: _normalizeLocale(locale),
-        queue: interrupt ? SpeakQueue.interrupt : SpeakQueue.append,
+        truncateTtsText(utterance.text),
+        rate: clampTtsRate(utterance.rate ?? kDefaultTtsRate),
+        language: _normalizeLocale(utterance.locale),
+        queue: SpeakQueue.interrupt,
       );
       failed = outcome == SpeakOutcome.blocked;
+      if (outcome == SpeakOutcome.interrupted &&
+          generation == _generation &&
+          generation != _stoppedGeneration) {
+        // The system took the audio (a phone call, an alarm): what was
+        // waiting must not talk over it.
+        _waiting.clear();
+      }
     } on Object {
       failed = true;
     }
-    _completeSpeech(generation, error: failed, onEnd: onEnd, onError: onError);
+    _completeSpeech(
+      generation,
+      error: failed,
+      onEnd: utterance.onEnd,
+      onError: utterance.onError,
+    );
   }
 
   Future<void> speakMessage({
@@ -108,10 +166,36 @@ class FluxerTts {
     );
   }
 
+  /// Stops speaking and drops everything waiting.
   Future<void> stop() async {
-    if (_disposed || !Speak.isSupported) {
+    clearWaiting();
+    await _cutCurrent();
+  }
+
+  /// Party: drops everything waiting; what is being said is finished.
+  void clearWaiting() {
+    _clears++;
+    _waiting.clear();
+  }
+
+  /// Party: drops the speech [matches] picks, waiting or being said, and
+  /// goes on with the rest.
+  Future<void> dropWhere(
+    bool Function(FluxerTtsSpeakingTarget target) matches,
+  ) async {
+    bool dropped(FluxerTtsSpeakingTarget? target) =>
+        target != null && matches(target);
+    _waiting.removeWhere((_Utterance waiting) => dropped(waiting.target));
+    if (_isSpeaking && dropped(_currentTarget)) {
+      await _cutCurrent();
+    }
+  }
+
+  Future<void> _cutCurrent() async {
+    if (_disposed || !_supported) {
       return;
     }
+    _stoppedGeneration = _generation;
     try {
       await _engine.stop();
     } on Object {
@@ -124,6 +208,7 @@ class FluxerTts {
       return;
     }
     onSpeakingChanged = null;
+    clearWaiting();
     _disposed = true;
     try {
       await _engine.dispose();
@@ -178,7 +263,9 @@ class FluxerTts {
     if (generation == _generation) {
       _currentTarget = null;
       _setSpeaking(false);
-      if (Platform.isIOS || Platform.isMacOS) {
+      if (generation == _generation && _waiting.isNotEmpty) {
+        unawaited(_start(_waiting.removeAt(0)));
+      } else if (Platform.isIOS || Platform.isMacOS) {
         unawaited(Future<void>(restorePreferredAppAudioSession));
       }
     }

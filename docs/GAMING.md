@@ -1114,6 +1114,8 @@ switcher. The setting does not change Ctrl+Enter, the labels or the count.
 message narration** has the option "DMs and mentions only": it reads
 direct messages and messages that mention you by name, in any channel.
 Messages with one of your [highlight words](#highlight-words) are read too.
+They are read one after the other; when many arrive at once, only the three
+newest wait behind the one being read.
 Do Not Disturb turns text-to-speech off, and streamer mode's "Disable all
 sound effects" blocks it.
 

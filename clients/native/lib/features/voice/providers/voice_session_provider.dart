@@ -264,6 +264,18 @@ class VoiceSession extends _$VoiceSession {
     );
   }
 
+  /// Party test seam: restores the local media onto [room], as a region
+  /// change does once its new room is connected.
+  @visibleForTesting
+  Future<bool> debugRestoreLocalMediaAfterRegionHotSwap(Room room) {
+    state = state.copyWith(liveKitRoom: room);
+    return _restoreLocalMediaAfterRegionHotSwap(
+      newRoom: room,
+      resolvedChannelId: state.channelId ?? '',
+      attempt: _connectGeneration,
+    );
+  }
+
   @visibleForTesting
   void debugAttachMediaDeviceChangeListener() =>
       _attachMediaDeviceChangeListener();
@@ -2338,6 +2350,12 @@ class VoiceSession extends _$VoiceSession {
         enabled: true,
         channelBitrate: channelBitrate,
       );
+      if (!ref.mounted) {
+        return false;
+      }
+      // Party: the new track starts open, and the camera and share below take
+      // a while; without this a released push-to-talk key would be heard.
+      _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
     }
     final VoiceState? voiceState = _selfConnectionVoiceState();
     if (voiceState?.selfVideo ?? false) {

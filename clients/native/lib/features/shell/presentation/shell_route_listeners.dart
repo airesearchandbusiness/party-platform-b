@@ -141,8 +141,8 @@ class _ShellRouteListenersState extends ConsumerState<ShellRouteListeners> {
           if (!mounted) {
             return;
           }
-          _stopTtsIfLeavingSpokenChannel(ref.read(activeChannelIdProvider));
           if (previousChannelId != null) {
+            _stopTtsOfLeftChannel(previousChannelId);
             _stopAttachmentAudioOnChannelChange();
             _scheduleInactiveChannelCleanup(previousChannelId);
           }
@@ -599,14 +599,17 @@ class _ShellRouteListenersState extends ConsumerState<ShellRouteListeners> {
     unawaited(ChatAttachmentAudioSession.instance.clearActivePlayback());
   }
 
-  void _stopTtsIfLeavingSpokenChannel(String? nextChannelId) {
-    final FluxerTtsSpeakingState speaking = ref.read(fluxerTtsServiceProvider);
-    if (!speaking.isSpeaking || speaking.channelId == null) {
+  // Party: speech from a channel that was not open goes on.
+  void _stopTtsOfLeftChannel(String previousChannelId) {
+    if (!ref.read(fluxerTtsServiceProvider).isSpeaking ||
+        ref.read(activeChannelIdProvider) == previousChannelId) {
       return;
     }
-    if (speaking.channelId != nextChannelId) {
-      unawaited(ref.read(fluxerTtsServiceProvider.notifier).stop());
-    }
+    unawaited(
+      ref
+          .read(fluxerTtsServiceProvider.notifier)
+          .dropChannel(previousChannelId),
+    );
   }
 
   void _scheduleInactiveChannelCleanup(String previousChannelId) {

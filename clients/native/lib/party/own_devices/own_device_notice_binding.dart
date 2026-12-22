@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/features/voice/utils/connection/connection_voice_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/party/own_devices/own_device_conflict.dart';
@@ -278,6 +279,20 @@ final Provider<void> partyOwnDeviceNoticeBindingProvider = Provider<void>((
             localConnectionId: connectionId,
           )
         : null;
+    final String? accountId = accountUserId;
+    if (nextCallKey != null &&
+        nextCallKey == callKey &&
+        accountId != null &&
+        connectionId != null &&
+        !voiceStatesContainConnection(
+          voiceStates: ref.read(voiceStatesMapProvider(accountId)),
+          connectionId: connectionId,
+        )) {
+      // A fresh gateway session empties the voice states before it fills them
+      // again. A list without this device's own connection says nothing about
+      // the others, so keep what is known until it is back.
+      return;
+    }
     final List<VoiceState> others = currentOthers(call);
     final PartyOwnDeviceNoticeDecision decision = partyOwnDeviceNoticeDecision(
       connected: call.connected,
