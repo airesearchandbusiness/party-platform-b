@@ -172,6 +172,18 @@ final Map<String, PartyBackupLabel> kPartyBackupLabels =
         (l10n, productName) =>
             l10n.partyPauseAnimationsWhenUnfocusedLabel(productName),
       ),
+      'party_pause_video_under_game': PartyBackupLabel(
+        (l10n, productName) => l10n.partyStreamSaverSwitchLabel(productName),
+      ),
+      'party_recent_squad_enabled': PartyBackupLabel(
+        (l10n, _) => l10n.partyRecentSquadSwitchLabel,
+      ),
+      'party_upload_fit_offer': PartyBackupLabel(
+        (l10n, _) => l10n.partyUploadFitOfferLabel,
+      ),
+      'party_play_time_suggestions': PartyBackupLabel(
+        (l10n, _) => l10n.partyPlayTimeSuggestionsLabel,
+      ),
     };
 
 String _renameEntry(FluxerLocalizations l10n, String entry) {

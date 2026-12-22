@@ -232,6 +232,9 @@ const Map<String, PartyBackupExclusion> kPartyBackupExclusions =
       'party_last_voice_dismissed_at_ms': PartyBackupExclusion.accountData,
       'party_recent_voice_channels': PartyBackupExclusion.accountData,
       'party_push_cue.': PartyBackupExclusion.accountData,
+      'party_recent_squad': PartyBackupExclusion.accountData,
+      'party_play_reminders': PartyBackupExclusion.accountData,
+      'party_team_picker_lists': PartyBackupExclusion.accountData,
     };
 
 /// Why [name] is excluded, or null when it is not.

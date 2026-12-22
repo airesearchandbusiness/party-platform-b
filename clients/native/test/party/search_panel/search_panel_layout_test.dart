@@ -26,10 +26,12 @@ import 'package:fluxer_app/features/voice/providers/active_self_voice_state_prov
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/compact_header/compact_header_settings.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/search_panel/search_panel_layout.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/test_l10n.dart';
+
 import '../compact_header/support/compact_header_fakes.dart';
 import '../support/recording_fluxer_sfx.dart';
 
@@ -209,6 +211,30 @@ void main() {
     }
     await endHeaderTest(tester);
   });
+
+  for (final double width in const <double>[640, 1200]) {
+    final bool covers = partySearchPanelCoversChat(width);
+    testWidgets('a jump to a message in the open channel '
+        '${covers ? 'closes covering results' : 'keeps results beside it'}', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer container = await _pumpChat(tester, width: width);
+      await _search(tester, container);
+      expect(_panel, findsOneWidget);
+      final ChannelJumpTargetLedger ledger = container.read(
+        channelJumpTargetLedgerProvider.notifier,
+      )..markConsumed(channelId: 'dm-1', messageId: 'old');
+      await _settle(tester);
+      expect(_panel, findsOneWidget);
+
+      ledger.request(channelId: 'dm-1', messageId: 'm-1');
+      await _settle(tester);
+      expect(_panel, covers ? findsNothing : findsOneWidget);
+      expect(container.read(channelHeaderSearchProvider).isActive, !covers);
+      expect(tester.takeException(), isNull);
+      await endHeaderTest(tester);
+    });
+  }
 
   for (final bool fold in const <bool>[true, false]) {
     for (final bool byKeyboard in const <bool>[true, false]) {

@@ -1,6 +1,7 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/accessibility/domain/text_scale.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_icon_button.dart';
@@ -241,6 +242,18 @@ class _PartySearchPanelLayoutState
 
   @override
   Widget build(BuildContext context) {
+    // A reminder, a notification or a mention key can jump to a message in
+    // the channel that is already open: covering results would hide it.
+    ref.listen<Map<String, String>>(
+      channelJumpTargetLedgerProvider.select(
+        (ChannelJumpTargetConsumption ledger) => ledger.latestIntentByChannel,
+      ),
+      (Map<String, String>? _, Map<String, String> _) {
+        if (_covers) {
+          _close();
+        }
+      },
+    );
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final PartySearchPanelBuilder? buildPanel = widget.searchPanelBuilder;

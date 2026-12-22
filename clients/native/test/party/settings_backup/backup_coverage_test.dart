@@ -188,7 +188,10 @@ void main() {
         expect(file, isNot(contains(marker)));
         expect(file, isNot(contains('user-a')));
         for (final String name in kPartyBackupExclusions.keys) {
-          expect(file, isNot(contains('"$name')), reason: name);
+          // "party_recent_squad" is private; "party_recent_squad_enabled" is
+          // a switch that belongs in the file.
+          final String quoted = name.endsWith('.') ? '"$name' : '"$name"';
+          expect(file, isNot(contains(quoted)), reason: name);
         }
         expect(file, isNot(contains('keybind')));
       });

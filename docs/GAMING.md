@@ -1549,7 +1549,8 @@ no network, and works on all platforms.
 It does not hold sign-in data, or anything that names an account, server,
 channel or device. It also leaves out shortcuts, voice device settings,
 window size and position, streamer mode, the theme, whether Game mode is
-on right now, and the list of apps Party has seen.
+on right now, the list of apps Party has seen, your recent squad, your
+session reminders and your saved team lists.
 
 **Load from a file** first shows what would change, section by section,
 with the value now and after loading. Nothing changes until you press
