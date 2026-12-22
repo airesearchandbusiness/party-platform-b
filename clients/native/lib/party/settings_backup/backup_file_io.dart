@@ -2,7 +2,8 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/platform/fluxer_platform.dart';
+import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
+import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/settings_backup/backup_document.dart';
 
 /// What the player picked.
@@ -70,7 +71,8 @@ class _PickerFileIo implements PartyBackupFileIo {
   Future<PartyBackupPick> open(String dialogTitle) async {
     // Some phone file providers give JSON a generic type, which a filter
     // would grey out.
-    final bool filter = isFluxerDesktopOs;
+    final bool filter =
+        currentPartySettingsPlatform == PartySettingsPlatform.desktop;
     final PlatformFile? file = await FilePicker.pickFile(
       dialogTitle: dialogTitle,
       type: filter ? FileType.custom : FileType.any,

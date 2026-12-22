@@ -12,6 +12,7 @@ import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings_page.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/settings/party_settings_registry.dart';
+import 'package:fluxer_app/party/settings_backup/backup_catalogue.dart';
 import 'package:fluxer_app/party/settings_backup/backup_controller.dart';
 import 'package:fluxer_app/party/settings_backup/backup_file_io.dart';
 import 'package:fluxer_app/party/settings_backup/backup_settings_entry.dart';
@@ -30,10 +31,42 @@ import 'support/backup_test_support.dart';
 const Size _kDesktop = Size(1400, 1000);
 const Size _kPhone = Size(400, 860);
 const String _kHome = 'home';
+const String _kAbove = 'another control';
+
+void _nothing() {}
 
 final TargetPlatformVariant _windows = TargetPlatformVariant.only(
   TargetPlatform.windows,
 );
+
+/// Whether the control around [target] has the keyboard focus.
+bool _hasFocus(Finder target) {
+  final BuildContext? focused = FocusManager.instance.primaryFocus?.context;
+  bool inside = false;
+  focused?.visitAncestorElements((Element ancestor) {
+    inside = target.evaluate().contains(ancestor);
+    return !inside;
+  });
+  return inside;
+}
+
+/// Tabs until the control around [target] has the focus.
+Future<void> _focus(WidgetTester tester, Finder target) async {
+  for (int i = 0; i < 30; i++) {
+    await _key(tester, LogicalKeyboardKey.tab);
+    if (_hasFocus(target)) {
+      return;
+    }
+  }
+  fail('Tab never reached $target');
+}
+
+Future<void> _key(WidgetTester tester, LogicalKeyboardKey key) async {
+  await tester.sendKeyEvent(key);
+  // Not pumpAndSettle: a busy button spins.
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+}
 
 Finder _button(String label) => find.widgetWithText(FluxerButton, label);
 
@@ -54,6 +87,7 @@ Future<ProviderContainer> _pump(
   double textScale = 1,
   PartyBackupPersistCheck persistCheck = alwaysKept,
   PartySettingsPlatform platform = PartySettingsPlatform.desktop,
+  List<PartyBackupGroup> Function()? groups,
 }) async {
   // Readability is what the tests change; the section itself is last.
   debugPartyGamingSettingsOverride = const <PartySettingsEntry>[
@@ -77,7 +111,7 @@ Future<ProviderContainer> _pump(
   await tester.pumpWidget(
     pumpFluxerApp(
       overrides: <Override>[
-        ...backupOverrides(io: io, persistCheck: persistCheck),
+        ...backupOverrides(io: io, persistCheck: persistCheck, groups: groups),
         inputModalityOverride(touch: size == _kPhone),
       ],
       child: MediaQuery.fromView(
@@ -101,7 +135,14 @@ Future<ProviderContainer> _pump(
       builder: (_) => const Scaffold(
         body: SingleChildScrollView(
           padding: EdgeInsets.all(16),
-          child: PartySettingsBackupSection(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Stands for the rest of the page.
+              TextButton(onPressed: _nothing, child: Text(_kAbove)),
+              PartySettingsBackupSection(),
+            ],
+          ),
         ),
       ),
     ),
@@ -241,7 +282,10 @@ void main() {
       ],
       <bool>[true, false, true],
     );
-    expect(find.textContaining('would join voice by itself'), findsOneWidget);
+    expect(
+      find.textContaining('join voice by itself when it opens'),
+      findsOneWidget,
+    );
 
     await _tap(tester, _apply);
     expect(_preview, findsNothing);
@@ -422,7 +466,64 @@ void main() {
     await _tap(tester, testL10n.partySettingsBackupSelectAll);
     expect(ticks(), <bool>[true, true]);
     expect(_enabled(tester, _apply), isTrue);
+    // The reason stays, and does not deny the tick above it.
+    expect(
+      find.textContaining('join voice by itself when it opens'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Not ticked'), findsNothing);
   }, variant: _windows);
+
+  for (final (String name, Size size, PartySettingsPlatform platform)
+      in <(String, Size, PartySettingsPlatform)>[
+        (
+          'a narrow window',
+          const Size(480, 700),
+          PartySettingsPlatform.desktop,
+        ),
+        ('a phone', _kPhone, PartySettingsPlatform.mobile),
+      ]) {
+    testWidgets('a load that fails says so in sight, on $name', (
+      WidgetTester tester,
+    ) async {
+      final List<FakeBackupItem> items = <FakeBackupItem>[
+        for (int i = 0; i < 14; i++) FakeBackupItem('fake_$i'),
+      ];
+      items.last.throwOnTrue = true;
+      await _pump(
+        tester,
+        io,
+        size: size,
+        platform: platform,
+        groups: () => <PartyBackupGroup>[
+          for (final FakeBackupItem item in items)
+            backupGroup(item.name, <PartyBackupItem>[item]),
+        ],
+      );
+      io.openReturns(
+        backupFile(<String, Object?>{
+          for (final FakeBackupItem item in items) item.name: true,
+        }),
+      );
+      await _tap(tester, _load);
+      final Finder failure = find.text(
+        testL10n.partySettingsBackupCouldNotApply,
+      );
+      expect(failure, findsNothing);
+      // Twice: the player may scroll back up and try again.
+      for (int attempt = 0; attempt < 2; attempt++) {
+        final Finder first = find.byType(FluxerCheckbox).first;
+        await tester.ensureVisible(first);
+        await tester.pumpAndSettle();
+        expect(failure.hitTestable(), findsNothing);
+        await tester.tap(_button(_apply));
+        await tester.pumpAndSettle();
+        expect(failure.hitTestable(), findsOneWidget);
+        expect(_button(_apply).hitTestable(), findsOneWidget);
+      }
+      expect(items.any((FakeBackupItem i) => i.value), isFalse);
+    }, variant: _windows);
+  }
 
   testWidgets('a file that changes nothing offers only Close', (
     WidgetTester tester,
@@ -454,29 +555,7 @@ void main() {
     final ProviderContainer c = await _pump(tester, io);
     io.openReturns(backupFile(<String, Object?>{'party_softer_text': true}));
 
-    /// Tabs until the control around [target] has the focus.
-    Future<void> focus(Finder target) async {
-      for (int i = 0; i < 30; i++) {
-        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-        await tester.pump();
-        final BuildContext? focused =
-            FocusManager.instance.primaryFocus?.context;
-        if (focused != null &&
-            target.evaluate().any((Element e) {
-              bool inside = false;
-              focused.visitAncestorElements((Element ancestor) {
-                inside = ancestor == e;
-                return !inside;
-              });
-              return inside;
-            })) {
-          return;
-        }
-      }
-      fail('Tab never reached $target');
-    }
-
-    await focus(_button(_load));
+    await _focus(tester, _button(_load));
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(_preview, findsOneWidget);
@@ -487,18 +566,113 @@ void main() {
     expect(_preview, findsOneWidget);
     expect(valueOf(c, kPartySofterText), isFalse);
 
-    await focus(find.byType(FluxerCheckbox));
+    await _focus(tester, find.byType(FluxerCheckbox));
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pumpAndSettle();
     expect(_enabled(tester, _apply), isFalse);
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pumpAndSettle();
-    await focus(_button(_apply));
+    await _focus(tester, _button(_apply));
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(_preview, findsNothing);
     expect(valueOf(c, kPartySofterText), isTrue);
     await _settleToasts(tester);
+  }, variant: _windows);
+
+  testWidgets('the keyboard focus stays by the button that was pressed', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await _pump(tester, io);
+    late Completer<PartyBackupPick> window;
+    io.onOpen = () => (window = Completer<PartyBackupPick>()).future;
+
+    // Cancelled: back on the button.
+    await _focus(tester, _button(_load));
+    await _key(tester, LogicalKeyboardKey.enter);
+    expect(_enabled(tester, _load), isFalse);
+    // A second Enter does not reach Stop waiting, but Tab does.
+    await _key(tester, LogicalKeyboardKey.enter);
+    expect(stateOf(c).busy, isTrue);
+    expect(io.openCalls, 1);
+    window.complete(const PartyBackupPickCancelled());
+    await tester.pumpAndSettle();
+    expect(_hasFocus(_button(_load)), isTrue);
+
+    // Given up on: Stop waiting goes away with the focus on it.
+    await _key(tester, LogicalKeyboardKey.enter);
+    await _key(tester, LogicalKeyboardKey.tab);
+    expect(_hasFocus(_button(_stop)), isTrue);
+    await _key(tester, LogicalKeyboardKey.enter);
+    expect(_button(_stop), findsNothing);
+    expect(_hasFocus(_button(_load)), isTrue);
+
+    // Not a settings file.
+    await _key(tester, LogicalKeyboardKey.enter);
+    window.complete(PartyBackupPickBytes(Uint8List(2)));
+    await tester.pumpAndSettle();
+    expect(_hasFocus(_button(_load)), isTrue);
+
+    // The preview, closed and then applied.
+    final Uint8List file = backupFile(<String, Object?>{
+      'party_softer_text': true,
+    });
+    await _key(tester, LogicalKeyboardKey.enter);
+    window.complete(PartyBackupPickBytes(file));
+    await tester.pumpAndSettle();
+    expect(_preview, findsOneWidget);
+    expect(_hasFocus(find.byType(PartySettingsBackupSection)), isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(_preview, findsNothing);
+    expect(_hasFocus(_button(_load)), isTrue);
+
+    await _key(tester, LogicalKeyboardKey.enter);
+    window.complete(PartyBackupPickBytes(file));
+    await tester.pumpAndSettle();
+    await _focus(tester, _button(_apply));
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(valueOf(c, kPartySofterText), isTrue);
+    expect(_hasFocus(_button(_load)), isTrue);
+
+    // Undo disappears once used.
+    await _focus(tester, _button(_undo));
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(valueOf(c, kPartySofterText), isFalse);
+    expect(_button(_undo), findsNothing);
+    expect(_hasFocus(_button(_load)), isTrue);
+
+    // Saving, too.
+    await _focus(tester, _button(_save));
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(_hasFocus(_button(_save)), isTrue);
+    await _settleToasts(tester);
+  }, variant: _windows);
+
+  testWidgets('the focus is not taken from where the player put it', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, io);
+    late Completer<PartyBackupPick> window;
+    io.onOpen = () => (window = Completer<PartyBackupPick>()).future;
+
+    // Moved on while waiting.
+    await _focus(tester, _button(_load));
+    await _key(tester, LogicalKeyboardKey.enter);
+    await _focus(tester, find.byType(TextButton));
+    window.complete(const PartyBackupPickCancelled());
+    await tester.pumpAndSettle();
+    expect(_hasFocus(find.byType(TextButton)), isTrue);
+
+    // Started with the mouse.
+    await tester.tap(_button(_load));
+    await tester.pump();
+    window.complete(const PartyBackupPickCancelled());
+    await tester.pumpAndSettle();
+    expect(_hasFocus(find.byType(TextButton)), isTrue);
   }, variant: _windows);
 
   testWidgets('screen readers hear each change and each tick box as one', (

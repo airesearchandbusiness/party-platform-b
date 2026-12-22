@@ -34268,22 +34268,22 @@ abstract class FluxerLocalizations {
   /// **'Same entries, in a different order'**
   String get partySettingsBackupListReordered;
 
-  /// Why a section in the preview dialog starts unticked: it holds settings of the feature that shows friends which game the player is in.
+  /// Why a section in the preview dialog starts unticked: it holds settings of the feature that shows friends which game the player is in. Stays on screen after the player ticks the section, so it must also be true then.
   ///
   /// In en, this message translates to:
-  /// **'Not ticked because it changes what friends can see about the game you play. Tick it if you want that.'**
+  /// **'Changes what friends can see about the game you play, so this starts unticked.'**
   String get partySettingsBackupReviewFriends;
 
-  /// Why a section in the preview dialog starts unticked: it would let voice shortcuts react while the player is in a game or another program.
+  /// Why a section in the preview dialog starts unticked: it would let voice shortcuts react while the player is in a game or another program. Stays on screen after the player ticks the section, so it must also be true then.
   ///
   /// In en, this message translates to:
-  /// **'Not ticked because it lets keys or mouse buttons work while another app is in front. Tick it if you want that.'**
+  /// **'Lets keys or mouse buttons work while another app is in front, so this starts unticked.'**
   String get partySettingsBackupReviewKeys;
 
-  /// Why a section in the preview dialog starts unticked: it would turn on rejoining the last voice channel at launch. {productName} is the name of the app.
+  /// Why a section in the preview dialog starts unticked: it would turn on rejoining the last voice channel at launch. Stays on screen after the player ticks the section, so it must also be true then. {productName} is the name of the app.
   ///
   /// In en, this message translates to:
-  /// **'Not ticked because {productName} would join voice by itself when it opens. Tick it if you want that.'**
+  /// **'Makes {productName} join voice by itself when it opens, so this starts unticked.'**
   String partySettingsBackupReviewRejoin(String productName);
 
   /// Line in the preview dialog. {count} is how many settings in the file this device does not have or never loads from a file.

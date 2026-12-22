@@ -20983,15 +20983,15 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
 
   @override
   String get partySettingsBackupReviewFriends =>
-      'Not ticked because it changes what friends can see about the game you play. Tick it if you want that.';
+      'Changes what friends can see about the game you play, so this starts unticked.';
 
   @override
   String get partySettingsBackupReviewKeys =>
-      'Not ticked because it lets keys or mouse buttons work while another app is in front. Tick it if you want that.';
+      'Lets keys or mouse buttons work while another app is in front, so this starts unticked.';
 
   @override
   String partySettingsBackupReviewRejoin(String productName) {
-    return 'Not ticked because $productName would join voice by itself when it opens. Tick it if you want that.';
+    return 'Makes $productName join voice by itself when it opens, so this starts unticked.';
   }
 
   @override

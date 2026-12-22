@@ -138,6 +138,7 @@ class _PreviewBodyState extends ConsumerState<_PreviewBody> {
   /// Kept on screen while the dialog closes.
   late PartyBackupPreview _preview = widget.initial;
   ModalRoute<Object?>? _route;
+  final GlobalKey _failure = GlobalKey();
 
   @override
   void initState() {
@@ -174,8 +175,27 @@ class _PreviewBodyState extends ConsumerState<_PreviewBody> {
     });
   }
 
+  /// Scrolls to why nothing was applied, just above the buttons. In a long
+  /// list it is out of sight, and pressing Apply would seem to do nothing.
+  void _revealFailure() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final BuildContext? failure = _failure.currentContext;
+    if (failure != null && failure.mounted) {
+      Scrollable.ensureVisible(failure, alignment: 1);
+    }
+  });
+
   @override
   Widget build(BuildContext context) {
+    // Every failed attempt is a new preview object, so a second one scrolls
+    // there again.
+    ref.listen<PartyBackupPreview?>(
+      partyBackupControllerProvider.select((PartyBackupState s) => s.preview),
+      (_, PartyBackupPreview? preview) {
+        if (preview != null && preview.applyFailed) {
+          _revealFailure();
+        }
+      },
+    );
     ref.listen<int?>(
       partyBackupControllerProvider.select(
         (PartyBackupState s) => s.preview?.session,
@@ -266,6 +286,7 @@ class _PreviewBodyState extends ConsumerState<_PreviewBody> {
           ),
         // Announced by screen readers when it appears.
         Semantics(
+          key: _failure,
           liveRegion: true,
           child: _preview.applyFailed
               ? Padding(
@@ -294,8 +315,8 @@ String _reviewText(
   ),
 };
 
-/// One section: a tick box with its name and number of changes, why it
-/// started unticked, and each change.
+/// One section: a tick box with its name and number of changes, what to
+/// know before ticking it, and each change.
 class _GroupSection extends StatelessWidget {
   const _GroupSection({
     required this.group,

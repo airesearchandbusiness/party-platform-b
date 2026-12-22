@@ -145,6 +145,97 @@ class PartySettingsBackupSection extends ConsumerStatefulWidget {
 
 class _PartySettingsBackupSectionState
     extends ConsumerState<PartySettingsBackupSection> {
+  /// Around everything in the section; only tells whether the focus is in it.
+  final FocusNode _section = FocusNode(
+    debugLabel: 'PartySettingsBackup',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  /// Around each button. A disabled button cannot hold the focus, so its place
+  /// does while the action runs: Tab goes on from there instead of from the
+  /// top of the page, and pressing Enter twice does nothing more.
+  final Map<PartyBackupTask, FocusNode> _places = <PartyBackupTask, FocusNode>{
+    for (final PartyBackupTask task in PartyBackupTask.values)
+      task: FocusNode(
+        debugLabel: 'PartySettingsBackup ${task.name}',
+        skipTraversal: true,
+      ),
+  };
+
+  /// The button that gets the focus back once it can be pressed again. Null
+  /// when the focus was not in the section, as after a click.
+  PartyBackupTask? _returnTo;
+  bool _previewOpen = false;
+  ModalRoute<Object?>? _route;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+  }
+
+  @override
+  void dispose() {
+    for (final FocusNode place in _places.values) {
+      place.dispose();
+    }
+    _section.dispose();
+    super.dispose();
+  }
+
+  void _start(PartyBackupTask task, Future<void> Function() action) {
+    _returnTo = null;
+    if (_section.hasFocus) {
+      _returnTo = task;
+      _places[task]!.requestFocus();
+    }
+    unawaited(action());
+  }
+
+  /// Gives the focus back to the button in [_returnTo], or to its place while
+  /// that button is still disabled. [fromPreview] says the focus was in the
+  /// preview, which may not have let go of it yet.
+  void _returnFocus({bool fromPreview = false}) {
+    if (_returnTo == null) {
+      return;
+    }
+    // The buttons have to be enabled, and Undo gone, before one is chosen.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        final PartyBackupTask? task = _returnTo;
+        if (!mounted || task == null || _previewOpen) {
+          return;
+        }
+        if (!(_route?.isCurrent ?? true)) {
+          return;
+        }
+        final FocusNode? now = FocusManager.instance.primaryFocus;
+        if (!fromPreview &&
+            now != null &&
+            now is! FocusScopeNode &&
+            !_section.hasFocus) {
+          // The player has moved on to another control.
+          _returnTo = null;
+          return;
+        }
+        final FocusNode place = _places[task]!;
+        if (ref.read(partyBackupControllerProvider).busy) {
+          place.requestFocus();
+          return;
+        }
+        _returnTo = null;
+        // Undo goes away once it is used.
+        (_button(place) ?? _button(_places[PartyBackupTask.load]!))
+            ?.requestFocus();
+      })
+      ..ensureVisualUpdate();
+  }
+
+  /// The button inside [place], which takes no focus node of its own.
+  FocusNode? _button(FocusNode place) =>
+      place.context == null ? null : place.traversalDescendants.firstOrNull;
+
   // Taken before the first await: the page may be closed by the time the
   // file window or the preview is done.
   _Notices _notices() => _Notices(
@@ -177,14 +268,17 @@ class _PartySettingsBackupSectionState
         controller.cancelPreview(session);
         return;
       }
+      _previewOpen = true;
       await showPartyBackupPreview(
         context,
         session: session,
         onApply: () async =>
             notices.show(await controller.apply(), sectionVisible: mounted),
       );
+      _previewOpen = false;
       // However the dialog closed. Does nothing after a load.
       controller.cancelPreview(session);
+      _returnFocus(fromPreview: true);
       return;
     }
     notices.show(outcome, sectionVisible: mounted);
@@ -194,10 +288,29 @@ class _PartySettingsBackupSectionState
     final _Notices notices = _notices();
     final PartyBackupOutcome outcome = await notices.controller.undo();
     notices.show(outcome, sectionVisible: mounted);
+    // With nothing left to undo, the section was never busy.
+    _returnFocus();
+  }
+
+  void _stopWaiting(PartyBackupTask? task) {
+    // Stop waiting goes away when pressed.
+    if (_section.hasFocus) {
+      _returnTo ??= task;
+    }
+    ref.read(partyBackupControllerProvider.notifier).stopWaiting();
   }
 
   @override
   Widget build(BuildContext context) {
+    // However it ended: a file window that never answers has no result.
+    ref.listen<bool>(
+      partyBackupControllerProvider.select((PartyBackupState s) => s.busy),
+      (_, bool busy) {
+        if (!busy) {
+          _returnFocus();
+        }
+      },
+    );
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String productName = ref.watch(
       instanceRuntimeConfigProvider.select((config) => config.productName),
@@ -227,58 +340,69 @@ class _PartySettingsBackupSectionState
       PartyBackupTask of,
       String label,
       Future<void> Function() action,
-    ) => FluxerButton.secondary(
-      size: size,
-      fitContent: true,
-      label: label,
-      isLoading: task == of,
-      onPressed: busy ? null : () => unawaited(action()),
+    ) => Focus(
+      focusNode: _places[of],
+      includeSemantics: false,
+      child: FluxerButton.secondary(
+        size: size,
+        fitContent: true,
+        label: label,
+        isLoading: task == of,
+        onPressed: busy ? null : () => _start(of, action),
+      ),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Text(l10n.partySettingsBackupContents(productName), style: noteStyle),
-        SizedBox(height: layout.s3),
-        Wrap(
-          spacing: layout.s2,
-          runSpacing: layout.s2,
-          children: <Widget>[
-            button(PartyBackupTask.save, l10n.partySettingsBackupSave, _save),
-            button(PartyBackupTask.load, l10n.partySettingsBackupLoad, _load),
-            if (canUndo || task == PartyBackupTask.undo)
-              button(PartyBackupTask.undo, l10n.partySettingsBackupUndo, _undo),
-          ],
-        ),
-        if (phase == PartyBackupPhase.waitingForDialog) ...<Widget>[
+    return Focus(
+      focusNode: _section,
+      includeSemantics: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(l10n.partySettingsBackupContents(productName), style: noteStyle),
           SizedBox(height: layout.s3),
-          Text(l10n.partySettingsBackupWaitingHint, style: noteStyle),
-          SizedBox(height: layout.s2),
-          FluxerButton.secondary(
-            size: size,
-            fitContent: true,
-            label: l10n.partySettingsBackupStopWaiting,
-            onPressed: () =>
-                ref.read(partyBackupControllerProvider.notifier).stopWaiting(),
+          Wrap(
+            spacing: layout.s2,
+            runSpacing: layout.s2,
+            children: <Widget>[
+              button(PartyBackupTask.save, l10n.partySettingsBackupSave, _save),
+              button(PartyBackupTask.load, l10n.partySettingsBackupLoad, _load),
+              if (canUndo || task == PartyBackupTask.undo)
+                button(
+                  PartyBackupTask.undo,
+                  l10n.partySettingsBackupUndo,
+                  _undo,
+                ),
+            ],
           ),
-        ],
-        // Announced by screen readers when it appears or changes.
-        Semantics(
-          liveRegion: true,
-          child: problem == null
-              ? const SizedBox.shrink()
-              : Padding(
-                  padding: EdgeInsets.only(top: layout.s2),
-                  child: Text(
-                    partyBackupProblemText(l10n, productName, problem),
-                    style: context.textStyles.bodySmall.copyWith(
-                      color: context.colors.textDanger,
+          if (phase == PartyBackupPhase.waitingForDialog) ...<Widget>[
+            SizedBox(height: layout.s3),
+            Text(l10n.partySettingsBackupWaitingHint, style: noteStyle),
+            SizedBox(height: layout.s2),
+            FluxerButton.secondary(
+              size: size,
+              fitContent: true,
+              label: l10n.partySettingsBackupStopWaiting,
+              onPressed: () => _stopWaiting(task),
+            ),
+          ],
+          // Announced by screen readers when it appears or changes.
+          Semantics(
+            liveRegion: true,
+            child: problem == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: EdgeInsets.only(top: layout.s2),
+                    child: Text(
+                      partyBackupProblemText(l10n, productName, problem),
+                      style: context.textStyles.bodySmall.copyWith(
+                        color: context.colors.textDanger,
+                      ),
                     ),
                   ),
-                ),
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }
