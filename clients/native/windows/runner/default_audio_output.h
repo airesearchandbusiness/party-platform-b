@@ -12,9 +12,10 @@
 #include <memory>
 
 // Posted to the main window when Windows changes its default playback device
-// (Party). The runner's other private WM_APP ids are WM_APP + 0x50A and
-// 0x50B (global_input.h) and WM_APP + 0x50C (global_mouse_thread.cpp); keep
-// new ones distinct from all four.
+// (Party). The runner's other private WM_APP ids are WM_APP + 0x51
+// (party_speech.h), WM_APP + 0x50A and 0x50B (global_input.h) and
+// WM_APP + 0x50C (global_mouse_thread.cpp), and the passkeys plugin uses
+// WM_APP + 0x431; keep new ones distinct from all of them.
 constexpr UINT kDefaultAudioOutputChangedMessage = WM_APP + 0x50;
 
 class DefaultAudioOutputNotificationClient;

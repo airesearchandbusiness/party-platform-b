@@ -34450,6 +34450,120 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Keep playing under a game'**
   String get partyStreamSaverKeepLabel;
+
+  /// Heading of a section on the Gaming settings page. With its switch on, a computer voice says who joined or left the player's voice call, for example "Ada joined".
+  ///
+  /// In en, this message translates to:
+  /// **'Hear who joins and leaves'**
+  String get partySpokenRosterTitle;
+
+  /// Label of the switch in the partySpokenRosterTitle section. When on, a computer voice says out loud who joined or left the voice call the player is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Say who joins or leaves my call'**
+  String get partySpokenRosterSwitchLabel;
+
+  /// Explanation under the partySpokenRosterSwitchLabel switch. 'Deafened' is the state in which the player hears nobody in the call; use the same words as elsewhere in the app for deafened, Do Not Disturb and streamer mode.
+  ///
+  /// In en, this message translates to:
+  /// **'A computer voice, only for the call you are in. It stays quiet while you are deafened or on Do Not Disturb, and when streamer mode mutes sounds.'**
+  String get partySpokenRosterSwitchDescription;
+
+  /// Label of the slider that sets how loud the computer voice is that says who joined or left the call. It is not the volume of the people in the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice volume'**
+  String get partySpokenRosterVolumeLabel;
+
+  /// Explanation under the partySpokenRosterVolumeLabel slider: the result is this percentage of the sound volume set on the Notifications settings page. Use the app's own name for that page.
+  ///
+  /// In en, this message translates to:
+  /// **'On top of the sound volume in Notifications.'**
+  String get partySpokenRosterVolumeDescription;
+
+  /// Value of the partySpokenRosterVolumeLabel slider, a whole percentage from 0 to 100.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String partySpokenRosterVolumeValue(int percent);
+
+  /// Comma-separated search words that find the partySpokenRosterTitle section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a voice that says who joined the call.
+  ///
+  /// In en, this message translates to:
+  /// **'voice, speech, announce, join, leave, tts, who, call'**
+  String get partySpokenRosterSearchKeywords;
+
+  /// A short first name used in the sample sentence of the partySpokenRosterTitle section, for example "Ada joined". Spoken aloud, never shown. Pick a common short name that a voice in your language says well.
+  ///
+  /// In en, this message translates to:
+  /// **'Ada'**
+  String get partySpokenRosterSampleName;
+
+  /// The language code of this file's translation of the partySpokenRoster sentences, for example en, de or pt. It picks the computer voice that reads them. Never shown and never spoken. Set it to your own language's code when you translate the sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'en'**
+  String get partySpokenRosterVoiceLanguage;
+
+  /// One person came into the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined'**
+  String partySpokenRosterJoinedOne(String name);
+
+  /// Two people came into the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} joined'**
+  String partySpokenRosterJoinedTwo(String first, String second);
+
+  /// Several people came into the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{name} and one other joined} other{{name} and {count} others joined}}'**
+  String partySpokenRosterJoinedMany(String name, int count);
+
+  /// One person whose name is unknown or hidden came into the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone joined'**
+  String get partySpokenRosterJoinedSomeone;
+
+  /// Several people whose names are unknown or hidden came into the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One person joined} other{{count} people joined}}'**
+  String partySpokenRosterJoinedPeople(int count);
+
+  /// One person left the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left'**
+  String partySpokenRosterLeftOne(String name);
+
+  /// Two people left the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} left'**
+  String partySpokenRosterLeftTwo(String first, String second);
+
+  /// Several people left the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{name} and one other left} other{{name} and {count} others left}}'**
+  String partySpokenRosterLeftMany(String name, int count);
+
+  /// One person whose name is unknown or hidden left the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone left'**
+  String get partySpokenRosterLeftSomeone;
+
+  /// Several people whose names are unknown or hidden left the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One person left} other{{count} people left}}'**
+  String partySpokenRosterLeftPeople(int count);
 }
 
 class _FluxerLocalizationsDelegate

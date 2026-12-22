@@ -21118,4 +21118,106 @@ class FluxerLocalizationsLv extends FluxerLocalizations {
 
   @override
   String get partyStreamSaverKeepLabel => 'Keep playing under a game';
+
+  @override
+  String get partySpokenRosterTitle => 'Hear who joins and leaves';
+
+  @override
+  String get partySpokenRosterSwitchLabel => 'Say who joins or leaves my call';
+
+  @override
+  String get partySpokenRosterSwitchDescription =>
+      'A computer voice, only for the call you are in. It stays quiet while you are deafened or on Do Not Disturb, and when streamer mode mutes sounds.';
+
+  @override
+  String get partySpokenRosterVolumeLabel => 'Voice volume';
+
+  @override
+  String get partySpokenRosterVolumeDescription =>
+      'On top of the sound volume in Notifications.';
+
+  @override
+  String partySpokenRosterVolumeValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get partySpokenRosterSearchKeywords =>
+      'voice, speech, announce, join, leave, tts, who, call';
+
+  @override
+  String get partySpokenRosterSampleName => 'Ada';
+
+  @override
+  String get partySpokenRosterVoiceLanguage => 'en';
+
+  @override
+  String partySpokenRosterJoinedOne(String name) {
+    return '$name joined';
+  }
+
+  @override
+  String partySpokenRosterJoinedTwo(String first, String second) {
+    return '$first and $second joined';
+  }
+
+  @override
+  String partySpokenRosterJoinedMany(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name and $count others joined',
+      one: '$name and one other joined',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partySpokenRosterJoinedSomeone => 'Someone joined';
+
+  @override
+  String partySpokenRosterJoinedPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people joined',
+      one: 'One person joined',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partySpokenRosterLeftOne(String name) {
+    return '$name left';
+  }
+
+  @override
+  String partySpokenRosterLeftTwo(String first, String second) {
+    return '$first and $second left';
+  }
+
+  @override
+  String partySpokenRosterLeftMany(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name and $count others left',
+      one: '$name and one other left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partySpokenRosterLeftSomeone => 'Someone left';
+
+  @override
+  String partySpokenRosterLeftPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people left',
+      one: 'One person left',
+    );
+    return '$_temp0';
+  }
 }
