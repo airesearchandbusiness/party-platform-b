@@ -19770,6 +19770,33 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String get partyCompactUserAreaCollapseTooltip => 'Show less';
+
+  @override
+  String get partyStreamSaverSectionTitle => 'Video under a game';
+
+  @override
+  String partyStreamSaverSwitchLabel(String productName) {
+    return 'Pause video while a full-screen game covers $productName';
+  }
+
+  @override
+  String partyStreamSaverSwitchDescription(String productName) {
+    return 'Cameras and streams stop downloading while you cannot see them and come back when you switch to $productName. Voice and stream audio keep playing. Nothing changes when $productName is on another monitor. Turn it off if you capture the $productName window for a recording or a stream.';
+  }
+
+  @override
+  String get partyStreamSaverNeedsDetectionHint =>
+      'Needs \"Turn on when a full-screen game is running\" in Game mode.';
+
+  @override
+  String get partyStreamSaverKeywords =>
+      'stream, video, bandwidth, ping, lag, camera';
+
+  @override
+  String get partyStreamSaverPausedNote => 'Paused for your game';
+
+  @override
+  String get partyStreamSaverKeepLabel => 'Keep playing under a game';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

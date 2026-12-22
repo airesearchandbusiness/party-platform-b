@@ -109,6 +109,20 @@ bool settleBesideParty({
   required bool fullScreenGame,
 }) => fullScreenGame && besideRun >= kOsQuietHysteresis;
 
+/// Whether one [reading] shows a game over the whole of Party's window: a
+/// game is likely in front and Party's frame lies inside its monitor. A
+/// partial or unknown cover is not enough.
+bool readingCoversParty(
+  OsQuietReading reading,
+  FullScreenPlacement placement,
+) => reading.gameLikely && placement == FullScreenPlacement.coversParty;
+
+/// Whether the game counts as covering Party after hysteresis: [coverRun]
+/// readings in a row said so, and the game itself is settled. Entering
+/// needs as many readings as the game; any other reading leaves at once.
+bool settleCoversParty({required int coverRun, required bool fullScreenGame}) =>
+    fullScreenGame && coverRun >= kOsQuietHysteresis;
+
 /// The system probe, or null where there is none (every platform but
 /// Windows). Off Windows nothing samples and no library is opened.
 final Provider<OsQuietProbe?> osQuietProbeProvider = Provider<OsQuietProbe?>(
@@ -137,6 +151,7 @@ class OsQuietState {
     this.osQuiet = false,
     this.fullScreenGame = false,
     this.gameBesideParty = false,
+    this.gameCoversParty = false,
   });
 
   static const OsQuietState none = OsQuietState();
@@ -149,24 +164,35 @@ class OsQuietState {
 
   /// The settled game's monitor is wholly beside Party's window, so the
   /// player can see Party. False when the game covers Party, when that
-  /// cannot be worked out and when there is no game. Only read hold uses
-  /// it; Game mode and desktop away do not.
+  /// cannot be worked out and when there is no game. Read hold uses it;
+  /// Game mode and desktop away use neither placement flag.
   final bool gameBesideParty;
+
+  /// The settled game's monitor holds the whole of Party's window, so the
+  /// player cannot see Party unless it is pinned on top. False when any
+  /// part of Party is on another monitor, when that cannot be worked out
+  /// and when there is no game. Not the opposite of [gameBesideParty]: both
+  /// are false for a partial or unknown cover, and never both true. The
+  /// video saver uses it.
+  final bool gameCoversParty;
 
   @override
   bool operator ==(Object other) =>
       other is OsQuietState &&
       other.osQuiet == osQuiet &&
       other.fullScreenGame == fullScreenGame &&
-      other.gameBesideParty == gameBesideParty;
+      other.gameBesideParty == gameBesideParty &&
+      other.gameCoversParty == gameCoversParty;
 
   @override
-  int get hashCode => Object.hash(osQuiet, fullScreenGame, gameBesideParty);
+  int get hashCode =>
+      Object.hash(osQuiet, fullScreenGame, gameBesideParty, gameCoversParty);
 
   @override
   String toString() =>
       'OsQuietState(osQuiet: $osQuiet, fullScreenGame: $fullScreenGame, '
-      'gameBesideParty: $gameBesideParty)';
+      'gameBesideParty: $gameBesideParty, '
+      'gameCoversParty: $gameCoversParty)';
 }
 
 /// Samples the system only while Party is not the focused window: once
@@ -189,6 +215,10 @@ class OsQuietSampler extends Notifier<OsQuietState> {
   /// Readings in a row that showed a game beside Party; any other reading
   /// resets it to 0.
   int _besideRun = 0;
+
+  /// Readings in a row that showed a game over the whole of Party; any
+  /// other reading resets it to 0.
+  int _coverRun = 0;
 
   @override
   OsQuietState build() {
@@ -242,6 +272,7 @@ class OsQuietSampler extends Notifier<OsQuietState> {
       }
       _quietRun = 0;
       _besideRun = 0;
+      _coverRun = 0;
       _publish(OsQuietState(fullScreenGame: keepGame));
     });
   }
@@ -295,6 +326,9 @@ class OsQuietSampler extends Notifier<OsQuietState> {
     _besideRun = readingBesideParty(reading, sample.placement)
         ? _besideRun + 1
         : 0;
+    _coverRun = readingCoversParty(reading, sample.placement)
+        ? _coverRun + 1
+        : 0;
     final bool fullScreenGame = _settle(
       _gameRun,
       current: state.fullScreenGame,
@@ -307,12 +341,17 @@ class OsQuietSampler extends Notifier<OsQuietState> {
           besideRun: _besideRun,
           fullScreenGame: fullScreenGame,
         ),
+        gameCoversParty: settleCoversParty(
+          coverRun: _coverRun,
+          fullScreenGame: fullScreenGame,
+        ),
       ),
     );
   }
 
   /// Sets [next] when it differs, logging once each time the settled
-  /// [OsQuietState.gameBesideParty] flips.
+  /// [OsQuietState.gameBesideParty] or [OsQuietState.gameCoversParty]
+  /// flips.
   void _publish(OsQuietState next) {
     if (next == state) {
       return;
@@ -320,6 +359,11 @@ class OsQuietSampler extends Notifier<OsQuietState> {
     if (next.gameBesideParty != state.gameBesideParty) {
       ref.read(osQuietLogProvider)(
         '[OsQuiet] game beside Party: ${next.gameBesideParty}',
+      );
+    }
+    if (next.gameCoversParty != state.gameCoversParty) {
+      ref.read(osQuietLogProvider)(
+        '[OsQuiet] game covers Party: ${next.gameCoversParty}',
       );
     }
     state = next;

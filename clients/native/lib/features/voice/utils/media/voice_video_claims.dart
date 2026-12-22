@@ -39,11 +39,16 @@ typedef _ClaimSignature = ({
   bool hasAudioTrack,
 });
 
+// Party: what the last stream audio request saw. See
+// VoiceVideoClaims._syncSuspendedAudio.
+typedef _AudioSignature = ({bool published, bool hasTrack});
+
 class _SourceClaims {
   final List<VoiceVideoClaim> claims = <VoiceVideoClaim>[];
   Timer? grace;
   Timer? suspend;
   _ClaimSignature? signature;
+  _AudioSignature? audioSignature;
 
   bool get isIdle => claims.isEmpty && grace == null;
 }
@@ -65,6 +70,9 @@ class VoiceVideoClaims {
   static VideoQuality? _focusQuality;
   // Party: see setHiddenSuspend.
   static bool _hiddenSuspended = false;
+  // Party: see setGameSuspend.
+  static bool _gameSuspended = false;
+  static Set<String> _gameKeepStreamsOf = const <String>{};
 
   static void setBackgroundFocus({
     required bool backgrounded,
@@ -101,9 +109,31 @@ class VoiceVideoClaims {
     }
   }
 
+  /// Party: while a full-screen game covers the whole window, camera and
+  /// screen-share video is unsubscribed the same way, except the streams of
+  /// the user ids in [keepStreamsOf], which the player chose to keep.
+  /// Separate from [setHiddenSuspend]: lifting one leaves the other. Set by
+  /// lib/party/stream_saver/stream_saver_binding.dart.
+  static void setGameSuspend({
+    required bool suspended,
+    Set<String> keepStreamsOf = const <String>{},
+  }) {
+    if (_gameSuspended == suspended &&
+        setEquals(_gameKeepStreamsOf, keepStreamsOf)) {
+      return;
+    }
+    _gameSuspended = suspended;
+    _gameKeepStreamsOf = Set<String>.unmodifiable(keepStreamsOf);
+    for (final VoiceVideoClaims claims in _live.toList()) {
+      claims._sync();
+    }
+  }
+
   @visibleForTesting
   static void debugResetBackgroundFocus() {
     _hiddenSuspended = false;
+    _gameSuspended = false;
+    _gameKeepStreamsOf = const <String>{};
     setBackgroundFocus(backgrounded: false);
   }
 
@@ -139,7 +169,8 @@ class VoiceVideoClaims {
     state.grace = Timer(kVoiceVideoUnsubscribeGrace, () {
       state
         ..grace = null
-        ..signature = null;
+        ..signature = null
+        ..audioSignature = null;
       _unsubscribe(claim._source);
       _stopListeningIfIdle();
     });
@@ -153,8 +184,16 @@ class VoiceVideoClaims {
     return ((_backgrounded && source == TrackSource.camera) ||
             (_hiddenSuspended &&
                 (source == TrackSource.camera ||
-                    source == TrackSource.screenShareVideo))) &&
+                    source == TrackSource.screenShareVideo)) ||
+            _isGameSuspended(source)) &&
         !_isFocus(source);
+  }
+
+  bool _isGameSuspended(TrackSource source) {
+    return _gameSuspended &&
+        (source == TrackSource.camera ||
+            (source == TrackSource.screenShareVideo &&
+                !_gameKeepStreamsOf.contains(_participant.userId)));
   }
 
   void _suspend(TrackSource source, _SourceClaims state) {
@@ -172,6 +211,43 @@ class VoiceVideoClaims {
     });
   }
 
+  // Party: a suspension stops the video only. A stream claimed, or whose
+  // audio is published again, while suspended still gets its audio here;
+  // the ordinary path subscribes it together with the video. Sends nothing
+  // while nothing changed.
+  void _syncSuspendedAudio(TrackSource source, _SourceClaims state) {
+    if (source != TrackSource.screenShareVideo) {
+      return;
+    }
+    final _AudioSignature audio = _audioSignature();
+    if (!audio.published) {
+      // The same audio published again must read as a change.
+      state.audioSignature = null;
+      return;
+    }
+    if (audio == state.audioSignature) {
+      return;
+    }
+    state.audioSignature = audio;
+    unawaited(
+      _run(
+        () => _participant.setScreenShareAudioWanted(wanted: true),
+        onError: () => _clearAudioSignature(state, audio),
+      ),
+    );
+  }
+
+  _AudioSignature _audioSignature() => (
+    published: _participant.hasScreenShareAudio,
+    hasTrack: _participant.screenShareAudioTrack != null,
+  );
+
+  void _clearAudioSignature(_SourceClaims state, _AudioSignature? audio) {
+    if (state.audioSignature == audio) {
+      state.audioSignature = null;
+    }
+  }
+
   void _sync() {
     _sources.forEach((TrackSource source, _SourceClaims state) {
       if (state.claims.isEmpty) {
@@ -179,6 +255,7 @@ class VoiceVideoClaims {
       }
       if (_isSuspended(source)) {
         _suspend(source, state);
+        _syncSuspendedAudio(source, state);
         return;
       }
       state.suspend?.cancel();
@@ -230,6 +307,10 @@ class VoiceVideoClaims {
     _SourceClaims state,
     _ClaimSignature signature,
   ) {
+    final _AudioSignature? audio = source == TrackSource.screenShareVideo
+        ? _audioSignature()
+        : null;
+    state.audioSignature = audio;
     unawaited(
       _run(
         () async {
@@ -246,6 +327,7 @@ class VoiceVideoClaims {
           if (state.signature == signature) {
             state.signature = null;
           }
+          _clearAudioSignature(state, audio);
         },
       ),
     );

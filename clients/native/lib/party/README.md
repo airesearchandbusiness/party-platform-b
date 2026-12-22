@@ -167,7 +167,9 @@ Party now?" with `windowAttentionProvider`, a `WindowAttention`:
   window, such as a game, has keyboard focus. Read hold also uses where
   a detected full-screen game is (`OsQuietState.gameBesideParty`),
   holding only when the game's monitor overlaps Party's window or that is
-  unknown;
+  unknown. The video saver (`stream_saver/`) pauses call video only when
+  the game's monitor holds the whole window
+  (`OsQuietState.gameCoversParty`), never on a partial or unknown cover;
 - `focused`: the player is looking at Party.
 
 A drop waits `kWindowAttentionPauseHold` (300 ms) and is cancelled if

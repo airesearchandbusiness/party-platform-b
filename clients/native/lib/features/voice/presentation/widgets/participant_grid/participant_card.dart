@@ -32,6 +32,7 @@ import 'package:fluxer_app/features/voice/utils/pip/pip_morph.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_fullscreen.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/stream_saver/stream_saver_note.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -178,13 +179,19 @@ class VoiceParticipantCard extends ConsumerWidget {
       call: call,
       surfaceColor: surfaceColor,
     );
-    final Widget? overlay = participant != null && !data.isScreenShare
-        ? VoiceDirectConnectionFailedOverlay(
-            participant: participant,
-            display: data.display,
-            channelId: call.channelId,
-          )
-        : null;
+    // Party: says why video is missing while a game covers the window. It
+    // wraps the overlay, never the media, so the media keeps its state.
+    final Widget overlay = PartyStreamSaverNote(
+      data: data,
+      localConnectionId: call.localConnectionId,
+      child: participant != null && !data.isScreenShare
+          ? VoiceDirectConnectionFailedOverlay(
+              participant: participant,
+              display: data.display,
+              channelId: call.channelId,
+            )
+          : null,
+    );
     final VoiceDesktopTilePresentation? desktop = slot.desktopPresentation;
     if (desktop == null) {
       return VoiceTouchTile(

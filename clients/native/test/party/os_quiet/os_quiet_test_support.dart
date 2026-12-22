@@ -54,9 +54,28 @@ class FakeProbe {
     placement: FullScreenPlacement.coversParty,
   );
 
+  /// A borderless full-screen game on Party's monitor.
+  void borderlessCovering() => next = const OsQuietSample(
+    quns: Quns.busy,
+    foregroundFullScreen: true,
+    placement: FullScreenPlacement.coversParty,
+  );
+
+  /// An exclusive Direct3D game on one of the monitors Party reaches over.
+  void gameStraddling() => next = const OsQuietSample(
+    quns: Quns.runningD3dFullScreen,
+    placement: FullScreenPlacement.overlapsParty,
+  );
+
   /// A borderless full-screen game whose monitor could not be compared.
   void borderlessUnknown() =>
       next = const OsQuietSample(quns: Quns.busy, foregroundFullScreen: true);
+
+  /// No game, though the window in front fills Party's whole monitor.
+  void normalCovering() => next = const OsQuietSample(
+    quns: Quns.acceptsNotifications,
+    placement: FullScreenPlacement.coversParty,
+  );
 
   /// No game, while the foreground window is on another monitor.
   void normalBeside() => next = const OsQuietSample(

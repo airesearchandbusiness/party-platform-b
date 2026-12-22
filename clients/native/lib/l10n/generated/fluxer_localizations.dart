@@ -33991,6 +33991,48 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Show less'**
   String get partyCompactUserAreaCollapseTooltip;
+
+  /// Title of a section of the Gaming settings page (Windows only). It is about the cameras and screen shares received in a call while a full-screen game hides the app's window.
+  ///
+  /// In en, this message translates to:
+  /// **'Video under a game'**
+  String get partyStreamSaverSectionTitle;
+
+  /// Switch in the 'Video under a game' section of the Gaming settings page (Windows only). When on, the app stops receiving other people's cameras and screen shares while a full-screen game hides its whole window. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause video while a full-screen game covers {productName}'**
+  String partyStreamSaverSwitchLabel(String productName);
+
+  /// Help text under the partyStreamSaverSwitchLabel switch. 'Streams' are other people's screen shares in a call; 'stream audio' is the sound of a screen share. 'Capture the window' means recording or broadcasting the app's window with a program such as OBS. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Cameras and streams stop downloading while you cannot see them and come back when you switch to {productName}. Voice and stream audio keep playing. Nothing changes when {productName} is on another monitor. Turn it off if you capture the {productName} window for a recording or a stream.'**
+  String partyStreamSaverSwitchDescription(String productName);
+
+  /// Shown under the partyStreamSaverSwitchLabel switch instead of its explanation while the switch is disabled because full-screen game detection is off. The quoted text must match the translation of partyGameModeAutoFullScreenLabel, and 'Game mode' must match partyGameModeTitle, so the player can find that setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs \"Turn on when a full-screen game is running\" in Game mode.'**
+  String get partyStreamSaverNeedsDetectionHint;
+
+  /// Comma-separated search words that find the 'Video under a game' section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a way to use less network during a game.
+  ///
+  /// In en, this message translates to:
+  /// **'stream, video, bandwidth, ping, lag, camera'**
+  String get partyStreamSaverKeywords;
+
+  /// Short note on a camera or screen-share tile in a call. The app stopped receiving that video because a full-screen game hides the window; the video returns by itself. It means the video was paused to help the player's game, not that the game is paused. Keep it very short: it sits on a small label.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused for your game'**
+  String get partyStreamSaverPausedNote;
+
+  /// Checkbox in the right-click menu of a screen share the player is watching (Windows only). When checked, this person's stream keeps playing for the rest of the call even while a full-screen game hides the app. 'Under a game' means while the app's window is behind the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep playing under a game'**
+  String get partyStreamSaverKeepLabel;
 }
 
 class _FluxerLocalizationsDelegate
