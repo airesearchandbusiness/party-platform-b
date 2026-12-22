@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/audio/noise_suppression_labels.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/match_check/match_check_navigation.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 class VoiceHudMoreOptionsMenu extends ConsumerWidget {
@@ -121,6 +122,15 @@ class VoiceHudMoreOptionsMenu extends ConsumerWidget {
               onSwitchToStandard();
             },
           ),
+        // Party (w9-match-check): the check, one click away in a call.
+        FluxerMenuItem(
+          label: l10n.partyMatchCheckMenuItem,
+          icon: PhosphorIconsFill.listChecks,
+          onPressed: () {
+            onClose();
+            unawaited(openMatchCheckFromCall());
+          },
+        ),
         FluxerMenuItem(
           label: l10n.voiceDiagnosticsCopy,
           icon: PhosphorIconsFill.chartLine,
