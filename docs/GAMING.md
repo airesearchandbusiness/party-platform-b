@@ -447,6 +447,13 @@ Known limits:
   the game runs. If Party crashes, you sign out, switch accounts or quit
   Party mid-game, the status stays until it expires (at most 3 hours), or
   until Party next starts signed in to that account and clears it.
+- While this is on, Party stays connected to the server when it is
+  minimised or in the tray, so it can set, renew and clear the status
+  behind your game. Outside voice it otherwise disconnects after 45
+  seconds.
+- If the server refuses your own status when Party puts it back (for
+  example because its emoji was deleted), Party tries it without the emoji,
+  and gives it up if that is refused too.
 - While Party has no live connection it leaves your status alone, because
   you may have changed it on another device. It catches up within about 10
   seconds of reconnecting.

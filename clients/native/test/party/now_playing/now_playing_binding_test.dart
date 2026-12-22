@@ -232,6 +232,9 @@ class _Harness {
   /// Make the next sends fail.
   bool fail = false;
 
+  /// What the server answered to a failing send, if it did.
+  DioException? failure;
+
   /// When set, a send waits for this before it finishes.
   Completer<void>? gate;
 
@@ -264,6 +267,10 @@ class _Harness {
     await gate?.future;
     if (fail) {
       account.setStatus(before);
+      final DioException? answer = failure;
+      if (answer != null) {
+        throw answer;
+      }
       throw StateError('refused');
     }
   }
@@ -754,6 +761,49 @@ void main() {
       h.dispose();
     });
   });
+
+  for (final (int code, bool givenUp) in <(int, bool)>[
+    (400, true),
+    (401, false),
+    (408, false),
+    (429, false),
+    (503, false),
+  ]) {
+    test('after the expiry a restore that fails with $code is '
+        '${givenUp ? 'given up, record and all' : 'kept'}', () {
+      fakeAsync((FakeAsync async) {
+        final RequestOptions request = RequestOptions();
+        final _Harness h =
+            _Harness(
+                enabled: false,
+                record: NowPlayingRecord(
+                  userId: 'u1',
+                  ownedText: _eldenText,
+                  expiresAt: clock.now().subtract(const Duration(hours: 1)),
+                  savedPrevious: _status('raid at 9'),
+                ),
+              )
+              ..fail = true
+              ..failure = DioException(
+                requestOptions: request,
+                response: Response<Object?>(
+                  requestOptions: request,
+                  statusCode: code,
+                ),
+              );
+        async.flushMicrotasks();
+        _elapse(async, 600);
+        if (givenUp) {
+          expect(h.sends, hasLength(kNowPlayingMaxRestoreRefusals));
+          expect(h.record, isNull);
+        } else {
+          expect(h.sends.length, greaterThan(kNowPlayingMaxRestoreRefusals));
+          expect(h.record?.savedPrevious?.text, 'raid at 9');
+        }
+        h.dispose();
+      });
+    });
+  }
 
   test('refreshes before the sent expiry', () {
     fakeAsync((FakeAsync async) {

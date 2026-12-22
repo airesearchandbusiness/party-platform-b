@@ -72,6 +72,7 @@ NowPlayingStep _step(
   NowPlayingState state,
   NowPlayingObservation o, {
   bool succeeded = true,
+  bool refused = false,
 }) {
   final NowPlayingStep step = decideNowPlaying(state, o);
   if (step.action is NowPlayingNoAction ||
@@ -79,7 +80,12 @@ NowPlayingStep _step(
     return step;
   }
   return (
-    state: completeNowPlayingSend(step.state, succeeded: succeeded, now: o.now),
+    state: completeNowPlayingSend(
+      step.state,
+      succeeded: succeeded && !refused,
+      refused: refused,
+      now: o.now,
+    ),
     action: step.action,
   );
 }
@@ -544,6 +550,79 @@ void main() {
   group("the player's own status survives the sent expiry", () {
     final int expired = kNowPlayingStatusLifetime.inSeconds + 3600;
     final CustomStatusResponse mine = _status('streaming at 8');
+
+    test('refused again and again: tried without its emoji, then given up, '
+        'and the game in front is shown', () {
+      final DateTime mineUntil = _at(expired * 2);
+      NowPlayingState s = _shownElden(
+        savedPrevious: _status(
+          'raid',
+          emojiId: '42',
+          emojiName: 'gone',
+          expiresAt: mineUntil,
+        ),
+      );
+      final List<CustomStatusResponse> tried = <CustomStatusResponse>[];
+      int t = expired;
+      while (s.shown != null && t < expired + 1000) {
+        final NowPlayingStep step = _step(
+          s,
+          _obs(t, inFront: _elden),
+          refused: true,
+        );
+        if (step.action case NowPlayingRestoreAction(:final status)) {
+          tried.add(status);
+        }
+        s = step.state;
+        t += 10;
+      }
+      expect(tried.map((CustomStatusResponse e) => e.emojiId), <String?>[
+        '42',
+        '42',
+        '42',
+        null,
+        null,
+        null,
+      ]);
+      expect(tried.last.text, 'raid');
+      expect(tried.last.emojiName, isNull);
+      expect(tried.last.expiresAt, mineUntil);
+      expect(s.shown, isNull);
+      expect(s.savedPrevious, isNull);
+      expect(
+        decideNowPlaying(s, _obs(t + 30, inFront: _elden)).action,
+        isA<NowPlayingSetAction>(),
+      );
+    });
+
+    test('an outage never gives it up', () {
+      NowPlayingState s = _shownElden(savedPrevious: mine);
+      for (int i = 0; i < 50; i++) {
+        final NowPlayingStep step = _step(
+          s,
+          _obs(expired + i * 30, inFront: _elden),
+          succeeded: false,
+        );
+        expect((step.action as NowPlayingRestoreAction).status, same(mine));
+        s = step.state;
+      }
+    });
+
+    test('refused before the expiry: the game is cleared instead', () {
+      NowPlayingState s = _shownElden(savedPrevious: mine);
+      final CustomStatusResponse owned = _owned(s);
+      NowPlayingObservation gone(int t) =>
+          _obs(t, shownRunning: false, currentStatus: owned);
+      s = _step(s, gone(40)).state;
+      for (final int t in <int>[100, 130, 160]) {
+        final NowPlayingStep step = _step(s, gone(t), refused: true);
+        expect(step.action, isA<NowPlayingRestoreAction>());
+        s = step.state;
+      }
+      final NowPlayingStep last = _step(s, gone(190));
+      expect(last.action, isA<NowPlayingClearAction>());
+      expect(last.state.shown, isNull);
+    });
 
     test('game still in front: theirs is put back, then saved again', () {
       NowPlayingState s = _shownElden(savedPrevious: mine);

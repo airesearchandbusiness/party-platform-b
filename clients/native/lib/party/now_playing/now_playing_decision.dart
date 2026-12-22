@@ -29,6 +29,11 @@ const Duration kNowPlayingRetryBackoff = Duration(seconds: 30);
 /// until the game changes (the server may refuse the name).
 const int kNowPlayingMaxFailuresPerText = 3;
 
+/// After the server refused the player's own status this many times in a
+/// row, it is tried without its emoji (which may have been deleted), and
+/// after as many again it is given up.
+const int kNowPlayingMaxRestoreRefusals = 3;
+
 /// How long after a set completes a status that does not match yet is not
 /// judged a hand edit: the account's settings row may still show the value
 /// from before the set for a moment.
@@ -182,6 +187,7 @@ class NowPlayingState {
     this.lastFailureAt,
     this.failedText,
     this.failuresForText = 0,
+    this.restoreRefusals = 0,
     this.releasedText,
     this.adoption,
   });
@@ -206,6 +212,11 @@ class NowPlayingState {
   final String? failedText;
   final int failuresForText;
 
+  /// How often the server has refused [savedPrevious] itself. Failures
+  /// that say nothing about the status (no connection, a server error) do
+  /// not count, so an outage never loses it.
+  final int restoreRefusals;
+
   /// The status text of the game whose status the player edited by hand.
   /// That game is not shown again until another game becomes the candidate,
   /// or until it stops running and is started again. Compared by text, so a
@@ -227,6 +238,7 @@ class NowPlayingState {
     DateTime? Function()? lastFailureAt,
     String? Function()? failedText,
     int? failuresForText,
+    int? restoreRefusals,
     String? Function()? releasedText,
     NowPlayingAdoption? Function()? adoption,
   }) => NowPlayingState(
@@ -238,6 +250,7 @@ class NowPlayingState {
     lastFailureAt: lastFailureAt == null ? this.lastFailureAt : lastFailureAt(),
     failedText: failedText == null ? this.failedText : failedText(),
     failuresForText: failuresForText ?? this.failuresForText,
+    restoreRefusals: restoreRefusals ?? this.restoreRefusals,
     releasedText: releasedText == null ? this.releasedText : releasedText(),
     adoption: adoption == null ? this.adoption : adoption(),
   );
@@ -484,11 +497,13 @@ NowPlayingStep decideNowPlaying(
 }
 
 /// Updates the state once the binding's send finished. A failed set never
-/// takes ownership; any failure starts the backoff.
+/// takes ownership; any failure starts the backoff. [refused] says the
+/// server turned the content down, so sending the same again is no use.
 NowPlayingState completeNowPlayingSend(
   NowPlayingState state, {
   required bool succeeded,
   required DateTime now,
+  bool refused = false,
 }) {
   final NowPlayingAction? sent = state.inFlight;
   final NowPlayingState s = state.copyWith(inFlight: () => null);
@@ -498,7 +513,7 @@ NowPlayingState completeNowPlayingSend(
   if (!succeeded) {
     final String? text = sent is NowPlayingSetAction ? sent.text : null;
     final bool sameText = text != null && text == s.failedText;
-    return s.copyWith(
+    final NowPlayingState failed = s.copyWith(
       lastFailureAt: () => now,
       failedText: () => text,
       failuresForText: sameText ? s.failuresForText + 1 : 1,
@@ -509,11 +524,15 @@ NowPlayingState completeNowPlayingSend(
           ? () => sent.savedPrevious
           : null,
     );
+    return refused && sent is NowPlayingRestoreAction
+        ? _countRestoreRefusal(failed, sent.status, now)
+        : failed;
   }
   final NowPlayingState ok = s.copyWith(
     lastFailureAt: () => null,
     failedText: () => null,
     failuresForText: 0,
+    restoreRefusals: 0,
   );
   return switch (sent) {
     NowPlayingSetAction(:final NowPlayingShown shown, :final savedPrevious) =>
@@ -529,6 +548,42 @@ NowPlayingState completeNowPlayingSend(
     ),
     NowPlayingNoAction() || NowPlayingReleaseAction() => ok,
   };
+}
+
+/// Counts a refusal of [status], the player's own. At the limit it loses
+/// its emoji, or is given up if it had none (or nothing else): a status
+/// still shown is then cleared instead, and one past its expiry let go.
+NowPlayingState _countRestoreRefusal(
+  NowPlayingState s,
+  CustomStatusResponse status,
+  DateTime now,
+) {
+  final int refusals = s.restoreRefusals + 1;
+  if (refusals < kNowPlayingMaxRestoreRefusals) {
+    return s.copyWith(restoreRefusals: refusals);
+  }
+  final String? emojiName = status.emojiName;
+  final bool hasEmoji =
+      status.emojiId != null || (emojiName != null && emojiName.isNotEmpty);
+  final String? text = status.text?.trim();
+  if (hasEmoji && text != null && text.isNotEmpty) {
+    return s.copyWith(
+      restoreRefusals: 0,
+      savedPrevious: () => CustomStatusResponse(
+        text: status.text,
+        expiresAt: status.expiresAt,
+        emojiAnimated: false,
+      ),
+    );
+  }
+  final NowPlayingShown? shown = s.shown;
+  final bool expired = shown != null && !now.isBefore(shown.expiresAt);
+  return s.copyWith(
+    restoreRefusals: 0,
+    savedPrevious: () => null,
+    shown: expired ? () => null : null,
+    goneSince: expired ? () => null : null,
+  );
 }
 
 /// Whether [status] is exactly a status Party set: [text] and no emoji.

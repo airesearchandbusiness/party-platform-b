@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
+import 'package:dio/dio.dart' show DioException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
@@ -147,6 +148,26 @@ final Provider<bool Function()> _nowPlayingGatewayStaleProvider =
               ref.read(gatewayConnectionProvider).isLikelyStale,
       name: 'nowPlayingGatewayStale',
     );
+
+/// Whether the gateway stays connected while Party is minimised or in the
+/// tray: "What I'm playing" is on, on a system that supports it. That is
+/// when a full-screen game runs, and without a session the account's
+/// current status is unknown and nothing could be set, renewed or cleared.
+bool shouldKeepGatewayConnectedForNowPlaying(Ref ref) =>
+    ref.read(nowPlayingProbeProvider) != null &&
+    ref.read(partySettingProvider(kNowPlayingEnabled));
+
+/// Whether [error] means the server turned the content down, rather than
+/// being unreachable, busy, failing or asking to sign in again.
+bool _isRefusal(Object error) {
+  final int? code = error is DioException ? error.response?.statusCode : null;
+  return code != null &&
+      code >= 400 &&
+      code < 500 &&
+      code != 401 &&
+      code != 408 &&
+      code != 429;
+}
 
 /// Turns a game name into the status text, in the app's language.
 final Provider<String Function(String game)> nowPlayingStatusTemplateProvider =
@@ -453,6 +474,7 @@ class _NowPlayingController {
     final NowPlayingStatusApi api = _ref.read(nowPlayingStatusApiProvider);
     final String? sentFor = _userId;
     bool succeeded = false;
+    bool refused = false;
     try {
       switch (action) {
         case NowPlayingSetAction(:final String text, :final DateTime expiresAt):
@@ -501,6 +523,7 @@ class _NowPlayingController {
       }
       succeeded = true;
     } on Object catch (error) {
+      refused = _isRefusal(error);
       // Never the status text or the exe path: both name the game.
       talker.warning(
         '[NowPlaying] custom status update failed: ${error.runtimeType}',
@@ -511,7 +534,12 @@ class _NowPlayingController {
     if (_disposed || _userId != sentFor) {
       return;
     }
-    _state = completeNowPlayingSend(_state, succeeded: succeeded, now: _now());
+    _state = completeNowPlayingSend(
+      _state,
+      succeeded: succeeded,
+      now: _now(),
+      refused: refused,
+    );
     _syncRecord();
     _updateTimer();
   }

@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
+import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_reconnect_provider.dart';
@@ -12,9 +14,13 @@ import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provi
 import 'package:fluxer_app/core/push/notification/pending_path_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
+import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/now_playing/now_playing_binding.dart';
+import 'package:fluxer_app/party/now_playing/now_playing_settings.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
@@ -125,6 +131,17 @@ class _ExpiringAccountManager extends AccountManager {
     return true;
   }
 }
+
+/// A system where "What I'm playing" works, with nothing in front.
+final NowPlayingProbe _probe = (
+  foreground: () => (fullScreen: false, pid: null),
+  identity: (_) => null,
+  running: (_, _) => false,
+);
+
+/// Settings in memory only (never loaded, so nothing reaches a database).
+LocalSettingsStore _memorySettings() =>
+    LocalSettingsStore(() => throw StateError('no database in this test'));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -662,6 +679,33 @@ void main() {
         container.dispose();
       });
     });
+
+    for (final bool on in <bool>[true, false]) {
+      test('Party: minimised with "What I am playing" ${on ? 'on' : 'off'}: '
+          '${on ? 'stays connected' : 'suspends'}', () {
+        fakeAsync((FakeAsync async) {
+          final _SuspendTrackingGatewayConnection connection =
+              _SuspendTrackingGatewayConnection()..emit(GatewayState.connected);
+          final ProviderContainer container = ProviderContainer(
+            overrides: <Override>[
+              gatewayConnectionProvider.overrideWithValue(connection),
+              appUiForegroundProvider.overrideWith(AppUiForeground.new),
+              blockedUserIdsProvider.overrideWithValue(const <String>{}),
+              nowPlayingProbeProvider.overrideWithValue(_probe),
+              localSettingsStoreProvider.overrideWithValue(_memorySettings()),
+            ],
+          )..read(gatewayForegroundListenerProvider);
+          container
+              .read(partySettingProvider(kNowPlayingEnabled).notifier)
+              .set(on);
+          container.read(appUiForegroundProvider.notifier).setResumed(true);
+          container.read(appUiForegroundProvider.notifier).setResumed(false);
+          async.elapse(kBackgroundGatewayDisconnectGrace);
+          expect(connection.suspendCalls, on ? 0 : 1);
+          container.dispose();
+        });
+      });
+    }
 
     test('cancels background suspend when returning to foreground', () {
       fakeAsync((FakeAsync async) {
