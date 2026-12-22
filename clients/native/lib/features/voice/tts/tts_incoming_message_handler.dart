@@ -224,6 +224,7 @@ Future<void> handleIncomingTtsMessage({
   if (!passesIncomingTtsCheapGate(context)) {
     return;
   }
+  final int clears = tts.clears;
   if (!await tts.isSupported()) {
     return;
   }
@@ -238,7 +239,7 @@ Future<void> handleIncomingTtsMessage({
     context: context,
     database: database,
   );
-  if (text == null || text.trim().isEmpty) {
+  if (text == null || text.trim().isEmpty || tts.clears != clears) {
     return;
   }
 
@@ -251,6 +252,11 @@ Future<void> handleIncomingTtsMessage({
       messageId: context.message.id,
       channelId: context.message.channelId,
     ),
+    // Party: DMs and mentions wait their turn instead of cutting each other
+    // off.
+    interrupt:
+        context.ttsNotificationMode !=
+        TtsNotificationMode.directMessagesAndMentions,
   );
 }
 

@@ -30,6 +30,7 @@ import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/shell_route_listeners.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
+import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -224,6 +225,69 @@ void main() {
       ),
       isEmpty,
     );
+  });
+
+  testWidgets('changing channel only stops speech from the channel left', (
+    WidgetTester tester,
+  ) async {
+    final _RouteStateSource routeStateSource = _RouteStateSource(
+      location: '/channels/@me/general',
+    );
+    final _SpeakingTts speech = _SpeakingTts('dm-1');
+    final GatewayConnection gatewayConnection = GatewayConnection(
+      token: 'test-token',
+      dio: Dio(),
+    );
+    addTearDown(gatewayConnection.dispose);
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        fluxerDatabaseProvider.overrideWithValue(_database),
+        routeStateProvider.overrideWith(
+          () => _TestRouteStateNotifier(routeStateSource),
+        ),
+        fluxerTtsServiceProvider.overrideWith(() => speech),
+        guildListViewModelProvider.overrideWithValue(
+          const GuildListViewState(guilds: <Guild>[]),
+        ),
+        channelRepositoryProvider.overrideWithValue(
+          _RecordingChannelRepository(),
+        ),
+        gatewayConnectionProvider.overrideWithValue(gatewayConnection),
+        pushNotificationsCoordinatorProvider.overrideWithValue(false),
+        appIconBadgeCoordinatorProvider.overrideWithValue(null),
+        instanceRuntimeConfigProvider.overrideWithValue(
+          InstanceRuntimeConfig.defaults,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const Directionality(
+          textDirection: TextDirection.ltr,
+          child: ShellRouteListeners(child: SizedBox.shrink()),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    Future<void> open(String channelId) async {
+      routeStateSource.location = '/channels/@me/$channelId';
+      container.invalidate(routeStateProvider);
+      await tester.pump();
+      await tester.pump();
+      expect(container.read(activeChannelIdProvider), channelId);
+    }
+
+    // A message from dm-1 is being read while the player goes elsewhere.
+    await open('lfg');
+    expect(container.read(fluxerTtsServiceProvider).isSpeaking, isTrue);
+    await open('dm-1');
+    expect(container.read(fluxerTtsServiceProvider).isSpeaking, isTrue);
+    await open('general');
+    expect(container.read(fluxerTtsServiceProvider).isSpeaking, isFalse);
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('relay consent requested before shell mount shows once', (
@@ -534,6 +598,30 @@ class _RouteStateSource {
     guildId: extractGuildId(location),
     channelId: extractChannelId(location),
   );
+}
+
+/// Speech that is reading a message of [channelId] until it is stopped.
+class _SpeakingTts extends FluxerTtsService {
+  _SpeakingTts(this.channelId);
+
+  final String channelId;
+
+  @override
+  FluxerTtsSpeakingState build() => FluxerTtsSpeakingState(
+    isSpeaking: true,
+    messageId: 'message-1',
+    channelId: channelId,
+  );
+
+  @override
+  Future<void> stop() async => state = const FluxerTtsSpeakingState();
+
+  @override
+  Future<void> dropChannel(String channelId) async {
+    if (channelId == this.channelId) {
+      await stop();
+    }
+  }
 }
 
 class _TestRouteStateNotifier extends RouteStateNotifier {

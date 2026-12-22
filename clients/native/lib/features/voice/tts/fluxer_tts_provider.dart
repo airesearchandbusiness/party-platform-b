@@ -92,6 +92,19 @@ class FluxerTtsService extends _$FluxerTtsService {
 
   Future<void> stop() => _engine.stop();
 
+  /// Party: drops the messages waiting to be read.
+  void clearWaiting() => _engine.clearWaiting();
+
+  /// Party: stops reading or waiting to read this message; others go on.
+  Future<void> dropMessage(String messageId) => _engine.dropWhere(
+    (FluxerTtsSpeakingTarget target) => target.messageId == messageId,
+  );
+
+  /// Party: stops reading or waiting to read this channel; others go on.
+  Future<void> dropChannel(String channelId) => _engine.dropWhere(
+    (FluxerTtsSpeakingTarget target) => target.channelId == channelId,
+  );
+
   Future<void> handleIncomingMessage({
     required TtsIncomingMessageContext context,
     required db.FluxerDatabase database,
@@ -116,17 +129,23 @@ void fluxerTtsBinding(Ref ref) {
           return;
         }
         if (event is MessageDeleted) {
-          _stopIfSpeaking(ref: ref, messageId: event.event.messageId);
+          _dropMessageSpeech(ref: ref, messageId: event.event.messageId);
           return;
         }
         if (event is MessagesDeletedBulk) {
           for (final String messageId in event.event.ids) {
-            _stopIfSpeaking(ref: ref, messageId: messageId);
+            _dropMessageSpeech(ref: ref, messageId: messageId);
           }
         }
       });
 
-  ref.onDispose(sub.cancel);
+  ref
+    // Party: nothing of one account is read out after switching to another.
+    ..listen<String?>(
+      currentUserIdProvider,
+      (_, _) => unawaited(ref.read(fluxerTtsServiceProvider.notifier).stop()),
+    )
+    ..onDispose(sub.cancel);
 }
 
 Future<void> _handleMessageCreated({
@@ -192,10 +211,9 @@ Future<void> _handleMessageCreated({
   }
 }
 
-void _stopIfSpeaking({required Ref ref, required String messageId}) {
-  final FluxerTtsSpeakingState speaking = ref.read(fluxerTtsServiceProvider);
-  if (!speaking.isSpeaking || speaking.messageId != messageId) {
+void _dropMessageSpeech({required Ref ref, required String messageId}) {
+  if (!ref.read(fluxerTtsServiceProvider).isSpeaking) {
     return;
   }
-  unawaited(ref.read(fluxerTtsServiceProvider.notifier).stop());
+  unawaited(ref.read(fluxerTtsServiceProvider.notifier).dropMessage(messageId));
 }
