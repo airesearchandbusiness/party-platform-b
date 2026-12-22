@@ -83,6 +83,22 @@ default when missing or unreadable. Numbers are clamped to their range.
 Listeners hear a change only when the value really changes. In code that runs
 very often, keep `partySettingProvider(kSetting)` in a top-level `final`.
 
+Settings of a Gaming section are also saved and loaded by "Back up and
+move" (`settings_backup/`), and `backup_coverage_test.dart` fails until a
+new one is dealt with there:
+
+- on/off, number and enum settings are included automatically;
+- a list or a custom type needs a policy in `backup_list_policies.dart`, or
+  an entry in `kPartyBackupExclusions` (`backup_catalogue.dart`). Exclude
+  anything that holds an account, server, channel, message or device id,
+  or the state of the moment;
+- a setting whose row is hidden on some platform while its section shows
+  needs an entry in `kPartyBackupWindowsOnlyNames`;
+- every setting that is included needs a label, with a name for each enum
+  value, in `backup_labels.dart`;
+- one with an effect outside Party's window (friends see it, keys work in
+  other apps, voice is joined) belongs in `kPartyBackupReview`.
+
 ## Add a section to the Gaming page
 
 1. In your package, write a top-level builder that returns the rows, using

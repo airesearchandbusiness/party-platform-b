@@ -14,7 +14,8 @@ setting back to its default on this device. Other Party settings stay as
 they are.
 
 All Gaming settings are stored on this device only. They do not follow your
-account to another computer or phone.
+account to another computer or phone. You can move them with a file: see
+[Moving to a new PC](#moving-to-a-new-pc).
 
 Platforms used below:
 
@@ -1528,6 +1529,53 @@ This is not behind the switch.
 Messages with attachments keep their own upload retry and are not resent
 this way.
 
+## Moving to a new PC
+
+**Settings > Gaming > Back up and move** saves your Gaming settings to a
+file and loads them again, after a Windows reinstall or on another device.
+It is the last section before **Reset to defaults**. It has no keys, uses
+no network, and works on all platforms.
+
+**Save to a file** writes a readable JSON file named
+`party-settings-YYYY-MM-DD.json`. It holds:
+
+- the settings of every Gaming section shown on this device, including
+  those still at their default, so the other PC ends up the same;
+- your highlight words, the apps you never show and the names you gave
+  apps. Anyone who opens the file can read them;
+- on desktop, the switch that pauses GIFs and animated images while Party
+  is not focused.
+
+It does not hold sign-in data, or anything that names an account, server,
+channel or device. It also leaves out shortcuts, voice device settings,
+window size and position, streamer mode, the theme, whether Game mode is
+on right now, and the list of apps Party has seen.
+
+**Load from a file** first shows what would change, section by section,
+with the value now and after loading. Nothing changes until you press
+**Apply**. Untick a section to keep it as it is. Settings that are not in
+the file stay as they are.
+
+- Some sections start unticked, with the reason beside them: the ones that
+  change what friends see about the game you play, let keys or mouse
+  buttons work while another app is in front, or make Party join voice when
+  it opens. Turning such a switch off needs no extra look.
+- A ticked list, such as highlight words, replaces the one you have. The
+  two are not merged.
+- Only sections this device shows are saved and loaded. A file from a phone
+  does not touch the desktop sections, and the preview says how many
+  settings in a file are not used here.
+- Values that are not valid are left out, and the preview counts them. A
+  file larger than 256 KB, or one made by a newer Party, is refused.
+
+What you apply works at once, without a restart. **Undo** on the notice, or
+**Undo last load** in the section, puts the old values back. A setting you
+changed yourself after loading keeps your change. The undo lasts until you
+use it, load another file or close Party.
+
+If the file window never opens, **Stop waiting** makes the buttons usable
+again.
+
 ## Needs a check on real hardware
 
 These features have unit and widget tests, and CI compiles a Windows debug
@@ -1772,3 +1820,15 @@ game. They need a check before anyone relies on them:
   it appears; the picker opened from the phone's attachment panel, with
   the keyboard coming back after it; and the layout at 125% and 150%
   Windows display scaling.
+- **Moving to a new PC**: the Windows save and open windows appearing in
+  front of Party while it is pinned on top, asking before they overwrite,
+  and handling OneDrive folders and read-only places, and Stop waiting
+  recovering when one fails to open; the Android picker and save screen
+  with a JSON file from Downloads, Google Drive and a messaging app, and
+  Party being killed while the picker is open; the macOS, iOS and Linux
+  windows; a full round trip of saving, reinstalling Windows, loading and
+  restarting Party; loaded settings taking effect live (voice keys and
+  mouse buttons in games, always on top, contrast, phone push sounds, What
+  I'm playing during a game); and Narrator, NVDA and TalkBack reading the
+  preview's rows, tick boxes, reasons and errors, also at 125% and 150%
+  display scaling.
