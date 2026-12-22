@@ -336,10 +336,14 @@ ReadyCheckTally tallyReadyCheck(ReadyCheck check, List<String> rosterIds) {
   return ReadyCheckTally(ready: ready, notReady: notReady, waiting: waiting);
 }
 
+/// [timeIsUp] says that the check's own timer has run out. It counts even
+/// when the clock disagrees: a clock corrected backwards meanwhile must not
+/// keep the check open.
 ReadyCheckPhase decideReadyCheckPhase(
   ReadyCheck check,
   List<String> rosterIds, {
   required DateTime now,
+  bool timeIsUp = false,
 }) {
   if (!check.isLive) {
     return check.phase;
@@ -351,7 +355,7 @@ ReadyCheckPhase decideReadyCheckPhase(
   if (someoneElse && tally.waiting.isEmpty) {
     return ReadyCheckPhase.complete;
   }
-  if (!now.isBefore(check.startedAt.add(kReadyCheckTimeout))) {
+  if (timeIsUp || !now.isBefore(check.startedAt.add(kReadyCheckTimeout))) {
     return ReadyCheckPhase.timedOut;
   }
   return ReadyCheckPhase.live;
@@ -363,15 +367,30 @@ Duration readyCheckLinger(ReadyCheckTally tally, ReadyCheckPhase phase) =>
     ? kReadyCheckAllReadyLinger
     : kReadyCheckResultLinger;
 
-enum ReadyCheckKeyAction { start, answerReady, none }
+enum ReadyCheckKeyAction {
+  start,
+  answerReady,
+
+  /// Say that a check the player hid may still be running.
+  explainHidden,
+  none,
+}
 
 /// What the one ready check key does. With any check on screen it never
 /// starts one, also not when that check has just finished: a press a moment
-/// too late must not post a new message.
-ReadyCheckKeyAction readyCheckKeyAction(ReadyCheckState state, String selfId) {
+/// too late must not post a new message. The same goes for a check that the
+/// player hid ([hiddenRunning]): from a game they cannot tell whether the
+/// key would answer or start.
+ReadyCheckKeyAction readyCheckKeyAction(
+  ReadyCheckState state,
+  String selfId, {
+  required bool hiddenRunning,
+}) {
   final ReadyCheck? check = state.check;
   if (check == null) {
-    return ReadyCheckKeyAction.start;
+    return hiddenRunning
+        ? ReadyCheckKeyAction.explainHidden
+        : ReadyCheckKeyAction.start;
   }
   if (check.isLive &&
       check.initiatorId != selfId &&

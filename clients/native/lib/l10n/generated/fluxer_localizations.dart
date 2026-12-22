@@ -34106,6 +34106,18 @@ abstract class FluxerLocalizations {
   /// **'Hide ready check'**
   String get partyReadyCheckHideButton;
 
+  /// Tooltip and screen reader label of the cross button on the bar of a running ready check that somebody else started. It closes the bar on this device and also keeps new ready checks from that person away for a while. Shown instead of partyReadyCheckHideButton.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, one{Hide ready checks from {name} for {minutes} minute} other{Hide ready checks from {name} for {minutes} minutes}}'**
+  String partyReadyCheckHideFromButton(String name, int minutes);
+
+  /// Same as partyReadyCheckHideFromButton, used when the person's name is unknown or hidden because the user is streaming.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, one{Hide this person\'s ready checks for {minutes} minute} other{Hide this person\'s ready checks for {minutes} minutes}}'**
+  String partyReadyCheckHidePersonButton(int minutes);
+
   /// Heading over the names of the people who answered Ready, in the details of the ready check bar.
   ///
   /// In en, this message translates to:
@@ -34214,6 +34226,12 @@ abstract class FluxerLocalizations {
   /// **'{seconds, plural, one{You just started a ready check. Try again in {seconds} second.} other{You just started a ready check. Try again in {seconds} seconds.}}'**
   String partyReadyCheckBlockedCooldown(int seconds);
 
+  /// Notice after the user pressed the ready check shortcut within two minutes of a ready check whose bar they hid. The shortcut then neither answers nor starts one. The button is the one labelled partyReadyCheckStartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You hid a ready check that may still be running. To start another one, use the Ready check button in the call.'**
+  String get partyReadyCheckKeyHidden;
+
   /// Error message after pressing the ready check button: the chat message could not be posted.
   ///
   /// In en, this message translates to:
@@ -34253,7 +34271,7 @@ abstract class FluxerLocalizations {
   /// Help text under the partyReadyCheckSettingsLabel switch.
   ///
   /// In en, this message translates to:
-  /// **'A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call\'s chat, so with this off you can still answer there with a reaction, and you can still start one yourself.'**
+  /// **'A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call\'s chat, so with this off you can still answer there with a reaction, and you can still start one yourself. The shortcut then always starts a new one and never answers.'**
   String get partyReadyCheckSettingsDescription;
 
   /// Hidden search words: when someone types one of these into the settings search, the 'Ready check' section of the Gaming settings page is offered. Never shown on screen. Translate each word into words people would type in your language and keep them separated by commas; you may add or drop words.

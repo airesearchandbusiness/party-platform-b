@@ -800,13 +800,16 @@ Start one with:
   the other voice keys, but never from a mouse button in a game. While
   someone else's check is on screen, the same key answers **Ready**. It
   does nothing on your own running check, or for the few seconds a result
-  stays on screen, so a late press never starts a new one.
+  stays on screen, so a late press never starts a new one. After you hide a
+  running check it does not start one either until that check's 2 minutes
+  are over; the button does.
 
 A button that cannot work says why, for example "Nobody else is in the
 call." Reasons that need a look at the chat first (permissions, slow mode)
 come as a notice after you press. If you press the key in a game and the
-check cannot start, that notice waits in the Party window. You will not
-see it in the game.
+check cannot start, the notice shows in the Party window for a few
+seconds, so you will not see it in the game. If no bar is there when you
+look, the check did not start.
 
 How it goes:
 
@@ -822,7 +825,9 @@ How it goes:
   everyone and deletes the message. Otherwise the message stays in the
   chat.
 - The cross hides the bar on your device only. Hiding someone's running
-  check also hides their next ones for 10 minutes in this call.
+  check also hides their next ones for 10 minutes in this call, and the
+  cross says so when you point at it. During those minutes the key can
+  start a check while a new one of theirs is running.
 - One check runs at a time, and you can start another after 30 seconds.
 
 You need permission to send messages, read the message history and add
@@ -843,7 +848,9 @@ personal information, the bar shows only numbers, no names.
 | Show ready checks from people in my call | **Settings > Gaming > Ready check** | On |
 
 With it off you see only the chat message. You can still start a check
-yourself, and you see the bar for that one. All platforms.
+yourself, and you see the bar for that one. The key then always starts a
+new check, also while someone else's is running, because Party does not
+follow theirs. All platforms.
 
 Limits:
 

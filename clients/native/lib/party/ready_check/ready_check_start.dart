@@ -79,11 +79,14 @@ bool partyReadyCheckKeyPressed(WidgetRef ref) {
   switch (readyCheckKeyAction(
     ref.read(readyCheckControllerProvider),
     call.accountId,
+    hiddenRunning: controller.hiddenCheckRunning,
   )) {
     case ReadyCheckKeyAction.start:
       unawaited(controller.start());
     case ReadyCheckKeyAction.answerReady:
       unawaited(controller.answer(ReadyAnswer.ready));
+    case ReadyCheckKeyAction.explainHidden:
+      controller.explainHiddenCheck();
     case ReadyCheckKeyAction.none:
       break;
   }

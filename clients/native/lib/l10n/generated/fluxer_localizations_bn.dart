@@ -20855,6 +20855,28 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get partyReadyCheckHideButton => 'Hide ready check';
 
   @override
+  String partyReadyCheckHideFromButton(String name, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Hide ready checks from $name for $minutes minutes',
+      one: 'Hide ready checks from $name for $minutes minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyReadyCheckHidePersonButton(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Hide this person\'s ready checks for $minutes minutes',
+      one: 'Hide this person\'s ready checks for $minutes minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get partyReadyCheckHeadingReady => 'Ready';
 
   @override
@@ -20938,6 +20960,10 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   }
 
   @override
+  String get partyReadyCheckKeyHidden =>
+      'You hid a ready check that may still be running. To start another one, use the Ready check button in the call.';
+
+  @override
   String get partyReadyCheckErrorSend =>
       'Couldn\'t start the ready check. Try again.';
 
@@ -20962,7 +20988,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
 
   @override
   String get partyReadyCheckSettingsDescription =>
-      'A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call\'s chat, so with this off you can still answer there with a reaction, and you can still start one yourself.';
+      'A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call\'s chat, so with this off you can still answer there with a reaction, and you can still start one yourself. The shortcut then always starts a new one and never answers.';
 
   @override
   String get partyReadyCheckSearchKeywords =>

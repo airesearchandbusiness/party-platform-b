@@ -28,6 +28,35 @@ String readyCheckSummary(
   ].join(_kSeparator);
 }
 
+/// The widest text [readyCheckSummary] gives a running check with [total]
+/// people. Its space is kept free from the start, so the bar does not move
+/// when an answer comes in.
+String readyCheckWidestLiveSummary(FluxerLocalizations l10n, int total) {
+  // 8 is as wide as a digit gets.
+  final int count = int.parse('8' * '$total'.length);
+  return <String>[
+    l10n.partyReadyCheckTally(count, count),
+    l10n.partyReadyCheckNotReadyCount(count),
+    l10n.partyReadyCheckWaitingCount(count),
+  ].join(_kSeparator);
+}
+
+/// What the cross does. [mutes]: it also keeps the person's next checks
+/// away, which nothing else on screen would tell. [name] is null when it is
+/// unknown or hidden.
+String readyCheckHideLabel(
+  FluxerLocalizations l10n, {
+  required bool mutes,
+  required String? name,
+}) {
+  final int minutes = kReadyCheckHideAuthorFor.inMinutes;
+  return !mutes
+      ? l10n.partyReadyCheckHideButton
+      : name == null
+      ? l10n.partyReadyCheckHidePersonButton(minutes)
+      : l10n.partyReadyCheckHideFromButton(name, minutes);
+}
+
 /// The bar's title. [name] is null when it is unknown or hidden.
 String readyCheckTitle(
   FluxerLocalizations l10n, {

@@ -107,6 +107,29 @@ void main() {
       expect(h.check?.startedByThisDevice, isTrue);
     });
 
+    test('grouped answers before the send returns are not lost', () async {
+      final ReadyCheckHarness h = await _boot();
+      final Completer<String> sent = Completer<String>();
+      h.api
+        ..onSend = ((_) => sent.future)
+        ..onReactors = (_) async => throw httpError(500);
+      final Future<void> starting = h.controller.start();
+      await h.settle();
+      h.events
+        ..add(messageCreate(h.ownMessageId, author: me, nonce: 'nonce-1'))
+        ..add(
+          reactionAddMany(h.ownMessageId, <String, ReadyAnswer>{
+            ana: _yes,
+            ben: _no,
+          }),
+        );
+      sent.complete(h.ownMessageId);
+      await starting;
+      expect(h.answerOf(ana), _yes);
+      expect(h.answerOf(ben), _no);
+      expect(h.check?.phase, ReadyCheckPhase.complete);
+    });
+
     test('a timed-out send is adopted from the gateway', () async {
       final ReadyCheckHarness h = await _boot();
       final Completer<String> sent = Completer<String>();
@@ -365,6 +388,44 @@ void main() {
       expect(h.api.calls, isEmpty);
     });
 
+    test('answers sent as one group all count', () async {
+      final ReadyCheckHarness h = await _boot();
+      final String id = h.receive();
+      h.events.add(
+        reactionAddMany(id, <String, ReadyAnswer>{me: _yes, ben: _no}),
+      );
+      expect(h.answerOf(me), _yes);
+      expect(h.answerOf(ben), _no);
+      expect(h.check?.phase, ReadyCheckPhase.complete);
+    });
+
+    test('clearing one or all reactions takes the answers back', () async {
+      final ReadyCheckHarness h = await _boot(
+        people: <String>[me, ana, ben, 'cat'],
+      );
+      final String id = h.receive();
+      void vote() => h.events.add(
+        reactionAddMany(id, <String, ReadyAnswer>{ben: _yes, 'cat': _no}),
+      );
+      vote();
+      h.events.add(
+        MessageReactionRemoveEmojiEvent(
+          channelId: squadChannel,
+          messageId: id,
+          emoji: ReactionEmoji(name: readyCheckEmoji(_yes)),
+        ),
+      );
+      expect(h.answerOf(ben), isNull);
+      expect(h.answerOf('cat'), _no);
+      vote();
+      expect(h.answerOf(ben), _yes);
+      h.events.add(
+        MessageReactionRemoveAllEvent(channelId: squadChannel, messageId: id),
+      );
+      expect(h.answerOf(ben), isNull);
+      expect(h.answerOf('cat'), isNull);
+    });
+
     test('its time counts from the server, not from its arrival', () async {
       final ReadyCheckHarness h = await _boot();
       h.receive(age: const Duration(seconds: 90));
@@ -522,6 +583,34 @@ void main() {
       expect(h.api.calls, isEmpty);
     });
 
+    test('a hidden check counts as running until its time is up, it is '
+        'deleted, or the call changes', () async {
+      final ReadyCheckHarness h = await _boot();
+      bool running() => h.controller.hiddenCheckRunning;
+      expect(running(), isFalse);
+      h.receive(age: const Duration(seconds: 30));
+      expect(running(), isFalse, reason: 'on screen, not hidden');
+      h.controller.hide();
+      expect(running(), isTrue);
+      h.now = h.now.add(const Duration(seconds: 89));
+      expect(running(), isTrue);
+      h.now = h.now.add(const Duration(seconds: 1));
+      expect(running(), isFalse);
+
+      final String id = h.receive(author: ben);
+      h.controller.hide();
+      expect(running(), isTrue);
+      h.events.add(MessageDeleteEvent(channelId: squadChannel, messageId: id));
+      expect(running(), isFalse);
+
+      h.receive(author: me);
+      h.controller.hide();
+      expect(running(), isTrue);
+      h.setCall(null);
+      await h.settle();
+      expect(running(), isFalse);
+    });
+
     test('hiding a result ignores nobody', () async {
       final ReadyCheckHarness h = await _boot();
       final String id = h.receive();
@@ -530,6 +619,7 @@ void main() {
         ..add(reactionAdd(id, ben, _yes));
       expect(h.check?.isLive, isFalse);
       h.controller.hide();
+      expect(h.controller.hiddenCheckRunning, isFalse);
       h.now = h.now.add(kReadyCheckAuthorSurfaceCooldown);
       h.receive();
       expect(h.check, isNotNull);
@@ -638,9 +728,58 @@ void main() {
       h
         ..setPeople(<String>[me, ana, ben])
         ..online = true
-        ..setReady();
+        ..recover();
       await h.settle();
       expect(h.check?.isLive, isTrue);
+    });
+
+    test('a check complete while offline ends with the new session', () async {
+      final ReadyCheckHarness h = await _boot(people: <String>[me, ana]);
+      final String id = h.receive();
+      h
+        ..online = false
+        ..events.add(reactionAdd(id, me, _yes));
+      expect(h.check?.isLive, isTrue);
+      h.api.onReactors = (_) async => throw httpError(500);
+      h
+        ..online = true
+        ..recover();
+      await h.settle();
+      expect(h.check?.phase, ReadyCheckPhase.complete);
+    });
+
+    for (final (String name, Duration behind) in const <(String, Duration)>[
+      ('5 ms', Duration(milliseconds: 5)),
+      ('1 minute', Duration(minutes: 1)),
+      ('1 hour', Duration(hours: 1)),
+    ]) {
+      test('times out by its timer with the clock $name behind', () async {
+        final ReadyCheckHarness h = await _boot();
+        h.receive();
+        h.now = h.now.add(kReadyCheckTimeout).subtract(behind);
+        h.active.single.fire();
+        expect(h.check?.phase, ReadyCheckPhase.timedOut);
+        expect(h.active.single.delay, kReadyCheckResultLinger);
+        // The next check has its own time.
+        h.receive(author: ben, seq: 3);
+        expect(h.check?.isLive, isTrue);
+      });
+    }
+
+    test('time that ran out while offline is not forgotten', () async {
+      final ReadyCheckHarness h = await _boot(people: <String>[me, ana]);
+      final String id = h.receive();
+      h
+        ..online = false
+        ..events.add(reactionAdd(id, me, _yes))
+        ..now = h.now.add(const Duration(minutes: 1));
+      h.active.single.fire();
+      expect(h.check?.isLive, isTrue, reason: 'the list may miss people');
+      h
+        ..online = true
+        ..setPeople(<String>[me, ana, ben]);
+      await h.settle();
+      expect(h.check?.phase, ReadyCheckPhase.timedOut);
     });
 
     test('times out', () async {
@@ -750,16 +889,10 @@ void main() {
       ]);
     });
 
-    test('asks for the community on joining and on recovery, not '
-        'offline', () async {
+    test('asks for the community on joining and on recovery', () async {
       final ReadyCheckHarness h = await _boot();
       expect(h.syncs, <ReadyCheckCall>[squadCall]);
       h.recover();
-      await h.settle();
-      expect(h.syncs, hasLength(2));
-      h
-        ..online = false
-        ..recover();
       await h.settle();
       expect(h.syncs, hasLength(2));
     });

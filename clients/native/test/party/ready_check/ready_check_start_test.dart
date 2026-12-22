@@ -190,6 +190,23 @@ void main() {
       expect(h.api.calls, <String>['react ready']);
     });
 
+    testWidgets('after hiding a running check it posts nothing and says so', (
+      WidgetTester tester,
+    ) async {
+      final ReadyCheckHarness h = await _pump(tester, handlers);
+      h.receive();
+      h.controller.hide();
+      expect(await press(h), isTrue);
+      await tester.pump();
+      expect(h.api.calls, isEmpty);
+      expect(h.toasts.messages, <String>[testL10n.partyReadyCheckKeyHidden]);
+      h.now = h.now.add(kReadyCheckTimeout);
+      expect(await press(h), isTrue);
+      await tester.pump();
+      await tester.pump();
+      expect(h.api.count('send'), 1);
+    });
+
     testWidgets('is not handled outside a call', (WidgetTester tester) async {
       final ReadyCheckHarness h = await _pump(tester, handlers, call: null);
       expect(await press(h), isFalse);

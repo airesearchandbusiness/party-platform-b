@@ -13,7 +13,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
@@ -122,12 +121,19 @@ class ReadyCheckController extends Notifier<ReadyCheckState> {
   Timer? _timeoutTimer;
   Timer? _lingerTimer;
 
+  /// The timeout timer of the check on screen has fired. Kept, because the
+  /// check can have to wait for the connection before it ends.
+  bool _timeIsUp = false;
+
   _StartRun? _startRun;
   _AnswerRun? _answerRun;
   _SnapshotFetch? _fetch;
   final List<String> _ownNonces = <String>[];
   final Map<String, DateTime> _lastSurfacedAt = <String, DateTime>{};
   final Map<String, DateTime> _hiddenUntil = <String, DateTime>{};
+
+  /// The last check the player hid while it ran.
+  ({String messageId, DateTime startedAt})? _hiddenCheck;
 
   /// Kept across calls: leaving and coming back must not shorten the wait,
   /// or the next check would be ignored by everyone else.
@@ -253,11 +259,27 @@ class ReadyCheckController extends Notifier<ReadyCheckState> {
     if (check == null) {
       return;
     }
-    if (check.isLive && check.initiatorId != _call?.accountId) {
-      _hiddenUntil[check.initiatorId] = _now().add(kReadyCheckHideAuthorFor);
+    if (check.isLive) {
+      _hiddenCheck = (messageId: check.messageId, startedAt: check.startedAt);
+      if (check.initiatorId != _call?.accountId) {
+        _hiddenUntil[check.initiatorId] = _now().add(kReadyCheckHideAuthorFor);
+      }
     }
     _clearCheck();
   }
+
+  /// Whether a check the player hid may still be running. Its answers are
+  /// not followed, so this lasts until its time is up or it is deleted.
+  bool get hiddenCheckRunning =>
+      readyCheckRemaining(
+        since: _hiddenCheck?.startedAt,
+        length: kReadyCheckTimeout,
+        now: _now(),
+      ) >
+      Duration.zero;
+
+  /// Why the key neither answers nor starts after hiding a check.
+  void explainHiddenCheck() => _toast(_l10n.partyReadyCheckKeyHidden);
 
   // --- Starting -------------------------------------------------------------
 
@@ -668,7 +690,10 @@ class ReadyCheckController extends Notifier<ReadyCheckState> {
         .difference(_now());
     _timeoutTimer = ref.read(readyCheckTimerProvider)(
       left.isNegative ? Duration.zero : left,
-      () => _guard(_evaluate),
+      () => _guard(() {
+        _timeIsUp = true;
+        _evaluate();
+      }),
     );
     if (check.initiatorId != check.call.accountId) {
       _watchOwnReactions(check);
@@ -735,6 +760,7 @@ class ReadyCheckController extends Notifier<ReadyCheckState> {
       check,
       roster,
       now: now,
+      timeIsUp: _timeIsUp,
     );
     if (phase == ReadyCheckPhase.live) {
       return;
@@ -833,6 +859,9 @@ class ReadyCheckController extends Notifier<ReadyCheckState> {
     if (_startRun case final _StartRun run when run.messageId == messageId) {
       run.over = true;
     }
+    if (_hiddenCheck?.messageId == messageId) {
+      _hiddenCheck = null;
+    }
     if (_s.check?.messageId == messageId) {
       _clearCheck();
     }
@@ -847,6 +876,7 @@ class ReadyCheckController extends Notifier<ReadyCheckState> {
   void _dropCheckResources() {
     _timeoutTimer?.cancel();
     _timeoutTimer = null;
+    _timeIsUp = false;
     _lingerTimer?.cancel();
     _lingerTimer = null;
     unawaited(_ownReactionsSub?.cancel());
@@ -869,6 +899,7 @@ class ReadyCheckController extends Notifier<ReadyCheckState> {
     _ownNonces.clear();
     _lastSurfacedAt.clear();
     _hiddenUntil.clear();
+    _hiddenCheck = null;
     _set(const ReadyCheckState());
     _attach();
   }
@@ -905,14 +936,8 @@ class ReadyCheckController extends Notifier<ReadyCheckState> {
           }
         }),
       ),
-      ref.listen<bool>(gatewayReadyProvider, (_, bool ready) {
-        if (ready) {
-          _guard(() {
-            _syncGuild();
-            _evaluate();
-          });
-        }
-      }),
+      // Raised after every READY and RESUMED. Not the ready flag: that one
+      // turns on just before the list of synced communities is cleared.
       ref.listen<int>(gatewaySessionRecoveryProvider, (_, _) {
         _guard(_onRecovered);
       }),

@@ -408,6 +408,19 @@ void main() {
       Duration after = Duration.zero,
     ]) => decideReadyCheckPhase(check, roster, now: testStart.add(after));
 
+    test('its timer ends it whatever the clock says', () {
+      const List<String> two = <String>[me, ana];
+      ReadyCheckPhase fired(ReadyCheck check) =>
+          decideReadyCheckPhase(check, two, now: testStart, timeIsUp: true);
+      expect(fired(_check()), ReadyCheckPhase.timedOut);
+      expect(
+        fired(
+          _check(answers: const <String, ReadyAnswer>{ana: ReadyAnswer.ready}),
+        ),
+        ReadyCheckPhase.complete,
+      );
+    });
+
     test('live until everyone answered, whatever they said', () {
       const List<String> two = <String>[me, ana];
       expect(phase(_check(), two), ReadyCheckPhase.live);
@@ -477,8 +490,21 @@ void main() {
   });
 
   group('key', () {
-    ReadyCheckKeyAction key(ReadyCheck? check) =>
-        readyCheckKeyAction(ReadyCheckState(check: check), me);
+    ReadyCheckKeyAction key(ReadyCheck? check, {bool hidden = false}) =>
+        readyCheckKeyAction(
+          ReadyCheckState(check: check),
+          me,
+          hiddenRunning: hidden,
+        );
+
+    test('never starts one while a hidden check may run, and still answers '
+        'another', () {
+      expect(key(null, hidden: true), ReadyCheckKeyAction.explainHidden);
+      expect(
+        key(_check(initiator: ana), hidden: true),
+        ReadyCheckKeyAction.answerReady,
+      );
+    });
 
     test('starts, answers Ready, or does nothing', () {
       expect(key(null), ReadyCheckKeyAction.start);

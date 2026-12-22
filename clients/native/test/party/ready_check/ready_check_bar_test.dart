@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/theme/fluxer_fonts.dart';
+import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
 import 'package:fluxer_app/party/ready_check/ready_check_bar.dart';
@@ -86,6 +90,10 @@ Future<ReadyCheckHarness> _pump(
 
 Finder _button(String label) => find.bySemanticsLabel(label);
 
+Finder _tooltip(String message) => find.byWidgetPredicate(
+  (Widget w) => w is FluxerTooltip && w.message == message,
+);
+
 Finder get _ready => find.text(testL10n.partyReadyCheckReadyButton);
 Finder get _notReady => find.text(testL10n.partyReadyCheckNotReadyButton);
 
@@ -109,7 +117,21 @@ Future<void> _tabTo(WidgetTester tester, Finder label) async {
   fail('Tab did not reach $label');
 }
 
+/// The test font has other glyph widths; where a line breaks depends on them.
+Future<void> _loadAppFont() async {
+  final FontLoader loader = FontLoader(FluxerFonts.sans);
+  for (final String weight in <String>['Regular', 'Medium', 'SemiBold']) {
+    final Uint8List bytes = File(
+      'assets/fonts/IBMPlexSans-$weight.ttf',
+    ).readAsBytesSync();
+    loader.addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
 void main() {
+  setUpAll(_loadAppFont);
+
   testWidgets('without a check there is only the call', (
     WidgetTester tester,
   ) async {
@@ -270,6 +292,7 @@ void main() {
     expect(find.text('1 of 3 ready · 2 waiting'), findsOneWidget);
     expect(find.textContaining('Name-'), findsNothing);
     expect(find.bySemanticsLabel(RegExp('Name-')), findsNothing);
+    expect(_button(testL10n.partyReadyCheckHidePersonButton(10)), findsWidgets);
     await tester.tap(find.text('1 of 3 ready · 2 waiting'));
     await tester.pump();
     expect(find.textContaining('Name-'), findsNothing);
@@ -297,7 +320,7 @@ void main() {
       for (final String label in <String>[
         testL10n.partyReadyCheckReadyButton,
         testL10n.partyReadyCheckNotReadyButton,
-        testL10n.partyReadyCheckHideButton,
+        testL10n.partyReadyCheckHideFromButton('Name-ana', 10),
       ]) {
         final Size size = tester.getSize(_button(label).first);
         expect(size.height, greaterThanOrEqualTo(44), reason: label);
@@ -309,6 +332,80 @@ void main() {
       expect(find.text('call'), findsOneWidget);
     });
   }
+
+  for (final bool touch in <bool>[false, true]) {
+    for (final double width in <double>[400, 460, 520, 700, 800, 1200]) {
+      testWidgets('answers from others move no button at ${width.round()} px, '
+          '${touch ? 'touch' : 'mouse'}', (WidgetTester tester) async {
+        final ReadyCheckHarness h = await _pump(
+          tester,
+          size: Size(width, 640),
+          touch: touch,
+          people: const <String>[me, ana, ben, 'cat', 'dan'],
+        );
+        final String id = h.receive();
+        await tester.pump();
+        final Finder bar = find.byType(PartyReadyCheckBar);
+        List<Rect> buttons() => <Rect>[
+          tester.getRect(_button(testL10n.partyReadyCheckReadyButton)),
+          tester.getRect(_button(testL10n.partyReadyCheckNotReadyButton)),
+        ];
+        final List<Rect> before = buttons();
+        final double height = tester.getSize(bar).height;
+        expect(before.first.top, before.last.top, reason: 'on one line');
+
+        // Aimed before the vote, clicked after it.
+        final Offset aim = tester.getCenter(_notReady);
+        h.events.add(reactionAdd(id, ben, _no));
+        await tester.pump();
+        expect(buttons(), before);
+        expect(tester.getSize(bar).height, height);
+        h.events.add(reactionAdd(id, 'cat', _yes));
+        await tester.pump();
+        expect(buttons(), before);
+        expect(tester.getSize(bar).height, height);
+        await tester.tapAt(aim);
+        await tester.pump();
+        await tester.pump();
+        expect(h.api.calls, <String>['react notReady']);
+        expect(buttons(), before);
+        expect(tester.getSize(bar).height, height);
+
+        // The result is a longer text, and answers still count then.
+        h.active.single.fire();
+        await tester.pump();
+        expect(find.textContaining('Time is up'), findsOneWidget);
+        expect(buttons(), before);
+      });
+    }
+  }
+
+  testWidgets('the cross says when it also keeps the person away', (
+    WidgetTester tester,
+  ) async {
+    final String mutes = testL10n.partyReadyCheckHideFromButton('Name-ana', 10);
+    final String plain = testL10n.partyReadyCheckHideButton;
+    expect(mutes, 'Hide ready checks from Name-ana for 10 minutes');
+    final ReadyCheckHarness h = await _pump(tester);
+    final String id = h.receive();
+    await tester.pump();
+    expect(_tooltip(mutes), findsOneWidget);
+    expect(_button(mutes), findsWidgets);
+    expect(_button(plain), findsNothing);
+
+    // A finished one, then an own one: closing it has no such effect.
+    h.events.add(
+      reactionAddMany(id, <String, ReadyAnswer>{me: _yes, ben: _no}),
+    );
+    await tester.pump();
+    expect(_button(mutes), findsNothing);
+    expect(_tooltip(plain), findsOneWidget);
+    await h.controller.start();
+    await tester.pump();
+    expect(h.check?.isLive, isTrue);
+    expect(_button(mutes), findsNothing);
+    expect(_button(plain), findsWidgets);
+  });
 
   testWidgets('fits a very small window', (WidgetTester tester) async {
     final ReadyCheckHarness h = await _pump(

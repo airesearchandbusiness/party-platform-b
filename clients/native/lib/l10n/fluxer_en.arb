@@ -25398,6 +25398,30 @@
   "@partyReadyCheckHideButton": {
     "description": "Tooltip and screen reader label of the cross button that closes the ready check bar on this device only. The check goes on for everyone else."
   },
+  "partyReadyCheckHideFromButton": "{minutes, plural, one{Hide ready checks from {name} for {minutes} minute} other{Hide ready checks from {name} for {minutes} minutes}}",
+  "@partyReadyCheckHideFromButton": {
+    "description": "Tooltip and screen reader label of the cross button on the bar of a running ready check that somebody else started. It closes the bar on this device and also keeps new ready checks from that person away for a while. Shown instead of partyReadyCheckHideButton.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Alex"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "partyReadyCheckHidePersonButton": "{minutes, plural, one{Hide this person's ready checks for {minutes} minute} other{Hide this person's ready checks for {minutes} minutes}}",
+  "@partyReadyCheckHidePersonButton": {
+    "description": "Same as partyReadyCheckHideFromButton, used when the person's name is unknown or hidden because the user is streaming.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
   "partyReadyCheckHeadingReady": "Ready",
   "@partyReadyCheckHeadingReady": {
     "description": "Heading over the names of the people who answered Ready, in the details of the ready check bar."
@@ -25494,6 +25518,10 @@
       }
     }
   },
+  "partyReadyCheckKeyHidden": "You hid a ready check that may still be running. To start another one, use the Ready check button in the call.",
+  "@partyReadyCheckKeyHidden": {
+    "description": "Notice after the user pressed the ready check shortcut within two minutes of a ready check whose bar they hid. The shortcut then neither answers nor starts one. The button is the one labelled partyReadyCheckStartLabel."
+  },
   "partyReadyCheckErrorSend": "Couldn't start the ready check. Try again.",
   "@partyReadyCheckErrorSend": {
     "description": "Error message after pressing the ready check button: the chat message could not be posted."
@@ -25518,7 +25546,7 @@
   "@partyReadyCheckSettingsLabel": {
     "description": "Label of an on/off switch in the Ready check section of the Gaming settings page."
   },
-  "partyReadyCheckSettingsDescription": "A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call's chat, so with this off you can still answer there with a reaction, and you can still start one yourself.",
+  "partyReadyCheckSettingsDescription": "A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call's chat, so with this off you can still answer there with a reaction, and you can still start one yourself. The shortcut then always starts a new one and never answers.",
   "@partyReadyCheckSettingsDescription": {
     "description": "Help text under the partyReadyCheckSettingsLabel switch."
   },

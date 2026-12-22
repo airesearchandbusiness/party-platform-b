@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
@@ -87,6 +86,26 @@ GatewayEvent reactionRemove(
   messageId: messageId,
   userId: userId,
   emoji: ReactionEmoji(name: readyCheckEmoji(answer)),
+);
+
+/// What the server sends when several people react at about the same time.
+GatewayEvent reactionAddMany(
+  String messageId,
+  Map<String, ReadyAnswer> answers,
+) => MessageReactionAddManyEvent(
+  channelId: squadChannel,
+  messageId: messageId,
+  reactions: <Map<String, dynamic>>[
+    for (final MapEntry<String, ReadyAnswer>(
+          key: String userId,
+          value: ReadyAnswer answer,
+        )
+        in answers.entries)
+      <String, dynamic>{
+        'user_id': userId,
+        'emoji': <String, dynamic>{'name': readyCheckEmoji(answer)},
+      },
+  ],
 );
 
 GatewayEvent messageCreate(
@@ -328,11 +347,9 @@ class ReadyCheckHarness {
           ref.watch(rosterValue).ids.where((String id) => id != me).length,
     ),
     readyCheckOnlineProvider.overrideWithValue(() => online),
-    readyCheckGuildSyncProvider.overrideWithValue((ReadyCheckCall call) {
-      if (online && call.guildId != null) {
-        syncs.add(call);
-      }
-    }),
+    // Every request, wanted or not: whether one goes out is decided in the
+    // live provider, which has its own tests.
+    readyCheckGuildSyncProvider.overrideWithValue(syncs.add),
     readyCheckEventsProvider.overrideWithValue(events.stream),
     readyCheckApiProvider.overrideWithValue(api),
     readyCheckOwnReactionsProvider.overrideWithValue(
@@ -404,8 +421,6 @@ class ReadyCheckHarness {
 
   void setSetting({required bool on}) =>
       container.read(partySettingProvider(kPartyReadyChecks).notifier).set(on);
-
-  void setReady() => container.read(gatewayReadyProvider.notifier).setReady();
 
   void recover() =>
       container.read(gatewaySessionRecoveryProvider.notifier).bump();

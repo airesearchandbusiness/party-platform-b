@@ -120,10 +120,13 @@ class _PartyReadyCheckBarState extends ConsumerState<PartyReadyCheckBar> {
     final String selfId = check.call.accountId;
     final bool own = check.initiatorId == selfId;
     final String summary = readyCheckSummary(l10n, check, tally);
-    final String title = readyCheckTitle(
+    final String widest = readyCheckWidestLiveSummary(l10n, tally.total);
+    final String? name = hideNames ? null : roster.nameOf(check.initiatorId);
+    final String title = readyCheckTitle(l10n, own: own, name: name);
+    final String hideLabel = readyCheckHideLabel(
       l10n,
-      own: own,
-      name: hideNames ? null : roster.nameOf(check.initiatorId),
+      mutes: check.isLive && !own,
+      name: name,
     );
     final colors = context.colors;
     final layout = context.layout;
@@ -195,9 +198,36 @@ class _PartyReadyCheckBarState extends ConsumerState<PartyReadyCheckBar> {
                           ),
                         ],
                       ),
+                      if (!own)
+                        // One unit, so both are on the same line.
+                        Wrap(
+                          spacing: layout.s2,
+                          runSpacing: layout.s1,
+                          children: <Widget>[
+                            for (final ReadyAnswer answer in ReadyAnswer.values)
+                              _AnswerButton(
+                                answer: answer,
+                                surface: surface,
+                                chosen: chosen == answer,
+                                sending: state.sendingAnswer == answer,
+                                onPressed: () =>
+                                    unawaited(controller.answer(answer)),
+                              ),
+                          ],
+                        ),
+                      if (check.startedByThisDevice && check.isLive)
+                        _BarButton(
+                          label: l10n.partyReadyCheckCancelButton,
+                          surface: surface,
+                          onPressed: () => unawaited(controller.cancel()),
+                        ),
+                      // Last, and as wide as it can get while the check
+                      // runs: an answer from someone else must not move a
+                      // button under the pointer, or the page below.
                       if (hideNames)
-                        Text(
+                        _SteadyText(
                           summary,
+                          reserve: widest,
                           style: context.textStyles.smallText.copyWith(
                             color: text,
                           ),
@@ -205,40 +235,25 @@ class _PartyReadyCheckBarState extends ConsumerState<PartyReadyCheckBar> {
                       else
                         _BarButton(
                           label: summary,
+                          reserve: widest,
                           surface: surface,
                           quiet: true,
                           expanded: showNames,
-                          trailing: showNames
+                          leading: showNames
                               ? PhosphorIconsBold.caretUp
                               : PhosphorIconsBold.caretDown,
                           onPressed: () =>
                               setState(() => _namesOpen = !_namesOpen),
-                        ),
-                      if (!own)
-                        for (final ReadyAnswer answer in ReadyAnswer.values)
-                          _AnswerButton(
-                            answer: answer,
-                            surface: surface,
-                            chosen: chosen == answer,
-                            sending: state.sendingAnswer == answer,
-                            onPressed: () =>
-                                unawaited(controller.answer(answer)),
-                          ),
-                      if (check.startedByThisDevice && check.isLive)
-                        _BarButton(
-                          label: l10n.partyReadyCheckCancelButton,
-                          surface: surface,
-                          onPressed: () => unawaited(controller.cancel()),
                         ),
                     ],
                   ),
                 ),
                 SizedBox(width: layout.s1),
                 FluxerTooltip(
-                  message: l10n.partyReadyCheckHideButton,
+                  message: hideLabel,
                   child: _BarButton(
                     label: null,
-                    semanticLabel: l10n.partyReadyCheckHideButton,
+                    semanticLabel: hideLabel,
                     surface: surface,
                     quiet: true,
                     leading: PhosphorIconsBold.x,
@@ -326,7 +341,7 @@ class _BarButton extends StatelessWidget {
     required this.onPressed,
     this.semanticLabel,
     this.leading,
-    this.trailing,
+    this.reserve,
     this.accent,
     this.toggled,
     this.expanded,
@@ -338,7 +353,9 @@ class _BarButton extends StatelessWidget {
   final Color surface;
   final VoidCallback onPressed;
   final PhosphorIconData? leading;
-  final PhosphorIconData? trailing;
+
+  /// A text whose space is kept free for [label].
+  final String? reserve;
 
   /// Colours the frame and the icon of a chosen answer.
   final Color? accent;
@@ -404,20 +421,49 @@ class _BarButton extends StatelessWidget {
                   SizedBox(width: layout.s1),
                 if (label case final String label)
                   Flexible(
-                    child: Text(
+                    child: _SteadyText(
                       label,
+                      reserve: reserve,
                       style: context.textStyles.smallText.copyWith(color: text),
                     ),
                   ),
-                if (trailing case final PhosphorIconData icon) ...<Widget>[
-                  SizedBox(width: layout.s1),
-                  PhosphorIcon(icon, size: 14, color: text),
-                ],
               ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// A text that takes at least the space of [reserve].
+class _SteadyText extends StatelessWidget {
+  const _SteadyText(this.text, {required this.reserve, required this.style});
+
+  final String text;
+  final String? reserve;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final Text visible = Text(text, style: style);
+    final String? reserve = this.reserve;
+    if (reserve == null) {
+      return visible;
+    }
+    return Stack(
+      alignment: AlignmentDirectional.centerStart,
+      children: <Widget>[
+        // Laid out only: not painted and not read out.
+        Visibility(
+          visible: false,
+          maintainState: true,
+          maintainAnimation: true,
+          maintainSize: true,
+          child: Text(reserve, style: style),
+        ),
+        visible,
+      ],
     );
   }
 }
