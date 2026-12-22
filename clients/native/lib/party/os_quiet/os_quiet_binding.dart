@@ -37,10 +37,14 @@ bool readPartyOsQuietForTriage(Ref ref) {
   return ref.read(partyOsQuietProvider).osQuiet;
 }
 
-/// Startup binding: reports a full-screen game to Game mode as
+/// Shell binding: reports a full-screen game to Game mode as
 /// [GameModeSource.fullScreen]. Game mode's own pause rule applies: when
 /// the player turns Game mode off during a game, it stays off until the
 /// game stops being full screen once.
+///
+/// It must stay subscribed. A startup binding is only read, and
+/// [partyOsQuietProvider] does not follow the sampler while nothing active
+/// listens to it, as when Party is minimised or in the tray.
 final Provider<void> partyOsQuietBindingProvider = Provider<void>((Ref ref) {
   try {
     if (ref.read(osQuietProbeProvider) == null) {
@@ -51,7 +55,6 @@ final Provider<void> partyOsQuietBindingProvider = Provider<void>((Ref ref) {
     );
     void report({required bool active}) =>
         sources.setSource(GameModeSource.fullScreen, active: active);
-    // Never disposed in a running app: the binding lives for the session.
     ref.listen<bool>(
       partyOsQuietProvider.select((OsQuietState s) => s.fullScreenGame),
       (bool? previous, bool next) => report(active: next),

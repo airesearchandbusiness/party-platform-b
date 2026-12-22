@@ -146,7 +146,10 @@ class PartyTriageEngine {
           highlighted: highlighted,
         );
     AlertWindowVerdict verdict = AlertWindowVerdict.alert;
+    // Nor does a message Do Not Disturb silences: the next one after it ends
+    // is the conversation's first alert.
     if (wouldAlert &&
+        !ctx.selfDnd &&
         ctx.gameMode &&
         urgency == PartyUrgency.direct &&
         ctx.letThrough == GameModeLetThrough.callsDmsMentions) {
@@ -154,9 +157,14 @@ class PartyTriageEngine {
     }
     final TriageDecision decision = decideTriage(urgency, ctx, window: verdict);
     if (wouldAlert) {
-      _ref.read(triageStatsProvider).record(urgency, decision);
+      if (!ctx.selfDnd) {
+        _ref.read(triageStatsProvider).record(urgency, decision);
+      }
+      // Do Not Disturb silences a message the triage lets through, so it
+      // waited too.
       if (ctx.gameMode &&
-          TriageStats.outcomeOf(decision) == TriageOutcome.held &&
+          (ctx.selfDnd ||
+              TriageStats.outcomeOf(decision) == TriageOutcome.held) &&
           urgency != PartyUrgency.ambient) {
         _ref
             .read(heldSinceGameModeOnProvider.notifier)

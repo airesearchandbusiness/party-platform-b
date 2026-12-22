@@ -148,6 +148,7 @@ Future<void> _present(
   bool direct = false,
   bool redacted = false,
   String channelId = 'c1',
+  String? iconPath,
 }) => tracker.present(
   channelId: channelId,
   messageId: messageId,
@@ -155,6 +156,7 @@ Future<void> _present(
   payload: <String, String>{'channel_id': channelId, 'message_id': messageId},
   direct: direct,
   redacted: redacted,
+  iconPath: iconPath,
 );
 
 void main() {
@@ -322,6 +324,39 @@ void main() {
       await _present(tracker, '1');
       await _present(tracker, '2', content: _redacted, redacted: true);
       expect(_plugin.updates.single.bindings['partyBody'], 'New mention');
+    });
+
+    test('a server notification has no avatar, since an update can change '
+        'the sender but not the picture', () async {
+      final ChannelToastTracker tracker = _tracker();
+      await _present(tracker, '1', iconPath: '/alice.png');
+      await _present(tracker, '2', iconPath: '/bob.png', direct: true);
+      expect(_plugin.shown, hasLength(2));
+      for (final FakeShown shown in _plugin.shown) {
+        expect(shown.details?.images, isEmpty);
+      }
+    });
+
+    test('a direct message keeps its avatar', () async {
+      final ChannelToastTracker tracker = _tracker();
+      await _present(
+        tracker,
+        '1',
+        channelId: 'dm1',
+        content: const DesktopMessageNotificationContent(
+          title: 'Alice',
+          body: 'gg',
+          guildId: null,
+        ),
+        direct: true,
+        iconPath: '/alice.png',
+      );
+      expect(_plugin.shown.single.details?.images, hasLength(1));
+    });
+
+    test('per-message notifications keep the avatar', () async {
+      await _present(_tracker(collapse: false), '1', iconPath: '/alice.png');
+      expect(_plugin.shown.single.details?.images, hasLength(1));
     });
 
     test('a dismissed notification is shown again', () async {

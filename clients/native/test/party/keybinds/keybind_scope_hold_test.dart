@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/input/domain/global_shortcut_matcher.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/presentation/keybind_recorder.dart';
 import 'package:fluxer_app/features/input/presentation/keybind_scope.dart';
+import 'package:fluxer_app/features/input/providers/composer_focus_coordinator_provider.dart';
 import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
@@ -41,9 +42,10 @@ const VoiceSessionState _inVoice = VoiceSessionState(
 );
 
 class _Preferences extends KeybindPreferences {
-  _Preferences({required this.pushToTalk});
+  _Preferences({required this.pushToTalk, required this.combo});
 
   final bool pushToTalk;
+  final StoredKeybindCombo combo;
 
   @override
   KeybindPreferencesState build() => KeybindPreferencesState(
@@ -54,7 +56,7 @@ class _Preferences extends KeybindPreferences {
       CustomKeybindEntry(
         id: 'ptt',
         action: keybindActionId(KeybindAction.voicePushToTalk),
-        combo: const StoredKeybindCombo(key: 'v', code: 'KeyV'),
+        combo: combo,
       ),
     ],
   );
@@ -91,6 +93,9 @@ class _GlobalShortcuts extends GlobalShortcuts {
   @override
   GlobalShortcutsState build() => const GlobalShortcutsState();
 
+  /// The system-wide listener is up, so it owns the hold keys.
+  void run() => state = const GlobalShortcutsState(running: true);
+
   @override
   void attach(GlobalShortcutListener listener) => this.listener = listener;
 
@@ -102,6 +107,18 @@ class _GlobalShortcuts extends GlobalShortcuts {
         sourceId: 'test',
         action: action,
         phase: GlobalShortcutPhase.press,
+      ),
+    );
+  }
+
+  /// Sends the hook release for [action].
+  void release(KeybindAction action) {
+    _held.remove(action);
+    listener!(
+      GlobalShortcutTransition(
+        sourceId: 'test',
+        action: action,
+        phase: GlobalShortcutPhase.release,
       ),
     );
   }
@@ -178,6 +195,7 @@ Future<_Rig> _pump(
   VoiceSessionState session = _inVoice,
   bool withRecorder = false,
   ValueListenable<bool>? scopeShown,
+  StoredKeybindCombo combo = const StoredKeybindCombo(key: 'v', code: 'KeyV'),
 }) async {
   final RecordingFluxerSfx sfx = RecordingFluxerSfx();
   final _RecordingRegistry registry = _RecordingRegistry();
@@ -188,7 +206,7 @@ Future<_Rig> _pump(
       overrides: <Override>[
         fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
         keybindPreferencesProvider.overrideWith(
-          () => _Preferences(pushToTalk: pushToTalk),
+          () => _Preferences(pushToTalk: pushToTalk, combo: combo),
         ),
         voiceSessionProvider.overrideWith(() => _Session(initial: session)),
         inputModalityProvider.overrideWith(_Modality.new),
@@ -414,6 +432,118 @@ void main() {
     // A leaked watchdog timer would fail the test as a pending timer.
     await _tearDown(tester);
   }, variant: _windows);
+
+  group('while the system-wide listener owns push-to-talk', () {
+    // What the composer registers: takes focus and types the letter.
+    List<String> composer(_Rig rig) {
+      final List<String> typed = <String>[];
+      final ComposerFocusCoordinator coordinator = rig.container.read(
+        composerFocusCoordinatorProvider,
+      );
+      void requestFocus() => rig.textFocus.requestFocus();
+      coordinator.register(
+        requestFocus: requestFocus,
+        readText: () => '',
+        hasFocus: () => rig.textFocus.hasFocus,
+        insertTypedText: (String text) {
+          requestFocus();
+          typed.add(text);
+          return true;
+        },
+      );
+      return typed;
+    }
+
+    testWidgets('the key is consumed outside a text field, also when it '
+        'repeats', (WidgetTester tester) async {
+      final _Rig rig = await _pump(tester);
+      final List<String> typed = composer(rig);
+      rig.globals.run();
+      await tester.pump();
+
+      // The listener may report the press after the window sees the key.
+      expect(await tester.sendKeyDownEvent(LogicalKeyboardKey.keyV), isTrue);
+      rig.globals.press(KeybindAction.voicePushToTalk);
+      await tester.pump();
+      expect(await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyV), isTrue);
+      expect(await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyV), isTrue);
+      expect(typed, isEmpty);
+      expect(rig.textFocus.hasFocus, isFalse);
+      expect(rig.registry.invoked, <KeybindAction>[
+        KeybindAction.voicePushToTalk,
+      ], reason: 'the window must not start the hold a second time');
+      expect(rig.pttHeld, isTrue);
+
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyV);
+      rig.globals.release(KeybindAction.voicePushToTalk);
+      await rig.settle();
+      expect(rig.pttHeld, isFalse);
+      await _tearDown(tester);
+    }, variant: _windows);
+
+    testWidgets('the key types one letter in a text field', (
+      WidgetTester tester,
+    ) async {
+      final _Rig rig = await _pump(tester);
+      rig.globals.run();
+      rig.textFocus.requestFocus();
+      await tester.pump();
+
+      rig.globals.press(KeybindAction.voicePushToTalk);
+      expect(await tester.sendKeyDownEvent(LogicalKeyboardKey.keyV), isFalse);
+      expect(await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyV), isTrue);
+      expect(rig.registry.invoked, hasLength(1));
+
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyV);
+      rig.globals.release(KeybindAction.voicePushToTalk);
+      await rig.settle();
+      expect(rig.pttHeld, isFalse);
+
+      // Another key afterwards repeats as usual.
+      expect(await tester.sendKeyDownEvent(LogicalKeyboardKey.keyA), isFalse);
+      expect(await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyA), isFalse);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyA);
+      await _tearDown(tester);
+    }, variant: _windows);
+
+    testWidgets('with push-to-talk off the letter types and repeats', (
+      WidgetTester tester,
+    ) async {
+      final _Rig rig = await _pump(tester, pushToTalk: false);
+      final List<String> typed = composer(rig);
+      rig.globals.run();
+      await tester.pump();
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyV);
+      expect(typed, <String>['v']);
+      expect(await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyV), isFalse);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyV);
+      await _tearDown(tester);
+    }, variant: _windows);
+
+    testWidgets('a chord that replaces a built-in one does not run it, and '
+        'its letter alone still repeats', (WidgetTester tester) async {
+      final _Rig rig = await _pump(
+        tester,
+        combo: const StoredKeybindCombo(key: 's', code: 'KeyS', ctrl: true),
+      );
+      rig.globals.run();
+      rig.textFocus.requestFocus();
+      await tester.pump();
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      expect(await tester.sendKeyDownEvent(LogicalKeyboardKey.keyS), isTrue);
+      await tester.pump();
+      expect(rig.registry.invoked, isEmpty);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+
+      expect(await tester.sendKeyDownEvent(LogicalKeyboardKey.keyS), isFalse);
+      expect(await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyS), isFalse);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyS);
+      await _tearDown(tester);
+    }, variant: _windows);
+  });
 
   group('global shortcuts', () {
     testWidgets('a push-to-talk press while a text field has focus holds '

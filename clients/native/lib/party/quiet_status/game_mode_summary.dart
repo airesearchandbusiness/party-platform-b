@@ -131,10 +131,12 @@ final Provider<void Function(String)> gameModeAnnouncerProvider =
 /// one quiet line at the next moment the player looks at Party (at once if
 /// they already are): no sound, no system notification, gone after
 /// [kGameModeSummaryDuration]. If Game mode comes back on before they look,
-/// the counts carry over into the next line. Also tells a screen reader,
+/// the counts carry over into the next line. Rebuilt for each account, so a
+/// waiting line never reaches the next one. Also tells a screen reader,
 /// once, when Game mode turns on by itself.
 final Provider<void> gameModeSummaryBindingProvider = Provider<void>((Ref ref) {
   try {
+    ref.watch(currentUserIdProvider);
     GameModeHeldCounts? pending;
     // Built now, so it counts from the first time Game mode turns on.
     ref.read(heldSinceGameModeOnProvider);

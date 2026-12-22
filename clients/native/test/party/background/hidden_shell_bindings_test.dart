@@ -8,7 +8,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/badge/app_icon_badge.dart';
 import 'package:fluxer_app/core/badge/app_icon_badge_provider.dart';
@@ -29,6 +29,11 @@ import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/bindings/party_shell_bindings.dart';
+import 'package:fluxer_app/party/bindings/party_startup_bindings.dart';
+import 'package:fluxer_app/party/os_quiet/os_quiet_sampler.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/triage/game_mode.dart';
+import 'package:fluxer_app/party/triage/game_mode_controller.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -81,6 +86,16 @@ class _ManualThreshold extends VoiceSettings {
 class _NoCapture extends VoiceNoiseFilter {
   @override
   Future<void> prepareCapture() async => throw StateError('no microphone');
+}
+
+/// Stands in for the full-screen sampler: the test says what it settled on.
+class _FakeSampler extends OsQuietSampler {
+  @override
+  OsQuietState build() => OsQuietState.none;
+
+  // A setter would not read like the system report it stands in for.
+  // ignore: use_setters_to_change_properties
+  void report(OsQuietState value) => state = value;
 }
 
 late FluxerDatabase _database;
@@ -276,6 +291,43 @@ void main() {
       expect(counts.last, 2);
       await harness.unmount();
     }, skip: !(Platform.isLinux || Platform.isWindows));
+
+    testWidgets('a full-screen game reaches Game mode, and the key pauses it', (
+      WidgetTester tester,
+    ) async {
+      final _Harness harness = _Harness(tester);
+      await harness.pump(
+        visible: true,
+        overrides: <Override>[
+          osQuietProbeProvider.overrideWithValue(() => const OsQuietSample()),
+          osQuietSamplerProvider.overrideWith(_FakeSampler.new),
+        ],
+      );
+      final ProviderContainer c = harness.container;
+      // As the session start does.
+      for (final ProviderListenable<Object?> p in partyStartupBindings) {
+        c.read<Object?>(p);
+      }
+      await harness.hide();
+
+      final _FakeSampler sampler =
+          c.read(osQuietSamplerProvider.notifier) as _FakeSampler
+            ..report(const OsQuietState(fullScreenGame: true));
+      await tester.pump();
+      await tester.pump();
+      expect(c.read(gameModeStateProvider).active, isTrue);
+
+      // Toggle Game mode, pressed in the game, pauses it and saves nothing.
+      c.read(gameModeControllerProvider).toggleFromUser();
+      expect(c.read(gameModeStateProvider).active, isFalse);
+      expect(c.read(partySettingProvider(kGameModeManual)), isFalse);
+
+      sampler.report(OsQuietState.none);
+      await tester.pump();
+      await tester.pump();
+      expect(c.read(gameModeAutoSourcesProvider), isEmpty);
+      await harness.unmount();
+    });
 
     testWidgets('joining voice starts the voice-activity gate', (
       WidgetTester tester,
