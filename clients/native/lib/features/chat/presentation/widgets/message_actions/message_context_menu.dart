@@ -32,6 +32,7 @@ import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.da
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/play_times/play_time_message_action.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -489,6 +490,17 @@ class _MessageContextMenuItems extends ConsumerWidget {
             action: MessageAction.bookmark,
             keybind: KeybindAction.messageBookmark,
           ),
+        // Party: a reminder for a time in the message.
+        ...partyPlayTimeMenuItems(
+          context: context,
+          ref: ref,
+          message: message,
+          permissions: permissions,
+          style: PlayTimeMenuStyle.contextMenu,
+          closeMenu: () => Navigator.of(context).pop(),
+          hostContext: hostContext,
+          knownGuildId: quickReactionGuildId,
+        ),
         if (!permissions.isPreviewing)
           item(
             label: l10n.chatMessageMarkAsUnread,

@@ -3,6 +3,7 @@ import 'package:fluxer_app/features/chat/presentation/menus/composer_button_togg
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/play_times/play_time_composer.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 class ComposerPlusMenuActions {
@@ -35,6 +36,8 @@ Future<void> showComposerPlusMenu(
   final Rect? anchor = box != null && box.hasSize
       ? box.localToGlobal(Offset.zero) & box.size
       : null;
+  // Party: looked up here, the menu itself is outside the composer.
+  final VoidCallback? insertTime = partyPlayTimePickerOpener(context);
   return FluxerActionMenu.show(
     context,
     position: anchor?.topLeft ?? Offset.zero,
@@ -73,6 +76,15 @@ Future<void> showComposerPlusMenu(
             hint: uploadHint,
             enabled: uploadHint == null,
             onPressed: run(onUploadAsFile),
+          ),
+        // Party: a time every reader sees in their own zone.
+        if (insertTime != null)
+          FluxerMenuItem(
+            label: l10n.partyPlayTimeInsert,
+            icon: PhosphorIconsBold.clock,
+            hint: sendHint,
+            enabled: sendHint == null,
+            onPressed: run(insertTime),
           ),
         if (onCreateThread != null)
           FluxerMenuItem(

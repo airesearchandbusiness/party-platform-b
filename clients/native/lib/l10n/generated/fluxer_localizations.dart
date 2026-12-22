@@ -33991,6 +33991,306 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Show less'**
   String get partyCompactUserAreaCollapseTooltip;
+
+  /// Item in the message box's plus menu, and tooltip of an icon button in the phone's attachment panel. Opens a small window titled partyPlayTimePickerTitle where the player picks a day and a time to put in the message.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert a time'**
+  String get partyPlayTimeInsert;
+
+  /// Title of the small window where the player picks a day and a time for a gaming session. The chosen time is put in the message and every reader sees it in their own time zone.
+  ///
+  /// In en, this message translates to:
+  /// **'When?'**
+  String get partyPlayTimePickerTitle;
+
+  /// Button in the 'When?' window that picks a time this many minutes from now. 'min' is short for minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 min} other{In {count} min}}'**
+  String partyPlayTimeInMinutes(int count);
+
+  /// Button in the 'When?' window that picks a time this many hours from now.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 hour} other{In {count} hours}}'**
+  String partyPlayTimeInHours(int count);
+
+  /// The current day, shown where a day is chosen or named before a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get partyPlayTimeToday;
+
+  /// This evening, on a button in the 'When?' window, followed by a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight'**
+  String get partyPlayTimeTonight;
+
+  /// The next day, shown where a day is chosen or named before a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get partyPlayTimeTomorrow;
+
+  /// A day followed by a clock time, for example 'Tomorrow, 21:00' or 'Friday, 9:00 PM'.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {time}'**
+  String partyPlayTimeDayAndClock(String day, String time);
+
+  /// Label of the list of days in the 'When?' window.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get partyPlayTimeDayLabel;
+
+  /// Label of the field in the 'When?' window where the player types a clock time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get partyPlayTimeClockLabel;
+
+  /// Placeholder of the empty time field in the 'When?' window. {example} is a clock time in the player's own format, '21:30' or '9:30 PM'.
+  ///
+  /// In en, this message translates to:
+  /// **'For example {example}'**
+  String partyPlayTimeClockHint(String example);
+
+  /// Shows the picked time in the 'When?' window. {time} is a full date and time such as 'Friday, December 26, 2026 21:00'; {relative} says how far away it is, such as 'in 3 days'.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, {relative}'**
+  String partyPlayTimePreview(String time, String relative);
+
+  /// Line under the picked time in the 'When?' window. Each reader of the message sees the time converted to their own time zone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone sees this in their own time zone'**
+  String get partyPlayTimeEveryoneSees;
+
+  /// Note in the 'When?' window when the typed time does not exist because the clocks go forward (start of daylight saving time) on that day. {time} is the clock time used instead.
+  ///
+  /// In en, this message translates to:
+  /// **'That time is skipped by the clock change. Using {time}.'**
+  String partyPlayTimeShifted(String time);
+
+  /// Error under the time field in the 'When?' window when the text is not a clock time. {example} is a clock time in the player's own format.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a time such as {example}.'**
+  String partyPlayTimeErrorInvalid(String example);
+
+  /// Error under the time field in the 'When?' window when only a number such as '9' was typed, so it could be morning or evening. Keep 'am' and 'pm' and the digits as they are: the field reads exactly those.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning or evening? Add am or pm, or type it like 21:30.'**
+  String get partyPlayTimeErrorAmbiguous;
+
+  /// Error in the 'When?' window when the picked day and time are over.
+  ///
+  /// In en, this message translates to:
+  /// **'That time has already passed.'**
+  String get partyPlayTimeErrorPast;
+
+  /// Button that closes the 'When?' window and puts the picked time in the message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert'**
+  String get partyPlayTimeInsertButton;
+
+  /// Button on the line above the message box that offers to replace typed words such as 'tonight at 9' with a time every reader sees in their own time zone. Keep it short: it shares one narrow line with the time.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this time'**
+  String get partyPlayTimeUse;
+
+  /// Tooltip and screen reader label of the X button that hides the line partyPlayTimeUse is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss this suggestion'**
+  String get partyPlayTimeDismiss;
+
+  /// Read by screen readers when the line above the message box appears because the player typed words such as 'tonight at 9'. {time} is the full date and time those words mean.
+  ///
+  /// In en, this message translates to:
+  /// **'Time found: {time}. Everyone would see it in their own time zone.'**
+  String partyPlayTimeSuggestionSemantics(String time);
+
+  /// Heading of a section of the Gaming settings page about putting times in messages and about reminders for them.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning a session'**
+  String get partyPlayTimesTitle;
+
+  /// Text under the partyPlayTimesTitle heading. 'Insert a time' is the menu item partyPlayTimeInsert; use the same words.
+  ///
+  /// In en, this message translates to:
+  /// **'Put a time in a message and everyone sees it in their own time zone. In the message box, press + and choose Insert a time.'**
+  String get partyPlayTimesDescription;
+
+  /// Label of an on/off switch in the partyPlayTimesTitle section.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a time when I type one'**
+  String get partyPlayTimeSuggestionsLabel;
+
+  /// Help text under the partyPlayTimeSuggestionsLabel switch. The two examples are recognised in English only; keep them as they are.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing \"tonight at 9\" or \"fri 20:30\" shows a line above the message box that can turn it into a time for everyone. Nothing changes unless you press it.'**
+  String get partyPlayTimeSuggestionsDescription;
+
+  /// Item in the menu of a message that holds a time. Sets a reminder this many minutes before that time.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Remind me 1 min before} other{Remind me {minutes} min before}}'**
+  String partyReminderBefore(int minutes);
+
+  /// Item in the menu of a message that holds a time less than ten minutes away. Sets a reminder for the moment itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me when it starts'**
+  String get partyReminderAtStart;
+
+  /// Item in the menu of a message that holds several times. Opens a window with an on/off switch for each.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me…'**
+  String get partyReminderChoose;
+
+  /// Title of the window with an on/off switch for each time in a message.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get partyReminderModalTitle;
+
+  /// Item in the menu of a message, and button in the reminder list in settings: removes the reminder that is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reminder'**
+  String get partyReminderCancel;
+
+  /// Screen reader label of the button that removes one reminder from the list in settings. {time} is the full date and time of the session.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reminder for {time}'**
+  String partyReminderCancelNamed(String time);
+
+  /// Button under the reminder list in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel all reminders'**
+  String get partyReminderCancelAll;
+
+  /// Button on a reminder that opens the message it was set on.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message'**
+  String get partyReminderShowMessage;
+
+  /// Screen reader label of the button in the reminder list that opens the message a reminder was set on. {time} is the full date and time of the session.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message for {time}'**
+  String partyReminderShowNamed(String time);
+
+  /// Short notice after setting a reminder. {time} is when the reminder comes, such as 'Today, 20:50'.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set for {time}'**
+  String partyReminderSet(String time);
+
+  /// Short notice after removing a reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder cancelled'**
+  String get partyReminderCancelled;
+
+  /// Button on the notices partyReminderSet and partyReminderCancelled that takes the action back.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get partyReminderUndo;
+
+  /// Notice when no further reminder can be set. {count} is the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{You already have {count} reminders. Cancel one in Settings > Gaming first.}}'**
+  String partyReminderFull(int count);
+
+  /// Notice when the player asks for a reminder for a time that passed, or is less than a minute away.
+  ///
+  /// In en, this message translates to:
+  /// **'Too late for a reminder: that time is over or about to start.'**
+  String get partyReminderPassed;
+
+  /// Title of a reminder for a gaming session that starts soon.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Starts in 1 min} other{Starts in {minutes} min}}'**
+  String partyReminderStartsIn(int minutes);
+
+  /// Title of a reminder for a gaming session that starts at this moment.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting now'**
+  String get partyReminderStartingNow;
+
+  /// Title of a reminder for a gaming session that has just started.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Started 1 min ago} other{Started {minutes} min ago}}'**
+  String partyReminderStartedAgo(int minutes);
+
+  /// Title of one reminder that stands for several gaming sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session starts soon} other{{count} sessions start soon}}'**
+  String partyReminderSeveral(int count);
+
+  /// Notice the next time the player looks at the app when reminders came due and could not be shown in time.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You missed 1 reminder} other{You missed {count} reminders}}'**
+  String partyReminderMissed(int count);
+
+  /// Reminder shown inside the app. {due} is partyReminderStartsIn, partyReminderStartingNow or partyReminderStartedAgo; {channel} is a channel such as '#raids' or a person's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{due} · {channel}'**
+  String partyReminderDueInChannel(String due, String channel);
+
+  /// Second line of a system notification for a reminder. {time} is the clock time of the session; {channel} is a channel such as '#raids' or a person's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {channel}'**
+  String partyReminderNotificationBody(String time, String channel);
+
+  /// Heading above the list of reminders in the partyPlayTimesTitle section, in the desktop app.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders on this device'**
+  String get partyReminderListTitle;
+
+  /// Text under partyReminderListTitle. 'Tray' is the notification area of the Windows taskbar.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} must be running and signed in to this account to remind you; in the tray is fine. Set one from the menu of a message with a time in it. Resetting this page does not cancel reminders.'**
+  String partyReminderListNote(String productName);
+
+  /// Shown in place of the reminder list when it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders set.'**
+  String get partyReminderListEmpty;
+
+  /// Line in the partyPlayTimesTitle section on phones, which cannot set reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders for times in messages are in the desktop app.'**
+  String get partyReminderListDesktopOnly;
 }
 
 class _FluxerLocalizationsDelegate

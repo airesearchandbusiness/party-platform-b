@@ -20761,4 +20761,248 @@ class FluxerLocalizationsSl extends FluxerLocalizations {
 
   @override
   String get partyCompactUserAreaCollapseTooltip => 'Show less';
+
+  @override
+  String get partyPlayTimeInsert => 'Insert a time';
+
+  @override
+  String get partyPlayTimePickerTitle => 'When?';
+
+  @override
+  String partyPlayTimeInMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count min',
+      one: 'In 1 min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyPlayTimeInHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count hours',
+      one: 'In 1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyPlayTimeToday => 'Today';
+
+  @override
+  String get partyPlayTimeTonight => 'Tonight';
+
+  @override
+  String get partyPlayTimeTomorrow => 'Tomorrow';
+
+  @override
+  String partyPlayTimeDayAndClock(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get partyPlayTimeDayLabel => 'Day';
+
+  @override
+  String get partyPlayTimeClockLabel => 'Time';
+
+  @override
+  String partyPlayTimeClockHint(String example) {
+    return 'For example $example';
+  }
+
+  @override
+  String partyPlayTimePreview(String time, String relative) {
+    return '$time, $relative';
+  }
+
+  @override
+  String get partyPlayTimeEveryoneSees =>
+      'Everyone sees this in their own time zone';
+
+  @override
+  String partyPlayTimeShifted(String time) {
+    return 'That time is skipped by the clock change. Using $time.';
+  }
+
+  @override
+  String partyPlayTimeErrorInvalid(String example) {
+    return 'Type a time such as $example.';
+  }
+
+  @override
+  String get partyPlayTimeErrorAmbiguous =>
+      'Morning or evening? Add am or pm, or type it like 21:30.';
+
+  @override
+  String get partyPlayTimeErrorPast => 'That time has already passed.';
+
+  @override
+  String get partyPlayTimeInsertButton => 'Insert';
+
+  @override
+  String get partyPlayTimeUse => 'Use this time';
+
+  @override
+  String get partyPlayTimeDismiss => 'Dismiss this suggestion';
+
+  @override
+  String partyPlayTimeSuggestionSemantics(String time) {
+    return 'Time found: $time. Everyone would see it in their own time zone.';
+  }
+
+  @override
+  String get partyPlayTimesTitle => 'Planning a session';
+
+  @override
+  String get partyPlayTimesDescription =>
+      'Put a time in a message and everyone sees it in their own time zone. In the message box, press + and choose Insert a time.';
+
+  @override
+  String get partyPlayTimeSuggestionsLabel => 'Suggest a time when I type one';
+
+  @override
+  String get partyPlayTimeSuggestionsDescription =>
+      'Typing \"tonight at 9\" or \"fri 20:30\" shows a line above the message box that can turn it into a time for everyone. Nothing changes unless you press it.';
+
+  @override
+  String partyReminderBefore(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Remind me $minutes min before',
+      one: 'Remind me 1 min before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyReminderAtStart => 'Remind me when it starts';
+
+  @override
+  String get partyReminderChoose => 'Remind me…';
+
+  @override
+  String get partyReminderModalTitle => 'Remind me';
+
+  @override
+  String get partyReminderCancel => 'Cancel reminder';
+
+  @override
+  String partyReminderCancelNamed(String time) {
+    return 'Cancel reminder for $time';
+  }
+
+  @override
+  String get partyReminderCancelAll => 'Cancel all reminders';
+
+  @override
+  String get partyReminderShowMessage => 'Show message';
+
+  @override
+  String partyReminderShowNamed(String time) {
+    return 'Show message for $time';
+  }
+
+  @override
+  String partyReminderSet(String time) {
+    return 'Reminder set for $time';
+  }
+
+  @override
+  String get partyReminderCancelled => 'Reminder cancelled';
+
+  @override
+  String get partyReminderUndo => 'Undo';
+
+  @override
+  String partyReminderFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You already have $count reminders. Cancel one in Settings > Gaming first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyReminderPassed =>
+      'Too late for a reminder: that time is over or about to start.';
+
+  @override
+  String partyReminderStartsIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Starts in $minutes min',
+      one: 'Starts in 1 min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyReminderStartingNow => 'Starting now';
+
+  @override
+  String partyReminderStartedAgo(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Started $minutes min ago',
+      one: 'Started 1 min ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyReminderSeveral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions start soon',
+      one: '1 session starts soon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyReminderMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You missed $count reminders',
+      one: 'You missed 1 reminder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyReminderDueInChannel(String due, String channel) {
+    return '$due · $channel';
+  }
+
+  @override
+  String partyReminderNotificationBody(String time, String channel) {
+    return '$time · $channel';
+  }
+
+  @override
+  String get partyReminderListTitle => 'Reminders on this device';
+
+  @override
+  String partyReminderListNote(String productName) {
+    return '$productName must be running and signed in to this account to remind you; in the tray is fine. Set one from the menu of a message with a time in it. Resetting this page does not cancel reminders.';
+  }
+
+  @override
+  String get partyReminderListEmpty => 'No reminders set.';
+
+  @override
+  String get partyReminderListDesktopOnly =>
+      'Reminders for times in messages are in the desktop app.';
 }

@@ -1149,6 +1149,88 @@ Limits:
 - "What waited" counts highlight words as mentions, but the server's
   Mentions inbox does not list them (see [What waited](#what-waited)).
 
+## Plan a session across time zones
+
+"Tonight at 9" is a different hour for a friend two zones away. Party can
+put a real time in the message instead: everyone reads it in their own
+time zone and clock format, with how long it is until then.
+
+### Put a time in a message
+
+- Press **+** in the message box and choose **Insert a time**. On a phone,
+  press **+** and then the clock button beside Photos and Files. Pick a
+  quick choice such as **Tonight, 20:00**, or a day in the next two weeks
+  and a time. "21:30", "9pm" and "2130" all work. A bare "9" is asked
+  about rather than guessed. The window shows the full date before you
+  press **Insert** (or Enter).
+- Or type it. When you write a time in words, a line above the message box
+  shows what it means, with **Use this time** and an X. Your text only
+  changes when you press the button; Enter still sends what you typed. Tab
+  and Shift+Tab reach both buttons.
+
+Words Party recognises:
+
+- "tonight at 9", "tonight 21:30", "today 20:30", "tomorrow 8pm",
+  "8pm tomorrow".
+- "fri 20:30", "Friday at 9pm": the next one, today included while the
+  time is still ahead.
+- "in 30 min", "in 2 hours", "in 1h30m", up to 48 hours.
+
+These words are English. Weekday names also work in the language Party is
+set to. Anything unclear is left alone, such as "tomorrow at 8" without am
+or pm, a price or a score, a time that has passed, and text in code,
+spoilers or links. The line stays away in a very short window, while a
+slash command or a voice message is open, and after you dismissed the same
+words.
+
+Where: **Settings > Gaming > Planning a session > Suggest a time when I
+type one**. Default: on. All platforms. **Insert a time** is always there.
+
+When clocks change on the day you pick, a time that is skipped moves on by
+the change and the window says so. A time that happens twice means the
+first one.
+
+### Reminders (desktop)
+
+Open the menu of a message with a time in it and choose **Remind me 10 min
+before**. Under ten minutes away it is **Remind me when it starts**. A
+message with several times has **Remind me...**, with a switch for each. The
+notice that confirms it has **Undo**.
+
+How a reminder reaches you:
+
+- Party is not in front: one system notification, with one short sound.
+  Pressing it opens the message. Party never comes to the front by itself.
+- Party is in front: a line in the window for ten seconds, with **Show
+  message** and no sound.
+- You also see that line the next time you look at Party after a
+  notification, until five minutes after the start, because Windows may
+  have kept the notification behind a game.
+- The PC slept through it: "You missed 1 reminder" the next time you look.
+
+Quiet modes apply as they do to a direct message:
+
+| Mode | A reminder |
+| --- | --- |
+| Do Not Disturb, or notifications off | Waits for you to look at Party |
+| Game mode, letting DMs and mentions through | Notifies, with its sound |
+| Game mode, calls only | Waits for you to look at Party |
+| Streamer mode | Notifies with the time only, no channel or name; silent while sounds are off. Waits if its breakthrough is off |
+
+Cancel one from the same message menu, or under **Settings > Gaming >
+Planning a session**, which lists them all with **Cancel all reminders**.
+
+Limits:
+
+- Party must be running and signed in to the account you set the reminder
+  in. In the tray is fine. A PC that is off or asleep is not woken.
+- Reminders stay on this device, up to 50 per account. Phones do not have
+  them. **Reset to defaults** turns the suggestion switch back on and
+  leaves reminders alone.
+- A reminder keeps the time the message had. Editing or deleting the
+  message does not change it.
+- Only times within a year are offered, and the first five of a message.
+
 ## Sending messages when the connection drops
 
 A message you send while the network blips stays in the chat, dimmed, with
@@ -1342,3 +1424,22 @@ game. They need a check before anyone relies on them:
   Narrator read the inline invite error; and an invite pasted into the
   sign-in server field reaching the community after a real registration or
   login on the live instance.
+- Session reminders: whether Windows shows the notification with Focus
+  Assist or Do Not Disturb on and behind borderless and exclusive
+  full-screen games, and that the line inside Party then appears on the
+  next focus; pressing the notification bringing Party to the message,
+  also after switching accounts and from the notification centre after a
+  restart; the sound through a real device, with streamer mode on and
+  while deafened; and the notifications on macOS and Linux.
+- Session reminders over time: real sleep, hibernation and resume, Modern
+  Standby, and hours in the tray; what the check (at most every 30
+  seconds, only while a reminder is set) costs during a game; and changing
+  the Windows clock or time zone, or a real daylight saving change, while
+  Party runs (Dart may keep the old zone until a restart; the reminder's
+  instant is stored in UTC and is not affected).
+- The time suggestion line: Narrator, NVDA and TalkBack reading the line,
+  the "When?" preview and the reminder list, and whether the line
+  interrupts typing; typing with an IME and with Android keyboards while
+  it appears; the picker opened from the phone's attachment panel, with
+  the keyboard coming back after it; and the layout at 125% and 150%
+  Windows display scaling.
