@@ -117,6 +117,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/chat_send/composer_unsent_restore.dart';
+import 'package:fluxer_app/party/play_times/play_time_composer.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -2008,14 +2009,25 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
           FavoriteMemeSelection(meme: meme, autoSend: true),
         );
       },
-      child: isMobileLayout(context)
-          ? _buildMobileLayout(
-              context,
-              perms,
-              header: mobileHeader,
-              maxHeight: mobileMaxHeight,
-            )
-          : _buildLargeLayout(context, perms),
+      // Party: offers to turn a typed "tonight at 9" into a time everyone sees
+      // in their own zone, and inserts picked times.
+      child: PartyPlayTimeComposer(
+        channelId: channelId,
+        controller: _controller,
+        focusNode: _focusNode,
+        enabled: perms.isComposerEnabled,
+        slashSession: _slashSession,
+        voiceRecording: _voiceRecording,
+        maxHeight: mobileMaxHeight,
+        builder: (double maxHeight) => isMobileLayout(context)
+            ? _buildMobileLayout(
+                context,
+                perms,
+                header: mobileHeader,
+                maxHeight: maxHeight,
+              )
+            : _buildLargeLayout(context, perms),
+      ),
     );
     final bool panelClosing = ref.watch(composerPanelClosingProvider);
     if (!isMobileLayout(context) || !isPanelOpen || panelClosing) {

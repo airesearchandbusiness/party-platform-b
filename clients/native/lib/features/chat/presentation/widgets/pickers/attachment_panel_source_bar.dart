@@ -3,6 +3,7 @@ import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/play_times/play_time_picker.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 class AttachmentPanelSourceBar extends StatelessWidget {
@@ -50,6 +51,8 @@ class AttachmentPanelSourceBar extends StatelessWidget {
               fitContent: true,
               onPressed: onFilesPressed,
             ),
+            // Party: a time every reader sees in their own zone.
+            const PartyPlayTimeAttachButton(),
           ],
         ),
       ),

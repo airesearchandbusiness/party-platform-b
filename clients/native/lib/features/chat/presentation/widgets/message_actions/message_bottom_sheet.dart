@@ -41,6 +41,7 @@ import 'package:fluxer_app/features/voice/tts/tts_locale_utils.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/play_times/play_time_message_action.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
@@ -554,6 +555,15 @@ List<Widget> buildMessageActionMenuGroups({
             : l10n.chatMessageBookmark,
         onTap: () => onAction(MessageAction.bookmark),
       ),
+    // Party: a reminder for a time in the message.
+    ...partyPlayTimeMenuItems(
+      context: context,
+      ref: ref,
+      message: message,
+      permissions: permissions,
+      style: PlayTimeMenuStyle.sheet,
+      closeMenu: onCloseMenu ?? () => Navigator.of(context).pop(),
+    ),
     if (canShowSuppressEmbeds && showSuppressEmbedsButton)
       FluxerBottomSheetMenuItem(
         icon: PhosphorIconsBold.eyeSlash,

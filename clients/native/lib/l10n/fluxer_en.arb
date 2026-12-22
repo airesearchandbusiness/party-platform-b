@@ -25276,6 +25276,318 @@
   "@partyCompactUserAreaCollapseTooltip": {
     "description": "Tooltip and screen reader label of a small arrow button shown above the channels button after the player expanded the voice panel in a short window. Pressing it shrinks the voice panel back to a single row."
   },
+  "partyPlayTimeInsert": "Insert a time",
+  "@partyPlayTimeInsert": {
+    "description": "Item in the message box's plus menu, and tooltip of an icon button in the phone's attachment panel. Opens a small window titled partyPlayTimePickerTitle where the player picks a day and a time to put in the message."
+  },
+  "partyPlayTimePickerTitle": "When?",
+  "@partyPlayTimePickerTitle": {
+    "description": "Title of the small window where the player picks a day and a time for a gaming session. The chosen time is put in the message and every reader sees it in their own time zone."
+  },
+  "partyPlayTimeInMinutes": "{count, plural, =1{In 1 min} other{In {count} min}}",
+  "@partyPlayTimeInMinutes": {
+    "description": "Button in the 'When?' window that picks a time this many minutes from now. 'min' is short for minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyPlayTimeInHours": "{count, plural, =1{In 1 hour} other{In {count} hours}}",
+  "@partyPlayTimeInHours": {
+    "description": "Button in the 'When?' window that picks a time this many hours from now.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyPlayTimeToday": "Today",
+  "@partyPlayTimeToday": {
+    "description": "The current day, shown where a day is chosen or named before a time."
+  },
+  "partyPlayTimeTonight": "Tonight",
+  "@partyPlayTimeTonight": {
+    "description": "This evening, on a button in the 'When?' window, followed by a time."
+  },
+  "partyPlayTimeTomorrow": "Tomorrow",
+  "@partyPlayTimeTomorrow": {
+    "description": "The next day, shown where a day is chosen or named before a time."
+  },
+  "partyPlayTimeDayAndClock": "{day}, {time}",
+  "@partyPlayTimeDayAndClock": {
+    "description": "A day followed by a clock time, for example 'Tomorrow, 21:00' or 'Friday, 9:00 PM'.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyPlayTimeDayLabel": "Day",
+  "@partyPlayTimeDayLabel": {
+    "description": "Label of the list of days in the 'When?' window."
+  },
+  "partyPlayTimeClockLabel": "Time",
+  "@partyPlayTimeClockLabel": {
+    "description": "Label of the field in the 'When?' window where the player types a clock time."
+  },
+  "partyPlayTimeClockHint": "For example {example}",
+  "@partyPlayTimeClockHint": {
+    "description": "Placeholder of the empty time field in the 'When?' window. {example} is a clock time in the player's own format, '21:30' or '9:30 PM'.",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "partyPlayTimePreview": "{time}, {relative}",
+  "@partyPlayTimePreview": {
+    "description": "Shows the picked time in the 'When?' window. {time} is a full date and time such as 'Friday, December 26, 2026 21:00'; {relative} says how far away it is, such as 'in 3 days'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "relative": {
+        "type": "String"
+      }
+    }
+  },
+  "partyPlayTimeEveryoneSees": "Everyone sees this in their own time zone",
+  "@partyPlayTimeEveryoneSees": {
+    "description": "Line under the picked time in the 'When?' window. Each reader of the message sees the time converted to their own time zone."
+  },
+  "partyPlayTimeShifted": "That time is skipped by the clock change. Using {time}.",
+  "@partyPlayTimeShifted": {
+    "description": "Note in the 'When?' window when the typed time does not exist because the clocks go forward (start of daylight saving time) on that day. {time} is the clock time used instead.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyPlayTimeErrorInvalid": "Type a time such as {example}.",
+  "@partyPlayTimeErrorInvalid": {
+    "description": "Error under the time field in the 'When?' window when the text is not a clock time. {example} is a clock time in the player's own format.",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "partyPlayTimeErrorAmbiguous": "Morning or evening? Add am or pm, or type it like 21:30.",
+  "@partyPlayTimeErrorAmbiguous": {
+    "description": "Error under the time field in the 'When?' window when a number such as '9' was typed, or '9:30' by a player who uses the 12-hour clock, so it could be morning or evening. Keep 'am' and 'pm' and the digits as they are: the field reads exactly those."
+  },
+  "partyPlayTimeErrorPast": "That time has already passed.",
+  "@partyPlayTimeErrorPast": {
+    "description": "Error in the 'When?' window when the picked day and time are over."
+  },
+  "partyPlayTimeInsertButton": "Insert",
+  "@partyPlayTimeInsertButton": {
+    "description": "Button that closes the 'When?' window and puts the picked time in the message box."
+  },
+  "partyPlayTimeUse": "Use this time",
+  "@partyPlayTimeUse": {
+    "description": "Button on the line above the message box that offers to replace typed words such as 'tonight at 9' with a time every reader sees in their own time zone. Keep it short: it shares one narrow line with the time."
+  },
+  "partyPlayTimeDismiss": "Dismiss this suggestion",
+  "@partyPlayTimeDismiss": {
+    "description": "Tooltip and screen reader label of the X button that hides the line partyPlayTimeUse is on."
+  },
+  "partyPlayTimeSuggestionSemantics": "Time found: {time}. Everyone would see it in their own time zone.",
+  "@partyPlayTimeSuggestionSemantics": {
+    "description": "Read by screen readers when the line above the message box appears because the player typed words such as 'tonight at 9'. {time} is the full date and time those words mean.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyPlayTimesTitle": "Planning a session",
+  "@partyPlayTimesTitle": {
+    "description": "Heading of a section of the Gaming settings page about putting times in messages and about reminders for them."
+  },
+  "partyPlayTimesDescription": "Put a time in a message and everyone sees it in their own time zone. In the message box, press + and choose Insert a time.",
+  "@partyPlayTimesDescription": {
+    "description": "Text under the partyPlayTimesTitle heading. 'Insert a time' is the menu item partyPlayTimeInsert; use the same words."
+  },
+  "partyPlayTimeSuggestionsLabel": "Suggest a time when I type one",
+  "@partyPlayTimeSuggestionsLabel": {
+    "description": "Label of an on/off switch in the partyPlayTimesTitle section."
+  },
+  "partyPlayTimeSuggestionsDescription": "Typing \"tonight at 9\" or \"fri 20:30\" shows a line above the message box that can turn it into a time for everyone. Nothing changes unless you press it.",
+  "@partyPlayTimeSuggestionsDescription": {
+    "description": "Help text under the partyPlayTimeSuggestionsLabel switch. The two examples are recognised in English only; keep them as they are."
+  },
+  "partyReminderBefore": "{minutes, plural, =1{Remind me 1 min before} other{Remind me {minutes} min before}}",
+  "@partyReminderBefore": {
+    "description": "Item in the menu of a message that holds a time. Sets a reminder this many minutes before that time.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "partyReminderAtStart": "Remind me when it starts",
+  "@partyReminderAtStart": {
+    "description": "Item in the menu of a message that holds a time less than ten minutes away. Sets a reminder for the moment itself."
+  },
+  "partyReminderChoose": "Remind me…",
+  "@partyReminderChoose": {
+    "description": "Item in the menu of a message that holds several times. Opens a window with an on/off switch for each."
+  },
+  "partyReminderModalTitle": "Remind me",
+  "@partyReminderModalTitle": {
+    "description": "Title of the window with an on/off switch for each time in a message."
+  },
+  "partyReminderCancel": "Cancel reminder",
+  "@partyReminderCancel": {
+    "description": "Item in the menu of a message, and button in the reminder list in settings: removes the reminder that is set."
+  },
+  "partyReminderCancelNamed": "Cancel reminder for {time}",
+  "@partyReminderCancelNamed": {
+    "description": "Screen reader label of the button that removes one reminder from the list in settings. {time} is the full date and time of the session.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyReminderCancelAll": "Cancel all reminders",
+  "@partyReminderCancelAll": {
+    "description": "Button under the reminder list in settings."
+  },
+  "partyReminderShowMessage": "Show message",
+  "@partyReminderShowMessage": {
+    "description": "Button on a reminder that opens the message it was set on."
+  },
+  "partyReminderShowNamed": "Show message for {time}",
+  "@partyReminderShowNamed": {
+    "description": "Screen reader label of the button in the reminder list that opens the message a reminder was set on. {time} is the full date and time of the session.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyReminderSet": "Reminder set for {time}",
+  "@partyReminderSet": {
+    "description": "Short notice after setting a reminder. {time} is when the reminder comes, such as 'Today, 20:50'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyReminderCancelled": "Reminder cancelled",
+  "@partyReminderCancelled": {
+    "description": "Short notice after removing a reminder."
+  },
+  "partyReminderUndo": "Undo",
+  "@partyReminderUndo": {
+    "description": "Button on the notices partyReminderSet and partyReminderCancelled that takes the action back."
+  },
+  "partyReminderFull": "{count, plural, other{You already have {count} reminders. Cancel one in Settings > Gaming first.}}",
+  "@partyReminderFull": {
+    "description": "Notice when no further reminder can be set. {count} is the limit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyReminderPassed": "Too late for a reminder: that time is over or about to start.",
+  "@partyReminderPassed": {
+    "description": "Notice when the player asks for a reminder for a time that passed, or is less than a minute away."
+  },
+  "partyReminderStartsIn": "{minutes, plural, =1{Starts in 1 min} other{Starts in {minutes} min}}",
+  "@partyReminderStartsIn": {
+    "description": "Title of a reminder for a gaming session that starts soon.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "partyReminderStartingNow": "Starting now",
+  "@partyReminderStartingNow": {
+    "description": "Title of a reminder for a gaming session that starts at this moment."
+  },
+  "partyReminderStartedAgo": "{minutes, plural, =1{Started 1 min ago} other{Started {minutes} min ago}}",
+  "@partyReminderStartedAgo": {
+    "description": "Title of a reminder for a gaming session that has just started.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "partyReminderSeveral": "{count, plural, =1{1 session starts soon} other{{count} sessions start soon}}",
+  "@partyReminderSeveral": {
+    "description": "Title of one reminder that stands for several gaming sessions.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyReminderMissed": "{count, plural, =1{You missed 1 reminder} other{You missed {count} reminders}}",
+  "@partyReminderMissed": {
+    "description": "Notice the next time the player looks at the app when reminders came due and could not be shown in time.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyReminderDueInChannel": "{due} · {channel}",
+  "@partyReminderDueInChannel": {
+    "description": "Reminder shown inside the app. {due} is partyReminderStartsIn, partyReminderStartingNow or partyReminderStartedAgo; {channel} is a channel such as '#raids' or a person's name.",
+    "placeholders": {
+      "due": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partyReminderNotificationBody": "{time} · {channel}",
+  "@partyReminderNotificationBody": {
+    "description": "Second line of a system notification for a reminder. {time} is the clock time of the session; {channel} is a channel such as '#raids' or a person's name.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partyReminderListTitle": "Reminders on this device",
+  "@partyReminderListTitle": {
+    "description": "Heading above the list of reminders in the partyPlayTimesTitle section, in the desktop app."
+  },
+  "partyReminderListNote": "{productName} must be running and signed in to this account to remind you; in the tray is fine. Set one from the menu of a message with a time in it. Resetting this page does not cancel reminders.",
+  "@partyReminderListNote": {
+    "description": "Text under partyReminderListTitle. 'Tray' is the notification area of the Windows taskbar.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyReminderListEmpty": "No reminders set.",
+  "@partyReminderListEmpty": {
+    "description": "Shown in place of the reminder list when it is empty."
+  },
+  "partyReminderListDesktopOnly": "Reminders for times in messages are in the desktop app.",
+  "@partyReminderListDesktopOnly": {
+    "description": "Line in the partyPlayTimesTitle section on phones, which cannot set reminders."
+  },
   "partyTeamPickerTitle": "Teams and random picks",
   "@partyTeamPickerTitle": {
     "description": "Title of a dialog opened from a voice call, and the label of the menu item and phone row that open it. It splits the people in the call into random teams, puts them in a random order, or picks one person or one entry of a list."

@@ -33992,573 +33992,305 @@ abstract class FluxerLocalizations {
   /// **'Show less'**
   String get partyCompactUserAreaCollapseTooltip;
 
-  /// Title of a dialog opened from a voice call, and the label of the menu item and phone row that open it. It splits the people in the call into random teams, puts them in a random order, or picks one person or one entry of a list.
+  /// Item in the message box's plus menu, and tooltip of an icon button in the phone's attachment panel. Opens a small window titled partyPlayTimePickerTitle where the player picks a day and a time to put in the message.
   ///
   /// In en, this message translates to:
-  /// **'Teams and random picks'**
-  String get partyTeamPickerTitle;
+  /// **'Insert a time'**
+  String get partyPlayTimeInsert;
 
-  /// One-line description under the partyTeamPickerTitle row in the call panel on phones.
+  /// Title of the small window where the player picks a day and a time for a gaming session. The chosen time is put in the message and every reader sees it in their own time zone.
   ///
   /// In en, this message translates to:
-  /// **'Random teams, turn order, or a map from a list'**
-  String get partyTeamPickerEntryHint;
+  /// **'When?'**
+  String get partyPlayTimePickerTitle;
 
-  /// In the 'Teams and random picks' dialog of a voice call: label of the choice between partyTeamPickerModeTeams, partyTeamPickerModeOrder, partyTeamPickerModeOnePerson and partyTeamPickerModeFromList.
+  /// Button in the 'When?' window that picks a time this many minutes from now. 'min' is short for minutes.
   ///
   /// In en, this message translates to:
-  /// **'What to draw'**
-  String get partyTeamPickerModeLabel;
+  /// **'{count, plural, =1{In 1 min} other{In {count} min}}'**
+  String partyPlayTimeInMinutes(int count);
 
-  /// In the 'Teams and random picks' dialog of a voice call: option that splits people into random teams. Also the heading above such a result.
+  /// Button in the 'When?' window that picks a time this many hours from now.
   ///
   /// In en, this message translates to:
-  /// **'Random teams'**
-  String get partyTeamPickerModeTeams;
+  /// **'{count, plural, =1{In 1 hour} other{In {count} hours}}'**
+  String partyPlayTimeInHours(int count);
 
-  /// In the 'Teams and random picks' dialog of a voice call: option that puts people in a random order, for example who picks first. Also the heading above such a result.
+  /// The current day, shown where a day is chosen or named before a time.
   ///
   /// In en, this message translates to:
-  /// **'Random order'**
-  String get partyTeamPickerModeOrder;
+  /// **'Today'**
+  String get partyPlayTimeToday;
 
-  /// In the 'Teams and random picks' dialog of a voice call: option that picks one person at random. Also the heading above such a result.
+  /// This evening, on a button in the 'When?' window, followed by a time.
   ///
   /// In en, this message translates to:
-  /// **'One person'**
-  String get partyTeamPickerModeOnePerson;
+  /// **'Tonight'**
+  String get partyPlayTimeTonight;
 
-  /// In the 'Teams and random picks' dialog of a voice call: option that picks one entry of a list the player typed, for example a map. Also the heading above such a result.
+  /// The next day, shown where a day is chosen or named before a time.
   ///
   /// In en, this message translates to:
-  /// **'One entry from a list'**
-  String get partyTeamPickerModeFromList;
+  /// **'Tomorrow'**
+  String get partyPlayTimeTomorrow;
 
-  /// In the 'Teams and random picks' dialog of a voice call: heading above the tick list of people. The number is how many are ticked.
+  /// A day followed by a clock time, for example 'Tomorrow, 21:00' or 'Friday, 9:00 PM'.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Who is playing: 1 person} other{Who is playing: {count} people}}'**
-  String partyTeamPickerPeopleHeading(int count);
+  /// **'{day}, {time}'**
+  String partyPlayTimeDayAndClock(String day, String time);
 
-  /// In the 'Teams and random picks' dialog of a voice call: button that ticks every person in the list. Bots stay unticked.
+  /// Label of the list of days in the 'When?' window.
   ///
   /// In en, this message translates to:
-  /// **'Select all'**
-  String get partyTeamPickerSelectAll;
+  /// **'Day'**
+  String get partyPlayTimeDayLabel;
 
-  /// In the 'Teams and random picks' dialog of a voice call: button that unticks every person in the list.
+  /// Label of the field in the 'When?' window where the player types a clock time.
   ///
   /// In en, this message translates to:
-  /// **'Select none'**
-  String get partyTeamPickerSelectNone;
+  /// **'Time'**
+  String get partyPlayTimeClockLabel;
 
-  /// In the 'Teams and random picks' dialog of a voice call: small label after the name of a bot, such as a music bot, that is in the call.
+  /// Placeholder of the empty time field in the 'When?' window. {example} is a clock time in the player's own format, '21:30' or '9:30 PM'.
   ///
   /// In en, this message translates to:
-  /// **'Bot'**
-  String get partyTeamPickerBotLabel;
+  /// **'For example {example}'**
+  String partyPlayTimeClockHint(String example);
 
-  /// In the 'Teams and random picks' dialog of a voice call: small label after the name of someone the player added by hand, who is not in the call.
+  /// Shows the picked time in the 'When?' window. {time} is a full date and time such as 'Friday, December 26, 2026 21:00'; {relative} says how far away it is, such as 'in 3 days'.
   ///
   /// In en, this message translates to:
-  /// **'Guest'**
-  String get partyTeamPickerGuestLabel;
+  /// **'{time}, {relative}'**
+  String partyPlayTimePreview(String time, String relative);
 
-  /// In the 'Teams and random picks' dialog of a voice call: shown in place of a name when the app does not know the person's name yet. The person cannot be ticked.
+  /// Line under the picked time in the 'When?' window. Each reader of the message sees the time converted to their own time zone.
   ///
   /// In en, this message translates to:
-  /// **'Unknown player'**
-  String get partyTeamPickerUnknownPerson;
+  /// **'Everyone sees this in their own time zone'**
+  String get partyPlayTimeEveryoneSees;
 
-  /// In the 'Teams and random picks' dialog of a voice call: shown while names of people in the call are being loaded.
+  /// Note in the 'When?' window when the typed time does not exist because the clocks go forward (start of daylight saving time) on that day. {time} is the clock time used instead.
   ///
   /// In en, this message translates to:
-  /// **'Loading names...'**
-  String get partyTeamPickerNamesLoading;
+  /// **'That time is skipped by the clock change. Using {time}.'**
+  String partyPlayTimeShifted(String time);
 
-  /// In the 'Teams and random picks' dialog of a voice call: shown when loading the names of people in the call failed. A partyTeamPickerRetry button follows.
+  /// Error under the time field in the 'When?' window when the text is not a clock time. {example} is a clock time in the player's own format.
   ///
   /// In en, this message translates to:
-  /// **'Some names could not be loaded.'**
-  String get partyTeamPickerNamesFailed;
+  /// **'Type a time such as {example}.'**
+  String partyPlayTimeErrorInvalid(String example);
 
-  /// In the 'Teams and random picks' dialog of a voice call: button after partyTeamPickerNamesFailed that loads the names again.
+  /// Error under the time field in the 'When?' window when a number such as '9' was typed, or '9:30' by a player who uses the 12-hour clock, so it could be morning or evening. Keep 'am' and 'pm' and the digits as they are: the field reads exactly those.
   ///
   /// In en, this message translates to:
-  /// **'Retry'**
-  String get partyTeamPickerRetry;
+  /// **'Morning or evening? Add am or pm, or type it like 21:30.'**
+  String get partyPlayTimeErrorAmbiguous;
 
-  /// In the 'Teams and random picks' dialog of a voice call: hint shown when the player is alone in the call. Others can be added in the partyTeamPickerGuestField field.
+  /// Error in the 'When?' window when the picked day and time are over.
   ///
   /// In en, this message translates to:
-  /// **'Only you are in this call. Add the others by name.'**
-  String get partyTeamPickerOnlyYou;
+  /// **'That time has already passed.'**
+  String get partyPlayTimeErrorPast;
 
-  /// In the 'Teams and random picks' dialog of a voice call: label of a text field for the name of a person who plays along but is not in the voice call.
+  /// Button that closes the 'When?' window and puts the picked time in the message box.
   ///
   /// In en, this message translates to:
-  /// **'Add someone who is not in the call'**
-  String get partyTeamPickerGuestField;
+  /// **'Insert'**
+  String get partyPlayTimeInsertButton;
 
-  /// In the 'Teams and random picks' dialog of a voice call: placeholder inside the partyTeamPickerGuestField text field.
+  /// Button on the line above the message box that offers to replace typed words such as 'tonight at 9' with a time every reader sees in their own time zone. Keep it short: it shares one narrow line with the time.
   ///
   /// In en, this message translates to:
-  /// **'Name'**
-  String get partyTeamPickerGuestHint;
+  /// **'Use this time'**
+  String get partyPlayTimeUse;
 
-  /// In the 'Teams and random picks' dialog of a voice call: button after the partyTeamPickerGuestField field that adds the typed name to the list.
+  /// Tooltip and screen reader label of the X button that hides the line partyPlayTimeUse is on.
   ///
   /// In en, this message translates to:
-  /// **'Add'**
-  String get partyTeamPickerGuestAdd;
+  /// **'Dismiss this suggestion'**
+  String get partyPlayTimeDismiss;
 
-  /// In the 'Teams and random picks' dialog of a voice call: shown when the player already added the most guests allowed.
+  /// Read by screen readers when the line above the message box appears because the player typed words such as 'tonight at 9'. {time} is the full date and time those words mean.
   ///
   /// In en, this message translates to:
-  /// **'You can add up to {max} people by name.'**
-  String partyTeamPickerGuestLimit(int max);
+  /// **'Time found: {time}. Everyone would see it in their own time zone.'**
+  String partyPlayTimeSuggestionSemantics(String time);
 
-  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the button that removes a guest from the list.
+  /// Heading of a section of the Gaming settings page about putting times in messages and about reminders for them.
   ///
   /// In en, this message translates to:
-  /// **'Remove {name}'**
-  String partyTeamPickerGuestRemove(String name);
+  /// **'Planning a session'**
+  String get partyPlayTimesTitle;
 
-  /// In the 'Teams and random picks' dialog of a voice call: the number of teams, shown between a minus and a plus button.
+  /// Text under the partyPlayTimesTitle heading. 'Insert a time' is the menu item partyPlayTimeInsert; use the same words.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 team} other{{count} teams}}'**
-  String partyTeamPickerTeamCount(int count);
+  /// **'Put a time in a message and everyone sees it in their own time zone. In the message box, press + and choose Insert a time.'**
+  String get partyPlayTimesDescription;
 
-  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the minus button beside the number of teams.
+  /// Label of an on/off switch in the partyPlayTimesTitle section.
   ///
   /// In en, this message translates to:
-  /// **'Fewer teams'**
-  String get partyTeamPickerTeamCountFewer;
+  /// **'Suggest a time when I type one'**
+  String get partyPlayTimeSuggestionsLabel;
 
-  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the plus button beside the number of teams.
+  /// Help text under the partyPlayTimeSuggestionsLabel switch. The two examples are recognised in English only; keep them as they are.
   ///
   /// In en, this message translates to:
-  /// **'More teams'**
-  String get partyTeamPickerTeamCountMore;
+  /// **'Typing \"tonight at 9\" or \"fri 20:30\" shows a line above the message box that can turn it into a time for everyone. Nothing changes unless you press it.'**
+  String get partyPlayTimeSuggestionsDescription;
 
-  /// In the 'Teams and random picks' dialog of a voice call: title of a section that opens and closes. In it the player says which two people must be, or must not be, in the same team.
+  /// Item in the menu of a message that holds a time. Sets a reminder this many minutes before that time.
   ///
   /// In en, this message translates to:
-  /// **'Keep together or apart'**
-  String get partyTeamPickerRulesTitle;
+  /// **'{minutes, plural, =1{Remind me 1 min before} other{Remind me {minutes} min before}}'**
+  String partyReminderBefore(int minutes);
 
-  /// In the 'Teams and random picks' dialog of a voice call: shown after partyTeamPickerRulesTitle: how many rules are set.
+  /// Item in the menu of a message that holds a time less than ten minutes away. Sets a reminder for the moment itself.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 rule} other{{count} rules}}'**
-  String partyTeamPickerRulesCount(int count);
+  /// **'Remind me when it starts'**
+  String get partyReminderAtStart;
 
-  /// In the 'Teams and random picks' dialog of a voice call: label of the choice of the first of two people for a rule.
+  /// Item in the menu of a message that holds several times. Opens a window with an on/off switch for each.
   ///
   /// In en, this message translates to:
-  /// **'First person'**
-  String get partyTeamPickerRuleFirst;
+  /// **'Remind me…'**
+  String get partyReminderChoose;
 
-  /// In the 'Teams and random picks' dialog of a voice call: label of the choice of the second of two people for a rule.
+  /// Title of the window with an on/off switch for each time in a message.
   ///
   /// In en, this message translates to:
-  /// **'Second person'**
-  String get partyTeamPickerRuleSecond;
+  /// **'Remind me'**
+  String get partyReminderModalTitle;
 
-  /// In the 'Teams and random picks' dialog of a voice call: placeholder in partyTeamPickerRuleFirst and partyTeamPickerRuleSecond while nobody is chosen.
+  /// Item in the menu of a message, and button in the reminder list in settings: removes the reminder that is set.
   ///
   /// In en, this message translates to:
-  /// **'Choose a person'**
-  String get partyTeamPickerRulePersonHint;
+  /// **'Cancel reminder'**
+  String get partyReminderCancel;
 
-  /// In the 'Teams and random picks' dialog of a voice call: label of the choice between partyTeamPickerRuleTogether and partyTeamPickerRuleApart.
+  /// Screen reader label of the button that removes one reminder from the list in settings. {time} is the full date and time of the session.
   ///
   /// In en, this message translates to:
-  /// **'Rule'**
-  String get partyTeamPickerRuleKind;
+  /// **'Cancel reminder for {time}'**
+  String partyReminderCancelNamed(String time);
 
-  /// In the 'Teams and random picks' dialog of a voice call: option: the two people must be in the same team.
+  /// Button under the reminder list in settings.
   ///
   /// In en, this message translates to:
-  /// **'Same team'**
-  String get partyTeamPickerRuleTogether;
+  /// **'Cancel all reminders'**
+  String get partyReminderCancelAll;
 
-  /// In the 'Teams and random picks' dialog of a voice call: option: the two people must not be in the same team.
+  /// Button on a reminder that opens the message it was set on.
   ///
   /// In en, this message translates to:
-  /// **'Different teams'**
-  String get partyTeamPickerRuleApart;
+  /// **'Show message'**
+  String get partyReminderShowMessage;
 
-  /// In the 'Teams and random picks' dialog of a voice call: button that adds the chosen rule for two people.
+  /// Screen reader label of the button in the reminder list that opens the message a reminder was set on. {time} is the full date and time of the session.
   ///
   /// In en, this message translates to:
-  /// **'Add rule'**
-  String get partyTeamPickerRuleAdd;
+  /// **'Show message for {time}'**
+  String partyReminderShowNamed(String time);
 
-  /// In the 'Teams and random picks' dialog of a voice call: one rule in the list of rules. The two names are people.
+  /// Short notice after setting a reminder. {time} is when the reminder comes, such as 'Today, 20:50'.
   ///
   /// In en, this message translates to:
-  /// **'{first} and {second}: same team'**
-  String partyTeamPickerRuleTogetherLine(String first, String second);
+  /// **'Reminder set for {time}'**
+  String partyReminderSet(String time);
 
-  /// In the 'Teams and random picks' dialog of a voice call: one rule in the list of rules. The two names are people.
+  /// Short notice after removing a reminder.
   ///
   /// In en, this message translates to:
-  /// **'{first} and {second}: different teams'**
-  String partyTeamPickerRuleApartLine(String first, String second);
+  /// **'Reminder cancelled'**
+  String get partyReminderCancelled;
 
-  /// In the 'Teams and random picks' dialog of a voice call: shown under a rule that has no effect because one of its two people is not ticked or left the call.
+  /// Button on the notices partyReminderSet and partyReminderCancelled that takes the action back.
   ///
   /// In en, this message translates to:
-  /// **'Not used: {name} is not playing'**
-  String partyTeamPickerRuleUnused(String name);
+  /// **'Undo'**
+  String get partyReminderUndo;
 
-  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the button that removes a rule. The rule is partyTeamPickerRuleTogetherLine or partyTeamPickerRuleApartLine.
+  /// Notice when no further reminder can be set. {count} is the limit.
   ///
   /// In en, this message translates to:
-  /// **'Remove rule: {rule}'**
-  String partyTeamPickerRuleRemove(String rule);
+  /// **'{count, plural, other{You already have {count} reminders. Cancel one in Settings > Gaming first.}}'**
+  String partyReminderFull(int count);
 
-  /// In the 'Teams and random picks' dialog of a voice call: shown when the player already set the most rules allowed.
+  /// Notice when the player asks for a reminder for a time that passed, or is less than a minute away.
   ///
   /// In en, this message translates to:
-  /// **'You can set up to {max} rules.'**
-  String partyTeamPickerRuleLimit(int max);
+  /// **'Too late for a reminder: that time is over or about to start.'**
+  String get partyReminderPassed;
 
-  /// In the 'Teams and random picks' dialog of a voice call: label of a text field for roles in the game, such as Tank or Healer, that are dealt at random along with the order.
+  /// Title of a reminder for a gaming session that starts soon.
   ///
   /// In en, this message translates to:
-  /// **'Roles to hand out (optional)'**
-  String get partyTeamPickerRolesField;
+  /// **'{minutes, plural, =1{Starts in 1 min} other{Starts in {minutes} min}}'**
+  String partyReminderStartsIn(int minutes);
 
-  /// In the 'Teams and random picks' dialog of a voice call: example text in the partyTeamPickerRolesField field: roles separated by commas. 'Damage' appears twice on purpose, because roles can repeat.
+  /// Title of a reminder for a gaming session that starts at this moment.
   ///
   /// In en, this message translates to:
-  /// **'Tank, Healer, Damage, Damage'**
-  String get partyTeamPickerRolesHint;
+  /// **'Starting now'**
+  String get partyReminderStartingNow;
 
-  /// In the 'Teams and random picks' dialog of a voice call: label of a text field for the list one entry is picked from.
+  /// Title of a reminder for a gaming session that has just started.
   ///
   /// In en, this message translates to:
-  /// **'Your list'**
-  String get partyTeamPickerListField;
+  /// **'{minutes, plural, =1{Started 1 min ago} other{Started {minutes} min ago}}'**
+  String partyReminderStartedAgo(int minutes);
 
-  /// In the 'Teams and random picks' dialog of a voice call: placeholder in the partyTeamPickerListField field.
+  /// Title of one reminder that stands for several gaming sessions.
   ///
   /// In en, this message translates to:
-  /// **'One entry per line, or separated by commas'**
-  String get partyTeamPickerListHint;
+  /// **'{count, plural, =1{1 session starts soon} other{{count} sessions start soon}}'**
+  String partyReminderSeveral(int count);
 
-  /// In the 'Teams and random picks' dialog of a voice call: heading above the lists the player used before. Pressing one fills the partyTeamPickerListField field.
+  /// Notice the next time the player looks at the app when reminders came due and could not be shown in time.
   ///
   /// In en, this message translates to:
-  /// **'Recent lists'**
-  String get partyTeamPickerRecentLists;
+  /// **'{count, plural, =1{You missed 1 reminder} other{You missed {count} reminders}}'**
+  String partyReminderMissed(int count);
 
-  /// In the 'Teams and random picks' dialog of a voice call: screen reader label of a recent list. The name is made of its first entries.
+  /// Reminder shown inside the app. {due} is partyReminderStartsIn, partyReminderStartingNow or partyReminderStartedAgo; {channel} is a channel such as '#raids' or a person's name.
   ///
   /// In en, this message translates to:
-  /// **'Use list: {name}'**
-  String partyTeamPickerRecentUse(String name);
+  /// **'{due} · {channel}'**
+  String partyReminderDueInChannel(String due, String channel);
 
-  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the button that removes a list from the recent lists. The name is made of its first entries.
+  /// Second line of a system notification for a reminder. {time} is the clock time of the session; {channel} is a channel such as '#raids' or a person's name.
   ///
   /// In en, this message translates to:
-  /// **'Forget list: {name}'**
-  String partyTeamPickerRecentRemove(String name);
+  /// **'{time} · {channel}'**
+  String partyReminderNotificationBody(String time, String channel);
 
-  /// In the 'Teams and random picks' dialog of a voice call: button that removes every list from the recent lists.
+  /// Heading above the list of reminders in the partyPlayTimesTitle section, in the desktop app.
   ///
   /// In en, this message translates to:
-  /// **'Clear recent lists'**
-  String get partyTeamPickerRecentClear;
+  /// **'Reminders on this device'**
+  String get partyReminderListTitle;
 
-  /// In the 'Teams and random picks' dialog of a voice call: shown when the typed list has too few entries to pick from.
+  /// Text under partyReminderListTitle. 'Tray' is the notification area of the Windows taskbar.
   ///
   /// In en, this message translates to:
-  /// **'{min, plural, =1{Enter at least 1 entry.} other{Enter at least {min} entries.}}'**
-  String partyTeamPickerInputTooFew(int min);
+  /// **'{productName} must be running and signed in to this account to remind you; in the tray is fine. Set one from the menu of a message with a time in it. Resetting this page does not cancel reminders.'**
+  String partyReminderListNote(String productName);
 
-  /// In the 'Teams and random picks' dialog of a voice call: shown when the typed list or roles have too many entries.
+  /// Shown in place of the reminder list when it is empty.
   ///
   /// In en, this message translates to:
-  /// **'Use at most {max} entries.'**
-  String partyTeamPickerInputTooMany(int max);
+  /// **'No reminders set.'**
+  String get partyReminderListEmpty;
 
-  /// In the 'Teams and random picks' dialog of a voice call: shown when the text pasted into a list or roles field is too long.
+  /// Line in the partyPlayTimesTitle section on phones, which cannot set reminders.
   ///
   /// In en, this message translates to:
-  /// **'This text is too long. Use at most {max} characters.'**
-  String partyTeamPickerInputTooLong(int max);
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerRoll button when nobody is ticked.
-  ///
-  /// In en, this message translates to:
-  /// **'Tick someone who is playing.'**
-  String get partyTeamPickerBlockedNoPeople;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerRoll button when only one person is ticked.
-  ///
-  /// In en, this message translates to:
-  /// **'Tick at least 2 people, or add someone by name.'**
-  String get partyTeamPickerBlockedTooFewPeople;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerRoll button when too many people are ticked.
-  ///
-  /// In en, this message translates to:
-  /// **'Tick at most {max} people.'**
-  String partyTeamPickerBlockedTooManyPeople(int max);
-
-  /// In the 'Teams and random picks' dialog of a voice call: button that makes the random draw. 'Roll' as in rolling dice.
-  ///
-  /// In en, this message translates to:
-  /// **'Roll'**
-  String get partyTeamPickerRoll;
-
-  /// In the 'Teams and random picks' dialog of a voice call: button that makes a new random draw after a first one. 'Roll' as in rolling dice.
-  ///
-  /// In en, this message translates to:
-  /// **'Roll again'**
-  String get partyTeamPickerRollAgain;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because the partyTeamPickerRulesTitle rules contradict each other.
-  ///
-  /// In en, this message translates to:
-  /// **'The rules contradict each other: two people are kept both together and apart.'**
-  String get partyTeamPickerImpossibleContradiction;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because a group that must stay together is larger than a team.
-  ///
-  /// In en, this message translates to:
-  /// **'Too many people are kept together to fit in one team.'**
-  String get partyTeamPickerImpossibleTogetherTooLarge;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because no way to split people into this many teams meets all the rules.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{No split into 1 team meets every rule.} other{No split into {count} teams meets every rule.}}'**
-  String partyTeamPickerImpossibleNoArrangement(int count);
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown when the device gave no random number, so no draw was made.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not get a random number. Nothing was drawn.'**
-  String get partyTeamPickerRandomFailed;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown beside the heading of a result: how many draws were made so far. 'Roll' as in rolling dice.
-  ///
-  /// In en, this message translates to:
-  /// **'Roll {number}'**
-  String partyTeamPickerRollNumber(int number);
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown above a result that has not been posted to the chat.
-  ///
-  /// In en, this message translates to:
-  /// **'Only you can see this until you post it.'**
-  String get partyTeamPickerPrivate;
-
-  /// In the 'Teams and random picks' dialog of a voice call: heading of one team in the result.
-  ///
-  /// In en, this message translates to:
-  /// **'Team {number}'**
-  String partyTeamPickerTeamHeading(int number);
-
-  /// In the 'Teams and random picks' dialog of a voice call: screen reader label of one team in the result.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Team {number}, 1 person} other{Team {number}, {count} people}}'**
-  String partyTeamPickerTeamSemantics(int number, int count);
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown under a random order when there were more roles than people.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 role was not handed out.} other{{count} roles were not handed out.}}'**
-  String partyTeamPickerUnusedRoles(int count);
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown under the one person picked at random: how many people could have been picked.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Out of 1 person} other{Out of {count} people}}'**
-  String partyTeamPickerOutOfPeople(int count);
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown under the entry picked from a list: how many entries the list had.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Out of 1 entry} other{Out of {count} entries}}'**
-  String partyTeamPickerOutOfItems(int count);
-
-  /// In the 'Teams and random picks' dialog of a voice call: button that sends the result as a message to the text chat of the call.
-  ///
-  /// In en, this message translates to:
-  /// **'Post to chat'**
-  String get partyTeamPickerPost;
-
-  /// In the 'Teams and random picks' dialog of a voice call: button in place of partyTeamPickerPost after sending the message did not work.
-  ///
-  /// In en, this message translates to:
-  /// **'Try again'**
-  String get partyTeamPickerPostAgain;
-
-  /// In the 'Teams and random picks' dialog of a voice call: button that copies the text of the result to the clipboard.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get partyTeamPickerCopy;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown while the message is being sent.
-  ///
-  /// In en, this message translates to:
-  /// **'Posting...'**
-  String get partyTeamPickerPosting;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown after the message was sent.
-  ///
-  /// In en, this message translates to:
-  /// **'Posted to the call\'s chat.'**
-  String get partyTeamPickerPosted;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button after the player left the voice call.
-  ///
-  /// In en, this message translates to:
-  /// **'You left this call. You can still copy the text.'**
-  String get partyTeamPickerPostLeftCall;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown when the player has no permission to send messages in the chat of the call.
-  ///
-  /// In en, this message translates to:
-  /// **'You can\'t send messages in this call\'s chat. You can still copy the text.'**
-  String get partyTeamPickerPostNotAllowed;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button when the message is longer than the server allows.
-  ///
-  /// In en, this message translates to:
-  /// **'Too long to post here. You can still copy the text.'**
-  String get partyTeamPickerPostTooLong;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button while the app has no connection to the server.
-  ///
-  /// In en, this message translates to:
-  /// **'You are offline. Post when the connection is back.'**
-  String get partyTeamPickerPostNoConnection;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button while the app checks the player's permissions.
-  ///
-  /// In en, this message translates to:
-  /// **'Checking whether you can post here...'**
-  String get partyTeamPickerPostChecking;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown when the message cannot be sent yet. 'Slowmode' is the chat setting that makes everyone wait between messages.
-  ///
-  /// In en, this message translates to:
-  /// **'Slowmode is on in this chat. Try again in a moment.'**
-  String get partyTeamPickerPostSlowmode;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown when the message was turned down because of slowmode, the chat setting that makes everyone wait between messages.
-  ///
-  /// In en, this message translates to:
-  /// **'{seconds, plural, =1{Slowmode is on in this chat. Try again in 1 second.} other{Slowmode is on in this chat. Try again in {seconds} seconds.}}'**
-  String partyTeamPickerPostSlowmodeWait(int seconds);
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown beside the 'Try again' button after a message was turned down because of slowmode and the wait is over. 'Slowmode' is the chat setting that makes everyone wait between messages.
-  ///
-  /// In en, this message translates to:
-  /// **'Not posted yet: slowmode was on.'**
-  String get partyTeamPickerPostSlowmodeOver;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown when sending the message failed before it reached the server.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not reach the server. Nothing was posted.'**
-  String get partyTeamPickerPostUnreachable;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown when the server refused the message.
-  ///
-  /// In en, this message translates to:
-  /// **'The server turned the message down. Nothing was posted.'**
-  String get partyTeamPickerPostFailed;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown when the connection broke while the message was being sent. The partyTeamPickerPostAgain button is on.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not confirm that it was posted. Check the chat, or try again: it will not be posted twice.'**
-  String get partyTeamPickerPostUnsure;
-
-  /// In the 'Teams and random picks' dialog of a voice call: shown some minutes after partyTeamPickerPostUnsure, when trying again could post the message twice. The partyTeamPickerPostAgain button is off.
-  ///
-  /// In en, this message translates to:
-  /// **'Check the chat. If it is not there, copy the text.'**
-  String get partyTeamPickerPostUnsureExpired;
-
-  /// Short notice shown after the player closed the 'Teams and random picks' dialog while its message was being sent, and sending failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Your random result was not posted to the call\'s chat.'**
-  String get partyTeamPickerClosedNotPosted;
-
-  /// Short notice shown after the player closed the 'Teams and random picks' dialog while its message was being sent, and the connection broke.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not confirm that your random result was posted. Check the call\'s chat.'**
-  String get partyTeamPickerClosedUnsure;
-
-  /// First line of a message posted to the chat with teams drawn at random. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
-  ///
-  /// In en, this message translates to:
-  /// **'Random teams (roll {number} of {number})'**
-  String partyTeamPickerPostTeamsTitle(int number);
-
-  /// One line of a message posted to the chat with teams drawn at random: the number of the team and the names of its people, separated by commas. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
-  ///
-  /// In en, this message translates to:
-  /// **'Team {number}: {names}'**
-  String partyTeamPickerPostTeamLine(int number, String names);
-
-  /// First line of a message posted to the chat with people in a random order. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
-  ///
-  /// In en, this message translates to:
-  /// **'Random order (roll {number} of {number})'**
-  String partyTeamPickerPostOrderTitle(int number);
-
-  /// One line of a message posted to the chat with people in a random order: the place in the order and the name. Keep the number followed directly by a colon, never a full stop. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
-  ///
-  /// In en, this message translates to:
-  /// **'{position}: {name}'**
-  String partyTeamPickerPostOrderLine(int position, String name);
-
-  /// Like partyTeamPickerPostOrderLine, followed by the role in the game the person got. Keep the number followed directly by a colon, never a full stop. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
-  ///
-  /// In en, this message translates to:
-  /// **'{position}: {name}, {role}'**
-  String partyTeamPickerPostOrderRoleLine(
-    int position,
-    String name,
-    String role,
-  );
-
-  /// First line of a message posted to the chat with one person picked at random. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
-  ///
-  /// In en, this message translates to:
-  /// **'{people, plural, =1{Random pick from 1 person (roll {number} of {number})} other{Random pick from {people} people (roll {number} of {number})}}'**
-  String partyTeamPickerPostPersonTitle(int people, int number);
-
-  /// Second line of a message posted to the chat with one person picked at random. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
-  ///
-  /// In en, this message translates to:
-  /// **'Picked: {name}'**
-  String partyTeamPickerPostPersonLine(String name);
-
-  /// First line of a message posted to the chat with one entry picked from a list. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
-  ///
-  /// In en, this message translates to:
-  /// **'Random pick from a list (roll {number} of {number})'**
-  String partyTeamPickerPostListTitle(int number);
-
-  /// Second line of a message posted to the chat with one entry picked from a list: how many entries the list had, and the entry. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Picked from 1: {item}} other{Picked from {count}: {item}}}'**
-  String partyTeamPickerPostListLine(int count, String item);
+  /// **'Reminders for times in messages are in the desktop app.'**
+  String get partyReminderListDesktopOnly;
 }
 
 class _FluxerLocalizationsDelegate
