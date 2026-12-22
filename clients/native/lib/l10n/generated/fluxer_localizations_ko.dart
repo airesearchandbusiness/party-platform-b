@@ -20119,4 +20119,185 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get partyCompactUserAreaCollapseTooltip => 'Show less';
+
+  @override
+  String get partyRecentSquadTitle => 'Recent squad';
+
+  @override
+  String get partyRecentSquadTooltip => 'Recent squad: people from your calls';
+
+  @override
+  String get partyRecentSquadLinkDetail => 'People you were in a call with';
+
+  @override
+  String get partyRecentSquadSectionDescription =>
+      'Remember who you played with, so you can find them after the match.';
+
+  @override
+  String get partyRecentSquadSwitchLabel => 'Remember people from my calls';
+
+  @override
+  String get partyRecentSquadSwitchDescription =>
+      'Lists people you spent at least a minute with in a voice call. Turning this off stops adding people and hides the list. It does not delete people already saved.';
+
+  @override
+  String get partyRecentSquadPrivacy =>
+      'The list stays on this device. It keeps up to 100 people for 30 days, leaves out people you blocked, and is deleted when you sign out.';
+
+  @override
+  String get partyRecentSquadSearchPlayedWith => 'Played with';
+
+  @override
+  String get partyRecentSquadSearchTeammates => 'Teammates';
+
+  @override
+  String get partyRecentSquadSearchRecentPlayers => 'Recent players';
+
+  @override
+  String get partyRecentSquadClear => 'Clear list';
+
+  @override
+  String get partyRecentSquadClearLabel => 'Clear the Recent squad list';
+
+  @override
+  String get partyRecentSquadClearConfirmTitle => 'Clear Recent squad?';
+
+  @override
+  String get partyRecentSquadClearConfirmBody =>
+      'Everyone on the list is removed from this device. This can\'t be undone. Your friends and messages stay as they are.';
+
+  @override
+  String partyRecentSquadDetail(
+    String duration,
+    String channel,
+    String community,
+    String when,
+  ) {
+    return '$duration in #$channel ($community), $when';
+  }
+
+  @override
+  String partyRecentSquadDetailNoCommunity(
+    String duration,
+    String channel,
+    String when,
+  ) {
+    return '$duration in #$channel, $when';
+  }
+
+  @override
+  String partyRecentSquadDetailUnknownChannel(
+    String duration,
+    String community,
+    String when,
+  ) {
+    return '$duration in a voice channel ($community), $when';
+  }
+
+  @override
+  String partyRecentSquadDetailUnknownPlace(String duration, String when) {
+    return '$duration in a voice channel, $when';
+  }
+
+  @override
+  String partyRecentSquadDetailDirect(String duration, String when) {
+    return '$duration in a direct call, $when';
+  }
+
+  @override
+  String get partyRecentSquadUnderMinute => 'less than a minute';
+
+  @override
+  String partyRecentSquadMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min',
+      one: '1 min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyRecentSquadHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hr',
+      one: '1 hr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyRecentSquadHoursMinutes(String hours, String minutes) {
+    return '$hours $minutes';
+  }
+
+  @override
+  String get partyRecentSquadUnknownPlayer => 'Unknown player';
+
+  @override
+  String get partyRecentSquadEmptyTitle => 'Nobody yet';
+
+  @override
+  String get partyRecentSquadEmptyBody =>
+      'People you spend at least a minute with in a voice call show up here for 30 days.';
+
+  @override
+  String get partyRecentSquadError => 'Couldn\'t load your recent squad';
+
+  @override
+  String partyRecentSquadFooter(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Only on this device. Kept for $days days.',
+      one: 'Only on this device. Kept for 1 day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyRecentSquadAddFriendLabel(String name) {
+    return 'Add $name as a friend';
+  }
+
+  @override
+  String partyRecentSquadAcceptLabel(String name) {
+    return 'Accept $name\'s friend request';
+  }
+
+  @override
+  String partyRecentSquadRequestSentLabel(String name) {
+    return 'Friend request sent to $name';
+  }
+
+  @override
+  String partyRecentSquadMessageLabel(String name) {
+    return 'Message $name';
+  }
+
+  @override
+  String partyRecentSquadMoreLabel(String name) {
+    return 'More actions for $name';
+  }
+
+  @override
+  String get partyRecentSquadInvite => 'Invite to my call';
+
+  @override
+  String get partyRecentSquadInvited => 'Invited to my call';
+
+  @override
+  String get partyRecentSquadRemove => 'Remove from list';
+
+  @override
+  String partyRecentSquadInviteSent(String name) {
+    return 'Invited $name to your call';
+  }
+
+  @override
+  String get partyRecentSquadInviteNotSent =>
+      'Your call changed, so no invite was sent';
 }

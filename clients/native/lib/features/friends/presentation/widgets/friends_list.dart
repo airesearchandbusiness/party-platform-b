@@ -24,6 +24,7 @@ import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_confirm_sheet.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/recent_squad/recent_squad_entry_points.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/pages/add_friend_page.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -184,6 +185,8 @@ class FriendsList extends ConsumerWidget {
           ),
         ),
 
+        // Party (w10-recent-squad): opens the people from recent calls.
+        const PartyRecentSquadButton(),
         if (isWideLayout(context))
           InboxPopoutButton(
             anchorBuilder:

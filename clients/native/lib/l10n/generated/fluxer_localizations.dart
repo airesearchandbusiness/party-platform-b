@@ -33991,6 +33991,247 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Show less'**
   String get partyCompactUserAreaCollapseTooltip;
+
+  /// Name of a list of people the player was in a voice call with in the last 30 days. Title of the list, of the row that opens it and of its section on the Gaming settings page. 'Squad' is the group a gamer plays with.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent squad'**
+  String get partyRecentSquadTitle;
+
+  /// Tooltip and screen reader label of an icon button (a clock with an arrow) at the top of the Friends page. It opens the partyRecentSquadTitle list.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent squad: people from your calls'**
+  String get partyRecentSquadTooltip;
+
+  /// Second line of a row on the Add friend page, under partyRecentSquadTitle. The row opens the list.
+  ///
+  /// In en, this message translates to:
+  /// **'People you were in a call with'**
+  String get partyRecentSquadLinkDetail;
+
+  /// One-line description under the partyRecentSquadTitle heading on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember who you played with, so you can find them after the match.'**
+  String get partyRecentSquadSectionDescription;
+
+  /// Label of an on/off switch in the Recent squad section of the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember people from my calls'**
+  String get partyRecentSquadSwitchLabel;
+
+  /// Help text under the partyRecentSquadSwitchLabel switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists people you spent at least a minute with in a voice call. Turning this off stops adding people and hides the list. It does not delete people already saved.'**
+  String get partyRecentSquadSwitchDescription;
+
+  /// Privacy note in the Recent squad section of the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'The list stays on this device. It keeps up to 100 people for 30 days, leaves out people you blocked, and is deleted when you sign out.'**
+  String get partyRecentSquadPrivacy;
+
+  /// Search term, not shown on screen: words a player may type in settings search to find the Recent squad section.
+  ///
+  /// In en, this message translates to:
+  /// **'Played with'**
+  String get partyRecentSquadSearchPlayedWith;
+
+  /// Search term, not shown on screen: a word a player may type in settings search to find the Recent squad section.
+  ///
+  /// In en, this message translates to:
+  /// **'Teammates'**
+  String get partyRecentSquadSearchTeammates;
+
+  /// Search term, not shown on screen: words a player may type in settings search to find the Recent squad section.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent players'**
+  String get partyRecentSquadSearchRecentPlayers;
+
+  /// Button that empties the Recent squad list, in the list and in settings, and the confirming button of the question partyRecentSquadClearConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear list'**
+  String get partyRecentSquadClear;
+
+  /// Screen reader label of the partyRecentSquadClear button.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the Recent squad list'**
+  String get partyRecentSquadClearLabel;
+
+  /// Title of the question shown before the Recent squad list is emptied.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Recent squad?'**
+  String get partyRecentSquadClearConfirmTitle;
+
+  /// Text of the question shown before the Recent squad list is emptied.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone on the list is removed from this device. This can\'t be undone. Your friends and messages stay as they are.'**
+  String get partyRecentSquadClearConfirmBody;
+
+  /// Second line of a person in the Recent squad list: how long the player was in a voice call with them, where, and when. '#' marks a channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} in #{channel} ({community}), {when}'**
+  String partyRecentSquadDetail(
+    String duration,
+    String channel,
+    String community,
+    String when,
+  );
+
+  /// Like partyRecentSquadDetail, when the community's name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} in #{channel}, {when}'**
+  String partyRecentSquadDetailNoCommunity(
+    String duration,
+    String channel,
+    String when,
+  );
+
+  /// Like partyRecentSquadDetail, when the channel no longer exists or cannot be seen.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} in a voice channel ({community}), {when}'**
+  String partyRecentSquadDetailUnknownChannel(
+    String duration,
+    String community,
+    String when,
+  );
+
+  /// Like partyRecentSquadDetail, when neither the channel nor the community is known.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} in a voice channel, {when}'**
+  String partyRecentSquadDetailUnknownPlace(String duration, String when);
+
+  /// Like partyRecentSquadDetail, for a call in a direct message or group conversation instead of a community's voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} in a direct call, {when}'**
+  String partyRecentSquadDetailDirect(String duration, String when);
+
+  /// The duration part of partyRecentSquadDetail for a very short call. It starts the line, so capitalise it if your language does.
+  ///
+  /// In en, this message translates to:
+  /// **'less than a minute'**
+  String get partyRecentSquadUnderMinute;
+
+  /// Whole minutes spent in a call together; short form. Used alone as the duration in partyRecentSquadDetail or as the minutes in partyRecentSquadHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 min} other{{count} min}}'**
+  String partyRecentSquadMinutes(int count);
+
+  /// Whole hours spent in a call together; short form. Used alone as the duration in partyRecentSquadDetail or as the hours in partyRecentSquadHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hr} other{{count} hr}}'**
+  String partyRecentSquadHours(int count);
+
+  /// Hours and minutes spent in a call together, for example '2 hr 5 min'. Change the order or the separator if your language needs it.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} {minutes}'**
+  String partyRecentSquadHoursMinutes(String hours, String minutes);
+
+  /// Name shown in the Recent squad list for a person whose name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown player'**
+  String get partyRecentSquadUnknownPlayer;
+
+  /// Title of the Recent squad list while it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody yet'**
+  String get partyRecentSquadEmptyTitle;
+
+  /// Text of the Recent squad list while it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'People you spend at least a minute with in a voice call show up here for 30 days.'**
+  String get partyRecentSquadEmptyBody;
+
+  /// Shown instead of the Recent squad list when it could not be loaded. A Retry button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your recent squad'**
+  String get partyRecentSquadError;
+
+  /// Note at the bottom of the Recent squad list.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Only on this device. Kept for 1 day.} other{Only on this device. Kept for {days} days.}}'**
+  String partyRecentSquadFooter(int days);
+
+  /// Screen reader label of the Add friend button of one person in the Recent squad list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} as a friend'**
+  String partyRecentSquadAddFriendLabel(String name);
+
+  /// Screen reader label of the Accept friend request button of one person in the Recent squad list.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept {name}\'s friend request'**
+  String partyRecentSquadAcceptLabel(String name);
+
+  /// Screen reader label of a disabled button that says a friend request is waiting for an answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request sent to {name}'**
+  String partyRecentSquadRequestSentLabel(String name);
+
+  /// Screen reader label of the Message button of one person in the Recent squad list. 'Message' is a verb.
+  ///
+  /// In en, this message translates to:
+  /// **'Message {name}'**
+  String partyRecentSquadMessageLabel(String name);
+
+  /// Screen reader label of the button with three dots of one person in the Recent squad list.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for {name}'**
+  String partyRecentSquadMoreLabel(String name);
+
+  /// Menu item for one person in the Recent squad list. Sends them a direct message with a link to the voice channel the player is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite to my call'**
+  String get partyRecentSquadInvite;
+
+  /// Disabled menu item that replaces partyRecentSquadInvite after the invitation was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited to my call'**
+  String get partyRecentSquadInvited;
+
+  /// Menu item that removes one person from the Recent squad list. It does not remove them as a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get partyRecentSquadRemove;
+
+  /// Notice after an invitation to the player's voice channel was sent as a direct message.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited {name} to your call'**
+  String partyRecentSquadInviteSent(String name);
+
+  /// Notice when an invitation was stopped halfway because the player left the voice channel or blocked the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Your call changed, so no invite was sent'**
+  String get partyRecentSquadInviteNotSent;
 }
 
 class _FluxerLocalizationsDelegate

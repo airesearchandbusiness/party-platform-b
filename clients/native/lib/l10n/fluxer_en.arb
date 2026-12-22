@@ -25275,5 +25275,287 @@
   "partyCompactUserAreaCollapseTooltip": "Show less",
   "@partyCompactUserAreaCollapseTooltip": {
     "description": "Tooltip and screen reader label of a small arrow button shown above the channels button after the player expanded the voice panel in a short window. Pressing it shrinks the voice panel back to a single row."
+  },
+  "partyRecentSquadTitle": "Recent squad",
+  "@partyRecentSquadTitle": {
+    "description": "Name of a list of people the player was in a voice call with in the last 30 days. Title of the list, of the row that opens it and of its section on the Gaming settings page. 'Squad' is the group a gamer plays with."
+  },
+  "partyRecentSquadTooltip": "Recent squad: people from your calls",
+  "@partyRecentSquadTooltip": {
+    "description": "Tooltip and screen reader label of an icon button (a clock with an arrow) at the top of the Friends page. It opens the partyRecentSquadTitle list."
+  },
+  "partyRecentSquadLinkDetail": "People you were in a call with",
+  "@partyRecentSquadLinkDetail": {
+    "description": "Second line of a row on the Add friend page, under partyRecentSquadTitle. The row opens the list."
+  },
+  "partyRecentSquadSectionDescription": "Remember who you played with, so you can find them after the match.",
+  "@partyRecentSquadSectionDescription": {
+    "description": "One-line description under the partyRecentSquadTitle heading on the Gaming settings page."
+  },
+  "partyRecentSquadSwitchLabel": "Remember people from my calls",
+  "@partyRecentSquadSwitchLabel": {
+    "description": "Label of an on/off switch in the Recent squad section of the Gaming settings page."
+  },
+  "partyRecentSquadSwitchDescription": "Lists people you spent at least a minute with in a voice call. Turning this off stops adding people and hides the list. It does not delete people already saved.",
+  "@partyRecentSquadSwitchDescription": {
+    "description": "Help text under the partyRecentSquadSwitchLabel switch."
+  },
+  "partyRecentSquadPrivacy": "The list stays on this device. It keeps up to 100 people for 30 days, leaves out people you blocked, and is deleted when you sign out.",
+  "@partyRecentSquadPrivacy": {
+    "description": "Privacy note in the Recent squad section of the Gaming settings page."
+  },
+  "partyRecentSquadSearchPlayedWith": "Played with",
+  "@partyRecentSquadSearchPlayedWith": {
+    "description": "Search term, not shown on screen: words a player may type in settings search to find the Recent squad section."
+  },
+  "partyRecentSquadSearchTeammates": "Teammates",
+  "@partyRecentSquadSearchTeammates": {
+    "description": "Search term, not shown on screen: a word a player may type in settings search to find the Recent squad section."
+  },
+  "partyRecentSquadSearchRecentPlayers": "Recent players",
+  "@partyRecentSquadSearchRecentPlayers": {
+    "description": "Search term, not shown on screen: words a player may type in settings search to find the Recent squad section."
+  },
+  "partyRecentSquadClear": "Clear list",
+  "@partyRecentSquadClear": {
+    "description": "Button that empties the Recent squad list, in the list and in settings, and the confirming button of the question partyRecentSquadClearConfirmTitle."
+  },
+  "partyRecentSquadClearLabel": "Clear the Recent squad list",
+  "@partyRecentSquadClearLabel": {
+    "description": "Screen reader label of the partyRecentSquadClear button."
+  },
+  "partyRecentSquadClearConfirmTitle": "Clear Recent squad?",
+  "@partyRecentSquadClearConfirmTitle": {
+    "description": "Title of the question shown before the Recent squad list is emptied."
+  },
+  "partyRecentSquadClearConfirmBody": "Everyone on the list is removed from this device. This can't be undone. Your friends and messages stay as they are.",
+  "@partyRecentSquadClearConfirmBody": {
+    "description": "Text of the question shown before the Recent squad list is emptied."
+  },
+  "partyRecentSquadDetail": "{duration} in #{channel} ({community}), {when}",
+  "@partyRecentSquadDetail": {
+    "description": "Second line of a person in the Recent squad list: how long the player was in a voice call with them, where, and when. '#' marks a channel name.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "42 min"
+      },
+      "channel": {
+        "type": "String",
+        "example": "duo-2"
+      },
+      "community": {
+        "type": "String",
+        "example": "Night Raiders"
+      },
+      "when": {
+        "type": "String",
+        "example": "2 days ago"
+      }
+    }
+  },
+  "partyRecentSquadDetailNoCommunity": "{duration} in #{channel}, {when}",
+  "@partyRecentSquadDetailNoCommunity": {
+    "description": "Like partyRecentSquadDetail, when the community's name is not known.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "42 min"
+      },
+      "channel": {
+        "type": "String",
+        "example": "duo-2"
+      },
+      "when": {
+        "type": "String",
+        "example": "2 days ago"
+      }
+    }
+  },
+  "partyRecentSquadDetailUnknownChannel": "{duration} in a voice channel ({community}), {when}",
+  "@partyRecentSquadDetailUnknownChannel": {
+    "description": "Like partyRecentSquadDetail, when the channel no longer exists or cannot be seen.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "42 min"
+      },
+      "community": {
+        "type": "String",
+        "example": "Night Raiders"
+      },
+      "when": {
+        "type": "String",
+        "example": "2 days ago"
+      }
+    }
+  },
+  "partyRecentSquadDetailUnknownPlace": "{duration} in a voice channel, {when}",
+  "@partyRecentSquadDetailUnknownPlace": {
+    "description": "Like partyRecentSquadDetail, when neither the channel nor the community is known.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "42 min"
+      },
+      "when": {
+        "type": "String",
+        "example": "2 days ago"
+      }
+    }
+  },
+  "partyRecentSquadDetailDirect": "{duration} in a direct call, {when}",
+  "@partyRecentSquadDetailDirect": {
+    "description": "Like partyRecentSquadDetail, for a call in a direct message or group conversation instead of a community's voice channel.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "42 min"
+      },
+      "when": {
+        "type": "String",
+        "example": "2 days ago"
+      }
+    }
+  },
+  "partyRecentSquadUnderMinute": "less than a minute",
+  "@partyRecentSquadUnderMinute": {
+    "description": "The duration part of partyRecentSquadDetail for a very short call. It starts the line, so capitalise it if your language does."
+  },
+  "partyRecentSquadMinutes": "{count, plural, =1{1 min} other{{count} min}}",
+  "@partyRecentSquadMinutes": {
+    "description": "Whole minutes spent in a call together; short form. Used alone as the duration in partyRecentSquadDetail or as the minutes in partyRecentSquadHoursMinutes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "partyRecentSquadHours": "{count, plural, =1{1 hr} other{{count} hr}}",
+  "@partyRecentSquadHours": {
+    "description": "Whole hours spent in a call together; short form. Used alone as the duration in partyRecentSquadDetail or as the hours in partyRecentSquadHoursMinutes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyRecentSquadHoursMinutes": "{hours} {minutes}",
+  "@partyRecentSquadHoursMinutes": {
+    "description": "Hours and minutes spent in a call together, for example '2 hr 5 min'. Change the order or the separator if your language needs it.",
+    "placeholders": {
+      "hours": {
+        "type": "String",
+        "example": "2 hr"
+      },
+      "minutes": {
+        "type": "String",
+        "example": "5 min"
+      }
+    }
+  },
+  "partyRecentSquadUnknownPlayer": "Unknown player",
+  "@partyRecentSquadUnknownPlayer": {
+    "description": "Name shown in the Recent squad list for a person whose name is not known."
+  },
+  "partyRecentSquadEmptyTitle": "Nobody yet",
+  "@partyRecentSquadEmptyTitle": {
+    "description": "Title of the Recent squad list while it is empty."
+  },
+  "partyRecentSquadEmptyBody": "People you spend at least a minute with in a voice call show up here for 30 days.",
+  "@partyRecentSquadEmptyBody": {
+    "description": "Text of the Recent squad list while it is empty."
+  },
+  "partyRecentSquadError": "Couldn't load your recent squad",
+  "@partyRecentSquadError": {
+    "description": "Shown instead of the Recent squad list when it could not be loaded. A Retry button follows."
+  },
+  "partyRecentSquadFooter": "{days, plural, =1{Only on this device. Kept for 1 day.} other{Only on this device. Kept for {days} days.}}",
+  "@partyRecentSquadFooter": {
+    "description": "Note at the bottom of the Recent squad list.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "partyRecentSquadAddFriendLabel": "Add {name} as a friend",
+  "@partyRecentSquadAddFriendLabel": {
+    "description": "Screen reader label of the Add friend button of one person in the Recent squad list.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Kestrel"
+      }
+    }
+  },
+  "partyRecentSquadAcceptLabel": "Accept {name}'s friend request",
+  "@partyRecentSquadAcceptLabel": {
+    "description": "Screen reader label of the Accept friend request button of one person in the Recent squad list.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Kestrel"
+      }
+    }
+  },
+  "partyRecentSquadRequestSentLabel": "Friend request sent to {name}",
+  "@partyRecentSquadRequestSentLabel": {
+    "description": "Screen reader label of a disabled button that says a friend request is waiting for an answer.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Kestrel"
+      }
+    }
+  },
+  "partyRecentSquadMessageLabel": "Message {name}",
+  "@partyRecentSquadMessageLabel": {
+    "description": "Screen reader label of the Message button of one person in the Recent squad list. 'Message' is a verb.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Kestrel"
+      }
+    }
+  },
+  "partyRecentSquadMoreLabel": "More actions for {name}",
+  "@partyRecentSquadMoreLabel": {
+    "description": "Screen reader label of the button with three dots of one person in the Recent squad list.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Kestrel"
+      }
+    }
+  },
+  "partyRecentSquadInvite": "Invite to my call",
+  "@partyRecentSquadInvite": {
+    "description": "Menu item for one person in the Recent squad list. Sends them a direct message with a link to the voice channel the player is in."
+  },
+  "partyRecentSquadInvited": "Invited to my call",
+  "@partyRecentSquadInvited": {
+    "description": "Disabled menu item that replaces partyRecentSquadInvite after the invitation was sent."
+  },
+  "partyRecentSquadRemove": "Remove from list",
+  "@partyRecentSquadRemove": {
+    "description": "Menu item that removes one person from the Recent squad list. It does not remove them as a friend."
+  },
+  "partyRecentSquadInviteSent": "Invited {name} to your call",
+  "@partyRecentSquadInviteSent": {
+    "description": "Notice after an invitation to the player's voice channel was sent as a direct message.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Kestrel"
+      }
+    }
+  },
+  "partyRecentSquadInviteNotSent": "Your call changed, so no invite was sent",
+  "@partyRecentSquadInviteNotSent": {
+    "description": "Notice when an invitation was stopped halfway because the player left the voice channel or blocked the person."
   }
 }

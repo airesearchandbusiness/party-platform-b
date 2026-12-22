@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/fullscreen_flow/fluxer_fullscreen_flow.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/recent_squad/recent_squad_entry_points.dart';
 import 'package:fluxer_app/shared/widgets/add_friend_form.dart';
 import 'package:fluxer_app/shared/widgets/friend_request_sheet_item.dart';
 
@@ -81,6 +82,8 @@ class _AddFriendPageBody extends ConsumerWidget {
       ),
       children: [
         const AddFriendForm(),
+        // Party (w10-recent-squad): how phones reach the recent-calls list.
+        const PartyRecentSquadLink(),
         if (hasPendingRequests) ...[
           SizedBox(height: context.layout.s4),
           if (incoming.isNotEmpty) ...[

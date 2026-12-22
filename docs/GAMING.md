@@ -1010,6 +1010,50 @@ opens the first of them instead.
 Where: **Settings > Gaming > After Game mode > Show what waited for me**.
 Default on. All platforms.
 
+### People you played with
+
+**Recent squad** lists the people you were in a voice call with, so you can
+add or message someone after the match even if you never exchanged names.
+Open it with the clock button at the top of the Friends page on a computer,
+or from **Recent squad** on the **Add friend** page, which is also how you
+reach it on a phone.
+
+Party remembers one entry per person: their name, the channel, how long you
+were in the call together and when you last were. It keeps only the most
+recent call with each person, up to 100 people, for 30 days. Calls in
+community channels, group conversations and direct calls all count.
+
+- Someone appears after 60 seconds together in the same call. Time while
+  Party is reconnecting does not count, and coming back to the same channel
+  within 10 minutes continues the same entry.
+- Nothing about what was said or played is recorded: no messages, audio,
+  game or people you were not in a call with. Bots are left out.
+- People you blocked are never added, and blocking someone removes them.
+
+For each person you can:
+
+- **Add friend**, or accept their request if they sent one first.
+- **Message** them, which opens your direct conversation.
+- **Invite to my call**, under **More actions**, while you are in a
+  community voice channel you may invite people to and they are not in it.
+  It sends them a direct message with an invite link that works once and
+  runs out after an hour. It does not ring them.
+- **Remove from list**, also under **More actions**. Someone you remove
+  stays off the list for the rest of the call you are in.
+
+Selecting the person opens their profile. Whether someone who is not a
+friend can get your message or request depends on their privacy settings.
+
+**Clear list** empties it, in the list and in the settings. Switching the
+feature off hides the list and stops adding people, but does not delete
+the people already saved; use **Clear list** for that. The list stays on
+this device: it is not sent to the server or to your other devices. Party
+deletes it when you sign out or remove the account from this device, and
+keeps it when your session merely expires.
+
+Where: **Settings > Gaming > Recent squad > Remember people from my calls**.
+Default on. All platforms.
+
 ### Messages stay unread
 
 Messages that arrive while Party is minimised or in the tray stay unread
@@ -1342,3 +1386,21 @@ game. They need a check before anyone relies on them:
   Narrator read the inline invite error; and an invite pasted into the
   sign-in server field reaching the community after a real registration or
   login on the live instance.
+- **People you played with**: a real call with several people, comparing
+  the list with who was there across a reconnect, a voice region change
+  and a moderator moving someone; the time together after a real sleep and
+  resume, and after Party is killed (up to about 5 minutes may be
+  missing); a long call with Party in the background on Android, where
+  the system holds timers back.
+- Recent squad against the live server: which messages and friend requests
+  to people who are not friends are refused and how the error reads, and
+  whether the one-hour, single-use invite brings both a member and a
+  non-member into that voice channel.
+- Recent squad after a real sign-out and account removal: that the list is
+  still gone after a restart.
+- Recent squad with NVDA, Narrator, TalkBack and VoiceOver: the button, the
+  row on the Add friend page, the people, their buttons and menu, the
+  notices, and where focus goes after removing someone.
+- The Recent squad list and its menu at 125% and 150% Windows scaling, with
+  Party's own zoom, and on a small phone; and the CPU cost of recording in
+  a large, busy channel with a game running.
