@@ -34469,17 +34469,22 @@ abstract class FluxerLocalizations {
   /// **'A computer voice, only for the call you are in. It stays quiet while you are deafened or on Do Not Disturb, and when streamer mode mutes sounds.'**
   String get partySpokenRosterSwitchDescription;
 
-  /// Label of the slider that sets how loud the computer voice is that says who joined or left the call. It is not the volume of the people in the call.
+  /// Label of the slider that sets how loud the computer voice is that says who joined or left the call. It is not the volume of the people in the call, so the label must not read as theirs.
   ///
   /// In en, this message translates to:
-  /// **'Voice volume'**
+  /// **'Computer voice volume'**
   String get partySpokenRosterVolumeLabel;
 
-  /// Explanation under the partySpokenRosterVolumeLabel slider: the result is this percentage of the sound volume set on the Notifications settings page. Use the app's own name for that page.
+  /// Explanation under the partySpokenRosterVolumeLabel slider. The first sentence says that the result is this percentage of the volume set on another settings page; the second says where the computer voice's speaking speed is set. All four placeholders are names already translated elsewhere in the app.
   ///
   /// In en, this message translates to:
-  /// **'On top of the sound volume in Notifications.'**
-  String get partySpokenRosterVolumeDescription;
+  /// **'On top of {masterVolume} in {notifications}. The speed is {speed} in {accessibility}.'**
+  String partySpokenRosterVolumeDescription(
+    String masterVolume,
+    String notifications,
+    String speed,
+    String accessibility,
+  );
 
   /// Value of the partySpokenRosterVolumeLabel slider, a whole percentage from 0 to 100.
   ///
@@ -34490,7 +34495,7 @@ abstract class FluxerLocalizations {
   /// Comma-separated search words that find the partySpokenRosterTitle section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a voice that says who joined the call.
   ///
   /// In en, this message translates to:
-  /// **'voice, speech, announce, join, leave, tts, who, call'**
+  /// **'voice, speech, announce, join, leave, tts, who, call, speed'**
   String get partySpokenRosterSearchKeywords;
 
   /// A short first name used in the sample sentence of the partySpokenRosterTitle section, for example "Ada joined". Spoken aloud, never shown. Pick a common short name that a voice in your language says well.
@@ -34564,6 +34569,30 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{One person left} other{{count} people left}}'**
   String partySpokenRosterLeftPeople(int count);
+
+  /// Shown in the partySpokenRosterTitle section while its switch is on but a switch on the Notifications settings page silences the computer voice, so nobody is announced. Both placeholders are names already translated elsewhere in the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet now: \"{setting}\" is on in {notifications}.'**
+  String partySpokenRosterQuietSoundsDisabled(
+    String setting,
+    String notifications,
+  );
+
+  /// Shown under the disabled Play sample button of the partySpokenRosterTitle section when the volume on the Notifications settings page is 0. Both placeholders are names already translated elsewhere in the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to hear: {masterVolume} is 0 in {notifications}.'**
+  String partySpokenRosterMasterVolumeZero(
+    String masterVolume,
+    String notifications,
+  );
+
+  /// Shown under the disabled Play sample button of the partySpokenRosterTitle section when the section's own volume slider, just above, is at 0. {volume} is partySpokenRosterVolumeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to hear: {volume} is 0.'**
+  String partySpokenRosterOwnVolumeZero(String volume);
 }
 
 class _FluxerLocalizationsDelegate

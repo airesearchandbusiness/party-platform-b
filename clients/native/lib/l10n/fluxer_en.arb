@@ -25811,13 +25811,31 @@
   "@partySpokenRosterSwitchDescription": {
     "description": "Explanation under the partySpokenRosterSwitchLabel switch. 'Deafened' is the state in which the player hears nobody in the call; use the same words as elsewhere in the app for deafened, Do Not Disturb and streamer mode."
   },
-  "partySpokenRosterVolumeLabel": "Voice volume",
+  "partySpokenRosterVolumeLabel": "Computer voice volume",
   "@partySpokenRosterVolumeLabel": {
-    "description": "Label of the slider that sets how loud the computer voice is that says who joined or left the call. It is not the volume of the people in the call."
+    "description": "Label of the slider that sets how loud the computer voice is that says who joined or left the call. It is not the volume of the people in the call, so the label must not read as theirs."
   },
-  "partySpokenRosterVolumeDescription": "On top of the sound volume in Notifications.",
+  "partySpokenRosterVolumeDescription": "On top of {masterVolume} in {notifications}. The speed is {speed} in {accessibility}.",
   "@partySpokenRosterVolumeDescription": {
-    "description": "Explanation under the partySpokenRosterVolumeLabel slider: the result is this percentage of the sound volume set on the Notifications settings page. Use the app's own name for that page."
+    "description": "Explanation under the partySpokenRosterVolumeLabel slider. The first sentence says that the result is this percentage of the volume set on another settings page; the second says where the computer voice's speaking speed is set. All four placeholders are names already translated elsewhere in the app.",
+    "placeholders": {
+      "masterVolume": {
+        "type": "String",
+        "example": "Master volume"
+      },
+      "notifications": {
+        "type": "String",
+        "example": "Notifications"
+      },
+      "speed": {
+        "type": "String",
+        "example": "Speech playback speed"
+      },
+      "accessibility": {
+        "type": "String",
+        "example": "Accessibility"
+      }
+    }
   },
   "partySpokenRosterVolumeValue": "{percent}%",
   "@partySpokenRosterVolumeValue": {
@@ -25829,7 +25847,7 @@
       }
     }
   },
-  "partySpokenRosterSearchKeywords": "voice, speech, announce, join, leave, tts, who, call",
+  "partySpokenRosterSearchKeywords": "voice, speech, announce, join, leave, tts, who, call, speed",
   "@partySpokenRosterSearchKeywords": {
     "description": "Comma-separated search words that find the partySpokenRosterTitle section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a voice that says who joined the call."
   },
@@ -25942,6 +25960,44 @@
       "count": {
         "type": "int",
         "example": "3"
+      }
+    }
+  },
+  "partySpokenRosterQuietSoundsDisabled": "Quiet now: \"{setting}\" is on in {notifications}.",
+  "@partySpokenRosterQuietSoundsDisabled": {
+    "description": "Shown in the partySpokenRosterTitle section while its switch is on but a switch on the Notifications settings page silences the computer voice, so nobody is announced. Both placeholders are names already translated elsewhere in the app.",
+    "placeholders": {
+      "setting": {
+        "type": "String",
+        "example": "Disable all notification sounds"
+      },
+      "notifications": {
+        "type": "String",
+        "example": "Notifications"
+      }
+    }
+  },
+  "partySpokenRosterMasterVolumeZero": "Nothing to hear: {masterVolume} is 0 in {notifications}.",
+  "@partySpokenRosterMasterVolumeZero": {
+    "description": "Shown under the disabled Play sample button of the partySpokenRosterTitle section when the volume on the Notifications settings page is 0. Both placeholders are names already translated elsewhere in the app.",
+    "placeholders": {
+      "masterVolume": {
+        "type": "String",
+        "example": "Master volume"
+      },
+      "notifications": {
+        "type": "String",
+        "example": "Notifications"
+      }
+    }
+  },
+  "partySpokenRosterOwnVolumeZero": "Nothing to hear: {volume} is 0.",
+  "@partySpokenRosterOwnVolumeZero": {
+    "description": "Shown under the disabled Play sample button of the partySpokenRosterTitle section when the section's own volume slider, just above, is at 0. {volume} is partySpokenRosterVolumeLabel.",
+    "placeholders": {
+      "volume": {
+        "type": "String",
+        "example": "Computer voice volume"
       }
     }
   }

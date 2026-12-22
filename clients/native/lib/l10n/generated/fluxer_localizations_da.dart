@@ -21259,11 +21259,17 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
       'A computer voice, only for the call you are in. It stays quiet while you are deafened or on Do Not Disturb, and when streamer mode mutes sounds.';
 
   @override
-  String get partySpokenRosterVolumeLabel => 'Voice volume';
+  String get partySpokenRosterVolumeLabel => 'Computer voice volume';
 
   @override
-  String get partySpokenRosterVolumeDescription =>
-      'On top of the sound volume in Notifications.';
+  String partySpokenRosterVolumeDescription(
+    String masterVolume,
+    String notifications,
+    String speed,
+    String accessibility,
+  ) {
+    return 'On top of $masterVolume in $notifications. The speed is $speed in $accessibility.';
+  }
 
   @override
   String partySpokenRosterVolumeValue(int percent) {
@@ -21272,7 +21278,7 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
 
   @override
   String get partySpokenRosterSearchKeywords =>
-      'voice, speech, announce, join, leave, tts, who, call';
+      'voice, speech, announce, join, leave, tts, who, call, speed';
 
   @override
   String get partySpokenRosterSampleName => 'Ada';
@@ -21348,5 +21354,26 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
       one: 'One person left',
     );
     return '$_temp0';
+  }
+
+  @override
+  String partySpokenRosterQuietSoundsDisabled(
+    String setting,
+    String notifications,
+  ) {
+    return 'Quiet now: \"$setting\" is on in $notifications.';
+  }
+
+  @override
+  String partySpokenRosterMasterVolumeZero(
+    String masterVolume,
+    String notifications,
+  ) {
+    return 'Nothing to hear: $masterVolume is 0 in $notifications.';
+  }
+
+  @override
+  String partySpokenRosterOwnVolumeZero(String volume) {
+    return 'Nothing to hear: $volume is 0.';
   }
 }

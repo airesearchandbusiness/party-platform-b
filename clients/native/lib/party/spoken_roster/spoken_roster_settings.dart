@@ -25,7 +25,7 @@ const PartyBoolSetting kSpokenRosterEnabled = PartyBoolSetting(
   defaultValue: false,
 );
 
-/// How loud that voice is, in percent of the sound volume in Notifications.
+/// How loud that voice is, in percent of Master volume in Notifications.
 const PartyIntSetting kSpokenRosterVolume = PartyIntSetting(
   'party_spoken_roster_volume',
   defaultValue: 100,
@@ -65,7 +65,12 @@ List<Widget> spokenRosterSettingsRows(BuildContext context, WidgetRef ref) {
     PartySliderSetting<int>(
       setting: kSpokenRosterVolume,
       label: l10n.partySpokenRosterVolumeLabel,
-      description: l10n.partySpokenRosterVolumeDescription,
+      description: l10n.partySpokenRosterVolumeDescription(
+        l10n.notificationsMasterVolumeLabel,
+        l10n.notificationsPageTitle,
+        l10n.accessibilityTtsSpeechPlaybackSpeedLabel,
+        l10n.userSettingsNavAccessibility,
+      ),
       formatValue: l10n.partySpokenRosterVolumeValue,
       step: 10,
       enabled: ref.watch(partySettingProvider(kSpokenRosterEnabled)),
@@ -78,6 +83,11 @@ List<Widget> spokenRosterSettingsRows(BuildContext context, WidgetRef ref) {
 /// pressed again. It works before the switch is on and on Do Not Disturb,
 /// because the player asked for it. A message being read aloud goes first:
 /// it disables the button, and one that starts cuts the sample off.
+///
+/// Lines under the button say why there is nothing to hear, when the cause is
+/// a setting the player may have forgotten: a volume of 0, or notification
+/// sounds switched off. The sample still plays in the second case, so without
+/// the line it would promise announcements that never come.
 class SpokenRosterSample extends ConsumerStatefulWidget {
   const SpokenRosterSample({super.key});
 
@@ -192,14 +202,30 @@ class _SpokenRosterSampleState extends ConsumerState<SpokenRosterSample> {
         }
       },
     );
-    final double volume = rosterSpeechVolume(
-      masterPercent: ref.watch(
-        soundPreferencesProvider.select(
-          (SoundPreferencesState s) => s.masterVolume,
-        ),
+    final (double masterPercent, bool soundsDisabled) = ref.watch(
+      soundPreferencesProvider.select(
+        (SoundPreferencesState s) => (s.masterVolume, s.allSoundsDisabled),
       ),
+    );
+    final double volume = rosterSpeechVolume(
+      masterPercent: masterPercent,
       ownPercent: ref.watch(partySettingProvider(kSpokenRosterVolume)),
     );
+    final bool enabled = ref.watch(partySettingProvider(kSpokenRosterEnabled));
+    final List<String> quietReasons = <String>[
+      if (masterPercent <= 0)
+        l10n.partySpokenRosterMasterVolumeZero(
+          l10n.notificationsMasterVolumeLabel,
+          l10n.notificationsPageTitle,
+        )
+      else if (volume <= 0)
+        l10n.partySpokenRosterOwnVolumeZero(l10n.partySpokenRosterVolumeLabel),
+      if (enabled && soundsDisabled)
+        l10n.partySpokenRosterQuietSoundsDisabled(
+          l10n.notificationsDisableAllSoundsLabel,
+          l10n.notificationsPageTitle,
+        ),
+    ];
     final String? problem = switch (_problem) {
       RosterVoiceOutcome.unavailable =>
         l10n.accessibilityTtsUnsupportedDescription,
@@ -223,20 +249,27 @@ class _SpokenRosterSampleState extends ConsumerState<SpokenRosterSample> {
               ? null
               : () => unawaited(_play(volume: volume)),
         ),
-        // Announced by screen readers when it appears or changes.
+        // Announced by screen readers when they appear or change.
         Semantics(
           liveRegion: true,
-          child: problem == null
-              ? const SizedBox.shrink()
-              : Padding(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              for (final (String text, Color color) in <(String, Color)>[
+                if (problem != null) (problem, context.colors.textDanger),
+                for (final String reason in quietReasons)
+                  (reason, context.colors.textPrimaryMuted),
+              ])
+                Padding(
                   padding: EdgeInsets.only(top: context.layout.s1),
                   child: Text(
-                    problem,
-                    style: context.textStyles.bodySmall.copyWith(
-                      color: context.colors.textDanger,
-                    ),
+                    text,
+                    style: context.textStyles.bodySmall.copyWith(color: color),
                   ),
                 ),
+            ],
+          ),
         ),
       ],
     );

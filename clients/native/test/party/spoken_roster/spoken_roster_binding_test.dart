@@ -49,12 +49,18 @@ VoiceState _voice(
   String? connection,
   String? channelId = 'c',
   bool selfMute = false,
+  GuildMemberResponse? member,
 }) => VoiceState(
   userId: userId,
+  member: member,
   connectionId: connection ?? 'conn-$userId',
   guildId: 'g',
   channelId: channelId,
   selfMute: selfMute,
+);
+
+GuildMemberResponse _member(String nick) => GuildMemberResponse.fromJson(
+  <String, Object?>{'nick': nick, 'joined_at': '2026-01-01T00:00:00.000Z'},
 );
 
 /// A value the test sets.
@@ -172,8 +178,8 @@ class _Harness {
   VoiceStatesMap get _map =>
       container.read(voiceStatesMapProvider(_me).notifier);
 
-  void join(String userId, {String? connection}) {
-    _map.update(_voice(userId, connection: connection));
+  void join(String userId, {String? connection, GuildMemberResponse? member}) {
+    _map.update(_voice(userId, connection: connection, member: member));
     flush();
   }
 
@@ -519,6 +525,42 @@ void main() {
     expect(h.said, <String>['sam joined']);
   });
 
+  final List<(String, String?, String?)> asked = <(String, String?, String?)>[];
+  _test(
+    'names are asked for with the server and the profile in the voice event, '
+    'also for someone who has left',
+    (_Harness h) {
+      h
+        ..start()
+        ..join('sam', member: _member('Tank'))
+        ..elapse(1200);
+      expect(asked, <(String, String?, String?)>[('sam', 'g', 'Tank')]);
+      expect(h.said, <String>['Tank joined']);
+      h.voice.finish();
+      // The event of a leave carries no profile, and the list has lost Sam.
+      h.leave('sam');
+      expect(
+        h.container
+            .read(voiceStatesMapProvider(_me))
+            .values
+            .where((VoiceState s) => s.userId == 'sam' && s.channelId != null),
+        isEmpty,
+      );
+      h.elapse(2500);
+      expect(asked.skip(1), <(String, String?, String?)>[('sam', 'g', 'Tank')]);
+      expect(h.said, <String>['Tank joined', 'Tank left']);
+    },
+    lookup:
+        ({
+          required String userId,
+          required String? guildId,
+          GuildMemberResponse? member,
+        }) async {
+          asked.add((userId, guildId, member?.nick));
+          return member?.nick;
+        },
+  );
+
   final Completer<String?> openLookup = Completer<String?>();
   _test(
     'an account switch while a name is looked up says nothing',
@@ -610,6 +652,31 @@ void main() {
       ..join('e')
       ..elapse(1200);
     expect(h.said, hasLength(4));
+  });
+
+  _test('an announcement that is said starts the failure count over', (
+    _Harness h,
+  ) {
+    h.start();
+    for (final (String user, RosterVoiceOutcome outcome)
+        in <(String, RosterVoiceOutcome)>[
+          ('a', RosterVoiceOutcome.failed),
+          ('b', RosterVoiceOutcome.failed),
+          ('c', RosterVoiceOutcome.finished),
+          ('d', RosterVoiceOutcome.failed),
+          ('e', RosterVoiceOutcome.failed),
+        ]) {
+      h
+        ..join(user)
+        ..elapse(1200)
+        ..voice.finish(outcome)
+        ..flush();
+    }
+    expect(h.said, hasLength(5));
+    h
+      ..join('f')
+      ..elapse(1200);
+    expect(h.said.skip(5), <String>['f joined']);
   });
 
   _test('switching it off mid-sentence stops it, with no timer left', (

@@ -577,10 +577,12 @@ voice says "Ada joined", "Sam left" or "Ada and 2 others joined", so you do
 not have to Alt-Tab to find out. It covers only the call you are in.
 
 Where: **Settings > Gaming > Hear who joins and leaves > Say who joins or
-leaves my call**. Default: Off. Windows, macOS and Android. **Voice volume**
-(default 100%) works on top of the sound volume in **Settings >
+leaves my call**. Default: Off. Windows, macOS and Android. **Computer voice
+volume** (default 100%) works on top of **Master volume** in **Settings >
 Notifications**. **Play sample** lets you hear it, also before you turn it
-on. The speed is the text-to-speech speed in **Settings > Accessibility**.
+on. The speed is **Speech playback speed** in **Settings > Accessibility**.
+On Windows the sample on that page does not work, but the speed still
+applies here.
 
 - **Grouped**: people who join within about a second are one sentence, and
   so are people who leave within 2.5 seconds. Someone who drops out and is
@@ -589,10 +591,11 @@ on. The speed is the text-to-speech speed in **Settings > Accessibility**.
 - **Quiet**: when you join a call and for 3 seconds after, during a
   reconnect and for 3 seconds after it, while you are deafened, on Do Not
   Disturb, when streamer mode's "Disable all sound effects" or
-  Notifications' "Disable all notification sounds" is on, and at volume 0.
-  What happened while it was quiet is not read out later. People you blocked
-  are never mentioned. Unlike the sounds, it has no limit on the size of the
-  call.
+  Notifications' "Disable all notification sounds" is on, at volume 0, and
+  with more than 25 people in the call. What happened while it was quiet is
+  not read out later. People you blocked are never mentioned. The settings
+  section tells you when a volume of 0 or "Disable all notification sounds"
+  is what keeps it quiet.
 - **Game mode** does not silence it: this is about your own call.
 - **Messages being read aloud come first**: an announcement waits for them,
   one that is playing stops for them, and news that is 12 seconds old is

@@ -197,12 +197,67 @@ void main() {
     expect(_canPress(tester, _play), isTrue);
   });
 
-  testWidgets('no sample at volume 0', (WidgetTester tester) async {
+  testWidgets('no sample at volume 0, and the page says which volume', (
+    WidgetTester tester,
+  ) async {
+    const String master =
+        'Nothing to hear: Master volume is 0 in '
+        'Notifications.';
+    const String own = 'Nothing to hear: Computer voice volume is 0.';
     final _Page page = _Page();
     await page.pump(tester);
+    expect(find.textContaining('Nothing to hear'), findsNothing);
     page.sounds.shown = const SoundPreferencesState(masterVolume: 0);
     await tester.pumpAndSettle();
     expect(_canPress(tester, _play), isFalse);
+    expect(find.text(master), findsOneWidget);
+    expect(find.text(own), findsNothing);
+
+    page.sounds.shown = const SoundPreferencesState();
+    page.container
+        .read(partySettingProvider(kSpokenRosterVolume).notifier)
+        .set(0);
+    await tester.pumpAndSettle();
+    expect(_canPress(tester, _play), isFalse);
+    expect(find.text(master), findsNothing);
+    expect(find.text(own), findsOneWidget);
+  });
+
+  testWidgets('says that switched-off notification sounds keep it quiet', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    final Finder quiet = find.text(
+      'Quiet now: "Disable all notification sounds" is on in Notifications.',
+    );
+    final _Page page = _Page();
+    await page.pump(tester);
+    page.sounds.shown = const SoundPreferencesState(allSoundsDisabled: true);
+    await tester.pumpAndSettle();
+    // Off, it is quiet anyway.
+    expect(quiet, findsNothing);
+    page.setEnabled();
+    await tester.pumpAndSettle();
+    expect(quiet, findsOneWidget);
+    expect(tester.getSemantics(quiet), isSemantics(isLiveRegion: true));
+    expect(_canPress(tester, _play), isTrue);
+    page.sounds.shown = const SoundPreferencesState();
+    await tester.pumpAndSettle();
+    expect(quiet, findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('says where the main volume and the speed are set', (
+    WidgetTester tester,
+  ) async {
+    await _Page().pump(tester);
+    expect(
+      find.text(
+        'On top of Master volume in Notifications. The speed is Speech '
+        'playback speed in Accessibility.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a voice that is missing or fails is reported, and announced', (
@@ -305,6 +360,9 @@ void main() {
   testWidgets('fits 400 pixels at 150% text', (WidgetTester tester) async {
     final _Page page = _Page();
     await page.pump(tester, size: const Size(400, 900), textScale: 1.5);
+    page.sounds.shown = const SoundPreferencesState(allSoundsDisabled: true);
+    page.setEnabled();
+    await tester.pumpAndSettle();
     await tester.ensureVisible(_play);
     await tester.tap(_play);
     await tester.pumpAndSettle();
