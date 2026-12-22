@@ -20754,7 +20754,7 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
     String community,
     String when,
   ) {
-    return '$duration in #$channel ($community), $when';
+    return '$when, $duration in #$channel ($community)';
   }
 
   @override
@@ -20763,7 +20763,7 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
     String channel,
     String when,
   ) {
-    return '$duration in #$channel, $when';
+    return '$when, $duration in #$channel';
   }
 
   @override
@@ -20772,17 +20772,17 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
     String community,
     String when,
   ) {
-    return '$duration in a voice channel ($community), $when';
+    return '$when, $duration in a voice channel ($community)';
   }
 
   @override
   String partyRecentSquadDetailUnknownPlace(String duration, String when) {
-    return '$duration in a voice channel, $when';
+    return '$when, $duration in a voice channel';
   }
 
   @override
   String partyRecentSquadDetailDirect(String duration, String when) {
-    return '$duration in a direct call, $when';
+    return '$when, $duration in a direct call';
   }
 
   @override
@@ -20881,4 +20881,7 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
   @override
   String get partyRecentSquadInviteNotSent =>
       'Your call changed, so no invite was sent';
+
+  @override
+  String get partyRecentSquadDetailHereNow => 'In your call now';
 }

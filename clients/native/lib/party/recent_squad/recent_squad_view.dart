@@ -155,12 +155,18 @@ String recentSquadDurationText(int ms, FluxerLocalizations l10n) {
   );
 }
 
-/// How long, where and when: "42 min in #duo-2 (Night Raiders), 2 days ago".
+/// When, how long and where: "2 days ago, 42 min in #duo-2 (Night Raiders)".
+/// The time comes first because it tells matches apart and the end of a long
+/// line is cut off. Someone in the call now has not been "last seen" at all,
+/// so for them it says just that.
 String recentSquadDetailText(
   RecentSquadPerson person,
   FluxerLocalizations l10n, {
   required int nowMs,
 }) {
+  if (person.hereNow) {
+    return l10n.partyRecentSquadDetailHereNow;
+  }
   final RecentSquadEntry entry = person.entry;
   final String duration = recentSquadDurationText(entry.togetherMs, l10n);
   final String when = relativeTime(

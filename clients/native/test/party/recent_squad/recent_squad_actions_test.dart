@@ -54,8 +54,12 @@ InstanceRuntimeConfig _config({required bool dmsDisabled}) =>
       collectDateOfBirth: true,
     );
 
-/// Refuses everything and keeps what was sent.
+/// Keeps what was sent. Answers with [answers] by the end of the path, and
+/// refuses the rest.
 class _CapturingAdapter implements HttpClientAdapter {
+  _CapturingAdapter([this.answers = const <String, Map<String, Object?>>{}]);
+
+  final Map<String, Map<String, Object?>> answers;
   final List<({String method, String path, Object? body})> requests =
       <({String method, String path, Object? body})>[];
 
@@ -73,11 +77,23 @@ class _CapturingAdapter implements HttpClientAdapter {
     if (bytes.isNotEmpty) {
       body = jsonDecode(utf8.decode(bytes));
     }
-    requests.add((method: options.method, path: options.uri.path, body: body));
-    // Only the request matters, so the answer is a refusal.
+    // The app also looks up the instance; that is not the sender's doing.
+    if (options.method != 'GET') {
+      requests.add((
+        method: options.method,
+        path: options.uri.path,
+        body: body,
+      ));
+    }
+    final Map<String, Object?>? answer = answers.entries
+        .where(
+          (MapEntry<String, Object?> e) => options.uri.path.endsWith(e.key),
+        )
+        .firstOrNull
+        ?.value;
     return ResponseBody.fromString(
-      jsonEncode(<String, Object?>{'code': 'X', 'message': 'no'}),
-      403,
+      jsonEncode(answer ?? <String, Object?>{'code': 'X', 'message': 'no'}),
+      answer == null ? 403 : 200,
       headers: <String, List<String>>{
         Headers.contentTypeHeader: <String>[Headers.jsonContentType],
       },
@@ -87,6 +103,16 @@ class _CapturingAdapter implements HttpClientAdapter {
   @override
   void close({bool force = false}) {}
 }
+
+Map<String, Object?> _user(String id) => <String, Object?>{
+  'id': id,
+  'username': 'user-$id',
+  'discriminator': '0001',
+  'global_name': null,
+  'avatar': null,
+  'avatar_color': null,
+  'flags': 0,
+};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -294,20 +320,15 @@ void main() {
     });
   }
 
-  test(
-    'the invitation lasts an hour, works once and is never reused',
-    () async {
-      expect(kRecentSquadInviteRequest.maxAge, 3600);
-      expect(kRecentSquadInviteRequest.maxUses, 1);
-      expect(kRecentSquadInviteRequest.unique, isTrue);
-
-      final _CapturingAdapter adapter = _CapturingAdapter();
+  group('the real sender', () {
+    RecentSquadInviteSender senderFor(_CapturingAdapter adapter) {
       final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.example/v1'))
         ..httpClientAdapter = adapter;
       final ProviderContainer real = ProviderContainer(
         overrides: <Override>[
           fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
           fluxerClientProvider.overrideWithValue(FluxerClient(dio)),
+          fluxerDioProvider.overrideWithValue(dio),
           instanceInviteBaseUrlProvider.overrideWithValue(
             'https://invite.example',
           ),
@@ -315,9 +336,16 @@ void main() {
       );
       addTearDown(real.dispose);
       real.read(currentUserIdProvider.notifier).set(kMe);
-      final RecentSquadInviteSender api = real
-          .listen(recentSquadInviteSenderProvider, (_, _) {})
-          .read();
+      return real.listen(recentSquadInviteSenderProvider, (_, _) {}).read();
+    }
+
+    test('asks for one use within an hour, never a reused link', () async {
+      expect(kRecentSquadInviteRequest.maxAge, 3600);
+      expect(kRecentSquadInviteRequest.maxUses, 1);
+      expect(kRecentSquadInviteRequest.unique, isTrue);
+
+      final _CapturingAdapter adapter = _CapturingAdapter();
+      final RecentSquadInviteSender api = senderFor(adapter);
       await expectLater(api.createInviteLink(kChannel), throwsA(anything));
       final (:String method, :String path, :Object? body) =
           adapter.requests.single;
@@ -331,8 +359,64 @@ void main() {
           containsPair('unique', true),
         ),
       );
-    },
-  );
+    });
+
+    test('opens the DM, makes the link and posts exactly that link', () async {
+      final _CapturingAdapter adapter = _CapturingAdapter(
+        <String, Map<String, Object?>>{
+          '/users/@me/channels': <String, Object?>{
+            'id': '555',
+            'type': 1,
+            'recipients': <Object?>[_user('77')],
+          },
+          '/channels/$kChannel/invites': <String, Object?>{'code': 'aBc123'},
+          '/channels/555/messages': <String, Object?>{
+            'id': '900',
+            'channel_id': '555',
+            'author': _user('1'),
+            'type': 0,
+            'flags': 0,
+            'content': 'https://invite.example/aBc123',
+            'timestamp': '2026-01-01T00:00:00.000Z',
+            'pinned': false,
+            'mention_everyone': false,
+            'tts': false,
+          },
+        },
+      );
+      final RecentSquadInviteSender api = senderFor(adapter);
+
+      final String dm = await api.openDm('77');
+      expect(dm, '555');
+      final String link = await api.createInviteLink(kChannel);
+      expect(link, 'https://invite.example/aBc123');
+      await api.sendLink(dmChannelId: dm, link: link);
+
+      expect(
+        <String>[
+          for (final (:String method, :String path, body: _)
+              in adapter.requests)
+            '$method ${path.replaceFirst('/v1', '')}',
+        ],
+        <String>[
+          'POST /users/@me/channels',
+          'POST /channels/$kChannel/invites',
+          'POST /channels/555/messages',
+        ],
+      );
+      expect(adapter.requests.first.body, containsPair('recipient_id', '77'));
+      expect(adapter.requests.last.body, containsPair('content', link));
+    });
+
+    test('an answer without a code sends no broken link', () async {
+      final RecentSquadInviteSender api = senderFor(
+        _CapturingAdapter(<String, Map<String, Object?>>{
+          '/channels/$kChannel/invites': <String, Object?>{},
+        }),
+      );
+      await expectLater(api.createInviteLink(kChannel), throwsStateError);
+    });
+  });
 
   group('the channel to invite to', () {
     Future<RecentSquadInviteTarget?> target({

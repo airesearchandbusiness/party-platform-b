@@ -71,6 +71,14 @@ class _RecentSquadListState extends ConsumerState<RecentSquadList> {
   /// One per person, so focus can move to a row after a removal.
   final Map<String, FocusNode> _rowNodes = <String, FocusNode>{};
 
+  /// The order of the rows, by user id, fixed once the list has opened.
+  /// Joins and leaves reorder the stored list; following them would move a
+  /// button from under the pointer, onto someone else's row.
+  List<String>? _order;
+
+  /// The opening checkpoint has run, so the order may be fixed.
+  bool _current = false;
+
   @override
   void initState() {
     super.initState();
@@ -78,8 +86,29 @@ class _RecentSquadListState extends ConsumerState<RecentSquadList> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         ref.read(partyRecentSquadProvider.notifier).checkpoint();
+        _current = true;
+        // Fixed now, not at the next rebuild, which may bring a newcomer.
+        if (ref.read(partyRecentSquadViewProvider).value
+            case final List<RecentSquadPerson> people) {
+          _inOrder(people);
+        }
       }
     });
+  }
+
+  /// [people] where they already are on screen; newcomers go to the end.
+  List<RecentSquadPerson> _inOrder(List<RecentSquadPerson> people) {
+    if (!_current) {
+      return people;
+    }
+    final Map<String, RecentSquadPerson> byId = <String, RecentSquadPerson>{
+      for (final RecentSquadPerson person in people) person.userId: person,
+    };
+    final List<String> order = _order = <String>{
+      ...?_order?.where(byId.containsKey),
+      ...byId.keys,
+    }.toList();
+    return <RecentSquadPerson>[for (final String id in order) byId[id]!];
   }
 
   @override
@@ -98,9 +127,10 @@ class _RecentSquadListState extends ConsumerState<RecentSquadList> {
   /// Removes [userId] and moves focus to the next row, else the previous
   /// one, else the first control left, which is the Close button.
   void _remove(String userId) {
-    final List<RecentSquadPerson> people =
-        ref.read(partyRecentSquadViewProvider).value ??
-        const <RecentSquadPerson>[];
+    final List<RecentSquadPerson> people = _inOrder(
+      ref.read(partyRecentSquadViewProvider).value ??
+          const <RecentSquadPerson>[],
+    );
     final int index = people.indexWhere(
       (RecentSquadPerson p) => p.userId == userId,
     );
@@ -152,7 +182,7 @@ class _RecentSquadListState extends ConsumerState<RecentSquadList> {
                 title: l10n.partyRecentSquadEmptyTitle,
                 body: l10n.partyRecentSquadEmptyBody,
               )
-            : _buildPeople(value),
+            : _buildPeople(_inOrder(value)),
       AsyncError<List<RecentSquadPerson>>() => _Notice(
         scrollController: widget.scrollController,
         title: l10n.partyRecentSquadError,
@@ -167,6 +197,7 @@ class _RecentSquadListState extends ConsumerState<RecentSquadList> {
   }
 
   Widget _buildPeople(List<RecentSquadPerson> people) {
+    final layout = context.layout;
     final bool footerScrolls = widget.scrollController != null;
     final Map<String, int> indexById = <String, int>{
       for (final (int index, RecentSquadPerson person) in people.indexed)
@@ -176,14 +207,24 @@ class _RecentSquadListState extends ConsumerState<RecentSquadList> {
       child: ListView.builder(
         controller: widget.scrollController,
         padding: footerScrolls
-            ? FluxerBottomSheet.scrollViewPadding(context)
+            ? FluxerBottomSheet.scrollViewPadding(
+                context,
+                // A row's content is inset by s2 of its own, so that it
+                // lines up with the page gutter.
+                padding: EdgeInsets.symmetric(
+                  horizontal: math.max(0, layout.pageGutter - layout.s2),
+                ),
+              )
             : EdgeInsets.zero,
         itemCount: people.length + (footerScrolls ? 1 : 0),
         findChildIndexCallback: (Key key) =>
             key is ValueKey<String> ? indexById[key.value] : null,
         itemBuilder: (BuildContext context, int index) {
           if (index == people.length) {
-            return _Footer(onClear: () => unawaited(_clear()));
+            return Padding(
+              padding: EdgeInsets.symmetric(horizontal: layout.s2),
+              child: _Footer(onClear: () => unawaited(_clear())),
+            );
           }
           final RecentSquadPerson person = people[index];
           return _PersonRow(
@@ -568,13 +609,20 @@ class _PersonRowState extends ConsumerState<_PersonRow> {
                         color: colors.textPrimary,
                       ),
                     ),
-                    Text(
-                      detail,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: textStyles.bodySmall.copyWith(
-                        color: colors.textSecondary,
-                      ),
+                    Stack(
+                      children: <Widget>[
+                        // Always two lines high: the text changes while the
+                        // list is open, and the rows below must not move.
+                        Text('\n', maxLines: 2, style: textStyles.bodySmall),
+                        Text(
+                          detail,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: textStyles.bodySmall.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -607,7 +655,9 @@ class _PersonRowState extends ConsumerState<_PersonRow> {
         ),
       if (actions.containsKey(RecentSquadAction.acceptRequest))
         FluxerButton.primary(
-          label: l10n.userMenuAcceptFriendRequest,
+          // Short, to leave room for the text; the screen reader label says
+          // what is accepted.
+          label: l10n.addFriendAccept,
           semanticLabel: l10n.partyRecentSquadAcceptLabel(name),
           size: size,
           fitContent: true,

@@ -40,11 +40,9 @@ final class RecentSquadState {
   int get hashCode => Object.hash(accountId, Object.hashAll(entries));
 }
 
-/// The call that ended last, so that a short drop continues it instead of
-/// bringing back people the player removed.
+/// A call that ended, so that coming back to it within
+/// [kRecentSquadResumeWindow] does not bring back people the player removed.
 typedef _EndedCall = ({
-  String accountId,
-  String callKey,
   int endedAtMs,
   Set<String> removedIds,
   Set<String> mateIds,
@@ -61,7 +59,12 @@ class RecentSquadController extends Notifier<RecentSquadState> {
 
   /// The last roster given for [_call].
   RecentSquadRoster? _roster;
-  _EndedCall? _ended;
+
+  /// Recently ended calls of the current account by call key. More than one:
+  /// players step into another channel and back, or a moderator moves them.
+  /// The running call's own entry stays while it runs, because `mateIds` are
+  /// people who were in the earlier part of the same call.
+  final Map<String, _EndedCall> _ended = <String, _EndedCall>{};
   Set<String> _blockedIds = const <String>{};
 
   /// An account whose list was just deleted: rosters for it are ignored
@@ -97,21 +100,18 @@ class RecentSquadController extends Notifier<RecentSquadState> {
     final int now = _now();
     final RecentSquadCall? before = _call;
     if (before == null) {
-      final _EndedCall? ended = _ended;
-      final bool resumes =
-          ended != null &&
-          ended.accountId == roster.accountId &&
-          ended.callKey == roster.callKey &&
-          (now - ended.endedAtMs).abs() <=
-              kRecentSquadResumeWindow.inMilliseconds;
+      _ended.removeWhere(
+        (_, _EndedCall ended) =>
+            (now - ended.endedAtMs).abs() >
+            kRecentSquadResumeWindow.inMilliseconds,
+      );
       _call = RecentSquadCall.start(
         roster,
         nowMs: now,
         baseline: state.entries,
-        removedIds: resumes ? ended.removedIds : const <String>{},
+        removedIds: _ended[roster.callKey]?.removedIds ?? const <String>{},
       );
       _roster = roster;
-      _ended = null;
       return;
     }
     final RecentSquadCall next = advanceRecentSquadCall(
@@ -149,7 +149,7 @@ class RecentSquadController extends Notifier<RecentSquadState> {
   }
 
   /// Takes one person off the list. They do not come back during the
-  /// running call, nor when it continues after a short drop.
+  /// running call, nor in a recent call the player returns to shortly.
   void remove(String userId) {
     _syncAccount();
     if (state.accountId == null) {
@@ -159,15 +159,21 @@ class RecentSquadController extends Notifier<RecentSquadState> {
     _dropEntries(<String>{userId});
   }
 
-  /// Empties the list. Nobody who has been in the running call comes back
-  /// during it.
+  /// Empties the list. Nobody who has been in the running call or a recent
+  /// one comes back in those calls.
   void clear() {
     _syncAccount();
     if (state.accountId == null) {
       return;
     }
-    _call = _call?.cleared();
-    _forgetEnded(_ended?.mateIds ?? const <String>{});
+    _ended.updateAll(
+      (_, _EndedCall ended) => _withRemoved(ended, ended.mateIds),
+    );
+    if (_call case final RecentSquadCall call) {
+      _call = call.cleared().forget(
+        _ended[call.callKey]?.mateIds ?? const <String>{},
+      );
+    }
     _setEntries(const <RecentSquadEntry>[]);
   }
 
@@ -193,10 +199,8 @@ class RecentSquadController extends Notifier<RecentSquadState> {
       _call = null;
       _roster = null;
     }
-    if (_ended?.accountId == userId) {
-      _ended = null;
-    }
     if (state.accountId == userId) {
+      _ended.clear();
       _discardedAccountId = userId;
       _blockedIds = const <String>{};
       state = RecentSquadState(accountId: userId);
@@ -210,7 +214,7 @@ class RecentSquadController extends Notifier<RecentSquadState> {
     }
     // Written under the account that was in the call.
     _endCall();
-    _ended = null;
+    _ended.clear();
     _blockedIds = const <String>{};
     _discardedAccountId = null;
     state = _load(accountId);
@@ -251,12 +255,10 @@ class RecentSquadController extends Notifier<RecentSquadState> {
       return;
     }
     _save(call, now);
-    _ended = (
-      accountId: call.accountId,
-      callKey: call.callKey,
+    _ended[call.callKey] = (
       endedAtMs: now,
       removedIds: call.removedIds,
-      mateIds: call.mates.keys.toSet(),
+      mateIds: <String>{...?_ended[call.callKey]?.mateIds, ...call.mates.keys},
     );
     _call = null;
     _roster = null;
@@ -268,20 +270,14 @@ class RecentSquadController extends Notifier<RecentSquadState> {
 
   void _forget(Set<String> userIds) {
     _call = _call?.forget(userIds);
-    _forgetEnded(userIds);
+    _ended.updateAll((_, _EndedCall ended) => _withRemoved(ended, userIds));
   }
 
-  void _forgetEnded(Set<String> userIds) {
-    if (_ended case final _EndedCall ended) {
-      _ended = (
-        accountId: ended.accountId,
-        callKey: ended.callKey,
-        endedAtMs: ended.endedAtMs,
-        removedIds: <String>{...ended.removedIds, ...userIds},
-        mateIds: ended.mateIds,
-      );
-    }
-  }
+  static _EndedCall _withRemoved(_EndedCall ended, Set<String> userIds) => (
+    endedAtMs: ended.endedAtMs,
+    removedIds: <String>{...ended.removedIds, ...userIds},
+    mateIds: ended.mateIds,
+  );
 
   void _dropEntries(Set<String> userIds) => _setEntries(
     List<RecentSquadEntry>.unmodifiable(

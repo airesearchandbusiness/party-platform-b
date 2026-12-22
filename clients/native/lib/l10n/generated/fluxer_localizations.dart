@@ -34076,10 +34076,10 @@ abstract class FluxerLocalizations {
   /// **'Everyone on the list is removed from this device. This can\'t be undone. Your friends and messages stay as they are.'**
   String get partyRecentSquadClearConfirmBody;
 
-  /// Second line of a person in the Recent squad list: how long the player was in a voice call with them, where, and when. '#' marks a channel name.
+  /// Second line of a person in the Recent squad list: when the player was last in a voice call with them, for how long, and where. '#' marks a channel name. Keep {when} at or near the start: a long line is cut off at the end.
   ///
   /// In en, this message translates to:
-  /// **'{duration} in #{channel} ({community}), {when}'**
+  /// **'{when}, {duration} in #{channel} ({community})'**
   String partyRecentSquadDetail(
     String duration,
     String channel,
@@ -34090,7 +34090,7 @@ abstract class FluxerLocalizations {
   /// Like partyRecentSquadDetail, when the community's name is not known.
   ///
   /// In en, this message translates to:
-  /// **'{duration} in #{channel}, {when}'**
+  /// **'{when}, {duration} in #{channel}'**
   String partyRecentSquadDetailNoCommunity(
     String duration,
     String channel,
@@ -34100,7 +34100,7 @@ abstract class FluxerLocalizations {
   /// Like partyRecentSquadDetail, when the channel no longer exists or cannot be seen.
   ///
   /// In en, this message translates to:
-  /// **'{duration} in a voice channel ({community}), {when}'**
+  /// **'{when}, {duration} in a voice channel ({community})'**
   String partyRecentSquadDetailUnknownChannel(
     String duration,
     String community,
@@ -34110,16 +34110,16 @@ abstract class FluxerLocalizations {
   /// Like partyRecentSquadDetail, when neither the channel nor the community is known.
   ///
   /// In en, this message translates to:
-  /// **'{duration} in a voice channel, {when}'**
+  /// **'{when}, {duration} in a voice channel'**
   String partyRecentSquadDetailUnknownPlace(String duration, String when);
 
   /// Like partyRecentSquadDetail, for a call in a direct message or group conversation instead of a community's voice channel.
   ///
   /// In en, this message translates to:
-  /// **'{duration} in a direct call, {when}'**
+  /// **'{when}, {duration} in a direct call'**
   String partyRecentSquadDetailDirect(String duration, String when);
 
-  /// The duration part of partyRecentSquadDetail for a very short call. It starts the line, so capitalise it if your language does.
+  /// The duration part of partyRecentSquadDetail for a very short call. It follows the time, in the middle of the line.
   ///
   /// In en, this message translates to:
   /// **'less than a minute'**
@@ -34232,6 +34232,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Your call changed, so no invite was sent'**
   String get partyRecentSquadInviteNotSent;
+
+  /// Second line of a person in the Recent squad list who is in the player's voice call at this moment. Shown instead of partyRecentSquadDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'In your call now'**
+  String get partyRecentSquadDetailHereNow;
 }
 
 class _FluxerLocalizationsDelegate

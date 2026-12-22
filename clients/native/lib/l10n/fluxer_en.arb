@@ -25332,9 +25332,9 @@
   "@partyRecentSquadClearConfirmBody": {
     "description": "Text of the question shown before the Recent squad list is emptied."
   },
-  "partyRecentSquadDetail": "{duration} in #{channel} ({community}), {when}",
+  "partyRecentSquadDetail": "{when}, {duration} in #{channel} ({community})",
   "@partyRecentSquadDetail": {
-    "description": "Second line of a person in the Recent squad list: how long the player was in a voice call with them, where, and when. '#' marks a channel name.",
+    "description": "Second line of a person in the Recent squad list: when the player was last in a voice call with them, for how long, and where. '#' marks a channel name. Keep {when} at or near the start: a long line is cut off at the end.",
     "placeholders": {
       "duration": {
         "type": "String",
@@ -25354,7 +25354,7 @@
       }
     }
   },
-  "partyRecentSquadDetailNoCommunity": "{duration} in #{channel}, {when}",
+  "partyRecentSquadDetailNoCommunity": "{when}, {duration} in #{channel}",
   "@partyRecentSquadDetailNoCommunity": {
     "description": "Like partyRecentSquadDetail, when the community's name is not known.",
     "placeholders": {
@@ -25372,7 +25372,7 @@
       }
     }
   },
-  "partyRecentSquadDetailUnknownChannel": "{duration} in a voice channel ({community}), {when}",
+  "partyRecentSquadDetailUnknownChannel": "{when}, {duration} in a voice channel ({community})",
   "@partyRecentSquadDetailUnknownChannel": {
     "description": "Like partyRecentSquadDetail, when the channel no longer exists or cannot be seen.",
     "placeholders": {
@@ -25390,7 +25390,7 @@
       }
     }
   },
-  "partyRecentSquadDetailUnknownPlace": "{duration} in a voice channel, {when}",
+  "partyRecentSquadDetailUnknownPlace": "{when}, {duration} in a voice channel",
   "@partyRecentSquadDetailUnknownPlace": {
     "description": "Like partyRecentSquadDetail, when neither the channel nor the community is known.",
     "placeholders": {
@@ -25404,7 +25404,7 @@
       }
     }
   },
-  "partyRecentSquadDetailDirect": "{duration} in a direct call, {when}",
+  "partyRecentSquadDetailDirect": "{when}, {duration} in a direct call",
   "@partyRecentSquadDetailDirect": {
     "description": "Like partyRecentSquadDetail, for a call in a direct message or group conversation instead of a community's voice channel.",
     "placeholders": {
@@ -25420,7 +25420,7 @@
   },
   "partyRecentSquadUnderMinute": "less than a minute",
   "@partyRecentSquadUnderMinute": {
-    "description": "The duration part of partyRecentSquadDetail for a very short call. It starts the line, so capitalise it if your language does."
+    "description": "The duration part of partyRecentSquadDetail for a very short call. It follows the time, in the middle of the line."
   },
   "partyRecentSquadMinutes": "{count, plural, =1{1 min} other{{count} min}}",
   "@partyRecentSquadMinutes": {
@@ -25557,5 +25557,9 @@
   "partyRecentSquadInviteNotSent": "Your call changed, so no invite was sent",
   "@partyRecentSquadInviteNotSent": {
     "description": "Notice when an invitation was stopped halfway because the player left the voice channel or blocked the person."
+  },
+  "partyRecentSquadDetailHereNow": "In your call now",
+  "@partyRecentSquadDetailHereNow": {
+    "description": "Second line of a person in the Recent squad list who is in the player's voice call at this moment. Shown instead of partyRecentSquadDetail."
   }
 }

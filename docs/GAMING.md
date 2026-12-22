@@ -1039,7 +1039,13 @@ For each person you can:
   It sends them a direct message with an invite link that works once and
   runs out after an hour. It does not ring them.
 - **Remove from list**, also under **More actions**. Someone you remove
-  stays off the list for the rest of the call you are in.
+  stays off the list for the rest of the call you are in, also when you
+  step into another channel and come back within 10 minutes.
+
+Each row says when you last were in a call together, for how long and
+where, or **In your call now**. While the list is open the rows keep their
+places: people who join your call meanwhile are added at the bottom, and
+the newest-first order is back the next time you open it.
 
 Selecting the person opens their profile. Whether someone who is not a
 friend can get your message or request depends on their privacy settings.

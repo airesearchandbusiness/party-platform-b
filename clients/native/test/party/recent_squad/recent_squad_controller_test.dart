@@ -23,8 +23,15 @@ void _signIn(String userId) =>
     _container.read(currentUserIdProvider.notifier).set(userId);
 
 /// Shares a call with [people] for [ms] and leaves it running.
-void _play(List<String> people, int ms, {String accountId = kMe}) {
-  controllerOf(_container).observe(rosterOf(people, accountId: accountId));
+void _play(
+  List<String> people,
+  int ms, {
+  String accountId = kMe,
+  String channelId = kChannel,
+}) {
+  controllerOf(
+    _container,
+  ).observe(rosterOf(people, accountId: accountId, channelId: channelId));
   _clock.advance(ms);
   controllerOf(_container).checkpoint();
 }
@@ -133,6 +140,57 @@ void main() {
     _clock.advance(kMinute);
     _play(<String>['a', 'new'], 2 * kMinute);
     expect(_ids(), isEmpty, reason: 'also across a short drop');
+  });
+
+  test('a removed person stays away after a hop to another channel', () {
+    _play(<String>['a', 'b'], 2 * kMinute);
+    controllerOf(_container).remove('a');
+    _play(<String>['c'], 10 * kSecond, channelId: 'vc-2');
+    _play(<String>['a', 'b'], 2 * kMinute);
+    expect(_ids(), <String>['b']);
+
+    // And again: the call they came back to is remembered the same way.
+    _play(<String>['c'], 10 * kSecond, channelId: 'vc-3');
+    _play(<String>['a', 'b'], 2 * kMinute);
+    expect(_ids(), <String>['b']);
+
+    _play(<String>['c'], 11 * kMinute, channelId: 'vc-2');
+    _play(<String>['a', 'b'], 2 * kMinute);
+    expect(_ids(), <String>['a', 'b', 'c'], reason: 'too long ago by now');
+  });
+
+  test('someone removed in another channel stays away on the return', () {
+    _play(<String>['a', 'b'], 2 * kMinute);
+    _play(<String>['c'], 10 * kSecond, channelId: 'vc-2');
+    controllerOf(_container).remove('a');
+    _play(<String>['a', 'b'], 2 * kMinute);
+    expect(_ids(), <String>['b']);
+  });
+
+  test('a cleared list stays cleared after a hop to another channel', () {
+    _play(<String>['a', 'left'], 2 * kMinute);
+    _play(<String>['a'], kMinute);
+    controllerOf(_container).clear();
+    _play(<String>['c'], 10 * kSecond, channelId: 'vc-2');
+    _play(<String>['a', 'left', 'new'], 2 * kMinute);
+    expect(_ids(), <String>['new']);
+  });
+
+  test('clearing in another channel covers the call before it', () {
+    _play(<String>['a', 'left'], 2 * kMinute);
+    _play(<String>['c'], 2 * kMinute, channelId: 'vc-2');
+    controllerOf(_container).clear();
+    _play(<String>['a', 'left', 'new'], 2 * kMinute);
+    expect(_ids(), <String>['new']);
+  });
+
+  test('clearing after a hop covers people from before the hop', () {
+    _play(<String>['a', 'left'], 2 * kMinute);
+    _play(<String>['c'], 10 * kSecond, channelId: 'vc-2');
+    _play(<String>['a'], 2 * kMinute);
+    controllerOf(_container).clear();
+    _play(<String>['a', 'left', 'c'], 2 * kMinute);
+    expect(_ids(), <String>['c'], reason: 'c was never in this call before');
   });
 
   test('switching accounts mid-call stores under the first account only', () {

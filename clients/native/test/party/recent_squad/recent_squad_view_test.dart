@@ -39,9 +39,10 @@ RecentSquadPerson _person({
   String? guildId = kGuild,
   String? channelName = 'duo-2',
   String? guildName = 'Night Raiders',
+  bool hereNow = false,
 }) => RecentSquadPerson(
   entry: entryOf('a', togetherMs: togetherMs, guildId: guildId),
-  hereNow: false,
+  hereNow: hereNow,
   channelName: channelName,
   guildName: guildName,
 );
@@ -116,24 +117,35 @@ void main() {
   });
 
   group('detail text', () {
-    test('says how long, where and when', () {
+    test('says when, how long and where', () {
       expect(
         _detail(_person()),
-        '42 min in #duo-2 (Night Raiders), 2 days ago',
+        '2 days ago, 42 min in #duo-2 (Night Raiders)',
+      );
+    });
+
+    test('someone in the call now is not "ago"', () {
+      expect(_detail(_person(hereNow: true)), 'In your call now');
+      expect(
+        _detail(_person(hereNow: true, guildId: null)),
+        'In your call now',
       );
     });
 
     test('names what is known of the place', () {
-      expect(_detail(_person(guildName: null)), contains('in #duo-2, '));
+      expect(_detail(_person(guildName: null)), endsWith(', 42 min in #duo-2'));
       expect(
         _detail(_person(channelName: null)),
-        contains('in a voice channel (Night Raiders), '),
+        endsWith(', 42 min in a voice channel (Night Raiders)'),
       );
       expect(
         _detail(_person(channelName: null, guildName: null)),
-        contains('in a voice channel, '),
+        endsWith(', 42 min in a voice channel'),
       );
-      expect(_detail(_person(guildId: null)), contains('in a direct call, '));
+      expect(
+        _detail(_person(guildId: null)),
+        endsWith(', 42 min in a direct call'),
+      );
     });
 
     test('duration', () {
@@ -228,6 +240,9 @@ void main() {
           type: const Value<int>(2),
         ),
       );
+      await database.guildDao.upsertServer(
+        ServersCompanion.insert(id: kGuild, name: 'Night Raiders'),
+      );
       friends = FakeFriendRepository(
         friends: <Friend>[
           friendOf('nick', FriendStatus.accepted, nickname: 'Buddy'),
@@ -244,7 +259,13 @@ void main() {
         entryOf('bad', togetherMs: 4 * kMinute),
       ]);
       // The database answers on its own time.
-      for (int i = 0; i < 50 && read(c).value?.first.channelName == null; i++) {
+      for (
+        int i = 0;
+        i < 50 &&
+            (read(c).value?.first.channelName == null ||
+                read(c).value?.first.guildName == null);
+        i++
+      ) {
         await Future<void>.delayed(const Duration(milliseconds: 10));
       }
       await settle();
@@ -260,7 +281,7 @@ void main() {
       expect(people[1].hereNow, isTrue);
       expect(people.first.hereNow, isFalse);
       expect(people.first.channelName, 'duo-2');
-      expect(people.first.guildName, isNull);
+      expect(people.first.guildName, 'Night Raiders');
     });
   });
 }
