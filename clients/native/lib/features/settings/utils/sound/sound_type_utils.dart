@@ -21,6 +21,9 @@ const String kSoundTypeMention = 'mention';
 const String kSoundTypePttActive = 'ptt-active';
 const String kSoundTypePttInactive = 'ptt-inactive';
 const String kSoundTypeVoiceConnection = 'voice-connection';
+// Party: both quick message cues; without "not sent", silence could mean
+// either, so one switch covers the pair.
+const String kSoundTypeQuickMessage = 'quick-message';
 
 /// Sound types that, while the player has not set them, follow another
 /// type's resolved value, so a new sound never plays where the player already
@@ -57,6 +60,7 @@ const List<String> kAllNotificationSoundTypes = <String>[
   kSoundTypePttActive,
   kSoundTypePttInactive,
   kSoundTypeVoiceConnection,
+  kSoundTypeQuickMessage,
   kSoundTypeUserJoin,
   kSoundTypeUserLeave,
   kSoundTypeUserMove,
@@ -93,6 +97,7 @@ FluxerSfxClip? fluxerSfxClipForSoundType(String soundType) {
     kSoundTypePttActive => FluxerSfxClip.pttActive,
     kSoundTypePttInactive => FluxerSfxClip.pttInactive,
     kSoundTypeVoiceConnection => FluxerSfxClip.voiceConnectionLost,
+    kSoundTypeQuickMessage => FluxerSfxClip.quickMessageSent,
     _ => null,
   };
 }
@@ -123,6 +128,8 @@ String? soundTypeForFluxerSfxClip(FluxerSfxClip clip) {
     FluxerSfxClip.pttInactive => kSoundTypePttInactive,
     FluxerSfxClip.voiceConnectionLost ||
     FluxerSfxClip.voiceReconnected => kSoundTypeVoiceConnection,
+    FluxerSfxClip.quickMessageSent ||
+    FluxerSfxClip.quickMessageNotSent => kSoundTypeQuickMessage,
   };
 }
 
@@ -150,6 +157,7 @@ String notificationSoundTypeLabel(FluxerLocalizations l10n, String soundType) {
     kSoundTypePttActive => l10n.partySoundPttActive,
     kSoundTypePttInactive => l10n.partySoundPttInactive,
     kSoundTypeVoiceConnection => l10n.partySoundVoiceConnection,
+    kSoundTypeQuickMessage => l10n.partyQuickMessageSoundLabel,
     _ => soundType,
   };
 }

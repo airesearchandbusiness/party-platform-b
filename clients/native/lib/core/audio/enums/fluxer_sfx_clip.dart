@@ -22,7 +22,10 @@ enum FluxerSfxClip {
   viewerLeave('assets/sounds/viewer-leave.mp3'),
   voiceDisconnect('assets/sounds/voice-disconnect.mp3'),
   voiceConnectionLost('assets/sounds/party-voice-lost.mp3'),
-  voiceReconnected('assets/sounds/party-voice-back.mp3');
+  voiceReconnected('assets/sounds/party-voice-back.mp3'),
+  // Party: whether a quick message sent with a key went out.
+  quickMessageSent('assets/sounds/party-quick-sent.mp3'),
+  quickMessageNotSent('assets/sounds/party-quick-not-sent.mp3');
 
   const FluxerSfxClip(this.assetKey);
 
@@ -53,7 +56,9 @@ enum FluxerSfxClip {
     FluxerSfxClip.streamStop ||
     FluxerSfxClip.voiceDisconnect ||
     FluxerSfxClip.voiceConnectionLost ||
-    FluxerSfxClip.voiceReconnected => SfxLane.feedback,
+    FluxerSfxClip.voiceReconnected ||
+    FluxerSfxClip.quickMessageSent ||
+    FluxerSfxClip.quickMessageNotSent => SfxLane.feedback,
     FluxerSfxClip.message ||
     FluxerSfxClip.directMessage ||
     FluxerSfxClip.mention ||

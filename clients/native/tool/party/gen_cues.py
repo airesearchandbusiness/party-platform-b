@@ -20,6 +20,7 @@
 #   voice cues (voice lost, voice back)         -> within 1 dB of
 #                                                  voice-disconnect.mp3
 #   unmute-pending tick                         -> 6 dB under unmute.mp3
+#   quick message cues (sent, not sent)         -> within 1 dB of unmute.mp3
 # The level measure is a gated RMS (10 ms windows within 20 dB of the
 # loudest window), because these clips are too short for EBU R128 gating.
 #
@@ -106,6 +107,8 @@ GLASS = ((1.0, 1.0), (2.0, 0.45), (4.0, 0.18))
 WOOD = ((1.0, 1.0), (3.0, 0.22), (5.0, 0.07))
 # Tick: a short high click with an inharmonic partial.
 TICK = ((1.0, 1.0), (2.76, 0.35))
+# Quick message sent: a plucked string, richer than the bell.
+PLUCK = ((1.0, 1.0), (2.0, 0.55), (3.0, 0.30), (4.0, 0.12))
 
 
 def cue_direct_message():
@@ -159,6 +162,26 @@ def cue_voice_back():
     )
 
 
+def cue_quick_sent():
+    # Two quick notes an octave apart, rising (C5 -> C6).
+    return concat(
+        note(523.25, 0.060, PLUCK, decay=0.030),
+        silence(0.012),
+        note(1046.50, 0.090, PLUCK, decay=0.040),
+        silence(0.040),
+    )
+
+
+def cue_quick_not_sent():
+    # Two low, equal knocks (A3, A3): no rise, so it never reads as "sent".
+    return concat(
+        note(220.00, 0.060, WOOD, attack=0.002, decay=0.028),
+        silence(0.045),
+        note(220.00, 0.060, WOOD, attack=0.002, decay=0.028),
+        silence(0.040),
+    )
+
+
 # (output file, synthesiser, reference file, offset from the reference in dB)
 CUES = (
     ('party-direct-message.mp3', cue_direct_message, 'message.mp3', 0.0),
@@ -167,6 +190,8 @@ CUES = (
      PENDING_OFFSET_DB),
     ('party-voice-lost.mp3', cue_voice_lost, 'voice-disconnect.mp3', 0.0),
     ('party-voice-back.mp3', cue_voice_back, 'voice-disconnect.mp3', 0.0),
+    ('party-quick-sent.mp3', cue_quick_sent, 'unmute.mp3', 0.0),
+    ('party-quick-not-sent.mp3', cue_quick_not_sent, 'unmute.mp3', 0.0),
 )
 
 

@@ -63,6 +63,7 @@ void main() {
       testL10n.partySoundPttActive: FluxerSfxClip.pttActive,
       testL10n.partySoundPttInactive: FluxerSfxClip.pttInactive,
       testL10n.partySoundVoiceConnection: FluxerSfxClip.voiceConnectionLost,
+      testL10n.partyQuickMessageSoundLabel: FluxerSfxClip.quickMessageSent,
       testL10n.notificationsSoundDirectMessage: FluxerSfxClip.directMessage,
     };
     for (final MapEntry<String, FluxerSfxClip> entry in expected.entries) {

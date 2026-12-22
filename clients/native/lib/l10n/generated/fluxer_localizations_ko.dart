@@ -20080,6 +20080,270 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get partyHighlightWordsSearchClanTag => 'Clan tag';
 
   @override
+  String get partyQuickMessageTitle => 'Quick messages';
+
+  @override
+  String get partyQuickMessageDescription =>
+      'Short messages you keep ready. Pick one from the button next to the message box, or put one on a key.';
+
+  @override
+  String get partyQuickMessageDescriptionPhone =>
+      'Short messages you keep ready. Pick one from the button next to the message box.';
+
+  @override
+  String partyQuickMessageCount(int count, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of $max messages',
+      one: '1 of $max messages',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyQuickMessageNone =>
+      'No quick messages yet. Add one and a button appears next to the message box.';
+
+  @override
+  String get partyQuickMessageAddHint => 'A short message, like \"back in 5\"';
+
+  @override
+  String get partyQuickMessageAdd => 'Add';
+
+  @override
+  String partyQuickMessageEdit(String message) {
+    return 'Edit \"$message\"';
+  }
+
+  @override
+  String get partyQuickMessageEditField => 'Edit quick message';
+
+  @override
+  String get partyQuickMessageEditSave => 'Save message';
+
+  @override
+  String get partyQuickMessageEditCancel => 'Cancel editing';
+
+  @override
+  String partyQuickMessageMoveUp(String message) {
+    return 'Move \"$message\" up';
+  }
+
+  @override
+  String partyQuickMessageMoveDown(String message) {
+    return 'Move \"$message\" down';
+  }
+
+  @override
+  String partyQuickMessageDelete(String message) {
+    return 'Delete \"$message\"';
+  }
+
+  @override
+  String partyQuickMessageErrorTooLong(int max) {
+    return 'Use at most $max characters.';
+  }
+
+  @override
+  String get partyQuickMessageErrorDuplicate =>
+      'That message is already in the list.';
+
+  @override
+  String partyQuickMessageErrorFull(int max) {
+    return 'The list is full. Delete a message to add another (up to $max).';
+  }
+
+  @override
+  String get partyQuickMessageErrorCommand =>
+      'This would run as a command, not send as a message. Start with something else.';
+
+  @override
+  String get partyQuickMessagePingWarning =>
+      'When it is sent from the list or a key, @everyone, @here and role pings are taken out.';
+
+  @override
+  String get partyQuickMessagePickerActionLabel => 'Picking a message';
+
+  @override
+  String get partyQuickMessagePickerActionInsert => 'Put it in the message box';
+
+  @override
+  String get partyQuickMessagePickerActionInsertDescription =>
+      'You can change it before sending.';
+
+  @override
+  String get partyQuickMessagePickerActionSend => 'Send it at once';
+
+  @override
+  String get partyQuickMessagePickerActionSendDescription =>
+      'Goes to the chat you have open.';
+
+  @override
+  String get partyQuickMessageDestinationLabel => 'Keys send to';
+
+  @override
+  String get partyQuickMessageDestinationNone => 'Nowhere';
+
+  @override
+  String get partyQuickMessageDestinationNoneDescription =>
+      'Your keys do nothing until you choose a chat.';
+
+  @override
+  String get partyQuickMessageDestinationCall => 'Chat of the call I\'m in';
+
+  @override
+  String get partyQuickMessageDestinationCallDescription =>
+      'Does nothing while you are not in a call.';
+
+  @override
+  String get partyQuickMessageDestinationPinned => 'A channel I pick';
+
+  @override
+  String get partyQuickMessageDestinationPinnedDescription =>
+      'Always the same one, whatever is open.';
+
+  @override
+  String partyQuickMessagePinnedCurrent(String channel) {
+    return 'Sending to $channel';
+  }
+
+  @override
+  String get partyQuickMessagePinnedNone =>
+      'No channel picked yet. Open the channel, then come back here.';
+
+  @override
+  String partyQuickMessagePinnedGone(String channel) {
+    return '$channel no longer exists or you can\'t see it. Pick another channel.';
+  }
+
+  @override
+  String partyQuickMessagePinnedUse(String channel) {
+    return 'Use $channel';
+  }
+
+  @override
+  String get partyQuickMessagePinnedClear => 'Clear picked channel';
+
+  @override
+  String get partyQuickMessageKeysLabel => 'Keys';
+
+  @override
+  String get partyQuickMessageKeysDescription =>
+      'Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. One key press sends one message.';
+
+  @override
+  String partyQuickMessageKeyRow(int number) {
+    return 'Key $number';
+  }
+
+  @override
+  String get partyQuickMessageKeyMessageNone => 'None';
+
+  @override
+  String partyQuickMessageKeyClear(int number) {
+    return 'Clear key $number';
+  }
+
+  @override
+  String partyQuickMessageKeysFocusedOnly(String productName) {
+    return 'These keys work only while $productName is focused.';
+  }
+
+  @override
+  String get partyQuickMessageKeysNoMessage => 'Pick a message for this key.';
+
+  @override
+  String get partyQuickMessagePrivacy =>
+      'Your messages stay on this device. Keys follow the sync option in Shortcuts, so on another device a key can be set with no message on it.';
+
+  @override
+  String get partyQuickMessagePrivacyPhone =>
+      'Your messages stay on this device.';
+
+  @override
+  String get partyQuickMessageKeyRefused =>
+      'This key can\'t send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.';
+
+  @override
+  String get partyQuickMessageKeybindOpen => 'Open quick messages';
+
+  @override
+  String partyQuickMessageKeybindSend(int number) {
+    return 'Send quick message $number';
+  }
+
+  @override
+  String get partyQuickMessageButtonLabel => 'Quick messages';
+
+  @override
+  String get partyQuickMessageEditList => 'Edit quick messages';
+
+  @override
+  String get partyQuickMessageToastSent => 'Quick message sent';
+
+  @override
+  String partyQuickMessageToastWaiting(String productName) {
+    return 'Quick message not sent yet. $productName is still trying.';
+  }
+
+  @override
+  String get partyQuickMessageToastNoMessage =>
+      'No message on this key. Set one in Settings > Gaming > Quick messages.';
+
+  @override
+  String get partyQuickMessageToastNotChosen =>
+      'Choose where keys send quick messages in Settings > Gaming > Quick messages.';
+
+  @override
+  String get partyQuickMessageToastNotInCall =>
+      'Quick message not sent: you\'re not in a call.';
+
+  @override
+  String get partyQuickMessageToastOffline =>
+      'Quick message not sent: no connection.';
+
+  @override
+  String get partyQuickMessageToastBusy =>
+      'Quick message not sent: the last one is still sending.';
+
+  @override
+  String get partyQuickMessageToastCoolingDown =>
+      'Quick message not sent: too soon after the last one.';
+
+  @override
+  String get partyQuickMessageToastNoPermission =>
+      'Quick message not sent: you can\'t write in that channel.';
+
+  @override
+  String get partyQuickMessageToastSlowmode =>
+      'Quick message not sent: slow mode is on in that channel.';
+
+  @override
+  String get partyQuickMessageToastNotReady =>
+      'Quick message not sent: that channel hasn\'t loaded yet. Try again.';
+
+  @override
+  String get partyQuickMessageToastChannelGone =>
+      'Quick message not sent: that channel no longer exists.';
+
+  @override
+  String get partyQuickMessageToastEmpty =>
+      'Quick message not sent: only pings of everyone or a role were in it.';
+
+  @override
+  String get partyQuickMessageSoundLabel => 'Quick message sent or not sent';
+
+  @override
+  String get partyQuickMessageSearchMacro => 'Macro';
+
+  @override
+  String get partyQuickMessageSearchCanned => 'Canned message';
+
+  @override
+  String get partyQuickMessageSearchCallout => 'Callout';
+
+  @override
   String get partyGameModeSummaryShowHighlight => 'Show message';
 
   @override
