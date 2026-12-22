@@ -1,15 +1,22 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
+import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/features/ui/voice/voice_blocked_participant_placeholder.dart';
 import 'package:fluxer_app/features/ui/voice/voice_call_avatar.dart';
 import 'package:fluxer_app/features/ui/voice/voice_participant_media_tile.dart';
+import 'package:fluxer_app/features/ui/voice/voice_screen_share_audio.dart';
 import 'package:fluxer_app/features/ui/voice/voice_stream_preview_image.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
 import 'package:fluxer_app/features/voice/domain/voice_media_participant.dart';
+import 'package:fluxer_app/features/voice/providers/voice_track_handoff_provider.dart';
+import 'package:fluxer_app/features/voice/utils/media/track_renderer_cache.dart';
 import 'package:fluxer_app/features/voice/utils/media/video_subscription.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_audio_session.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -319,7 +326,83 @@ void main() {
       await tester.pump(kVoiceVideoUnsubscribeGrace);
     });
   });
+
+  testWidgets('a watched stream keeps its sound when its video goes away', (
+    WidgetTester tester,
+  ) async {
+    final _FakeAudioTrack audio = _FakeAudioTrack();
+    final _FakeParticipant participant = _FakeParticipant()
+      ..screenVideo = _FakeVideoTrack()
+      ..screenAudio = audio;
+    final List<String> playback = <String>[];
+    await _pumpTile(
+      tester,
+      overrides: <Override>[
+        voiceTrackRendererCacheProvider.overrideWithValue(
+          VoiceTrackRendererCache<RTCVideoRenderer>(
+            // Never completes, so WebRTC is never opened.
+            create: () => Completer<RTCVideoRenderer>().future,
+            dispose: (RTCVideoRenderer _) async {},
+          ),
+        ),
+        voiceScreenShareAudioSessionProvider.overrideWithValue(
+          VoiceScreenShareAudioSession<AudioTrack>(
+            start: (AudioTrack track) async => playback.add('start'),
+            stop: (AudioTrack track) async => playback.add('stop'),
+          ),
+        ),
+      ],
+      tile: VoiceParticipantMediaTile(
+        media: _FakeMediaRoom(participant),
+        userId: 'u1',
+        currentUserId: 'me',
+        localConnectionId: null,
+        voice: const VoiceState(userId: 'u1', selfStream: true),
+        display: 'Ada',
+        backgroundColor: const Color(0xFF333333),
+        tileSource: VoiceParticipantTileSource.screenShare,
+        isActiveScreenShare: true,
+        streamPreviewUrl: null,
+      ),
+    );
+    expect(find.byType(VoiceScreenShareAudio), findsOneWidget);
+    expect(playback, <String>['start']);
+
+    // The video saver unsubscribes the video; the sound is still published.
+    participant
+      ..screenVideo = null
+      ..emit();
+    await tester.pump();
+    expect(find.byType(FluxerLoadingSpinner), findsOneWidget);
+    expect(
+      tester
+          .widget<VoiceScreenShareAudio>(find.byType(VoiceScreenShareAudio))
+          .audioTrack,
+      same(audio),
+    );
+    await tester.pump(kVoiceTrackHandoffGrace);
+    await tester.pump(kVoiceTrackHandoffGrace);
+    expect(playback, <String>['start']);
+
+    // Without audio there is nothing to host.
+    participant
+      ..screenAudio = null
+      ..emit();
+    await tester.pump();
+    expect(find.byType(VoiceScreenShareAudio), findsNothing);
+    expect(find.byType(FluxerLoadingSpinner), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(kVoiceVideoUnsubscribeGrace);
+  });
 }
+
+class _FakeVideoTrack extends Fake implements VideoTrack {
+  @override
+  String? get sid => 'video';
+}
+
+class _FakeAudioTrack extends Fake implements AudioTrack {}
 
 class _FakeMediaRoom implements VoiceMediaRoom {
   _FakeMediaRoom(this.participant);
@@ -344,6 +427,10 @@ class _FakeMediaRoom implements VoiceMediaRoom {
 
 class _FakeParticipant extends ChangeNotifier implements VoiceMediaParticipant {
   final List<bool> wanted = <bool>[];
+  VideoTrack? screenVideo;
+  AudioTrack? screenAudio;
+
+  void emit() => notifyListeners();
 
   @override
   String get identity => 'user_u1_conn';
@@ -361,13 +448,13 @@ class _FakeParticipant extends ChangeNotifier implements VoiceMediaParticipant {
   bool get hasScreenShare => false;
 
   @override
-  VideoTrack? get screenShareTrack => null;
+  VideoTrack? get screenShareTrack => screenVideo;
 
   @override
   bool get hasScreenShareAudio => false;
 
   @override
-  AudioTrack? get screenShareAudioTrack => null;
+  AudioTrack? get screenShareAudioTrack => screenAudio;
 
   @override
   VideoDimensions? get screenShareDimensions => null;

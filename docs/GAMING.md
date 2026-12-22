@@ -130,8 +130,9 @@ as a browser, does not.
 
 Party also checks whether the game's monitor is the one Party's window is
 on. Game mode turns on either way: a game on another monitor is still a
-game being played. Only unread messages use it (see
-[Messages stay unread](#messages-stay-unread)).
+game being played. Unread messages (see
+[Messages stay unread](#messages-stay-unread)) and call video (see
+[Video under a full-screen game](#video-under-a-full-screen-game)) use it.
 
 The same setting also follows Windows quiet hours (Focus Assist, Do not
 disturb) and presentation mode: while Windows asks for quiet, ordinary
@@ -327,6 +328,47 @@ Where: **Settings > Accessibility > Animation**. Default on. Desktop.
 
 [Calm motion](#calm-motion) complements this pause and does not replace
 it: it stills transitions while a game runs, even while Party is focused.
+
+### Video under a full-screen game
+
+**Pause video while a full-screen game covers Party**: when a full-screen
+game hides Party's whole window while you are in a call, Party stops
+downloading and decoding the cameras and streams in it, so the game keeps
+the network and the graphics card. Party does not have to be minimized for
+this. Everyone's voice and the stream's sound keep playing.
+
+It starts about 10 seconds into the game: two checks 5 seconds apart, then
+3 more seconds. It ends as soon as you switch to Party, and the picture
+comes back a moment later. Until then the tile says "Paused for your game"
+(a small tile shows only the pause icon).
+
+Nothing is paused when you could still see Party:
+
+- Party is on another monitor, or any real part of its window is.
+- **Keep Party on top** is on: Party may show over a borderless game.
+- Windows cannot tell where Party is.
+
+To keep one stream running under the game, right-click it while you watch
+it and tick **Keep playing under a game**. That lasts for this call and
+covers that person's stream, also when they restart it, but not their
+camera.
+
+Good to know:
+
+- A stream is only paused, never lowered in quality: it is sent in one
+  quality, so there is no smaller version to ask for.
+- If you capture Party's window for a recording or a stream (for example
+  in OBS), turn this off, or the capture shows the paused tile.
+- Another full-screen app in front of Party, such as a full-screen video,
+  counts as a game too.
+- Your own camera and stream are not affected.
+
+It needs [Full-screen game detection](#full-screen-game-detection)
+("Turn on when a full-screen game is running" in Game mode). While that is
+off, the switch is greyed out and says so; your choice is kept.
+
+Where: **Settings > Gaming > Video under a game**. Default on, because it
+only acts on video you cannot see. Windows.
 
 ### Calm motion
 
@@ -949,7 +991,9 @@ and screen-share video you are not seeing, stops polling call statistics
 and lets the display sleep. Voice and stream audio keep working. After 5
 minutes hidden, outside voice, Party also frees memory once. A window left
 open on another monitor is not affected. The voice connection quality
-reading (see "Is it my connection?") stops while Party is hidden too.
+reading (see "Is it my connection?") stops while Party is hidden too. For
+a Party that is open underneath a game, see
+[Video under a full-screen game](#video-under-a-full-screen-game).
 
 Where: **Settings > Gaming > In the background > Save resources while Party
 is minimized**. Default on. Desktop.
@@ -1261,6 +1305,22 @@ game. They need a check before anyone relies on them:
   exit with no crash.
 - Save resources while minimized: display sleep, paused video and memory
   use over a long session.
+- **Video under a full-screen game**: that Party counts as covered under
+  exclusive and borderless games when maximised, snapped and restored, at
+  100%, 125%, 150% and mixed display scaling, with monitors left of or
+  above the primary; that a Party straddling two monitors, on the second
+  monitor or pinned on top is never paused; how much download, video
+  decoding and ping it really saves; how long the picture takes to come
+  back over the voice server and in peer-to-peer calls, also after many
+  Alt-Tabs; stream sound without a gap through the pause, the return and a
+  stream restarted during the match, and the same while Party is
+  minimized; a reconnect during a pause (voice and stream sound return,
+  video only when you see Party); an OBS window capture of Party;
+  partly transparent full-screen overlays (NVIDIA, Steam, snipping tools)
+  and a full-screen browser video in front of Party, which may pause video
+  that is still partly visible; and Narrator and NVDA reading the note and
+  the "Keep playing under a game" item, with the note legible at 125% and
+  150%.
 - The narrow window at 400 to 720 pixels with 125% and 150% display scaling
   and app zoom. On the voice page there: live camera and screen-share
   video in the people list and in the tile on top (size, frame cost, and

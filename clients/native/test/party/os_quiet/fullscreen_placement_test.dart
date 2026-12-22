@@ -25,6 +25,29 @@ void main() {
     });
   });
 
+  group('screenRectContains', () {
+    test('a rectangle contains itself and what is inside, not the reverse', () {
+      const ScreenRect inner = ScreenRect(10, 10, 100, 100);
+      expect(screenRectContains(_primary, _primary), isTrue);
+      expect(screenRectContains(_primary, inner), isTrue);
+      expect(screenRectContains(inner, _primary), isFalse);
+    });
+
+    test('each side may spill over by the slack and no more', () {
+      const List<ScreenRect> spilling = <ScreenRect>[
+        ScreenRect(-3, 0, 100, 100),
+        ScreenRect(0, -3, 100, 100),
+        ScreenRect(0, 0, 1923, 100),
+        ScreenRect(0, 0, 100, 1083),
+      ];
+      for (final ScreenRect inner in spilling) {
+        expect(screenRectContains(_primary, inner), isFalse);
+        expect(screenRectContains(_primary, inner, slack: 2), isFalse);
+        expect(screenRectContains(_primary, inner, slack: 3), isTrue);
+      }
+    });
+  });
+
   group('resolveFullScreenPlacement', () {
     final List<(String, ScreenRect?, ScreenRect?, bool, FullScreenPlacement)>
     cases = <(String, ScreenRect?, ScreenRect?, bool, FullScreenPlacement)>[
@@ -84,14 +107,14 @@ void main() {
         _primary,
         const ScreenRect(1919, 0, 2600, 800),
         false,
-        FullScreenPlacement.coversParty,
+        FullScreenPlacement.overlapsParty,
       ),
       (
         'Party straddling two monitors',
         _primary,
         const ScreenRect(1500, 200, 2500, 900),
         false,
-        FullScreenPlacement.coversParty,
+        FullScreenPlacement.overlapsParty,
       ),
       (
         'Party fully inside the game monitor',
@@ -99,6 +122,41 @@ void main() {
         const ScreenRect(100, 100, 900, 900),
         false,
         FullScreenPlacement.coversParty,
+      ),
+      (
+        'Party frame equal to the game monitor',
+        _primary,
+        _primary,
+        false,
+        FullScreenPlacement.coversParty,
+      ),
+      (
+        'Party spilling 8 pixels over on every side',
+        _primary,
+        const ScreenRect(-8, -8, 1928, 1088),
+        false,
+        FullScreenPlacement.coversParty,
+      ),
+      (
+        'Party spilling 9 pixels over on one side',
+        _primary,
+        const ScreenRect(100, 100, 1929, 900),
+        false,
+        FullScreenPlacement.overlapsParty,
+      ),
+      (
+        'Party inside a game monitor at negative coordinates',
+        const ScreenRect(-2560, -360, 0, 1080),
+        const ScreenRect(-2000, -200, -900, 700),
+        false,
+        FullScreenPlacement.coversParty,
+      ),
+      (
+        'a frame within the slack but wholly beside the monitor',
+        _primary,
+        const ScreenRect(1920, 0, 1926, 800),
+        false,
+        FullScreenPlacement.besideParty,
       ),
       (
         'mixed monitor sizes: a 4K game monitor, Party on a small one',
@@ -112,7 +170,7 @@ void main() {
         const ScreenRect(3840, 1000, 5120, 2024),
         const ScreenRect(3000, 1500, 4000, 2100),
         false,
-        FullScreenPlacement.coversParty,
+        FullScreenPlacement.overlapsParty,
       ),
       (
         'Party minimised',
