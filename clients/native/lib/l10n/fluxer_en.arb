@@ -28344,6 +28344,208 @@
   "@partyStreamSaverKeepLabel": {
     "description": "Checkbox in the right-click menu of a screen share the player is watching (Windows only). When checked, this person's stream keeps playing for the rest of the call even while a full-screen game hides the app. 'Under a game' means while the app's window is behind the game."
   },
+  "partySpokenRosterTitle": "Hear who joins and leaves",
+  "@partySpokenRosterTitle": {
+    "description": "Heading of a section on the Gaming settings page. With its switch on, a computer voice says who joined or left the player's voice call, for example \"Ada joined\"."
+  },
+  "partySpokenRosterSwitchLabel": "Say who joins or leaves my call",
+  "@partySpokenRosterSwitchLabel": {
+    "description": "Label of the switch in the partySpokenRosterTitle section. When on, a computer voice says out loud who joined or left the voice call the player is in."
+  },
+  "partySpokenRosterSwitchDescription": "A computer voice, only for the call you are in. It stays quiet while you are deafened or on Do Not Disturb, and when streamer mode mutes sounds.",
+  "@partySpokenRosterSwitchDescription": {
+    "description": "Explanation under the partySpokenRosterSwitchLabel switch. 'Deafened' is the state in which the player hears nobody in the call; use the same words as elsewhere in the app for deafened, Do Not Disturb and streamer mode."
+  },
+  "partySpokenRosterVolumeLabel": "Computer voice volume",
+  "@partySpokenRosterVolumeLabel": {
+    "description": "Label of the slider that sets how loud the computer voice is that says who joined or left the call. It is not the volume of the people in the call, so the label must not read as theirs."
+  },
+  "partySpokenRosterVolumeDescription": "On top of {masterVolume} in {notifications}. The speed is {speed} in {accessibility}.",
+  "@partySpokenRosterVolumeDescription": {
+    "description": "Explanation under the partySpokenRosterVolumeLabel slider. The first sentence says that the result is this percentage of the volume set on another settings page; the second says where the computer voice's speaking speed is set. All four placeholders are names already translated elsewhere in the app.",
+    "placeholders": {
+      "masterVolume": {
+        "type": "String",
+        "example": "Master volume"
+      },
+      "notifications": {
+        "type": "String",
+        "example": "Notifications"
+      },
+      "speed": {
+        "type": "String",
+        "example": "Speech playback speed"
+      },
+      "accessibility": {
+        "type": "String",
+        "example": "Accessibility"
+      }
+    }
+  },
+  "partySpokenRosterVolumeValue": "{percent}%",
+  "@partySpokenRosterVolumeValue": {
+    "description": "Value of the partySpokenRosterVolumeLabel slider, a whole percentage from 0 to 100.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "70"
+      }
+    }
+  },
+  "partySpokenRosterSearchKeywords": "voice, speech, announce, join, leave, tts, who, call, speed",
+  "@partySpokenRosterSearchKeywords": {
+    "description": "Comma-separated search words that find the partySpokenRosterTitle section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a voice that says who joined the call."
+  },
+  "partySpokenRosterSampleName": "Ada",
+  "@partySpokenRosterSampleName": {
+    "description": "A short first name used in the sample sentence of the partySpokenRosterTitle section, for example \"Ada joined\". Spoken aloud, never shown. Pick a common short name that a voice in your language says well."
+  },
+  "partySpokenRosterVoiceLanguage": "en",
+  "@partySpokenRosterVoiceLanguage": {
+    "description": "The language code of this file's translation of the partySpokenRoster sentences, for example en, de or pt. It picks the computer voice that reads them. Never shown and never spoken. Set it to your own language's code when you translate the sentences."
+  },
+  "partySpokenRosterJoinedOne": "{name} joined",
+  "@partySpokenRosterJoinedOne": {
+    "description": "One person came into the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ada"
+      }
+    }
+  },
+  "partySpokenRosterJoinedTwo": "{first} and {second} joined",
+  "@partySpokenRosterJoinedTwo": {
+    "description": "Two people came into the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "Ada"
+      },
+      "second": {
+        "type": "String",
+        "example": "Sam"
+      }
+    }
+  },
+  "partySpokenRosterJoinedMany": "{count, plural, one{{name} and one other joined} other{{name} and {count} others joined}}",
+  "@partySpokenRosterJoinedMany": {
+    "description": "Several people came into the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ada"
+      },
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partySpokenRosterJoinedSomeone": "Someone joined",
+  "@partySpokenRosterJoinedSomeone": {
+    "description": "One person whose name is unknown or hidden came into the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible."
+  },
+  "partySpokenRosterJoinedPeople": "{count, plural, one{One person joined} other{{count} people joined}}",
+  "@partySpokenRosterJoinedPeople": {
+    "description": "Several people whose names are unknown or hidden came into the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "partySpokenRosterLeftOne": "{name} left",
+  "@partySpokenRosterLeftOne": {
+    "description": "One person left the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ada"
+      }
+    }
+  },
+  "partySpokenRosterLeftTwo": "{first} and {second} left",
+  "@partySpokenRosterLeftTwo": {
+    "description": "Two people left the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "Ada"
+      },
+      "second": {
+        "type": "String",
+        "example": "Sam"
+      }
+    }
+  },
+  "partySpokenRosterLeftMany": "{count, plural, one{{name} and one other left} other{{name} and {count} others left}}",
+  "@partySpokenRosterLeftMany": {
+    "description": "Several people left the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ada"
+      },
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partySpokenRosterLeftSomeone": "Someone left",
+  "@partySpokenRosterLeftSomeone": {
+    "description": "One person whose name is unknown or hidden left the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible."
+  },
+  "partySpokenRosterLeftPeople": "{count, plural, one{One person left} other{{count} people left}}",
+  "@partySpokenRosterLeftPeople": {
+    "description": "Several people whose names are unknown or hidden left the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "partySpokenRosterQuietSoundsDisabled": "Quiet now: \"{setting}\" is on in {notifications}.",
+  "@partySpokenRosterQuietSoundsDisabled": {
+    "description": "Shown in the partySpokenRosterTitle section while its switch is on but a switch on the Notifications settings page silences the computer voice, so nobody is announced. Both placeholders are names already translated elsewhere in the app.",
+    "placeholders": {
+      "setting": {
+        "type": "String",
+        "example": "Disable all notification sounds"
+      },
+      "notifications": {
+        "type": "String",
+        "example": "Notifications"
+      }
+    }
+  },
+  "partySpokenRosterMasterVolumeZero": "Nothing to hear: {masterVolume} is 0 in {notifications}.",
+  "@partySpokenRosterMasterVolumeZero": {
+    "description": "Shown under the disabled Play sample button of the partySpokenRosterTitle section when the volume on the Notifications settings page is 0. Both placeholders are names already translated elsewhere in the app.",
+    "placeholders": {
+      "masterVolume": {
+        "type": "String",
+        "example": "Master volume"
+      },
+      "notifications": {
+        "type": "String",
+        "example": "Notifications"
+      }
+    }
+  },
+  "partySpokenRosterOwnVolumeZero": "Nothing to hear: {volume} is 0.",
+  "@partySpokenRosterOwnVolumeZero": {
+    "description": "Shown under the disabled Play sample button of the partySpokenRosterTitle section when the section's own volume slider, just above, is at 0. {volume} is partySpokenRosterVolumeLabel.",
+    "placeholders": {
+      "volume": {
+        "type": "String",
+        "example": "Computer voice volume"
+      }
+    }
+  },
   "partyShotCallerMenuItem": "Shot caller",
   "@partyShotCallerMenuItem": {
     "description": "Checkbox in the right-click or long-press menu of a person in the voice channel. When checked, everyone else gets quieter while this person talks, on this device only. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'."

@@ -687,6 +687,47 @@ above 25 people in the call, and none while you are deafened.
 The two sounds of a quick message key are under **Quick message sent or not
 sent** in the same list. The volume slider above does not change them.
 
+### Hear who joined or left
+
+The join and leave sounds do not say who it was. With this on, a computer
+voice says "Ada joined", "Sam left" or "Ada and 2 others joined", so you do
+not have to Alt-Tab to find out. It covers only the call you are in.
+
+Where: **Settings > Gaming > Hear who joins and leaves > Say who joins or
+leaves my call**. Default: Off. Windows, macOS and Android. **Computer voice
+volume** (default 100%) works on top of **Master volume** in **Settings >
+Notifications**. **Play sample** lets you hear it, also before you turn it
+on. The speed is **Speech playback speed** in **Settings > Accessibility**.
+On Windows the sample on that page does not work, but the speed still
+applies here.
+
+- **Grouped**: people who join within about a second are one sentence, and
+  so are people who leave within 2.5 seconds. Someone who drops out and is
+  back within that time is not mentioned at all. One person is named at most
+  four times a minute.
+- **Quiet**: when you join a call and for 3 seconds after, during a
+  reconnect and for 3 seconds after it, while you are deafened, on Do Not
+  Disturb, when streamer mode's "Disable all sound effects" or
+  Notifications' "Disable all notification sounds" is on, at volume 0, and
+  with more than 25 people in the call. What happened while it was quiet is
+  not read out later. People you blocked are never mentioned. The settings
+  section tells you when a volume of 0 or "Disable all notification sounds"
+  is what keeps it quiet.
+- **Game mode** does not silence it: this is about your own call.
+- **Messages being read aloud come first**: an announcement waits for them,
+  one that is playing stops for them, and news that is 12 seconds old is
+  dropped.
+- **Names** are shortened, and emoji, links and symbols in them are left
+  out. When a name cannot be read, or streamer mode hides personal
+  information, you hear "Someone joined" or "3 people joined".
+- **The join and leave sounds are unchanged.** To hear only the voice, turn
+  off "User joins channel" and "User leaves channel" in **Settings >
+  Notifications > Sounds**.
+- **Windows** uses the voice chosen in Windows' own speech settings and the
+  Windows default output, not the output you picked in Party.
+- **On speakers**, teammates may hear the voice through your open
+  microphone.
+
 ### Phone notification sounds
 
 With the phone beside the keyboard, you can tell by ear whether a
@@ -1528,7 +1569,8 @@ Messages with one of your [highlight words](#highlight-words) are read too.
 They are read one after the other; when many arrive at once, only the three
 newest wait behind the one being read.
 Do Not Disturb turns text-to-speech off, and streamer mode's "Disable all
-sound effects" blocks it.
+sound effects" blocks it. Messages are not read aloud on Windows or Linux:
+the speech engine Party uses for them does not exist there.
 
 ### Highlight words
 
@@ -1967,6 +2009,28 @@ game. They need a check before anyone relies on them:
   gave another sound keeps DMs or mentions there), Do Not Disturb and
   vibration, and mentions recognised in real notification text.
 - Quick switcher announcements and row labels with NVDA and Narrator.
+- **Hear who joined or left** on Windows 10 and 11: whether the Windows
+  voice speaks at all, which installed voice it picks and how it reads names
+  in other scripts; the pause on the first announcement, while the voice
+  loads on Party's main thread, and any hitch in Party or a running game; a
+  PC with no voice or no playback device; announcements one after another
+  while Party is minimised or in the tray; quitting while it speaks; and
+  headset and speaker setups, since it uses the Windows default output,
+  including a change of that default while Party runs. CI only compiles this
+  code.
+- Hear who joined or left on Android during a call: which volume it follows,
+  Bluetooth headsets, Party in the background, and a second speech client
+  next to message reading. On macOS: that the call's sound is not disturbed.
+- Hear who joined or left everywhere: whether teammates hear the voice
+  through an open microphone on speakers (Party's echo cancelling may not
+  cover it) and whether viewers hear it in a screen share with sound; how
+  loud it is next to game and call sound at the same percentages; how real
+  nicknames sound, and whether an English voice is found when the app's
+  language has no translation of these sentences yet; two voices at once
+  with NVDA, Narrator or TalkBack; and, with real squads in servers and in
+  DM calls, how the server sends the call list after a short and a long
+  connection loss, and whether 3 seconds of settling, 1.2 seconds of
+  grouping joins and 2.5 seconds of waiting on leaves are right.
 - **Highlight words**: a Windows notification appearing for a highlight
   word in an "Only @mentions" channel, and its banner showing again with
   one notification per channel; the mention sound through the audio

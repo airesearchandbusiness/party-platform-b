@@ -7,6 +7,7 @@ add_executable(${BINARY_NAME} WIN32
   "global_input.cpp"
   "global_mouse_thread.cpp"
   "main.cpp"
+  "party_speech.cpp"
   "taskbar_badge.cpp"
   "utils.cpp"
   "win32_window.cpp"
