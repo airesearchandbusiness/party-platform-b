@@ -25530,9 +25530,9 @@
       }
     }
   },
-  "partyMatchCheckOutputNotHeard": "You didn't hear the test sound. Check the output device and the system volume.",
+  "partyMatchCheckOutputNotHeard": "You didn't hear the test sound. Check the output device and the system volume, then press Check again.",
   "@partyMatchCheckOutputNotHeard": {
-    "description": "Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player answered No."
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player answered No. \"Check again\" is the button translated as partyMatchCheckAgain."
   },
   "partyMatchCheckOutputHeard": "You heard the test sound.",
   "@partyMatchCheckOutputHeard": {
@@ -25933,5 +25933,9 @@
         "example": "Default is ready to use."
       }
     }
+  },
+  "partyMatchCheckChecking": "Checking.",
+  "@partyMatchCheckChecking": {
+    "description": "Pre-match check screen, a list of checks of the player's voice setup. Shown for a moment after it opens, as the headline and as the reason on a row, while the first readings are still coming in."
   }
 }

@@ -37,6 +37,11 @@ const Duration kMicTestMaxStart = Duration(seconds: 60);
 /// The shortest time between two test sounds.
 const Duration kTestSoundGap = Duration(seconds: 1);
 
+/// How soon after the test sound starts an answer counts. An earlier one is
+/// the second half of a double press: the answers appear where the play
+/// button was, and nobody has heard the sound yet.
+const Duration kTestSoundAnswerAfter = Duration(milliseconds: 500);
+
 /// What the open check has gathered itself, next to what it reads from the
 /// app. Lives only while the check is open and is never stored.
 @immutable
@@ -45,7 +50,8 @@ class MatchCheckSession {
     this.micTest = MicTestOutcome.notRun,
     this.outputAnswer = MatchCheckOutputAnswer.notTried,
     this.heardInCall = false,
-    this.micPermission = MicPermissionReading.unknown,
+    this.micPermission = MicPermissionReading.notRead,
+    this.devicesRead = false,
     this.deviceOffline,
     this.notificationsNeedSystemSettings = false,
     this.busyRows = const <MatchCheckRowId>{},
@@ -60,6 +66,9 @@ class MatchCheckSession {
   final bool heardInCall;
   final MicPermissionReading micPermission;
 
+  /// The device list was asked for and the answer, or the failure, is in.
+  final bool devicesRead;
+
   /// Null when it was not read, or the reading failed.
   final bool? deviceOffline;
 
@@ -72,6 +81,10 @@ class MatchCheckSession {
   /// Rows whose last button press failed.
   final Set<MatchCheckRowId> failedRows;
 
+  /// The first readings are in, so what the rows say now is meant to stay.
+  bool get isRead =>
+      devicesRead && micPermission != MicPermissionReading.notRead;
+
   bool get micTestActive =>
       micTest == MicTestOutcome.starting || micTest == MicTestOutcome.listening;
 
@@ -80,6 +93,7 @@ class MatchCheckSession {
     MatchCheckOutputAnswer? outputAnswer,
     bool? heardInCall,
     MicPermissionReading? micPermission,
+    bool? devicesRead,
     bool? Function()? deviceOffline,
     bool? notificationsNeedSystemSettings,
     Set<MatchCheckRowId>? busyRows,
@@ -89,6 +103,7 @@ class MatchCheckSession {
     outputAnswer: outputAnswer ?? this.outputAnswer,
     heardInCall: heardInCall ?? this.heardInCall,
     micPermission: micPermission ?? this.micPermission,
+    devicesRead: devicesRead ?? this.devicesRead,
     deviceOffline: deviceOffline == null ? this.deviceOffline : deviceOffline(),
     notificationsNeedSystemSettings:
         notificationsNeedSystemSettings ?? this.notificationsNeedSystemSettings,
@@ -103,6 +118,7 @@ class MatchCheckSession {
       other.outputAnswer == outputAnswer &&
       other.heardInCall == heardInCall &&
       other.micPermission == micPermission &&
+      other.devicesRead == devicesRead &&
       other.deviceOffline == deviceOffline &&
       other.notificationsNeedSystemSettings ==
           notificationsNeedSystemSettings &&
@@ -115,6 +131,7 @@ class MatchCheckSession {
     outputAnswer,
     heardInCall,
     micPermission,
+    devicesRead,
     deviceOffline,
     notificationsNeedSystemSettings,
     Object.hashAllUnordered(busyRows),
@@ -125,7 +142,8 @@ class MatchCheckSession {
   String toString() =>
       'MatchCheckSession(micTest: ${micTest.name}, '
       'outputAnswer: ${outputAnswer.name}, heardInCall: $heardInCall, '
-      'micPermission: ${micPermission.name}, deviceOffline: $deviceOffline, '
+      'micPermission: ${micPermission.name}, devicesRead: $devicesRead, '
+      'deviceOffline: $deviceOffline, '
       'busy: $busyRows, failed: $failedRows)';
 }
 
@@ -182,7 +200,7 @@ class MatchCheckController extends Notifier<MatchCheckSession> {
     // its answers are its own.
     final String? userId = accountUserIdOrNull(ref, watch: true);
     _live = true;
-    _epoch++;
+    final bool isRestart = ++_epoch > 1;
     _reading++;
     _evidence = const MicTestEvidence();
     _testElapsed = Duration.zero;
@@ -215,6 +233,11 @@ class MatchCheckController extends Notifier<MatchCheckSession> {
     if (ref.read(voiceSessionProvider).isInVoice) {
       _followSpeaking(userId);
     }
+    if (isRestart) {
+      // The view asked for the first account's readings only. Not in build,
+      // which may not change its own state.
+      scheduleMicrotask(() => unawaited(open()));
+    }
     return const MatchCheckSession();
   }
 
@@ -241,13 +264,14 @@ class MatchCheckController extends Notifier<MatchCheckSession> {
 
   /// Takes every reading that has to be asked for: the device list, the
   /// microphone permission and whether the device is online. Called when the
-  /// check opens, when its window is visible again, and by "Check again".
+  /// check opens, when its window is visible again, and by [checkAgain].
   /// None of it asks the player anything or opens the microphone.
   Future<void> open() async {
     if (!_live) {
       return;
     }
     final int reading = ++_reading;
+    final int epoch = _epoch;
     bool isCurrent() => _live && reading == _reading;
     state = state.copyWith(
       notificationsNeedSystemSettings: false,
@@ -257,21 +281,43 @@ class MatchCheckController extends Notifier<MatchCheckSession> {
       ..invalidate(pushNotificationPermissionGrantedProvider)
       ..invalidate(pushNotificationRequiresSystemSettingsProvider);
     await Future.wait(<Future<void>>[
-      _readDevices(),
+      _readDevices(() => _live && epoch == _epoch),
       _readMicPermission(isCurrent),
       _readConnectivity(isCurrent),
     ]);
   }
 
-  Future<void> _readDevices() async {
+  /// What the "Check again" button does: [open], and the test sound can be
+  /// tried again too. Turning up a headset or the system volume changes
+  /// nothing Party can see, so a "No" would otherwise stay for good.
+  Future<void> checkAgain() async {
+    if (_live &&
+        (state.outputAnswer == MatchCheckOutputAnswer.heard ||
+            state.outputAnswer == MatchCheckOutputAnswer.notHeard)) {
+      state = state.copyWith(outputAnswer: MatchCheckOutputAnswer.notTried);
+    }
+    await open();
+  }
+
+  Future<void> _readDevices(bool Function() isCurrent) async {
     try {
       await ref.read(voiceMediaDevicesProvider.notifier).refresh();
     } on Object catch (error, stackTrace) {
       talker.warning('[MatchCheck] Device list failed', error, stackTrace);
     }
+    if (isCurrent()) {
+      state = state.copyWith(devicesRead: true);
+    }
   }
 
-  Future<void> _readMicPermission(bool Function() isCurrent) async {
+  /// [isAfterRefusal] is for the reading a refused test asks for itself. Any
+  /// other reading comes later, when the player may have allowed the
+  /// microphone since.
+  Future<void> _readMicPermission(
+    bool Function() isCurrent, {
+    bool isAfterRefusal = false,
+  }) async {
+    final MicTestEvidence before = _evidence;
     MicPermissionReading reading;
     try {
       reading = await ref.read(matchCheckMicPermissionReaderProvider)();
@@ -279,8 +325,26 @@ class MatchCheckController extends Notifier<MatchCheckSession> {
       talker.warning('[MatchCheck] Permission read failed', error, stackTrace);
       reading = MicPermissionReading.unknown;
     }
-    if (isCurrent()) {
-      state = state.copyWith(micPermission: reading);
+    if (!isCurrent()) {
+      return;
+    }
+    state = state.copyWith(micPermission: reading);
+    if (before.outcome != MicTestOutcome.permissionDenied ||
+        !identical(before, _evidence)) {
+      return;
+    }
+    if (isAfterRefusal) {
+      if (reading == MicPermissionReading.granted) {
+        // Allowed and still refused, so the permission is not the reason.
+        _publish(before.copyWith(outcome: MicTestOutcome.failed));
+      }
+      return;
+    }
+    // Where the system gives no answer (Windows, Linux), only a new test can
+    // tell whether the old refusal still holds.
+    if (reading == MicPermissionReading.granted ||
+        reading == MicPermissionReading.unknown) {
+      _publish(const MicTestEvidence());
     }
   }
 
@@ -434,7 +498,13 @@ class MatchCheckController extends Notifier<MatchCheckSession> {
     );
     if (permissionDenied) {
       // The section asked the system itself, so the reading may be old now.
-      unawaited(_readMicPermission(() => _live));
+      final int epoch = _epoch;
+      unawaited(
+        _readMicPermission(
+          () => _live && epoch == _epoch,
+          isAfterRefusal: true,
+        ),
+      );
     }
   }
 
@@ -454,6 +524,8 @@ class MatchCheckController extends Notifier<MatchCheckSession> {
     _cancelTestTimers();
     _testElapsed = Duration.zero;
     _publish(const MicTestEvidence());
+    // The next time the call shows the player speaking sets it again.
+    state = state.copyWith(heardInCall: false);
   }
 
   /// The activation level or the input mode changed after a voice was heard:
@@ -495,9 +567,15 @@ class MatchCheckController extends Notifier<MatchCheckSession> {
     state = state.copyWith(outputAnswer: MatchCheckOutputAnswer.awaiting);
   }
 
-  /// The player's answer to "Did you hear it?".
+  /// The player's answer to "Did you hear it?". Ignored within
+  /// [kTestSoundAnswerAfter] of the sound.
   void answerTestSound({required bool heard}) {
     if (!_live || state.outputAnswer != MatchCheckOutputAnswer.awaiting) {
+      return;
+    }
+    final DateTime? played = _lastTestSound;
+    if (played != null &&
+        clock.now().difference(played).abs() < kTestSoundAnswerAfter) {
       return;
     }
     state = state.copyWith(

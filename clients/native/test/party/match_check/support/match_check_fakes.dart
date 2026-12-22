@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -81,12 +83,16 @@ class FakeMatchVoiceSettings extends VoiceSettings {
 class FakeMatchDevices extends VoiceMediaDevices {
   int refreshes = 0;
 
+  /// While set, reading the list waits for it.
+  Completer<void>? hold;
+
   @override
   VoiceMediaDevicesState build() => const VoiceMediaDevicesState();
 
   @override
   Future<void> refresh() async {
     refreshes++;
+    await hold?.future;
     state = const VoiceMediaDevicesState(
       audioInputs: <VoiceMediaDeviceOption>[
         VoiceMediaDeviceOption(deviceId: 'default', label: ''),

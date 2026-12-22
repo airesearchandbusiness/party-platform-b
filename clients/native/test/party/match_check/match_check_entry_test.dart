@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
+import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_audio_and_video.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_search.dart';
+import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_section_scroll.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_more_options_menu.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -180,6 +182,59 @@ void main() {
         (UserSettingsSection.audioAndVideo, kMatchCheckInputModeField),
       ]);
       expect(find.byType(UserAudioAndVideo), findsNothing);
+    });
+
+    testWidgets('in the real settings window it moves to the section', (
+      WidgetTester tester,
+    ) async {
+      // The real page, except for its length.
+      useExampleGamingSections(entries: _sections);
+      await _pump(tester, const SizedBox());
+      unawaited(
+        UserSettingsModal.show(
+          rootNavigatorKey.currentContext!,
+          initialSection: UserSettingsSection.partyGaming,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PartyGamingSettingsPage), findsOneWidget);
+      final State settings = tester.state(find.byType(UserSettingsModal));
+
+      await _openAndPress(tester, testL10n.partyMatchCheckActionChooseKey);
+      expect(tester.takeException(), isNull);
+      expect(find.byType(MatchCheckView), findsNothing);
+      expect(
+        tester.state(find.byType(UserSettingsModal)),
+        same(settings),
+        reason: 'one window, and still the first',
+      );
+      expect(find.byType(PartyGamingSettingsPage), findsNothing);
+      expect(find.byType(UserAudioAndVideo), findsOneWidget);
+      for (final String field in <String>[
+        kMatchCheckInputModeField,
+        kMatchCheckVoiceProcessingField,
+      ]) {
+        expect(
+          UserSettingsSectionScrollKeys.keyFor(field).currentContext,
+          isNotNull,
+          reason: field,
+        );
+      }
+      final Rect page = tester.getRect(find.byType(UserAudioAndVideo));
+      final Rect inputMode = tester.getRect(
+        find.byKey(
+          UserSettingsSectionScrollKeys.keyFor(kMatchCheckInputModeField),
+        ),
+      );
+      expect(inputMode.top, inInclusiveRange(page.top, page.center.dy));
+      expect(
+        Scrollable.of(
+          UserSettingsSectionScrollKeys.keyFor(
+            kMatchCheckInputModeField,
+          ).currentContext!,
+        ).position.pixels,
+        greaterThan(0),
+      );
     });
 
     testWidgets('on a phone the section opens as its own sheet', (

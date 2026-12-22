@@ -34256,10 +34256,10 @@ abstract class FluxerLocalizations {
   /// **'The test sound plays on the system default, so {device} can\'t be checked here.'**
   String partyMatchCheckOutputNamedDevice(String device);
 
-  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player answered No.
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player answered No. "Check again" is the button translated as partyMatchCheckAgain.
   ///
   /// In en, this message translates to:
-  /// **'You didn\'t hear the test sound. Check the output device and the system volume.'**
+  /// **'You didn\'t hear the test sound. Check the output device and the system volume, then press Check again.'**
   String get partyMatchCheckOutputNotHeard;
 
   /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player answered Yes.
@@ -34643,6 +34643,12 @@ abstract class FluxerLocalizations {
     String status,
     String reason,
   );
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Shown for a moment after it opens, as the headline and as the reason on a row, while the first readings are still coming in.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking.'**
+  String get partyMatchCheckChecking;
 }
 
 class _FluxerLocalizationsDelegate

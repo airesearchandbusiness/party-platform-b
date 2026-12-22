@@ -29,6 +29,10 @@ const double kMatchCheckWideRowWidth = 480;
 /// From this text size on a row's button goes under its text.
 const double kMatchCheckStackedTextScale = 1.3;
 
+/// The longest the check waits for its first readings before it puts the
+/// keyboard somewhere.
+const Duration kMatchCheckFocusWait = Duration(seconds: 1);
+
 /// Builds the microphone test shown in the check. Tests replace it, so no
 /// test opens a microphone.
 final Provider<Widget Function(MicTestMonitor monitor)>
@@ -75,7 +79,7 @@ Future<MatchCheckTarget?> showMatchCheckModal(BuildContext context) {
     ],
     builder: (BuildContext context, VoidCallback close) => _ScrollArea(
       child: MatchCheckView(
-        focusClose: () => closeKey.currentState?.focusFirst(),
+        focusClose: () => closeKey.currentState?.focusButton(),
       ),
     ),
   );
@@ -131,7 +135,7 @@ class _CheckAgainButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => FluxerButton.secondary(
     label: FluxerLocalizations.of(context).partyMatchCheckAgain,
     onPressedAsync: () =>
-        ref.read(matchCheckControllerProvider.notifier).open(),
+        ref.read(matchCheckControllerProvider.notifier).checkAgain(),
   );
 }
 
@@ -154,8 +158,13 @@ class _MatchCheckViewState extends ConsumerState<MatchCheckView> {
           id: GlobalKey<_FocusAreaState>(),
       };
 
-  /// Rows the player acted on; only their changes are spoken.
-  final Set<MatchCheckRowId> _touched = <MatchCheckRowId>{};
+  /// Rows the player acted on whose result was not spoken yet, with the
+  /// status they had then. Only these are spoken, once each: what changes by
+  /// itself later does not talk over the game.
+  final Map<MatchCheckRowId, MatchCheckStatus> _unspoken =
+      <MatchCheckRowId, MatchCheckStatus>{};
+  Timer? _focusWait;
+  bool _hasStartFocus = false;
   late final MicTestMonitor _monitor;
   bool _watchesRoute = false;
 
@@ -176,8 +185,8 @@ class _MatchCheckViewState extends ConsumerState<MatchCheckView> {
       if (!mounted) {
         return;
       }
+      _focusWait = Timer(kMatchCheckFocusWait, _setStartFocus);
       unawaited(ref.read(matchCheckControllerProvider.notifier).open());
-      _focusFirstProblem();
     });
   }
 
@@ -198,6 +207,7 @@ class _MatchCheckViewState extends ConsumerState<MatchCheckView> {
 
   @override
   void dispose() {
+    _focusWait?.cancel();
     _stopTest();
     super.dispose();
   }
@@ -214,7 +224,52 @@ class _MatchCheckViewState extends ConsumerState<MatchCheckView> {
 
   void _onSession(MatchCheckSession? previous, MatchCheckSession next) {
     if (next.micTestActive) {
-      _touched.add(MatchCheckRowId.micLevel);
+      // Every test has a result worth hearing, also when it is the same as
+      // the last one's.
+      _unspoken[MatchCheckRowId.micLevel] = MatchCheckStatus.unknown;
+    }
+    // A failed press speaks for itself, in the line under the row.
+    _unspoken.removeWhere(
+      (MatchCheckRowId id, MatchCheckStatus _) => next.failedRows.contains(id),
+    );
+    _setStartFocusWhenRead();
+  }
+
+  /// Remembers that the player acted on row [id], before the action runs.
+  void _touch(MatchCheckRowId id) {
+    for (final MatchCheckRow row in ref.read(matchCheckRowsProvider)) {
+      if (row.id == id) {
+        _unspoken[id] = row.status;
+      }
+    }
+  }
+
+  // Which row has the first problem is known only once the readings are in.
+  void _setStartFocusWhenRead() {
+    if (_hasStartFocus ||
+        !ref.read(matchCheckControllerProvider).isRead ||
+        ref
+            .read(matchCheckRowsProvider)
+            .any(
+              (MatchCheckRow row) => row.reason == MatchCheckReason.checking,
+            )) {
+      return;
+    }
+    // After the frame that shows the button.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((Duration _) => _setStartFocus())
+      ..ensureVisualUpdate();
+  }
+
+  void _setStartFocus() {
+    if (_hasStartFocus || !mounted) {
+      return;
+    }
+    _hasStartFocus = true;
+    _focusWait?.cancel();
+    // Anything focused in the dialog by now is where the player went.
+    if (FocusScope.of(context).focusedChild == null) {
+      _focusFirstProblem();
     }
   }
 
@@ -222,7 +277,7 @@ class _MatchCheckViewState extends ConsumerState<MatchCheckView> {
     for (final MatchCheckRow row in ref.read(matchCheckRowsProvider)) {
       if (row.status == MatchCheckStatus.attention &&
           row.action != null &&
-          (_areas[row.id]?.currentState?.focusFirst() ?? false)) {
+          (_areas[row.id]?.currentState?.focusButton() ?? false)) {
         return;
       }
     }
@@ -230,22 +285,74 @@ class _MatchCheckViewState extends ConsumerState<MatchCheckView> {
   }
 
   void _onRows(List<MatchCheckRow>? previous, List<MatchCheckRow> next) {
-    if (!mounted || previous == null) {
+    if (!mounted) {
       return;
     }
-    final Map<MatchCheckRowId, MatchCheckStatus> before =
-        <MatchCheckRowId, MatchCheckStatus>{
-          for (final MatchCheckRow row in previous) row.id: row.status,
+    final Map<MatchCheckRowId, MatchCheckReason> before =
+        <MatchCheckRowId, MatchCheckReason>{
+          for (final MatchCheckRow row in previous ?? const <MatchCheckRow>[])
+            row.id: row.reason,
         };
     for (final MatchCheckRow row in next) {
-      if (_touched.contains(row.id) && before[row.id] != row.status) {
-        _announce(row);
-        return;
-      }
+      _speakResult(row, reasonBefore: before[row.id]);
     }
+    _setStartFocusWhenRead();
   }
 
-  void _announce(MatchCheckRow row) {
+  void _speakResult(MatchCheckRow row, {MatchCheckReason? reasonBefore}) {
+    final MatchCheckStatus? statusBefore = _unspoken[row.id];
+    if (statusBefore == null || _isWaiting(row.reason)) {
+      return;
+    }
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    if (row.reason == MatchCheckReason.outputAwaiting) {
+      if (reasonBefore != MatchCheckReason.outputAwaiting) {
+        _announce(l10n.partyMatchCheckOutputQuestion);
+      }
+      return;
+    }
+    if (row.reason == MatchCheckReason.levelNotRun ||
+        row.reason == MatchCheckReason.levelSaySomething ||
+        row.reason == MatchCheckReason.levelHeardInCall) {
+      // The test ended without a result, or a call took over.
+      _unspoken.remove(row.id);
+      return;
+    }
+    if (statusBefore == row.status) {
+      return;
+    }
+    if (row.id == MatchCheckRowId.micLevel &&
+        row.status != MatchCheckStatus.ok) {
+      // The test may still be running, and speaking up can turn it.
+      _unspoken[row.id] = row.status;
+    } else {
+      _unspoken.remove(row.id);
+    }
+    _announce(
+      matchCheckRowSemantics(
+        l10n,
+        row,
+        productName: ref.read(instanceRuntimeConfigProvider).productName,
+      ),
+    );
+  }
+
+  /// Whether a row with this reason is only on its way to a result.
+  /// An unclear level is: it is what the start of a word looks like.
+  static bool _isWaiting(MatchCheckReason reason) => switch (reason) {
+    MatchCheckReason.checking ||
+    MatchCheckReason.levelStarting ||
+    MatchCheckReason.levelListening ||
+    MatchCheckReason.levelUnclear ||
+    MatchCheckReason.selfPending ||
+    MatchCheckReason.linkConnecting ||
+    MatchCheckReason.linkRestoring ||
+    MatchCheckReason.gatewayConnecting ||
+    MatchCheckReason.gatewayReconnecting => true,
+    _ => false,
+  };
+
+  void _announce(String message) {
     final FlutterView? view = View.maybeOf(context);
     if (view == null) {
       return;
@@ -253,11 +360,7 @@ class _MatchCheckViewState extends ConsumerState<MatchCheckView> {
     unawaited(
       ref.read(matchCheckAnnounceProvider)(
         view,
-        matchCheckRowSemantics(
-          FluxerLocalizations.of(context),
-          row,
-          productName: ref.read(instanceRuntimeConfigProvider).productName,
-        ),
+        message,
         Directionality.of(context),
       ),
     );
@@ -270,14 +373,14 @@ class _MatchCheckViewState extends ConsumerState<MatchCheckView> {
       Navigator.of(context).pop(target);
       return;
     }
-    _touched.add(id);
+    _touch(id);
     unawaited(
       ref.read(matchCheckControllerProvider.notifier).runAction(id, action),
     );
   }
 
   void _answer({required bool heard}) {
-    _touched.add(MatchCheckRowId.output);
+    _touch(MatchCheckRowId.output);
     ref
         .read(matchCheckControllerProvider.notifier)
         .answerTestSound(heard: heard);
@@ -436,6 +539,9 @@ class _MatchCheckRowTile extends StatelessWidget {
           // never drops the keyboard's place.
           final Widget area = _FocusArea(
             key: areaKey,
+            // "Play again": a held or repeated Enter must not answer the
+            // question by itself.
+            startsAtLast: row.reason == MatchCheckReason.outputAwaiting,
             child: buttons ?? const SizedBox.shrink(),
           );
           final Widget text = _RowText(
@@ -652,9 +758,12 @@ class _RowText extends StatelessWidget {
 /// idle for a moment. The keyboard focus would then fall back to the window
 /// and the next Tab would start at the top. This holds it here instead.
 class _FocusArea extends StatefulWidget {
-  const _FocusArea({required this.child, super.key});
+  const _FocusArea({required this.child, this.startsAtLast = false, super.key});
 
   final Widget child;
+
+  /// Whether the keyboard goes to the last button here, not to the first.
+  final bool startsAtLast;
 
   @override
   State<_FocusArea> createState() => _FocusAreaState();
@@ -682,7 +791,7 @@ class _FocusAreaState extends State<_FocusArea> {
       // The button is back, or another one took its place.
       WidgetsBinding.instance.addPostFrameCallback((Duration _) {
         if (mounted && _node.hasPrimaryFocus) {
-          focusFirst();
+          focusButton();
         }
       });
     }
@@ -695,16 +804,18 @@ class _FocusAreaState extends State<_FocusArea> {
     super.dispose();
   }
 
-  /// Moves the keyboard to the first button here. False when there is none
-  /// to move to.
-  bool focusFirst() {
-    for (final FocusNode node in _node.descendants) {
-      if (node.canRequestFocus && !node.skipTraversal) {
-        node.requestFocus();
-        return true;
-      }
+  /// Moves the keyboard to the button here that takes it: the first, or the
+  /// last with [_FocusArea.startsAtLast]. False when there is none.
+  bool focusButton() {
+    final List<FocusNode> buttons = <FocusNode>[
+      for (final FocusNode node in _node.descendants)
+        if (node.canRequestFocus && !node.skipTraversal) node,
+    ];
+    if (buttons.isEmpty) {
+      return false;
     }
-    return false;
+    (widget.startsAtLast ? buttons.last : buttons.first).requestFocus();
+    return true;
   }
 
   void _onFocusMoved() {
@@ -724,7 +835,7 @@ class _FocusAreaState extends State<_FocusArea> {
     if (!buttonGone || !(ModalRoute.of(context)?.isCurrent ?? true)) {
       return;
     }
-    if (!focusFirst()) {
+    if (!focusButton()) {
       _node.requestFocus();
     }
   }

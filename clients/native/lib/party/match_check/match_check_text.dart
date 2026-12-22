@@ -40,6 +40,7 @@ String matchCheckHeadlineText(
   MatchCheckHeadline.attention => l10n.partyMatchCheckSummaryAttention(
     summary.count,
   ),
+  MatchCheckHeadline.checking => l10n.partyMatchCheckChecking,
   MatchCheckHeadline.unknown => l10n.partyMatchCheckSummaryUnknown(
     summary.count,
   ),
@@ -93,6 +94,7 @@ String matchCheckReasonText(
   };
   final KeybindIssue? issue = row.issue;
   return switch (row.reason) {
+    MatchCheckReason.checking => l10n.partyMatchCheckChecking,
     MatchCheckReason.micCallFailed => l10n.partyMatchCheckMicCallFailed(
       productName,
     ),

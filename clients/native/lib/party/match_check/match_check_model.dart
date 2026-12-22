@@ -39,6 +39,10 @@ enum MatchCheckStatus { ok, attention, unknown }
 /// Why a row has its status. One value for each sentence the player can
 /// read; `match_check_text.dart` turns it into words.
 enum MatchCheckReason {
+  /// The first reading has not come back yet. Never used for one that
+  /// failed.
+  checking,
+
   // Microphone.
   micCallFailed,
   micSilencedByAndroid,
@@ -165,6 +169,9 @@ enum MicPermissionReading {
   /// The system has no answer, or none that can be trusted (Windows says
   /// yes whatever its privacy switch is set to).
   unknown,
+
+  /// The first reading is still on its way.
+  notRead,
 }
 
 /// The player's answer to "Did you hear it?" after the test sound. The
@@ -281,6 +288,7 @@ class MatchCheckInputs {
     this.heardInCall = false,
     this.inputDeviceId = 'default',
     this.inputDevices = const <MatchCheckDevice>[],
+    this.devicesPending = false,
     this.savedInputName,
     this.outputDeviceId = 'default',
     this.outputDevices = const <MatchCheckDevice>[],
@@ -306,6 +314,7 @@ class MatchCheckInputs {
     this.notificationsEnabled = true,
     this.streamerHidesNotifications = false,
     this.notificationsAllowed,
+    this.notificationsPending = false,
     this.notificationsNeedSystemSettings = false,
   });
 
@@ -328,6 +337,9 @@ class MatchCheckInputs {
 
   /// Empty when the list was never read or the read failed.
   final List<MatchCheckDevice> inputDevices;
+
+  /// The check's first reading of the device list is still on its way.
+  final bool devicesPending;
 
   /// The last known name of [inputDeviceId], for when it is not connected.
   final String? savedInputName;
@@ -380,6 +392,9 @@ class MatchCheckInputs {
 
   /// The system's notification permission; null while loading or unreadable.
   final bool? notificationsAllowed;
+
+  /// The first reading of that permission is still on its way.
+  final bool notificationsPending;
   final bool notificationsNeedSystemSettings;
 
   bool get isDesktop => switch (platform) {
@@ -400,6 +415,7 @@ class MatchCheckInputs {
     micTest,
     heardInCall,
     inputDeviceId,
+    devicesPending,
     savedInputName,
     outputDeviceId,
     savedOutputName,
@@ -423,6 +439,7 @@ class MatchCheckInputs {
     notificationsEnabled,
     streamerHidesNotifications,
     notificationsAllowed,
+    notificationsPending,
     notificationsNeedSystemSettings,
   ];
 
@@ -454,7 +471,14 @@ class MatchCheckInputs {
 }
 
 /// The headline kinds of the check.
-enum MatchCheckHeadline { ready, attention, unknown }
+enum MatchCheckHeadline {
+  ready,
+  attention,
+  unknown,
+
+  /// The first readings are still coming in, so there is nothing to count.
+  checking,
+}
 
 /// What the top of the check says.
 @immutable
@@ -467,7 +491,8 @@ class MatchCheckSummary {
 
   final MatchCheckHeadline headline;
 
-  /// Voice rows to fix, or voice rows not checked; 0 when ready.
+  /// Voice rows to fix, or voice rows not checked; 0 when ready or still
+  /// checking.
   final int count;
 
   /// Game mode and notification rows that need attention, told on a line of

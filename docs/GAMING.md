@@ -84,7 +84,8 @@ page that does. "Can't tell" is never counted as OK. The rows are:
 - **Microphone level**: whether Party hears you. Outside a call you press
   play and speak for a few seconds. In a call the row turns OK when the
   call shows you speaking.
-- **Sound**: plays a short sound and asks whether you heard it.
+- **Sound**: plays a short sound and asks whether you heard it. After you
+  turned something up, press **Check again** to play it once more.
 - **Voice activity or push-to-talk**: whether push-to-talk has a key, and
   whether that key works while a game has the keyboard.
 - **Mute and deafen**: whether you are muted or deafened, by yourself or

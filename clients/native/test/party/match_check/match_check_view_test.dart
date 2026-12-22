@@ -8,6 +8,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_classifier.dart';
 import 'package:fluxer_app/party/match_check/match_check_actions.dart';
+import 'package:fluxer_app/party/match_check/match_check_controller.dart';
 import 'package:fluxer_app/party/match_check/match_check_model.dart';
 import 'package:fluxer_app/party/match_check/match_check_navigation.dart';
 import 'package:fluxer_app/party/match_check/match_check_view.dart';
@@ -70,6 +71,7 @@ class _Screen {
     MatchCheckFakes? fakes,
     Size size = const Size(1200, 1400),
     double textScale = 1,
+    bool settle = true,
   }) async {
     useViewSize(tester, size);
     final _Screen screen = _Screen(
@@ -83,13 +85,18 @@ class _Screen {
         child: const _Page(),
       ),
     );
-    await screen.reopen();
+    await screen.reopen(settle: settle);
     return screen;
   }
 
-  Future<void> reopen() async {
+  Future<void> reopen({bool settle = true}) async {
     result = openMatchCheck(tester.element(find.byType(_Page)));
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+      await tester.pump();
+    }
   }
 
   ProviderContainer get container =>
@@ -188,14 +195,126 @@ void main() {
     for (final String label in <String>['Yes', 'No', 'Play again']) {
       expect(screen.button(output, label), findsOneWidget);
     }
+    // The question is spoken once, not again with "Play again".
+    expect(screen.bench.announcements, <String>['Did you hear it?']);
+    await tester.pump(kTestSoundGap);
+    await screen.tap(output, 'Play again');
+    expect(screen.bench.fakes.sfx.oneShots, hasLength(2));
+    expect(screen.bench.announcements, hasLength(1));
+    await tester.pump(kTestSoundAnswerAfter);
     await screen.tap(output, 'No');
     expect(screen.inRow(output, 'Needs attention'), findsOneWidget);
     expect(screen.button(output, 'Open audio settings'), findsOneWidget);
-    expect(screen.bench.announcements, hasLength(1));
+    expect(screen.bench.announcements, hasLength(2));
     expect(
-      screen.bench.announcements.single,
+      screen.bench.announcements.last,
       startsWith('Sound: Needs attention.'),
     );
+
+    // The volume was down: the sound can be tried again from here.
+    await tester.tap(find.widgetWithText(FluxerButton, 'Check again'));
+    await tester.pumpAndSettle();
+    expect(screen.button(output, 'Play test sound'), findsOneWidget);
+    expect(screen.bench.announcements, hasLength(2));
+  });
+
+  group('the first readings', () {
+    const MatchCheckInputs onAndroid = MatchCheckInputs(
+      platform: TargetPlatform.android,
+      inputDevices: _devices,
+      outputDevices: _devices,
+      gateway: GatewayState.connected,
+      showGameMode: false,
+      notificationsAllowed: true,
+    );
+
+    testWidgets('are waited for without a word about failing', (
+      WidgetTester tester,
+    ) async {
+      final MatchCheckFakes fakes = MatchCheckFakes();
+      final Completer<MicPermissionReading> permission =
+          Completer<MicPermissionReading>();
+      fakes.readPermission = () => permission.future;
+      final _Screen screen = await _Screen.open(
+        tester,
+        onAndroid,
+        fakes: fakes,
+        settle: false,
+      );
+      // The headline and the row.
+      expect(find.text('Checking.'), findsNWidgets(2));
+      expect(_focusedLabel(), isNull);
+
+      permission.complete(MicPermissionReading.denied);
+      await tester.pumpAndSettle();
+      expect(find.text('Checking.'), findsNothing);
+      expect(find.text('1 thing to fix'), findsOneWidget);
+      expect(
+        screen.button(MatchCheckRowId.microphone, 'Allow microphone'),
+        findsOneWidget,
+      );
+      expect(_focusedLabel(), 'Allow microphone');
+    });
+
+    testWidgets('do not take the keyboard from the player', (
+      WidgetTester tester,
+    ) async {
+      final MatchCheckFakes fakes = MatchCheckFakes();
+      final Completer<MicPermissionReading> permission =
+          Completer<MicPermissionReading>();
+      fakes.readPermission = () => permission.future;
+      await _Screen.open(tester, onAndroid, fakes: fakes, settle: false);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final FocusNode? chosen = FocusManager.instance.primaryFocus;
+      permission.complete(MicPermissionReading.denied);
+      await tester.pumpAndSettle();
+      expect(FocusManager.instance.primaryFocus, chosen);
+      expect(_focusedLabel(), isNot('Allow microphone'));
+    });
+
+    testWidgets('that never come do not keep the keyboard waiting', (
+      WidgetTester tester,
+    ) async {
+      final MatchCheckFakes fakes = MatchCheckFakes()
+        ..devices.hold = Completer<void>();
+      await _Screen.open(tester, _troubled, fakes: fakes, settle: false);
+      expect(_focusedLabel(), isNull);
+      await tester.pump(kMatchCheckFocusWait);
+      await tester.pump();
+      expect(_focusedLabel(), 'Choose a key');
+    });
+
+    testWidgets('allowing the microphone after a refusal clears both rows', (
+      WidgetTester tester,
+    ) async {
+      final MatchCheckFakes fakes = MatchCheckFakes()
+        ..readPermission = () async => MicPermissionReading.denied;
+      final _Screen screen = await _Screen.open(
+        tester,
+        onAndroid,
+        fakes: fakes,
+      );
+      screen.micTest
+        ..start()
+        ..fail(permissionDenied: true);
+      await tester.pumpAndSettle();
+      expect(
+        screen.inRow(
+          MatchCheckRowId.micLevel,
+          'The test needs permission to use the microphone.',
+        ),
+        findsOneWidget,
+      );
+      fakes.readPermission = () async => MicPermissionReading.granted;
+      await screen.tap(MatchCheckRowId.microphone, 'Allow microphone');
+      expect(screen.inRow(MatchCheckRowId.microphone, 'OK'), findsOneWidget);
+      expect(
+        screen.inRow(MatchCheckRowId.micLevel, "Can't tell"),
+        findsOneWidget,
+      );
+    });
   });
 
   group('the microphone test', () {
@@ -225,6 +344,51 @@ void main() {
       expect(screen.bench.announcements, <String>[
         'Microphone level: OK. We hear you.',
       ]);
+    });
+
+    testWidgets('a second test speaks its result too', (
+      WidgetTester tester,
+    ) async {
+      final _Screen screen = await _Screen.open(tester, _quiet);
+      for (int run = 1; run <= 2; run++) {
+        screen.micTest
+          ..start()
+          ..open();
+        await tester.pump(const Duration(milliseconds: 600));
+        for (final double value in <double>[0.1, 0.5, 0.5, 0.5]) {
+          screen.micTest.level(value);
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(screen.bench.announcements, hasLength(run));
+        await screen.micTest.stop();
+        await tester.pump();
+      }
+    });
+
+    testWidgets('silence and then a voice are both spoken', (
+      WidgetTester tester,
+    ) async {
+      final _Screen screen = await _Screen.open(tester, _quiet);
+      screen.micTest
+        ..start()
+        ..open();
+      await tester.pump(const Duration(milliseconds: 600));
+      for (final double value in <double>[
+        ...List<double>.filled(40, 0),
+        ...List<double>.filled(4, 0.5),
+      ]) {
+        screen.micTest.level(value);
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(screen.bench.announcements, hasLength(2));
+      expect(
+        screen.bench.announcements.first,
+        startsWith('Microphone level: Needs attention.'),
+      );
+      expect(
+        screen.bench.announcements.last,
+        'Microphone level: OK. We hear you.',
+      );
     });
 
     testWidgets('is not built in a call', (WidgetTester tester) async {
@@ -334,6 +498,52 @@ void main() {
       ]);
     });
 
+    testWidgets('one press speaks once, however often the row changes', (
+      WidgetTester tester,
+    ) async {
+      final _Screen screen = await _Screen.open(tester, _troubled);
+      await screen.tap(MatchCheckRowId.connection, 'Try now');
+      for (int i = 0; i < 3; i++) {
+        screen.inputs = _quiet;
+        await tester.pumpAndSettle();
+        screen.inputs = _troubled;
+        await tester.pumpAndSettle();
+      }
+      expect(screen.bench.announcements, hasLength(1));
+      expect(
+        screen.bench.announcements.single,
+        startsWith('Connection: OK. Connected.'),
+      );
+    });
+
+    testWidgets('waiting for the server is not spoken, the result is', (
+      WidgetTester tester,
+    ) async {
+      MatchCheckInputs inCallWith(SelfAudioState self) => MatchCheckInputs(
+        platform: TargetPlatform.windows,
+        inCall: true,
+        inputDevices: _devices,
+        outputDevices: _devices,
+        phase: VoiceConnectionPhase.connected,
+        linkLevel: LinkQualityLevel.good,
+        selfAudio: self,
+      );
+      final _Screen screen = await _Screen.open(
+        tester,
+        inCallWith(const SelfAudioState(muted: true)),
+        fakes: MatchCheckFakes(session: kJoiningVoice),
+      );
+      await screen.tap(selfAudio, 'Unmute');
+      screen.inputs = inCallWith(const SelfAudioState(pending: true));
+      await tester.pumpAndSettle();
+      expect(screen.bench.announcements, isEmpty);
+      screen.inputs = inCallWith(const SelfAudioState());
+      await tester.pumpAndSettle();
+      expect(screen.bench.announcements, <String>[
+        "Mute and deafen: OK. You aren't muted or deafened.",
+      ]);
+    });
+
     testWidgets('Check again reads everything again', (
       WidgetTester tester,
     ) async {
@@ -406,23 +616,64 @@ void main() {
       expect(_focusedLabel(), 'Try now');
     });
 
-    testWidgets('moves to the first answer after the test sound', (
+    for (final (String name, Future<void> Function(WidgetTester) press)
+        in <(String, Future<void> Function(WidgetTester))>[
+          (
+            'pressed twice',
+            (WidgetTester tester) async {
+              await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+              await tester.pump(const Duration(milliseconds: 700));
+              await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+            },
+          ),
+          (
+            'held',
+            (WidgetTester tester) async {
+              await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+              await tester.pump(const Duration(milliseconds: 500));
+              for (int i = 0; i < 10; i++) {
+                await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
+                await tester.pump(const Duration(milliseconds: 30));
+              }
+              await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+            },
+          ),
+        ]) {
+      testWidgets('Enter $name on the test sound answers nothing', (
+        WidgetTester tester,
+      ) async {
+        final _Screen screen = await _Screen.open(tester, _quiet);
+        final FocusNode play = Focus.of(
+          tester.element(
+            find.descendant(
+              of: screen.button(output, 'Play test sound'),
+              matching: find.text('Play test sound'),
+            ),
+          ),
+        )..requestFocus();
+        await tester.pump();
+        expect(play.hasFocus, isTrue);
+        await press(tester);
+        await tester.pumpAndSettle();
+        expect(screen.inRow(output, 'Did you hear it?'), findsOneWidget);
+        expect(screen.bench.fakes.sfx.oneShots, hasLength(1));
+        expect(_focusedLabel(), 'Play again');
+      });
+    }
+
+    testWidgets('a double tap on the test sound answers nothing', (
       WidgetTester tester,
     ) async {
-      final _Screen screen = await _Screen.open(tester, _quiet);
-      final FocusNode play = Focus.of(
-        tester.element(
-          find.descendant(
-            of: screen.button(output, 'Play test sound'),
-            matching: find.text('Play test sound'),
-          ),
-        ),
-      )..requestFocus();
-      await tester.pump();
-      expect(play.hasFocus, isTrue);
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      final _Screen screen = await _Screen.open(
+        tester,
+        _quiet,
+        size: const Size(420, 1400),
+      );
+      await tester.tap(screen.button(output, 'Play test sound'));
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(screen.button(output, 'Yes'));
       await tester.pumpAndSettle();
-      expect(_focusedLabel(), 'Yes');
+      expect(screen.inRow(output, 'Did you hear it?'), findsOneWidget);
     });
 
     testWidgets('Escape closes', (WidgetTester tester) async {

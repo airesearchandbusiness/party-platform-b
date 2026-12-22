@@ -1018,6 +1018,73 @@ void main() {
     });
   });
 
+  group('while the first readings come in', () {
+    test('nothing is said to have failed, and nothing is counted', () {
+      for (final MatchCheckInputs inputs in <MatchCheckInputs>[
+        const MatchCheckInputs(platform: _windows, devicesPending: true),
+        const MatchCheckInputs(
+          platform: _android,
+          inputDevices: _devices,
+          micPermission: MicPermissionReading.notRead,
+          outputVolume: 0,
+        ),
+      ]) {
+        final MatchCheckRow row = evaluateMicrophoneRow(inputs);
+        expect(row.status, _unknown);
+        expect(row.reason, MatchCheckReason.checking);
+        expect(
+          matchCheckHeadlineText(
+            testL10n,
+            matchCheckSummary(evaluateMatchCheck(inputs)),
+          ),
+          'Checking.',
+        );
+      }
+    });
+
+    test('a system without that permission has nothing to wait for', () {
+      expect(
+        evaluateMicrophoneRow(
+          _mic(permission: MicPermissionReading.notRead),
+        ).reason,
+        MatchCheckReason.micConnected,
+      );
+    });
+
+    test(
+      'the notifications row waits too, then says what it could not read',
+      () {
+        expect(
+          evaluateNotificationsRow(
+            const MatchCheckInputs(
+              platform: _android,
+              notificationsPending: true,
+            ),
+          ).reason,
+          MatchCheckReason.checking,
+        );
+        expect(
+          evaluateNotificationsRow(
+            const MatchCheckInputs(platform: _android),
+          ).reason,
+          MatchCheckReason.notificationsUnknown,
+        );
+      },
+    );
+  });
+
+  test('a permission that is there wins over an older refused test', () {
+    final MatchCheckRow row = evaluateMicrophoneRow(
+      _mic(
+        platform: _android,
+        permission: MicPermissionReading.granted,
+        test: MicTestOutcome.permissionDenied,
+      ),
+    );
+    expect(row.status, _ok);
+    expect(row.reason, MatchCheckReason.micReady);
+  });
+
   group('text', () {
     test('every reason, action, row and status has words', () {
       final Set<String> reasons = <String>{};

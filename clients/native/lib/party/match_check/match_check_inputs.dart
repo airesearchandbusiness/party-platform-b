@@ -191,6 +191,64 @@ PushToTalkReach _reachOf(
   );
 }
 
+/// How long a mute change may wait for the server before the check says that
+/// it is waiting. Most answers come sooner, and a "Can't tell" that flashes
+/// by after a press that worked would only look like a problem.
+const Duration kSelfAudioWaitShownAfter = Duration(milliseconds: 500);
+
+/// The player's mute and deafen state as the check shows it: the state every
+/// control shows, except that a change waiting for the server keeps the last
+/// settled state for [kSelfAudioWaitShownAfter]. Only for display; buttons
+/// read [selfAudioStateProvider].
+class MatchCheckSelfAudio extends Notifier<SelfAudioState> {
+  Timer? _hold;
+
+  @override
+  SelfAudioState build() {
+    ref
+      ..onDispose(_endHold)
+      ..listen<SelfAudioState>(
+        selfAudioStateProvider,
+        (SelfAudioState? previous, SelfAudioState next) => _onChange(next),
+      );
+    return ref.read(selfAudioStateProvider);
+  }
+
+  /// Clear, but only by the player's own word so far. A send that failed or
+  /// was never answered (unsynced) is told at once.
+  static bool _isWaiting(SelfAudioState self) =>
+      self.pending &&
+      !self.unsynced &&
+      !self.muted &&
+      !self.deafened &&
+      !self.serverMuted &&
+      !self.serverDeafened;
+
+  void _endHold() {
+    _hold?.cancel();
+    _hold = null;
+  }
+
+  void _onChange(SelfAudioState next) {
+    if (_isWaiting(next) && !_isWaiting(state)) {
+      _hold ??= Timer(kSelfAudioWaitShownAfter, () {
+        _hold = null;
+        state = ref.read(selfAudioStateProvider);
+      });
+      return;
+    }
+    _endHold();
+    state = next;
+  }
+}
+
+final NotifierProvider<MatchCheckSelfAudio, SelfAudioState>
+matchCheckSelfAudioProvider =
+    NotifierProvider.autoDispose<MatchCheckSelfAudio, SelfAudioState>(
+      MatchCheckSelfAudio.new,
+      name: 'matchCheckSelfAudio',
+    );
+
 List<MatchCheckDevice> _devices(List<VoiceMediaDeviceOption> options) =>
     <MatchCheckDevice>[
       for (final VoiceMediaDeviceOption option in options)
@@ -208,7 +266,11 @@ matchCheckInputsProvider = Provider.autoDispose<MatchCheckInputs>((Ref ref) {
       (VoiceSessionState s) => (s.isInVoice, voiceSessionMicFailed(s)),
     ),
   );
-  final SelfAudioState self = ref.watch(selfAudioStateProvider);
+  final SelfAudioState self = ref.watch(matchCheckSelfAudioProvider);
+  // Told at once, whatever the mute row is still waiting for.
+  final bool micBlocked = ref.watch(
+    selfAudioStateProvider.select((SelfAudioState s) => s.micBlocked),
+  );
   final (String inputDeviceId, String outputDeviceId, int outputVolume) = ref
       .watch(
         voiceSettingsProvider.select(
@@ -227,14 +289,17 @@ matchCheckInputsProvider = Provider.autoDispose<MatchCheckInputs>((Ref ref) {
       : LinkQualityView.hidden;
   final ElevatedKeysBlock? blocked = ref.watch(elevatedKeysBlockProvider);
   final GameModeState gameMode = ref.watch(gameModeStateProvider);
-  final bool? notificationsAllowed = switch (platform) {
+  final AsyncValue<bool>? notificationsReading = switch (platform) {
     TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.macOS =>
-      _valueOrNull(ref.watch(pushNotificationPermissionGrantedProvider)),
+      ref.watch(pushNotificationPermissionGrantedProvider),
     // Windows and Linux answer yes without looking.
     TargetPlatform.windows ||
     TargetPlatform.linux ||
     TargetPlatform.fuchsia => null,
   };
+  final bool? notificationsAllowed = notificationsReading == null
+      ? null
+      : _valueOrNull(notificationsReading);
   final bool needsSystemSettings =
       session.notificationsNeedSystemSettings ||
       (notificationsAllowed == false &&
@@ -245,13 +310,14 @@ matchCheckInputsProvider = Provider.autoDispose<MatchCheckInputs>((Ref ref) {
   return MatchCheckInputs(
     platform: platform,
     inCall: inCall,
-    micCallFailed: micFailed || self.micBlocked,
+    micCallFailed: micFailed || micBlocked,
     micSilencedByAndroid: ref.watch(androidMicSilencedProvider),
     micPermission: session.micPermission,
     micTest: session.micTest,
     heardInCall: session.heardInCall,
     inputDeviceId: inputDeviceId,
     inputDevices: _devices(devices.audioInputs),
+    devicesPending: !session.devicesRead,
     savedInputName: preferred.labelFor(inputDeviceId),
     outputDeviceId: outputDeviceId,
     outputDevices: _devices(devices.audioOutputs),
@@ -287,6 +353,12 @@ matchCheckInputsProvider = Provider.autoDispose<MatchCheckInputs>((Ref ref) {
       ),
     ),
     notificationsAllowed: notificationsAllowed,
+    // A second reading keeps the value of the first while it runs.
+    notificationsPending:
+        notificationsReading != null &&
+        notificationsReading.isLoading &&
+        !notificationsReading.hasValue &&
+        !notificationsReading.hasError,
     notificationsNeedSystemSettings: needsSystemSettings,
   );
 }, name: 'matchCheckInputs');

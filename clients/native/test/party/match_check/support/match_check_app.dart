@@ -77,6 +77,7 @@ MatchCheckInputs Function(MatchCheckSession session) inputsFrom(
       micTest: session.micTest,
       heardInCall: session.heardInCall,
       inputDevices: base.inputDevices,
+      devicesPending: !session.devicesRead,
       outputDevices: base.outputDevices,
       outputVolume: base.outputVolume,
       outputAnswer: session.outputAnswer,

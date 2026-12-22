@@ -36,11 +36,13 @@ MatchCheckSummary matchCheckSummary(List<MatchCheckRow> rows) {
   int ok = 0;
   int attention = 0;
   int alerts = 0;
+  bool checking = false;
   for (final MatchCheckRow row in rows) {
     if (!kMatchCheckVoiceRows.contains(row.id)) {
       alerts += row.status == MatchCheckStatus.attention ? 1 : 0;
       continue;
     }
+    checking = checking || row.reason == MatchCheckReason.checking;
     switch (row.status) {
       case MatchCheckStatus.ok:
         ok++;
@@ -49,6 +51,13 @@ MatchCheckSummary matchCheckSummary(List<MatchCheckRow> rows) {
       case MatchCheckStatus.unknown:
         break;
     }
+  }
+  if (checking) {
+    // A number that is about to change is worth less than none.
+    return MatchCheckSummary(
+      headline: MatchCheckHeadline.checking,
+      alertCount: alerts,
+    );
   }
   final int notChecked = kMatchCheckVoiceRows.length - ok - attention;
   return MatchCheckSummary(
@@ -124,8 +133,10 @@ MatchCheckRow evaluateMicrophoneRow(MatchCheckInputs inputs) {
       action: MatchCheckAction.requestMicPermission,
     );
   }
+  // A test that was refused is older than a permission that is there now.
   if (inputs.micPermission == MicPermissionReading.blocked ||
-      inputs.micTest == MicTestOutcome.permissionDenied) {
+      (inputs.micTest == MicTestOutcome.permissionDenied &&
+          inputs.micPermission != MicPermissionReading.granted)) {
     return row(
       MatchCheckStatus.attention,
       MatchCheckReason.micPermissionBlocked,
@@ -134,8 +145,17 @@ MatchCheckRow evaluateMicrophoneRow(MatchCheckInputs inputs) {
           : MatchCheckAction.openMicSystemSettings,
     );
   }
+  if (inputs.micPermission == MicPermissionReading.notRead &&
+      _readsMicPermission(inputs.platform)) {
+    return row(MatchCheckStatus.unknown, MatchCheckReason.checking);
+  }
   if (inputs.inputDevices.isEmpty) {
-    return row(MatchCheckStatus.unknown, MatchCheckReason.micListUnknown);
+    return row(
+      MatchCheckStatus.unknown,
+      inputs.devicesPending
+          ? MatchCheckReason.checking
+          : MatchCheckReason.micListUnknown,
+    );
   }
   final String id = inputs.inputDeviceId;
   if (!_isDefaultDevice(id) && !_isListed(id, inputs.inputDevices)) {
@@ -611,7 +631,9 @@ MatchCheckRow evaluateNotificationsRow(MatchCheckInputs inputs) {
         true => row(MatchCheckStatus.ok, MatchCheckReason.notificationsOn),
         null => row(
           MatchCheckStatus.unknown,
-          MatchCheckReason.notificationsUnknown,
+          inputs.notificationsPending
+              ? MatchCheckReason.checking
+              : MatchCheckReason.notificationsUnknown,
         ),
       };
     // These systems give no answer that can be trusted.

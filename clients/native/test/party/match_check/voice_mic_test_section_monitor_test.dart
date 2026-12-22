@@ -17,6 +17,9 @@ import 'package:fluxer_app/features/voice/services/voice_settings_applicator.dar
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/audio_devices/default_output_binding.dart';
 import 'package:fluxer_app/party/match_check/mic_test_monitor.dart';
+// LiveKit's own logger, which it brings along; read by one test only.
+// ignore: depend_on_referenced_packages
+import 'package:logging/logging.dart';
 
 import '../../helpers/core_test_provider_overrides.dart';
 import '../../helpers/test_l10n.dart';
@@ -35,12 +38,14 @@ class _FakePlugins {
   final TestDefaultBinaryMessenger messenger;
   final List<MethodCall> calls = <MethodCall>[];
 
-  /// While set, opening the microphone waits for it.
-  Completer<void>? holdMicrophone;
+  /// Plugin calls that wait for a completer, by method.
+  final Map<String, Completer<void>> holds = <String, Completer<void>>{};
 
-  /// While set, opening the first peer connection waits for it.
-  Completer<void>? holdPeerConnection;
-  PlatformException? microphoneError;
+  /// Plugin calls that fail, by method.
+  final Map<String, PlatformException> errors = <String, PlatformException>{};
+
+  /// What the permission plugin answers, as its own numbers: 0 is denied.
+  int permissionStatus = 1;
   int _streams = 0;
   int _peers = 0;
   final Set<String> liveStreams = <String>{};
@@ -57,6 +62,19 @@ class _FakePlugins {
   ) {
     if (channel == 'FlutterWebRTC.Method' || channel == 'livekit_client') {
       return _reply(message);
+    }
+    if (channel == 'flutter.baseflow.com/permissions/methods') {
+      final MethodCall call = _codec.decodeMethodCall(message);
+      return Future<ByteData?>.value(
+        _codec.encodeSuccessEnvelope(
+          call.method == 'requestPermissions'
+              ? <int, int>{
+                  for (final Object? kind in call.arguments as List<Object?>)
+                    kind! as int: permissionStatus,
+                }
+              : permissionStatus,
+        ),
+      );
     }
     // Event channels: accept the listen and the cancel.
     if (channel.startsWith('FlutterWebRTC') ||
@@ -97,12 +115,12 @@ class _FakePlugins {
   };
 
   Future<Object?> _result(MethodCall call) async {
+    await holds[call.method]?.future;
+    if (errors[call.method] case final PlatformException error) {
+      throw error;
+    }
     switch (call.method) {
       case 'getUserMedia':
-        await holdMicrophone?.future;
-        if (microphoneError case final PlatformException error) {
-          throw error;
-        }
         final int number = ++_streams;
         liveStreams.add('stream-$number');
         return <String, Object?>{
@@ -114,7 +132,6 @@ class _FakePlugins {
         liveStreams.remove(_argument(call, 'streamId'));
         return null;
       case 'createPeerConnection':
-        await holdPeerConnection?.future;
         final String id = 'peer-${++_peers}';
         livePeers.add(id);
         return <String, Object?>{'peerConnectionId': id};
@@ -218,6 +235,11 @@ final TargetPlatformVariant _linux = TargetPlatformVariant.only(
   TargetPlatform.linux,
 );
 
+/// Asks the permission plugin; Linux never does.
+final TargetPlatformVariant _windows = TargetPlatformVariant.only(
+  TargetPlatform.windows,
+);
+
 void main() {
   late _FakePlugins plugins;
   late List<Override> overrides;
@@ -294,7 +316,8 @@ void main() {
     install(tester);
     final _Log log = _Log();
     await show(tester, log.monitor);
-    final Completer<void> hold = plugins.holdMicrophone = Completer<void>();
+    final Completer<void> hold = plugins.holds['getUserMedia'] =
+        Completer<void>();
     await _start(tester);
     expect(plugins.count('getUserMedia'), 1);
     unawaited(log.monitor.stop());
@@ -314,7 +337,8 @@ void main() {
     install(tester);
     final _Log log = _Log();
     await show(tester, log.monitor);
-    final Completer<void> hold = plugins.holdMicrophone = Completer<void>();
+    final Completer<void> hold = plugins.holds['getUserMedia'] =
+        Completer<void>();
     await _start(tester);
     await tester.pumpWidget(const SizedBox());
     expect(log.monitor.isAttached, isFalse);
@@ -333,7 +357,8 @@ void main() {
     install(tester);
     final _Log log = _Log();
     await show(tester, log.monitor);
-    final Completer<void> hold = plugins.holdPeerConnection = Completer<void>();
+    final Completer<void> hold = plugins.holds['createPeerConnection'] =
+        Completer<void>();
     await _start(tester);
     expect(plugins.liveStreams, hasLength(1));
     unawaited(log.monitor.stop());
@@ -351,7 +376,8 @@ void main() {
     install(tester);
     final _Log log = _Log();
     await show(tester, log.monitor);
-    final Completer<void> hold = plugins.holdMicrophone = Completer<void>();
+    final Completer<void> hold = plugins.holds['getUserMedia'] =
+        Completer<void>();
     final Future<void> Function() start = _button(tester).onPressedAsync!;
     unawaited(start());
     await _settle(tester);
@@ -398,7 +424,7 @@ void main() {
     WidgetTester tester,
   ) async {
     install(tester);
-    plugins.microphoneError = PlatformException(
+    plugins.errors['getUserMedia'] = PlatformException(
       code: 'getUserMediaFailed',
       message: 'device busy',
     );
@@ -408,6 +434,134 @@ void main() {
     expect(log.events, <String>['starting', 'failed']);
     expectAllReleased();
   }, variant: _linux);
+
+  testWidgets('a refused permission is reported, and play works again', (
+    WidgetTester tester,
+  ) async {
+    install(tester);
+    plugins.permissionStatus = 0;
+    final _Log log = _Log();
+    await show(tester, log.monitor);
+    await _start(tester);
+    // The app first explains where to allow it; closing that ends the start.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _settle(tester);
+    expect(log.events, <String>['starting', 'failed denied']);
+    expect(plugins.count('getUserMedia'), 0);
+
+    plugins.permissionStatus = 1;
+    await _start(tester);
+    expect(log.events.skip(2), <String>['starting', 'started']);
+    expect(plugins.liveStreams, hasLength(1));
+    await tester.pumpWidget(const SizedBox());
+    await _settle(tester);
+    expectAllReleased();
+  }, variant: _windows);
+
+  testWidgets('a microphone the system refuses is reported as refused', (
+    WidgetTester tester,
+  ) async {
+    install(tester);
+    plugins.errors['getUserMedia'] = PlatformException(
+      code: 'getUserMediaFailed',
+      message: 'NotAllowedError',
+    );
+    final _Log log = _Log();
+    await show(tester, log.monitor);
+    await _start(tester);
+    expect(log.events, <String>['starting', 'failed denied']);
+    plugins.errors.clear();
+    await _start(tester);
+    expect(log.events.skip(2), <String>['starting', 'started']);
+    await tester.pumpWidget(const SizedBox());
+    await _settle(tester);
+    expectAllReleased();
+  }, variant: _linux);
+
+  testWidgets('a stop as the track starts does not leave it running', (
+    WidgetTester tester,
+  ) async {
+    install(tester);
+    final _Log log = _Log();
+    await show(tester, log.monitor);
+    // Starting a track asks the plugin nothing, so its log is the only sign
+    // of that moment.
+    final Level level = Logger.root.level;
+    Logger.root.level = Level.ALL;
+    addTearDown(() => Logger.root.level = level);
+    bool stopped = false;
+    final StreamSubscription<LogRecord> records = Logger.root.onRecord.listen((
+      LogRecord record,
+    ) {
+      if (!stopped && record.message == 'AudioTrack.startCapture()') {
+        stopped = true;
+        unawaited(log.monitor.stop());
+      }
+    });
+    addTearDown(records.cancel);
+    await _start(tester);
+    expect(stopped, isTrue);
+    expect(log.events, <String>['starting', 'stopped']);
+    expect(plugins.count('startVisualizer'), 0);
+    // A track that is still live keeps a timer, which fails the test too.
+    expectAllReleased();
+  }, variant: _linux);
+
+  for (final (String moment, String method, int visualizers)
+      in <(String, String, int)>[
+        ('the volume is set', 'setVolume', 0),
+        ('the meter starts', 'startVisualizer', 1),
+      ]) {
+    testWidgets('a stop while $moment leaves nothing open', (
+      WidgetTester tester,
+    ) async {
+      install(tester);
+      final _Log log = _Log();
+      await show(tester, log.monitor);
+      final Completer<void> hold = plugins.holds[method] = Completer<void>();
+      await _start(tester);
+      expect(plugins.count(method), 1);
+      expect(plugins.liveStreams, hasLength(1));
+      unawaited(log.monitor.stop());
+      await _settle(tester);
+      expect(plugins.liveStreams, isEmpty);
+      hold.complete();
+      await _settle(tester);
+      expect(log.events, <String>['starting', 'stopped']);
+      expect(plugins.count('startVisualizer'), visualizers);
+      expect(plugins.count('stopVisualizer'), visualizers);
+      expect(plugins.count('createVideoRenderer'), 0);
+      expect(plugins.count('createPeerConnection'), 0);
+      expectAllReleased();
+    }, variant: _linux);
+  }
+
+  for (final String method in <String>[
+    'peerConnectionClose',
+    'peerConnectionDispose',
+    'videoRendererDispose',
+  ]) {
+    testWidgets('the microphone is let go when $method fails', (
+      WidgetTester tester,
+    ) async {
+      install(tester);
+      plugins.errors[method] = PlatformException(code: 'broken');
+      final _Log log = _Log();
+      await show(tester, log.monitor);
+      await _start(tester);
+      expect(plugins.liveStreams, hasLength(1));
+      unawaited(log.monitor.stop());
+      await _settle(tester);
+      expect(plugins.count(method), greaterThan(0));
+      expect(plugins.liveStreams, isEmpty);
+      expect(log.events, <String>['starting', 'started', 'stopped']);
+      expect(
+        _button(tester).semanticLabel,
+        testL10n.audioAndVideoMicTestStartLabel,
+      );
+      expect(tester.takeException(), isNull);
+    }, variant: _linux);
+  }
 
   testWidgets('a new monitor takes over from the old one', (
     WidgetTester tester,

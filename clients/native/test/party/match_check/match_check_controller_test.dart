@@ -162,6 +162,92 @@ void main() {
       expect(check.state.micPermission, MicPermissionReading.blocked);
     });
 
+    _test('a refusal that the permission contradicts is a plain failure', (
+      _Check check,
+    ) {
+      check.fakes.readPermission = () async => MicPermissionReading.granted;
+      check.test
+        ..start()
+        ..fail(permissionDenied: true);
+      check.settle();
+      expect(check.state.micTest, MicTestOutcome.failed);
+    });
+
+    _test('allowing the microphone after a refusal clears it', (_Check check) {
+      check.fakes.readPermission = () async => MicPermissionReading.denied;
+      check.test
+        ..start()
+        ..fail(permissionDenied: true);
+      check.settle();
+      expect(check.state.micTest, MicTestOutcome.permissionDenied);
+
+      check.fakes.readPermission = () async => MicPermissionReading.granted;
+      unawaited(
+        check.controller.runAction(
+          MatchCheckRowId.microphone,
+          MatchCheckAction.requestMicPermission,
+        ),
+      );
+      check.settle();
+      expect(check.state.micPermission, MicPermissionReading.granted);
+      expect(check.state.micTest, MicTestOutcome.notRun);
+    });
+
+    for (final (String name, MicPermissionReading reading, bool cleared)
+        in <(String, MicPermissionReading, bool)>[
+          (
+            'goes once the system allows it',
+            MicPermissionReading.granted,
+            true,
+          ),
+          (
+            'goes where the system gives no answer',
+            MicPermissionReading.unknown,
+            true,
+          ),
+          (
+            'stays while the system still refuses',
+            MicPermissionReading.blocked,
+            false,
+          ),
+        ]) {
+      _test('checking again after a refusal: it $name', (_Check check) {
+        check.fakes.readPermission = () async => MicPermissionReading.unknown;
+        check.test
+          ..start()
+          ..fail(permissionDenied: true);
+        check.settle();
+        expect(
+          check.state.micTest,
+          MicTestOutcome.permissionDenied,
+          reason: 'the reading after the refusal is not a new answer',
+        );
+        check.fakes.readPermission = () async => reading;
+        unawaited(check.controller.checkAgain());
+        check.settle();
+        expect(
+          check.state.micTest,
+          cleared ? MicTestOutcome.notRun : MicTestOutcome.permissionDenied,
+        );
+      });
+    }
+
+    _test('a reading asked for before a refusal does not clear it', (
+      _Check check,
+    ) {
+      final Completer<MicPermissionReading> old =
+          Completer<MicPermissionReading>();
+      check.fakes.readPermission = () => old.future;
+      unawaited(check.controller.open());
+      check.fakes.readPermission = () async => MicPermissionReading.unknown;
+      check.test
+        ..start()
+        ..fail(permissionDenied: true);
+      old.complete(MicPermissionReading.unknown);
+      check.settle();
+      expect(check.state.micTest, MicTestOutcome.permissionDenied);
+    });
+
     _test('a failure is told as one', (_Check check) {
       check.test
         ..start()
@@ -202,7 +288,16 @@ void main() {
       check.fakes.userId.current = 'user-2';
       check.settle();
       expect(check.test.active, isFalse);
-      expect(check.state, const MatchCheckSession());
+      // Nothing of the first account is left, and the readings are taken
+      // again without anyone asking.
+      expect(
+        check.state,
+        const MatchCheckSession(
+          micPermission: MicPermissionReading.unknown,
+          devicesRead: true,
+          deviceOffline: false,
+        ),
+      );
     });
 
     _test('after twenty seconds', (_Check check) {
@@ -250,6 +345,28 @@ void main() {
       expect(check.fakes.devices.refreshes, 1);
       expect(check.state.micPermission, MicPermissionReading.granted);
       expect(check.state.deviceOffline, isTrue);
+    });
+
+    _test('nothing counts as read before its answer is in', (_Check check) {
+      expect(check.state.isRead, isFalse);
+      final Completer<MicPermissionReading> permission =
+          Completer<MicPermissionReading>();
+      check.fakes.readPermission = () => permission.future;
+      unawaited(check.controller.open());
+      check.settle();
+      expect(check.state.devicesRead, isTrue);
+      expect(check.state.micPermission, MicPermissionReading.notRead);
+      expect(check.state.isRead, isFalse);
+      permission.complete(MicPermissionReading.granted);
+      check.settle();
+      expect(check.state.isRead, isTrue);
+      // Reading again keeps the last answers until the new ones are in.
+      check.fakes.readPermission = () =>
+          Completer<MicPermissionReading>().future;
+      unawaited(check.controller.open());
+      check.settle();
+      expect(check.state.isRead, isTrue);
+      expect(check.state.micPermission, MicPermissionReading.granted);
     });
 
     _test('a network check that fails is not "offline"', (_Check check) {
@@ -341,9 +458,10 @@ void main() {
           ('another output volume', const VoiceSettingsState(outputVolume: 9)),
         ]) {
       _test(name, (_Check check) {
-        check.controller
-          ..playTestSound()
-          ..answerTestSound(heard: true);
+        check.controller.playTestSound();
+        check
+          ..settle(kTestSoundAnswerAfter)
+          ..controller.answerTestSound(heard: true);
         expect(check.state.outputAnswer, MatchCheckOutputAnswer.heard);
         check.fakes.settings.current = next;
         check.settle();
@@ -410,6 +528,30 @@ void main() {
       expect(check.state.heardInCall, isFalse);
     });
 
+    for (final (String name, VoiceSettingsState next)
+        in <(String, VoiceSettingsState)>[
+          ('another microphone', const VoiceSettingsState(inputDeviceId: 'x')),
+          ('another input volume', const VoiceSettingsState(inputVolume: 40)),
+        ]) {
+      _test('$name has to be heard again', (_Check check) {
+        void speaking(Set<String> ids) {
+          check.container.read(check.fakes.speaking.notifier).value =
+              VoiceSpeakingUserIds(channelId: 'voice-1', speaking: ids);
+          check.settle();
+        }
+
+        check.voice(kJoiningVoice);
+        speaking(<String>{'user-1'});
+        speaking(<String>{});
+        expect(check.state.heardInCall, isTrue);
+        check.fakes.settings.current = next;
+        check.settle();
+        expect(check.state.heardInCall, isFalse);
+        speaking(<String>{'user-1'});
+        expect(check.state.heardInCall, isTrue);
+      });
+    }
+
     _test('a check opened in a call listens from the start', (_Check check) {
       check.container
           .read(check.fakes.speaking.notifier)
@@ -427,8 +569,50 @@ void main() {
       check.controller.playTestSound();
       expect(check.fakes.sfx.oneShots, <FluxerSfxClip>[FluxerSfxClip.userJoin]);
       expect(check.state.outputAnswer, MatchCheckOutputAnswer.awaiting);
-      check.controller.answerTestSound(heard: false);
+      check
+        ..settle(kTestSoundAnswerAfter)
+        ..controller.answerTestSound(heard: false);
       expect(check.state.outputAnswer, MatchCheckOutputAnswer.notHeard);
+    });
+
+    _test('an answer right after it is a double press, not an answer', (
+      _Check check,
+    ) {
+      check.controller.playTestSound();
+      check
+        ..settle(kTestSoundAnswerAfter - const Duration(milliseconds: 1))
+        ..controller.answerTestSound(heard: true);
+      expect(check.state.outputAnswer, MatchCheckOutputAnswer.awaiting);
+      check
+        ..settle(const Duration(milliseconds: 1))
+        ..controller.answerTestSound(heard: true);
+      expect(check.state.outputAnswer, MatchCheckOutputAnswer.heard);
+    });
+
+    for (final bool heard in <bool>[true, false]) {
+      _test('an answer of $heard is taken back by checking again only', (
+        _Check check,
+      ) {
+        check.controller.playTestSound();
+        check
+          ..settle(kTestSoundAnswerAfter)
+          ..controller.answerTestSound(heard: heard);
+        final MatchCheckOutputAnswer answer = check.state.outputAnswer;
+        check
+          ..attention(WindowAttention.hidden)
+          ..attention(WindowAttention.focused);
+        expect(check.state.outputAnswer, answer);
+        unawaited(check.controller.checkAgain());
+        check.settle();
+        expect(check.state.outputAnswer, MatchCheckOutputAnswer.notTried);
+      });
+    }
+
+    _test('checking again keeps an open question', (_Check check) {
+      check.controller.playTestSound();
+      unawaited(check.controller.checkAgain());
+      check.settle();
+      expect(check.state.outputAnswer, MatchCheckOutputAnswer.awaiting);
     });
 
     _test('plays at most once a second', (_Check check) {
@@ -517,7 +701,8 @@ void main() {
       check.settle();
       work.complete(MatchCheckActionResult.failed);
       check.settle();
-      expect(check.state, const MatchCheckSession());
+      expect(check.state.busyRows, isEmpty);
+      expect(check.state.failedRows, isEmpty);
     });
   });
 }

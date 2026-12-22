@@ -21231,7 +21231,7 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
 
   @override
   String get partyMatchCheckOutputNotHeard =>
-      'You didn\'t hear the test sound. Check the output device and the system volume.';
+      'You didn\'t hear the test sound. Check the output device and the system volume, then press Check again.';
 
   @override
   String get partyMatchCheckOutputHeard => 'You heard the test sound.';
@@ -21483,4 +21483,7 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
   ) {
     return '$title: $status. $reason';
   }
+
+  @override
+  String get partyMatchCheckChecking => 'Checking.';
 }
