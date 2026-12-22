@@ -25414,9 +25414,21 @@
   },
   "partyQuickMessagePinnedUse": "Use {channel}",
   "@partyQuickMessagePinnedUse": {
-    "description": "Button that picks the channel or direct message open behind Settings as the place keys send to. {channel} is its name, for example #general.",
+    "description": "Button that picks the channel or direct message open behind Settings as the place keys send to. {channel} is its name, for example '#general in Raid Squad'.",
     "placeholders": {
       "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partyQuickMessageChannelInGuild": "{channel} in {guild}",
+  "@partyQuickMessageChannelInGuild": {
+    "description": "A text channel and the community it belongs to, for example '#general in Raid Squad'. Used as {channel} in 'Sending to {channel}', 'Use {channel}' and '{channel} no longer exists or you can't see it', so it must read well there.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "guild": {
         "type": "String"
       }
     }
@@ -25463,6 +25475,10 @@
         "type": "String"
       }
     }
+  },
+  "partyQuickMessageKeysNoDestination": "These keys send nothing until you choose a chat under \"Keys send to\".",
+  "@partyQuickMessageKeysNoDestination": {
+    "description": "Warning in the 'Keys' part of the Quick messages section of the Gaming settings page: a key and its message are set, but no place to send to is chosen yet. 'Keys send to' is the label of the choice above it (partyQuickMessageDestinationLabel)."
   },
   "partyQuickMessageKeysNoMessage": "Pick a message for this key.",
   "@partyQuickMessageKeysNoMessage": {

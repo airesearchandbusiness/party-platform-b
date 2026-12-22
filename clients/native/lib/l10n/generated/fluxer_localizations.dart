@@ -34124,11 +34124,17 @@ abstract class FluxerLocalizations {
   /// **'{channel} no longer exists or you can\'t see it. Pick another channel.'**
   String partyQuickMessagePinnedGone(String channel);
 
-  /// Button that picks the channel or direct message open behind Settings as the place keys send to. {channel} is its name, for example #general.
+  /// Button that picks the channel or direct message open behind Settings as the place keys send to. {channel} is its name, for example '#general in Raid Squad'.
   ///
   /// In en, this message translates to:
   /// **'Use {channel}'**
   String partyQuickMessagePinnedUse(String channel);
+
+  /// A text channel and the community it belongs to, for example '#general in Raid Squad'. Used as {channel} in 'Sending to {channel}', 'Use {channel}' and '{channel} no longer exists or you can't see it', so it must read well there.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} in {guild}'**
+  String partyQuickMessageChannelInGuild(String channel, String guild);
 
   /// Button that forgets the channel picked for keys.
   ///
@@ -34171,6 +34177,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'These keys work only while {productName} is focused.'**
   String partyQuickMessageKeysFocusedOnly(String productName);
+
+  /// Warning in the 'Keys' part of the Quick messages section of the Gaming settings page: a key and its message are set, but no place to send to is chosen yet. 'Keys send to' is the label of the choice above it (partyQuickMessageDestinationLabel).
+  ///
+  /// In en, this message translates to:
+  /// **'These keys send nothing until you choose a chat under \"Keys send to\".'**
+  String get partyQuickMessageKeysNoDestination;
 
   /// Shown under a key row that has a key but no message.
   ///

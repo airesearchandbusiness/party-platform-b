@@ -28,6 +28,7 @@ import 'package:fluxer_app/party/quick_messages/quick_message_composer_slot.dart
 import 'package:fluxer_app/party/quick_messages/quick_message_destination.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_key_policy.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_mentions.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_named_button.dart';
 import 'package:fluxer_app/party/settings/party_setting_rows.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -491,15 +492,46 @@ class _FieldNotes extends StatelessWidget {
           if (pingWarning)
             Padding(
               padding: padding,
-              child: Text(
+              child: _WarningLine(
                 FluxerLocalizations.of(context).partyQuickMessagePingWarning,
-                style: style.copyWith(color: colors.statusWarning),
               ),
             ),
         ],
       ),
     );
   }
+}
+
+/// A warning that does not rely on colour: an icon, and text in a colour
+/// that stays readable in the light theme.
+class _WarningLine extends StatelessWidget {
+  const _WarningLine(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: PhosphorIcon(
+          PhosphorIconsFill.warning,
+          size: 14,
+          color: context.colors.statusWarning,
+        ),
+      ),
+      SizedBox(width: context.layout.s1),
+      Flexible(
+        child: Text(
+          text,
+          style: context.textStyles.bodySmall.copyWith(
+            color: context.colors.textSecondary,
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 /// One icon button that tells screen readers which message it acts on.
@@ -520,13 +552,9 @@ class _RowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     // A bigger target where it is pressed with a finger.
     final double extent = isMobileLayout(context) ? 40 : 28;
-    final Widget button = Semantics(
-      container: true,
-      excludeSemantics: true,
-      button: true,
-      enabled: onPressed != null,
+    final Widget button = QuickMessageNamedButton(
       label: label,
-      onTap: onPressed,
+      onPressed: onPressed,
       child: FluxerButton.desktop(
         icon: icon,
         semanticLabel: label,
@@ -655,8 +683,13 @@ class QuickMessagePinnedChannelRow extends ConsumerWidget {
         l10n,
         pinned.channelId,
       );
-      final String label =
-          live?.label ?? quickMessageChannelLabel(pinned.name, pinned.guildId);
+      final String label = QuickMessageChannelName(
+        name: live?.name ?? pinned.name,
+        guildId: pinned.guildId,
+        guildName: live == null || live.guildName.isEmpty
+            ? pinned.guildName
+            : live.guildName,
+      ).label(l10n);
       attention =
           pinned.guildId != null &&
           watchQuickMessageChannelMissing(ref, pinned.channelId);
@@ -708,12 +741,13 @@ class QuickMessagePinnedChannelRow extends ConsumerWidget {
                 FluxerButton.secondary(
                   size: FluxerButtonSize.compact,
                   fitContent: true,
-                  label: l10n.partyQuickMessagePinnedUse(open.label),
+                  label: l10n.partyQuickMessagePinnedUse(open.label(l10n)),
                   onPressed: () => notifier.pin(
                     PinnedQuickMessageChannel(
                       channelId: openId,
                       guildId: open.guildId,
                       name: open.name,
+                      guildName: open.guildName,
                     ),
                   ),
                 ),
@@ -742,28 +776,68 @@ class QuickMessageKeysEditor extends ConsumerWidget {
       instanceRuntimeConfigProvider.select((config) => config.productName),
     );
     final bool worksInGames = ref.watch(partyGlobalInputAvailableProvider);
+    final bool sendsNowhere = _keysSendNowhere(ref);
+    final List<QuickMessage> messages = ref.watch(
+      partySettingProvider(kQuickMessages),
+    );
+    // Said while setting the keys up, not by a "not sent" sound mid-match.
+    final bool anyKeyReady = ref.watch(
+      keybindPreferencesProvider.select(
+        (KeybindPreferencesState state) =>
+            Iterable<int>.generate(
+              kQuickMessageKeySlots,
+              (int index) => index + 1,
+            ).any(
+              (int slot) =>
+                  quickMessageForSlot(messages, slot) != null &&
+                  _hasKey(state.primaryFor(kQuickMessageSendActions[slot - 1])),
+            ),
+      ),
+    );
     return FluxerSettingsSubsection(
       title: l10n.partyQuickMessageKeysLabel,
       description: l10n.partyQuickMessageKeysDescription,
       children: <Widget>[
         if (!worksInGames)
-          Text(
-            l10n.partyQuickMessageKeysFocusedOnly(productName),
-            style: context.textStyles.bodySmall.copyWith(
-              color: context.colors.statusWarning,
-            ),
-          ),
+          _WarningLine(l10n.partyQuickMessageKeysFocusedOnly(productName)),
+        Semantics(
+          liveRegion: true,
+          child: sendsNowhere && anyKeyReady
+              ? _WarningLine(l10n.partyQuickMessageKeysNoDestination)
+              : const SizedBox.shrink(),
+        ),
         for (int slot = 1; slot <= kQuickMessageKeySlots; slot++)
-          _KeyRow(key: ValueKey<int>(slot), slot: slot),
+          _KeyRow(
+            key: ValueKey<int>(slot),
+            slot: slot,
+            sendsNowhere: sendsNowhere,
+          ),
       ],
     );
   }
 }
 
+bool _hasKey(CustomKeybindEntry? entry) =>
+    entry != null && entry.combo.hasTriggerInput;
+
+/// Whether a key press has no place to send to, call or not.
+bool _keysSendNowhere(WidgetRef ref) =>
+    resolveQuickMessageDestination(
+          mode: ref.watch(partySettingProvider(kQuickMessageDestinationMode)),
+          pinned: ref.watch(pinnedQuickMessageChannelProvider),
+          callConnected: false,
+          callChannelId: null,
+          callGuildId: null,
+        )
+        is QuickMessageDestinationNotChosen;
+
 class _KeyRow extends ConsumerStatefulWidget {
-  const _KeyRow({required this.slot, super.key});
+  const _KeyRow({required this.slot, required this.sendsNowhere, super.key});
 
   final int slot;
+
+  /// No destination is chosen, so this key does nothing yet.
+  final bool sendsNowhere;
 
   @override
   ConsumerState<_KeyRow> createState() => _KeyRowState();
@@ -831,7 +905,7 @@ class _KeyRowState extends ConsumerState<_KeyRow> {
         ? const <KeybindIssue>[]
         : ref.watch(partyKeybindIssuesProvider).forCustom(entry.id);
     final String? messageId = quickMessageForSlot(messages, slot)?.id;
-    final bool hasKey = entry != null && entry.combo.hasTriggerInput;
+    final bool hasKey = _hasKey(entry);
     final String label = l10n.partyQuickMessageKeyRow(slot);
     return Semantics(
       container: true,
@@ -922,7 +996,12 @@ class _KeyRowState extends ConsumerState<_KeyRow> {
                   ),
                 ),
               ),
-            if (hasKey) CustomKeybindGlobalStatus(entry: entry),
+            // "Works in games" only for a key that sends something.
+            if (entry != null &&
+                hasKey &&
+                messageId != null &&
+                !widget.sendsNowhere)
+              CustomKeybindGlobalStatus(entry: entry),
             if (issues.isNotEmpty) ...<Widget>[
               SizedBox(height: layout.s2),
               KeybindIssueLines(issues: issues),

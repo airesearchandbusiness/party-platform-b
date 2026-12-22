@@ -1,14 +1,23 @@
+import 'dart:ui' show Tristate;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
+import 'package:fluxer_app/features/guilds/domain/guild.dart';
+import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/presentation/keybind_recorder.dart';
+import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -23,6 +32,7 @@ import 'package:fluxer_app/party/quick_messages/quick_message_settings.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings_page.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/settings/party_settings_registry.dart';
+import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 import '../../helpers/input_modality_override.dart';
 import '../../helpers/pump_fluxer_app.dart';
@@ -33,6 +43,20 @@ import 'support/quick_message_fakes.dart';
 const Size _desktop = Size(1400, 3200);
 
 const Channel _raid = Channel(id: 'raid', guildId: 'guild', name: 'raid');
+
+const String _raidLabel = '#raid in Raid Squad';
+
+const Map<String, String> _guilds = <String, String>{
+  'guild': 'Raid Squad',
+  'other': 'Night Shift',
+};
+
+/// The system-wide listener of a Windows computer, running.
+class _RunningShortcuts extends GlobalShortcuts {
+  @override
+  GlobalShortcutsState build() =>
+      const GlobalShortcutsState(running: true, supported: true);
+}
 
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
@@ -64,6 +88,22 @@ Future<ProviderContainer> _pump(
         channelByIdProvider(
           'raid',
         ).overrideWith((Ref ref) => Stream<Channel?>.value(channel)),
+        for (final MapEntry<String, String> guild in _guilds.entries) ...[
+          channelByIdProvider('general-${guild.key}').overrideWith(
+            (Ref ref) => Stream<Channel?>.value(
+              Channel(
+                id: 'general-${guild.key}',
+                guildId: guild.key,
+                name: 'general',
+              ),
+            ),
+          ),
+          guildByIdProvider(guild.key).overrideWith(
+            (Ref ref) =>
+                Future<Guild?>.value(Guild(id: guild.key, name: guild.value)),
+          ),
+        ],
+        globalShortcutsProvider.overrideWith(_RunningShortcuts.new),
         keybindPreferencesProvider.overrideWith(
           () => _StoringPreferences(binds),
         ),
@@ -150,21 +190,36 @@ Future<void> _add(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+/// Whether the button [label] has the focus, as a screen reader sees it.
 bool _buttonFocused(WidgetTester tester, String label) =>
-    tester
-        .widgetList<Focus>(
-          find.descendant(of: _label(label), matching: find.byType(Focus)),
-        )
-        .any((Focus focus) => focus.focusNode?.hasPrimaryFocus ?? false) ||
-    tester.any(
-      find.ancestor(
-        of: find.byWidgetPredicate(
-          (Widget w) =>
-              FocusManager.instance.primaryFocus?.context?.widget == w,
-        ),
-        matching: _label(label),
-      ),
+    // The tooltip of a focused button carries the same text.
+    _label(label).evaluate().any(
+      (Element element) =>
+          tester
+              .getSemantics(find.byElementPredicate((e) => e == element))
+              .flagsCollection
+              .isFocused ==
+          Tristate.isTrue,
     );
+
+/// A warning is an icon and readable text, not a colour alone.
+void _expectWarning(WidgetTester tester, String text) {
+  final Finder line = find.text(text);
+  expect(line, findsOneWidget);
+  expect(
+    find.descendant(
+      of: find.ancestor(of: line, matching: find.byType(Row)).first,
+      matching: find.byWidgetPredicate(
+        (Widget w) => w is PhosphorIcon && w.icon == PhosphorIconsFill.warning,
+      ),
+    ),
+    findsOneWidget,
+  );
+  expect(
+    tester.renderObject<RenderParagraph>(line).text.style?.color,
+    tester.element(line).colors.textSecondary,
+  );
+}
 
 void main() {
   test('is registered after the highlight words, on every platform', () {
@@ -240,7 +295,7 @@ void main() {
     final ProviderContainer c = await _pump(tester);
     await tester.enterText(_addField, '@everyone go');
     await tester.pumpAndSettle();
-    expect(find.text(testL10n.partyQuickMessagePingWarning), findsOneWidget);
+    _expectWarning(tester, testL10n.partyQuickMessagePingWarning);
     await _add(tester, '@everyone go');
     expect(_texts(c), <String>['@everyone go']);
     expect(find.text(testL10n.partyQuickMessagePingWarning), findsNothing);
@@ -355,6 +410,33 @@ void main() {
     expect(tester.widget<EditableText>(_addField).focusNode.hasFocus, isTrue);
   });
 
+  testWidgets('Tab tells a screen reader which button it is on', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, messages: _list(<String>['one', 'two']));
+    await tester.tap(_addField);
+    await tester.pumpAndSettle();
+    final List<String> buttons = <String>[
+      testL10n.partyQuickMessageEdit('one'),
+      testL10n.partyQuickMessageMoveDown('one'),
+      testL10n.partyQuickMessageDelete('one'),
+      testL10n.partyQuickMessageEdit('two'),
+      testL10n.partyQuickMessageMoveUp('two'),
+      testL10n.partyQuickMessageDelete('two'),
+    ];
+    final List<String> reached = <String>[];
+    for (int i = 0; i < buttons.length + 2; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      for (final String button in buttons) {
+        if (_buttonFocused(tester, button)) {
+          reached.add(button);
+        }
+      }
+    }
+    expect(reached, buttons);
+  });
+
   group('where keys send', () {
     Future<void> choosePinned(WidgetTester tester) async {
       await tester.tap(find.text(testL10n.partyQuickMessageDestinationPinned));
@@ -370,7 +452,7 @@ void main() {
         QuickMessageDestinationMode.none,
       );
       final Finder use = find.text(
-        testL10n.partyQuickMessagePinnedUse('#raid'),
+        testL10n.partyQuickMessagePinnedUse(_raidLabel),
       );
       expect(use, findsNothing);
       await choosePinned(tester);
@@ -383,10 +465,11 @@ void main() {
           channelId: 'raid',
           guildId: 'guild',
           name: 'raid',
+          guildName: 'Raid Squad',
         ),
       );
       expect(
-        find.text(testL10n.partyQuickMessagePinnedCurrent('#raid')),
+        find.text(testL10n.partyQuickMessagePinnedCurrent(_raidLabel)),
         findsOneWidget,
       );
       expect(use, findsNothing, reason: 'it is picked already');
@@ -401,10 +484,30 @@ void main() {
     ) async {
       await _pump(tester);
       await choosePinned(tester);
-      expect(
-        find.text(testL10n.partyQuickMessagePinnedUse('#raid')),
-        findsNothing,
+      expect(find.textContaining('#'), findsNothing);
+    });
+
+    testWidgets('two channels of one name are told apart by community', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer c = await _pump(
+        tester,
+        openChannel: 'general-other',
       );
+      c
+          .read(pinnedQuickMessageChannelProvider.notifier)
+          .pin(
+            const PinnedQuickMessageChannel(
+              channelId: 'general-guild',
+              guildId: 'guild',
+              name: 'general',
+            ),
+          );
+      await choosePinned(tester);
+      expect(find.text('Sending to #general in Raid Squad'), findsOneWidget);
+      await tester.tap(find.text('Use #general in Night Shift'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sending to #general in Night Shift'), findsOneWidget);
     });
 
     testWidgets('a picked channel that is gone says so', (
@@ -418,11 +521,14 @@ void main() {
               channelId: 'raid',
               guildId: 'guild',
               name: 'raid',
+              guildName: 'Raid Squad then',
             ),
           );
       await choosePinned(tester);
       expect(
-        find.text(testL10n.partyQuickMessagePinnedGone('#raid')),
+        find.text(
+          testL10n.partyQuickMessagePinnedGone('#raid in Raid Squad then'),
+        ),
         findsOneWidget,
       );
     });
@@ -519,8 +625,78 @@ void main() {
       WidgetTester tester,
     ) async {
       await _pump(tester, worksInGames: false);
-      expect(find.textContaining('focused', findRichText: true), findsWidgets);
+      _expectWarning(
+        tester,
+        testL10n.partyQuickMessageKeysFocusedOnly(
+          InstanceRuntimeConfig.defaults.productName,
+        ),
+      );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a key that is set up but sends nowhere says so', (
+      WidgetTester tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      try {
+        final ProviderContainer c = await _pump(
+          tester,
+          binds: <CustomKeybindEntry>[
+            quickBind(
+              'k',
+              KeybindAction.partyQuickMessage1,
+              const StoredKeybindCombo(
+                key: 'F6',
+                code: 'F6',
+                enabled: true,
+                global: true,
+              ),
+            ),
+          ],
+        );
+        final Finder nowhere = find.text(
+          testL10n.partyQuickMessageKeysNoDestination,
+        );
+        final Finder works = find.text(testL10n.partyGlobalKeysBadgeWorks);
+        void message({required bool onKey}) => c
+            .read(partySettingProvider(kQuickMessages).notifier)
+            .set(<QuickMessage>[
+              QuickMessage(id: 'a', text: 'brb', keySlot: onKey ? 1 : null),
+            ]);
+        Future<void> choose(QuickMessageDestinationMode mode) async {
+          c
+              .read(partySettingProvider(kQuickMessageDestinationMode).notifier)
+              .set(mode);
+          await tester.pumpAndSettle();
+        }
+
+        message(onKey: false);
+        await tester.pumpAndSettle();
+        expect(nowhere, findsNothing, reason: 'the message is missing first');
+        expect(works, findsNothing);
+
+        message(onKey: true);
+        await tester.pumpAndSettle();
+        _expectWarning(tester, testL10n.partyQuickMessageKeysNoDestination);
+        expect(works, findsNothing);
+
+        await choose(QuickMessageDestinationMode.pinnedChannel);
+        expect(nowhere, findsOneWidget, reason: 'nothing is picked');
+        expect(works, findsNothing);
+        c
+            .read(pinnedQuickMessageChannelProvider.notifier)
+            .pin(const PinnedQuickMessageChannel(channelId: 'dm', name: 'Al'));
+        await tester.pumpAndSettle();
+        expect(nowhere, findsNothing);
+        expect(works, findsOneWidget);
+
+        await choose(QuickMessageDestinationMode.currentCall);
+        expect(nowhere, findsNothing);
+        expect(works, findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     });
   });
 

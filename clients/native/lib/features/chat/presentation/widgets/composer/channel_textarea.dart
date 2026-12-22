@@ -1050,6 +1050,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       channelId: channelId,
       enabled: perms.isComposerEnabled,
       focusNode: _focusNode,
+      draft: _controller,
       canInsert: _partyCanInsertQuickMessage,
       onInsert: _partyInsertQuickMessage,
       child: field,

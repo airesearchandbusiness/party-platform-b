@@ -6,7 +6,8 @@ import 'dart:ui' as ui show Locale;
 
 import 'package:cross_file/cross_file.dart';
 import 'package:dio/dio.dart';
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor, Value;
 import 'package:drift/native.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +29,7 @@ import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_read_viewport_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/guild/guild_composer_access_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_immunity_provider.dart';
@@ -40,6 +42,7 @@ import 'package:fluxer_app/features/chat/utils/composer/composer_upload_file.dar
 import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_send_failure_messages.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
+import 'package:fluxer_app/features/guilds/services/guild_verification.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
@@ -137,8 +140,9 @@ void main() {
   Future<(ProviderContainer, _SendAdapter, String)> setUpChannel({
     _SendAdapter? adapter,
     List<Override> overrides = const <Override>[],
+    FluxerDatabase? database,
   }) async {
-    final db = openTestDatabase();
+    final db = database ?? openTestDatabase();
     await db.channelDao.upsertChannel(
       ChannelsCompanion.insert(id: 'channel-1', guildId: '', name: 'dm'),
     );
@@ -2176,10 +2180,12 @@ void main() {
       bool member = true,
       int slowmode = 0,
       List<Override> overrides = const <Override>[],
+      FluxerDatabase? database,
     }) async {
       final (container, sendAdapter, _) = await setUpChannel(
         adapter: adapter,
         overrides: overrides,
+        database: database,
       );
       final FluxerDatabase db = container.read(fluxerDatabaseProvider);
       await db.channelDao.upsertChannel(
@@ -2505,6 +2511,127 @@ void main() {
       expect(await sending, PartyQuickSendOutcome.cancelled);
       await _flushAsync();
       expect(adapter.messagePostCount, 0);
+    });
+
+    // One case per wait of the preparation. Without its check, each of the
+    // first three would report what the next account may do there, and the
+    // last would leave this account's text in the other one's chat.
+    group('is dropped when the account changes', () {
+      void switchAccount(ProviderContainer container) =>
+          (container.read(currentUserIdProvider.notifier) as SwitchableUser)
+              .switchTo('someone-else');
+
+      Future<void> expectNothingLeft(
+        ProviderContainer container,
+        _SendAdapter adapter,
+      ) async {
+        await _flushAsync();
+        expect(adapter.messagePostCount, 0);
+        expect(container.read(chatViewModelProvider).messages, isEmpty);
+        final FluxerDatabase db = container.read(fluxerDatabaseProvider);
+        for (final String user in <String>['me', 'someone-else']) {
+          expect(
+            await db.localMessageSendsDao.getForAuthor(user),
+            isEmpty,
+            reason: 'nothing to resend for $user',
+          );
+        }
+      }
+
+      test('while the community access is checked', () async {
+        final Completer<GuildComposerAccess> access =
+            Completer<GuildComposerAccess>();
+        final (container, adapter, notifier) = await setUpQuick(
+          overrides: <Override>[
+            guildMemberComposerAccessProvider(
+              'guild-1',
+            ).overrideWith((Ref ref) => access.future),
+          ],
+        );
+        final Future<PartyQuickSendOutcome> sending = notifier
+            .partySendQuickMessage(
+              channelId: 'guild-channel',
+              guildId: 'guild-1',
+              content: 'hi',
+            );
+        await _flushAsync();
+        switchAccount(container);
+        access.complete(const GuildComposerAccess(canAccess: false));
+
+        expect(await sending, PartyQuickSendOutcome.cancelled);
+        await expectNothingLeft(container, adapter);
+      });
+
+      for (final (
+            String name,
+            String table,
+            int nth,
+            String channelId,
+            String? guildId,
+          )
+          in <(String, String, int, String, String?)>[
+            // The first read of the row looks up its community.
+            ('the channel is read', 'channels', 2, 'deleted', 'guild-1'),
+            ('permissions are read', 'members', 1, 'guild-channel', 'guild-1'),
+            ('the author is read', 'users', 1, 'channel-1', null),
+          ]) {
+        test('while $name', () async {
+          final _HeldSelect held = _HeldSelect();
+          final FluxerDatabase database = FluxerDatabase.forTesting(
+            NativeDatabase.memory().interceptWith(held),
+          );
+          addTearDown(database.close);
+          final (container, adapter, notifier) = await setUpQuick(
+            database: database,
+            // No member row: the permissions stay unresolved.
+            member: table != 'members',
+            overrides: <Override>[
+              guildMemberComposerAccessProvider('guild-1').overrideWith(
+                (Ref ref) => Future<GuildComposerAccess>.value(
+                  GuildComposerAccess.allowed,
+                ),
+              ),
+            ],
+          );
+          held.arm(table, nth: nth);
+          final Future<PartyQuickSendOutcome> sending = notifier
+              .partySendQuickMessage(
+                channelId: channelId,
+                guildId: guildId,
+                content: 'hi',
+              );
+          await held.reached.timeout(const Duration(seconds: 2));
+          switchAccount(container);
+          await _flushAsync();
+          held.release();
+
+          expect(await sending, PartyQuickSendOutcome.cancelled);
+          await expectNothingLeft(container, adapter);
+        });
+      }
+
+      test('right after it was shown', () async {
+        final (container, adapter, notifier) = await setUpQuick();
+        bool switched = false;
+        container.listen(chatViewModelProvider, (_, ChatViewState next) {
+          if (!switched && next.messages.isNotEmpty) {
+            switched = true;
+            switchAccount(container);
+          }
+        });
+        expect(
+          await notifier.partySendQuickMessage(
+            channelId: 'channel-1',
+            guildId: null,
+            content: 'hi',
+          ),
+          PartyQuickSendOutcome.cancelled,
+        );
+        await _flushAsync();
+        expect(switched, isTrue);
+        expect(adapter.messagePostCount, 0);
+        expect(container.read(chatViewModelProvider).messages, isEmpty);
+      });
     });
 
     test('keeps its order and does not hold back a typed message', () async {
@@ -2844,6 +2971,41 @@ Future<void> _flushAsync() async {
   }
   SchedulerBinding.instance.handleBeginFrame(Duration.zero);
   SchedulerBinding.instance.handleDrawFrame();
+}
+
+/// Holds back the answer of one chosen database read.
+class _HeldSelect extends QueryInterceptor {
+  String? _table;
+  int _left = 0;
+  final Completer<void> _reached = Completer<void>();
+  final Completer<void> _released = Completer<void>();
+
+  /// Holds the [nth] read from [table] from now on.
+  void arm(String table, {required int nth}) {
+    _table = '"$table"';
+    _left = nth;
+  }
+
+  Future<void> get reached => _reached.future;
+
+  void release() => _released.complete();
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    final String? table = _table;
+    if (table != null &&
+        !_reached.isCompleted &&
+        statement.contains('FROM $table') &&
+        --_left == 0) {
+      _reached.complete();
+      await _released.future;
+    }
+    return await executor.runSelect(statement, args);
+  }
 }
 
 class _SendAdapter implements HttpClientAdapter {

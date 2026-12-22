@@ -14,6 +14,7 @@ const PinnedQuickMessageChannel _raid = PinnedQuickMessageChannel(
   channelId: 'raid',
   guildId: 'guild',
   name: 'raid',
+  guildName: 'Raid Squad',
 );
 
 QuickMessageDestination _resolve(
@@ -104,6 +105,18 @@ void main() {
       expect(PinnedQuickMessageChannel.fromJson(json), isNull, reason: '$json');
     }
     expect(PinnedQuickMessageChannel.fromJson(_raid.toJson()), _raid);
+    // A community name of the wrong type costs only that name.
+    expect(
+      PinnedQuickMessageChannel.fromJson(<String, Object?>{
+        ..._raid.toJson(),
+        'guildName': 7,
+      }),
+      const PinnedQuickMessageChannel(
+        channelId: 'raid',
+        guildId: 'guild',
+        name: 'raid',
+      ),
+    );
   });
 
   test('each account has its own picked channel, kept on the device', () async {

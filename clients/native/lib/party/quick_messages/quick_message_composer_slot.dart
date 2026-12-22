@@ -20,6 +20,7 @@ import 'package:fluxer_app/party/quick_messages/quick_message.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_binding.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_controller.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_key_policy.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_named_button.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_picker_host.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -40,12 +41,17 @@ const PartyEnumSetting<QuickMessagePickerAction> kQuickMessagePickerAction =
       defaultValue: QuickMessagePickerAction.insert,
     );
 
-/// Narrowest message box, at 100% text size, that keeps the button. Below
-/// it the button would leave too little of a line to read while typing.
-const double kQuickMessageButtonMinSlotWidth = 200;
+/// Narrowest message box, at 100% text size, that keeps the button while
+/// the player types. Below it the button would leave too little of a line
+/// to read. A 360 px wide phone gives the box about 186 px.
+const double kQuickMessageButtonMinSlotWidth = 180;
+
+/// Below this not even an empty message box has room for the button.
+const double kQuickMessageButtonMinEmptySlotWidth = 80;
 
 /// Whether a composer slot of [slotWidth] has room for the button beside
-/// the field, at the text scale [textScale].
+/// the text being typed, at the text scale [textScale]. Without that room
+/// the button shows only while the box is empty.
 bool quickMessageButtonFits({
   required double slotWidth,
   required double textScale,
@@ -74,14 +80,16 @@ String? quickMessageSlotKeyLabel(
 /// The message box [child] with a button that opens the list of quick
 /// messages.
 ///
-/// With no quick messages it is exactly [child]. The field never moves in
-/// the element tree, so adding the first message or resizing the window
-/// keeps its focus, caret and draft.
+/// With no quick messages it is exactly [child]. Where the box is too
+/// narrow to type beside the button, the button makes way as soon as there
+/// is text. Adding the first message, typing or resizing the window keeps
+/// the field with its focus, caret and draft.
 class PartyQuickMessageComposerSlot extends ConsumerStatefulWidget {
   const PartyQuickMessageComposerSlot({
     required this.channelId,
     required this.enabled,
     required this.focusNode,
+    required this.draft,
     required this.canInsert,
     required this.onInsert,
     required this.child,
@@ -95,6 +103,9 @@ class PartyQuickMessageComposerSlot extends ConsumerStatefulWidget {
 
   /// The message box's focus, given back when the list closes.
   final FocusNode focusNode;
+
+  /// The text in the message box.
+  final ValueListenable<TextEditingValue> draft;
 
   /// Whether the message box can take text right now (not while a command
   /// is filled in or a voice message is recorded).
@@ -189,6 +200,9 @@ class _PartyQuickMessageComposerSlotState
                 for (final QuickMessage message in messages)
                   FluxerMenuItem(
                     label: message.text,
+                    // Shown in full: two callouts can start alike, and a
+                    // pick may go out at once.
+                    wrapLabel: true,
                     hint: keys
                         ? quickMessageSlotKeyLabel(preferences, message.keySlot)
                         : null,
@@ -286,6 +300,27 @@ class _PartyQuickMessageComposerSlotState
     );
   }
 
+  /// The button with the gap before it.
+  Widget _buttonCell(
+    FluxerLocalizations l10n, {
+    required bool mobile,
+    required bool touch,
+  }) => Padding(
+    padding: EdgeInsetsDirectional.only(
+      start: mobile
+          ? MobileComposerLayout.trailingGap
+          : touch
+          ? WideComposerLayout.actionGap
+          : WideComposerLayout.mouseActionGap,
+    ),
+    child: QuickMessageNamedButton(
+      key: _buttonKey,
+      label: l10n.partyQuickMessageButtonLabel,
+      onPressed: widget.enabled ? () => unawaited(_openList()) : null,
+      child: _button(l10n, mobile: mobile),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final Widget field = KeyedSubtree(key: _fieldKey, child: widget.child);
@@ -303,12 +338,8 @@ class _PartyQuickMessageComposerSlotState
     final double textScale = MediaQuery.textScalerOf(context).scale(100) / 100;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        if (!quickMessageButtonFits(
-          slotWidth: constraints.maxWidth,
-          textScale: textScale,
-        )) {
-          return field;
-        }
+        final double width = constraints.maxWidth;
+        final Widget cell = _buttonCell(l10n, mobile: mobile, touch: touch);
         return Row(
           // The same alignment as the composer row around it, so the button
           // lines up with its neighbours when the field grows.
@@ -319,25 +350,21 @@ class _PartyQuickMessageComposerSlotState
               : CrossAxisAlignment.start,
           children: <Widget>[
             Expanded(child: field),
-            SizedBox(
-              width: mobile
-                  ? MobileComposerLayout.trailingGap
-                  : touch
-                  ? WideComposerLayout.actionGap
-                  : WideComposerLayout.mouseActionGap,
-            ),
-            // Its own node with one name: the desktop button inside names
-            // itself twice, once as its tooltip.
-            Semantics(
-              key: _buttonKey,
-              container: true,
-              excludeSemantics: true,
-              button: true,
-              enabled: widget.enabled,
-              label: l10n.partyQuickMessageButtonLabel,
-              onTap: widget.enabled ? () => unawaited(_openList()) : null,
-              child: _button(l10n, mobile: mobile),
-            ),
+            if (quickMessageButtonFits(slotWidth: width, textScale: textScale))
+              cell
+            else if (width >= kQuickMessageButtonMinEmptySlotWidth)
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: widget.draft,
+                builder:
+                    (
+                      BuildContext context,
+                      TextEditingValue draft,
+                      Widget? cell,
+                    ) => draft.text.isEmpty && widget.canInsert()
+                    ? cell!
+                    : const SizedBox.shrink(),
+                child: cell,
+              ),
           ],
         );
       },

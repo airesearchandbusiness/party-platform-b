@@ -21112,6 +21112,11 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   }
 
   @override
+  String partyQuickMessageChannelInGuild(String channel, String guild) {
+    return '$channel in $guild';
+  }
+
+  @override
   String get partyQuickMessagePinnedClear => 'Clear picked channel';
 
   @override
@@ -21138,6 +21143,10 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String partyQuickMessageKeysFocusedOnly(String productName) {
     return 'These keys work only while $productName is focused.';
   }
+
+  @override
+  String get partyQuickMessageKeysNoDestination =>
+      'These keys send nothing until you choose a chat under \"Keys send to\".';
 
   @override
   String get partyQuickMessageKeysNoMessage => 'Pick a message for this key.';

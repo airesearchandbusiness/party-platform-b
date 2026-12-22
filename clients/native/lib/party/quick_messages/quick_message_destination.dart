@@ -34,6 +34,7 @@ final class PinnedQuickMessageChannel {
     required this.channelId,
     required this.name,
     this.guildId,
+    this.guildName = '',
   });
 
   /// Reads a stored record; null when it is missing or of the wrong shape.
@@ -41,6 +42,7 @@ final class PinnedQuickMessageChannel {
     final Object? channelId = json['channelId'];
     final Object? guildId = json['guildId'];
     final Object? name = json['name'];
+    final Object? guildName = json['guildName'];
     if (channelId is! String ||
         channelId.isEmpty ||
         (guildId != null && guildId is! String)) {
@@ -50,6 +52,7 @@ final class PinnedQuickMessageChannel {
       channelId: channelId,
       guildId: guildId is String && guildId.isNotEmpty ? guildId : null,
       name: name is String ? name : '',
+      guildName: guildName is String ? guildName : '',
     );
   }
 
@@ -61,10 +64,15 @@ final class PinnedQuickMessageChannel {
   /// The name when it was picked; the live name wins on screen.
   final String name;
 
+  /// The name of its community when it was picked; empty when there is none
+  /// or it was not known.
+  final String guildName;
+
   LocalSettingJson toJson() => <String, Object?>{
     'channelId': channelId,
     'guildId': ?guildId,
     'name': name,
+    if (guildName.isNotEmpty) 'guildName': guildName,
   };
 
   @override
@@ -72,10 +80,11 @@ final class PinnedQuickMessageChannel {
       other is PinnedQuickMessageChannel &&
       other.channelId == channelId &&
       other.guildId == guildId &&
-      other.name == name;
+      other.name == name &&
+      other.guildName == guildName;
 
   @override
-  int get hashCode => Object.hash(channelId, guildId, name);
+  int get hashCode => Object.hash(channelId, guildId, name, guildName);
 }
 
 /// The picked channel, stored per account on this device, so one account can

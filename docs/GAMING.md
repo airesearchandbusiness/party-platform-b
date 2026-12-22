@@ -230,8 +230,9 @@ a click or a key. With no messages saved, nothing in Party changes.
   you edit a message, a pick always goes into the edit.
 - **On keys, also in a game.** Up to five messages can have a key. A key
   sends only to the place you chose: the chat of the call you are in, or
-  one channel you picked. **Until you choose one, the keys do nothing**
-  but say so.
+  one channel you picked, shown with its community. **Until you choose
+  one, the keys do nothing** but say so, and the settings warn you as soon
+  as a key is set up without a place to send to.
 - **You hear what happened.** One short sound means sent, another means
   not sent. Not sent can also mean Party is still trying (a send that has
   not finished after 15 seconds, or one that waits for the connection).
@@ -276,9 +277,10 @@ Shortcuts**.
 - **Reset** in this section empties the list and puts the two choices back.
   It does not remove your keys or the picked channel; clear those in their
   own rows.
-- The button needs about 200 pixels of message box, more with larger text.
-  On a narrow phone, or with large text on a phone, it hides so you can
-  still read what you type.
+- Where the message box is very narrow (a 320 pixel wide phone or window,
+  or large text on a phone), the button shows only while the box is empty
+  and makes way when you type, so you can still read your text. At 360
+  pixels and normal text size it always shows.
 - A quick message cannot be a slash command.
 
 ### Finding your keys and spotting clashes
