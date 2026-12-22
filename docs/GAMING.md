@@ -874,7 +874,9 @@ least 96 pixels, more with larger text.
 Pressing Search, or the search shortcut, opens the search field across
 the whole header with a **Close search** button beside it. Escape first
 clears the search, then closes the field and puts the keyboard focus back
-on Search. If you make the window narrower in the middle of a search, the
+on Search. Where the results and the chat do not fit side by side, the
+results cover the chat until you pick one or close the search. If you make
+the window narrower in the middle of a search, the
 field opens across the header with your text; widen it again and the
 field goes back in place, text and all.
 

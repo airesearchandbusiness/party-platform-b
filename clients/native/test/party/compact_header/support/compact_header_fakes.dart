@@ -97,6 +97,19 @@ final DmConversation _dm = DmConversation(
   remoteRecipientIds: const <String>['friend-1'],
 );
 
+/// A second DM, for tests that switch between two.
+const String kHeaderTestSecondDmId = 'dm-2';
+
+final DmConversation _secondDm = DmConversation(
+  id: kHeaderTestSecondDmId,
+  type: ChannelType.dm.wireValue,
+  recipientId: 'friend-2',
+  recipientName: 'Other',
+  lastMessage: '',
+  lastMessageTime: DateTime(2026),
+  remoteRecipientIds: const <String>['friend-2'],
+);
+
 Channel? _channelOf(HeaderFixture fixture) => switch (fixture) {
   HeaderFixture.guildText => _textChannel,
   HeaderFixture.guildVoice => _voiceChannel,
@@ -164,7 +177,7 @@ class _FakeChatViewModel extends ChatViewModel {
 class _FakeDmViewModel extends DmViewModel {
   @override
   DmViewState build() => DmViewState(
-    conversations: <DmConversation>[_dm],
+    conversations: <DmConversation>[_dm, _secondDm],
     friendsList: const [],
     activeTab: FriendsTab.values.first,
     searchQuery: '',
@@ -229,6 +242,12 @@ List<Override> headerTestOverrides({
         other.channelId,
       ).overrideWith((Ref ref) => Stream<Channel?>.value(_channelOf(other))),
     channelListViewModelProvider.overrideWith(() => channelList),
+    channelByIdProvider(
+      kHeaderTestSecondDmId,
+    ).overrideWith((Ref ref) => Stream<Channel?>.value(null)),
+    channelUnreadProvider(
+      kHeaderTestSecondDmId,
+    ).overrideWith((Ref ref) => Stream<UnreadState>.value(const UnreadState())),
     currentUserIdProvider.overrideWithValue(kHeaderTestMe),
     dmViewModelProvider.overrideWith(_FakeDmViewModel.new),
     for (final HeaderFixture other in HeaderFixture.values)

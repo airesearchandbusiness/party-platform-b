@@ -252,6 +252,11 @@ class _PartyHeaderBarScopeState extends ConsumerState<PartyHeaderBarScope> {
   List<PartyHeaderSlotSpec> lastSlots = const <PartyHeaderSlotSpec>[];
 
   bool _expanded = false;
+
+  /// True from the moment this header shows a chat until its search state
+  /// changes: a search the provider already holds for the chat is left over
+  /// from an earlier visit, not one the player is in the middle of.
+  bool _searchLeftOver = true;
   double _rowWidth = 0;
   double _leadingWidth = 0;
   double _textScale = 1;
@@ -270,7 +275,22 @@ class _PartyHeaderBarScopeState extends ConsumerState<PartyHeaderBarScope> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.searchTargetId != widget.searchTargetId) {
       _expanded = false;
+      _searchLeftOver = true;
     }
+  }
+
+  /// Ends a search left over from an earlier visit to this chat, after the
+  /// frame. The inline field resets the search when the chat changes, but a
+  /// folded header has no field mounted to do it; opening one now would show
+  /// it empty and take the keyboard from the message box.
+  void _scheduleEndLeftoverSearch() {
+    SchedulerBinding.instance.addPostFrameCallback((Duration _) {
+      if (mounted &&
+          _searchLeftOver &&
+          _searchInUse(ref.read(channelHeaderSearchProvider))) {
+        ref.read(channelHeaderSearchProvider.notifier).closeSearch();
+      }
+    });
   }
 
   @override
@@ -389,6 +409,7 @@ class _PartyHeaderBarScopeState extends ConsumerState<PartyHeaderBarScope> {
       ChannelHeaderSearchState? previous,
       ChannelHeaderSearchState next,
     ) {
+      _searchLeftOver = false;
       final bool activated = next.isActive && !(previous?.isActive ?? false);
       if (activated &&
           next.channelId == widget.searchTargetId &&
@@ -407,9 +428,14 @@ class _PartyHeaderBarScopeState extends ConsumerState<PartyHeaderBarScope> {
         } else if (!_expanded &&
             _searchCollapsed &&
             _searchInUse(ref.read(channelHeaderSearchProvider))) {
-          // The window got narrower mid-search: the live field moves out of
-          // the toolbar into the full row, with its text, in this build.
-          _expanded = true;
+          if (_searchLeftOver && !_fieldHasFocus()) {
+            _scheduleEndLeftoverSearch();
+          } else {
+            // The window got narrower mid-search: the live field moves out
+            // of the toolbar into the full row, with its text, in this
+            // build.
+            _expanded = true;
+          }
         } else if (_expanded && !_searchCollapsed) {
           // Wide enough again: the field moves back into the toolbar.
           _expanded = false;

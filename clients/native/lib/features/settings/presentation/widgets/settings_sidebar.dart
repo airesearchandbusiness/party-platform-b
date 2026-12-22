@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/settings/presentation/widgets/desktop_settin
 import 'package:fluxer_app/features/settings/presentation/widgets/sidebar_sections/sidebar_expand_chevron.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/sidebar_sections/sidebar_section_tree.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_settings_search_field.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_section_scroll.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -518,7 +519,8 @@ class _DesktopSettingsSidebarItem extends StatelessWidget {
                   Expanded(
                     child: Text(
                       label,
-                      maxLines: 1,
+                      // Party: the narrow sidebar cuts most names short.
+                      maxLines: wideSettingsSidebarIsNarrow(context) ? 2 : 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.textStyles.bodyMedium.copyWith(
                         fontSize: 13,

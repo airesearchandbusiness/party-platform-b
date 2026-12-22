@@ -9,6 +9,10 @@ import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 const double kWideSettingsModalMaxWidth = 1400;
 const double kWideSettingsSidebarWidth = 300;
+
+/// Party: below this window width the settings sidebar shrinks to leave room
+/// for the page.
+const double kNarrowSettingsBelowWidth = 640;
 const Duration kWideSettingsSidebarCrossFadeDuration = Duration(
   milliseconds: 200,
 );
@@ -102,8 +106,18 @@ double wideSettingsDesktopModalRadius(BuildContext context) {
   return (MediaQuery.sizeOf(context).width * 0.01).clamp(8, 12);
 }
 
+/// Party: whether the settings sidebar is in its narrow-window size.
+bool wideSettingsSidebarIsNarrow(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < kNarrowSettingsBelowWidth;
+
 double wideSettingsDesktopSidebarWidth(BuildContext context) {
-  return (MediaQuery.sizeOf(context).width * 0.24).clamp(252, 320);
+  final double width = MediaQuery.sizeOf(context).width;
+  // Party: the desktop layout reaches down to 400 px windows, where the
+  // full sidebar would leave the page itself about 90 px.
+  if (wideSettingsSidebarIsNarrow(context)) {
+    return (width * 0.4).clamp(150, 252);
+  }
+  return (width * 0.24).clamp(252, 320);
 }
 
 List<BoxShadow> wideSettingsDesktopModalShadows() => const <BoxShadow>[
