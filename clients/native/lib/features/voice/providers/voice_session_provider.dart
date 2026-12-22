@@ -3781,12 +3781,13 @@ class VoiceSession extends _$VoiceSession {
       );
       requestSelfAudioCue(ref, FluxerSfxClip.mute);
     }
-    if (_hasTransport() && (state.isConnected || state.isConnecting)) {
+    if (ref.mounted &&
+        _hasTransport() &&
+        (state.isConnected || state.isConnecting)) {
+      // Party: resolved now, not before the microphone opened: the player
+      // may have deafened again in between.
       unawaited(
-        _reconcileRemoteAudioSubscriptions(
-          deaf: audio.effectiveDeaf,
-          reason: 'self_voice_state',
-        ),
+        _reconcileRemoteAudioForSelfConnection(reason: 'self_voice_state'),
       );
     }
     final SelfMicOutcome mic = micFailed
@@ -4690,39 +4691,49 @@ class VoiceSession extends _$VoiceSession {
   }
 
   /// Party: opening the microphone takes a while and may finish after the
-  /// player muted; the mute wins. Returns whether the player is muted.
+  /// player or the server muted; the mute wins. Returns whether the
+  /// microphone must stay closed.
   Future<bool> _closeMicrophoneIfMuted() async {
-    if (!ref.mounted || !_resolvedSelfAudio().muted) {
+    if (!ref.mounted || _shouldPublishMicrophone()) {
       return false;
     }
     _applyMicrophoneGate(open: false);
     try {
       await _setSessionMicrophoneEnabled(enabled: false);
+      // LiveKit skips a mute when the track is already marked muted, so
+      // capture that restarted during the mute has to be stopped here. An
+      // unmute restarts it.
+      final LocalTrack? track = _liveKitMicrophoneTrack();
+      if (track != null &&
+          track.muted &&
+          track.isActive &&
+          !_shouldPublishMicrophone()) {
+        await track.stop();
+      }
     } on Object catch (e) {
       talker.warning('[Voice] re-closing the microphone failed: $e');
     }
     return true;
   }
 
+  LocalTrack? _liveKitMicrophoneTrack() => state.liveKitRoom?.localParticipant
+      ?.getTrackPublicationBySource(TrackSource.microphone)
+      ?.track;
+
   Future<void> _prepareNoiseFilter() =>
       ref.read(voiceNoiseFilterProvider.notifier).prepareCapture();
 
   void _applyMicrophoneGate({required bool open}) {
     debugOnMicrophoneGateApplied?.call(open);
+    // Party: push-to-talk or voice activity never opens a muted microphone.
+    // Every unmute applies the gate again.
+    final bool transmit = open && _shouldPublishMicrophone();
     final VoiceMeshTransport? mesh = state.mesh;
     if (mesh != null) {
-      mesh.setMicrophoneGate(open: open);
+      mesh.setMicrophoneGate(open: transmit);
       return;
     }
-    final LocalTrackPublication? publication = state
-        .liveKitRoom
-        ?.localParticipant
-        ?.getTrackPublicationBySource(TrackSource.microphone);
-    final LocalTrack? track = publication?.track;
-    if (track == null) {
-      return;
-    }
-    track.mediaStreamTrack.enabled = open;
+    _liveKitMicrophoneTrack()?.mediaStreamTrack.enabled = transmit;
   }
 
   Future<void> _applyVoiceOutputRouting(VoiceSettingsState settings) async {

@@ -8,10 +8,12 @@ import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
+import 'package:fluxer_app/features/voice/domain/video_quality_caps.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
 import 'package:fluxer_app/features/voice/services/mesh/voice_mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/voice_settings_applicator.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
@@ -20,6 +22,7 @@ import 'package:livekit_client/livekit_client.dart';
 
 import '../../helpers/test_account_user_id.dart';
 import '../support/voice_session_harness.dart';
+import 'support/fake_livekit_microphone.dart';
 
 /// An applicator whose microphone enable waits for [release], so a test can
 /// press again while an unmute is still opening the microphone.
@@ -76,6 +79,92 @@ class _SlowRefreshApplicator extends FakeVoiceSettingsApplicator {
     );
     await release.future;
     refreshCompletedAt = sequence.next();
+  }
+}
+
+/// An applicator that treats the fake track as LiveKit treats a real one: a
+/// mute is skipped when the track is already marked muted, and a restart
+/// that was held until [release] leaves capture running.
+class _TrackApplicator extends FakeVoiceSettingsApplicator {
+  _TrackApplicator(this.track);
+
+  final FakeMicrophoneTrack track;
+  final Completer<void> release = Completer<void>();
+
+  @override
+  Future<void> setMicrophoneEnabled({
+    required Room room,
+    required VoiceSettingsState settings,
+    required bool enabled,
+    int? channelBitrate,
+  }) async {
+    if (enabled) {
+      await track.unmute();
+    } else {
+      await track.mute();
+    }
+  }
+
+  @override
+  Future<void> refreshMicrophone({
+    required Room room,
+    required VoiceSettingsState settings,
+    required bool microphoneEnabled,
+    int? channelBitrate,
+  }) async {
+    await release.future;
+    await track.restartTrack();
+  }
+}
+
+/// Seeds an unmuted LiveKit call whose room has the applicator's microphone track.
+Future<VoiceSessionHarness> _callWithTrack(_TrackApplicator applicator) async {
+  final VoiceSessionHarness harness = VoiceSessionHarness.create(
+    overrides: <Override>[
+      voiceSettingsApplicatorProvider.overrideWithValue(applicator),
+    ],
+  )..seedConnected(transport: HarnessTransport.none);
+  final RoomWithMicrophone room = RoomWithMicrophone(applicator.track);
+  addTearDown(room.dispose);
+  harness.session.debugSeedState(harness.state.copyWith(liveKitRoom: room));
+  await harness.pumpMicrotasks();
+  return harness;
+}
+
+/// Closes and opens voice activity, as releasing and pressing push-to-talk
+/// does.
+Future<void> _gateEdge(VoiceSessionHarness harness) async {
+  final VoiceTransmitHold hold = harness.container.read(
+    voiceTransmitHoldProvider.notifier,
+  );
+  for (final bool open in <bool>[false, true]) {
+    hold.setVoiceActivityOpen(open: open);
+    await harness.pumpMicrotasks();
+  }
+}
+
+/// A mesh whose microphone enable waits for [release].
+class _SlowMicMesh extends FakeVoiceMeshTransport {
+  _SlowMicMesh({super.sequence});
+
+  final Completer<void> release = Completer<void>();
+
+  @override
+  Future<void> setMicrophoneEnabled({
+    required bool enabled,
+    required AudioCaptureOptions options,
+    required double inputGain,
+    required int? maxBitrate,
+  }) async {
+    await super.setMicrophoneEnabled(
+      enabled: enabled,
+      options: options,
+      inputGain: inputGain,
+      maxBitrate: maxBitrate,
+    );
+    if (enabled) {
+      await release.future;
+    }
   }
 }
 
@@ -859,6 +948,103 @@ void main() {
         everyElement(isTrue),
       );
     });
+  });
+
+  group('the LiveKit microphone track', () {
+    test('stays closed when the transmit gate opens while muted', () async {
+      final FakeMicrophoneTrack track = FakeMicrophoneTrack();
+      final VoiceSessionHarness harness = await _callWithTrack(
+        _TrackApplicator(track),
+      );
+      await _gateEdge(harness);
+      expect(track.mediaStreamTrack.enabled, isTrue);
+
+      await harness.session.toggleSelfMute();
+      await _gateEdge(harness);
+      expect(harness.gateCalls.last, isTrue);
+      expect(track.mediaStreamTrack.enabled, isFalse);
+
+      await harness.session.toggleSelfMute();
+      await harness.pumpMicrotasks();
+      expect(track.isActive, isTrue);
+      expect(track.mediaStreamTrack.enabled, isTrue);
+    });
+
+    test('is stopped when a restart finishes after the mute', () async {
+      final FakeMicrophoneTrack track = FakeMicrophoneTrack();
+      final _TrackApplicator applicator = _TrackApplicator(track);
+      final VoiceSessionHarness harness = await _callWithTrack(applicator);
+
+      final Future<void> restart = _changeInputDevice(harness);
+      await harness.pumpMicrotasks();
+      await harness.session.toggleSelfMute();
+      expect(track.muted, isTrue);
+      applicator.release.complete();
+      await restart;
+
+      expect(track.restarts, 1);
+      expect(track.isActive, isFalse);
+      expect(track.mediaStreamTrack.enabled, isFalse);
+      await _gateEdge(harness);
+      expect(track.mediaStreamTrack.enabled, isFalse);
+    });
+
+    test('is stopped when the server muted the player during the '
+        'restart', () async {
+      final FakeMicrophoneTrack track = FakeMicrophoneTrack();
+      final _TrackApplicator applicator = _TrackApplicator(track);
+      final VoiceSessionHarness harness = await _callWithTrack(applicator);
+
+      final Future<void> restart = _changeInputDevice(harness);
+      await harness.pumpMicrotasks();
+      _deliverEcho(harness, selfMute: false, serverMute: true);
+      await track.mute();
+      applicator.release.complete();
+      await restart;
+
+      expect(track.isActive, isFalse);
+      expect(track.mediaStreamTrack.enabled, isFalse);
+    });
+
+    test('does not transmit after a device change that a mute '
+        'overtook', () async {
+      final FakeMicrophoneTrack track = FakeMicrophoneTrack();
+      final RoomWithMicrophone room = RoomWithMicrophone(track);
+      addTearDown(room.dispose);
+      track.beforeRestart = track.mute;
+
+      await const VoiceSettingsApplicator(
+        unavailableBackends: <NoiseSuppressionBackend>{},
+        videoQualityCaps: VideoQualityCaps.base,
+      ).refreshMicrophoneAfterRouteChange(room: room, settings: _settings);
+
+      expect(track.restarts, 1);
+      expect(track.mediaStreamTrack.enabled, isFalse);
+    });
+  });
+
+  test('deafening again while an undeafen opens the microphone keeps remote '
+      'audio off', () async {
+    final VoiceSessionHarness harness = VoiceSessionHarness.create()
+      ..seedConnected(transport: HarnessTransport.none);
+    final _SlowMicMesh mesh = _SlowMicMesh(sequence: harness.sequence);
+    harness.session.debugSeedState(harness.state.copyWith(mesh: mesh));
+
+    await harness.session.toggleSelfDeafen();
+    final Future<void> undeafen = harness.session.toggleSelfDeafen();
+    await _settleMeshReconcile(harness);
+    expect(_micOf(mesh).last, isTrue);
+
+    await harness.session.toggleSelfDeafen();
+    mesh.release.complete();
+    await undeafen;
+    await _settleMeshReconcile(harness);
+
+    expect(_state(harness).deafened, isTrue);
+    expect(
+      mesh.callsTo(FakeVoiceMeshTransport.setDeafenedCall).last.value,
+      isTrue,
+    );
   });
 
   test('losing Speak while a deafen is unsent keeps the deafen', () async {
