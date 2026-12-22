@@ -823,6 +823,56 @@ Limits:
 - Peer-to-peer (P2P) calls are not covered: whether one can hold your own
   second device has not been checked.
 
+### Teams and random picks
+
+**Teams and random picks** draws with your device's secure random source, so
+nobody has to be the one who picks. Where:
+
+- Desktop: the **...** (**More options**) button on the call screen.
+- Phone: swipe up the call panel; it is the first row.
+
+It is there on every platform while you are in a call, in a server or in a
+direct message. Nothing runs until you open it. Four things to draw:
+
+- **Random teams**: 2 to 10 teams whose sizes differ by at most one. Under
+  **Keep together or apart** you can set up to 8 rules, such as "Anna and
+  Ben: same team". If no split meets every rule, it says why and draws
+  nothing.
+- **Random order**: who goes first. Type roles, such as "Tank, Healer,
+  Damage, Damage", and they are dealt out down the order.
+- **One person**.
+- **One entry from a list**: a map or a game, one per line or separated by
+  commas. Lists you rolled are offered again; you can forget one or all.
+
+Everyone in the call starts ticked, except bots. Untick whoever is sitting
+out, and add up to 20 friends who are not in the call by name.
+
+After a roll the dialog scrolls to the result by itself. Only you see a
+roll. **Post to chat** sends the newest one to the call's
+chat as a plain message; **Copy** puts the same text on the clipboard. A
+post pings nobody, also when someone is called "@everyone". For half a
+second after a roll **Post to chat** ignores presses, so pressing **Roll**
+twice never posts by accident.
+
+The post says how often you rolled: "roll 2 of 2" is the second roll, and
+nothing before it was posted. Rolls are counted for each call and each of
+the four draws until you post, or until 30 minutes pass without a roll.
+Changing the people, the rules or the list does not reset the count.
+
+Limits:
+
+- The count keeps friends honest; it is no proof. Restarting Party resets
+  it, and anyone can type a message that looks the same.
+- Names are the ones everyone can see. The private nicknames you give
+  friends are not used.
+- Lists stay on this device, for this account. People you added and rules
+  are forgotten when you close the dialog.
+- With many rules, some of the allowed splits can come up slightly more
+  often than others.
+- A posted name can still match someone's own **Highlight words**.
+- If Party cannot tell whether a post arrived, **Try again** works for 4
+  minutes. After that, check the chat and copy the text instead.
+
 ## Party in a narrow side column
 
 ### Narrow window
@@ -1545,3 +1595,12 @@ game. They need a check before anyone relies on them:
   right; NVDA, Narrator and TalkBack reading the dialog, and 125% and 150%
   display scaling; and a real server accepting the smaller copy with direct
   uploads on and off.
+- Teams and random picks: what Narrator, NVDA, TalkBack and VoiceOver say
+  after a roll and after a post, and whether the button's own label cuts it
+  off; the phone entry in a real call, with the on-screen keyboard over the
+  name, roles and list fields; the dialog over a full-screen call on
+  Windows and at 125% and 150% display scaling; a real post on the live
+  server: that it pings nobody, looks clean in the web client and in older
+  clients, that the slowmode, lost permission and dropped connection
+  messages are right, and that **Try again** never posts twice; and the
+  secure random source on each platform.

@@ -20798,359 +20798,447 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   String get partyCompactUserAreaCollapseTooltip => 'Show less';
 
   @override
-  String get partyUploadFitSectionTitle => 'Sharing screenshots';
+  String get partyTeamPickerTitle => 'Teams and random picks';
 
   @override
-  String get partyUploadFitSectionDescription =>
-      'What happens when a picture is over the upload limit.';
+  String get partyTeamPickerEntryHint =>
+      'Random teams, turn order, or a map from a list';
 
   @override
-  String get partyUploadFitOfferLabel => 'Offer a smaller copy';
+  String get partyTeamPickerModeLabel => 'What to draw';
 
   @override
-  String partyUploadFitOfferHint(String productName) {
-    return 'When a PNG, JPEG or BMP picture is over the upload limit, $productName offers a smaller copy that fits. Nothing is attached until you choose, and the original is not changed. Off shows the standard error.';
-  }
+  String get partyTeamPickerModeTeams => 'Random teams';
 
   @override
-  String get partyUploadFitSearchTerms =>
-      'screenshot, image size, upload limit, compress';
+  String get partyTeamPickerModeOrder => 'Random order';
 
   @override
-  String get partyUploadFitDialogTitle => 'Attach a smaller copy?';
+  String get partyTeamPickerModeOnePerson => 'One person';
 
   @override
-  String partyUploadFitDialogBody(int count, String limit) {
+  String get partyTeamPickerModeFromList => 'One entry from a list';
+
+  @override
+  String partyTeamPickerPeopleHeading(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'These files are each over the $limit upload limit.',
-      one: 'This is over the $limit upload limit.',
+      other: 'Who is playing: $count people',
+      one: 'Who is playing: 1 person',
     );
-    return '$_temp0 Nothing is attached until you choose.';
+    return '$_temp0';
   }
 
   @override
-  String partyUploadFitDialogBodyTogether(String limit) {
-    return 'Together, these files are over the $limit upload limit. Nothing is attached until you choose.';
+  String get partyTeamPickerSelectAll => 'Select all';
+
+  @override
+  String get partyTeamPickerSelectNone => 'Select none';
+
+  @override
+  String get partyTeamPickerBotLabel => 'Bot';
+
+  @override
+  String get partyTeamPickerGuestLabel => 'Guest';
+
+  @override
+  String get partyTeamPickerUnknownPerson => 'Unknown player';
+
+  @override
+  String get partyTeamPickerNamesLoading => 'Loading names...';
+
+  @override
+  String get partyTeamPickerNamesFailed => 'Some names could not be loaded.';
+
+  @override
+  String get partyTeamPickerRetry => 'Retry';
+
+  @override
+  String get partyTeamPickerOnlyYou =>
+      'Only you are in this call. Add the others by name.';
+
+  @override
+  String get partyTeamPickerGuestField => 'Add someone who is not in the call';
+
+  @override
+  String get partyTeamPickerGuestHint => 'Name';
+
+  @override
+  String get partyTeamPickerGuestAdd => 'Add';
+
+  @override
+  String partyTeamPickerGuestLimit(int max) {
+    return 'You can add up to $max people by name.';
   }
 
   @override
-  String get partyUploadFitWaiting => 'Waiting…';
-
-  @override
-  String get partyUploadFitWorking => 'Making a smaller copy…';
-
-  @override
-  String partyUploadFitBefore(int width, int height, String size) {
-    return '$width × $height, $size';
+  String partyTeamPickerGuestRemove(String name) {
+    return 'Remove $name';
   }
 
   @override
-  String partyUploadFitBeforeSpoken(int width, int height, String size) {
-    return '$width by $height pixels, $size';
+  String partyTeamPickerTeamCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count teams',
+      one: '1 team',
+    );
+    return '$_temp0';
   }
 
   @override
-  String partyUploadFitBeforeAfter(
-    int width,
-    int height,
-    String size,
-    int newWidth,
-    int newHeight,
-    String newSize,
+  String get partyTeamPickerTeamCountFewer => 'Fewer teams';
+
+  @override
+  String get partyTeamPickerTeamCountMore => 'More teams';
+
+  @override
+  String get partyTeamPickerRulesTitle => 'Keep together or apart';
+
+  @override
+  String partyTeamPickerRulesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rules',
+      one: '1 rule',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyTeamPickerRuleFirst => 'First person';
+
+  @override
+  String get partyTeamPickerRuleSecond => 'Second person';
+
+  @override
+  String get partyTeamPickerRulePersonHint => 'Choose a person';
+
+  @override
+  String get partyTeamPickerRuleKind => 'Rule';
+
+  @override
+  String get partyTeamPickerRuleTogether => 'Same team';
+
+  @override
+  String get partyTeamPickerRuleApart => 'Different teams';
+
+  @override
+  String get partyTeamPickerRuleAdd => 'Add rule';
+
+  @override
+  String partyTeamPickerRuleTogetherLine(String first, String second) {
+    return '$first and $second: same team';
+  }
+
+  @override
+  String partyTeamPickerRuleApartLine(String first, String second) {
+    return '$first and $second: different teams';
+  }
+
+  @override
+  String partyTeamPickerRuleUnused(String name) {
+    return 'Not used: $name is not playing';
+  }
+
+  @override
+  String partyTeamPickerRuleRemove(String rule) {
+    return 'Remove rule: $rule';
+  }
+
+  @override
+  String partyTeamPickerRuleLimit(int max) {
+    return 'You can set up to $max rules.';
+  }
+
+  @override
+  String get partyTeamPickerRolesField => 'Roles to hand out (optional)';
+
+  @override
+  String get partyTeamPickerRolesHint => 'Tank, Healer, Damage, Damage';
+
+  @override
+  String get partyTeamPickerListField => 'Your list';
+
+  @override
+  String get partyTeamPickerListHint =>
+      'One entry per line, or separated by commas';
+
+  @override
+  String get partyTeamPickerRecentLists => 'Recent lists';
+
+  @override
+  String partyTeamPickerRecentUse(String name) {
+    return 'Use list: $name';
+  }
+
+  @override
+  String partyTeamPickerRecentRemove(String name) {
+    return 'Forget list: $name';
+  }
+
+  @override
+  String get partyTeamPickerRecentClear => 'Clear recent lists';
+
+  @override
+  String partyTeamPickerInputTooFew(int min) {
+    String _temp0 = intl.Intl.pluralLogic(
+      min,
+      locale: localeName,
+      other: 'Enter at least $min entries.',
+      one: 'Enter at least 1 entry.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyTeamPickerInputTooMany(int max) {
+    return 'Use at most $max entries.';
+  }
+
+  @override
+  String partyTeamPickerInputTooLong(int max) {
+    return 'This text is too long. Use at most $max characters.';
+  }
+
+  @override
+  String get partyTeamPickerBlockedNoPeople => 'Tick someone who is playing.';
+
+  @override
+  String get partyTeamPickerBlockedTooFewPeople =>
+      'Tick at least 2 people, or add someone by name.';
+
+  @override
+  String partyTeamPickerBlockedTooManyPeople(int max) {
+    return 'Tick at most $max people.';
+  }
+
+  @override
+  String get partyTeamPickerRoll => 'Roll';
+
+  @override
+  String get partyTeamPickerRollAgain => 'Roll again';
+
+  @override
+  String get partyTeamPickerImpossibleContradiction =>
+      'The rules contradict each other: two people are kept both together and apart.';
+
+  @override
+  String get partyTeamPickerImpossibleTogetherTooLarge =>
+      'Too many people are kept together to fit in one team.';
+
+  @override
+  String partyTeamPickerImpossibleNoArrangement(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No split into $count teams meets every rule.',
+      one: 'No split into 1 team meets every rule.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyTeamPickerRandomFailed =>
+      'Could not get a random number. Nothing was drawn.';
+
+  @override
+  String partyTeamPickerRollNumber(int number) {
+    return 'Roll $number';
+  }
+
+  @override
+  String get partyTeamPickerPrivate =>
+      'Only you can see this until you post it.';
+
+  @override
+  String partyTeamPickerTeamHeading(int number) {
+    return 'Team $number';
+  }
+
+  @override
+  String partyTeamPickerTeamSemantics(int number, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Team $number, $count people',
+      one: 'Team $number, 1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyTeamPickerUnusedRoles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count roles were not handed out.',
+      one: '1 role was not handed out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyTeamPickerOutOfPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Out of $count people',
+      one: 'Out of 1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyTeamPickerOutOfItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Out of $count entries',
+      one: 'Out of 1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyTeamPickerPost => 'Post to chat';
+
+  @override
+  String get partyTeamPickerPostAgain => 'Try again';
+
+  @override
+  String get partyTeamPickerCopy => 'Copy';
+
+  @override
+  String get partyTeamPickerPosting => 'Posting...';
+
+  @override
+  String get partyTeamPickerPosted => 'Posted to the call\'s chat.';
+
+  @override
+  String get partyTeamPickerPostLeftCall =>
+      'You left this call. You can still copy the text.';
+
+  @override
+  String get partyTeamPickerPostNotAllowed =>
+      'You can\'t send messages in this call\'s chat. You can still copy the text.';
+
+  @override
+  String get partyTeamPickerPostTooLong =>
+      'Too long to post here. You can still copy the text.';
+
+  @override
+  String get partyTeamPickerPostNoConnection =>
+      'You are offline. Post when the connection is back.';
+
+  @override
+  String get partyTeamPickerPostChecking =>
+      'Checking whether you can post here...';
+
+  @override
+  String get partyTeamPickerPostSlowmode =>
+      'Slowmode is on in this chat. Try again in a moment.';
+
+  @override
+  String partyTeamPickerPostSlowmodeWait(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Slowmode is on in this chat. Try again in $seconds seconds.',
+      one: 'Slowmode is on in this chat. Try again in 1 second.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyTeamPickerPostSlowmodeOver =>
+      'Not posted yet: slowmode was on.';
+
+  @override
+  String get partyTeamPickerPostUnreachable =>
+      'Could not reach the server. Nothing was posted.';
+
+  @override
+  String get partyTeamPickerPostFailed =>
+      'The server turned the message down. Nothing was posted.';
+
+  @override
+  String get partyTeamPickerPostUnsure =>
+      'Could not confirm that it was posted. Check the chat, or try again: it will not be posted twice.';
+
+  @override
+  String get partyTeamPickerPostUnsureExpired =>
+      'Check the chat. If it is not there, copy the text.';
+
+  @override
+  String get partyTeamPickerClosedNotPosted =>
+      'Your random result was not posted to the call\'s chat.';
+
+  @override
+  String get partyTeamPickerClosedUnsure =>
+      'Could not confirm that your random result was posted. Check the call\'s chat.';
+
+  @override
+  String partyTeamPickerPostTeamsTitle(int number) {
+    return 'Random teams (roll $number of $number)';
+  }
+
+  @override
+  String partyTeamPickerPostTeamLine(int number, String names) {
+    return 'Team $number: $names';
+  }
+
+  @override
+  String partyTeamPickerPostOrderTitle(int number) {
+    return 'Random order (roll $number of $number)';
+  }
+
+  @override
+  String partyTeamPickerPostOrderLine(int position, String name) {
+    return '$position: $name';
+  }
+
+  @override
+  String partyTeamPickerPostOrderRoleLine(
+    int position,
+    String name,
+    String role,
   ) {
-    return '$width × $height, $size → $newWidth × $newHeight, $newSize';
+    return '$position: $name, $role';
   }
 
   @override
-  String partyUploadFitBeforeAfterSpoken(
-    int width,
-    int height,
-    String size,
-    int newWidth,
-    int newHeight,
-    String newSize,
-  ) {
-    return 'Original $width by $height pixels, $size. Smaller copy $newWidth by $newHeight pixels, $newSize.';
+  String partyTeamPickerPostPersonTitle(int people, int number) {
+    String _temp0 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: 'Random pick from $people people (roll $number of $number)',
+      one: 'Random pick from 1 person (roll $number of $number)',
+    );
+    return '$_temp0';
   }
 
   @override
-  String partyUploadFitKeptCount(int count) {
+  String partyTeamPickerPostPersonLine(String name) {
+    return 'Picked: $name';
+  }
+
+  @override
+  String partyTeamPickerPostListTitle(int number) {
+    return 'Random pick from a list (roll $number of $number)';
+  }
+
+  @override
+  String partyTeamPickerPostListLine(int count, String item) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count other files are attached as they are.',
-      one: '1 other file is attached as it is.',
+      other: 'Picked from $count: $item',
+      one: 'Picked from 1: $item',
     );
     return '$_temp0';
   }
-
-  @override
-  String get partyUploadFitOriginalNote =>
-      'The original is not changed. Location and camera details are not in the smaller copy.';
-
-  @override
-  String get partyUploadFitAttachOne => 'Attach smaller copy';
-
-  @override
-  String partyUploadFitAttachMany(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Attach $count files',
-      one: 'Attach $count file',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String partyUploadFitAnnounceReady(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count smaller copies are ready to attach.',
-      one: 'The smaller copy is ready to attach.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get partyUploadFitAnnounceNone =>
-      'No smaller copy could be made, so nothing will be attached.';
-
-  @override
-  String get partyUploadFitReasonAnimated =>
-      'Animated pictures can\'t be made smaller here. This one won\'t be attached.';
-
-  @override
-  String get partyUploadFitReasonUnsupported =>
-      'This type of file can\'t be made smaller here. It won\'t be attached.';
-
-  @override
-  String get partyUploadFitReasonTooLarge =>
-      'This is too large to make smaller here. It won\'t be attached.';
-
-  @override
-  String get partyUploadFitReasonUnreadable =>
-      'This picture couldn\'t be read. It won\'t be attached.';
-
-  @override
-  String get partyUploadFitReasonCannotFit =>
-      'This can\'t be made small enough and still be readable. It won\'t be attached.';
-
-  @override
-  String get partyUploadFitReasonTimedOut =>
-      'Making a smaller copy took too long. This won\'t be attached.';
-
-  @override
-  String get partyRecentSquadTitle => 'Recent squad';
-
-  @override
-  String get partyRecentSquadTooltip => 'Recent squad: people from your calls';
-
-  @override
-  String get partyRecentSquadLinkDetail => 'People you were in a call with';
-
-  @override
-  String get partyRecentSquadSectionDescription =>
-      'Remember who you played with, so you can find them after the match.';
-
-  @override
-  String get partyRecentSquadSwitchLabel => 'Remember people from my calls';
-
-  @override
-  String get partyRecentSquadSwitchDescription =>
-      'Lists people you spent at least a minute with in a voice call. Turning this off stops adding people and hides the list. It does not delete people already saved.';
-
-  @override
-  String get partyRecentSquadPrivacy =>
-      'The list stays on this device. It keeps up to 100 people for 30 days, leaves out people you blocked, and is deleted when you sign out.';
-
-  @override
-  String get partyRecentSquadSearchPlayedWith => 'Played with';
-
-  @override
-  String get partyRecentSquadSearchTeammates => 'Teammates';
-
-  @override
-  String get partyRecentSquadSearchRecentPlayers => 'Recent players';
-
-  @override
-  String get partyRecentSquadClear => 'Clear list';
-
-  @override
-  String get partyRecentSquadClearLabel => 'Clear the Recent squad list';
-
-  @override
-  String get partyRecentSquadClearConfirmTitle => 'Clear Recent squad?';
-
-  @override
-  String get partyRecentSquadClearConfirmBody =>
-      'Everyone on the list is removed from this device. This can\'t be undone. Your friends and messages stay as they are.';
-
-  @override
-  String partyRecentSquadDetail(
-    String duration,
-    String channel,
-    String community,
-    String when,
-  ) {
-    return '$when, $duration in #$channel ($community)';
-  }
-
-  @override
-  String partyRecentSquadDetailNoCommunity(
-    String duration,
-    String channel,
-    String when,
-  ) {
-    return '$when, $duration in #$channel';
-  }
-
-  @override
-  String partyRecentSquadDetailUnknownChannel(
-    String duration,
-    String community,
-    String when,
-  ) {
-    return '$when, $duration in a voice channel ($community)';
-  }
-
-  @override
-  String partyRecentSquadDetailUnknownPlace(String duration, String when) {
-    return '$when, $duration in a voice channel';
-  }
-
-  @override
-  String partyRecentSquadDetailDirect(String duration, String when) {
-    return '$when, $duration in a direct call';
-  }
-
-  @override
-  String get partyRecentSquadUnderMinute => 'less than a minute';
-
-  @override
-  String partyRecentSquadMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count min',
-      one: '1 min',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String partyRecentSquadHours(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count hr',
-      one: '1 hr',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String partyRecentSquadHoursMinutes(String hours, String minutes) {
-    return '$hours $minutes';
-  }
-
-  @override
-  String get partyRecentSquadUnknownPlayer => 'Unknown player';
-
-  @override
-  String get partyRecentSquadEmptyTitle => 'Nobody yet';
-
-  @override
-  String get partyRecentSquadEmptyBody =>
-      'People you spend at least a minute with in a voice call show up here for 30 days.';
-
-  @override
-  String get partyRecentSquadError => 'Couldn\'t load your recent squad';
-
-  @override
-  String partyRecentSquadFooter(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Only on this device. Kept for $days days.',
-      one: 'Only on this device. Kept for 1 day.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String partyRecentSquadAddFriendLabel(String name) {
-    return 'Add $name as a friend';
-  }
-
-  @override
-  String partyRecentSquadAcceptLabel(String name) {
-    return 'Accept $name\'s friend request';
-  }
-
-  @override
-  String partyRecentSquadRequestSentLabel(String name) {
-    return 'Friend request sent to $name';
-  }
-
-  @override
-  String partyRecentSquadMessageLabel(String name) {
-    return 'Message $name';
-  }
-
-  @override
-  String partyRecentSquadMoreLabel(String name) {
-    return 'More actions for $name';
-  }
-
-  @override
-  String get partyRecentSquadInvite => 'Invite to my call';
-
-  @override
-  String get partyRecentSquadInvited => 'Invited to my call';
-
-  @override
-  String get partyRecentSquadRemove => 'Remove from list';
-
-  @override
-  String partyRecentSquadInviteSent(String name) {
-    return 'Invited $name to your call';
-  }
-
-  @override
-  String get partyRecentSquadInviteNotSent =>
-      'Your call changed, so no invite was sent';
-
-  @override
-  String get partyRecentSquadDetailHereNow => 'In your call now';
-
-  @override
-  String get partyStreamSaverSectionTitle => 'Video under a game';
-
-  @override
-  String partyStreamSaverSwitchLabel(String productName) {
-    return 'Pause video while a full-screen game covers $productName';
-  }
-
-  @override
-  String partyStreamSaverSwitchDescription(String productName) {
-    return 'Cameras and streams stop downloading while you cannot see them and come back when you switch to $productName. Voice and stream audio keep playing. Nothing changes when $productName is on another monitor. Turn it off if you capture the $productName window for a recording or a stream.';
-  }
-
-  @override
-  String get partyStreamSaverNeedsDetectionHint =>
-      'Needs \"Turn on when a full-screen game is running\" in Game mode.';
-
-  @override
-  String get partyStreamSaverKeywords =>
-      'stream, video, bandwidth, ping, lag, camera';
-
-  @override
-  String get partyStreamSaverPausedNote => 'Paused for your game';
-
-  @override
-  String get partyStreamSaverKeepLabel => 'Keep playing under a game';
 }
