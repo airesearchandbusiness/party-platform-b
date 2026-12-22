@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/voice/providers/voice_channel_text_chat_prov
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_announcer.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_dialog.dart';
+import 'package:fluxer_app/party/team_picker/team_picker_post_actions.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_poster.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_random.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_roster.dart';
@@ -64,6 +65,7 @@ class PickerHarness {
     ChannelMessagePermissions permissions = ChannelMessagePermissions.all,
     bool textChat = true,
     bool slowmode = false,
+    Stream<bool>? slowmodeChanges,
     int maxLength = 2000,
   }) => <Override>[
     ...chipCallOverrides(session: session),
@@ -77,9 +79,9 @@ class PickerHarness {
     voiceChannelTextChatSupportedProvider(
       kPickerChannelId,
     ).overrideWith((Ref ref) => textChat),
-    isSlowmodeBlockedProvider(
-      kPickerChannelId,
-    ).overrideWith((Ref ref) => Stream<bool>.value(slowmode)),
+    isSlowmodeBlockedProvider(kPickerChannelId).overrideWith(
+      (Ref ref) => slowmodeChanges ?? Stream<bool>.value(slowmode),
+    ),
     teamPickerPosterProvider.overrideWithValue(poster),
     teamPickerRandomProvider.overrideWithValue(countingRandom()),
     teamPickerNamesProvider.overrideWith(
@@ -183,6 +185,8 @@ class PickerHarness {
           ? find.text(testL10n.partyTeamPickerRollAgain)
           : first,
     );
+    // "Post to chat" ignores a press right after a roll.
+    await tester.pump(kTeamPickerPostDelay);
   }
 
   Future<void> answer(TeamPickerPostOutcome outcome) async {

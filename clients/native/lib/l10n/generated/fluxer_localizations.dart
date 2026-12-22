@@ -34460,6 +34460,12 @@ abstract class FluxerLocalizations {
   /// **'{seconds, plural, =1{Slowmode is on in this chat. Try again in 1 second.} other{Slowmode is on in this chat. Try again in {seconds} seconds.}}'**
   String partyTeamPickerPostSlowmodeWait(int seconds);
 
+  /// In the 'Teams and random picks' dialog of a voice call: shown beside the 'Try again' button after a message was turned down because of slowmode and the wait is over. 'Slowmode' is the chat setting that makes everyone wait between messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Not posted yet: slowmode was on.'**
+  String get partyTeamPickerPostSlowmodeOver;
+
   /// In the 'Teams and random picks' dialog of a voice call: shown when sending the message failed before it reached the server.
   ///
   /// In en, this message translates to:

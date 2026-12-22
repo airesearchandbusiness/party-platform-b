@@ -5,9 +5,6 @@ import 'package:fluxer_app/party/team_picker/team_picker_labels.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_models.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_widgets.dart';
 
-/// Below this width, measured in the player's text size, team cards stack.
-const double _kTwoColumnWidth = 420;
-
 /// The newest roll, under a heading of its own: the choice at the top of the
 /// dialog may have changed since.
 class TeamPickerResultView extends StatelessWidget {
@@ -104,24 +101,11 @@ class _Teams extends StatelessWidget {
   final List<List<TeamPickerPerson>> teams;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext context, BoxConstraints constraints) {
-      const double gap = 8;
-      final double width = constraints.maxWidth;
-      final bool twoColumns =
-          width >= MediaQuery.textScalerOf(context).scale(_kTwoColumnWidth);
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: <Widget>[
-          for (int i = 0; i < teams.length; i++)
-            SizedBox(
-              width: twoColumns ? (width - gap) / 2 : width,
-              child: _TeamCard(number: i + 1, people: teams[i]),
-            ),
-        ],
-      );
-    },
+  Widget build(BuildContext context) => TeamPickerColumns(
+    children: <Widget>[
+      for (final (int i, List<TeamPickerPerson> team) in teams.indexed)
+        _TeamCard(number: i + 1, people: team),
+    ],
   );
 }
 

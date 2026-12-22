@@ -20978,6 +20978,10 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   }
 
   @override
+  String get partyTeamPickerPostSlowmodeOver =>
+      'Not posted yet: slowmode was on.';
+
+  @override
   String get partyTeamPickerPostUnreachable =>
       'Could not reach the server. Nothing was posted.';
 

@@ -8,6 +8,7 @@ import 'package:fluxer_app/party/team_picker/team_picker_models.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_roster.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_widgets.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 /// Who is playing: everyone in the call to tick, and guests added by name.
 class TeamPickerPeople extends ConsumerStatefulWidget {
@@ -79,17 +80,22 @@ class _TeamPickerPeopleState extends ConsumerState<TeamPickerPeople> {
           ],
         ),
         SizedBox(height: layout.s2),
-        for (final TeamPickerEntry entry in entries)
-          _PersonRow(
-            key: ValueKey<String>(entry.person.id),
-            person: entry.person,
-            ticked: entry.ticked,
-            onTicked: ({required bool ticked}) =>
-                _controller.setTicked(entry.person, ticked: ticked),
-            onRemove: entry.person.isGuest
-                ? () => _controller.removeGuest(entry.person)
-                : null,
-          ),
+        TeamPickerColumns(
+          runSpacing: 0,
+          children: <Widget>[
+            for (final TeamPickerEntry entry in entries)
+              _PersonRow(
+                key: ValueKey<String>(entry.person.id),
+                person: entry.person,
+                ticked: entry.ticked,
+                onTicked: ({required bool ticked}) =>
+                    _controller.setTicked(entry.person, ticked: ticked),
+                onRemove: entry.person.isGuest
+                    ? () => _controller.removeGuest(entry.person)
+                    : null,
+              ),
+          ],
+        ),
         if (roster.names == TeamPickerNamesStatus.loading) ...<Widget>[
           SizedBox(height: layout.s2),
           TeamPickerNotice(l10n.partyTeamPickerNamesLoading),
@@ -151,6 +157,11 @@ class _TeamPickerPeopleState extends ConsumerState<TeamPickerPeople> {
   }
 }
 
+/// Space above and below the 24 pixel tick box. It belongs to the row and
+/// takes the press too: a row is 36 high for a mouse and 48 for a finger.
+const double _kRowPaddingPointer = 6;
+const double _kRowPaddingTouch = 12;
+
 class _PersonRow extends StatelessWidget {
   const _PersonRow({
     required this.person,
@@ -182,44 +193,58 @@ class _PersonRow extends StatelessWidget {
     return Row(
       children: <Widget>[
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: FluxerCheckbox(
-              value: ticked,
-              enabled: person.hasName,
-              onChanged: (bool? value) => onTicked(ticked: value ?? false),
-              label: kind == null ? name : '$name, $kind',
-              child: Row(
-                children: <Widget>[
-                  FluxerAvatar(
-                    imageUrl: person.avatarUrl,
-                    fallbackText: name,
-                    size: 24,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: textStyles.bodySmall.copyWith(
-                        color: person.hasName
-                            ? colors.textPrimary
-                            : colors.textSecondary,
-                      ),
+          child: FluxerTappable(
+            onTap: () => onTicked(ticked: !ticked),
+            enabled: person.hasName,
+            checked: ticked,
+            semanticLabel: kind == null ? name : '$name, $kind',
+            excludeChildSemantics: true,
+            builder: (BuildContext context, Set<WidgetState> states) => Padding(
+              padding: EdgeInsets.symmetric(
+                vertical: usesDesktopPointerUi(context)
+                    ? _kRowPaddingPointer
+                    : _kRowPaddingTouch,
+              ),
+              // Only drawn: the whole row is the control.
+              child: ExcludeFocus(
+                child: IgnorePointer(
+                  child: FluxerCheckbox(
+                    value: ticked,
+                    onChanged: (bool? value) {},
+                    child: Row(
+                      children: <Widget>[
+                        FluxerAvatar(
+                          imageUrl: person.avatarUrl,
+                          fallbackText: name,
+                          size: 24,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: textStyles.bodySmall.copyWith(
+                              color: person.hasName
+                                  ? colors.textPrimary
+                                  : colors.textSecondary,
+                            ),
+                          ),
+                        ),
+                        if (kind != null) ...<Widget>[
+                          const SizedBox(width: 8),
+                          Text(
+                            kind,
+                            style: textStyles.smallText.copyWith(
+                              color: colors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                  if (kind != null) ...<Widget>[
-                    const SizedBox(width: 8),
-                    Text(
-                      kind,
-                      style: textStyles.smallText.copyWith(
-                        color: colors.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),

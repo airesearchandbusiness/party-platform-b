@@ -3,6 +3,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/team_picker/team_picker_announcer.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_controller.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_lists.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_models.dart';
@@ -28,13 +29,19 @@ class TeamPickerTeamCount extends ConsumerWidget {
     final TeamPickerController controller = ref.read(
       teamPickerControllerProvider(call).notifier,
     );
+    // The number is not part of either button's name, so it is said.
+    void change(int count) {
+      controller.setTeamCount(count);
+      announceTeamPicker(context, ref, l10n.partyTeamPickerTeamCount(count));
+    }
+
     return Row(
       children: <Widget>[
         TeamPickerIconButton(
           icon: PhosphorIconsBold.minus,
           label: l10n.partyTeamPickerTeamCountFewer,
           onPressed: count > kTeamPickerMinTeams
-              ? () => controller.setTeamCount(count - 1)
+              ? () => change(count - 1)
               : null,
         ),
         Flexible(
@@ -53,7 +60,7 @@ class TeamPickerTeamCount extends ConsumerWidget {
           icon: PhosphorIconsBold.plus,
           label: l10n.partyTeamPickerTeamCountMore,
           onPressed: count < maxTeamCount(people)
-              ? () => controller.setTeamCount(count + 1)
+              ? () => change(count + 1)
               : null,
         ),
       ],

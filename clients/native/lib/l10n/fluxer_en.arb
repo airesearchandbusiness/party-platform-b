@@ -25744,6 +25744,10 @@
       }
     }
   },
+  "partyTeamPickerPostSlowmodeOver": "Not posted yet: slowmode was on.",
+  "@partyTeamPickerPostSlowmodeOver": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown beside the 'Try again' button after a message was turned down because of slowmode and the wait is over. 'Slowmode' is the chat setting that makes everyone wait between messages."
+  },
   "partyTeamPickerPostUnreachable": "Could not reach the server. Nothing was posted.",
   "@partyTeamPickerPostUnreachable": {
     "description": "In the 'Teams and random picks' dialog of a voice call: shown when sending the message failed before it reached the server."

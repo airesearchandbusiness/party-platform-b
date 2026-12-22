@@ -74,7 +74,8 @@ String teamPickerRollErrorText(
   ),
 };
 
-/// Where the post stands, or null before the first attempt.
+/// How a post ended, said once when it ends; also "Posting" while it runs.
+/// Null before the first attempt.
 String? teamPickerPostText(FluxerLocalizations l10n, TeamPickerPost post) {
   if (post.sending) {
     return l10n.partyTeamPickerPosting;
@@ -100,6 +101,16 @@ String? teamPickerPostText(FluxerLocalizations l10n, TeamPickerPost post) {
     PostMaybePosted() || PostCancelled() => l10n.partyTeamPickerPostUnsure,
   };
 }
+
+/// Where the post stands, for as long as it is on screen. The seconds of a
+/// slowmode answer would be false a moment later: while it lasts, the reason
+/// Post is off says so, and after that only that nothing was posted.
+String? teamPickerPostStatusText(
+  FluxerLocalizations l10n,
+  TeamPickerPost post,
+) => post.slowedDown && !post.unsure
+    ? l10n.partyTeamPickerPostSlowmodeOver
+    : teamPickerPostText(l10n, post);
 
 /// Why "Post to chat" is off; null when the post itself already says so.
 String? teamPickerPostBlockerText(

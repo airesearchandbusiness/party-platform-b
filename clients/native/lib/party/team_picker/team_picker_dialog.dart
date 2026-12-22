@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/modal/fluxer_modal_slot.dart';
@@ -51,6 +49,10 @@ class TeamPickerBody extends ConsumerStatefulWidget {
 class _TeamPickerBodyState extends ConsumerState<TeamPickerBody> {
   late final TeamPickerController _controller;
 
+  /// "Roll" with everything below it.
+  final GlobalKey _outcomeKey = GlobalKey();
+  final GlobalKey _postKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -80,6 +82,28 @@ class _TeamPickerBodyState extends ConsumerState<TeamPickerBody> {
       ..scheduleFrame();
   }
 
+  /// Scrolls the part under [key] into view once it is laid out: a result
+  /// below the edge of the dialog looks like a button that did nothing.
+  /// Moves no more than needed, so a repeat stays where it is. A part that
+  /// does not fit is shown from its top.
+  void _reveal(GlobalKey key) {
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      final BuildContext? part = key.currentContext;
+      if (part == null || !part.mounted) {
+        return;
+      }
+      // Without a duration both jump at once.
+      Scrollable.ensureVisible(
+        part,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+      Scrollable.ensureVisible(
+        part,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    });
+  }
+
   void _listen(FluxerLocalizations l10n) {
     final teamPicker = teamPickerControllerProvider(widget.call);
     ref
@@ -100,6 +124,7 @@ class _TeamPickerBodyState extends ConsumerState<TeamPickerBody> {
               ref,
               describeTeamPickerRoll(l10n, next),
             );
+            _reveal(_outcomeKey);
           }
         },
       )
@@ -108,6 +133,7 @@ class _TeamPickerBodyState extends ConsumerState<TeamPickerBody> {
         (TeamPickerRollError? previous, TeamPickerRollError? next) {
           if (next != null) {
             announceTeamPicker(context, ref, _errorText(l10n, next));
+            _reveal(_outcomeKey);
           }
         },
       )
@@ -118,6 +144,9 @@ class _TeamPickerBodyState extends ConsumerState<TeamPickerBody> {
         final String? text = teamPickerPostText(l10n, next);
         if ((previous?.sending ?? false) && !next.sending && text != null) {
           announceTeamPicker(context, ref, text);
+        }
+        if (text != null) {
+          _reveal(_postKey);
         }
       });
   }
@@ -191,42 +220,51 @@ class _TeamPickerBodyState extends ConsumerState<TeamPickerBody> {
               gap,
             ],
           },
-          Wrap(
+          Column(
+            key: _outcomeKey,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              // Keeps its place and key, so focus stays on it after a roll.
-              FluxerButton.primary(
-                key: const ValueKey<String>('party-team-picker-roll'),
-                label: roll == null
-                    ? l10n.partyTeamPickerRoll
-                    : l10n.partyTeamPickerRollAgain,
-                icon: PhosphorIconsBold.shuffle,
-                fitContent: true,
-                onPressed: blocker != null || state.post.sending
-                    ? null
-                    : _controller.roll,
+              Wrap(
+                children: <Widget>[
+                  // Keeps its place and key, so focus stays on it after a roll.
+                  FluxerButton.primary(
+                    key: const ValueKey<String>('party-team-picker-roll'),
+                    label: roll == null
+                        ? l10n.partyTeamPickerRoll
+                        : l10n.partyTeamPickerRollAgain,
+                    icon: PhosphorIconsBold.shuffle,
+                    fitContent: true,
+                    onPressed: blocker != null || state.post.sending
+                        ? null
+                        : _controller.roll,
+                  ),
+                ],
               ),
+              if (blocker != null) ...<Widget>[
+                SizedBox(height: layout.s2),
+                TeamPickerNotice(
+                  teamPickerRollBlockerText(l10n, blocker, state),
+                ),
+              ],
+              if (error != null) ...<Widget>[
+                SizedBox(height: layout.s2),
+                TeamPickerNotice(
+                  _errorText(l10n, error),
+                  tone: TeamPickerNoticeTone.problem,
+                ),
+              ],
+              if (roll != null) ...<Widget>[
+                gap,
+                TeamPickerResultView(
+                  roll: roll,
+                  private: !state.post.posted && !state.post.unsure,
+                ),
+                SizedBox(height: layout.s3),
+                TeamPickerPostActions(key: _postKey, call: call, roll: roll),
+              ],
             ],
           ),
-          if (blocker != null) ...<Widget>[
-            SizedBox(height: layout.s2),
-            TeamPickerNotice(teamPickerRollBlockerText(l10n, blocker, state)),
-          ],
-          if (error != null) ...<Widget>[
-            SizedBox(height: layout.s2),
-            TeamPickerNotice(
-              _errorText(l10n, error),
-              tone: TeamPickerNoticeTone.problem,
-            ),
-          ],
-          if (roll != null) ...<Widget>[
-            gap,
-            TeamPickerResultView(
-              roll: roll,
-              private: !state.post.posted && !state.post.unsure,
-            ),
-            SizedBox(height: layout.s3),
-            TeamPickerPostActions(call: call, roll: roll),
-          ],
         ],
       ),
     );

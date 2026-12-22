@@ -57,6 +57,9 @@ final class TeamPickerPost {
 
   bool get posted => outcome is PostPosted;
 
+  /// The last attempt was turned down by slowmode.
+  bool get slowedDown => !sending && outcome is PostSlowmode;
+
   @override
   bool operator ==(Object other) =>
       other is TeamPickerPost &&

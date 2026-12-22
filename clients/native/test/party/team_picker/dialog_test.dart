@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
@@ -8,7 +10,9 @@ import 'package:fluxer_app/party/team_picker/team_picker_controller.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_dialog.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_message.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_models.dart';
+import 'package:fluxer_app/party/team_picker/team_picker_post_actions.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_poster.dart';
+import 'package:fluxer_app/party/team_picker/team_picker_result_view.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_widgets.dart';
 
 import '../../helpers/test_l10n.dart';
@@ -40,6 +44,43 @@ bool _focusIsOn(String text) {
       .evaluate()
       .isNotEmpty;
 }
+
+/// Presses Tab until the button labelled [text] has the focus.
+Future<void> _tabTo(WidgetTester tester, String text) async {
+  for (int i = 0; i < 40; i++) {
+    if (_focusIsOn(text)) {
+      return;
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+  }
+  fail('Tab never reached "$text"');
+}
+
+/// The part of the screen the dialog's content scrolls in.
+Rect _viewport(WidgetTester tester) => tester.getRect(
+  find
+      .ancestor(
+        of: find.byType(TeamPickerBody),
+        matching: find.byType(SingleChildScrollView),
+      )
+      .first,
+);
+
+ScrollPosition _scroll(WidgetTester tester) =>
+    Scrollable.of(tester.element(find.byType(TeamPickerBody))).position;
+
+/// Whether [finder] is wholly on screen, to the pixel.
+void _expectVisible(WidgetTester tester, Finder finder) {
+  final Rect port = _viewport(tester);
+  final Rect rect = tester.getRect(finder);
+  expect(rect.top, greaterThanOrEqualTo(port.top - 1));
+  expect(rect.bottom, lessThanOrEqualTo(port.bottom + 1));
+}
+
+const TargetPlatformVariant _windows = TargetPlatformVariant(<TargetPlatform>{
+  TargetPlatform.windows,
+});
 
 void main() {
   testWidgets('roll, post, and what is said at each step', (
@@ -283,18 +324,7 @@ void main() {
     final PickerHarness harness = PickerHarness(tester);
     await harness.open();
 
-    Future<void> tabTo(String text) async {
-      for (int i = 0; i < 40; i++) {
-        if (_focusIsOn(text)) {
-          return;
-        }
-        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-        await tester.pump();
-      }
-      fail('Tab never reached "$text"');
-    }
-
-    await tabTo(testL10n.partyTeamPickerRoll);
+    await _tabTo(tester, testL10n.partyTeamPickerRoll);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(_state(harness).roll, isNotNull);
@@ -307,10 +337,293 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
     expect(_focusIsOn(testL10n.partyTeamPickerPost), isTrue);
+    await tester.pump(kTeamPickerPostDelay);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(harness.poster.posts, hasLength(1));
+    // Neither sending nor a failure takes the focus: the next Enter must try
+    // again, not roll again. A second press while sending does nothing.
+    expect(_focusIsOn(testL10n.partyTeamPickerPost), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(harness.poster.posts, hasLength(1));
+    await harness.answer(const PostFailed());
+    expect(_focusIsOn(testL10n.partyTeamPickerPostAgain), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(harness.poster.posts, hasLength(2));
+    expect(_focusIsOn(testL10n.partyTeamPickerPostAgain), isTrue);
     await harness.answer(const PostPosted());
+    // Post is off now, so the focus moves on to its neighbour.
+    expect(_enabled(tester, _post), isFalse);
+    expect(_focusIsOn(testL10n.partyTeamPickerCopy), isTrue);
+    expect(_state(harness).roll!.rollNumber, 2);
+    await harness.close();
+  });
+
+  testWidgets('a mouse post does not move the keyboard focus', (
+    WidgetTester tester,
+  ) async {
+    final PickerHarness harness = PickerHarness(tester);
+    await harness.open();
+    await harness.roll();
+    await harness.tap(_post);
+    await harness.answer(const PostPosted());
+    expect(_focusIsOn(testL10n.partyTeamPickerCopy), isFalse);
+    await harness.close();
+  });
+
+  testWidgets('a slowmode wait is not shown once it is over', (
+    WidgetTester tester,
+  ) async {
+    final StreamController<bool> slowmode = StreamController<bool>();
+    addTearDown(slowmode.close);
+    slowmode.add(false);
+    final PickerHarness harness = PickerHarness(tester);
+    await harness.open(
+      overrides: harness.overrides(slowmodeChanges: slowmode.stream),
+    );
+    await harness.roll();
+    await harness.tap(_post);
+    slowmode.add(true);
+    await harness.answer(const PostSlowmode(Duration(seconds: 12)));
+    final String wait = testL10n.partyTeamPickerPostSlowmodeWait(12);
+    expect(harness.announced.last, wait);
+    expect(find.text(testL10n.partyTeamPickerPostSlowmode), findsOneWidget);
+    final Finder again = find.widgetWithText(
+      FluxerButton,
+      testL10n.partyTeamPickerPostAgain,
+    );
+    expect(_enabled(tester, again), isFalse);
+
+    await tester.pump(const Duration(seconds: 13));
+    slowmode.add(false);
+    await tester.pumpAndSettle();
+    expect(_enabled(tester, again), isTrue);
+    expect(find.text(wait), findsNothing);
+    expect(find.text(testL10n.partyTeamPickerPostSlowmode), findsNothing);
+    expect(find.text(testL10n.partyTeamPickerPostSlowmodeOver), findsOneWidget);
+    await harness.close();
+  });
+
+  group('closing the dialog while posting:', () {
+    Future<PickerHarness> closeWhilePosting(WidgetTester tester) async {
+      final PickerHarness harness = PickerHarness(tester);
+      await harness.open();
+      await harness.roll();
+      await tester.ensureVisible(_post);
+      await tester.tap(_post);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byType(TeamPickerBody), findsNothing);
+      return harness;
+    }
+
+    List<String> toasts(PickerHarness harness) => <String>[
+      for (final ToastEntry entry in harness.container.read(toastProvider))
+        entry.toast.message,
+    ];
+
+    testWidgets('a failure is told in a toast', (WidgetTester tester) async {
+      final PickerHarness harness = await closeWhilePosting(tester);
+      harness.poster.answer(const PostFailed());
+      await tester.pump();
+      expect(toasts(harness), <String>[
+        testL10n.partyTeamPickerClosedNotPosted,
+      ]);
+      await harness.close();
+    });
+
+    testWidgets('a success is silent and ends the count', (
+      WidgetTester tester,
+    ) async {
+      final PickerHarness harness = await closeWhilePosting(tester);
+      harness.poster.answer(const PostPosted());
+      await tester.pump();
+      expect(toasts(harness), isEmpty);
+      showPartyTeamPicker(harness.pageContext, call: kPickerCall).ignore();
+      await tester.pumpAndSettle();
+      await harness.roll();
+      expect(_state(harness).roll!.rollNumber, 1);
+      await harness.close();
+    });
+  });
+
+  testWidgets('Roll is on screen at once for eight people at 1280x720', (
+    WidgetTester tester,
+  ) async {
+    final PickerHarness harness = PickerHarness(tester);
+    await harness.open(size: const Size(1280, 720), people: 8);
+    _expectVisible(
+      tester,
+      find.widgetWithText(FluxerButton, testL10n.partyTeamPickerRoll),
+    );
+    await harness.close();
+  }, variant: _windows);
+
+  group('a roll is on screen without scrolling to it:', () {
+    // Not PickerHarness.tap and roll: those scroll before they press.
+    Future<void> expectShown(WidgetTester tester, Size size) async {
+      final PickerHarness harness = PickerHarness(tester);
+      await harness.open(size: size, people: 8);
+      await tester.ensureVisible(find.text(testL10n.partyTeamPickerRoll));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(testL10n.partyTeamPickerRoll));
+      await tester.pump();
+      await tester.pump();
+      _expectVisible(tester, find.byType(TeamPickerResultView));
+      _expectVisible(tester, find.byType(TeamPickerPostActions));
+
+      // Rolling again moves nothing.
+      final double offset = _scroll(tester).pixels;
+      await tester.tap(find.text(testL10n.partyTeamPickerRollAgain));
+      await tester.pumpAndSettle();
+      expect(_state(harness).roll!.rollNumber, 2);
+      expect(_scroll(tester).pixels, offset);
+
+      // Nor is the outcome of a post below the edge.
+      await tester.pump(kTeamPickerPostDelay);
+      await tester.tap(_post);
+      await tester.pump();
+      await harness.answer(const PostFailed());
+      _expectVisible(tester, find.text(testL10n.partyTeamPickerPostFailed));
+      await harness.close();
+    }
+
+    testWidgets('1280x720', (WidgetTester tester) async {
+      await expectShown(tester, const Size(1280, 720));
+    }, variant: _windows);
+    testWidgets('1920x1040', (WidgetTester tester) async {
+      await expectShown(tester, const Size(1920, 1040));
+    }, variant: _windows);
+    testWidgets('480x900', (WidgetTester tester) async {
+      await expectShown(tester, const Size(480, 900));
+    }, variant: _windows);
+    testWidgets('phone 400x800', (WidgetTester tester) async {
+      await expectShown(tester, const Size(400, 800));
+    });
+  });
+
+  testWidgets('a result taller than the dialog is shown from Roll down', (
+    WidgetTester tester,
+  ) async {
+    final PickerHarness harness = PickerHarness(tester);
+    await harness.open(size: const Size(400, 600), people: 16);
+    await harness.roll();
+    final Rect port = _viewport(tester);
+    expect(
+      tester.getSize(find.byType(TeamPickerResultView)).height,
+      greaterThan(port.height),
+    );
+    _expectVisible(
+      tester,
+      find.widgetWithText(FluxerButton, testL10n.partyTeamPickerRollAgain),
+    );
+    _expectVisible(tester, find.text(testL10n.partyTeamPickerTeamHeading(1)));
+    await harness.close();
+  });
+
+  testWidgets('the reason a roll failed is on screen', (
+    WidgetTester tester,
+  ) async {
+    final PickerHarness harness = PickerHarness(tester);
+    await harness.open(size: const Size(400, 600), people: 3);
+    TeamPickerPerson player(int i) => pickerPerson('p$i', 'Player $i');
+    _controller(harness)
+      ..addRule(PairRuleKind.together, player(0), player(1))
+      ..addRule(PairRuleKind.together, player(1), player(2));
+    await tester.pumpAndSettle();
+    await harness.roll();
+    _expectVisible(
+      tester,
+      find.text(testL10n.partyTeamPickerImpossibleTogetherTooLarge),
+    );
+    await harness.close();
+  });
+
+  testWidgets('a double press on Roll does not post', (
+    WidgetTester tester,
+  ) async {
+    final PickerHarness harness = PickerHarness(tester);
+    await harness.open();
+    await harness.tapText(testL10n.partyTeamPickerRoll);
+    await tester.ensureVisible(_post);
+    await tester.tap(_post);
+    await tester.pump(kTeamPickerPostDelay);
+    expect(harness.poster.posts, isEmpty);
+    await tester.tap(_post);
+    await tester.pump();
+    expect(harness.poster.posts, hasLength(1));
+    await harness.answer(const PostPosted());
+    await harness.close();
+  });
+
+  group('the whole height of a person row can be pressed:', () {
+    Future<void> expectRows(
+      WidgetTester tester, {
+      required Size size,
+      required double height,
+    }) async {
+      final PickerHarness harness = PickerHarness(tester);
+      await harness.open(size: size);
+      Finder row(int i) => find
+          .ancestor(
+            of: find.text('Player $i'),
+            matching: find.byType(FluxerTappable),
+          )
+          .last;
+      await tester.ensureVisible(row(0));
+      await tester.pumpAndSettle();
+      final Rect rect = tester.getRect(row(0));
+      expect(rect.height, greaterThanOrEqualTo(height));
+      await tester.tapAt(rect.topCenter + const Offset(0, 1));
+      await tester.pumpAndSettle();
+      expect(_state(harness).ticks['user:p0'], isFalse);
+      await tester.tapAt(rect.bottomCenter - const Offset(0, 1));
+      await tester.pumpAndSettle();
+      expect(_state(harness).ticks['user:p0'], isTrue);
+      await harness.close();
+    }
+
+    testWidgets('phone', (WidgetTester tester) async {
+      await expectRows(tester, size: const Size(400, 800), height: 48);
+    });
+    testWidgets('desktop', (WidgetTester tester) async {
+      await expectRows(tester, size: const Size(1280, 720), height: 36);
+    }, variant: _windows);
+  });
+
+  for (final (double width, bool columns) in <(double, bool)>[
+    (800, true),
+    (400, false),
+  ]) {
+    testWidgets('people at $width wide: two columns is $columns', (
+      WidgetTester tester,
+    ) async {
+      final PickerHarness harness = PickerHarness(tester);
+      await harness.open(size: Size(width, 900));
+      final Offset first = tester.getTopLeft(find.text('Player 0'));
+      final Offset second = tester.getTopLeft(find.text('Player 1'));
+      expect(second.dy == first.dy, columns);
+      expect(second.dx > first.dx, columns);
+      await harness.close();
+    });
+  }
+
+  testWidgets('a new team count is said once', (WidgetTester tester) async {
+    final PickerHarness harness = PickerHarness(tester);
+    await harness.open();
+    Finder button(String label) => find.byWidgetPredicate(
+      (Widget w) => w is TeamPickerIconButton && w.label == label,
+    );
+    await harness.tap(button(testL10n.partyTeamPickerTeamCountMore));
+    expect(harness.announced, <String>[testL10n.partyTeamPickerTeamCount(3)]);
+    await harness.tap(button(testL10n.partyTeamPickerTeamCountFewer));
+    expect(harness.announced, <String>[
+      testL10n.partyTeamPickerTeamCount(3),
+      testL10n.partyTeamPickerTeamCount(2),
+    ]);
     await harness.close();
   });
 

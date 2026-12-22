@@ -795,9 +795,12 @@ direct message. Nothing runs until you open it. Four things to draw:
 Everyone in the call starts ticked, except bots. Untick whoever is sitting
 out, and add up to 20 friends who are not in the call by name.
 
-Only you see a roll. **Post to chat** sends the newest one to the call's
+After a roll the dialog scrolls to the result by itself. Only you see a
+roll. **Post to chat** sends the newest one to the call's
 chat as a plain message; **Copy** puts the same text on the clipboard. A
-post pings nobody, also when someone is called "@everyone".
+post pings nobody, also when someone is called "@everyone". For half a
+second after a roll **Post to chat** ignores presses, so pressing **Roll**
+twice never posts by accident.
 
 The post says how often you rolled: "roll 2 of 2" is the second roll, and
 nothing before it was posted. Rolls are counted for each call and each of

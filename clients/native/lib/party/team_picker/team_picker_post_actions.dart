@@ -18,6 +18,7 @@ import 'package:fluxer_app/party/team_picker/team_picker_labels.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_message.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_models.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_poster.dart';
+import 'package:fluxer_app/party/team_picker/team_picker_roll_ledger.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_roster.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_widgets.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -43,9 +44,14 @@ final ProviderFamily<bool, TeamPickerCall> teamPickerInCallProvider = Provider
       name: 'teamPickerInCall',
     );
 
+/// How long "Post to chat" ignores a press after a roll. The result scrolls
+/// into view, and the button can land under a finger or pointer that is still
+/// double-pressing "Roll".
+const Duration kTeamPickerPostDelay = Duration(milliseconds: 500);
+
 /// "Post to chat" and "Copy" for the newest roll, with where the post stands
 /// or why it is off.
-class TeamPickerPostActions extends ConsumerWidget {
+class TeamPickerPostActions extends ConsumerStatefulWidget {
   const TeamPickerPostActions({
     required this.call,
     required this.roll,
@@ -56,7 +62,41 @@ class TeamPickerPostActions extends ConsumerWidget {
   final TeamPickerRoll roll;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TeamPickerPostActions> createState() =>
+      _TeamPickerPostActionsState();
+}
+
+class _TeamPickerPostActionsState extends ConsumerState<TeamPickerPostActions> {
+  final FocusNode _copyArea = FocusNode(debugLabel: 'teamPickerCopy');
+
+  /// Whether this roll's last attempt failed. Holds while the next one runs, so
+  /// the button keeps its name and width.
+  bool _again = false;
+
+  @override
+  void dispose() {
+    _copyArea.dispose();
+    super.dispose();
+  }
+
+  void _post(String message) {
+    final Duration age = ref
+        .read(teamPickerClockProvider)()
+        .difference(widget.roll.at);
+    if (!age.isNegative && age < kTeamPickerPostDelay) {
+      return;
+    }
+    unawaited(
+      ref
+          .read(teamPickerControllerProvider(widget.call).notifier)
+          .post(message),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final TeamPickerCall call = widget.call;
+    final TeamPickerRoll roll = widget.roll;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final layout = context.layout;
     final TeamPickerPost post = ref.watch(
@@ -65,14 +105,21 @@ class TeamPickerPostActions extends ConsumerWidget {
       ).select((TeamPickerState state) => state.post),
     );
     final String message = buildTeamPickerMessage(l10n, roll);
-    final TeamPickerPostBlocker? blocker = _watchBlocker(ref, post, message);
+    final TeamPickerPostBlocker? blocker = _watchBlocker(post, message);
     final String? blocked = post.sending || blocker == null
         ? null
         : teamPickerPostBlockerText(l10n, blocker);
     // An unsure post stays on screen beside the reason a retry is off.
     final String? status = blocked == null || post.unsure
-        ? teamPickerPostText(l10n, post)
+        ? teamPickerPostStatusText(l10n, post)
         : null;
+    if (!post.sending) {
+      _again = post.outcome != null && !post.posted;
+    }
+    // Stays on while sending, so the keyboard focus stays too; the controller
+    // ignores a second press.
+    final bool canPress =
+        post.sending || (blocker == null && !post.retryExpired);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -81,27 +128,30 @@ class TeamPickerPostActions extends ConsumerWidget {
           spacing: layout.s2,
           runSpacing: layout.s2,
           children: <Widget>[
-            FluxerButton.primary(
-              label: post.outcome == null || post.posted
-                  ? l10n.partyTeamPickerPost
-                  : l10n.partyTeamPickerPostAgain,
-              icon: PhosphorIconsFill.paperPlaneRight,
-              fitContent: true,
-              isLoading: post.sending,
-              onPressed: blocker != null || post.retryExpired
-                  ? null
-                  : () => unawaited(
-                      ref
-                          .read(teamPickerControllerProvider(call).notifier)
-                          .post(message),
-                    ),
+            TeamPickerFocusHandoff(
+              enabled: canPress,
+              next: _copyArea,
+              child: FluxerButton.primary(
+                label: _again
+                    ? l10n.partyTeamPickerPostAgain
+                    : l10n.partyTeamPickerPost,
+                icon: post.sending
+                    ? PhosphorIconsBold.hourglass
+                    : PhosphorIconsFill.paperPlaneRight,
+                fitContent: true,
+                onPressed: canPress ? () => _post(message) : null,
+              ),
             ),
-            FluxerButton.secondary(
-              label: l10n.partyTeamPickerCopy,
-              icon: PhosphorIconsBold.copy,
-              fitContent: true,
-              onPressed: () =>
-                  unawaited(copyToClipboard(context: context, value: message)),
+            TeamPickerFocusArea(
+              node: _copyArea,
+              child: FluxerButton.secondary(
+                label: l10n.partyTeamPickerCopy,
+                icon: PhosphorIconsBold.copy,
+                fitContent: true,
+                onPressed: () => unawaited(
+                  copyToClipboard(context: context, value: message),
+                ),
+              ),
             ),
           ],
         ),
@@ -118,7 +168,7 @@ class TeamPickerPostActions extends ConsumerWidget {
           SizedBox(height: layout.s2),
           TeamPickerNotice(
             status,
-            tone: post.sending
+            tone: post.sending || (post.slowedDown && !post.unsure)
                 ? TeamPickerNoticeTone.hint
                 : post.posted
                 ? TeamPickerNoticeTone.success
@@ -129,11 +179,8 @@ class TeamPickerPostActions extends ConsumerWidget {
     );
   }
 
-  TeamPickerPostBlocker? _watchBlocker(
-    WidgetRef ref,
-    TeamPickerPost post,
-    String message,
-  ) {
+  TeamPickerPostBlocker? _watchBlocker(TeamPickerPost post, String message) {
+    final TeamPickerCall call = widget.call;
     if (ref.watch(teamPickerAccountProvider) != call.accountUserId) {
       // The dialog is closing; the permission lookup throws when signed out.
       return TeamPickerPostBlocker.leftCall;
