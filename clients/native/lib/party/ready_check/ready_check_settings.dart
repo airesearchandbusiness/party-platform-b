@@ -27,7 +27,6 @@ List<Widget> _rows(BuildContext context, WidgetRef ref) {
     PartySwitchSetting(
       setting: kPartyReadyChecks,
       label: l10n.partyReadyCheckSettingsLabel,
-      description: l10n.partyReadyCheckSettingsDescription,
     ),
   ];
 }
@@ -36,7 +35,8 @@ List<Widget> _rows(BuildContext context, WidgetRef ref) {
 const PartySettingsEntry kReadyCheckSettingsEntry = PartySettingsEntry(
   id: 'party-ready-check',
   title: _title,
-  searchTerms: <PartySettingsText>[_label, _description, _searchWords],
+  description: _description,
+  searchTerms: <PartySettingsText>[_label, _searchWords],
   settings: <PartySetting<Object?>>[kPartyReadyChecks],
   builder: _rows,
 );
