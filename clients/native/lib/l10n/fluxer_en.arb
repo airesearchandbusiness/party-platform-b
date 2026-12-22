@@ -25305,9 +25305,21 @@
   "@partyUploadFitDialogTitle": {
     "description": "Title of a dialog that opens when a picture the player pastes, drops or picks is over the server's upload limit."
   },
-  "partyUploadFitDialogBody": "This is over the {limit} upload limit. Nothing is attached until you choose.",
+  "partyUploadFitDialogBody": "{count, plural, one{This is over the {limit} upload limit.} other{These files are each over the {limit} upload limit.}} Nothing is attached until you choose.",
   "@partyUploadFitDialogBody": {
-    "description": "First line of the dialog titled partyUploadFitDialogTitle. limit is a file size such as '25 MB'. Used for one or several files.",
+    "description": "First line of the dialog titled partyUploadFitDialogTitle, when every file listed is over the limit by itself. count is how many files are listed. limit is a file size such as '25 MB'.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "partyUploadFitDialogBodyTogether": "Together, these files are over the {limit} upload limit. Nothing is attached until you choose.",
+  "@partyUploadFitDialogBodyTogether": {
+    "description": "First line of the dialog titled partyUploadFitDialogTitle, when files that may each be small enough are too large to send in one message. limit is a file size such as '25 MB'.",
     "placeholders": {
       "limit": {
         "type": "String"

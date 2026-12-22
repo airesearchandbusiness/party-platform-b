@@ -20785,8 +20785,19 @@ class FluxerLocalizationsSq extends FluxerLocalizations {
   String get partyUploadFitDialogTitle => 'Attach a smaller copy?';
 
   @override
-  String partyUploadFitDialogBody(String limit) {
-    return 'This is over the $limit upload limit. Nothing is attached until you choose.';
+  String partyUploadFitDialogBody(int count, String limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'These files are each over the $limit upload limit.',
+      one: 'This is over the $limit upload limit.',
+    );
+    return '$_temp0 Nothing is attached until you choose.';
+  }
+
+  @override
+  String partyUploadFitDialogBodyTogether(String limit) {
+    return 'Together, these files are over the $limit upload limit. Nothing is attached until you choose.';
   }
 
   @override

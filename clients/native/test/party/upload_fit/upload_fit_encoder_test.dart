@@ -309,6 +309,7 @@ void main() {
       img.encodeGif(quarters(8, 8)),
     ];
     for (final Uint8List whole in <Uint8List>[
+      img.encodeJpg(noisyPicture(40, 40)),
       img.encodePng(noisyPicture(40, 40)),
       img.encodeBmp(noisyPicture(40, 40)),
     ]) {
@@ -320,6 +321,42 @@ void main() {
         UploadFitError.cannotRead,
       );
     }
+  });
+
+  test('a cut-off JPEG is refused wherever it stops', () {
+    final Uint8List whole = img.encodeJpg(noisyPicture(400, 300));
+    expect(_fit(whole), isA<UploadFitDone>());
+    for (final double part in <double>[0.1, 0.5, 0.9]) {
+      final Uint8List cut = Uint8List.sublistView(
+        whole,
+        0,
+        (whole.length * part).round(),
+      );
+      // The decoder itself does not complain, which is why this is checked.
+      expect(img.decodeJpg(cut), isNotNull, reason: '$part');
+      expect(
+        (_fit(cut) as UploadFitFailure).error,
+        UploadFitError.cannotRead,
+        reason: '$part',
+      );
+    }
+  });
+
+  test('a JPEG that claims more rows than it has is not noticed', () {
+    // A known limit, written down in docs/GAMING.md. The end marker is there,
+    // so only decoding every block could tell. The copy shows the same blank
+    // rows as the original does in other programs.
+    final Uint8List jpeg = Uint8List.fromList(
+      img.encodeJpg(noisyPicture(64, 32)),
+    );
+    int frame = 2;
+    while (jpeg[frame + 1] != 0xc0) {
+      frame += 2 + (jpeg[frame + 2] << 8 | jpeg[frame + 3]);
+    }
+    expect(jpeg[frame + 6], 32);
+    jpeg[frame + 6] = 128;
+    final UploadFitDone done = _done(jpeg);
+    expect((done.width, done.height), (64, 128));
   });
 
   test('a header that lies about the size is caught', () {

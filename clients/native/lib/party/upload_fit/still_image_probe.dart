@@ -228,6 +228,41 @@ StillImageProbe _probeJpeg(Uint8List data) {
   return _unreadable;
 }
 
+/// Whether a whole JPEG file has its end marker after its pixel data. A file
+/// that was cut off has none. Bytes that only look like the marker inside a
+/// segment, such as an embedded thumbnail's, do not count.
+bool jpegReachesEnd(Uint8List data) {
+  bool sawPixels = false;
+  int offset = 2;
+  while (offset + 1 < data.length) {
+    if (data[offset] != 0xff) {
+      offset++;
+      continue;
+    }
+    final int marker = data[offset + 1];
+    if (marker == 0xff) {
+      offset++;
+      continue;
+    }
+    offset += 2;
+    if (marker == 0xd9) {
+      return sawPixels;
+    }
+    // A 0xFF data byte, or a marker without a body.
+    if (marker <= 0x01 || (marker >= 0xd0 && marker <= 0xd8)) {
+      continue;
+    }
+    if (offset + 2 > data.length) {
+      return false;
+    }
+    sawPixels = sawPixels || marker == 0xda;
+    // At least the two length bytes forward, whatever the length says.
+    final int length = data[offset] << 8 | data[offset + 1];
+    offset += length < 2 ? 2 : length;
+  }
+  return false;
+}
+
 StillImageProbe _probeBmp(Uint8List data) {
   if (data.length < 18) {
     return _unreadable;

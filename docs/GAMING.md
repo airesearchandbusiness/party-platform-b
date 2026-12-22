@@ -1169,10 +1169,16 @@ choose, and the original file is never changed.
   (non-progressive) JPEG may have up to 64 and is then read at a reduced
   size. Videos, animated pictures, WebP, HEIC and HDR pictures are never
   converted.
-- **Several files at once**: files that already fit are attached as they
-  are. A file that is too large and cannot be made smaller is left out,
+- **Several files at once**: on many servers the files you add together
+  must also fit the limit. Then Party offers smaller copies even when each
+  file is under it, and the dialog says the total is over. Files that
+  already fit are attached as they are. A file that is too large and cannot be made smaller is left out,
   and the dialog says so. If nothing you added can be made smaller, you
   get the standard error.
+- **Damaged pictures**: a file that was cut off, for example one still being
+  saved, is left out as unreadable. So is a JPEG without its end marker,
+  which a few phones write. A JPEG whose header claims more rows than it
+  holds is not noticed; its copy has the same blank area at the bottom.
 - **Location and camera details** are not in the smaller copy. Pictures
   that already fit are sent as they are, with whatever details they have.
 - **Shift+drop** sends at once only if you still hold Shift when you

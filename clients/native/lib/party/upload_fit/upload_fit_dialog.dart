@@ -84,15 +84,28 @@ Future<bool?> showUploadFitDialog(
 }
 
 /// The shared modal leaves room for a one-line title and one row of buttons.
-/// In a narrow window with large text both wrap, and a long list would push
-/// the buttons out of the window, so here the list scrolls sooner.
+/// In a narrow window both take two, and a long list would push the buttons
+/// out of the window, so here the list scrolls sooner. This reserves the most
+/// the modal can need: only its text grows with the text size, the paddings
+/// and the smallest button height do not.
 double _bodyMaxHeight(BuildContext context) {
   final MediaQueryData media = MediaQuery.of(context);
-  final double margins = 108 + media.viewPadding.vertical;
-  final double titleAndButtons = media.textScaler.scale(150);
+  final layout = context.layout;
+  // Above and below the dialog, or a tall status bar if that takes more.
+  final double outside = math.max(48, media.viewPadding.top + layout.s2);
+  // Around the title (2), under the body (1) and around the buttons (2).
+  final double paddings = layout.s4 * 5 + media.viewPadding.bottom;
+  // The title has at most two lines. Beside it is a close button.
+  final double title = math.max(44, media.textScaler.scale(18) * 1.4 * 2);
+  final double buttons = math.max(44, media.textScaler.scale(14) * 1.5) * 2 + 8;
   return math.max(
-    48,
-    media.size.height - media.viewInsets.bottom - margins - titleAndButtons,
+    0,
+    media.size.height -
+        media.viewInsets.bottom -
+        outside -
+        paddings -
+        title -
+        buttons,
   );
 }
 
@@ -169,6 +182,18 @@ class _UploadFitBodyState extends State<_UploadFitBody> {
       ? l10n.partyUploadFitAnnounceNone
       : l10n.partyUploadFitAnnounceReady(_state.readyCount);
 
+  /// Why the dialog opened. When a file listed here is small enough by
+  /// itself, it is the total that is over: some servers limit that too.
+  String _reason(FluxerLocalizations l10n, UploadFitState state) {
+    final String limit = formatAttachmentByteSize(widget.maxFileBytes) ?? '0 B';
+    final bool eachIsOver = state.items.every(
+      (UploadFitItem item) => item.originalSize > widget.maxFileBytes,
+    );
+    return eachIsOver
+        ? l10n.partyUploadFitDialogBody(state.items.length, limit)
+        : l10n.partyUploadFitDialogBodyTogether(limit);
+  }
+
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<UploadFitState>(
     valueListenable: widget.session.state,
@@ -185,12 +210,7 @@ class _UploadFitBodyState extends State<_UploadFitBody> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(
-          l10n.partyUploadFitDialogBody(
-            formatAttachmentByteSize(widget.maxFileBytes) ?? '0 B',
-          ),
-          style: text,
-        ),
+        Text(_reason(l10n, state), style: text),
         // Phones have no announcement call; there a live region says it.
         Semantics(
           container: true,

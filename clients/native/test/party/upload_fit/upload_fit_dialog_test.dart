@@ -62,6 +62,7 @@ Future<_Dialog> _open(
   WidgetTester tester, {
   List<XFile>? files,
   List<UploadFitEntry> entries = const <UploadFitEntry>[kTestShrink],
+  int fileSize = 31 * _mb,
   Size size = _desktop,
   bool touch = false,
   double textScale = 1,
@@ -113,7 +114,7 @@ Future<_Dialog> _open(
       files: added,
       entries: entries,
       worker: worker,
-      sizes: List<int>.filled(added.length, 31 * _mb),
+      sizes: List<int>.filled(added.length, fileSize),
     ),
     worker,
   );
@@ -148,7 +149,7 @@ void main() {
     final _Dialog d = await _open(tester);
     expect(find.text(testL10n.partyUploadFitDialogTitle), findsOneWidget);
     expect(
-      find.text(testL10n.partyUploadFitDialogBody('25 MB')),
+      find.text(testL10n.partyUploadFitDialogBody(1, '25 MB')),
       findsOneWidget,
     );
     expect(find.text('shot.png'), findsOneWidget);
@@ -211,6 +212,32 @@ void main() {
     await _settle(tester);
     expect(d.result, isTrue);
   });
+
+  for (final bool over in <bool>[false, true]) {
+    testWidgets(
+      'says ${over ? 'each file' : 'only the total'} is over the limit',
+      (WidgetTester tester) async {
+        await _open(
+          tester,
+          files: <XFile>[for (int i = 0; i < 3; i++) pngFile('$i.png', 200)],
+          entries: const <UploadFitEntry>[
+            kTestShrink,
+            kTestShrink,
+            kTestShrink,
+          ],
+          fileSize: (over ? 31 : 10) * _mb,
+        );
+        final Finder each = find.text(
+          testL10n.partyUploadFitDialogBody(3, '25 MB'),
+        );
+        final Finder together = find.text(
+          testL10n.partyUploadFitDialogBodyTogether('25 MB'),
+        );
+        expect(each, over ? findsOneWidget : findsNothing);
+        expect(together, over ? findsNothing : findsOneWidget);
+      },
+    );
+  }
 
   testWidgets('when all fail only Close is left, and Enter closes', (
     WidgetTester tester,
@@ -457,6 +484,50 @@ void main() {
         expect(d.result, isTrue);
       },
     );
+  }
+
+  for (final Size size in const <Size>[
+    Size(400, 700),
+    Size(400, 500),
+    Size(320, 480),
+    Size(800, 360),
+  ]) {
+    for (final bool touch in <bool>[false, true]) {
+      for (final double scale in <double>[1, 1.1, 1.25, 1.5, 2]) {
+        for (final int count in <int>[1, 10]) {
+          testWidgets('$count files fit ${size.width} x ${size.height}, '
+              '${touch ? 'touch' : 'mouse'}, text x$scale', (
+            WidgetTester tester,
+          ) async {
+            await _open(
+              tester,
+              size: size,
+              touch: touch,
+              textScale: scale,
+              files: <XFile>[
+                for (int i = 0; i < count; i++) pngFile('shot $i.png', 200),
+              ],
+              entries: List<UploadFitEntry>.filled(count, kTestShrink),
+            );
+            expect(tester.takeException(), isNull);
+            final String attach = count == 1
+                ? attachOne
+                : testL10n.partyUploadFitAttachMany(count);
+            for (final String label in <String>[attach, testL10n.cancel]) {
+              final Rect button = tester.getRect(_button(label));
+              // The margin around the dialog and the padding in it.
+              expect(button.bottom, lessThanOrEqualTo(size.height - 40));
+              expect(button.top, greaterThan(0));
+            }
+            final Finder list = find.descendant(
+              of: find.byType(Dialog),
+              matching: find.byType(Scrollable),
+            );
+            expect(tester.getSize(list.last).height, greaterThan(30));
+          });
+        }
+      }
+    }
   }
 
   test('every reason has its own text and says what happens', () {

@@ -92,6 +92,11 @@ _Decoded? _decode(Uint8List bytes, UploadFitLimits limits) {
   if (check.block != null) {
     return null;
   }
+  // The decoder fills missing JPEG data with flat colour and reports no
+  // error, so a half-written file would look like a finished picture.
+  if (probe.format == StillImageFormat.jpeg && !jpegReachesEnd(bytes)) {
+    return null;
+  }
   final int scale = check.decodeScale;
   final img.Decoder decoder = switch (probe.format) {
     // The decoder compares the declared size, before the scale, with

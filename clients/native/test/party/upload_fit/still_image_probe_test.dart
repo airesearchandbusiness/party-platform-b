@@ -240,4 +240,37 @@ void main() {
       probeStillImage(_bytes(<int>[...start, ...tail]));
     }
   });
+
+  group('jpegReachesEnd', () {
+    const List<int> scan = <int>[0xff, 0xda, 0, 3, 9, 1, 0xff, 0, 2];
+    const List<int> end = <int>[0xff, 0xd9];
+    bool reaches(List<int> body) =>
+        jpegReachesEnd(Uint8List.fromList(<int>[0xff, 0xd8, ...body]));
+
+    test('needs an end marker after the pixel data', () {
+      expect(reaches(<int>[...scan, ...end]), isTrue);
+      expect(reaches(<int>[...scan, ...end, 1, 2, 3]), isTrue);
+      expect(reaches(<int>[...scan, 0xff, 0xd3, 7, 0xff, ...end]), isTrue);
+      expect(reaches(scan), isFalse);
+      expect(reaches(<int>[...scan, 0xff]), isFalse);
+      expect(reaches(end), isFalse);
+    });
+
+    test('an end marker inside a segment does not count', () {
+      const List<int> thumbnail = <int>[0xff, 0xe1, 0, 4, ...end];
+      expect(reaches(<int>[...thumbnail, ...scan]), isFalse);
+      expect(reaches(<int>[...scan, ...thumbnail]), isFalse);
+      expect(reaches(<int>[...thumbnail, ...scan, ...end]), isTrue);
+    });
+
+    test('never throws or hangs on random bytes', () {
+      final math.Random random = math.Random(11);
+      for (int i = 0; i < 2000; i++) {
+        reaches(<int>[
+          for (int n = random.nextInt(40); n > 0; n--)
+            if (random.nextInt(3) == 0) 0xff else random.nextInt(256),
+        ]);
+      }
+    });
+  });
 }

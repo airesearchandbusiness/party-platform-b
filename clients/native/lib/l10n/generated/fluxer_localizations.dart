@@ -34028,11 +34028,17 @@ abstract class FluxerLocalizations {
   /// **'Attach a smaller copy?'**
   String get partyUploadFitDialogTitle;
 
-  /// First line of the dialog titled partyUploadFitDialogTitle. limit is a file size such as '25 MB'. Used for one or several files.
+  /// First line of the dialog titled partyUploadFitDialogTitle, when every file listed is over the limit by itself. count is how many files are listed. limit is a file size such as '25 MB'.
   ///
   /// In en, this message translates to:
-  /// **'This is over the {limit} upload limit. Nothing is attached until you choose.'**
-  String partyUploadFitDialogBody(String limit);
+  /// **'{count, plural, one{This is over the {limit} upload limit.} other{These files are each over the {limit} upload limit.}} Nothing is attached until you choose.'**
+  String partyUploadFitDialogBody(int count, String limit);
+
+  /// First line of the dialog titled partyUploadFitDialogTitle, when files that may each be small enough are too large to send in one message. limit is a file size such as '25 MB'.
+  ///
+  /// In en, this message translates to:
+  /// **'Together, these files are over the {limit} upload limit. Nothing is attached until you choose.'**
+  String partyUploadFitDialogBodyTogether(String limit);
 
   /// Status under a file name in the smaller-copy dialog: this picture is next in line, another one is being worked on.
   ///
