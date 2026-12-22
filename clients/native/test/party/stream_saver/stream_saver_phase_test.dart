@@ -63,12 +63,52 @@ void main() {
         ..game(kCovered);
       async.elapse(_second * 2);
       h.game(const OsQuietState(fullScreenGame: true));
+      async.elapse(Duration.zero);
+      expect(h.timersPending, isFalse);
       async.elapse(_second * 30);
       expect(h.phases, isEmpty);
       expect(h.timersPending, isFalse);
       h.container.dispose();
     });
   });
+
+  final Map<
+    String,
+    (void Function(StreamSaverHarness), void Function(StreamSaverHarness))
+  >
+  interruptions = {
+    'a partly visible window': (
+      (StreamSaverHarness h) =>
+          h.game(const OsQuietState(fullScreenGame: true)),
+      (StreamSaverHarness h) => h.game(kCovered),
+    ),
+    'a look at Party': (
+      (StreamSaverHarness h) => h.inputs.focus(),
+      (StreamSaverHarness h) => h.inputs.showUnfocused(),
+    ),
+  };
+  for (final MapEntry(key: String name, value: (interrupt, coverAgain))
+      in interruptions.entries) {
+    test('$name during the wait starts the 3 seconds over', () {
+      fakeAsync((FakeAsync async) {
+        final StreamSaverHarness h = StreamSaverHarness()
+          ..listenPhase()
+          ..game(kCovered);
+        async.elapse(_second * 2);
+        expect(h.timersPending, isTrue);
+        interrupt(h);
+        async.elapse(Duration.zero);
+        expect(h.timersPending, isFalse);
+        async.elapse(_second ~/ 2);
+        coverAgain(h);
+        async.elapse(kStreamSaverPauseDwell - _second ~/ 2);
+        expect(h.phase, StreamSaverPhase.off);
+        async.elapse(_second ~/ 2);
+        expect(h.phase, StreamSaverPhase.paused);
+        h.container.dispose();
+      });
+    });
+  }
 
   test('a repeated report while waiting does not restart the wait', () {
     fakeAsync((FakeAsync async) {
@@ -108,6 +148,25 @@ void main() {
       async.elapse(kStreamSaverResumeNote * 2);
       expect(h.phase, StreamSaverPhase.paused);
       expect(h.timersPending, isFalse);
+    });
+  });
+
+  test('a second resume keeps its note for the full 5 seconds', () {
+    whilePaused((FakeAsync async, StreamSaverHarness h) {
+      // Back to the game at once: paused again 3 s into the first note.
+      h.inputs
+        ..focus()
+        ..showUnfocused();
+      async.elapse(kStreamSaverPauseDwell);
+      expect(h.phase, StreamSaverPhase.paused);
+      expect(h.timersPending, isFalse);
+      async.elapse(_second);
+      h.inputs.focus();
+      // The first note would have ended 1 s from here.
+      async.elapse(kStreamSaverResumeNote - _second);
+      expect(h.phase, StreamSaverPhase.resuming);
+      async.elapse(_second);
+      expect(h.phase, StreamSaverPhase.off);
     });
   });
 
@@ -207,6 +266,7 @@ void main() {
         ..game(kCovered);
       async.elapse(_second * 2);
       h.inputs.hide();
+      expect(h.timersPending, isFalse);
       async.elapse(_second * 30);
       expect(h.phases, isEmpty);
       expect(h.timersPending, isFalse);
