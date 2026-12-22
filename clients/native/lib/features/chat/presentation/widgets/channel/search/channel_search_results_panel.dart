@@ -28,6 +28,7 @@ class ChannelSearchResultsPanel extends ConsumerWidget {
     required this.guildId,
     required this.onClose,
     this.coversChat = false,
+    this.closeButton,
     super.key,
   });
 
@@ -37,6 +38,10 @@ class ChannelSearchResultsPanel extends ConsumerWidget {
 
   /// Party: the panel lies over the chat, so going to a channel closes it.
   final bool coversChat;
+
+  /// Party: Close search, at the end of the title row; null when the search
+  /// field beside it has one.
+  final Widget? closeButton;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -69,6 +74,7 @@ class ChannelSearchResultsPanel extends ConsumerWidget {
               headerScope: headerState.scope,
               headerSort: headerState.sort,
               isGuildChannel: isGuildChannel,
+              closeButton: closeButton,
               onScopeTap: (Offset position) => unawaited(
                 _openScopeMenu(
                   context: context,
@@ -404,6 +410,7 @@ class _SearchResultsHeader extends StatelessWidget {
     required this.isGuildChannel,
     required this.onScopeTap,
     required this.onSortTap,
+    this.closeButton,
   });
 
   final FluxerLocalizations l10n;
@@ -413,6 +420,7 @@ class _SearchResultsHeader extends StatelessWidget {
   final bool isGuildChannel;
   final void Function(Offset anchorPosition) onScopeTap;
   final void Function(Offset anchorPosition) onSortTap;
+  final Widget? closeButton;
 
   @override
   Widget build(BuildContext context) {
@@ -501,6 +509,10 @@ class _SearchResultsHeader extends StatelessWidget {
                     );
                   },
                 ),
+              ],
+              if (closeButton != null) ...<Widget>[
+                const SizedBox(width: 8),
+                closeButton!,
               ],
             ],
           ),
@@ -634,8 +646,9 @@ class _SearchResultsBody extends StatelessWidget {
     required String body,
     double iconSize = 40,
   }) {
+    // Party: scrolls in a low window.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -668,8 +681,9 @@ class _SearchResultsBody extends StatelessWidget {
   }
 
   Widget _errorState(BuildContext context, String message) {
+    // Party: scrolls in a low window.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,

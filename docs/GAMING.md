@@ -885,7 +885,12 @@ Pressing Search, or the search shortcut, opens the search field across
 the whole header with a **Close search** button beside it. Escape first
 clears the search, then closes the field and puts the keyboard focus back
 on Search. Where the results and the chat do not fit side by side, the
-results cover the chat until you pick one or close the search. If you make
+results cover the chat until you pick one or close the search with their
+own **Close search** button or Escape. In a call, where they would cover
+the header as well, they come with their own search field at the top and
+the call controls (mute, deafen, disconnect and the rest) at the bottom;
+the call page keeps running underneath. In a very low window the controls
+make room for the results and are back when you close the search. If you make
 the window narrower in the middle of a search, the
 field opens across the header with your text; widen it again and the
 field goes back in place, text and all.

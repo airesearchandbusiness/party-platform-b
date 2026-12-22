@@ -4,10 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_chat_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_chat_panel.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_icon_button.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_search_field.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/channel_search_results_panel.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_header_search_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/compact_header/compact_header_settings.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
 
+import '../../helpers/test_l10n.dart';
 import '../compact_header/support/compact_header_fakes.dart';
 
 Finder get _panel => find.byType(ChannelSearchResultsPanel);
@@ -137,4 +142,65 @@ void main() {
     }
     await endHeaderTest(tester);
   });
+
+  for (final bool fold in const <bool>[true, false]) {
+    for (final bool byKeyboard in const <bool>[true, false]) {
+      testWidgets('covering results close by '
+          '${byKeyboard ? 'Escape' : 'their button'}, header search too '
+          '(fold ${fold ? 'on' : 'off'})', (WidgetTester tester) async {
+        final ProviderContainer container = await _pumpChat(tester, width: 640);
+        container
+            .read(partySettingProvider(kPartyCompactHeader).notifier)
+            .set(fold);
+        await _search(tester, container);
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(ChannelHeaderSearchField),
+            matching: find.byType(EditableText),
+          ),
+          'boss',
+        );
+        await _settle(tester);
+        final Finder close = find.descendant(
+          of: _panel,
+          matching: find.byWidgetPredicate(
+            (Widget widget) =>
+                widget is ChannelHeaderIconButton &&
+                widget.label == testL10n.partyHeaderCloseSearch,
+          ),
+        );
+        expect(close, findsOneWidget);
+        if (byKeyboard) {
+          Focus.of(
+            tester.element(
+              find.descendant(of: close, matching: find.byType(Stack)).first,
+            ),
+          ).requestFocus();
+          await _settle(tester);
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        } else {
+          FocusManager.instance.primaryFocus?.unfocus();
+          await _settle(tester);
+          await tester.tap(close);
+        }
+        await _settle(tester);
+        expect(_panel, findsNothing);
+        final ChannelHeaderSearchState search = container.read(
+          channelHeaderSearchProvider,
+        );
+        expect(search.isActive, isFalse);
+        expect(search.displayText, isEmpty);
+        for (final EditableText field in tester.widgetList<EditableText>(
+          find.descendant(
+            of: find.byType(ChannelHeaderSearchField),
+            matching: find.byType(EditableText),
+          ),
+        )) {
+          expect(field.controller.text, isEmpty);
+        }
+        expect(tester.takeException(), isNull);
+        await endHeaderTest(tester);
+      });
+    }
+  }
 }

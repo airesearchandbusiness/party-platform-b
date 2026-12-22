@@ -10,6 +10,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/compact_header/compact_header_fold.dart';
 import 'package:fluxer_app/party/compact_header/compact_header_settings.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/search_panel/search_panel_sync.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -357,6 +358,17 @@ class _PartyHeaderBarScopeState extends ConsumerState<PartyHeaderBarScope> {
     if (identical(field, focused)) {
       return true;
     }
+    // This runs during layout, and the focused widget may be leaving the tree
+    // in this very frame, as when search results close. Then it is not in the
+    // field, and debug builds do not allow looking at its ancestors.
+    bool leaving = false;
+    assert(() {
+      leaving = focused is Element && !focused.debugIsActive;
+      return true;
+    }(), 'Always true.');
+    if (leaving) {
+      return false;
+    }
     bool inside = false;
     focused.visitAncestorElements((Element element) {
       inside = identical(element, field);
@@ -415,6 +427,12 @@ class _PartyHeaderBarScopeState extends ConsumerState<PartyHeaderBarScope> {
           next.channelId == widget.searchTargetId &&
           _searchCollapsed) {
         expandSearch();
+      }
+    });
+    // Close search on results that cover the chat closes this field too.
+    ref.listen<int>(partySearchSyncProvider, (_, _) {
+      if (!ref.read(channelHeaderSearchProvider).isActive) {
+        _collapseAndRefocus();
       }
     });
     _textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
