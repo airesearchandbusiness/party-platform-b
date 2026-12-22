@@ -22,6 +22,7 @@ import 'package:fluxer_app/party/quick_switcher/quick_switcher_settings.dart';
 import 'package:fluxer_app/party/quiet_status/game_mode_summary_settings_section.dart';
 import 'package:fluxer_app/party/read_hold/read_hold_settings_section.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
+import 'package:fluxer_app/party/settings_backup/backup_settings_entry.dart';
 import 'package:fluxer_app/party/theme/party_comfort_section.dart';
 import 'package:fluxer_app/party/triage/game_mode_settings_section.dart';
 import 'package:fluxer_app/party/voice_badges/voice_badges_settings.dart';
@@ -57,4 +58,5 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       kPartyChatSendBlipSettingsEntry,
       kLinkQualitySettingsEntry,
       kNowPlayingSettingsEntry,
+      kPartySettingsBackupEntry,
     ];

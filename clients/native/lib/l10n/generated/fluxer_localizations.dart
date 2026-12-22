@@ -33991,6 +33991,318 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Show less'**
   String get partyCompactUserAreaCollapseTooltip;
+
+  /// Heading of a section on the Gaming settings page. The section saves the page's settings to a file and loads them again, for example on a new PC.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up and move'**
+  String get partySettingsBackupTitle;
+
+  /// Text under the partySettingsBackupTitle heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your Gaming settings to a file, then load them after a reinstall or on another device.'**
+  String get partySettingsBackupDescription;
+
+  /// Note in the Back up and move section saying what the saved file does and does not hold. {productName} is the name of the app. 'Highlight words' and 'game names' are things the player typed, so they may be personal.
+  ///
+  /// In en, this message translates to:
+  /// **'The file holds the settings of the sections shown on this device, as plain text anyone can read. It includes your highlight words and game names. It leaves out shortcuts, audio devices and account settings, so set those up again in {productName}.'**
+  String partySettingsBackupContents(String productName);
+
+  /// Hidden search words: typing one of these into the settings search offers the Back up and move section. Never shown on screen. Translate into words people would type in your language, separated by commas; you may add or drop words.
+  ///
+  /// In en, this message translates to:
+  /// **'backup, export, import, transfer, new PC, reinstall'**
+  String get partySettingsBackupSearchKeywords;
+
+  /// Button in the Back up and move section. Opens the system's save window and writes the Gaming settings to a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to a file'**
+  String get partySettingsBackupSave;
+
+  /// Button in the Back up and move section. Opens the system's file window, then shows what would change before anything is changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Load from a file'**
+  String get partySettingsBackupLoad;
+
+  /// Button in the Back up and move section. Puts back the settings that the last loaded file changed. Shown only while there is something to put back.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last load'**
+  String get partySettingsBackupUndo;
+
+  /// Button shown while the system's file window is open. Pressing it makes the save and load buttons usable again, in case the file window never opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop waiting'**
+  String get partySettingsBackupStopWaiting;
+
+  /// Text shown next to the partySettingsBackupStopWaiting button while the system's file window is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the file window. If it did not open, stop waiting and try again.'**
+  String get partySettingsBackupWaitingHint;
+
+  /// Title of the system's save window. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {productName} settings'**
+  String partySettingsBackupSaveDialogTitle(String productName);
+
+  /// Title of the system's file window for picking a file saved earlier. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a {productName} settings file'**
+  String partySettingsBackupOpenDialogTitle(String productName);
+
+  /// Short notice after the settings were written to the file the player chose.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved to a file'**
+  String get partySettingsBackupSaved;
+
+  /// Error under the buttons when writing the settings file failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the file. Check that you can write to that folder, then try again.'**
+  String get partySettingsBackupSaveFailed;
+
+  /// Short notice after settings from a file were applied. {count} is how many settings changed. Shown with a partySettingsBackupUndoAction button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 setting loaded} other{{count} settings loaded}}'**
+  String partySettingsBackupLoaded(int count);
+
+  /// Button on the notice partySettingsBackupLoaded. Puts back the settings the load changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get partySettingsBackupUndoAction;
+
+  /// Short notice after a load was undone. {count} is how many settings returned to their earlier value.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 setting put back} other{{count} settings put back}}'**
+  String partySettingsBackupUndone(int count);
+
+  /// Short notice when the player presses Undo but every setting from the load was changed again afterwards, or was already put back.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to undo. Those settings have changed since the load.'**
+  String get partySettingsBackupNothingToUndo;
+
+  /// Error under the buttons when the chosen file is not one this feature saved, or is damaged. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a {productName} settings file. Nothing was changed.'**
+  String partySettingsBackupNotAFile(String productName);
+
+  /// Error under the buttons when the chosen file is far larger than any settings file. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is too large to be a {productName} settings file. Nothing was changed.'**
+  String partySettingsBackupTooLarge(String productName);
+
+  /// Error under the buttons when the chosen file uses a newer file format than this version of the app knows. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'That file comes from a newer {productName}. Update {productName}, then load it again. Nothing was changed.'**
+  String partySettingsBackupNewerVersion(String productName);
+
+  /// Error under the buttons when the chosen file could not be opened or read, for example because it was moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read that file. Nothing was changed.'**
+  String get partySettingsBackupCouldNotRead;
+
+  /// Error in the preview dialog when applying the loaded settings failed part way and the earlier values were restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not apply these settings. Everything was put back as it was.'**
+  String get partySettingsBackupCouldNotApply;
+
+  /// Error under the buttons when putting the earlier settings back failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the load. Your settings were left as they are.'**
+  String get partySettingsBackupUndoFailed;
+
+  /// Warning after loading or undoing when the settings work now but could not be written to this device's storage. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'These settings are active now, but {productName} could not store them. They may be gone after a restart.'**
+  String partySettingsBackupNotKept(String productName);
+
+  /// Title of the dialog that shows what a settings file would change, before anything is changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Load these settings?'**
+  String get partySettingsBackupPreviewTitle;
+
+  /// Text at the top of the preview dialog. Each section of the settings has a tick box.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticked sections change at once. Settings that are not listed stay as they are.'**
+  String get partySettingsBackupPreviewIntro;
+
+  /// Line in the preview dialog saying when the file was saved. {date} is a date such as Dec 22, 2026.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on {date}'**
+  String partySettingsBackupPreviewSavedOn(String date);
+
+  /// Note in the preview dialog under a section that would change a list, such as highlight words. The loaded list is not merged with the current one.
+  ///
+  /// In en, this message translates to:
+  /// **'A ticked list replaces the one you have now.'**
+  String get partySettingsBackupPreviewListNote;
+
+  /// Text of the preview dialog when loading the file would change nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your settings already match this file.'**
+  String get partySettingsBackupPreviewMatches;
+
+  /// Button in the preview dialog that ticks every section.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get partySettingsBackupSelectAll;
+
+  /// Button in the preview dialog that unticks every section.
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get partySettingsBackupSelectNone;
+
+  /// Button in the preview dialog that applies the ticked sections. Disabled while nothing is ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get partySettingsBackupApply;
+
+  /// Label of a tick box in the preview dialog. {section} is the heading of a settings section, such as Readability. {count} is how many of its settings would change.
+  ///
+  /// In en, this message translates to:
+  /// **'{section}, {count, plural, =1{1 change} other{{count} changes}}'**
+  String partySettingsBackupGroupLabel(String section, int count);
+
+  /// Heading in the preview dialog for settings that are not on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get partySettingsBackupGroupOther;
+
+  /// Line under the name of a setting in the preview dialog. {current} is its value now and {next} its value after loading, for example On, Off, 80% or the name of a choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {current}. After loading: {next}.'**
+  String partySettingsBackupChangeValues(String current, String next);
+
+  /// Value of an on/off setting in the line partySettingsBackupChangeValues.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get partySettingsBackupValueOn;
+
+  /// Value of an on/off setting in the line partySettingsBackupChangeValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get partySettingsBackupValueOff;
+
+  /// Stands in for the value of a setting whose choice has no name to show, in the line partySettingsBackupChangeValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Another choice'**
+  String get partySettingsBackupValueUnknown;
+
+  /// Stands in for the name of a setting that has no name to show in the preview dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Another setting'**
+  String get partySettingsBackupSettingUnknown;
+
+  /// Name of a list in the preview dialog: the apps the player chose never to show as the game they are playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps never shown to friends'**
+  String get partySettingsBackupSettingIgnoredApps;
+
+  /// Name of a list in the preview dialog: the names the player typed for apps, shown to friends instead of the app's own name.
+  ///
+  /// In en, this message translates to:
+  /// **'Names you gave apps'**
+  String get partySettingsBackupSettingRenamedApps;
+
+  /// One entry of the list partySettingsBackupSettingRenamedApps. {app} is a program file such as cs2.exe and {name} the name the player gave it.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} shown as {name}'**
+  String partySettingsBackupRenamedApp(String app, String name);
+
+  /// Line in the preview dialog above the entries a loaded list has and the current one does not. {count} is how many. The entries follow, one per line.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Adds 1 entry:} other{Adds {count} entries:}}'**
+  String partySettingsBackupListAdded(int count);
+
+  /// Line in the preview dialog above the entries the current list has and the loaded one does not. {count} is how many. The entries follow, one per line.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Removes 1 entry:} other{Removes {count} entries:}}'**
+  String partySettingsBackupListRemoved(int count);
+
+  /// Last line of a long list of entries in the preview dialog. {count} is how many entries are not shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{and 1 more} other{and {count} more}}'**
+  String partySettingsBackupListMore(int count);
+
+  /// Line in the preview dialog when a loaded list differs from the current one only in its order.
+  ///
+  /// In en, this message translates to:
+  /// **'Same entries, in a different order'**
+  String get partySettingsBackupListReordered;
+
+  /// Why a section in the preview dialog starts unticked: it holds settings of the feature that shows friends which game the player is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ticked because it changes what friends can see about the game you play. Tick it if you want that.'**
+  String get partySettingsBackupReviewFriends;
+
+  /// Why a section in the preview dialog starts unticked: it would let voice shortcuts react while the player is in a game or another program.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ticked because it lets keys or mouse buttons work while another app is in front. Tick it if you want that.'**
+  String get partySettingsBackupReviewKeys;
+
+  /// Why a section in the preview dialog starts unticked: it would turn on rejoining the last voice channel at launch. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ticked because {productName} would join voice by itself when it opens. Tick it if you want that.'**
+  String partySettingsBackupReviewRejoin(String productName);
+
+  /// Line in the preview dialog. {count} is how many settings in the file this device does not have or never loads from a file.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 setting in the file is not used on this device.} other{{count} settings in the file are not used on this device.}}'**
+  String partySettingsBackupLeftOutNotUsed(int count);
+
+  /// Line in the preview dialog. {count} is how many settings in the file have a value that is not valid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 setting in the file could not be read and is left out.} other{{count} settings in the file could not be read and are left out.}}'**
+  String partySettingsBackupLeftOutUnreadable(int count);
+
+  /// Line in the preview dialog. {count} is how many entries of lists in the file, such as highlight words, are invalid, repeated or over the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 list entry in the file is left out because it is not valid.} other{{count} list entries in the file are left out because they are not valid.}}'**
+  String partySettingsBackupLeftOutEntries(int count);
 }
 
 class _FluxerLocalizationsDelegate

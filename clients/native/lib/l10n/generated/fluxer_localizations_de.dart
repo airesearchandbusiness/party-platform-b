@@ -21086,4 +21086,270 @@ class FluxerLocalizationsDe extends FluxerLocalizations {
 
   @override
   String get partyCompactUserAreaCollapseTooltip => 'Show less';
+
+  @override
+  String get partySettingsBackupTitle => 'Back up and move';
+
+  @override
+  String get partySettingsBackupDescription =>
+      'Save your Gaming settings to a file, then load them after a reinstall or on another device.';
+
+  @override
+  String partySettingsBackupContents(String productName) {
+    return 'The file holds the settings of the sections shown on this device, as plain text anyone can read. It includes your highlight words and game names. It leaves out shortcuts, audio devices and account settings, so set those up again in $productName.';
+  }
+
+  @override
+  String get partySettingsBackupSearchKeywords =>
+      'backup, export, import, transfer, new PC, reinstall';
+
+  @override
+  String get partySettingsBackupSave => 'Save to a file';
+
+  @override
+  String get partySettingsBackupLoad => 'Load from a file';
+
+  @override
+  String get partySettingsBackupUndo => 'Undo last load';
+
+  @override
+  String get partySettingsBackupStopWaiting => 'Stop waiting';
+
+  @override
+  String get partySettingsBackupWaitingHint =>
+      'Waiting for the file window. If it did not open, stop waiting and try again.';
+
+  @override
+  String partySettingsBackupSaveDialogTitle(String productName) {
+    return 'Save $productName settings';
+  }
+
+  @override
+  String partySettingsBackupOpenDialogTitle(String productName) {
+    return 'Choose a $productName settings file';
+  }
+
+  @override
+  String get partySettingsBackupSaved => 'Settings saved to a file';
+
+  @override
+  String get partySettingsBackupSaveFailed =>
+      'Could not save the file. Check that you can write to that folder, then try again.';
+
+  @override
+  String partySettingsBackupLoaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count settings loaded',
+      one: '1 setting loaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partySettingsBackupUndoAction => 'Undo';
+
+  @override
+  String partySettingsBackupUndone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count settings put back',
+      one: '1 setting put back',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partySettingsBackupNothingToUndo =>
+      'Nothing left to undo. Those settings have changed since the load.';
+
+  @override
+  String partySettingsBackupNotAFile(String productName) {
+    return 'That is not a $productName settings file. Nothing was changed.';
+  }
+
+  @override
+  String partySettingsBackupTooLarge(String productName) {
+    return 'That file is too large to be a $productName settings file. Nothing was changed.';
+  }
+
+  @override
+  String partySettingsBackupNewerVersion(String productName) {
+    return 'That file comes from a newer $productName. Update $productName, then load it again. Nothing was changed.';
+  }
+
+  @override
+  String get partySettingsBackupCouldNotRead =>
+      'Could not read that file. Nothing was changed.';
+
+  @override
+  String get partySettingsBackupCouldNotApply =>
+      'Could not apply these settings. Everything was put back as it was.';
+
+  @override
+  String get partySettingsBackupUndoFailed =>
+      'Could not undo the load. Your settings were left as they are.';
+
+  @override
+  String partySettingsBackupNotKept(String productName) {
+    return 'These settings are active now, but $productName could not store them. They may be gone after a restart.';
+  }
+
+  @override
+  String get partySettingsBackupPreviewTitle => 'Load these settings?';
+
+  @override
+  String get partySettingsBackupPreviewIntro =>
+      'Ticked sections change at once. Settings that are not listed stay as they are.';
+
+  @override
+  String partySettingsBackupPreviewSavedOn(String date) {
+    return 'Saved on $date';
+  }
+
+  @override
+  String get partySettingsBackupPreviewListNote =>
+      'A ticked list replaces the one you have now.';
+
+  @override
+  String get partySettingsBackupPreviewMatches =>
+      'Your settings already match this file.';
+
+  @override
+  String get partySettingsBackupSelectAll => 'Select all';
+
+  @override
+  String get partySettingsBackupSelectNone => 'Select none';
+
+  @override
+  String get partySettingsBackupApply => 'Apply';
+
+  @override
+  String partySettingsBackupGroupLabel(String section, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$section, $_temp0';
+  }
+
+  @override
+  String get partySettingsBackupGroupOther => 'Other';
+
+  @override
+  String partySettingsBackupChangeValues(String current, String next) {
+    return 'Now: $current. After loading: $next.';
+  }
+
+  @override
+  String get partySettingsBackupValueOn => 'On';
+
+  @override
+  String get partySettingsBackupValueOff => 'Off';
+
+  @override
+  String get partySettingsBackupValueUnknown => 'Another choice';
+
+  @override
+  String get partySettingsBackupSettingUnknown => 'Another setting';
+
+  @override
+  String get partySettingsBackupSettingIgnoredApps =>
+      'Apps never shown to friends';
+
+  @override
+  String get partySettingsBackupSettingRenamedApps => 'Names you gave apps';
+
+  @override
+  String partySettingsBackupRenamedApp(String app, String name) {
+    return '$app shown as $name';
+  }
+
+  @override
+  String partySettingsBackupListAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adds $count entries:',
+      one: 'Adds 1 entry:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partySettingsBackupListRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removes $count entries:',
+      one: 'Removes 1 entry:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partySettingsBackupListMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more',
+      one: 'and 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partySettingsBackupListReordered =>
+      'Same entries, in a different order';
+
+  @override
+  String get partySettingsBackupReviewFriends =>
+      'Not ticked because it changes what friends can see about the game you play. Tick it if you want that.';
+
+  @override
+  String get partySettingsBackupReviewKeys =>
+      'Not ticked because it lets keys or mouse buttons work while another app is in front. Tick it if you want that.';
+
+  @override
+  String partySettingsBackupReviewRejoin(String productName) {
+    return 'Not ticked because $productName would join voice by itself when it opens. Tick it if you want that.';
+  }
+
+  @override
+  String partySettingsBackupLeftOutNotUsed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count settings in the file are not used on this device.',
+      one: '1 setting in the file is not used on this device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partySettingsBackupLeftOutUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count settings in the file could not be read and are left out.',
+      one: '1 setting in the file could not be read and is left out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partySettingsBackupLeftOutEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count list entries in the file are left out because they are not valid.',
+      one: '1 list entry in the file is left out because it is not valid.',
+    );
+    return '$_temp0';
+  }
 }
