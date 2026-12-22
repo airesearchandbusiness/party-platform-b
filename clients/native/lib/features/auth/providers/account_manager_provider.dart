@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
+import 'package:fluxer_app/party/recent_squad/recent_squad_forget.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'account_manager_provider.g.dart';
@@ -177,6 +178,8 @@ class AccountManager extends _$AccountManager {
       mode: LeavePushAccountMode.signOut,
     );
     await repo.logout(userId);
+    // Party (w10-recent-squad): logout keeps account-scoped local settings.
+    await forgetPartyRecentSquad(ref, userId);
     ref.read(syncedPreferencesStoreProvider).reset();
     ref.read(slowmodeTrackerProvider.notifier).reset();
     await loadAccounts();
@@ -251,6 +254,8 @@ class AccountManager extends _$AccountManager {
 
     await PushAccountLifecycle.forgetStoredAccount(ref, userId);
     await authRepository.removeStoredAccount(userId);
+    // Party (w10-recent-squad): so does removing a stored account.
+    await forgetPartyRecentSquad(ref, userId);
     await loadAccounts();
     if (state.accounts.isEmpty) {
       await _turnOffAppLock();
