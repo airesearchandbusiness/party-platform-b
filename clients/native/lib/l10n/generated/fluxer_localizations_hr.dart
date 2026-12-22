@@ -21477,7 +21477,7 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
 
   @override
   String partySettingsBackupContents(String productName) {
-    return 'The file holds the settings of the sections shown on this device, as plain text anyone can read. It includes your highlight words and game names. It leaves out shortcuts, audio devices and account settings, so set those up again in $productName.';
+    return 'The file holds the settings of the sections shown on this device, as plain text anyone can read. It includes your highlight words, quick messages and game names. It leaves out shortcuts, the keys of your quick messages, audio devices and account settings, so set those up again in $productName.';
   }
 
   @override
@@ -21694,6 +21694,10 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
   @override
   String get partySettingsBackupReviewKeys =>
       'Lets keys or mouse buttons work while another app is in front, so this starts unticked.';
+
+  @override
+  String get partySettingsBackupReviewSends =>
+      'Changes where your quick message keys send, so this starts unticked.';
 
   @override
   String partySettingsBackupReviewRejoin(String productName) {

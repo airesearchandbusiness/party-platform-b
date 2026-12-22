@@ -134,6 +134,12 @@ void main() {
               ? kPartyBackupWindowsOnlyNames
               : isEmpty,
         );
+        expect(
+          here.intersection(kPartyBackupDesktopOnlyNames),
+          platform == TargetPlatform.android
+              ? isEmpty
+              : kPartyBackupDesktopOnlyNames,
+        );
       });
 
       test('no excluded value or account value is in the file', () async {
@@ -222,8 +228,12 @@ void main() {
     <String, Iterable<String>>{
       'kPartyBackupReview in $_kDir/backup_catalogue.dart':
           kPartyBackupReview.keys,
+      'kPartyBackupReviewOffValues in $_kDir/backup_catalogue.dart':
+          kPartyBackupReviewOffValues.keys,
       'kPartyBackupWindowsOnlyNames in $_kDir/backup_catalogue.dart':
           kPartyBackupWindowsOnlyNames,
+      'kPartyBackupDesktopOnlyNames in $_kDir/backup_catalogue.dart':
+          kPartyBackupDesktopOnlyNames,
       'kPartyBackupListPolicies in $_kDir/backup_list_policies.dart':
           kPartyBackupListPolicies.keys,
       'kPartyBackupLabels in $_kDir/backup_labels.dart':

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:fluxer_app/party/highlight_words/highlight_words.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_names.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message.dart';
 
 /// Longest list read from a settings file or from the store. A longer one is
 /// damaged or hostile, so the whole setting is left out.
@@ -38,6 +39,7 @@ const Map<String, PartyBackupListPolicy> kPartyBackupListPolicies =
       'party_highlight_words': sanitizeBackupHighlightWords,
       'party_now_playing_ignored': sanitizeBackupIgnoredApps,
       'party_now_playing_renames': sanitizeBackupRenames,
+      'party_quick_messages': sanitizeBackupQuickMessages,
     };
 
 final RegExp _whitespaceRun = RegExp(r'\s+');
@@ -102,6 +104,20 @@ PartyBackupListResult? sanitizeBackupRenames(List<String> raw) =>
       }
       return formatRenames(renames);
     });
+
+/// Texts of quick messages, held to every rule of their editor. As with
+/// highlight words, a text with control characters is left out, not
+/// repaired.
+PartyBackupListResult? sanitizeBackupQuickMessages(List<String> raw) => _apply(
+  raw,
+  (List<String> rows) => <String>[
+    for (final QuickMessage message in sanitizeQuickMessages(<QuickMessage>[
+      for (final (int i, String row) in rows.indexed)
+        if (!hasQuickMessageControls(row)) QuickMessage(id: '$i', text: row),
+    ]))
+      message.text,
+  ],
+);
 
 /// The checks every list shares, then [clean] on the rows that are left.
 PartyBackupListResult? _apply(

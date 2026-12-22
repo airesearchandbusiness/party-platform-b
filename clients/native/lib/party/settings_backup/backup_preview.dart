@@ -17,7 +17,8 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/user_date_formatting.dart';
 
-/// At most this many added and this many removed entries are listed.
+/// At most this many added and this many removed entries are listed, unless
+/// the setting's label asks for all of them.
 const int kPartyBackupPreviewMaxEntries = 10;
 
 /// Shows what loading the file of preview [session] would change. Completes
@@ -313,6 +314,7 @@ String _reviewText(
   PartyBackupReviewReason.joinsVoice => l10n.partySettingsBackupReviewRejoin(
     productName,
   ),
+  PartyBackupReviewReason.sendsMessages => l10n.partySettingsBackupReviewSends,
 };
 
 /// One section: a tick box with its name and number of changes, what to
@@ -472,12 +474,15 @@ class _ChangeRow extends StatelessWidget {
     FluxerLocalizations l10n,
     String name,
     List<String> entries,
-  ) => <String>[
-    for (final String entry in entries.take(kPartyBackupPreviewMaxEntries))
-      partyBackupEntryLabel(l10n, name, entry),
-    if (entries.length > kPartyBackupPreviewMaxEntries)
-      l10n.partySettingsBackupListMore(
-        entries.length - kPartyBackupPreviewMaxEntries,
-      ),
-  ];
+  ) {
+    final int shown = kPartyBackupLabels[name]?.listsAllEntries ?? false
+        ? entries.length
+        : kPartyBackupPreviewMaxEntries;
+    return <String>[
+      for (final String entry in entries.take(shown))
+        partyBackupEntryLabel(l10n, name, entry),
+      if (entries.length > shown)
+        l10n.partySettingsBackupListMore(entries.length - shown),
+    ];
+  }
 }

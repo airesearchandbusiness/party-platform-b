@@ -166,15 +166,31 @@ final class QuickMessageEdit {
 
 final RegExp _whitespace = RegExp(r'\s+');
 
-/// Cleans [raw] for [existing]: one line, single spaces, no command, no
-/// duplicate. [editingId] names the message being edited, which neither
-/// counts as its own duplicate nor needs a free place in the list.
+/// Control characters, and the direction overrides that make a text read
+/// differently from what is sent. Joiners stay: emoji are built with them.
+final RegExp _controls = RegExp(
+  r'[\x00-\x1F\x7F-\x9F\u202A-\u202E\u2066-\u2069]',
+);
+
+/// Whether [normalizeQuickMessageInput] would take a control character out
+/// of [raw]; tabs and line breaks count as spaces.
+bool hasQuickMessageControls(String raw) =>
+    _controls.hasMatch(raw.replaceAll(_whitespace, ' '));
+
+/// Cleans [raw] for [existing]: one line, single spaces, no control
+/// characters, no command, no duplicate. [editingId] names the message being
+/// edited, which neither counts as its own duplicate nor needs a free place
+/// in the list.
 QuickMessageEdit normalizeQuickMessageInput(
   String raw, {
   required List<QuickMessage> existing,
   String? editingId,
 }) {
-  final String text = raw.replaceAll(_whitespace, ' ').trim();
+  final String text = raw
+      .replaceAll(_whitespace, ' ')
+      .replaceAll(_controls, '')
+      .replaceAll(_whitespace, ' ')
+      .trim();
   if (!hasVisibleContent(text)) {
     return const QuickMessageEdit.rejected(QuickMessageRejection.empty);
   }

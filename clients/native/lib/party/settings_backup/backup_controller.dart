@@ -487,6 +487,12 @@ class PartyBackupController extends Notifier<PartyBackupState> {
           after: write.json,
         ));
         write.item.write(ref.read, write.json);
+        // Read back: a setting may hold more than a file does.
+        done.last = (
+          item: write.item,
+          before: done.last.before,
+          after: _currentJson(write.item),
+        );
       }
       return done;
     } on Object catch (error) {

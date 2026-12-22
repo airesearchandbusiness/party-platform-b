@@ -109,6 +109,10 @@ PushToTalkProblem _problemOf(KeybindIssueKind kind) => switch (kind) {
   KeybindIssueKind.partOfShortcut => PushToTalkProblem.partOfShortcut,
   KeybindIssueKind.otherAppAlsoActs => PushToTalkProblem.otherAppAlsoActs,
   KeybindIssueKind.gameKey => PushToTalkProblem.gameKey,
+  // About binds that send a quick message, which must need a modifier. Push
+  // to talk may sit on any key, a plain letter included, so this says
+  // nothing against one.
+  KeybindIssueKind.quickMessageKey => PushToTalkProblem.none,
 };
 
 /// The worst thing known about [key].

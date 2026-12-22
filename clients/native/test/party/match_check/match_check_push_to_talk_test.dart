@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
+import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/domain/global_shortcut_binding.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
 import 'package:fluxer_app/party/keybinds/keybind_issues.dart';
+import 'package:fluxer_app/party/keybinds/reserved_keys.dart';
 import 'package:fluxer_app/party/match_check/match_check_push_to_talk.dart';
 
 const StoredKeybindCombo _v = StoredKeybindCombo(key: 'v', code: 'KeyV');
@@ -48,22 +50,84 @@ PushToTalkReach _reach({
 void main() {
   group('judgePushToTalkKey', () {
     test('each issue kind maps to its own problem', () {
-      const Map<KeybindIssueKind, PushToTalkProblem> expected =
-          <KeybindIssueKind, PushToTalkProblem>{
-            KeybindIssueKind.systemTakesKey: PushToTalkProblem.systemTakesKey,
-            KeybindIssueKind.sameKeys: PushToTalkProblem.sameKeys,
-            KeybindIssueKind.partOfShortcut: PushToTalkProblem.partOfShortcut,
-            KeybindIssueKind.otherAppAlsoActs:
-                PushToTalkProblem.otherAppAlsoActs,
-            KeybindIssueKind.gameKey: PushToTalkProblem.gameKey,
-          };
+      const Map<KeybindIssueKind, PushToTalkProblem>
+      expected = <KeybindIssueKind, PushToTalkProblem>{
+        KeybindIssueKind.systemTakesKey: PushToTalkProblem.systemTakesKey,
+        KeybindIssueKind.sameKeys: PushToTalkProblem.sameKeys,
+        KeybindIssueKind.partOfShortcut: PushToTalkProblem.partOfShortcut,
+        KeybindIssueKind.otherAppAlsoActs: PushToTalkProblem.otherAppAlsoActs,
+        KeybindIssueKind.gameKey: PushToTalkProblem.gameKey,
+        // Never about a push-to-talk key; see the next test.
+        KeybindIssueKind.quickMessageKey: PushToTalkProblem.none,
+      };
       for (final KeybindIssueKind kind in KeybindIssueKind.values) {
         final PushToTalkVerdict verdict = judgePushToTalkKey(
           _key(issues: <KeybindIssueKind>[kind]),
         );
         expect(verdict.problem, expected[kind], reason: kind.name);
-        expect(verdict.issue?.kind, kind);
+        expect(
+          verdict.issue?.kind,
+          expected[kind] == PushToTalkProblem.none ? isNull : kind,
+        );
       }
+    });
+
+    test('the rule for quick message keys says nothing about push to talk', () {
+      // The same plain letter on both: refused for the message, fine to talk.
+      final KeybindIssueReport report = detectKeybindIssues(
+        defaults: const <DefaultKeybind>[],
+        customs: <CustomKeybindEntry>[
+          for (final KeybindAction action in <KeybindAction>[
+            KeybindAction.voicePushToTalk,
+            KeybindAction.partyQuickMessage1,
+          ])
+            CustomKeybindEntry(
+              id: action.name,
+              action: keybindActionId(action),
+              combo: _v,
+            ),
+        ],
+        disableBuiltinKeybinds: false,
+        platform: KeybindPlatform.windows,
+        globalInputAvailable: true,
+        canReportGlobally: (_, _) => true,
+      );
+      expect(
+        report.forCustom(KeybindAction.partyQuickMessage1.name).single.kind,
+        KeybindIssueKind.quickMessageKey,
+      );
+      final PushToTalkVerdict verdict = judgePushToTalkKey(
+        MatchCheckPushToTalkKey(
+          combo: _v,
+          reach: PushToTalkReach.worksInGames,
+          issues: report.forCustom(KeybindAction.voicePushToTalk.name),
+        ),
+      );
+      expect(verdict.problem, PushToTalkProblem.none);
+      expect(verdict.issue, isNull);
+    });
+
+    test('a quick message issue hides neither a real issue nor the reach', () {
+      expect(
+        judgePushToTalkKey(
+          _key(
+            issues: <KeybindIssueKind>[
+              KeybindIssueKind.quickMessageKey,
+              KeybindIssueKind.gameKey,
+            ],
+          ),
+        ).problem,
+        PushToTalkProblem.gameKey,
+      );
+      expect(
+        judgePushToTalkKey(
+          _key(
+            reach: PushToTalkReach.unknown,
+            issues: <KeybindIssueKind>[KeybindIssueKind.quickMessageKey],
+          ),
+        ).problem,
+        PushToTalkProblem.reachUnknown,
+      );
     });
 
     test('the severity order is the one the brief fixes', () {

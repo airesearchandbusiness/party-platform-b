@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_names.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_mentions.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 
 /// How the preview names one setting and its values. Uses the strings of the
@@ -12,6 +13,7 @@ final class PartyBackupLabel {
     this.values = const <String, PartySettingsText>{},
     this.formatNumber,
     this.formatEntry,
+    this.listsAllEntries = false,
   });
 
   /// The setting's name.
@@ -25,6 +27,10 @@ final class PartyBackupLabel {
 
   /// Writes one entry of a list. Entries show as they are without it.
   final String Function(FluxerLocalizations l10n, String entry)? formatEntry;
+
+  /// Lists every entry, however many: for a short list of texts that go to
+  /// other people, none of which may hide behind "and 5 more".
+  final bool listsAllEntries;
 }
 
 /// The label of every setting that may go into a settings file, by storage
@@ -184,7 +190,36 @@ final Map<String, PartyBackupLabel> kPartyBackupLabels =
       'party_play_time_suggestions': PartyBackupLabel(
         (l10n, _) => l10n.partyPlayTimeSuggestionsLabel,
       ),
+      'party_quick_messages': PartyBackupLabel(
+        (l10n, _) => l10n.partyQuickMessageTitle,
+        formatEntry: _quickMessageEntry,
+        listsAllEntries: true,
+      ),
+      'party_quick_message_picker_action': PartyBackupLabel(
+        (l10n, _) => l10n.partyQuickMessagePickerActionLabel,
+        values: <String, PartySettingsText>{
+          'insert': (l10n, _) => l10n.partyQuickMessagePickerActionInsert,
+          'send': (l10n, _) => l10n.partyQuickMessagePickerActionSend,
+        },
+      ),
+      'party_quick_message_destination': PartyBackupLabel(
+        (l10n, _) => l10n.partyQuickMessageDestinationLabel,
+        values: <String, PartySettingsText>{
+          'none': (l10n, _) => l10n.partyQuickMessageDestinationNone,
+          'currentCall': (l10n, _) => l10n.partyQuickMessageDestinationCall,
+          'pinnedChannel': (l10n, _) => l10n.partyQuickMessageDestinationPinned,
+        },
+      ),
+      'party_ready_checks': PartyBackupLabel(
+        (l10n, _) => l10n.partyReadyCheckSettingsLabel,
+      ),
     };
+
+/// The text, with the warning its editor shows for a ping of everyone.
+String _quickMessageEntry(FluxerLocalizations l10n, String entry) =>
+    hasMassMention(entry)
+    ? '$entry\n${l10n.partyQuickMessagePingWarning}'
+    : entry;
 
 String _renameEntry(FluxerLocalizations l10n, String entry) {
   final Map<String, String> rename = parseRenames(<String>[entry]);

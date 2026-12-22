@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/party/attention/pause_animations_setting.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/settings_backup/backup_list_policies.dart';
@@ -16,10 +17,21 @@ import 'package:fluxer_app/party/settings_backup/backup_list_policies.dart';
 /// `ref.read`, `ref.watch` or `container.read`.
 typedef PartyBackupRead = T Function<T>(ProviderListenable<T> provider);
 
-/// Whether two JSON values are the same setting value. Settings are single
-/// values or lists of them.
-bool partyBackupJsonEquals(Object? a, Object? b) =>
-    a is List<Object?> && b is List<Object?> ? listEquals(a, b) : a == b;
+/// Whether two JSON values are the same, inside lists and objects too.
+bool partyBackupJsonEquals(Object? a, Object? b) => switch ((a, b)) {
+  (final List<Object?> a, final List<Object?> b) =>
+    a.length == b.length &&
+        a.indexed.every(
+          ((int, Object?) e) => partyBackupJsonEquals(e.$2, b[e.$1]),
+        ),
+  (final Map<Object?, Object?> a, final Map<Object?, Object?> b) =>
+    a.length == b.length &&
+        a.entries.every(
+          (MapEntry<Object?, Object?> e) =>
+              b.containsKey(e.key) && partyBackupJsonEquals(e.value, b[e.key]),
+        ),
+  _ => a == b,
+};
 
 /// A checked value: [json] in the form the setting itself stores, and how
 /// many entries of a list were left out.
@@ -47,16 +59,17 @@ abstract interface class PartyBackupItem {
   /// it is not valid. Strict: nothing is rounded or clamped into range.
   PartyBackupValue? validate(Object? json);
 
-  /// Makes [json] the live value and queues it for storage.
+  /// Makes [json] the live value and queues it for storage. [json] is what
+  /// [validate] or an earlier [readRaw] returned.
   void write(PartyBackupRead read, Object? json);
 
-  /// Whether [rawRow], the stored row of this item, is what a [write] of
-  /// [json] leaves behind.
+  /// Whether [rawRow], the stored row of this item, holds [json], a value
+  /// [readRaw] returned.
   bool storedRowMatches(String? rawRow, Object? json);
 }
 
 /// A [PartySetting] in a settings file.
-final class PartySettingBackupItem implements PartyBackupItem {
+base class PartySettingBackupItem implements PartyBackupItem {
   const PartySettingBackupItem(this.setting);
 
   final PartySetting<Object?> setting;
@@ -102,6 +115,58 @@ final class PartySettingBackupItem implements PartyBackupItem {
       throw ArgumentError.value(json.runtimeType, name, 'Not a valid value');
     }
     return setting.normalize(value);
+  }
+}
+
+/// The quick messages. A file holds only their texts, in order.
+///
+/// Their ids mean nothing on another device, and the key a message is on is
+/// a shortcut, which no file holds. So a file can neither put a message on a
+/// key nor pass one off as the message a key already sends.
+final class QuickMessagesBackupItem extends PartySettingBackupItem {
+  const QuickMessagesBackupItem() : super(kQuickMessages);
+
+  /// Takes texts, and stored messages for their text alone. An entry that is
+  /// neither is dropped by itself: the other texts are still worth having.
+  @override
+  PartyBackupValue? validate(Object? json) {
+    if (json is! List<Object?> || json.length > kPartyBackupMaxListRows) {
+      return null;
+    }
+    final List<String> texts = <String>[
+      for (final Object? row in json)
+        if (row case final String text || {'text': final String text}) text,
+    ];
+    final PartyBackupValue? value = super.validate(texts);
+    if (value == null || (texts.isEmpty && json.isNotEmpty)) {
+      return null;
+    }
+    return PartyBackupValue(
+      value.json,
+      droppedEntries: value.droppedEntries + json.length - texts.length,
+    );
+  }
+
+  /// A text that is already here keeps its message, with its key; any other
+  /// becomes a new message without one. Stored messages, which an undo
+  /// brings back, are written as they were.
+  @override
+  void write(PartyBackupRead read, Object? json) {
+    final Map<String, QuickMessage> here = <String, QuickMessage>{
+      for (final QuickMessage message in read(
+        partySettingProvider(kQuickMessages),
+      ))
+        message.text: message,
+    };
+    super.write(read, <Object?>[
+      for (final Object? row in json! as List<Object?>)
+        if (row is String)
+          (here[row] ??
+                  QuickMessage(id: read(quickMessageIdProvider)(), text: row))
+              .toJson()
+        else
+          row,
+    ]);
   }
 }
 
@@ -235,6 +300,7 @@ const Map<String, PartyBackupExclusion> kPartyBackupExclusions =
       'party_recent_squad': PartyBackupExclusion.accountData,
       'party_play_reminders': PartyBackupExclusion.accountData,
       'party_team_picker_lists': PartyBackupExclusion.accountData,
+      'party_quick_message_pinned_channel': PartyBackupExclusion.accountData,
     };
 
 /// Why [name] is excluded, or null when it is not.
@@ -257,6 +323,12 @@ const Set<String> kPartyBackupWindowsOnlyNames = <String>{
   'party_game_mode_auto_fullscreen',
 };
 
+/// The same for settings whose row shows only on a computer: a file from a
+/// phone would otherwise carry an untouched default over a PC's choice.
+const Set<String> kPartyBackupDesktopOnlyNames = <String>{
+  'party_quick_message_destination',
+};
+
 /// Why a loaded value starts unticked in the preview.
 enum PartyBackupReviewReason {
   /// Friends would see something new about the game being played.
@@ -267,10 +339,14 @@ enum PartyBackupReviewReason {
 
   /// Party would join voice by itself.
   joinsVoice,
+
+  /// Keys would send messages to other people, or to another place.
+  sendsMessages,
 }
 
 /// Settings with an effect outside Party's own window. A switch here needs
-/// review only when the load turns it on; anything else on any change.
+/// review only when the load turns it on; anything else on any change, except
+/// to its value in [kPartyBackupReviewOffValues].
 const Map<String, PartyBackupReviewReason> kPartyBackupReview =
     <String, PartyBackupReviewReason>{
       'party_now_playing_enabled': PartyBackupReviewReason.friendsSee,
@@ -283,7 +359,15 @@ const Map<String, PartyBackupReviewReason> kPartyBackupReview =
           PartyBackupReviewReason.systemWideInput,
       'party_global_mouse_buttons': PartyBackupReviewReason.systemWideInput,
       'party_rejoin_voice_on_launch': PartyBackupReviewReason.joinsVoice,
+      // Keys the player set up earlier could start to send. The messages
+      // themselves need no review: they arrive without a key.
+      'party_quick_message_destination': PartyBackupReviewReason.sendsMessages,
     };
+
+/// The value that turns a choice in [kPartyBackupReview] off.
+const Map<String, String> kPartyBackupReviewOffValues = <String, String>{
+  'party_quick_message_destination': 'none',
+};
 
 /// Whether [setting] may go into a settings file at all, on some platform.
 /// Fails closed: a list or a custom type needs a policy in
@@ -301,7 +385,13 @@ bool isPartyBackupPortable(PartySetting<Object?> setting) =>
 bool _isPortableHere(PartySetting<Object?> setting) =>
     isPartyBackupPortable(setting) &&
     (!kPartyBackupWindowsOnlyNames.contains(setting.name) ||
-        defaultTargetPlatform == TargetPlatform.windows);
+        defaultTargetPlatform == TargetPlatform.windows) &&
+    (!kPartyBackupDesktopOnlyNames.contains(setting.name) ||
+        const <TargetPlatform>{
+          TargetPlatform.windows,
+          TargetPlatform.macOS,
+          TargetPlatform.linux,
+        }.contains(defaultTargetPlatform));
 
 /// A section of the settings file and of the preview.
 @immutable
@@ -340,7 +430,10 @@ List<PartyBackupGroup> partyBackupGroups() {
         items: <PartyBackupItem>[
           for (final PartySetting<Object?> setting in entry.settings)
             if (_isPortableHere(setting) && seen.add(setting.name))
-              PartySettingBackupItem(setting),
+              if (setting.name == kQuickMessages.name)
+                const QuickMessagesBackupItem()
+              else
+                PartySettingBackupItem(setting),
         ],
       ),
     PartyBackupGroup(

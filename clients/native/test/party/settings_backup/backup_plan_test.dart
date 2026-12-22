@@ -120,6 +120,16 @@ void main() {
     expect(reordered.removed, isEmpty);
   });
 
+  test('a phone neither loads nor saves where quick message keys send', () {
+    useBackupPlatform(TargetPlatform.android);
+    final PartyBackupPlan plan = _plan(<String, Object?>{
+      'party_quick_message_destination': 'currentCall',
+      'party_quick_messages': <Object?>['brb'],
+    });
+    expect(_changes(plan).keys, <String>['party_quick_messages']);
+    expect(plan.notUsedHere, 1);
+  });
+
   test('a damaged stored list can be replaced', () {
     final PartyBackupChange change = _changes(
       _plan(
@@ -180,6 +190,33 @@ void main() {
         });
         expect(plan.initiallySelected, isEmpty);
       }
+    });
+
+    test('where quick message keys send needs it, unless it is nowhere', () {
+      const String name = 'party_quick_message_destination';
+      for (final String to in <String>['currentCall', 'pinnedChannel']) {
+        final PartyBackupPlan plan = _plan(<String, Object?>{name: to});
+        expect(plan.groups.single.review, <PartyBackupReviewReason>{
+          PartyBackupReviewReason.sendsMessages,
+        });
+        expect(plan.initiallySelected, isEmpty);
+      }
+      final PartyBackupPlan off = _plan(
+        <String, Object?>{name: 'none'},
+        current: <String, Object?>{name: 'currentCall'},
+      );
+      expect(off.groups.single.review, isEmpty);
+      expect(off.initiallySelected, hasLength(1));
+    });
+
+    test('quick messages alone need none', () {
+      final PartyBackupPlan plan = _plan(<String, Object?>{
+        'party_quick_messages': <Object?>['brb'],
+        'party_quick_message_picker_action': 'send',
+        'party_ready_checks': false,
+      });
+      expect(plan.groups, hasLength(2));
+      expect(plan.initiallySelected, hasLength(2));
     });
 
     test('one such change unticks its whole section, and only that', () {

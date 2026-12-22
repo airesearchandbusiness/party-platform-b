@@ -34706,10 +34706,10 @@ abstract class FluxerLocalizations {
   /// **'Save your Gaming settings to a file, then load them after a reinstall or on another device.'**
   String get partySettingsBackupDescription;
 
-  /// Note in the Back up and move section saying what the saved file does and does not hold. {productName} is the name of the app. 'Highlight words' and 'game names' are things the player typed, so they may be personal.
+  /// Note in the Back up and move section saying what the saved file does and does not hold. {productName} is the name of the app. 'Highlight words', 'quick messages' and 'game names' are things the player typed, so they may be personal.
   ///
   /// In en, this message translates to:
-  /// **'The file holds the settings of the sections shown on this device, as plain text anyone can read. It includes your highlight words and game names. It leaves out shortcuts, audio devices and account settings, so set those up again in {productName}.'**
+  /// **'The file holds the settings of the sections shown on this device, as plain text anyone can read. It includes your highlight words, quick messages and game names. It leaves out shortcuts, the keys of your quick messages, audio devices and account settings, so set those up again in {productName}.'**
   String partySettingsBackupContents(String productName);
 
   /// Hidden search words: typing one of these into the settings search offers the Back up and move section. Never shown on screen. Translate into words people would type in your language, separated by commas; you may add or drop words.
@@ -34981,6 +34981,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Lets keys or mouse buttons work while another app is in front, so this starts unticked.'**
   String get partySettingsBackupReviewKeys;
+
+  /// Why a section in the preview dialog starts unticked: it would change the chat that the player's quick message keys send to. Stays on screen after the player ticks the section, so it must also be true then.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes where your quick message keys send, so this starts unticked.'**
+  String get partySettingsBackupReviewSends;
 
   /// Why a section in the preview dialog starts unticked: it would turn on rejoining the last voice channel at launch. Stays on screen after the player ticks the section, so it must also be true then. {productName} is the name of the app.
   ///

@@ -93,11 +93,13 @@ new one is dealt with there:
   anything that holds an account, server, channel, message or device id,
   or the state of the moment;
 - a setting whose row is hidden on some platform while its section shows
-  needs an entry in `kPartyBackupWindowsOnlyNames`;
+  needs an entry in `kPartyBackupWindowsOnlyNames` or
+  `kPartyBackupDesktopOnlyNames`;
 - every setting that is included needs a label, with a name for each enum
   value, in `backup_labels.dart`;
 - one with an effect outside Party's window (friends see it, keys work in
-  other apps, voice is joined) belongs in `kPartyBackupReview`.
+  other apps, voice is joined, messages are sent) belongs in
+  `kPartyBackupReview`.
 
 ## Add a section to the Gaming page
 

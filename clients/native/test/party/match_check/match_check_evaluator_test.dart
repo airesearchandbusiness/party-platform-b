@@ -539,13 +539,21 @@ void main() {
       null,
     ),
     for (final KeybindIssueKind kind in KeybindIssueKind.values)
-      (
-        'key issue ${kind.name}',
-        _ptt(issues: <KeybindIssueKind>[kind]),
-        _attention,
-        MatchCheckReason.pttKeyIssue,
-        MatchCheckAction.openShortcuts,
-      ),
+      if (kind != KeybindIssueKind.quickMessageKey)
+        (
+          'key issue ${kind.name}',
+          _ptt(issues: <KeybindIssueKind>[kind]),
+          _attention,
+          MatchCheckReason.pttKeyIssue,
+          MatchCheckAction.openShortcuts,
+        ),
+    (
+      'the rule for quick message keys is not one for push to talk',
+      _ptt(issues: <KeybindIssueKind>[KeybindIssueKind.quickMessageKey]),
+      _ok,
+      MatchCheckReason.pttWorks,
+      null,
+    ),
     (
       'not global',
       _ptt(reach: PushToTalkReach.notGlobal),

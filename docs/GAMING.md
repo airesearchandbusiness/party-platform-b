@@ -318,7 +318,8 @@ Shortcuts**.
   as administrator hides them from Party just like voice keys. On Linux
   they work only while Party is focused.
 - Your messages and the channel you picked stay on this device, and each
-  account has its own picked channel. The keys themselves are ordinary
+  account has its own picked channel. To take the messages to another PC, see
+  [Moving to a new PC](#moving-to-a-new-pc). The keys themselves are ordinary
   shortcuts, so they follow the sync choice in Settings > Shortcuts.
 - **Reset** in this section empties the list and puts the two choices back.
   It does not remove your keys or the picked channel; clear those in their
@@ -1713,8 +1714,8 @@ no network, and works on all platforms.
 
 - the settings of every Gaming section shown on this device, including
   those still at their default, so the other PC ends up the same;
-- your highlight words, the apps you never show and the names you gave
-  apps. Anyone who opens the file can read them;
+- your highlight words, your quick messages, the apps you never show and
+  the names you gave apps. Anyone who opens the file can read them;
 - on desktop, the switch that pauses GIFs and animated images while Party
   is not focused.
 
@@ -1731,10 +1732,19 @@ the file stay as they are.
 
 - Some sections start unticked, with the reason beside them: the ones that
   change what friends see about the game you play, let keys or mouse
-  buttons work while another app is in front, or make Party join voice when
-  it opens. Turning such a switch off needs no extra look.
+  buttons work while another app is in front, change where your quick
+  message keys send, or make Party join voice when it opens. Turning such a
+  setting off needs no extra look.
 - A ticked list, such as highlight words, replaces the one you have. The
   two are not merged.
+- **Quick messages come back without their keys**, because the file holds
+  no shortcuts: put them on keys again in **Quick messages**. If a message
+  in the file is already in your list, word for word, it keeps the key it
+  has here. A key whose message is not in the file sends nothing until you
+  pick another message for it. The preview lists every message.
+- The file does not name the channel you picked for quick message keys. If
+  **Keys send to** loads as **A channel I pick** and you have not picked
+  one here, the keys send nothing until you do.
 - Only sections this device shows are saved and loaded. A file from a phone
   does not touch the desktop sections, and the preview says how many
   settings in a file are not used here.

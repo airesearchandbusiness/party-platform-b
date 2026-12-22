@@ -11,7 +11,8 @@ typedef PartyBackupCurrentJson = Object? Function(PartyBackupItem item);
 /// One value to make live.
 typedef PartyBackupWrite = ({PartyBackupItem item, Object? json});
 
-/// One value a load replaced, for the undo.
+/// One value a load replaced, for the undo. Both values as the device holds
+/// them ([PartyBackupItem.readRaw]).
 typedef PartyBackupApplied = ({
   PartyBackupItem item,
   Object? before,
@@ -164,7 +165,9 @@ PartyBackupChange _change(PartyBackupItem item, Object? current, Object? next) {
     item: item,
     current: current,
     next: next,
-    review: next == false ? null : kPartyBackupReview[item.name],
+    review: next == false || next == kPartyBackupReviewOffValues[item.name]
+        ? null
+        : kPartyBackupReview[item.name],
     added: <String>[
       for (final String entry in after)
         if (!beforeSet.contains(entry)) entry,

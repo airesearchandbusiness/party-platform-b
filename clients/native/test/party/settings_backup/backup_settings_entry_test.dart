@@ -8,6 +8,8 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/highlight_words/highlight_words.dart';
 import 'package:fluxer_app/party/highlight_words/highlight_words_settings.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_settings.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings_page.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
@@ -94,6 +96,7 @@ Future<ProviderContainer> _pump(
     kPartyReadabilitySettingsEntry,
     kPartyRejoinVoiceSettingsEntry,
     kHighlightWordsSettingsEntry,
+    kQuickMessagesSettingsEntry,
     kPartySettingsBackupEntry,
   ];
   debugPartySettingsPlatformOverride = platform;
@@ -301,6 +304,53 @@ void main() {
     expect(valueOf(c, kHighlightWords), <String>['old']);
     expect(_button(_undo), findsNothing);
     await _settleToasts(tester);
+  }, variant: _windows);
+
+  testWidgets('shows every quick message, its ping, and what keys will do', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await _pump(tester, io);
+    setValue(c, kQuickMessages, const <QuickMessage>[
+      QuickMessage(id: 'secret-id', text: 'old one'),
+    ]);
+    io.openReturns(
+      backupFile(<String, Object?>{
+        'party_quick_messages': <Object?>[
+          for (int i = 1; i < kQuickMessagesMax; i++) 'message $i',
+          '@everyone last one',
+          '/nick me',
+        ],
+        'party_quick_message_picker_action': 'send',
+        'party_quick_message_destination': 'currentCall',
+      }),
+    );
+    await _tap(tester, _load);
+    for (int i = 1; i < kQuickMessagesMax; i++) {
+      expect(find.text('message $i'), findsOneWidget);
+    }
+    expect(
+      find.text('@everyone last one\n${testL10n.partyQuickMessagePingWarning}'),
+      findsOneWidget,
+    );
+    expect(find.text('old one'), findsOneWidget);
+    for (final String line in <String>[
+      testL10n.partySettingsBackupListAdded(kQuickMessagesMax),
+      testL10n.partySettingsBackupListRemoved(1),
+      testL10n.partySettingsBackupLeftOutEntries(1),
+      testL10n.partySettingsBackupReviewSends,
+      testL10n.partySettingsBackupChangeValues(
+        testL10n.partyQuickMessagePickerActionInsert,
+        testL10n.partyQuickMessagePickerActionSend,
+      ),
+      testL10n.partySettingsBackupChangeValues(
+        testL10n.partyQuickMessageDestinationNone,
+        testL10n.partyQuickMessageDestinationCall,
+      ),
+    ]) {
+      expect(find.text(line), findsOneWidget, reason: line);
+    }
+    expect(find.textContaining('secret-id'), findsNothing);
+    expect(_enabled(tester, _apply), isFalse);
   }, variant: _windows);
 
   testWidgets('Undo on the notice works after the page is closed', (

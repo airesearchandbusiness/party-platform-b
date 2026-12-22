@@ -13,6 +13,25 @@ QuickMessageEdit _input(
 }) => normalizeQuickMessageInput(raw, existing: existing, editingId: editingId);
 
 void main() {
+  test('control characters and direction overrides are taken out', () {
+    expect(
+      normalizeQuickMessageInput(
+        '\u0007on\u0000 my \u0001 \u202Eway\u2069',
+        existing: const <QuickMessage>[],
+      ),
+      const QuickMessageEdit.accepted('on my way'),
+    );
+    expect(
+      normalizeQuickMessageInput(
+        '\u0007/nick me',
+        existing: const <QuickMessage>[],
+      ),
+      const QuickMessageEdit.rejected(QuickMessageRejection.command),
+    );
+    expect(hasQuickMessageControls('on\tmy\nway'), isFalse);
+    expect(hasQuickMessageControls('on my\u0007 way'), isTrue);
+  });
+
   group('input', () {
     const Map<String, String> accepted = <String, String>{
       '  brb  ': 'brb',

@@ -25924,9 +25924,9 @@
   "@partySettingsBackupDescription": {
     "description": "Text under the partySettingsBackupTitle heading."
   },
-  "partySettingsBackupContents": "The file holds the settings of the sections shown on this device, as plain text anyone can read. It includes your highlight words and game names. It leaves out shortcuts, audio devices and account settings, so set those up again in {productName}.",
+  "partySettingsBackupContents": "The file holds the settings of the sections shown on this device, as plain text anyone can read. It includes your highlight words, quick messages and game names. It leaves out shortcuts, the keys of your quick messages, audio devices and account settings, so set those up again in {productName}.",
   "@partySettingsBackupContents": {
-    "description": "Note in the Back up and move section saying what the saved file does and does not hold. {productName} is the name of the app. 'Highlight words' and 'game names' are things the player typed, so they may be personal.",
+    "description": "Note in the Back up and move section saying what the saved file does and does not hold. {productName} is the name of the app. 'Highlight words', 'quick messages' and 'game names' are things the player typed, so they may be personal.",
     "placeholders": {
       "productName": {
         "type": "String"
@@ -26196,6 +26196,10 @@
   "partySettingsBackupReviewKeys": "Lets keys or mouse buttons work while another app is in front, so this starts unticked.",
   "@partySettingsBackupReviewKeys": {
     "description": "Why a section in the preview dialog starts unticked: it would let voice shortcuts react while the player is in a game or another program. Stays on screen after the player ticks the section, so it must also be true then."
+  },
+  "partySettingsBackupReviewSends": "Changes where your quick message keys send, so this starts unticked.",
+  "@partySettingsBackupReviewSends": {
+    "description": "Why a section in the preview dialog starts unticked: it would change the chat that the player's quick message keys send to. Stays on screen after the player ticks the section, so it must also be true then."
   },
   "partySettingsBackupReviewRejoin": "Makes {productName} join voice by itself when it opens, so this starts unticked.",
   "@partySettingsBackupReviewRejoin": {

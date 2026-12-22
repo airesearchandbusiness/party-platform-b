@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/party/highlight_words/highlight_words.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_names.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message.dart';
 import 'package:fluxer_app/party/settings_backup/backup_list_policies.dart';
 
 /// Records compare their lists by identity, so this looks inside.
@@ -146,6 +147,45 @@ void main() {
         clean(<String>[for (int i = 0; i < 120; i++) 'a$i.exe=Game $i']),
         hasLength(100),
       );
+    });
+  });
+
+  group('quick messages', () {
+    test('are held to the rules of their editor', () {
+      const String family =
+          '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}';
+      expect(
+        sanitizeBackupQuickMessages(<String>[
+          '  on \t my\nway ',
+          'ON MY WAY',
+          '',
+          '\u200b',
+          '/nick me',
+          's/a/b',
+          'be\u0007ll',
+          'gg \u202Ekcab',
+          '\u{1F3AE}' * 200,
+          '\u{1F3AE}' * 201,
+          'gg $family',
+          // The editor takes these too: the ping goes when it is sent.
+          '@everyone up?',
+        ]),
+        _result(<String>[
+          'on my way',
+          '\u{1F3AE}' * 200,
+          'gg $family',
+          '@everyone up?',
+        ], dropped: 8),
+      );
+    });
+
+    test('stop at the most the editor takes', () {
+      final PartyBackupListResult result = sanitizeBackupQuickMessages(<String>[
+        for (int i = 0; i < 25; i++) 'message $i',
+      ])!;
+      expect(result.values, hasLength(kQuickMessagesMax));
+      expect(result.values.last, 'message ${kQuickMessagesMax - 1}');
+      expect(result.dropped, 25 - kQuickMessagesMax);
     });
   });
 

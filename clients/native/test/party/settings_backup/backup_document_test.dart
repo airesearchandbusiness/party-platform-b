@@ -232,6 +232,9 @@ void main() {
         for (int i = 100; i < 200; i++)
           '$i${wide * 125}=${'$wide\u0302\u0302\u0302' * 64}',
       ],
+      'party_quick_messages': <String>[
+        for (int i = 10; i < 30; i++) '$i${'\u{1F3AE}' * 198}',
+      ],
     };
     final Uint8List bytes = encodePartyBackup(
       groups: partyBackupGroups(),
