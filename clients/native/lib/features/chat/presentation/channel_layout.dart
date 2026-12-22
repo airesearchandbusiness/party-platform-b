@@ -288,6 +288,12 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
                           !isSearchActive &&
                           constraints.maxWidth >=
                               ChannelLayout._minWidthForMemberList;
+                      // Party: the results bring their own search field.
+                      final bool searchCoversHeader =
+                          isSearchActive &&
+                          partySearchPanelCoversChat(constraints.maxWidth);
+                      final bool showsHeaderOverlay =
+                          showsVoiceOverlay && !searchCoversHeader;
                       return Column(
                         children: [
                           if (!fullScreenStream &&
@@ -330,20 +336,29 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
                                         ),
                                     ],
                                   ),
+                                  callChannel: forceVoiceCallStyle
+                                      ? (
+                                          channelId: widget.channelId,
+                                          guildId: widget.guildId,
+                                        )
+                                      : null,
                                   searchPanelBuilder: !isSearchActive
                                       ? null
-                                      : ({required bool coversChat}) =>
-                                            ChannelSearchResultsPanel(
-                                              channelId: widget.channelId,
-                                              guildId: widget.guildId,
-                                              coversChat: coversChat,
-                                              onClose: () => ref
-                                                  .read(
-                                                    channelHeaderSearchProvider
-                                                        .notifier,
-                                                  )
-                                                  .closeSearch(),
-                                            ),
+                                      : ({
+                                          required bool coversChat,
+                                          required Widget? closeButton,
+                                        }) => ChannelSearchResultsPanel(
+                                          channelId: widget.channelId,
+                                          guildId: widget.guildId,
+                                          coversChat: coversChat,
+                                          closeButton: closeButton,
+                                          onClose: () => ref
+                                              .read(
+                                                channelHeaderSearchProvider
+                                                    .notifier,
+                                              )
+                                              .closeSearch(),
+                                        ),
                                 ),
                                 if (hideableVoiceHeader)
                                   Positioned(
@@ -351,13 +366,16 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
                                     left: 0,
                                     right: 0,
                                     child: IgnorePointer(
-                                      ignoring: !showsVoiceOverlay,
+                                      ignoring: !showsHeaderOverlay,
                                       child: AnimatedOpacity(
                                         duration: const Duration(
                                           milliseconds: 240,
                                         ),
-                                        opacity: showsVoiceOverlay ? 1 : 0,
-                                        child: header,
+                                        opacity: showsHeaderOverlay ? 1 : 0,
+                                        child: PartySearchCovered(
+                                          covered: searchCoversHeader,
+                                          child: header,
+                                        ),
                                       ),
                                     ),
                                   ),

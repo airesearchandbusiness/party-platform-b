@@ -124,7 +124,7 @@ class NarrowTestFullscreen extends VoiceDesktopFullscreen {
   bool build() => true;
 }
 
-/// Pumps the voice page on Windows with a mouse at [size] and [textScale].
+/// Pumps the voice page on Windows with a mouse (or [touch] input) at [size] and [textScale].
 /// Returns the provider container. Resets the platform on tear-down.
 Future<ProviderContainer> pumpNarrowVoicePage(
   WidgetTester tester, {
@@ -135,6 +135,7 @@ Future<ProviderContainer> pumpNarrowVoicePage(
   bool textChatSupported = true,
   bool? narrowSetting,
   bool fullScreen = false,
+  bool touch = false,
   TargetPlatform platform = TargetPlatform.windows,
   List<Override> extraOverrides = const <Override>[],
   Widget Function(Widget page)? wrapPage,
@@ -155,7 +156,7 @@ Future<ProviderContainer> pumpNarrowVoicePage(
         textChatSupported: textChatSupported,
         participants: people,
       ),
-      inputModalityOverride(touch: false),
+      inputModalityOverride(touch: touch),
       if (fullScreen)
         voiceDesktopFullscreenProvider.overrideWith(NarrowTestFullscreen.new),
       ...extraOverrides,

@@ -312,15 +312,18 @@ class _ChannelChatContentState extends ConsumerState<ChannelChatContent> {
                   ),
                   searchPanelBuilder: !showInlineSearchPanel
                       ? null
-                      : ({required bool coversChat}) =>
-                            ChannelSearchResultsPanel(
-                              channelId: widget.channelId,
-                              guildId: null,
-                              coversChat: coversChat,
-                              onClose: () => ref
-                                  .read(channelHeaderSearchProvider.notifier)
-                                  .closeSearch(),
-                            ),
+                      : ({
+                          required bool coversChat,
+                          required Widget? closeButton,
+                        }) => ChannelSearchResultsPanel(
+                          channelId: widget.channelId,
+                          guildId: null,
+                          coversChat: coversChat,
+                          closeButton: closeButton,
+                          onClose: () => ref
+                              .read(channelHeaderSearchProvider.notifier)
+                              .closeSearch(),
+                        ),
                 ),
               ),
             ],
