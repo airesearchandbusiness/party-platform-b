@@ -30,12 +30,14 @@ final class SquadSeat {
 }
 
 /// The seats [watch] cares about: those of watched people anywhere, and
-/// everyone in a watched channel. The player, bots and direct calls (which
-/// ring already) are left out.
+/// everyone in a watched channel. The player, bots, direct calls (which ring
+/// already) and [excluded] people are left out: a blocked person or a parked
+/// music bot must not make a channel look busy.
 Set<SquadSeat> squadSeats(
   Iterable<VoiceState> states, {
   required SquadWatchList watch,
   required String selfUserId,
+  Set<String> excluded = const <String>{},
 }) {
   final Set<String> people = <String>{
     for (final SquadWatchedPerson p in watch.people) p.userId,
@@ -48,6 +50,7 @@ Set<SquadSeat> squadSeats(
     final String? guildId = state.guildId;
     final String? channelId = state.channelId;
     if (state.userId == selfUserId ||
+        excluded.contains(state.userId) ||
         guildId == null ||
         guildId.isEmpty ||
         channelId == null ||

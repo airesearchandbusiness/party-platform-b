@@ -11,6 +11,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -19,6 +20,7 @@ import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
@@ -134,11 +136,15 @@ class _Shown {
 
 /// An alert with its names, ready to be shown.
 class _Ready {
-  const _Ready(this.alert, this.names, {required this.redact});
+  const _Ready({required this.news, required this.alert, required this.names});
 
+  /// The arrivals alone. The decision, the hold and the cooldown are about
+  /// them.
+  final SquadAlert news;
+
+  /// Everyone the alert names.
   final SquadAlert alert;
   final SquadAlertNames names;
-  final bool redact;
 }
 
 /// One account on one connection.
@@ -174,6 +180,13 @@ class _SquadAlertSession {
   /// Counts connection changes. Work started under an older number is stale.
   int _generation = 0;
 
+  /// Blocked people. Kept here because the provider makes a new set for every
+  /// change to any relationship.
+  Set<String> _blocked = const <String>{};
+
+  /// Bots whose voice state did not say so.
+  final Set<String> _bots = <String>{};
+
   /// Notifications on screen, by channel.
   final Map<String, _Shown> _desktop = <String, _Shown>{};
 
@@ -190,7 +203,13 @@ class _SquadAlertSession {
       (GatewayState state) => _guarded(() => _onLinkState(state)),
       onError: _logError,
     );
+    _blocked = _ref.read(blockedUserIdsProvider);
     _ref
+      ..listen<Set<String>>(
+        blockedUserIdsProvider,
+        (_, Set<String> next) => _guarded(() => _onBlocked(next)),
+        onError: _logError,
+      )
       ..listen<int>(
         gatewaySessionRecoveryProvider,
         (_, _) => _guarded(_onSessionRecovery),
@@ -203,7 +222,7 @@ class _SquadAlertSession {
       )
       ..listen<SquadWatchList>(
         squadWatchListProvider,
-        (_, SquadWatchList next) => _guarded(() => _onWatchList(next)),
+        (_, _) => _guarded(_onWatchList),
         onError: _logError,
       )
       ..listen<bool>(
@@ -228,8 +247,7 @@ class _SquadAlertSession {
       );
     if (_ref.read(gatewayReadyProvider) &&
         _link.readState() == GatewayState.connected) {
-      _tracker.rebase(_currentSeats());
-      _live = true;
+      _goLive();
     }
   }
 
@@ -272,12 +290,61 @@ class _SquadAlertSession {
     states,
     watch: _ref.read(squadWatchListProvider),
     selfUserId: _accountId,
+    excluded: _blocked.union(_bots),
   );
 
   Set<SquadSeat> _currentSeats() =>
       _seatsOf(_ref.read(voiceStatesMapProvider(_accountId)).values);
 
+  /// Counts the seats again as the new baseline, without arrivals, after a
+  /// change in who counts at all.
+  void _recount() {
+    _tracker.setWatch(
+      _ref.read(squadWatchListProvider),
+      seats: _live ? _currentSeats() : null,
+    );
+    _afterSeatsChanged();
+  }
+
+  void _onBlocked(Set<String> blocked) {
+    if (!setEquals(blocked, _blocked)) {
+      _blocked = blocked;
+      _recount();
+    }
+  }
+
+  /// Finds the bots among [userIds] and stops counting them. A bot parked in
+  /// a watched channel would otherwise keep it "occupied" for good.
+  Future<void> _leaveOutBots(Set<String> userIds) async {
+    if (userIds.isEmpty) {
+      return;
+    }
+    try {
+      final Set<String> bots = await _directory.botsAmong(userIds);
+      if (_alive && bots.difference(_bots).isNotEmpty) {
+        _bots.addAll(bots);
+        _recount();
+      }
+    } on Object catch (error, stackTrace) {
+      _logError(error, stackTrace);
+    }
+  }
+
+  void _leaveOutBotsInWatchedChannels() => unawaited(
+    _leaveOutBots(<String>{
+      for (final SquadWatchedChannel channel
+          in _ref.read(squadWatchListProvider).channels)
+        ..._tracker.seatedIn(channel.channelId),
+    }),
+  );
+
   // Connection.
+
+  void _goLive() {
+    _tracker.rebase(_currentSeats());
+    _live = true;
+    _leaveOutBotsInWatchedChannels();
+  }
 
   void _goOffline() {
     _live = false;
@@ -306,8 +373,7 @@ class _SquadAlertSession {
             _link.readState() != GatewayState.connected) {
           return;
         }
-        _tracker.rebase(_currentSeats());
-        _live = true;
+        _goLive();
         _withdrawUnwanted();
         _releaseHeld();
       }),
@@ -320,6 +386,7 @@ class _SquadAlertSession {
     if (_alive && _live) {
       _tracker.adopt(guildId, _seatsOf(states), _now());
       _afterSeatsChanged();
+      _leaveOutBotsInWatchedChannels();
     }
   }
 
@@ -330,9 +397,9 @@ class _SquadAlertSession {
     }
   }
 
-  void _onWatchList(SquadWatchList watch) {
-    _tracker.setWatch(watch, seats: _live ? _currentSeats() : null);
-    _afterSeatsChanged();
+  void _onWatchList() {
+    _recount();
+    _leaveOutBotsInWatchedChannels();
   }
 
   void _afterSeatsChanged() {
@@ -405,9 +472,11 @@ class _SquadAlertSession {
   }
 
   /// The decision for [alert] now, or null when it is not to be shown now.
-  /// Puts it aside when Game mode asks for that.
-  SquadDeliveryDecision? _decide(SquadAlert alert) {
-    if (!_alive || !_tracker.anySeated(alert.channelId, alert.userIds)) {
+  /// Puts it aside when Game mode asks for that. [named] is who must still be
+  /// there, one of them at least; the people of [alert] when left out.
+  SquadDeliveryDecision? _decide(SquadAlert alert, {List<String>? named}) {
+    if (!_alive ||
+        !_tracker.anySeated(alert.channelId, named ?? alert.userIds)) {
       return null;
     }
     final SquadDeliveryDecision decision = decideSquadDelivery(
@@ -429,65 +498,129 @@ class _SquadAlertSession {
   Future<void> _deliver(List<SquadAlert> alerts) async {
     try {
       final int generation = _generation;
-      final List<(SquadAlert, SquadAlertNames)> named =
-          <(SquadAlert, SquadAlertNames)>[];
+      final List<_Ready> ready = <_Ready>[];
       for (final SquadAlert alert in alerts) {
         if (_decide(alert) == null) {
           continue;
         }
-        final SquadAlertNames? names = await _resolve(alert);
+        final _Ready? named = await _name(alert);
         if (!_alive || generation != _generation) {
           return;
         }
-        if (names != null) {
-          // The people who may not be named are not part of it either.
-          final Set<String> ids = <String>{
-            for (final SquadAlertPerson p in names.people) p.userId,
-          };
-          named.add((
-            SquadAlert(
-              guildId: alert.guildId,
-              channelId: alert.channelId,
-              userIds: List<String>.unmodifiable(
-                alert.userIds.where(ids.contains),
-              ),
-              fromChannelWatch: alert.fromChannelWatch,
-              arrivedUserIds: alert.arrivedUserIds.intersection(ids),
-            ),
-            names,
-          ));
+        if (named != null) {
+          ready.add(named);
         }
       }
       // Decided again: looking up names took time, and a player who just
       // went live or opened a game must get the new answer.
-      final List<_Ready> inApp = <_Ready>[];
-      final List<_Ready> desktop = <_Ready>[];
-      for (final (SquadAlert alert, SquadAlertNames names) in named) {
-        final SquadDeliveryDecision? decision = _decide(alert);
+      final List<(_Ready, SquadDeliveryDecision)> inApp =
+          <(_Ready, SquadDeliveryDecision)>[];
+      final List<(_Ready, SquadDeliveryDecision)> desktop =
+          <(_Ready, SquadDeliveryDecision)>[];
+      for (final _Ready named in ready) {
+        final SquadDeliveryDecision? decision = _decide(named.news);
         if (decision != null) {
           (decision.outcome == SquadDeliveryOutcome.inApp ? inApp : desktop)
-              .add(_Ready(alert, names, redact: decision.redact));
+              .add((named, decision));
         }
       }
       if (inApp.isNotEmpty) {
         _showInApp(inApp);
       }
-      for (final (int i, _Ready ready) in desktop.indexed) {
-        if (i == 0) {
-          await _showDesktop(ready);
-          continue;
-        }
+      for (final (int i, (_Ready named, SquadDeliveryDecision first))
+          in desktop.indexed) {
         // The one before it took time to show.
-        final SquadDeliveryDecision? decision = _decide(ready.alert);
+        final SquadDeliveryDecision? decision = i == 0
+            ? first
+            : _decide(named.news);
         if (decision != null) {
-          await _showDesktop(
-            _Ready(ready.alert, ready.names, redact: decision.redact),
-          );
+          await _showDesktop(named, redact: decision.redact);
         }
       }
     } on Object catch (error, stackTrace) {
       _logError(error, stackTrace);
+    } finally {
+      _tracker.finish(alerts);
     }
+  }
+
+  /// Looks up the names for [alert]. An earlier alert for the same channel is
+  /// replaced by the new one, so its people who are still there are named
+  /// too, after the new ones. Null when nobody new may be named.
+  Future<_Ready?> _name(SquadAlert alert) async {
+    final SquadAlertNames? names = await _resolve(alert);
+    if (!_alive) {
+      return null;
+    }
+    // The people who may not be named are not part of it either.
+    final Set<String> newIds = <String>{
+      for (final SquadAlertPerson p
+          in names?.people ?? const <SquadAlertPerson>[])
+        p.userId,
+    };
+    if (alert.fromChannelWatch) {
+      unawaited(_leaveOutBots(alert.userIds.toSet().difference(newIds)));
+    }
+    if (names == null) {
+      return null;
+    }
+    final SquadAlert news = SquadAlert(
+      guildId: alert.guildId,
+      channelId: alert.channelId,
+      userIds: List<String>.unmodifiable(alert.userIds.where(newIds.contains)),
+      fromChannelWatch: alert.fromChannelWatch,
+      arrivedUserIds: alert.arrivedUserIds.intersection(newIds),
+    );
+    final List<SquadAlert> earlier = <SquadAlert>[
+      ?_desktop[alert.channelId]?.alert,
+      for (final _Shown shown in _inApp)
+        if (shown.alert.channelId == alert.channelId) shown.alert,
+    ];
+    final List<String> stillThere = _tracker.seatedAmong(
+      alert.channelId,
+      <String>{
+        for (final SquadAlert e in earlier) ...e.userIds,
+      }.difference(newIds),
+    );
+    if (stillThere.isEmpty) {
+      return _Ready(news: news, alert: news, names: names);
+    }
+    final bool earlierFromChannel = earlier.any(
+      (SquadAlert e) => e.fromChannelWatch,
+    );
+    // Looked up apart, by the rule they were named under: a stranger in a
+    // watched channel may be named, a former friend on their own may not.
+    final SquadAlertNames? old = await _resolve(
+      SquadAlert(
+        guildId: alert.guildId,
+        channelId: alert.channelId,
+        userIds: stillThere,
+        fromChannelWatch: earlierFromChannel,
+      ),
+    );
+    final List<SquadAlertPerson> people = <SquadAlertPerson>[
+      ...names.people,
+      ...?old?.people,
+    ];
+    return _Ready(
+      news: news,
+      alert: SquadAlert(
+        guildId: alert.guildId,
+        channelId: alert.channelId,
+        userIds: List<String>.unmodifiable(<String>[
+          for (final SquadAlertPerson p in people) p.userId,
+        ]),
+        fromChannelWatch: alert.fromChannelWatch || earlierFromChannel,
+        arrivedUserIds: news.arrivedUserIds,
+      ),
+      names: SquadAlertNames(
+        people: List<SquadAlertPerson>.unmodifiable(people),
+        channelName: names.channelName,
+        guildName: names.guildName,
+        storedChannelName: names.storedChannelName,
+        storedGuildName: names.storedGuildName,
+      ),
+    );
   }
 
   Future<SquadAlertNames?> _resolve(SquadAlert alert) async {
@@ -499,16 +632,20 @@ class _SquadAlertSession {
     }
   }
 
-  void _showInApp(List<_Ready> alerts) {
+  void _showInApp(List<(_Ready, SquadDeliveryDecision)> alerts) {
     final FluxerLocalizations l10n = _ref.read(appLocalizationsProvider);
     final SquadJoinAction join = _ref.read(squadJoinActionProvider);
     // Toasts replace each other, so several alerts share one; a single Join
     // button could not say which channel it means.
-    final SquadAlert? single = alerts.length == 1 ? alerts.first.alert : null;
+    final SquadAlert? single = alerts.length == 1
+        ? alerts.first.$1.alert
+        : null;
     _presenter.showInApp(
-      message: squadAlertInAppText(l10n, <SquadAlertNames>[
-        for (final _Ready ready in alerts) ready.names,
-      ], redact: alerts.any((_Ready r) => r.redact)),
+      message: squadAlertInAppText(
+        l10n,
+        <SquadAlertNames>[for (final (_Ready ready, _) in alerts) ready.names],
+        redact: alerts.any(((_Ready, SquadDeliveryDecision) a) => a.$2.redact),
+      ),
       joinLabel: l10n.partySquadAlertJoin,
       onJoin: single == null
           ? null
@@ -517,21 +654,21 @@ class _SquadAlertSession {
             ),
     );
     _inApp = <_Shown>[
-      for (final _Ready ready in alerts)
-        _Shown(ready.alert, redacted: ready.redact),
+      for (final (_Ready ready, SquadDeliveryDecision decision) in alerts)
+        _Shown(ready.alert, redacted: decision.redact),
     ];
-    for (final _Ready ready in alerts) {
-      _tracker.commit(ready.alert, _now());
+    for (final (_Ready ready, _) in alerts) {
+      _tracker.commit(ready.news, _now());
     }
   }
 
-  Future<void> _showDesktop(_Ready ready) async {
+  Future<void> _showDesktop(_Ready ready, {required bool redact}) async {
     final SquadAlert alert = ready.alert;
     final FluxerLocalizations l10n = _ref.read(appLocalizationsProvider);
     final SquadAlertText text = squadAlertDesktopText(
       l10n,
       ready.names,
-      redact: ready.redact,
+      redact: redact,
       productName: _ref.read(instanceRuntimeConfigProvider).productName,
     );
     bool shown = false;
@@ -555,15 +692,16 @@ class _SquadAlertSession {
       talker.warning('[SquadAlerts] a notification could not be shown');
       return;
     }
-    final _Shown record = _Shown(alert, redacted: ready.redact);
+    final _Shown record = _Shown(alert, redacted: redact);
     // Things can change while the system shows it.
-    if (_decide(alert) == null || !_stillWanted(record)) {
+    if (_decide(ready.news, named: alert.userIds) == null ||
+        !_stillWanted(record)) {
       _desktop.remove(alert.channelId);
       _presenter.withdrawDesktop(alert.channelId);
       return;
     }
     _desktop[alert.channelId] = record;
-    _tracker.commit(alert, _now());
+    _tracker.commit(ready.news, _now());
   }
 
   /// Whether an alert on screen still tells the player something true that

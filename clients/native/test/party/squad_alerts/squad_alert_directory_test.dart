@@ -126,6 +126,18 @@ void main() {
     );
   });
 
+  test('tells bots from people', () async {
+    await user('a');
+    await user('b', bot: true);
+    final LocalSquadAlertDirectory directory = LocalSquadAlertDirectory(
+      database: db,
+      readWatch: () => kFriendsWatch,
+    );
+    expect(await directory.botsAmong(<String>{'a', 'b', 'unknown'}), <String>{
+      'b',
+    });
+  });
+
   test('someone who is no longer a friend only counts in a channel', () async {
     await user(kAda);
     expect(await resolve(<String>[kAda]), isNull);

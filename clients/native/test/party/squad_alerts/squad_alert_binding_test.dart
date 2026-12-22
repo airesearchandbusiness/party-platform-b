@@ -29,6 +29,17 @@ const StreamerModeState _hidingNames = StreamerModeState(
   disableNotifications: false,
 );
 
+const SquadWatchList _channelWatch = SquadWatchList(
+  channels: <SquadWatchedChannel>[kSquadChannel],
+);
+const SquadWatchList _bothWatch = SquadWatchList(
+  people: <SquadWatchedPerson>[kAdaPerson, kSamPerson],
+  channels: <SquadWatchedChannel>[kSquadChannel],
+);
+
+/// When every harness starts.
+final DateTime _start = DateTime.utc(2026, 1, 1, 20);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
@@ -86,6 +97,161 @@ void main() {
       await h.gather();
       expect(h.directory.asked, hasLength(1));
       expect(h.presenter.calls, 0);
+    });
+
+    test('back after leaving during the lookup or a failed show', () async {
+      final SquadHarness h = SquadHarness();
+      await h.start();
+      h.directory.during = () => h.leave(kAda);
+      h.join(kAda);
+      await h.gather();
+      expect(h.presenter.calls, 0);
+      h.directory.during = null;
+      h.now = h.now.add(const Duration(seconds: 30));
+      h.join(kAda);
+      expect(h.activeTimers, hasLength(1), reason: 'never announced');
+
+      h.presenter
+        ..gate = Completer<void>()
+        ..succeed = false;
+      await h.gather();
+      expect(h.presenter.shown, hasLength(1));
+      h.leave(kAda);
+      h.presenter.gate!.complete();
+      await h.settle();
+      h.presenter
+        ..gate = null
+        ..succeed = true;
+      h.now = h.now.add(const Duration(seconds: 30));
+      h.join(kAda);
+      await h.gather();
+      expect(h.presenter.live, <String>{kSquadId});
+    });
+
+    test('a channel that empties during the lookup counts again', () async {
+      final SquadHarness h = SquadHarness(watch: _channelWatch);
+      await h.start();
+      h.directory.during = () => h.leave(kStranger);
+      h.join(kStranger);
+      await h.gather();
+      expect(h.presenter.calls, 0);
+      h.directory.during = null;
+      h
+        ..now = h.now.add(const Duration(seconds: 30))
+        ..join(kStranger);
+      await h.gather();
+      expect(h.presenter.shown, hasLength(1));
+    });
+
+    test('a later friend is added to the alert on screen', () async {
+      final SquadHarness h = SquadHarness();
+      await h.start();
+      h.join(kAda);
+      await h.gather();
+      h
+        ..now = h.now.add(const Duration(minutes: 1))
+        ..join(kSam);
+      await h.gather();
+      expect(
+        h.presenter.shown.last.title,
+        'Sam and Ada are in #squad',
+        reason: 'the new one first',
+      );
+      h.leave(kSam);
+      expect(h.presenter.live, <String>{kSquadId}, reason: 'Ada is there');
+      h.leave(kAda);
+      expect(h.presenter.live, isEmpty);
+
+      // Ada was named at first, not again by the second alert: her quiet time
+      // is not extended.
+      h
+        ..now = _start.add(kSquadGatherWindow + kSquadAlertCooldown)
+        ..join(kAda);
+      expect(h.activeTimers, hasLength(1));
+    });
+
+    test('someone who left is not carried over', () async {
+      final SquadHarness h = SquadHarness(watch: _bothWatch);
+      await h.start();
+      h.join(kStranger);
+      await h.gather();
+      h
+        ..join('yan')
+        ..leave(kStranger)
+        ..join(kAda);
+      await h.gather();
+      expect(h.presenter.shown.last.title, 'Ada is in #squad');
+    });
+
+    test('a stranger named for the channel stays named', () async {
+      final SquadHarness h = SquadHarness(watch: _bothWatch);
+      await h.start();
+      h
+        ..attention(WindowAttention.focused)
+        ..join(kStranger);
+      await h.gather();
+      h.join(kAda);
+      await h.gather();
+      expect(h.presenter.inApp.last.message, 'Ada and Zed are in #squad');
+      expect(h.directory.asked.last.fromChannelWatch, isTrue);
+      expect(h.directory.asked[1].fromChannelWatch, isFalse);
+    });
+
+    test('a blocked person does not use up a channel', () async {
+      final SquadHarness h = SquadHarness(watch: _channelWatch);
+      await h.start();
+      h.block(<String>{'mallory'});
+      await h.settle();
+      h.join('mallory');
+      expect(h.timers, isEmpty);
+      h.join(kStranger);
+      await h.gather();
+      expect(h.presenter.shown.single.title, 'Zed is in #squad');
+    });
+
+    test('blocked while there: their alert goes and the next counts', () async {
+      final SquadHarness h = SquadHarness(
+        watch: _channelWatch,
+        voice: <VoiceState>[voiceState('mallory')],
+      );
+      await h.start();
+      h.block(<String>{'mallory'});
+      await h.settle();
+      expect(h.timers, isEmpty);
+      h.join(kStranger);
+      await h.gather();
+      expect(h.presenter.shown.single.title, 'Zed is in #squad');
+      h.block(<String>{'mallory', kStranger});
+      await h.settle();
+      expect(h.presenter.live, isEmpty);
+      h.block(const <String>{});
+      await h.settle();
+      expect(h.activeTimers, isEmpty, reason: 'unblocking is no arrival');
+    });
+
+    test('an unflagged bot does not use up a channel', () async {
+      final SquadHarness h = SquadHarness(watch: _channelWatch);
+      await h.start();
+      h.directory.bots.add('dj');
+      h.join('dj');
+      await h.gather();
+      expect(h.presenter.calls, 0);
+      h.now = h.now.add(const Duration(minutes: 30));
+      h.join(kStranger);
+      await h.gather();
+      expect(h.presenter.shown.single.title, 'Zed is in #squad');
+    });
+
+    test('nor does one that was parked there before', () async {
+      final SquadHarness h = SquadHarness(
+        watch: _channelWatch,
+        voice: <VoiceState>[voiceState('dj')],
+      );
+      h.directory.bots.add('dj');
+      await h.start();
+      h.join(kStranger);
+      await h.gather();
+      expect(h.presenter.shown.single.title, 'Zed is in #squad');
     });
 
     test('nobody left to name gives none', () async {
@@ -336,6 +502,21 @@ void main() {
       expect(h.presenter.calls, 0);
     });
 
+    test('Do Not Disturb: a short trip after it is not news', () async {
+      final SquadHarness h = SquadHarness();
+      await h.start();
+      h
+        ..dnd(on: true)
+        ..join(kAda);
+      await h.gather();
+      h
+        ..dnd(on: false)
+        ..leave(kAda)
+        ..now = h.now.add(const Duration(minutes: 1))
+        ..join(kAda);
+      expect(h.activeTimers, isEmpty);
+    });
+
     test('streamer mode: none, and none later', () async {
       final SquadHarness h = SquadHarness();
       await h.start();
@@ -432,6 +613,30 @@ void main() {
       await h.settle();
       await h.gather();
       expect(h.presenter.shown.single.title, 'Ada is in #squad');
+    });
+
+    test('a blip right after the match does not lose it', () async {
+      final SquadHarness h = SquadHarness();
+      await h.start();
+      h
+        ..gameMode(on: true)
+        ..join(kAda);
+      await h.gather();
+      h.gameMode(on: false);
+      expect(h.activeTimers, hasLength(1));
+      h
+        ..link(GatewayState.reconnecting)
+        ..link(GatewayState.connected)
+        ..bumpSession();
+      await h.settle();
+      await h.gather();
+      expect(h.presenter.shown.single.title, 'Ada is in #squad');
+
+      // Told once: nothing is left to release.
+      h
+        ..gameMode(on: true)
+        ..gameMode(on: false);
+      expect(h.activeTimers, isEmpty);
     });
 
     test('"also in Game mode" shows it right away', () async {

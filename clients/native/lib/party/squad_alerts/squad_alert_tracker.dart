@@ -96,6 +96,7 @@ final class SquadTrackerState {
     this.seats = const <SquadSeat>{},
     this.pending = SquadArrivals.none,
     this.held = SquadArrivals.none,
+    this.inFlight = const <SquadAlert>[],
     this.personLeftAt = const <String, DateTime>{},
     this.channelEmptiedAt = const <String, DateTime>{},
     this.personNamedAt = const <String, DateTime>{},
@@ -105,7 +106,15 @@ final class SquadTrackerState {
   /// The baseline every change is compared with.
   final Set<SquadSeat> seats;
   final SquadArrivals pending;
+
+  /// Waiting for the end of a match. An entry stays here while it is also
+  /// pending, until the drain, so that a dropped connection in between does
+  /// not lose it.
   final SquadArrivals held;
+
+  /// Drained alerts whose delivery is not over: the player may not have been
+  /// told yet.
+  final List<SquadAlert> inFlight;
   final Map<String, DateTime> personLeftAt;
   final Map<String, DateTime> channelEmptiedAt;
   final Map<String, DateTime> personNamedAt;
@@ -115,6 +124,7 @@ final class SquadTrackerState {
     Set<SquadSeat>? seats,
     SquadArrivals? pending,
     SquadArrivals? held,
+    List<SquadAlert>? inFlight,
     Map<String, DateTime>? personLeftAt,
     Map<String, DateTime>? channelEmptiedAt,
     Map<String, DateTime>? personNamedAt,
@@ -123,6 +133,7 @@ final class SquadTrackerState {
     seats: seats ?? this.seats,
     pending: pending ?? this.pending,
     held: held ?? this.held,
+    inFlight: inFlight ?? this.inFlight,
     personLeftAt: personLeftAt ?? this.personLeftAt,
     channelEmptiedAt: channelEmptiedAt ?? this.channelEmptiedAt,
     personNamedAt: personNamedAt ?? this.personNamedAt,
@@ -189,6 +200,13 @@ SquadTrackerState _advance(
     now,
     kSquadRejoinGrace,
   );
+  final Set<String> peopleInFlight = <String>{
+    for (final SquadAlert alert in state.inFlight) ...alert.arrivedUserIds,
+  };
+  final Set<String> channelsInFlight = <String>{
+    for (final SquadAlert alert in state.inFlight)
+      if (alert.fromChannelWatch) alert.channelId,
+  };
   final Map<String, SquadSeat> pendingPeople = <String, SquadSeat>{};
   final Map<String, SquadSeat> heldPeople = <String, SquadSeat>{};
   for (final SquadWatchedPerson person in watch.people) {
@@ -200,7 +218,10 @@ SquadTrackerState _advance(
     if (after.isEmpty) {
       // Someone the player was never told about gets no grace: their return
       // is still news.
-      if (before.isNotEmpty && pending == null && held == null) {
+      if (before.isNotEmpty &&
+          pending == null &&
+          held == null &&
+          !peopleInFlight.contains(id)) {
         leftAt[id] = now;
       }
       continue;
@@ -239,7 +260,10 @@ SquadTrackerState _advance(
     final bool pending = state.pending.channelIds.contains(id);
     final bool held = state.held.channelIds.contains(id);
     if (!busyAfter.contains(id)) {
-      if (busyBefore.contains(id) && !pending && !held) {
+      if (busyBefore.contains(id) &&
+          !pending &&
+          !held &&
+          !channelsInFlight.contains(id)) {
         emptiedAt[id] = now;
       }
       continue;
@@ -452,13 +476,15 @@ class SquadAlertTracker {
     _state = squadObserve(_state, watch: _watch, seats: seats, now: now);
   }
 
-  /// Forgets arrivals that wait for the gather window.
+  /// Forgets arrivals that wait for the gather window, except those that had
+  /// already waited for the end of a match: they stay held.
   void clearPending() {
     _state = _state.copyWith(pending: SquadArrivals.none);
   }
 
   /// Takes the pending arrivals as alerts, one per channel, the biggest
-  /// groups first, at most [kSquadAlertsPerDrain].
+  /// groups first, at most [kSquadAlertsPerDrain]. Each one counts as not
+  /// announced yet until [finish].
   List<SquadAlert> drain(DateTime now) {
     final ({List<SquadAlert> alerts, int cut}) result = squadAlertsFor(
       _state.pending,
@@ -466,11 +492,37 @@ class SquadAlertTracker {
       watch: _watch,
       now: now,
     );
-    clearPending();
+    final SquadArrivals drained = _state.pending;
+    _state = _state.copyWith(
+      pending: SquadArrivals.none,
+      held: SquadArrivals(
+        people: <String, SquadSeat>{
+          for (final MapEntry<String, SquadSeat> e
+              in _state.held.people.entries)
+            if (!drained.people.containsKey(e.key)) e.key: e.value,
+        },
+        channelIds: _state.held.channelIds.difference(drained.channelIds),
+      ),
+      inFlight: List<SquadAlert>.unmodifiable(<SquadAlert>[
+        ..._state.inFlight,
+        ...result.alerts,
+      ]),
+    );
     if (result.cut > 0) {
       talker.info('[SquadAlerts] left out ${result.cut} channels at once');
     }
     return result.alerts;
+  }
+
+  /// The delivery of [alerts], as [drain] gave them, is over, shown or not.
+  void finish(List<SquadAlert> alerts) {
+    _state = _state.copyWith(
+      inFlight: List<SquadAlert>.unmodifiable(
+        _state.inFlight.where(
+          (SquadAlert a) => !alerts.any((SquadAlert b) => identical(a, b)),
+        ),
+      ),
+    );
   }
 
   /// Keeps [alerts] for the end of the match, as far as their people are
@@ -502,24 +554,26 @@ class SquadAlertTracker {
   }
 
   /// Puts what was held back in the queue, except what was announced in the
-  /// meantime. Returns whether anything is pending.
+  /// meantime. It stays held as well until the next [drain]. Returns whether
+  /// anything is pending.
   bool releaseHeld(DateTime now) {
-    final SquadArrivals held = _state.held;
+    final SquadArrivals held = SquadArrivals(
+      people: <String, SquadSeat>{
+        for (final MapEntry<String, SquadSeat> e in _state.held.people.entries)
+          if (!_within(_state.personNamedAt[e.key], now, kSquadAlertCooldown))
+            e.key: e.value,
+      },
+      channelIds: <String>{
+        for (final String id in _state.held.channelIds)
+          if (!_within(_state.channelAlertedAt[id], now, kSquadAlertCooldown))
+            id,
+      },
+    );
     _state = _state.copyWith(
-      held: SquadArrivals.none,
+      held: held,
       pending: SquadArrivals(
-        people: <String, SquadSeat>{
-          for (final MapEntry<String, SquadSeat> e in held.people.entries)
-            if (!_within(_state.personNamedAt[e.key], now, kSquadAlertCooldown))
-              e.key: e.value,
-          ..._state.pending.people,
-        },
-        channelIds: <String>{
-          for (final String id in held.channelIds)
-            if (!_within(_state.channelAlertedAt[id], now, kSquadAlertCooldown))
-              id,
-          ..._state.pending.channelIds,
-        },
+        people: <String, SquadSeat>{...held.people, ..._state.pending.people},
+        channelIds: held.channelIds.union(_state.pending.channelIds),
       ),
     );
     return hasPending;
@@ -540,11 +594,21 @@ class SquadAlertTracker {
   }
 
   /// Whether at least one of [userIds] sits in [channelId].
-  bool anySeated(String channelId, Iterable<String> userIds) {
-    final Set<String> ids = userIds.toSet();
-    return _state.seats.any(
-      (SquadSeat seat) =>
-          seat.channelId == channelId && ids.contains(seat.userId),
-    );
+  bool anySeated(String channelId, Iterable<String> userIds) =>
+      seatedAmong(channelId, userIds).isNotEmpty;
+
+  /// Those of [userIds] who sit in [channelId], in the same order.
+  List<String> seatedAmong(String channelId, Iterable<String> userIds) {
+    final Set<String> here = seatedIn(channelId);
+    return <String>[
+      for (final String id in userIds)
+        if (here.contains(id)) id,
+    ];
   }
+
+  /// Everyone counted as sitting in [channelId].
+  Set<String> seatedIn(String channelId) => <String>{
+    for (final SquadSeat seat in _state.seats)
+      if (seat.channelId == channelId) seat.userId,
+  };
 }

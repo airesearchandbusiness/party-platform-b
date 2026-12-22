@@ -59,6 +59,16 @@ String squadWatchRejectionText(
   SquadWatchRejection.invalid => l10n.partySquadAlertInvalid,
 };
 
+/// Turns the feature on if it is off, for a player who just asked for an
+/// alert. Returns whether it was off.
+bool switchOnSquadAlerts(ProviderContainer container) {
+  if (container.read(partySettingProvider(kSquadAlertsEnabled))) {
+    return false;
+  }
+  container.read(partySettingProvider(kSquadAlertsEnabled).notifier).set(true);
+  return true;
+}
+
 /// The rows of the squad alerts section.
 List<Widget> squadAlertSettingsRows(BuildContext context, WidgetRef ref) {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
@@ -120,11 +130,16 @@ class _SquadWatchEditorState extends ConsumerState<SquadWatchEditor> {
             SquadWatchedPerson(userId: friend.id, name: friend.displayName),
           ),
         );
+    // Said here too: the switch is above and can be out of view.
+    final bool switchedOn =
+        rejection == null && switchOnSquadAlerts(ref.container);
     setState(() {
       _statusIsError = rejection != null;
-      _status = rejection == null
-          ? l10n.partySquadAlertListAdded(name)
-          : squadWatchRejectionText(l10n, rejection);
+      _status = rejection != null
+          ? squadWatchRejectionText(l10n, rejection)
+          : switchedOn
+          ? l10n.partySquadAlertAddedPersonSwitchedOn(name)
+          : l10n.partySquadAlertListAdded(name);
       if (rejection == null) {
         _filter.clear();
       }
@@ -417,7 +432,7 @@ class _SquadWatchEditorState extends ConsumerState<SquadWatchEditor> {
 
 /// One watched person or channel with its Remove button. The text wraps, so
 /// it fits a narrow window and large text.
-class _WatchedRow extends StatelessWidget {
+class _WatchedRow extends StatefulWidget {
   const _WatchedRow({
     required this.name,
     required this.removeLabel,
@@ -436,6 +451,13 @@ class _WatchedRow extends StatelessWidget {
   final VoidCallback onRemove;
 
   @override
+  State<_WatchedRow> createState() => _WatchedRowState();
+}
+
+class _WatchedRowState extends State<_WatchedRow> {
+  bool _removeFocused = false;
+
+  @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textStyles = context.textStyles;
@@ -452,38 +474,47 @@ class _WatchedRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  name,
+                  widget.name,
                   style: textStyles.bodyMedium.copyWith(
                     color: colors.textPrimary,
                   ),
                 ),
-                if (detail case final String detail)
+                if (widget.detail case final String detail)
                   Text(detail, style: smallStyle),
-                if (note case final String note) Text(note, style: smallStyle),
+                if (widget.note case final String note)
+                  Text(note, style: smallStyle),
               ],
             ),
           ),
           SizedBox(width: layout.s2),
           Focus(
-            focusNode: focusScope,
+            focusNode: widget.focusScope,
             canRequestFocus: false,
             skipTraversal: true,
+            onFocusChange: (bool focused) =>
+                setState(() => _removeFocused = focused),
             // One node per button that says what it removes; the tooltip and
-            // the button would otherwise both add the label.
+            // the button would otherwise both add the label. It has to pass
+            // the button's focus on itself, or a screen reader could not say
+            // which Remove button focus moved to.
             child: Semantics(
               container: true,
               excludeSemantics: true,
               button: true,
-              label: removeLabel,
-              onTap: onRemove,
+              focusable: true,
+              focused: _removeFocused,
+              onFocus: () => widget.focusScope.traversalDescendants.firstOrNull
+                  ?.requestFocus(),
+              label: widget.removeLabel,
+              onTap: widget.onRemove,
               child: FluxerButton.desktop(
                 icon: PhosphorIconsBold.x,
-                semanticLabel: removeLabel,
+                semanticLabel: widget.removeLabel,
                 showTooltip: true,
                 circle: true,
                 extent: 32,
                 iconSize: 14,
-                onPressed: onRemove,
+                onPressed: widget.onRemove,
               ),
             ),
           ),

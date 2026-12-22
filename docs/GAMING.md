@@ -844,17 +844,20 @@ What counts as getting on:
 
 - A friend counts when they go from no voice channel to one. Moving to
   another channel does not count, and neither does coming back within 2
-  minutes.
+  minutes, unless you had not been told about them yet.
 - A channel counts when it goes from empty to occupied. A channel that was
-  empty for less than 2 minutes does not count.
+  empty for less than 2 minutes does not count. Bots and people you blocked
+  do not make a channel occupied.
 - Nothing is shown for people who were already there when Party started,
   reconnected or switched account, or when you added them.
 - Calls in DMs and group DMs do not count; those ring.
 
 How often: Party waits 8 seconds and puts everyone who arrives in that time
 in one alert per channel, at most three channels at once. After that it
-does not name the same person, or alert for the same channel, for 10
-minutes.
+does not alert you again about the same person or the same channel for 10
+minutes. If someone else you picked joins while an alert for that channel is
+still up, the new alert replaces it and names everyone it was about who is
+still there, the new arrival first.
 
 On Windows the notification has a **Join** button. It joins the channel
 with the usual questions, works for 10 minutes, and after that only opens

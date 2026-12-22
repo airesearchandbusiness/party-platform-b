@@ -31,11 +31,12 @@ final class SquadAlertNames {
 }
 
 /// Finds the names for an alert and drops people it must not name.
-// One method, so that tests can swap the database out.
-// ignore: one_member_abstracts
 abstract interface class SquadAlertDirectory {
   /// Null when nobody is left to name or the channel is unknown here.
   Future<SquadAlertNames?> resolve(SquadAlert alert);
+
+  /// Which of [userIds] are bots. A voice state does not always say so.
+  Future<Set<String>> botsAmong(Set<String> userIds);
 }
 
 /// Reads this device's database and nothing else: an alert must never cost a
@@ -48,6 +49,16 @@ class LocalSquadAlertDirectory implements SquadAlertDirectory {
 
   final db.FluxerDatabase _db;
   final SquadWatchList Function() _readWatch;
+
+  static bool _isBot(db.User user) => user.bot || user.system;
+
+  @override
+  Future<Set<String>> botsAmong(Set<String> userIds) async => <String>{
+    for (final db.User user in await _db.userDao.getUsersByIds(
+      userIds.toList(),
+    ))
+      if (_isBot(user)) user.id,
+  };
 
   @override
   Future<SquadAlertNames?> resolve(SquadAlert alert) async {
@@ -84,8 +95,7 @@ class LocalSquadAlertDirectory implements SquadAlertDirectory {
       final Friend? relationship = relationships[id];
       final FriendStatus? status = relationship?.friendStatus;
       if (status == FriendStatus.blocked ||
-          (user?.bot ?? false) ||
-          (user?.system ?? false) ||
+          (user != null && _isBot(user)) ||
           (!alert.fromChannelWatch && status != FriendStatus.accepted)) {
         continue;
       }

@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -174,6 +176,25 @@ void main() {
     expect(find.text(testL10n.partySquadAlertFriendsNoMatch), findsOneWidget);
   });
 
+  testWidgets('adding while the alerts are off turns them on and says so', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer c = await _pump(tester);
+    c.read(partySettingProvider(kSquadAlertsEnabled).notifier).set(false);
+    await tester.pumpAndSettle();
+    await tester.tap(_add(kAda));
+    await tester.pumpAndSettle();
+    expect(c.read(partySettingProvider(kSquadAlertsEnabled)), isTrue);
+    expect(
+      find.text(testL10n.partySquadAlertAddedPersonSwitchedOn('Ada')),
+      findsOneWidget,
+    );
+
+    await tester.tap(_add(kSam));
+    await tester.pumpAndSettle();
+    expect(find.text(testL10n.partySquadAlertListAdded('Sam')), findsOneWidget);
+  });
+
   testWidgets('offers eight friends at most', (WidgetTester tester) async {
     await _pump(
       tester,
@@ -268,6 +289,19 @@ void main() {
       isTrue,
     );
 
+    // The first one in the row: the button's tooltip has the same label.
+    Tristate focusedForReaders(String id, String name) => tester
+        .getSemantics(
+          find
+              .descendant(
+                of: find.byKey(ValueKey<String>('squad-watch-$id')),
+                matching: _remove(name),
+              )
+              .first,
+        )
+        .flagsCollection
+        .isFocused;
+
     // Tab from the field to the first Remove button.
     await tester.tap(find.byType(EditableText));
     await tester.pump();
@@ -276,10 +310,13 @@ void main() {
       await tester.pump();
     }
     expect(_focusIn(_remove('Ada')), isTrue);
+    expect(focusedForReaders(kAda, 'Ada'), Tristate.isTrue);
+    expect(focusedForReaders(kSam, 'Sam'), Tristate.isFalse);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(_people(c), <String>[kSam]);
     expect(_focusIn(_remove('Sam')), isTrue);
+    expect(focusedForReaders(kSam, 'Sam'), Tristate.isTrue);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();

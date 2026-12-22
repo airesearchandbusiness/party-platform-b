@@ -234,6 +234,40 @@ void main() {
     });
   });
 
+  test('released arrivals stay held until the drain', () {
+    final SquadAlertTracker t = _tracker()
+      ..observe(<SquadSeat>{_seat(kAda)}, _t0);
+    t
+      ..hold(t.drain(_t0))
+      ..releaseHeld(_t0)
+      ..clearPending()
+      ..rebase(<SquadSeat>{_seat(kAda)});
+    expect(t.releaseHeld(_t0), isTrue);
+    expect(t.drain(_t0), hasLength(1));
+    expect(t.releaseHeld(_t0), isFalse);
+  });
+
+  test('no grace while the delivery is not over, grace after it', () {
+    SquadAlertTracker away({required bool finished}) {
+      final SquadAlertTracker t = _tracker(_both)
+        ..observe(<SquadSeat>{_seat(kAda)}, _t0);
+      final List<SquadAlert> alerts = t.drain(_t0);
+      if (finished) {
+        t.finish(alerts);
+      }
+      return t
+        ..observe(const <SquadSeat>{}, _t0)
+        ..observe(<SquadSeat>{_seat(kAda)}, _at(minutes: 1));
+    }
+
+    final SquadAlert again = away(
+      finished: false,
+    ).drain(_at(minutes: 1)).single;
+    expect(again.arrivedUserIds, <String>{kAda});
+    expect(again.fromChannelWatch, isTrue);
+    expect(away(finished: true).hasPending, isFalse);
+  });
+
   group('rebase', () {
     test('is never an arrival and forgets pending ones', () {
       final SquadAlertTracker t = _tracker()

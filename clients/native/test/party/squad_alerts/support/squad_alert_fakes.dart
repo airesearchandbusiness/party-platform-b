@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
@@ -111,6 +112,13 @@ class FakeSquadDirectory implements SquadAlertDirectory {
   /// People a lookup drops.
   final Set<String> dropped = <String>{};
 
+  /// Bots this device knows; a lookup drops them too.
+  final Set<String> bots = <String>{};
+
+  @override
+  Future<Set<String>> botsAmong(Set<String> userIds) async =>
+      bots.intersection(userIds);
+
   /// Called during a lookup, before it answers.
   void Function()? during;
 
@@ -121,7 +129,7 @@ class FakeSquadDirectory implements SquadAlertDirectory {
     during?.call();
     final List<SquadAlertPerson> people = <SquadAlertPerson>[
       for (final String id in alert.userIds)
-        if (!dropped.contains(id))
+        if (!dropped.contains(id) && !bots.contains(id))
           (
             userId: id,
             name: '${id[0].toUpperCase()}${id.substring(1)}',
@@ -219,6 +227,19 @@ class FakeNotificationPreferences extends NotificationPreferences {
       NotificationPreferencesState(notificationsEnabled: on);
 }
 
+/// The people the player blocked.
+class BlockedSource extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const <String>{};
+
+  // Reads like the event it stands for.
+  // ignore: use_setters_to_change_properties
+  void set(Set<String> value) => state = value;
+}
+
+final NotifierProvider<BlockedSource, Set<String>> _blockedSource =
+    NotifierProvider<BlockedSource, Set<String>>(BlockedSource.new);
+
 /// The user settings the status provider reports.
 class StatusSource extends Notifier<UserSettingsResponse?> {
   @override
@@ -262,6 +283,9 @@ class SquadHarness {
           () => FakeNotificationPreferences(on: notificationsOn),
         ),
         userSettingsStatusProvider.overrideWith((Ref ref) => ref.watch(status)),
+        blockedUserIdsProvider.overrideWith(
+          (Ref ref) => ref.watch(_blockedSource),
+        ),
         squadAlertClockProvider.overrideWithValue(() => now),
         squadAlertTimerFactoryProvider.overrideWithValue((
           Duration duration,
@@ -363,6 +387,9 @@ class SquadHarness {
 
   void leave(String userId) =>
       voiceMap.update(voiceState(userId, channelId: null));
+
+  void block(Set<String> userIds) =>
+      container.read(_blockedSource.notifier).set(userIds);
 
   void gameMode({required bool on}) =>
       (container.read(gameModeStateProvider.notifier) as FakeGameMode).set(

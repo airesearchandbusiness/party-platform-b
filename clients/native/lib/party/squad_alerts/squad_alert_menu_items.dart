@@ -8,7 +8,6 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/squad_alerts/squad_alert_settings.dart';
@@ -152,15 +151,7 @@ void _toggle(
   } else if (watched) {
     message = removedText(l10n);
   } else {
-    final bool switchedOn = !container.read(
-      partySettingProvider(kSquadAlertsEnabled),
-    );
-    if (switchedOn) {
-      container
-          .read(partySettingProvider(kSquadAlertsEnabled).notifier)
-          .set(true);
-    }
-    message = addedText(l10n, switchedOn: switchedOn);
+    message = addedText(l10n, switchedOn: switchOnSquadAlerts(container));
   }
   container
       .read(toastProvider.notifier)

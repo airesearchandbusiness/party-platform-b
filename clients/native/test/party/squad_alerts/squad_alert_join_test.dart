@@ -1,11 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart' hide Channel;
+import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
+import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/push/android/local_notifications.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -21,8 +25,13 @@ import 'package:fluxer_app/party/global_keys/elevation/elevated_notice_route.dar
 import 'package:fluxer_app/party/squad_alerts/squad_alert_binding.dart';
 import 'package:fluxer_app/party/squad_alerts/squad_alert_join.dart';
 import 'package:fluxer_app/party/squad_alerts/squad_alert_presenter.dart';
+import 'package:fluxer_dart/gateway.dart' show VoiceState;
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/core_test_provider_overrides.dart';
 import '../../helpers/instance_runtime_config_override.dart';
+import '../../helpers/open_test_database.dart';
+import '../../helpers/test_account_user_id.dart';
 import '../../helpers/test_l10n.dart';
 import '../desktop_toasts/support/fake_windows_notifications.dart';
 import '../voice_rejoin/support/rejoin_fakes.dart'
@@ -276,6 +285,87 @@ void main() {
       steps.gate!.complete();
       await pending;
       expect(steps.log, isEmpty);
+    });
+  });
+
+  group('the real steps', () {
+    late FluxerDatabase database;
+    late SquadJoinSteps steps;
+    late ProviderContainer c;
+
+    setUp(() async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      database = openTestDatabase();
+      await database.guildDao.upsertServer(
+        ServersCompanion.insert(id: kGuildId, name: 'Night Raid'),
+      );
+      for (final (String id, int? limit, String? overwrites)
+          in <(String, int?, String?)>[
+            (kSquadId, null, null),
+            ('full', 1, null),
+            (
+              'closed',
+              null,
+              jsonEncode(<Map<String, Object>>[
+                <String, Object>{
+                  'id': kGuildId,
+                  'type': 0,
+                  'allow': '0',
+                  'deny': '${Permission.connect.value}',
+                },
+              ]),
+            ),
+          ]) {
+        await database.channelDao.upsertChannel(
+          ChannelsCompanion.insert(
+            id: id,
+            guildId: kGuildId,
+            name: id == kSquadId ? 'squad' : id,
+            type: const Value<int>(2),
+            userLimit: Value<int?>(limit),
+            permissionOverwritesJson: Value<String?>(overwrites),
+          ),
+        );
+      }
+      await database.roleDao.upsertRoles(<RolesCompanion>[
+        RolesCompanion.insert(
+          id: kGuildId,
+          guildId: kGuildId,
+          name: '@everyone',
+          permissions: Value<String>(
+            '${Permission.connect.value | Permission.viewChannel.value}',
+          ),
+        ),
+      ]);
+      await database.memberDao.upsertMember(
+        MembersCompanion.insert(userId: 'test-user', guildId: kGuildId),
+      );
+      c = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: coreTestProviderOverrides(database: database),
+      );
+      addTearDown(c.dispose);
+      steps = c.read(squadJoinStepsProvider);
+    });
+
+    test('load the channel from this device', () async {
+      expect((await steps.loadChannel(kSquadId))?.name, 'squad');
+      expect(await steps.loadChannel('unknown'), isNull);
+    });
+
+    test('ask whether the player may join', () async {
+      c.read(voiceStatesMapProvider(kTestAccountUserId).notifier).updateBulk(
+        <VoiceState>[voiceState(kAda, channelId: 'full')],
+      );
+      expect(await steps.canJoin(kSquadId), isTrue);
+      expect(await steps.canJoin('unknown'), isFalse);
+      expect(await steps.canJoin('full'), isFalse);
+      expect(await steps.canJoin('closed'), isFalse);
+    });
+
+    test('join nothing while there is no app on screen', () async {
+      expect(await steps.join(_squad), VoiceJoinResult.cancelled);
     });
   });
 
