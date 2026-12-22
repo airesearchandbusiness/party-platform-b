@@ -43,6 +43,7 @@ import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/keybinds/held_action_tracker.dart';
 import 'package:fluxer_app/party/keybinds/keybind_action_gate.dart';
+import 'package:fluxer_app/party/search_panel/search_panel_layout.dart';
 import 'package:fluxer_app/party/voice_transmit/ptt_cue_controller.dart';
 import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -429,8 +430,10 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       return _handleTabKey();
     }
 
+    // Party: Escape on results covering the chat only closes them.
     if (FluxerRovingFocusList.claimsKeyEvent(event) ||
-        FluxerDesktopMenuNavigator.claimsKeyEvent(event)) {
+        FluxerDesktopMenuNavigator.claimsKeyEvent(event) ||
+        PartySearchPanelLayout.claimsKeyEvent(event)) {
       return false;
     }
 

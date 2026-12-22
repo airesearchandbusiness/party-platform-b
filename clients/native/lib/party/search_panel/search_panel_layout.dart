@@ -84,6 +84,15 @@ class PartySearchPanelLayout extends ConsumerStatefulWidget {
   /// the channel header sits outside [chat].
   final ({String channelId, String? guildId})? callChannel;
 
+  /// Whether [event] is an Escape that covering results holding the focus
+  /// close themselves on, so that no app shortcut runs on it as well.
+  static bool claimsKeyEvent(KeyEvent event) =>
+      event.logicalKey == LogicalKeyboardKey.escape &&
+      (FocusManager.instance.primaryFocus?.context
+              ?.findAncestorStateOfType<_PartySearchPanelLayoutState>()
+              ?._claimsEscape ??
+          false);
+
   @override
   ConsumerState<PartySearchPanelLayout> createState() =>
       _PartySearchPanelLayoutState();
@@ -102,8 +111,40 @@ class _PartySearchPanelLayoutState
   /// What had the keyboard before the results covered it.
   FocusNode? _focusBefore;
 
+  bool get _claimsEscape => _covers && _panelFocus.hasFocus;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_keepFocusInCover);
+  }
+
+  /// A click anywhere outside the header's search field takes the keyboard off
+  /// it and leaves it with the page around the results, where Escape would no
+  /// longer close them. Covering results take it then.
+  void _keepFocusInCover() {
+    if (_covers && _focusFellToPage()) {
+      _afterFocusSettles(() {
+        if (_covers && _focusFellToPage()) {
+          _panelFocus.requestFocus();
+        }
+      });
+    }
+  }
+
+  /// Whether no control has the focus, only a scope around the results. Not
+  /// the root scope: it has the focus while the window is inactive, and
+  /// Flutter then gives it back by itself.
+  bool _focusFellToPage() {
+    final FocusNode? primary = FocusManager.instance.primaryFocus;
+    return primary is FocusScopeNode &&
+        primary != FocusManager.instance.rootScope &&
+        _panelFocus.ancestors.contains(primary);
+  }
+
   @override
   void dispose() {
+    FocusManager.instance.removeListener(_keepFocusInCover);
     _panelFocus.dispose();
     super.dispose();
   }
@@ -168,15 +209,17 @@ class _PartySearchPanelLayoutState
   /// Runs [action] once the focus requests of this frame's own callbacks
   /// (a search field, the header's Search button) are done.
   void _afterFocusSettles(VoidCallback action) {
-    SchedulerBinding.instance.addPostFrameCallback((Duration _) {
-      SchedulerBinding.instance
-        ..addPostFrameCallback((Duration _) {
-          if (mounted) {
-            action();
-          }
-        })
-        ..ensureVisualUpdate();
-    });
+    SchedulerBinding.instance
+      ..addPostFrameCallback((Duration _) {
+        SchedulerBinding.instance
+          ..addPostFrameCallback((Duration _) {
+            if (mounted) {
+              action();
+            }
+          })
+          ..ensureVisualUpdate();
+      })
+      ..ensureVisualUpdate();
   }
 
   void _focusHeaderField() {

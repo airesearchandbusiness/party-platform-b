@@ -1,19 +1,85 @@
+// ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies -- family providers are overridden at the test root on purpose
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
+import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
+import 'package:fluxer_app/features/chat/data/message_search_repository.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_chat_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_chat_panel.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_icon_button.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_header_search_field.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/channel_search_results_panel.dart';
+import 'package:fluxer_app/features/chat/providers/channel/channel_details_providers.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_header_search_provider.dart';
+import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
+import 'package:fluxer_app/features/input/domain/keybind_action.dart';
+import 'package:fluxer_app/features/input/presentation/keybind_scope.dart';
+import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
+import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dart';
+import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
+import 'package:fluxer_app/features/input/providers/viewed_channel_history_provider.dart';
+import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/compact_header/compact_header_settings.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:riverpod/src/framework.dart' show Override;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/test_l10n.dart';
 import '../compact_header/support/compact_header_fakes.dart';
+import '../support/recording_fluxer_sfx.dart';
+
+/// Finds nothing.
+class _NoHits implements MessageSearchRepository {
+  @override
+  Future<MessageSearchPage> searchMessages(MessageSearchQuery query) async =>
+      const MessageSearchPage(
+        results: <MessageSearchResultEntry>[],
+        total: 0,
+        page: 1,
+        hitsPerPage: kMessageSearchPageSize,
+        indexing: false,
+      );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _NoHistory extends ViewedChannelHistoryNotifier {
+  @override
+  ViewedChannelHistoryState build() => const ViewedChannelHistoryState();
+}
+
+class _DefaultKeybinds extends KeybindPreferences {
+  @override
+  KeybindPreferencesState build() => const KeybindPreferencesState();
+}
+
+class _NoGlobalShortcuts extends GlobalShortcuts {
+  @override
+  GlobalShortcutsState build() => const GlobalShortcutsState();
+
+  @override
+  void attach(GlobalShortcutListener listener) {}
+
+  @override
+  void detach(GlobalShortcutListener listener) {}
+}
+
+/// Records the shortcuts that ran, and runs none.
+class _RecordingRegistry extends KeybindHandlerRegistry {
+  final List<KeybindAction> invoked = <KeybindAction>[];
+
+  @override
+  Future<bool> invoke(KeybindAction action) async {
+    invoked.add(action);
+    return true;
+  }
+}
 
 Finder get _panel => find.byType(ChannelSearchResultsPanel);
 Finder get _chat => find.byType(ChannelChatPanel, skipOffstage: false);
@@ -23,24 +89,25 @@ Future<ProviderContainer> _pumpChat(
   WidgetTester tester, {
   required double width,
   double textScale = 1,
+  List<Override> extraOverrides = const <Override>[],
+  Widget child = const ChannelChatContent(channelId: 'dm-1'),
 }) async {
   debugDefaultTargetPlatformOverride = TargetPlatform.windows;
   addTearDown(() => debugDefaultTargetPlatformOverride = null);
   setHeaderTestViewSize(tester, Size(width, 700));
   addTearDown(tester.view.reset);
   final ProviderContainer container = ProviderContainer(
-    overrides: headerTestOverrides(
-      fixture: HeaderFixture.dm,
-      channelList: headerTestChannelList(),
-    ),
+    overrides: <Override>[
+      ...headerTestOverrides(
+        fixture: HeaderFixture.dm,
+        channelList: headerTestChannelList(),
+      ),
+      ...extraOverrides,
+    ],
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(
-    headerTestApp(
-      container: container,
-      textScale: textScale,
-      child: const ChannelChatContent(channelId: 'dm-1'),
-    ),
+    headerTestApp(container: container, textScale: textScale, child: child),
   );
   await _settle(tester);
   return container;
@@ -197,6 +264,111 @@ void main() {
           ),
         )) {
           expect(field.controller.text, isEmpty);
+        }
+        expect(tester.takeException(), isNull);
+        await endHeaderTest(tester);
+      });
+    }
+  }
+
+  for (final bool fold in const <bool>[true, false]) {
+    for (final bool onHeader in const <bool>[true, false]) {
+      testWidgets('Escape closes covering results after a click on a blank '
+          'spot of the ${onHeader ? 'header' : 'results'} '
+          '(fold ${fold ? 'on' : 'off'})', (WidgetTester tester) async {
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        // The message box makes a voice recorder.
+        const MethodChannel recorder = MethodChannel(
+          'com.llfbandit.record/messages',
+        );
+        final TestDefaultBinaryMessenger messenger =
+            tester.binding.defaultBinaryMessenger..setMockMethodCallHandler(
+              recorder,
+              (MethodCall _) async => null,
+            );
+        addTearDown(() => messenger.setMockMethodCallHandler(recorder, null));
+        final _RecordingRegistry shortcuts = _RecordingRegistry();
+        final ProviderContainer container = await _pumpChat(
+          tester,
+          width: 640,
+          extraOverrides: <Override>[
+            blockedUserIdsProvider.overrideWithValue(const <String>{}),
+            messageSearchRepositoryProvider.overrideWithValue(_NoHits()),
+            keybindPreferencesProvider.overrideWith(_DefaultKeybinds.new),
+            viewedChannelHistoryProvider.overrideWith(_NoHistory.new),
+            globalShortcutsProvider.overrideWith(_NoGlobalShortcuts.new),
+            keybindHandlerRegistryProvider.overrideWithValue(shortcuts),
+            activeSelfVoiceStateProvider.overrideWithValue(null),
+            fluxerSfxProvider.overrideWithValue(RecordingFluxerSfx()),
+            // The fakes fix what dm-1 has unread; Escape marks the active
+            // channel as read.
+            activeChannelIdProvider.overrideWithValue('unread-1'),
+            activeGuildIdProvider.overrideWithValue(null),
+            channelUnreadProvider('unread-1').overrideWith(
+              (Ref ref) => Stream<UnreadState>.value(
+                const UnreadState(hasUnreadMessages: true),
+              ),
+            ),
+          ],
+          child: const KeybindScope(
+            child: ChannelChatContent(channelId: 'dm-1'),
+          ),
+        );
+        // As the channel list does: without a listener nothing is loaded.
+        container.listen(channelUnreadProvider('unread-1'), (_, _) {});
+        container
+            .read(partySettingProvider(kPartyCompactHeader).notifier)
+            .set(fold);
+        await _settle(tester);
+        final Finder field = find.descendant(
+          of: find.byType(ChannelHeaderSearchField),
+          matching: find.byType(EditableText),
+        );
+        if (field.evaluate().isEmpty) {
+          await tester.tap(
+            find.byWidgetPredicate(
+              (Widget widget) =>
+                  widget is ChannelHeaderIconButton &&
+                  widget.label == testL10n.uiSearch,
+            ),
+          );
+        } else {
+          await tester.tap(field, kind: PointerDeviceKind.mouse);
+        }
+        await _settle(tester);
+        await tester.enterText(field, 'boss');
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        // The query is parsed against the database, in real time.
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await _settle(tester);
+        expect(_panel, findsOneWidget);
+        expect(tester.widget<EditableText>(field).focusNode.hasFocus, isTrue);
+
+        await tester.tapAt(
+          onHeader
+              ? tester.getTopLeft(_panel) + const Offset(3, -3)
+              : tester.getBottomLeft(_panel) + const Offset(3, -3),
+          kind: PointerDeviceKind.mouse,
+        );
+        await _settle(tester);
+        expect(_panel, findsOneWidget);
+        expect(tester.widget<EditableText>(field).focusNode.hasFocus, isFalse);
+        shortcuts.invoked.clear();
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await _settle(tester);
+        expect(_panel, findsNothing);
+        // It does not mark the covered channel as read on top.
+        expect(shortcuts.invoked, isEmpty);
+        final ChannelHeaderSearchState search = container.read(
+          channelHeaderSearchProvider,
+        );
+        expect(search.isActive, isFalse);
+        expect(search.displayText, isEmpty);
+        for (final Element element in field.evaluate()) {
+          expect((element.widget as EditableText).controller.text, isEmpty);
         }
         expect(tester.takeException(), isNull);
         await endHeaderTest(tester);
