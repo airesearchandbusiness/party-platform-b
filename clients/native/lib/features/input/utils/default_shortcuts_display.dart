@@ -92,6 +92,7 @@ const Map<KeybindSection, List<KeybindAction>> kShortcutSectionDisplayOrder =
         KeybindAction.voiceToggleScreenShare,
         KeybindAction.voiceDisconnect,
         KeybindAction.partyVoiceRejoinLast,
+        KeybindAction.partyReadyCheck,
         KeybindAction.voiceToggleSoundboard,
         KeybindAction.voiceToggleCompactCallView,
         KeybindAction.voiceStartDmCall,

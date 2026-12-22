@@ -642,6 +642,12 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       hideFromDefaults: true,
       section: KeybindSection.voiceAndVideo,
     ),
+    const DefaultKeybind(
+      action: KeybindAction.partyReadyCheck,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      section: KeybindSection.voiceAndVideo,
+    ),
     ...buildAccountKeybindDefaults(applePlatform: isMacOsKeybindPlatform),
   ];
 }

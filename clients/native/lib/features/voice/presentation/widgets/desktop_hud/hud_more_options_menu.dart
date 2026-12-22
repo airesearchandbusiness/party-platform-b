@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/voice/utils/audio/noise_suppression_labels.d
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/match_check/match_check_navigation.dart';
+import 'package:fluxer_app/party/ready_check/ready_check_start.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 class VoiceHudMoreOptionsMenu extends ConsumerWidget {
@@ -113,6 +114,8 @@ class VoiceHudMoreOptionsMenu extends ConsumerWidget {
             onPressed: () => selectNoiseBackend(backend),
           ),
         const FluxerMenuDivider(),
+        // Party (w9-ready-check): ask everyone in the call if they are ready.
+        PartyReadyCheckMenuItem(onClose: onClose),
         if (showSwitchToStandard)
           FluxerMenuItem(
             label: l10n.voiceP2pSwitchToStandard,

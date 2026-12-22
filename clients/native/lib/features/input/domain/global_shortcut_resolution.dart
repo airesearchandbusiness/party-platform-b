@@ -16,6 +16,7 @@ const Set<KeybindAction> kGlobalKeybindActions = <KeybindAction>{
   KeybindAction.voiceSwitchChannel,
   KeybindAction.voiceDisconnect,
   KeybindAction.partyVoiceRejoinLast,
+  KeybindAction.partyReadyCheck,
   KeybindAction.systemOpenAccountSwitcher,
   // Party: sending a quick message works while a game has focus; opening
   // the list does not, because it needs Party's window.

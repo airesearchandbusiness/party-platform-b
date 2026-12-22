@@ -200,8 +200,8 @@ keys too.
   later join, so at most two times in all. If Party lost focus while the
   question was up, that time does not count, and Party asks again in the
   same call when it is next focused.
-- **Push to talk**, **Push to mute** and **Rejoin last voice channel** have
-  no default key. A key you bind yourself to one of them works in games
+- **Push to talk**, **Push to mute**, **Rejoin last voice channel** and
+  **Ready check** have no default key. A key you bind yourself to one of them works in games
   without another step: its **Global keybind** option is on from the
   start. On Windows, **System-wide voice keys** must also be on, which is
   the default.
@@ -216,7 +216,9 @@ keys too.
   game has focus. The game still gets every click: Party only listens.
   Left and right buttons can never be bound. Other actions on a mouse
   button, such as the voice activity toggle, still work only while Party
-  is focused, so a stray click in a game cannot open your microphone. With
+  is focused, so a stray click in a game cannot open your microphone.
+  **Ready check** is one of those: it never works from a mouse button in a
+  game. With
   the switch off, a mouse bind works only while Party is focused, as
   before. If Party cannot read the mouse buttons, the Gaming page says
   "Party couldn't read mouse buttons in games. Mouse voice keys work only
@@ -334,7 +336,8 @@ Shortcuts**.
   shortcut (**Ctrl+.** on keyboard layouts without a **/** key; **Cmd**
   instead of Ctrl on a Mac). It now also lists the voice keys you bound
   yourself, such as **Push to talk**, **Push to mute**, **Disconnect**,
-  **Rejoin last voice channel** and **Video**, with your keys. Actions you
+  **Rejoin last voice channel**, **Ready check** and **Video**, with your
+  keys. Actions you
   have not bound stay off the list.
 - **Settings > Shortcuts** names that key at the top and has a **Show all
   shortcuts** button that opens the same cheat sheet from inside Settings. The line is hidden
@@ -985,6 +988,105 @@ Limits:
 - A posted name can still match someone's own **Highlight words**.
 - If Party cannot tell whether a post arrived, **Try again** works for 4
   minutes. After that, check the chat and copy the text instead.
+
+### Ready check
+
+Before a match, ask everyone in your call at once. Press **Ready check**
+and one message appears in the call's own text chat:
+
+> ✅❌ Ready check: react with ✅ if you are ready, ❌ if not.
+
+with ✅ and ❌ already under it. Everyone in the call who uses Party also
+gets one thin bar over the call, "Ready check from Alex · 1 of 5 ready ·
+4 waiting", with **Ready** and **Not ready**. Friends on the web or
+another Fluxer client see a normal message and answer by clicking a
+reaction. Both ways count the same.
+
+Start one with:
+
+- the **Ready check** button in the voice panel, beside camera and screen
+  share. This button is new, so that row now also shows when a device has
+  neither a camera nor screen share;
+- **More options** in the call, then **Ready check**;
+- on a phone, pull up the call controls: **Ready check** is above **Copy
+  diagnostics**;
+- a key: **Settings > Shortcuts > Ready check: start, or answer Ready**.
+  It has no key until you choose one. A key you bind works in games like
+  the other voice keys, but never from a mouse button in a game. While
+  someone else's check is on screen, the same key answers **Ready**. It
+  does nothing on your own running check, or for the few seconds a result
+  stays on screen, so a late press never starts a new one. After you hide a
+  running check it does not start one either until that check's 2 minutes
+  are over; the button does.
+
+A button that cannot work says why, for example "Nobody else is in the
+call." Reasons that need a look at the chat first (permissions, slow mode)
+come as a notice after you press. If you press the key in a game and the
+check cannot start, the notice shows in the Party window for a few
+seconds, so you will not see it in the game. If no bar is there when you
+look, the check did not start.
+
+How it goes:
+
+- Starting one counts you as ready.
+- Click the counts to see who is ready, who is not and who has not
+  answered. You can change your answer while the bar is there.
+- It ends when everyone in the call has answered, or after 2 minutes. The
+  result stays for 8 seconds when everyone is ready, and for 20 seconds
+  otherwise.
+- Someone who joins the call is waited for, and someone who leaves is no
+  longer counted.
+- **Cancel ready check**, on the device that started it, ends it for
+  everyone and deletes the message. Otherwise the message stays in the
+  chat.
+- The cross hides the bar on your device only. Hiding someone's running
+  check also hides their next ones for 10 minutes in this call, and the
+  cross says so when you point at it. During those minutes the key can
+  start a check while a new one of theirs is running.
+- One check runs at a time, and you can start another after 30 seconds.
+
+You need permission to send messages, read the message history and add
+reactions in the call's chat. If the reactions cannot be added, Party
+deletes the message again and tells you.
+
+It is quiet on purpose. The message is sent as a silent one, so it asks for
+no push, sound or desktop notification, and the bar plays nothing, does
+not flash and does not take the focus. A
+screen reader hears once that a check began and once how it ended, never
+every answer. With **Do Not Disturb** on, or while streamer mode turns
+notifications off, checks from others are not read out. Game mode changes
+nothing, because there is no alert to hold back. While streamer mode hides
+personal information, the bar shows only numbers, no names.
+
+| Setting | Where | Default |
+| --- | --- | --- |
+| Show ready checks from people in my call | **Settings > Gaming > Ready check** | On |
+
+With it off you see only the chat message. You can still start a check
+yourself, and you see the bar for that one. The key then always starts a
+new check, also while someone else's is running, because Party does not
+follow theirs. All platforms.
+
+Limits:
+
+- On other clients ✅ and ❌ each show a 1 from the start. Those are the
+  starter's own two reactions, there so that everyone has something to
+  click. Party does not count them as answers.
+- Reactions from people who are not in the call are not counted.
+- Friends on other clients get no alert, because the message is silent.
+- Someone who joins the call after the check began, or restarts Party,
+  sees the message but not the bar.
+- If two people start one in the same second, people may see different
+  checks. Each keeps its own message and its own count.
+- When someone changes their answer, they may count as waiting for a
+  moment.
+- Anyone in the call can type a message that starts the same way. All it
+  can do is show the same quiet bar, without its text, and you can hide
+  it. Messages from bots, webhooks, people you blocked and people outside
+  the call never show it.
+- If your device's clock runs more than 2 minutes ahead, checks from
+  others look expired and show no bar.
+- While Settings is open it covers the bar.
 
 ## Party in a narrow side column
 
@@ -1837,6 +1939,22 @@ game. They need a check before anyone relies on them:
   during a long session with a game running; and how often a live voice
   server updates its own rating.
 - Any of the desktop features on macOS and Linux.
+- Ready check: two or more real accounts in one call answering at once,
+  changing answers and answering in the chat (the tests imitate the
+  server's events, and the rule that a reaction sent without a session id
+  comes back to its own device was read in the server source, not seen
+  live); a friend on the web or a stock phone app reacting, a member
+  without **Add reactions**, and whether the silent message really brings
+  no push or sound there; a community of more than 250 members with
+  another one on screen, also after the connection was lost; slow mode, a
+  timed-out or unverified member, and a message that was posted although
+  the reply got lost; the key in a full-screen game on Windows; how NVDA,
+  Narrator, TalkBack and VoiceOver read the bar, the pressed state, the
+  names, the reason on a disabled button and the two announcements, once
+  each; the bar at 400 pixels with 125% and 150% scaling, on phones with a
+  notch and in the full-screen call, and whether the page moving down when
+  it appears is acceptable; and losing the network or Windows going to
+  sleep while starting, answering or cancelling.
 - Joining your friends' community: pasting an invite from the Android
   long-press clipboard and the Windows clipboard into the first-run panel
   and into the **Join community** dialog; the panel and the phone card at
