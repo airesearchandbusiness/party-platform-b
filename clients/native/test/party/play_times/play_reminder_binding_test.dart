@@ -68,7 +68,7 @@ class _Notifications extends NotificationPreferences {
 
 /// Records what the player got.
 class _Presenter implements PlayReminderPresenter {
-  /// 'notify m1,m2', 'sound', 'in app m1', 'missed 2', 'cancel'.
+  /// 'notify m1,m2', 'sound', 'in app m1', 'missed m1,m2', 'cancel'.
   final List<String> log = <String>[];
   final List<bool> redacted = <bool>[];
   Completer<void>? hold;
@@ -101,7 +101,8 @@ class _Presenter implements PlayReminderPresenter {
       log.add('in app ${_names(due)}');
 
   @override
-  void showMissed(int count) => log.add('missed $count');
+  void showMissed(List<PlayReminder> missed) =>
+      log.add('missed ${_names(missed)}');
 
   @override
   Future<void> cancel(int notificationId) async => log.add('cancel');
@@ -305,7 +306,8 @@ void main() {
 
     final _Harness late = await _start(database, now: fire + 60);
     expect(late.take(), <String>['notify m1', 'sound']);
-    await late.store.flush();
+    // Party itself saves the mark at once: a crash or a quick exit after the
+    // notification must not repeat it.
     late.container.dispose();
 
     final _Harness again = await _start(database, now: fire + 120);
@@ -330,7 +332,7 @@ void main() {
       expect(h.reminders, hasLength(2), reason: 'kept until it was said');
       expect(h.active, isEmpty, reason: 'only waits for the window');
       h.focus();
-      expect(h.take(), <String>['missed 2']);
+      expect(h.take(), <String>['missed m1,m2']);
       expect(h.reminders, isEmpty);
       h
         ..hide()
@@ -350,7 +352,7 @@ void main() {
       expect(h.take(), <String>['in app m1']);
       expect(h.active.single.delay.inSeconds, kPlayReminderMissedHoldSeconds);
       await h.tickAt(h.clock.unix + kPlayReminderMissedHoldSeconds);
-      expect(h.take(), <String>['missed 1']);
+      expect(h.take(), <String>['missed old']);
       expect(h.active, isEmpty);
     });
   });

@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/instance_runtime_config_override.dart';
 import '../../helpers/open_test_database.dart';
+import '../../helpers/test_l10n.dart';
 import '../desktop_toasts/support/fake_windows_notifications.dart';
 import '../support/recording_fluxer_sfx.dart';
 import 'support/play_times_support.dart';
@@ -150,15 +151,19 @@ void main() {
     expect(sfx.played, isEmpty);
     expect(_plugin.shown, isEmpty);
 
-    presenter().showMissed(2);
+    presenter().showMissed(<PlayReminder>[
+      testReminder(targetUnix: _target, guildId: null, messageId: 'm7'),
+      testReminder(targetUnix: _target + 60, messageId: 'm8'),
+    ]);
     // It replaces the line on screen once that has faded out.
     await Future<void>.delayed(
       fluxerToastAnimationDuration + const Duration(milliseconds: 50),
     );
-    expect(
-      container.read(toastProvider).last.toast.message,
-      'You missed 2 reminders',
-    );
+    final FluxerToast missed = container.read(toastProvider).last.toast;
+    expect(missed.message, 'You missed 2 reminders');
+    expect(missed.action!.label, testL10n.partyReminderShowMessage);
+    missed.action!.onPressed();
+    expect(opened.last, '/channels/@me/c1/m7', reason: 'the earliest');
   });
 
   test('the sound is the mention sound', () async {

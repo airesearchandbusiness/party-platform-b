@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
@@ -17,6 +18,10 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 /// How often an open picker reads the clock again.
 const Duration kPlayTimePickerRefresh = Duration(seconds: 30);
+
+/// How long typing must pause before the window comments on what was typed:
+/// "21:3" on the way to "21:30" is not a mistake yet.
+const Duration kPlayTimePickerSettleDelay = Duration(milliseconds: 600);
 
 /// Opens the "When?" window. Returns the picked instant in Unix seconds,
 /// always still ahead, or null when the player closed it.
@@ -99,6 +104,11 @@ class _PlayTimePickerBodyState extends ConsumerState<_PlayTimePickerBody> {
   /// on the day the clocks go back. Null once the player edits a field.
   int? _exactUnix;
 
+  /// Whether the player is done typing for now, so that an error may show and
+  /// a screen reader may hear the result.
+  bool _settled = true;
+  Timer? _settle;
+
   int? _spokenUnix;
   String _spoken = '';
 
@@ -113,6 +123,7 @@ class _PlayTimePickerBodyState extends ConsumerState<_PlayTimePickerBody> {
         playDayOptions(now, _offsetAt).contains(_dayOf(initial))) {
       _fill(initial);
     }
+    _clockFocus.addListener(_onClockFocus);
     _refresh = Timer.periodic(kPlayTimePickerRefresh, (Timer _) {
       setState(() {});
       _syncInsert();
@@ -123,12 +134,18 @@ class _PlayTimePickerBodyState extends ConsumerState<_PlayTimePickerBody> {
   @override
   void dispose() {
     _refresh.cancel();
+    _settle?.cancel();
     _clockText.dispose();
     _clockFocus.dispose();
     super.dispose();
   }
 
   DateTime _now() => ref.read(playTimeClockProvider)();
+
+  ClockText _typed() => parseClockText(
+    _clockText.text,
+    use12Hour: ref.read(use12HourTimeFormatProvider),
+  );
 
   UtcOffsetAt get _offsetAt => ref.read(playTimeOffsetProvider);
 
@@ -161,7 +178,7 @@ class _PlayTimePickerBodyState extends ConsumerState<_PlayTimePickerBody> {
     }
     return validatePlayTime(
       day: _day,
-      clock: parseClockText(_clockText.text).clock,
+      clock: _typed().clock,
       now: now,
       offsetAt: _offsetAt,
     );
@@ -193,7 +210,7 @@ class _PlayTimePickerBodyState extends ConsumerState<_PlayTimePickerBody> {
     // Checked again: the time may have passed since the last refresh.
     final int? unix = _validUnix();
     if (unix == null) {
-      setState(() {});
+      _settleNow();
       _syncInsert();
       // Enter takes the focus off the field; the player still has to fix it.
       _clockFocus.requestFocus();
@@ -202,11 +219,37 @@ class _PlayTimePickerBodyState extends ConsumerState<_PlayTimePickerBody> {
     Navigator.of(context).pop(unix);
   }
 
-  void _edit(VoidCallback change) {
+  void _settleNow() {
+    _settle?.cancel();
+    setState(() => _settled = true);
+  }
+
+  void _onClockFocus() {
+    if (!_settled && !_clockFocus.hasFocus) {
+      _settleNow();
+    }
+  }
+
+  void _onTyped() {
+    _settle?.cancel();
+    _settle = Timer(kPlayTimePickerSettleDelay, _settleNow);
     setState(() {
       _exactUnix = null;
-      change();
+      _settled = false;
     });
+    _syncInsert();
+  }
+
+  void _pickDay(CivilTime day) {
+    _exactUnix = null;
+    _day = day;
+    _settleNow();
+    _syncInsert();
+  }
+
+  void _pickChoice(QuickPlayTime choice) {
+    _fill(choice.unixSeconds);
+    _settleNow();
     _syncInsert();
   }
 
@@ -217,9 +260,7 @@ class _PlayTimePickerBodyState extends ConsumerState<_PlayTimePickerBody> {
   ) => switch (status) {
     PlayTimeStatus.ok || PlayTimeStatus.shifted => null,
     PlayTimeStatus.past => l10n.partyPlayTimeErrorPast,
-    PlayTimeStatus.invalidTime => switch (parseClockText(
-      _clockText.text,
-    ).problem) {
+    PlayTimeStatus.invalidTime => switch (_typed().problem) {
       // Nothing to complain about before the player typed anything.
       null || ClockTextProblem.empty => null,
       ClockTextProblem.invalid => l10n.partyPlayTimeErrorInvalid(
@@ -232,14 +273,15 @@ class _PlayTimePickerBodyState extends ConsumerState<_PlayTimePickerBody> {
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final PlayTimeLabels labels = _labels(
-      l10n,
-      use12Hour: ref.watch(use12HourTimeFormatProvider),
-    );
+    final bool use12Hour = ref.watch(use12HourTimeFormatProvider);
+    final PlayTimeLabels labels = _labels(l10n, use12Hour: use12Hour);
     final DateTime now = _now();
     final PlayTimeCheck check = _check();
     final int? unix = _validUnix();
     final List<CivilTime> days = playDayOptions(now, _offsetAt);
+    final String? error = _settled
+        ? _errorText(l10n, labels, check.status)
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -253,10 +295,7 @@ class _PlayTimePickerBodyState extends ConsumerState<_PlayTimePickerBody> {
               _QuickChoiceButton(
                 label: labels.quickChoice(choice),
                 selected: choice.unixSeconds == unix,
-                onPressed: () {
-                  setState(() => _fill(choice.unixSeconds));
-                  _syncInsert();
-                },
+                onPressed: () => _pickChoice(choice),
               ),
           ],
         ),
@@ -277,33 +316,65 @@ class _PlayTimePickerBodyState extends ConsumerState<_PlayTimePickerBody> {
                 label: labels.day(day, now: now),
               ),
           ],
-          onChanged: (CivilTime day) => _edit(() => _day = day),
+          onChanged: _pickDay,
         ),
-        FluxerInput(
-          controller: _clockText,
-          focusNode: _clockFocus,
-          label: l10n.partyPlayTimeClockLabel,
-          hint: l10n.partyPlayTimeClockHint(labels.clockExample),
-          errorText: _errorText(l10n, labels, check.status),
-          autofocus: true,
-          keyboardType: TextInputType.datetime,
-          textInputAction: TextInputAction.done,
-          autocorrect: false,
-          enableSuggestions: false,
-          onChanged: (String _) => _edit(() {}),
-          onSubmitted: (String _) => _submit(),
-        ),
-        if (unix != null)
-          _preview(
-            context,
-            labels: labels,
-            unix: unix,
-            now: now,
-            shifted: check.status == PlayTimeStatus.shifted,
+        _KeepsHeight(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: context.layout.s4,
+            children: <Widget>[
+              FluxerInput(
+                controller: _clockText,
+                focusNode: _clockFocus,
+                label: l10n.partyPlayTimeClockLabel,
+                hint: l10n.partyPlayTimeClockHint(labels.clockExample),
+                errorText: error,
+                autofocus: true,
+                // The digits-only keyboard of a phone may not have the
+                // letters of am and pm.
+                keyboardType: use12Hour
+                    ? TextInputType.text
+                    : TextInputType.datetime,
+                textInputAction: TextInputAction.done,
+                autocorrect: false,
+                enableSuggestions: false,
+                onChanged: (String _) => _onTyped(),
+                onSubmitted: (String _) => _submit(),
+              ),
+              // An error takes the room of the preview, and otherwise the
+              // room stays while there is no time to show.
+              if (error == null)
+                if (unix != null)
+                  _preview(
+                    context,
+                    labels: labels,
+                    unix: unix,
+                    now: now,
+                    shifted: check.status == PlayTimeStatus.shifted,
+                  )
+                else
+                  Visibility(
+                    visible: false,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: _previewTexts(
+                      context,
+                      l10n: l10n,
+                      when: labels.preview(_eveningOf(_day), now: now),
+                    ),
+                  ),
+            ],
           ),
+        ),
       ],
     );
   }
+
+  /// A likely time on [day]: its text is as high as the one to come.
+  int _eveningOf(CivilTime day) =>
+      resolveCivil(day.onDay(0, hour: 21, minute: 30), _offsetAt).unixSeconds;
 
   Widget _preview(
     BuildContext context, {
@@ -317,7 +388,7 @@ class _PlayTimePickerBodyState extends ConsumerState<_PlayTimePickerBody> {
     final String? note = shifted
         ? l10n.partyPlayTimeShifted(labels.clock(unix))
         : null;
-    if (unix != _spokenUnix) {
+    if (_settled && unix != _spokenUnix) {
       // Only a new time is announced, not "in 9 minutes" every refresh.
       _spokenUnix = unix;
       _spoken = <String>[
@@ -326,39 +397,80 @@ class _PlayTimePickerBodyState extends ConsumerState<_PlayTimePickerBody> {
         l10n.partyPlayTimeEveryoneSees,
       ].join('\n');
     }
+    // While typing goes on, "21" is not announced as 21:00: the region comes
+    // when the time is settled.
     return Semantics(
-      container: true,
-      liveRegion: true,
-      label: _spoken,
+      container: _settled,
+      liveRegion: _settled,
+      label: _settled ? _spoken : null,
       child: ExcludeSemantics(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          spacing: context.layout.s1,
-          children: <Widget>[
-            if (note != null)
-              Text(
-                note,
-                style: context.textStyles.bodySmall.copyWith(
-                  color: context.colors.textPrimary,
-                ),
-              ),
-            Text(
-              when,
-              style: context.textStyles.label.copyWith(
-                color: context.colors.textPrimary,
-              ),
-            ),
-            Text(
-              l10n.partyPlayTimeEveryoneSees,
-              style: context.textStyles.bodySmall.copyWith(
-                color: context.colors.textSecondary,
-              ),
-            ),
-          ],
-        ),
+        child: _previewTexts(context, l10n: l10n, when: when, note: note),
       ),
     );
+  }
+
+  Widget _previewTexts(
+    BuildContext context, {
+    required FluxerLocalizations l10n,
+    required String when,
+    String? note,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    spacing: context.layout.s1,
+    children: <Widget>[
+      if (note != null)
+        Text(
+          note,
+          style: context.textStyles.bodySmall.copyWith(
+            color: context.colors.textPrimary,
+          ),
+        ),
+      Text(
+        when,
+        style: context.textStyles.label.copyWith(
+          color: context.colors.textPrimary,
+        ),
+      ),
+      Text(
+        l10n.partyPlayTimeEveryoneSees,
+        style: context.textStyles.bodySmall.copyWith(
+          color: context.colors.textSecondary,
+        ),
+      ),
+    ],
+  );
+}
+
+/// Never gets lower than it has been at the same width, so what is below it,
+/// and the centred window around it, stay where they are while [child]
+/// changes between an error and a result.
+class _KeepsHeight extends SingleChildRenderObjectWidget {
+  const _KeepsHeight({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderKeepsHeight();
+}
+
+class _RenderKeepsHeight extends RenderProxyBox {
+  double _width = 0;
+  double _tallest = 0;
+
+  double _heightFor(Size child) =>
+      child.width == _width ? math.max(child.height, _tallest) : child.height;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final Size inner = super.computeDryLayout(constraints);
+    return constraints.constrain(Size(inner.width, _heightFor(inner)));
+  }
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    _tallest = _heightFor(size);
+    _width = size.width;
+    size = constraints.constrain(Size(_width, _tallest));
   }
 }
 

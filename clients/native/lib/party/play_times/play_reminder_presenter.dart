@@ -58,8 +58,7 @@ String? playReminderPath(PlayReminder reminder) =>
 int playReminderNotificationId(List<PlayReminder> due) =>
     pushMessageNotificationId('party-play-reminder:${due.first.id}');
 
-/// Shows reminders. Every `due` list is not empty and starts with the
-/// earliest.
+/// Shows reminders. Every list is not empty and starts with the earliest.
 abstract interface class PlayReminderPresenter {
   /// Shows one silent system notification. Whether it was shown.
   Future<bool> notify(
@@ -74,8 +73,9 @@ abstract interface class PlayReminderPresenter {
   /// Says it inside Party, with a way to the message.
   void showInApp(List<PlayReminder> due, {required int nowUnix});
 
-  /// Says that [count] reminders could not be shown in time.
-  void showMissed(int count);
+  /// Says that [missed] could not be shown in time, with a way to the
+  /// message: they leave the list of reminders with this.
+  void showMissed(List<PlayReminder> missed);
 
   /// Takes a system notification back.
   Future<void> cancel(int notificationId);
@@ -158,35 +158,36 @@ class _SystemPlayReminderPresenter implements PlayReminderPresenter {
     final FluxerLocalizations l10n = _l10n;
     final String title = _title(due, nowUnix);
     final String channel = due.first.channelLabel;
-    final String? path = playReminderPath(due.first);
+    _say(
+      due.length > 1 || channel.isEmpty || _hidesNames
+          ? title
+          : l10n.partyReminderDueInChannel(title, channel),
+      opens: due.first,
+    );
+  }
+
+  @override
+  void showMissed(List<PlayReminder> missed) =>
+      _say(_l10n.partyReminderMissed(missed.length), opens: missed.first);
+
+  void _say(String message, {required PlayReminder opens}) {
+    final String? path = playReminderPath(opens);
     _ref
         .read(toastProvider.notifier)
         .show(
           FluxerToast(
-            message: due.length > 1 || channel.isEmpty || _hidesNames
-                ? title
-                : l10n.partyReminderDueInChannel(title, channel),
+            message: message,
             duration: kPlayReminderToastDuration,
             action: path == null
                 ? null
                 : FluxerToastAction(
-                    label: l10n.partyReminderShowMessage,
+                    label: _l10n.partyReminderShowMessage,
                     onPressed: () =>
                         _ref.read(playReminderOpenPathProvider)(path),
                   ),
           ),
         );
   }
-
-  @override
-  void showMissed(int count) => _ref
-      .read(toastProvider.notifier)
-      .show(
-        FluxerToast(
-          message: _l10n.partyReminderMissed(count),
-          duration: kPlayReminderToastDuration,
-        ),
-      );
 
   @override
   Future<void> cancel(int notificationId) =>

@@ -34082,7 +34082,7 @@ abstract class FluxerLocalizations {
   /// **'Type a time such as {example}.'**
   String partyPlayTimeErrorInvalid(String example);
 
-  /// Error under the time field in the 'When?' window when only a number such as '9' was typed, so it could be morning or evening. Keep 'am' and 'pm' and the digits as they are: the field reads exactly those.
+  /// Error under the time field in the 'When?' window when a number such as '9' was typed, or '9:30' by a player who uses the 12-hour clock, so it could be morning or evening. Keep 'am' and 'pm' and the digits as they are: the field reads exactly those.
   ///
   /// In en, this message translates to:
   /// **'Morning or evening? Add am or pm, or type it like 21:30.'**

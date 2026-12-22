@@ -9,7 +9,9 @@ import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
+import 'package:fluxer_app/features/chat/domain/media_options_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/presentation/sheets/mobile_media_options_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/message_bottom_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/message_context_menu.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_translation_provider.dart';
@@ -55,8 +57,15 @@ Message _message(String content, {int type = 0}) => Message(
   type: type,
 );
 
+const Attachment _image = Attachment(
+  id: 'a1',
+  filename: 'image.png',
+  url: 'https://example.com/image.png',
+  contentType: 'image/png',
+);
+
 /// Which real menu the test opens.
-enum _Host { contextMenu, sheet }
+enum _Host { contextMenu, sheet, mediaSheet }
 
 Future<ProviderContainer> _open(
   WidgetTester tester, {
@@ -71,7 +80,9 @@ Future<ProviderContainer> _open(
   List<Override> overrides = const <Override>[],
 }) async {
   setTestWindow(tester);
-  final Message message = _message(content);
+  final Message message = host == _Host.mediaSheet
+      ? _message(content).copyWith(attachments: const <Attachment>[_image])
+      : _message(content);
   final ProviderContainer container = await pumpPlayTimes(
     tester,
     Consumer(
@@ -98,6 +109,23 @@ Future<ProviderContainer> _open(
             canManageMessages: false,
             canSendMessages: true,
             developerMode: false,
+          ),
+          _Host.mediaSheet => showMobileMediaOptionsSheet(
+            context: context,
+            ref: ref,
+            launchContext: MediaOptionsLaunchContext(
+              fallbackUrl: '',
+              attachmentId: _image.id,
+              filename: _image.filename,
+              actionScope: MessageMediaActionScope(
+                message: message,
+                permissions: _permissions(
+                  isDm: isDm,
+                  isPreviewing: isPreviewing,
+                ),
+                callbacks: const MessageActionCallbacks(),
+              ),
+            ),
           ),
         }),
         child: const Text('open'),
@@ -206,18 +234,69 @@ void main() {
         );
         expect(_anyItem, findsNothing);
       });
+
+      testWidgets('not for a server message whose server is unknown', (
+        WidgetTester tester,
+      ) async {
+        await _open(
+          tester,
+          host: host,
+          content: '<t:$_tonight:F>',
+          guildId: null,
+        );
+        expect(find.text(testL10n.chatMessageMarkAsUnread), findsOneWidget);
+        expect(_anyItem, findsNothing);
+      });
     });
   }
 
-  testWidgets('not in a preview', (WidgetTester tester) async {
-    await _open(tester, content: '<t:$_tonight:F>', isPreviewing: true);
-    expect(_anyItem, findsNothing);
-  });
-
-  testWidgets('not for a server message whose server is unknown', (
+  testWidgets('a host with its own way to close is closed that way, once', (
     WidgetTester tester,
   ) async {
-    await _open(tester, content: '<t:$_tonight:F>', guildId: null);
+    setTestWindow(tester);
+    int closed = 0;
+    final ProviderContainer container = await pumpPlayTimes(
+      tester,
+      Consumer(
+        builder: (BuildContext context, WidgetRef ref, Widget? _) =>
+            SingleChildScrollView(
+              child: Column(
+                children: buildMessageActionMenuGroups(
+                  context: context,
+                  ref: ref,
+                  message: _message('<t:$_tonight:F>'),
+                  permissions: _permissions(isDm: true),
+                  onAction: (MessageAction _) {},
+                  onCloseMenu: () => closed++,
+                ),
+              ),
+            ),
+      ),
+      clock: FakeClock(kTestNow),
+      overrides: <Override>[
+        isMessageSavedProvider(
+          'm1',
+        ).overrideWith((Ref ref) => Stream<bool>.value(false)),
+        messageTranslationAvailableProvider.overrideWith(
+          (Ref ref) => Future<bool>.value(false),
+        ),
+      ],
+    );
+    await tester.ensureVisible(_before);
+    await tester.tap(_before);
+    await tester.pumpAndSettle();
+    expect(closed, 1);
+    expect(
+      find.text(testL10n.partyReminderCancel),
+      findsOneWidget,
+      reason: 'no route was popped',
+    );
+    expect(_reminders(container), hasLength(1));
+    await _finish(tester);
+  });
+
+  testWidgets('not in a preview', (WidgetTester tester) async {
+    await _open(tester, content: '<t:$_tonight:F>', isPreviewing: true);
     expect(_anyItem, findsNothing);
   });
 

@@ -1161,7 +1161,8 @@ time zone and clock format, with how long it is until then.
   press **+** and then the clock button beside Photos and Files. Pick a
   quick choice such as **Tonight, 20:00**, or a day in the next two weeks
   and a time. "21:30", "9pm" and "2130" all work. A bare "9" is asked
-  about rather than guessed. The window shows the full date before you
+  about rather than guessed, and so is "9:30" if you use the 12-hour
+  clock. The window shows the full date before you
   press **Insert** (or Enter).
 - Or type it. When you write a time in words, a line above the message box
   shows what it means, with **Use this time** and an X. Your text only
@@ -1206,16 +1207,22 @@ How a reminder reaches you:
 - You also see that line the next time you look at Party after a
   notification, until five minutes after the start, because Windows may
   have kept the notification behind a game.
-- The PC slept through it: "You missed 1 reminder" the next time you look.
+- It could not reach you until five minutes after the start, because a
+  quiet mode held it all that time or the PC was asleep: "You missed 1
+  reminder" the next time you look, with **Show message** for the (first)
+  session you missed. It then leaves the list.
 
 Quiet modes apply as they do to a direct message:
 
 | Mode | A reminder |
 | --- | --- |
-| Do Not Disturb, or notifications off | Waits for you to look at Party |
+| Do Not Disturb, or notifications off | Waits for you to look at Party, until five minutes after the start |
 | Game mode, letting DMs and mentions through | Notifies, with its sound |
-| Game mode, calls only | Waits for you to look at Party |
+| Game mode, calls only | Waits for you to look at Party, until five minutes after the start |
 | Streamer mode | Notifies with the time only, no channel or name; silent while sounds are off. Waits if its breakthrough is off |
+
+One that is held until then becomes "You missed 1 reminder". If the mode
+ends earlier, the reminder notifies at that moment.
 
 Cancel one from the same message menu, or under **Settings > Gaming >
 Planning a session**, which lists them all with **Cancel all reminders**.
@@ -1439,7 +1446,8 @@ game. They need a check before anyone relies on them:
   instant is stored in UTC and is not affected).
 - The time suggestion line: Narrator, NVDA and TalkBack reading the line,
   the "When?" preview and the reminder list, and whether the line
-  interrupts typing; typing with an IME and with Android keyboards while
+  interrupts typing; typing am and pm in the "When?" window on Android
+  keyboards with the 12-hour clock; typing with an IME and with Android keyboards while
   it appears; the picker opened from the phone's attachment panel, with
   the keyboard coming back after it; and the layout at 125% and 150%
   Windows display scaling.

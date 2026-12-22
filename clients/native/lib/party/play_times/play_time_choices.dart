@@ -104,7 +104,7 @@ enum ClockTextProblem {
   /// Not a clock time.
   invalid,
 
-  /// A bare 1 to 12: morning or evening?
+  /// A 1 to 12 that does not say which: morning or evening?
   ambiguous,
 }
 
@@ -117,7 +117,11 @@ final RegExp _clockText = RegExp(
 
 /// Reads a typed clock time: "21:00", "21.00", "2100", "21", "9pm",
 /// "9:30 PM".
-ClockText parseClockText(String input) {
+///
+/// Without am or pm, "9:30" is half past nine in the morning only to a
+/// player who uses the 24-hour clock. With [use12Hour] it is ambiguous, as a
+/// bare "9" is to everybody.
+ClockText parseClockText(String input, {required bool use12Hour}) {
   final String text = input.trim();
   if (text.isEmpty) {
     return (clock: null, problem: ClockTextProblem.empty);
@@ -144,10 +148,11 @@ ClockText parseClockText(String input) {
   if (hour > 23) {
     return invalid;
   }
-  final bool bareHour = match.group(2) == null && hour >= 1 && hour <= 12;
+  final bool openHalf =
+      hour >= 1 && hour <= 12 && (use12Hour || match.group(2) == null);
   // "930" has no separator and no leading zero: half past nine, but when?
   final bool threeDigits = RegExp(r'^[0-9]{3}$').hasMatch(text);
-  if (bareHour || threeDigits) {
+  if (openHalf || threeDigits) {
     return (clock: null, problem: ClockTextProblem.ambiguous);
   }
   return (clock: (hour: hour, minute: minute), problem: null);

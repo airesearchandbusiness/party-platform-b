@@ -28,6 +28,11 @@ const Duration kPlayTimeSuggestionDelay = Duration(milliseconds: 400);
 /// suggestion does.
 const double kPlayTimeStripMinimumWindowHeight = 440;
 
+/// How far the clock may move what the shown words mean before a press shows
+/// the new time instead of using the old one. "in 30 min" moves on by a
+/// minute every minute; a press right after such a step still counts.
+const int _kShownTimeToleranceSeconds = 60;
+
 const double _kStripFontSize = 14;
 const double _kStripPadding = 4;
 
@@ -208,7 +213,9 @@ class _PartyPlayTimeComposerState extends ConsumerState<PartyPlayTimeComposer> {
       _forget();
     }
     final PlayTimePhrase? suggestion = _suggestion;
-    if (suggestion != null && !_isStillThere(suggestion)) {
+    // At once, not after the pause: a lookup can stay away for long, while an
+    // input method composes or once the field lost the focus.
+    if (suggestion != null && _readAgain(suggestion) == null) {
       _show(null);
     }
     _schedule();
@@ -223,10 +230,17 @@ class _PartyPlayTimeComposerState extends ConsumerState<PartyPlayTimeComposer> {
     }
   }
 
-  bool _isStillThere(PlayTimePhrase phrase) {
-    final String text = widget.controller.text;
-    return phrase.end <= text.length &&
-        text.substring(phrase.start, phrase.end) == phrase.source;
+  /// What [phrase] means in the text and at the time of now. Null when its
+  /// words changed or go on ("tonight at 9" became "tonight at 9:30"), or
+  /// when its time has passed.
+  PlayTimePhrase? _readAgain(PlayTimePhrase phrase) {
+    final PlayTimePhrase? now = _phraseAt(phrase.end);
+    return now != null &&
+            now.start == phrase.start &&
+            now.end == phrase.end &&
+            now.source == phrase.source
+        ? now
+        : null;
   }
 
   void _schedule() {
@@ -290,25 +304,27 @@ class _PartyPlayTimeComposerState extends ConsumerState<PartyPlayTimeComposer> {
   }
 
   void _useSuggestion() {
-    final PlayTimePhrase? phrase = _suggestion;
-    if (phrase == null) {
+    final PlayTimePhrase? shown = _suggestion;
+    if (shown == null) {
       return;
     }
-    // The line goes either way: it was used, or it no longer holds.
-    _show(null);
-    if (_canInsert &&
-        _isStillThere(phrase) &&
-        phrase.time.unixSeconds > _nowUnix()) {
-      _replace(
-        phrase.start,
-        phrase.end,
-        playTimeInlineToken(phrase.time.unixSeconds),
-      );
+    final int unix = shown.time.unixSeconds;
+    final PlayTimePhrase? now = _canInsert ? _readAgain(shown) : null;
+    if (now != null &&
+        (now.time.unixSeconds - unix).abs() > _kShownTimeToleranceSeconds) {
+      // The words mean another time by now. Never insert one that was not on
+      // screen: show it, and leave it to the next press.
+      _show(now);
+    } else {
+      _show(null);
+      if (now != null) {
+        _replace(shown.start, shown.end, playTimeInlineToken(unix));
+      }
     }
     widget.focusNode.requestFocus();
+    // The field may have had the focus all along, which starts no lookup.
+    _schedule();
   }
-
-  int _nowUnix() => unixSecondsOf(ref.read(playTimeClockProvider)());
 
   void _replace(int start, int end, String replacement) {
     final String text = widget.controller.text;

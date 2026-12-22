@@ -45,7 +45,7 @@ class _Presenter implements PlayReminderPresenter {
   void showInApp(List<PlayReminder> due, {required int nowUnix}) {}
 
   @override
-  void showMissed(int count) {}
+  void showMissed(List<PlayReminder> missed) {}
 
   @override
   Future<void> cancel(int notificationId) async {}

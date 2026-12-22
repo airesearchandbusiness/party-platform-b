@@ -180,6 +180,76 @@ void main() {
       expect(composer.text, 'tonight at');
     });
 
+    testWidgets('goes at once when an input method continues the phrase', (
+      WidgetTester tester,
+    ) async {
+      final _Composer composer = await _Composer.pump(tester);
+      await composer.type('tomorrow 9:30');
+      expect(_strip, findsOneWidget);
+      // The keyboard keeps the word open, so no new lookup comes.
+      await composer.type(
+        'tomorrow 9:30pm',
+        composing: const TextRange(start: 13, end: 15),
+      );
+      await tester.pump(const Duration(seconds: 5));
+      expect(_strip, findsNothing);
+      expect(composer.text, 'tomorrow 9:30pm');
+      // The word ends.
+      await composer.type('tomorrow 9:30pm ');
+      await composer.tap(_use);
+      expect(
+        composer.text,
+        '${playTimeInlineToken(unixOf(2026, 7, 16, 19, 30))} ',
+      );
+    });
+
+    testWidgets('goes at once when the field is left within the pause', (
+      WidgetTester tester,
+    ) async {
+      final _Composer composer = await _Composer.pump(tester);
+      await composer.type('tonight at 9');
+      expect(_strip, findsOneWidget);
+      tester.testTextInput.enterText('tonight at 9:30');
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(_strip, findsNothing, reason: 'it said 21:00');
+      composer.focusNode.unfocus();
+      await tester.pump(const Duration(seconds: 5));
+      expect(_strip, findsNothing);
+      expect(composer.text, 'tonight at 9:30');
+    });
+
+    testWidgets('a press in the same frame as more typing changes nothing', (
+      WidgetTester tester,
+    ) async {
+      final _Composer composer = await _Composer.pump(tester);
+      await composer.type('tonight at 9');
+      final VoidCallback use = tester.widget<FluxerButton>(_use).onPressed!;
+      tester.testTextInput.enterText('tonight at 9:30');
+      use();
+      await tester.pumpAndSettle();
+      expect(composer.text, 'tonight at 9:30');
+      await tester.pump(kPlayTimeSuggestionDelay);
+      await tester.pumpAndSettle();
+      expect(find.text('Today, 21:30'), findsOneWidget);
+    });
+
+    testWidgets('a line that got old shows the new time before using it', (
+      WidgetTester tester,
+    ) async {
+      final FakeClock clock = FakeClock(kTestNow);
+      final _Composer composer = await _Composer.pump(tester, clock: clock);
+      await composer.type('in 30 min');
+      expect(find.text('Today, 14:30'), findsOneWidget);
+      clock.advance(const Duration(minutes: 10));
+      await composer.tap(_use);
+      expect(composer.text, 'in 30 min');
+      expect(find.text('Today, 14:40'), findsOneWidget);
+      // A minute that ticks over under the pointer does not cost a press.
+      clock.advance(const Duration(seconds: 1));
+      await composer.tap(_use);
+      expect(composer.text, playTimeInlineToken(unixOf(2026, 7, 15, 12, 40)));
+    });
+
     testWidgets('a press after the time passed changes nothing', (
       WidgetTester tester,
     ) async {
@@ -549,6 +619,51 @@ void main() {
     VoidCallback opener(WidgetTester tester) =>
         partyPlayTimePickerOpener(tester.element(find.byType(TextField)))!;
 
+    for (final (String name, void Function(WidgetTester tester) change)
+        in <(String, void Function(WidgetTester))>[
+          (
+            'sending is disabled',
+            (WidgetTester tester) => tester
+                .state<_BareState>(find.byType(_Bare))
+                .enable(value: false),
+          ),
+          (
+            'a slash command starts',
+            (WidgetTester _) => slash.start(
+              const ComposerActionSlashCommand(name: '/kick', description: 'd'),
+            ),
+          ),
+          (
+            'a voice message starts',
+            (WidgetTester _) => voice.debugSetActive(value: true),
+          ),
+        ]) {
+      testWidgets('nothing is inserted when $name with the picker open', (
+        WidgetTester tester,
+      ) async {
+        await pump(tester);
+        await type(tester, 'raid ');
+        opener(tester)();
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(FluxerInput),
+            matching: find.byType(TextField),
+          ),
+          '21:00',
+        );
+        await tester.pumpAndSettle();
+        change(tester);
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.widgetWithText(FluxerButton, testL10n.partyPlayTimeInsertButton),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(testL10n.partyPlayTimePickerTitle), findsNothing);
+        expect(controller.text, 'raid ');
+      });
+    }
+
     testWidgets('a slash command', (WidgetTester tester) async {
       await pump(tester);
       await type(tester, 'tonight at 9');
@@ -621,6 +736,9 @@ class _Bare extends ConsumerStatefulWidget {
 class _BareState extends ConsumerState<_Bare> {
   final FocusNode _focusNode = FocusNode();
   late final VoiceMessageRecordingController _voice;
+  late bool _enabled = widget.enabled;
+
+  void enable({required bool value}) => setState(() => _enabled = value);
 
   @override
   void initState() {
@@ -641,7 +759,7 @@ class _BareState extends ConsumerState<_Bare> {
     channelId: 'c1',
     controller: widget.controller,
     focusNode: _focusNode,
-    enabled: widget.enabled,
+    enabled: _enabled,
     slashSession: widget.slash,
     voiceRecording: _voice,
     maxHeight: double.infinity,

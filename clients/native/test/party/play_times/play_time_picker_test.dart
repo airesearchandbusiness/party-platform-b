@@ -62,6 +62,12 @@ final Finder _insert = find.widgetWithText(
 bool _canInsert(WidgetTester tester) =>
     tester.widget<FluxerButton>(_insert).onPressed != null;
 
+/// Lets the pause pass after which the window comments on the text.
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump(kPlayTimePickerSettleDelay);
+  await tester.pumpAndSettle();
+}
+
 Finder _choice(String label) => find.widgetWithText(FluxerButton, label);
 
 void main() {
@@ -86,7 +92,7 @@ void main() {
     final List<int?> results = await _open(tester, clock: clock);
     // The time field has the focus.
     tester.testTextInput.enterText('9');
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.text(testL10n.partyPlayTimeErrorAmbiguous), findsOneWidget);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
@@ -119,10 +125,10 @@ void main() {
     setTestWindow(tester);
     final List<int?> results = await _open(tester, clock: clock);
     await tester.enterText(find.byType(TextField), 'nine');
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.text('Type a time such as 21:30.'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '13:00');
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.text(testL10n.partyPlayTimeErrorPast), findsOneWidget);
     expect(_canInsert(tester), isFalse);
 
@@ -151,6 +157,93 @@ void main() {
     await tester.tap(_insert);
     await tester.pumpAndSettle();
     expect(results, <int?>[unixOf(2026, 7, 15, 19)]);
+  });
+
+  testWidgets('12 hour players are asked which 9:30 they mean', (
+    WidgetTester tester,
+  ) async {
+    setTestWindow(tester);
+    final List<int?> results = await _open(
+      tester,
+      clock: clock,
+      use12Hour: true,
+    );
+    tester.testTextInput.enterText('9:30');
+    await tester.pumpAndSettle();
+    expect(_canInsert(tester), isFalse);
+    // Enter does not wait for the pause to say what is missing.
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(results, isEmpty);
+    expect(find.text(testL10n.partyPlayTimeErrorAmbiguous), findsOneWidget);
+  });
+
+  for (final bool use12Hour in <bool>[true, false]) {
+    testWidgets('the keyboard has what the hint asks for, 12h $use12Hour', (
+      WidgetTester tester,
+    ) async {
+      setTestWindow(tester);
+      await _open(tester, clock: clock, use12Hour: use12Hour);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).keyboardType,
+        use12Hour ? TextInputType.text : TextInputType.datetime,
+      );
+    });
+  }
+
+  for (final (bool use12Hour, List<String> steps) in <(bool, List<String>)>[
+    (false, <String>['2', '21', '21:', '21:3', '21:30']),
+    (true, <String>['9', '9:', '9:3', '9:30', '9:30 ', '9:30 P', '9:30 PM']),
+  ]) {
+    testWidgets('typing ${steps.last} shows no error and moves nothing', (
+      WidgetTester tester,
+    ) async {
+      setTestWindow(tester);
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await _open(tester, clock: clock, use12Hour: use12Hour);
+      final double top = tester.getTopLeft(_insert).dy;
+      final Finder live = find.bySemanticsLabel(
+        RegExp('${testL10n.partyPlayTimeEveryoneSees}\$'),
+      );
+      for (final String step in steps) {
+        tester.testTextInput.enterText(step);
+        await tester.pump();
+        await tester.pump();
+        expect(
+          tester.widget<FluxerInput>(find.byType(FluxerInput)).errorText,
+          isNull,
+          reason: step,
+        );
+        expect(tester.getTopLeft(_insert).dy, top, reason: step);
+        expect(live, findsNothing, reason: 'nothing is read out at "$step"');
+      }
+      expect(_canInsert(tester), isTrue, reason: 'without waiting');
+      await _settle(tester);
+      expect(live, findsOneWidget);
+      expect(tester.getTopLeft(_insert).dy, top);
+
+      tester.testTextInput.enterText('nine');
+      await _settle(tester);
+      expect(
+        tester.widget<FluxerInput>(find.byType(FluxerInput)).errorText,
+        isNotNull,
+      );
+      expect(tester.getTopLeft(_insert).dy, top, reason: 'in the same room');
+      semantics.dispose();
+    });
+  }
+
+  testWidgets('leaving the field shows the error without a pause', (
+    WidgetTester tester,
+  ) async {
+    setTestWindow(tester);
+    await _open(tester, clock: clock);
+    tester.testTextInput.enterText('nine');
+    await tester.pumpAndSettle();
+    expect(find.text('Type a time such as 21:30.'), findsNothing);
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pumpAndSettle();
+    expect(find.text('Type a time such as 21:30.'), findsOneWidget);
   });
 
   testWidgets('a time found in the text is preselected', (

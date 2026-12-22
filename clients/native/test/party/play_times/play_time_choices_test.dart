@@ -40,7 +40,10 @@ void main() {
           value: PlayClock clock,
         )
         in valid.entries) {
-      test('"$text"', () => expect(parseClockText(text).clock, clock));
+      test(
+        '"$text"',
+        () => expect(parseClockText(text, use12Hour: false).clock, clock),
+      );
     }
     <String, ClockTextProblem>{
       '': ClockTextProblem.empty,
@@ -57,8 +60,41 @@ void main() {
     }.forEach((String text, ClockTextProblem problem) {
       test(
         '"$text" is ${problem.name}',
-        () => expect(parseClockText(text), (clock: null, problem: problem)),
+        () => expect(parseClockText(text, use12Hour: false), (
+          clock: null,
+          problem: problem,
+        )),
       );
+    });
+
+    group('with the 12-hour clock', () {
+      for (final String text in <String>[
+        '9:30',
+        '09:30',
+        '0930',
+        '1:00',
+        '12:30',
+        '9',
+      ]) {
+        test('"$text" is ambiguous', () {
+          expect(parseClockText(text, use12Hour: true), (
+            clock: null,
+            problem: ClockTextProblem.ambiguous,
+          ));
+        });
+      }
+      <String, PlayClock>{
+        '9:30 PM': (hour: 21, minute: 30),
+        '9:30am': (hour: 9, minute: 30),
+        '21:30': (hour: 21, minute: 30),
+        '13:00': (hour: 13, minute: 0),
+        '0:30': (hour: 0, minute: 30),
+      }.forEach((String text, PlayClock clock) {
+        test(
+          '"$text"',
+          () => expect(parseClockText(text, use12Hour: true).clock, clock),
+        );
+      });
     });
 
     test('reads back what the picker fills in, in both formats', () {
@@ -66,7 +102,10 @@ void main() {
         for (final bool use12Hour in <bool>[true, false]) {
           final PlayClock clock = (hour: hour, minute: 5);
           expect(
-            parseClockText(playClockInput(clock, use12Hour: use12Hour)).clock,
+            parseClockText(
+              playClockInput(clock, use12Hour: use12Hour),
+              use12Hour: use12Hour,
+            ).clock,
             clock,
           );
         }

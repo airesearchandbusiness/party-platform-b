@@ -199,7 +199,7 @@ class _ReminderBinding {
     }
     final List<PlayReminder> missed = having(ReminderStep.missed);
     if (missed.isNotEmpty && focused && _missedHold(nowUnix) == 0) {
-      _ref.read(playReminderPresenterProvider).showMissed(missed.length);
+      _ref.read(playReminderPresenterProvider).showMissed(missed);
       done.addAll(missed.map((PlayReminder reminder) => reminder.id));
     }
     if (done.isNotEmpty) {
