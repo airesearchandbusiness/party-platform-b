@@ -626,6 +626,51 @@ whatever this setting says.
 Where: **Settings > Gaming > Who is talking > Show who is talking in the
 channel list**. Default on. All platforms.
 
+### Hear the shot caller over everyone
+
+In a fight, five people talk at once and the leader is one voice among them.
+Mark the leader as a shot caller: while they talk, everyone else drops to a
+level you choose. When they stop, everyone comes back to exactly the volume
+you had set.
+
+- **Mark someone**: right-click them in the voice channel (long-press on a
+  phone) and tick **Shot caller**. Up to five people. Untick it to undo, or
+  use **Clear all shot callers** in the menu or **Clear** in the settings.
+- A small megaphone on their avatar in the channel list shows who is marked.
+- It happens on this device only. Nobody else sees it or hears a difference,
+  and the volumes you saved for people never change.
+- Marks last for the call. If you leave and come back to the same channel
+  within 10 minutes they are still there; joining another channel or
+  switching accounts clears them. They are not stored.
+- Someone you marked keeps their own volume; they are not made louder.
+- Leaving, a dropped connection, deafening and clearing the marks bring
+  everyone back at once.
+
+Where: **Settings > Gaming > Shot caller**. All platforms.
+
+- **Offer Shot caller in the voice menu**: default on. Nothing changes until
+  you mark someone.
+- **How loud everyone else stays**: 5% to 80% of the volume you set for each
+  person, default 30%.
+- **How fast others come back**: Quick (0.3 seconds after the last word),
+  Normal (0.8, the default) or Slow (1.5).
+
+Limits:
+
+- The first moment can still be talked over, because Party must first be told
+  that they are speaking.
+- Background noise that opens the shot caller's microphone also lowers the
+  others.
+- The audio of shared streams is not lowered.
+- Someone you muted, blocked or set to 0% never lowers the others.
+- The megaphone shows in the channel list only, not on call tiles.
+
+This is not the server permission "Priority speaker", and needs no
+permission.
+
+A volume or mute you saved for someone now also applies as soon as they join
+or you undeafen, whether or not you use this.
+
 ### Who is muted, deafened or streaming
 
 Other people's mute and deafen icons look the same in the channel list, on
@@ -1354,6 +1399,28 @@ game. They need a check before anyone relies on them:
   TalkBack, VoiceOver and Narrator say for a channel-list row, a call tile
   and the picture-in-picture; and whether the 12 to 16 pixel lock is
   legible on high-DPI and low-DPI screens.
+- **Hear the shot caller over everyone**, in a live call with at least three
+  people:
+  - how it sounds on Windows, Android, iOS, macOS and Linux: no clicks or
+    steps while the volume moves, on headphones and Bluetooth;
+  - how long after the shot caller starts talking the others drop, on the
+    voice server and in a peer-to-peer call;
+  - whether 30%, the 0.12 second drop and the three return speeds feel right
+    in a real fight, also with a noisy open microphone;
+  - that a saved or lowered volume takes hold on the voice server when a
+    person's audio arrives: someone joining while the others are lowered, and
+    everyone after you undeafen;
+  - whether lowering someone in a peer-to-peer call changes their speaking
+    ring;
+  - the CPU cost in a call of 10 to 25 people with a game running, and on a
+    mid-range Android phone;
+  - the ramp while Party is minimised or in the tray behind a full-screen
+    game;
+  - volumes back to normal after a network drop, a region move, sleep, and
+    the phone app going to the background, each while others are lowered;
+  - what NVDA, Narrator, TalkBack and VoiceOver say for the menu item and
+    the megaphone;
+  - whether the megaphone is legible at 100%, 125% and 150% scaling.
 - System-wide voice keys (Windows Raw Input) with real games, including
   games with anti-cheat, and key presses sent by Stream Deck, AutoHotkey,
   Steam Input or G Hub.

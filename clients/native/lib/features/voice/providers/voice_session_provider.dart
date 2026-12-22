@@ -92,6 +92,8 @@ import 'package:fluxer_app/party/audio_devices/default_output_binding.dart';
 import 'package:fluxer_app/party/audio_devices/device_change_plan.dart';
 // Party (w5-own-devices): don't play the player's own other devices.
 import 'package:fluxer_app/party/own_devices/own_device_playback_guard.dart';
+// Party (w10-shot-caller): others are quieter while the shot caller talks.
+import 'package:fluxer_app/party/shot_caller/voice_duck_table.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_diagnosis/voice_failure_record_provider.dart';
@@ -4965,6 +4967,7 @@ class VoiceSession extends _$VoiceSession {
       ),
       outputVolumePercent: settings.outputVolume,
       locallyMuted: _effectiveLocalMutes(settings)[userId] ?? false,
+      duckGain: ref.read(partyVoiceDuckTableProvider).gainFor(userId),
     );
   }
 
@@ -4975,6 +4978,7 @@ class VoiceSession extends _$VoiceSession {
       participantVolumes: settings.participantVolumes,
       participantLocalMutes: _effectiveLocalMutes(settings),
       outputVolumePercent: settings.outputVolume,
+      duckGainFor: ref.read(partyVoiceDuckTableProvider).gainFor,
     );
   }
 
@@ -5017,6 +5021,7 @@ class VoiceSession extends _$VoiceSession {
         ),
         outputVolumePercent: settings.outputVolume,
         locallyMuted: _effectiveLocalMutes(settings)[userId] ?? false,
+        duckGain: ref.read(partyVoiceDuckTableProvider).gainFor(userId),
       );
     } on Object catch (error) {
       talker.warning('[Voice] Failed to apply participant volume: $error');
@@ -5458,6 +5463,17 @@ class VoiceSession extends _$VoiceSession {
         _runVoiceAsync(
           () => _subscribeRemotePublicationIfNeeded(evt.publication),
           label: 'subscribe remote track',
+        );
+      })
+      // Party (w10-shot-caller): subscribe() above only sends a request, so
+      // the track, and with it the person's volume, comes with this event.
+      ..on<TrackSubscribedEvent>((TrackSubscribedEvent evt) {
+        if (!_isLatestRoomAttempt(attempt) || _isIntentionalTeardown(room)) {
+          return;
+        }
+        _runVoiceAsync(
+          () => _applyParticipantVolumeForPublication(evt.publication),
+          label: 'apply volume to subscribed track',
         );
       })
       ..on<ParticipantConnectedEvent>((ParticipantConnectedEvent evt) {

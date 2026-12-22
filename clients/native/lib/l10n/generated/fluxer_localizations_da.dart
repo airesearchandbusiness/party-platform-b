@@ -21247,4 +21247,78 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
 
   @override
   String get partyStreamSaverKeepLabel => 'Keep playing under a game';
+
+  @override
+  String get partyShotCallerMenuItem => 'Shot caller';
+
+  @override
+  String partyShotCallerMenuLimit(int count) {
+    return 'Shot caller ($count at most)';
+  }
+
+  @override
+  String get partyShotCallerMenuClearAll => 'Clear all shot callers';
+
+  @override
+  String get partyShotCallerMarkerLabel => 'Shot caller';
+
+  @override
+  String get partyShotCallerSectionTitle => 'Shot caller';
+
+  @override
+  String get partyShotCallerSectionDescription =>
+      'Hear your team\'s leader over everyone. Right-click or long-press them in the voice channel and tick Shot caller: while they talk, everyone else gets quieter. Only on this device; nobody else sees or hears it.';
+
+  @override
+  String get partyShotCallerSwitchLabel =>
+      'Offer Shot caller in the voice menu';
+
+  @override
+  String get partyShotCallerSwitchDescription =>
+      'Nothing changes until you mark someone. Up to 5 people, for this call.';
+
+  @override
+  String get partyShotCallerOthersLabel => 'How loud everyone else stays';
+
+  @override
+  String get partyShotCallerOthersDescription =>
+      'Compared to the volume you set for each person.';
+
+  @override
+  String partyShotCallerPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get partyShotCallerReturnLabel => 'How fast others come back';
+
+  @override
+  String get partyShotCallerReturnQuick => 'Quick';
+
+  @override
+  String get partyShotCallerReturnNormal => 'Normal';
+
+  @override
+  String get partyShotCallerReturnSlow => 'Slow, for callers who pause';
+
+  @override
+  String partyShotCallerMarkedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people marked in this call',
+      one: '1 person marked in this call',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyShotCallerClear => 'Clear';
+
+  @override
+  String get partyShotCallerClearLabel => 'Clear all shot callers';
+
+  @override
+  String get partyShotCallerKeywords =>
+      'shot caller, leader, quieter, volume, ducking';
 }

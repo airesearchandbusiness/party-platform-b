@@ -34450,6 +34450,120 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Keep playing under a game'**
   String get partyStreamSaverKeepLabel;
+
+  /// Checkbox in the right-click or long-press menu of a person in the voice channel. When checked, everyone else gets quieter while this person talks, on this device only. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shot caller'**
+  String get partyShotCallerMenuItem;
+
+  /// Disabled menu item shown instead of partyShotCallerMenuItem when the maximum number of people is marked already. The placeholder is that maximum. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shot caller ({count} at most)'**
+  String partyShotCallerMenuLimit(int count);
+
+  /// Menu action that removes the shot caller mark from everyone in the call. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all shot callers'**
+  String get partyShotCallerMenuClearAll;
+
+  /// Screen reader label of the small megaphone on a person's avatar in the channel list. Read next to their name. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shot caller'**
+  String get partyShotCallerMarkerLabel;
+
+  /// Heading of a section in the Gaming settings. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shot caller'**
+  String get partyShotCallerSectionTitle;
+
+  /// Explanation under partyShotCallerSectionTitle. 'Shot caller' must match partyShotCallerMenuItem, the menu item it tells the player to tick. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear your team\'s leader over everyone. Right-click or long-press them in the voice channel and tick Shot caller: while they talk, everyone else gets quieter. Only on this device; nobody else sees or hears it.'**
+  String get partyShotCallerSectionDescription;
+
+  /// Label of a switch. When on, the menu of a person in the voice channel has the item partyShotCallerMenuItem; use the same words here. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer Shot caller in the voice menu'**
+  String get partyShotCallerSwitchLabel;
+
+  /// Help text under partyShotCallerSwitchLabel. 'Mark' means ticking the shot caller item in a person's menu. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changes until you mark someone. Up to 5 people, for this call.'**
+  String get partyShotCallerSwitchDescription;
+
+  /// Label of a slider from 5% to 80%: how loud the other people are while a shot caller talks. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'How loud everyone else stays'**
+  String get partyShotCallerOthersLabel;
+
+  /// Help text under partyShotCallerOthersLabel. The percentage applies on top of each person's own volume, which itself does not change.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared to the volume you set for each person.'**
+  String get partyShotCallerOthersDescription;
+
+  /// Value of the partyShotCallerOthersLabel slider.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String partyShotCallerPercent(int percent);
+
+  /// Label of a choice of three speeds: how soon the other people return to their normal volume after a shot caller stops talking. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'How fast others come back'**
+  String get partyShotCallerReturnLabel;
+
+  /// First option of partyShotCallerReturnLabel: the others come back about a third of a second after the last word.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick'**
+  String get partyShotCallerReturnQuick;
+
+  /// Second and default option of partyShotCallerReturnLabel: the others come back about a second after the last word.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get partyShotCallerReturnNormal;
+
+  /// Third option of partyShotCallerReturnLabel: the others stay quiet for a second and a half after the last word, so short pauses do not bring them back. 'Callers' are shot callers. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow, for callers who pause'**
+  String get partyShotCallerReturnSlow;
+
+  /// Shown in the settings while people are marked as shot callers, next to the partyShotCallerClear button. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person marked in this call} other{{count} people marked in this call}}'**
+  String partyShotCallerMarkedCount(int count);
+
+  /// Button next to partyShotCallerMarkedCount. Removes the shot caller mark from everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get partyShotCallerClear;
+
+  /// Screen reader label of the partyShotCallerClear button. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all shot callers'**
+  String get partyShotCallerClearLabel;
+
+  /// Comma-separated search words that find the shot caller section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a way to hear their team's leader better.
+  ///
+  /// In en, this message translates to:
+  /// **'shot caller, leader, quieter, volume, ducking'**
+  String get partyShotCallerKeywords;
 }
 
 class _FluxerLocalizationsDelegate
