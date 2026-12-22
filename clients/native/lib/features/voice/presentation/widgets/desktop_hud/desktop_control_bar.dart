@@ -21,6 +21,7 @@ import 'package:fluxer_app/features/voice/utils/voice_diagnostics_report.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/keybinds/shortcut_hint.dart';
+import 'package:fluxer_app/party/team_picker/team_picker_entry_points.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_app/party/voice_status_chip/voice_self_status_chip.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -96,12 +97,17 @@ class VoiceDesktopControlBar extends ConsumerWidget {
 
     void openMoreOptionsMenu(BuildContext anchor) => openMenu(
       anchor,
-      (VoidCallback close) => VoiceHudMoreOptionsMenu(
+      // Party: "Teams and random picks" above the unchanged menu.
+      (VoidCallback close) => PartyTeamPickerMenu(
         onClose: close,
-        onSwitchToStandard: () =>
-            unawaited(confirmSwitchToStandardVoiceCall(context, ref)),
-        onCopyDiagnostics: () => unawaited(copyVoiceDiagnostics(context)),
-        onOpenSettings: openSettings,
+        onOpen: () => partyOpenTeamPicker(context, ref),
+        child: VoiceHudMoreOptionsMenu(
+          onClose: close,
+          onSwitchToStandard: () =>
+              unawaited(confirmSwitchToStandardVoiceCall(context, ref)),
+          onCopyDiagnostics: () => unawaited(copyVoiceDiagnostics(context)),
+          onOpenSettings: openSettings,
+        ),
       ),
     );
 

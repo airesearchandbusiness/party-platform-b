@@ -25275,5 +25275,611 @@
   "partyCompactUserAreaCollapseTooltip": "Show less",
   "@partyCompactUserAreaCollapseTooltip": {
     "description": "Tooltip and screen reader label of a small arrow button shown above the channels button after the player expanded the voice panel in a short window. Pressing it shrinks the voice panel back to a single row."
+  },
+  "partyTeamPickerTitle": "Teams and random picks",
+  "@partyTeamPickerTitle": {
+    "description": "Title of a dialog opened from a voice call, and the label of the menu item and phone row that open it. It splits the people in the call into random teams, puts them in a random order, or picks one person or one entry of a list."
+  },
+  "partyTeamPickerEntryHint": "Random teams, turn order, or a map from a list",
+  "@partyTeamPickerEntryHint": {
+    "description": "One-line description under the partyTeamPickerTitle row in the call panel on phones."
+  },
+  "partyTeamPickerModeLabel": "What to draw",
+  "@partyTeamPickerModeLabel": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: label of the choice between partyTeamPickerModeTeams, partyTeamPickerModeOrder, partyTeamPickerModeOnePerson and partyTeamPickerModeFromList."
+  },
+  "partyTeamPickerModeTeams": "Random teams",
+  "@partyTeamPickerModeTeams": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: option that splits people into random teams. Also the heading above such a result."
+  },
+  "partyTeamPickerModeOrder": "Random order",
+  "@partyTeamPickerModeOrder": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: option that puts people in a random order, for example who picks first. Also the heading above such a result."
+  },
+  "partyTeamPickerModeOnePerson": "One person",
+  "@partyTeamPickerModeOnePerson": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: option that picks one person at random. Also the heading above such a result."
+  },
+  "partyTeamPickerModeFromList": "One entry from a list",
+  "@partyTeamPickerModeFromList": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: option that picks one entry of a list the player typed, for example a map. Also the heading above such a result."
+  },
+  "partyTeamPickerPeopleHeading": "{count, plural, =1{Who is playing: 1 person} other{Who is playing: {count} people}}",
+  "@partyTeamPickerPeopleHeading": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: heading above the tick list of people. The number is how many are ticked.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "partyTeamPickerSelectAll": "Select all",
+  "@partyTeamPickerSelectAll": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: button that ticks every person in the list. Bots stay unticked."
+  },
+  "partyTeamPickerSelectNone": "Select none",
+  "@partyTeamPickerSelectNone": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: button that unticks every person in the list."
+  },
+  "partyTeamPickerBotLabel": "Bot",
+  "@partyTeamPickerBotLabel": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: small label after the name of a bot, such as a music bot, that is in the call."
+  },
+  "partyTeamPickerGuestLabel": "Guest",
+  "@partyTeamPickerGuestLabel": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: small label after the name of someone the player added by hand, who is not in the call."
+  },
+  "partyTeamPickerUnknownPerson": "Unknown player",
+  "@partyTeamPickerUnknownPerson": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown in place of a name when the app does not know the person's name yet. The person cannot be ticked."
+  },
+  "partyTeamPickerNamesLoading": "Loading names...",
+  "@partyTeamPickerNamesLoading": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown while names of people in the call are being loaded."
+  },
+  "partyTeamPickerNamesFailed": "Some names could not be loaded.",
+  "@partyTeamPickerNamesFailed": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when loading the names of people in the call failed. A partyTeamPickerRetry button follows."
+  },
+  "partyTeamPickerRetry": "Retry",
+  "@partyTeamPickerRetry": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: button after partyTeamPickerNamesFailed that loads the names again."
+  },
+  "partyTeamPickerOnlyYou": "Only you are in this call. Add the others by name.",
+  "@partyTeamPickerOnlyYou": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: hint shown when the player is alone in the call. Others can be added in the partyTeamPickerGuestField field."
+  },
+  "partyTeamPickerGuestField": "Add someone who is not in the call",
+  "@partyTeamPickerGuestField": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: label of a text field for the name of a person who plays along but is not in the voice call."
+  },
+  "partyTeamPickerGuestHint": "Name",
+  "@partyTeamPickerGuestHint": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: placeholder inside the partyTeamPickerGuestField text field."
+  },
+  "partyTeamPickerGuestAdd": "Add",
+  "@partyTeamPickerGuestAdd": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: button after the partyTeamPickerGuestField field that adds the typed name to the list."
+  },
+  "partyTeamPickerGuestLimit": "You can add up to {max} people by name.",
+  "@partyTeamPickerGuestLimit": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when the player already added the most guests allowed.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "partyTeamPickerGuestRemove": "Remove {name}",
+  "@partyTeamPickerGuestRemove": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the button that removes a guest from the list.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Anna"
+      }
+    }
+  },
+  "partyTeamPickerTeamCount": "{count, plural, =1{1 team} other{{count} teams}}",
+  "@partyTeamPickerTeamCount": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: the number of teams, shown between a minus and a plus button.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyTeamPickerTeamCountFewer": "Fewer teams",
+  "@partyTeamPickerTeamCountFewer": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the minus button beside the number of teams."
+  },
+  "partyTeamPickerTeamCountMore": "More teams",
+  "@partyTeamPickerTeamCountMore": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the plus button beside the number of teams."
+  },
+  "partyTeamPickerRulesTitle": "Keep together or apart",
+  "@partyTeamPickerRulesTitle": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: title of a section that opens and closes. In it the player says which two people must be, or must not be, in the same team."
+  },
+  "partyTeamPickerRulesCount": "{count, plural, =1{1 rule} other{{count} rules}}",
+  "@partyTeamPickerRulesCount": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown after partyTeamPickerRulesTitle: how many rules are set.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyTeamPickerRuleFirst": "First person",
+  "@partyTeamPickerRuleFirst": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: label of the choice of the first of two people for a rule."
+  },
+  "partyTeamPickerRuleSecond": "Second person",
+  "@partyTeamPickerRuleSecond": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: label of the choice of the second of two people for a rule."
+  },
+  "partyTeamPickerRulePersonHint": "Choose a person",
+  "@partyTeamPickerRulePersonHint": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: placeholder in partyTeamPickerRuleFirst and partyTeamPickerRuleSecond while nobody is chosen."
+  },
+  "partyTeamPickerRuleKind": "Rule",
+  "@partyTeamPickerRuleKind": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: label of the choice between partyTeamPickerRuleTogether and partyTeamPickerRuleApart."
+  },
+  "partyTeamPickerRuleTogether": "Same team",
+  "@partyTeamPickerRuleTogether": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: option: the two people must be in the same team."
+  },
+  "partyTeamPickerRuleApart": "Different teams",
+  "@partyTeamPickerRuleApart": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: option: the two people must not be in the same team."
+  },
+  "partyTeamPickerRuleAdd": "Add rule",
+  "@partyTeamPickerRuleAdd": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: button that adds the chosen rule for two people."
+  },
+  "partyTeamPickerRuleTogetherLine": "{first} and {second}: same team",
+  "@partyTeamPickerRuleTogetherLine": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: one rule in the list of rules. The two names are people.",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "Anna"
+      },
+      "second": {
+        "type": "String",
+        "example": "Bob"
+      }
+    }
+  },
+  "partyTeamPickerRuleApartLine": "{first} and {second}: different teams",
+  "@partyTeamPickerRuleApartLine": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: one rule in the list of rules. The two names are people.",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "Anna"
+      },
+      "second": {
+        "type": "String",
+        "example": "Bob"
+      }
+    }
+  },
+  "partyTeamPickerRuleUnused": "Not used: {name} is not playing",
+  "@partyTeamPickerRuleUnused": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown under a rule that has no effect because one of its two people is not ticked or left the call.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Anna"
+      }
+    }
+  },
+  "partyTeamPickerRuleRemove": "Remove rule: {rule}",
+  "@partyTeamPickerRuleRemove": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the button that removes a rule. The rule is partyTeamPickerRuleTogetherLine or partyTeamPickerRuleApartLine.",
+    "placeholders": {
+      "rule": {
+        "type": "String",
+        "example": "Anna and Bob: same team"
+      }
+    }
+  },
+  "partyTeamPickerRuleLimit": "You can set up to {max} rules.",
+  "@partyTeamPickerRuleLimit": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when the player already set the most rules allowed.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "partyTeamPickerRolesField": "Roles to hand out (optional)",
+  "@partyTeamPickerRolesField": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: label of a text field for roles in the game, such as Tank or Healer, that are dealt at random along with the order."
+  },
+  "partyTeamPickerRolesHint": "Tank, Healer, Damage, Damage",
+  "@partyTeamPickerRolesHint": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: example text in the partyTeamPickerRolesField field: roles separated by commas. 'Damage' appears twice on purpose, because roles can repeat."
+  },
+  "partyTeamPickerListField": "Your list",
+  "@partyTeamPickerListField": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: label of a text field for the list one entry is picked from."
+  },
+  "partyTeamPickerListHint": "One entry per line, or separated by commas",
+  "@partyTeamPickerListHint": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: placeholder in the partyTeamPickerListField field."
+  },
+  "partyTeamPickerRecentLists": "Recent lists",
+  "@partyTeamPickerRecentLists": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: heading above the lists the player used before. Pressing one fills the partyTeamPickerListField field."
+  },
+  "partyTeamPickerRecentUse": "Use list: {name}",
+  "@partyTeamPickerRecentUse": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: screen reader label of a recent list. The name is made of its first entries.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ascent, Bind, Haven"
+      }
+    }
+  },
+  "partyTeamPickerRecentRemove": "Forget list: {name}",
+  "@partyTeamPickerRecentRemove": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the button that removes a list from the recent lists. The name is made of its first entries.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ascent, Bind, Haven"
+      }
+    }
+  },
+  "partyTeamPickerRecentClear": "Clear recent lists",
+  "@partyTeamPickerRecentClear": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: button that removes every list from the recent lists."
+  },
+  "partyTeamPickerInputTooFew": "{min, plural, =1{Enter at least 1 entry.} other{Enter at least {min} entries.}}",
+  "@partyTeamPickerInputTooFew": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when the typed list has too few entries to pick from.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyTeamPickerInputTooMany": "Use at most {max} entries.",
+  "@partyTeamPickerInputTooMany": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when the typed list or roles have too many entries.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "50"
+      }
+    }
+  },
+  "partyTeamPickerInputTooLong": "This text is too long. Use at most {max} characters.",
+  "@partyTeamPickerInputTooLong": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when the text pasted into a list or roles field is too long.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "4000"
+      }
+    }
+  },
+  "partyTeamPickerBlockedNoPeople": "Tick someone who is playing.",
+  "@partyTeamPickerBlockedNoPeople": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerRoll button when nobody is ticked."
+  },
+  "partyTeamPickerBlockedTooFewPeople": "Tick at least 2 people, or add someone by name.",
+  "@partyTeamPickerBlockedTooFewPeople": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerRoll button when only one person is ticked."
+  },
+  "partyTeamPickerBlockedTooManyPeople": "Tick at most {max} people.",
+  "@partyTeamPickerBlockedTooManyPeople": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerRoll button when too many people are ticked.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "64"
+      }
+    }
+  },
+  "partyTeamPickerRoll": "Roll",
+  "@partyTeamPickerRoll": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: button that makes the random draw. 'Roll' as in rolling dice."
+  },
+  "partyTeamPickerRollAgain": "Roll again",
+  "@partyTeamPickerRollAgain": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: button that makes a new random draw after a first one. 'Roll' as in rolling dice."
+  },
+  "partyTeamPickerImpossibleContradiction": "The rules contradict each other: two people are kept both together and apart.",
+  "@partyTeamPickerImpossibleContradiction": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because the partyTeamPickerRulesTitle rules contradict each other."
+  },
+  "partyTeamPickerImpossibleTogetherTooLarge": "Too many people are kept together to fit in one team.",
+  "@partyTeamPickerImpossibleTogetherTooLarge": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because a group that must stay together is larger than a team."
+  },
+  "partyTeamPickerImpossibleNoArrangement": "{count, plural, =1{No split into 1 team meets every rule.} other{No split into {count} teams meets every rule.}}",
+  "@partyTeamPickerImpossibleNoArrangement": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because no way to split people into this many teams meets all the rules.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "partyTeamPickerRandomFailed": "Could not get a random number. Nothing was drawn.",
+  "@partyTeamPickerRandomFailed": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when the device gave no random number, so no draw was made."
+  },
+  "partyTeamPickerRollNumber": "Roll {number}",
+  "@partyTeamPickerRollNumber": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown beside the heading of a result: how many draws were made so far. 'Roll' as in rolling dice.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyTeamPickerPrivate": "Only you can see this until you post it.",
+  "@partyTeamPickerPrivate": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown above a result that has not been posted to the chat."
+  },
+  "partyTeamPickerTeamHeading": "Team {number}",
+  "@partyTeamPickerTeamHeading": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: heading of one team in the result.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "partyTeamPickerTeamSemantics": "{count, plural, =1{Team {number}, 1 person} other{Team {number}, {count} people}}",
+  "@partyTeamPickerTeamSemantics": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: screen reader label of one team in the result.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      },
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "partyTeamPickerUnusedRoles": "{count, plural, =1{1 role was not handed out.} other{{count} roles were not handed out.}}",
+  "@partyTeamPickerUnusedRoles": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown under a random order when there were more roles than people.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyTeamPickerOutOfPeople": "{count, plural, =1{Out of 1 person} other{Out of {count} people}}",
+  "@partyTeamPickerOutOfPeople": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown under the one person picked at random: how many people could have been picked.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "partyTeamPickerOutOfItems": "{count, plural, =1{Out of 1 entry} other{Out of {count} entries}}",
+  "@partyTeamPickerOutOfItems": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown under the entry picked from a list: how many entries the list had.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "partyTeamPickerPost": "Post to chat",
+  "@partyTeamPickerPost": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: button that sends the result as a message to the text chat of the call."
+  },
+  "partyTeamPickerPostAgain": "Try again",
+  "@partyTeamPickerPostAgain": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: button in place of partyTeamPickerPost after sending the message did not work."
+  },
+  "partyTeamPickerCopy": "Copy",
+  "@partyTeamPickerCopy": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: button that copies the text of the result to the clipboard."
+  },
+  "partyTeamPickerPosting": "Posting...",
+  "@partyTeamPickerPosting": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown while the message is being sent."
+  },
+  "partyTeamPickerPosted": "Posted to the call's chat.",
+  "@partyTeamPickerPosted": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown after the message was sent."
+  },
+  "partyTeamPickerPostLeftCall": "You left this call. You can still copy the text.",
+  "@partyTeamPickerPostLeftCall": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button after the player left the voice call."
+  },
+  "partyTeamPickerPostNotAllowed": "You can't send messages in this call's chat. You can still copy the text.",
+  "@partyTeamPickerPostNotAllowed": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when the player has no permission to send messages in the chat of the call."
+  },
+  "partyTeamPickerPostTooLong": "Too long to post here. You can still copy the text.",
+  "@partyTeamPickerPostTooLong": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button when the message is longer than the server allows."
+  },
+  "partyTeamPickerPostNoConnection": "You are offline. Post when the connection is back.",
+  "@partyTeamPickerPostNoConnection": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button while the app has no connection to the server."
+  },
+  "partyTeamPickerPostChecking": "Checking whether you can post here...",
+  "@partyTeamPickerPostChecking": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button while the app checks the player's permissions."
+  },
+  "partyTeamPickerPostSlowmode": "Slowmode is on in this chat. Try again in a moment.",
+  "@partyTeamPickerPostSlowmode": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when the message cannot be sent yet. 'Slowmode' is the chat setting that makes everyone wait between messages."
+  },
+  "partyTeamPickerPostSlowmodeWait": "{seconds, plural, =1{Slowmode is on in this chat. Try again in 1 second.} other{Slowmode is on in this chat. Try again in {seconds} seconds.}}",
+  "@partyTeamPickerPostSlowmodeWait": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when the message was turned down because of slowmode, the chat setting that makes everyone wait between messages.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "partyTeamPickerPostUnreachable": "Could not reach the server. Nothing was posted.",
+  "@partyTeamPickerPostUnreachable": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when sending the message failed before it reached the server."
+  },
+  "partyTeamPickerPostFailed": "The server turned the message down. Nothing was posted.",
+  "@partyTeamPickerPostFailed": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when the server refused the message."
+  },
+  "partyTeamPickerPostUnsure": "Could not confirm that it was posted. Check the chat, or try again: it will not be posted twice.",
+  "@partyTeamPickerPostUnsure": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown when the connection broke while the message was being sent. The partyTeamPickerPostAgain button is on."
+  },
+  "partyTeamPickerPostUnsureExpired": "Check the chat. If it is not there, copy the text.",
+  "@partyTeamPickerPostUnsureExpired": {
+    "description": "In the 'Teams and random picks' dialog of a voice call: shown some minutes after partyTeamPickerPostUnsure, when trying again could post the message twice. The partyTeamPickerPostAgain button is off."
+  },
+  "partyTeamPickerClosedNotPosted": "Your random result was not posted to the call's chat.",
+  "@partyTeamPickerClosedNotPosted": {
+    "description": "Short notice shown after the player closed the 'Teams and random picks' dialog while its message was being sent, and sending failed."
+  },
+  "partyTeamPickerClosedUnsure": "Could not confirm that your random result was posted. Check the call's chat.",
+  "@partyTeamPickerClosedUnsure": {
+    "description": "Short notice shown after the player closed the 'Teams and random picks' dialog while its message was being sent, and the connection broke."
+  },
+  "partyTeamPickerPostTeamsTitle": "Random teams (roll {number} of {number})",
+  "@partyTeamPickerPostTeamsTitle": {
+    "description": "First line of a message posted to the chat with teams drawn at random. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyTeamPickerPostTeamLine": "Team {number}: {names}",
+  "@partyTeamPickerPostTeamLine": {
+    "description": "One line of a message posted to the chat with teams drawn at random: the number of the team and the names of its people, separated by commas. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      },
+      "names": {
+        "type": "String",
+        "example": "Anna, Bob"
+      }
+    }
+  },
+  "partyTeamPickerPostOrderTitle": "Random order (roll {number} of {number})",
+  "@partyTeamPickerPostOrderTitle": {
+    "description": "First line of a message posted to the chat with people in a random order. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyTeamPickerPostOrderLine": "{position}: {name}",
+  "@partyTeamPickerPostOrderLine": {
+    "description": "One line of a message posted to the chat with people in a random order: the place in the order and the name. Keep the number followed directly by a colon, never a full stop. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.",
+    "placeholders": {
+      "position": {
+        "type": "int",
+        "example": "1"
+      },
+      "name": {
+        "type": "String",
+        "example": "Anna"
+      }
+    }
+  },
+  "partyTeamPickerPostOrderRoleLine": "{position}: {name}, {role}",
+  "@partyTeamPickerPostOrderRoleLine": {
+    "description": "Like partyTeamPickerPostOrderLine, followed by the role in the game the person got. Keep the number followed directly by a colon, never a full stop. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.",
+    "placeholders": {
+      "position": {
+        "type": "int",
+        "example": "1"
+      },
+      "name": {
+        "type": "String",
+        "example": "Anna"
+      },
+      "role": {
+        "type": "String",
+        "example": "Tank"
+      }
+    }
+  },
+  "partyTeamPickerPostPersonTitle": "{people, plural, =1{Random pick from 1 person (roll {number} of {number})} other{Random pick from {people} people (roll {number} of {number})}}",
+  "@partyTeamPickerPostPersonTitle": {
+    "description": "First line of a message posted to the chat with one person picked at random. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.",
+    "placeholders": {
+      "people": {
+        "type": "int",
+        "example": "6"
+      },
+      "number": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyTeamPickerPostPersonLine": "Picked: {name}",
+  "@partyTeamPickerPostPersonLine": {
+    "description": "Second line of a message posted to the chat with one person picked at random. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Anna"
+      }
+    }
+  },
+  "partyTeamPickerPostListTitle": "Random pick from a list (roll {number} of {number})",
+  "@partyTeamPickerPostListTitle": {
+    "description": "First line of a message posted to the chat with one entry picked from a list. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyTeamPickerPostListLine": "{count, plural, =1{Picked from 1: {item}} other{Picked from {count}: {item}}}",
+  "@partyTeamPickerPostListLine": {
+    "description": "Second line of a message posted to the chat with one entry picked from a list: how many entries the list had, and the entry. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      },
+      "item": {
+        "type": "String",
+        "example": "Ascent"
+      }
+    }
   }
 }

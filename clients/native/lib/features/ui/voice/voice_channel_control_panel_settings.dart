@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/voice/utils/e2ee/p2p_mode.dart';
 import 'package:fluxer_app/features/voice/utils/voice_diagnostics_report.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/team_picker/team_picker_entry_points.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:livekit_client/livekit_client.dart';
 
@@ -136,6 +137,8 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          // Party: random teams and picks, while in this call.
+          PartyTeamPickerPanelRow(channelId: channelId),
           if (showSwitchToStandard) ...<Widget>[
             FluxerListSection(
               children: <Widget>[

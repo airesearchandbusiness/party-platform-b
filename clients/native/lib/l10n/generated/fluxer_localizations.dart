@@ -33991,6 +33991,568 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Show less'**
   String get partyCompactUserAreaCollapseTooltip;
+
+  /// Title of a dialog opened from a voice call, and the label of the menu item and phone row that open it. It splits the people in the call into random teams, puts them in a random order, or picks one person or one entry of a list.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams and random picks'**
+  String get partyTeamPickerTitle;
+
+  /// One-line description under the partyTeamPickerTitle row in the call panel on phones.
+  ///
+  /// In en, this message translates to:
+  /// **'Random teams, turn order, or a map from a list'**
+  String get partyTeamPickerEntryHint;
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of the choice between partyTeamPickerModeTeams, partyTeamPickerModeOrder, partyTeamPickerModeOnePerson and partyTeamPickerModeFromList.
+  ///
+  /// In en, this message translates to:
+  /// **'What to draw'**
+  String get partyTeamPickerModeLabel;
+
+  /// In the 'Teams and random picks' dialog of a voice call: option that splits people into random teams. Also the heading above such a result.
+  ///
+  /// In en, this message translates to:
+  /// **'Random teams'**
+  String get partyTeamPickerModeTeams;
+
+  /// In the 'Teams and random picks' dialog of a voice call: option that puts people in a random order, for example who picks first. Also the heading above such a result.
+  ///
+  /// In en, this message translates to:
+  /// **'Random order'**
+  String get partyTeamPickerModeOrder;
+
+  /// In the 'Teams and random picks' dialog of a voice call: option that picks one person at random. Also the heading above such a result.
+  ///
+  /// In en, this message translates to:
+  /// **'One person'**
+  String get partyTeamPickerModeOnePerson;
+
+  /// In the 'Teams and random picks' dialog of a voice call: option that picks one entry of a list the player typed, for example a map. Also the heading above such a result.
+  ///
+  /// In en, this message translates to:
+  /// **'One entry from a list'**
+  String get partyTeamPickerModeFromList;
+
+  /// In the 'Teams and random picks' dialog of a voice call: heading above the tick list of people. The number is how many are ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Who is playing: 1 person} other{Who is playing: {count} people}}'**
+  String partyTeamPickerPeopleHeading(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that ticks every person in the list. Bots stay unticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get partyTeamPickerSelectAll;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that unticks every person in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get partyTeamPickerSelectNone;
+
+  /// In the 'Teams and random picks' dialog of a voice call: small label after the name of a bot, such as a music bot, that is in the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot'**
+  String get partyTeamPickerBotLabel;
+
+  /// In the 'Teams and random picks' dialog of a voice call: small label after the name of someone the player added by hand, who is not in the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest'**
+  String get partyTeamPickerGuestLabel;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown in place of a name when the app does not know the person's name yet. The person cannot be ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown player'**
+  String get partyTeamPickerUnknownPerson;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown while names of people in the call are being loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading names...'**
+  String get partyTeamPickerNamesLoading;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when loading the names of people in the call failed. A partyTeamPickerRetry button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Some names could not be loaded.'**
+  String get partyTeamPickerNamesFailed;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button after partyTeamPickerNamesFailed that loads the names again.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get partyTeamPickerRetry;
+
+  /// In the 'Teams and random picks' dialog of a voice call: hint shown when the player is alone in the call. Others can be added in the partyTeamPickerGuestField field.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you are in this call. Add the others by name.'**
+  String get partyTeamPickerOnlyYou;
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of a text field for the name of a person who plays along but is not in the voice call.
+  ///
+  /// In en, this message translates to:
+  /// **'Add someone who is not in the call'**
+  String get partyTeamPickerGuestField;
+
+  /// In the 'Teams and random picks' dialog of a voice call: placeholder inside the partyTeamPickerGuestField text field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get partyTeamPickerGuestHint;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button after the partyTeamPickerGuestField field that adds the typed name to the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get partyTeamPickerGuestAdd;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the player already added the most guests allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to {max} people by name.'**
+  String partyTeamPickerGuestLimit(int max);
+
+  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the button that removes a guest from the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String partyTeamPickerGuestRemove(String name);
+
+  /// In the 'Teams and random picks' dialog of a voice call: the number of teams, shown between a minus and a plus button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 team} other{{count} teams}}'**
+  String partyTeamPickerTeamCount(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the minus button beside the number of teams.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer teams'**
+  String get partyTeamPickerTeamCountFewer;
+
+  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the plus button beside the number of teams.
+  ///
+  /// In en, this message translates to:
+  /// **'More teams'**
+  String get partyTeamPickerTeamCountMore;
+
+  /// In the 'Teams and random picks' dialog of a voice call: title of a section that opens and closes. In it the player says which two people must be, or must not be, in the same team.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep together or apart'**
+  String get partyTeamPickerRulesTitle;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown after partyTeamPickerRulesTitle: how many rules are set.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rule} other{{count} rules}}'**
+  String partyTeamPickerRulesCount(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of the choice of the first of two people for a rule.
+  ///
+  /// In en, this message translates to:
+  /// **'First person'**
+  String get partyTeamPickerRuleFirst;
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of the choice of the second of two people for a rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Second person'**
+  String get partyTeamPickerRuleSecond;
+
+  /// In the 'Teams and random picks' dialog of a voice call: placeholder in partyTeamPickerRuleFirst and partyTeamPickerRuleSecond while nobody is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a person'**
+  String get partyTeamPickerRulePersonHint;
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of the choice between partyTeamPickerRuleTogether and partyTeamPickerRuleApart.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get partyTeamPickerRuleKind;
+
+  /// In the 'Teams and random picks' dialog of a voice call: option: the two people must be in the same team.
+  ///
+  /// In en, this message translates to:
+  /// **'Same team'**
+  String get partyTeamPickerRuleTogether;
+
+  /// In the 'Teams and random picks' dialog of a voice call: option: the two people must not be in the same team.
+  ///
+  /// In en, this message translates to:
+  /// **'Different teams'**
+  String get partyTeamPickerRuleApart;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that adds the chosen rule for two people.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rule'**
+  String get partyTeamPickerRuleAdd;
+
+  /// In the 'Teams and random picks' dialog of a voice call: one rule in the list of rules. The two names are people.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}: same team'**
+  String partyTeamPickerRuleTogetherLine(String first, String second);
+
+  /// In the 'Teams and random picks' dialog of a voice call: one rule in the list of rules. The two names are people.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}: different teams'**
+  String partyTeamPickerRuleApartLine(String first, String second);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under a rule that has no effect because one of its two people is not ticked or left the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used: {name} is not playing'**
+  String partyTeamPickerRuleUnused(String name);
+
+  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the button that removes a rule. The rule is partyTeamPickerRuleTogetherLine or partyTeamPickerRuleApartLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove rule: {rule}'**
+  String partyTeamPickerRuleRemove(String rule);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the player already set the most rules allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can set up to {max} rules.'**
+  String partyTeamPickerRuleLimit(int max);
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of a text field for roles in the game, such as Tank or Healer, that are dealt at random along with the order.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles to hand out (optional)'**
+  String get partyTeamPickerRolesField;
+
+  /// In the 'Teams and random picks' dialog of a voice call: example text in the partyTeamPickerRolesField field: roles separated by commas. 'Damage' appears twice on purpose, because roles can repeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Tank, Healer, Damage, Damage'**
+  String get partyTeamPickerRolesHint;
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of a text field for the list one entry is picked from.
+  ///
+  /// In en, this message translates to:
+  /// **'Your list'**
+  String get partyTeamPickerListField;
+
+  /// In the 'Teams and random picks' dialog of a voice call: placeholder in the partyTeamPickerListField field.
+  ///
+  /// In en, this message translates to:
+  /// **'One entry per line, or separated by commas'**
+  String get partyTeamPickerListHint;
+
+  /// In the 'Teams and random picks' dialog of a voice call: heading above the lists the player used before. Pressing one fills the partyTeamPickerListField field.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent lists'**
+  String get partyTeamPickerRecentLists;
+
+  /// In the 'Teams and random picks' dialog of a voice call: screen reader label of a recent list. The name is made of its first entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Use list: {name}'**
+  String partyTeamPickerRecentUse(String name);
+
+  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the button that removes a list from the recent lists. The name is made of its first entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget list: {name}'**
+  String partyTeamPickerRecentRemove(String name);
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that removes every list from the recent lists.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear recent lists'**
+  String get partyTeamPickerRecentClear;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the typed list has too few entries to pick from.
+  ///
+  /// In en, this message translates to:
+  /// **'{min, plural, =1{Enter at least 1 entry.} other{Enter at least {min} entries.}}'**
+  String partyTeamPickerInputTooFew(int min);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the typed list or roles have too many entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most {max} entries.'**
+  String partyTeamPickerInputTooMany(int max);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the text pasted into a list or roles field is too long.
+  ///
+  /// In en, this message translates to:
+  /// **'This text is too long. Use at most {max} characters.'**
+  String partyTeamPickerInputTooLong(int max);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerRoll button when nobody is ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick someone who is playing.'**
+  String get partyTeamPickerBlockedNoPeople;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerRoll button when only one person is ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick at least 2 people, or add someone by name.'**
+  String get partyTeamPickerBlockedTooFewPeople;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerRoll button when too many people are ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick at most {max} people.'**
+  String partyTeamPickerBlockedTooManyPeople(int max);
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that makes the random draw. 'Roll' as in rolling dice.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll'**
+  String get partyTeamPickerRoll;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that makes a new random draw after a first one. 'Roll' as in rolling dice.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll again'**
+  String get partyTeamPickerRollAgain;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because the partyTeamPickerRulesTitle rules contradict each other.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules contradict each other: two people are kept both together and apart.'**
+  String get partyTeamPickerImpossibleContradiction;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because a group that must stay together is larger than a team.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many people are kept together to fit in one team.'**
+  String get partyTeamPickerImpossibleTogetherTooLarge;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because no way to split people into this many teams meets all the rules.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{No split into 1 team meets every rule.} other{No split into {count} teams meets every rule.}}'**
+  String partyTeamPickerImpossibleNoArrangement(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the device gave no random number, so no draw was made.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get a random number. Nothing was drawn.'**
+  String get partyTeamPickerRandomFailed;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown beside the heading of a result: how many draws were made so far. 'Roll' as in rolling dice.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll {number}'**
+  String partyTeamPickerRollNumber(int number);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown above a result that has not been posted to the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this until you post it.'**
+  String get partyTeamPickerPrivate;
+
+  /// In the 'Teams and random picks' dialog of a voice call: heading of one team in the result.
+  ///
+  /// In en, this message translates to:
+  /// **'Team {number}'**
+  String partyTeamPickerTeamHeading(int number);
+
+  /// In the 'Teams and random picks' dialog of a voice call: screen reader label of one team in the result.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Team {number}, 1 person} other{Team {number}, {count} people}}'**
+  String partyTeamPickerTeamSemantics(int number, int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under a random order when there were more roles than people.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 role was not handed out.} other{{count} roles were not handed out.}}'**
+  String partyTeamPickerUnusedRoles(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the one person picked at random: how many people could have been picked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Out of 1 person} other{Out of {count} people}}'**
+  String partyTeamPickerOutOfPeople(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the entry picked from a list: how many entries the list had.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Out of 1 entry} other{Out of {count} entries}}'**
+  String partyTeamPickerOutOfItems(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that sends the result as a message to the text chat of the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Post to chat'**
+  String get partyTeamPickerPost;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button in place of partyTeamPickerPost after sending the message did not work.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get partyTeamPickerPostAgain;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that copies the text of the result to the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get partyTeamPickerCopy;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown while the message is being sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Posting...'**
+  String get partyTeamPickerPosting;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown after the message was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted to the call\'s chat.'**
+  String get partyTeamPickerPosted;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button after the player left the voice call.
+  ///
+  /// In en, this message translates to:
+  /// **'You left this call. You can still copy the text.'**
+  String get partyTeamPickerPostLeftCall;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the player has no permission to send messages in the chat of the call.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t send messages in this call\'s chat. You can still copy the text.'**
+  String get partyTeamPickerPostNotAllowed;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button when the message is longer than the server allows.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long to post here. You can still copy the text.'**
+  String get partyTeamPickerPostTooLong;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button while the app has no connection to the server.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Post when the connection is back.'**
+  String get partyTeamPickerPostNoConnection;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button while the app checks the player's permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking whether you can post here...'**
+  String get partyTeamPickerPostChecking;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the message cannot be sent yet. 'Slowmode' is the chat setting that makes everyone wait between messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Slowmode is on in this chat. Try again in a moment.'**
+  String get partyTeamPickerPostSlowmode;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the message was turned down because of slowmode, the chat setting that makes everyone wait between messages.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{Slowmode is on in this chat. Try again in 1 second.} other{Slowmode is on in this chat. Try again in {seconds} seconds.}}'**
+  String partyTeamPickerPostSlowmodeWait(int seconds);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when sending the message failed before it reached the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Nothing was posted.'**
+  String get partyTeamPickerPostUnreachable;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the server refused the message.
+  ///
+  /// In en, this message translates to:
+  /// **'The server turned the message down. Nothing was posted.'**
+  String get partyTeamPickerPostFailed;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the connection broke while the message was being sent. The partyTeamPickerPostAgain button is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm that it was posted. Check the chat, or try again: it will not be posted twice.'**
+  String get partyTeamPickerPostUnsure;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown some minutes after partyTeamPickerPostUnsure, when trying again could post the message twice. The partyTeamPickerPostAgain button is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the chat. If it is not there, copy the text.'**
+  String get partyTeamPickerPostUnsureExpired;
+
+  /// Short notice shown after the player closed the 'Teams and random picks' dialog while its message was being sent, and sending failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your random result was not posted to the call\'s chat.'**
+  String get partyTeamPickerClosedNotPosted;
+
+  /// Short notice shown after the player closed the 'Teams and random picks' dialog while its message was being sent, and the connection broke.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm that your random result was posted. Check the call\'s chat.'**
+  String get partyTeamPickerClosedUnsure;
+
+  /// First line of a message posted to the chat with teams drawn at random. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Random teams (roll {number} of {number})'**
+  String partyTeamPickerPostTeamsTitle(int number);
+
+  /// One line of a message posted to the chat with teams drawn at random: the number of the team and the names of its people, separated by commas. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Team {number}: {names}'**
+  String partyTeamPickerPostTeamLine(int number, String names);
+
+  /// First line of a message posted to the chat with people in a random order. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Random order (roll {number} of {number})'**
+  String partyTeamPickerPostOrderTitle(int number);
+
+  /// One line of a message posted to the chat with people in a random order: the place in the order and the name. Keep the number followed directly by a colon, never a full stop. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'{position}: {name}'**
+  String partyTeamPickerPostOrderLine(int position, String name);
+
+  /// Like partyTeamPickerPostOrderLine, followed by the role in the game the person got. Keep the number followed directly by a colon, never a full stop. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'{position}: {name}, {role}'**
+  String partyTeamPickerPostOrderRoleLine(
+    int position,
+    String name,
+    String role,
+  );
+
+  /// First line of a message posted to the chat with one person picked at random. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'{people, plural, =1{Random pick from 1 person (roll {number} of {number})} other{Random pick from {people} people (roll {number} of {number})}}'**
+  String partyTeamPickerPostPersonTitle(int people, int number);
+
+  /// Second line of a message posted to the chat with one person picked at random. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked: {name}'**
+  String partyTeamPickerPostPersonLine(String name);
+
+  /// First line of a message posted to the chat with one entry picked from a list. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Random pick from a list (roll {number} of {number})'**
+  String partyTeamPickerPostListTitle(int number);
+
+  /// Second line of a message posted to the chat with one entry picked from a list: how many entries the list had, and the entry. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Picked from 1: {item}} other{Picked from {count}: {item}}}'**
+  String partyTeamPickerPostListLine(int count, String item);
 }
 
 class _FluxerLocalizationsDelegate
