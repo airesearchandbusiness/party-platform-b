@@ -42,11 +42,18 @@ typedef _Utterance = ({
 });
 
 class FluxerTts {
-  FluxerTts({@visibleForTesting Speak? engine})
-    : _engine = engine ?? Speak(audio: _kFluxerTtsAudio),
-      _supported = engine != null || Speak.isSupported;
+  FluxerTts({
+    @visibleForTesting Speak? engine,
+    @visibleForTesting bool Function()? isBlockedByCall,
+  }) : _isBlockedByCall = isBlockedByCall ?? _isIosVoiceCallActive,
+       _engine = engine ?? Speak(audio: _kFluxerTtsAudio),
+       _supported = engine != null || Speak.isSupported;
 
   final Speak _engine;
+
+  /// Whether speech must not start because it would take the audio session
+  /// from a call (iOS only).
+  final bool Function() _isBlockedByCall;
   final bool _supported;
   final List<_Utterance> _waiting = <_Utterance>[];
   int _stoppedGeneration = 0;
@@ -83,7 +90,7 @@ class FluxerTts {
     if (trimmed.isEmpty || _disposed || !_supported) {
       return;
     }
-    if (Platform.isIOS && _isInAppVoiceCallActive()) {
+    if (_isBlockedByCall()) {
       onError?.call();
       return;
     }
@@ -241,9 +248,10 @@ class FluxerTts {
     return normalized;
   }
 
-  bool _isInAppVoiceCallActive() {
-    return ChatAttachmentAudioSession.instance.isVoiceCallActive ||
-        FluxerVoiceAudioSession.instance.isActive;
+  static bool _isIosVoiceCallActive() {
+    return Platform.isIOS &&
+        (ChatAttachmentAudioSession.instance.isVoiceCallActive ||
+            FluxerVoiceAudioSession.instance.isActive);
   }
 
   void _setSpeaking(bool value) {
@@ -263,6 +271,10 @@ class FluxerTts {
     if (generation == _generation) {
       _currentTarget = null;
       _setSpeaking(false);
+      if (_waiting.isNotEmpty && _isBlockedByCall()) {
+        // A call began after these were queued.
+        _waiting.clear();
+      }
       if (generation == _generation && _waiting.isNotEmpty) {
         unawaited(_start(_waiting.removeAt(0)));
       } else if (Platform.isIOS || Platform.isMacOS) {

@@ -57,10 +57,12 @@ class _Engine implements Speak {
 void main() {
   late _Engine engine;
   late FluxerTts tts;
+  late bool blockedByCall;
 
   setUp(() {
     engine = _Engine();
-    tts = FluxerTts(engine: engine);
+    blockedByCall = false;
+    tts = FluxerTts(engine: engine, isBlockedByCall: () => blockedByCall);
   });
 
   Future<void> settle() => Future<void>.delayed(Duration.zero);
@@ -209,6 +211,21 @@ void main() {
     engine.finish(SpeakOutcome.interrupted);
     await settle();
     expect(engine.started, <String>['1']);
+  });
+
+  test('a call that begins while messages wait drops the backlog', () async {
+    queue('1');
+    queue('2');
+    queue('3');
+    blockedByCall = true;
+    engine.finish();
+    await settle();
+    expect(engine.started, <String>['1']);
+
+    blockedByCall = false;
+    queue('4');
+    await settle();
+    expect(await finishAll(), <String>['1', '4']);
   });
 
   test('a spoken-on-request message cuts in and drops the backlog', () async {
