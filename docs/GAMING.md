@@ -86,6 +86,8 @@ your unread badges. Friends do not see that Game mode is on.
   conversation, and each time Game mode turns on.
 - Messages in the channel you are looking at are not changed.
 - Game mode never holds back a call.
+- A [squad alert](#tell-me-when-my-squad-is-on) waits for the end of the
+  match, unless you turn on **Also during Game mode**.
 - Game mode changes Party's own alerts: desktop notifications, message
   sounds and text-to-speech. It does not change push notifications sent to
   a phone.
@@ -823,6 +825,81 @@ Limits:
 - Peer-to-peer (P2P) calls are not covered: whether one can hold your own
   second device has not been checked.
 
+### Tell me when my squad is on
+
+Pick the friends and voice channels you care about, and Party shows one
+quiet notification when they get on: "Ada and Sam are in #squad".
+
+- **A friend**: right-click them in a member list, a chat or a group DM and
+  tick **Alert me when they join voice**. It works in every server you
+  share. Only friends have this item.
+- **A voice channel**: right-click it in the channel list and tick **Alert
+  me when someone joins**. You are told when the empty channel gets its
+  first person, not for everyone after that.
+
+You can also add friends, and remove anyone or anything, in
+**Settings > Gaming > Tell me when my squad is on**.
+
+What counts as getting on:
+
+- A friend counts when they go from no voice channel to one. Moving to
+  another channel does not count, and neither does coming back within 2
+  minutes.
+- A channel counts when it goes from empty to occupied. A channel that was
+  empty for less than 2 minutes does not count.
+- Nothing is shown for people who were already there when Party started,
+  reconnected or switched account, or when you added them.
+- Calls in DMs and group DMs do not count; those ring.
+
+How often: Party waits 8 seconds and puts everyone who arrives in that time
+in one alert per channel, at most three channels at once. After that it
+does not name the same person, or alert for the same channel, for 10
+minutes.
+
+On Windows the notification has a **Join** button. It joins the channel
+with the usual questions, works for 10 minutes, and after that only opens
+the channel. A click on the notification itself opens the channel without
+joining, which is also what a click does on macOS and Linux. If you are
+looking at Party, you get a notice inside the app with **Join** instead.
+There is no sound, and Party's window never comes to the front by itself.
+
+An alert goes away again when everyone in it left, when you join that
+channel, or when you take its people off the list.
+
+When it stays quiet:
+
+- **You are in that channel already**, on this device or another one: no
+  alert.
+- **Do Not Disturb**: no alert, and none later.
+- **Streamer mode** with **Disable notifications**: no alert, and none
+  later. If streamer mode only hides personal information, the alert says
+  "Someone you follow is in voice", without any name.
+- **Game mode**: the alert waits and shows after the match if they are
+  still on. Turn on **Also during Game mode** to get it right away.
+- **Desktop notifications off** in Party: only the notice inside the app,
+  while you are looking at it.
+
+| Setting | Default | Platforms |
+|---|---|---|
+| Alert me when my squad is on | On | Desktop |
+| Also during Game mode | Off | Desktop |
+| The list: up to 25 people and 10 voice channels | Empty | Desktop |
+
+The list belongs to your account on this device. It is not synced, and
+nobody is told that they are on it. **Reset to defaults** resets the two
+switches and keeps the list.
+
+Limits:
+
+- Party must be running. Minimised or in the tray is fine.
+- For a big server you have not opened since Party started, an alert can
+  come about 30 seconds late, because the server reports voice there only
+  now and then.
+- Muting a server or channel does not mute these alerts; untick the friend
+  or channel instead.
+- A friend you removed stays on the list, marked "No longer a friend", but
+  gives no alert.
+
 ## Party in a narrow side column
 
 ### Narrow window
@@ -1540,3 +1617,20 @@ game. They need a check before anyone relies on them:
   right; NVDA, Narrator and TalkBack reading the dialog, and 125% and 150%
   display scaling; and a real server accepting the smaller copy with direct
   uploads on and off.
+- **Squad alerts on Windows 10 and 11**: whether the notification and its
+  **Join** button show behind a borderless and an exclusive full-screen
+  game, and with Focus Assist or Do Not Disturb on; clicking **Join** and
+  the notification itself with Party minimised, in the tray (Party comes up
+  and joins once) and closed (it only opens the channel); and whether an
+  alert that is taken back also leaves the Action Center.
+- **Squad alerts on macOS and Linux**: the notification, a click on it, and
+  the macOS notification permission.
+- **Squad alerts against a live server**: how soon an alert comes for a
+  small server and for a big one that is not open (about 30 seconds is
+  taken from the gateway's source, not measured); that none comes after a
+  network drop, sleep and resume, or a gateway restart; and whether 8
+  seconds, 2 minutes and 10 minutes feel right.
+- **Squad alerts while streaming**: streamer mode with OBS, also when the
+  capture starts while an alert is on screen.
+- **Squad alerts with NVDA and Narrator**: the two menu items, the list in
+  Settings and the notice inside the app.

@@ -20,6 +20,7 @@ import 'package:fluxer_app/party/push_sounds/party_push_cue_binding.dart';
 import 'package:fluxer_app/party/quick_switcher/recent_voice_recorder.dart';
 import 'package:fluxer_app/party/quiet_status/game_mode_summary.dart';
 import 'package:fluxer_app/party/recent_squad/recent_squad_binding.dart';
+import 'package:fluxer_app/party/squad_alerts/squad_alert_binding.dart';
 import 'package:fluxer_app/party/stream_saver/stream_saver_binding.dart';
 import 'package:fluxer_app/party/triage/speech_quiet_binding.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
@@ -60,4 +61,5 @@ final List<ProviderListenable<Object?>> partyShellBindings =
       partySpeechQuietBindingProvider,
       partyStreamSaverBindingProvider,
       partyRecentSquadBindingProvider,
+      squadAlertBindingProvider,
     ];

@@ -25798,5 +25798,333 @@
   "partyStreamSaverKeepLabel": "Keep playing under a game",
   "@partyStreamSaverKeepLabel": {
     "description": "Checkbox in the right-click menu of a screen share the player is watching (Windows only). When checked, this person's stream keeps playing for the rest of the call even while a full-screen game hides the app. 'Under a game' means while the app's window is behind the game."
+  },
+  "partySquadAlertTitle": "Tell me when my squad is on",
+  "@partySquadAlertTitle": {
+    "description": "Heading of a settings section. The player picks friends and voice channels and gets a notification when they get on voice chat. 'Squad' means the friends you play games with; use the word players use."
+  },
+  "partySquadAlertDescription": "Get one quiet notification when friends you picked join a voice channel in a server you share.",
+  "@partySquadAlertDescription": {
+    "description": "Line under the settings heading 'Tell me when my squad is on'. 'Quiet' means the notification makes no sound. A server is a community with text and voice channels."
+  },
+  "partySquadAlertSwitchLabel": "Alert me when my squad is on",
+  "@partySquadAlertSwitchLabel": {
+    "description": "Label of the main on/off switch of the squad alerts settings section."
+  },
+  "partySquadAlertGameModeLabel": "Also during Game mode",
+  "@partySquadAlertGameModeLabel": {
+    "description": "Switch in the squad alerts settings. Game mode is this app's quiet mode while the player is in a game. When the switch is off, alerts wait until the match is over."
+  },
+  "partySquadAlertGameModeDescription": "When off, the alert waits and shows after the match if they are still on.",
+  "@partySquadAlertGameModeDescription": {
+    "description": "Description under the switch 'Also during Game mode'. 'They' are the friends in the voice channel."
+  },
+  "partySquadAlertCounts": "{people} of {peopleMax} people, {channels} of {channelsMax} channels",
+  "@partySquadAlertCounts": {
+    "description": "How many people and voice channels are on the player's alert list, and the limits. The limits are always 25 and 10.",
+    "placeholders": {
+      "people": {
+        "type": "int"
+      },
+      "peopleMax": {
+        "type": "int"
+      },
+      "channels": {
+        "type": "int"
+      },
+      "channelsMax": {
+        "type": "int"
+      }
+    }
+  },
+  "partySquadAlertAddFriend": "Add a friend",
+  "@partySquadAlertAddFriend": {
+    "description": "Label of a text field that filters the player's friends; the matching friends are shown under it as buttons that add them to the alert list. It does not send a friend request."
+  },
+  "partySquadAlertAddFriendHint": "Type a name",
+  "@partySquadAlertAddFriendHint": {
+    "description": "Placeholder in the 'Add a friend' filter field of the squad alerts settings."
+  },
+  "partySquadAlertAddFriendLabel": "Add {name}",
+  "@partySquadAlertAddFriendLabel": {
+    "description": "Screen reader label of a button that adds one friend to the alert list. The button itself shows only the name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertFriendsLoading": "Loading your friends…",
+  "@partySquadAlertFriendsLoading": {
+    "description": "Shown in the squad alerts settings in place of the friend buttons while the friend list loads."
+  },
+  "partySquadAlertFriendsError": "Couldn't load your friends.",
+  "@partySquadAlertFriendsError": {
+    "description": "Shown in the squad alerts settings when the friend list failed to load. A Retry button follows."
+  },
+  "partySquadAlertFriendsNone": "You have no friends to add yet.",
+  "@partySquadAlertFriendsNone": {
+    "description": "Shown in the squad alerts settings when the player has no friends in the app yet."
+  },
+  "partySquadAlertFriendsNoMatch": "No friend matches that name.",
+  "@partySquadAlertFriendsNoMatch": {
+    "description": "Shown in the squad alerts settings when the typed text matches no friend who can be added."
+  },
+  "partySquadAlertFriendsAllAdded": "All your friends are on the list.",
+  "@partySquadAlertFriendsAllAdded": {
+    "description": "Shown in the squad alerts settings when every friend is already on the alert list."
+  },
+  "partySquadAlertChannelHint": "To add a voice channel, right-click it in the channel list and pick \"Alert me when someone joins\".",
+  "@partySquadAlertChannelHint": {
+    "description": "Line in the squad alerts settings. The quoted text is the menu item partySquadAlertMenuChannel; use the same words."
+  },
+  "partySquadAlertPeopleHeading": "People",
+  "@partySquadAlertPeopleHeading": {
+    "description": "Small heading above the people on the alert list."
+  },
+  "partySquadAlertChannelsHeading": "Voice channels",
+  "@partySquadAlertChannelsHeading": {
+    "description": "Small heading above the voice channels on the alert list."
+  },
+  "partySquadAlertNoLongerFriend": "No longer a friend",
+  "@partySquadAlertNoLongerFriend": {
+    "description": "Note under a person on the alert list who is not a friend any more, so no alert comes for them."
+  },
+  "partySquadAlertChannelMissing": "Channel not available",
+  "@partySquadAlertChannelMissing": {
+    "description": "Note under a voice channel on the alert list that was deleted or that the player can no longer see."
+  },
+  "partySquadAlertRemoveLabel": "Remove {name}",
+  "@partySquadAlertRemoveLabel": {
+    "description": "Screen reader label and tooltip of the button that takes a person or a channel off the alert list. The name is a person's name or a channel name with a # sign.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertListAdded": "{name} added",
+  "@partySquadAlertListAdded": {
+    "description": "Short status after adding a friend to the alert list, also read by screen readers.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertListRemoved": "{name} removed",
+  "@partySquadAlertListRemoved": {
+    "description": "Short status after taking a person or a channel off the alert list, also read by screen readers. Avoid gendered forms if possible.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertPrivacy": "{productName} keeps this list on this device. Nobody is told they are on it.",
+  "@partySquadAlertPrivacy": {
+    "description": "Privacy note at the end of the squad alerts settings.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertPeopleFull": "Your list is full ({max} people). Remove someone first.",
+  "@partySquadAlertPeopleFull": {
+    "description": "Shown when the player tries to add one person too many to the alert list. The limit is always 25.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "partySquadAlertChannelsFull": "Your list is full ({max} channels). Remove one first.",
+  "@partySquadAlertChannelsFull": {
+    "description": "Shown when the player tries to add one voice channel too many to the alert list. The limit is always 10.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "partySquadAlertDuplicate": "Already on your list.",
+  "@partySquadAlertDuplicate": {
+    "description": "Shown when the player adds a person or channel that is on the alert list already."
+  },
+  "partySquadAlertSelf": "You can't add yourself.",
+  "@partySquadAlertSelf": {
+    "description": "Shown when the player tries to put themselves on their own alert list."
+  },
+  "partySquadAlertInvalid": "That can't be added right now.",
+  "@partySquadAlertInvalid": {
+    "description": "Shown when a person or channel cannot be put on the alert list for another reason, such as not being signed in."
+  },
+  "partySquadAlertMenuPerson": "Alert me when they join voice",
+  "@partySquadAlertMenuPerson": {
+    "description": "Checkbox item in the right-click menu of a friend. When ticked, the player gets a notification when this friend joins a voice channel. 'They' is this one friend, gender unknown."
+  },
+  "partySquadAlertMenuChannel": "Alert me when someone joins",
+  "@partySquadAlertMenuChannel": {
+    "description": "Checkbox item in the right-click menu of a voice channel. When ticked, the player gets a notification when the empty channel gets its first person."
+  },
+  "partySquadAlertAddedPerson": "You'll get an alert when {name} joins voice",
+  "@partySquadAlertAddedPerson": {
+    "description": "Notice after ticking 'Alert me when they join voice' for a friend.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertAddedPersonSwitchedOn": "You'll get an alert when {name} joins voice. Squad alerts were off and are now on",
+  "@partySquadAlertAddedPersonSwitchedOn": {
+    "description": "Notice after ticking 'Alert me when they join voice' while the main switch was off: the app turned the switch on.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertRemovedPerson": "No more alerts for {name}",
+  "@partySquadAlertRemovedPerson": {
+    "description": "Notice after unticking 'Alert me when they join voice' for a person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertAddedChannel": "You'll get an alert when someone joins #{channel}",
+  "@partySquadAlertAddedChannel": {
+    "description": "Notice after ticking 'Alert me when someone joins' for a voice channel.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertAddedChannelSwitchedOn": "You'll get an alert when someone joins #{channel}. Squad alerts were off and are now on",
+  "@partySquadAlertAddedChannelSwitchedOn": {
+    "description": "Notice after ticking 'Alert me when someone joins' while the main switch was off: the app turned the switch on.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertRemovedChannel": "No more alerts for #{channel}",
+  "@partySquadAlertRemovedChannel": {
+    "description": "Notice after unticking 'Alert me when someone joins' for a voice channel.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertOne": "{name} is in #{channel}",
+  "@partySquadAlertOne": {
+    "description": "Notification: one friend is in a voice channel now. Read at a glance during a game, so keep it short.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertTwo": "{first} and {second} are in #{channel}",
+  "@partySquadAlertTwo": {
+    "description": "Notification: two friends are in a voice channel now. Read at a glance during a game, so keep it short.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertMany": "{first}, {second} and {count, plural, =1{1 other} other{{count} others}} are in #{channel}",
+  "@partySquadAlertMany": {
+    "description": "Notification: two named friends and some more people are in a voice channel now. The count is the people not named, at least 1.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertOneAndOthers": "{name} and {count, plural, =1{1 other} other{{count} others}} are in #{channel}",
+  "@partySquadAlertOneAndOthers": {
+    "description": "Notification: one named person and some people whose names are unknown are in a voice channel now. The count is the people not named, at least 1.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertRedacted": "Someone you follow is in voice",
+  "@partySquadAlertRedacted": {
+    "description": "Notification text in streamer mode, when names must not show on a stream. 'Follow' means they are on the player's alert list."
+  },
+  "partySquadAlertUnknownPerson": "Someone",
+  "@partySquadAlertUnknownPerson": {
+    "description": "Stands in for a person whose name is unknown, at the start of a sentence such as 'Someone is in #squad'."
+  },
+  "partySquadAlertUnknownChannel": "voice",
+  "@partySquadAlertUnknownChannel": {
+    "description": "Stands in for a voice channel whose name is unknown. It follows a # sign, as in '#voice', so use one lower-case word."
+  },
+  "partySquadAlertUnknownServer": "Voice channel",
+  "@partySquadAlertUnknownServer": {
+    "description": "Second line of a notification when the server's name is unknown; it normally shows the name of the server the voice channel is in."
+  },
+  "partySquadAlertJoin": "Join",
+  "@partySquadAlertJoin": {
+    "description": "Button on a notification that joins the voice channel it is about. One short word."
+  },
+  "partySquadAlertCannotJoin": "Can't join #{channel} right now",
+  "@partySquadAlertCannotJoin": {
+    "description": "Shown after pressing Join on a squad alert when the voice channel is full, locked or gone.",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "partySquadAlertCannotJoinUnnamed": "Can't join that channel right now",
+  "@partySquadAlertCannotJoinUnnamed": {
+    "description": "Like 'Can't join #squad right now', when the channel's name is unknown or must stay hidden on a stream."
+  },
+  "partySquadAlertSearchSquad": "Squad",
+  "@partySquadAlertSearchSquad": {
+    "description": "Hidden search word that finds the squad alerts settings. The friends you play with."
+  },
+  "partySquadAlertSearchFriendsOnline": "Friends online",
+  "@partySquadAlertSearchFriendsOnline": {
+    "description": "Hidden search words that find the squad alerts settings."
+  },
+  "partySquadAlertSearchVoiceAlert": "Voice alert",
+  "@partySquadAlertSearchVoiceAlert": {
+    "description": "Hidden search words that find the squad alerts settings."
   }
 }

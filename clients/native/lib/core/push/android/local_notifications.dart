@@ -814,6 +814,9 @@ final class LocalPushNotifications {
     required Map<String, String> payload,
     String? subtitle,
     String? iconPath,
+    // Party: a button on the Windows notification. Its payload reaches the
+    // tap handler like a click on the notification itself.
+    ({String label, Map<String, String> payload})? partyAction,
   }) async {
     if (!_initialized) {
       final bool ready = await ensureInitialized();
@@ -841,6 +844,13 @@ final class LocalPushNotifications {
       windows: defaultTargetPlatform == TargetPlatform.windows
           ? WindowsNotificationDetails(
               audio: WindowsNotificationAudio.silent(),
+              actions: <WindowsAction>[
+                if (partyAction != null)
+                  WindowsAction(
+                    content: partyAction.label,
+                    arguments: jsonEncode(partyAction.payload),
+                  ),
+              ],
               images: <WindowsImage>[
                 if (iconPath != null)
                   WindowsImage(

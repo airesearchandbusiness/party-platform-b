@@ -21345,4 +21345,219 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
 
   @override
   String get partyStreamSaverKeepLabel => 'Keep playing under a game';
+
+  @override
+  String get partySquadAlertTitle => 'Tell me when my squad is on';
+
+  @override
+  String get partySquadAlertDescription =>
+      'Get one quiet notification when friends you picked join a voice channel in a server you share.';
+
+  @override
+  String get partySquadAlertSwitchLabel => 'Alert me when my squad is on';
+
+  @override
+  String get partySquadAlertGameModeLabel => 'Also during Game mode';
+
+  @override
+  String get partySquadAlertGameModeDescription =>
+      'When off, the alert waits and shows after the match if they are still on.';
+
+  @override
+  String partySquadAlertCounts(
+    int people,
+    int peopleMax,
+    int channels,
+    int channelsMax,
+  ) {
+    return '$people of $peopleMax people, $channels of $channelsMax channels';
+  }
+
+  @override
+  String get partySquadAlertAddFriend => 'Add a friend';
+
+  @override
+  String get partySquadAlertAddFriendHint => 'Type a name';
+
+  @override
+  String partySquadAlertAddFriendLabel(String name) {
+    return 'Add $name';
+  }
+
+  @override
+  String get partySquadAlertFriendsLoading => 'Loading your friends…';
+
+  @override
+  String get partySquadAlertFriendsError => 'Couldn\'t load your friends.';
+
+  @override
+  String get partySquadAlertFriendsNone => 'You have no friends to add yet.';
+
+  @override
+  String get partySquadAlertFriendsNoMatch => 'No friend matches that name.';
+
+  @override
+  String get partySquadAlertFriendsAllAdded =>
+      'All your friends are on the list.';
+
+  @override
+  String get partySquadAlertChannelHint =>
+      'To add a voice channel, right-click it in the channel list and pick \"Alert me when someone joins\".';
+
+  @override
+  String get partySquadAlertPeopleHeading => 'People';
+
+  @override
+  String get partySquadAlertChannelsHeading => 'Voice channels';
+
+  @override
+  String get partySquadAlertNoLongerFriend => 'No longer a friend';
+
+  @override
+  String get partySquadAlertChannelMissing => 'Channel not available';
+
+  @override
+  String partySquadAlertRemoveLabel(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String partySquadAlertListAdded(String name) {
+    return '$name added';
+  }
+
+  @override
+  String partySquadAlertListRemoved(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String partySquadAlertPrivacy(String productName) {
+    return '$productName keeps this list on this device. Nobody is told they are on it.';
+  }
+
+  @override
+  String partySquadAlertPeopleFull(int max) {
+    return 'Your list is full ($max people). Remove someone first.';
+  }
+
+  @override
+  String partySquadAlertChannelsFull(int max) {
+    return 'Your list is full ($max channels). Remove one first.';
+  }
+
+  @override
+  String get partySquadAlertDuplicate => 'Already on your list.';
+
+  @override
+  String get partySquadAlertSelf => 'You can\'t add yourself.';
+
+  @override
+  String get partySquadAlertInvalid => 'That can\'t be added right now.';
+
+  @override
+  String get partySquadAlertMenuPerson => 'Alert me when they join voice';
+
+  @override
+  String get partySquadAlertMenuChannel => 'Alert me when someone joins';
+
+  @override
+  String partySquadAlertAddedPerson(String name) {
+    return 'You\'ll get an alert when $name joins voice';
+  }
+
+  @override
+  String partySquadAlertAddedPersonSwitchedOn(String name) {
+    return 'You\'ll get an alert when $name joins voice. Squad alerts were off and are now on';
+  }
+
+  @override
+  String partySquadAlertRemovedPerson(String name) {
+    return 'No more alerts for $name';
+  }
+
+  @override
+  String partySquadAlertAddedChannel(String channel) {
+    return 'You\'ll get an alert when someone joins #$channel';
+  }
+
+  @override
+  String partySquadAlertAddedChannelSwitchedOn(String channel) {
+    return 'You\'ll get an alert when someone joins #$channel. Squad alerts were off and are now on';
+  }
+
+  @override
+  String partySquadAlertRemovedChannel(String channel) {
+    return 'No more alerts for #$channel';
+  }
+
+  @override
+  String partySquadAlertOne(String name, String channel) {
+    return '$name is in #$channel';
+  }
+
+  @override
+  String partySquadAlertTwo(String first, String second, String channel) {
+    return '$first and $second are in #$channel';
+  }
+
+  @override
+  String partySquadAlertMany(
+    String first,
+    String second,
+    int count,
+    String channel,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count others',
+      one: '1 other',
+    );
+    return '$first, $second and $_temp0 are in #$channel';
+  }
+
+  @override
+  String partySquadAlertOneAndOthers(String name, int count, String channel) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count others',
+      one: '1 other',
+    );
+    return '$name and $_temp0 are in #$channel';
+  }
+
+  @override
+  String get partySquadAlertRedacted => 'Someone you follow is in voice';
+
+  @override
+  String get partySquadAlertUnknownPerson => 'Someone';
+
+  @override
+  String get partySquadAlertUnknownChannel => 'voice';
+
+  @override
+  String get partySquadAlertUnknownServer => 'Voice channel';
+
+  @override
+  String get partySquadAlertJoin => 'Join';
+
+  @override
+  String partySquadAlertCannotJoin(String channel) {
+    return 'Can\'t join #$channel right now';
+  }
+
+  @override
+  String get partySquadAlertCannotJoinUnnamed =>
+      'Can\'t join that channel right now';
+
+  @override
+  String get partySquadAlertSearchSquad => 'Squad';
+
+  @override
+  String get partySquadAlertSearchFriendsOnline => 'Friends online';
+
+  @override
+  String get partySquadAlertSearchVoiceAlert => 'Voice alert';
 }

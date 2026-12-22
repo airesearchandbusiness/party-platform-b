@@ -34450,6 +34450,316 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Keep playing under a game'**
   String get partyStreamSaverKeepLabel;
+
+  /// Heading of a settings section. The player picks friends and voice channels and gets a notification when they get on voice chat. 'Squad' means the friends you play games with; use the word players use.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me when my squad is on'**
+  String get partySquadAlertTitle;
+
+  /// Line under the settings heading 'Tell me when my squad is on'. 'Quiet' means the notification makes no sound. A server is a community with text and voice channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Get one quiet notification when friends you picked join a voice channel in a server you share.'**
+  String get partySquadAlertDescription;
+
+  /// Label of the main on/off switch of the squad alerts settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me when my squad is on'**
+  String get partySquadAlertSwitchLabel;
+
+  /// Switch in the squad alerts settings. Game mode is this app's quiet mode while the player is in a game. When the switch is off, alerts wait until the match is over.
+  ///
+  /// In en, this message translates to:
+  /// **'Also during Game mode'**
+  String get partySquadAlertGameModeLabel;
+
+  /// Description under the switch 'Also during Game mode'. 'They' are the friends in the voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, the alert waits and shows after the match if they are still on.'**
+  String get partySquadAlertGameModeDescription;
+
+  /// How many people and voice channels are on the player's alert list, and the limits. The limits are always 25 and 10.
+  ///
+  /// In en, this message translates to:
+  /// **'{people} of {peopleMax} people, {channels} of {channelsMax} channels'**
+  String partySquadAlertCounts(
+    int people,
+    int peopleMax,
+    int channels,
+    int channelsMax,
+  );
+
+  /// Label of a text field that filters the player's friends; the matching friends are shown under it as buttons that add them to the alert list. It does not send a friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a friend'**
+  String get partySquadAlertAddFriend;
+
+  /// Placeholder in the 'Add a friend' filter field of the squad alerts settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a name'**
+  String get partySquadAlertAddFriendHint;
+
+  /// Screen reader label of a button that adds one friend to the alert list. The button itself shows only the name.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name}'**
+  String partySquadAlertAddFriendLabel(String name);
+
+  /// Shown in the squad alerts settings in place of the friend buttons while the friend list loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your friends…'**
+  String get partySquadAlertFriendsLoading;
+
+  /// Shown in the squad alerts settings when the friend list failed to load. A Retry button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your friends.'**
+  String get partySquadAlertFriendsError;
+
+  /// Shown in the squad alerts settings when the player has no friends in the app yet.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no friends to add yet.'**
+  String get partySquadAlertFriendsNone;
+
+  /// Shown in the squad alerts settings when the typed text matches no friend who can be added.
+  ///
+  /// In en, this message translates to:
+  /// **'No friend matches that name.'**
+  String get partySquadAlertFriendsNoMatch;
+
+  /// Shown in the squad alerts settings when every friend is already on the alert list.
+  ///
+  /// In en, this message translates to:
+  /// **'All your friends are on the list.'**
+  String get partySquadAlertFriendsAllAdded;
+
+  /// Line in the squad alerts settings. The quoted text is the menu item partySquadAlertMenuChannel; use the same words.
+  ///
+  /// In en, this message translates to:
+  /// **'To add a voice channel, right-click it in the channel list and pick \"Alert me when someone joins\".'**
+  String get partySquadAlertChannelHint;
+
+  /// Small heading above the people on the alert list.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get partySquadAlertPeopleHeading;
+
+  /// Small heading above the voice channels on the alert list.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice channels'**
+  String get partySquadAlertChannelsHeading;
+
+  /// Note under a person on the alert list who is not a friend any more, so no alert comes for them.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer a friend'**
+  String get partySquadAlertNoLongerFriend;
+
+  /// Note under a voice channel on the alert list that was deleted or that the player can no longer see.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel not available'**
+  String get partySquadAlertChannelMissing;
+
+  /// Screen reader label and tooltip of the button that takes a person or a channel off the alert list. The name is a person's name or a channel name with a # sign.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String partySquadAlertRemoveLabel(String name);
+
+  /// Short status after adding a friend to the alert list, also read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String partySquadAlertListAdded(String name);
+
+  /// Short status after taking a person or a channel off the alert list, also read by screen readers. Avoid gendered forms if possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed'**
+  String partySquadAlertListRemoved(String name);
+
+  /// Privacy note at the end of the squad alerts settings.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} keeps this list on this device. Nobody is told they are on it.'**
+  String partySquadAlertPrivacy(String productName);
+
+  /// Shown when the player tries to add one person too many to the alert list. The limit is always 25.
+  ///
+  /// In en, this message translates to:
+  /// **'Your list is full ({max} people). Remove someone first.'**
+  String partySquadAlertPeopleFull(int max);
+
+  /// Shown when the player tries to add one voice channel too many to the alert list. The limit is always 10.
+  ///
+  /// In en, this message translates to:
+  /// **'Your list is full ({max} channels). Remove one first.'**
+  String partySquadAlertChannelsFull(int max);
+
+  /// Shown when the player adds a person or channel that is on the alert list already.
+  ///
+  /// In en, this message translates to:
+  /// **'Already on your list.'**
+  String get partySquadAlertDuplicate;
+
+  /// Shown when the player tries to put themselves on their own alert list.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t add yourself.'**
+  String get partySquadAlertSelf;
+
+  /// Shown when a person or channel cannot be put on the alert list for another reason, such as not being signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'That can\'t be added right now.'**
+  String get partySquadAlertInvalid;
+
+  /// Checkbox item in the right-click menu of a friend. When ticked, the player gets a notification when this friend joins a voice channel. 'They' is this one friend, gender unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me when they join voice'**
+  String get partySquadAlertMenuPerson;
+
+  /// Checkbox item in the right-click menu of a voice channel. When ticked, the player gets a notification when the empty channel gets its first person.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me when someone joins'**
+  String get partySquadAlertMenuChannel;
+
+  /// Notice after ticking 'Alert me when they join voice' for a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll get an alert when {name} joins voice'**
+  String partySquadAlertAddedPerson(String name);
+
+  /// Notice after ticking 'Alert me when they join voice' while the main switch was off: the app turned the switch on.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll get an alert when {name} joins voice. Squad alerts were off and are now on'**
+  String partySquadAlertAddedPersonSwitchedOn(String name);
+
+  /// Notice after unticking 'Alert me when they join voice' for a person.
+  ///
+  /// In en, this message translates to:
+  /// **'No more alerts for {name}'**
+  String partySquadAlertRemovedPerson(String name);
+
+  /// Notice after ticking 'Alert me when someone joins' for a voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll get an alert when someone joins #{channel}'**
+  String partySquadAlertAddedChannel(String channel);
+
+  /// Notice after ticking 'Alert me when someone joins' while the main switch was off: the app turned the switch on.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll get an alert when someone joins #{channel}. Squad alerts were off and are now on'**
+  String partySquadAlertAddedChannelSwitchedOn(String channel);
+
+  /// Notice after unticking 'Alert me when someone joins' for a voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'No more alerts for #{channel}'**
+  String partySquadAlertRemovedChannel(String channel);
+
+  /// Notification: one friend is in a voice channel now. Read at a glance during a game, so keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is in #{channel}'**
+  String partySquadAlertOne(String name, String channel);
+
+  /// Notification: two friends are in a voice channel now. Read at a glance during a game, so keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} are in #{channel}'**
+  String partySquadAlertTwo(String first, String second, String channel);
+
+  /// Notification: two named friends and some more people are in a voice channel now. The count is the people not named, at least 1.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {count, plural, =1{1 other} other{{count} others}} are in #{channel}'**
+  String partySquadAlertMany(
+    String first,
+    String second,
+    int count,
+    String channel,
+  );
+
+  /// Notification: one named person and some people whose names are unknown are in a voice channel now. The count is the people not named, at least 1.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {count, plural, =1{1 other} other{{count} others}} are in #{channel}'**
+  String partySquadAlertOneAndOthers(String name, int count, String channel);
+
+  /// Notification text in streamer mode, when names must not show on a stream. 'Follow' means they are on the player's alert list.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone you follow is in voice'**
+  String get partySquadAlertRedacted;
+
+  /// Stands in for a person whose name is unknown, at the start of a sentence such as 'Someone is in #squad'.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get partySquadAlertUnknownPerson;
+
+  /// Stands in for a voice channel whose name is unknown. It follows a # sign, as in '#voice', so use one lower-case word.
+  ///
+  /// In en, this message translates to:
+  /// **'voice'**
+  String get partySquadAlertUnknownChannel;
+
+  /// Second line of a notification when the server's name is unknown; it normally shows the name of the server the voice channel is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice channel'**
+  String get partySquadAlertUnknownServer;
+
+  /// Button on a notification that joins the voice channel it is about. One short word.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get partySquadAlertJoin;
+
+  /// Shown after pressing Join on a squad alert when the voice channel is full, locked or gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t join #{channel} right now'**
+  String partySquadAlertCannotJoin(String channel);
+
+  /// Like 'Can't join #squad right now', when the channel's name is unknown or must stay hidden on a stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t join that channel right now'**
+  String get partySquadAlertCannotJoinUnnamed;
+
+  /// Hidden search word that finds the squad alerts settings. The friends you play with.
+  ///
+  /// In en, this message translates to:
+  /// **'Squad'**
+  String get partySquadAlertSearchSquad;
+
+  /// Hidden search words that find the squad alerts settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends online'**
+  String get partySquadAlertSearchFriendsOnline;
+
+  /// Hidden search words that find the squad alerts settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice alert'**
+  String get partySquadAlertSearchVoiceAlert;
 }
 
 class _FluxerLocalizationsDelegate
