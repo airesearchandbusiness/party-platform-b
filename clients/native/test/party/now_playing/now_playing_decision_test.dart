@@ -541,6 +541,95 @@ void main() {
     });
   });
 
+  group("the player's own status survives the sent expiry", () {
+    final int expired = kNowPlayingStatusLifetime.inSeconds + 3600;
+    final CustomStatusResponse mine = _status('streaming at 8');
+
+    test('game still in front: theirs is put back, then saved again', () {
+      NowPlayingState s = _shownElden(savedPrevious: mine);
+      s = _step(
+        s,
+        _obs(
+          expired,
+          inFront: _elden,
+          mode: NowPlayingExistingStatusMode.showThenRestore,
+        ),
+      ).state;
+      final NowPlayingStep again = _step(
+        s,
+        _obs(
+          expired + 10,
+          inFront: _elden,
+          currentStatus: mine,
+          mode: NowPlayingExistingStatusMode.showThenRestore,
+        ),
+      );
+      expect((again.action as NowPlayingSetAction).savedPrevious, same(mine));
+    });
+
+    test('game gone: theirs is put back, and a failure is retried', () {
+      NowPlayingState s = _shownElden(savedPrevious: mine);
+      final NowPlayingStep first = _step(
+        s,
+        _obs(expired, shownRunning: false, candidateRunning: false),
+        succeeded: false,
+      );
+      expect((first.action as NowPlayingRestoreAction).status, same(mine));
+      s = first.state;
+      s = _step(s, _obs(expired + 10, shownRunning: false)).state;
+      expect(s.lastFailureAt, isNotNull, reason: 'still backing off');
+      final NowPlayingStep retry = _step(
+        s,
+        _obs(expired + 30, shownRunning: false),
+      );
+      expect((retry.action as NowPlayingRestoreAction).status, same(mine));
+      expect(retry.state.shown, isNull);
+      expect(retry.state.savedPrevious, isNull);
+    });
+
+    test('a status typed meanwhile is left alone and the record dropped', () {
+      final NowPlayingStep step = decideNowPlaying(
+        _shownElden(savedPrevious: mine),
+        _obs(expired, inFront: _elden, currentStatus: _status('At work')),
+      );
+      expect(step.action, isA<NowPlayingReleaseAction>());
+      expect(step.state.shown, isNull);
+      expect(step.state.savedPrevious, isNull);
+    });
+
+    test('a saved status that expired too is not put back', () {
+      final NowPlayingStep step = decideNowPlaying(
+        _shownElden(savedPrevious: _status('mine', expiresAt: _at(60))),
+        _obs(expired, shownRunning: false, candidateRunning: false),
+      );
+      expect(step.action, isA<NowPlayingNoAction>());
+      expect(step.state.shown, isNull);
+      expect(step.state.savedPrevious, isNull);
+    });
+
+    test('put back after a restart, once the status is known', () {
+      final NowPlayingState s = NowPlayingState.initial(
+        adoption: (
+          ownedText: 'Playing ELDEN RING',
+          expiresAt: _at(9000),
+          savedPrevious: mine,
+        ),
+      );
+      expect(
+        decideNowPlaying(s, _obs(expired, gatewayReady: false)).state.adoption,
+        isNotNull,
+      );
+      final NowPlayingStep step = _step(s, _obs(expired));
+      expect((step.action as NowPlayingRestoreAction).status, same(mine));
+      expect(step.state.needsTicks, isFalse);
+      // Cleared by hand before the expiry: left alone.
+      expect(
+        decideNowPlaying(s, _obs(100)).action,
+        isA<NowPlayingReleaseAction>(),
+      );
+    });
+  });
+
   group('rule b: turned off', () {
     test('restores a saved status that is still valid', () {
       final CustomStatusResponse mine = _status('afk', expiresAt: _at(9000));

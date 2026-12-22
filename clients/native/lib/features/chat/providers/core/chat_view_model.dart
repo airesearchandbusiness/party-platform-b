@@ -6648,8 +6648,7 @@ class ChatViewModel extends _$ChatViewModel {
       }
       final Object? error = lookup.error;
       if (error != null) {
-        _handleSendFailure(message.id, error);
-        _recordLocalSendFailure(message);
+        _failResend(message, error);
         return;
       }
     }
@@ -6744,9 +6743,26 @@ class ChatViewModel extends _$ChatViewModel {
       if (!ref.mounted) {
         return;
       }
-      _handleSendFailure(message.id, e);
-      _recordLocalSendFailure(message);
+      _failResend(message, e);
     }
+  }
+
+  // Party: send blips (lib/party/chat_send). A resend can outlive the
+  // player's stay in its channel. Fail it as a first attempt would there,
+  // with a notice, instead of silently.
+  void _failResend(Message message, Object error) {
+    if (state.messages.any((Message m) => m.id == message.id)) {
+      _handleSendFailure(message.id, error);
+      _recordLocalSendFailure(message);
+      return;
+    }
+    _partyBlips.forget(message.id);
+    if (!_localSends.containsKey(message.clientNonce)) {
+      return;
+    }
+    _markLocalSendFailed(message);
+    _syncSlowmodeFromSendError(error, message.channelId);
+    _showUnexpectedSendError();
   }
 
   void deleteFailedMessage(String messageId) {

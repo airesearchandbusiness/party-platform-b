@@ -307,10 +307,18 @@ NowPlayingStep decideNowPlaying(
     now,
   );
 
-  // Rule l: adopt a status set by an earlier run, or let it go.
+  final bool backingOff =
+      s.lastFailureAt != null &&
+      now.difference(s.lastFailureAt!) < kNowPlayingRetryBackoff;
+
+  // Rule l: adopt a status set by an earlier run, or let it go. One that
+  // expired since is adopted too while the player's own can be put back.
   final NowPlayingAdoption? adoption = s.adoption;
   if (adoption != null) {
-    if (_isExactly(current, adoption.ownedText)) {
+    if (_isExactly(current, adoption.ownedText) ||
+        (current == null &&
+            !now.isBefore(adoption.expiresAt) &&
+            normalizeCustomStatusAt(adoption.savedPrevious, now) != null)) {
       s = s.copyWith(
         adoption: () => null,
         shown: () => NowPlayingShown(
@@ -340,7 +348,23 @@ NowPlayingStep decideNowPlaying(
         s = s.copyWith(shown: () => shown.copyWith(confirmed: true));
       }
     } else if (!now.isBefore(shown.expiresAt)) {
-      s = s.copyWith(shown: () => null, goneSince: () => null);
+      // Expired, for example during PC sleep. With nothing set since, the
+      // player's own status goes back first; a game still in front is then
+      // shown again with that status saved.
+      if (current == null &&
+          normalizeCustomStatusAt(s.savedPrevious, now) != null) {
+        return backingOff ? (state: s, action: _none) : _end(s, now);
+      }
+      s = s.copyWith(
+        shown: () => null,
+        goneSince: () => null,
+        savedPrevious: () => null,
+      );
+      if (current != null) {
+        // Replaced since: drop the record too, so a later start never puts
+        // the older status back.
+        return (state: s, action: const NowPlayingReleaseAction());
+      }
     } else if (!shown.confirmed &&
         shown.since != null &&
         now.difference(shown.since!) < kNowPlayingEchoGrace) {
@@ -370,10 +394,6 @@ NowPlayingStep decideNowPlaying(
       );
     }
   }
-
-  final bool backingOff =
-      s.lastFailureAt != null &&
-      now.difference(s.lastFailureAt!) < kNowPlayingRetryBackoff;
 
   // Rule b: turned off.
   if (!o.enabled) {
