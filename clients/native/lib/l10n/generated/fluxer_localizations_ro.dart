@@ -21048,4 +21048,210 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
 
   @override
   String get partyCompactUserAreaCollapseTooltip => 'Show less';
+
+  @override
+  String get partyReadyCheckMessage =>
+      'Ready check: react with ✅ if you are ready, ❌ if not.';
+
+  @override
+  String get partyReadyCheckStartLabel => 'Ready check';
+
+  @override
+  String get partyReadyCheckStartDescription =>
+      'Ask everyone in the call if they are ready';
+
+  @override
+  String partyReadyCheckStartBlocked(String reason) {
+    return 'Ready check: $reason';
+  }
+
+  @override
+  String get partyReadyCheckKeybindLabel =>
+      'Ready check: start, or answer Ready';
+
+  @override
+  String get partyReadyCheckTitle => 'Ready check';
+
+  @override
+  String get partyReadyCheckTitleOwn => 'Your ready check';
+
+  @override
+  String partyReadyCheckTitleFrom(String name) {
+    return 'Ready check from $name';
+  }
+
+  @override
+  String partyReadyCheckTally(int ready, int total) {
+    return '$ready of $total ready';
+  }
+
+  @override
+  String partyReadyCheckNotReadyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count not ready',
+      one: '$count not ready',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyReadyCheckWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count waiting',
+      one: '$count waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyReadyCheckNoAnswerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count did not answer',
+      one: '$count did not answer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyReadyCheckEveryoneReady => 'Everyone is ready';
+
+  @override
+  String get partyReadyCheckTimeUp => 'Time is up';
+
+  @override
+  String get partyReadyCheckReadyButton => 'Ready';
+
+  @override
+  String get partyReadyCheckNotReadyButton => 'Not ready';
+
+  @override
+  String partyReadyCheckAnswerSending(String answer) {
+    return '$answer, sending';
+  }
+
+  @override
+  String get partyReadyCheckCancelButton => 'Cancel ready check';
+
+  @override
+  String get partyReadyCheckHideButton => 'Hide ready check';
+
+  @override
+  String get partyReadyCheckHeadingReady => 'Ready';
+
+  @override
+  String get partyReadyCheckHeadingNotReady => 'Not ready';
+
+  @override
+  String get partyReadyCheckHeadingWaiting => 'Waiting for';
+
+  @override
+  String get partyReadyCheckHeadingNoAnswer => 'Did not answer';
+
+  @override
+  String get partyReadyCheckUnknownName => 'Someone in the call';
+
+  @override
+  String partyReadyCheckAnnounceFrom(String name) {
+    return 'Ready check from $name. Answer Ready or Not ready.';
+  }
+
+  @override
+  String get partyReadyCheckAnnounce =>
+      'Ready check. Answer Ready or Not ready.';
+
+  @override
+  String partyReadyCheckAnnounceOutcome(String result) {
+    return 'Ready check finished. $result';
+  }
+
+  @override
+  String get partyReadyCheckBlockedNotInCall =>
+      'You are not connected to a call yet.';
+
+  @override
+  String get partyReadyCheckBlockedOffline =>
+      'You are offline. Try again once you are connected.';
+
+  @override
+  String get partyReadyCheckBlockedAlreadyRunning =>
+      'A ready check is already running.';
+
+  @override
+  String get partyReadyCheckBlockedStarting => 'The ready check is starting.';
+
+  @override
+  String get partyReadyCheckBlockedAlone => 'Nobody else is in the call.';
+
+  @override
+  String get partyReadyCheckBlockedPermissionsUnknown =>
+      'Couldn\'t check what you may do in this chat. Try again in a moment.';
+
+  @override
+  String get partyReadyCheckBlockedCannotSend =>
+      'You can\'t send messages in this call\'s chat.';
+
+  @override
+  String get partyReadyCheckBlockedCannotReact =>
+      'You can\'t add reactions in this call\'s chat.';
+
+  @override
+  String partyReadyCheckBlockedSlowMode(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other:
+          'Slow mode is on in this call\'s chat. Try again in $seconds seconds.',
+      one:
+          'Slow mode is on in this call\'s chat. Try again in $seconds second.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyReadyCheckBlockedCooldown(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'You just started a ready check. Try again in $seconds seconds.',
+      one: 'You just started a ready check. Try again in $seconds second.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyReadyCheckErrorSend =>
+      'Couldn\'t start the ready check. Try again.';
+
+  @override
+  String get partyReadyCheckErrorReactions =>
+      'Couldn\'t add the ✅ and ❌ reactions, so the ready check was cancelled.';
+
+  @override
+  String get partyReadyCheckErrorAnswer =>
+      'Couldn\'t send your answer. Try again.';
+
+  @override
+  String get partyReadyCheckErrorCancel =>
+      'Couldn\'t delete the ready check message. You can delete it in the call\'s chat.';
+
+  @override
+  String get partyReadyCheckSettingsTitle => 'Ready check';
+
+  @override
+  String get partyReadyCheckSettingsLabel =>
+      'Show ready checks from people in my call';
+
+  @override
+  String get partyReadyCheckSettingsDescription =>
+      'A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call\'s chat, so with this off you can still answer there with a reaction, and you can still start one yourself.';
+
+  @override
+  String get partyReadyCheckSearchKeywords =>
+      'ready, not ready, squad, lobby, poll, vote, match start, everyone ready';
 }

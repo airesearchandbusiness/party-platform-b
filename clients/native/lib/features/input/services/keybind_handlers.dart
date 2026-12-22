@@ -63,6 +63,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/mention_catchup/mention_keybind_actions.dart';
 import 'package:fluxer_app/party/narrow_shell/channel_panel_state.dart';
+import 'package:fluxer_app/party/ready_check/ready_check_start.dart';
 import 'package:fluxer_app/party/triage/game_mode_controller.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_slot.dart';
 import 'package:fluxer_app/party/voice_transmit/ptt_no_key_notice.dart';
@@ -455,6 +456,10 @@ void registerKeybindHandlers({
         context: context,
         fromShortcut: true,
       ),
+    )
+    ..register(
+      KeybindAction.partyReadyCheck,
+      () async => partyReadyCheckKeyPressed(ref),
     )
     ..register(KeybindAction.voiceAnswerCall, () async {
       final List<String> pending = ref.read(

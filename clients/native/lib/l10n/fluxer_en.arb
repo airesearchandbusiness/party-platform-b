@@ -25275,5 +25275,255 @@
   "partyCompactUserAreaCollapseTooltip": "Show less",
   "@partyCompactUserAreaCollapseTooltip": {
     "description": "Tooltip and screen reader label of a small arrow button shown above the channels button after the player expanded the voice panel in a short window. Pressing it shrinks the voice panel back to a single row."
+  },
+  "partyReadyCheckMessage": "Ready check: react with ✅ if you are ready, ❌ if not.",
+  "@partyReadyCheckMessage": {
+    "description": "Chat message a player posts to ask the people in their voice call whether they are ready for the next match. Everyone in the chat reads it, also in apps without a ready check feature, and answers by adding one of the two emoji as a reaction. Keep both emoji exactly as they are, with their meaning: the check mark is ready, the cross is not ready."
+  },
+  "partyReadyCheckStartLabel": "Ready check",
+  "@partyReadyCheckStartLabel": {
+    "description": "Name of the feature on buttons, a menu item and a list row that start a ready check: asking everyone in the voice call whether they are ready for the next match."
+  },
+  "partyReadyCheckStartDescription": "Ask everyone in the call if they are ready",
+  "@partyReadyCheckStartDescription": {
+    "description": "Second line of the list row, in the call settings on a phone, that starts a ready check."
+  },
+  "partyReadyCheckStartBlocked": "Ready check: {reason}",
+  "@partyReadyCheckStartBlocked": {
+    "description": "Tooltip and screen reader label of the ready check button while it is disabled. The reason is one of the partyReadyCheckBlocked... sentences.",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "Nobody else is in the call."
+      }
+    }
+  },
+  "partyReadyCheckKeybindLabel": "Ready check: start, or answer Ready",
+  "@partyReadyCheckKeybindLabel": {
+    "description": "Name of a keyboard shortcut in the shortcut settings. One key does both: with no ready check on screen it starts one; while somebody else's ready check is on screen it answers Ready."
+  },
+  "partyReadyCheckTitle": "Ready check",
+  "@partyReadyCheckTitle": {
+    "description": "Title of the bar over the voice call while a ready check runs, when it cannot say who started it."
+  },
+  "partyReadyCheckTitleOwn": "Your ready check",
+  "@partyReadyCheckTitleOwn": {
+    "description": "Title of the bar over the voice call while a ready check runs that the player started themselves."
+  },
+  "partyReadyCheckTitleFrom": "Ready check from {name}",
+  "@partyReadyCheckTitleFrom": {
+    "description": "Title of the bar over the voice call while a ready check runs that somebody else in the call started.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Alex"
+      }
+    }
+  },
+  "partyReadyCheckTally": "{ready} of {total} ready",
+  "@partyReadyCheckTally": {
+    "description": "How many people in the voice call answered Ready. Shown in the ready check bar next to other counts, separated by a dot.",
+    "placeholders": {
+      "ready": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "partyReadyCheckNotReadyCount": "{count, plural, one{{count} not ready} other{{count} not ready}}",
+  "@partyReadyCheckNotReadyCount": {
+    "description": "How many people in the voice call answered Not ready. Shown in the ready check bar next to other counts, separated by a dot.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "partyReadyCheckWaitingCount": "{count, plural, one{{count} waiting} other{{count} waiting}}",
+  "@partyReadyCheckWaitingCount": {
+    "description": "How many people in the voice call have not answered the running ready check yet. Shown in the bar next to other counts, separated by a dot.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyReadyCheckNoAnswerCount": "{count, plural, one{{count} did not answer} other{{count} did not answer}}",
+  "@partyReadyCheckNoAnswerCount": {
+    "description": "How many people in the voice call never answered the ready check, after its time ran out. Shown in the bar next to other counts, separated by a dot.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyReadyCheckEveryoneReady": "Everyone is ready",
+  "@partyReadyCheckEveryoneReady": {
+    "description": "Result shown in the ready check bar when every person in the voice call answered Ready."
+  },
+  "partyReadyCheckTimeUp": "Time is up",
+  "@partyReadyCheckTimeUp": {
+    "description": "Start of the result shown in the ready check bar when the two minutes ran out before everyone answered. Followed by the counts, separated by a dot."
+  },
+  "partyReadyCheckReadyButton": "Ready",
+  "@partyReadyCheckReadyButton": {
+    "description": "Button in the ready check bar: the player says they are ready for the next match."
+  },
+  "partyReadyCheckNotReadyButton": "Not ready",
+  "@partyReadyCheckNotReadyButton": {
+    "description": "Button in the ready check bar: the player says they are not ready for the next match yet."
+  },
+  "partyReadyCheckAnswerSending": "{answer}, sending",
+  "@partyReadyCheckAnswerSending": {
+    "description": "Screen reader label of the Ready or Not ready button while the player's answer is on its way to the server.",
+    "placeholders": {
+      "answer": {
+        "type": "String",
+        "example": "Ready"
+      }
+    }
+  },
+  "partyReadyCheckCancelButton": "Cancel ready check",
+  "@partyReadyCheckCancelButton": {
+    "description": "Button in the ready check bar for the person who started the check. It ends the check for everyone and deletes the message from the chat."
+  },
+  "partyReadyCheckHideButton": "Hide ready check",
+  "@partyReadyCheckHideButton": {
+    "description": "Tooltip and screen reader label of the cross button that closes the ready check bar on this device only. The check goes on for everyone else."
+  },
+  "partyReadyCheckHeadingReady": "Ready",
+  "@partyReadyCheckHeadingReady": {
+    "description": "Heading over the names of the people who answered Ready, in the details of the ready check bar."
+  },
+  "partyReadyCheckHeadingNotReady": "Not ready",
+  "@partyReadyCheckHeadingNotReady": {
+    "description": "Heading over the names of the people who answered Not ready, in the details of the ready check bar."
+  },
+  "partyReadyCheckHeadingWaiting": "Waiting for",
+  "@partyReadyCheckHeadingWaiting": {
+    "description": "Heading over the names of the people who have not answered yet, in the details of the ready check bar."
+  },
+  "partyReadyCheckHeadingNoAnswer": "Did not answer",
+  "@partyReadyCheckHeadingNoAnswer": {
+    "description": "Heading over the names of the people who never answered, in the details of the ready check bar after the check ended."
+  },
+  "partyReadyCheckUnknownName": "Someone in the call",
+  "@partyReadyCheckUnknownName": {
+    "description": "Stands in for a person's name in the details of the ready check bar while their profile has not loaded."
+  },
+  "partyReadyCheckAnnounceFrom": "Ready check from {name}. Answer Ready or Not ready.",
+  "@partyReadyCheckAnnounceFrom": {
+    "description": "Read out by a screen reader when somebody else in the voice call starts a ready check.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Alex"
+      }
+    }
+  },
+  "partyReadyCheckAnnounce": "Ready check. Answer Ready or Not ready.",
+  "@partyReadyCheckAnnounce": {
+    "description": "Read out by a screen reader when somebody else in the voice call starts a ready check and the name cannot be said."
+  },
+  "partyReadyCheckAnnounceOutcome": "Ready check finished. {result}",
+  "@partyReadyCheckAnnounceOutcome": {
+    "description": "Read out by a screen reader when a ready check ends. The result is the same text the bar shows, such as 'Everyone is ready' or '4 of 5 ready · 1 not ready'.",
+    "placeholders": {
+      "result": {
+        "type": "String",
+        "example": "Everyone is ready"
+      }
+    }
+  },
+  "partyReadyCheckBlockedNotInCall": "You are not connected to a call yet.",
+  "@partyReadyCheckBlockedNotInCall": {
+    "description": "Why a ready check cannot start: the player is not in a voice call, or is still connecting to it."
+  },
+  "partyReadyCheckBlockedOffline": "You are offline. Try again once you are connected.",
+  "@partyReadyCheckBlockedOffline": {
+    "description": "Why a ready check cannot start: there is no connection to the server."
+  },
+  "partyReadyCheckBlockedAlreadyRunning": "A ready check is already running.",
+  "@partyReadyCheckBlockedAlreadyRunning": {
+    "description": "Why a ready check cannot start: one is already on screen in this call."
+  },
+  "partyReadyCheckBlockedStarting": "The ready check is starting.",
+  "@partyReadyCheckBlockedStarting": {
+    "description": "Why a ready check cannot start: the player just started one and it is still being posted."
+  },
+  "partyReadyCheckBlockedAlone": "Nobody else is in the call.",
+  "@partyReadyCheckBlockedAlone": {
+    "description": "Why a ready check cannot start: there is nobody to ask."
+  },
+  "partyReadyCheckBlockedPermissionsUnknown": "Couldn't check what you may do in this chat. Try again in a moment.",
+  "@partyReadyCheckBlockedPermissionsUnknown": {
+    "description": "Why a ready check cannot start: the player's permissions in the call's text chat have not loaded."
+  },
+  "partyReadyCheckBlockedCannotSend": "You can't send messages in this call's chat.",
+  "@partyReadyCheckBlockedCannotSend": {
+    "description": "Why a ready check cannot start: it is posted as a message, and the player is not allowed to write in the text chat of this call."
+  },
+  "partyReadyCheckBlockedCannotReact": "You can't add reactions in this call's chat.",
+  "@partyReadyCheckBlockedCannotReact": {
+    "description": "Why a ready check cannot start: it is answered with emoji reactions, and the player is not allowed to add new ones in the text chat of this call."
+  },
+  "partyReadyCheckBlockedSlowMode": "{seconds, plural, one{Slow mode is on in this call's chat. Try again in {seconds} second.} other{Slow mode is on in this call's chat. Try again in {seconds} seconds.}}",
+  "@partyReadyCheckBlockedSlowMode": {
+    "description": "Why a ready check cannot start: the text chat of the call limits how often a person may write.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "partyReadyCheckBlockedCooldown": "{seconds, plural, one{You just started a ready check. Try again in {seconds} second.} other{You just started a ready check. Try again in {seconds} seconds.}}",
+  "@partyReadyCheckBlockedCooldown": {
+    "description": "Why a ready check cannot start: the player started one a moment ago.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "partyReadyCheckErrorSend": "Couldn't start the ready check. Try again.",
+  "@partyReadyCheckErrorSend": {
+    "description": "Error message after pressing the ready check button: the chat message could not be posted."
+  },
+  "partyReadyCheckErrorReactions": "Couldn't add the ✅ and ❌ reactions, so the ready check was cancelled.",
+  "@partyReadyCheckErrorReactions": {
+    "description": "Error message after starting a ready check: the message was posted, but the two emoji people answer with could not be added, so the message was deleted again. Keep both emoji."
+  },
+  "partyReadyCheckErrorAnswer": "Couldn't send your answer. Try again.",
+  "@partyReadyCheckErrorAnswer": {
+    "description": "Error message after pressing Ready or Not ready in the ready check bar."
+  },
+  "partyReadyCheckErrorCancel": "Couldn't delete the ready check message. You can delete it in the call's chat.",
+  "@partyReadyCheckErrorCancel": {
+    "description": "Error message after pressing Cancel ready check: the bar is closed, but the chat message is still there."
+  },
+  "partyReadyCheckSettingsTitle": "Ready check",
+  "@partyReadyCheckSettingsTitle": {
+    "description": "Heading of a section on the Gaming settings page. A ready check asks everyone in the voice call whether they are ready for the next match."
+  },
+  "partyReadyCheckSettingsLabel": "Show ready checks from people in my call",
+  "@partyReadyCheckSettingsLabel": {
+    "description": "Label of an on/off switch in the Ready check section of the Gaming settings page."
+  },
+  "partyReadyCheckSettingsDescription": "A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call's chat, so with this off you can still answer there with a reaction, and you can still start one yourself.",
+  "@partyReadyCheckSettingsDescription": {
+    "description": "Help text under the partyReadyCheckSettingsLabel switch."
+  },
+  "partyReadyCheckSearchKeywords": "ready, not ready, squad, lobby, poll, vote, match start, everyone ready",
+  "@partyReadyCheckSearchKeywords": {
+    "description": "Hidden search words: when someone types one of these into the settings search, the 'Ready check' section of the Gaming settings page is offered. Never shown on screen. Translate each word into words people would type in your language and keep them separated by commas; you may add or drop words."
   }
 }

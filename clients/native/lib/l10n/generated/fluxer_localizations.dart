@@ -33991,6 +33991,276 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Show less'**
   String get partyCompactUserAreaCollapseTooltip;
+
+  /// Chat message a player posts to ask the people in their voice call whether they are ready for the next match. Everyone in the chat reads it, also in apps without a ready check feature, and answers by adding one of the two emoji as a reaction. Keep both emoji exactly as they are, with their meaning: the check mark is ready, the cross is not ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check: react with ✅ if you are ready, ❌ if not.'**
+  String get partyReadyCheckMessage;
+
+  /// Name of the feature on buttons, a menu item and a list row that start a ready check: asking everyone in the voice call whether they are ready for the next match.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check'**
+  String get partyReadyCheckStartLabel;
+
+  /// Second line of the list row, in the call settings on a phone, that starts a ready check.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask everyone in the call if they are ready'**
+  String get partyReadyCheckStartDescription;
+
+  /// Tooltip and screen reader label of the ready check button while it is disabled. The reason is one of the partyReadyCheckBlocked... sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check: {reason}'**
+  String partyReadyCheckStartBlocked(String reason);
+
+  /// Name of a keyboard shortcut in the shortcut settings. One key does both: with no ready check on screen it starts one; while somebody else's ready check is on screen it answers Ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check: start, or answer Ready'**
+  String get partyReadyCheckKeybindLabel;
+
+  /// Title of the bar over the voice call while a ready check runs, when it cannot say who started it.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check'**
+  String get partyReadyCheckTitle;
+
+  /// Title of the bar over the voice call while a ready check runs that the player started themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ready check'**
+  String get partyReadyCheckTitleOwn;
+
+  /// Title of the bar over the voice call while a ready check runs that somebody else in the call started.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check from {name}'**
+  String partyReadyCheckTitleFrom(String name);
+
+  /// How many people in the voice call answered Ready. Shown in the ready check bar next to other counts, separated by a dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{ready} of {total} ready'**
+  String partyReadyCheckTally(int ready, int total);
+
+  /// How many people in the voice call answered Not ready. Shown in the ready check bar next to other counts, separated by a dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} not ready} other{{count} not ready}}'**
+  String partyReadyCheckNotReadyCount(int count);
+
+  /// How many people in the voice call have not answered the running ready check yet. Shown in the bar next to other counts, separated by a dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} waiting} other{{count} waiting}}'**
+  String partyReadyCheckWaitingCount(int count);
+
+  /// How many people in the voice call never answered the ready check, after its time ran out. Shown in the bar next to other counts, separated by a dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} did not answer} other{{count} did not answer}}'**
+  String partyReadyCheckNoAnswerCount(int count);
+
+  /// Result shown in the ready check bar when every person in the voice call answered Ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is ready'**
+  String get partyReadyCheckEveryoneReady;
+
+  /// Start of the result shown in the ready check bar when the two minutes ran out before everyone answered. Followed by the counts, separated by a dot.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up'**
+  String get partyReadyCheckTimeUp;
+
+  /// Button in the ready check bar: the player says they are ready for the next match.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get partyReadyCheckReadyButton;
+
+  /// Button in the ready check bar: the player says they are not ready for the next match yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready'**
+  String get partyReadyCheckNotReadyButton;
+
+  /// Screen reader label of the Ready or Not ready button while the player's answer is on its way to the server.
+  ///
+  /// In en, this message translates to:
+  /// **'{answer}, sending'**
+  String partyReadyCheckAnswerSending(String answer);
+
+  /// Button in the ready check bar for the person who started the check. It ends the check for everyone and deletes the message from the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ready check'**
+  String get partyReadyCheckCancelButton;
+
+  /// Tooltip and screen reader label of the cross button that closes the ready check bar on this device only. The check goes on for everyone else.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide ready check'**
+  String get partyReadyCheckHideButton;
+
+  /// Heading over the names of the people who answered Ready, in the details of the ready check bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get partyReadyCheckHeadingReady;
+
+  /// Heading over the names of the people who answered Not ready, in the details of the ready check bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready'**
+  String get partyReadyCheckHeadingNotReady;
+
+  /// Heading over the names of the people who have not answered yet, in the details of the ready check bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for'**
+  String get partyReadyCheckHeadingWaiting;
+
+  /// Heading over the names of the people who never answered, in the details of the ready check bar after the check ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not answer'**
+  String get partyReadyCheckHeadingNoAnswer;
+
+  /// Stands in for a person's name in the details of the ready check bar while their profile has not loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone in the call'**
+  String get partyReadyCheckUnknownName;
+
+  /// Read out by a screen reader when somebody else in the voice call starts a ready check.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check from {name}. Answer Ready or Not ready.'**
+  String partyReadyCheckAnnounceFrom(String name);
+
+  /// Read out by a screen reader when somebody else in the voice call starts a ready check and the name cannot be said.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check. Answer Ready or Not ready.'**
+  String get partyReadyCheckAnnounce;
+
+  /// Read out by a screen reader when a ready check ends. The result is the same text the bar shows, such as 'Everyone is ready' or '4 of 5 ready · 1 not ready'.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check finished. {result}'**
+  String partyReadyCheckAnnounceOutcome(String result);
+
+  /// Why a ready check cannot start: the player is not in a voice call, or is still connecting to it.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not connected to a call yet.'**
+  String get partyReadyCheckBlockedNotInCall;
+
+  /// Why a ready check cannot start: there is no connection to the server.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Try again once you are connected.'**
+  String get partyReadyCheckBlockedOffline;
+
+  /// Why a ready check cannot start: one is already on screen in this call.
+  ///
+  /// In en, this message translates to:
+  /// **'A ready check is already running.'**
+  String get partyReadyCheckBlockedAlreadyRunning;
+
+  /// Why a ready check cannot start: the player just started one and it is still being posted.
+  ///
+  /// In en, this message translates to:
+  /// **'The ready check is starting.'**
+  String get partyReadyCheckBlockedStarting;
+
+  /// Why a ready check cannot start: there is nobody to ask.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else is in the call.'**
+  String get partyReadyCheckBlockedAlone;
+
+  /// Why a ready check cannot start: the player's permissions in the call's text chat have not loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check what you may do in this chat. Try again in a moment.'**
+  String get partyReadyCheckBlockedPermissionsUnknown;
+
+  /// Why a ready check cannot start: it is posted as a message, and the player is not allowed to write in the text chat of this call.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t send messages in this call\'s chat.'**
+  String get partyReadyCheckBlockedCannotSend;
+
+  /// Why a ready check cannot start: it is answered with emoji reactions, and the player is not allowed to add new ones in the text chat of this call.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t add reactions in this call\'s chat.'**
+  String get partyReadyCheckBlockedCannotReact;
+
+  /// Why a ready check cannot start: the text chat of the call limits how often a person may write.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, one{Slow mode is on in this call\'s chat. Try again in {seconds} second.} other{Slow mode is on in this call\'s chat. Try again in {seconds} seconds.}}'**
+  String partyReadyCheckBlockedSlowMode(int seconds);
+
+  /// Why a ready check cannot start: the player started one a moment ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, one{You just started a ready check. Try again in {seconds} second.} other{You just started a ready check. Try again in {seconds} seconds.}}'**
+  String partyReadyCheckBlockedCooldown(int seconds);
+
+  /// Error message after pressing the ready check button: the chat message could not be posted.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start the ready check. Try again.'**
+  String get partyReadyCheckErrorSend;
+
+  /// Error message after starting a ready check: the message was posted, but the two emoji people answer with could not be added, so the message was deleted again. Keep both emoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add the ✅ and ❌ reactions, so the ready check was cancelled.'**
+  String get partyReadyCheckErrorReactions;
+
+  /// Error message after pressing Ready or Not ready in the ready check bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send your answer. Try again.'**
+  String get partyReadyCheckErrorAnswer;
+
+  /// Error message after pressing Cancel ready check: the bar is closed, but the chat message is still there.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the ready check message. You can delete it in the call\'s chat.'**
+  String get partyReadyCheckErrorCancel;
+
+  /// Heading of a section on the Gaming settings page. A ready check asks everyone in the voice call whether they are ready for the next match.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check'**
+  String get partyReadyCheckSettingsTitle;
+
+  /// Label of an on/off switch in the Ready check section of the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Show ready checks from people in my call'**
+  String get partyReadyCheckSettingsLabel;
+
+  /// Help text under the partyReadyCheckSettingsLabel switch.
+  ///
+  /// In en, this message translates to:
+  /// **'A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call\'s chat, so with this off you can still answer there with a reaction, and you can still start one yourself.'**
+  String get partyReadyCheckSettingsDescription;
+
+  /// Hidden search words: when someone types one of these into the settings search, the 'Ready check' section of the Gaming settings page is offered. Never shown on screen. Translate each word into words people would type in your language and keep them separated by commas; you may add or drop words.
+  ///
+  /// In en, this message translates to:
+  /// **'ready, not ready, squad, lobby, poll, vote, match start, everyone ready'**
+  String get partyReadyCheckSearchKeywords;
 }
 
 class _FluxerLocalizationsDelegate

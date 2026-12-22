@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/voice/utils/pip/phone_call_layout.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_morph.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
+import 'package:fluxer_app/party/ready_check/ready_check_bar.dart';
 
 class VoiceCallJoinOverlay extends ConsumerStatefulWidget {
   const VoiceCallJoinOverlay({
@@ -79,7 +80,8 @@ class VoiceCallPhoneSurface extends StatelessWidget {
       child: _VoiceCallPhoneEnter(
         active: active,
         // Party (w1-audio-devices): says when Android has taken the mic.
-        child: PartyMicSilencedArea(child: child),
+        // Party (w9-ready-check): the bar of a running ready check.
+        child: PartyMicSilencedArea(child: PartyReadyCheckArea(child: child)),
       ),
     );
   }
