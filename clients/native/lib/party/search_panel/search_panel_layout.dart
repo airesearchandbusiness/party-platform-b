@@ -50,6 +50,17 @@ class PartySearchCovered extends StatelessWidget {
   final bool covered;
   final Widget child;
 
+  /// Whether search results cover [context].
+  static bool isCovered(BuildContext context) {
+    bool covered = false;
+    context.visitAncestorElements((Element element) {
+      final Widget widget = element.widget;
+      covered = widget is PartySearchCovered && widget.covered;
+      return !covered;
+    });
+    return covered;
+  }
+
   @override
   Widget build(BuildContext context) => ExcludeFocus(
     excluding: covered,

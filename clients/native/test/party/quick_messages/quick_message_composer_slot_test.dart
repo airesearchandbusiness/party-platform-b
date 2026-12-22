@@ -24,6 +24,7 @@ import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_composer_slot.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_picker_host.dart';
+import 'package:fluxer_app/party/search_panel/search_panel_layout.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
 
 import '../../helpers/composer_channel_textarea_harness.dart';
@@ -602,6 +603,43 @@ void main() {
         await _release(tester);
       });
     }
+
+    testWidgets('not one that search results cover', (
+      WidgetTester tester,
+    ) async {
+      final ValueNotifier<double> searchWidth = ValueNotifier<double>(640);
+      addTearDown(searchWidth.dispose);
+      final Widget box = slot('box', node());
+      final _Rig rig = await pumpSlots(tester, <Widget>[
+        Expanded(
+          child: ValueListenableBuilder<double>(
+            valueListenable: searchWidth,
+            builder: (BuildContext context, double width, _) => SizedBox(
+              width: width,
+              child: PartySearchPanelLayout(
+                chat: Align(alignment: Alignment.bottomCenter, child: box),
+                searchPanelBuilder:
+                    ({
+                      required bool coversChat,
+                      required Widget? closeButton,
+                    }) => const Text('results'),
+              ),
+            ),
+          ),
+        ),
+      ]);
+      await _settle(tester);
+      expect(rig.openByKey(), isFalse);
+      await _settle(tester);
+      expect(find.text('brb'), findsNothing);
+
+      searchWidth.value = 1000;
+      await _settle(tester);
+      expect(rig.openByKey(), isTrue, reason: 'the results sit beside it');
+      await _settle(tester);
+      expect(find.text('brb'), findsOneWidget);
+      await _release(tester);
+    });
 
     testWidgets('not one under another page', (WidgetTester tester) async {
       final _Rig rig = await pumpSlots(tester, <Widget>[slot('box', node())]);

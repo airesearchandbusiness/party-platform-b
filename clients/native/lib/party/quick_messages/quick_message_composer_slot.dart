@@ -22,6 +22,7 @@ import 'package:fluxer_app/party/quick_messages/quick_message_controller.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_key_policy.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_named_button.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_picker_host.dart';
+import 'package:fluxer_app/party/search_panel/search_panel_layout.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -146,6 +147,7 @@ class _PartyQuickMessageComposerSlotState
         _open ||
         !widget.enabled ||
         !TickerMode.getValuesNotifier(context).value.enabled ||
+        PartySearchCovered.isCovered(context) ||
         !(ModalRoute.of(context)?.isCurrent ?? true)) {
       return false;
     }

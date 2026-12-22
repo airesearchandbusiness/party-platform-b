@@ -1013,7 +1013,8 @@ Start one with:
   diagnostics**;
 - a key: **Settings > Shortcuts > Ready check: start, or answer Ready**.
   It has no key until you choose one. A key you bind works in games like
-  the other voice keys, but never from a mouse button in a game. While
+  the other voice keys, but never from a mouse button in a game, and only
+  with exactly its modifiers: Alt+F4 does not start a check on F4. While
   someone else's check is on screen, the same key answers **Ready**. It
   does nothing on your own running check, or for the few seconds a result
   stays on screen, so a late press never starts a new one. After you hide a

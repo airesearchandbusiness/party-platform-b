@@ -15,6 +15,12 @@ const List<KeybindAction> kQuickMessageSendActions = <KeybindAction>[
 bool isQuickMessageSendAction(KeybindAction action) =>
     kQuickMessageSendActions.contains(action);
 
+/// Whether the key for [action] posts to other people: a quick message or a
+/// ready check. In a game it fires only with exactly the modifiers it is
+/// bound with.
+bool partyKeyPostsToOthers(KeybindAction action) =>
+    action == KeybindAction.partyReadyCheck || isQuickMessageSendAction(action);
+
 /// Why a key may not send a quick message.
 enum QuickMessageKeyProblem {
   /// A key people type or play with, without Ctrl, Alt or Meta.

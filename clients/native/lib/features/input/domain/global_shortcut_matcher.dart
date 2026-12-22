@@ -198,9 +198,9 @@ class GlobalShortcutMatcher {
   ) {
     final Set<KeybindModifier> expected = binding.modifiers;
     // Party: a voice key without modifiers also fires while a game's sprint
-    // or crouch key is held. A key that sends a message must not: Alt+F4
+    // or crouch key is held. A key that posts to others must not: Alt+F4
     // with a message on F4 closes the game, and must not post as well.
-    return (expected.isEmpty && !isQuickMessageSendAction(binding.action)) ||
+    return (expected.isEmpty && !partyKeyPostsToOthers(binding.action)) ||
         (expected.length == actual.length && expected.containsAll(actual));
   }
 

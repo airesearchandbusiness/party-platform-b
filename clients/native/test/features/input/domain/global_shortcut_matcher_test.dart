@@ -110,6 +110,37 @@ void main() {
     expect(_log(matcher.handleKey(_key('F6'))), 'send:press');
   });
 
+  // Party: a ready check posts to the call's chat, so it follows the same
+  // rule, and never goes out with a message kept on the same key plus Ctrl.
+  test('a ready check key fires only with exactly its modifiers', () {
+    const StoredKeybindCombo f6 = StoredKeybindCombo(key: 'F6', code: 'F6');
+    matcher.setBindings(<GlobalShortcutBinding>[
+      _binding(f6, id: 'check', action: KeybindAction.partyReadyCheck),
+      _binding(
+        const StoredKeybindCombo(key: 'F6', code: 'F6', ctrl: true),
+        id: 'send',
+        action: KeybindAction.partyQuickMessage1,
+      ),
+    ]);
+    expect(
+      _log(
+        matcher.handleKey(
+          _key('F6', modifiers: const <KeybindModifier>{KeybindModifier.ctrl}),
+        ),
+      ),
+      'send:press',
+    );
+    matcher.handleKey(_key('F6', down: false));
+    expect(
+      matcher.handleKey(
+        _key('F6', modifiers: const <KeybindModifier>{KeybindModifier.alt}),
+      ),
+      isEmpty,
+    );
+    matcher.handleKey(_key('F6', down: false));
+    expect(_log(matcher.handleKey(_key('F6'))), 'check:press');
+  });
+
   test('modifier-only bindings accept either side', () {
     matcher.setBindings(<GlobalShortcutBinding>[
       _binding(
