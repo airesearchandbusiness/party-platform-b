@@ -20581,6 +20581,279 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   String get partyHighlightWordsSearchClanTag => 'Clan tag';
 
   @override
+  String get partyQuickMessageTitle => 'Quick messages';
+
+  @override
+  String get partyQuickMessageDescription =>
+      'Short messages you keep ready. Pick one from the button next to the message box, or put one on a key.';
+
+  @override
+  String get partyQuickMessageDescriptionPhone =>
+      'Short messages you keep ready. Pick one from the button next to the message box.';
+
+  @override
+  String partyQuickMessageCount(int count, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of $max messages',
+      one: '1 of $max messages',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyQuickMessageNone =>
+      'No quick messages yet. Add one and a button appears next to the message box.';
+
+  @override
+  String get partyQuickMessageAddHint => 'A short message, like \"back in 5\"';
+
+  @override
+  String get partyQuickMessageAdd => 'Add';
+
+  @override
+  String partyQuickMessageEdit(String message) {
+    return 'Edit \"$message\"';
+  }
+
+  @override
+  String get partyQuickMessageEditField => 'Edit quick message';
+
+  @override
+  String get partyQuickMessageEditSave => 'Save message';
+
+  @override
+  String get partyQuickMessageEditCancel => 'Cancel editing';
+
+  @override
+  String partyQuickMessageMoveUp(String message) {
+    return 'Move \"$message\" up';
+  }
+
+  @override
+  String partyQuickMessageMoveDown(String message) {
+    return 'Move \"$message\" down';
+  }
+
+  @override
+  String partyQuickMessageDelete(String message) {
+    return 'Delete \"$message\"';
+  }
+
+  @override
+  String partyQuickMessageErrorTooLong(int max) {
+    return 'Use at most $max characters.';
+  }
+
+  @override
+  String get partyQuickMessageErrorDuplicate =>
+      'That message is already in the list.';
+
+  @override
+  String partyQuickMessageErrorFull(int max) {
+    return 'The list is full. Delete a message to add another (up to $max).';
+  }
+
+  @override
+  String get partyQuickMessageErrorCommand =>
+      'This would run as a command, not send as a message. Start with something else.';
+
+  @override
+  String get partyQuickMessagePingWarning =>
+      'When it is sent from the list or a key, @everyone, @here and role pings are taken out.';
+
+  @override
+  String get partyQuickMessagePickerActionLabel => 'Picking a message';
+
+  @override
+  String get partyQuickMessagePickerActionInsert => 'Put it in the message box';
+
+  @override
+  String get partyQuickMessagePickerActionInsertDescription =>
+      'You can change it before sending.';
+
+  @override
+  String get partyQuickMessagePickerActionSend => 'Send it at once';
+
+  @override
+  String get partyQuickMessagePickerActionSendDescription =>
+      'Goes to the chat you have open.';
+
+  @override
+  String get partyQuickMessageDestinationLabel => 'Keys send to';
+
+  @override
+  String get partyQuickMessageDestinationNone => 'Nowhere';
+
+  @override
+  String get partyQuickMessageDestinationNoneDescription =>
+      'Your keys do nothing until you choose a chat.';
+
+  @override
+  String get partyQuickMessageDestinationCall => 'Chat of the call I\'m in';
+
+  @override
+  String get partyQuickMessageDestinationCallDescription =>
+      'Does nothing while you are not in a call.';
+
+  @override
+  String get partyQuickMessageDestinationPinned => 'A channel I pick';
+
+  @override
+  String get partyQuickMessageDestinationPinnedDescription =>
+      'Always the same one, whatever is open.';
+
+  @override
+  String partyQuickMessagePinnedCurrent(String channel) {
+    return 'Sending to $channel';
+  }
+
+  @override
+  String get partyQuickMessagePinnedNone =>
+      'No channel picked yet. Open the channel, then come back here.';
+
+  @override
+  String partyQuickMessagePinnedGone(String channel) {
+    return '$channel no longer exists or you can\'t see it. Pick another channel.';
+  }
+
+  @override
+  String partyQuickMessagePinnedUse(String channel) {
+    return 'Use $channel';
+  }
+
+  @override
+  String partyQuickMessageChannelInGuild(String channel, String guild) {
+    return '$channel in $guild';
+  }
+
+  @override
+  String get partyQuickMessagePinnedClear => 'Clear picked channel';
+
+  @override
+  String get partyQuickMessageKeysLabel => 'Keys';
+
+  @override
+  String get partyQuickMessageKeysDescription =>
+      'Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. One key press sends one message.';
+
+  @override
+  String partyQuickMessageKeyRow(int number) {
+    return 'Key $number';
+  }
+
+  @override
+  String get partyQuickMessageKeyMessageNone => 'None';
+
+  @override
+  String partyQuickMessageKeyClear(int number) {
+    return 'Clear key $number';
+  }
+
+  @override
+  String partyQuickMessageKeysFocusedOnly(String productName) {
+    return 'These keys work only while $productName is focused.';
+  }
+
+  @override
+  String get partyQuickMessageKeysNoDestination =>
+      'These keys send nothing until you choose a chat under \"Keys send to\".';
+
+  @override
+  String get partyQuickMessageKeysNoMessage => 'Pick a message for this key.';
+
+  @override
+  String get partyQuickMessagePrivacy =>
+      'Your messages stay on this device. Keys follow the sync option in Shortcuts, so on another device a key can be set with no message on it.';
+
+  @override
+  String get partyQuickMessagePrivacyPhone =>
+      'Your messages stay on this device.';
+
+  @override
+  String get partyQuickMessageKeyRefused =>
+      'This key can\'t send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.';
+
+  @override
+  String get partyQuickMessageKeybindOpen => 'Open quick messages';
+
+  @override
+  String partyQuickMessageKeybindSend(int number) {
+    return 'Send quick message $number';
+  }
+
+  @override
+  String get partyQuickMessageButtonLabel => 'Quick messages';
+
+  @override
+  String get partyQuickMessageEditList => 'Edit quick messages';
+
+  @override
+  String get partyQuickMessageToastSent => 'Quick message sent';
+
+  @override
+  String partyQuickMessageToastWaiting(String productName) {
+    return 'Quick message not sent yet. $productName is still trying.';
+  }
+
+  @override
+  String get partyQuickMessageToastNoMessage =>
+      'No message on this key. Set one in Settings > Gaming > Quick messages.';
+
+  @override
+  String get partyQuickMessageToastNotChosen =>
+      'Choose where keys send quick messages in Settings > Gaming > Quick messages.';
+
+  @override
+  String get partyQuickMessageToastNotInCall =>
+      'Quick message not sent: you\'re not in a call.';
+
+  @override
+  String get partyQuickMessageToastOffline =>
+      'Quick message not sent: no connection.';
+
+  @override
+  String get partyQuickMessageToastBusy =>
+      'Quick message not sent: the last one is still sending.';
+
+  @override
+  String get partyQuickMessageToastCoolingDown =>
+      'Quick message not sent: too soon after the last one.';
+
+  @override
+  String get partyQuickMessageToastNoPermission =>
+      'Quick message not sent: you can\'t write in that channel.';
+
+  @override
+  String get partyQuickMessageToastSlowmode =>
+      'Quick message not sent: slow mode is on in that channel.';
+
+  @override
+  String get partyQuickMessageToastNotReady =>
+      'Quick message not sent: that channel hasn\'t loaded yet. Try again.';
+
+  @override
+  String get partyQuickMessageToastChannelGone =>
+      'Quick message not sent: that channel no longer exists.';
+
+  @override
+  String get partyQuickMessageToastEmpty =>
+      'Quick message not sent: only pings of everyone or a role were in it.';
+
+  @override
+  String get partyQuickMessageSoundLabel => 'Quick message sent or not sent';
+
+  @override
+  String get partyQuickMessageSearchMacro => 'Macro';
+
+  @override
+  String get partyQuickMessageSearchCanned => 'Canned message';
+
+  @override
+  String get partyQuickMessageSearchCallout => 'Callout';
+
+  @override
   String get partyGameModeSummaryShowHighlight => 'Show message';
 
   @override
@@ -20852,4 +21125,1761 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   @override
   String get partyReadyCheckSearchKeywords =>
       'ready, not ready, squad, lobby, poll, vote, match start, everyone ready';
+
+  @override
+  String get partySettingsBackupTitle => 'Back up and move';
+
+  @override
+  String get partySettingsBackupDescription =>
+      'Save your Gaming settings to a file, then load them after a reinstall or on another device.';
+
+  @override
+  String partySettingsBackupContents(String productName) {
+    return 'The file holds the settings of the sections shown on this device, as plain text anyone can read. It includes your highlight words and game names. It leaves out shortcuts, audio devices and account settings, so set those up again in $productName.';
+  }
+
+  @override
+  String get partySettingsBackupSearchKeywords =>
+      'backup, export, import, transfer, new PC, reinstall';
+
+  @override
+  String get partySettingsBackupSave => 'Save to a file';
+
+  @override
+  String get partySettingsBackupLoad => 'Load from a file';
+
+  @override
+  String get partySettingsBackupUndo => 'Undo last load';
+
+  @override
+  String get partySettingsBackupStopWaiting => 'Stop waiting';
+
+  @override
+  String get partySettingsBackupWaitingHint =>
+      'Waiting for the file window. If it did not open, stop waiting and try again.';
+
+  @override
+  String partySettingsBackupSaveDialogTitle(String productName) {
+    return 'Save $productName settings';
+  }
+
+  @override
+  String partySettingsBackupOpenDialogTitle(String productName) {
+    return 'Choose a $productName settings file';
+  }
+
+  @override
+  String get partySettingsBackupSaved => 'Settings saved to a file';
+
+  @override
+  String get partySettingsBackupSaveFailed =>
+      'Could not save the file. Check that you can write to that folder, then try again.';
+
+  @override
+  String partySettingsBackupLoaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count settings loaded',
+      one: '1 setting loaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partySettingsBackupUndoAction => 'Undo';
+
+  @override
+  String partySettingsBackupUndone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count settings put back',
+      one: '1 setting put back',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partySettingsBackupNothingToUndo =>
+      'Nothing left to undo. Those settings have changed since the load.';
+
+  @override
+  String partySettingsBackupNotAFile(String productName) {
+    return 'That is not a $productName settings file. Nothing was changed.';
+  }
+
+  @override
+  String partySettingsBackupTooLarge(String productName) {
+    return 'That file is too large to be a $productName settings file. Nothing was changed.';
+  }
+
+  @override
+  String partySettingsBackupNewerVersion(String productName) {
+    return 'That file comes from a newer $productName. Update $productName, then load it again. Nothing was changed.';
+  }
+
+  @override
+  String get partySettingsBackupCouldNotRead =>
+      'Could not read that file. Nothing was changed.';
+
+  @override
+  String get partySettingsBackupCouldNotApply =>
+      'Could not apply these settings. Everything was put back as it was.';
+
+  @override
+  String get partySettingsBackupUndoFailed =>
+      'Could not undo the load. Your settings were left as they are.';
+
+  @override
+  String partySettingsBackupNotKept(String productName) {
+    return 'These settings are active now, but $productName could not store them. They may be gone after a restart.';
+  }
+
+  @override
+  String get partySettingsBackupPreviewTitle => 'Load these settings?';
+
+  @override
+  String get partySettingsBackupPreviewIntro =>
+      'Ticked sections change at once. Settings that are not listed stay as they are.';
+
+  @override
+  String partySettingsBackupPreviewSavedOn(String date) {
+    return 'Saved on $date';
+  }
+
+  @override
+  String get partySettingsBackupPreviewListNote =>
+      'A ticked list replaces the one you have now.';
+
+  @override
+  String get partySettingsBackupPreviewMatches =>
+      'Your settings already match this file.';
+
+  @override
+  String get partySettingsBackupSelectAll => 'Select all';
+
+  @override
+  String get partySettingsBackupSelectNone => 'Select none';
+
+  @override
+  String get partySettingsBackupApply => 'Apply';
+
+  @override
+  String partySettingsBackupGroupLabel(String section, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$section, $_temp0';
+  }
+
+  @override
+  String get partySettingsBackupGroupOther => 'Other';
+
+  @override
+  String partySettingsBackupChangeValues(String current, String next) {
+    return 'Now: $current. After loading: $next.';
+  }
+
+  @override
+  String get partySettingsBackupValueOn => 'On';
+
+  @override
+  String get partySettingsBackupValueOff => 'Off';
+
+  @override
+  String get partySettingsBackupValueUnknown => 'Another choice';
+
+  @override
+  String get partySettingsBackupSettingUnknown => 'Another setting';
+
+  @override
+  String get partySettingsBackupSettingIgnoredApps =>
+      'Apps never shown to friends';
+
+  @override
+  String get partySettingsBackupSettingRenamedApps => 'Names you gave apps';
+
+  @override
+  String partySettingsBackupRenamedApp(String app, String name) {
+    return '$app shown as $name';
+  }
+
+  @override
+  String partySettingsBackupListAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adds $count entries:',
+      one: 'Adds 1 entry:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partySettingsBackupListRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removes $count entries:',
+      one: 'Removes 1 entry:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partySettingsBackupListMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more',
+      one: 'and 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partySettingsBackupListReordered =>
+      'Same entries, in a different order';
+
+  @override
+  String get partySettingsBackupReviewFriends =>
+      'Changes what friends can see about the game you play, so this starts unticked.';
+
+  @override
+  String get partySettingsBackupReviewKeys =>
+      'Lets keys or mouse buttons work while another app is in front, so this starts unticked.';
+
+  @override
+  String partySettingsBackupReviewRejoin(String productName) {
+    return 'Makes $productName join voice by itself when it opens, so this starts unticked.';
+  }
+
+  @override
+  String partySettingsBackupLeftOutNotUsed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count settings in the file are not used on this device.',
+      one: '1 setting in the file is not used on this device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partySettingsBackupLeftOutUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count settings in the file could not be read and are left out.',
+      one: '1 setting in the file could not be read and is left out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partySettingsBackupLeftOutEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count list entries in the file are left out because they are not valid.',
+      one: '1 list entry in the file is left out because it is not valid.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyMatchCheckTitle => 'Pre-match check';
+
+  @override
+  String get partyMatchCheckDescription =>
+      'See in one place whether your friends will hear you and you will hear them: microphone, sound, push-to-talk, mute, connection, Game mode and notifications. The microphone opens only when you start its test, and nothing is saved.';
+
+  @override
+  String get partyMatchCheckRun => 'Run the check';
+
+  @override
+  String get partyMatchCheckMenuItem => 'Pre-match check';
+
+  @override
+  String get partyMatchCheckAgain => 'Check again';
+
+  @override
+  String get partyMatchCheckStatusOk => 'OK';
+
+  @override
+  String get partyMatchCheckStatusAttention => 'Needs attention';
+
+  @override
+  String get partyMatchCheckStatusUnknown => 'Can\'t tell';
+
+  @override
+  String get partyMatchCheckSummaryReady =>
+      'Ready. Your friends can hear you and you can hear them.';
+
+  @override
+  String partyMatchCheckSummaryAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things to fix',
+      one: '1 thing to fix',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchCheckSummaryUnknown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nothing wrong found, $count not checked',
+      one: 'Nothing wrong found, 1 not checked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchCheckSummaryAlerts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alert settings to look at',
+      one: '1 alert setting to look at',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyMatchCheckRowMicrophone => 'Microphone';
+
+  @override
+  String get partyMatchCheckRowMicLevel => 'Microphone level';
+
+  @override
+  String get partyMatchCheckRowOutput => 'Sound';
+
+  @override
+  String get partyMatchCheckRowInputMode => 'Voice activity or push-to-talk';
+
+  @override
+  String get partyMatchCheckRowSelfAudio => 'Mute and deafen';
+
+  @override
+  String get partyMatchCheckRowConnection => 'Connection';
+
+  @override
+  String get partyMatchCheckRowGameMode => 'Game mode';
+
+  @override
+  String get partyMatchCheckRowNotifications => 'Notifications';
+
+  @override
+  String partyMatchCheckMicCallFailed(String productName) {
+    return '$productName couldn\'t open your microphone for this call.';
+  }
+
+  @override
+  String partyMatchCheckMicPermissionNeeded(String productName) {
+    return '$productName isn\'t allowed to use the microphone yet.';
+  }
+
+  @override
+  String partyMatchCheckMicPermissionBlocked(String productName) {
+    return 'The system doesn\'t let $productName use the microphone.';
+  }
+
+  @override
+  String partyMatchCheckMicListUnknown(String productName) {
+    return '$productName couldn\'t read the list of microphones.';
+  }
+
+  @override
+  String partyMatchCheckMicPermissionUnknown(String productName) {
+    return '$productName couldn\'t read whether it may use the microphone.';
+  }
+
+  @override
+  String partyMatchCheckMicNotConnected(String device) {
+    return '$device isn\'t connected.';
+  }
+
+  @override
+  String get partyMatchCheckMicNoneFound => 'No microphone found.';
+
+  @override
+  String partyMatchCheckMicReady(String device) {
+    return '$device is ready to use.';
+  }
+
+  @override
+  String partyMatchCheckMicConnected(String device) {
+    return '$device is connected. Start the microphone test to be sure it works.';
+  }
+
+  @override
+  String get partyMatchCheckLevelHeardInCall => 'The call shows you speaking.';
+
+  @override
+  String get partyMatchCheckLevelSaySomething =>
+      'Say something. This turns OK when the call shows you speaking.';
+
+  @override
+  String get partyMatchCheckLevelHeard => 'We hear you.';
+
+  @override
+  String get partyMatchCheckLevelBelowActivation =>
+      'We hear you, but too quietly for your activation level. Lower the level or move the microphone closer.';
+
+  @override
+  String get partyMatchCheckLevelSilent =>
+      'Nothing was heard. Speak, then check your headset\'s own mute switch.';
+
+  @override
+  String get partyMatchCheckLevelFailed =>
+      'The microphone couldn\'t be opened. Another app may be using it.';
+
+  @override
+  String get partyMatchCheckLevelPermissionDenied =>
+      'The test needs permission to use the microphone.';
+
+  @override
+  String get partyMatchCheckLevelNotRun =>
+      'Not tested yet. Press play and speak. Use headphones, because the test may play your voice.';
+
+  @override
+  String get partyMatchCheckLevelStarting => 'Opening the microphone.';
+
+  @override
+  String get partyMatchCheckLevelListening =>
+      'Listening. Speak as you would in a match.';
+
+  @override
+  String get partyMatchCheckLevelUnclear =>
+      'Something came in, but it didn\'t stand out as a voice. Speak a little louder.';
+
+  @override
+  String get partyMatchCheckLevelNoSamples =>
+      'The microphone opened, but no level arrived, so this can\'t be told here.';
+
+  @override
+  String get partyMatchCheckOutputVolumeZero => 'Your output volume is at 0%.';
+
+  @override
+  String partyMatchCheckOutputNotConnected(String device) {
+    return '$device isn\'t connected.';
+  }
+
+  @override
+  String partyMatchCheckOutputNamedDevice(String device) {
+    return 'The test sound plays on the system default, so $device can\'t be checked here.';
+  }
+
+  @override
+  String get partyMatchCheckOutputNotHeard =>
+      'You didn\'t hear the test sound. Check the output device and the system volume, then press Check again.';
+
+  @override
+  String get partyMatchCheckOutputHeard => 'You heard the test sound.';
+
+  @override
+  String get partyMatchCheckOutputNotTried => 'Play a test sound to check.';
+
+  @override
+  String get partyMatchCheckOutputQuestion => 'Did you hear it?';
+
+  @override
+  String get partyMatchCheckModeVoiceActivity =>
+      'Your microphone opens when you speak.';
+
+  @override
+  String get partyMatchCheckModeNoKey =>
+      'Push-to-talk is on, but it has no key, so nobody can hear you.';
+
+  @override
+  String partyMatchCheckModeKeyWorks(String key) {
+    return '$key works while a game has the keyboard.';
+  }
+
+  @override
+  String partyMatchCheckModeKeyWorksOutsideCall(String key) {
+    return '$key works while a game has the keyboard. A game running as administrator can block it; that is only noticed once you are in voice.';
+  }
+
+  @override
+  String partyMatchCheckModeKeyIssue(String key, String problem) {
+    return '$key: $problem';
+  }
+
+  @override
+  String partyMatchCheckModeKeyNotGlobal(String key, String productName) {
+    return '$key is set to work only inside $productName, not in a game.';
+  }
+
+  @override
+  String partyMatchCheckModeKeyNotReportable(String key) {
+    return '$key can\'t work while a game has the keyboard. Choose another key.';
+  }
+
+  @override
+  String partyMatchCheckModeListenerOff(String key, String productName) {
+    return '$key works only while $productName has the keyboard. Keys in games are off or couldn\'t start.';
+  }
+
+  @override
+  String partyMatchCheckModeFocusedOnlyPlatform(
+    String key,
+    String productName,
+  ) {
+    return '$key works only while $productName has the keyboard. This system has no way to use it in a game.';
+  }
+
+  @override
+  String partyMatchCheckModeKeyUnknown(String productName) {
+    return '$productName can\'t tell yet whether push-to-talk works in a game.';
+  }
+
+  @override
+  String get partyMatchCheckSelfServerMuted =>
+      'You are muted by the server. Ask a moderator.';
+
+  @override
+  String get partyMatchCheckSelfServerDeafened =>
+      'You are deafened by the server. Ask a moderator.';
+
+  @override
+  String get partyMatchCheckSelfMuted => 'You are muted.';
+
+  @override
+  String get partyMatchCheckSelfDeafened =>
+      'You are deafened, so you hear nobody and nobody hears you.';
+
+  @override
+  String get partyMatchCheckSelfPending =>
+      'Waiting for the server to confirm your last change.';
+
+  @override
+  String get partyMatchCheckSelfClear => 'You aren\'t muted or deafened.';
+
+  @override
+  String get partyMatchCheckLinkRestoring => 'Reconnecting to voice.';
+
+  @override
+  String get partyMatchCheckLinkConnecting => 'Joining voice.';
+
+  @override
+  String get partyMatchCheckLinkFailed =>
+      'The voice connection failed. Leave and join again.';
+
+  @override
+  String partyMatchCheckLinkQuality(String level) {
+    return 'Voice connection: $level.';
+  }
+
+  @override
+  String partyMatchCheckLinkQualityRtt(String level, int ms) {
+    return 'Voice connection: $level, $ms ms round trip.';
+  }
+
+  @override
+  String get partyMatchCheckLinkUnknown => 'Voice quality isn\'t measured yet.';
+
+  @override
+  String get partyMatchCheckLinkGatewayConnected =>
+      'Connected. Voice quality is measured once you are in a call.';
+
+  @override
+  String get partyMatchCheckLinkOffline =>
+      'This device has no internet connection.';
+
+  @override
+  String partyMatchCheckLinkGatewayConnecting(String productName) {
+    return '$productName is still connecting.';
+  }
+
+  @override
+  String partyMatchCheckLinkGatewayReconnecting(String productName) {
+    return '$productName lost its connection and is trying again.';
+  }
+
+  @override
+  String partyMatchCheckLinkGatewayFailed(String productName) {
+    return '$productName isn\'t connected.';
+  }
+
+  @override
+  String partyMatchCheckLinkGatewayUnknown(String productName) {
+    return '$productName can\'t read its connection right now.';
+  }
+
+  @override
+  String get partyMatchCheckGameModeOn => 'Game mode is on.';
+
+  @override
+  String get partyMatchCheckGameModePaused =>
+      'Game mode is paused until the game closes.';
+
+  @override
+  String get partyMatchCheckGameModeAutoFullScreen =>
+      'Turns on by itself when a full-screen game is running.';
+
+  @override
+  String get partyMatchCheckGameModeAutoInVoice =>
+      'Turns on by itself while you are in voice.';
+
+  @override
+  String get partyMatchCheckGameModeOff =>
+      'Off, and it won\'t turn on by itself.';
+
+  @override
+  String get partyMatchCheckGameModeOffNoDetection =>
+      'Off, and it won\'t turn on by itself. Full-screen games can\'t be detected on this system.';
+
+  @override
+  String partyMatchCheckNotificationsAppOff(String productName) {
+    return 'Notifications are off in $productName.';
+  }
+
+  @override
+  String get partyMatchCheckNotificationsStreamer =>
+      'Streamer mode is hiding notifications.';
+
+  @override
+  String partyMatchCheckNotificationsBlocked(String productName) {
+    return 'The system doesn\'t let $productName show notifications.';
+  }
+
+  @override
+  String partyMatchCheckNotificationsOn(String productName) {
+    return '$productName may show notifications.';
+  }
+
+  @override
+  String partyMatchCheckNotificationsUnknown(String productName) {
+    return '$productName couldn\'t read whether it may show notifications.';
+  }
+
+  @override
+  String partyMatchCheckNotificationsUnreadable(String productName) {
+    return 'On in $productName. $productName can\'t read the system\'s own setting.';
+  }
+
+  @override
+  String get partyMatchCheckActionAllowMic => 'Allow microphone';
+
+  @override
+  String get partyMatchCheckActionSystemSettings => 'Open system settings';
+
+  @override
+  String get partyMatchCheckActionAudioSettings => 'Open audio settings';
+
+  @override
+  String get partyMatchCheckActionActivationLevel => 'Change activation level';
+
+  @override
+  String get partyMatchCheckActionPlaySound => 'Play test sound';
+
+  @override
+  String get partyMatchCheckActionChooseKey => 'Choose a key';
+
+  @override
+  String get partyMatchCheckActionShortcuts => 'Open keybinds';
+
+  @override
+  String get partyMatchCheckActionVoiceKeys => 'Open voice keys';
+
+  @override
+  String get partyMatchCheckActionUnmute => 'Unmute';
+
+  @override
+  String get partyMatchCheckActionUndeafen => 'Undeafen';
+
+  @override
+  String get partyMatchCheckActionRetry => 'Try now';
+
+  @override
+  String get partyMatchCheckActionResumeGameMode => 'Turn back on';
+
+  @override
+  String get partyMatchCheckActionGameMode => 'Open Game mode';
+
+  @override
+  String get partyMatchCheckActionNotifications => 'Turn on notifications';
+
+  @override
+  String get partyMatchCheckActionStreamerMode => 'Open streamer mode';
+
+  @override
+  String get partyMatchCheckYes => 'Yes';
+
+  @override
+  String get partyMatchCheckNo => 'No';
+
+  @override
+  String get partyMatchCheckPlayAgain => 'Play again';
+
+  @override
+  String get partyMatchCheckActionFailed => 'That didn\'t work. Try again.';
+
+  @override
+  String partyMatchCheckRowSemantics(
+    String title,
+    String status,
+    String reason,
+  ) {
+    return '$title: $status. $reason';
+  }
+
+  @override
+  String get partyMatchCheckChecking => 'Checking.';
+
+  @override
+  String get partyPlayTimeInsert => 'Insert a time';
+
+  @override
+  String get partyPlayTimePickerTitle => 'When?';
+
+  @override
+  String partyPlayTimeInMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count min',
+      one: 'In 1 min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyPlayTimeInHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count hours',
+      one: 'In 1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyPlayTimeToday => 'Today';
+
+  @override
+  String get partyPlayTimeTonight => 'Tonight';
+
+  @override
+  String get partyPlayTimeTomorrow => 'Tomorrow';
+
+  @override
+  String partyPlayTimeDayAndClock(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get partyPlayTimeDayLabel => 'Day';
+
+  @override
+  String get partyPlayTimeClockLabel => 'Time';
+
+  @override
+  String partyPlayTimeClockHint(String example) {
+    return 'For example $example';
+  }
+
+  @override
+  String partyPlayTimePreview(String time, String relative) {
+    return '$time, $relative';
+  }
+
+  @override
+  String get partyPlayTimeEveryoneSees =>
+      'Everyone sees this in their own time zone';
+
+  @override
+  String partyPlayTimeShifted(String time) {
+    return 'That time is skipped by the clock change. Using $time.';
+  }
+
+  @override
+  String partyPlayTimeErrorInvalid(String example) {
+    return 'Type a time such as $example.';
+  }
+
+  @override
+  String get partyPlayTimeErrorAmbiguous =>
+      'Morning or evening? Add am or pm, or type it like 21:30.';
+
+  @override
+  String get partyPlayTimeErrorPast => 'That time has already passed.';
+
+  @override
+  String get partyPlayTimeInsertButton => 'Insert';
+
+  @override
+  String get partyPlayTimeUse => 'Use this time';
+
+  @override
+  String get partyPlayTimeDismiss => 'Dismiss this suggestion';
+
+  @override
+  String partyPlayTimeSuggestionSemantics(String time) {
+    return 'Time found: $time. Everyone would see it in their own time zone.';
+  }
+
+  @override
+  String get partyPlayTimesTitle => 'Planning a session';
+
+  @override
+  String get partyPlayTimesDescription =>
+      'Put a time in a message and everyone sees it in their own time zone. In the message box, press + and choose Insert a time.';
+
+  @override
+  String get partyPlayTimeSuggestionsLabel => 'Suggest a time when I type one';
+
+  @override
+  String get partyPlayTimeSuggestionsDescription =>
+      'Typing \"tonight at 9\" or \"fri 20:30\" shows a line above the message box that can turn it into a time for everyone. Nothing changes unless you press it.';
+
+  @override
+  String partyReminderBefore(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Remind me $minutes min before',
+      one: 'Remind me 1 min before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyReminderAtStart => 'Remind me when it starts';
+
+  @override
+  String get partyReminderChoose => 'Remind me…';
+
+  @override
+  String get partyReminderModalTitle => 'Remind me';
+
+  @override
+  String get partyReminderCancel => 'Cancel reminder';
+
+  @override
+  String partyReminderCancelNamed(String time) {
+    return 'Cancel reminder for $time';
+  }
+
+  @override
+  String get partyReminderCancelAll => 'Cancel all reminders';
+
+  @override
+  String get partyReminderShowMessage => 'Show message';
+
+  @override
+  String partyReminderShowNamed(String time) {
+    return 'Show message for $time';
+  }
+
+  @override
+  String partyReminderSet(String time) {
+    return 'Reminder set for $time';
+  }
+
+  @override
+  String get partyReminderCancelled => 'Reminder cancelled';
+
+  @override
+  String get partyReminderUndo => 'Undo';
+
+  @override
+  String partyReminderFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You already have $count reminders. Cancel one in Settings > Gaming first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyReminderPassed =>
+      'Too late for a reminder: that time is over or about to start.';
+
+  @override
+  String partyReminderStartsIn(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Starts in $minutes min',
+      one: 'Starts in 1 min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyReminderStartingNow => 'Starting now';
+
+  @override
+  String partyReminderStartedAgo(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Started $minutes min ago',
+      one: 'Started 1 min ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyReminderSeveral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions start soon',
+      one: '1 session starts soon',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyReminderMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You missed $count reminders',
+      one: 'You missed 1 reminder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyReminderDueInChannel(String due, String channel) {
+    return '$due · $channel';
+  }
+
+  @override
+  String partyReminderNotificationBody(String time, String channel) {
+    return '$time · $channel';
+  }
+
+  @override
+  String get partyReminderListTitle => 'Reminders on this device';
+
+  @override
+  String partyReminderListNote(String productName) {
+    return '$productName must be running and signed in to this account to remind you; in the tray is fine. Set one from the menu of a message with a time in it. Resetting this page does not cancel reminders.';
+  }
+
+  @override
+  String get partyReminderListEmpty => 'No reminders set.';
+
+  @override
+  String get partyReminderListDesktopOnly =>
+      'Reminders for times in messages are in the desktop app.';
+
+  @override
+  String get partyTeamPickerTitle => 'Teams and random picks';
+
+  @override
+  String get partyTeamPickerEntryHint =>
+      'Random teams, turn order, or a map from a list';
+
+  @override
+  String get partyTeamPickerModeLabel => 'What to draw';
+
+  @override
+  String get partyTeamPickerModeTeams => 'Random teams';
+
+  @override
+  String get partyTeamPickerModeOrder => 'Random order';
+
+  @override
+  String get partyTeamPickerModeOnePerson => 'One person';
+
+  @override
+  String get partyTeamPickerModeFromList => 'One entry from a list';
+
+  @override
+  String partyTeamPickerPeopleHeading(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Who is playing: $count people',
+      one: 'Who is playing: 1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyTeamPickerSelectAll => 'Select all';
+
+  @override
+  String get partyTeamPickerSelectNone => 'Select none';
+
+  @override
+  String get partyTeamPickerBotLabel => 'Bot';
+
+  @override
+  String get partyTeamPickerGuestLabel => 'Guest';
+
+  @override
+  String get partyTeamPickerUnknownPerson => 'Unknown player';
+
+  @override
+  String get partyTeamPickerNamesLoading => 'Loading names...';
+
+  @override
+  String get partyTeamPickerNamesFailed => 'Some names could not be loaded.';
+
+  @override
+  String get partyTeamPickerRetry => 'Retry';
+
+  @override
+  String get partyTeamPickerOnlyYou =>
+      'Only you are in this call. Add the others by name.';
+
+  @override
+  String get partyTeamPickerGuestField => 'Add someone who is not in the call';
+
+  @override
+  String get partyTeamPickerGuestHint => 'Name';
+
+  @override
+  String get partyTeamPickerGuestAdd => 'Add';
+
+  @override
+  String partyTeamPickerGuestLimit(int max) {
+    return 'You can add up to $max people by name.';
+  }
+
+  @override
+  String partyTeamPickerGuestRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String partyTeamPickerTeamCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count teams',
+      one: '1 team',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyTeamPickerTeamCountFewer => 'Fewer teams';
+
+  @override
+  String get partyTeamPickerTeamCountMore => 'More teams';
+
+  @override
+  String get partyTeamPickerRulesTitle => 'Keep together or apart';
+
+  @override
+  String partyTeamPickerRulesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rules',
+      one: '1 rule',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyTeamPickerRuleFirst => 'First person';
+
+  @override
+  String get partyTeamPickerRuleSecond => 'Second person';
+
+  @override
+  String get partyTeamPickerRulePersonHint => 'Choose a person';
+
+  @override
+  String get partyTeamPickerRuleKind => 'Rule';
+
+  @override
+  String get partyTeamPickerRuleTogether => 'Same team';
+
+  @override
+  String get partyTeamPickerRuleApart => 'Different teams';
+
+  @override
+  String get partyTeamPickerRuleAdd => 'Add rule';
+
+  @override
+  String partyTeamPickerRuleTogetherLine(String first, String second) {
+    return '$first and $second: same team';
+  }
+
+  @override
+  String partyTeamPickerRuleApartLine(String first, String second) {
+    return '$first and $second: different teams';
+  }
+
+  @override
+  String partyTeamPickerRuleUnused(String name) {
+    return 'Not used: $name is not playing';
+  }
+
+  @override
+  String partyTeamPickerRuleRemove(String rule) {
+    return 'Remove rule: $rule';
+  }
+
+  @override
+  String partyTeamPickerRuleLimit(int max) {
+    return 'You can set up to $max rules.';
+  }
+
+  @override
+  String get partyTeamPickerRolesField => 'Roles to hand out (optional)';
+
+  @override
+  String get partyTeamPickerRolesHint => 'Tank, Healer, Damage, Damage';
+
+  @override
+  String get partyTeamPickerListField => 'Your list';
+
+  @override
+  String get partyTeamPickerListHint =>
+      'One entry per line, or separated by commas';
+
+  @override
+  String get partyTeamPickerRecentLists => 'Recent lists';
+
+  @override
+  String partyTeamPickerRecentUse(String name) {
+    return 'Use list: $name';
+  }
+
+  @override
+  String partyTeamPickerRecentRemove(String name) {
+    return 'Forget list: $name';
+  }
+
+  @override
+  String get partyTeamPickerRecentClear => 'Clear recent lists';
+
+  @override
+  String partyTeamPickerInputTooFew(int min) {
+    String _temp0 = intl.Intl.pluralLogic(
+      min,
+      locale: localeName,
+      other: 'Enter at least $min entries.',
+      one: 'Enter at least 1 entry.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyTeamPickerInputTooMany(int max) {
+    return 'Use at most $max entries.';
+  }
+
+  @override
+  String partyTeamPickerInputTooLong(int max) {
+    return 'This text is too long. Use at most $max characters.';
+  }
+
+  @override
+  String get partyTeamPickerBlockedNoPeople => 'Tick someone who is playing.';
+
+  @override
+  String get partyTeamPickerBlockedTooFewPeople =>
+      'Tick at least 2 people, or add someone by name.';
+
+  @override
+  String partyTeamPickerBlockedTooManyPeople(int max) {
+    return 'Tick at most $max people.';
+  }
+
+  @override
+  String get partyTeamPickerRoll => 'Roll';
+
+  @override
+  String get partyTeamPickerRollAgain => 'Roll again';
+
+  @override
+  String get partyTeamPickerImpossibleContradiction =>
+      'The rules contradict each other: two people are kept both together and apart.';
+
+  @override
+  String get partyTeamPickerImpossibleTogetherTooLarge =>
+      'Too many people are kept together to fit in one team.';
+
+  @override
+  String partyTeamPickerImpossibleNoArrangement(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No split into $count teams meets every rule.',
+      one: 'No split into 1 team meets every rule.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyTeamPickerRandomFailed =>
+      'Could not get a random number. Nothing was drawn.';
+
+  @override
+  String partyTeamPickerRollNumber(int number) {
+    return 'Roll $number';
+  }
+
+  @override
+  String get partyTeamPickerPrivate =>
+      'Only you can see this until you post it.';
+
+  @override
+  String partyTeamPickerTeamHeading(int number) {
+    return 'Team $number';
+  }
+
+  @override
+  String partyTeamPickerTeamSemantics(int number, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Team $number, $count people',
+      one: 'Team $number, 1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyTeamPickerUnusedRoles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count roles were not handed out.',
+      one: '1 role was not handed out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyTeamPickerOutOfPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Out of $count people',
+      one: 'Out of 1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyTeamPickerOutOfItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Out of $count entries',
+      one: 'Out of 1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyTeamPickerPost => 'Post to chat';
+
+  @override
+  String get partyTeamPickerPostAgain => 'Try again';
+
+  @override
+  String get partyTeamPickerCopy => 'Copy';
+
+  @override
+  String get partyTeamPickerPosting => 'Posting...';
+
+  @override
+  String get partyTeamPickerPosted => 'Posted to the call\'s chat.';
+
+  @override
+  String get partyTeamPickerPostLeftCall =>
+      'You left this call. You can still copy the text.';
+
+  @override
+  String get partyTeamPickerPostNotAllowed =>
+      'You can\'t send messages in this call\'s chat. You can still copy the text.';
+
+  @override
+  String get partyTeamPickerPostTooLong =>
+      'Too long to post here. You can still copy the text.';
+
+  @override
+  String get partyTeamPickerPostNoConnection =>
+      'You are offline. Post when the connection is back.';
+
+  @override
+  String get partyTeamPickerPostChecking =>
+      'Checking whether you can post here...';
+
+  @override
+  String get partyTeamPickerPostSlowmode =>
+      'Slowmode is on in this chat. Try again in a moment.';
+
+  @override
+  String partyTeamPickerPostSlowmodeWait(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Slowmode is on in this chat. Try again in $seconds seconds.',
+      one: 'Slowmode is on in this chat. Try again in 1 second.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyTeamPickerPostSlowmodeOver =>
+      'Not posted yet: slowmode was on.';
+
+  @override
+  String get partyTeamPickerPostUnreachable =>
+      'Could not reach the server. Nothing was posted.';
+
+  @override
+  String get partyTeamPickerPostFailed =>
+      'The server turned the message down. Nothing was posted.';
+
+  @override
+  String get partyTeamPickerPostUnsure =>
+      'Could not confirm that it was posted. Check the chat, or try again: it will not be posted twice.';
+
+  @override
+  String get partyTeamPickerPostUnsureExpired =>
+      'Check the chat. If it is not there, copy the text.';
+
+  @override
+  String get partyTeamPickerClosedNotPosted =>
+      'Your random result was not posted to the call\'s chat.';
+
+  @override
+  String get partyTeamPickerClosedUnsure =>
+      'Could not confirm that your random result was posted. Check the call\'s chat.';
+
+  @override
+  String partyTeamPickerPostTeamsTitle(int number) {
+    return 'Random teams (roll $number of $number)';
+  }
+
+  @override
+  String partyTeamPickerPostTeamLine(int number, String names) {
+    return 'Team $number: $names';
+  }
+
+  @override
+  String partyTeamPickerPostOrderTitle(int number) {
+    return 'Random order (roll $number of $number)';
+  }
+
+  @override
+  String partyTeamPickerPostOrderLine(int position, String name) {
+    return '$position: $name';
+  }
+
+  @override
+  String partyTeamPickerPostOrderRoleLine(
+    int position,
+    String name,
+    String role,
+  ) {
+    return '$position: $name, $role';
+  }
+
+  @override
+  String partyTeamPickerPostPersonTitle(int people, int number) {
+    String _temp0 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: 'Random pick from $people people (roll $number of $number)',
+      one: 'Random pick from 1 person (roll $number of $number)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyTeamPickerPostPersonLine(String name) {
+    return 'Picked: $name';
+  }
+
+  @override
+  String partyTeamPickerPostListTitle(int number) {
+    return 'Random pick from a list (roll $number of $number)';
+  }
+
+  @override
+  String partyTeamPickerPostListLine(int count, String item) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Picked from $count: $item',
+      one: 'Picked from 1: $item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyUploadFitSectionTitle => 'Sharing screenshots';
+
+  @override
+  String get partyUploadFitSectionDescription =>
+      'What happens when a picture is over the upload limit.';
+
+  @override
+  String get partyUploadFitOfferLabel => 'Offer a smaller copy';
+
+  @override
+  String partyUploadFitOfferHint(String productName) {
+    return 'When a PNG, JPEG or BMP picture is over the upload limit, $productName offers a smaller copy that fits. Nothing is attached until you choose, and the original is not changed. Off shows the standard error.';
+  }
+
+  @override
+  String get partyUploadFitSearchTerms =>
+      'screenshot, image size, upload limit, compress';
+
+  @override
+  String get partyUploadFitDialogTitle => 'Attach a smaller copy?';
+
+  @override
+  String partyUploadFitDialogBody(int count, String limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'These files are each over the $limit upload limit.',
+      one: 'This is over the $limit upload limit.',
+    );
+    return '$_temp0 Nothing is attached until you choose.';
+  }
+
+  @override
+  String partyUploadFitDialogBodyTogether(String limit) {
+    return 'Together, these files are over the $limit upload limit. Nothing is attached until you choose.';
+  }
+
+  @override
+  String get partyUploadFitWaiting => 'Waiting…';
+
+  @override
+  String get partyUploadFitWorking => 'Making a smaller copy…';
+
+  @override
+  String partyUploadFitBefore(int width, int height, String size) {
+    return '$width × $height, $size';
+  }
+
+  @override
+  String partyUploadFitBeforeSpoken(int width, int height, String size) {
+    return '$width by $height pixels, $size';
+  }
+
+  @override
+  String partyUploadFitBeforeAfter(
+    int width,
+    int height,
+    String size,
+    int newWidth,
+    int newHeight,
+    String newSize,
+  ) {
+    return '$width × $height, $size → $newWidth × $newHeight, $newSize';
+  }
+
+  @override
+  String partyUploadFitBeforeAfterSpoken(
+    int width,
+    int height,
+    String size,
+    int newWidth,
+    int newHeight,
+    String newSize,
+  ) {
+    return 'Original $width by $height pixels, $size. Smaller copy $newWidth by $newHeight pixels, $newSize.';
+  }
+
+  @override
+  String partyUploadFitKeptCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other files are attached as they are.',
+      one: '1 other file is attached as it is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyUploadFitOriginalNote =>
+      'The original is not changed. Location and camera details are not in the smaller copy.';
+
+  @override
+  String get partyUploadFitAttachOne => 'Attach smaller copy';
+
+  @override
+  String partyUploadFitAttachMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Attach $count files',
+      one: 'Attach $count file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyUploadFitAnnounceReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count smaller copies are ready to attach.',
+      one: 'The smaller copy is ready to attach.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyUploadFitAnnounceNone =>
+      'No smaller copy could be made, so nothing will be attached.';
+
+  @override
+  String get partyUploadFitReasonAnimated =>
+      'Animated pictures can\'t be made smaller here. This one won\'t be attached.';
+
+  @override
+  String get partyUploadFitReasonUnsupported =>
+      'This type of file can\'t be made smaller here. It won\'t be attached.';
+
+  @override
+  String get partyUploadFitReasonTooLarge =>
+      'This is too large to make smaller here. It won\'t be attached.';
+
+  @override
+  String get partyUploadFitReasonUnreadable =>
+      'This picture couldn\'t be read. It won\'t be attached.';
+
+  @override
+  String get partyUploadFitReasonCannotFit =>
+      'This can\'t be made small enough and still be readable. It won\'t be attached.';
+
+  @override
+  String get partyUploadFitReasonTimedOut =>
+      'Making a smaller copy took too long. This won\'t be attached.';
+
+  @override
+  String get partyRecentSquadTitle => 'Recent squad';
+
+  @override
+  String get partyRecentSquadTooltip => 'Recent squad: people from your calls';
+
+  @override
+  String get partyRecentSquadLinkDetail => 'People you were in a call with';
+
+  @override
+  String get partyRecentSquadSectionDescription =>
+      'Remember who you played with, so you can find them after the match.';
+
+  @override
+  String get partyRecentSquadSwitchLabel => 'Remember people from my calls';
+
+  @override
+  String get partyRecentSquadSwitchDescription =>
+      'Lists people you spent at least a minute with in a voice call. Turning this off stops adding people and hides the list. It does not delete people already saved.';
+
+  @override
+  String get partyRecentSquadPrivacy =>
+      'The list stays on this device. It keeps up to 100 people for 30 days, leaves out people you blocked, and is deleted when you sign out.';
+
+  @override
+  String get partyRecentSquadSearchPlayedWith => 'Played with';
+
+  @override
+  String get partyRecentSquadSearchTeammates => 'Teammates';
+
+  @override
+  String get partyRecentSquadSearchRecentPlayers => 'Recent players';
+
+  @override
+  String get partyRecentSquadClear => 'Clear list';
+
+  @override
+  String get partyRecentSquadClearLabel => 'Clear the Recent squad list';
+
+  @override
+  String get partyRecentSquadClearConfirmTitle => 'Clear Recent squad?';
+
+  @override
+  String get partyRecentSquadClearConfirmBody =>
+      'Everyone on the list is removed from this device. This can\'t be undone. Your friends and messages stay as they are.';
+
+  @override
+  String partyRecentSquadDetail(
+    String duration,
+    String channel,
+    String community,
+    String when,
+  ) {
+    return '$when, $duration in #$channel ($community)';
+  }
+
+  @override
+  String partyRecentSquadDetailNoCommunity(
+    String duration,
+    String channel,
+    String when,
+  ) {
+    return '$when, $duration in #$channel';
+  }
+
+  @override
+  String partyRecentSquadDetailUnknownChannel(
+    String duration,
+    String community,
+    String when,
+  ) {
+    return '$when, $duration in a voice channel ($community)';
+  }
+
+  @override
+  String partyRecentSquadDetailUnknownPlace(String duration, String when) {
+    return '$when, $duration in a voice channel';
+  }
+
+  @override
+  String partyRecentSquadDetailDirect(String duration, String when) {
+    return '$when, $duration in a direct call';
+  }
+
+  @override
+  String get partyRecentSquadUnderMinute => 'less than a minute';
+
+  @override
+  String partyRecentSquadMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min',
+      one: '1 min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyRecentSquadHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hr',
+      one: '1 hr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyRecentSquadHoursMinutes(String hours, String minutes) {
+    return '$hours $minutes';
+  }
+
+  @override
+  String get partyRecentSquadUnknownPlayer => 'Unknown player';
+
+  @override
+  String get partyRecentSquadEmptyTitle => 'Nobody yet';
+
+  @override
+  String get partyRecentSquadEmptyBody =>
+      'People you spend at least a minute with in a voice call show up here for 30 days.';
+
+  @override
+  String get partyRecentSquadError => 'Couldn\'t load your recent squad';
+
+  @override
+  String partyRecentSquadFooter(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Only on this device. Kept for $days days.',
+      one: 'Only on this device. Kept for 1 day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyRecentSquadAddFriendLabel(String name) {
+    return 'Add $name as a friend';
+  }
+
+  @override
+  String partyRecentSquadAcceptLabel(String name) {
+    return 'Accept $name\'s friend request';
+  }
+
+  @override
+  String partyRecentSquadRequestSentLabel(String name) {
+    return 'Friend request sent to $name';
+  }
+
+  @override
+  String partyRecentSquadMessageLabel(String name) {
+    return 'Message $name';
+  }
+
+  @override
+  String partyRecentSquadMoreLabel(String name) {
+    return 'More actions for $name';
+  }
+
+  @override
+  String get partyRecentSquadInvite => 'Invite to my call';
+
+  @override
+  String get partyRecentSquadInvited => 'Invited to my call';
+
+  @override
+  String get partyRecentSquadRemove => 'Remove from list';
+
+  @override
+  String partyRecentSquadInviteSent(String name) {
+    return 'Invited $name to your call';
+  }
+
+  @override
+  String get partyRecentSquadInviteNotSent =>
+      'Your call changed, so no invite was sent';
+
+  @override
+  String get partyRecentSquadDetailHereNow => 'In your call now';
+
+  @override
+  String get partyStreamSaverSectionTitle => 'Video under a game';
+
+  @override
+  String partyStreamSaverSwitchLabel(String productName) {
+    return 'Pause video while a full-screen game covers $productName';
+  }
+
+  @override
+  String partyStreamSaverSwitchDescription(String productName) {
+    return 'Cameras and streams stop downloading while you cannot see them and come back when you switch to $productName. Voice and stream audio keep playing. Nothing changes when $productName is on another monitor. Turn it off if you capture the $productName window for a recording or a stream.';
+  }
+
+  @override
+  String get partyStreamSaverNeedsDetectionHint =>
+      'Needs \"Turn on when a full-screen game is running\" in Game mode.';
+
+  @override
+  String get partyStreamSaverKeywords =>
+      'stream, video, bandwidth, ping, lag, camera';
+
+  @override
+  String get partyStreamSaverPausedNote => 'Paused for your game';
+
+  @override
+  String get partyStreamSaverKeepLabel => 'Keep playing under a game';
 }
