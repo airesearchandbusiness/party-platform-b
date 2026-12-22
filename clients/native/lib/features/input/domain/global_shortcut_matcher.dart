@@ -1,6 +1,7 @@
 import 'package:fluxer_app/features/input/domain/global_shortcut_binding.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_dom_codes.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_key_policy.dart';
 
 enum GlobalShortcutPhase { press, release }
 
@@ -139,8 +140,7 @@ class GlobalShortcutMatcher {
             _press(binding, const _ModifierPress(), transitions);
           }
         case KeyShortcutTrigger(:final String code):
-          if (code == event.code &&
-              _modifiersMatch(binding.modifiers, event.modifiers)) {
+          if (code == event.code && _modifiersMatch(binding, event.modifiers)) {
             _press(binding, _KeyPress(event.keycode), transitions);
           }
         case MouseShortcutTrigger():
@@ -175,7 +175,7 @@ class GlobalShortcutMatcher {
       if (trigger is MouseShortcutTrigger &&
           trigger.button == event.button &&
           !_pressed.containsKey(binding.sourceId) &&
-          _modifiersMatch(binding.modifiers, event.modifiers)) {
+          _modifiersMatch(binding, event.modifiers)) {
         _press(binding, _MousePress(event.button), transitions);
       }
     }
@@ -193,11 +193,16 @@ class GlobalShortcutMatcher {
   }
 
   bool _modifiersMatch(
-    Set<KeybindModifier> expected,
+    GlobalShortcutBinding binding,
     Set<KeybindModifier> actual,
-  ) =>
-      expected.isEmpty ||
-      (expected.length == actual.length && expected.containsAll(actual));
+  ) {
+    final Set<KeybindModifier> expected = binding.modifiers;
+    // Party: a voice key without modifiers also fires while a game's sprint
+    // or crouch key is held. A key that sends a message must not: Alt+F4
+    // with a message on F4 closes the game, and must not post as well.
+    return (expected.isEmpty && !isQuickMessageSendAction(binding.action)) ||
+        (expected.length == actual.length && expected.containsAll(actual));
+  }
 
   void _press(
     GlobalShortcutBinding binding,

@@ -426,6 +426,36 @@ void main() {
     });
   });
 
+  group('a key that may not send a quick message', () {
+    const StoredKeybindCombo j = StoredKeybindCombo(key: 'j', code: 'KeyJ');
+
+    test('says it does nothing, and only that', () {
+      final KeybindIssueReport report = _detect(<CustomKeybindEntry>[
+        _custom('q', KeybindAction.partyQuickMessage1, j),
+        _custom('m', KeybindAction.voiceToggleMute, j),
+      ]);
+      expect(report.forCustom('q'), <KeybindIssue>[
+        const KeybindIssue(kind: KeybindIssueKind.quickMessageKey),
+      ]);
+      expect(
+        report
+            .forCustom('m')
+            .where((KeybindIssue i) => i.kind == KeybindIssueKind.sameKeys),
+        isEmpty,
+        reason: 'a key that never fires conflicts with nothing',
+      );
+    });
+
+    test('an allowed key has no such line', () {
+      expect(
+        _detect(<CustomKeybindEntry>[
+          _custom('q', KeybindAction.partyQuickMessage1, _ctrlAltJ),
+        ]).isEmpty,
+        isTrue,
+      );
+    });
+  });
+
   test('combosShareTrigger is the old rule', () {
     expect(
       combosShareTrigger(

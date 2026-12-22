@@ -1,6 +1,7 @@
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_section.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_key_policy.dart';
 
 const List<(KeybindAction, KeybindAction)> kShortcutMergePairs =
     <(KeybindAction, KeybindAction)>[
@@ -80,6 +81,9 @@ const Map<KeybindSection, List<KeybindAction>> kShortcutSectionDisplayOrder =
         KeybindAction.chatMarkAllInboxRead,
         KeybindAction.chatNewDm,
         KeybindAction.chatCopyChannelLink,
+        // Party: quick messages.
+        KeybindAction.partyQuickMessages,
+        ...kQuickMessageSendActions,
       ],
       KeybindSection.voiceAndVideo: <KeybindAction>[
         KeybindAction.voiceToggleMute,

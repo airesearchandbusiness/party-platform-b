@@ -1,6 +1,7 @@
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_section.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_key_policy.dart';
 
 String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
   switch (action) {
@@ -216,6 +217,17 @@ String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
     case KeybindAction.systemSwitchAccountSlot9:
       return l10n.keybindActionSwitchAccountSlot(
         kAccountSwitcherSlotActions.indexOf(action) + 1,
+      );
+    // Party: quick messages.
+    case KeybindAction.partyQuickMessages:
+      return l10n.partyQuickMessageKeybindOpen;
+    case KeybindAction.partyQuickMessage1:
+    case KeybindAction.partyQuickMessage2:
+    case KeybindAction.partyQuickMessage3:
+    case KeybindAction.partyQuickMessage4:
+    case KeybindAction.partyQuickMessage5:
+      return l10n.partyQuickMessageKeybindSend(
+        kQuickMessageSendActions.indexOf(action) + 1,
       );
     case KeybindAction.partyToggleGameMode:
       return l10n.partyGameModeKeybindLabel;
