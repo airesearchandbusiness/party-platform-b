@@ -33991,6 +33991,170 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Show less'**
   String get partyCompactUserAreaCollapseTooltip;
+
+  /// Title of a section on the Gaming settings page about pictures that are too large to upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing screenshots'**
+  String get partyUploadFitSectionTitle;
+
+  /// One-line description under the partyUploadFitSectionTitle heading on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens when a picture is over the upload limit.'**
+  String get partyUploadFitSectionDescription;
+
+  /// Label of an on/off switch in the Sharing screenshots section. When on, the app offers to make a smaller copy of a picture that is over the server's upload limit instead of only showing an error.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer a smaller copy'**
+  String get partyUploadFitOfferLabel;
+
+  /// Help text under the partyUploadFitOfferLabel switch. PNG, JPEG and BMP are picture file types. productName is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'When a PNG, JPEG or BMP picture is over the upload limit, {productName} offers a smaller copy that fits. Nothing is attached until you choose, and the original is not changed. Off shows the standard error.'**
+  String partyUploadFitOfferHint(String productName);
+
+  /// Words a player may type in settings search to find the Sharing screenshots section. Never shown. Translate them to the words players use, separated by commas.
+  ///
+  /// In en, this message translates to:
+  /// **'screenshot, image size, upload limit, compress'**
+  String get partyUploadFitSearchTerms;
+
+  /// Title of a dialog that opens when a picture the player pastes, drops or picks is over the server's upload limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a smaller copy?'**
+  String get partyUploadFitDialogTitle;
+
+  /// First line of the dialog titled partyUploadFitDialogTitle. limit is a file size such as '25 MB'. Used for one or several files.
+  ///
+  /// In en, this message translates to:
+  /// **'This is over the {limit} upload limit. Nothing is attached until you choose.'**
+  String partyUploadFitDialogBody(String limit);
+
+  /// Status under a file name in the smaller-copy dialog: this picture is next in line, another one is being worked on.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting…'**
+  String get partyUploadFitWaiting;
+
+  /// Status under a file name in the smaller-copy dialog while the app makes the smaller copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Making a smaller copy…'**
+  String get partyUploadFitWorking;
+
+  /// Size of a picture in the smaller-copy dialog before the smaller copy is ready, for example '3840 × 2160, 31 MB'. width and height are in pixels; size is a file size.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} × {height}, {size}'**
+  String partyUploadFitBefore(int width, int height, String size);
+
+  /// What a screen reader says for partyUploadFitBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} by {height} pixels, {size}'**
+  String partyUploadFitBeforeSpoken(int width, int height, String size);
+
+  /// The picture before and after in the smaller-copy dialog, for example '3840 × 2160, 31 MB → 3840 × 2160, 6.2 MB'. This line is always laid out left to right, so keep the old size first and the arrow pointing right.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} × {height}, {size} → {newWidth} × {newHeight}, {newSize}'**
+  String partyUploadFitBeforeAfter(
+    int width,
+    int height,
+    String size,
+    int newWidth,
+    int newHeight,
+    String newSize,
+  );
+
+  /// What a screen reader says for partyUploadFitBeforeAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Original {width} by {height} pixels, {size}. Smaller copy {newWidth} by {newHeight} pixels, {newSize}.'**
+  String partyUploadFitBeforeAfterSpoken(
+    int width,
+    int height,
+    String size,
+    int newWidth,
+    int newHeight,
+    String newSize,
+  );
+
+  /// Line in the smaller-copy dialog: how many files added at the same time already fit and are attached without changes if the player confirms.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 other file is attached as it is.} other{{count} other files are attached as they are.}}'**
+  String partyUploadFitKeptCount(int count);
+
+  /// Last line of the smaller-copy dialog. Location and camera details are the hidden data a phone or camera stores in a photo.
+  ///
+  /// In en, this message translates to:
+  /// **'The original is not changed. Location and camera details are not in the smaller copy.'**
+  String get partyUploadFitOriginalNote;
+
+  /// Main button of the smaller-copy dialog when exactly one picture will be attached.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach smaller copy'**
+  String get partyUploadFitAttachOne;
+
+  /// Main button of the smaller-copy dialog when several files will be attached: the smaller copies and the files that already fit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Attach {count} file} other{Attach {count} files}}'**
+  String partyUploadFitAttachMany(int count);
+
+  /// Read once by screen readers when the app has finished making the smaller copies.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{The smaller copy is ready to attach.} other{{count} smaller copies are ready to attach.}}'**
+  String partyUploadFitAnnounceReady(int count);
+
+  /// Shown in the smaller-copy dialog, and read once by screen readers, when none of the pictures could be made small enough. The only button left is Close.
+  ///
+  /// In en, this message translates to:
+  /// **'No smaller copy could be made, so nothing will be attached.'**
+  String get partyUploadFitAnnounceNone;
+
+  /// Shown under a file name in the smaller-copy dialog for a GIF or another moving picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Animated pictures can\'t be made smaller here. This one won\'t be attached.'**
+  String get partyUploadFitReasonAnimated;
+
+  /// Shown under a file name in the smaller-copy dialog for a video, a document, or a picture type the app cannot rewrite.
+  ///
+  /// In en, this message translates to:
+  /// **'This type of file can\'t be made smaller here. It won\'t be attached.'**
+  String get partyUploadFitReasonUnsupported;
+
+  /// Shown under a file name in the smaller-copy dialog when the file has too many pixels or bytes for the app to work on.
+  ///
+  /// In en, this message translates to:
+  /// **'This is too large to make smaller here. It won\'t be attached.'**
+  String get partyUploadFitReasonTooLarge;
+
+  /// Shown under a file name in the smaller-copy dialog when the picture is damaged or the file cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture couldn\'t be read. It won\'t be attached.'**
+  String get partyUploadFitReasonUnreadable;
+
+  /// Shown under a file name in the smaller-copy dialog when even the smallest copy worth sending is over the upload limit.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be made small enough and still be readable. It won\'t be attached.'**
+  String get partyUploadFitReasonCannotFit;
+
+  /// Shown under a file name in the smaller-copy dialog when the app gave up after a time limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Making a smaller copy took too long. This won\'t be attached.'**
+  String get partyUploadFitReasonTimedOut;
 }
 
 class _FluxerLocalizationsDelegate

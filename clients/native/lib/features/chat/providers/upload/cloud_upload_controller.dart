@@ -27,6 +27,7 @@ import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validator
         FileUploadValidator;
 import 'package:fluxer_app/features/chat/utils/composer/composer_upload_file.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
+import 'package:fluxer_app/party/upload_fit/upload_fit_gate.dart';
 import 'package:path/path.dart' as path_lib;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -63,12 +64,35 @@ class CloudUploadController extends _$CloudUploadController {
   }
 
   Future<FileUploadValidationResult> addFiles(
-    List<ComposerUploadFile> files,
-  ) async {
+    List<ComposerUploadFile> files, {
+    bool offerToFit = true,
+  }) async {
     if (files.isEmpty) {
       return const FileUploadValidationResult.failure(
         FileUploadValidationError.noFiles,
       );
+    }
+    // Party: offer a smaller copy of a picture over the limit
+    // (lib/party/upload_fit). The checks below still have the last word.
+    if (offerToFit) {
+      final List<ComposerUploadFile>? fitted = await ref
+          .read(uploadFitGateProvider)
+          .review(
+            files: files,
+            currentCount: state.items.length,
+            maxFileBytes: ref.read(maxAttachmentFileBytesProvider),
+            directUploads: ref
+                .read(instanceRuntimeConfigProvider)
+                .presignedAttachmentUploads,
+          );
+      if (fitted == null || !ref.mounted) {
+        return const FileUploadValidationResult.failure(
+          FileUploadValidationError.noFiles,
+        );
+      }
+      // Reassigned so that the upstream code below stays as it is.
+      // ignore: parameter_assignments
+      files = fitted;
     }
     final int maxFileBytes = ref.read(maxAttachmentFileBytesProvider);
     final FileUploadValidator validator = FileUploadValidator(

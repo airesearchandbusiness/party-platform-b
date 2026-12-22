@@ -21086,4 +21086,139 @@ class FluxerLocalizationsDe extends FluxerLocalizations {
 
   @override
   String get partyCompactUserAreaCollapseTooltip => 'Show less';
+
+  @override
+  String get partyUploadFitSectionTitle => 'Sharing screenshots';
+
+  @override
+  String get partyUploadFitSectionDescription =>
+      'What happens when a picture is over the upload limit.';
+
+  @override
+  String get partyUploadFitOfferLabel => 'Offer a smaller copy';
+
+  @override
+  String partyUploadFitOfferHint(String productName) {
+    return 'When a PNG, JPEG or BMP picture is over the upload limit, $productName offers a smaller copy that fits. Nothing is attached until you choose, and the original is not changed. Off shows the standard error.';
+  }
+
+  @override
+  String get partyUploadFitSearchTerms =>
+      'screenshot, image size, upload limit, compress';
+
+  @override
+  String get partyUploadFitDialogTitle => 'Attach a smaller copy?';
+
+  @override
+  String partyUploadFitDialogBody(String limit) {
+    return 'This is over the $limit upload limit. Nothing is attached until you choose.';
+  }
+
+  @override
+  String get partyUploadFitWaiting => 'Waiting…';
+
+  @override
+  String get partyUploadFitWorking => 'Making a smaller copy…';
+
+  @override
+  String partyUploadFitBefore(int width, int height, String size) {
+    return '$width × $height, $size';
+  }
+
+  @override
+  String partyUploadFitBeforeSpoken(int width, int height, String size) {
+    return '$width by $height pixels, $size';
+  }
+
+  @override
+  String partyUploadFitBeforeAfter(
+    int width,
+    int height,
+    String size,
+    int newWidth,
+    int newHeight,
+    String newSize,
+  ) {
+    return '$width × $height, $size → $newWidth × $newHeight, $newSize';
+  }
+
+  @override
+  String partyUploadFitBeforeAfterSpoken(
+    int width,
+    int height,
+    String size,
+    int newWidth,
+    int newHeight,
+    String newSize,
+  ) {
+    return 'Original $width by $height pixels, $size. Smaller copy $newWidth by $newHeight pixels, $newSize.';
+  }
+
+  @override
+  String partyUploadFitKeptCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other files are attached as they are.',
+      one: '1 other file is attached as it is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyUploadFitOriginalNote =>
+      'The original is not changed. Location and camera details are not in the smaller copy.';
+
+  @override
+  String get partyUploadFitAttachOne => 'Attach smaller copy';
+
+  @override
+  String partyUploadFitAttachMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Attach $count files',
+      one: 'Attach $count file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyUploadFitAnnounceReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count smaller copies are ready to attach.',
+      one: 'The smaller copy is ready to attach.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyUploadFitAnnounceNone =>
+      'No smaller copy could be made, so nothing will be attached.';
+
+  @override
+  String get partyUploadFitReasonAnimated =>
+      'Animated pictures can\'t be made smaller here. This one won\'t be attached.';
+
+  @override
+  String get partyUploadFitReasonUnsupported =>
+      'This type of file can\'t be made smaller here. It won\'t be attached.';
+
+  @override
+  String get partyUploadFitReasonTooLarge =>
+      'This is too large to make smaller here. It won\'t be attached.';
+
+  @override
+  String get partyUploadFitReasonUnreadable =>
+      'This picture couldn\'t be read. It won\'t be attached.';
+
+  @override
+  String get partyUploadFitReasonCannotFit =>
+      'This can\'t be made small enough and still be readable. It won\'t be attached.';
+
+  @override
+  String get partyUploadFitReasonTimedOut =>
+      'Making a smaller copy took too long. This won\'t be attached.';
 }

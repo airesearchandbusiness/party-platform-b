@@ -25275,5 +25275,192 @@
   "partyCompactUserAreaCollapseTooltip": "Show less",
   "@partyCompactUserAreaCollapseTooltip": {
     "description": "Tooltip and screen reader label of a small arrow button shown above the channels button after the player expanded the voice panel in a short window. Pressing it shrinks the voice panel back to a single row."
+  },
+  "partyUploadFitSectionTitle": "Sharing screenshots",
+  "@partyUploadFitSectionTitle": {
+    "description": "Title of a section on the Gaming settings page about pictures that are too large to upload."
+  },
+  "partyUploadFitSectionDescription": "What happens when a picture is over the upload limit.",
+  "@partyUploadFitSectionDescription": {
+    "description": "One-line description under the partyUploadFitSectionTitle heading on the Gaming settings page."
+  },
+  "partyUploadFitOfferLabel": "Offer a smaller copy",
+  "@partyUploadFitOfferLabel": {
+    "description": "Label of an on/off switch in the Sharing screenshots section. When on, the app offers to make a smaller copy of a picture that is over the server's upload limit instead of only showing an error."
+  },
+  "partyUploadFitOfferHint": "When a PNG, JPEG or BMP picture is over the upload limit, {productName} offers a smaller copy that fits. Nothing is attached until you choose, and the original is not changed. Off shows the standard error.",
+  "@partyUploadFitOfferHint": {
+    "description": "Help text under the partyUploadFitOfferLabel switch. PNG, JPEG and BMP are picture file types. productName is the name of the app.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyUploadFitSearchTerms": "screenshot, image size, upload limit, compress",
+  "@partyUploadFitSearchTerms": {
+    "description": "Words a player may type in settings search to find the Sharing screenshots section. Never shown. Translate them to the words players use, separated by commas."
+  },
+  "partyUploadFitDialogTitle": "Attach a smaller copy?",
+  "@partyUploadFitDialogTitle": {
+    "description": "Title of a dialog that opens when a picture the player pastes, drops or picks is over the server's upload limit."
+  },
+  "partyUploadFitDialogBody": "This is over the {limit} upload limit. Nothing is attached until you choose.",
+  "@partyUploadFitDialogBody": {
+    "description": "First line of the dialog titled partyUploadFitDialogTitle. limit is a file size such as '25 MB'. Used for one or several files.",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "partyUploadFitWaiting": "Waiting…",
+  "@partyUploadFitWaiting": {
+    "description": "Status under a file name in the smaller-copy dialog: this picture is next in line, another one is being worked on."
+  },
+  "partyUploadFitWorking": "Making a smaller copy…",
+  "@partyUploadFitWorking": {
+    "description": "Status under a file name in the smaller-copy dialog while the app makes the smaller copy."
+  },
+  "partyUploadFitBefore": "{width} × {height}, {size}",
+  "@partyUploadFitBefore": {
+    "description": "Size of a picture in the smaller-copy dialog before the smaller copy is ready, for example '3840 × 2160, 31 MB'. width and height are in pixels; size is a file size.",
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "partyUploadFitBeforeSpoken": "{width} by {height} pixels, {size}",
+  "@partyUploadFitBeforeSpoken": {
+    "description": "What a screen reader says for partyUploadFitBefore.",
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "partyUploadFitBeforeAfter": "{width} × {height}, {size} → {newWidth} × {newHeight}, {newSize}",
+  "@partyUploadFitBeforeAfter": {
+    "description": "The picture before and after in the smaller-copy dialog, for example '3840 × 2160, 31 MB → 3840 × 2160, 6.2 MB'. This line is always laid out left to right, so keep the old size first and the arrow pointing right.",
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      },
+      "newWidth": {
+        "type": "int"
+      },
+      "newHeight": {
+        "type": "int"
+      },
+      "newSize": {
+        "type": "String"
+      }
+    }
+  },
+  "partyUploadFitBeforeAfterSpoken": "Original {width} by {height} pixels, {size}. Smaller copy {newWidth} by {newHeight} pixels, {newSize}.",
+  "@partyUploadFitBeforeAfterSpoken": {
+    "description": "What a screen reader says for partyUploadFitBeforeAfter.",
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      },
+      "newWidth": {
+        "type": "int"
+      },
+      "newHeight": {
+        "type": "int"
+      },
+      "newSize": {
+        "type": "String"
+      }
+    }
+  },
+  "partyUploadFitKeptCount": "{count, plural, one{1 other file is attached as it is.} other{{count} other files are attached as they are.}}",
+  "@partyUploadFitKeptCount": {
+    "description": "Line in the smaller-copy dialog: how many files added at the same time already fit and are attached without changes if the player confirms.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyUploadFitOriginalNote": "The original is not changed. Location and camera details are not in the smaller copy.",
+  "@partyUploadFitOriginalNote": {
+    "description": "Last line of the smaller-copy dialog. Location and camera details are the hidden data a phone or camera stores in a photo."
+  },
+  "partyUploadFitAttachOne": "Attach smaller copy",
+  "@partyUploadFitAttachOne": {
+    "description": "Main button of the smaller-copy dialog when exactly one picture will be attached."
+  },
+  "partyUploadFitAttachMany": "{count, plural, one{Attach {count} file} other{Attach {count} files}}",
+  "@partyUploadFitAttachMany": {
+    "description": "Main button of the smaller-copy dialog when several files will be attached: the smaller copies and the files that already fit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyUploadFitAnnounceReady": "{count, plural, one{The smaller copy is ready to attach.} other{{count} smaller copies are ready to attach.}}",
+  "@partyUploadFitAnnounceReady": {
+    "description": "Read once by screen readers when the app has finished making the smaller copies.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyUploadFitAnnounceNone": "No smaller copy could be made, so nothing will be attached.",
+  "@partyUploadFitAnnounceNone": {
+    "description": "Shown in the smaller-copy dialog, and read once by screen readers, when none of the pictures could be made small enough. The only button left is Close."
+  },
+  "partyUploadFitReasonAnimated": "Animated pictures can't be made smaller here. This one won't be attached.",
+  "@partyUploadFitReasonAnimated": {
+    "description": "Shown under a file name in the smaller-copy dialog for a GIF or another moving picture."
+  },
+  "partyUploadFitReasonUnsupported": "This type of file can't be made smaller here. It won't be attached.",
+  "@partyUploadFitReasonUnsupported": {
+    "description": "Shown under a file name in the smaller-copy dialog for a video, a document, or a picture type the app cannot rewrite."
+  },
+  "partyUploadFitReasonTooLarge": "This is too large to make smaller here. It won't be attached.",
+  "@partyUploadFitReasonTooLarge": {
+    "description": "Shown under a file name in the smaller-copy dialog when the file has too many pixels or bytes for the app to work on."
+  },
+  "partyUploadFitReasonUnreadable": "This picture couldn't be read. It won't be attached.",
+  "@partyUploadFitReasonUnreadable": {
+    "description": "Shown under a file name in the smaller-copy dialog when the picture is damaged or the file cannot be opened."
+  },
+  "partyUploadFitReasonCannotFit": "This can't be made small enough and still be readable. It won't be attached.",
+  "@partyUploadFitReasonCannotFit": {
+    "description": "Shown under a file name in the smaller-copy dialog when even the smallest copy worth sending is over the upload limit."
+  },
+  "partyUploadFitReasonTimedOut": "Making a smaller copy took too long. This won't be attached.",
+  "@partyUploadFitReasonTimedOut": {
+    "description": "Shown under a file name in the smaller-copy dialog when the app gave up after a time limit."
   }
 }
