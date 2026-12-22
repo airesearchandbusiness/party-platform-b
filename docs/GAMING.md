@@ -1257,6 +1257,50 @@ Limits:
 - "What waited" counts highlight words as mentions, but the server's
   Mentions inbox does not list them (see [What waited](#what-waited)).
 
+## Sharing screenshots
+
+If a picture you paste, drop or pick is over the server's upload limit,
+Party offers to make a smaller copy instead of only showing an error. One
+dialog lists each picture with both sizes, for example "3840 × 2160, 31 MB
+→ 3840 × 2160, 6.2 MB". Press Enter or **Attach smaller copy** to attach
+it; Esc or **Cancel** attaches nothing. Nothing is attached until you
+choose, and the original file is never changed.
+
+- **You will rarely see this on a server with a high limit.** It helps
+  where the limit is low, such as the default 25 MB.
+- **What is made**: an ordinary picture becomes a JPEG; one with
+  see-through parts stays a PNG and keeps them. Quality drops first, in
+  three small steps, and only then the picture gets smaller, so text in it
+  stays readable as long as possible.
+- **What can be made smaller**: PNG, JPEG and BMP pictures, up to 64 MB. On
+  desktop the cap is 40 megapixels, on Android 16; an ordinary
+  (non-progressive) JPEG may have up to 64 and is then read at a reduced
+  size. Videos, animated pictures, WebP, HEIC and HDR pictures are never
+  converted.
+- **Several files at once**: on many servers the files you add together
+  must also fit the limit. Then Party offers smaller copies even when each
+  file is under it, and the dialog says the total is over. Files that
+  already fit are attached as they are. A file that is too large and cannot be made smaller is left out,
+  and the dialog says so. If nothing you added can be made smaller, you
+  get the standard error.
+- **Damaged pictures**: a file that was cut off, for example one still being
+  saved, is left out as unreadable. So is a JPEG without its end marker,
+  which a few phones write. A JPEG whose header claims more rows than it
+  holds is not noticed; its copy has the same blank area at the bottom.
+- **Location and camera details** are not in the smaller copy. Pictures
+  that already fit are sent as they are, with whatever details they have.
+- **Shift+drop** sends at once only if you still hold Shift when you
+  confirm. Otherwise the smaller copy waits in the message box.
+- Sharing to Party from another app shows the standard error, as before.
+
+Making the copy uses one processor core and stops as soon as you cancel or
+switch account. It gives up after 90 seconds for one picture.
+
+Where: **Settings > Gaming > Sharing screenshots > Offer a smaller copy**.
+Default on, which differs from the standard behaviour: you get a question
+where there was an error. Off brings back the standard error. All
+platforms.
+
 ## Sending messages when the connection drops
 
 A message you send while the network blips stays in the chat, dimmed, with
@@ -1485,3 +1529,14 @@ game. They need a check before anyone relies on them:
 - The Recent squad list and its menu at 125% and 150% Windows scaling, with
   Party's own zoom, and on a small phone; and the CPU cost of recording in
   a large, busy channel with a game running.
+- **Sharing screenshots**: how long a 4K, 8K or triple-monitor screenshot
+  takes to shrink and whether it costs frames in a running game (the work
+  is plain Dart on one core); peak memory on a low-end Windows PC near 40
+  megapixels and a mid-range Android phone near 16, since those caps are
+  estimates; pasting from Snipping Tool, Print Screen, Steam, Xbox Game Bar
+  and NVIDIA capture, HDR included; real drag and drop, also with Shift
+  held through the dialog, and the Android camera and gallery pickers;
+  whether small HUD text stays readable and soft see-through edges look
+  right; NVDA, Narrator and TalkBack reading the dialog, and 125% and 150%
+  display scaling; and a real server accepting the smaller copy with direct
+  uploads on and off.

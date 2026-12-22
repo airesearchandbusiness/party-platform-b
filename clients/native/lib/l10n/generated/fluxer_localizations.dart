@@ -33992,252 +33992,175 @@ abstract class FluxerLocalizations {
   /// **'Show less'**
   String get partyCompactUserAreaCollapseTooltip;
 
-  /// Name of a list of people the player was in a voice call with in the last 30 days. Title of the list, of the row that opens it and of its section on the Gaming settings page. 'Squad' is the group a gamer plays with.
+  /// Title of a section on the Gaming settings page about pictures that are too large to upload.
   ///
   /// In en, this message translates to:
-  /// **'Recent squad'**
-  String get partyRecentSquadTitle;
+  /// **'Sharing screenshots'**
+  String get partyUploadFitSectionTitle;
 
-  /// Tooltip and screen reader label of an icon button (a clock with an arrow) at the top of the Friends page. It opens the partyRecentSquadTitle list.
+  /// One-line description under the partyUploadFitSectionTitle heading on the Gaming settings page.
   ///
   /// In en, this message translates to:
-  /// **'Recent squad: people from your calls'**
-  String get partyRecentSquadTooltip;
+  /// **'What happens when a picture is over the upload limit.'**
+  String get partyUploadFitSectionDescription;
 
-  /// Second line of a row on the Add friend page, under partyRecentSquadTitle. The row opens the list.
+  /// Label of an on/off switch in the Sharing screenshots section. When on, the app offers to make a smaller copy of a picture that is over the server's upload limit instead of only showing an error.
   ///
   /// In en, this message translates to:
-  /// **'People you were in a call with'**
-  String get partyRecentSquadLinkDetail;
+  /// **'Offer a smaller copy'**
+  String get partyUploadFitOfferLabel;
 
-  /// One-line description under the partyRecentSquadTitle heading on the Gaming settings page.
+  /// Help text under the partyUploadFitOfferLabel switch. PNG, JPEG and BMP are picture file types. productName is the name of the app.
   ///
   /// In en, this message translates to:
-  /// **'Remember who you played with, so you can find them after the match.'**
-  String get partyRecentSquadSectionDescription;
+  /// **'When a PNG, JPEG or BMP picture is over the upload limit, {productName} offers a smaller copy that fits. Nothing is attached until you choose, and the original is not changed. Off shows the standard error.'**
+  String partyUploadFitOfferHint(String productName);
 
-  /// Label of an on/off switch in the Recent squad section of the Gaming settings page.
+  /// Words a player may type in settings search to find the Sharing screenshots section. Never shown. Translate them to the words players use, separated by commas.
   ///
   /// In en, this message translates to:
-  /// **'Remember people from my calls'**
-  String get partyRecentSquadSwitchLabel;
+  /// **'screenshot, image size, upload limit, compress'**
+  String get partyUploadFitSearchTerms;
 
-  /// Help text under the partyRecentSquadSwitchLabel switch.
+  /// Title of a dialog that opens when a picture the player pastes, drops or picks is over the server's upload limit.
   ///
   /// In en, this message translates to:
-  /// **'Lists people you spent at least a minute with in a voice call. Turning this off stops adding people and hides the list. It does not delete people already saved.'**
-  String get partyRecentSquadSwitchDescription;
+  /// **'Attach a smaller copy?'**
+  String get partyUploadFitDialogTitle;
 
-  /// Privacy note in the Recent squad section of the Gaming settings page.
+  /// First line of the dialog titled partyUploadFitDialogTitle, when every file listed is over the limit by itself. count is how many files are listed. limit is a file size such as '25 MB'.
   ///
   /// In en, this message translates to:
-  /// **'The list stays on this device. It keeps up to 100 people for 30 days, leaves out people you blocked, and is deleted when you sign out.'**
-  String get partyRecentSquadPrivacy;
+  /// **'{count, plural, one{This is over the {limit} upload limit.} other{These files are each over the {limit} upload limit.}} Nothing is attached until you choose.'**
+  String partyUploadFitDialogBody(int count, String limit);
 
-  /// Search term, not shown on screen: words a player may type in settings search to find the Recent squad section.
+  /// First line of the dialog titled partyUploadFitDialogTitle, when files that may each be small enough are too large to send in one message. limit is a file size such as '25 MB'.
   ///
   /// In en, this message translates to:
-  /// **'Played with'**
-  String get partyRecentSquadSearchPlayedWith;
+  /// **'Together, these files are over the {limit} upload limit. Nothing is attached until you choose.'**
+  String partyUploadFitDialogBodyTogether(String limit);
 
-  /// Search term, not shown on screen: a word a player may type in settings search to find the Recent squad section.
+  /// Status under a file name in the smaller-copy dialog: this picture is next in line, another one is being worked on.
   ///
   /// In en, this message translates to:
-  /// **'Teammates'**
-  String get partyRecentSquadSearchTeammates;
+  /// **'Waiting…'**
+  String get partyUploadFitWaiting;
 
-  /// Search term, not shown on screen: words a player may type in settings search to find the Recent squad section.
+  /// Status under a file name in the smaller-copy dialog while the app makes the smaller copy.
   ///
   /// In en, this message translates to:
-  /// **'Recent players'**
-  String get partyRecentSquadSearchRecentPlayers;
+  /// **'Making a smaller copy…'**
+  String get partyUploadFitWorking;
 
-  /// Button that empties the Recent squad list, in the list and in settings, and the confirming button of the question partyRecentSquadClearConfirmTitle.
+  /// Size of a picture in the smaller-copy dialog before the smaller copy is ready, for example '3840 × 2160, 31 MB'. width and height are in pixels; size is a file size.
   ///
   /// In en, this message translates to:
-  /// **'Clear list'**
-  String get partyRecentSquadClear;
+  /// **'{width} × {height}, {size}'**
+  String partyUploadFitBefore(int width, int height, String size);
 
-  /// Screen reader label of the partyRecentSquadClear button.
+  /// What a screen reader says for partyUploadFitBefore.
   ///
   /// In en, this message translates to:
-  /// **'Clear the Recent squad list'**
-  String get partyRecentSquadClearLabel;
+  /// **'{width} by {height} pixels, {size}'**
+  String partyUploadFitBeforeSpoken(int width, int height, String size);
 
-  /// Title of the question shown before the Recent squad list is emptied.
+  /// The picture before and after in the smaller-copy dialog, for example '3840 × 2160, 31 MB → 3840 × 2160, 6.2 MB'. This line is always laid out left to right, so keep the old size first and the arrow pointing right.
   ///
   /// In en, this message translates to:
-  /// **'Clear Recent squad?'**
-  String get partyRecentSquadClearConfirmTitle;
-
-  /// Text of the question shown before the Recent squad list is emptied.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone on the list is removed from this device. This can\'t be undone. Your friends and messages stay as they are.'**
-  String get partyRecentSquadClearConfirmBody;
-
-  /// Second line of a person in the Recent squad list: when the player was last in a voice call with them, for how long, and where. '#' marks a channel name. Keep {when} at or near the start: a long line is cut off at the end.
-  ///
-  /// In en, this message translates to:
-  /// **'{when}, {duration} in #{channel} ({community})'**
-  String partyRecentSquadDetail(
-    String duration,
-    String channel,
-    String community,
-    String when,
+  /// **'{width} × {height}, {size} → {newWidth} × {newHeight}, {newSize}'**
+  String partyUploadFitBeforeAfter(
+    int width,
+    int height,
+    String size,
+    int newWidth,
+    int newHeight,
+    String newSize,
   );
 
-  /// Like partyRecentSquadDetail, when the community's name is not known.
+  /// What a screen reader says for partyUploadFitBeforeAfter.
   ///
   /// In en, this message translates to:
-  /// **'{when}, {duration} in #{channel}'**
-  String partyRecentSquadDetailNoCommunity(
-    String duration,
-    String channel,
-    String when,
+  /// **'Original {width} by {height} pixels, {size}. Smaller copy {newWidth} by {newHeight} pixels, {newSize}.'**
+  String partyUploadFitBeforeAfterSpoken(
+    int width,
+    int height,
+    String size,
+    int newWidth,
+    int newHeight,
+    String newSize,
   );
 
-  /// Like partyRecentSquadDetail, when the channel no longer exists or cannot be seen.
+  /// Line in the smaller-copy dialog: how many files added at the same time already fit and are attached without changes if the player confirms.
   ///
   /// In en, this message translates to:
-  /// **'{when}, {duration} in a voice channel ({community})'**
-  String partyRecentSquadDetailUnknownChannel(
-    String duration,
-    String community,
-    String when,
-  );
+  /// **'{count, plural, one{1 other file is attached as it is.} other{{count} other files are attached as they are.}}'**
+  String partyUploadFitKeptCount(int count);
 
-  /// Like partyRecentSquadDetail, when neither the channel nor the community is known.
+  /// Last line of the smaller-copy dialog. Location and camera details are the hidden data a phone or camera stores in a photo.
   ///
   /// In en, this message translates to:
-  /// **'{when}, {duration} in a voice channel'**
-  String partyRecentSquadDetailUnknownPlace(String duration, String when);
+  /// **'The original is not changed. Location and camera details are not in the smaller copy.'**
+  String get partyUploadFitOriginalNote;
 
-  /// Like partyRecentSquadDetail, for a call in a direct message or group conversation instead of a community's voice channel.
+  /// Main button of the smaller-copy dialog when exactly one picture will be attached.
   ///
   /// In en, this message translates to:
-  /// **'{when}, {duration} in a direct call'**
-  String partyRecentSquadDetailDirect(String duration, String when);
+  /// **'Attach smaller copy'**
+  String get partyUploadFitAttachOne;
 
-  /// The duration part of partyRecentSquadDetail for a very short call. It follows the time, in the middle of the line.
+  /// Main button of the smaller-copy dialog when several files will be attached: the smaller copies and the files that already fit.
   ///
   /// In en, this message translates to:
-  /// **'less than a minute'**
-  String get partyRecentSquadUnderMinute;
+  /// **'{count, plural, one{Attach {count} file} other{Attach {count} files}}'**
+  String partyUploadFitAttachMany(int count);
 
-  /// Whole minutes spent in a call together; short form. Used alone as the duration in partyRecentSquadDetail or as the minutes in partyRecentSquadHoursMinutes.
+  /// Read once by screen readers when the app has finished making the smaller copies.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 min} other{{count} min}}'**
-  String partyRecentSquadMinutes(int count);
+  /// **'{count, plural, one{The smaller copy is ready to attach.} other{{count} smaller copies are ready to attach.}}'**
+  String partyUploadFitAnnounceReady(int count);
 
-  /// Whole hours spent in a call together; short form. Used alone as the duration in partyRecentSquadDetail or as the hours in partyRecentSquadHoursMinutes.
+  /// Shown in the smaller-copy dialog, and read once by screen readers, when none of the pictures could be made small enough. The only button left is Close.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 hr} other{{count} hr}}'**
-  String partyRecentSquadHours(int count);
+  /// **'No smaller copy could be made, so nothing will be attached.'**
+  String get partyUploadFitAnnounceNone;
 
-  /// Hours and minutes spent in a call together, for example '2 hr 5 min'. Change the order or the separator if your language needs it.
+  /// Shown under a file name in the smaller-copy dialog for a GIF or another moving picture.
   ///
   /// In en, this message translates to:
-  /// **'{hours} {minutes}'**
-  String partyRecentSquadHoursMinutes(String hours, String minutes);
+  /// **'Animated pictures can\'t be made smaller here. This one won\'t be attached.'**
+  String get partyUploadFitReasonAnimated;
 
-  /// Name shown in the Recent squad list for a person whose name is not known.
+  /// Shown under a file name in the smaller-copy dialog for a video, a document, or a picture type the app cannot rewrite.
   ///
   /// In en, this message translates to:
-  /// **'Unknown player'**
-  String get partyRecentSquadUnknownPlayer;
+  /// **'This type of file can\'t be made smaller here. It won\'t be attached.'**
+  String get partyUploadFitReasonUnsupported;
 
-  /// Title of the Recent squad list while it is empty.
+  /// Shown under a file name in the smaller-copy dialog when the file has too many pixels or bytes for the app to work on.
   ///
   /// In en, this message translates to:
-  /// **'Nobody yet'**
-  String get partyRecentSquadEmptyTitle;
+  /// **'This is too large to make smaller here. It won\'t be attached.'**
+  String get partyUploadFitReasonTooLarge;
 
-  /// Text of the Recent squad list while it is empty.
+  /// Shown under a file name in the smaller-copy dialog when the picture is damaged or the file cannot be opened.
   ///
   /// In en, this message translates to:
-  /// **'People you spend at least a minute with in a voice call show up here for 30 days.'**
-  String get partyRecentSquadEmptyBody;
+  /// **'This picture couldn\'t be read. It won\'t be attached.'**
+  String get partyUploadFitReasonUnreadable;
 
-  /// Shown instead of the Recent squad list when it could not be loaded. A Retry button follows.
+  /// Shown under a file name in the smaller-copy dialog when even the smallest copy worth sending is over the upload limit.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load your recent squad'**
-  String get partyRecentSquadError;
+  /// **'This can\'t be made small enough and still be readable. It won\'t be attached.'**
+  String get partyUploadFitReasonCannotFit;
 
-  /// Note at the bottom of the Recent squad list.
+  /// Shown under a file name in the smaller-copy dialog when the app gave up after a time limit.
   ///
   /// In en, this message translates to:
-  /// **'{days, plural, =1{Only on this device. Kept for 1 day.} other{Only on this device. Kept for {days} days.}}'**
-  String partyRecentSquadFooter(int days);
-
-  /// Screen reader label of the Add friend button of one person in the Recent squad list.
-  ///
-  /// In en, this message translates to:
-  /// **'Add {name} as a friend'**
-  String partyRecentSquadAddFriendLabel(String name);
-
-  /// Screen reader label of the Accept friend request button of one person in the Recent squad list.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept {name}\'s friend request'**
-  String partyRecentSquadAcceptLabel(String name);
-
-  /// Screen reader label of a disabled button that says a friend request is waiting for an answer.
-  ///
-  /// In en, this message translates to:
-  /// **'Friend request sent to {name}'**
-  String partyRecentSquadRequestSentLabel(String name);
-
-  /// Screen reader label of the Message button of one person in the Recent squad list. 'Message' is a verb.
-  ///
-  /// In en, this message translates to:
-  /// **'Message {name}'**
-  String partyRecentSquadMessageLabel(String name);
-
-  /// Screen reader label of the button with three dots of one person in the Recent squad list.
-  ///
-  /// In en, this message translates to:
-  /// **'More actions for {name}'**
-  String partyRecentSquadMoreLabel(String name);
-
-  /// Menu item for one person in the Recent squad list. Sends them a direct message with a link to the voice channel the player is in.
-  ///
-  /// In en, this message translates to:
-  /// **'Invite to my call'**
-  String get partyRecentSquadInvite;
-
-  /// Disabled menu item that replaces partyRecentSquadInvite after the invitation was sent.
-  ///
-  /// In en, this message translates to:
-  /// **'Invited to my call'**
-  String get partyRecentSquadInvited;
-
-  /// Menu item that removes one person from the Recent squad list. It does not remove them as a friend.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from list'**
-  String get partyRecentSquadRemove;
-
-  /// Notice after an invitation to the player's voice channel was sent as a direct message.
-  ///
-  /// In en, this message translates to:
-  /// **'Invited {name} to your call'**
-  String partyRecentSquadInviteSent(String name);
-
-  /// Notice when an invitation was stopped halfway because the player left the voice channel or blocked the person.
-  ///
-  /// In en, this message translates to:
-  /// **'Your call changed, so no invite was sent'**
-  String get partyRecentSquadInviteNotSent;
-
-  /// Second line of a person in the Recent squad list who is in the player's voice call at this moment. Shown instead of partyRecentSquadDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'In your call now'**
-  String get partyRecentSquadDetailHereNow;
+  /// **'Making a smaller copy took too long. This won\'t be attached.'**
+  String get partyUploadFitReasonTimedOut;
 }
 
 class _FluxerLocalizationsDelegate

@@ -20763,186 +20763,148 @@ class FluxerLocalizationsSk extends FluxerLocalizations {
   String get partyCompactUserAreaCollapseTooltip => 'Show less';
 
   @override
-  String get partyRecentSquadTitle => 'Recent squad';
+  String get partyUploadFitSectionTitle => 'Sharing screenshots';
 
   @override
-  String get partyRecentSquadTooltip => 'Recent squad: people from your calls';
+  String get partyUploadFitSectionDescription =>
+      'What happens when a picture is over the upload limit.';
 
   @override
-  String get partyRecentSquadLinkDetail => 'People you were in a call with';
+  String get partyUploadFitOfferLabel => 'Offer a smaller copy';
 
   @override
-  String get partyRecentSquadSectionDescription =>
-      'Remember who you played with, so you can find them after the match.';
-
-  @override
-  String get partyRecentSquadSwitchLabel => 'Remember people from my calls';
-
-  @override
-  String get partyRecentSquadSwitchDescription =>
-      'Lists people you spent at least a minute with in a voice call. Turning this off stops adding people and hides the list. It does not delete people already saved.';
-
-  @override
-  String get partyRecentSquadPrivacy =>
-      'The list stays on this device. It keeps up to 100 people for 30 days, leaves out people you blocked, and is deleted when you sign out.';
-
-  @override
-  String get partyRecentSquadSearchPlayedWith => 'Played with';
-
-  @override
-  String get partyRecentSquadSearchTeammates => 'Teammates';
-
-  @override
-  String get partyRecentSquadSearchRecentPlayers => 'Recent players';
-
-  @override
-  String get partyRecentSquadClear => 'Clear list';
-
-  @override
-  String get partyRecentSquadClearLabel => 'Clear the Recent squad list';
-
-  @override
-  String get partyRecentSquadClearConfirmTitle => 'Clear Recent squad?';
-
-  @override
-  String get partyRecentSquadClearConfirmBody =>
-      'Everyone on the list is removed from this device. This can\'t be undone. Your friends and messages stay as they are.';
-
-  @override
-  String partyRecentSquadDetail(
-    String duration,
-    String channel,
-    String community,
-    String when,
-  ) {
-    return '$when, $duration in #$channel ($community)';
+  String partyUploadFitOfferHint(String productName) {
+    return 'When a PNG, JPEG or BMP picture is over the upload limit, $productName offers a smaller copy that fits. Nothing is attached until you choose, and the original is not changed. Off shows the standard error.';
   }
 
   @override
-  String partyRecentSquadDetailNoCommunity(
-    String duration,
-    String channel,
-    String when,
-  ) {
-    return '$when, $duration in #$channel';
-  }
+  String get partyUploadFitSearchTerms =>
+      'screenshot, image size, upload limit, compress';
 
   @override
-  String partyRecentSquadDetailUnknownChannel(
-    String duration,
-    String community,
-    String when,
-  ) {
-    return '$when, $duration in a voice channel ($community)';
-  }
+  String get partyUploadFitDialogTitle => 'Attach a smaller copy?';
 
   @override
-  String partyRecentSquadDetailUnknownPlace(String duration, String when) {
-    return '$when, $duration in a voice channel';
-  }
-
-  @override
-  String partyRecentSquadDetailDirect(String duration, String when) {
-    return '$when, $duration in a direct call';
-  }
-
-  @override
-  String get partyRecentSquadUnderMinute => 'less than a minute';
-
-  @override
-  String partyRecentSquadMinutes(int count) {
+  String partyUploadFitDialogBody(int count, String limit) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count min',
-      one: '1 min',
+      other: 'These files are each over the $limit upload limit.',
+      one: 'This is over the $limit upload limit.',
     );
-    return '$_temp0';
+    return '$_temp0 Nothing is attached until you choose.';
   }
 
   @override
-  String partyRecentSquadHours(int count) {
+  String partyUploadFitDialogBodyTogether(String limit) {
+    return 'Together, these files are over the $limit upload limit. Nothing is attached until you choose.';
+  }
+
+  @override
+  String get partyUploadFitWaiting => 'Waiting…';
+
+  @override
+  String get partyUploadFitWorking => 'Making a smaller copy…';
+
+  @override
+  String partyUploadFitBefore(int width, int height, String size) {
+    return '$width × $height, $size';
+  }
+
+  @override
+  String partyUploadFitBeforeSpoken(int width, int height, String size) {
+    return '$width by $height pixels, $size';
+  }
+
+  @override
+  String partyUploadFitBeforeAfter(
+    int width,
+    int height,
+    String size,
+    int newWidth,
+    int newHeight,
+    String newSize,
+  ) {
+    return '$width × $height, $size → $newWidth × $newHeight, $newSize';
+  }
+
+  @override
+  String partyUploadFitBeforeAfterSpoken(
+    int width,
+    int height,
+    String size,
+    int newWidth,
+    int newHeight,
+    String newSize,
+  ) {
+    return 'Original $width by $height pixels, $size. Smaller copy $newWidth by $newHeight pixels, $newSize.';
+  }
+
+  @override
+  String partyUploadFitKeptCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count hr',
-      one: '1 hr',
+      other: '$count other files are attached as they are.',
+      one: '1 other file is attached as it is.',
     );
     return '$_temp0';
   }
 
   @override
-  String partyRecentSquadHoursMinutes(String hours, String minutes) {
-    return '$hours $minutes';
-  }
+  String get partyUploadFitOriginalNote =>
+      'The original is not changed. Location and camera details are not in the smaller copy.';
 
   @override
-  String get partyRecentSquadUnknownPlayer => 'Unknown player';
+  String get partyUploadFitAttachOne => 'Attach smaller copy';
 
   @override
-  String get partyRecentSquadEmptyTitle => 'Nobody yet';
-
-  @override
-  String get partyRecentSquadEmptyBody =>
-      'People you spend at least a minute with in a voice call show up here for 30 days.';
-
-  @override
-  String get partyRecentSquadError => 'Couldn\'t load your recent squad';
-
-  @override
-  String partyRecentSquadFooter(int days) {
+  String partyUploadFitAttachMany(int count) {
     String _temp0 = intl.Intl.pluralLogic(
-      days,
+      count,
       locale: localeName,
-      other: 'Only on this device. Kept for $days days.',
-      one: 'Only on this device. Kept for 1 day.',
+      other: 'Attach $count files',
+      one: 'Attach $count file',
     );
     return '$_temp0';
   }
 
   @override
-  String partyRecentSquadAddFriendLabel(String name) {
-    return 'Add $name as a friend';
+  String partyUploadFitAnnounceReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count smaller copies are ready to attach.',
+      one: 'The smaller copy is ready to attach.',
+    );
+    return '$_temp0';
   }
 
   @override
-  String partyRecentSquadAcceptLabel(String name) {
-    return 'Accept $name\'s friend request';
-  }
+  String get partyUploadFitAnnounceNone =>
+      'No smaller copy could be made, so nothing will be attached.';
 
   @override
-  String partyRecentSquadRequestSentLabel(String name) {
-    return 'Friend request sent to $name';
-  }
+  String get partyUploadFitReasonAnimated =>
+      'Animated pictures can\'t be made smaller here. This one won\'t be attached.';
 
   @override
-  String partyRecentSquadMessageLabel(String name) {
-    return 'Message $name';
-  }
+  String get partyUploadFitReasonUnsupported =>
+      'This type of file can\'t be made smaller here. It won\'t be attached.';
 
   @override
-  String partyRecentSquadMoreLabel(String name) {
-    return 'More actions for $name';
-  }
+  String get partyUploadFitReasonTooLarge =>
+      'This is too large to make smaller here. It won\'t be attached.';
 
   @override
-  String get partyRecentSquadInvite => 'Invite to my call';
+  String get partyUploadFitReasonUnreadable =>
+      'This picture couldn\'t be read. It won\'t be attached.';
 
   @override
-  String get partyRecentSquadInvited => 'Invited to my call';
+  String get partyUploadFitReasonCannotFit =>
+      'This can\'t be made small enough and still be readable. It won\'t be attached.';
 
   @override
-  String get partyRecentSquadRemove => 'Remove from list';
-
-  @override
-  String partyRecentSquadInviteSent(String name) {
-    return 'Invited $name to your call';
-  }
-
-  @override
-  String get partyRecentSquadInviteNotSent =>
-      'Your call changed, so no invite was sent';
-
-  @override
-  String get partyRecentSquadDetailHereNow => 'In your call now';
+  String get partyUploadFitReasonTimedOut =>
+      'Making a smaller copy took too long. This won\'t be attached.';
 }

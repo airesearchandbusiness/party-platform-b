@@ -145,7 +145,11 @@ class ShareMediaSender {
     String? clientNonce;
 
     try {
-      final validation = await uploadNotifier.addFiles(uploadFiles);
+      final validation = await uploadNotifier.addFiles(
+        uploadFiles,
+        // Party: runs once per channel, so it would ask once per channel.
+        offerToFit: false,
+      );
       if (!validation.isValid) {
         return false;
       }

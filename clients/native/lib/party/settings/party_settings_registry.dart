@@ -26,6 +26,7 @@ import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/stream_saver/stream_saver_settings.dart';
 import 'package:fluxer_app/party/theme/party_comfort_section.dart';
 import 'package:fluxer_app/party/triage/game_mode_settings_section.dart';
+import 'package:fluxer_app/party/upload_fit/upload_fit_settings.dart';
 import 'package:fluxer_app/party/voice_badges/voice_badges_settings.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_settings.dart';
 import 'package:fluxer_app/party/voice_speaking/voice_speaking_settings.dart';
@@ -58,6 +59,7 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       kCompactHeaderSettingsEntry,
       kPartyQuickSwitcherSettingsEntry,
       kPartyChatSendBlipSettingsEntry,
+      kPartyUploadFitSettingsEntry,
       kLinkQualitySettingsEntry,
       kNowPlayingSettingsEntry,
       kPartyRecentSquadSettingsEntry,
