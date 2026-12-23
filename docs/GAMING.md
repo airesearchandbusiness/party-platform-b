@@ -679,8 +679,9 @@ volume**. Default 100%. All platforms.
 Party also adds distinct sounds for **Mention**, **Push-to-talk on**,
 **Push-to-talk off** and **Voice connection lost and back** in
 **Settings > Notifications > Sounds**. Android phone notifications use the
-DM and mention sounds too (see the next section). Your own sounds are never
-cut off by other sounds. Join and leave sounds are limited: one sound per
+DM and mention sounds too (see
+[Phone notification sounds](#phone-notification-sounds)). Your own sounds are
+never cut off by other sounds. Join and leave sounds are limited: one sound per
 burst of arrivals (and one per burst of departures) within 2 seconds, none
 above 25 people in the call, and none while you are deafened.
 
@@ -819,7 +820,9 @@ Limits:
   that they are speaking.
 - Background noise that opens the shot caller's microphone also lowers the
   others.
-- The audio of shared streams is not lowered.
+- The audio of shared streams is not lowered, and neither are Party's own
+  sounds or the computer voice of
+  [Hear who joined or left](#hear-who-joined-or-left).
 - Someone you muted, blocked or set to 0% never lowers the others.
 - The megaphone shows in the channel list only, not on call tiles.
 
