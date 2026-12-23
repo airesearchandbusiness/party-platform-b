@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -6,6 +7,8 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/party/audio_devices/device_change_plan.dart';
 import 'package:fluxer_app/party/bindings/party_shell_bindings.dart';
+import 'package:fluxer_app/party/call_time/call_clock.dart';
+import 'package:fluxer_app/party/call_time/call_clock_provider.dart';
 import 'package:fluxer_app/party/connection_history/connection_history_binding.dart';
 import 'package:fluxer_app/party/connection_history/connection_history_provider.dart';
 import 'package:fluxer_app/party/connection_history/history_models.dart';
@@ -315,7 +318,30 @@ void main() {
         async.elapse(const Duration(seconds: 5));
         expect(h.calls, hasLength(2));
         expect(h.calls.last.elapsed.inSeconds, 20);
-        expect(h.call.elapsed.inSeconds, 5);
+        // As long as the call timer says, which went on; only the time since
+        // the shell is back is known.
+        expect(h.call.elapsed.inSeconds, 35);
+        expect(_sum(h.call).observedMs, lessThanOrEqualTo(5000));
+      });
+    });
+
+    test('the same channel left and joined again is another call', () {
+      _run((FakeAsync async, HistoryHarness h) {
+        h
+          ..mountShell()
+          ..connect();
+        async.elapse(const Duration(seconds: 20));
+        h.unmountShell();
+        async.elapse(const Duration(seconds: 10));
+        h.leave();
+        async.elapse(const Duration(seconds: 10));
+        h.connect();
+        async.elapse(const Duration(seconds: 10));
+        h.mountShell();
+        async.elapse(const Duration(seconds: 5));
+        expect(h.calls, hasLength(2));
+        expect(h.calls.last.elapsed.inSeconds, 20);
+        expect(h.call.elapsed.inSeconds, 15);
       });
     });
   });
@@ -347,7 +373,10 @@ void main() {
       h.setSetting(on: true);
       async.elapse(const Duration(seconds: 10));
       expect(h.calls, hasLength(1));
-      expect(h.call.elapsed.inSeconds, 10);
+      // The call is as long as the timer says; only its end is known.
+      expect(h.call.elapsed.inSeconds, 60);
+      expect(_sum(h.call).observedMs, lessThanOrEqualTo(10000));
+      expect(_sum(h.call).measuredGoodMs, greaterThan(5000));
     });
   });
 
@@ -415,10 +444,65 @@ void main() {
       async.elapse(const Duration(seconds: 20));
       h.container.read(connectionHistoryProvider.notifier).clear();
       expect(h.calls, hasLength(1));
-      expect(h.calls.single.elapsed, Duration.zero);
+      expect(h.calls.single.elapsed.inSeconds, 20);
+      expect(_sum(h.calls.single).observedMs, 0);
       async.elapse(const Duration(seconds: 6));
-      expect(h.call.elapsed.inSeconds, 6);
+      expect(h.call.elapsed.inSeconds, 26);
+      expect(_sum(h.call).observedMs, 6000);
       expect(_sum(h.call).measuredGoodMs, greaterThanOrEqualTo(5000));
+    });
+  });
+
+  test('is one call for as long as the call timer says so', () {
+    _run((FakeAsync async, HistoryHarness h) {
+      void agree(int seconds, {required int calls}) {
+        final CallClock timer = h.container.read(partyCallClockProvider)!;
+        expect(h.calls, hasLength(calls));
+        expect(h.call.startedAt, timer.startedAt);
+        expect(h.call.elapsed, timer.elapsedAt(clock.now()));
+        expect(h.call.elapsed.inSeconds, seconds);
+      }
+
+      h
+        ..mountShell()
+        ..connect();
+      async.elapse(const Duration(seconds: 20));
+      agree(20, calls: 1);
+
+      // The voice server moves the call.
+      h.reconnecting(VoiceReconnectKind.regionSwap);
+      async.elapse(const Duration(seconds: 1));
+      h.session.current = h.connectedState(room: FakeRoom());
+      async.elapse(const Duration(seconds: 9));
+      agree(30, calls: 1);
+
+      // Party rejoins by itself after a drop.
+      h.recovering();
+      async.elapse(const Duration(seconds: 5));
+      agree(35, calls: 1);
+      h.connect();
+      async.elapse(const Duration(seconds: 5));
+      agree(40, calls: 1);
+
+      // Another device takes the call over, and the player takes it back.
+      h.leave();
+      async.elapse(const Duration(seconds: 5));
+      expect(h.container.read(partyCallClockProvider), isNull);
+      expect(h.call.endedAt, isNotNull);
+      expect(h.call.elapsed.inSeconds, 40);
+      h.connect();
+      async.elapse(const Duration(seconds: 10));
+      agree(10, calls: 2);
+
+      // Straight to another channel.
+      h.connect(channelId: '999');
+      async.elapse(const Duration(seconds: 3));
+      agree(3, calls: 3);
+
+      // Another account.
+      h.signIn('223456789012345678');
+      async.elapse(const Duration(seconds: 4));
+      agree(4, calls: 1);
     });
   });
 

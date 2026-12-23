@@ -1211,7 +1211,14 @@ it me?" in one sentence.
 
 Where: click or tap the voice status line for the connection details, then
 **Connection history**. Or **Settings > Gaming > Connection history >
-Open**, which also works after the call.
+Open**, which also works after the call. In the one-row voice panel of a
+[short window](#short-window), press Expand first.
+
+A call here is the same call, with the same time, as in
+[How long you've been in the call](#how-long-youve-been-in-the-call): it
+goes on through a reconnect and a move to another voice server, and a new
+one starts when you leave, switch channel or join again, also when it was
+another of your devices that made this one leave.
 
 Choose **Last 5 minutes** or **Whole call**. The first line that fits is
 the answer:
@@ -1261,8 +1268,9 @@ not in the history either.
 
 The history is only kept in memory and holds five calls at most. It is gone
 when Party closes, when you sign out or switch accounts, when you press
-**Clear history**, and when you turn the setting off. Nothing is saved,
-synced or sent.
+**Clear history**, and when you turn the setting off. If you clear it, or
+turn it on, during a call, the time before that shows as **Not measured**.
+Nothing is saved, synced or sent.
 
 Setting: **Settings > Gaming > Connection history > Keep a connection
 history**. Default on. All platforms. While it is on, the reading described

@@ -11,6 +11,8 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/party/audio_devices/audio_device_notices.dart';
 import 'package:fluxer_app/party/audio_devices/device_change_plan.dart';
+import 'package:fluxer_app/party/call_time/call_clock.dart';
+import 'package:fluxer_app/party/call_time/call_clock_provider.dart';
 import 'package:fluxer_app/party/connection_history/call_rating_source.dart';
 import 'package:fluxer_app/party/connection_history/connection_history_provider.dart';
 import 'package:fluxer_app/party/connection_history/connection_history_setting.dart';
@@ -88,6 +90,8 @@ class _HistoryFeeder {
     // The value is not used. Listening keeps the store's own gates active,
     // so what it drops is dropped at once.
     _listen(connectionHistoryProvider, (_, _) {});
+    // Nor is this one: the call timer stays right only while followed.
+    _listen(partyCallClockProvider, (_, _) {});
     // Nor is this one: it keeps the one sampler alive while its icon is not
     // on screen. It has no timer outside a server call.
     _listen(partyLinkQualityProvider, (_, _) {});
@@ -180,11 +184,15 @@ class _HistoryFeeder {
 
   void _reportSession(_Session session) {
     final String? channelId = session.channelId;
+    // The timer may hear of a new call only after this does. Then it still
+    // has none, or the one of the channel before.
+    final CallClock? timer = _ref.read(partyCallClockProvider);
     _store.onSession(
       phase: session.phase,
       channelId: channelId == null || channelId.isEmpty ? null : channelId,
       mesh: session.mesh,
       server: session.room != null,
+      callStartedAt: timer?.channelId == channelId ? timer?.startedAt : null,
     );
     _readRatings();
   }

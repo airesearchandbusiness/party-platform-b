@@ -485,7 +485,10 @@ void main() {
       ..onTransport(mesh: true, server: false)
       ..onSample(_at(10), sampleOf(LinkQualityLevel.fair));
     final CallHistory next = recorder.successor(_at(12)).snapshot(_at(20));
-    expect(next.elapsed.inSeconds, 8);
+    // Still the same call, as the call timer counts it.
+    expect(next.startedAt, _at(0));
+    expect(next.elapsed.inSeconds, 20);
+    expect(historyTotals(next, HistoryWindow.wholeCall).sum.observedMs, 8000);
     expect(next.direct, isTrue);
     expect(_sum(next.slices).measuredFairMs, 3000);
     expect(_sum(next.slices).ratedFineMs, 5000);

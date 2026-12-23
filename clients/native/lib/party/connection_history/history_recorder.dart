@@ -64,18 +64,23 @@ class CallRecorder {
 
   bool get isRestoring => _dropping;
 
-  /// A new record that starts at [now] in the state this one is in.
+  /// A new record of the same call in the state this one is in. It knows
+  /// nothing about the time before [now], except that it was.
   CallRecorder successor(DateTime now) {
     advanceTo(now);
-    final CallRecorder next = CallRecorder(startedAt: now)
+    final CallRecorder next = CallRecorder(startedAt: startedAt)
+      .._last = _last
+      .._elapsedMs = _elapsedMs
       .._sample = _sample
-      .._sampleUntilMs = math.max(0, _sampleUntilMs - _elapsedMs)
+      .._sampleUntilMs = _sampleUntilMs
       .._samplePeaks = _samplePeaks
       .._rating = _rating
       .._shared = _shared
       .._othersPoor = _othersPoor
       .._sawMesh = _sawMesh
       .._sawServer = _sawServer;
+    next._whole.widenFor(_elapsedMs);
+    next._recent.dropBefore(_elapsedMs - kHistoryRecentWindow.inMilliseconds);
     if (_dropping) {
       next.onDropStart(now);
     }

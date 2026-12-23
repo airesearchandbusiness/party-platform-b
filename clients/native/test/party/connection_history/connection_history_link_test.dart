@@ -191,20 +191,36 @@ void main() {
     });
   }
 
-  testWidgets('the details fit a low phone window at 150 % text', (
-    WidgetTester tester,
-  ) async {
-    await pumpHistoryApp(
-      tester,
-      size: const Size(400, 420),
-      textScale: 1.5,
-      overrides: _overrides(),
-      child: const _Status(),
-    );
-    await tester.tap(find.text('In voice chat'));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(_button);
-    await tester.pumpAndSettle();
-    expect(_button.hitTestable(), findsOneWidget);
-  });
+  for (final (String name, Size size) in <(String, Size)>[
+    ('phone', const Size(400, 420)),
+    ('desktop', const Size(700, 420)),
+  ]) {
+    testWidgets('the details fit a low $name window at 150 % text', (
+      WidgetTester tester,
+    ) async {
+      await pumpHistoryApp(
+        tester,
+        size: size,
+        textScale: 1.5,
+        overrides: _overrides(),
+        child: const _Status(),
+      );
+      await tester.tap(find.text('In voice chat'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(_button);
+      await tester.pumpAndSettle();
+      expect(_button.hitTestable(), findsOneWidget);
+
+      // Down to the last row of the opened statistics.
+      final Finder advanced = find.text(testL10n.voiceConnectionAdvancedStats);
+      await tester.ensureVisible(advanced);
+      await tester.pumpAndSettle();
+      await tester.tap(advanced);
+      await tester.pumpAndSettle();
+      final Finder last = find.text(testL10n.voiceConnectionReceiveLabel);
+      await tester.ensureVisible(last);
+      await tester.pumpAndSettle();
+      expect(last.hitTestable(), findsOneWidget);
+    });
+  }
 }

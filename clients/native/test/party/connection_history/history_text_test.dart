@@ -62,6 +62,18 @@ void main() {
       historyCallTitle(testL10n, callOf(startedAt: _start), _start),
       'This call, 5 min so far',
     );
+    // Rounded down, as the call timer does.
+    expect(
+      historyCallTitle(
+        testL10n,
+        callOf(
+          startedAt: _start,
+          elapsed: const Duration(seconds: 65, milliseconds: 900),
+        ),
+        _start,
+      ),
+      'This call, 1 min 5 s so far',
+    );
   });
 
   test('every verdict, state and event has its own sentence', () {

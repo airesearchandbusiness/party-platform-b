@@ -64,7 +64,11 @@ String historyCallTitle(
   CallHistory call,
   DateTime now,
 ) {
-  final String duration = historyDurationText(l10n, call.elapsed);
+  // Whole seconds, rounded down like the call timer.
+  final String duration = historyDurationText(
+    l10n,
+    Duration(seconds: call.elapsed.inSeconds),
+  );
   return call.endedAt == null
       ? l10n.partyConnectionHistoryHeaderCurrent(duration)
       : l10n.partyConnectionHistoryHeaderEnded(

@@ -58,11 +58,16 @@ class ConnectionHistoryNotifier extends Notifier<ConnectionHistoryState> {
   /// Takes in what the voice session looks like. A call starts when it is
   /// first connected, lasts through every reconnect to the same channel and
   /// ends when the session leaves it.
+  ///
+  /// [callStartedAt] is the start the call timer shows, null when it has
+  /// none. The record counts from there, so that both tell the same time in
+  /// the call; what came before the record is not known.
   void onSession({
     required VoiceConnectionPhase phase,
     required String? channelId,
     required bool mesh,
     required bool server,
+    DateTime? callStartedAt,
   }) {
     if (!_enabled) {
       return;
@@ -72,7 +77,11 @@ class ConnectionHistoryNotifier extends Notifier<ConnectionHistoryState> {
     final bool over =
         phase == VoiceConnectionPhase.idle ||
         phase == VoiceConnectionPhase.failed ||
-        channelId != _channelId;
+        channelId != _channelId ||
+        // Left and joined again while nobody watched.
+        (_suspended &&
+            running != null &&
+            (callStartedAt?.isAfter(running.lastObservedAt) ?? false));
     bool changed = false;
     if (running != null && over) {
       // After a suspension nobody saw it end: it ends where it was last
@@ -92,7 +101,8 @@ class ConnectionHistoryNotifier extends Notifier<ConnectionHistoryState> {
     if (recorder == null &&
         phase == VoiceConnectionPhase.connected &&
         channelId != null) {
-      recorder = _recorder = CallRecorder(startedAt: now);
+      recorder = _recorder = CallRecorder(startedAt: callStartedAt ?? now)
+        ..advanceTo(now);
       _channelId = channelId;
       changed = true;
     }
@@ -164,8 +174,8 @@ class ConnectionHistoryNotifier extends Notifier<ConnectionHistoryState> {
     }
   }
 
-  /// Forgets the finished calls and starts the record of the running call
-  /// over.
+  /// Forgets the finished calls and what happened in the running one, which
+  /// goes on: only its length stays.
   void clear() {
     final DateTime now = clock.now();
     _finished = const <CallHistory>[];

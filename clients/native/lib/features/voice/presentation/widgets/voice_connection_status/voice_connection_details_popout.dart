@@ -543,7 +543,10 @@ class _DesktopAdvancedAccordion extends StatelessWidget {
             ),
             ClipRect(
               child: AnimatedSize(
-                duration: duration,
+                // Party: with zero it asks for a layout during its layout.
+                duration: reduceMotion
+                    ? const Duration(milliseconds: 1)
+                    : _duration,
                 curve: Curves.easeOut,
                 alignment: Alignment.topCenter,
                 child: expanded
