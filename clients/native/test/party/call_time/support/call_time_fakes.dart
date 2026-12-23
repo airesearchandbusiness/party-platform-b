@@ -65,6 +65,12 @@ class FakeUserId extends CurrentUserId {
   void become(String? id) => state = id;
 }
 
+/// A session whose build fails.
+class ThrowingCallSession extends FakeCallSession {
+  @override
+  VoiceSessionState build() => throw StateError('broken');
+}
+
 /// A signed-in player with a session, an account and a window attention the
 /// test moves by hand.
 class CallTimeRig {
@@ -73,7 +79,8 @@ class CallTimeRig {
     WindowAttention attention = WindowAttention.focused,
     String? userId = 'user-1',
     this.now,
-  }) : session = FakeCallSession(session),
+    FakeCallSession? fakeSession,
+  }) : session = fakeSession ?? FakeCallSession(session),
        attention = FakeWindowAttention(attention),
        user = FakeUserId(userId);
 

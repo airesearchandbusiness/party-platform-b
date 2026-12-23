@@ -53,7 +53,12 @@ void main() {
     ]);
   });
 
-  for (final String query in <String>['timer', 'break', 'reminder']) {
+  for (final String query in <String>[
+    'timer',
+    'break',
+    'reminder',
+    'full-screen games',
+  ]) {
     test('settings search finds the section by "$query"', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       debugPartySettingsPlatformOverride = PartySettingsPlatform.desktop;
@@ -118,6 +123,10 @@ void main() {
         .widget(select);
     expect(row.label, 'Suggest a break after');
     expect(row.value, BreakReminderChoice.off);
+    // It explains the break row only, so it must not head the section.
+    expect(row.description, startsWith('Counts time in calls'));
+    expect(kCallTimeSettingsEntry.description, isNull);
+    expect(find.text(row.description!), findsOneWidget);
     expect(
       <String>[
         for (final FluxerSelectItem<BreakReminderChoice> item in row.items)

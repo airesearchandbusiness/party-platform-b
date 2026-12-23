@@ -91,13 +91,14 @@ class _BreakCardState extends ConsumerState<_BreakCard> {
 
   /// What had focus before the player tabbed or clicked into the card.
   /// Kept here because Tab past the end of a page clears the page's own
-  /// memory of it.
+  /// memory of it. Never the root scope: that holds focus only while Party's
+  /// window has none, so switching to the game and back must not count.
   FocusNode? _returnFocus;
 
   @override
   void initState() {
     super.initState();
-    _returnFocus = FocusManager.instance.primaryFocus;
+    _rememberFocus();
     FocusManager.instance.addListener(_rememberFocus);
   }
 
@@ -109,8 +110,11 @@ class _BreakCardState extends ConsumerState<_BreakCard> {
   }
 
   void _rememberFocus() {
-    if (!_focus.hasFocus) {
-      _returnFocus = FocusManager.instance.primaryFocus;
+    final FocusNode? current = FocusManager.instance.primaryFocus;
+    if (current != null &&
+        current != FocusManager.instance.rootScope &&
+        !_focus.hasFocus) {
+      _returnFocus = current;
     }
   }
 

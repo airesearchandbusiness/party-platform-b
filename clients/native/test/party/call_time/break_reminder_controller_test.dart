@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -88,9 +89,15 @@ void _run(
   void Function(_Rig rig) body, {
   BreakReminderChoice choice = BreakReminderChoice.oneHour,
   bool inCall = true,
+  FakeCallSession? session,
+  DateTime Function()? now,
 }) {
   fakeAsync((FakeAsync async) {
-    final CallTimeRig call = CallTimeRig(session: inCall ? kInCall : kIdle);
+    final CallTimeRig call = CallTimeRig(
+      session: inCall ? kInCall : kIdle,
+      fakeSession: session,
+      now: now,
+    );
     final _FullScreenCall fullScreenCall = _FullScreenCall();
     final List<Duration> timers = <Duration>[];
     final ProviderContainer container = ProviderContainer(
@@ -320,6 +327,70 @@ void main() {
       final int timers = rig.timers.length;
       rig.pass(const Duration(hours: 3));
       expect(rig.timers, hasLength(timers));
+    });
+  });
+
+  test('a session that cannot be read: hidden, no timer, no error', () {
+    _run(session: ThrowingCallSession(), (_Rig rig) {
+      expect(rig.view, BreakReminderView.hidden);
+      rig
+        ..game(running: true)
+        ..pass(const Duration(hours: 3))
+        ..game(running: false);
+      expect(rig.view, BreakReminderView.hidden);
+      expect(rig.timers, isEmpty);
+    });
+  });
+
+  test('a failed start stays stopped until the setting changes', () {
+    bool broken = true;
+    _run(now: () => broken ? throw StateError('broken') : clock.now(), (
+      _Rig rig,
+    ) {
+      broken = false;
+      rig
+        ..game(running: true)
+        ..game(running: false)
+        ..pass(const Duration(hours: 3));
+      expect(rig.visible, isFalse);
+      expect(rig.timers, isEmpty);
+
+      rig
+        ..choose(BreakReminderChoice.ninetyMinutes)
+        ..pass(const Duration(minutes: 90));
+      expect(rig.visible, isTrue);
+    });
+  });
+
+  test('a check that fails hides the card and stops until the setting '
+      'changes', () {
+    bool broken = false;
+    _run(now: () => broken ? throw StateError('broken') : clock.now(), (
+      _Rig rig,
+    ) {
+      rig.pass(_hour);
+      expect(rig.visible, isTrue);
+      final int timers = rig.timers.length;
+
+      broken = true;
+      rig.pass(kBreakCheck);
+      expect(rig.visible, isFalse);
+
+      // The clock works again, but nothing starts by itself.
+      broken = false;
+      rig
+        ..game(running: true)
+        ..game(running: false)
+        ..pass(const Duration(hours: 3));
+      expect(rig.visible, isFalse);
+      expect(rig.timers, hasLength(timers));
+
+      rig
+        ..choose(BreakReminderChoice.ninetyMinutes)
+        ..pass(const Duration(minutes: 89));
+      expect(rig.visible, isFalse);
+      rig.pass(const Duration(minutes: 1));
+      expect(rig.visible, isTrue);
     });
   });
 

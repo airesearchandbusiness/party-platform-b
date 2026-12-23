@@ -22955,12 +22955,12 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   String get partyCallTimeKeywords => 'timer, duration, break, reminder';
 
   @override
-  String partyBreakSectionDescription(String productName) {
-    return 'Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside $productName, with no sound.';
-  }
+  String get partyBreakSettingLabel => 'Suggest a break after';
 
   @override
-  String get partyBreakSettingLabel => 'Suggest a break after';
+  String partyBreakSettingDescription(String productName) {
+    return 'Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside $productName, with no sound.';
+  }
 
   @override
   String get partyBreakOptionOff => 'Off';

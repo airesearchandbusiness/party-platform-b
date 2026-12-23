@@ -28448,18 +28448,18 @@
   "@partyCallTimeKeywords": {
     "description": "Comma-separated search words that find the 'Call time and breaks' section in settings search. Never shown as a sentence; translate each word into terms a player would type."
   },
-  "partyBreakSectionDescription": "Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside {productName}, with no sound.",
-  "@partyBreakSectionDescription": {
-    "description": "Description under the 'Call time and breaks' section title. It explains the break suggestions. 'Starts it again' means the count goes back to zero. The placeholder is the app's name. Neutral tone.",
+  "partyBreakSettingLabel": "Suggest a break after",
+  "@partyBreakSettingLabel": {
+    "description": "Label of a choice in the 'Call time and breaks' section. The options are Off, 1 hour, 1.5 hours, 2 hours and 3 hours. Neutral tone: an offer, not a rule."
+  },
+  "partyBreakSettingDescription": "Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside {productName}, with no sound.",
+  "@partyBreakSettingDescription": {
+    "description": "Description under the choice partyBreakSettingLabel ('Suggest a break after'). It explains what the break suggestions count and where they show. 'Starts it again' means the count goes back to zero. The placeholder is the app's name. Neutral tone.",
     "placeholders": {
       "productName": {
         "type": "String"
       }
     }
-  },
-  "partyBreakSettingLabel": "Suggest a break after",
-  "@partyBreakSettingLabel": {
-    "description": "Label of a choice in the 'Call time and breaks' section. The options are Off, 1 hour, 1.5 hours, 2 hours and 3 hours. Neutral tone: an offer, not a rule."
   },
   "partyBreakOptionOff": "Off",
   "@partyBreakOptionOff": {

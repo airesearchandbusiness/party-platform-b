@@ -37075,17 +37075,17 @@ abstract class FluxerLocalizations {
   /// **'timer, duration, break, reminder'**
   String get partyCallTimeKeywords;
 
-  /// Description under the 'Call time and breaks' section title. It explains the break suggestions. 'Starts it again' means the count goes back to zero. The placeholder is the app's name. Neutral tone.
-  ///
-  /// In en, this message translates to:
-  /// **'Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside {productName}, with no sound.'**
-  String partyBreakSectionDescription(String productName);
-
   /// Label of a choice in the 'Call time and breaks' section. The options are Off, 1 hour, 1.5 hours, 2 hours and 3 hours. Neutral tone: an offer, not a rule.
   ///
   /// In en, this message translates to:
   /// **'Suggest a break after'**
   String get partyBreakSettingLabel;
+
+  /// Description under the choice partyBreakSettingLabel ('Suggest a break after'). It explains what the break suggestions count and where they show. 'Starts it again' means the count goes back to zero. The placeholder is the app's name. Neutral tone.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside {productName}, with no sound.'**
+  String partyBreakSettingDescription(String productName);
 
   /// Option of partyBreakSettingLabel: never suggest a break.
   ///

@@ -386,6 +386,34 @@ void main() {
     await unmount(tester);
   }, variant: windows);
 
+  testWidgets('switching to the game and back with focus in the card still '
+      'hands focus back', (WidgetTester tester) async {
+    final _Rig rig = await _pump(tester);
+    rig.textFocus.requestFocus();
+    await tester.pump();
+    await rig.suggest();
+    for (int i = 0; i < 3 && !_focused(tester, 'Got it'); i++) {
+      await rig.key(LogicalKeyboardKey.tab);
+    }
+    expect(_focused(tester, 'Got it'), isTrue);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(
+      FocusManager.instance.primaryFocus,
+      FocusManager.instance.rootScope,
+      reason: 'Flutter parks focus while the window has none',
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(_focused(tester, 'Got it'), isTrue);
+
+    await rig.key(LogicalKeyboardKey.escape);
+    expect(rig.controller.answers, <String>['gotIt']);
+    expect(rig.textFocus.hasPrimaryFocus, isTrue);
+    await unmount(tester);
+  }, variant: windows);
+
   testWidgets('Escape elsewhere keeps its meaning and leaves the card', (
     WidgetTester tester,
   ) async {
