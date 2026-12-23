@@ -1349,24 +1349,34 @@ Right-click a message and choose **Remind me** to come back to it later:
 
 When it is due, one quiet line says so, with **Show message**, which opens
 the chat at that message. If Party is not the window in front, it is a
-silent system notification instead. There is no sound, and nothing at all
-while Party detects a full-screen game. Game mode, Do Not Disturb, Windows
+silent system notification instead. There is no sound, and no notification
+while Party detects a full-screen game, or in the 30 seconds after, so a
+short Alt-Tab does not bring one up. Game mode, Do Not Disturb, Windows
 quiet hours, notifications you turned off and streamer mode's "Disable
-notifications" also hold it back; it then shows the next time you look at
-Party. Several due at once share one line.
+notifications" also hold it back. A reminder that was held comes as a silent
+notification when that ends, or as a line in Party if you look there first.
+Several due at once share one notice.
 
 **When I stop playing** means that the full-screen game is no longer in
 front, for 30 seconds, so a short Alt-Tab does not count. If you close the
-game and go straight to Party, it can take about a minute and a half. If
-Party never sees the game end, the reminder comes after 3 hours, but never
-during a detected game. Party cannot see a match end while the game stays
-open, for example in the lobby.
+game and go straight to Party, it can take about a minute and a half. That
+also means that if you play on, then stay in Party for more than about a
+minute and a half, for example to read chat in a queue, the reminder comes
+although the game still runs: Party can no longer see the game then and
+treats it as ended. If Party never sees the game end, the reminder comes
+after 3 hours, but never during a detected game. Party cannot see a match
+end while the game stays open, for example in the lobby.
 
 **Message reminders** above your bookmarks, or **Settings > Gaming >
-Message reminders**, lists them, with **Open** and **Remove** for each. You
-can have 25 at a time. One you were told about stays in the list for 7 days,
-until you open or remove it. If the message is deleted, its reminder goes
-too.
+Message reminders**, lists them, with **Open** and **Cancel reminder** for
+each, and **Undo** after you cancel one. You can have 25 at a time. One you
+were told about stays in the list for 7 days, until you open or cancel it.
+If the message is deleted, its reminder goes too.
+
+A message with a time in it also offers a reminder before that time, such as
+**Remind me 10 min before**. Those are separate: they are listed under
+**Settings > Gaming > Planning a session** (see
+[Reminders](#reminders-desktop)).
 
 Only message and channel ids and times are stored, on this device, for each
 account, and signing out deletes them. Nothing is sent to the server, so
@@ -2084,9 +2094,11 @@ game. They need a check before anyone relies on them:
 - **Remind me about a message**: when "When I stop playing" comes with
   borderless and exclusive full-screen games (closing the game, going
   straight to Party, long Alt-Tabs to a browser, launchers and loading
-  screens that drop full screen, a game on the second monitor), and whether
-  the 30 seconds and the 3 hours feel right; nothing appearing over a
-  running match, also during an Alt-Tab or a change of resolution; the
+  screens that drop full screen, a game on the second monitor), whether it
+  comes too early for someone who reads Party for a few minutes in a queue
+  or lobby, and whether the 30 seconds and the 3 hours feel right; nothing
+  appearing over a running match, also during an Alt-Tab or a change of
+  resolution; the
   silent notification on Windows 10 and 11 with Focus Assist or Do Not
   Disturb, and a click on it opening the message with Party minimised, in
   the tray, closed (from the Action Center) and signed in to another

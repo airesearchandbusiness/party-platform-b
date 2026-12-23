@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
+import 'package:fluxer_app/core/local_settings/local_setting_key.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
@@ -27,11 +28,36 @@ class _SlowStore extends LocalSettingsStore {
 
   Completer<void>? gate;
 
+  /// Whether writes fail, and how many did. At most five, so that trying
+  /// again for ever fails a test instead of hanging it.
+  bool failWrites = false;
+  int failedWrites = 0;
+
+  @override
+  void writeAccount<T>(
+    AccountSettingKey<T> key,
+    T value, {
+    required String userId,
+  }) {
+    if (failWrites && failedWrites < 5) {
+      failedWrites++;
+      throw Exception('no');
+    }
+    super.writeAccount(key, value, userId: userId);
+  }
+
   @override
   Future<void> flush() async {
     await super.flush();
     await gate?.future;
   }
+}
+
+/// When one line replaces another, two timers end at about the same moment:
+/// one takes the old line away, the other shows the new one. This holds the
+/// instant between them open.
+class _GappedToast extends Toast {
+  void leaveGap() => state = <ToastEntry>[];
 }
 
 void main() {
@@ -238,7 +264,25 @@ void main() {
       await h.pass(5 * 3600);
       expect(h.notified, none);
       await h.quiet();
+      await h.pass(29);
+      expect(h.notified, none);
+      await h.pass(1);
       expect(h.notified, once(<String>['1']));
+    });
+
+    test('after 3 hours an Alt-Tab is still not the end', () async {
+      final BindingHarness h = await inGame();
+      await h.set(reminderOf('2', dueAtMs: kNow + kHour));
+      await h.pass(4 * 3600);
+      await h.quiet();
+      await h.pass(10);
+      await h.quiet(game: true);
+      await h.pass(1200);
+      expect(h.notified, none);
+      expect(h.shown, none);
+      await h.quiet();
+      await h.pass(30);
+      expect(h.notified, once(<String>['2', '1']));
     });
 
     test('comes after a restart without the game', () async {
@@ -319,12 +363,89 @@ void main() {
         await h.set(reminderOf('1', dueAtMs: kNow));
         expect(h.notified, none);
         await kind.value(h, on: false);
+        // Only a game may be back in a moment.
+        await h.pass(kind.key == 'a detected game' ? 30 : 0);
         expect(h.notified, once(<String>['1']));
       });
     }
   });
 
+  test('a held reminder is reported as due when its time comes', () async {
+    final BindingHarness h = await start();
+    Set<String> due() => h.container.read(messageRemindersDueProvider);
+    final MessageReminder timed = reminderOf('1');
+    final MessageReminder afterGame = afterGameOf('2');
+    await h.status('dnd');
+    await h.quiet(game: true);
+    await h.set(timed);
+    await h.set(afterGame);
+    await h.pass(30 * 60 - 1);
+    expect(due(), isEmpty);
+    await h.pass(1);
+    expect(due(), <String>{timed.instanceKey});
+    await h.quiet();
+    await h.pass(30);
+    expect(due(), <String>{timed.instanceKey, afterGame.instanceKey});
+    expect(h.stageOf('1'), MessageReminderStage.waiting);
+    expect(h.notified, none);
+    signOut(h.container);
+    await settle();
+    expect(due(), isEmpty);
+  });
+
   group('the line in Party', () {
+    test('does not drop a line that is replacing another', () async {
+      final BindingHarness h = await BindingHarness.start(
+        database: database,
+        overrides: <Override>[toastProvider.overrideWith(_GappedToast.new)],
+      );
+      await h.focus();
+      const FluxerToast second = FluxerToast(message: 'second');
+      final _GappedToast toasts =
+          h.container.read(toastProvider.notifier) as _GappedToast
+            ..show(const FluxerToast(message: 'first'));
+      await h.set(reminderOf('1', dueAtMs: kNow));
+      await h.pass(10);
+      expect(h.shown, none);
+      toasts.leaveGap();
+      await settle();
+      expect(h.shown, none, reason: 'the next line is on its way');
+      toasts.show(second);
+      await h.pass(10);
+      expect(h.shown, none);
+      expect(toastsOf(h.container), <FluxerToast>[second]);
+      toasts.leaveGap();
+      await settle();
+      await h.pass(1);
+      expect(h.shown, once(<String>['1']));
+    });
+
+    test('that fails is not tried again', () async {
+      final BindingHarness h = await start();
+      h.presenter.showError = Exception('no');
+      await h.focus();
+      await h.set(reminderOf('1', dueAtMs: kNow));
+      await h.pass(60);
+      await h.hide();
+      await h.focus();
+      await h.pass(60);
+      expect(h.shown, once(<String>['1']));
+      expect(h.stageOf('1'), MessageReminderStage.shown);
+      expect(h.notified, none);
+    });
+
+    test('that cannot be stored is tried once, not for ever', () async {
+      final _SlowStore broken = _SlowStore(() => database);
+      final BindingHarness h = await start(slowStore: broken);
+      await h.set(reminderOf('1', dueAtMs: kNow + kMinute));
+      await h.focus();
+      broken.failWrites = true;
+      await h.pass(120);
+      expect(broken.failedWrites, 1);
+      expect(h.shown, none);
+      expect(h.stageOf('1'), MessageReminderStage.waiting);
+    });
+
     test('follows another line instead of replacing it', () async {
       final BindingHarness h = await start();
       await h.gameMode(on: true);
@@ -556,6 +677,7 @@ void main() {
       await settle();
       expect(h.notified, none);
       await h.quiet();
+      await h.pass(30);
       expect(h.notified, once(<String>['1']));
     });
   });

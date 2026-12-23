@@ -218,6 +218,11 @@ void main() {
     await _open(tester, server: _Server());
     expect(find.text(testL10n.partyMessageReminderEmptyTitle), findsOneWidget);
     expect(find.textContaining('Right-click a message'), findsOneWidget);
+    expect(
+      find.textContaining(testL10n.partyPlayTimesTitle),
+      findsOneWidget,
+      reason: 'where the reminders for a time in a message are',
+    );
     expect(find.text('0 of 25'), findsOneWidget);
     unawaited(
       showMessageReminderList(tester.element(find.byType(MessageReminderList))),
@@ -337,7 +342,7 @@ void main() {
     server.answer('3');
     await _settle(tester);
 
-    final Finder middle = _button('2', 'Remove');
+    final Finder middle = _button('2', 'Cancel reminder');
     for (int i = 0; i < 20 && !_hasFocus(middle, tester); i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
@@ -346,11 +351,15 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await _settle(tester);
     expect(_row('2'), findsNothing);
-    expect(_hasFocus(_button('3', 'Remove'), tester), isTrue, reason: 'next');
+    expect(
+      _hasFocus(_button('3', 'Cancel reminder'), tester),
+      isTrue,
+      reason: 'next',
+    );
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await _settle(tester);
     expect(
-      _hasFocus(_button('1', 'Remove'), tester),
+      _hasFocus(_button('1', 'Cancel reminder'), tester),
       isTrue,
       reason: 'previous',
     );
@@ -365,6 +374,29 @@ void main() {
       findsNothing,
       reason: 'the focus was on Close',
     );
+    await finish(tester);
+  });
+
+  testWidgets('cancelling can be undone', (WidgetTester tester) async {
+    final MessageReminder first = reminderOf('1');
+    final MessageReminder second = reminderOf('2', dueAtMs: kNow + kHour);
+    final ProviderContainer container = await _open(
+      tester,
+      server: _Server(),
+      onDevice: <String>['1', '2'],
+      size: const Size(1000, 1600),
+      reminders: <MessageReminder>[first, second],
+    );
+    await tester.tap(_button('1', 'Cancel reminder'));
+    await _settle(tester);
+    expect(_row('1'), findsNothing);
+    final FluxerToast toast = toastsOf(container).single;
+    expect(toast.message, 'Reminder cancelled');
+    expect(toast.action!.label, 'Undo');
+    toast.action!.onPressed();
+    await _settle(tester);
+    expect(_row('1'), findsOneWidget);
+    expect(stateOf(container).reminders, <MessageReminder>[first, second]);
     await finish(tester);
   });
 
@@ -400,7 +432,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.bySemanticsLabel('Remove the reminder for $_place. Today at 21:40'),
+      find.bySemanticsLabel('Cancel the reminder for $_place. Today at 21:40'),
       findsOneWidget,
     );
     semantics.dispose();
@@ -455,7 +487,7 @@ void main() {
         find.textContaining(RegExp(r'or after 12:10\sAM')),
         findsOneWidget,
       );
-      final Rect remove = tester.getRect(_button('1', 'Remove'));
+      final Rect remove = tester.getRect(_button('1', 'Cancel reminder'));
       expect(remove.left, greaterThanOrEqualTo(0));
       expect(remove.right, lessThanOrEqualTo(400));
       await finish(tester);

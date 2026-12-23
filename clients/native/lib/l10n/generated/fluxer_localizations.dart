@@ -37057,16 +37057,16 @@ abstract class FluxerLocalizations {
   /// **'I\'ll remind you when you stop playing'**
   String get partyMessageReminderSetAfterGame;
 
-  /// Button beside the confirmation that a message reminder was set or removed. Takes that back.
+  /// Button beside the confirmation that a message reminder was set or cancelled. Takes that back.
   ///
   /// In en, this message translates to:
   /// **'Undo'**
   String get partyMessageReminderUndo;
 
-  /// Short confirmation after choosing 'Remove reminder'.
+  /// Short confirmation after choosing partyMessageReminderRemove.
   ///
   /// In en, this message translates to:
-  /// **'Reminder removed'**
+  /// **'Reminder cancelled'**
   String get partyMessageReminderRemoved;
 
   /// Shown when a message reminder cannot be added because the list is full. {count} is the limit.
@@ -37081,10 +37081,10 @@ abstract class FluxerLocalizations {
   /// **'Reminder: {when}'**
   String partyMessageReminderCurrent(String when);
 
-  /// Last item of the 'Remind me' submenu when this message has a reminder, and an item in the menu of a row in the list.
+  /// Last item of the 'Remind me' submenu when this message has a reminder, and a button on a row of the list of message reminders. Cancels the reminder and leaves the message alone. Use the same words as in partyReminderCancel.
   ///
   /// In en, this message translates to:
-  /// **'Remove reminder'**
+  /// **'Cancel reminder'**
   String get partyMessageReminderRemove;
 
   /// State of a message reminder whose time has come.
@@ -37183,10 +37183,10 @@ abstract class FluxerLocalizations {
   /// **'No reminders'**
   String get partyMessageReminderEmptyTitle;
 
-  /// Under partyMessageReminderEmptyTitle. The quoted text must match the translation of partyMessageReminderMenu.
+  /// Under partyMessageReminderEmptyTitle. The quoted text must match the translation of partyMessageReminderMenu, and 'Planning a session' that of partyPlayTimesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Right-click a message and choose \"Remind me\" to come back to it later.'**
+  /// **'Right-click a message and choose \"Remind me\" to come back to it later. Reminders for a time written in a message are in Settings > Gaming > Planning a session.'**
   String get partyMessageReminderEmptyBody;
 
   /// Stands for the message in the list of message reminders while it is fetched.
@@ -37219,16 +37219,10 @@ abstract class FluxerLocalizations {
   /// **'Open the message in {place}. {when}'**
   String partyMessageReminderOpenLabel(String place, String when);
 
-  /// Button on a row of the list of message reminders. Removes the reminder, not the message.
+  /// Spoken label of the partyMessageReminderRemove button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.
   ///
   /// In en, this message translates to:
-  /// **'Remove'**
-  String get partyMessageReminderRemoveShort;
-
-  /// Spoken label of the 'Remove' button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove the reminder for {place}. {when}'**
+  /// **'Cancel the reminder for {place}. {when}'**
   String partyMessageReminderRemoveLabel(String place, String when);
 
   /// Button above the bookmarks that opens the list of message reminders. {count} is how many there are.

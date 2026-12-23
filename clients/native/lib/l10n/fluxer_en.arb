@@ -28428,11 +28428,11 @@
   },
   "partyMessageReminderUndo": "Undo",
   "@partyMessageReminderUndo": {
-    "description": "Button beside the confirmation that a message reminder was set or removed. Takes that back."
+    "description": "Button beside the confirmation that a message reminder was set or cancelled. Takes that back."
   },
-  "partyMessageReminderRemoved": "Reminder removed",
+  "partyMessageReminderRemoved": "Reminder cancelled",
   "@partyMessageReminderRemoved": {
-    "description": "Short confirmation after choosing 'Remove reminder'."
+    "description": "Short confirmation after choosing partyMessageReminderRemove."
   },
   "partyMessageReminderFull": "{count, plural, one{You already have {count} reminder} other{You already have {count} reminders}}",
   "@partyMessageReminderFull": {
@@ -28454,9 +28454,9 @@
       }
     }
   },
-  "partyMessageReminderRemove": "Remove reminder",
+  "partyMessageReminderRemove": "Cancel reminder",
   "@partyMessageReminderRemove": {
-    "description": "Last item of the 'Remind me' submenu when this message has a reminder, and an item in the menu of a row in the list."
+    "description": "Last item of the 'Remind me' submenu when this message has a reminder, and a button on a row of the list of message reminders. Cancels the reminder and leaves the message alone. Use the same words as in partyReminderCancel."
   },
   "partyMessageReminderDue": "Due",
   "@partyMessageReminderDue": {
@@ -28572,9 +28572,9 @@
   "@partyMessageReminderEmptyTitle": {
     "description": "Shown in the list of message reminders when there are none."
   },
-  "partyMessageReminderEmptyBody": "Right-click a message and choose \"Remind me\" to come back to it later.",
+  "partyMessageReminderEmptyBody": "Right-click a message and choose \"Remind me\" to come back to it later. Reminders for a time written in a message are in Settings > Gaming > Planning a session.",
   "@partyMessageReminderEmptyBody": {
-    "description": "Under partyMessageReminderEmptyTitle. The quoted text must match the translation of partyMessageReminderMenu."
+    "description": "Under partyMessageReminderEmptyTitle. The quoted text must match the translation of partyMessageReminderMenu, and 'Planning a session' that of partyPlayTimesTitle."
   },
   "partyMessageReminderRowLoading": "Loading the message",
   "@partyMessageReminderRowLoading": {
@@ -28606,13 +28606,9 @@
       }
     }
   },
-  "partyMessageReminderRemoveShort": "Remove",
-  "@partyMessageReminderRemoveShort": {
-    "description": "Button on a row of the list of message reminders. Removes the reminder, not the message."
-  },
-  "partyMessageReminderRemoveLabel": "Remove the reminder for {place}. {when}",
+  "partyMessageReminderRemoveLabel": "Cancel the reminder for {place}. {when}",
   "@partyMessageReminderRemoveLabel": {
-    "description": "Spoken label of the 'Remove' button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.",
+    "description": "Spoken label of the partyMessageReminderRemove button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.",
     "placeholders": {
       "place": {
         "type": "String",

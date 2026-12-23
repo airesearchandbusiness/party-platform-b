@@ -4,7 +4,6 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder.dart';
-import 'package:fluxer_app/party/message_reminders/message_reminder_decision.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_game_watch.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_list.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_store.dart';
@@ -15,17 +14,11 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
   final List<MessageReminder> reminders = ref.watch(
     messageRemindersProvider.select((MessageRemindersState s) => s.reminders),
   );
-  final GameWatch watch = ref.watch(messageReminderGameWatchProvider);
-  final int nowMs = ref
-      .read(messageReminderClockProvider)()
-      .millisecondsSinceEpoch;
+  final Set<String> dueKeys = ref.watch(messageRemindersDueProvider);
   return (
     total: reminders.length,
     due: reminders
-        .where(
-          (MessageReminder reminder) =>
-              isReminderListedAsDue(reminder, watch, nowMs),
-        )
+        .where((MessageReminder reminder) => isListedAsDue(reminder, dueKeys))
         .length,
   );
 }

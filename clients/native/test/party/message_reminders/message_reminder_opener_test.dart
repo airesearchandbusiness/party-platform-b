@@ -120,14 +120,73 @@ void main() {
     }
   });
 
-  test('waits 3 seconds at most', () {
-    fakeAsync((FakeAsync async) {
+  group('a slow answer: the chat opens after half a second', () {
+    void openSlowly(FakeAsync async) {
+      // Made here, so that it answers in fake time.
+      answer = Completer<Message>();
       unawaited(open());
-      async.elapse(const Duration(milliseconds: 2900));
+      async.elapse(const Duration(milliseconds: 400));
       expect(opened, isEmpty);
       async.elapse(const Duration(milliseconds: 200));
       expect(opened, hasLength(1));
       expect(stateOf(container).reminders, hasLength(1));
+      async.elapse(const Duration(milliseconds: 1400));
+    }
+
+    test('and the reminder goes once the message was found', () {
+      fakeAsync((FakeAsync async) {
+        openSlowly(async);
+        answer.complete(message);
+        async.flushMicrotasks();
+        expect(stateOf(container).reminders, isEmpty);
+        expect(toastsOf(container), isEmpty);
+        expect(opened, hasLength(1));
+      });
+    });
+
+    test('and says so when the message turns out to be deleted', () {
+      fakeAsync((FakeAsync async) {
+        openSlowly(async);
+        answer.completeError(_httpError(404));
+        async.flushMicrotasks();
+        expect(stateOf(container).reminders, isEmpty);
+        expect(
+          toastsOf(container).single.message,
+          testL10n.partyMessageReminderDeletedNotice,
+        );
+        expect(opened, hasLength(1));
+      });
+    });
+
+    test('and the reminder stays without an answer in 3 seconds', () {
+      fakeAsync((FakeAsync async) {
+        openSlowly(async);
+        async.elapse(const Duration(seconds: 2));
+        answer.complete(message);
+        async.flushMicrotasks();
+        expect(stateOf(container).reminders, hasLength(1));
+        expect(toastsOf(container), isEmpty);
+      });
+    });
+
+    test('and an answer for another account changes nothing', () {
+      fakeAsync((FakeAsync async) {
+        openSlowly(async);
+        signIn(container, kOther);
+        answer.completeError(_httpError(404));
+        async.flushMicrotasks();
+        expect(toastsOf(container), isEmpty);
+        expect(storedIn(container), hasLength(1));
+      });
+    });
+
+    test('and another reminder can be opened meanwhile', () {
+      fakeAsync((FakeAsync async) {
+        openSlowly(async);
+        unawaited(open());
+        async.elapse(const Duration(milliseconds: 600));
+        expect(opened, hasLength(2));
+      });
     });
   });
 

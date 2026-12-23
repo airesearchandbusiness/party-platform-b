@@ -258,6 +258,11 @@ class _ReminderBinding {
         _cancelGone(accountId, state.reminders);
       }
       _reminders = state.reminders;
+      _ref.read(messageRemindersDueProvider.notifier).update(<String>{
+        for (final MessageReminder reminder in state.reminders)
+          if (isReminderListedAsDue(reminder, watch, nowMs))
+            reminder.instanceKey,
+      });
       if (accountId == null || state.reminders.isEmpty) {
         return;
       }

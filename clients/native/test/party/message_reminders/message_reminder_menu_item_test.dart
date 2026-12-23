@@ -15,7 +15,6 @@ import 'package:fluxer_app/features/chat/providers/messages/message_translation_
 import 'package:fluxer_app/features/chat/providers/messages/saved_message_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
-import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder.dart';
@@ -52,6 +51,8 @@ Future<ProviderContainer> _open(
   bool isSignedIn = true,
   bool use12Hour = false,
   String? guildId = '700',
+  String activeChannelId = '500',
+  Stream<Channel?>? channel,
   List<MessageReminder> reminders = const <MessageReminder>[],
   FluxerDatabase? database,
 }) async {
@@ -96,8 +97,8 @@ Future<ProviderContainer> _open(
         messageReminderGameWatchProvider.overrideWith(_Playing.new),
       channelByIdProvider(
         '500',
-      ).overrideWith((Ref ref) => Stream<Channel?>.value(null)),
-      activeChannelIdProvider.overrideWithValue('500'),
+      ).overrideWith((Ref ref) => channel ?? Stream<Channel?>.value(null)),
+      activeChannelIdProvider.overrideWithValue(activeChannelId),
       contextualGuildIdProvider.overrideWithValue(guildId),
       isMessageSavedProvider(
         shown.id,
@@ -129,7 +130,7 @@ List<String> _choices(WidgetTester tester) => <String>[
   for (final ContextMenuItem item in tester.widgetList<ContextMenuItem>(
     find.byType(ContextMenuItem),
   ))
-    if (item.label.startsWith(RegExp('In |When|Tomorrow|Today|Remove|Remind')))
+    if (item.label.startsWith(RegExp('In |When|Tomorrow|Today|Cancel|Remind')))
       item.label,
 ];
 
@@ -145,18 +146,18 @@ Future<void> _press(WidgetTester tester, String label) async {
 void main() {
   setUp(useNoFallbackAccount);
 
-  testWidgets('comes after Mark as unread, with three times', (
+  testWidgets('comes before Mark as unread, with three times', (
     WidgetTester tester,
   ) async {
     await _open(tester);
     final double item = tester.getTopLeft(_item).dy;
     expect(
       tester.getTopLeft(find.text(testL10n.chatMessageMarkAsUnread)).dy,
-      lessThan(item),
+      greaterThan(item),
     );
     expect(
-      tester.getTopLeft(find.text(testL10n.chatMessageCopyMessageLink)).dy,
-      greaterThan(item),
+      tester.getTopLeft(find.text(testL10n.chatMessageBookmark)).dy,
+      lessThan(item),
     );
     await _openSubmenu(tester);
     expect(_choices(tester), <String>[
@@ -167,6 +168,66 @@ void main() {
     expect(_choice(tester, 'In 30 minutes').hint, '21:40');
     expect(_choice(tester, 'In 2 hours').hint, '23:10');
     expect(_choice(tester, 'Tomorrow at 10:00').hint, isNull);
+    await finish(tester);
+  });
+
+  testWidgets('is directly below the item for a time in the message', (
+    WidgetTester tester,
+  ) async {
+    // The other feature reads its own clock, so far ahead of today.
+    final int first =
+        DateTime.now().add(const Duration(days: 2)).millisecondsSinceEpoch ~/
+        1000;
+    await _open(
+      tester,
+      message: _message.copyWith(
+        content: '<t:$first:f> or <t:${first + 3600}:f>?',
+      ),
+    );
+    final double above = tester
+        .getTopLeft(find.text(testL10n.partyReminderChoose))
+        .dy;
+    final double item = tester.getTopLeft(_item).dy;
+    final double below = tester
+        .getTopLeft(find.text(testL10n.chatMessageMarkAsUnread))
+        .dy;
+    expect(item, greaterThan(above));
+    expect(below, greaterThan(item));
+    expect(item - above, closeTo(below - item, 4), reason: 'nothing between');
+    await finish(tester);
+  });
+
+  testWidgets("takes the server from the message's own channel", (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await _open(
+      tester,
+      activeChannelId: '501',
+      channel: Stream<Channel?>.value(
+        const Channel(id: '500', guildId: '701', name: 'plans'),
+      ),
+    );
+    await _openSubmenu(tester);
+    await _press(tester, 'In 2 hours');
+    expect(stateOf(container).reminders.single.guildId, '701');
+    await finish(tester);
+  });
+
+  testWidgets('keeps its place, disabled, while the channel loads', (
+    WidgetTester tester,
+  ) async {
+    final StreamController<Channel?> channel = StreamController<Channel?>();
+    addTearDown(channel.close);
+    await _open(tester, activeChannelId: '501', channel: channel.stream);
+    FluxerMenuSubmenuItem item() => tester.widget<FluxerMenuSubmenuItem>(
+      find.ancestor(of: _item, matching: find.byType(FluxerMenuSubmenuItem)),
+    );
+    expect(item().enabled, isFalse);
+    final double top = tester.getTopLeft(_item).dy;
+    channel.add(const Channel(id: '500', guildId: '701', name: 'plans'));
+    await tester.pumpAndSettle();
+    expect(item().enabled, isTrue);
+    expect(tester.getTopLeft(_item).dy, top);
     await finish(tester);
   });
 
@@ -249,7 +310,7 @@ void main() {
     await _openSubmenu(tester);
     expect(_choices(tester).first, 'Reminder: Today at 21:40');
     expect(_choice(tester, 'Reminder: Today at 21:40').isDisabled, isTrue);
-    expect(_choices(tester).last, 'Remove reminder');
+    expect(_choices(tester).last, 'Cancel reminder');
     await _press(tester, 'Tomorrow at 10:00');
     expect(stateOf(container).reminders.single, isNot(first));
     expect(
@@ -268,9 +329,9 @@ void main() {
       reminders: <MessageReminder>[first],
     );
     await _openSubmenu(tester);
-    await _press(tester, 'Remove reminder');
+    await _press(tester, 'Cancel reminder');
     expect(stateOf(container).reminders, isEmpty);
-    expect(toastsOf(container).single.message, 'Reminder removed');
+    expect(toastsOf(container).single.message, 'Reminder cancelled');
     toastsOf(container).single.action!.onPressed();
     expect(stateOf(container).reminders.single, first);
     await finish(tester);

@@ -145,7 +145,11 @@ void main() {
         ..set(afterGameOf('1'))
         ..wait(5 * 3600);
       expect(game.isDue, isFalse);
-      game.signal(GameSignal.notPlaying);
+      game
+        ..signal(GameSignal.notPlaying)
+        ..wait(29);
+      expect(game.isDue, isFalse, reason: 'it may be an Alt-Tab');
+      game.wait(1);
       expect(game.isDue, isTrue);
     });
 
@@ -286,6 +290,26 @@ void main() {
       expect(decide(streamer: true), MessageReminderDelivery.none);
     });
 
+    test('a game that just left the front holds the notification', () {
+      final GameWatch left = const GameWatch(
+        signal: GameSignal.playing,
+      ).onSignal(GameSignal.notPlaying, kNow);
+      MessageReminderDelivery after(int seconds, {bool focused = false}) =>
+          decideReminderDelivery(
+            reminderOf('1', dueAtMs: kNow),
+            watch: left.onFocus(focused: focused, nowMs: kNow),
+            nowMs: kNow + seconds * kSecond,
+            notificationsEnabled: true,
+            gameMode: false,
+            selfDnd: false,
+            osQuiet: false,
+            streamerDisablesNotifications: false,
+          );
+      expect(after(29), MessageReminderDelivery.none);
+      expect(after(30), MessageReminderDelivery.notify);
+      expect(after(1, focused: true), MessageReminderDelivery.showInApp);
+    });
+
     test('is a line in Party whatever is on', () {
       for (final MessageReminderStage stage in <MessageReminderStage>[
         MessageReminderStage.waiting,
@@ -374,6 +398,20 @@ void main() {
         ),
         const Duration(seconds: 5),
         reason: 'when it can be armed',
+      );
+    });
+
+    test('is when a late reminder is no longer held by the game', () {
+      final GameWatch left = const GameWatch(
+        signal: GameSignal.playing,
+      ).onSignal(GameSignal.notPlaying, kNow - 10 * kSecond);
+      expect(
+        next(afterGameOf('1', dueAtMs: kNow - kHour), left),
+        const Duration(seconds: 20),
+      );
+      expect(
+        next(reminderOf('1', dueAtMs: kNow - kHour), left),
+        const Duration(seconds: 20),
       );
     });
   });

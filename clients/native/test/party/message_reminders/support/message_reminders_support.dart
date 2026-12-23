@@ -159,6 +159,7 @@ class FakePresenter implements MessageReminderPresenter {
   final List<int> cancelled = <int>[];
   bool notifyResult = true;
   Exception? notifyError;
+  Exception? showError;
   Completer<void>? placeGate;
   Completer<void>? notifyGate;
 
@@ -189,6 +190,9 @@ class FakePresenter implements MessageReminderPresenter {
     required MessageReminderPlace? place,
   }) {
     shown.add(idsOf(due));
+    if (showError case final Exception error) {
+      throw error;
+    }
     const FluxerToast toast = FluxerToast(
       message: 'reminder',
       duration: kMessageReminderToastDuration,

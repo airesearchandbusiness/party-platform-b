@@ -502,6 +502,13 @@ class _MessageContextMenuItems extends ConsumerWidget {
           hostContext: hostContext,
           knownGuildId: quickReactionGuildId,
         ),
+        // Party (w11-after-match): bring this message back later. Beside the
+        // other reminder item, so that the two read as one group.
+        PartyMessageReminderMenuItem(
+          message: message,
+          permissions: permissions,
+          onClose: () => Navigator.of(context).pop(),
+        ),
         if (!permissions.isPreviewing)
           item(
             label: l10n.chatMessageMarkAsUnread,
@@ -509,12 +516,6 @@ class _MessageContextMenuItems extends ConsumerWidget {
             action: MessageAction.markAsUnread,
             keybind: KeybindAction.messageMarkUnread,
           ),
-        // Party (w11-after-match): bring this message back later.
-        PartyMessageReminderMenuItem(
-          message: message,
-          permissions: permissions,
-          onClose: () => Navigator.of(context).pop(),
-        ),
         if (interactive)
           item(
             label: l10n.chatMessageCopyMessageLink,

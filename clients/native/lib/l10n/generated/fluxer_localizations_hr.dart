@@ -23290,7 +23290,7 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
   String get partyMessageReminderUndo => 'Undo';
 
   @override
-  String get partyMessageReminderRemoved => 'Reminder removed';
+  String get partyMessageReminderRemoved => 'Reminder cancelled';
 
   @override
   String partyMessageReminderFull(int count) {
@@ -23309,7 +23309,7 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
   }
 
   @override
-  String get partyMessageReminderRemove => 'Remove reminder';
+  String get partyMessageReminderRemove => 'Cancel reminder';
 
   @override
   String get partyMessageReminderDue => 'Due';
@@ -23388,7 +23388,7 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
 
   @override
   String get partyMessageReminderEmptyBody =>
-      'Right-click a message and choose \"Remind me\" to come back to it later.';
+      'Right-click a message and choose \"Remind me\" to come back to it later. Reminders for a time written in a message are in Settings > Gaming > Planning a session.';
 
   @override
   String get partyMessageReminderRowLoading => 'Loading the message';
@@ -23408,11 +23408,8 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
   }
 
   @override
-  String get partyMessageReminderRemoveShort => 'Remove';
-
-  @override
   String partyMessageReminderRemoveLabel(String place, String when) {
-    return 'Remove the reminder for $place. $when';
+    return 'Cancel the reminder for $place. $when';
   }
 
   @override

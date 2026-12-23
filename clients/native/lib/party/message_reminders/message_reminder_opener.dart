@@ -14,8 +14,13 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_store.dart';
 
-/// How long opening waits to learn whether the message still exists.
+/// How long opening looks for whether the message still exists.
 const Duration kMessageReminderFetchTimeout = Duration(seconds: 3);
+
+/// How long the player waits for that. After it the chat opens and the check
+/// goes on behind it: the pressed line is gone already, so a longer silence
+/// would look like a press that did nothing.
+const Duration kMessageReminderOpenDelay = Duration(milliseconds: 500);
 
 typedef MessageReminderFetch =
     Future<Message> Function({
@@ -50,6 +55,17 @@ final Provider<MessageReminderNavigate> messageReminderNavigateProvider =
 bool isMessageGone(Object error) =>
     error is DioException && error.response?.statusCode == 404;
 
+enum _Check {
+  found,
+  gone,
+
+  /// Offline, no access or too slow: the chat says so itself.
+  failed,
+
+  /// No answer yet.
+  pending,
+}
+
 /// Opens the chat at a reminder's message, and drops the reminder once that
 /// worked.
 class MessageReminderOpener {
@@ -59,7 +75,7 @@ class MessageReminderOpener {
   bool _running = false;
 
   /// Does nothing when [accountId] is not signed in any more, or while an
-  /// earlier press is still being handled.
+  /// earlier press has not opened anything yet.
   Future<void> open(
     MessageReminder reminder, {
     required String accountId,
@@ -85,31 +101,27 @@ class MessageReminderOpener {
     );
     void remove() =>
         store.remove(<String>{reminder.messageId}, accountId: accountId);
+    void dropDeleted() {
+      remove();
+      toasts.show(FluxerToast(message: l10n.partyMessageReminderDeletedNotice));
+    }
 
+    final Future<_Check> check = _check(fetch, reminder);
     _running = true;
-    bool found = false;
-    bool gone = false;
+    _Check result;
     try {
-      await fetch(
-        channelId: reminder.channelId,
-        messageId: reminder.messageId,
-      ).timeout(kMessageReminderFetchTimeout);
-      found = true;
-    } on Object catch (e) {
-      gone = isMessageGone(e);
-      if (!gone) {
-        // Offline, no access or slow: the chat says so itself.
-        talker.warning('[MessageReminders] message check failed');
-      }
+      result = await check.timeout(
+        kMessageReminderOpenDelay,
+        onTimeout: () => _Check.pending,
+      );
     } finally {
       _running = false;
     }
     if (!isCurrent()) {
       return;
     }
-    if (gone) {
-      remove();
-      toasts.show(FluxerToast(message: l10n.partyMessageReminderDeletedNotice));
+    if (result == _Check.gone) {
+      dropDeleted();
       return;
     }
     try {
@@ -124,9 +136,40 @@ class MessageReminderOpener {
       talker.error('[MessageReminders] opening failed', e, st);
       return;
     }
-    // Kept after a failed check: the player may not have seen the message.
-    if (found && _ref.mounted) {
-      remove();
+    if (result == _Check.pending) {
+      result = await check;
+    }
+    if (!isCurrent()) {
+      return;
+    }
+    switch (result) {
+      case _Check.found:
+        remove();
+      case _Check.gone:
+        dropDeleted();
+      case _Check.failed || _Check.pending:
+        // Kept: the player may not have seen the message.
+        break;
+    }
+  }
+
+  /// Asks the server for the message. Never throws.
+  static Future<_Check> _check(
+    MessageReminderFetch fetch,
+    MessageReminder reminder,
+  ) async {
+    try {
+      await fetch(
+        channelId: reminder.channelId,
+        messageId: reminder.messageId,
+      ).timeout(kMessageReminderFetchTimeout);
+      return _Check.found;
+    } on Object catch (e) {
+      if (isMessageGone(e)) {
+        return _Check.gone;
+      }
+      talker.warning('[MessageReminders] message check failed');
+      return _Check.failed;
     }
   }
 }

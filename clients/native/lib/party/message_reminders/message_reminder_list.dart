@@ -14,11 +14,11 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder.dart';
-import 'package:fluxer_app/party/message_reminders/message_reminder_decision.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_game_watch.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_labels.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_opener.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_presenter.dart';
+import 'package:fluxer_app/party/message_reminders/message_reminder_remove.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_store.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
@@ -289,9 +289,15 @@ class _MessageReminderListState extends ConsumerState<MessageReminderList> {
 
   void _remove(MessageReminder reminder) {
     final String? neighbour = _neighbourOf(reminder.messageId);
-    ref.read(messageRemindersProvider.notifier).remove(<String>{
-      reminder.messageId,
-    }, accountId: _accountId);
+    // With Undo: the rows below move up, so a double click takes the next
+    // one along.
+    removeMessageReminder(
+      reminder,
+      store: ref.read(messageRemindersProvider.notifier),
+      accountId: _accountId,
+      toasts: ref.read(toastProvider.notifier),
+      l10n: FluxerLocalizations.of(context),
+    );
     _focusAfterFrame(neighbour);
   }
 
@@ -354,11 +360,10 @@ class _MessageReminderListState extends ConsumerState<MessageReminderList> {
     ref.listen(messageRemindersProvider, _onReminders);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final MessageRemindersState state = ref.watch(messageRemindersProvider);
-    final GameWatch watch = ref.watch(messageReminderGameWatchProvider);
+    final Set<String> dueKeys = ref.watch(messageRemindersDueProvider);
     final MessageReminderLabels labels = MessageReminderLabels.watch(ref, l10n);
     final DateTime now = ref.read(messageReminderClockProvider)();
-    bool isDue(MessageReminder reminder) =>
-        isReminderListedAsDue(reminder, watch, now.millisecondsSinceEpoch);
+    bool isDue(MessageReminder reminder) => isListedAsDue(reminder, dueKeys);
     final List<MessageReminder> rows = _rows(state, isDue);
     final EdgeInsets padding = FluxerBottomSheet.scrollViewPadding(
       context,
@@ -538,7 +543,7 @@ class _ReminderRow extends StatelessWidget {
                 focusNode: removeArea,
                 includeSemantics: false,
                 child: FluxerButton.secondary(
-                  label: l10n.partyMessageReminderRemoveShort,
+                  label: l10n.partyMessageReminderRemove,
                   semanticLabel: l10n.partyMessageReminderRemoveLabel(
                     place,
                     status,

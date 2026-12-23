@@ -10,12 +10,15 @@ import 'package:fluxer_app/features/bookmarks/presentation/widgets/saved_message
 import 'package:fluxer_app/features/bookmarks/providers/saved_messages_provider.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/notifications/presentation/inbox_popout.dart';
+import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder.dart';
+import 'package:fluxer_app/party/message_reminders/message_reminder_binding.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_link.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_list.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_opener.dart';
+import 'package:fluxer_app/party/message_reminders/message_reminder_presenter.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminders_settings.dart';
 import 'package:fluxer_app/party/os_quiet/os_quiet_binding.dart';
 import 'package:fluxer_app/party/os_quiet/os_quiet_sampler.dart';
@@ -26,6 +29,7 @@ import 'package:fluxer_app/party/settings/party_settings_registry.dart';
 import '../../helpers/message_item_test_overrides.dart';
 import '../../helpers/open_test_database.dart';
 import '../../helpers/test_l10n.dart';
+import '../quiet_status/quiet_status_test_support.dart';
 import 'support/message_reminders_app.dart';
 import 'support/message_reminders_support.dart';
 
@@ -61,6 +65,28 @@ Future<ProviderContainer> _pump(
     _offline,
   ],
 );
+
+/// The list as the sheet shows it.
+class _List extends StatefulWidget {
+  const _List();
+
+  @override
+  State<_List> createState() => _ListState();
+}
+
+class _ListState extends State<_List> {
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      MessageReminderList(scrollController: _scroll);
+}
 
 Future<void> _settle(WidgetTester tester) async {
   for (int i = 0; i < 5; i++) {
@@ -164,6 +190,55 @@ void main() {
     ).advanceStage(<String>{'1'}, MessageReminderStage.shown, accountId: kMe);
     await tester.pump();
     expect(find.text('Message reminders (1 due)'), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('says "due" when the time comes, though quiet holds it back', (
+    WidgetTester tester,
+  ) async {
+    setTestWindow(tester);
+    final FakeClock clock = FakeClock();
+    final FakePresenter presenter = FakePresenter(
+      () => throw StateError('nothing may be shown'),
+    );
+    final ProviderContainer container = await pumpReminders(
+      tester,
+      const Column(
+        children: <Widget>[
+          Expanded(child: PartyMessageReminderLink(child: SizedBox.shrink())),
+          Expanded(child: _List()),
+        ],
+      ),
+      clock: clock,
+      reminders: <MessageReminder>[reminderOf('1')],
+      overrides: [
+        ...messageItemTestProviderOverrides(),
+        _offline,
+        messageReminderPresenterProvider.overrideWithValue(presenter),
+        osQuietProbeProvider.overrideWithValue(null),
+        userSettingsStatusProvider.overrideWith(
+          (Ref ref) => quietTestSettings(status: 'dnd'),
+        ),
+      ],
+    );
+    final ProviderSubscription<void> shell = container.listen(
+      messageReminderBindingProvider,
+      (_, _) {},
+    );
+    await _settle(tester);
+    expect(find.text('Message reminders (1)'), findsOneWidget);
+    expect(find.text('Today at 21:40'), findsOneWidget);
+    clock.ms = kNow + 30 * kMinute;
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump();
+    expect(find.text('Message reminders (1 due)'), findsOneWidget);
+    expect(find.text('Due'), findsOneWidget);
+    expect(
+      stateOf(container).reminders.single.stage,
+      MessageReminderStage.waiting,
+    );
+    expect(presenter.notified, isEmpty);
+    shell.close();
     await finish(tester);
   });
 

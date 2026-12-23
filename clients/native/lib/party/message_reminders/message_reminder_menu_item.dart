@@ -16,6 +16,7 @@ import 'package:fluxer_app/party/message_reminders/message_reminder_decision.dar
 import 'package:fluxer_app/party/message_reminders/message_reminder_game_watch.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_labels.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_presenter.dart';
+import 'package:fluxer_app/party/message_reminders/message_reminder_remove.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_store.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_times.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -206,19 +207,13 @@ class _MenuActions {
     }
   }
 
-  void remove(MessageReminder reminder) {
-    store.remove(<String>{reminder.messageId}, accountId: accountId);
-    _say(
-      _l10n.partyMessageReminderRemoved,
-      variant: FluxerToastVariant.success,
-      action: _l10n.partyMessageReminderUndo,
-      onAction: () => store.restore(
-        reminder.messageId,
-        previous: reminder,
-        accountId: accountId,
-      ),
-    );
-  }
+  void remove(MessageReminder reminder) => removeMessageReminder(
+    reminder,
+    store: store,
+    accountId: accountId,
+    toasts: toasts,
+    l10n: _l10n,
+  );
 
   void _say(
     String message, {

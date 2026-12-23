@@ -11,8 +11,9 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder.dart';
 
-/// How long a game must stay away before "When I stop playing" is due. Longer
-/// than an Alt-Tab to a browser or a loading screen that drops full screen.
+/// How long a game must stay away before "When I stop playing" is due, and
+/// before any reminder may notify. Longer than an Alt-Tab to a browser or a
+/// loading screen that drops full screen.
 const Duration kAfterGameSettle = Duration(seconds: 30);
 
 const Duration _kMinCheck = Duration(seconds: 1);
@@ -35,6 +36,7 @@ final class GameWatch {
     this.focused = false,
     this.notPlayingSinceMs,
     this.awaySinceMs,
+    this.cameFromGame = false,
     this.gameMayStillRun = false,
     this.armedIds = const <String>{},
   });
@@ -50,6 +52,10 @@ final class GameWatch {
   /// Since when Party has not been focused; null while it is.
   final int? awaySinceMs;
 
+  /// [notPlayingSinceMs] is when a detected game ended, not when the
+  /// detection began.
+  final bool cameFromGame;
+
   /// The signal ended while Party was focused. Nothing is read then, so it
   /// ended on a timer and the game may still be running behind Party.
   final bool gameMayStillRun;
@@ -63,6 +69,7 @@ final class GameWatch {
     bool? focused,
     int? Function()? notPlayingSinceMs,
     int? Function()? awaySinceMs,
+    bool? cameFromGame,
     bool? gameMayStillRun,
     Set<String>? armedIds,
   }) => GameWatch(
@@ -72,6 +79,7 @@ final class GameWatch {
         ? this.notPlayingSinceMs
         : notPlayingSinceMs(),
     awaySinceMs: awaySinceMs == null ? this.awaySinceMs : awaySinceMs(),
+    cameFromGame: cameFromGame ?? this.cameFromGame,
     gameMayStillRun: gameMayStillRun ?? this.gameMayStillRun,
     armedIds: armedIds ?? this.armedIds,
   );
@@ -102,16 +110,19 @@ final class GameWatch {
       GameSignal.playing => now._copy(
         signal: value,
         notPlayingSinceMs: () => null,
+        cameFromGame: false,
         gameMayStillRun: false,
       ),
       GameSignal.unavailable => now._copy(
         signal: value,
         notPlayingSinceMs: () => null,
+        cameFromGame: false,
         gameMayStillRun: false,
       ),
       GameSignal.notPlaying => now._copy(
         signal: value,
         notPlayingSinceMs: () => nowMs,
+        cameFromGame: now.signal == GameSignal.playing,
         gameMayStillRun: now.signal == GameSignal.playing && now.focused,
       ),
     };
@@ -158,6 +169,16 @@ final class GameWatch {
         : now._copy(armedIds: Set<String>.unmodifiable(armed));
   }
 
+  /// Whether no game has been detected for [kAfterGameSettle].
+  bool isSettled(int nowMs) {
+    final int? quietSince = notPlayingSinceMs;
+    return quietSince != null && nowMs - quietSince >= _settleMs;
+  }
+
+  /// Whether a game left the front only just now, so that the player may
+  /// still be in the match.
+  bool isGameJustGone(int nowMs) => cameFromGame && !isSettled(nowMs);
+
   /// How long Party has been unfocused with no game, without a break; -1
   /// when it is not.
   int _quietAwayMs(int nowMs) {
@@ -177,6 +198,7 @@ final class GameWatch {
       other.focused == focused &&
       other.notPlayingSinceMs == notPlayingSinceMs &&
       other.awaySinceMs == awaySinceMs &&
+      other.cameFromGame == cameFromGame &&
       other.gameMayStillRun == gameMayStillRun &&
       setEquals(other.armedIds, armedIds);
 
@@ -186,6 +208,7 @@ final class GameWatch {
     focused,
     notPlayingSinceMs,
     awaySinceMs,
+    cameFromGame,
     gameMayStillRun,
     Object.hashAllUnordered(armedIds),
   );
@@ -210,12 +233,15 @@ bool isReminderDue(MessageReminder reminder, GameWatch watch, int nowMs) {
     case MessageReminderTrigger.time:
       return timeCame;
     case MessageReminderTrigger.afterGame:
-      final int? quietSince = watch.notPlayingSinceMs;
-      return (watch.armedIds.contains(reminder.instanceKey) &&
-              quietSince != null &&
-              nowMs - quietSince >= kAfterGameSettle.inMilliseconds) ||
-          // Never while a game is detected, however late it is.
-          (timeCame && watch.signal != GameSignal.playing);
+      return switch (watch.signal) {
+        // Never while a game is detected, however late it is.
+        GameSignal.playing => false,
+        GameSignal.unavailable => timeCame,
+        // However late it is, an Alt-Tab is not the end of the game.
+        GameSignal.notPlaying =>
+          watch.isSettled(nowMs) &&
+              (timeCame || watch.armedIds.contains(reminder.instanceKey)),
+      };
   }
 }
 
@@ -266,6 +292,7 @@ MessageReminderDelivery decideReminderDelivery(
   final bool quiet =
       !notificationsEnabled ||
       watch.signal == GameSignal.playing ||
+      watch.isGameJustGone(nowMs) ||
       gameMode ||
       selfDnd ||
       osQuiet ||
@@ -287,7 +314,17 @@ Duration? nextReminderCheck(
   int? soonest;
   void at(int ms) => soonest = math.min(soonest ?? ms, ms);
   for (final MessageReminder reminder in reminders) {
+    final int? quietSince = watch.notPlayingSinceMs;
+    final int? settledAt = quietSince == null
+        ? null
+        : quietSince + kAfterGameSettle.inMilliseconds;
     if (isReminderListedAsDue(reminder, watch, nowMs)) {
+      if (settledAt != null &&
+          reminder.stage == MessageReminderStage.waiting &&
+          watch.isGameJustGone(nowMs)) {
+        // Due, and held until the game is surely over.
+        at(settledAt);
+      }
       continue;
     }
     if (reminder.trigger == MessageReminderTrigger.time) {
@@ -297,13 +334,13 @@ Duration? nextReminderCheck(
     if (watch.signal == GameSignal.playing) {
       continue;
     }
-    at(reminder.dueAtMs);
-    final int? quietSince = watch.notPlayingSinceMs;
-    if (quietSince == null) {
+    if (quietSince == null || settledAt == null) {
+      at(reminder.dueAtMs);
       continue;
     }
+    at(math.max(reminder.dueAtMs, settledAt));
     if (watch.armedIds.contains(reminder.instanceKey)) {
-      at(quietSince + kAfterGameSettle.inMilliseconds);
+      at(settledAt);
     } else if (watch.awaySinceMs case final int awaySince) {
       // When it can be armed.
       at(math.max(quietSince, awaySince) + kAfterGameSettle.inMilliseconds);

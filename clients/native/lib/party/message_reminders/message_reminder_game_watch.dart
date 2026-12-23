@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/party/message_reminders/message_reminder.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_decision.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_store.dart';
 import 'package:fluxer_app/party/os_quiet/os_quiet_binding.dart';
@@ -63,6 +65,34 @@ messageReminderGameWatchProvider =
       MessageReminderGameWatch.new,
       name: 'messageReminderGameWatch',
     );
+
+/// Which reminders are due, also those that quiet or a game holds back.
+/// Only the reminder binding feeds it, at the moment each comes due: a widget
+/// that read the clock itself would not be rebuilt then.
+class MessageRemindersDue extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const <String>{};
+
+  /// Takes the [MessageReminder.instanceKey]s of the due reminders.
+  void update(Set<String> keys) {
+    if (!setEquals(keys, state)) {
+      state = Set<String>.unmodifiable(keys);
+    }
+  }
+}
+
+final NotifierProvider<MessageRemindersDue, Set<String>>
+messageRemindersDueProvider =
+    NotifierProvider<MessageRemindersDue, Set<String>>(
+      MessageRemindersDue.new,
+      name: 'messageRemindersDue',
+    );
+
+/// Whether a list shows [reminder] as due, given [messageRemindersDueProvider].
+/// One the player was told about stays due.
+bool isListedAsDue(MessageReminder reminder, Set<String> dueKeys) =>
+    reminder.stage != MessageReminderStage.waiting ||
+    dueKeys.contains(reminder.instanceKey);
 
 /// Whether the menu offers "When I stop playing".
 final Provider<bool> messageReminderOfferAfterGameProvider = Provider<bool>(
