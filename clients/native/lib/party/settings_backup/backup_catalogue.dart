@@ -301,6 +301,7 @@ const Map<String, PartyBackupExclusion> kPartyBackupExclusions =
       'party_play_reminders': PartyBackupExclusion.accountData,
       'party_team_picker_lists': PartyBackupExclusion.accountData,
       'party_quick_message_pinned_channel': PartyBackupExclusion.accountData,
+      'party_squad_watch_list': PartyBackupExclusion.accountData,
     };
 
 /// Why [name] is excluded, or null when it is not.

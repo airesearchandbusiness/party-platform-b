@@ -157,6 +157,9 @@ class FakeSquadPresenter implements SquadAlertPresenter {
   /// Channels with a notification on screen.
   final Set<String> live = <String>{};
   bool inAppLive = false;
+
+  @override
+  bool otherToastUp = false;
   bool succeed = true;
 
   /// When set, a show waits for it.

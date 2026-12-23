@@ -34,6 +34,7 @@ const Set<String> _kNotStorageNames = <String>{
   'party_mentions_v1',
   'party_route',
   'party_sounds',
+  'party_squad',
 };
 
 const String _kDir = 'lib/party/settings_backup';

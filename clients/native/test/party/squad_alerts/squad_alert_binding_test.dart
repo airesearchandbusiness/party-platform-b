@@ -564,6 +564,36 @@ void main() {
       expect(h.presenter.shown.single.title, 'Ada is in #squad');
     });
 
+    test('waits once for the line that says what waited', () async {
+      final SquadHarness h = SquadHarness();
+      await h.start();
+      h
+        ..gameMode(on: true)
+        ..join(kAda);
+      await h.gather();
+      h
+        ..gameMode(on: false)
+        ..attention(WindowAttention.focused)
+        ..presenter.otherToastUp = true;
+      await h.gather();
+      expect(h.presenter.calls, 0, reason: 'it would replace that line');
+      expect(h.activeTimers.single.duration, kSquadOtherToastWait);
+      h.join(kSam);
+      // Not a second time, though another toast is up.
+      await h.gather();
+      expect(h.presenter.inApp.single.message, 'Ada and Sam are in #squad');
+      expect(h.activeTimers, isEmpty);
+    });
+
+    test('a system notification waits for no toast', () async {
+      final SquadHarness h = SquadHarness();
+      await h.start();
+      h.presenter.otherToastUp = true;
+      h.join(kAda);
+      await h.gather();
+      expect(h.presenter.shown.single.title, 'Ada is in #squad');
+    });
+
     test('nobody left at the end: nothing', () async {
       final SquadHarness h = SquadHarness();
       await h.start();

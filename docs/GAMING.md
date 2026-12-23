@@ -694,7 +694,9 @@ sent** in the same list. The volume slider above does not change them.
 
 The join and leave sounds do not say who it was. With this on, a computer
 voice says "Ada joined", "Sam left" or "Ada and 2 others joined", so you do
-not have to Alt-Tab to find out. It covers only the call you are in.
+not have to Alt-Tab to find out. It covers only the call you are in; for
+friends who join another channel, see
+[Tell me when my squad is on](#tell-me-when-my-squad-is-on).
 
 Where: **Settings > Gaming > Hear who joins and leaves > Say who joins or
 leaves my call**. Default: Off. Windows, macOS and Android. **Computer voice
@@ -1221,6 +1223,9 @@ the channel. A click on the notification itself opens the channel without
 joining, which is also what a click does on macOS and Linux. If you are
 looking at Party, you get a notice inside the app with **Join** instead.
 There is no sound, and Party's window never comes to the front by itself.
+If another notice is up inside Party, such as [what waited](#what-waited)
+after a match or a session reminder, the alert comes 11 seconds later instead
+of replacing it.
 
 An alert goes away again when everyone in it left, when you join that
 channel, or when you take its people off the list.
@@ -1228,7 +1233,8 @@ channel, or when you take its people off the list.
 When it stays quiet:
 
 - **You are in that channel already**, on this device or another one: no
-  alert.
+  alert. [Hear who joined or left](#hear-who-joined-or-left) can tell you
+  about your own call.
 - **Do Not Disturb**: no alert, and none later.
 - **Streamer mode** with **Disable notifications**: no alert, and none
   later. If streamer mode only hides personal information, the alert says
@@ -1894,7 +1900,9 @@ It does not hold sign-in data, or anything that names an account, server,
 channel or device. It also leaves out shortcuts, voice device settings,
 window size and position, streamer mode, the theme, whether Game mode is
 on right now, the list of apps Party has seen, your recent squad, your
-session reminders and your saved team lists.
+session reminders, your saved team lists, and the friends and voice channels
+you get [squad alerts](#tell-me-when-my-squad-is-on) for: pick those again on
+the new PC.
 
 **Load from a file** first shows what would change, section by section,
 with the value now and after loading. Nothing changes until you press

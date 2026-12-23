@@ -237,6 +237,12 @@ final Map<String, PartyBackupLabel> kPartyBackupLabels =
         formatNumber: (l10n, value) =>
             l10n.partySpokenRosterVolumeValue(value.round()),
       ),
+      'party_squad_alerts_enabled': PartyBackupLabel(
+        (l10n, _) => l10n.partySquadAlertSwitchLabel,
+      ),
+      'party_squad_alerts_in_game_mode': PartyBackupLabel(
+        (l10n, _) => l10n.partySquadAlertGameModeLabel,
+      ),
     };
 
 /// The text, with the warning its editor shows for a ping of everyone.

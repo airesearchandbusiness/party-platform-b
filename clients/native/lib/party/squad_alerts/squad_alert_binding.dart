@@ -27,6 +27,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
@@ -172,6 +173,9 @@ class _SquadAlertSession {
   StreamSubscription<GatewayState>? _stateSubscription;
   SquadVoiceSnapshotHandler? _handler;
   Timer? _gatherTimer;
+
+  /// Whether this gather already waited for another toast to go.
+  bool _waitedForToast = false;
   bool _disposed = false;
 
   /// Whether the voice list is current, so a change in it is news.
@@ -411,9 +415,10 @@ class _SquadAlertSession {
     if (!_tracker.hasPending) {
       _gatherTimer?.cancel();
       _gatherTimer = null;
-    } else if (_live) {
+    } else if (_live && _gatherTimer == null) {
       // Never restarted: a busy evening must not push the alert away.
-      _gatherTimer ??= _startTimer(
+      _waitedForToast = false;
+      _gatherTimer = _startTimer(
         kSquadGatherWindow,
         () => _guarded(_onGathered),
       );
@@ -465,6 +470,18 @@ class _SquadAlertSession {
 
   void _onGathered() {
     _gatherTimer = null;
+    // An alert held for a match comes 8 seconds after it, on top of the line
+    // that says what waited. Whoever joins meanwhile is in the same alert.
+    if (!_waitedForToast &&
+        _ref.read(windowAttentionProvider) == WindowAttention.focused &&
+        _presenter.otherToastUp) {
+      _waitedForToast = true;
+      _gatherTimer = _startTimer(
+        kSquadOtherToastWait,
+        () => _guarded(_onGathered),
+      );
+      return;
+    }
     final List<SquadAlert> alerts = _tracker.drain(_now());
     if (alerts.isNotEmpty) {
       unawaited(_deliver(alerts));

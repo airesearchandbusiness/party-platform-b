@@ -12,6 +12,11 @@ import 'package:fluxer_app/party/global_keys/elevation/elevated_notice_route.dar
 /// lines of chat and still press Join.
 const Duration kSquadAlertToastDuration = Duration(seconds: 10);
 
+/// How long an alert waits, once, for another notice inside Party to go: one
+/// toast replaces the other, and the "what waited" line and a play reminder
+/// stay for ten seconds.
+const Duration kSquadOtherToastWait = Duration(seconds: 11);
+
 /// Payload key: when the alert was made, in milliseconds since the epoch.
 const String kSquadIssuedAtKey = 'issued_at_ms';
 
@@ -81,6 +86,9 @@ abstract interface class SquadAlertPresenter {
   /// Removes the notification for [channelId], if there is one.
   void withdrawDesktop(String channelId);
 
+  /// Whether a toast that is not from [showInApp] is up inside Party.
+  bool get otherToastUp;
+
   /// Shows one toast inside Party; it replaces the previous one. [onJoin],
   /// when given, adds a [joinLabel] button.
   void showInApp({
@@ -98,10 +106,14 @@ abstract interface class SquadAlertPresenter {
 class LocalSquadAlertPresenter implements SquadAlertPresenter {
   LocalSquadAlertPresenter({
     required this._toasts,
+    this._visibleToast,
     LocalPushNotifications? notifications,
   }) : _notifications = notifications ?? LocalPushNotifications();
 
   final Toast _toasts;
+
+  /// The toast that is up inside Party, whoever showed it.
+  final FluxerToast? Function()? _visibleToast;
   final LocalPushNotifications _notifications;
   FluxerToast? _toast;
 
@@ -135,6 +147,12 @@ class LocalSquadAlertPresenter implements SquadAlertPresenter {
   }
 
   @override
+  bool get otherToastUp {
+    final FluxerToast? up = _visibleToast?.call();
+    return up != null && !identical(up, _toast);
+  }
+
+  @override
   void showInApp({
     required String message,
     required String joinLabel,
@@ -164,7 +182,13 @@ class LocalSquadAlertPresenter implements SquadAlertPresenter {
 /// How alerts reach the screen. Overridable in tests.
 final Provider<SquadAlertPresenter> squadAlertPresenterProvider =
     Provider<SquadAlertPresenter>(
-      (Ref ref) =>
-          LocalSquadAlertPresenter(toasts: ref.read(toastProvider.notifier)),
+      (Ref ref) => LocalSquadAlertPresenter(
+        toasts: ref.read(toastProvider.notifier),
+        visibleToast: () => ref
+            .read(toastProvider)
+            .where((ToastEntry entry) => entry.isVisible)
+            .firstOrNull
+            ?.toast,
+      ),
       name: 'squadAlertPresenter',
     );

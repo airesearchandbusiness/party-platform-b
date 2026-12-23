@@ -11,8 +11,8 @@ import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/party/highlight_words/highlight_words_settings.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_settings.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings_page.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/settings/party_settings_registry.dart';
@@ -133,13 +133,13 @@ void main() {
     type: ChannelType.guildVoice,
   );
 
-  test('registered after the highlight words, on desktop only', () {
-    final int words = partyGamingSettingsRegistry.indexOf(
-      kHighlightWordsSettingsEntry,
+  test('registered after the quick messages, on desktop only', () {
+    final int quickMessages = partyGamingSettingsRegistry.indexOf(
+      kQuickMessagesSettingsEntry,
     );
     expect(
       partyGamingSettingsRegistry.indexOf(kSquadAlertsSettingsEntry),
-      words + 1,
+      quickMessages + 1,
     );
     expect(kSquadAlertsSettingsEntry.platforms, <PartySettingsPlatform>{
       PartySettingsPlatform.desktop,

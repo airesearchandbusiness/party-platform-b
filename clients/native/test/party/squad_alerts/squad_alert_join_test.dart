@@ -15,6 +15,7 @@ import 'package:fluxer_app/core/push/android/local_notifications.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
+import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
@@ -476,5 +477,21 @@ void main() {
     expect(joins, 1);
     presenter.hideInApp();
     expect(c.read(toastProvider).where((ToastEntry e) => e.isVisible), isEmpty);
+  });
+
+  test('tells another toast from its own', () {
+    ProviderContainer c = _container(const <Override>[]);
+    SquadAlertPresenter presenter = c.read(squadAlertPresenterProvider);
+    expect(presenter.otherToastUp, isFalse);
+    presenter.showInApp(message: 'Ada is in #squad', joinLabel: 'Join');
+    expect(c.read(toastProvider).single.isVisible, isTrue);
+    expect(presenter.otherToastUp, isFalse);
+
+    c = _container(const <Override>[]);
+    presenter = c.read(squadAlertPresenterProvider);
+    c
+        .read(toastProvider.notifier)
+        .show(const FluxerToast(message: 'While in Game mode: 2 DMs'));
+    expect(presenter.otherToastUp, isTrue);
   });
 }
