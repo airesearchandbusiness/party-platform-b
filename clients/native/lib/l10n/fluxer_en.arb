@@ -8557,11 +8557,11 @@
   },
   "voiceScreenSharePickerSmootherVideo": "Smoother video",
   "@voiceScreenSharePickerSmootherVideo": {
-    "description": "Picker footer chip describing the Gaming streaming mode."
+    "description": "Picker footer chip describing the \"Smooth game\" streaming mode."
   },
   "voiceScreenSharePickerClearerText": "Clearer text",
   "@voiceScreenSharePickerClearerText": {
-    "description": "Picker footer chip describing the Screen share streaming mode."
+    "description": "Picker footer chip describing the \"Sharp text\" streaming mode."
   },
   "voiceScreenShareAudioEntireSystem": "Entire system",
   "@voiceScreenShareAudioEntireSystem": {
@@ -13393,13 +13393,13 @@
   "@audioAndVideoStreamingModeSectionTitle": {
     "description": "Subsection title for picking a screen share quality preset."
   },
-  "audioAndVideoStreamingModeGaming": "Gaming",
+  "audioAndVideoStreamingModeGaming": "Smooth game",
   "@audioAndVideoStreamingModeGaming": {
-    "description": "Screen share preset that favours smooth motion."
+    "description": "Name of the screen share choice for showing a game: it favours smooth motion over sharpness. Short tile and menu label; not a verb."
   },
-  "audioAndVideoStreamingModeScreenShare": "Screen share",
+  "audioAndVideoStreamingModeScreenShare": "Sharp text",
   "@audioAndVideoStreamingModeScreenShare": {
-    "description": "Screen share preset that favours sharp text."
+    "description": "Name of the screen share choice for showing text, such as a document or a browser: it favours sharpness over smooth motion. Short tile and menu label."
   },
   "audioAndVideoStreamingModeCustom": "Custom",
   "@audioAndVideoStreamingModeCustom": {
@@ -13407,7 +13407,7 @@
   },
   "audioAndVideoStreamingModeGamingDescription": "Smooth {frameRate} FPS at up to {resolution}",
   "@audioAndVideoStreamingModeGamingDescription": {
-    "description": "Description of the Gaming preset. FPS is a technical token.",
+    "description": "Description of the \"Smooth game\" choice (audioAndVideoStreamingModeGaming). FPS is a technical token.",
     "placeholders": {
       "frameRate": {
         "type": "int"
@@ -13420,7 +13420,7 @@
   },
   "audioAndVideoStreamingModeScreenShareDescription": "Sharp text at up to {resolution}, {frameRate} FPS",
   "@audioAndVideoStreamingModeScreenShareDescription": {
-    "description": "Description of the Screen share preset. FPS is a technical token.",
+    "description": "Description of the \"Sharp text\" choice (audioAndVideoStreamingModeScreenShare). FPS is a technical token.",
     "placeholders": {
       "resolution": {
         "type": "String",
@@ -13441,7 +13441,7 @@
     "placeholders": {
       "preset": {
         "type": "String",
-        "example": "Gaming"
+        "example": "Smooth game"
       }
     }
   },
@@ -29982,5 +29982,35 @@
   "partyShotCallerKeywords": "shot caller, leader, quieter, volume, ducking",
   "@partyShotCallerKeywords": {
     "description": "Comma-separated search words that find the shot caller section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a way to hear their team's leader better."
+  },
+  "partyShareLightLabel": "Light on my PC",
+  "@partyShareLightLabel": {
+    "description": "Name of the screen share choice that asks the least of the player's own computer. Short tile and menu label next to \"Smooth game\", \"Sharp text\" and \"Custom\". 'Light' means not heavy, not bright."
+  },
+  "partyShareLightHint": "Easier on your PC",
+  "@partyShareLightHint": {
+    "description": "A few words after the choice partyShareLightLabel in the share picker's summary line. Do not promise a frame rate gain in the game."
+  },
+  "partyShareLightDescription": "Up to {resolution} at {frameRate} FPS. Less work for your PC and less upload.",
+  "@partyShareLightDescription": {
+    "description": "Description of the screen share choice partyShareLightLabel in menus, settings and a tooltip. FPS is a technical token. Do not promise a frame rate gain in the game.",
+    "placeholders": {
+      "resolution": {
+        "type": "String",
+        "example": "720p"
+      },
+      "frameRate": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "partyShareNoteBlankOnChange": "Changing the frame rate restarts the stream. Viewers may see a short blank.",
+  "@partyShareNoteBlankOnChange": {
+    "description": "Note under the share choices in the share picker while the player is already sharing. 'Blank' is a moment without a picture."
+  },
+  "partyShareNotePerViewer": "In a direct call your PC sends a separate copy to each person watching. Light on my PC helps most here.",
+  "@partyShareNotePerViewer": {
+    "description": "Note under the share choices in the share picker, shown in calls that connect the players' computers directly, without a voice server. 'Light on my PC' is the name in partyShareLightLabel; use the same translation."
   }
 }

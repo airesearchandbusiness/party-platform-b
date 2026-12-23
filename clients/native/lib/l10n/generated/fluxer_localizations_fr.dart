@@ -11050,10 +11050,10 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
   String get audioAndVideoStreamingModeSectionTitle => 'Streaming mode';
 
   @override
-  String get audioAndVideoStreamingModeGaming => 'Gaming';
+  String get audioAndVideoStreamingModeGaming => 'Smooth game';
 
   @override
-  String get audioAndVideoStreamingModeScreenShare => 'Screen share';
+  String get audioAndVideoStreamingModeScreenShare => 'Sharp text';
 
   @override
   String get audioAndVideoStreamingModeCustom => 'Custom';
@@ -23433,110 +23433,224 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
   String get partyStreamSaverKeepLabel => 'Keep playing under a game';
 
   @override
-  String get partyCallTimeShortUnderMinute => '< 1 min';
+  String get partySpokenRosterTitle => 'Hear who joins and leaves';
 
   @override
-  String partyCallTimeShortMinutes(int minutes) {
-    return '$minutes min';
+  String get partySpokenRosterSwitchLabel => 'Say who joins or leaves my call';
+
+  @override
+  String get partySpokenRosterSwitchDescription =>
+      'A computer voice, only for the call you are in. It stays quiet while you are deafened or on Do Not Disturb, and when streamer mode mutes sounds.';
+
+  @override
+  String get partySpokenRosterVolumeLabel => 'Computer voice volume';
+
+  @override
+  String partySpokenRosterVolumeDescription(
+    String masterVolume,
+    String notifications,
+    String speed,
+    String accessibility,
+  ) {
+    return 'On top of $masterVolume in $notifications. The speed is $speed in $accessibility.';
   }
 
   @override
-  String partyCallTimeShortHours(int hours) {
-    return '$hours h';
+  String partySpokenRosterVolumeValue(int percent) {
+    return '$percent%';
   }
 
   @override
-  String partyCallTimeShortHoursMinutes(int hours, int minutes) {
-    return '$hours h $minutes min';
+  String get partySpokenRosterSearchKeywords =>
+      'voice, speech, announce, join, leave, tts, who, call, speed';
+
+  @override
+  String get partySpokenRosterSampleName => 'Ada';
+
+  @override
+  String get partySpokenRosterVoiceLanguage => 'en';
+
+  @override
+  String partySpokenRosterJoinedOne(String name) {
+    return '$name joined';
   }
 
   @override
-  String get partyCallTimeWordsUnderMinute => 'less than a minute';
+  String partySpokenRosterJoinedTwo(String first, String second) {
+    return '$first and $second joined';
+  }
 
   @override
-  String partyCallTimeWordsMinutes(int minutes) {
+  String partySpokenRosterJoinedMany(String name, int count) {
     String _temp0 = intl.Intl.pluralLogic(
-      minutes,
+      count,
       locale: localeName,
-      other: '$minutes minutes',
-      one: '1 minute',
+      other: '$name and $count others joined',
+      one: '$name and one other joined',
     );
     return '$_temp0';
   }
 
   @override
-  String partyCallTimeWordsHours(int hours) {
+  String get partySpokenRosterJoinedSomeone => 'Someone joined';
+
+  @override
+  String partySpokenRosterJoinedPeople(int count) {
     String _temp0 = intl.Intl.pluralLogic(
-      hours,
+      count,
       locale: localeName,
-      other: '$hours hours',
-      one: '1 hour',
+      other: '$count people joined',
+      one: 'One person joined',
     );
     return '$_temp0';
   }
 
   @override
-  String partyCallTimeWordsHoursAndMinutes(String hours, String minutes) {
-    return '$hours $minutes';
+  String partySpokenRosterLeftOne(String name) {
+    return '$name left';
   }
 
   @override
-  String partyCallTimeSemantics(String time) {
-    return 'In this call for $time';
+  String partySpokenRosterLeftTwo(String first, String second) {
+    return '$first and $second left';
   }
 
   @override
-  String partyCallTimeHoursMinutesSeconds(int hours, int minutes, int seconds) {
-    return '${hours}h ${minutes}m ${seconds}s';
+  String partySpokenRosterLeftMany(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name and $count others left',
+      one: '$name and one other left',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get partyCallTimeSectionTitle => 'Call time and breaks';
+  String get partySpokenRosterLeftSomeone => 'Someone left';
 
   @override
-  String get partyCallTimeShownLabel => 'Show how long I\'ve been in the call';
-
-  @override
-  String get partyCallTimeKeywords => 'timer, duration, break, reminder';
-
-  @override
-  String get partyBreakSettingLabel => 'Suggest a break after';
-
-  @override
-  String partyBreakSettingDescription(String productName) {
-    return 'Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside $productName, with no sound.';
+  String partySpokenRosterLeftPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people left',
+      one: 'One person left',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get partyBreakOptionOff => 'Off';
-
-  @override
-  String get partyBreakOptionOneHour => '1 hour';
-
-  @override
-  String get partyBreakOptionNinetyMinutes => '1.5 hours';
-
-  @override
-  String get partyBreakOptionTwoHours => '2 hours';
-
-  @override
-  String get partyBreakOptionThreeHours => '3 hours';
-
-  @override
-  String partyBreakCardText(String time) {
-    return 'You\'ve been going for about $time. Good moment for a short break, if you want one.';
+  String partySpokenRosterQuietSoundsDisabled(
+    String setting,
+    String notifications,
+  ) {
+    return 'Quiet now: \"$setting\" is on in $notifications.';
   }
 
   @override
-  String get partyBreakGotIt => 'Got it';
+  String partySpokenRosterMasterVolumeZero(
+    String masterVolume,
+    String notifications,
+  ) {
+    return 'Nothing to hear: $masterVolume is 0 in $notifications.';
+  }
 
   @override
-  String get partyBreakSnooze => 'In 15 minutes';
+  String partySpokenRosterOwnVolumeZero(String volume) {
+    return 'Nothing to hear: $volume is 0.';
+  }
 
   @override
-  String get partyBreakTurnOff => 'Turn off';
+  String get partyShotCallerMenuItem => 'Shot caller';
 
   @override
-  String get partyBreakTurnedOffToast =>
-      'Break reminders are off. You can turn them back on in Settings > Gaming.';
+  String partyShotCallerMenuLimit(int count) {
+    return 'Shot caller ($count at most)';
+  }
+
+  @override
+  String get partyShotCallerMenuClearAll => 'Clear all shot callers';
+
+  @override
+  String get partyShotCallerMarkerLabel => 'Shot caller';
+
+  @override
+  String get partyShotCallerSectionTitle => 'Shot caller';
+
+  @override
+  String get partyShotCallerSectionDescription =>
+      'Hear your team\'s leader over everyone. Right-click or long-press them in the voice channel and tick Shot caller: while they talk, everyone else gets quieter. Only on this device; nobody else sees or hears it.';
+
+  @override
+  String get partyShotCallerSwitchLabel =>
+      'Offer Shot caller in the voice menu';
+
+  @override
+  String get partyShotCallerSwitchDescription =>
+      'Nothing changes until you mark someone. Up to 5 people, for this call.';
+
+  @override
+  String get partyShotCallerOthersLabel => 'How loud everyone else stays';
+
+  @override
+  String get partyShotCallerOthersDescription =>
+      'Compared to the volume you set for each person.';
+
+  @override
+  String partyShotCallerPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get partyShotCallerReturnLabel => 'How fast others come back';
+
+  @override
+  String get partyShotCallerReturnQuick => 'Quick';
+
+  @override
+  String get partyShotCallerReturnNormal => 'Normal';
+
+  @override
+  String get partyShotCallerReturnSlow => 'Slow, for callers who pause';
+
+  @override
+  String partyShotCallerMarkedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people marked in this call',
+      one: '1 person marked in this call',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyShotCallerClear => 'Clear';
+
+  @override
+  String get partyShotCallerClearLabel => 'Clear all shot callers';
+
+  @override
+  String get partyShotCallerKeywords =>
+      'shot caller, leader, quieter, volume, ducking';
+
+  @override
+  String get partyShareLightLabel => 'Light on my PC';
+
+  @override
+  String get partyShareLightHint => 'Easier on your PC';
+
+  @override
+  String partyShareLightDescription(String resolution, int frameRate) {
+    return 'Up to $resolution at $frameRate FPS. Less work for your PC and less upload.';
+  }
+
+  @override
+  String get partyShareNoteBlankOnChange =>
+      'Changing the frame rate restarts the stream. Viewers may see a short blank.';
+
+  @override
+  String get partyShareNotePerViewer =>
+      'In a direct call your PC sends a separate copy to each person watching. Light on my PC helps most here.';
 }

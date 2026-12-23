@@ -1001,6 +1001,53 @@ picture-in-picture**. Default on. All platforms; the Android system picture-in-p
 the app) is Android only. The locks, the tooltip wording and the screen
 reader words have no setting.
 
+### Share your screen without losing frames
+
+The share picker shows four choices above its footer. They decide what the
+share costs your PC and your upload:
+
+| Choice | For | At most | When bandwidth is short, it gives up |
+| --- | --- | --- | --- |
+| **Smooth game** | a game or a video | 1440p at 60 FPS | sharpness |
+| **Sharp text** | a guide, a build, a browser | 1080p at 30 FPS | frame rate |
+| **Light on my PC** | a game your PC already struggles with | 720p at 30 FPS | sharpness |
+| **Custom** | your own numbers, set behind the gear button | what the server allows | frame rate at source quality, sharpness below it |
+
+On a server that limits everyone to 720p at 30 FPS, Smooth game and Sharp
+text both send that. **Light on my PC** then steps down to 480p, so it is
+still the lighter one.
+
+The footer shows the resolution and frame rate that will really be sent.
+
+**Where**: the share picker, **Streaming mode** in the screen share menu while
+you share, the gear button in the picker, and **Settings > Audio & video**.
+The choice is remembered on this device. The default has not changed: it is
+Sharp text.
+
+**New names**: Smooth game was called "Gaming" and Sharp text was called
+"Screen share". What they send is the same as before.
+
+**Changing it while you share**: the last choice you pick is the one that is
+sent, also when you switch quickly, and Stop always stops. With the same frame
+rate the stream is not restarted. On Windows and macOS a different frame rate
+restarts it, and viewers may see a short blank.
+
+**Limits**:
+
+- The server's limits always win.
+- In a direct call (no voice server) your PC sends a separate copy to each
+  person watching, so every viewer costs extra. Light on my PC helps most
+  there.
+- Light on my PC ignores a higher bitrate picked in settings. A lower one
+  still counts.
+- Party does not promise a number of frames. What a share costs depends on
+  the PC and the game.
+
+**Platforms**: the picker is on Windows, macOS and Linux. In a very short
+window it leaves the four choices out; the gear button still has them. Android
+and iOS have no picker, so choose in **Settings > Audio & video** before you
+share. There are no new keys.
+
 ### Headset unplugged during a call
 
 If your headset or microphone is unplugged during a call, Party keeps you
@@ -2247,6 +2294,30 @@ game. They need a check before anyone relies on them:
   - what NVDA, Narrator, TalkBack and VoiceOver say for the menu item and
     the megaphone;
   - whether the megaphone is legible at 100%, 125% and 150% scaling.
+- **Share your screen without losing frames**, with a real game and a second
+  person in the call:
+  - what each choice costs in game FPS and frame time, on different
+    processors and graphics cards, in exclusive and borderless full screen.
+    Give no number before it is measured;
+  - whether the Windows and macOS capture really slows to the chosen frame
+    rate, and what is sent at 480p, 720p, 1080p and 1440p from 16:9,
+    ultrawide and high-DPI screens;
+  - changing the choice during a call on the voice server, where no automated
+    test can run: quick switching, Stop during a change, closing the shared
+    window during a change;
+  - how long the blank is when the frame rate changes and what it looks like,
+    on the voice server and in a direct call; that viewers keep watching
+    afterwards and the stream's sound comes back;
+  - that two choices with the same frame rate switch without a gap;
+  - whether Sharp text stays readable and Smooth game stays fluid on a weak
+    upload;
+  - whether 480p is good enough to follow a game on a server limited to 720p;
+  - the server's limits with real accounts, with and without higher video
+    quality;
+  - Narrator, NVDA and VoiceOver reading the four choices, and the picker at
+    125% and 150% display scaling on Windows, macOS and Linux;
+  - sharing from Android and iOS with Light on my PC chosen in settings, and a
+    change of the choice during an iOS broadcast.
 - System-wide voice keys (Windows Raw Input) with real games, including
   games with anti-cheat, and key presses sent by Stream Deck, AutoHotkey,
   Steam Input or G Hub.

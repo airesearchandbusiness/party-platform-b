@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/limits/limit_defaults.dart';
 import 'package:fluxer_app/features/voice/domain/video_quality_caps.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/party/share_presets/light_share.dart';
 import 'package:livekit_client/livekit_client.dart';
 
 const List<int> kScreenShareFrameRates = <int>[15, 30, 60, 120];
@@ -63,6 +64,11 @@ kStreamingModePresets =
       ),
       StreamingMode.screenshare: (
         resolution: ScreenshareResolution.high,
+        frameRate: 30,
+      ),
+      // Party (w11-share-presets): the top step of kLightShareLadder.
+      StreamingMode.light: (
+        resolution: ScreenshareResolution.medium,
         frameRate: 30,
       ),
     };
@@ -282,12 +288,22 @@ ScreenShareQuality resolveScreenShareQuality({
   required int storedFrameRate,
   required VideoQualityCaps caps,
 }) {
-  final ScreenShareQuality chosen =
-      kStreamingModePresets[mode] ??
-      (
-        resolution: storedResolution,
-        frameRate: resolveScreenShareFrameRate(storedFrameRate),
-      );
+  // Party (w11-share-presets): Light steps down with the caps.
+  final ScreenShareQuality chosen = mode == StreamingMode.light
+      ? lightShareQuality(
+          smooth: resolveScreenShareQuality(
+            mode: StreamingMode.gaming,
+            storedResolution: storedResolution,
+            storedFrameRate: storedFrameRate,
+            caps: caps,
+          ),
+          caps: caps,
+        )
+      : kStreamingModePresets[mode] ??
+            (
+              resolution: storedResolution,
+              frameRate: resolveScreenShareFrameRate(storedFrameRate),
+            );
   return (
     resolution: capScreenShareResolution(caps, chosen.resolution),
     frameRate: capScreenShareFrameRate(caps, chosen.frameRate),
@@ -346,7 +362,10 @@ ScreenShareTarget resolveScreenShareTarget({
     pixels: fit.width * fit.height,
     rung: fit.rung,
     frameRate: quality.frameRate,
-    budget: bitrate,
+    // Party (w11-share-presets): Light never sends more than automatic.
+    budget: settings.streamingMode == StreamingMode.light
+        ? lightShareBitrateBudget(bitrate)
+        : bitrate,
   );
   return ScreenShareTarget(
     mode: settings.streamingMode,

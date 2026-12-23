@@ -10809,13 +10809,13 @@ abstract class FluxerLocalizations {
   /// **'Stream settings'**
   String get voiceScreenSharePickerStreamSettings;
 
-  /// Picker footer chip describing the Gaming streaming mode.
+  /// Picker footer chip describing the "Smooth game" streaming mode.
   ///
   /// In en, this message translates to:
   /// **'Smoother video'**
   String get voiceScreenSharePickerSmootherVideo;
 
-  /// Picker footer chip describing the Screen share streaming mode.
+  /// Picker footer chip describing the "Sharp text" streaming mode.
   ///
   /// In en, this message translates to:
   /// **'Clearer text'**
@@ -17802,16 +17802,16 @@ abstract class FluxerLocalizations {
   /// **'Streaming mode'**
   String get audioAndVideoStreamingModeSectionTitle;
 
-  /// Screen share preset that favours smooth motion.
+  /// Name of the screen share choice for showing a game: it favours smooth motion over sharpness. Short tile and menu label; not a verb.
   ///
   /// In en, this message translates to:
-  /// **'Gaming'**
+  /// **'Smooth game'**
   String get audioAndVideoStreamingModeGaming;
 
-  /// Screen share preset that favours sharp text.
+  /// Name of the screen share choice for showing text, such as a document or a browser: it favours sharpness over smooth motion. Short tile and menu label.
   ///
   /// In en, this message translates to:
-  /// **'Screen share'**
+  /// **'Sharp text'**
   String get audioAndVideoStreamingModeScreenShare;
 
   /// Screen share preset where the user picks resolution and frame rate.
@@ -17820,7 +17820,7 @@ abstract class FluxerLocalizations {
   /// **'Custom'**
   String get audioAndVideoStreamingModeCustom;
 
-  /// Description of the Gaming preset. FPS is a technical token.
+  /// Description of the "Smooth game" choice (audioAndVideoStreamingModeGaming). FPS is a technical token.
   ///
   /// In en, this message translates to:
   /// **'Smooth {frameRate} FPS at up to {resolution}'**
@@ -17829,7 +17829,7 @@ abstract class FluxerLocalizations {
     String resolution,
   );
 
-  /// Description of the Screen share preset. FPS is a technical token.
+  /// Description of the "Sharp text" choice (audioAndVideoStreamingModeScreenShare). FPS is a technical token.
   ///
   /// In en, this message translates to:
   /// **'Sharp text at up to {resolution}, {frameRate} FPS'**
@@ -36997,155 +36997,292 @@ abstract class FluxerLocalizations {
   /// **'Keep playing under a game'**
   String get partyStreamSaverKeepLabel;
 
-  /// Label beside the player's microphone status in the sidebar's voice panel: how long they have been in this voice call, when it is less than a minute. Must stay very short; use the usual abbreviation of minute.
+  /// Heading of a section on the Gaming settings page. With its switch on, a computer voice says who joined or left the player's voice call, for example "Ada joined".
   ///
   /// In en, this message translates to:
-  /// **'< 1 min'**
-  String get partyCallTimeShortUnderMinute;
+  /// **'Hear who joins and leaves'**
+  String get partySpokenRosterTitle;
 
-  /// The same label from 1 to 59 minutes, for example '12 min'. Must stay very short; use the usual abbreviation of minute.
+  /// Label of the switch in the partySpokenRosterTitle section. When on, a computer voice says out loud who joined or left the voice call the player is in.
   ///
   /// In en, this message translates to:
-  /// **'{minutes} min'**
-  String partyCallTimeShortMinutes(int minutes);
+  /// **'Say who joins or leaves my call'**
+  String get partySpokenRosterSwitchLabel;
 
-  /// The same label for a whole number of hours, for example '2 h'. Must stay very short; use the usual abbreviation of hour.
+  /// Explanation under the partySpokenRosterSwitchLabel switch. 'Deafened' is the state in which the player hears nobody in the call; use the same words as elsewhere in the app for deafened, Do Not Disturb and streamer mode.
   ///
   /// In en, this message translates to:
-  /// **'{hours} h'**
-  String partyCallTimeShortHours(int hours);
+  /// **'A computer voice, only for the call you are in. It stays quiet while you are deafened or on Do Not Disturb, and when streamer mode mutes sounds.'**
+  String get partySpokenRosterSwitchDescription;
 
-  /// The same label with hours and minutes, for example '1 h 12 min'. Must stay very short: there is room for about 12 characters.
+  /// Label of the slider that sets how loud the computer voice is that says who joined or left the call. It is not the volume of the people in the call, so the label must not read as theirs.
   ///
   /// In en, this message translates to:
-  /// **'{hours} h {minutes} min'**
-  String partyCallTimeShortHoursMinutes(int hours, int minutes);
+  /// **'Computer voice volume'**
+  String get partySpokenRosterVolumeLabel;
 
-  /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for less than a minute'), so use the form that fits inside that sentence.
+  /// Explanation under the partySpokenRosterVolumeLabel slider. The first sentence says that the result is this percentage of the volume set on another settings page; the second says where the computer voice's speaking speed is set. All four placeholders are names already translated elsewhere in the app.
   ///
   /// In en, this message translates to:
-  /// **'less than a minute'**
-  String get partyCallTimeWordsUnderMinute;
+  /// **'On top of {masterVolume} in {notifications}. The speed is {speed} in {accessibility}.'**
+  String partySpokenRosterVolumeDescription(
+    String masterVolume,
+    String notifications,
+    String speed,
+    String accessibility,
+  );
 
-  /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 12 minutes') and in partyBreakCardText ('going for about 55 minutes'), or {minutes} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.
+  /// Value of the partySpokenRosterVolumeLabel slider, a whole percentage from 0 to 100.
   ///
   /// In en, this message translates to:
-  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
-  String partyCallTimeWordsMinutes(int minutes);
+  /// **'{percent}%'**
+  String partySpokenRosterVolumeValue(int percent);
 
-  /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 2 hours') and in partyBreakCardText ('going for about 2 hours'), or {hours} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.
+  /// Comma-separated search words that find the partySpokenRosterTitle section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a voice that says who joined the call.
   ///
   /// In en, this message translates to:
-  /// **'{hours, plural, =1{1 hour} other{{hours} hours}}'**
-  String partyCallTimeWordsHours(int hours);
+  /// **'voice, speech, announce, join, leave, tts, who, call, speed'**
+  String get partySpokenRosterSearchKeywords;
 
-  /// Joins hours and minutes in words, for example '1 hour 12 minutes'. {hours} is the text of partyCallTimeWordsHours and {minutes} the text of partyCallTimeWordsMinutes. The result replaces {time} in partyCallTimeSemantics and partyBreakCardText.
+  /// A short first name used in the sample sentence of the partySpokenRosterTitle section, for example "Ada joined". Spoken aloud, never shown. Pick a common short name that a voice in your language says well.
   ///
   /// In en, this message translates to:
-  /// **'{hours} {minutes}'**
-  String partyCallTimeWordsHoursAndMinutes(String hours, String minutes);
+  /// **'Ada'**
+  String get partySpokenRosterSampleName;
 
-  /// What a screen reader says for the call time label. {time} is a length of time in words, such as '1 hour 12 minutes' or 'less than a minute'.
+  /// The language code of this file's translation of the partySpokenRoster sentences, for example en, de or pt. It picks the computer voice that reads them. Never shown and never spoken. Set it to your own language's code when you translate the sentences.
   ///
   /// In en, this message translates to:
-  /// **'In this call for {time}'**
-  String partyCallTimeSemantics(String time);
+  /// **'en'**
+  String get partySpokenRosterVoiceLanguage;
 
-  /// Time in the call in the connection details popout, from one hour on. Below one hour voiceConnectionDuration is used; keep the same style.
+  /// One person came into the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'{hours}h {minutes}m {seconds}s'**
-  String partyCallTimeHoursMinutesSeconds(int hours, int minutes, int seconds);
+  /// **'{name} joined'**
+  String partySpokenRosterJoinedOne(String name);
 
-  /// Title of a section of the Gaming settings page: showing how long the player has been in a voice call, and suggesting breaks.
+  /// Two people came into the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'Call time and breaks'**
-  String get partyCallTimeSectionTitle;
+  /// **'{first} and {second} joined'**
+  String partySpokenRosterJoinedTwo(String first, String second);
 
-  /// Switch in the 'Call time and breaks' section of the Gaming settings page. When on, a small label such as '1 h 12 min' shows beside the player's own microphone status during a call.
+  /// Several people came into the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'Show how long I\'ve been in the call'**
-  String get partyCallTimeShownLabel;
+  /// **'{count, plural, one{{name} and one other joined} other{{name} and {count} others joined}}'**
+  String partySpokenRosterJoinedMany(String name, int count);
 
-  /// Comma-separated search words that find the 'Call time and breaks' section in settings search. Never shown as a sentence; translate each word into terms a player would type.
+  /// One person whose name is unknown or hidden came into the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'timer, duration, break, reminder'**
-  String get partyCallTimeKeywords;
+  /// **'Someone joined'**
+  String get partySpokenRosterJoinedSomeone;
 
-  /// Label of a choice in the 'Call time and breaks' section. The options are Off, 1 hour, 1.5 hours, 2 hours and 3 hours. Neutral tone: an offer, not a rule.
+  /// Several people whose names are unknown or hidden came into the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'Suggest a break after'**
-  String get partyBreakSettingLabel;
+  /// **'{count, plural, one{One person joined} other{{count} people joined}}'**
+  String partySpokenRosterJoinedPeople(int count);
 
-  /// Description under the choice partyBreakSettingLabel ('Suggest a break after'). It explains what the break suggestions count and where they show. 'Starts it again' means the count goes back to zero. The placeholder is the app's name. Neutral tone.
+  /// One person left the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside {productName}, with no sound.'**
-  String partyBreakSettingDescription(String productName);
+  /// **'{name} left'**
+  String partySpokenRosterLeftOne(String name);
 
-  /// Option of partyBreakSettingLabel: never suggest a break.
+  /// Two people left the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'Off'**
-  String get partyBreakOptionOff;
+  /// **'{first} and {second} left'**
+  String partySpokenRosterLeftTwo(String first, String second);
 
-  /// Option of partyBreakSettingLabel: suggest a break after 1 hour.
+  /// Several people left the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'1 hour'**
-  String get partyBreakOptionOneHour;
+  /// **'{count, plural, one{{name} and one other left} other{{name} and {count} others left}}'**
+  String partySpokenRosterLeftMany(String name, int count);
 
-  /// Option of partyBreakSettingLabel: suggest a break after one and a half hours. Use your language's decimal separator, or its word for one and a half.
+  /// One person whose name is unknown or hidden left the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'1.5 hours'**
-  String get partyBreakOptionNinetyMinutes;
+  /// **'Someone left'**
+  String get partySpokenRosterLeftSomeone;
 
-  /// Option of partyBreakSettingLabel: suggest a break after 2 hours.
+  /// Several people whose names are unknown or hidden left the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'2 hours'**
-  String get partyBreakOptionTwoHours;
+  /// **'{count, plural, one{One person left} other{{count} people left}}'**
+  String partySpokenRosterLeftPeople(int count);
 
-  /// Option of partyBreakSettingLabel: suggest a break after 3 hours.
+  /// Shown in the partySpokenRosterTitle section while its switch is on but a switch on the Notifications settings page silences the computer voice, so nobody is announced. Both placeholders are names already translated elsewhere in the app.
   ///
   /// In en, this message translates to:
-  /// **'3 hours'**
-  String get partyBreakOptionThreeHours;
+  /// **'Quiet now: \"{setting}\" is on in {notifications}.'**
+  String partySpokenRosterQuietSoundsDisabled(
+    String setting,
+    String notifications,
+  );
 
-  /// Text of a small card that suggests a break after a long time in calls or games. {time} is a length of time in words, such as '2 hours' or '1 hour 30 minutes'. Keep the tone neutral and friendly. It must not blame or praise the player, warn them, or claim anything about health.
+  /// Shown under the disabled Play sample button of the partySpokenRosterTitle section when the volume on the Notifications settings page is 0. Both placeholders are names already translated elsewhere in the app.
   ///
   /// In en, this message translates to:
-  /// **'You\'ve been going for about {time}. Good moment for a short break, if you want one.'**
-  String partyBreakCardText(String time);
+  /// **'Nothing to hear: {masterVolume} is 0 in {notifications}.'**
+  String partySpokenRosterMasterVolumeZero(
+    String masterVolume,
+    String notifications,
+  );
 
-  /// Button on the break suggestion card: closes it. The next suggestion comes after another full stretch. Neutral tone.
+  /// Shown under the disabled Play sample button of the partySpokenRosterTitle section when the section's own volume slider, just above, is at 0. {volume} is partySpokenRosterVolumeLabel.
   ///
   /// In en, this message translates to:
-  /// **'Got it'**
-  String get partyBreakGotIt;
+  /// **'Nothing to hear: {volume} is 0.'**
+  String partySpokenRosterOwnVolumeZero(String volume);
 
-  /// Button on the break suggestion card: closes it and suggests a break again in 15 minutes.
+  /// Checkbox in the right-click or long-press menu of a person in the voice channel. When checked, everyone else gets quieter while this person talks, on this device only. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
   ///
   /// In en, this message translates to:
-  /// **'In 15 minutes'**
-  String get partyBreakSnooze;
+  /// **'Shot caller'**
+  String get partyShotCallerMenuItem;
 
-  /// Button on the break suggestion card: turns off all break suggestions.
+  /// Disabled menu item shown instead of partyShotCallerMenuItem when the maximum number of people is marked already. The placeholder is that maximum. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
   ///
   /// In en, this message translates to:
-  /// **'Turn off'**
-  String get partyBreakTurnOff;
+  /// **'Shot caller ({count} at most)'**
+  String partyShotCallerMenuLimit(int count);
 
-  /// Short message after the player pressed partyBreakTurnOff. 'Settings > Gaming' is where the setting is; use the same names as the settings pages.
+  /// Menu action that removes the shot caller mark from everyone in the call. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
   ///
   /// In en, this message translates to:
-  /// **'Break reminders are off. You can turn them back on in Settings > Gaming.'**
-  String get partyBreakTurnedOffToast;
+  /// **'Clear all shot callers'**
+  String get partyShotCallerMenuClearAll;
+
+  /// Screen reader label of the small megaphone on a person's avatar in the channel list. Read next to their name. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shot caller'**
+  String get partyShotCallerMarkerLabel;
+
+  /// Heading of a section in the Gaming settings. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shot caller'**
+  String get partyShotCallerSectionTitle;
+
+  /// Explanation under partyShotCallerSectionTitle. 'Shot caller' must match partyShotCallerMenuItem, the menu item it tells the player to tick. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear your team\'s leader over everyone. Right-click or long-press them in the voice channel and tick Shot caller: while they talk, everyone else gets quieter. Only on this device; nobody else sees or hears it.'**
+  String get partyShotCallerSectionDescription;
+
+  /// Label of a switch. When on, the menu of a person in the voice channel has the item partyShotCallerMenuItem; use the same words here. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer Shot caller in the voice menu'**
+  String get partyShotCallerSwitchLabel;
+
+  /// Help text under partyShotCallerSwitchLabel. 'Mark' means ticking the shot caller item in a person's menu. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changes until you mark someone. Up to 5 people, for this call.'**
+  String get partyShotCallerSwitchDescription;
+
+  /// Label of a slider from 5% to 80%: how loud the other people are while a shot caller talks. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'How loud everyone else stays'**
+  String get partyShotCallerOthersLabel;
+
+  /// Help text under partyShotCallerOthersLabel. The percentage applies on top of each person's own volume, which itself does not change.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared to the volume you set for each person.'**
+  String get partyShotCallerOthersDescription;
+
+  /// Value of the partyShotCallerOthersLabel slider.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String partyShotCallerPercent(int percent);
+
+  /// Label of a choice of three speeds: how soon the other people return to their normal volume after a shot caller stops talking. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'How fast others come back'**
+  String get partyShotCallerReturnLabel;
+
+  /// First option of partyShotCallerReturnLabel: the others come back about a third of a second after the last word.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick'**
+  String get partyShotCallerReturnQuick;
+
+  /// Second and default option of partyShotCallerReturnLabel: the others come back about a second after the last word.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get partyShotCallerReturnNormal;
+
+  /// Third option of partyShotCallerReturnLabel: the others stay quiet for a second and a half after the last word, so short pauses do not bring them back. 'Callers' are shot callers. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow, for callers who pause'**
+  String get partyShotCallerReturnSlow;
+
+  /// Shown in the settings while people are marked as shot callers, next to the partyShotCallerClear button. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person marked in this call} other{{count} people marked in this call}}'**
+  String partyShotCallerMarkedCount(int count);
+
+  /// Button next to partyShotCallerMarkedCount. Removes the shot caller mark from everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get partyShotCallerClear;
+
+  /// Screen reader label of the partyShotCallerClear button. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all shot callers'**
+  String get partyShotCallerClearLabel;
+
+  /// Comma-separated search words that find the shot caller section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a way to hear their team's leader better.
+  ///
+  /// In en, this message translates to:
+  /// **'shot caller, leader, quieter, volume, ducking'**
+  String get partyShotCallerKeywords;
+
+  /// Name of the screen share choice that asks the least of the player's own computer. Short tile and menu label next to "Smooth game", "Sharp text" and "Custom". 'Light' means not heavy, not bright.
+  ///
+  /// In en, this message translates to:
+  /// **'Light on my PC'**
+  String get partyShareLightLabel;
+
+  /// A few words after the choice partyShareLightLabel in the share picker's summary line. Do not promise a frame rate gain in the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Easier on your PC'**
+  String get partyShareLightHint;
+
+  /// Description of the screen share choice partyShareLightLabel in menus, settings and a tooltip. FPS is a technical token. Do not promise a frame rate gain in the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {resolution} at {frameRate} FPS. Less work for your PC and less upload.'**
+  String partyShareLightDescription(String resolution, int frameRate);
+
+  /// Note under the share choices in the share picker while the player is already sharing. 'Blank' is a moment without a picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the frame rate restarts the stream. Viewers may see a short blank.'**
+  String get partyShareNoteBlankOnChange;
+
+  /// Note under the share choices in the share picker, shown in calls that connect the players' computers directly, without a voice server. 'Light on my PC' is the name in partyShareLightLabel; use the same translation.
+  ///
+  /// In en, this message translates to:
+  /// **'In a direct call your PC sends a separate copy to each person watching. Light on my PC helps most here.'**
+  String get partyShareNotePerViewer;
 }
 
 class _FluxerLocalizationsDelegate
