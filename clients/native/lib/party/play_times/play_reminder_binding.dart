@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
+import 'package:fluxer_app/party/attention/notice_slot.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/play_times/play_reminder.dart';
@@ -93,6 +94,13 @@ class _ReminderBinding {
   _ReminderBinding(this._ref);
 
   final Ref _ref;
+
+  /// A line here must not replace another notice the player has not read.
+  late final PartyNoticeSlot _slot = PartyNoticeSlot(
+    _ref,
+    gap: kPlayReminderNoticeGap,
+    onFree: check,
+  );
   Timer? _timer;
   bool _checking = false;
   bool _disposed = false;
@@ -190,7 +198,13 @@ class _ReminderBinding {
       );
     }
     final List<PlayReminder> inApp = having(ReminderStep.showInApp);
-    if (inApp.isNotEmpty) {
+    final bool saysMissed =
+        having(ReminderStep.missed).isNotEmpty && _missedHold(nowUnix) == 0;
+    final bool slotFree = _slot.isFree;
+    if (focused && !slotFree && (inApp.isNotEmpty || saysMissed)) {
+      _slot.wait();
+    }
+    if (inApp.isNotEmpty && slotFree) {
       _ref
           .read(playReminderPresenterProvider)
           .showInApp(inApp, nowUnix: nowUnix);
@@ -198,7 +212,7 @@ class _ReminderBinding {
       done.addAll(inApp.map((PlayReminder reminder) => reminder.id));
     }
     final List<PlayReminder> missed = having(ReminderStep.missed);
-    if (missed.isNotEmpty && focused && _missedHold(nowUnix) == 0) {
+    if (missed.isNotEmpty && focused && slotFree && _missedHold(nowUnix) == 0) {
       _ref.read(playReminderPresenterProvider).showMissed(missed);
       done.addAll(missed.map((PlayReminder reminder) => reminder.id));
     }

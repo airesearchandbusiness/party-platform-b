@@ -12,9 +12,9 @@ import 'package:fluxer_app/party/global_keys/elevation/elevated_notice_route.dar
 /// lines of chat and still press Join.
 const Duration kSquadAlertToastDuration = Duration(seconds: 10);
 
-/// How long an alert waits, once, for another notice inside Party to go: one
-/// toast replaces the other, and the "what waited" line and a play reminder
-/// stay for ten seconds.
+/// How long an alert waits at a time for another notice inside Party to go:
+/// one toast replaces the other, and the "what waited" line and the reminders
+/// stay for ten seconds. It comes sooner when the notice goes sooner.
 const Duration kSquadOtherToastWait = Duration(seconds: 11);
 
 /// Payload key: when the alert was made, in milliseconds since the epoch.
@@ -184,11 +184,8 @@ final Provider<SquadAlertPresenter> squadAlertPresenterProvider =
     Provider<SquadAlertPresenter>(
       (Ref ref) => LocalSquadAlertPresenter(
         toasts: ref.read(toastProvider.notifier),
-        visibleToast: () => ref
-            .read(toastProvider)
-            .where((ToastEntry entry) => entry.isVisible)
-            .firstOrNull
-            ?.toast,
+        // Also one that is fading out: another may be about to replace it.
+        visibleToast: () => ref.read(toastProvider).firstOrNull?.toast,
       ),
       name: 'squadAlertPresenter',
     );

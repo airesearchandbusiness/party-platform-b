@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/notifications/providers/notifications_provid
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/notice_slot.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/quiet_status/game_mode_summary.dart';
@@ -166,6 +167,24 @@ void main() {
     expect(toast.displayDuration, kGameModeSummaryDuration);
     expect(toast.variant, FluxerToastVariant.info);
     expect(toast.action!.label, testL10n.partyGameModeSummaryShowMentions);
+  });
+
+  test('waits for another line to go instead of replacing it', () async {
+    final _Harness h = await _start();
+    final Toast toasts = h.container.read(toastProvider.notifier)
+      ..show(const FluxerToast(message: 'A reminder'));
+    h
+      ..turnOnByHand()
+      ..hold(dms: 1)
+      ..turnOff();
+    expect(h.toasts.single.message, 'A reminder');
+    toasts.dismiss(h.container.read(toastProvider).single.id);
+    await Future<void>.delayed(
+      fluxerToastAnimationDuration +
+          kGameModeSummaryNoticeGap +
+          const Duration(milliseconds: 200),
+    );
+    expect(h.toasts.single.message, 'While in Game mode: 1 DM');
   });
 
   test('waits for the next look at Party', () async {

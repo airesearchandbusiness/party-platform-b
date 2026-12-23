@@ -23,12 +23,17 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
+import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/attention/notice_slot.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_model.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_policy.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_provider.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
@@ -174,8 +179,8 @@ class _SquadAlertSession {
   SquadVoiceSnapshotHandler? _handler;
   Timer? _gatherTimer;
 
-  /// Whether this gather already waited for another toast to go.
-  bool _waitedForToast = false;
+  /// Whether the gather timer waits for another toast to go.
+  bool _waitsForToast = false;
   bool _disposed = false;
 
   /// Whether the voice list is current, so a change in it is news.
@@ -237,6 +242,17 @@ class _SquadAlertSession {
       ..listen<bool>(
         partySettingProvider(kSquadAlertsInGameMode),
         (_, _) => _guarded(_releaseHeld),
+        onError: _logError,
+      )
+      ..listen<String>(
+        // Not on every message a quiet holds: only what is quiet.
+        matchQuietProvider.select((MatchQuietState s) => s.quiets.keys.join()),
+        (_, _) => _guarded(_releaseHeld),
+        onError: _logError,
+      )
+      ..listen<List<ToastEntry>>(
+        toastProvider,
+        (_, List<ToastEntry> next) => _guarded(() => _onToasts(next)),
         onError: _logError,
       )
       ..listen<StreamerModeState>(
@@ -417,7 +433,7 @@ class _SquadAlertSession {
       _gatherTimer = null;
     } else if (_live && _gatherTimer == null) {
       // Never restarted: a busy evening must not push the alert away.
-      _waitedForToast = false;
+      _waitsForToast = false;
       _gatherTimer = _startTimer(
         kSquadGatherWindow,
         () => _guarded(_onGathered),
@@ -427,7 +443,7 @@ class _SquadAlertSession {
 
   // Delivery.
 
-  SquadDeliveryContext _context() {
+  SquadDeliveryContext _context(SquadAlert alert) {
     final TriageContext triage = readTriageContext(_ref);
     return SquadDeliveryContext(
       enabled: _ref.read(partySettingProvider(kSquadAlertsEnabled)),
@@ -444,6 +460,15 @@ class _SquadAlertSession {
           .notificationsEnabled,
       attention: _ref.read(windowAttentionProvider),
       ownVoiceChannelIds: _ownVoiceChannelIds(),
+      quiet:
+          matchQuietFor(
+            _ref.read(matchQuietProvider),
+            channelId: alert.channelId,
+            guildId: alert.guildId,
+            parentChannelId: null,
+            now: _ref.read(matchQuietClockProvider)(),
+          ) !=
+          null,
     );
   }
 
@@ -468,20 +493,29 @@ class _SquadAlertSession {
     }
   }
 
+  /// The toast this alert waited for is gone. Not at once: the next one may
+  /// be on its way.
+  void _onToasts(List<ToastEntry> toasts) {
+    if (_waitsForToast && _gatherTimer != null && toasts.isEmpty) {
+      _gatherTimer?.cancel();
+      _gatherTimer = _startTimer(kSquadNoticeGap, () => _guarded(_onGathered));
+    }
+  }
+
   void _onGathered() {
     _gatherTimer = null;
     // An alert held for a match comes 8 seconds after it, on top of the line
     // that says what waited. Whoever joins meanwhile is in the same alert.
-    if (!_waitedForToast &&
-        _ref.read(windowAttentionProvider) == WindowAttention.focused &&
+    if (_ref.read(windowAttentionProvider) == WindowAttention.focused &&
         _presenter.otherToastUp) {
-      _waitedForToast = true;
+      _waitsForToast = true;
       _gatherTimer = _startTimer(
         kSquadOtherToastWait,
         () => _guarded(_onGathered),
       );
       return;
     }
+    _waitsForToast = false;
     final List<SquadAlert> alerts = _tracker.drain(_now());
     if (alerts.isNotEmpty) {
       unawaited(_deliver(alerts));
@@ -498,7 +532,7 @@ class _SquadAlertSession {
     }
     final SquadDeliveryDecision decision = decideSquadDelivery(
       alert,
-      _context(),
+      _context(alert),
     );
     switch (decision.outcome) {
       case SquadDeliveryOutcome.drop:

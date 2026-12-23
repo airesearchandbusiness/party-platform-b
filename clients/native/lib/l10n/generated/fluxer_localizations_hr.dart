@@ -22305,10 +22305,10 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
   String get partyReminderAtStart => 'Remind me when it starts';
 
   @override
-  String get partyReminderChoose => 'Remind me…';
+  String get partyReminderChoose => 'Remind me before a time…';
 
   @override
-  String get partyReminderModalTitle => 'Remind me';
+  String get partyReminderModalTitle => 'Remind me before';
 
   @override
   String get partyReminderCancel => 'Cancel reminder';
@@ -23228,6 +23228,912 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
 
   @override
   String get partyStreamSaverKeepLabel => 'Keep playing under a game';
+
+  @override
+  String get partyCallTimeShortUnderMinute => '< 1 min';
+
+  @override
+  String partyCallTimeShortMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String partyCallTimeShortHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String partyCallTimeShortHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get partyCallTimeWordsUnderMinute => 'less than a minute';
+
+  @override
+  String partyCallTimeWordsMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyCallTimeWordsHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyCallTimeWordsHoursAndMinutes(String hours, String minutes) {
+    return '$hours $minutes';
+  }
+
+  @override
+  String partyCallTimeSemantics(String time) {
+    return 'In this call for $time';
+  }
+
+  @override
+  String partyCallTimeHoursMinutesSeconds(int hours, int minutes, int seconds) {
+    return '${hours}h ${minutes}m ${seconds}s';
+  }
+
+  @override
+  String get partyCallTimeSectionTitle => 'Call time and breaks';
+
+  @override
+  String get partyCallTimeShownLabel => 'Show how long I\'ve been in the call';
+
+  @override
+  String get partyCallTimeKeywords => 'timer, duration, break, reminder';
+
+  @override
+  String get partyBreakSettingLabel => 'Suggest a break after';
+
+  @override
+  String partyBreakSettingDescription(String productName) {
+    return 'Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside $productName, with no sound.';
+  }
+
+  @override
+  String get partyBreakOptionOff => 'Off';
+
+  @override
+  String get partyBreakOptionOneHour => '1 hour';
+
+  @override
+  String get partyBreakOptionNinetyMinutes => '1.5 hours';
+
+  @override
+  String get partyBreakOptionTwoHours => '2 hours';
+
+  @override
+  String get partyBreakOptionThreeHours => '3 hours';
+
+  @override
+  String partyBreakCardText(String time) {
+    return 'You\'ve been going for about $time. Good moment for a short break, if you want one.';
+  }
+
+  @override
+  String get partyBreakGotIt => 'Got it';
+
+  @override
+  String get partyBreakSnooze => 'In 15 minutes';
+
+  @override
+  String get partyBreakTurnOff => 'Turn off';
+
+  @override
+  String get partyBreakTurnedOffToast =>
+      'Break reminders are off. You can turn them back on in Settings > Gaming.';
+
+  @override
+  String get partyMessageReminderMenu => 'Remind me';
+
+  @override
+  String get partyMessageReminderAfterGame => 'When I stop playing';
+
+  @override
+  String partyMessageReminderInMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count minutes',
+      one: 'In $count minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMessageReminderInHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count hours',
+      one: 'In $count hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMessageReminderToday(String time) {
+    return 'Today at $time';
+  }
+
+  @override
+  String partyMessageReminderTomorrow(String time) {
+    return 'Tomorrow at $time';
+  }
+
+  @override
+  String partyMessageReminderSetAt(String time) {
+    return 'I\'ll remind you at $time';
+  }
+
+  @override
+  String partyMessageReminderSetToday(String time) {
+    return 'I\'ll remind you today at $time';
+  }
+
+  @override
+  String partyMessageReminderSetTomorrow(String time) {
+    return 'I\'ll remind you tomorrow at $time';
+  }
+
+  @override
+  String get partyMessageReminderSetAfterGame =>
+      'I\'ll remind you when you stop playing';
+
+  @override
+  String get partyMessageReminderUndo => 'Undo';
+
+  @override
+  String get partyMessageReminderRemoved => 'Reminder cancelled';
+
+  @override
+  String partyMessageReminderFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You already have $count reminders',
+      one: 'You already have $count reminder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMessageReminderCurrent(String when) {
+    return 'Reminder: $when';
+  }
+
+  @override
+  String get partyMessageReminderRemove => 'Cancel reminder';
+
+  @override
+  String get partyMessageReminderDue => 'Due';
+
+  @override
+  String partyMessageReminderAfterGameOrAt(String time) {
+    return 'When you stop playing, or after $time';
+  }
+
+  @override
+  String get partyMessageReminderNotificationTitle => 'Reminder';
+
+  @override
+  String get partyMessageReminderDueOne =>
+      'You asked to be reminded of a message';
+
+  @override
+  String partyMessageReminderDueInChannel(String place) {
+    return 'You asked to be reminded of a message in $place';
+  }
+
+  @override
+  String partyMessageReminderDueInChat(String name) {
+    return 'You asked to be reminded of a message in your chat with $name';
+  }
+
+  @override
+  String partyMessageReminderDueSeveral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count message reminders are due',
+      one: '$count message reminder is due',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMessageReminderPlace(String channel, String server) {
+    return '$channel ($server)';
+  }
+
+  @override
+  String get partyMessageReminderUnknownPlace => 'Unknown chat';
+
+  @override
+  String get partyMessageReminderShowMessage => 'Show message';
+
+  @override
+  String get partyMessageReminderShowList => 'Show reminders';
+
+  @override
+  String partyMessageReminderShowListCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show reminders ($count)',
+      zero: 'Show reminders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyMessageReminderDeletedNotice => 'That message was deleted';
+
+  @override
+  String get partyMessageReminderSectionTitle => 'Message reminders';
+
+  @override
+  String partyMessageReminderCount(int count, int max) {
+    return '$count of $max';
+  }
+
+  @override
+  String get partyMessageReminderEmptyTitle => 'No reminders';
+
+  @override
+  String get partyMessageReminderEmptyBody =>
+      'Right-click a message and choose \"Remind me\" to come back to it later. Reminders for a time written in a message are in Settings > Gaming > Planning a session.';
+
+  @override
+  String get partyMessageReminderRowLoading => 'Loading the message';
+
+  @override
+  String get partyMessageReminderRowDeleted => 'This message was deleted';
+
+  @override
+  String get partyMessageReminderRowFailed => 'Could not load this message';
+
+  @override
+  String get partyMessageReminderOpen => 'Open';
+
+  @override
+  String partyMessageReminderOpenLabel(String place, String when) {
+    return 'Open the message in $place. $when';
+  }
+
+  @override
+  String partyMessageReminderRemoveLabel(String place, String when) {
+    return 'Cancel the reminder for $place. $when';
+  }
+
+  @override
+  String partyMessageReminderLink(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Message reminders ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMessageReminderLinkDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Message reminders ($count due)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMessageReminderSectionText(String productName) {
+    return 'Right-click a message and choose \"Remind me\". A reminder waits while Game mode or Do Not Disturb is on, and comes as one quiet line. It needs $productName to be running, and is kept on this device only.';
+  }
+
+  @override
+  String get partyMessageReminderNeedsDetection =>
+      '\"When I stop playing\" needs \"Turn on when a full-screen game is running\" in Game mode.';
+
+  @override
+  String get partyMessageReminderKeywords =>
+      'reminder, remind, later, snooze, message, bookmark, after game';
+
+  @override
+  String get partyMatchQuietTitle => 'Quiet on this device';
+
+  @override
+  String get partyMatchQuietUntilGameEnds => 'Until I stop playing';
+
+  @override
+  String get partyMatchQuietAlertAgain => 'Alert me again';
+
+  @override
+  String partyMatchQuietAlertAgainFor(String name) {
+    return 'Alert me again for $name';
+  }
+
+  @override
+  String get partyMatchQuietAlertAllAgain => 'Alert me for all again';
+
+  @override
+  String get partyMatchQuietCommunityAlreadyQuiet =>
+      'Its community is already quiet on this device';
+
+  @override
+  String get partyMatchQuietUnnamed => 'an unnamed chat';
+
+  @override
+  String get partyMatchQuietKindChannel => 'Channel';
+
+  @override
+  String get partyMatchQuietKindCommunity => 'Community';
+
+  @override
+  String get partyMatchQuietKindDm => 'DM';
+
+  @override
+  String get partyMatchQuietKindGroupDm => 'Group DM';
+
+  @override
+  String partyMatchQuietReasonGame(String time) {
+    return 'Until you stop playing (at most until $time)';
+  }
+
+  @override
+  String partyMatchQuietReasonWaiting(String time) {
+    return 'Waiting for a full-screen game (until $time)';
+  }
+
+  @override
+  String partyMatchQuietReasonTime(String time) {
+    return 'Until $time';
+  }
+
+  @override
+  String partyMatchQuietBarGame(String name) {
+    return '$name is quiet until you stop playing';
+  }
+
+  @override
+  String partyMatchQuietBarTime(String name, String time) {
+    return '$name is quiet until $time';
+  }
+
+  @override
+  String partyMatchQuietBarCount(int count) {
+    return '$count quiet on this device';
+  }
+
+  @override
+  String partyMatchQuietStartedGame(String name) {
+    return '$name is quiet until you stop playing.';
+  }
+
+  @override
+  String get partyMatchQuietStartedGameNoName =>
+      'Quiet until you stop playing.';
+
+  @override
+  String partyMatchQuietStartedTime(String name, String time) {
+    return '$name is quiet until $time.';
+  }
+
+  @override
+  String partyMatchQuietStartedTimeNoName(String time) {
+    return 'Quiet until $time.';
+  }
+
+  @override
+  String get partyMatchQuietMentionsThrough =>
+      'Mentions of you still come through.';
+
+  @override
+  String partyMatchQuietTwoSentences(String first, String second) {
+    return '$first $second';
+  }
+
+  @override
+  String partyMatchQuietFull(int max) {
+    return 'You can quiet up to $max at once.';
+  }
+
+  @override
+  String partyMatchQuietMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '1 message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietMentions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions',
+      one: '1 mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietArrivedBoth(String messages, String mentions) {
+    return '$messages, $mentions';
+  }
+
+  @override
+  String partyMatchQuietNamesTwo(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String partyMatchQuietNamesMore(String first, String second, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count others',
+      one: '1 other',
+    );
+    return '$first, $second and $_temp0';
+  }
+
+  @override
+  String partyMatchQuietSomeChats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chats',
+      one: 'one chat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietSomeChatsStart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chats',
+      one: 'One chat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietWhileQuiet(int count, String names, String arrived) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'While $names were quiet: $arrived',
+      one: 'While $names was quiet: $arrived',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietArrivedMeanwhile(String arrived) {
+    return 'Arrived meanwhile: $arrived';
+  }
+
+  @override
+  String partyMatchQuietNoGameSeen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No full-screen game was seen, so $names alert again.',
+      one: 'No full-screen game was seen, so $names alerts again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietSafetyMax(int count, String names, int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names were quiet for $hours hours, so they alert again.',
+      one: '$names was quiet for $hours hours, so it alerts again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyMatchQuietShowMessage => 'Show message';
+
+  @override
+  String partyMatchQuietHeldSoFar(String arrived) {
+    return 'Held so far: $arrived';
+  }
+
+  @override
+  String get partyMatchQuietEmpty => 'Nothing is quiet right now.';
+
+  @override
+  String partyMatchQuietHowTo(String menuLabel) {
+    return 'Right-click a channel, a community or a DM and choose \"$menuLabel\".';
+  }
+
+  @override
+  String get partyMatchQuietLetMentionsLabel => 'Let mentions of me through';
+
+  @override
+  String get partyMatchQuietLetMentionsDescription =>
+      'Messages that mention you by name, or have one of your highlight words, still alert you in a channel, community or group DM you made quiet. A quiet DM stays quiet.';
+
+  @override
+  String get partyMatchQuietKeywords =>
+      'quiet, mute, silence, game, match, notifications';
+
+  @override
+  String get partyMatchQuietNeedsFullScreen =>
+      'Needs a full-screen or borderless game';
+
+  @override
+  String get partyMatchQuietReasonGameClosed =>
+      'Your game closed. Alerts again in about a minute.';
+
+  @override
+  String get partyMatchQuietCommunityAlsoQuiet =>
+      'Stays quiet while its community is quiet';
+
+  @override
+  String partyMatchQuietStillQuiet(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names are still quiet on this device.',
+      one: '$names is still quiet on this device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietHowToGame(String choiceLabel) {
+    return '\"$choiceLabel\" needs a full-screen or borderless game. For a game in a window, choose a length of time.';
+  }
+
+  @override
+  String partyMatchQuietBarWaiting(String name) {
+    return '$name is quiet, waiting for your game';
+  }
+
+  @override
+  String partyMatchQuietBarGameClosed(String name) {
+    return '$name alerts again in about a minute';
+  }
+
+  @override
+  String get partyLobbyCodesSectionTitle => 'Lobby codes and server addresses';
+
+  @override
+  String get partyLobbyCodesSwitchLabel =>
+      'Show a copy button for codes and addresses';
+
+  @override
+  String partyLobbyCodesSwitchDescription(String productName) {
+    return 'Adds a small Copy button under messages with a lobby code, a server address or a console connect line. $productName only copies; it never opens or joins anything. Hidden in streamer mode.';
+  }
+
+  @override
+  String get partyLobbyCodesKeywords => 'code, server address, connect';
+
+  @override
+  String partyLobbyCodesCopy(String code) {
+    return 'Copy $code';
+  }
+
+  @override
+  String partyLobbyCodesCopyCodeSemantics(String code) {
+    return 'Copy $code, lobby code';
+  }
+
+  @override
+  String partyLobbyCodesCopyAddressSemantics(String address) {
+    return 'Copy $address, server address';
+  }
+
+  @override
+  String partyLobbyCodesCopyConnect(String address) {
+    return 'Copy connect $address';
+  }
+
+  @override
+  String partyLobbyCodesCopyConnectWithPassword(String address) {
+    return 'Copy connect $address + password';
+  }
+
+  @override
+  String partyLobbyCodesCopied(String code) {
+    return 'Copied $code';
+  }
+
+  @override
+  String partyLobbyCodesCopiedWithAge(String code, String age) {
+    return 'Copied $code, posted $age';
+  }
+
+  @override
+  String partyLobbyCodesCopiedConnect(String address) {
+    return 'Copied the connect command for $address';
+  }
+
+  @override
+  String partyLobbyCodesCopiedConnectWithAge(String address, String age) {
+    return 'Copied the connect command for $address, posted $age';
+  }
+
+  @override
+  String get partyLobbyCodesCopiedHidden => 'Code copied';
+
+  @override
+  String partyLobbyCodesCopiedHiddenWithAge(String age) {
+    return 'Code copied, posted $age';
+  }
+
+  @override
+  String get partyLobbyCodesCopyFailed => 'Couldn\'t copy. Try again.';
+
+  @override
+  String get partyLobbyCodesNoChannel => 'Open a channel first.';
+
+  @override
+  String get partyLobbyCodesStillLoading => 'Messages are still loading.';
+
+  @override
+  String get partyLobbyCodesNewerNotLoaded =>
+      'Newer messages aren\'t loaded. Jump to the present first.';
+
+  @override
+  String get partyLobbyCodesNoneLoaded =>
+      'No lobby code in the loaded messages.';
+
+  @override
+  String get partyLobbyCodesKeybindAction => 'Copy the latest lobby code';
+
+  @override
+  String get partyLobbyCodesPasswordMark => '+ password';
+
+  @override
+  String partyLobbyCodesTooltipWithPassword(String address) {
+    return '$address, with password';
+  }
+
+  @override
+  String get partyLobbyCodesNotLoaded =>
+      'This channel\'s messages aren\'t loaded. Open its chat and try again.';
+
+  @override
+  String get partySquadAlertTitle => 'Tell me when my squad is on';
+
+  @override
+  String get partySquadAlertDescription =>
+      'Get one quiet notification when friends you picked join a voice channel in a server you share.';
+
+  @override
+  String get partySquadAlertSwitchLabel => 'Alert me when my squad is on';
+
+  @override
+  String get partySquadAlertGameModeLabel => 'Also during Game mode';
+
+  @override
+  String get partySquadAlertGameModeDescription =>
+      'When off, the alert waits and shows after the match if they are still on.';
+
+  @override
+  String partySquadAlertCounts(
+    int people,
+    int peopleMax,
+    int channels,
+    int channelsMax,
+  ) {
+    return '$people of $peopleMax people, $channels of $channelsMax channels';
+  }
+
+  @override
+  String get partySquadAlertAddFriend => 'Add a friend';
+
+  @override
+  String get partySquadAlertAddFriendHint => 'Type a name';
+
+  @override
+  String partySquadAlertAddFriendLabel(String name) {
+    return 'Add $name';
+  }
+
+  @override
+  String get partySquadAlertFriendsLoading => 'Loading your friends…';
+
+  @override
+  String get partySquadAlertFriendsError => 'Couldn\'t load your friends.';
+
+  @override
+  String get partySquadAlertFriendsNone => 'You have no friends to add yet.';
+
+  @override
+  String get partySquadAlertFriendsNoMatch => 'No friend matches that name.';
+
+  @override
+  String get partySquadAlertFriendsAllAdded =>
+      'All your friends are on the list.';
+
+  @override
+  String get partySquadAlertChannelHint =>
+      'To add a voice channel, right-click it in the channel list and pick \"Alert me when someone joins\".';
+
+  @override
+  String get partySquadAlertPeopleHeading => 'People';
+
+  @override
+  String get partySquadAlertChannelsHeading => 'Voice channels';
+
+  @override
+  String get partySquadAlertNoLongerFriend => 'No longer a friend';
+
+  @override
+  String get partySquadAlertChannelMissing => 'Channel not available';
+
+  @override
+  String partySquadAlertRemoveLabel(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String partySquadAlertListAdded(String name) {
+    return '$name added';
+  }
+
+  @override
+  String partySquadAlertListRemoved(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String partySquadAlertPrivacy(String productName) {
+    return '$productName keeps this list on this device. Nobody is told they are on it.';
+  }
+
+  @override
+  String partySquadAlertPeopleFull(int max) {
+    return 'Your list is full ($max people). Remove someone first.';
+  }
+
+  @override
+  String partySquadAlertChannelsFull(int max) {
+    return 'Your list is full ($max channels). Remove one first.';
+  }
+
+  @override
+  String get partySquadAlertDuplicate => 'Already on your list.';
+
+  @override
+  String get partySquadAlertSelf => 'You can\'t add yourself.';
+
+  @override
+  String get partySquadAlertInvalid => 'That can\'t be added right now.';
+
+  @override
+  String get partySquadAlertMenuPerson => 'Alert me when they join voice';
+
+  @override
+  String get partySquadAlertMenuChannel => 'Alert me when someone joins';
+
+  @override
+  String partySquadAlertAddedPerson(String name) {
+    return 'You\'ll get an alert when $name joins voice';
+  }
+
+  @override
+  String partySquadAlertAddedPersonSwitchedOn(String name) {
+    return 'You\'ll get an alert when $name joins voice. Squad alerts were off and are now on';
+  }
+
+  @override
+  String partySquadAlertRemovedPerson(String name) {
+    return 'No more alerts for $name';
+  }
+
+  @override
+  String partySquadAlertAddedChannel(String channel) {
+    return 'You\'ll get an alert when someone joins #$channel';
+  }
+
+  @override
+  String partySquadAlertAddedChannelSwitchedOn(String channel) {
+    return 'You\'ll get an alert when someone joins #$channel. Squad alerts were off and are now on';
+  }
+
+  @override
+  String partySquadAlertRemovedChannel(String channel) {
+    return 'No more alerts for #$channel';
+  }
+
+  @override
+  String partySquadAlertOne(String name, String channel) {
+    return '$name is in #$channel';
+  }
+
+  @override
+  String partySquadAlertTwo(String first, String second, String channel) {
+    return '$first and $second are in #$channel';
+  }
+
+  @override
+  String partySquadAlertMany(
+    String first,
+    String second,
+    int count,
+    String channel,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count others',
+      one: '1 other',
+    );
+    return '$first, $second and $_temp0 are in #$channel';
+  }
+
+  @override
+  String partySquadAlertOneAndOthers(String name, int count, String channel) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count others',
+      one: '1 other',
+    );
+    return '$name and $_temp0 are in #$channel';
+  }
+
+  @override
+  String get partySquadAlertRedacted => 'Someone you follow is in voice';
+
+  @override
+  String get partySquadAlertUnknownPerson => 'Someone';
+
+  @override
+  String get partySquadAlertUnknownChannel => 'voice';
+
+  @override
+  String get partySquadAlertUnknownServer => 'Voice channel';
+
+  @override
+  String get partySquadAlertJoin => 'Join';
+
+  @override
+  String partySquadAlertCannotJoin(String channel) {
+    return 'Can\'t join #$channel right now';
+  }
+
+  @override
+  String get partySquadAlertCannotJoinUnnamed =>
+      'Can\'t join that channel right now';
+
+  @override
+  String get partySquadAlertSearchSquad => 'Squad';
+
+  @override
+  String get partySquadAlertSearchFriendsOnline => 'Friends online';
+
+  @override
+  String get partySquadAlertSearchVoiceAlert => 'Voice alert';
 
   @override
   String get partySpokenRosterTitle => 'Hear who joins and leaves';

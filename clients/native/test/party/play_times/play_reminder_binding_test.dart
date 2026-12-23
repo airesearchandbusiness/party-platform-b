@@ -9,6 +9,9 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
+import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
+import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
+import 'package:fluxer_app/party/attention/notice_slot.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/play_times/play_reminder.dart';
@@ -282,6 +285,29 @@ void main() {
       ..focus()
       ..add(reminder);
     await h.tickAt(fire);
+    expect(h.take(), <String>['in app m1']);
+    expect(h.reminders, isEmpty);
+  });
+
+  test('does not replace a line the player has not read', () async {
+    final _Harness h = await _start(database);
+    h
+      ..focus()
+      ..add(reminder);
+    h.container
+        .read(toastProvider.notifier)
+        .show(const FluxerToast(message: 'While in Game mode: 2 DMs'));
+    await h.tickAt(fire);
+    expect(h.take(), isEmpty);
+    expect(h.reminders, hasLength(1), reason: 'kept until it was said');
+    // The other line goes; nobody has to touch the window.
+    final ToastEntry other = h.container.read(toastProvider).single;
+    h.container.read(toastProvider.notifier).dismiss(other.id);
+    await Future<void>.delayed(
+      fluxerToastAnimationDuration +
+          kPlayReminderNoticeGap +
+          const Duration(milliseconds: 200),
+    );
     expect(h.take(), <String>['in app m1']);
     expect(h.reminders, isEmpty);
   });

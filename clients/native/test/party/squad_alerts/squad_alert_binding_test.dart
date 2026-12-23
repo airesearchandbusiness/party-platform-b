@@ -1,11 +1,18 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
+import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
+import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/party/attention/notice_slot.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/bindings/party_shell_bindings.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_model.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_policy.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_provider.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/squad_alerts/squad_alert_binding.dart';
 import 'package:fluxer_app/party/squad_alerts/squad_alert_presenter.dart';
@@ -35,6 +42,27 @@ const SquadWatchList _channelWatch = SquadWatchList(
 const SquadWatchList _bothWatch = SquadWatchList(
   people: <SquadWatchedPerson>[kAdaPerson, kSamPerson],
   channels: <SquadWatchedChannel>[kSquadChannel],
+);
+
+/// The lines inside Party, without their timers.
+class _Lines extends Toast {
+  @override
+  List<ToastEntry> build() => <ToastEntry>[];
+
+  void set({required bool up}) => state = <ToastEntry>[
+    if (up)
+      const ToastEntry(
+        toast: FluxerToast(message: 'other'),
+        id: 1,
+        isVisible: true,
+      ),
+  ];
+}
+
+MatchQuietTarget _quietTarget(MatchQuietKind kind) => MatchQuietTarget(
+  kind: kind,
+  id: kind == MatchQuietKind.guild ? kSquadChannel.guildId : kSquadId,
+  name: 'squad',
 );
 
 /// When every harness starts.
@@ -547,6 +575,53 @@ void main() {
     });
   });
 
+  group('Quiet on this device', () {
+    for (final MatchQuietKind kind in <MatchQuietKind>[
+      MatchQuietKind.channel,
+      MatchQuietKind.guild,
+    ]) {
+      test('a quiet ${kind.name} holds the alert until it ends', () async {
+        final SquadHarness h = SquadHarness();
+        await h.start();
+        final MatchQuietTarget target = _quietTarget(kind);
+        final MatchQuietNotifier quiets = h.container.read(
+          matchQuietProvider.notifier,
+        );
+        expect(
+          quiets.quiet(target, const MatchQuietChoice.lasting(3600)),
+          MatchQuietResult.started,
+        );
+        h.join(kAda);
+        await h.gather();
+        expect(h.presenter.calls, 0);
+        quiets.recordHeld(target.key, isMention: false);
+        expect(h.activeTimers, isEmpty);
+        quiets.stop(target.key);
+        await h.gather();
+        expect(h.presenter.shown.single.title, 'Ada is in #squad');
+      });
+    }
+
+    test('still quiet after Game mode: it goes on waiting', () async {
+      final SquadHarness h = SquadHarness();
+      await h.start();
+      final MatchQuietTarget target = _quietTarget(MatchQuietKind.channel);
+      final MatchQuietNotifier quiets = h.container.read(
+        matchQuietProvider.notifier,
+      )..quiet(target, const MatchQuietChoice.lasting(3600));
+      h
+        ..gameMode(on: true)
+        ..join(kAda);
+      await h.gather();
+      h.gameMode(on: false);
+      await h.gather();
+      expect(h.presenter.calls, 0);
+      quiets.stop(target.key);
+      await h.gather();
+      expect(h.presenter.shown, hasLength(1));
+    });
+  });
+
   group('Game mode', () {
     test('waits for the end and shows who is still there', () async {
       final SquadHarness h = SquadHarness();
@@ -564,7 +639,8 @@ void main() {
       expect(h.presenter.shown.single.title, 'Ada is in #squad');
     });
 
-    test('waits once for the line that says what waited', () async {
+    test('waits for the line that says what waited, and for the one after '
+        'it', () async {
       final SquadHarness h = SquadHarness();
       await h.start();
       h
@@ -579,9 +655,35 @@ void main() {
       expect(h.presenter.calls, 0, reason: 'it would replace that line');
       expect(h.activeTimers.single.duration, kSquadOtherToastWait);
       h.join(kSam);
-      // Not a second time, though another toast is up.
+      // A reminder came next: that is unread as well.
+      await h.gather();
+      expect(h.presenter.calls, 0);
+      expect(h.activeTimers.single.duration, kSquadOtherToastWait);
+      h.presenter.otherToastUp = false;
       await h.gather();
       expect(h.presenter.inApp.single.message, 'Ada and Sam are in #squad');
+      expect(h.activeTimers, isEmpty);
+    });
+
+    test('comes soon after the other line went, not on its heels', () async {
+      final SquadHarness h = SquadHarness(
+        extra: <Override>[toastProvider.overrideWith(_Lines.new)],
+      );
+      final _Lines lines = h.container.read(toastProvider.notifier) as _Lines;
+      await h.start();
+      h
+        ..attention(WindowAttention.focused)
+        ..presenter.otherToastUp = true
+        ..join(kAda);
+      lines.set(up: true);
+      expect(h.activeTimers.single.duration, kSquadGatherWindow);
+      await h.gather();
+      expect(h.activeTimers.single.duration, kSquadOtherToastWait);
+      h.presenter.otherToastUp = false;
+      lines.set(up: false);
+      expect(h.activeTimers.single.duration, kSquadNoticeGap);
+      await h.gather();
+      expect(h.presenter.inApp.single.message, 'Ada is in #squad');
       expect(h.activeTimers, isEmpty);
     });
 

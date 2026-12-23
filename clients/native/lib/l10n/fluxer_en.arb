@@ -27058,11 +27058,11 @@
   "@partyReminderAtStart": {
     "description": "Item in the menu of a message that holds a time less than ten minutes away. Sets a reminder for the moment itself."
   },
-  "partyReminderChoose": "Remind me…",
+  "partyReminderChoose": "Remind me before a time…",
   "@partyReminderChoose": {
     "description": "Item in the menu of a message that holds several times. Opens a window with an on/off switch for each."
   },
-  "partyReminderModalTitle": "Remind me",
+  "partyReminderModalTitle": "Remind me before",
   "@partyReminderModalTitle": {
     "description": "Title of the window with an on/off switch for each time in a message."
   },

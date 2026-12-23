@@ -214,6 +214,14 @@ Built on it:
   which is why shell bindings are subscribed with `listenManual` (see
   above).
 
+## A line that comes by itself
+
+Party shows one toast at a time and a new one replaces the one on screen.
+A toast that is not the answer to something the player just did (a reminder,
+"what waited", a squad alert) must not do that: many of them want the moment
+after a match. Wait with `PartyNoticeSlot` (`attention/notice_slot.dart`),
+which also lists who goes first.
+
 ## Add a string
 
 Add it to `lib/l10n/fluxer_en.arb` only, with a `party` prefix and an

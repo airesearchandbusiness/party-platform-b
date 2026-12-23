@@ -131,6 +131,8 @@ your unread badges. Friends do not see that Game mode is on.
 - Game mode never holds back a call.
 - A [squad alert](#tell-me-when-my-squad-is-on) waits for the end of the
   match, unless you turn on **Also during Game mode**.
+- To hold one busy chat only, or a DM, see
+  [Quiet one chat while you play](#quiet-one-chat-while-you-play).
 - Game mode changes Party's own alerts: desktop notifications, message
   sounds and text-to-speech. It does not change push notifications sent to
   a phone.
@@ -177,6 +179,10 @@ While a chat is quiet:
 
 - its messages show no notification, play no sound and are not read aloud
   on this computer. Unread badges count as usual, and calls still ring;
+- a [squad alert](#tell-me-when-my-squad-is-on) for a quiet channel, or a
+  channel in a quiet community, waits until the quiet ends.
+  [Hear who joined or left](#hear-who-joined-or-left) goes on in the call you
+  are in;
 - mentions of you by name and your [highlight words](#highlight-words)
   still alert you in a channel, community or group DM. A quiet DM stays
   quiet. Game mode's own rules still apply to what gets through;
@@ -202,7 +208,8 @@ When it ends by itself:
 - if anything arrived meanwhile, the next time you look at Party one line
   says so, for example "While #general was quiet: 14 messages, 1 mention",
   with **Show message** for the first of them. It makes no sound and goes
-  away after 10 seconds.
+  away after 10 seconds. It waits for other lines, such as
+  [what waited](#what-waited), instead of replacing them.
 
 | Setting | Default | Platforms |
 |---|---|---|
@@ -553,7 +560,9 @@ Good to know:
   in OBS), turn this off, or the capture shows the paused tile.
 - Another full-screen app in front of Party, such as a full-screen video,
   counts as a game too.
-- Your own camera and stream are not affected.
+- Your own camera and stream are not affected. To make your own stream cost
+  less, see
+  [Share your screen without losing frames](#share-your-screen-without-losing-frames).
 
 It needs [Full-screen game detection](#full-screen-game-detection)
 ("Turn on when a full-screen game is running" in Game mode). While that is
@@ -1466,8 +1475,8 @@ joining, which is also what a click does on macOS and Linux. If you are
 looking at Party, you get a notice inside the app with **Join** instead.
 There is no sound, and Party's window never comes to the front by itself.
 If another notice is up inside Party, such as [what waited](#what-waited)
-after a match or a session reminder, the alert comes 11 seconds later instead
-of replacing it.
+after a match or a reminder, the alert comes after it instead of replacing
+it.
 
 An alert goes away again when everyone in it left, when you join that
 channel, or when you take its people off the list.
@@ -1483,6 +1492,9 @@ When it stays quiet:
   "Someone you follow is in voice", without any name.
 - **Game mode**: the alert waits and shows after the match if they are
   still on. Turn on **Also during Game mode** to get it right away.
+- **A channel or community you [made quiet](#quiet-one-chat-while-you-play)**:
+  the alert waits and shows when the quiet ends, if they are still on, also
+  with **Also during Game mode** on.
 - **Desktop notifications off** in Party: only the notice inside the app,
   while you are looking at it.
 
@@ -1752,6 +1764,10 @@ mentions** opens the server's Mentions inbox, which does not list them, so
 when only highlight words waited the button reads **Show message** and
 opens the first of them instead. Chats you made quiet are not in this
 line; they [report on their own](#quiet-one-chat-while-you-play).
+
+Party shows one line at a time. When several want the moment after a match,
+such as this one, a reminder and a squad alert, they come one after the
+other and none replaces another.
 
 Where: **Settings > Gaming > After Game mode > Show what waited for me**.
 Default on. All platforms.
@@ -2088,7 +2104,8 @@ first one.
 
 Open the menu of a message with a time in it and choose **Remind me 10 min
 before**. Under ten minutes away it is **Remind me when it starts**. A
-message with several times has **Remind me...**, with a switch for each. The
+message with several times has **Remind me before a time...**, with a switch
+for each. The
 notice that confirms it has **Undo**.
 
 How a reminder reaches you:
@@ -2096,7 +2113,7 @@ How a reminder reaches you:
 - Party is not in front: one system notification, with one short sound.
   Pressing it opens the message. Party never comes to the front by itself.
 - Party is in front: a line in the window for ten seconds, with **Show
-  message** and no sound.
+  message** and no sound. It waits for another line to go first.
 - You also see that line the next time you look at Party after a
   notification, until five minutes after the start, because Windows may
   have kept the notification behind a game.
@@ -2193,9 +2210,12 @@ It does not hold sign-in data, or anything that names an account, server,
 channel or device. It also leaves out shortcuts, voice device settings,
 window size and position, streamer mode, the theme, whether Game mode is
 on right now, the list of apps Party has seen, your recent squad, your
-session reminders, your saved team lists, and the friends and voice channels
-you get [squad alerts](#tell-me-when-my-squad-is-on) for: pick those again on
-the new PC.
+session reminders and [message reminders](#remind-me-about-a-message), the
+chats that are [quiet](#quiet-one-chat-while-you-play) right now, your
+[screen share choice](#share-your-screen-without-losing-frames), your saved
+team lists, and the friends and voice channels you get
+[squad alerts](#tell-me-when-my-squad-is-on) for: pick those again on the new
+PC.
 
 **Load from a file** first shows what would change, section by section,
 with the value now and after loading. Nothing changes until you press

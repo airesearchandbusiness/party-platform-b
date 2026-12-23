@@ -16,6 +16,7 @@ final class SquadDeliveryContext {
     required this.notificationsEnabled,
     required this.attention,
     required this.ownVoiceChannelIds,
+    this.quiet = false,
   });
 
   /// The feature's own switch.
@@ -37,13 +38,17 @@ final class SquadDeliveryContext {
 
   /// Channels the player is in, here or on another device.
   final Set<String> ownVoiceChannelIds;
+
+  /// The player made the alert's channel, or its whole community, quiet on
+  /// this device (lib/party/match_quiet).
+  final bool quiet;
 }
 
 enum SquadDeliveryOutcome {
   /// Say nothing, now or later.
   drop,
 
-  /// Wait for Game mode to end.
+  /// Wait for Game mode, or the quiet the player asked for, to end.
   hold,
 
   /// A toast inside Party, which has focus.
@@ -69,7 +74,7 @@ SquadDeliveryDecision decideSquadDelivery(
       ctx.selfDnd ||
       ctx.streamerDisablesNotifications) {
     outcome = SquadDeliveryOutcome.drop;
-  } else if (ctx.gameMode && !ctx.alsoInGameMode) {
+  } else if (ctx.quiet || (ctx.gameMode && !ctx.alsoInGameMode)) {
     outcome = SquadDeliveryOutcome.hold;
   } else if (ctx.attention == WindowAttention.focused) {
     outcome = SquadDeliveryOutcome.inApp;

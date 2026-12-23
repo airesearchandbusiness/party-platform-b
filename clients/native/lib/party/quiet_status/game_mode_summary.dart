@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/notice_slot.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
@@ -130,10 +131,11 @@ final Provider<void Function(String)> gameModeAnnouncerProvider =
 /// Shell binding. When Game mode turns off and something waited, shows
 /// one quiet line at the next moment the player looks at Party (at once if
 /// they already are): no sound, no system notification, gone after
-/// [kGameModeSummaryDuration]. If Game mode comes back on before they look,
-/// the counts carry over into the next line. Rebuilt for each account, so a
-/// waiting line never reaches the next one. Also tells a screen reader,
-/// once, when Game mode turns on by itself.
+/// [kGameModeSummaryDuration]. It waits for another line to go first. If
+/// Game mode comes back on before they look, the counts carry over into the
+/// next line. Rebuilt for each account, so a waiting line never reaches the
+/// next one. Also tells a screen reader, once, when Game mode turns on by
+/// itself.
 final Provider<void> gameModeSummaryBindingProvider = Provider<void>((Ref ref) {
   try {
     ref.watch(currentUserIdProvider);
@@ -141,10 +143,15 @@ final Provider<void> gameModeSummaryBindingProvider = Provider<void>((Ref ref) {
     // Built now, so it counts from the first time Game mode turns on.
     ref.read(heldSinceGameModeOnProvider);
 
+    late final PartyNoticeSlot slot;
     void showIfFocused() {
       final GameModeHeldCounts? held = pending;
       if (held == null ||
           ref.read(windowAttentionProvider) != WindowAttention.focused) {
+        return;
+      }
+      if (!slot.isFree) {
+        slot.wait();
         return;
       }
       pending = null;
@@ -164,6 +171,11 @@ final Provider<void> gameModeSummaryBindingProvider = Provider<void>((Ref ref) {
           );
     }
 
+    slot = PartyNoticeSlot(
+      ref,
+      gap: kGameModeSummaryNoticeGap,
+      onFree: showIfFocused,
+    );
     ref
       ..listen<GameModeState>(gameModeStateProvider, (
         GameModeState? previous,

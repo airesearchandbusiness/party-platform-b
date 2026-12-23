@@ -79,12 +79,12 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       kPartyQuickSwitcherSettingsEntry,
       kPartyChatSendBlipSettingsEntry,
       kPartyUploadFitSettingsEntry,
+      kPartyCodeSettingsEntry,
       kLinkQualitySettingsEntry,
       kCallTimeSettingsEntry,
       kNowPlayingSettingsEntry,
       kPartyRecentSquadSettingsEntry,
       kPlayTimesSettingsEntry,
-      kPartyCodeSettingsEntry,
       kMessageRemindersSettingsEntry,
       kPartySettingsBackupEntry,
     ];
