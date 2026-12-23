@@ -32,8 +32,8 @@ Future<void> showConnectionHistory(BuildContext context) =>
     );
 
 /// The content of the dialog. A snapshot: it is brought up to date when it
-/// opens and whenever the player picks another call or part of a call, so
-/// that nothing moves while they read.
+/// opens, with Refresh, and whenever the player picks another call or part of
+/// a call, so that nothing moves while they read.
 class ConnectionHistoryView extends ConsumerStatefulWidget {
   const ConnectionHistoryView({super.key});
 
@@ -46,6 +46,19 @@ class _ConnectionHistoryViewState extends ConsumerState<ConnectionHistoryView> {
   /// The start of the open call; null for the newest.
   DateTime? _open;
   HistoryWindow _window = HistoryWindow.lastFiveMinutes;
+
+  /// The header of the open call. It is no button, so Tab passes it by, but
+  /// it takes the focus over from the button it was before it was opened.
+  final FocusNode _openHeader = FocusNode(
+    debugLabel: 'ConnectionHistoryOpenHeader',
+    skipTraversal: true,
+  );
+
+  @override
+  void dispose() {
+    _openHeader.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -66,16 +79,23 @@ class _ConnectionHistoryViewState extends ConsumerState<ConnectionHistoryView> {
   void _refresh() {
     if (mounted) {
       ref.read(connectionHistoryProvider.notifier).refresh();
+      // For "12 min ago" too, which also goes on after a call.
+      setState(() {});
     }
   }
 
   void _openCall(CallHistory call) {
-    setState(() => _open = call.startedAt);
+    _open = call.startedAt;
     _refresh();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _openHeader.requestFocus();
+      }
+    });
   }
 
   void _pickWindow(HistoryWindow window) {
-    setState(() => _window = window);
+    _window = window;
     _refresh();
   }
 
@@ -174,7 +194,7 @@ class _ConnectionHistoryViewState extends ConsumerState<ConnectionHistoryView> {
             _CallHeader(
               key: ValueKey<DateTime>(call.startedAt),
               title: historyCallTitle(l10n, call, now),
-              open: identical(call, open),
+              openNode: identical(call, open) ? _openHeader : null,
               onTap: () => _openCall(call),
             ),
             if (identical(call, open))
@@ -185,27 +205,21 @@ class _ConnectionHistoryViewState extends ConsumerState<ConnectionHistoryView> {
                   window: _window,
                   now: now,
                   onWindow: _pickWindow,
+                  onCopy: () => unawaited(_copy()),
+                  onRefresh: _refresh,
                 ),
               ),
           ],
           SizedBox(height: gap),
-          Wrap(
-            spacing: context.layout.s2,
-            runSpacing: context.layout.s2,
-            children: <Widget>[
-              FluxerButton.secondary(
-                fitContent: true,
-                icon: PhosphorIconsBold.copy,
-                label: l10n.partyConnectionHistoryCopy,
-                onPressed: () => unawaited(_copy()),
-              ),
-              FluxerButton.dangerSecondary(
-                fitContent: true,
-                icon: PhosphorIconsBold.trash,
-                label: l10n.partyConnectionHistoryClear,
-                onPressed: () => unawaited(_clear()),
-              ),
-            ],
+          // Last and by itself, because it is about every call.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FluxerButton.dangerSecondary(
+              fitContent: true,
+              icon: PhosphorIconsBold.trash,
+              label: l10n.partyConnectionHistoryClear,
+              onPressed: () => unawaited(_clear()),
+            ),
           ),
         ],
       ],
@@ -228,58 +242,72 @@ class _Message extends StatelessWidget {
   );
 }
 
-/// The row that opens a call. One call is always open; pressing it reads it
-/// again.
+/// The title of a call. A closed one is a button that opens it; the open one
+/// is a plain heading, since one call is always open and nothing closes it.
 class _CallHeader extends StatelessWidget {
   const _CallHeader({
     required this.title,
-    required this.open,
+    required this.openNode,
     required this.onTap,
     super.key,
   });
 
   final String title;
-  final bool open;
+
+  /// Focus of the heading of the open call; null for a closed one.
+  final FocusNode? openNode;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => FluxerTappable(
-    onTap: onTap,
-    expanded: open,
-    semanticLabel: title,
-    excludeChildSemantics: true,
-    minSize: Size(0, context.layout.touchTargetMin),
-    focusRingRadius: context.layout.radiusMd,
-    builder: (BuildContext context, Set<WidgetState> states) {
-      final colors = context.colors;
-      return ColoredBox(
-        color: states.contains(WidgetState.hovered)
-            ? colors.backgroundModifierHover
-            : Colors.transparent,
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: context.layout.s2),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  title,
-                  style: context.textStyles.bodyMedium.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: open ? FontWeight.w600 : FontWeight.w500,
-                  ),
-                ),
-              ),
-              SizedBox(width: context.layout.s2),
-              PhosphorIcon(
-                open ? PhosphorIconsBold.caretUp : PhosphorIconsBold.caretDown,
-                size: 16,
-                color: colors.textSecondary,
-              ),
-            ],
-          ),
-        ),
+  Widget build(BuildContext context) {
+    final FocusNode? node = openNode;
+    if (node != null) {
+      return Semantics(
+        header: true,
+        child: Focus(focusNode: node, child: _row(context, open: true)),
       );
-    },
+    }
+    return FluxerTappable(
+      onTap: onTap,
+      expanded: false,
+      semanticLabel: title,
+      excludeChildSemantics: true,
+      focusRingRadius: context.layout.radiusMd,
+      builder: (BuildContext context, Set<WidgetState> states) => ColoredBox(
+        color: states.contains(WidgetState.hovered)
+            ? context.colors.backgroundModifierHover
+            : Colors.transparent,
+        child: _row(context, open: false),
+      ),
+    );
+  }
+
+  Widget _row(BuildContext context, {required bool open}) => ConstrainedBox(
+    constraints: BoxConstraints(minHeight: context.layout.touchTargetMin),
+    child: Padding(
+      padding: EdgeInsets.symmetric(vertical: context.layout.s2),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              title,
+              style: context.textStyles.bodyMedium.copyWith(
+                color: context.colors.textPrimary,
+                fontWeight: open ? FontWeight.w600 : FontWeight.w500,
+              ),
+            ),
+          ),
+          if (!open) ...<Widget>[
+            SizedBox(width: context.layout.s2),
+            PhosphorIcon(
+              PhosphorIconsBold.caretDown,
+              size: 16,
+              color: context.colors.textSecondary,
+            ),
+          ],
+        ],
+      ),
+    ),
   );
 }
 
@@ -289,12 +317,16 @@ class _CallBody extends ConsumerWidget {
     required this.window,
     required this.now,
     required this.onWindow,
+    required this.onCopy,
+    required this.onRefresh,
   });
 
   final CallHistory call;
   final HistoryWindow window;
   final DateTime now;
   final ValueChanged<HistoryWindow> onWindow;
+  final VoidCallback onCopy;
+  final VoidCallback onRefresh;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -328,6 +360,26 @@ class _CallBody extends ConsumerWidget {
           SizedBox(height: context.layout.s1),
           Text(l10n.partyConnectionHistoryNote, style: small),
         ],
+        SizedBox(height: context.layout.s3),
+        // Beside the answer, because it is this call that is copied.
+        Wrap(
+          spacing: context.layout.s2,
+          runSpacing: context.layout.s2,
+          children: <Widget>[
+            FluxerButton.secondary(
+              fitContent: true,
+              icon: PhosphorIconsBold.copy,
+              label: l10n.partyConnectionHistoryCopy,
+              onPressed: onCopy,
+            ),
+            FluxerButton.secondary(
+              fitContent: true,
+              icon: PhosphorIconsBold.arrowClockwise,
+              label: l10n.partyConnectionHistoryRefresh,
+              onPressed: onRefresh,
+            ),
+          ],
+        ),
         SizedBox(height: gap),
         _WindowChoice(value: window, onChanged: onWindow),
         SizedBox(height: gap),
@@ -493,7 +545,7 @@ class _Timeline extends StatelessWidget {
             Flexible(
               child: Text(
                 call.endedAt == null
-                    ? l10n.partyConnectionHistoryAxisNow
+                    ? l10n.partyConnectionHistoryAxisUpdated
                     : l10n.partyConnectionHistoryAxisEnd,
                 textAlign: TextAlign.end,
                 style: caption,

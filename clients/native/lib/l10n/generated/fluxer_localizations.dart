@@ -37482,7 +37482,7 @@ abstract class FluxerLocalizations {
   /// **'Your side looked fine.'**
   String get partyConnectionHistoryVerdictClean;
 
-  /// Note under the answer in the connection history dialog and in the copied report: only the player's outgoing voice is measured.
+  /// Note under the answer in the connection history dialog: only the player's outgoing voice is measured.
   ///
   /// In en, this message translates to:
   /// **'This is about what you send, not what you hear.'**
@@ -37494,17 +37494,17 @@ abstract class FluxerLocalizations {
   /// **'Timeline from oldest to newest. {summary}'**
   String partyConnectionHistoryStripLabel(String summary);
 
-  /// Caption at the start of the timeline. {duration} is the length of the timeline, already formatted like '5 min'; the other end is partyConnectionHistoryAxisNow or partyConnectionHistoryAxisEnd.
+  /// Caption at the start of the timeline. {duration} is the length of the timeline, already formatted like '5 min'; the other end is partyConnectionHistoryAxisUpdated or partyConnectionHistoryAxisEnd.
   ///
   /// In en, this message translates to:
   /// **'{duration} earlier'**
   String partyConnectionHistoryAxisStart(String duration);
 
-  /// Caption at the end of the timeline of a running call.
+  /// Caption at the end of the timeline of a running call: the moment the dialog was last brought up to date, by opening it or with partyConnectionHistoryRefresh. Not a software update.
   ///
   /// In en, this message translates to:
-  /// **'Now'**
-  String get partyConnectionHistoryAxisNow;
+  /// **'Last update'**
+  String get partyConnectionHistoryAxisUpdated;
 
   /// Caption at the end of the timeline of a finished call.
   ///
@@ -37554,10 +37554,10 @@ abstract class FluxerLocalizations {
   /// **'What happened'**
   String get partyConnectionHistoryMomentsTitle;
 
-  /// Shown under partyConnectionHistoryMomentsTitle when the list is empty.
+  /// Shown under partyConnectionHistoryMomentsTitle when the list is empty. There may have been a hiccup of a second or so.
   ///
   /// In en, this message translates to:
-  /// **'Nothing stood out.'**
+  /// **'Nothing long enough to list.'**
   String get partyConnectionHistoryMomentsNone;
 
   /// One line under partyConnectionHistoryMomentsTitle. {ago} is partyConnectionHistoryAgo; {what} is what happened, for example partyConnectionHistoryEventServerMoved.
@@ -37695,10 +37695,10 @@ abstract class FluxerLocalizations {
   /// **'This removes the earlier calls and starts the record of the current call over. It cannot be undone.'**
   String get partyConnectionHistoryClearBody;
 
-  /// First line of the copied report, which players paste into a chat.
+  /// First line of the copied report, which a player pastes into a chat. Other people read it: 'my' is the player who posts it.
   ///
   /// In en, this message translates to:
-  /// **'Voice connection report'**
+  /// **'My voice connection'**
   String get partyConnectionHistoryReportHeading;
 
   /// Line of the copied report. Each value is already formatted, like '42 ms', or is partyLinkQualityNotMeasured.
@@ -37716,6 +37716,123 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'{label}: {value}'**
   String partyConnectionHistoryReportLine(String label, String value);
+
+  /// The answer to 'was it me?' when the player's connection was good except for a few seconds. The rest was good. {duration} is how long the player's connection was poor or lost in all, already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your side looked fine apart from {duration} of trouble.'**
+  String partyConnectionHistoryVerdictCleanTrouble(String duration);
+
+  /// Like partyConnectionHistoryVerdictRatedFine, but with a few bad seconds. The rest was good. {duration} is how long the player's connection was poor or lost in all, already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Going by the voice server\'s rating, your side looked fine apart from {duration} of trouble.'**
+  String partyConnectionHistoryVerdictRatedFineTrouble(String duration);
+
+  /// Like partyConnectionHistoryVerdictSomeoneElse, but the player's own connection had a few bad seconds too. The rest was good. {own} is how long the player's connection was poor or lost in all, already formatted. {duration} is how long somebody else had trouble.
+  ///
+  /// In en, this message translates to:
+  /// **'Your side looked fine apart from {own} of trouble. Someone else in the call probably had trouble, for {duration}.'**
+  String partyConnectionHistoryVerdictSomeoneElseTrouble(
+    String own,
+    String duration,
+  );
+
+  /// The same answer as partyConnectionHistoryVerdictDropped, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My link to the voice server was lost for {duration}. That could be my network or the server.'**
+  String partyConnectionHistoryReportDropped(String duration);
+
+  /// The same answer as partyConnectionHistoryVerdictShared, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Several people had trouble at the same time, so it was probably not just me: poor for {duration}.'**
+  String partyConnectionHistoryReportShared(String duration);
+
+  /// The same answer as partyConnectionHistoryVerdictYoursLoss, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably my connection: poor for {duration}, up to {loss} of my voice lost.'**
+  String partyConnectionHistoryReportMineLoss(String duration, String loss);
+
+  /// The same answer as partyConnectionHistoryVerdictYoursRoundTrip, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably my connection: poor for {duration}, with a round trip of up to {roundTrip}.'**
+  String partyConnectionHistoryReportMineRoundTrip(
+    String duration,
+    String roundTrip,
+  );
+
+  /// The same answer as partyConnectionHistoryVerdictYoursJitter, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably my connection: poor for {duration}, with jitter of up to {jitter}.'**
+  String partyConnectionHistoryReportMineJitter(String duration, String jitter);
+
+  /// The same answer as partyConnectionHistoryVerdictYoursRated, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably my connection: the voice server rated it poor for {duration}.'**
+  String partyConnectionHistoryReportMineRated(String duration);
+
+  /// The same answer as partyConnectionHistoryVerdictUnsteady, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My connection was a little unsteady: fair for {duration}. Others may have heard small gaps.'**
+  String partyConnectionHistoryReportUnsteady(String duration);
+
+  /// The same answer as partyConnectionHistoryVerdictSomeoneElse, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My side looked fine. Someone else in the call probably had trouble, for {duration}.'**
+  String partyConnectionHistoryReportSomeoneElse(String duration);
+
+  /// The same answer as partyConnectionHistoryVerdictSomeoneElseTrouble, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My side looked fine apart from {own} of trouble. Someone else in the call probably had trouble, for {duration}.'**
+  String partyConnectionHistoryReportSomeoneElseTrouble(
+    String own,
+    String duration,
+  );
+
+  /// The same answer as partyConnectionHistoryVerdictRatedFine, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My side looked fine, going by the voice server\'s rating.'**
+  String get partyConnectionHistoryReportRatedFine;
+
+  /// The same answer as partyConnectionHistoryVerdictRatedFineTrouble, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Going by the voice server\'s rating, my side looked fine apart from {duration} of trouble.'**
+  String partyConnectionHistoryReportRatedFineTrouble(String duration);
+
+  /// The same answer as partyConnectionHistoryVerdictClean, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My side looked fine.'**
+  String get partyConnectionHistoryReportClean;
+
+  /// The same answer as partyConnectionHistoryVerdictCleanTrouble, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My side looked fine apart from {duration} of trouble.'**
+  String partyConnectionHistoryReportCleanTrouble(String duration);
+
+  /// The same note as partyConnectionHistoryNote, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'This is about what I send, not what I hear.'**
+  String get partyConnectionHistoryReportNote;
+
+  /// Button in the connection history dialog. Brings what is shown up to date; it does not update by itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get partyConnectionHistoryRefresh;
 }
 
 class _FluxerLocalizationsDelegate

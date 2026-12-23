@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/party/connection_history/history_models.dart';
+import 'package:fluxer_app/party/connection_history/history_recorder.dart';
 import 'package:fluxer_app/party/connection_history/history_timeline.dart';
+import 'package:fluxer_app/party/connection_history/history_verdict.dart';
 
 import 'support/history_fakes.dart';
 
@@ -159,6 +161,44 @@ void main() {
       14,
     ]);
     expect(recent.omitted, 0);
+  });
+
+  test('verdict, reconnects and moments agree at the edge of 5 minutes', () {
+    final DateTime start = DateTime.utc(2026);
+    CallHistory lookedAt(int seconds) {
+      final CallRecorder recorder = CallRecorder(startedAt: start)
+        ..onDropStart(start.add(const Duration(seconds: 100)))
+        ..onDropEnd(start.add(const Duration(seconds: 104)));
+      return recorder.snapshot(start.add(Duration(seconds: seconds)));
+    }
+
+    // The window begins at 1:44 to 1:49, in the slice that holds the drop;
+    // from 1:50 on that slice is gone.
+    for (int seconds = 402; seconds < 412; seconds++) {
+      final CallHistory call = lookedAt(seconds);
+      final bool seen = seconds < 410;
+      expect(
+        judgeConnection(call, _recent).kind == HistoryVerdictKind.dropped,
+        seen,
+        reason: '$seconds',
+      );
+      expect(historyTotals(call, _recent).reconnects, seen ? 1 : 0);
+      expect(
+        historyMoments(call, window: _recent).moments,
+        hasLength(seen ? 1 : 0),
+      );
+    }
+
+    // One that ended exactly where the first slice begins is not in it.
+    final CallRecorder before = CallRecorder(startedAt: start)
+      ..onDropStart(start.add(const Duration(seconds: 96)))
+      ..onDropEnd(start.add(const Duration(seconds: 100)));
+    final CallHistory call = before.snapshot(
+      start.add(const Duration(seconds: 405)),
+    );
+    expect(historyTotals(call, _recent).sum.droppedMs, 0);
+    expect(historyTotals(call, _recent).reconnects, 0);
+    expect(historyMoments(call, window: _recent).moments, isEmpty);
   });
 
   test('reconnects of a window include one still going on', () {

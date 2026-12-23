@@ -187,6 +187,55 @@ void main() {
     );
   });
 
+  test('a verdict of fine carries the bad seconds that did not decide it', () {
+    for (final (HistorySlice slice, HistoryVerdictKind kind, int ownMs)
+        in <(HistorySlice, HistoryVerdictKind, int)>[
+          (
+            const HistorySlice(index: 0, measuredGoodMs: 200000),
+            HistoryVerdictKind.clean,
+            0,
+          ),
+          (
+            const HistorySlice(
+              index: 0,
+              measuredGoodMs: 200000,
+              measuredPoorMs: 2000,
+            ),
+            HistoryVerdictKind.clean,
+            2000,
+          ),
+          (
+            const HistorySlice(
+              index: 0,
+              measuredGoodMs: 200000,
+              measuredPoorMs: 5999,
+              droppedMs: 1499,
+            ),
+            HistoryVerdictKind.clean,
+            7498,
+          ),
+          (
+            const HistorySlice(index: 0, ratedFineMs: 200000, droppedMs: 1000),
+            HistoryVerdictKind.ratedFine,
+            1000,
+          ),
+          (
+            const HistorySlice(
+              index: 0,
+              measuredGoodMs: 200000,
+              ratedPoorMs: 4000,
+              othersOnlyTroubleMs: 6000,
+            ),
+            HistoryVerdictKind.someoneElse,
+            4000,
+          ),
+        ]) {
+      final HistoryVerdict verdict = _judge(slice);
+      expect(verdict.kind, kind);
+      expect(verdict.ownTrouble.inMilliseconds, ownMs);
+    }
+  });
+
   test('trouble says how long it lasted', () {
     expect(
       _judge(

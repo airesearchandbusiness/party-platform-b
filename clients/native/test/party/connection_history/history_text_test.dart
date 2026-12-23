@@ -96,6 +96,81 @@ void main() {
     }, hasLength(HistoryEventKind.values.length));
   });
 
+  test('a report never speaks to the one who reads it', () {
+    const Duration some = Duration(seconds: 4);
+    final RegExp reader = RegExp(r'\b(you|your|yours)\b', caseSensitive: false);
+    final Set<String> sentences = <String>{
+      for (final HistoryVerdictKind kind in HistoryVerdictKind.values)
+        for (final Duration own in <Duration>[Duration.zero, some])
+          historyReportVerdictText(
+            testL10n,
+            HistoryVerdict(kind, duration: some, ownTrouble: own),
+          ),
+      for (final HistoryCause cause in HistoryCause.values)
+        historyReportVerdictText(
+          testL10n,
+          HistoryVerdict(HistoryVerdictKind.yours, cause: cause),
+        ),
+    };
+    // Three more with trouble of one's own, and one for each cause.
+    expect(
+      sentences,
+      hasLength(
+        HistoryVerdictKind.values.length + 3 + HistoryCause.values.length,
+      ),
+    );
+    for (final String sentence in sentences) {
+      expect(sentence, isNot(contains(reader)));
+    }
+
+    // The lines around the verdict, with every kind of event.
+    for (final HistoryWindow window in HistoryWindow.values) {
+      final String report = buildConnectionReport(
+        testL10n,
+        callOf(
+          startedAt: _start,
+          slices: const <HistorySlice>[
+            HistorySlice(index: 2, ratedPoorMs: 9000),
+            HistorySlice(index: 9, measuredPoorMs: 9000, peakLossPercent: 9),
+          ],
+          events: <HistoryEvent>[
+            for (final HistoryEventKind kind in HistoryEventKind.values)
+              HistoryEvent(kind, offset: Duration(seconds: kind.index)),
+          ],
+        ),
+        window,
+        _start,
+      );
+      expect(report, isNot(contains(reader)));
+      expect(report, startsWith('My voice connection\n'));
+    }
+  });
+
+  test('a few bad seconds are not denied', () {
+    String text(HistoryVerdictKind kind) => historyVerdictText(
+      testL10n,
+      HistoryVerdict(
+        kind,
+        duration: const Duration(seconds: 9),
+        ownTrouble: const Duration(seconds: 4),
+      ),
+    );
+    expect(
+      text(HistoryVerdictKind.clean),
+      'Your side looked fine apart from 4 s of trouble.',
+    );
+    expect(
+      text(HistoryVerdictKind.ratedFine),
+      "Going by the voice server's rating, your side looked fine apart from "
+      '4 s of trouble.',
+    );
+    expect(
+      text(HistoryVerdictKind.someoneElse),
+      'Your side looked fine apart from 4 s of trouble. Someone else in the '
+      'call probably had trouble, for 9 s.',
+    );
+  });
+
   test('the verdict names its numbers', () {
     String yours(HistoryCause cause) => historyVerdictText(
       testL10n,
@@ -177,10 +252,9 @@ void main() {
       _start.add(const Duration(minutes: 5)),
     );
     const String verdict =
-        'It was probably your connection: poor for 40 s, up to 12 % of your '
-        'voice lost.';
+        'Probably my connection: poor for 40 s, up to 12 % of my voice lost.';
     expect(report.split('\n'), <String>[
-      'Voice connection report',
+      'My voice connection',
       'This call, 5 min so far',
       'Whole call',
       verdict,
@@ -189,7 +263,7 @@ void main() {
       'Reconnects: 1 time, 1 s in total',
       '- 50 s ago: Reconnected after 1 s',
       '- 1 min ago: Poor for 40 s, up to 12 % lost',
-      'This is about what you send, not what you hear.',
+      'This is about what I send, not what I hear.',
     ]);
   });
 
@@ -203,7 +277,7 @@ void main() {
     expect(report, contains(testL10n.partyConnectionHistoryVerdictDirect));
     expect(report, isNot(contains('Highest')));
     expect(report, isNot(contains('%')));
-    expect(report, isNot(contains(testL10n.partyConnectionHistoryNote)));
+    expect(report, isNot(contains(testL10n.partyConnectionHistoryReportNote)));
   });
 
   test('a full history still fits one message and gives nothing away', () {

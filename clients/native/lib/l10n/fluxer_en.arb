@@ -28907,7 +28907,7 @@
   },
   "partyConnectionHistoryNote": "This is about what you send, not what you hear.",
   "@partyConnectionHistoryNote": {
-    "description": "Note under the answer in the connection history dialog and in the copied report: only the player's outgoing voice is measured."
+    "description": "Note under the answer in the connection history dialog: only the player's outgoing voice is measured."
   },
   "partyConnectionHistoryStripLabel": "Timeline from oldest to newest. {summary}",
   "@partyConnectionHistoryStripLabel": {
@@ -28921,7 +28921,7 @@
   },
   "partyConnectionHistoryAxisStart": "{duration} earlier",
   "@partyConnectionHistoryAxisStart": {
-    "description": "Caption at the start of the timeline. {duration} is the length of the timeline, already formatted like '5 min'; the other end is partyConnectionHistoryAxisNow or partyConnectionHistoryAxisEnd.",
+    "description": "Caption at the start of the timeline. {duration} is the length of the timeline, already formatted like '5 min'; the other end is partyConnectionHistoryAxisUpdated or partyConnectionHistoryAxisEnd.",
     "placeholders": {
       "duration": {
         "type": "String",
@@ -28929,9 +28929,9 @@
       }
     }
   },
-  "partyConnectionHistoryAxisNow": "Now",
-  "@partyConnectionHistoryAxisNow": {
-    "description": "Caption at the end of the timeline of a running call."
+  "partyConnectionHistoryAxisUpdated": "Last update",
+  "@partyConnectionHistoryAxisUpdated": {
+    "description": "Caption at the end of the timeline of a running call: the moment the dialog was last brought up to date, by opening it or with partyConnectionHistoryRefresh. Not a software update."
   },
   "partyConnectionHistoryAxisEnd": "End of the call",
   "@partyConnectionHistoryAxisEnd": {
@@ -28980,9 +28980,9 @@
   "@partyConnectionHistoryMomentsTitle": {
     "description": "Heading above a list of things that happened to the connection during the call, newest first."
   },
-  "partyConnectionHistoryMomentsNone": "Nothing stood out.",
+  "partyConnectionHistoryMomentsNone": "Nothing long enough to list.",
   "@partyConnectionHistoryMomentsNone": {
-    "description": "Shown under partyConnectionHistoryMomentsTitle when the list is empty."
+    "description": "Shown under partyConnectionHistoryMomentsTitle when the list is empty. There may have been a hiccup of a second or so."
   },
   "partyConnectionHistoryMoment": "{ago}: {what}",
   "@partyConnectionHistoryMoment": {
@@ -29139,9 +29139,9 @@
   "@partyConnectionHistoryClearBody": {
     "description": "Text of the partyConnectionHistoryClearTitle confirmation dialog."
   },
-  "partyConnectionHistoryReportHeading": "Voice connection report",
+  "partyConnectionHistoryReportHeading": "My voice connection",
   "@partyConnectionHistoryReportHeading": {
-    "description": "First line of the copied report, which players paste into a chat."
+    "description": "First line of the copied report, which a player pastes into a chat. Other people read it: 'my' is the player who posts it."
   },
   "partyConnectionHistoryReportPeaks": "Highest: round trip {roundTrip}, packet loss {loss}, jitter {jitter}",
   "@partyConnectionHistoryReportPeaks": {
@@ -29174,5 +29174,181 @@
         "example": "None"
       }
     }
+  },
+  "partyConnectionHistoryVerdictCleanTrouble": "Your side looked fine apart from {duration} of trouble.",
+  "@partyConnectionHistoryVerdictCleanTrouble": {
+    "description": "The answer to 'was it me?' when the player's connection was good except for a few seconds. The rest was good. {duration} is how long the player's connection was poor or lost in all, already formatted.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryVerdictRatedFineTrouble": "Going by the voice server's rating, your side looked fine apart from {duration} of trouble.",
+  "@partyConnectionHistoryVerdictRatedFineTrouble": {
+    "description": "Like partyConnectionHistoryVerdictRatedFine, but with a few bad seconds. The rest was good. {duration} is how long the player's connection was poor or lost in all, already formatted.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryVerdictSomeoneElseTrouble": "Your side looked fine apart from {own} of trouble. Someone else in the call probably had trouble, for {duration}.",
+  "@partyConnectionHistoryVerdictSomeoneElseTrouble": {
+    "description": "Like partyConnectionHistoryVerdictSomeoneElse, but the player's own connection had a few bad seconds too. The rest was good. {own} is how long the player's connection was poor or lost in all, already formatted. {duration} is how long somebody else had trouble.",
+    "placeholders": {
+      "own": {
+        "type": "String",
+        "example": "4 s"
+      },
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryReportDropped": "My link to the voice server was lost for {duration}. That could be my network or the server.",
+  "@partyConnectionHistoryReportDropped": {
+    "description": "The same answer as partyConnectionHistoryVerdictDropped, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryReportShared": "Several people had trouble at the same time, so it was probably not just me: poor for {duration}.",
+  "@partyConnectionHistoryReportShared": {
+    "description": "The same answer as partyConnectionHistoryVerdictShared, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryReportMineLoss": "Probably my connection: poor for {duration}, up to {loss} of my voice lost.",
+  "@partyConnectionHistoryReportMineLoss": {
+    "description": "The same answer as partyConnectionHistoryVerdictYoursLoss, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      },
+      "loss": {
+        "type": "String",
+        "example": "8 %"
+      }
+    }
+  },
+  "partyConnectionHistoryReportMineRoundTrip": "Probably my connection: poor for {duration}, with a round trip of up to {roundTrip}.",
+  "@partyConnectionHistoryReportMineRoundTrip": {
+    "description": "The same answer as partyConnectionHistoryVerdictYoursRoundTrip, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      },
+      "roundTrip": {
+        "type": "String",
+        "example": "320 ms"
+      }
+    }
+  },
+  "partyConnectionHistoryReportMineJitter": "Probably my connection: poor for {duration}, with jitter of up to {jitter}.",
+  "@partyConnectionHistoryReportMineJitter": {
+    "description": "The same answer as partyConnectionHistoryVerdictYoursJitter, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      },
+      "jitter": {
+        "type": "String",
+        "example": "60 ms"
+      }
+    }
+  },
+  "partyConnectionHistoryReportMineRated": "Probably my connection: the voice server rated it poor for {duration}.",
+  "@partyConnectionHistoryReportMineRated": {
+    "description": "The same answer as partyConnectionHistoryVerdictYoursRated, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryReportUnsteady": "My connection was a little unsteady: fair for {duration}. Others may have heard small gaps.",
+  "@partyConnectionHistoryReportUnsteady": {
+    "description": "The same answer as partyConnectionHistoryVerdictUnsteady, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryReportSomeoneElse": "My side looked fine. Someone else in the call probably had trouble, for {duration}.",
+  "@partyConnectionHistoryReportSomeoneElse": {
+    "description": "The same answer as partyConnectionHistoryVerdictSomeoneElse, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryReportSomeoneElseTrouble": "My side looked fine apart from {own} of trouble. Someone else in the call probably had trouble, for {duration}.",
+  "@partyConnectionHistoryReportSomeoneElseTrouble": {
+    "description": "The same answer as partyConnectionHistoryVerdictSomeoneElseTrouble, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.",
+    "placeholders": {
+      "own": {
+        "type": "String",
+        "example": "4 s"
+      },
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryReportRatedFine": "My side looked fine, going by the voice server's rating.",
+  "@partyConnectionHistoryReportRatedFine": {
+    "description": "The same answer as partyConnectionHistoryVerdictRatedFine, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader."
+  },
+  "partyConnectionHistoryReportRatedFineTrouble": "Going by the voice server's rating, my side looked fine apart from {duration} of trouble.",
+  "@partyConnectionHistoryReportRatedFineTrouble": {
+    "description": "The same answer as partyConnectionHistoryVerdictRatedFineTrouble, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryReportClean": "My side looked fine.",
+  "@partyConnectionHistoryReportClean": {
+    "description": "The same answer as partyConnectionHistoryVerdictClean, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader."
+  },
+  "partyConnectionHistoryReportCleanTrouble": "My side looked fine apart from {duration} of trouble.",
+  "@partyConnectionHistoryReportCleanTrouble": {
+    "description": "The same answer as partyConnectionHistoryVerdictCleanTrouble, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryReportNote": "This is about what I send, not what I hear.",
+  "@partyConnectionHistoryReportNote": {
+    "description": "The same note as partyConnectionHistoryNote, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader."
+  },
+  "partyConnectionHistoryRefresh": "Refresh",
+  "@partyConnectionHistoryRefresh": {
+    "description": "Button in the connection history dialog. Brings what is shown up to date; it does not update by itself."
   }
 }

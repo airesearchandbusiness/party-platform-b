@@ -116,9 +116,11 @@ String _jitterText(FluxerLocalizations l10n, double jitter) =>
   );
 }
 
-/// The answer in one sentence.
+/// The answer in one sentence, to the player.
 String historyVerdictText(FluxerLocalizations l10n, HistoryVerdict verdict) {
   final String duration = historyDurationText(l10n, verdict.duration);
+  final Duration trouble = verdict.ownTrouble;
+  final String own = historyDurationText(l10n, trouble);
   return switch (verdict.kind) {
     HistoryVerdictKind.dropped => l10n.partyConnectionHistoryVerdictDropped(
       duration,
@@ -133,11 +135,19 @@ String historyVerdictText(FluxerLocalizations l10n, HistoryVerdict verdict) {
       duration,
     ),
     HistoryVerdictKind.someoneElse =>
-      l10n.partyConnectionHistoryVerdictSomeoneElse(duration),
-    HistoryVerdictKind.ratedFine => l10n.partyConnectionHistoryVerdictRatedFine,
+      trouble > Duration.zero
+          ? l10n.partyConnectionHistoryVerdictSomeoneElseTrouble(own, duration)
+          : l10n.partyConnectionHistoryVerdictSomeoneElse(duration),
+    HistoryVerdictKind.ratedFine =>
+      trouble > Duration.zero
+          ? l10n.partyConnectionHistoryVerdictRatedFineTrouble(own)
+          : l10n.partyConnectionHistoryVerdictRatedFine,
     HistoryVerdictKind.mostlyUnknown =>
       l10n.partyConnectionHistoryVerdictUnknown,
-    HistoryVerdictKind.clean => l10n.partyConnectionHistoryVerdictClean,
+    HistoryVerdictKind.clean =>
+      trouble > Duration.zero
+          ? l10n.partyConnectionHistoryVerdictCleanTrouble(own)
+          : l10n.partyConnectionHistoryVerdictClean,
   };
 }
 
@@ -159,6 +169,67 @@ String _yoursText(
     _jitterText(l10n, verdict.peakJitterMs ?? 0),
   ),
   HistoryCause.serverRating => l10n.partyConnectionHistoryVerdictYoursRated(
+    duration,
+  ),
+};
+
+/// The answer as the player tells it to others. A report is read by the
+/// teammate it is pasted for, to whom "your connection" would be their own.
+String historyReportVerdictText(
+  FluxerLocalizations l10n,
+  HistoryVerdict verdict,
+) {
+  final String duration = historyDurationText(l10n, verdict.duration);
+  final Duration trouble = verdict.ownTrouble;
+  final String own = historyDurationText(l10n, trouble);
+  return switch (verdict.kind) {
+    HistoryVerdictKind.dropped => l10n.partyConnectionHistoryReportDropped(
+      duration,
+    ),
+    HistoryVerdictKind.directCall => l10n.partyConnectionHistoryVerdictDirect,
+    HistoryVerdictKind.notEnough => l10n.partyConnectionHistoryVerdictNotEnough,
+    HistoryVerdictKind.shared => l10n.partyConnectionHistoryReportShared(
+      duration,
+    ),
+    HistoryVerdictKind.yours => _mineText(l10n, verdict, duration),
+    HistoryVerdictKind.unsteady => l10n.partyConnectionHistoryReportUnsteady(
+      duration,
+    ),
+    HistoryVerdictKind.someoneElse =>
+      trouble > Duration.zero
+          ? l10n.partyConnectionHistoryReportSomeoneElseTrouble(own, duration)
+          : l10n.partyConnectionHistoryReportSomeoneElse(duration),
+    HistoryVerdictKind.ratedFine =>
+      trouble > Duration.zero
+          ? l10n.partyConnectionHistoryReportRatedFineTrouble(own)
+          : l10n.partyConnectionHistoryReportRatedFine,
+    HistoryVerdictKind.mostlyUnknown =>
+      l10n.partyConnectionHistoryVerdictUnknown,
+    HistoryVerdictKind.clean =>
+      trouble > Duration.zero
+          ? l10n.partyConnectionHistoryReportCleanTrouble(own)
+          : l10n.partyConnectionHistoryReportClean,
+  };
+}
+
+String _mineText(
+  FluxerLocalizations l10n,
+  HistoryVerdict verdict,
+  String duration,
+) => switch (verdict.cause ?? HistoryCause.serverRating) {
+  HistoryCause.loss => l10n.partyConnectionHistoryReportMineLoss(
+    duration,
+    _lossText(l10n, verdict.peakLossPercent ?? 0),
+  ),
+  HistoryCause.roundTrip => l10n.partyConnectionHistoryReportMineRoundTrip(
+    duration,
+    l10n.voiceConnectionLatencyMs(verdict.peakRttMs ?? 0),
+  ),
+  HistoryCause.jitter => l10n.partyConnectionHistoryReportMineJitter(
+    duration,
+    _jitterText(l10n, verdict.peakJitterMs ?? 0),
+  ),
+  HistoryCause.serverRating => l10n.partyConnectionHistoryReportMineRated(
     duration,
   ),
 };
@@ -263,7 +334,8 @@ String _percentText(double share) {
   return percent == 0 ? '<1' : '$percent';
 }
 
-/// A plain-text report of [window] of [call] to paste in a chat.
+/// A plain-text report of [window] of [call] to paste in a chat, told by
+/// the player who pastes it.
 ///
 /// It is built from [call] alone, which can hold no name, address or id
 /// (history_models.dart), and says how long ago things were instead of a
@@ -282,7 +354,7 @@ String buildConnectionReport(
     l10n.partyConnectionHistoryReportHeading,
     historyCallTitle(l10n, call, now),
     historyWindowText(l10n, window),
-    historyVerdictText(l10n, verdict),
+    historyReportVerdictText(l10n, verdict),
     if (!call.direct) ...<String>[
       l10n.partyConnectionHistoryReportPeaks(
         peaks.roundTrip,
@@ -297,7 +369,7 @@ String buildConnectionReport(
     ),
   ];
   final String? note = verdict.needsNote
-      ? l10n.partyConnectionHistoryNote
+      ? l10n.partyConnectionHistoryReportNote
       : null;
 
   String build(int limit) {

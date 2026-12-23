@@ -23667,7 +23667,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   }
 
   @override
-  String get partyConnectionHistoryAxisNow => 'Now';
+  String get partyConnectionHistoryAxisUpdated => 'Last update';
 
   @override
   String get partyConnectionHistoryAxisEnd => 'End of the call';
@@ -23705,7 +23705,8 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get partyConnectionHistoryMomentsTitle => 'What happened';
 
   @override
-  String get partyConnectionHistoryMomentsNone => 'Nothing stood out.';
+  String get partyConnectionHistoryMomentsNone =>
+      'Nothing long enough to list.';
 
   @override
   String partyConnectionHistoryMoment(String ago, String what) {
@@ -23810,7 +23811,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'This removes the earlier calls and starts the record of the current call over. It cannot be undone.';
 
   @override
-  String get partyConnectionHistoryReportHeading => 'Voice connection report';
+  String get partyConnectionHistoryReportHeading => 'My voice connection';
 
   @override
   String partyConnectionHistoryReportPeaks(
@@ -23825,6 +23826,102 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String partyConnectionHistoryReportLine(String label, String value) {
     return '$label: $value';
   }
+
+  @override
+  String partyConnectionHistoryVerdictCleanTrouble(String duration) {
+    return 'Your side looked fine apart from $duration of trouble.';
+  }
+
+  @override
+  String partyConnectionHistoryVerdictRatedFineTrouble(String duration) {
+    return 'Going by the voice server\'s rating, your side looked fine apart from $duration of trouble.';
+  }
+
+  @override
+  String partyConnectionHistoryVerdictSomeoneElseTrouble(
+    String own,
+    String duration,
+  ) {
+    return 'Your side looked fine apart from $own of trouble. Someone else in the call probably had trouble, for $duration.';
+  }
+
+  @override
+  String partyConnectionHistoryReportDropped(String duration) {
+    return 'My link to the voice server was lost for $duration. That could be my network or the server.';
+  }
+
+  @override
+  String partyConnectionHistoryReportShared(String duration) {
+    return 'Several people had trouble at the same time, so it was probably not just me: poor for $duration.';
+  }
+
+  @override
+  String partyConnectionHistoryReportMineLoss(String duration, String loss) {
+    return 'Probably my connection: poor for $duration, up to $loss of my voice lost.';
+  }
+
+  @override
+  String partyConnectionHistoryReportMineRoundTrip(
+    String duration,
+    String roundTrip,
+  ) {
+    return 'Probably my connection: poor for $duration, with a round trip of up to $roundTrip.';
+  }
+
+  @override
+  String partyConnectionHistoryReportMineJitter(
+    String duration,
+    String jitter,
+  ) {
+    return 'Probably my connection: poor for $duration, with jitter of up to $jitter.';
+  }
+
+  @override
+  String partyConnectionHistoryReportMineRated(String duration) {
+    return 'Probably my connection: the voice server rated it poor for $duration.';
+  }
+
+  @override
+  String partyConnectionHistoryReportUnsteady(String duration) {
+    return 'My connection was a little unsteady: fair for $duration. Others may have heard small gaps.';
+  }
+
+  @override
+  String partyConnectionHistoryReportSomeoneElse(String duration) {
+    return 'My side looked fine. Someone else in the call probably had trouble, for $duration.';
+  }
+
+  @override
+  String partyConnectionHistoryReportSomeoneElseTrouble(
+    String own,
+    String duration,
+  ) {
+    return 'My side looked fine apart from $own of trouble. Someone else in the call probably had trouble, for $duration.';
+  }
+
+  @override
+  String get partyConnectionHistoryReportRatedFine =>
+      'My side looked fine, going by the voice server\'s rating.';
+
+  @override
+  String partyConnectionHistoryReportRatedFineTrouble(String duration) {
+    return 'Going by the voice server\'s rating, my side looked fine apart from $duration of trouble.';
+  }
+
+  @override
+  String get partyConnectionHistoryReportClean => 'My side looked fine.';
+
+  @override
+  String partyConnectionHistoryReportCleanTrouble(String duration) {
+    return 'My side looked fine apart from $duration of trouble.';
+  }
+
+  @override
+  String get partyConnectionHistoryReportNote =>
+      'This is about what I send, not what I hear.';
+
+  @override
+  String get partyConnectionHistoryRefresh => 'Refresh';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

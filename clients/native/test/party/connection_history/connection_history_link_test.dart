@@ -94,6 +94,18 @@ void main() {
       await tester.tap(find.text('In voice chat'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(_button);
+      expect(
+        tester
+            .getSize(
+              find.descendant(
+                of: find.byType(PartyConnectionHistoryLink),
+                matching: find.byType(FluxerButton),
+              ),
+            )
+            .height,
+        // A full touch target on a phone.
+        size == kPhone ? greaterThanOrEqualTo(44) : 32,
+      );
       await tester.tap(_button);
       await tester.pumpAndSettle();
       expect(find.byType(VoiceConnectionDetailsPopout), findsNothing);

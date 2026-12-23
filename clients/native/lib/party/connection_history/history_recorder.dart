@@ -16,6 +16,11 @@ const Duration kHistoryDeviceMergeWindow = Duration(seconds: 5);
 /// What a stretch of a call counts as.
 enum _Held { good, fair, poor, ratedFine, ratedPoor, dropped, unknown }
 
+/// The numbers of one reading.
+typedef _Peaks = ({int? rtt, double? loss, double? jitter});
+
+const _Peaks _noPeaks = (rtt: null, loss: null, jitter: null);
+
 /// Collects one call. Plain Dart without timers: each method takes the time
 /// it happens at, and the time since the one before goes to whatever held
 /// during it. The cost of a call is therefore the number of observations,
@@ -33,6 +38,7 @@ class CallRecorder {
   // What holds now.
   _Held _sample = _Held.unknown;
   int _sampleUntilMs = 0;
+  _Peaks _samplePeaks = _noPeaks;
   _Held _rating = _Held.unknown;
   bool _shared = false;
   bool _othersPoor = false;
@@ -64,6 +70,7 @@ class CallRecorder {
     final CallRecorder next = CallRecorder(startedAt: now)
       .._sample = _sample
       .._sampleUntilMs = math.max(0, _sampleUntilMs - _elapsedMs)
+      .._samplePeaks = _samplePeaks
       .._rating = _rating
       .._shared = _shared
       .._othersPoor = _othersPoor
@@ -107,11 +114,12 @@ class CallRecorder {
     final int split = _sample == _Held.unknown
         ? from
         : _sampleUntilMs.clamp(from, to);
-    _add(_sample, from, split);
+    // With its numbers, so that no slice has the trouble without the cause.
+    _add(_sample, from, split, peaks: _samplePeaks);
     _add(_rating, split, to);
   }
 
-  void _add(_Held held, int from, int to) {
+  void _add(_Held held, int from, int to, {_Peaks peaks = _noPeaks}) {
     if (held == _Held.unknown || to <= from) {
       return;
     }
@@ -121,6 +129,7 @@ class CallRecorder {
       held,
       from,
       to,
+      peaks: peaks,
       shared: poor && _shared,
       othersOnly: fine && _othersPoor,
     );
@@ -128,6 +137,7 @@ class CallRecorder {
       held,
       math.max(from, _recent.firstKeptMs),
       to,
+      peaks: peaks,
       shared: poor && _shared,
       othersOnly: fine && _othersPoor,
     );
@@ -160,6 +170,7 @@ class CallRecorder {
     );
     if (measured == LinkQualityLevel.hidden) {
       _sample = rated;
+      _samplePeaks = _noPeaks;
       return;
     }
     _sample = switch (measured) {
@@ -168,8 +179,10 @@ class CallRecorder {
       LinkQualityLevel.fair => _Held.fair,
       LinkQualityLevel.good || LinkQualityLevel.hidden => _Held.good,
     };
-    _whole.peak(_elapsedMs, rtt: rtt, loss: loss, jitter: jitter);
-    _recent.peak(_elapsedMs, rtt: rtt, loss: loss, jitter: jitter);
+    _samplePeaks = (rtt: rtt, loss: loss, jitter: jitter);
+    // Now as well, in case another reading replaces this one at once.
+    _whole.peak(_elapsedMs, _samplePeaks);
+    _recent.peak(_elapsedMs, _samplePeaks);
   }
 
   /// Takes in the voice server's ratings: the player's [own], and how many
@@ -397,6 +410,7 @@ class _SliceList {
     _Held held,
     int from,
     int to, {
+    required _Peaks peaks,
     required bool shared,
     required bool othersOnly,
   }) {
@@ -416,18 +430,21 @@ class _SliceList {
           droppedMs: held == _Held.dropped ? ms : 0,
           sharedTroubleMs: shared ? ms : 0,
           othersOnlyTroubleMs: othersOnly ? ms : 0,
+          peakRttMs: peaks.rtt,
+          peakLossPercent: peaks.loss,
+          peakJitterMs: peaks.jitter,
         ),
       );
       at = stop;
     }
   }
 
-  void peak(int at, {int? rtt, double? loss, double? jitter}) => _mergeIn(
+  void peak(int at, _Peaks peaks) => _mergeIn(
     HistorySlice(
       index: at ~/ widthMs,
-      peakRttMs: rtt,
-      peakLossPercent: loss,
-      peakJitterMs: jitter,
+      peakRttMs: peaks.rtt,
+      peakLossPercent: peaks.loss,
+      peakJitterMs: peaks.jitter,
     ),
   );
 

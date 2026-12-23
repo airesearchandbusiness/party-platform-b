@@ -87,6 +87,8 @@ Future<void> _tabTo(WidgetTester tester, Finder finder) async {
   fail('Tab does not reach $finder');
 }
 
+final Finder _strip = find.byType(ConnectionHistoryStrip);
+
 Finder _tappable(String label) => find.byWidgetPredicate(
   (Widget w) => w is FluxerTappable && w.semanticLabel == label,
 );
@@ -245,13 +247,54 @@ void main() {
     await tester.tap(copy);
     await tester.pump();
     expect(history.refreshes, 2);
-    expect(copied.single, startsWith('Voice connection report\nThis call, 40'));
+    expect(copied.single, startsWith('My voice connection\nThis call, 40'));
     expect(copied.single, contains('Last 5 minutes'));
     expect(
       _toasts(container).single.message,
       testL10n.partyConnectionHistoryCopied,
     );
     await _closeToasts(tester);
+  });
+
+  testWidgets('copying is beside the open call, clearing after every call', (
+    WidgetTester tester,
+  ) async {
+    await openHistory(
+      tester,
+      history: FixedHistory(<CallHistory>[
+        richCall(),
+        richCall(ended: true, age: const Duration(minutes: 90)),
+      ]),
+    );
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    const String earlier = 'Ended 1 h 30 min ago, lasted 40 min';
+    final double copy = top(testL10n.partyConnectionHistoryCopy);
+    expect(copy, greaterThan(top(testL10n.partyConnectionHistoryNote)));
+    expect(copy, lessThan(tester.getTopLeft(_strip).dy));
+    expect(top(earlier), greaterThan(tester.getTopLeft(_strip).dy));
+    expect(
+      top(testL10n.partyConnectionHistoryClear),
+      greaterThan(top(earlier)),
+    );
+  });
+
+  testWidgets('Refresh reads again; the open header does not pretend to', (
+    WidgetTester tester,
+  ) async {
+    final FixedHistory history = FixedHistory(<CallHistory>[richCall()]);
+    await openHistory(tester, history: history);
+    expect(history.refreshes, 1);
+    final Finder header = find.text('This call, 40 min so far');
+    expect(
+      find.ancestor(of: header, matching: find.byType(FluxerTappable)),
+      findsNothing,
+    );
+    await tester.tap(header, warnIfMissed: false);
+    await tester.pump();
+    expect(history.refreshes, 1);
+    await tester.tap(find.text(testL10n.partyConnectionHistoryRefresh));
+    await tester.pump();
+    expect(history.refreshes, 2);
   });
 
   testWidgets('a busy clipboard says so', (WidgetTester tester) async {
@@ -311,7 +354,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('It was probably your connection'), findsOne);
 
-    await _tabTo(tester, _tappable(testL10n.partyConnectionHistoryCopy));
+    // The focus stays with the call that was opened: Copy report is next.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(
+      _focusIn(tester, _tappable(testL10n.partyConnectionHistoryCopy)),
+      isTrue,
+    );
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(copied, hasLength(1));
@@ -343,8 +392,13 @@ void main() {
       ]),
     );
     expect(
-      tester.getSemantics(_tappable('This call, 40 min so far')),
-      isSemantics(isButton: true, hasExpandedState: true, isExpanded: true),
+      tester.getSemantics(find.text('This call, 40 min so far')),
+      isSemantics(
+        label: 'This call, 40 min so far',
+        isHeader: true,
+        isButton: false,
+        hasExpandedState: false,
+      ),
     );
     expect(
       tester.getSemantics(_tappable('Ended 1 h 30 min ago, lasted 40 min')),

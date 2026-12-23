@@ -70,6 +70,7 @@ Duration historyWindowStart(CallHistory call, HistoryWindow window) =>
 
 HistoryTotals historyTotals(CallHistory call, HistoryWindow window) {
   final Duration start = historyWindowStart(call, window);
+  final Duration eventsStart = _eventsStart(call, window);
   final (List<HistorySlice> slices, _) = historySlicesOf(call, window);
   final int reconnects = switch (window) {
     HistoryWindow.wholeCall => call.dropCount,
@@ -80,7 +81,7 @@ HistoryTotals historyTotals(CallHistory call, HistoryWindow window) {
                 (HistoryEvent e) =>
                     (e.kind == HistoryEventKind.reconnected ||
                         e.kind == HistoryEventKind.endedWhileReconnecting) &&
-                    _reaches(e, start),
+                    _reaches(e, eventsStart),
               )
               .length,
   };
@@ -94,8 +95,20 @@ HistoryTotals historyTotals(CallHistory call, HistoryWindow window) {
   );
 }
 
+/// Where the events of [window] begin: with its first slice, which may start
+/// a little before the window. The slices count as a whole, so a later
+/// boundary would tell of a lost link without listing it.
+Duration _eventsStart(CallHistory call, HistoryWindow window) {
+  final int start = historyWindowStart(call, window).inMilliseconds;
+  final int width = historySlicesOf(call, window).$2.inMilliseconds;
+  return Duration(milliseconds: start - start % width);
+}
+
+/// Whether [event] happened at or after [start], or lasted into the time
+/// after it.
 bool _reaches(HistoryEvent event, Duration start) =>
-    event.offset + (event.duration ?? Duration.zero) >= start;
+    event.offset >= start ||
+    event.offset + (event.duration ?? Duration.zero) > start;
 
 /// [window] of [call] in [columns] columns, oldest first. The worst state in
 /// a column wins, so that a short drop in a long call can still be seen.
@@ -244,7 +257,7 @@ class HistoryMoment {
   HistoryWindow window = HistoryWindow.wholeCall,
   int limit = kHistoryMaxMoments,
 }) {
-  final Duration start = historyWindowStart(call, window);
+  final Duration start = _eventsStart(call, window);
   final List<HistoryMoment> all = <HistoryMoment>[
     for (final TroubleSpan span in troubleSpans(call, window))
       HistoryMoment.trouble(span),

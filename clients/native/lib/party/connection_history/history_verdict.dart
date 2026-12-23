@@ -50,6 +50,7 @@ class HistoryVerdict {
   const HistoryVerdict(
     this.kind, {
     this.duration = Duration.zero,
+    this.ownTrouble = Duration.zero,
     this.cause,
     this.peakRttMs,
     this.peakLossPercent,
@@ -60,6 +61,11 @@ class HistoryVerdict {
 
   /// How long the trouble lasted, where the kind is about trouble.
   final Duration duration;
+
+  /// Poor or lost time of the player's own that was too short to decide the
+  /// verdict. Set where the verdict is that their side looked fine: the
+  /// timeline shows that time, so the sentence must not deny it.
+  final Duration ownTrouble;
 
   /// Set for [HistoryVerdictKind.yours].
   final HistoryCause? cause;
@@ -124,23 +130,25 @@ HistoryVerdict judgeConnection(CallHistory call, HistoryWindow window) {
       duration: Duration(milliseconds: sum.measuredFairMs),
     );
   }
+  final Duration ownTrouble = Duration(
+    milliseconds: sum.poorMs + sum.droppedMs,
+  );
   // Before the rules about how much is known: it is told by ratings alone,
   // which still arrive while Party is minimized.
   if (sum.othersOnlyTroubleMs >= kVerdictOthers.inMilliseconds) {
     return HistoryVerdict(
       HistoryVerdictKind.someoneElse,
       duration: Duration(milliseconds: sum.othersOnlyTroubleMs),
+      ownTrouble: ownTrouble,
     );
   }
   final double enough = totals.windowMs * kVerdictKnownShare;
   if (sum.measuredMs < enough) {
-    return HistoryVerdict(
-      sum.measuredGoodMs + sum.ratedFineMs >= enough
-          ? HistoryVerdictKind.ratedFine
-          : HistoryVerdictKind.mostlyUnknown,
-    );
+    return sum.measuredGoodMs + sum.ratedFineMs >= enough
+        ? HistoryVerdict(HistoryVerdictKind.ratedFine, ownTrouble: ownTrouble)
+        : const HistoryVerdict(HistoryVerdictKind.mostlyUnknown);
   }
-  return const HistoryVerdict(HistoryVerdictKind.clean);
+  return HistoryVerdict(HistoryVerdictKind.clean, ownTrouble: ownTrouble);
 }
 
 /// The measure whose peak went furthest over its Poor threshold, or the

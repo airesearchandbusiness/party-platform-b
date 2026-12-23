@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/party/connection_history/history_models.dart';
 import 'package:fluxer_app/party/connection_history/history_recorder.dart';
+import 'package:fluxer_app/party/connection_history/history_text.dart';
+import 'package:fluxer_app/party/connection_history/history_timeline.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_classifier.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_provider.dart';
 import 'package:livekit_client/livekit_client.dart' show ConnectionQuality;
 
+import '../../helpers/test_l10n.dart';
 import 'support/history_fakes.dart';
 
 final DateTime _start = DateTime.utc(2026, 1, 2, 18);
@@ -51,6 +54,47 @@ void main() {
     expect(call.slices[1].peakRttMs, 40);
     expect(_sum(call.slices).observedMs, 7000);
     expect(_sum(call.recentSlices).observedMs, 7000);
+  });
+
+  test('a loss that is held over a slice edge keeps its cause', () {
+    final CallRecorder recorder = _recorder()
+      ..onSample(_at(8), sampleOf(LinkQualityLevel.good))
+      ..onSample(_at(9.9), sampleOf(LinkQualityLevel.poor))
+      ..onSample(_at(12.1), sampleOf(LinkQualityLevel.good));
+    final CallHistory call = recorder.snapshot(_at(60));
+    for (final HistoryWindow window in HistoryWindow.values) {
+      final List<HistorySlice> slices = historySlicesOf(call, window).$1;
+      expect(slices[0].peakLossPercent, 8);
+      expect(slices[1].measuredPoorMs, 2100);
+      expect(slices[1].peakLossPercent, 8);
+      final HistoryMoment moment = historyMoments(
+        call,
+        window: window,
+      ).moments.single;
+      expect(
+        historyMomentText(testL10n, call, moment, _at(60)),
+        '50 s ago: Poor for 2 s, up to 8 % lost',
+      );
+    }
+  });
+
+  test('a loss that goes on while the history is cleared keeps its cause', () {
+    final CallRecorder recorder = _recorder()
+      ..onSample(_at(1), sampleOf(LinkQualityLevel.poor));
+    final CallHistory call = recorder.successor(_at(2)).snapshot(_at(5));
+    expect(call.slices.single.measuredPoorMs, 3000);
+    expect(call.slices.single.peakLossPercent, 8);
+  });
+
+  test('time after a reading ran out does not get its numbers', () {
+    final CallRecorder recorder = _recorder()
+      ..onSample(
+        _at(1),
+        sampleOf(LinkQualityLevel.poor, server: ConnectionQuality.poor),
+      );
+    final CallHistory call = recorder.snapshot(_at(20));
+    expect(call.slices[1].ratedPoorMs, 10000);
+    expect(call.slices[1].peakLossPercent, isNull);
   });
 
   test('a reading holds for 5 seconds, then the last rating, then nothing', () {

@@ -972,6 +972,9 @@ the answer:
 | Too little was measured | Less than half of the time is known. |
 | Your side looked fine | None of the above. |
 
+If your side looked fine but the timeline has a few bad seconds, too few for
+one of the answers above, the sentence says so: "apart from 4 s of trouble".
+
 Good, Fair and Poor have the limits listed under
 [Is it my connection?](#is-it-my-connection). Everything here is about what
 you **send**: it tells whether others may have heard you badly, not why you
@@ -982,8 +985,8 @@ not only a colour), the highest round trip, packet loss and jitter, how
 often and how long the link was lost, and a list of what happened: bad
 stretches, reconnects, a move to another voice server, and headsets,
 microphones or speakers that went away, came back or were changed. The view
-does not move while you read; it is brought up to date when you open it or
-pick another call or time.
+does not move while you read; it is brought up to date when you open it,
+press **Refresh**, or pick another call or time.
 
 **Gaps.** Some time cannot be measured and shows as **Not measured**: while
 Party is minimized with **Save resources while minimized** on, while the
@@ -992,10 +995,12 @@ app is in the background on phones, while your microphone is not sending
 ratings the voice server sends, can still show up for the time Party was
 minimized or you were muted.
 
-**Copy report** copies a short plain text (at most 1,800 characters) to
-paste in chat. It says how long ago things were, never a clock time, and has
-no names of people, communities, channels, devices or servers, no addresses
-and no ids. They are not in the history either.
+**Copy report**, under the answer, copies a short plain text about the open
+call (at most 1,800 characters) to paste in chat. It is written as you
+telling it ("Probably my connection: ..."), because others read it. It says
+how long ago things were, never a clock time, and has no names of people,
+communities, channels, devices or servers, no addresses and no ids. They are
+not in the history either.
 
 The history is only kept in memory and holds five calls at most. It is gone
 when Party closes, when you sign out or switch accounts, when you press

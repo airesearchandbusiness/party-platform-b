@@ -72,7 +72,8 @@ class _PartyConnectionHistoryLinkState
       return const SizedBox.shrink();
     }
     final Widget button = FluxerButton.secondary(
-      size: FluxerButtonSize.compact,
+      // A full touch target on a phone, pressed with one thumb.
+      size: desktop ? FluxerButtonSize.compact : FluxerButtonSize.regular,
       icon: PhosphorIconsBold.clockCounterClockwise,
       label: FluxerLocalizations.of(context).partyConnectionHistoryTitle,
       onPressed: () => unawaited(_open()),
