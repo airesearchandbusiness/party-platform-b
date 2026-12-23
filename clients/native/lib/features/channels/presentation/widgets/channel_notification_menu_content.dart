@@ -10,6 +10,8 @@ import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_menu.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_model.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 
@@ -61,6 +63,7 @@ class ChannelNotificationMenuContent extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         ..._muteItems(context, ref, l10n, menuState),
+        ..._partyQuietItems(context, menuState),
         const FluxerMenuDivider(),
         ..._defaultItems(context, ref, l10n, menuState),
         const FluxerMenuDivider(),
@@ -85,7 +88,12 @@ class ChannelNotificationMenuContent extends ConsumerWidget {
       ),
       child: FluxerBottomSheetGroupColumn(
         children: <Widget>[
-          FluxerMenuGroup(children: _muteItems(context, ref, l10n, menuState)),
+          FluxerMenuGroup(
+            children: <Widget>[
+              ..._muteItems(context, ref, l10n, menuState),
+              ..._partyQuietItems(context, menuState),
+            ],
+          ),
           FluxerMenuGroup(
             children: _defaultItems(context, ref, l10n, menuState),
           ),
@@ -94,6 +102,28 @@ class ChannelNotificationMenuContent extends ConsumerWidget {
       ),
     );
   }
+
+  // Party: quiet this channel on this device while playing. Not for a
+  // thread: its own channel covers it.
+  List<Widget> _partyQuietItems(
+    BuildContext context,
+    ChannelNotificationMenuState menuState,
+  ) => channel.isThread
+      ? const <Widget>[]
+      : partyMatchQuietMenuItems(
+          context,
+          target: MatchQuietTarget.named(
+            kind: MatchQuietKind.channel,
+            id: channel.id,
+            guildId: channel.guildId,
+            name: channel.name,
+          ),
+          onClose: onClose,
+          style: _isActionMenu
+              ? MatchQuietMenuStyle.actionMenu
+              : MatchQuietMenuStyle.sheet,
+          upstreamMuted: menuState.isMuted,
+        );
 
   List<Widget> _muteItems(
     BuildContext context,

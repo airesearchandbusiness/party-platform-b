@@ -23449,102 +23449,269 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get partyStreamSaverKeepLabel => 'Keep playing under a game';
 
   @override
-  String get partyLobbyCodesSectionTitle => 'Lobby codes and server addresses';
+  String get partyMatchQuietTitle => 'Quiet on this device';
 
   @override
-  String get partyLobbyCodesSwitchLabel =>
-      'Show a copy button for codes and addresses';
+  String get partyMatchQuietUntilGameEnds => 'Until I stop playing';
 
   @override
-  String partyLobbyCodesSwitchDescription(String productName) {
-    return 'Adds a small Copy button under messages with a lobby code, a server address or a console connect line. $productName only copies; it never opens or joins anything. Hidden in streamer mode.';
+  String get partyMatchQuietAlertAgain => 'Alert me again';
+
+  @override
+  String partyMatchQuietAlertAgainFor(String name) {
+    return 'Alert me again for $name';
   }
 
   @override
-  String get partyLobbyCodesKeywords => 'code, server address, connect';
+  String get partyMatchQuietAlertAllAgain => 'Alert me for all again';
 
   @override
-  String partyLobbyCodesCopy(String code) {
-    return 'Copy $code';
+  String get partyMatchQuietCommunityAlreadyQuiet =>
+      'Its community is already quiet on this device';
+
+  @override
+  String get partyMatchQuietUnnamed => 'an unnamed chat';
+
+  @override
+  String get partyMatchQuietKindChannel => 'Channel';
+
+  @override
+  String get partyMatchQuietKindCommunity => 'Community';
+
+  @override
+  String get partyMatchQuietKindDm => 'DM';
+
+  @override
+  String get partyMatchQuietKindGroupDm => 'Group DM';
+
+  @override
+  String partyMatchQuietReasonGame(String time) {
+    return 'Until you stop playing (at most until $time)';
   }
 
   @override
-  String partyLobbyCodesCopyCodeSemantics(String code) {
-    return 'Copy $code, lobby code';
+  String partyMatchQuietReasonWaiting(String time) {
+    return 'Waiting for a full-screen game (until $time)';
   }
 
   @override
-  String partyLobbyCodesCopyAddressSemantics(String address) {
-    return 'Copy $address, server address';
+  String partyMatchQuietReasonTime(String time) {
+    return 'Until $time';
   }
 
   @override
-  String partyLobbyCodesCopyConnect(String address) {
-    return 'Copy connect $address';
+  String partyMatchQuietBarGame(String name) {
+    return '$name is quiet until you stop playing';
   }
 
   @override
-  String partyLobbyCodesCopyConnectWithPassword(String address) {
-    return 'Copy connect $address + password';
+  String partyMatchQuietBarTime(String name, String time) {
+    return '$name is quiet until $time';
   }
 
   @override
-  String partyLobbyCodesCopied(String code) {
-    return 'Copied $code';
+  String partyMatchQuietBarCount(int count) {
+    return '$count quiet on this device';
   }
 
   @override
-  String partyLobbyCodesCopiedWithAge(String code, String age) {
-    return 'Copied $code, posted $age';
+  String partyMatchQuietStartedGame(String name) {
+    return '$name is quiet until you stop playing.';
   }
 
   @override
-  String partyLobbyCodesCopiedConnect(String address) {
-    return 'Copied the connect command for $address';
+  String get partyMatchQuietStartedGameNoName =>
+      'Quiet until you stop playing.';
+
+  @override
+  String partyMatchQuietStartedTime(String name, String time) {
+    return '$name is quiet until $time.';
   }
 
   @override
-  String partyLobbyCodesCopiedConnectWithAge(String address, String age) {
-    return 'Copied the connect command for $address, posted $age';
+  String partyMatchQuietStartedTimeNoName(String time) {
+    return 'Quiet until $time.';
   }
 
   @override
-  String get partyLobbyCodesCopiedHidden => 'Code copied';
+  String get partyMatchQuietMentionsThrough =>
+      'Mentions of you still come through.';
 
   @override
-  String partyLobbyCodesCopiedHiddenWithAge(String age) {
-    return 'Code copied, posted $age';
+  String partyMatchQuietTwoSentences(String first, String second) {
+    return '$first $second';
   }
 
   @override
-  String get partyLobbyCodesCopyFailed => 'Couldn\'t copy. Try again.';
-
-  @override
-  String get partyLobbyCodesNoChannel => 'Open a channel first.';
-
-  @override
-  String get partyLobbyCodesStillLoading => 'Messages are still loading.';
-
-  @override
-  String get partyLobbyCodesNewerNotLoaded =>
-      'Newer messages aren\'t loaded. Jump to the present first.';
-
-  @override
-  String get partyLobbyCodesNoneLoaded =>
-      'No lobby code in the loaded messages.';
-
-  @override
-  String get partyLobbyCodesKeybindAction => 'Copy the latest lobby code';
-
-  @override
-  String get partyLobbyCodesPasswordMark => '+ password';
-
-  @override
-  String partyLobbyCodesTooltipWithPassword(String address) {
-    return '$address, with password';
+  String partyMatchQuietFull(int max) {
+    return 'You can quiet up to $max at once.';
   }
 
   @override
-  String get partyLobbyCodesNotLoaded =>
-      'This channel\'s messages aren\'t loaded. Open its chat and try again.';
+  String partyMatchQuietMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages',
+      one: '1 message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietMentions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentions',
+      one: '1 mention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietArrivedBoth(String messages, String mentions) {
+    return '$messages, $mentions';
+  }
+
+  @override
+  String partyMatchQuietNamesTwo(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String partyMatchQuietNamesMore(String first, String second, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count others',
+      one: '1 other',
+    );
+    return '$first, $second and $_temp0';
+  }
+
+  @override
+  String partyMatchQuietSomeChats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chats',
+      one: 'one chat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietSomeChatsStart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chats',
+      one: 'One chat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietWhileQuiet(int count, String names, String arrived) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'While $names were quiet: $arrived',
+      one: 'While $names was quiet: $arrived',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietArrivedMeanwhile(String arrived) {
+    return 'Arrived meanwhile: $arrived';
+  }
+
+  @override
+  String partyMatchQuietNoGameSeen(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No full-screen game was seen, so $names alert again.',
+      one: 'No full-screen game was seen, so $names alerts again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietSafetyMax(int count, String names, int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names were quiet for $hours hours, so they alert again.',
+      one: '$names was quiet for $hours hours, so it alerts again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyMatchQuietShowMessage => 'Show message';
+
+  @override
+  String partyMatchQuietHeldSoFar(String arrived) {
+    return 'Held so far: $arrived';
+  }
+
+  @override
+  String get partyMatchQuietEmpty => 'Nothing is quiet right now.';
+
+  @override
+  String partyMatchQuietHowTo(String menuLabel) {
+    return 'Right-click a channel, a community or a DM and choose \"$menuLabel\".';
+  }
+
+  @override
+  String get partyMatchQuietLetMentionsLabel => 'Let mentions of me through';
+
+  @override
+  String get partyMatchQuietLetMentionsDescription =>
+      'Messages that mention you by name, or have one of your highlight words, still alert you in a channel, community or group DM you made quiet. A quiet DM stays quiet.';
+
+  @override
+  String get partyMatchQuietKeywords =>
+      'quiet, mute, silence, game, match, notifications';
+
+  @override
+  String get partyMatchQuietNeedsFullScreen =>
+      'Needs a full-screen or borderless game';
+
+  @override
+  String get partyMatchQuietReasonGameClosed =>
+      'Your game closed. Alerts again in about a minute.';
+
+  @override
+  String get partyMatchQuietCommunityAlsoQuiet =>
+      'Stays quiet while its community is quiet';
+
+  @override
+  String partyMatchQuietStillQuiet(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names are still quiet on this device.',
+      one: '$names is still quiet on this device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietHowToGame(String choiceLabel) {
+    return '\"$choiceLabel\" needs a full-screen or borderless game. For a game in a window, choose a length of time.';
+  }
+
+  @override
+  String partyMatchQuietBarWaiting(String name) {
+    return '$name is quiet, waiting for your game';
+  }
+
+  @override
+  String partyMatchQuietBarGameClosed(String name) {
+    return '$name alerts again in about a minute';
+  }
 }

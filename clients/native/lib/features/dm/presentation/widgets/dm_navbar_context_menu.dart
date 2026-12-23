@@ -3,6 +3,8 @@ import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_menu.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_provider.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -56,6 +58,7 @@ Future<DmNavbarAction?> showDmNavbarContextMenu(
                 context: menuContext,
                 pop: (DmNavbarAction action) =>
                     Navigator.of(menuContext).pop(action),
+                channelId: channelId,
                 hasUnread: hasUnread,
                 isMuted: isMuted,
                 isPinned: isPinned,
@@ -170,6 +173,7 @@ List<FluxerBottomSheetMenuItem> _buildBottomSheetItems({
 List<Widget> _buildMenuItems({
   required BuildContext context,
   required void Function(DmNavbarAction) pop,
+  required String channelId,
   required bool hasUnread,
   required bool isMuted,
   required bool isPinned,
@@ -192,6 +196,20 @@ List<Widget> _buildMenuItems({
       onPressed: () =>
           pop(isMuted ? DmNavbarAction.unmute : DmNavbarAction.mute),
     ),
+    // Party: quiet this conversation on this device while playing. Closes
+    // without an action, which the callers ignore.
+    if (matchQuietSupported)
+      ...partyMatchQuietMenuItems(
+        context,
+        target: partyMatchQuietDmTarget(
+          context,
+          channelId: channelId,
+          isGroup: isGroupDm,
+        ),
+        onClose: () => Navigator.of(context).pop(),
+        style: MatchQuietMenuStyle.actionMenu,
+        upstreamMuted: isMuted,
+      ),
     FluxerMenuItem(
       icon: PhosphorIconsBold.pushPin,
       label: isPinned ? l10n.dmUnpinDm : l10n.dmPinDm,

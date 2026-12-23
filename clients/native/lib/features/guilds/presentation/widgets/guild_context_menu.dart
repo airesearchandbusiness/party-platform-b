@@ -6,6 +6,8 @@ import 'package:fluxer_app/features/guilds/presentation/widgets/menu_environment
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_menu.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_model.dart';
 
 Future<GuildAction?> showGuildContextMenu(
   BuildContext context, {
@@ -49,17 +51,32 @@ Future<GuildAction?> showGuildContextMenu(
   return pushFluxerDesktopMenu<GuildAction>(
     context,
     position: position,
-    builder: (BuildContext menuContext, VoidCallback _) =>
+    builder: (BuildContext menuContext, VoidCallback close) =>
         FluxerDesktopMenuPanel.fitContent(
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: buildGuildContextMenuItems(
-                groups: groups,
-                onAction: (GuildAction action) =>
-                    Navigator.of(menuContext).pop(action),
-              ),
+              children: <Widget>[
+                ...buildGuildContextMenuItems(
+                  groups: groups,
+                  onAction: (GuildAction action) =>
+                      Navigator.of(menuContext).pop(action),
+                ),
+                // Party: quiet this community on this device while playing.
+                ...partyMatchQuietMenuItems(
+                  menuContext,
+                  target: MatchQuietTarget.named(
+                    kind: MatchQuietKind.guild,
+                    id: guild.id,
+                    name: guild.name,
+                  ),
+                  onClose: close,
+                  style: MatchQuietMenuStyle.actionMenu,
+                  upstreamMuted: isMuted,
+                  dividerBefore: true,
+                ),
+              ],
             ),
           ),
         ),

@@ -74,6 +74,9 @@ final Map<String, PartyBackupLabel> kPartyBackupLabels =
       'party_game_mode_summary': PartyBackupLabel(
         (l10n, _) => l10n.partyGameModeSummarySwitchLabel,
       ),
+      'party_match_quiet_let_mentions': PartyBackupLabel(
+        (l10n, _) => l10n.partyMatchQuietLetMentionsLabel,
+      ),
       'party_highlight_words': PartyBackupLabel(
         (l10n, _) => l10n.partyHighlightWordsTitle,
       ),

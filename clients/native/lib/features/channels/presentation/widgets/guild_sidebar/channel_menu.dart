@@ -134,6 +134,19 @@ mixin _ChannelMenuActions {
           context: menuContext,
           groups: groups,
           menuState: menuState,
+          // Party: quiet this channel on this device while playing.
+          afterMute: partyMatchQuietMenuItems(
+            menuContext,
+            target: MatchQuietTarget.named(
+              kind: MatchQuietKind.channel,
+              id: channel.id,
+              guildId: _resolvedGuildId,
+              name: channel.name,
+            ),
+            onClose: close,
+            style: MatchQuietMenuStyle.actionMenu,
+            upstreamMuted: menuState.isMuted,
+          ),
           onMuteFor: (int? durationSeconds) => unawaited(
             _muteChannel(ref, close: close, durationSeconds: durationSeconds),
           ),

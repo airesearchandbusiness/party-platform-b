@@ -36997,149 +36997,299 @@ abstract class FluxerLocalizations {
   /// **'Keep playing under a game'**
   String get partyStreamSaverKeepLabel;
 
-  /// Title of a section of the Gaming settings page. Lobby codes are the short codes that friends type into a game to join the same match; server addresses are the address of a game server.
+  /// Menu entry on a channel, community or DM that opens a short list of lengths of time, and the title of the settings section and of the list of quiet places. The place then shows no notification, plays no sound and is not read aloud on this computer until the player stops playing or a time has passed. This is a local, temporary quiet on this computer only, not the app's synced 'Mute'; use a different word than for 'Mute'.
   ///
   /// In en, this message translates to:
-  /// **'Lobby codes and server addresses'**
-  String get partyLobbyCodesSectionTitle;
+  /// **'Quiet on this device'**
+  String get partyMatchQuietTitle;
 
-  /// Switch in the 'Lobby codes and server addresses' section of the Gaming settings page. When on, a chat message with a lobby code or a server address gets a small Copy button under it.
+  /// Choice in the partyMatchQuietTitle menu. The place alerts again about 90 seconds after the player's game closes. Do not say 'until the match ends': the app only sees the game close.
   ///
   /// In en, this message translates to:
-  /// **'Show a copy button for codes and addresses'**
-  String get partyLobbyCodesSwitchLabel;
+  /// **'Until I stop playing'**
+  String get partyMatchQuietUntilGameEnds;
 
-  /// Help text under the partyLobbyCodesSwitchLabel switch. A 'console connect line' is a command that players paste into a game's console to join a server; the command word 'connect' stays unchanged. The placeholder is the app's name.
+  /// Menu entry and button that ends the quiet of one place now, so it alerts again. Not the same as 'Unmute': the synced mute is not changed.
   ///
   /// In en, this message translates to:
-  /// **'Adds a small Copy button under messages with a lobby code, a server address or a console connect line. {productName} only copies; it never opens or joins anything. Hidden in streamer mode.'**
-  String partyLobbyCodesSwitchDescription(String productName);
+  /// **'Alert me again'**
+  String get partyMatchQuietAlertAgain;
 
-  /// Comma-separated search words that find the 'Lobby codes and server addresses' section in settings search. Never shown as a sentence; translate them into terms a player would type, but keep 'connect', the console command.
+  /// Screen reader label of a partyMatchQuietAlertAgain button. 'name' is the quiet place, for example #general or a person's name.
   ///
   /// In en, this message translates to:
-  /// **'code, server address, connect'**
-  String get partyLobbyCodesKeywords;
+  /// **'Alert me again for {name}'**
+  String partyMatchQuietAlertAgainFor(String name);
 
-  /// Label of a small button under a chat message. Pressing it copies the lobby code or server address in the message. The placeholder is the code or the server address exactly as posted, for example ABX-291 or 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  /// Button under the list of quiet places that ends all of them.
   ///
   /// In en, this message translates to:
-  /// **'Copy {code}'**
-  String partyLobbyCodesCopy(String code);
+  /// **'Alert me for all again'**
+  String get partyMatchQuietAlertAllAgain;
 
-  /// Screen reader label of the button labelled partyLobbyCodesCopy when it copies a lobby code. Start with the same words as partyLobbyCodesCopy, so voice control finds the button by its visible text. The placeholder is the code, for example ABX-291. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  /// Hint under partyMatchQuietTitle on a channel whose whole community is quiet already.
   ///
   /// In en, this message translates to:
-  /// **'Copy {code}, lobby code'**
-  String partyLobbyCodesCopyCodeSemantics(String code);
+  /// **'Its community is already quiet on this device'**
+  String get partyMatchQuietCommunityAlreadyQuiet;
 
-  /// Screen reader label of the button labelled partyLobbyCodesCopy when it copies a server address. Start with the same words as partyLobbyCodesCopy, so voice control finds the button by its visible text. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  /// Used in place of a name inside a sentence when a quieted channel, community or DM has no readable name.
   ///
   /// In en, this message translates to:
-  /// **'Copy {address}, server address'**
-  String partyLobbyCodesCopyAddressSemantics(String address);
+  /// **'an unnamed chat'**
+  String get partyMatchQuietUnnamed;
 
-  /// Label and screen reader label of a small button under a chat message. Pressing it copies the console command 'connect' with a server address, which joins a game server. Keep it short and the address early: the button is narrow. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  /// Kind of a quiet place, shown under its name.
   ///
   /// In en, this message translates to:
-  /// **'Copy connect {address}'**
-  String partyLobbyCodesCopyConnect(String address);
+  /// **'Channel'**
+  String get partyMatchQuietKindChannel;
 
-  /// Screen reader label of the button when the copied command also holds the server's password. The button shows partyLobbyCodesCopyConnect followed by partyLobbyCodesPasswordMark; use the same words here, so voice control finds the button by its visible text. The password itself is never shown. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  /// Kind of a quiet place, shown under its name: a whole community (server).
   ///
   /// In en, this message translates to:
-  /// **'Copy connect {address} + password'**
-  String partyLobbyCodesCopyConnectWithPassword(String address);
+  /// **'Community'**
+  String get partyMatchQuietKindCommunity;
 
-  /// Short confirmation after a lobby code or a server address was copied. The placeholder is the code or the server address exactly as posted, for example ABX-291 or 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  /// Kind of a quiet place, shown under its name: a direct message conversation with one person.
   ///
   /// In en, this message translates to:
-  /// **'Copied {code}'**
-  String partyLobbyCodesCopied(String code);
+  /// **'DM'**
+  String get partyMatchQuietKindDm;
 
-  /// Confirmation after a keyboard shortcut copied the newest lobby code or server address in the open channel. {code} is the code or address exactly as posted. {age} is how long ago the message was posted, a translated phrase such as '3 minutes ago' or 'just now'. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  /// Kind of a quiet place, shown under its name: a direct message conversation with several people.
   ///
   /// In en, this message translates to:
-  /// **'Copied {code}, posted {age}'**
-  String partyLobbyCodesCopiedWithAge(String code, String age);
+  /// **'Group DM'**
+  String get partyMatchQuietKindGroupDm;
 
-  /// Short confirmation after a console command that joins a game server was copied. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  /// Says when a quiet place alerts again: when the player's game closes, and at the latest at 'time', a clock time such as 23:40.
   ///
   /// In en, this message translates to:
-  /// **'Copied the connect command for {address}'**
-  String partyLobbyCodesCopiedConnect(String address);
+  /// **'Until you stop playing (at most until {time})'**
+  String partyMatchQuietReasonGame(String time);
 
-  /// Confirmation after a keyboard shortcut copied the newest console command that joins a game server. {address} is the server address. {age} is how long ago the message was posted, a translated phrase such as '3 minutes ago' or 'just now'. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  /// Says that a place is quiet and that the app has not seen a full-screen game yet. If it sees none before 'time', a clock time such as 21:40, the place alerts again.
   ///
   /// In en, this message translates to:
-  /// **'Copied the connect command for {address}, posted {age}'**
-  String partyLobbyCodesCopiedConnectWithAge(String address, String age);
+  /// **'Waiting for a full-screen game (until {time})'**
+  String partyMatchQuietReasonWaiting(String time);
 
-  /// Confirmation after a lobby code, server address or connect command was copied while streamer mode is on. It names nothing, because viewers may see the screen.
+  /// Says when a quiet place alerts again; 'time' is a clock time such as 21:40.
   ///
   /// In en, this message translates to:
-  /// **'Code copied'**
-  String get partyLobbyCodesCopiedHidden;
+  /// **'Until {time}'**
+  String partyMatchQuietReasonTime(String time);
 
-  /// Confirmation after a keyboard shortcut copied the newest lobby code, server address or connect command in the open channel while streamer mode is on. It does not name the code, because viewers may see the screen. {age} is how long ago the message was posted, a translated phrase such as '3 minutes ago' or 'just now'.
+  /// Line above the player's name while one place is quiet. 'name' is the place, for example #general. Keep it short: the line is narrow.
   ///
   /// In en, this message translates to:
-  /// **'Code copied, posted {age}'**
-  String partyLobbyCodesCopiedHiddenWithAge(String age);
+  /// **'{name} is quiet until you stop playing'**
+  String partyMatchQuietBarGame(String name);
 
-  /// Error after copying a lobby code or server address failed, for example because another app is using the clipboard.
+  /// Line above the player's name while one place is quiet for a length of time. 'time' is a clock time such as 21:40. Keep it short: the line is narrow.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t copy. Try again.'**
-  String get partyLobbyCodesCopyFailed;
+  /// **'{name} is quiet until {time}'**
+  String partyMatchQuietBarTime(String name, String time);
 
-  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut while no channel is open.
+  /// Line above the player's name while several places are quiet, or while names are hidden for a stream. 'count' is the number of quiet channels, communities and DMs. Keep it short.
   ///
   /// In en, this message translates to:
-  /// **'Open a channel first.'**
-  String get partyLobbyCodesNoChannel;
+  /// **'{count} quiet on this device'**
+  String partyMatchQuietBarCount(int count);
 
-  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut before the open channel's messages have loaded. Nothing was copied.
+  /// Notice right after the player quieted a place until their game closes.
   ///
   /// In en, this message translates to:
-  /// **'Messages are still loading.'**
-  String get partyLobbyCodesStillLoading;
+  /// **'{name} is quiet until you stop playing.'**
+  String partyMatchQuietStartedGame(String name);
 
-  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut while reading old messages. Nothing was copied, because a newer code may exist. 'Jump to the present' means scrolling to the newest messages; use the same words as the 'Jump to present' button.
+  /// Like partyMatchQuietStartedGame, without the name, while names are hidden for a stream.
   ///
   /// In en, this message translates to:
-  /// **'Newer messages aren\'t loaded. Jump to the present first.'**
-  String get partyLobbyCodesNewerNotLoaded;
+  /// **'Quiet until you stop playing.'**
+  String get partyMatchQuietStartedGameNoName;
 
-  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut and no loaded message in the channel holds a lobby code or server address.
+  /// Notice right after the player quieted a place for a length of time. 'time' is a clock time such as 21:40.
   ///
   /// In en, this message translates to:
-  /// **'No lobby code in the loaded messages.'**
-  String get partyLobbyCodesNoneLoaded;
+  /// **'{name} is quiet until {time}.'**
+  String partyMatchQuietStartedTime(String name, String time);
 
-  /// Name of a keyboard shortcut action in the keybinds settings and the shortcuts list: copy the newest lobby code, server address or connect command posted in the open channel.
+  /// Like partyMatchQuietStartedTime, without the name, while names are hidden for a stream.
   ///
   /// In en, this message translates to:
-  /// **'Copy the latest lobby code'**
-  String get partyLobbyCodesKeybindAction;
+  /// **'Quiet until {time}.'**
+  String partyMatchQuietStartedTimeNoName(String time);
 
-  /// Short text at the end of the button labelled partyLobbyCodesCopyConnect, when the copied command also holds the server's password. The password itself is never shown.
+  /// Second sentence after partyMatchQuietStartedGame or partyMatchQuietStartedTime: messages that mention the player by name still alert.
   ///
   /// In en, this message translates to:
-  /// **'+ password'**
-  String get partyLobbyCodesPasswordMark;
+  /// **'Mentions of you still come through.'**
+  String get partyMatchQuietMentionsThrough;
 
-  /// Tooltip of a button that copies a console command with a server's address and password. The password itself is never shown. The placeholder is the server address, for example 203.0.113.5:27015, which stays unchanged in every language.
+  /// Joins two complete sentences of one notice. Change it only if your language does not put a space between sentences.
   ///
   /// In en, this message translates to:
-  /// **'{address}, with password'**
-  String partyLobbyCodesTooltipWithPassword(String address);
+  /// **'{first} {second}'**
+  String partyMatchQuietTwoSentences(String first, String second);
 
-  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut in a channel whose messages have not been loaded, usually a voice channel whose chat panel is closed. Nothing was copied.
+  /// Notice when the player tries to quiet one more place than allowed.
   ///
   /// In en, this message translates to:
-  /// **'This channel\'s messages aren\'t loaded. Open its chat and try again.'**
-  String get partyLobbyCodesNotLoaded;
+  /// **'You can quiet up to {max} at once.'**
+  String partyMatchQuietFull(int max);
+
+  /// How many messages arrived in a place while it was quiet; part of partyMatchQuietArrivedBoth, partyMatchQuietWhileQuiet, partyMatchQuietArrivedMeanwhile and partyMatchQuietHeldSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 message} other{{count} messages}}'**
+  String partyMatchQuietMessages(int count);
+
+  /// How many of the messages mentioned the player; second part of partyMatchQuietArrivedBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mention} other{{count} mentions}}'**
+  String partyMatchQuietMentions(int count);
+
+  /// Joins partyMatchQuietMessages and partyMatchQuietMentions, for example '14 messages, 1 mention'.
+  ///
+  /// In en, this message translates to:
+  /// **'{messages}, {mentions}'**
+  String partyMatchQuietArrivedBoth(String messages, String mentions);
+
+  /// Two quiet places inside a sentence, for example '#general and Alex'.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String partyMatchQuietNamesTwo(String first, String second);
+
+  /// Three or more quiet places inside a sentence: two names and how many more.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {count, plural, =1{1 other} other{{count} others}}'**
+  String partyMatchQuietNamesMore(String first, String second, int count);
+
+  /// Quiet channels, communities or DMs inside a sentence, without names while names are hidden for a stream.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{one chat} other{{count} chats}}'**
+  String partyMatchQuietSomeChats(int count);
+
+  /// The same as partyMatchQuietSomeChats at the start of a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One chat} other{{count} chats}}'**
+  String partyMatchQuietSomeChatsStart(int count);
+
+  /// Notice after places alert again. 'names' names them (partyMatchQuietNamesTwo and similar) and 'count' says how many they are. 'arrived' is what came in meanwhile, for example '14 messages, 1 mention'; it does not mean they are still unread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{While {names} was quiet: {arrived}} other{While {names} were quiet: {arrived}}}'**
+  String partyMatchQuietWhileQuiet(int count, String names, String arrived);
+
+  /// Added after partyMatchQuietNoGameSeen or partyMatchQuietSafetyMax. 'arrived' is for example '14 messages, 1 mention'.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived meanwhile: {arrived}'**
+  String partyMatchQuietArrivedMeanwhile(String arrived);
+
+  /// Notice after places that waited for the player's game alert again because no game was seen for 30 minutes. 'names' names them and 'count' says how many they are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{No full-screen game was seen, so {names} alerts again.} other{No full-screen game was seen, so {names} alert again.}}'**
+  String partyMatchQuietNoGameSeen(int count, String names);
+
+  /// Notice after places alert again because they reached the longest time allowed, although the game may still run. 'names' starts the sentence and 'count' says how many places they are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} was quiet for {hours} hours, so it alerts again.} other{{names} were quiet for {hours} hours, so they alert again.}}'**
+  String partyMatchQuietSafetyMax(int count, String names, int hours);
+
+  /// Button on the partyMatchQuietWhileQuiet notice; opens the first message that arrived while the place was quiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message'**
+  String get partyMatchQuietShowMessage;
+
+  /// In the list of quiet places: what arrived without an alert since the place became quiet, for example '14 messages, 1 mention'.
+  ///
+  /// In en, this message translates to:
+  /// **'Held so far: {arrived}'**
+  String partyMatchQuietHeldSoFar(String arrived);
+
+  /// Shown in the settings instead of the list of quiet places.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is quiet right now.'**
+  String get partyMatchQuietEmpty;
+
+  /// Tells the player where to find the menu entry. 'menuLabel' is partyMatchQuietTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click a channel, a community or a DM and choose \"{menuLabel}\".'**
+  String partyMatchQuietHowTo(String menuLabel);
+
+  /// Switch in the partyMatchQuietTitle settings. When on, a message that mentions the player by name still alerts in a quiet channel, community or group DM.
+  ///
+  /// In en, this message translates to:
+  /// **'Let mentions of me through'**
+  String get partyMatchQuietLetMentionsLabel;
+
+  /// Help text under partyMatchQuietLetMentionsLabel. 'Highlight words' must match the translation of partyHighlightWordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages that mention you by name, or have one of your highlight words, still alert you in a channel, community or group DM you made quiet. A quiet DM stays quiet.'**
+  String get partyMatchQuietLetMentionsDescription;
+
+  /// Comma-separated search words that find the partyMatchQuietTitle section in settings search. Never shown as a sentence; use words a player would type to stop one chat from alerting while playing.
+  ///
+  /// In en, this message translates to:
+  /// **'quiet, mute, silence, game, match, notifications'**
+  String get partyMatchQuietKeywords;
+
+  /// Hint under partyMatchQuietUntilGameEnds in the menu. The app cannot see a game that runs in a normal window. 'Borderless' is the common name of the borderless full-screen display mode in game settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a full-screen or borderless game'**
+  String get partyMatchQuietNeedsFullScreen;
+
+  /// Shown instead of partyMatchQuietReasonGame for about 90 seconds after the player's game closed, in case it is only restarting. The place is still quiet until then. Not a countdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your game closed. Alerts again in about a minute.'**
+  String get partyMatchQuietReasonGameClosed;
+
+  /// Added next to partyMatchQuietAlertAgain, below the reason, on a channel that is quiet itself and whose community is quiet too. It warns that the button alone does not bring the channel's alerts back.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays quiet while its community is quiet'**
+  String get partyMatchQuietCommunityAlsoQuiet;
+
+  /// Notice after the quiet of places ended by itself, when they give no alerts yet because their community is quiet too. Followed by partyMatchQuietArrivedMeanwhile or partyMatchQuietWhileQuiet. 'names' starts the sentence and 'count' says how many places they are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} is still quiet on this device.} other{{names} are still quiet on this device.}}'**
+  String partyMatchQuietStillQuiet(int count, String names);
+
+  /// Second sentence after partyMatchQuietHowTo in the settings. 'choiceLabel' is partyMatchQuietUntilGameEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{choiceLabel}\" needs a full-screen or borderless game. For a game in a window, choose a length of time.'**
+  String partyMatchQuietHowToGame(String choiceLabel);
+
+  /// Used instead of partyMatchQuietBarGame until the app has seen the player's game: the place is quiet already, and the app waits for the game to start. 'name' is the place, for example #general. Keep it short: the line is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is quiet, waiting for your game'**
+  String partyMatchQuietBarWaiting(String name);
+
+  /// Used instead of partyMatchQuietBarGame for about 90 seconds after the player's game closed. The place is still quiet until then. Not a countdown. Keep it short: the line is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} alerts again in about a minute'**
+  String partyMatchQuietBarGameClosed(String name);
 }
 
 class _FluxerLocalizationsDelegate
