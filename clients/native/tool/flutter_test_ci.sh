@@ -17,7 +17,7 @@ fi
 
 if [ "$status" -ne 0 ]; then
   echo "Failed tests ([E]):"
-  grep '\[E\]' "$log" || cat "$log"
+  grep -A 40 '\[E\]' "$log" || cat "$log"
 else
   cat "$log"
 fi
