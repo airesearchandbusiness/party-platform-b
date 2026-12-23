@@ -28344,6 +28344,168 @@
   "@partyStreamSaverKeepLabel": {
     "description": "Checkbox in the right-click menu of a screen share the player is watching (Windows only). When checked, this person's stream keeps playing for the rest of the call even while a full-screen game hides the app. 'Under a game' means while the app's window is behind the game."
   },
+  "partyCallTimeShortUnderMinute": "< 1 min",
+  "@partyCallTimeShortUnderMinute": {
+    "description": "Label beside the player's microphone status in the sidebar's voice panel: how long they have been in this voice call, when it is less than a minute. Must stay very short; use the usual abbreviation of minute."
+  },
+  "partyCallTimeShortMinutes": "{minutes} min",
+  "@partyCallTimeShortMinutes": {
+    "description": "The same label from 1 to 59 minutes, for example '12 min'. Must stay very short; use the usual abbreviation of minute.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "partyCallTimeShortHours": "{hours} h",
+  "@partyCallTimeShortHours": {
+    "description": "The same label for a whole number of hours, for example '2 h'. Must stay very short; use the usual abbreviation of hour.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "partyCallTimeShortHoursMinutes": "{hours} h {minutes} min",
+  "@partyCallTimeShortHoursMinutes": {
+    "description": "The same label with hours and minutes, for example '1 h 12 min'. Must stay very short: there is room for about 12 characters.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "partyCallTimeWordsUnderMinute": "less than a minute",
+  "@partyCallTimeWordsUnderMinute": {
+    "description": "A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for less than a minute'), so use the form that fits inside that sentence."
+  },
+  "partyCallTimeWordsMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "@partyCallTimeWordsMinutes": {
+    "description": "A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 12 minutes') and in partyBreakCardText ('going for about 55 minutes'), or {minutes} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "partyCallTimeWordsHours": "{hours, plural, =1{1 hour} other{{hours} hours}}",
+  "@partyCallTimeWordsHours": {
+    "description": "A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 2 hours') and in partyBreakCardText ('going for about 2 hours'), or {hours} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "partyCallTimeWordsHoursAndMinutes": "{hours} {minutes}",
+  "@partyCallTimeWordsHoursAndMinutes": {
+    "description": "Joins hours and minutes in words, for example '1 hour 12 minutes'. {hours} is the text of partyCallTimeWordsHours and {minutes} the text of partyCallTimeWordsMinutes. The result replaces {time} in partyCallTimeSemantics and partyBreakCardText.",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "partyCallTimeSemantics": "In this call for {time}",
+  "@partyCallTimeSemantics": {
+    "description": "What a screen reader says for the call time label. {time} is a length of time in words, such as '1 hour 12 minutes' or 'less than a minute'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyCallTimeHoursMinutesSeconds": "{hours}h {minutes}m {seconds}s",
+  "@partyCallTimeHoursMinutesSeconds": {
+    "description": "Time in the call in the connection details popout, from one hour on. Below one hour voiceConnectionDuration is used; keep the same style.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "partyCallTimeSectionTitle": "Call time and breaks",
+  "@partyCallTimeSectionTitle": {
+    "description": "Title of a section of the Gaming settings page: showing how long the player has been in a voice call, and suggesting breaks."
+  },
+  "partyCallTimeShownLabel": "Show how long I've been in the call",
+  "@partyCallTimeShownLabel": {
+    "description": "Switch in the 'Call time and breaks' section of the Gaming settings page. When on, a small label such as '1 h 12 min' shows beside the player's own microphone status during a call."
+  },
+  "partyCallTimeKeywords": "timer, duration, break, reminder",
+  "@partyCallTimeKeywords": {
+    "description": "Comma-separated search words that find the 'Call time and breaks' section in settings search. Never shown as a sentence; translate each word into terms a player would type."
+  },
+  "partyBreakSettingLabel": "Suggest a break after",
+  "@partyBreakSettingLabel": {
+    "description": "Label of a choice in the 'Call time and breaks' section. The options are Off, 1 hour, 1.5 hours, 2 hours and 3 hours. Neutral tone: an offer, not a rule."
+  },
+  "partyBreakSettingDescription": "Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside {productName}, with no sound.",
+  "@partyBreakSettingDescription": {
+    "description": "Description under the choice partyBreakSettingLabel ('Suggest a break after'). It explains what the break suggestions count and where they show. 'Starts it again' means the count goes back to zero. The placeholder is the app's name. Neutral tone.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "partyBreakOptionOff": "Off",
+  "@partyBreakOptionOff": {
+    "description": "Option of partyBreakSettingLabel: never suggest a break."
+  },
+  "partyBreakOptionOneHour": "1 hour",
+  "@partyBreakOptionOneHour": {
+    "description": "Option of partyBreakSettingLabel: suggest a break after 1 hour."
+  },
+  "partyBreakOptionNinetyMinutes": "1.5 hours",
+  "@partyBreakOptionNinetyMinutes": {
+    "description": "Option of partyBreakSettingLabel: suggest a break after one and a half hours. Use your language's decimal separator, or its word for one and a half."
+  },
+  "partyBreakOptionTwoHours": "2 hours",
+  "@partyBreakOptionTwoHours": {
+    "description": "Option of partyBreakSettingLabel: suggest a break after 2 hours."
+  },
+  "partyBreakOptionThreeHours": "3 hours",
+  "@partyBreakOptionThreeHours": {
+    "description": "Option of partyBreakSettingLabel: suggest a break after 3 hours."
+  },
+  "partyBreakCardText": "You've been going for about {time}. Good moment for a short break, if you want one.",
+  "@partyBreakCardText": {
+    "description": "Text of a small card that suggests a break after a long time in calls or games. {time} is a length of time in words, such as '2 hours' or '1 hour 30 minutes'. Keep the tone neutral and friendly. It must not blame or praise the player, warn them, or claim anything about health.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyBreakGotIt": "Got it",
+  "@partyBreakGotIt": {
+    "description": "Button on the break suggestion card: closes it. The next suggestion comes after another full stretch. Neutral tone."
+  },
+  "partyBreakSnooze": "In 15 minutes",
+  "@partyBreakSnooze": {
+    "description": "Button on the break suggestion card: closes it and suggests a break again in 15 minutes."
+  },
+  "partyBreakTurnOff": "Turn off",
+  "@partyBreakTurnOff": {
+    "description": "Button on the break suggestion card: turns off all break suggestions."
+  },
+  "partyBreakTurnedOffToast": "Break reminders are off. You can turn them back on in Settings > Gaming.",
+  "@partyBreakTurnedOffToast": {
+    "description": "Short message after the player pressed partyBreakTurnOff. 'Settings > Gaming' is where the setting is; use the same names as the settings pages."
+  },
   "partyMessageReminderMenu": "Remind me",
   "@partyMessageReminderMenu": {
     "description": "Item in the right-click menu of a chat message on desktop. Opens a submenu with times; the app then reminds the player of this message."

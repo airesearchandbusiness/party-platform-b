@@ -36997,263 +36997,155 @@ abstract class FluxerLocalizations {
   /// **'Keep playing under a game'**
   String get partyStreamSaverKeepLabel;
 
-  /// Item in the right-click menu of a chat message on desktop. Opens a submenu with times; the app then reminds the player of this message.
+  /// Label beside the player's microphone status in the sidebar's voice panel: how long they have been in this voice call, when it is less than a minute. Must stay very short; use the usual abbreviation of minute.
   ///
   /// In en, this message translates to:
-  /// **'Remind me'**
-  String get partyMessageReminderMenu;
+  /// **'< 1 min'**
+  String get partyCallTimeShortUnderMinute;
 
-  /// First choice of the 'Remind me' submenu (Windows, only while a full-screen game is detected). The reminder comes when the full-screen game is no longer in front, so do not write 'after the match'.
+  /// The same label from 1 to 59 minutes, for example '12 min'. Must stay very short; use the usual abbreviation of minute.
   ///
   /// In en, this message translates to:
-  /// **'When I stop playing'**
-  String get partyMessageReminderAfterGame;
+  /// **'{minutes} min'**
+  String partyCallTimeShortMinutes(int minutes);
 
-  /// Choice of the 'Remind me' submenu: a delay from now.
+  /// The same label for a whole number of hours, for example '2 h'. Must stay very short; use the usual abbreviation of hour.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{In {count} minute} other{In {count} minutes}}'**
-  String partyMessageReminderInMinutes(int count);
+  /// **'{hours} h'**
+  String partyCallTimeShortHours(int hours);
 
-  /// Choice of the 'Remind me' submenu: a delay from now.
+  /// The same label with hours and minutes, for example '1 h 12 min'. Must stay very short: there is room for about 12 characters.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{In {count} hour} other{In {count} hours}}'**
-  String partyMessageReminderInHours(int count);
+  /// **'{hours} h {minutes} min'**
+  String partyCallTimeShortHoursMinutes(int hours, int minutes);
 
-  /// Choice of the 'Remind me' submenu during the night, and the time of a reminder in the list. {time} is a clock time in the player's format.
+  /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for less than a minute'), so use the form that fits inside that sentence.
   ///
   /// In en, this message translates to:
-  /// **'Today at {time}'**
-  String partyMessageReminderToday(String time);
+  /// **'less than a minute'**
+  String get partyCallTimeWordsUnderMinute;
 
-  /// Choice of the 'Remind me' submenu, and the time of a reminder in the list. {time} is a clock time in the player's format.
+  /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 12 minutes') and in partyBreakCardText ('going for about 55 minutes'), or {minutes} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.
   ///
   /// In en, this message translates to:
-  /// **'Tomorrow at {time}'**
-  String partyMessageReminderTomorrow(String time);
+  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String partyCallTimeWordsMinutes(int minutes);
 
-  /// Short confirmation after choosing a delay. 'I' is the app.
+  /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 2 hours') and in partyBreakCardText ('going for about 2 hours'), or {hours} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.
   ///
   /// In en, this message translates to:
-  /// **'I\'ll remind you at {time}'**
-  String partyMessageReminderSetAt(String time);
+  /// **'{hours, plural, =1{1 hour} other{{hours} hours}}'**
+  String partyCallTimeWordsHours(int hours);
 
-  /// Short confirmation after choosing 'Today at 10:00' during the night. 'I' is the app.
+  /// Joins hours and minutes in words, for example '1 hour 12 minutes'. {hours} is the text of partyCallTimeWordsHours and {minutes} the text of partyCallTimeWordsMinutes. The result replaces {time} in partyCallTimeSemantics and partyBreakCardText.
   ///
   /// In en, this message translates to:
-  /// **'I\'ll remind you today at {time}'**
-  String partyMessageReminderSetToday(String time);
+  /// **'{hours} {minutes}'**
+  String partyCallTimeWordsHoursAndMinutes(String hours, String minutes);
 
-  /// Short confirmation after choosing 'Tomorrow at 10:00'. 'I' is the app.
+  /// What a screen reader says for the call time label. {time} is a length of time in words, such as '1 hour 12 minutes' or 'less than a minute'.
   ///
   /// In en, this message translates to:
-  /// **'I\'ll remind you tomorrow at {time}'**
-  String partyMessageReminderSetTomorrow(String time);
+  /// **'In this call for {time}'**
+  String partyCallTimeSemantics(String time);
 
-  /// Short confirmation after choosing 'When I stop playing'. 'I' is the app.
+  /// Time in the call in the connection details popout, from one hour on. Below one hour voiceConnectionDuration is used; keep the same style.
   ///
   /// In en, this message translates to:
-  /// **'I\'ll remind you when you stop playing'**
-  String get partyMessageReminderSetAfterGame;
+  /// **'{hours}h {minutes}m {seconds}s'**
+  String partyCallTimeHoursMinutesSeconds(int hours, int minutes, int seconds);
 
-  /// Button beside the confirmation that a message reminder was set or cancelled. Takes that back.
+  /// Title of a section of the Gaming settings page: showing how long the player has been in a voice call, and suggesting breaks.
   ///
   /// In en, this message translates to:
-  /// **'Undo'**
-  String get partyMessageReminderUndo;
+  /// **'Call time and breaks'**
+  String get partyCallTimeSectionTitle;
 
-  /// Short confirmation after choosing partyMessageReminderRemove.
+  /// Switch in the 'Call time and breaks' section of the Gaming settings page. When on, a small label such as '1 h 12 min' shows beside the player's own microphone status during a call.
   ///
   /// In en, this message translates to:
-  /// **'Reminder cancelled'**
-  String get partyMessageReminderRemoved;
+  /// **'Show how long I\'ve been in the call'**
+  String get partyCallTimeShownLabel;
 
-  /// Shown when a message reminder cannot be added because the list is full. {count} is the limit.
+  /// Comma-separated search words that find the 'Call time and breaks' section in settings search. Never shown as a sentence; translate each word into terms a player would type.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{You already have {count} reminder} other{You already have {count} reminders}}'**
-  String partyMessageReminderFull(int count);
+  /// **'timer, duration, break, reminder'**
+  String get partyCallTimeKeywords;
 
-  /// First line of the 'Remind me' submenu, not clickable, when this message already has a reminder. {when} is one of partyMessageReminderToday, partyMessageReminderTomorrow, partyMessageReminderAfterGameOrAt or partyMessageReminderDue.
+  /// Label of a choice in the 'Call time and breaks' section. The options are Off, 1 hour, 1.5 hours, 2 hours and 3 hours. Neutral tone: an offer, not a rule.
   ///
   /// In en, this message translates to:
-  /// **'Reminder: {when}'**
-  String partyMessageReminderCurrent(String when);
+  /// **'Suggest a break after'**
+  String get partyBreakSettingLabel;
 
-  /// Last item of the 'Remind me' submenu when this message has a reminder, and a button on a row of the list of message reminders. Cancels the reminder and leaves the message alone. Use the same words as in partyReminderCancel.
+  /// Description under the choice partyBreakSettingLabel ('Suggest a break after'). It explains what the break suggestions count and where they show. 'Starts it again' means the count goes back to zero. The placeholder is the app's name. Neutral tone.
   ///
   /// In en, this message translates to:
-  /// **'Cancel reminder'**
-  String get partyMessageReminderRemove;
+  /// **'Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside {productName}, with no sound.'**
+  String partyBreakSettingDescription(String productName);
 
-  /// State of a message reminder whose time has come.
+  /// Option of partyBreakSettingLabel: never suggest a break.
   ///
   /// In en, this message translates to:
-  /// **'Due'**
-  String get partyMessageReminderDue;
+  /// **'Off'**
+  String get partyBreakOptionOff;
 
-  /// State of a 'When I stop playing' reminder. {time} is the clock time after which it comes even if no end of a game was noticed.
+  /// Option of partyBreakSettingLabel: suggest a break after 1 hour.
   ///
   /// In en, this message translates to:
-  /// **'When you stop playing, or after {time}'**
-  String partyMessageReminderAfterGameOrAt(String time);
+  /// **'1 hour'**
+  String get partyBreakOptionOneHour;
 
-  /// Title of the system notification for one or more message reminders.
+  /// Option of partyBreakSettingLabel: suggest a break after one and a half hours. Use your language's decimal separator, or its word for one and a half.
   ///
   /// In en, this message translates to:
-  /// **'Reminder'**
-  String get partyMessageReminderNotificationTitle;
+  /// **'1.5 hours'**
+  String get partyBreakOptionNinetyMinutes;
 
-  /// A message reminder is due and its place is unknown or hidden. A line inside the app and the text of a system notification.
+  /// Option of partyBreakSettingLabel: suggest a break after 2 hours.
   ///
   /// In en, this message translates to:
-  /// **'You asked to be reminded of a message'**
-  String get partyMessageReminderDueOne;
+  /// **'2 hours'**
+  String get partyBreakOptionTwoHours;
 
-  /// A message reminder is due. {place} is a channel with its server, such as '#raid-plans (Night Raiders)'. A line inside the app and the text of a system notification.
+  /// Option of partyBreakSettingLabel: suggest a break after 3 hours.
   ///
   /// In en, this message translates to:
-  /// **'You asked to be reminded of a message in {place}'**
-  String partyMessageReminderDueInChannel(String place);
+  /// **'3 hours'**
+  String get partyBreakOptionThreeHours;
 
-  /// A message reminder is due. {name} is a person or the name of a group chat. A line inside the app and the text of a system notification.
+  /// Text of a small card that suggests a break after a long time in calls or games. {time} is a length of time in words, such as '2 hours' or '1 hour 30 minutes'. Keep the tone neutral and friendly. It must not blame or praise the player, warn them, or claim anything about health.
   ///
   /// In en, this message translates to:
-  /// **'You asked to be reminded of a message in your chat with {name}'**
-  String partyMessageReminderDueInChat(String name);
+  /// **'You\'ve been going for about {time}. Good moment for a short break, if you want one.'**
+  String partyBreakCardText(String time);
 
-  /// Several message reminders are due at once. A line inside the app and the text of a system notification.
+  /// Button on the break suggestion card: closes it. The next suggestion comes after another full stretch. Neutral tone.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{{count} message reminder is due} other{{count} message reminders are due}}'**
-  String partyMessageReminderDueSeveral(int count);
+  /// **'Got it'**
+  String get partyBreakGotIt;
 
-  /// Where a message is: a channel name that already starts with #, and its server.
+  /// Button on the break suggestion card: closes it and suggests a break again in 15 minutes.
   ///
   /// In en, this message translates to:
-  /// **'{channel} ({server})'**
-  String partyMessageReminderPlace(String channel, String server);
+  /// **'In 15 minutes'**
+  String get partyBreakSnooze;
 
-  /// Stands for the channel or chat of a message reminder when this device does not know it.
+  /// Button on the break suggestion card: turns off all break suggestions.
   ///
   /// In en, this message translates to:
-  /// **'Unknown chat'**
-  String get partyMessageReminderUnknownPlace;
+  /// **'Turn off'**
+  String get partyBreakTurnOff;
 
-  /// Button beside the line that a message reminder is due. Opens the chat at that message.
+  /// Short message after the player pressed partyBreakTurnOff. 'Settings > Gaming' is where the setting is; use the same names as the settings pages.
   ///
   /// In en, this message translates to:
-  /// **'Show message'**
-  String get partyMessageReminderShowMessage;
-
-  /// Button beside a short notice about message reminders. Opens the list of them.
-  ///
-  /// In en, this message translates to:
-  /// **'Show reminders'**
-  String get partyMessageReminderShowList;
-
-  /// Button in the 'Message reminders' settings section. Opens the list. {count} is how many there are.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Show reminders} other{Show reminders ({count})}}'**
-  String partyMessageReminderShowListCount(int count);
-
-  /// Shown when the player opens a message reminder and the message no longer exists. The reminder is removed.
-  ///
-  /// In en, this message translates to:
-  /// **'That message was deleted'**
-  String get partyMessageReminderDeletedNotice;
-
-  /// Heading of the list of message reminders and of its section on the Gaming settings page.
-  ///
-  /// In en, this message translates to:
-  /// **'Message reminders'**
-  String get partyMessageReminderSectionTitle;
-
-  /// Under the heading of the list of message reminders: how many there are and how many are possible.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} of {max}'**
-  String partyMessageReminderCount(int count, int max);
-
-  /// Shown in the list of message reminders when there are none.
-  ///
-  /// In en, this message translates to:
-  /// **'No reminders'**
-  String get partyMessageReminderEmptyTitle;
-
-  /// Under partyMessageReminderEmptyTitle. The quoted text must match the translation of partyMessageReminderMenu, and 'Planning a session' that of partyPlayTimesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Right-click a message and choose \"Remind me\" to come back to it later. Reminders for a time written in a message are in Settings > Gaming > Planning a session.'**
-  String get partyMessageReminderEmptyBody;
-
-  /// Stands for the message in the list of message reminders while it is fetched.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading the message'**
-  String get partyMessageReminderRowLoading;
-
-  /// Stands for the message in the list of message reminders when it no longer exists.
-  ///
-  /// In en, this message translates to:
-  /// **'This message was deleted'**
-  String get partyMessageReminderRowDeleted;
-
-  /// Stands for the message in the list of message reminders when it could not be fetched. Opening it still works.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load this message'**
-  String get partyMessageReminderRowFailed;
-
-  /// Button on a row of the list of message reminders. Opens the chat at that message.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get partyMessageReminderOpen;
-
-  /// Spoken label of the 'Open' button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.
-  ///
-  /// In en, this message translates to:
-  /// **'Open the message in {place}. {when}'**
-  String partyMessageReminderOpenLabel(String place, String when);
-
-  /// Spoken label of the partyMessageReminderRemove button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel the reminder for {place}. {when}'**
-  String partyMessageReminderRemoveLabel(String place, String when);
-
-  /// Button above the bookmarks that opens the list of message reminders. {count} is how many there are.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, other{Message reminders ({count})}}'**
-  String partyMessageReminderLink(int count);
-
-  /// As partyMessageReminderLink, when some reminders are due. {count} is how many are due.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, other{Message reminders ({count} due)}}'**
-  String partyMessageReminderLinkDue(int count);
-
-  /// Explains message reminders on the Gaming settings page. The quoted text must match partyMessageReminderMenu, and 'Game mode' must match partyGameModeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Right-click a message and choose \"Remind me\". A reminder waits while Game mode or Do Not Disturb is on, and comes as one quiet line. It needs {productName} to be running, and is kept on this device only.'**
-  String partyMessageReminderSectionText(String productName);
-
-  /// Shown on the Gaming settings page on Windows while full-screen game detection is off. The first quoted text must match partyMessageReminderAfterGame, the second partyGameModeAutoFullScreenLabel, and 'Game mode' partyGameModeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'\"When I stop playing\" needs \"Turn on when a full-screen game is running\" in Game mode.'**
-  String get partyMessageReminderNeedsDetection;
-
-  /// Comma-separated search words that find the 'Message reminders' section in settings search. Never shown as a sentence; translate each word into terms a player would type.
-  ///
-  /// In en, this message translates to:
-  /// **'reminder, remind, later, snooze, message, bookmark, after game'**
-  String get partyMessageReminderKeywords;
+  /// **'Break reminders are off. You can turn them back on in Settings > Gaming.'**
+  String get partyBreakTurnedOffToast;
 }
 
 class _FluxerLocalizationsDelegate
