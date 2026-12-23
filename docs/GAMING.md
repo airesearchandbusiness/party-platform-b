@@ -579,7 +579,8 @@ What gets a button (up to three per message):
 
 Spoilers, quoted lines, links, embeds and attachments are skipped. So is a
 code that seems to go on after a space or other characters ("ABCD 1234",
-"4821!99"), because half a code is worse than none.
+"4821!99"), because half a code is worse than none. A region or a word such
+as ASAP or NOW after the code is fine: "lobby code ABCDEF EUW" copies ABCDEF.
 
 **The key.** **Ctrl+Shift+P** copies the newest code in the open channel,
 also while you type a message, and says what it copied and how old it is:
@@ -587,13 +588,15 @@ also while you type a message, and says what it copied and how old it is:
 focused, and only on messages that are loaded; if you are reading old
 messages it asks you to jump to the present first. While the channel is
 still catching up, or in a voice channel whose chat is closed, it says so
-and copies nothing, so you never get the last lobby's code. Messages from people you
+and copies nothing. Without a connection it copies the newest code among the
+messages already loaded, so check the age it names. Messages from people you
 blocked never count. Change or remove it in **Settings > Shortcuts** as
 **Copy the latest lobby code**. If you already use Ctrl+Shift+P for
 something else, your own shortcut wins.
 
-**Streamer mode** hides the buttons. The key still copies, but says only
-"Code copied". The message itself stays visible in the chat.
+**Streamer mode** hides the buttons. The key still copies, but does not
+name the code: "Code copied, posted 3 minutes ago". The message itself
+stays visible in the chat.
 
 Where: **Settings > Gaming > Lobby codes and server addresses**. Default
 on. All. The switch does not affect the key, which is desktop only.

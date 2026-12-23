@@ -187,6 +187,8 @@ const Set<String> kCodeStopWords = <String>{
   'NEEDED',
   'NEED',
   'ASAP',
+  'NOW',
+  'JOIN',
   'SOON',
   'LATER',
   'TODAY',
@@ -228,6 +230,29 @@ const Set<String> kCodeStopWords = <String>{
   'BITTE',
   'HIER',
   'SVP',
+};
+
+/// Regions players write after a complete code ("lobby code ABCDEF EUW").
+/// Two-letter ones (EU, NA) are too short to be the other half of a code and
+/// need no entry.
+const Set<String> kCodeRegionTags = <String>{
+  'EUW',
+  'EUNE',
+  'EMEA',
+  'MENA',
+  'USA',
+  'USE',
+  'USW',
+  'NAE',
+  'NAW',
+  'LATAM',
+  'LAN',
+  'LAS',
+  'OCE',
+  'APAC',
+  'ASIA',
+  'SEA',
+  'CIS',
 };
 
 /// Beginnings of well-known identifiers that are not lobby codes: UTF-8,

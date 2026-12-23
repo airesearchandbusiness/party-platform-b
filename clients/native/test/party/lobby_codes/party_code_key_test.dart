@@ -229,12 +229,14 @@ void main() {
       await finish(tester);
     });
 
-    testWidgets('streamer mode copies without naming the code', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('streamer mode copies without naming the code, and still '
+        'says how old it is', (WidgetTester tester) async {
       await press(tester, chat: chatState(messages: withCode), streaming: true);
       expect(clipboard.writes, <String>['ABX-291']);
-      expect(toast(), ('Code copied', FluxerToastVariant.success));
+      expect(toast(), (
+        'Code copied, posted 3 minutes ago',
+        FluxerToastVariant.success,
+      ));
       await finish(tester);
     });
 

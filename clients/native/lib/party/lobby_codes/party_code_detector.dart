@@ -1322,7 +1322,8 @@ class _Scanner {
 
   /// Whether the code that ended at [p] seems to go on after a space
   /// ("ABCD 1234"), or in digits after a loose dash ("1234 - 5678"). Half a
-  /// code is worse than none.
+  /// code is worse than none. A region or a word of talk ("ABCDEF EUW",
+  /// "4821 ASAP") is no second half.
   bool _isSplit(int p) {
     final int first = _skipWrapped(p, _isInvisible, spaces: false);
     int start = _skipWrapped(first, _isInvisible);
@@ -1342,6 +1343,17 @@ class _Scanner {
       digit = digit || _isDigit(_at(q));
       q++;
     }
-    return q - start >= 3 && !_isWord(_at(q)) && (digit || !dash);
+    if (q - start < 3 || _isWord(_at(q))) {
+      return false;
+    }
+    if (digit) {
+      return true;
+    }
+    if (dash) {
+      return false;
+    }
+    final String word = content.substring(start, q);
+    return _isDash(_at(q)) ||
+        !(kCodeRegionTags.contains(word) || kCodeStopWords.contains(word));
   }
 }

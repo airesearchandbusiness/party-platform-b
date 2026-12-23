@@ -73,7 +73,9 @@ class PartyCodeCopier {
 }
 
 /// What to say after [code] was copied. In streamer mode the code is not
-/// named, and the password never is. [postedAt] adds how old the code is.
+/// named, and the password never is. [postedAt] adds how old the code is,
+/// also in streamer mode: it tells viewers nothing, and it is the only sign
+/// that the key picked an old code.
 String partyCodeToast({
   required FluxerLocalizations l10n,
   required PartyCode code,
@@ -81,17 +83,21 @@ String partyCodeToast({
   required DateTime now,
   DateTime? postedAt,
 }) {
+  final String? age = postedAt == null
+      ? null
+      : relativeTime(postedAt, l10n, now: now);
   if (streamerMode) {
-    return l10n.partyLobbyCodesCopiedHidden;
+    return age == null
+        ? l10n.partyLobbyCodesCopiedHidden
+        : l10n.partyLobbyCodesCopiedHiddenWithAge(age);
   }
   final String shown = code.displayText;
   final bool connect = code.kind == PartyCodeKind.connect;
-  if (postedAt == null) {
+  if (age == null) {
     return connect
         ? l10n.partyLobbyCodesCopiedConnect(shown)
         : l10n.partyLobbyCodesCopied(shown);
   }
-  final String age = relativeTime(postedAt, l10n, now: now);
   return connect
       ? l10n.partyLobbyCodesCopiedConnectWithAge(shown, age)
       : l10n.partyLobbyCodesCopiedWithAge(shown, age);

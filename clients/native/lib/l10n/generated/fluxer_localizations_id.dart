@@ -23205,6 +23205,11 @@ class FluxerLocalizationsId extends FluxerLocalizations {
   String get partyLobbyCodesCopiedHidden => 'Code copied';
 
   @override
+  String partyLobbyCodesCopiedHiddenWithAge(String age) {
+    return 'Code copied, posted $age';
+  }
+
+  @override
   String get partyLobbyCodesCopyFailed => 'Couldn\'t copy. Try again.';
 
   @override

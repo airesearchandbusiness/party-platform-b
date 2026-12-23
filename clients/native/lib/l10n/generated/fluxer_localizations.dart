@@ -37081,6 +37081,12 @@ abstract class FluxerLocalizations {
   /// **'Code copied'**
   String get partyLobbyCodesCopiedHidden;
 
+  /// Confirmation after a keyboard shortcut copied the newest lobby code, server address or connect command in the open channel while streamer mode is on. It does not name the code, because viewers may see the screen. {age} is how long ago the message was posted, a translated phrase such as '3 minutes ago' or 'just now'.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied, posted {age}'**
+  String partyLobbyCodesCopiedHiddenWithAge(String age);
+
   /// Error after copying a lobby code or server address failed, for example because another app is using the clipboard.
   ///
   /// In en, this message translates to:

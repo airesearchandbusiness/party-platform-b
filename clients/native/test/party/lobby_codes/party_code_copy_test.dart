@@ -48,7 +48,10 @@ void main() {
     );
     for (final PartyCode code in <PartyCode>[_lobby, _server, _connect]) {
       for (final bool age in <bool>[false, true]) {
-        expect(toast(code, age: age, streamer: true), 'Code copied');
+        expect(
+          toast(code, age: age, streamer: true),
+          age ? 'Code copied, posted 3 minutes ago' : 'Code copied',
+        );
         expect(toast(code, age: age), isNot(contains('scrim')));
       }
     }
