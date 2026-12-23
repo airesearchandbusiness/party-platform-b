@@ -28392,18 +28392,18 @@
       }
     }
   },
-  "partyLobbyCodesCopyConnect": "Copy connect command for {address}",
+  "partyLobbyCodesCopyConnect": "Copy connect {address}",
   "@partyLobbyCodesCopyConnect": {
-    "description": "Label and screen reader label of a small button under a chat message. Pressing it copies a console command that joins a game server. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.",
+    "description": "Label and screen reader label of a small button under a chat message. Pressing it copies the console command 'connect' with a server address, which joins a game server. Keep it short and the address early: the button is narrow. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.",
     "placeholders": {
       "address": {
         "type": "String"
       }
     }
   },
-  "partyLobbyCodesCopyConnectWithPassword": "Copy connect command for {address}, with password",
+  "partyLobbyCodesCopyConnectWithPassword": "Copy connect {address} + password",
   "@partyLobbyCodesCopyConnectWithPassword": {
-    "description": "Like partyLobbyCodesCopyConnect, when the copied command also holds the server's password. The password itself is never shown. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.",
+    "description": "Screen reader label of the button when the copied command also holds the server's password. The button shows partyLobbyCodesCopyConnect followed by partyLobbyCodesPasswordMark; use the same words here, so voice control finds the button by its visible text. The password itself is never shown. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.",
     "placeholders": {
       "address": {
         "type": "String"
@@ -28479,5 +28479,22 @@
   "partyLobbyCodesKeybindAction": "Copy the latest lobby code",
   "@partyLobbyCodesKeybindAction": {
     "description": "Name of a keyboard shortcut action in the keybinds settings and the shortcuts list: copy the newest lobby code, server address or connect command posted in the open channel."
+  },
+  "partyLobbyCodesPasswordMark": "+ password",
+  "@partyLobbyCodesPasswordMark": {
+    "description": "Short text at the end of the button labelled partyLobbyCodesCopyConnect, when the copied command also holds the server's password. The password itself is never shown."
+  },
+  "partyLobbyCodesTooltipWithPassword": "{address}, with password",
+  "@partyLobbyCodesTooltipWithPassword": {
+    "description": "Tooltip of a button that copies a console command with a server's address and password. The password itself is never shown. The placeholder is the server address, for example 203.0.113.5:27015, which stays unchanged in every language.",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "partyLobbyCodesNotLoaded": "This channel's messages aren't loaded. Open its chat and try again.",
+  "@partyLobbyCodesNotLoaded": {
+    "description": "Shown after the player pressed the 'Copy the latest lobby code' shortcut in a channel whose messages have not been loaded, usually a voice channel whose chat panel is closed. Nothing was copied."
   }
 }

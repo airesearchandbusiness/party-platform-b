@@ -275,6 +275,17 @@ void main() {
             kChannel,
             'Messages are still loading.',
           ),
+          'catching up with the newest messages': (
+            chatState(messages: withCode, isSyncing: true),
+            kChannel,
+            'Messages are still loading.',
+          ),
+          'a voice channel with its chat closed': (
+            chatState(hasMoreMessages: true),
+            kChannel,
+            "This channel's messages aren't loaded. Open its chat and try "
+                'again.',
+          ),
           'reading history': (
             chatState(messages: withCode, hasMoreNewerMessages: true),
             kChannel,

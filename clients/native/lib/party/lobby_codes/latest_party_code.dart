@@ -18,7 +18,7 @@ final class LatestPartyCodeNone extends LatestPartyCode {
   const LatestPartyCodeNone();
 }
 
-/// The channel is still loading, so nothing can be said yet.
+/// The channel is loading or catching up, so a newer code may be on its way.
 final class LatestPartyCodeStillLoading extends LatestPartyCode {
   const LatestPartyCodeStillLoading();
 }
@@ -28,13 +28,21 @@ final class LatestPartyCodeNewerNotLoaded extends LatestPartyCode {
   const LatestPartyCodeNewerNotLoaded();
 }
 
+/// Nothing was loaded: a voice channel whose chat is closed, or a load that
+/// failed.
+final class LatestPartyCodeNotLoaded extends LatestPartyCode {
+  const LatestPartyCodeNotLoaded();
+}
+
 /// The newest code in [messages], which are oldest first as the chat holds
 /// them. Messages for which [isHidden] is true (a blocked person, a marked
 /// spammer) never count.
 LatestPartyCode findLatestPartyCode({
   required List<Message> messages,
   required bool hasMoreNewerMessages,
+  required bool hasMoreMessages,
   required bool isLoading,
+  required bool isSyncing,
   required bool Function(Message) isHidden,
 }) {
   if (isLoading && messages.isEmpty) {
@@ -42,6 +50,13 @@ LatestPartyCode findLatestPartyCode({
   }
   if (hasMoreNewerMessages) {
     return const LatestPartyCodeNewerNotLoaded();
+  }
+  if (isSyncing) {
+    // Cached messages are on screen while the newest are fetched.
+    return const LatestPartyCodeStillLoading();
+  }
+  if (messages.isEmpty && hasMoreMessages) {
+    return const LatestPartyCodeNotLoaded();
   }
   int checked = 0;
   for (final Message message in messages.reversed) {

@@ -107,6 +107,29 @@ bool _isSpaceUnit(int c) =>
 bool _isNewlineUnit(int c) =>
     c == _kNewline || c == 0x0B || c == 0x0C || c == 0x2028 || c == 0x2029;
 
+/// Characters that show as nothing: soft hyphen, zero width space, word
+/// joiner, direction marks and the like. Phones, office apps and web pages
+/// leave them in pasted text. They never end a token: "4821", one of these,
+/// "99" looks like 482199.
+bool _isInvisible(int c) =>
+    c == 0xAD ||
+    c == 0x180E ||
+    c == 0x200B ||
+    c == 0x200E ||
+    c == 0x200F ||
+    (c >= 0x202A && c <= 0x202E) ||
+    (c >= 0x2060 && c <= 0x206F) ||
+    c == 0xFEFF;
+
+/// The ASCII hyphen and what is typed or pasted in its place: Unicode,
+/// non-breaking and figure hyphens, en and em dash, minus.
+bool _isDash(int c) =>
+    c == _kHyphen || (c >= 0x2010 && c <= 0x2014) || c == 0x2212;
+
+/// Markdown marks that may be gone from the shown text.
+bool _isMark(int c) =>
+    c == _kStar || c == _kUnderscore || c == _kTilde || c == _kBacktick;
+
 /// Han, kana and hangul, which are written against a code without a space.
 bool _isEastAsian(int c) =>
     (c >= 0x3041 && c <= 0x30FF) ||
@@ -125,7 +148,7 @@ bool _isWord(int c) {
   if (c < 0xC0) {
     return c == 0xAA || c == 0xB5 || c == 0xBA;
   }
-  if (c == 0xD7 || c == 0xF7 || c == 0xFEFF) {
+  if (c == 0xD7 || c == 0xF7 || _isInvisible(c)) {
     return false;
   }
   if (c >= 0x2000 && c <= 0x2BFF) {
@@ -509,7 +532,7 @@ class _Scanner {
   /// it are italics unless a word stands before them.
   bool _wordStartsAt(int p) {
     int q = p - 1;
-    while (q >= 0 && _u[q] == _kUnderscore) {
+    while (q >= 0 && (_u[q] == _kUnderscore || _isInvisible(_u[q]))) {
       q--;
     }
     final int c = _at(q);
@@ -578,15 +601,27 @@ class _Scanner {
   /// Whether the token that ended at [end] really ends there. A full stop
   /// at the end of a sentence is fine.
   bool _addressEndsAt(int end) {
-    final int next = _at(end);
-    final int after = _at(end + 1);
-    if (_isWord(next) && !_isEastAsian(next)) {
-      return false;
+    final int q = _skipWrapped(end, _isInvisible, spaces: false);
+    final int next = _at(q);
+    if (_isWord(next)) {
+      return _isEastAsian(next);
+    }
+    if (next == _kDot || next == _kIgnored || _isDash(next)) {
+      return next != _kHyphen &&
+          !_isWord(_at(_skipWrapped(q + 1, _isInvisible, spaces: false)));
+    }
+    if (_isMark(next)) {
+      final int after = _at(
+        _skipWrapped(
+          q,
+          (int c) => _isMark(c) || _isInvisible(c),
+          spaces: false,
+        ),
+      );
+      return !_isWord(after) || _isEastAsian(after);
     }
     return switch (next) {
-      _kSlash || _kColon || _kHyphen || _kAt || _kBackslash => false,
-      _kIgnoredSpoiler => false,
-      _kDot || _kUnderscore => !_isWord(after),
+      _kSlash || _kColon || _kAt || _kBackslash || _kIgnoredSpoiler => false,
       _ => true,
     };
   }
@@ -712,9 +747,9 @@ class _Scanner {
     return address.end;
   }
 
-  int _skipWrapped(int p, bool Function(int) isWrapper) {
+  int _skipWrapped(int p, bool Function(int) isWrapper, {bool spaces = true}) {
     int q = p;
-    while (_at(q) == _kSpace || isWrapper(_at(q))) {
+    while ((spaces && _at(q) == _kSpace) || isWrapper(_at(q))) {
       q++;
     }
     return q;
@@ -790,7 +825,9 @@ class _Scanner {
   int _passwordBefore(int p) {
     final int end = p + _passwordWord.length;
     if (_before == null && !_passwordLost && _isCommandStart(p)) {
-      final _Password password = _passwordValue(end, const <List<int>>[]);
+      final _Password password = _passwordValue(end, <List<int>>[
+        _closersBefore(p),
+      ]);
       final int next = _skipSpaces(password.end);
       if (password.value != null && _at(next) == _kSemicolon) {
         _before = password;
@@ -913,6 +950,9 @@ class _Scanner {
       }
       end++;
       value = content.substring(start, end);
+      if (_isMarkdown(value.substring(1, value.length - 1))) {
+        return bad;
+      }
       final int next = _at(end);
       final bool ends =
           end >= n ||
@@ -943,6 +983,9 @@ class _Scanner {
       }
     }
     value = content.substring(start, end);
+    if (_isMarkdown(value)) {
+      return bad;
+    }
     if (endsLine) {
       // "password is x" and "password = x" are sentences, not commands.
       final int next = _at(_skipSpaces(tokenEnd));
@@ -960,6 +1003,27 @@ class _Scanner {
       }
     }
     return (value: value, end: end);
+  }
+
+  /// Whether the chat shows [value] without the marks it starts with
+  /// (`**foo**` as a bold foo). Which of the two is the password is a guess,
+  /// so neither is copied. A mark that never closes is part of it.
+  static bool _isMarkdown(String value) {
+    for (final String mark in const <String>['**', '__', '~~', '*', '_']) {
+      if (value.length <= mark.length || !value.startsWith(mark)) {
+        continue;
+      }
+      final int close = value.indexOf(mark, mark.length + 1);
+      final int after = close + mark.length;
+      // Underscores inside a word stay visible: _a_b.
+      if (close > 0 &&
+          (mark[0] != '_' ||
+              after >= value.length ||
+              !_isAsciiAlnum(value.codeUnitAt(after)))) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// [end] moved before the marks that close the text around a password.
@@ -1091,9 +1155,7 @@ class _Scanner {
       c == _kColon ||
       c == _kWideColon ||
       c == _kEquals ||
-      c == _kHyphen ||
-      c == 0x2013 || // en dash
-      c == 0x2014 || // em dash
+      _isDash(c) ||
       c == 0x2192; // arrow
 
   int _fillerEnd(int p) {
@@ -1102,7 +1164,7 @@ class _Scanner {
       q++;
     }
     // "IS-1234" is a code, not "is" and half a code.
-    return _at(q) != _kHyphen &&
+    return !_isDash(_at(q)) &&
             kCodeFillerWords.contains(String.fromCharCodes(_f, p, q))
         ? q
         : -1;
@@ -1126,37 +1188,40 @@ class _Scanner {
     if (q == p || groups > 4 || q - p > _kMaxCodeToken) {
       return -1;
     }
-    // Marks around the token are fine unless the word goes on after them.
-    int next = q;
-    while (_isCloser(_at(next))) {
+    // Marks and punctuation after the token are fine, unless the word goes on
+    // after them: whatever is not known to end a code may be part of it.
+    int next = _skipWrapped(
+      q,
+      (int c) => _isCloser(c) || _isInvisible(c),
+      spaces: false,
+    );
+    final int c = _at(next);
+    if (c == _kBackslash ||
+        c == 0x24 || // $
+        c == 0x25 || // %
+        c == 0x20AC || // €
+        (c == _kHyphen && _at(next + 1) == _kHyphen)) {
+      return -1;
+    }
+    while (next < n) {
+      final int c = _u[next];
+      if (c == _kSpace || c == _kNewline || c == _kIgnoredAngle) {
+        return q;
+      }
+      if (c == _kIgnoredSpoiler) {
+        return -1;
+      }
+      if (_isWord(c)) {
+        // The long vowel mark is typed as a dash.
+        return _isEastAsian(c) && c != 0x30FC ? q : -1;
+      }
       next++;
     }
-    final int c = _at(next);
-    if (_isWord(c)) {
-      return _isEastAsian(c) ? q : -1;
-    }
-    final bool goesOn = switch (c) {
-      _kDot ||
-      _kComma ||
-      _kColon ||
-      _kSlash ||
-      0x2013 || // en dash
-      0x2014 || // em dash
-      _kAt ||
-      _kEquals ||
-      _kPlus ||
-      0x23 || // #
-      0x26 => _isWord(_at(next + 1)), // &
-      _kHyphen => _isWord(_at(next + 1)) || _at(next + 1) == _kHyphen,
-      _kIgnoredSpoiler => true,
-      _kBackslash || 0x24 || 0x25 || 0x20AC => true, // $ % €
-      _ => false,
-    };
-    return goesOn ? -1 : q;
+    return q;
   }
 
   bool _isLineRestEmpty(int p) {
-    final int q = _skipWrapped(p, _isCloser);
+    final int q = _skipWrapped(p, (int c) => _isCloser(c) || _isInvisible(c));
     return q >= n ? !cut : _u[q] == _kNewline;
   }
 
@@ -1256,19 +1321,27 @@ class _Scanner {
   }
 
   /// Whether the code that ended at [p] seems to go on after a space
-  /// ("ABCD 1234"). Half a code is worse than none.
+  /// ("ABCD 1234"), or in digits after a loose dash ("1234 - 5678"). Half a
+  /// code is worse than none.
   bool _isSplit(int p) {
-    final int start = _skipSpaces(p);
-    if (start == p) {
+    final int first = _skipWrapped(p, _isInvisible, spaces: false);
+    int start = _skipWrapped(first, _isInvisible);
+    final bool dash = _isDash(_at(start));
+    if (dash) {
+      start = _skipWrapped(start + 1, _isInvisible);
+    }
+    if (start == first) {
       return false;
     }
     if (cut && start >= n) {
       return true;
     }
     int q = start;
+    bool digit = false;
     while (_isUpper(_at(q)) || _isDigit(_at(q))) {
+      digit = digit || _isDigit(_at(q));
       q++;
     }
-    return q - start >= 3 && !_isWord(_at(q));
+    return q - start >= 3 && !_isWord(_at(q)) && (digit || !dash);
   }
 }

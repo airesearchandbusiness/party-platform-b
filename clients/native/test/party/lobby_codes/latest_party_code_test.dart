@@ -9,11 +9,15 @@ LatestPartyCode _find(
   List<Message> messages, {
   bool newer = false,
   bool loading = false,
+  bool syncing = false,
+  bool older = false,
   Set<String> hidden = const <String>{},
 }) => findLatestPartyCode(
   messages: messages,
   hasMoreNewerMessages: newer,
+  hasMoreMessages: older,
   isLoading: loading,
+  isSyncing: syncing,
   isHidden: (Message m) => hidden.contains(m.authorId),
 );
 
@@ -87,6 +91,26 @@ void main() {
       _find(<Message>[old], newer: true),
       isA<LatestPartyCodeNewerNotLoaded>(),
     );
+  });
+
+  test('while newer messages are fetched, a cached code is not the latest', () {
+    expect(
+      _find(<Message>[old], syncing: true),
+      isA<LatestPartyCodeStillLoading>(),
+    );
+    expect(
+      _find(<Message>[], syncing: true, older: true),
+      isA<LatestPartyCodeStillLoading>(),
+    );
+  });
+
+  test('a channel that was never loaded is not one without a code', () {
+    expect(_find(<Message>[], older: true), isA<LatestPartyCodeNotLoaded>());
+    expect(
+      _find(<Message>[], older: true, loading: true),
+      isA<LatestPartyCodeStillLoading>(),
+    );
+    expect(_find(<Message>[old], older: true), _found('OLD1', 'old'));
   });
 
   test('only the last $kLatestCodeMessageLimit messages count', () {

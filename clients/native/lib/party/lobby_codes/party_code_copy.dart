@@ -165,7 +165,9 @@ Future<bool> copyLatestPartyCode({
   switch (findLatestPartyCode(
     messages: chat.messages,
     hasMoreNewerMessages: chat.hasMoreNewerMessages,
+    hasMoreMessages: chat.hasMoreMessages,
     isLoading: chat.isLoading,
+    isSyncing: chat.isSyncingMessages,
     isHidden: (Message m) => collapse.collapsedTypeFor(m) != null,
   )) {
     case LatestPartyCodeFound(:final PartyCode code, :final Message message):
@@ -179,6 +181,8 @@ Future<bool> copyLatestPartyCode({
       warn(l10n.partyLobbyCodesNoneLoaded);
     case LatestPartyCodeStillLoading():
       warn(l10n.partyLobbyCodesStillLoading);
+    case LatestPartyCodeNotLoaded():
+      warn(l10n.partyLobbyCodesNotLoaded);
     case LatestPartyCodeNewerNotLoaded():
       warn(l10n.partyLobbyCodesNewerNotLoaded);
   }

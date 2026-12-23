@@ -77,6 +77,8 @@ ChatViewState chatState({
   List<Message> messages = const <Message>[],
   String channelId = kChannel,
   bool isLoading = false,
+  bool isSyncing = false,
+  bool hasMoreMessages = false,
   bool hasMoreNewerMessages = false,
 }) => ChatViewState(
   channelId: channelId,
@@ -87,10 +89,10 @@ ChatViewState chatState({
   messageText: '',
   scrollToBottomSignal: 0,
   isLoading: isLoading,
-  isSyncingMessages: false,
+  isSyncingMessages: isSyncing,
   isLoadingMore: false,
   isLoadingNewer: false,
-  hasMoreMessages: false,
+  hasMoreMessages: hasMoreMessages,
   hasMoreNewerMessages: hasMoreNewerMessages,
   errorMessage: null,
 );

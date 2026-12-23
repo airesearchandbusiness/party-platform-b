@@ -3,8 +3,10 @@
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -106,10 +108,7 @@ void main() {
     await tester.pumpWidget(app(codeMessage(_three)));
     await tester.pump();
     final List<String> labels = <String>[
-      _shown(
-        'Copy connect command for 203.0.113.5:27015, with password',
-        '203.0.113.5:27015',
-      ),
+      _shown('Copy connect 203.0.113.5:27015', '203.0.113.5:27015'),
       _shown('Copy play.example.net:25565', 'play.example.net:25565'),
       _shown('Copy ABX-291', 'ABX-291'),
     ];
@@ -132,7 +131,7 @@ void main() {
     await tester.pumpWidget(app(codeMessage(_three)));
     await tester.pump();
     for (final String label in <String>[
-      'Copy connect command for 203.0.113.5:27015, with password',
+      'Copy connect 203.0.113.5:27015 + password',
       'Copy play.example.net:25565, server address',
       'Copy ABX-291, lobby code',
     ]) {
@@ -150,7 +149,7 @@ void main() {
     await tester.pumpWidget(app(codeMessage('connect 203.0.113.5')));
     await tester.pump();
     expect(
-      find.text(_shown('Copy connect command for 203.0.113.5', '203.0.113.5')),
+      find.text(_shown('Copy connect 203.0.113.5', '203.0.113.5')),
       findsOneWidget,
     );
     await finish(tester);
@@ -332,7 +331,10 @@ void main() {
     await mouse.addPointer(location: const Offset(700, 500));
     await mouse.moveTo(tester.getCenter(find.byType(FluxerTappable)));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('\u2066203.0.113.5:27015\u2069'), findsOneWidget);
+    expect(
+      find.text('\u2066203.0.113.5:27015\u2069, with password'),
+      findsOneWidget,
+    );
     expect(renderedTextContents(tester).join(), isNot(contains('scrim')));
     await mouse.removePointer();
     await finish(tester);
@@ -371,6 +373,51 @@ void main() {
       tester.getSize(find.byType(FluxerTappable).first).width,
       lessThanOrEqualTo(400),
     );
+    await finish(tester);
+  });
+
+  testWidgets('beside an avatar on a phone, the address and the password '
+      'mark are both whole', (WidgetTester tester) async {
+    await tester.runAsync(() async {
+      final FontLoader loader = FontLoader('IBMPlexSans');
+      for (final String style in <String>['Regular', 'Medium', 'SemiBold']) {
+        loader.addFont(
+          Future<ByteData>.value(
+            ByteData.sublistView(
+              File('assets/fonts/IBMPlexSans-$style.ttf').readAsBytesSync(),
+            ),
+          ),
+        );
+      }
+      await loader.load();
+    });
+    tester.view
+      ..physicalSize = const Size(280, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final Finder mark = find.text('+ password');
+    final Finder label = find.textContaining('Copy connect');
+    bool cut(Finder text) =>
+        tester.renderObject<RenderParagraph>(text).didExceedMaxLines;
+    await tester.pumpWidget(
+      app(codeMessage('connect 203.0.113.5:27015; password x')),
+    );
+    await tester.pump();
+    expect(cut(label), isFalse);
+    expect(cut(mark), isFalse);
+
+    // Even a host too long for the line leaves the mark.
+    await tester.pumpWidget(
+      app(
+        codeMessage('connect ${'a' * 60}.example.net:27015; password x'),
+        textScale: 1.5,
+      ),
+    );
+    await tester.pump();
+    expect(cut(label), isTrue);
+    expect(cut(mark), isFalse);
+    expect(tester.getRect(mark).right, lessThanOrEqualTo(280));
+    expect(tester.takeException(), isNull);
     await finish(tester);
   });
 

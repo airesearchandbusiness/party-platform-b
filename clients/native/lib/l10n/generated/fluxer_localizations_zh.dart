@@ -22069,12 +22069,12 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String partyLobbyCodesCopyConnect(String address) {
-    return 'Copy connect command for $address';
+    return 'Copy connect $address';
   }
 
   @override
   String partyLobbyCodesCopyConnectWithPassword(String address) {
-    return 'Copy connect command for $address, with password';
+    return 'Copy connect $address + password';
   }
 
   @override
@@ -22119,6 +22119,18 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
 
   @override
   String get partyLobbyCodesKeybindAction => 'Copy the latest lobby code';
+
+  @override
+  String get partyLobbyCodesPasswordMark => '+ password';
+
+  @override
+  String partyLobbyCodesTooltipWithPassword(String address) {
+    return '$address, with password';
+  }
+
+  @override
+  String get partyLobbyCodesNotLoaded =>
+      'This channel\'s messages aren\'t loaded. Open its chat and try again.';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

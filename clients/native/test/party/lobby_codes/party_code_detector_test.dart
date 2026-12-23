@@ -52,6 +52,12 @@ void main() {
       'code:\r\n  `ABX-291`\r\nhurry': 'ABX-291',
       'map code 1234-5678-9012': '1234-5678-9012',
       'join code (ABCD12)': 'ABCD12',
+      'lobby code 4821\u200b': '4821',
+      'lobby code **4821**\u2060, hurry': '4821',
+      'lobby code:\n4821\ufeff\ngl': '4821',
+      'lobby code 4821!!': '4821',
+      'lobby code 4821 - ranked': '4821',
+      'lobby code \u2212 4821': '4821',
       '_room code ABX-291_': 'ABX-291',
       // One or more rows per language.
       'Raumcode: 4821': '4821',
@@ -109,6 +115,8 @@ void main() {
       '서버: play.example.net:25565': 'play.example.net:25565',
       '服务器：203.0.113.5': '203.0.113.5',
       '伺服器: 203.0.113.5': '203.0.113.5',
+      '203.0.113.5:27015\u200b': '203.0.113.5:27015',
+      '**203.0.113.5:27015**: join': '203.0.113.5:27015',
     };
     for (final MapEntry<String, String> row in positives.entries) {
       test(row.key, () => expect(_one(row.key), (_address, row.value)));
@@ -145,11 +153,17 @@ void main() {
           'connect 203.0.113.5:27015; password scrim',
       '**connect 203.0.113.5:27015**; password scrim**':
           'connect 203.0.113.5:27015; password scrim**',
+      'connect 203.0.113.5; password a_b_':
+          'connect 203.0.113.5; password a_b_',
+      'connect 203.0.113.5; password _a_b':
+          'connect 203.0.113.5; password _a_b',
+      'connect 203.0.113.5; password **': 'connect 203.0.113.5; password **',
+      'connect 203.0.113.5; password *a': 'connect 203.0.113.5; password *a',
       'connect 203.0.113.5:27015; password scrim good luck':
           'connect 203.0.113.5:27015; password scrim',
     };
     for (final MapEntry<String, String> row in positives.entries) {
-      test(row.key, () {
+      test(row.key.replaceAll('\n', r'\n'), () {
         expect(_one(row.key), (_connect, row.value));
         expect(row.value, matches(_connectForm));
       });
@@ -207,6 +221,17 @@ void main() {
         'connect $a; password "a\u00a0b"',
         "connect $a; password it's",
         'connect $a; password https://x.example',
+        // The chat shows these as a formatted scrim, without the marks.
+        'connect $a; password **scrim**',
+        'connect $a; password __scrim__',
+        'connect $a; password *scrim*',
+        'connect $a; password _scrim_',
+        'connect $a; password ~~scrim~~',
+        'connect $a; password **scrim**!',
+        'connect $a; password "**two words**"',
+        '**connect $a; password *scrim***',
+        'password **scrim**; connect $a',
+        '**password scrim**; connect $a',
         'connect $a; say "x; password y"',
         'password a; connect $a; password b',
         'password $long; connect $a',
@@ -316,6 +341,40 @@ void main() {
       'lobby code ABX-291.5',
       'lobby code ABX291é',
       'lobby code ABX||291||',
+      // The token goes on after something that looks like its end.
+      'lobby code ABX1\u2011291',
+      'map code 1234\u20105678\u20109012',
+      'map code 1234\u20125678',
+      'map code 1234\u22125678',
+      'map code 1234\u30fc5678',
+      'map code 1234\uff0d5678',
+      'map code 1234 - 5678 - 9012',
+      'map code 1234\u2011 5678',
+      'lobby code IS\u20111234',
+      'lobby code IS\u20131234',
+      'lobby code 4821\u200b99',
+      'lobby code 4821\u00ad99',
+      'lobby code 4821\u206099',
+      'lobby code 4821\ufeff99',
+      'lobby code 4821\u202c99',
+      'lobby code 4821\u200b 9900',
+      'map code 1234\u200b-5678',
+      'lobby code 4821\u000199',
+      'lobby code 4821!99',
+      'lobby code 4821!!99',
+      'lobby code 4821;99',
+      'lobby code 4821|99',
+      'lobby code 4821(2)',
+      'lobby code 4821\u00b799',
+      'lobby code 4821!||99||',
+      '203.0.113.5:2701\u200b5',
+      '203.0.113.5:2701\u00015',
+      '203.0.113.5:2701\u20115',
+      '**203.0.113.5:2701**5',
+      '1\u200b203.0.113.5:80',
+      'ip: 203.0.113.5\u200b7',
+      'ip: 203.0.113.5\u200b:27015',
+      'connect 203.0.113.5:2701\u200b5',
       'error code ABX-291',
       'exit code 1234',
       'zip code 12345',
@@ -452,6 +511,9 @@ void main() {
       for (final String unit in <String>[
         '|',
         '|| ',
+        'lobby code 1234!',
+        '\u200b',
+        '1\u200b',
         '`',
         '``` ',
         '<',

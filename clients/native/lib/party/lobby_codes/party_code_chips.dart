@@ -133,17 +133,15 @@ class _PartyCodeChip extends StatelessWidget {
   final bool touch;
   final VoidCallback onCopy;
 
-  String _connectLabel(FluxerLocalizations l10n, String address) =>
-      code.hasPassword
-      ? l10n.partyLobbyCodesCopyConnectWithPassword(address)
-      : l10n.partyLobbyCodesCopyConnect(address);
-
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final FluxerColorTheme colors = context.colors;
     final BorderRadius radius = BorderRadius.circular(8);
     final String shown = _isolated(code.displayText);
+    final TextStyle style = context.textStyles.label.copyWith(
+      color: colors.textPrimary,
+    );
     final Widget chip = FluxerTappable(
       onTap: onCopy,
       // Its own button inside the message's semantics node, not a trait of
@@ -151,7 +149,10 @@ class _PartyCodeChip extends StatelessWidget {
       container: true,
       excludeChildSemantics: true,
       semanticLabel: switch (code.kind) {
-        PartyCodeKind.connect => _connectLabel(l10n, code.displayText),
+        PartyCodeKind.connect =>
+          code.hasPassword
+              ? l10n.partyLobbyCodesCopyConnectWithPassword(code.displayText)
+              : l10n.partyLobbyCodesCopyConnect(code.displayText),
         PartyCodeKind.address => l10n.partyLobbyCodesCopyAddressSemantics(
           code.displayText,
         ),
@@ -185,15 +186,22 @@ class _PartyCodeChip extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Flexible(
-                child: Text(
-                  code.kind == PartyCodeKind.connect
-                      ? _connectLabel(l10n, shown)
-                      : l10n.partyLobbyCodesCopy(shown),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textStyles.label.copyWith(
-                    color: colors.textPrimary,
-                  ),
+                // A narrow column moves the password mark to a second line, so
+                // it is never what gets cut off.
+                child: Wrap(
+                  spacing: 4,
+                  children: <Widget>[
+                    Text(
+                      code.kind == PartyCodeKind.connect
+                          ? l10n.partyLobbyCodesCopyConnect(shown)
+                          : l10n.partyLobbyCodesCopy(shown),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style,
+                    ),
+                    if (code.hasPassword)
+                      Text(l10n.partyLobbyCodesPasswordMark, style: style),
+                  ],
                 ),
               ),
             ],
@@ -210,7 +218,12 @@ class _PartyCodeChip extends StatelessWidget {
       // screen reader label a second time.
       richMessage: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 320),
-        child: Text(shown, textAlign: TextAlign.center),
+        child: Text(
+          code.hasPassword
+              ? l10n.partyLobbyCodesTooltipWithPassword(shown)
+              : shown,
+          textAlign: TextAlign.center,
+        ),
       ),
       child: chip,
     );

@@ -37039,16 +37039,16 @@ abstract class FluxerLocalizations {
   /// **'Copy {address}, server address'**
   String partyLobbyCodesCopyAddressSemantics(String address);
 
-  /// Label and screen reader label of a small button under a chat message. Pressing it copies a console command that joins a game server. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  /// Label and screen reader label of a small button under a chat message. Pressing it copies the console command 'connect' with a server address, which joins a game server. Keep it short and the address early: the button is narrow. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
   ///
   /// In en, this message translates to:
-  /// **'Copy connect command for {address}'**
+  /// **'Copy connect {address}'**
   String partyLobbyCodesCopyConnect(String address);
 
-  /// Like partyLobbyCodesCopyConnect, when the copied command also holds the server's password. The password itself is never shown. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  /// Screen reader label of the button when the copied command also holds the server's password. The button shows partyLobbyCodesCopyConnect followed by partyLobbyCodesPasswordMark; use the same words here, so voice control finds the button by its visible text. The password itself is never shown. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
   ///
   /// In en, this message translates to:
-  /// **'Copy connect command for {address}, with password'**
+  /// **'Copy connect {address} + password'**
   String partyLobbyCodesCopyConnectWithPassword(String address);
 
   /// Short confirmation after a lobby code or a server address was copied. The placeholder is the code or the server address exactly as posted, for example ABX-291 or 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
@@ -37116,6 +37116,24 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Copy the latest lobby code'**
   String get partyLobbyCodesKeybindAction;
+
+  /// Short text at the end of the button labelled partyLobbyCodesCopyConnect, when the copied command also holds the server's password. The password itself is never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'+ password'**
+  String get partyLobbyCodesPasswordMark;
+
+  /// Tooltip of a button that copies a console command with a server's address and password. The password itself is never shown. The placeholder is the server address, for example 203.0.113.5:27015, which stays unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'{address}, with password'**
+  String partyLobbyCodesTooltipWithPassword(String address);
+
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut in a channel whose messages have not been loaded, usually a voice channel whose chat panel is closed. Nothing was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'This channel\'s messages aren\'t loaded. Open its chat and try again.'**
+  String get partyLobbyCodesNotLoaded;
 }
 
 class _FluxerLocalizationsDelegate

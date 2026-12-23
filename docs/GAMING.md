@@ -573,18 +573,21 @@ What gets a button (up to three per message):
 - **Console connect lines**: "connect 203.0.113.5:27015; password x". The
   line is rebuilt with only the address and the password, so another
   command in the message never reaches your game's console. If the password
-  cannot be copied safely, you get the address alone. The button says
-  "with password" but never shows it.
+  cannot be copied safely (it is in a spoiler, or in bold or italics), you
+  get the address alone: "Copy 203.0.113.5:27015" instead of "Copy connect
+  203.0.113.5:27015 + password". The password itself is never shown.
 
 Spoilers, quoted lines, links, embeds and attachments are skipped. So is a
-code that seems to go on after a space ("ABCD 1234"), because half a code
-is worse than none.
+code that seems to go on after a space or other characters ("ABCD 1234",
+"4821!99"), because half a code is worse than none.
 
 **The key.** **Ctrl+Shift+P** copies the newest code in the open channel,
 also while you type a message, and says what it copied and how old it is:
 "Copied ABX-291, posted 3 minutes ago". It works only while Party is
 focused, and only on messages that are loaded; if you are reading old
-messages it asks you to jump to the present first. Messages from people you
+messages it asks you to jump to the present first. While the channel is
+still catching up, or in a voice channel whose chat is closed, it says so
+and copies nothing, so you never get the last lobby's code. Messages from people you
 blocked never count. Change or remove it in **Settings > Shortcuts** as
 **Copy the latest lobby code**. If you already use Ctrl+Shift+P for
 something else, your own shortcut wins.
