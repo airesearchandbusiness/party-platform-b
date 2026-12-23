@@ -15,6 +15,8 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/call_time/break_reminder_controller.dart';
 import 'package:fluxer_app/party/call_time/call_time_format.dart';
+import 'package:fluxer_app/party/ready_check/ready_check_controller.dart';
+import 'package:fluxer_app/party/ready_check/ready_check_model.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 /// The widest the card gets, and the least room beside it.
@@ -35,8 +37,17 @@ class PartyBreakReminderLayer extends ConsumerWidget {
     final bool phoneCallPage =
         isHandheldVoiceOverlay(context) &&
         ref.watch(handheldVoiceImmersiveProvider);
+    // The ready check bar takes the same place and has two minutes to be
+    // answered. The suggestion stays due and comes back after it.
+    final bool readyCheck =
+        view.visible &&
+        ref.watch(
+          readyCheckControllerProvider.select(
+            (ReadyCheckState s) => s.check != null,
+          ),
+        );
     return Positioned.fill(
-      child: view.visible && !phoneCallPage
+      child: view.visible && !phoneCallPage && !readyCheck
           ? _Placement(child: _BreakCard(played: view.played))
           : const SizedBox.shrink(),
     );

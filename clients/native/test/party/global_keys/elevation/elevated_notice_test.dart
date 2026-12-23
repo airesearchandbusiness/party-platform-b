@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/notice_slot.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/bindings/party_shell_bindings.dart';
@@ -130,6 +131,13 @@ class _Harness {
   void attention(WindowAttention value) =>
       (container.read(windowAttentionProvider.notifier) as _FakeAttention).set(
         value,
+      );
+
+  /// Another line in Party's window, up for five seconds.
+  void otherLine() => container
+      .read(toastProvider.notifier)
+      .show(
+        const FluxerToast(message: 'other', duration: Duration(seconds: 5)),
       );
 
   void listening({required bool value}) =>
@@ -546,6 +554,56 @@ void main() {
         h.attention(WindowAttention.focused);
         expect(h.inApp, hasLength(1));
         expect(h.shown, hasLength(1));
+        h.container.dispose();
+      });
+    });
+
+    test('comes after the line that is up, not in its place', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness(attention: WindowAttention.hidden);
+        async.elapse(Duration.zero);
+        h
+          ..otherLine()
+          ..attention(WindowAttention.focused);
+        expect(h.inApp, isEmpty);
+        async.elapse(const Duration(seconds: 4));
+        expect(h.inApp, isEmpty);
+        async.elapse(
+          const Duration(seconds: 1) +
+              fluxerToastAnimationDuration +
+              kElevatedNoticeGap,
+        );
+        expect(h.inApp, <String?>['game.exe']);
+        h.container.dispose();
+      });
+    });
+
+    test('waiting for a line, it stays for the next look at Party', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness(attention: WindowAttention.hidden);
+        async.elapse(Duration.zero);
+        h
+          ..otherLine()
+          ..attention(WindowAttention.focused)
+          ..attention(WindowAttention.hidden);
+        async.elapse(const Duration(seconds: 30));
+        expect(h.inApp, isEmpty);
+        h.attention(WindowAttention.focused);
+        expect(h.inApp, <String?>['game.exe']);
+        h.container.dispose();
+      });
+    });
+
+    test('waiting for a line, it is dropped when the game exits', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness(attention: WindowAttention.hidden);
+        async.elapse(Duration.zero);
+        h
+          ..otherLine()
+          ..attention(WindowAttention.focused);
+        h.probe.running = false;
+        async.elapse(const Duration(seconds: 30));
+        expect(h.inApp, isEmpty);
         h.container.dispose();
       });
     });

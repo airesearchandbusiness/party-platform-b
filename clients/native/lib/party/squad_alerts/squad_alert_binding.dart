@@ -404,7 +404,7 @@ class _SquadAlertSession {
 
   void _onSnapshot(String guildId, List<VoiceState> states) {
     if (_alive && _live) {
-      _tracker.adopt(guildId, _seatsOf(states), _now());
+      _releaseMoved(_tracker.adopt(guildId, _seatsOf(states), _now()));
       _afterSeatsChanged();
       _leaveOutBotsInWatchedChannels();
     }
@@ -412,7 +412,7 @@ class _SquadAlertSession {
 
   void _onVoiceStates() {
     if (_live) {
-      _tracker.observe(_currentSeats(), _now());
+      _releaseMoved(_tracker.observe(_currentSeats(), _now()));
       _afterSeatsChanged();
     }
   }
@@ -484,11 +484,19 @@ class _SquadAlertSession {
       if (state.userId == _accountId) ?state.channelId,
   };
 
-  void _releaseHeld() {
+  /// Someone held for a quiet channel went to another one, which may not be
+  /// quiet. If it is, the delivery puts them aside again.
+  void _releaseMoved(Set<String> userIds) {
+    if (userIds.isNotEmpty) {
+      _releaseHeld(only: userIds);
+    }
+  }
+
+  void _releaseHeld({Set<String>? only}) {
     final bool holding =
         _ref.read(gameModeStateProvider).active &&
         !_ref.read(partySettingProvider(kSquadAlertsInGameMode));
-    if (_live && !holding && _tracker.releaseHeld(_now())) {
+    if (_live && !holding && _tracker.releaseHeld(_now(), only: only)) {
       _updateGatherTimer();
     }
   }

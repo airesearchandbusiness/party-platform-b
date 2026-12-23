@@ -602,6 +602,62 @@ void main() {
       });
     }
 
+    for (final bool snapshot in <bool>[false, true]) {
+      test('moving on to a channel that is not quiet gives the alert '
+          '(${snapshot ? 'server snapshot' : 'voice update'})', () async {
+        final SquadHarness h = SquadHarness();
+        await h.start();
+        h.container
+            .read(matchQuietProvider.notifier)
+            .quiet(
+              _quietTarget(MatchQuietKind.channel),
+              const MatchQuietChoice.lasting(3600),
+            );
+        h
+          ..join(kAda)
+          ..join(kSam);
+        await h.gather();
+        expect(h.presenter.calls, 0);
+        expect(h.activeTimers, isEmpty);
+
+        if (snapshot) {
+          h.container.read(squadVoiceSnapshotSinkProvider)(
+            kGuildId,
+            <VoiceState>[
+              voiceState(kAda, channelId: kOtherId),
+              voiceState(kSam),
+            ],
+          );
+        } else {
+          h.join(kAda, channelId: kOtherId);
+        }
+        expect(h.activeTimers.single.duration, kSquadGatherWindow);
+        await h.gather();
+        final SquadDesktopAlert alert = h.presenter.shown.single;
+        expect(alert.channelId, kOtherId);
+        expect(alert.title, startsWith('Ada is in'));
+        // Sam is still in the quiet channel.
+        expect(h.activeTimers, isEmpty);
+      });
+    }
+
+    test('moving on to another quiet channel goes on waiting', () async {
+      final SquadHarness h = SquadHarness();
+      await h.start();
+      final MatchQuietTarget target = _quietTarget(MatchQuietKind.guild);
+      final MatchQuietNotifier quiets = h.container.read(
+        matchQuietProvider.notifier,
+      )..quiet(target, const MatchQuietChoice.lasting(3600));
+      h.join(kAda);
+      await h.gather();
+      h.join(kAda, channelId: kOtherId);
+      await h.gather();
+      expect(h.presenter.calls, 0);
+      quiets.stop(target.key);
+      await h.gather();
+      expect(h.presenter.shown.single.channelId, kOtherId);
+    });
+
     test('still quiet after Game mode: it goes on waiting', () async {
       final SquadHarness h = SquadHarness();
       await h.start();
@@ -623,6 +679,20 @@ void main() {
   });
 
   group('Game mode', () {
+    test('someone who changes channel still waits for the end', () async {
+      final SquadHarness h = SquadHarness();
+      await h.start();
+      h
+        ..gameMode(on: true)
+        ..join(kAda);
+      await h.gather();
+      h.join(kAda, channelId: kOtherId);
+      expect(h.activeTimers, isEmpty);
+      h.gameMode(on: false);
+      await h.gather();
+      expect(h.presenter.shown.single.channelId, kOtherId);
+    });
+
     test('waits for the end and shows who is still there', () async {
       final SquadHarness h = SquadHarness();
       await h.start();

@@ -21,6 +21,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/notice_slot.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/global_keys/elevation/elevated_notice_policy.dart';
@@ -235,13 +236,15 @@ final Provider<ElevatedNoticePresenter> elevatedNoticePresenterProvider =
 /// running behind it), unless the program has exited. The first time Party
 /// is focused after a notice, the in-app toast shows it once more if that
 /// program still runs: Windows may have held the notification back, and an
-/// in-app toast is never shown into a hidden window.
+/// in-app toast is never shown into a hidden window. It comes after any other
+/// line that is up then.
 class ElevatedNoticeWatcher extends Notifier<void> {
   Timer? _timer;
   final Set<String> _notified = <String>{};
 
-  /// The last notice, until Party is focused.
+  /// The last notice, until it was shown in Party's focused window.
   ElevatedKeysBlock? _unseen;
+  late PartyNoticeSlot _slot;
 
   @override
   void build() {
@@ -250,6 +253,11 @@ class ElevatedNoticeWatcher extends Notifier<void> {
     if (probe == null) {
       return;
     }
+    _slot = PartyNoticeSlot(
+      ref,
+      gap: kElevatedNoticeGap,
+      onFree: () => _showUnseen((int pid) => probe.isRunning(pid) ?? false),
+    );
     ref
       ..listen<bool>(
         elevatedNoticeKeysListeningProvider,
@@ -371,7 +379,7 @@ class ElevatedNoticeWatcher extends Notifier<void> {
 
   /// On focus, drops the line when its program has exited (or cannot be
   /// found any more), so settings never blame a game that is gone; then
-  /// shows an unseen notice in-app once if its program still runs.
+  /// shows an unseen notice.
   void _onFocused(ElevationProbe probe) {
     final Map<int, bool> running = <int, bool>{};
     bool runs(int pid) =>
@@ -380,11 +388,26 @@ class ElevatedNoticeWatcher extends Notifier<void> {
     if (held != null && !runs(held.pid)) {
       _publish(null);
     }
+    _showUnseen(runs);
+  }
+
+  /// Shows an unseen notice in-app once if its program still runs, after any
+  /// other line that is up.
+  void _showUnseen(bool Function(int pid) runs) {
     final ElevatedKeysBlock? unseen = _unseen;
-    _unseen = null;
-    if (unseen == null || !_keysInVoice() || !runs(unseen.pid)) {
+    if (unseen == null ||
+        ref.read(windowAttentionProvider) != WindowAttention.focused) {
       return;
     }
+    if (!_keysInVoice() || !runs(unseen.pid)) {
+      _unseen = null;
+      return;
+    }
+    if (!_slot.isFree) {
+      _slot.wait();
+      return;
+    }
+    _unseen = null;
     try {
       ref.read(elevatedNoticePresenterProvider).showInApp(unseen.programName);
     } on Object catch (error, stackTrace) {

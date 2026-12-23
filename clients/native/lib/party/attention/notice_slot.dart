@@ -10,6 +10,9 @@ import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 // (`kReminderToastGap`, 500 ms) and quiet chats (`kMatchQuietNoticeGap`, 1 s)
 // follow with their own waits.
 
+/// A voice rejoin the player asked for that needs an answer.
+const Duration kRejoinNoticeGap = Duration(milliseconds: 50);
+
 /// A session that is about to start.
 const Duration kPlayReminderNoticeGap = Duration(milliseconds: 100);
 
@@ -18,6 +21,9 @@ const Duration kSquadNoticeGap = Duration(milliseconds: 200);
 
 /// "What waited" after Game mode.
 const Duration kGameModeSummaryNoticeGap = Duration(milliseconds: 300);
+
+/// A program running as administrator keeps the voice keys from Party.
+const Duration kElevatedNoticeGap = Duration(milliseconds: 400);
 
 /// Waits for the place for lines inside Party to be free.
 ///

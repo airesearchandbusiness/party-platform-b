@@ -16,11 +16,13 @@ import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dar
 import 'package:fluxer_app/features/input/services/keybind_handlers.dart';
 import 'package:fluxer_app/features/input/utils/default_shortcuts_display.dart';
 import 'package:fluxer_app/features/input/utils/keybind_action_labels.dart';
+import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/notice_slot.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
@@ -371,6 +373,58 @@ void main() {
       c.read(toastProvider.notifier).hide(toasts.single.toast);
       await tester.pumpWidget(const SizedBox.shrink());
     });
+
+    for (final bool joined in <bool>[false, true]) {
+      testWidgets('the notice does not replace the line that is up: it comes '
+          'after it${joined ? ', not once in voice' : ''}', (
+        WidgetTester tester,
+      ) async {
+        final (ProviderContainer c, FakeVoiceSession voice, _) = await pump(
+          tester,
+          session: const VoiceSessionState(),
+          attention: WindowAttention.hidden,
+        );
+        c
+            .read(partyRejoinNeedsAnswerNoticeProvider)
+            .notify(channelName: kTestChannelName, rejoin: () {});
+        c
+            .read(toastProvider.notifier)
+            .show(
+              const FluxerToast(
+                message: 'What waited',
+                duration: Duration(seconds: 5),
+              ),
+            );
+        c.read(_rawAttentionProvider.notifier).set(WindowAttention.focused);
+        c.read(rawWindowAttentionProvider);
+        await tester.pump();
+        List<String> lines() => <String>[
+          for (final ToastEntry e in c.read(toastProvider))
+            if (e.isVisible) e.toast.message,
+        ];
+        await tester.pump(const Duration(seconds: 4));
+        expect(lines(), <String>['What waited']);
+        if (joined) {
+          voice.sessionState = const VoiceSessionState(
+            isConnected: true,
+            channelId: kTestChannelId,
+          );
+        }
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(fluxerToastAnimationDuration);
+        await tester.pump(kRejoinNoticeGap);
+        expect(lines(), <String>[
+          if (!joined) testL10n.partyVoiceRejoinNeedsAnswer(kTestChannelName),
+        ]);
+        expect(
+          c.read(partyRejoinNeedsAnswerNoticeProvider).waitingForFocus,
+          isFalse,
+        );
+        await tester.pump(kPartyRejoinNeedsAnswerNoticeDuration);
+        await tester.pump(fluxerToastAnimationDuration);
+        await tester.pumpWidget(const SizedBox.shrink());
+      });
+    }
 
     testWidgets('a global press whose prompt comes after the player is back '
         'in the window lets it open', (WidgetTester tester) async {

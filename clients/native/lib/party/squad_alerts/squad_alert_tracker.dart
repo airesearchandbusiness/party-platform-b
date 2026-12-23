@@ -461,19 +461,31 @@ class SquadAlertTracker {
   }
 
   /// See [squadAdopt].
-  void adopt(String guildId, Set<SquadSeat> seats, DateTime now) {
-    _state = squadAdopt(
-      _state,
-      watch: _watch,
-      guildId: guildId,
-      seats: seats,
-      now: now,
-    );
-  }
+  ///
+  /// Returns the held people whose seat is now in another channel; the reason
+  /// they were held for may not apply there.
+  Set<String> adopt(String guildId, Set<SquadSeat> seats, DateTime now) =>
+      _moveTo(
+        squadAdopt(
+          _state,
+          watch: _watch,
+          guildId: guildId,
+          seats: seats,
+          now: now,
+        ),
+      );
 
-  /// See [squadObserve].
-  void observe(Set<SquadSeat> seats, DateTime now) {
-    _state = squadObserve(_state, watch: _watch, seats: seats, now: now);
+  /// See [squadObserve]. Returns the same as [adopt].
+  Set<String> observe(Set<SquadSeat> seats, DateTime now) =>
+      _moveTo(squadObserve(_state, watch: _watch, seats: seats, now: now));
+
+  Set<String> _moveTo(SquadTrackerState next) {
+    final Map<String, SquadSeat> before = _state.held.people;
+    _state = next;
+    return <String>{
+      for (final MapEntry<String, SquadSeat> e in next.held.people.entries)
+        if (before[e.key] != e.value) e.key,
+    };
   }
 
   /// Forgets arrivals that wait for the gather window, except those that had
@@ -554,9 +566,9 @@ class SquadAlertTracker {
   }
 
   /// Puts what was held back in the queue, except what was announced in the
-  /// meantime. It stays held as well until the next [drain]. Returns whether
-  /// anything is pending.
-  bool releaseHeld(DateTime now) {
+  /// meantime. It stays held as well until the next [drain]. With [only],
+  /// just those people go back. Returns whether anything is pending.
+  bool releaseHeld(DateTime now, {Set<String>? only}) {
     final SquadArrivals held = SquadArrivals(
       people: <String, SquadSeat>{
         for (final MapEntry<String, SquadSeat> e in _state.held.people.entries)
@@ -572,8 +584,14 @@ class SquadAlertTracker {
     _state = _state.copyWith(
       held: held,
       pending: SquadArrivals(
-        people: <String, SquadSeat>{...held.people, ..._state.pending.people},
-        channelIds: held.channelIds.union(_state.pending.channelIds),
+        people: <String, SquadSeat>{
+          for (final MapEntry<String, SquadSeat> e in held.people.entries)
+            if (only == null || only.contains(e.key)) e.key: e.value,
+          ..._state.pending.people,
+        },
+        channelIds: only == null
+            ? held.channelIds.union(_state.pending.channelIds)
+            : _state.pending.channelIds,
       ),
     );
     return hasPending;

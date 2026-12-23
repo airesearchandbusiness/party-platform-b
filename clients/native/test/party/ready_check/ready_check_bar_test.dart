@@ -6,8 +6,11 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/theme/fluxer_fonts.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
+import 'package:fluxer_app/features/voice/providers/voice_pip_providers.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/audio_devices/android_mic_silenced.dart';
+import 'package:fluxer_app/party/call_time/break_reminder_card.dart';
+import 'package:fluxer_app/party/call_time/break_reminder_controller.dart';
 import 'package:fluxer_app/party/ready_check/ready_check_bar.dart';
 import 'package:fluxer_app/party/ready_check/ready_check_controller.dart';
 import 'package:fluxer_app/party/ready_check/ready_check_model.dart';
@@ -20,6 +23,13 @@ import 'support/ready_check_test_support.dart';
 
 const ReadyAnswer _yes = ReadyAnswer.ready;
 const ReadyAnswer _no = ReadyAnswer.notReady;
+
+/// A break suggestion that waits for an answer.
+class _DueBreak extends BreakReminderController {
+  @override
+  BreakReminderView build() =>
+      const BreakReminderView(visible: true, played: Duration(hours: 2));
+}
 
 /// Counts how often its State is created.
 class _Child extends StatefulWidget {
@@ -169,6 +179,39 @@ void main() {
       isSemantics(isButton: true, hasToggledState: true, isToggled: false),
     );
   });
+
+  for (final Size size in const <Size>[Size(400, 700), Size(1200, 800)]) {
+    testWidgets('a due break suggestion makes room for the bar and comes back '
+        'after it (${size.width.toInt()} px wide)', (
+      WidgetTester tester,
+    ) async {
+      final ReadyCheckHarness h = await _pump(
+        tester,
+        size: size,
+        extra: <Override>[
+          breakReminderProvider.overrideWith(_DueBreak.new),
+          handheldVoiceImmersiveProvider.overrideWithValue(false),
+        ],
+        // As in AppLayout.
+        around: (Widget area) =>
+            Stack(children: <Widget>[area, const PartyBreakReminderLayer()]),
+      );
+      final Finder suggestion = find.text(testL10n.partyBreakGotIt);
+      expect(suggestion, findsOneWidget);
+      h.receive();
+      await tester.pump();
+      expect(suggestion, findsNothing);
+      expect(_ready.hitTestable(), findsOneWidget);
+      expect(
+        find.text('1 of 3 ready · 2 waiting').hitTestable(),
+        findsOneWidget,
+      );
+      h.controller.hide();
+      await tester.pump();
+      expect(find.byType(PartyReadyCheckBar), findsNothing);
+      expect(suggestion, findsOneWidget);
+    });
+  }
 
   testWidgets('the starter cancels instead of answering', (
     WidgetTester tester,

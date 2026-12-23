@@ -80,9 +80,11 @@ void main() {
 
   test('the more urgent the news, the shorter the wait', () {
     final List<Duration> gaps = <Duration>[
+      kRejoinNoticeGap,
       kPlayReminderNoticeGap,
       kSquadNoticeGap,
       kGameModeSummaryNoticeGap,
+      kElevatedNoticeGap,
       kReminderToastGap,
       kMatchQuietNoticeGap,
     ];

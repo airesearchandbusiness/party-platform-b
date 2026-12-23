@@ -1127,7 +1127,9 @@ focus.
   the computer sleeping for that long. A shorter pause, such as a game
   restart, does not reset it and is not counted.
 - **When it shows**: never over a full-screen game or a full-screen call.
-  It waits until the game is over and you look at Party.
+  It waits until the game is over and you look at Party. While a
+  [ready check](#ready-check) is on screen it makes room, and comes back
+  after it.
 - **Got it** closes the card; the next one comes after another full
   stretch. **In 15 minutes** asks again then. **Turn off** turns the
   suggestions off. With the keyboard, Tab reaches the buttons, and Escape
@@ -1494,7 +1496,8 @@ When it stays quiet:
   still on. Turn on **Also during Game mode** to get it right away.
 - **A channel or community you [made quiet](#quiet-one-chat-while-you-play)**:
   the alert waits and shows when the quiet ends, if they are still on, also
-  with **Also during Game mode** on.
+  with **Also during Game mode** on. If they move to a channel that is not
+  quiet, it shows then.
 - **Desktop notifications off** in Party: only the notice inside the app,
   while you are looking at it.
 
@@ -1977,8 +1980,9 @@ mentions you by name:
 
 - Game mode treats it like an @mention: it gets through when mentions are
   let through, and "What waited" counts it as a mention.
-- It alerts in a chat you [made quiet](#quiet-one-chat-while-you-play),
-  unless mentions are turned off there.
+- It alerts in a channel, community or group DM you
+  [made quiet](#quiet-one-chat-while-you-play), unless **Let mentions of me
+  through** is off. A quiet DM stays quiet.
 - It plays the mention sound, and a channel set to "Only @mentions" shows
   a desktop notification and plays a sound for it.
 - With one notification per channel, it shows the banner again.
