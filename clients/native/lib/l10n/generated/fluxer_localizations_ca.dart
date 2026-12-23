@@ -23027,4 +23027,87 @@ class FluxerLocalizationsCa extends FluxerLocalizations {
 
   @override
   String get partyStreamSaverKeepLabel => 'Keep playing under a game';
+
+  @override
+  String get partyLobbyCodesSectionTitle => 'Lobby codes and server addresses';
+
+  @override
+  String get partyLobbyCodesSwitchLabel =>
+      'Show a copy button for codes and addresses';
+
+  @override
+  String partyLobbyCodesSwitchDescription(String productName) {
+    return 'Adds a small Copy button under messages with a lobby code, a server address or a console connect line. $productName only copies; it never opens or joins anything. Hidden in streamer mode.';
+  }
+
+  @override
+  String get partyLobbyCodesKeywords => 'code, server address, connect';
+
+  @override
+  String partyLobbyCodesCopy(String code) {
+    return 'Copy $code';
+  }
+
+  @override
+  String partyLobbyCodesCopyCodeSemantics(String code) {
+    return 'Copy $code, lobby code';
+  }
+
+  @override
+  String partyLobbyCodesCopyAddressSemantics(String address) {
+    return 'Copy $address, server address';
+  }
+
+  @override
+  String partyLobbyCodesCopyConnect(String address) {
+    return 'Copy connect command for $address';
+  }
+
+  @override
+  String partyLobbyCodesCopyConnectWithPassword(String address) {
+    return 'Copy connect command for $address, with password';
+  }
+
+  @override
+  String partyLobbyCodesCopied(String code) {
+    return 'Copied $code';
+  }
+
+  @override
+  String partyLobbyCodesCopiedWithAge(String code, String age) {
+    return 'Copied $code, posted $age';
+  }
+
+  @override
+  String partyLobbyCodesCopiedConnect(String address) {
+    return 'Copied the connect command for $address';
+  }
+
+  @override
+  String partyLobbyCodesCopiedConnectWithAge(String address, String age) {
+    return 'Copied the connect command for $address, posted $age';
+  }
+
+  @override
+  String get partyLobbyCodesCopiedHidden => 'Code copied';
+
+  @override
+  String get partyLobbyCodesCopyFailed => 'Couldn\'t copy. Try again.';
+
+  @override
+  String get partyLobbyCodesNoChannel => 'Open a channel first.';
+
+  @override
+  String get partyLobbyCodesStillLoading => 'Messages are still loading.';
+
+  @override
+  String get partyLobbyCodesNewerNotLoaded =>
+      'Newer messages aren\'t loaded. Jump to the present first.';
+
+  @override
+  String get partyLobbyCodesNoneLoaded =>
+      'No lobby code in the loaded messages.';
+
+  @override
+  String get partyLobbyCodesKeybindAction => 'Copy the latest lobby code';
 }

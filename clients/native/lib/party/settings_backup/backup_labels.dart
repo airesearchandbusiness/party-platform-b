@@ -121,6 +121,9 @@ final Map<String, PartyBackupLabel> kPartyBackupLabels =
       'party_sidebar_speaking_rings': PartyBackupLabel(
         (l10n, _) => l10n.partySpeakingRingsSwitchLabel,
       ),
+      'party_lobby_codes': PartyBackupLabel(
+        (l10n, _) => l10n.partyLobbyCodesSwitchLabel,
+      ),
       'party_pip_names': PartyBackupLabel(
         (l10n, _) => l10n.partyPipNamesSwitchLabel,
       ),

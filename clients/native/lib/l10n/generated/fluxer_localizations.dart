@@ -36996,6 +36996,126 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Keep playing under a game'**
   String get partyStreamSaverKeepLabel;
+
+  /// Title of a section of the Gaming settings page. Lobby codes are the short codes that friends type into a game to join the same match; server addresses are the address of a game server.
+  ///
+  /// In en, this message translates to:
+  /// **'Lobby codes and server addresses'**
+  String get partyLobbyCodesSectionTitle;
+
+  /// Switch in the 'Lobby codes and server addresses' section of the Gaming settings page. When on, a chat message with a lobby code or a server address gets a small Copy button under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a copy button for codes and addresses'**
+  String get partyLobbyCodesSwitchLabel;
+
+  /// Help text under the partyLobbyCodesSwitchLabel switch. A 'console connect line' is a command that players paste into a game's console to join a server; the command word 'connect' stays unchanged. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds a small Copy button under messages with a lobby code, a server address or a console connect line. {productName} only copies; it never opens or joins anything. Hidden in streamer mode.'**
+  String partyLobbyCodesSwitchDescription(String productName);
+
+  /// Comma-separated search words that find the 'Lobby codes and server addresses' section in settings search. Never shown as a sentence; translate them into terms a player would type, but keep 'connect', the console command.
+  ///
+  /// In en, this message translates to:
+  /// **'code, server address, connect'**
+  String get partyLobbyCodesKeywords;
+
+  /// Label of a small button under a chat message. Pressing it copies the lobby code or server address in the message. The placeholder is the code or the server address exactly as posted, for example ABX-291 or 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {code}'**
+  String partyLobbyCodesCopy(String code);
+
+  /// Screen reader label of the button labelled partyLobbyCodesCopy when it copies a lobby code. Start with the same words as partyLobbyCodesCopy, so voice control finds the button by its visible text. The placeholder is the code, for example ABX-291. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {code}, lobby code'**
+  String partyLobbyCodesCopyCodeSemantics(String code);
+
+  /// Screen reader label of the button labelled partyLobbyCodesCopy when it copies a server address. Start with the same words as partyLobbyCodesCopy, so voice control finds the button by its visible text. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {address}, server address'**
+  String partyLobbyCodesCopyAddressSemantics(String address);
+
+  /// Label and screen reader label of a small button under a chat message. Pressing it copies a console command that joins a game server. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy connect command for {address}'**
+  String partyLobbyCodesCopyConnect(String address);
+
+  /// Like partyLobbyCodesCopyConnect, when the copied command also holds the server's password. The password itself is never shown. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy connect command for {address}, with password'**
+  String partyLobbyCodesCopyConnectWithPassword(String address);
+
+  /// Short confirmation after a lobby code or a server address was copied. The placeholder is the code or the server address exactly as posted, for example ABX-291 or 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {code}'**
+  String partyLobbyCodesCopied(String code);
+
+  /// Confirmation after a keyboard shortcut copied the newest lobby code or server address in the open channel. {code} is the code or address exactly as posted. {age} is how long ago the message was posted, a translated phrase such as '3 minutes ago' or 'just now'. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {code}, posted {age}'**
+  String partyLobbyCodesCopiedWithAge(String code, String age);
+
+  /// Short confirmation after a console command that joins a game server was copied. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied the connect command for {address}'**
+  String partyLobbyCodesCopiedConnect(String address);
+
+  /// Confirmation after a keyboard shortcut copied the newest console command that joins a game server. {address} is the server address. {age} is how long ago the message was posted, a translated phrase such as '3 minutes ago' or 'just now'. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied the connect command for {address}, posted {age}'**
+  String partyLobbyCodesCopiedConnectWithAge(String address, String age);
+
+  /// Confirmation after a lobby code, server address or connect command was copied while streamer mode is on. It names nothing, because viewers may see the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get partyLobbyCodesCopiedHidden;
+
+  /// Error after copying a lobby code or server address failed, for example because another app is using the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t copy. Try again.'**
+  String get partyLobbyCodesCopyFailed;
+
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut while no channel is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a channel first.'**
+  String get partyLobbyCodesNoChannel;
+
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut before the open channel's messages have loaded. Nothing was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages are still loading.'**
+  String get partyLobbyCodesStillLoading;
+
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut while reading old messages. Nothing was copied, because a newer code may exist. 'Jump to the present' means scrolling to the newest messages; use the same words as the 'Jump to present' button.
+  ///
+  /// In en, this message translates to:
+  /// **'Newer messages aren\'t loaded. Jump to the present first.'**
+  String get partyLobbyCodesNewerNotLoaded;
+
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut and no loaded message in the channel holds a lobby code or server address.
+  ///
+  /// In en, this message translates to:
+  /// **'No lobby code in the loaded messages.'**
+  String get partyLobbyCodesNoneLoaded;
+
+  /// Name of a keyboard shortcut action in the keybinds settings and the shortcuts list: copy the newest lobby code, server address or connect command posted in the open channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the latest lobby code'**
+  String get partyLobbyCodesKeybindAction;
 }
 
 class _FluxerLocalizationsDelegate

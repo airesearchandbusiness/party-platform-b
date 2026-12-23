@@ -549,6 +549,62 @@ Known limits:
 - A controller-only player in a windowed (not full-screen) game, outside
   voice, can still be marked away.
 
+### Copy lobby codes and server addresses
+
+A friend posts "code ABX-291" or "connect 203.0.113.5:27015; password x"
+and everyone retypes it while the lobby fills. A message with a code or an
+address now has a small button under it, "Copy ABX-291". One click or tap
+copies exactly that, and the button shows a check mark for two seconds.
+Party only copies. It never opens, joins, runs or looks up anything, and
+it keeps no list of codes.
+
+What gets a button (up to three per message):
+
+- **Lobby codes** after a label such as "lobby code", "room code", "party
+  code" or "map code": "lobby code 4821", "party code: QWERTY", "map code
+  1234-5678-9012". Common labels in German, French, Spanish, Portuguese,
+  Italian, Polish, Russian, Ukrainian, Turkish, Japanese, Korean and
+  Chinese work too, whatever language Party is in.
+- **Just "code"**, only when what follows looks like a lobby code: capital
+  letters and digits mixed, as in "code ABX-291". Bare numbers after
+  "code" are skipped, because login codes look like that.
+- **Server addresses** with a port, "203.0.113.5:27015", or after a label
+  with a colon: "server: play.example.net:25565", "ip: 203.0.113.5".
+- **Console connect lines**: "connect 203.0.113.5:27015; password x". The
+  line is rebuilt with only the address and the password, so another
+  command in the message never reaches your game's console. If the password
+  cannot be copied safely, you get the address alone. The button says
+  "with password" but never shows it.
+
+Spoilers, quoted lines, links, embeds and attachments are skipped. So is a
+code that seems to go on after a space ("ABCD 1234"), because half a code
+is worse than none.
+
+**The key.** **Ctrl+Shift+P** copies the newest code in the open channel,
+also while you type a message, and says what it copied and how old it is:
+"Copied ABX-291, posted 3 minutes ago". It works only while Party is
+focused, and only on messages that are loaded; if you are reading old
+messages it asks you to jump to the present first. Messages from people you
+blocked never count. Change or remove it in **Settings > Shortcuts** as
+**Copy the latest lobby code**. If you already use Ctrl+Shift+P for
+something else, your own shortcut wins.
+
+**Streamer mode** hides the buttons. The key still copies, but says only
+"Code copied". The message itself stays visible in the chat.
+
+Where: **Settings > Gaming > Lobby codes and server addresses**. Default
+on. All. The switch does not affect the key, which is desktop only.
+
+Known limits:
+
+- Party can miss a code or, rarely, take something else for one. **Copy
+  text** in the message menu still copies the whole message.
+- Pinned messages, search results and the inbox have no buttons.
+- IPv6 addresses, codes with spaces in them and codes in pictures are not
+  found.
+- Buttons can stay visible for about 15 seconds after OBS starts, until
+  streamer mode turns itself on.
+
 ### Show what you're playing
 
 Friends cannot see what you are playing unless you type a custom status
@@ -2043,3 +2099,14 @@ game. They need a check before anyone relies on them:
   I'm playing during a game); and Narrator, NVDA and TalkBack reading the
   preview's rows, tick boxes, reasons and errors, also at 125% and 150%
   display scaling.
+- **Copy lobby codes and server addresses**: pasting into real games (the
+  Source and CS2 console, Minecraft's server field, lobby code fields),
+  also a password with punctuation; the Windows clipboard while a clipboard
+  manager or remote desktop holds it, and Android's own "copied" pop-up
+  next to Party's message; how often real chat gets a wrong button or none,
+  and native speakers reading the labels of the other languages;
+  Ctrl+Shift+P on non-US layouts, Cmd+Shift+P on a Mac, and overlays that
+  use the same key; NVDA, Narrator, TalkBack and VoiceOver reading the
+  button in a message and the message after it, and reaching it with Tab in
+  a long chat; and the button at 125% and 150% display scaling, with a
+  thumb, and with a long press on a phone.

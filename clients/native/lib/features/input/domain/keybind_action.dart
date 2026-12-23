@@ -66,6 +66,8 @@ enum KeybindAction {
   chatJumpToPresent,
   chatPreviousMention,
   chatNextMention,
+  // Party: lib/party/lobby_codes.
+  partyCopyLatestCode,
   chatFocusTextarea,
   chatUpload,
   chatCopyChannelLink,

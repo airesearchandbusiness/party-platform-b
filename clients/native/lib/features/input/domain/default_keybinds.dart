@@ -424,6 +424,13 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       editableFocusBehavior: EditableFocusBehavior.allow,
       section: KeybindSection.chat,
     ),
+    // Party: lib/party/lobby_codes.
+    const DefaultKeybind(
+      action: KeybindAction.partyCopyLatestCode,
+      combo: KeybindCombo(key: 'p', ctrlOrMeta: true, shift: true),
+      editableFocusBehavior: EditableFocusBehavior.allow,
+      section: KeybindSection.chat,
+    ),
     const DefaultKeybind(
       action: KeybindAction.chatFocusTextarea,
       combo: KeybindCombo(key: 'Tab'),
