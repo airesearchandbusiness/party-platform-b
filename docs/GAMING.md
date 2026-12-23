@@ -162,6 +162,77 @@ shows "Game mode · paused until the game closes", and clicking it turns
 Game mode back on. A pause while you are in voice shows no icon; turn Game
 mode on again in Settings, the tray menu or with your key.
 
+### Quiet one chat while you play
+
+One busy channel, community or DM can go quiet on this computer until you
+stop playing, while everything else still alerts you. Right-click it and
+choose **Quiet on this device**, then **Until I stop playing**, **For 1
+hour** or **For 3 hours**. The bell at the top of a channel has the same
+entry. You can do it before you start the game: it is quiet at once and
+waits for the game.
+
+While a chat is quiet:
+
+- its messages show no notification, play no sound and are not read aloud
+  on this computer. Unread badges count as usual, and calls still ring;
+- mentions of you by name and your [highlight words](#highlight-words)
+  still alert you in a channel, community or group DM. A quiet DM stays
+  quiet. Game mode's own rules still apply to what gets through;
+- a quiet channel includes its threads, and a quiet community includes all
+  of its channels;
+- a line above your name says what is quiet, for example "#general is quiet
+  until you stop playing". Click it for the list, with the reason, how much
+  was held so far and **Alert me again** for each. The chat's own menu has
+  **Alert me again** too. In streamer mode the line shows no names.
+
+When it ends by itself:
+
+- **Until I stop playing** ends about 90 seconds after your game closed, so
+  a game that restarts itself keeps it. Alt-Tab does not end it, and with
+  two games open both must close;
+- if no full-screen game is seen within 30 minutes, it ends and says so;
+- it never lasts longer than 6 hours, and says so if it ends for that;
+- if anything arrived meanwhile, the next time you look at Party one line
+  says so, for example "While #general was quiet: 14 messages, 1 mention",
+  with **Show message** for the first of them. It makes no sound and goes
+  away after 10 seconds.
+
+| Setting | Default | Platforms |
+|---|---|---|
+| Let mentions of me through | On | Windows, macOS, Linux |
+
+Where: **Settings > Gaming > Quiet on this device**. The same section lists
+what is quiet now. Up to 25 chats can be quiet at once.
+
+How it differs: **Mute** follows your account to every device, greys the
+channel out and stays until you undo it or its time is over. Quiet is for
+this computer and this session only, and nobody else sees it. Game mode
+holds everything but calls, DMs and mentions; quiet holds one chat, also
+while Game mode is off, and can hold a DM.
+
+Platforms: **Until I stop playing** is Windows only, because other systems
+cannot report a full-screen game. macOS and Linux offer the two lengths of
+time. Phones do not have it.
+
+Limits:
+
+- The game must be full screen, exclusive or borderless. For a game in a
+  window, choose a length of time.
+- Party sees the game close, not the match end.
+- Another full-screen app can count as a game. Common browsers and media
+  players do not.
+- A game that Windows does not let Party identify counts as closed 5
+  minutes after it was last in front, so a longer Alt-Tab out of it ends
+  the quiet early.
+- The first message of a brand-new thread in a quiet channel may still
+  alert.
+- It ends when Party quits or you switch accounts.
+- Notifications on your phone are not changed.
+- Notifications already on screen when you start it stay, and speech
+  already waiting is still read.
+- In a short window, the line is behind the **Expand** button of the
+  compact voice panel.
+
 ### Full-screen game detection
 
 With **Turn on when a full-screen game is running** on, Party asks Windows
@@ -1333,7 +1404,8 @@ goes away after 10 seconds. Messages with one of your
 [highlight words](#highlight-words) count as mentions here. **Show
 mentions** opens the server's Mentions inbox, which does not list them, so
 when only highlight words waited the button reads **Show message** and
-opens the first of them instead.
+opens the first of them instead. Chats you made quiet are not in this
+line; they [report on their own](#quiet-one-chat-while-you-play).
 
 Where: **Settings > Gaming > After Game mode > Show what waited for me**.
 Default on. All platforms.
@@ -1494,6 +1566,8 @@ mentions you by name:
 
 - Game mode treats it like an @mention: it gets through when mentions are
   let through, and "What waited" counts it as a mention.
+- It alerts in a chat you [made quiet](#quiet-one-chat-while-you-play),
+  unless mentions are turned off there.
 - It plays the mention sound, and a channel set to "Only @mentions" shows
   a desktop notification and plays a sound for it.
 - With one notification per channel, it shows the banner again.
@@ -1783,6 +1857,18 @@ game. They need a check before anyone relies on them:
   push-to-talk and administrator lines with a real game, and the Game mode
   line with a real full-screen game; and Narrator, NVDA and TalkBack
   reading the rows, with the layout at 125% and 150% display scaling.
+- **Quiet one chat while you play**: that Party notices a borderless and an
+  exclusive full-screen game and ends the quiet about 90 seconds after it
+  closed; launchers that hand over to the game, games that restart
+  themselves, and games with anti-cheat, which may only allow the 5-minute
+  rule; a long Alt-Tab, the game on another monitor, and the PC sleeping and
+  waking meanwhile; that the check every 10 seconds costs no frame time;
+  that a quiet chat really gives no Windows notification, sound or speech,
+  and does again afterwards; the order of the "What waited" line and this
+  one after the game; Narrator and NVDA on the menu entry, the line above
+  your name, the list and the closing line; that line at 125% and 150%
+  display scaling in a narrow window; and the lengths of time on macOS and
+  Linux.
 - **Who is muted, deafened or streaming**: the name tag in the Android
   system picture-in-picture window (small, OS-sized, under the OS
   controls) and in the in-app picture-in-picture on small phones; what

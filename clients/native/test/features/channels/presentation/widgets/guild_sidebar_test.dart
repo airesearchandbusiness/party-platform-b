@@ -59,7 +59,10 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/material_ui.dart' hide SensitiveContent;
+import 'package:fluxer_app/party/match_quiet/match_quiet_provider.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
+import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/theme/contrast.dart';
 import 'package:fluxer_app/party/theme/party_comfort_settings.dart';
 import 'package:fluxer_app/party/theme/party_readability_scope.dart';
@@ -576,6 +579,117 @@ void main() {
       expect(menuTopLeft.dx, greaterThan(channelCenter.dx - 40));
       expect(menuTopLeft.dy, greaterThan(channelCenter.dy - 40));
       expect((menuTopLeft - channelCenter).distance, lessThan(280));
+      await releaseTestWidgetTree(tester);
+    });
+
+    // Party: the "Quiet on this device" entry (lib/party/match_quiet).
+    Future<void> openQuietMenu(
+      WidgetTester tester, {
+      ChannelListState? state,
+      Set<String> muted = const <String>{},
+      String name = 'general',
+      FluxerDatabase? database,
+    }) async {
+      _setWideSurface(tester);
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            ..._buildOverrides(
+              channelListState: state ?? _state(),
+              muted: muted,
+              unread: const {'c1': UnreadState(), 'c2': UnreadState()},
+              database: database,
+            ),
+            inputModalityOverride(touch: false),
+          ],
+        ),
+      );
+      await _pumpSidebar(tester);
+      await tester.tap(
+        find.text(name),
+        buttons: kSecondaryMouseButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      await _pumpSidebar(tester);
+      expect(find.byType(FluxerDesktopMenuPanel), findsOneWidget);
+    }
+
+    testWidgets('channel menu can quiet the channel on this device', (
+      tester,
+    ) async {
+      await openQuietMenu(tester);
+      await tester.tap(find.text(testL10n.partyMatchQuietTitle));
+      await _pumpSidebar(tester);
+      await tester.tap(find.text(testL10n.dmMuteFor1Hour));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(FluxerDesktopMenuPanel), findsNothing);
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(GuildSidebar)),
+      );
+      final quiet = container.read(matchQuietProvider).quiets.values.single;
+      expect(quiet.target.id, 'c1');
+      expect(quiet.target.guildId, _guildId);
+      expect(quiet.target.name, 'general');
+      await tester.pump(const Duration(seconds: 10));
+      await releaseTestWidgetTree(tester);
+    });
+
+    testWidgets('channel menu of a muted channel has no quiet entry', (
+      tester,
+    ) async {
+      await openQuietMenu(tester, muted: const <String>{'c1'});
+      expect(find.text(testL10n.partyMatchQuietTitle), findsNothing);
+      await releaseTestWidgetTree(tester);
+    });
+
+    testWidgets('channel menu of a link channel has no quiet entry', (
+      tester,
+    ) async {
+      await openQuietMenu(
+        tester,
+        name: 'wiki',
+        state: const ChannelListState(
+          guild: Guild(id: _guildId, name: 'Test Guild'),
+          categories: [
+            ChannelCategory(
+              id: 'cat1',
+              name: 'My Category',
+              channels: [
+                Channel(
+                  id: 'l1',
+                  guildId: _guildId,
+                  name: 'wiki',
+                  type: ChannelType.guildLink,
+                  parentId: 'cat1',
+                ),
+              ],
+            ),
+          ],
+          selectedChannelId: null,
+          hasReceivedInitialChannelList: true,
+        ),
+      );
+      expect(find.text(testL10n.partyMatchQuietTitle), findsNothing);
+      await releaseTestWidgetTree(tester);
+    });
+
+    testWidgets('channel menu on a phone platform has no quiet entry and no '
+        'extra line', (tester) async {
+      final FluxerDatabase database = openTestDatabase();
+      await openQuietMenu(tester, database: database);
+      final int withEntry = find.byType(FluxerMenuDivider).evaluate().length;
+      expect(find.text(testL10n.partyMatchQuietTitle), findsOneWidget);
+      await releaseTestWidgetTree(tester);
+
+      debugPartySettingsPlatformOverride = PartySettingsPlatform.mobile;
+      addTearDown(() => debugPartySettingsPlatformOverride = null);
+      await openQuietMenu(tester, database: database);
+      expect(find.text(testL10n.partyMatchQuietTitle), findsNothing);
+      expect(
+        find.byType(FluxerMenuDivider).evaluate(),
+        hasLength(withEntry - 1),
+      );
       await releaseTestWidgetTree(tester);
     });
 

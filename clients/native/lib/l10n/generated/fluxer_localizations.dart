@@ -36996,6 +36996,258 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Keep playing under a game'**
   String get partyStreamSaverKeepLabel;
+
+  /// Menu entry on a channel, community or DM that opens a short list of lengths of time, and the title of the settings section and of the list of quiet places. The place then shows no notification, plays no sound and is not read aloud on this computer until the player stops playing or a time has passed. This is a local, temporary quiet on this computer only, not the app's synced 'Mute'; use a different word than for 'Mute'.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet on this device'**
+  String get partyMatchQuietTitle;
+
+  /// Choice in the partyMatchQuietTitle menu. The place alerts again about 90 seconds after the player's game closes. Do not say 'until the match ends': the app only sees the game close.
+  ///
+  /// In en, this message translates to:
+  /// **'Until I stop playing'**
+  String get partyMatchQuietUntilGameEnds;
+
+  /// Menu entry and button that ends the quiet of one place now, so it alerts again. Not the same as 'Unmute': the synced mute is not changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me again'**
+  String get partyMatchQuietAlertAgain;
+
+  /// Screen reader label of a partyMatchQuietAlertAgain button. 'name' is the quiet place, for example #general or a person's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me again for {name}'**
+  String partyMatchQuietAlertAgainFor(String name);
+
+  /// Button under the list of quiet places that ends all of them.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me for all again'**
+  String get partyMatchQuietAlertAllAgain;
+
+  /// Hint under partyMatchQuietTitle on a channel whose whole community is quiet already.
+  ///
+  /// In en, this message translates to:
+  /// **'Its community is already quiet on this device'**
+  String get partyMatchQuietCommunityAlreadyQuiet;
+
+  /// Used in place of a name inside a sentence when a quieted channel, community or DM has no readable name.
+  ///
+  /// In en, this message translates to:
+  /// **'an unnamed chat'**
+  String get partyMatchQuietUnnamed;
+
+  /// Kind of a quiet place, shown under its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get partyMatchQuietKindChannel;
+
+  /// Kind of a quiet place, shown under its name: a whole community (server).
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get partyMatchQuietKindCommunity;
+
+  /// Kind of a quiet place, shown under its name: a direct message conversation with one person.
+  ///
+  /// In en, this message translates to:
+  /// **'DM'**
+  String get partyMatchQuietKindDm;
+
+  /// Kind of a quiet place, shown under its name: a direct message conversation with several people.
+  ///
+  /// In en, this message translates to:
+  /// **'Group DM'**
+  String get partyMatchQuietKindGroupDm;
+
+  /// Says when a quiet place alerts again: when the player's game closes, and at the latest at 'time', a clock time such as 23:40.
+  ///
+  /// In en, this message translates to:
+  /// **'Until you stop playing (at most until {time})'**
+  String partyMatchQuietReasonGame(String time);
+
+  /// Says that a place is quiet and that the app has not seen a full-screen game yet. If it sees none before 'time', a clock time such as 21:40, the place alerts again.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your game (until {time})'**
+  String partyMatchQuietReasonWaiting(String time);
+
+  /// Says when a quiet place alerts again; 'time' is a clock time such as 21:40.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time}'**
+  String partyMatchQuietReasonTime(String time);
+
+  /// Line above the player's name while one place is quiet. 'name' is the place, for example #general. Keep it short: the line is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is quiet until you stop playing'**
+  String partyMatchQuietBarGame(String name);
+
+  /// Line above the player's name while one place is quiet for a length of time. 'time' is a clock time such as 21:40. Keep it short: the line is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is quiet until {time}'**
+  String partyMatchQuietBarTime(String name, String time);
+
+  /// Line above the player's name while several places are quiet, or while names are hidden for a stream. 'count' is the number of quiet channels, communities and DMs. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} quiet on this device'**
+  String partyMatchQuietBarCount(int count);
+
+  /// Notice right after the player quieted a place until their game closes.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is quiet until you stop playing.'**
+  String partyMatchQuietStartedGame(String name);
+
+  /// Like partyMatchQuietStartedGame, without the name, while names are hidden for a stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet until you stop playing.'**
+  String get partyMatchQuietStartedGameNoName;
+
+  /// Notice right after the player quieted a place for a length of time. 'time' is a clock time such as 21:40.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is quiet until {time}.'**
+  String partyMatchQuietStartedTime(String name, String time);
+
+  /// Like partyMatchQuietStartedTime, without the name, while names are hidden for a stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet until {time}.'**
+  String partyMatchQuietStartedTimeNoName(String time);
+
+  /// Second sentence after partyMatchQuietStartedGame or partyMatchQuietStartedTime: messages that mention the player by name still alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentions of you still come through.'**
+  String get partyMatchQuietMentionsThrough;
+
+  /// Joins two complete sentences of one notice. Change it only if your language does not put a space between sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} {second}'**
+  String partyMatchQuietTwoSentences(String first, String second);
+
+  /// Notice when the player tries to quiet one more place than allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can quiet up to {max} at once.'**
+  String partyMatchQuietFull(int max);
+
+  /// How many messages arrived in a place while it was quiet; part of partyMatchQuietArrivedBoth, partyMatchQuietWhileQuiet, partyMatchQuietArrivedMeanwhile and partyMatchQuietHeldSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 message} other{{count} messages}}'**
+  String partyMatchQuietMessages(int count);
+
+  /// How many of the messages mentioned the player; second part of partyMatchQuietArrivedBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mention} other{{count} mentions}}'**
+  String partyMatchQuietMentions(int count);
+
+  /// Joins partyMatchQuietMessages and partyMatchQuietMentions, for example '14 messages, 1 mention'.
+  ///
+  /// In en, this message translates to:
+  /// **'{messages}, {mentions}'**
+  String partyMatchQuietArrivedBoth(String messages, String mentions);
+
+  /// Two quiet places inside a sentence, for example '#general and Alex'.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String partyMatchQuietNamesTwo(String first, String second);
+
+  /// Three or more quiet places inside a sentence: two names and how many more.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {count, plural, =1{1 other} other{{count} others}}'**
+  String partyMatchQuietNamesMore(String first, String second, int count);
+
+  /// Quiet channels, communities or DMs inside a sentence, without names while names are hidden for a stream.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{one chat} other{{count} chats}}'**
+  String partyMatchQuietSomeChats(int count);
+
+  /// The same as partyMatchQuietSomeChats at the start of a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One chat} other{{count} chats}}'**
+  String partyMatchQuietSomeChatsStart(int count);
+
+  /// Notice after places alert again. 'names' names them (partyMatchQuietNamesTwo and similar) and 'count' says how many they are. 'arrived' is what came in meanwhile, for example '14 messages, 1 mention'; it does not mean they are still unread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{While {names} was quiet: {arrived}} other{While {names} were quiet: {arrived}}}'**
+  String partyMatchQuietWhileQuiet(int count, String names, String arrived);
+
+  /// Added after partyMatchQuietNoGameSeen or partyMatchQuietSafetyMax. 'arrived' is for example '14 messages, 1 mention'.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived meanwhile: {arrived}'**
+  String partyMatchQuietArrivedMeanwhile(String arrived);
+
+  /// Notice after places that waited for the player's game alert again because no game was seen for 30 minutes. 'names' names them and 'count' says how many they are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{No full-screen game was seen, so {names} alerts again.} other{No full-screen game was seen, so {names} alert again.}}'**
+  String partyMatchQuietNoGameSeen(int count, String names);
+
+  /// Notice after places alert again because they reached the longest time allowed, although the game may still run. 'names' starts the sentence and 'count' says how many places they are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} was quiet for {hours} hours, so it alerts again.} other{{names} were quiet for {hours} hours, so they alert again.}}'**
+  String partyMatchQuietSafetyMax(int count, String names, int hours);
+
+  /// Button on the partyMatchQuietWhileQuiet notice; opens the first message that arrived while the place was quiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message'**
+  String get partyMatchQuietShowMessage;
+
+  /// In the list of quiet places: what arrived without an alert since the place became quiet, for example '14 messages, 1 mention'.
+  ///
+  /// In en, this message translates to:
+  /// **'Held so far: {arrived}'**
+  String partyMatchQuietHeldSoFar(String arrived);
+
+  /// Shown in the settings instead of the list of quiet places.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is quiet right now.'**
+  String get partyMatchQuietEmpty;
+
+  /// Tells the player where to find the menu entry. 'menuLabel' is partyMatchQuietTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click a channel, a community or a DM and choose \"{menuLabel}\".'**
+  String partyMatchQuietHowTo(String menuLabel);
+
+  /// Switch in the partyMatchQuietTitle settings. When on, a message that mentions the player by name still alerts in a quiet channel, community or group DM.
+  ///
+  /// In en, this message translates to:
+  /// **'Let mentions of me through'**
+  String get partyMatchQuietLetMentionsLabel;
+
+  /// Help text under partyMatchQuietLetMentionsLabel. 'Highlight words' must match the translation of partyHighlightWordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages that mention you by name, or have one of your highlight words, still alert you in a channel, community or group DM you made quiet. A quiet DM stays quiet.'**
+  String get partyMatchQuietLetMentionsDescription;
+
+  /// Comma-separated search words that find the partyMatchQuietTitle section in settings search. Never shown as a sentence; use words a player would type to stop one chat from alerting while playing.
+  ///
+  /// In en, this message translates to:
+  /// **'quiet, mute, silence, game, match, notifications'**
+  String get partyMatchQuietKeywords;
 }
 
 class _FluxerLocalizationsDelegate

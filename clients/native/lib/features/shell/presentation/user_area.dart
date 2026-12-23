@@ -18,6 +18,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_bar.dart';
 import 'package:fluxer_app/party/triage/game_mode_indicator.dart';
 import 'package:fluxer_app/party/voice_rejoin/rejoin_slot.dart';
 import 'package:fluxer_app/party/voice_speaking/speaking_avatar_ring.dart';
@@ -262,6 +263,8 @@ class _DesktopUserArea extends StatelessWidget {
                     ),
                   ],
                   if (!showVoiceSection) const PartyVoiceRejoinSlot(),
+                  // Party: which chats are quiet; no height when none is.
+                  const MatchQuietBar(),
                   ConstrainedBox(
                     constraints: const BoxConstraints(
                       minHeight: kUserAreaDesktopBoxHeight,

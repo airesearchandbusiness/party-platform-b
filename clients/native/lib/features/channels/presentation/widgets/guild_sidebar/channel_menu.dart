@@ -129,30 +129,47 @@ mixin _ChannelMenuActions {
     return await FluxerActionMenu.show(
       context,
       position: position,
-      builder: (menuContext, close) => channelMenuGroupsToWidgets(
-        context: menuContext,
-        groups: groups,
-        menuState: menuState,
-        onMuteFor: (int? durationSeconds) => unawaited(
-          _muteChannel(ref, close: close, durationSeconds: durationSeconds),
-        ),
-        onDuplicateSelect: (FluxerKeyModifiers modifiers) {
-          close();
-          unawaited(
-            modifiers.shift
-                ? _duplicateChannelImmediately(context, ref)
-                : _duplicateChannel(context, ref),
-          );
-        },
-        onAction: (ChannelMenuAction action) => _handleChannelMenuAction(
-          action,
-          hostContext: context,
-          menuContext: menuContext,
-          ref: ref,
-          close: close,
+      builder: (menuContext, close) => <Widget>[
+        ...channelMenuGroupsToWidgets(
+          context: menuContext,
+          groups: groups,
           menuState: menuState,
+          onMuteFor: (int? durationSeconds) => unawaited(
+            _muteChannel(ref, close: close, durationSeconds: durationSeconds),
+          ),
+          onDuplicateSelect: (FluxerKeyModifiers modifiers) {
+            close();
+            unawaited(
+              modifiers.shift
+                  ? _duplicateChannelImmediately(context, ref)
+                  : _duplicateChannel(context, ref),
+            );
+          },
+          onAction: (ChannelMenuAction action) => _handleChannelMenuAction(
+            action,
+            hostContext: context,
+            menuContext: menuContext,
+            ref: ref,
+            close: close,
+            menuState: menuState,
+          ),
         ),
-      ),
+        // Party: quiet this channel on this device while playing.
+        if (menuState.showMute)
+          ...partyMatchQuietMenuItems(
+            menuContext,
+            target: MatchQuietTarget.named(
+              kind: MatchQuietKind.channel,
+              id: channel.id,
+              guildId: _resolvedGuildId,
+              name: channel.name,
+            ),
+            onClose: close,
+            style: MatchQuietMenuStyle.actionMenu,
+            upstreamMuted: menuState.isMuted,
+            dividerBefore: true,
+          ),
+      ],
     );
   }
 

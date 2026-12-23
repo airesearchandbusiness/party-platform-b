@@ -13,6 +13,7 @@ import 'package:fluxer_app/party/desktop_toasts/incoming_call_binding.dart';
 import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_binding.dart';
 import 'package:fluxer_app/party/global_keys/elevation/elevated_notice.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_first_join_prompt.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_binding.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_binding.dart';
 import 'package:fluxer_app/party/os_quiet/os_quiet_binding.dart';
 import 'package:fluxer_app/party/own_devices/own_device_notice_binding.dart';
@@ -66,4 +67,5 @@ final List<ProviderListenable<Object?>> partyShellBindings =
       partyRecentSquadBindingProvider,
       playReminderBindingProvider,
       quickMessageBindingProvider,
+      matchQuietBindingProvider,
     ];

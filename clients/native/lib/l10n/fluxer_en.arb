@@ -28343,5 +28343,334 @@
   "partyStreamSaverKeepLabel": "Keep playing under a game",
   "@partyStreamSaverKeepLabel": {
     "description": "Checkbox in the right-click menu of a screen share the player is watching (Windows only). When checked, this person's stream keeps playing for the rest of the call even while a full-screen game hides the app. 'Under a game' means while the app's window is behind the game."
+  },
+  "partyMatchQuietTitle": "Quiet on this device",
+  "@partyMatchQuietTitle": {
+    "description": "Menu entry on a channel, community or DM that opens a short list of lengths of time, and the title of the settings section and of the list of quiet places. The place then shows no notification, plays no sound and is not read aloud on this computer until the player stops playing or a time has passed. This is a local, temporary quiet on this computer only, not the app's synced 'Mute'; use a different word than for 'Mute'."
+  },
+  "partyMatchQuietUntilGameEnds": "Until I stop playing",
+  "@partyMatchQuietUntilGameEnds": {
+    "description": "Choice in the partyMatchQuietTitle menu. The place alerts again about 90 seconds after the player's game closes. Do not say 'until the match ends': the app only sees the game close."
+  },
+  "partyMatchQuietAlertAgain": "Alert me again",
+  "@partyMatchQuietAlertAgain": {
+    "description": "Menu entry and button that ends the quiet of one place now, so it alerts again. Not the same as 'Unmute': the synced mute is not changed."
+  },
+  "partyMatchQuietAlertAgainFor": "Alert me again for {name}",
+  "@partyMatchQuietAlertAgainFor": {
+    "description": "Screen reader label of a partyMatchQuietAlertAgain button. 'name' is the quiet place, for example #general or a person's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietAlertAllAgain": "Alert me for all again",
+  "@partyMatchQuietAlertAllAgain": {
+    "description": "Button under the list of quiet places that ends all of them."
+  },
+  "partyMatchQuietCommunityAlreadyQuiet": "Its community is already quiet on this device",
+  "@partyMatchQuietCommunityAlreadyQuiet": {
+    "description": "Hint under partyMatchQuietTitle on a channel whose whole community is quiet already."
+  },
+  "partyMatchQuietUnnamed": "an unnamed chat",
+  "@partyMatchQuietUnnamed": {
+    "description": "Used in place of a name inside a sentence when a quieted channel, community or DM has no readable name."
+  },
+  "partyMatchQuietKindChannel": "Channel",
+  "@partyMatchQuietKindChannel": {
+    "description": "Kind of a quiet place, shown under its name."
+  },
+  "partyMatchQuietKindCommunity": "Community",
+  "@partyMatchQuietKindCommunity": {
+    "description": "Kind of a quiet place, shown under its name: a whole community (server)."
+  },
+  "partyMatchQuietKindDm": "DM",
+  "@partyMatchQuietKindDm": {
+    "description": "Kind of a quiet place, shown under its name: a direct message conversation with one person."
+  },
+  "partyMatchQuietKindGroupDm": "Group DM",
+  "@partyMatchQuietKindGroupDm": {
+    "description": "Kind of a quiet place, shown under its name: a direct message conversation with several people."
+  },
+  "partyMatchQuietReasonGame": "Until you stop playing (at most until {time})",
+  "@partyMatchQuietReasonGame": {
+    "description": "Says when a quiet place alerts again: when the player's game closes, and at the latest at 'time', a clock time such as 23:40.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietReasonWaiting": "Waiting for your game (until {time})",
+  "@partyMatchQuietReasonWaiting": {
+    "description": "Says that a place is quiet and that the app has not seen a full-screen game yet. If it sees none before 'time', a clock time such as 21:40, the place alerts again.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietReasonTime": "Until {time}",
+  "@partyMatchQuietReasonTime": {
+    "description": "Says when a quiet place alerts again; 'time' is a clock time such as 21:40.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietBarGame": "{name} is quiet until you stop playing",
+  "@partyMatchQuietBarGame": {
+    "description": "Line above the player's name while one place is quiet. 'name' is the place, for example #general. Keep it short: the line is narrow.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietBarTime": "{name} is quiet until {time}",
+  "@partyMatchQuietBarTime": {
+    "description": "Line above the player's name while one place is quiet for a length of time. 'time' is a clock time such as 21:40. Keep it short: the line is narrow.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietBarCount": "{count} quiet on this device",
+  "@partyMatchQuietBarCount": {
+    "description": "Line above the player's name while several places are quiet, or while names are hidden for a stream. 'count' is the number of quiet channels, communities and DMs. Keep it short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyMatchQuietStartedGame": "{name} is quiet until you stop playing.",
+  "@partyMatchQuietStartedGame": {
+    "description": "Notice right after the player quieted a place until their game closes.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietStartedGameNoName": "Quiet until you stop playing.",
+  "@partyMatchQuietStartedGameNoName": {
+    "description": "Like partyMatchQuietStartedGame, without the name, while names are hidden for a stream."
+  },
+  "partyMatchQuietStartedTime": "{name} is quiet until {time}.",
+  "@partyMatchQuietStartedTime": {
+    "description": "Notice right after the player quieted a place for a length of time. 'time' is a clock time such as 21:40.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietStartedTimeNoName": "Quiet until {time}.",
+  "@partyMatchQuietStartedTimeNoName": {
+    "description": "Like partyMatchQuietStartedTime, without the name, while names are hidden for a stream.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietMentionsThrough": "Mentions of you still come through.",
+  "@partyMatchQuietMentionsThrough": {
+    "description": "Second sentence after partyMatchQuietStartedGame or partyMatchQuietStartedTime: messages that mention the player by name still alert."
+  },
+  "partyMatchQuietTwoSentences": "{first} {second}",
+  "@partyMatchQuietTwoSentences": {
+    "description": "Joins two complete sentences of one notice. Change it only if your language does not put a space between sentences.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietFull": "You can quiet up to {max} at once.",
+  "@partyMatchQuietFull": {
+    "description": "Notice when the player tries to quiet one more place than allowed.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "partyMatchQuietMessages": "{count, plural, =1{1 message} other{{count} messages}}",
+  "@partyMatchQuietMessages": {
+    "description": "How many messages arrived in a place while it was quiet; part of partyMatchQuietArrivedBoth, partyMatchQuietWhileQuiet, partyMatchQuietArrivedMeanwhile and partyMatchQuietHeldSoFar.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyMatchQuietMentions": "{count, plural, =1{1 mention} other{{count} mentions}}",
+  "@partyMatchQuietMentions": {
+    "description": "How many of the messages mentioned the player; second part of partyMatchQuietArrivedBoth.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyMatchQuietArrivedBoth": "{messages}, {mentions}",
+  "@partyMatchQuietArrivedBoth": {
+    "description": "Joins partyMatchQuietMessages and partyMatchQuietMentions, for example '14 messages, 1 mention'.",
+    "placeholders": {
+      "messages": {
+        "type": "String"
+      },
+      "mentions": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietNamesTwo": "{first} and {second}",
+  "@partyMatchQuietNamesTwo": {
+    "description": "Two quiet places inside a sentence, for example '#general and Alex'.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietNamesMore": "{first}, {second} and {count, plural, =1{1 other} other{{count} others}}",
+  "@partyMatchQuietNamesMore": {
+    "description": "Three or more quiet places inside a sentence: two names and how many more.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyMatchQuietSomeChats": "{count, plural, =1{one chat} other{{count} chats}}",
+  "@partyMatchQuietSomeChats": {
+    "description": "Quiet channels, communities or DMs inside a sentence, without names while names are hidden for a stream.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyMatchQuietSomeChatsStart": "{count, plural, =1{One chat} other{{count} chats}}",
+  "@partyMatchQuietSomeChatsStart": {
+    "description": "The same as partyMatchQuietSomeChats at the start of a sentence.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyMatchQuietWhileQuiet": "{count, plural, =1{While {names} was quiet: {arrived}} other{While {names} were quiet: {arrived}}}",
+  "@partyMatchQuietWhileQuiet": {
+    "description": "Notice after places alert again. 'names' names them (partyMatchQuietNamesTwo and similar) and 'count' says how many they are. 'arrived' is what came in meanwhile, for example '14 messages, 1 mention'; it does not mean they are still unread.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      },
+      "arrived": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietArrivedMeanwhile": "Arrived meanwhile: {arrived}",
+  "@partyMatchQuietArrivedMeanwhile": {
+    "description": "Added after partyMatchQuietNoGameSeen or partyMatchQuietSafetyMax. 'arrived' is for example '14 messages, 1 mention'.",
+    "placeholders": {
+      "arrived": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietNoGameSeen": "{count, plural, =1{No full-screen game was seen, so {names} alerts again.} other{No full-screen game was seen, so {names} alert again.}}",
+  "@partyMatchQuietNoGameSeen": {
+    "description": "Notice after places that waited for the player's game alert again because no game was seen for 30 minutes. 'names' names them and 'count' says how many they are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietSafetyMax": "{count, plural, =1{{names} was quiet for {hours} hours, so it alerts again.} other{{names} were quiet for {hours} hours, so they alert again.}}",
+  "@partyMatchQuietSafetyMax": {
+    "description": "Notice after places alert again because they reached the longest time allowed, although the game may still run. 'names' starts the sentence and 'count' says how many places they are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "partyMatchQuietShowMessage": "Show message",
+  "@partyMatchQuietShowMessage": {
+    "description": "Button on the partyMatchQuietWhileQuiet notice; opens the first message that arrived while the place was quiet."
+  },
+  "partyMatchQuietHeldSoFar": "Held so far: {arrived}",
+  "@partyMatchQuietHeldSoFar": {
+    "description": "In the list of quiet places: what arrived without an alert since the place became quiet, for example '14 messages, 1 mention'.",
+    "placeholders": {
+      "arrived": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietEmpty": "Nothing is quiet right now.",
+  "@partyMatchQuietEmpty": {
+    "description": "Shown in the settings instead of the list of quiet places."
+  },
+  "partyMatchQuietHowTo": "Right-click a channel, a community or a DM and choose \"{menuLabel}\".",
+  "@partyMatchQuietHowTo": {
+    "description": "Tells the player where to find the menu entry. 'menuLabel' is partyMatchQuietTitle.",
+    "placeholders": {
+      "menuLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "partyMatchQuietLetMentionsLabel": "Let mentions of me through",
+  "@partyMatchQuietLetMentionsLabel": {
+    "description": "Switch in the partyMatchQuietTitle settings. When on, a message that mentions the player by name still alerts in a quiet channel, community or group DM."
+  },
+  "partyMatchQuietLetMentionsDescription": "Messages that mention you by name, or have one of your highlight words, still alert you in a channel, community or group DM you made quiet. A quiet DM stays quiet.",
+  "@partyMatchQuietLetMentionsDescription": {
+    "description": "Help text under partyMatchQuietLetMentionsLabel. 'Highlight words' must match the translation of partyHighlightWordsTitle."
+  },
+  "partyMatchQuietKeywords": "quiet, mute, silence, game, match, notifications",
+  "@partyMatchQuietKeywords": {
+    "description": "Comma-separated search words that find the partyMatchQuietTitle section in settings search. Never shown as a sentence; use words a player would type to stop one chat from alerting while playing."
   }
 }
