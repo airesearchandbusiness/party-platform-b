@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_fonts.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
@@ -30,6 +32,7 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 import '../../helpers/fake_well_known.dart';
 import '../../helpers/input_modality_override.dart';
+import '../../helpers/instance_runtime_config_override.dart';
 import '../../helpers/pump_fluxer_app.dart';
 import '../../helpers/test_l10n.dart';
 
@@ -37,6 +40,23 @@ const ScreenShareSource _game = ScreenShareSource(
   id: 'game',
   name: 'Game window',
   kind: ScreenShareSourceKind.window,
+);
+
+const InstanceRuntimeConfig _selfHosted = InstanceRuntimeConfig(
+  productName: 'Test',
+  selfHosted: true,
+  stripeEnabled: false,
+  emailsEnabled: false,
+  voiceEnabled: true,
+  presignedAttachmentUploads: false,
+  gifEnabled: false,
+  blueskyEnabled: false,
+  gifAttributionRequired: false,
+  singleCommunity: false,
+  directMessagesDisabled: false,
+  registrationClosed: false,
+  adminRegistrationUrlsEnabled: false,
+  collectDateOfBirth: false,
 );
 
 class _Sources extends ScreenShareSources {
@@ -72,6 +92,9 @@ Future<void> _pump(
   TextDirection direction = TextDirection.ltr,
   VoiceChannelMode channelMode = VoiceChannelMode.sfu,
   VideoQualityCaps caps = VideoQualityCaps.full,
+  ScreenSharePickerMode mode = ScreenSharePickerMode.start,
+  bool restartsCapture = false,
+  InstanceRuntimeConfig? instance,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -81,10 +104,12 @@ Future<void> _pump(
       overrides: <Override>[
         inputModalityOverride(touch: false),
         wellKnownProvider.overrideWith(FakeWellKnown.new),
+        if (instance != null) instanceRuntimeConfigOverride(instance),
         voiceSessionProvider.overrideWith(_Session.new),
         screenShareSourcesProvider.overrideWith(_Sources.new),
         activeVoiceChannelModeProvider.overrideWithValue(channelMode),
         voiceVideoQualityCapsProvider.overrideWithValue(caps),
+        shareRestartsCaptureProvider.overrideWithValue(restartsCapture),
         voiceDeviceVideoQualityCapsProvider.overrideWithValue(
           VideoQualityCaps.full,
         ),
@@ -97,9 +122,9 @@ Future<void> _pump(
         ),
         child: Directionality(
           textDirection: direction,
-          child: const Material(
+          child: Material(
             child: VoiceScreenSharePickerModal(
-              mode: ScreenSharePickerMode.start,
+              mode: mode,
               initialTab: ScreenSharePickerTab.applications,
             ),
           ),
@@ -403,4 +428,109 @@ void main() {
     expect(tester.getRect(_tile(StreamingMode.light)), before);
     semantics.dispose();
   });
+
+  testWidgets('names the server limit, but not for Light', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      caps: VideoQualityCaps.base,
+      // Elsewhere upsell copy takes the place of this note.
+      instance: _selfHosted,
+    );
+    final SemanticsFinder note = find.semantics.byLabel(
+      testL10n.audioAndVideoInstanceScreenShareLimit('720p', 30),
+    );
+    Finder inFooter(String text) => find.descendant(
+      of: find.byType(VoiceScreenSharePickerFooter),
+      matching: find.text(text),
+    );
+    expect(_mode(tester), StreamingMode.screenshare);
+    expect(note, findsOneWidget);
+    expect(inFooter('720p'), findsOneWidget);
+
+    await tester.tap(_tile(StreamingMode.gaming));
+    await tester.pump();
+    expect(note, findsOneWidget);
+
+    await tester.tap(_tile(StreamingMode.light));
+    await tester.pump();
+    expect(note, findsNothing);
+    expect(inFooter('480p'), findsOneWidget);
+    expect(inFooter('30 FPS'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('warns of a blank only where changing a share restarts it', (
+    WidgetTester tester,
+  ) async {
+    final Finder note = find.text(testL10n.partyShareNoteBlankOnChange);
+    await _pump(
+      tester,
+      mode: ScreenSharePickerMode.change,
+      restartsCapture: true,
+    );
+    expect(note, findsOneWidget);
+    // The restart concerns every choice.
+    await tester.tap(_tile(StreamingMode.light));
+    await tester.pump();
+    expect(note, findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pump(tester, mode: ScreenSharePickerMode.change);
+    expect(note, findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pump(tester, restartsCapture: true);
+    expect(note, findsNothing);
+  });
+
+  for (final (Size size, double textScale) in const <(Size, double)>[
+    (Size(400, 460), 1),
+    (Size(400, 760), 1),
+    (Size(400, 520), 1.5),
+    (Size(400, 760), 1.5),
+    (Size(1180, 760), 1),
+  ]) {
+    testWidgets('a tooltip at ${size.width}x${size.height}, $textScale covers '
+        'no choice', (WidgetTester tester) async {
+      await _pump(tester, size: size, textScale: textScale);
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      for (final StreamingMode mode in StreamingMode.values) {
+        await mouse.moveTo(tester.getCenter(_tile(mode)));
+        await tester.pump();
+        final Finder bubble = find.descendant(
+          of: find.byType(ScaleTransition),
+          matching: find.byWidgetPredicate(
+            (Widget widget) => widget is Container && widget.decoration != null,
+          ),
+        );
+        // Crossing the bar shows nothing.
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(bubble, findsNothing);
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(seconds: 1));
+        expect(bubble, findsOneWidget);
+        final Rect rect = tester.getRect(bubble);
+        expect(rect.width, lessThanOrEqualTo(380));
+        for (final StreamingMode other in StreamingMode.values) {
+          expect(
+            rect.overlaps(tester.getRect(_tile(other))),
+            isFalse,
+            reason: '${mode.name} over ${other.name}',
+          );
+        }
+        await mouse.moveTo(Offset.zero);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+      }
+      // Desktop tooltips; the default test platform is a phone.
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+  }
 }

@@ -22,6 +22,16 @@ import 'package:fluxer_app/party/share_presets/share_note.dart';
 import 'package:fluxer_app/party/share_presets/share_preset_layout.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
+/// Long enough that crossing the bar on the way to the gear button shows no
+/// tooltip.
+const Duration _kTooltipDelay = Duration(milliseconds: 500);
+
+/// Whether this platform restarts the capture for a new frame rate. A
+/// provider, so that tests can set it on any host.
+final Provider<bool> shareRestartsCaptureProvider = Provider<bool>(
+  (Ref _) => canRestartScreenCaptureSilently,
+);
+
 /// The four share choices in the share picker, above its footer.
 ///
 /// A radio group with one tab stop. Arrow keys only move the focus, so
@@ -131,10 +141,11 @@ class _PartySharePresetBarState extends ConsumerState<PartySharePresetBar> {
   ShareNote _noteFor(
     StreamingMode mode,
     VoiceChannelMode channelMode,
-    ScreenShareQuality? instanceLimit,
-  ) => shareNoteFor(
+    ScreenShareQuality? instanceLimit, {
+    required bool restartsCapture,
+  }) => shareNoteFor(
     pickerMode: widget.mode,
-    restartsCapture: canRestartScreenCaptureSilently,
+    restartsCapture: restartsCapture,
     channelMode: channelMode,
     selected: mode,
     instanceLimit: instanceLimit,
@@ -149,6 +160,7 @@ class _PartySharePresetBarState extends ConsumerState<PartySharePresetBar> {
     final VoiceChannelMode channelMode = ref.watch(
       activeVoiceChannelModeProvider,
     );
+    final bool restartsCapture = ref.watch(shareRestartsCaptureProvider);
     _selected = view.mode;
     _syncTabStop();
 
@@ -175,13 +187,22 @@ class _PartySharePresetBarState extends ConsumerState<PartySharePresetBar> {
       return const SizedBox.shrink();
     }
 
-    final ShareNote note = _noteFor(view.mode, channelMode, view.instanceLimit);
+    final ShareNote note = _noteFor(
+      view.mode,
+      channelMode,
+      view.instanceLimit,
+      restartsCapture: restartsCapture,
+    );
     // Where another choice would show a note, keep its room, so the tiles do
     // not move under the pointer when the choice changes.
     final ShareNote noteRoom = StreamingMode.values
         .map(
-          (StreamingMode mode) =>
-              _noteFor(mode, channelMode, view.instanceLimit),
+          (StreamingMode mode) => _noteFor(
+            mode,
+            channelMode,
+            view.instanceLimit,
+            restartsCapture: restartsCapture,
+          ),
         )
         .firstWhere(
           (ShareNote candidate) => candidate != ShareNote.none,
@@ -229,6 +250,11 @@ class _PartySharePresetBarState extends ConsumerState<PartySharePresetBar> {
                         l10n,
                         view,
                         StreamingMode.values.sublist(start, start + columns),
+                        // Away from the other row: all four choices stay in
+                        // sight while the player decides.
+                        tooltipPosition: start == 0
+                            ? FluxerTooltipPosition.above
+                            : FluxerTooltipPosition.below,
                       ),
                   ],
                 ),
@@ -258,8 +284,9 @@ class _PartySharePresetBarState extends ConsumerState<PartySharePresetBar> {
   Widget _buildRow(
     FluxerLocalizations l10n,
     ScreenShareSettingsView view,
-    List<StreamingMode> modes,
-  ) {
+    List<StreamingMode> modes, {
+    required FluxerTooltipPosition tooltipPosition,
+  }) {
     // Tiles of one row share the height of the tallest label.
     return IntrinsicHeight(
       child: Row(
@@ -272,6 +299,7 @@ class _PartySharePresetBarState extends ConsumerState<PartySharePresetBar> {
                 key: ValueKey<StreamingMode>(mode),
                 label: streamingModeLabel(l10n, mode),
                 description: partyShareModeDescription(l10n, view, mode),
+                tooltipPosition: tooltipPosition,
                 icon: _icon(mode),
                 selected: mode == view.mode,
                 enabled: widget.enabled,
@@ -313,6 +341,7 @@ class _SharePresetTile extends StatelessWidget {
   const _SharePresetTile({
     required this.label,
     required this.description,
+    required this.tooltipPosition,
     required this.icon,
     required this.selected,
     required this.enabled,
@@ -323,6 +352,7 @@ class _SharePresetTile extends StatelessWidget {
 
   final String label;
   final String description;
+  final FluxerTooltipPosition tooltipPosition;
   final PhosphorIconData icon;
   final bool selected;
   final bool enabled;
@@ -334,7 +364,13 @@ class _SharePresetTile extends StatelessWidget {
     final BorderRadius radius = context.layout.radiusMd;
     return FluxerTooltip(
       // Not `message`: that would be read out next to the label below.
-      richMessage: Text(description),
+      // A rich message has no width limit of its own.
+      richMessage: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: FluxerTooltipMaxWidth.xl.width!),
+        child: Text(description, textAlign: TextAlign.center),
+      ),
+      position: tooltipPosition,
+      showDelay: _kTooltipDelay,
       child: MergeSemantics(
         child: Semantics(
           inMutuallyExclusiveGroup: true,
