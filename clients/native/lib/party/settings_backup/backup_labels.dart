@@ -176,6 +176,9 @@ final Map<String, PartyBackupLabel> kPartyBackupLabels =
           'threeHours': (l10n, _) => l10n.partyBreakOptionThreeHours,
         },
       ),
+      'party_connection_history': PartyBackupLabel(
+        (l10n, _) => l10n.partyConnectionHistorySwitchLabel,
+      ),
       'party_now_playing_enabled': PartyBackupLabel(
         (l10n, _) => l10n.partyNowPlayingSwitch,
       ),
