@@ -107,6 +107,10 @@ class VoiceStreamSettingsMenu extends ConsumerWidget {
       l10n,
       quality.resolution,
     );
+    // Party (w11-share-presets): Light has its own words.
+    if (mode == StreamingMode.light) {
+      return l10n.partyShareLightDescription(resolution, quality.frameRate);
+    }
     return mode == StreamingMode.gaming
         ? l10n.audioAndVideoStreamingModeGamingDescription(
             quality.frameRate,

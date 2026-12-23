@@ -10809,13 +10809,13 @@ abstract class FluxerLocalizations {
   /// **'Stream settings'**
   String get voiceScreenSharePickerStreamSettings;
 
-  /// Picker footer chip describing the Gaming streaming mode.
+  /// Picker footer chip describing the "Smooth game" streaming mode.
   ///
   /// In en, this message translates to:
   /// **'Smoother video'**
   String get voiceScreenSharePickerSmootherVideo;
 
-  /// Picker footer chip describing the Screen share streaming mode.
+  /// Picker footer chip describing the "Sharp text" streaming mode.
   ///
   /// In en, this message translates to:
   /// **'Clearer text'**
@@ -17802,16 +17802,16 @@ abstract class FluxerLocalizations {
   /// **'Streaming mode'**
   String get audioAndVideoStreamingModeSectionTitle;
 
-  /// Screen share preset that favours smooth motion.
+  /// Name of the screen share choice for showing a game: it favours smooth motion over sharpness. Short tile and menu label; not a verb.
   ///
   /// In en, this message translates to:
-  /// **'Gaming'**
+  /// **'Smooth game'**
   String get audioAndVideoStreamingModeGaming;
 
-  /// Screen share preset that favours sharp text.
+  /// Name of the screen share choice for showing text, such as a document or a browser: it favours sharpness over smooth motion. Short tile and menu label.
   ///
   /// In en, this message translates to:
-  /// **'Screen share'**
+  /// **'Sharp text'**
   String get audioAndVideoStreamingModeScreenShare;
 
   /// Screen share preset where the user picks resolution and frame rate.
@@ -17820,7 +17820,7 @@ abstract class FluxerLocalizations {
   /// **'Custom'**
   String get audioAndVideoStreamingModeCustom;
 
-  /// Description of the Gaming preset. FPS is a technical token.
+  /// Description of the "Smooth game" choice (audioAndVideoStreamingModeGaming). FPS is a technical token.
   ///
   /// In en, this message translates to:
   /// **'Smooth {frameRate} FPS at up to {resolution}'**
@@ -17829,7 +17829,7 @@ abstract class FluxerLocalizations {
     String resolution,
   );
 
-  /// Description of the Screen share preset. FPS is a technical token.
+  /// Description of the "Sharp text" choice (audioAndVideoStreamingModeScreenShare). FPS is a technical token.
   ///
   /// In en, this message translates to:
   /// **'Sharp text at up to {resolution}, {frameRate} FPS'**
@@ -37253,6 +37253,36 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'shot caller, leader, quieter, volume, ducking'**
   String get partyShotCallerKeywords;
+
+  /// Name of the screen share choice that asks the least of the player's own computer. Short tile and menu label next to "Smooth game", "Sharp text" and "Custom". 'Light' means not heavy, not bright.
+  ///
+  /// In en, this message translates to:
+  /// **'Light on my PC'**
+  String get partyShareLightLabel;
+
+  /// A few words after the choice partyShareLightLabel in the share picker's summary line. Do not promise a frame rate gain in the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Easier on your PC'**
+  String get partyShareLightHint;
+
+  /// Description of the screen share choice partyShareLightLabel in menus, settings and a tooltip. FPS is a technical token. Do not promise a frame rate gain in the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {resolution} at {frameRate} FPS. Less work for your PC and less upload.'**
+  String partyShareLightDescription(String resolution, int frameRate);
+
+  /// Note under the share choices in the share picker while the player is already sharing. 'Blank' is a moment without a picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the frame rate restarts the stream. Viewers may see a short blank.'**
+  String get partyShareNoteBlankOnChange;
+
+  /// Note under the share choices in the share picker, shown in calls that connect the players' computers directly, without a voice server. 'Light on my PC' is the name in partyShareLightLabel; use the same translation.
+  ///
+  /// In en, this message translates to:
+  /// **'In a direct call your PC sends a separate copy to each person watching. Light on my PC helps most here.'**
+  String get partyShareNotePerViewer;
 }
 
 class _FluxerLocalizationsDelegate

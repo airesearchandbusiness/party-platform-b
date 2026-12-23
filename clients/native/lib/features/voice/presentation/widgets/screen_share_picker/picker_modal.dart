@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/voice/providers/screen_share_sources_provide
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/share_presets/share_preset_bar.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
 
 Future<void> showVoiceScreenSharePicker(
@@ -141,6 +142,9 @@ class _VoiceScreenSharePickerModalState
         size: metrics.frameSize(window),
         child: Semantics(
           scopesRoute: true,
+          // Party (w11-share-presets): required with scopesRoute; without it a
+          // debug build cannot open the picker.
+          explicitChildNodes: true,
           namesRoute: true,
           label: widget.mode == ScreenSharePickerMode.change
               ? l10n.voiceScreenSharePickerChangeTitle
@@ -191,6 +195,12 @@ class _VoiceScreenSharePickerModalState
                               ),
                             ),
                     ),
+                    // Party (w11-share-presets): what the share costs.
+                    if (sources != null)
+                      PartySharePresetBar(
+                        enabled: !_pending,
+                        mode: widget.mode,
+                      ),
                     VoiceScreenSharePickerFooter(
                       loading: loading,
                       onCancel: _close,

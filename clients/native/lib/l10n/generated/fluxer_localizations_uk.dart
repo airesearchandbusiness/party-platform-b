@@ -10989,10 +10989,10 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
   String get audioAndVideoStreamingModeSectionTitle => 'Streaming mode';
 
   @override
-  String get audioAndVideoStreamingModeGaming => 'Gaming';
+  String get audioAndVideoStreamingModeGaming => 'Smooth game';
 
   @override
-  String get audioAndVideoStreamingModeScreenShare => 'Screen share';
+  String get audioAndVideoStreamingModeScreenShare => 'Sharp text';
 
   @override
   String get audioAndVideoStreamingModeCustom => 'Custom';
@@ -23519,4 +23519,23 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
   @override
   String get partyShotCallerKeywords =>
       'shot caller, leader, quieter, volume, ducking';
+
+  @override
+  String get partyShareLightLabel => 'Light on my PC';
+
+  @override
+  String get partyShareLightHint => 'Easier on your PC';
+
+  @override
+  String partyShareLightDescription(String resolution, int frameRate) {
+    return 'Up to $resolution at $frameRate FPS. Less work for your PC and less upload.';
+  }
+
+  @override
+  String get partyShareNoteBlankOnChange =>
+      'Changing the frame rate restarts the stream. Viewers may see a short blank.';
+
+  @override
+  String get partyShareNotePerViewer =>
+      'In a direct call your PC sends a separate copy to each person watching. Light on my PC helps most here.';
 }

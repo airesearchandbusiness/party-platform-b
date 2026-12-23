@@ -92,6 +92,8 @@ import 'package:fluxer_app/party/audio_devices/default_output_binding.dart';
 import 'package:fluxer_app/party/audio_devices/device_change_plan.dart';
 // Party (w5-own-devices): don't play the player's own other devices.
 import 'package:fluxer_app/party/own_devices/own_device_playback_guard.dart';
+// Party (w11-share-presets): live share changes run one at a time.
+import 'package:fluxer_app/party/share_presets/share_settings_queue.dart';
 // Party (w10-shot-caller): others are quieter while the shot caller talks.
 import 'package:fluxer_app/party/shot_caller/voice_duck_table.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
@@ -156,6 +158,17 @@ class VoiceSession extends _$VoiceSession {
   bool _togglingVideo = false;
   bool _togglingScreenShare = false;
   bool _refreshingScreenShare = false;
+  // Party (w11-share-presets): live share changes run one at a time (see
+  // ShareSettingsQueue). The queue belongs to one transport, so a capture
+  // that never finishes cannot block sharing in the next call.
+  ShareSettingsQueue _shareSettingsQueue = ShareSettingsQueue();
+  Object? _shareSettingsQueueMedia;
+  // A change held back while a share starts, stops or changes source; the
+  // value is whether it needs a republish.
+  bool? _heldShareRepublish;
+  ShareSettingsSnapshot? _sentShareSettings;
+  int _shareStopRequests = 0;
+  bool _waitingToStopShare = false;
   bool _reconcilingSelfStream = false;
   bool _selfStreamReconcileDirty = false;
   bool? _lastReportedSelfStream;
@@ -228,6 +241,11 @@ class VoiceSession extends _$VoiceSession {
   @visibleForTesting
   static Stream<List<MediaDevice>> Function()? debugDeviceChangeStream;
 
+  /// Party (w11-share-presets): how long Stop or a new source waits for a
+  /// settings change that is under way.
+  @visibleForTesting
+  Duration debugShareSettingsWait = const Duration(seconds: 10);
+
   @visibleForTesting
   // ignore: use_setters_to_change_properties -- a named debug entry point, not a property
   void debugSeedState(VoiceSessionState seeded) => state = seeded;
@@ -253,6 +271,7 @@ class VoiceSession extends _$VoiceSession {
   void debugCompleteTransportConnect({
     required bool afterRecovery,
     String connectionId = 'debug-connection',
+    Listenable? localParticipant,
   }) {
     if (afterRecovery) {
       _transportRecoveryGeneration = _connectGeneration;
@@ -262,7 +281,7 @@ class VoiceSession extends _$VoiceSession {
       resolvedChannelId: state.channelId ?? '',
       resolvedGuildId: state.guildId,
       connectionId: connectionId,
-      localParticipant: null,
+      localParticipant: localParticipant,
     );
   }
 
@@ -3372,6 +3391,15 @@ class VoiceSession extends _$VoiceSession {
     required String screenShareNotificationText,
     ScreenShareSource? source,
   }) async {
+    // Party (w11-share-presets): a share exists while its settings are being
+    // applied, even in the moment it is not published. This press is Stop.
+    final bool stopsRunningShare =
+        source == null &&
+        !_togglingScreenShare &&
+        _currentShareSettingsQueue().isBusy;
+    if (stopsRunningShare && !await _waitToStopShare()) {
+      return;
+    }
     final VoiceSessionState s = state;
     if (!s.isInVoice || s.channelId == null || !s.isConnected) {
       return;
@@ -3399,9 +3427,9 @@ class VoiceSession extends _$VoiceSession {
       );
       return;
     }
-    final bool nextSelfStream = !_hasPublishedLocalScreenShareVideo(
-      requireTrack: false,
-    );
+    final bool nextSelfStream =
+        !stopsRunningShare &&
+        !_hasPublishedLocalScreenShareVideo(requireTrack: false);
     final Room? room = s.liveKitRoom;
     final LocalParticipant? lp = room?.localParticipant;
     if (mesh == null && (room == null || lp == null)) {
@@ -3442,6 +3470,9 @@ class VoiceSession extends _$VoiceSession {
       try {
         final VoiceSettingsApplicator applicator = _voiceSettingsApplicator();
         final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+        if (nextSelfStream) {
+          _sentShareSettings = shareSettingsSnapshot(settings);
+        }
         if (mesh != null) {
           await mesh.setScreenShare(
             nextSelfStream
@@ -3519,6 +3550,7 @@ class VoiceSession extends _$VoiceSession {
       );
     } finally {
       _togglingScreenShare = false;
+      _releaseHeldShareSettings();
     }
   }
 
@@ -3526,6 +3558,11 @@ class VoiceSession extends _$VoiceSession {
     required String screenShareNotificationText,
     required ScreenShareSource source,
   }) async {
+    // Party (w11-share-presets): let a settings change finish first, or its
+    // gap reads as "not sharing" and the two captures race.
+    if (_currentShareSettingsQueue().isBusy && !await _waitForShareSettings()) {
+      return;
+    }
     if (!_hasPublishedLocalScreenShareVideo(requireTrack: false)) {
       await toggleSelfStream(
         screenShareNotificationText: screenShareNotificationText,
@@ -3548,6 +3585,7 @@ class VoiceSession extends _$VoiceSession {
     try {
       final VoiceSettingsApplicator applicator = _voiceSettingsApplicator();
       final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+      _sentShareSettings = shareSettingsSnapshot(settings);
       if (mesh != null) {
         await mesh.setScreenShare(
           applicator.buildScreenShareCaptureOptions(
@@ -3575,6 +3613,193 @@ class VoiceSession extends _$VoiceSession {
       await _reconcileSelfStreamState(reason: 'change_source_failed');
     } finally {
       _togglingScreenShare = false;
+      _releaseHeldShareSettings();
+    }
+  }
+
+  /// Party (w11-share-presets): the queue of the current transport.
+  ShareSettingsQueue _currentShareSettingsQueue() {
+    final Object? media = state.mesh ?? state.liveKitRoom;
+    if (!identical(media, _shareSettingsQueueMedia)) {
+      _shareSettingsQueueMedia = media;
+      _shareSettingsQueue = ShareSettingsQueue();
+      _refreshingScreenShare = false;
+    }
+    return _shareSettingsQueue;
+  }
+
+  /// Party (w11-share-presets): Stop pressed while settings are applied.
+  /// Returns whether to go on and stop the share.
+  Future<bool> _waitToStopShare() async {
+    _shareStopRequests++;
+    if (_waitingToStopShare) {
+      return false;
+    }
+    final String? channelId = state.channelId;
+    _waitingToStopShare = true;
+    try {
+      final ShareSettingsQueue queue = _currentShareSettingsQueue()
+        ..cancelPending();
+      await queue.whenIdle(debugShareSettingsWait);
+    } finally {
+      _waitingToStopShare = false;
+    }
+    return ref.mounted && state.channelId == channelId;
+  }
+
+  /// Party (w11-share-presets): waits before the source is changed. Returns
+  /// whether to go on: not after a Stop, in another call or after a timeout.
+  Future<bool> _waitForShareSettings() async {
+    final String? channelId = state.channelId;
+    final int stops = _shareStopRequests;
+    bool idle = true;
+    while (idle && ref.mounted && _currentShareSettingsQueue().isBusy) {
+      idle = await _currentShareSettingsQueue().whenIdle(
+        debugShareSettingsWait,
+      );
+    }
+    if (!ref.mounted ||
+        state.channelId != channelId ||
+        _shareStopRequests != stops) {
+      return false;
+    }
+    if (!idle) {
+      state = state.copyWith(errorMessage: kVoiceSessionErrorScreenShareToggle);
+    }
+    return idle;
+  }
+
+  /// Party (w11-share-presets): applies the current share settings to the
+  /// running share, one change at a time. Never throws.
+  Future<void> _applyLiveShareSettings({required bool republish}) async {
+    if (_togglingScreenShare || _waitingToStopShare) {
+      _heldShareRepublish = (_heldShareRepublish ?? false) || republish;
+      return;
+    }
+    final ShareSettingsQueue queue = _currentShareSettingsQueue();
+    final bool startsRun = !queue.isBusy;
+    if (startsRun && !_hasPublishedLocalScreenShareVideo(requireTrack: false)) {
+      return;
+    }
+    final VoiceMeshTransport? mesh = state.mesh;
+    final Room? room = state.liveKitRoom;
+    final int stops = _shareStopRequests;
+    bool sameCall() =>
+        ref.mounted &&
+        state.isConnected &&
+        identical(state.mesh, mesh) &&
+        identical(state.liveKitRoom, room);
+
+    Future<bool> apply({required bool republish}) async {
+      if (!sameCall() ||
+          !_hasPublishedLocalScreenShareVideo(requireTrack: false)) {
+        return false;
+      }
+      final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+      final VoiceSettingsApplicator applicator = _voiceSettingsApplicator();
+      _sentShareSettings = shareSettingsSnapshot(settings);
+      _refreshingScreenShare = true;
+      try {
+        if (mesh != null) {
+          await mesh.applyScreenShareTarget(
+            options: applicator.buildScreenShareCaptureOptions(settings),
+            target: (VideoDimensions? source) =>
+                applicator.screenShareTarget(settings, source: source),
+          );
+        } else if (room != null && republish) {
+          await applicator.refreshScreenShare(room: room, settings: settings);
+        } else if (room != null) {
+          await applicator.applyLiveScreenShareSettings(
+            room: room,
+            settings: settings,
+          );
+        }
+      } on Object {
+        _sentShareSettings = null;
+        rethrow;
+      } finally {
+        // Stop gave up waiting for this pass, which may have put the share
+        // back since.
+        if (_shareStopRequests != stops && !_waitingToStopShare) {
+          await _stopShareAfterLatePass(mesh: mesh, room: room);
+        }
+        if (identical(queue, _shareSettingsQueue)) {
+          _refreshingScreenShare = false;
+        }
+      }
+      return true;
+    }
+
+    Object? failure;
+    try {
+      await queue.request(republish: republish, apply: apply);
+    } on Object catch (error, stackTrace) {
+      failure = error;
+      talker.error(
+        '[Voice] Applying screen share settings failed: $error',
+        error,
+        stackTrace,
+      );
+    }
+    if (!startsRun || !sameCall()) {
+      return;
+    }
+    if (!_togglingScreenShare &&
+        !_hasPublishedLocalScreenShareVideo(requireTrack: false)) {
+      ref.read(activeScreenShareSourceProvider.notifier).set(null);
+    }
+    await _reconcileSelfStreamState(reason: 'share_settings_applied');
+    // After the reconcile, which clears share errors while a stream runs. The
+    // old stream may still run, on the settings from before.
+    if (failure != null && _shareStopRequests == stops && sameCall()) {
+      state = state.copyWith(
+        errorMessage: _classifyScreenShareException(failure),
+      );
+    }
+  }
+
+  /// Party (w11-share-presets): applies what was held back during a start,
+  /// a stop or a source change, unless that already sent it.
+  void _releaseHeldShareSettings() {
+    final bool? held = _heldShareRepublish;
+    _heldShareRepublish = null;
+    if (held == null ||
+        !ref.mounted ||
+        !_hasPublishedLocalScreenShareVideo(requireTrack: false)) {
+      return;
+    }
+    final ShareSettingsSnapshot now = shareSettingsSnapshot(
+      ref.read(voiceSettingsProvider),
+    );
+    final bool republish = held && now.codec != _sentShareSettings?.codec;
+    if (republish || now.quality != _sentShareSettings?.quality) {
+      unawaited(_applyLiveShareSettings(republish: republish));
+    }
+  }
+
+  /// Party (w11-share-presets)
+  Future<void> _stopShareAfterLatePass({
+    required VoiceMeshTransport? mesh,
+    required Room? room,
+  }) async {
+    try {
+      final LocalParticipant? participant = room?.localParticipant;
+      if (mesh != null) {
+        await mesh.setScreenShare(null);
+      } else if (room != null && participant != null) {
+        await _voiceSettingsApplicator().setScreenShareEnabled(
+          participant: participant,
+          room: room,
+          settings: ref.read(voiceSettingsProvider),
+          enabled: false,
+        );
+      }
+    } on Object catch (error, stackTrace) {
+      talker.warning(
+        '[Voice] Stopping a screen share that came back late failed: $error',
+        error,
+        stackTrace,
+      );
     }
   }
 
@@ -3951,6 +4176,12 @@ class VoiceSession extends _$VoiceSession {
   }
 
   void _handleLocalParticipantChanged() {
+    // Party (w11-share-presets): applying share settings can take the stream
+    // down for a moment. Viewers must not see it as ended;
+    // _applyLiveShareSettings reconciles when it is done.
+    if (_currentShareSettingsQueue().isBusy && _refreshingScreenShare) {
+      return;
+    }
     if (_reconcilingSelfStream) {
       final bool published = _hasPublishedLocalScreenShareVideo(
         requireTrack: false,
@@ -4889,26 +5120,9 @@ class VoiceSession extends _$VoiceSession {
               next.preferredScreenShareCodec ||
           previous.screenShareAv1OptIn != next.screenShareAv1OptIn ||
           previous.screenShareHevcOptIn != next.screenShareHevcOptIn;
-      final bool sharing = _hasPublishedLocalScreenShareVideo(
-        requireTrack: false,
-      );
-      if (screenShareCodecChanged && sharing) {
-        _refreshingScreenShare = true;
-        try {
-          await applicator.refreshScreenShare(room: room, settings: next);
-        } finally {
-          _refreshingScreenShare = false;
-        }
-      } else if (screenShareQualityChanged && sharing) {
-        _refreshingScreenShare = true;
-        try {
-          await applicator.applyLiveScreenShareSettings(
-            room: room,
-            settings: next,
-          );
-        } finally {
-          _refreshingScreenShare = false;
-        }
+      // Party (w11-share-presets): one change at a time, the newest last.
+      if (screenShareCodecChanged || screenShareQualityChanged) {
+        await _applyLiveShareSettings(republish: screenShareCodecChanged);
       }
     }
     final bool participantVolumesChanged =
@@ -4948,11 +5162,8 @@ class VoiceSession extends _$VoiceSession {
       await mesh.applyCameraOptions(applicator.buildCameraCaptureOptions(next));
     }
     if (screenShareQualityChanged) {
-      await mesh.applyScreenShareTarget(
-        options: applicator.buildScreenShareCaptureOptions(next),
-        target: (VideoDimensions? source) =>
-            applicator.screenShareTarget(next, source: source),
-      );
+      // Party (w11-share-presets): one change at a time, the newest last.
+      await _applyLiveShareSettings(republish: false);
     }
   }
 

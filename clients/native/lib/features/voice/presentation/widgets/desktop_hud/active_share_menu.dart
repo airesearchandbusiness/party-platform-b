@@ -3,6 +3,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/strea
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_quality_submenu.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/share_presets/share_preset_submenu.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 class VoiceActiveShareMenu extends StatelessWidget {
@@ -43,6 +44,8 @@ class VoiceActiveShareMenu extends StatelessWidget {
             onChangeSource();
           },
         ),
+        // Party (w11-share-presets): the four choices, while sharing.
+        const PartySharePresetSubmenu(),
         VoiceStreamQualitySubmenu(
           label: l10n.voiceScreenShareStreamQuality,
           builder: (BuildContext _) =>
