@@ -67,6 +67,7 @@ import 'package:fluxer_app/features/voice/providers/voice_channel_participants_p
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_binding.dart';
+import 'package:fluxer_app/party/squad_alerts/squad_voice_snapshot_sink.dart';
 import 'package:fluxer_app/shared/providers/user_profile.dart';
 import 'package:fluxer_app/shared/services/guild_member_hydration_service.dart';
 import 'package:fluxer_dart/export.dart';
@@ -383,6 +384,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
           .updateBulk(states);
     }),
     onGuildVoiceStatesSnapshot: (guildId, states) => ifMounted(() {
+      // Party: before the map changes, so a server's whole voice list does
+      // not read as people arriving (lib/party/squad_alerts).
+      ref.read(squadVoiceSnapshotSinkProvider)(guildId, states);
       ref
           .read(voiceStatesMapProvider(readAccountUserId(ref)).notifier)
           .replaceGuild(guildId, states);

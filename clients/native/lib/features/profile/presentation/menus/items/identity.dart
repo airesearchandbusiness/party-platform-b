@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/profile/utils/user_direct_actions.dart';
 import 'package:fluxer_app/features/profile/utils/user_menu_state.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/squad_alerts/squad_alert_menu_items.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 List<Widget> buildUserIdentityItems(UserMenuScope scope) {
@@ -84,6 +85,7 @@ List<Widget> buildUserIdentityItems(UserMenuScope scope) {
           ),
         ),
       ),
+    ?buildSquadAlertUserItem(scope),
   ];
 }
 
