@@ -200,7 +200,7 @@ These are checks on the source, not on a device.
 - The full client test suite at commit `b120ba758465057be5bd365431424fb396d7ecfa`, the merged head of pull request 1: 10,236 tests passed, 33 skipped.
 - `dart analyze --fatal-infos` is clean.
 - The Python release-tooling tests pass.
-- CI is green at that commit, including the Windows build and the four client test shards.
+- CI is green at that commit, including the Windows build and all client test shards.
 - Before publishing, the release workflow re-checks every checksum, the Windows startup evidence and the APK signer.
 
 Upstream licenses and attribution are preserved. See [Upstream and licensing](https://github.com/amirX01/party-platform/blob/main/README.md#upstream-and-licensing) in the repository README for source and licensing information.
