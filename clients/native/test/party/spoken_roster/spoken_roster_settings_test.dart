@@ -8,8 +8,8 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/party/cues/self_cue_settings.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/push_sounds/party_push_sounds_settings.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings_page.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
 import 'package:fluxer_app/party/settings/party_settings_registry.dart';
@@ -99,12 +99,12 @@ void main() {
     expect(kSpokenRosterVolume.max, 100);
   });
 
-  test('registered after the own sounds, with both settings', () {
-    final int own = partyGamingSettingsRegistry.indexOf(
-      kPartyOwnCuesSettingsEntry,
+  test('registered after the phone sounds, with both settings', () {
+    final int phone = partyGamingSettingsRegistry.indexOf(
+      kPartyPhonePushSoundsSettingsEntry,
     );
     expect(
-      partyGamingSettingsRegistry[own + 1],
+      partyGamingSettingsRegistry[phone + 1],
       same(kSpokenRosterSettingsEntry),
     );
     expect(kSpokenRosterSettingsEntry.id, 'party-spoken-roster');
