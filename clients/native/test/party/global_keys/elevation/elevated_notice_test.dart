@@ -90,6 +90,7 @@ class _Harness {
     WindowAttention attention = WindowAttention.focused,
     bool listening = true,
     bool inVoice = true,
+    bool realPresenter = false,
   }) {
     _listening = NotifierProvider<_Flag, bool>(() => _Flag(listening));
     _inVoice = NotifierProvider<_Flag, bool>(() => _Flag(inVoice));
@@ -103,16 +104,24 @@ class _Harness {
         elevatedNoticeInVoiceProvider.overrideWith(
           (Ref ref) => ref.watch(_inVoice),
         ),
-        elevatedNoticePresenterProvider.overrideWithValue(
-          ElevatedNoticePresenter(
-            notify: (String? name, {required bool partyVisible}) {
-              shown.add(name);
-              notifiedVisible.add(partyVisible);
-              return Future<void>.value();
-            },
-            showInApp: inApp.add,
+        if (realPresenter) ...<Override>[
+          ..._offline,
+          notificationPreferencesProvider.overrideWith(
+            () => _Prefs(notificationsEnabled: false),
           ),
-        ),
+          streamerModeProvider.overrideWith(() => _Streamer(on: false)),
+          partyOpenGamingSettingsProvider.overrideWithValue(() {}),
+        ] else
+          elevatedNoticePresenterProvider.overrideWithValue(
+            ElevatedNoticePresenter(
+              notify: (String? name, {required bool partyVisible}) {
+                shown.add(name);
+                notifiedVisible.add(partyVisible);
+                return Future<void>.value();
+              },
+              showInApp: inApp.add,
+            ),
+          ),
       ],
     );
     container.listen<void>(elevatedNoticeWatcherProvider, (_, _) {});
@@ -132,6 +141,17 @@ class _Harness {
       (container.read(windowAttentionProvider.notifier) as _FakeAttention).set(
         value,
       );
+
+  /// The lines in Party's window, without one that is on its way out.
+  List<String> get lines => <String>[
+    for (final ToastEntry entry in container.read(toastProvider))
+      if (entry.isVisible) entry.toast.message,
+  ];
+
+  /// The player closes the line that is up.
+  void closeLine() => container
+      .read(toastProvider.notifier)
+      .dismiss(container.read(toastProvider).single.id);
 
   /// Another line in Party's window, up for five seconds.
   void otherLine() => container
@@ -641,6 +661,84 @@ void main() {
           ..inVoice(value: true)
           ..attention(WindowAttention.focused);
         expect(h.inApp, isEmpty);
+        h.container.dispose();
+      });
+    });
+  });
+
+  // Party on a second monitor with its desktop notifications off: the notice
+  // is an in-app toast the moment the game takes focus.
+  group('the notice already up in the window on focus', () {
+    test('is not shown again once closed', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness(
+          attention: WindowAttention.visibleUnfocused,
+          realPresenter: true,
+        );
+        async.elapse(const Duration(seconds: 2));
+        expect(h.lines, <Matcher>[contains('game.exe')]);
+
+        h.attention(WindowAttention.focused);
+        async.elapse(const Duration(seconds: 1));
+        expect(h.lines, <Matcher>[contains('game.exe')]);
+        h.closeLine();
+        for (int i = 0; i < 20; i++) {
+          async.elapse(const Duration(milliseconds: 100));
+          expect(h.lines, isEmpty);
+        }
+        h.container.dispose();
+      });
+    });
+
+    test('is not shown again when it took over from another line', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness(
+          attention: WindowAttention.visibleUnfocused,
+          realPresenter: true,
+        )..otherLine();
+        // The other line is on its way out; the notice is not up yet.
+        async.elapse(Duration.zero);
+        expect(h.lines, isEmpty);
+        h.attention(WindowAttention.focused);
+        async.elapse(fluxerToastAnimationDuration);
+        expect(h.lines, <Matcher>[contains('game.exe')]);
+        h.closeLine();
+        async.elapse(const Duration(seconds: 2));
+        expect(h.lines, isEmpty);
+        h.container.dispose();
+      });
+    });
+
+    test('is shown once more when it went before the player looked', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness(
+          attention: WindowAttention.visibleUnfocused,
+          realPresenter: true,
+        );
+        async.elapse(const Duration(seconds: 30));
+        expect(h.lines, isEmpty);
+        h.attention(WindowAttention.focused);
+        expect(h.lines, <Matcher>[contains('game.exe')]);
+        h.container.dispose();
+      });
+    });
+
+    test('for another program, does not count as this one seen', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness(attention: WindowAttention.hidden);
+        async.elapse(Duration.zero);
+        h.container
+            .read(toastProvider.notifier)
+            .show(
+              const ElevatedNoticeToast(
+                programName: 'other.exe',
+                message: 'other.exe',
+              ),
+            );
+        h.attention(WindowAttention.focused);
+        expect(h.inApp, isEmpty);
+        async.elapse(const Duration(seconds: 30));
+        expect(h.inApp, <String?>['game.exe']);
         h.container.dispose();
       });
     });

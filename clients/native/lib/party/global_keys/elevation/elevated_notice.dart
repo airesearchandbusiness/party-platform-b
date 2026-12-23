@@ -121,6 +121,21 @@ final Provider<bool> elevatedNoticeInVoiceProvider = Provider<bool>(
   name: 'elevatedNoticeInVoice',
 );
 
+/// The in-app notice, so that the watcher knows its own toast from another
+/// feature's.
+class ElevatedNoticeToast extends FluxerToast {
+  const ElevatedNoticeToast({
+    required this.programName,
+    required super.message,
+    super.variant,
+    super.duration,
+    super.action,
+    super.leading,
+  });
+
+  final String? programName;
+}
+
 /// How the notice reaches the player.
 @immutable
 class ElevatedNoticePresenter {
@@ -180,12 +195,13 @@ final Provider<ElevatedNoticePresenter> elevatedNoticePresenterProvider =
         productName: ref.read(instanceRuntimeConfigProvider).productName,
         programName: programName,
       );
-      void showInApp(String message) {
+      void showInApp(String? programName) {
         ref
             .read(toastProvider.notifier)
             .show(
-              FluxerToast(
-                message: message,
+              ElevatedNoticeToast(
+                programName: programName,
+                message: bodyFor(programName),
                 variant: FluxerToastVariant.warning,
                 duration: kElevatedNoticeToastDuration,
                 leading: const Icon(PhosphorIconsBold.keyboard, size: 20),
@@ -220,9 +236,9 @@ final Provider<ElevatedNoticePresenter> elevatedNoticePresenterProvider =
                     body: body,
                     payload: kElevatedNoticePayload,
                   ),
-              showInApp: showInApp,
+              showInApp: (_) => showInApp(programName),
             ),
-        showInApp: (String? programName) => showInApp(bodyFor(programName)),
+        showInApp: showInApp,
       );
     }, name: 'elevatedNoticePresenter');
 
@@ -237,7 +253,7 @@ final Provider<ElevatedNoticePresenter> elevatedNoticePresenterProvider =
 /// is focused after a notice, the in-app toast shows it once more if that
 /// program still runs: Windows may have held the notification back, and an
 /// in-app toast is never shown into a hidden window. It comes after any other
-/// line that is up then.
+/// line that is up then; a notice that is itself still up counts as seen.
 class ElevatedNoticeWatcher extends Notifier<void> {
   Timer? _timer;
   final Set<String> _notified = <String>{};
@@ -275,7 +291,8 @@ class ElevatedNoticeWatcher extends Notifier<void> {
           _onFocused(probe);
         }
         _sync(probe);
-      });
+      })
+      ..listen<List<ToastEntry>>(toastProvider, (_, _) => _markSeen());
     // The first reading runs after build, from a timer, like every other.
     _sync(probe, clear: false);
   }
@@ -391,9 +408,28 @@ class ElevatedNoticeWatcher extends Notifier<void> {
     _showUnseen(runs);
   }
 
+  /// Drops the unseen notice while its own toast is up in Party's focused
+  /// window: shown as the block was found, it must not come a second time.
+  void _markSeen() {
+    final ElevatedKeysBlock? unseen = _unseen;
+    if (unseen == null ||
+        ref.read(windowAttentionProvider) != WindowAttention.focused) {
+      return;
+    }
+    for (final ToastEntry entry in ref.read(toastProvider)) {
+      final FluxerToast toast = entry.toast;
+      if (entry.isVisible &&
+          toast is ElevatedNoticeToast &&
+          toast.programName == unseen.programName) {
+        _unseen = null;
+      }
+    }
+  }
+
   /// Shows an unseen notice in-app once if its program still runs, after any
   /// other line that is up.
   void _showUnseen(bool Function(int pid) runs) {
+    _markSeen();
     final ElevatedKeysBlock? unseen = _unseen;
     if (unseen == null ||
         ref.read(windowAttentionProvider) != WindowAttention.focused) {
