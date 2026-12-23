@@ -213,6 +213,30 @@ final Map<String, PartyBackupLabel> kPartyBackupLabels =
       'party_ready_checks': PartyBackupLabel(
         (l10n, _) => l10n.partyReadyCheckSettingsLabel,
       ),
+      'party_shot_caller': PartyBackupLabel(
+        (l10n, _) => l10n.partyShotCallerSwitchLabel,
+      ),
+      'party_shot_caller_others_percent': PartyBackupLabel(
+        (l10n, _) => l10n.partyShotCallerOthersLabel,
+        formatNumber: (l10n, value) =>
+            l10n.partyShotCallerPercent(value.round()),
+      ),
+      'party_shot_caller_return': PartyBackupLabel(
+        (l10n, _) => l10n.partyShotCallerReturnLabel,
+        values: <String, PartySettingsText>{
+          'quick': (l10n, _) => l10n.partyShotCallerReturnQuick,
+          'normal': (l10n, _) => l10n.partyShotCallerReturnNormal,
+          'slow': (l10n, _) => l10n.partyShotCallerReturnSlow,
+        },
+      ),
+      'party_spoken_roster': PartyBackupLabel(
+        (l10n, _) => l10n.partySpokenRosterSwitchLabel,
+      ),
+      'party_spoken_roster_volume': PartyBackupLabel(
+        (l10n, _) => l10n.partySpokenRosterVolumeLabel,
+        formatNumber: (l10n, value) =>
+            l10n.partySpokenRosterVolumeValue(value.round()),
+      ),
     };
 
 /// The text, with the warning its editor shows for a ping of everyone.
