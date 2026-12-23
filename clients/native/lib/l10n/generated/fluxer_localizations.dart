@@ -37253,6 +37253,469 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'shot caller, leader, quieter, volume, ducking'**
   String get partyShotCallerKeywords;
+
+  /// Name of a feature: a look back at how the player's own voice connection did in the current call and up to four earlier ones. Used as the title of a dialog, as a section heading on the Gaming settings page and as the button in the voice connection details that opens the dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection history'**
+  String get partyConnectionHistoryTitle;
+
+  /// Description under the partyConnectionHistoryTitle heading on the Gaming settings page. 'Lag' is the gamer word for a slow or choppy connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Look back at the lag: how your voice connection did in this call and the last few, for when a teammate says you were breaking up.'**
+  String get partyConnectionHistorySectionDescription;
+
+  /// Label of an on/off switch. When on, the app remembers how the player's voice connection did during calls.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a connection history'**
+  String get partyConnectionHistorySwitchLabel;
+
+  /// Description of the partyConnectionHistorySwitchLabel switch. It must keep three facts: what is remembered and for how long, that a small reading runs during the whole call, and that turning the switch off erases what was remembered.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembers this call and up to four earlier ones, only until the app closes. While on, your connection is measured during the whole call, one small reading every 2 seconds, but not while the app is hidden. Turning this off erases the history.'**
+  String get partyConnectionHistorySwitchDescription;
+
+  /// Title of a settings row whose button opens the connection history dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'See your recent calls'**
+  String get partyConnectionHistoryOpenRowTitle;
+
+  /// Description of the partyConnectionHistoryOpenRowTitle settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'A timeline, what probably went wrong, and a report you can paste in chat.'**
+  String get partyConnectionHistoryOpenRowDescription;
+
+  /// Button on the partyConnectionHistoryOpenRowTitle settings row. Opens a dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get partyConnectionHistoryOpen;
+
+  /// Extra search word that finds the Connection history settings section. A single word, as a user would type it into settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get partyConnectionHistorySearchHistory;
+
+  /// Extra search word that finds the Connection history settings section. Gamer word for a slow or choppy connection; keep the common local gaming word.
+  ///
+  /// In en, this message translates to:
+  /// **'Lag'**
+  String get partyConnectionHistorySearchLag;
+
+  /// Extra search words that find the Connection history settings section. What teammates say when somebody's voice cuts in and out.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaking up'**
+  String get partyConnectionHistorySearchBreakingUp;
+
+  /// Shown in the connection history dialog when the setting is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection history is off, so nothing is remembered. You can turn it on in Settings, under Gaming.'**
+  String get partyConnectionHistoryOff;
+
+  /// Shown in the connection history dialog before the player has been in a call. {productName} is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'No calls yet. The history starts by itself when you join a voice channel, and it is gone when {productName} closes.'**
+  String partyConnectionHistoryEmpty(String productName);
+
+  /// Notice in the connection history dialog. {setting} is the label of another switch, partyLinkQualitySwitchLabel, which must be on for the connection to be measured.
+  ///
+  /// In en, this message translates to:
+  /// **'“{setting}” is off, so only the voice server\'s ratings, reconnects and device changes are recorded.'**
+  String partyConnectionHistoryMeasuringOff(String setting);
+
+  /// Header of the running call in the connection history dialog. Pressing it opens the call. {duration} is already formatted, like '40 min'.
+  ///
+  /// In en, this message translates to:
+  /// **'This call, {duration} so far'**
+  String partyConnectionHistoryHeaderCurrent(String duration);
+
+  /// Header of a finished call in the connection history dialog and first line of the copied report. {ago} is partyConnectionHistoryAgo or partyConnectionHistoryJustNow; {duration} is already formatted, like '40 min'.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {ago}, lasted {duration}'**
+  String partyConnectionHistoryHeaderEnded(String ago, String duration);
+
+  /// A length of time in seconds, short form. Used inside other sentences, like 'Poor for 40 s'.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{1 s} other{{seconds} s}}'**
+  String partyConnectionHistoryDurationSeconds(int seconds);
+
+  /// A length of time in minutes, short form. Used inside other sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 min} other{{minutes} min}}'**
+  String partyConnectionHistoryDurationMinutes(int minutes);
+
+  /// A length of time in minutes and seconds, short form. Used inside other sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min {seconds} s'**
+  String partyConnectionHistoryDurationMinutesSeconds(int minutes, int seconds);
+
+  /// A length of time in hours and minutes, short form. Used inside other sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String partyConnectionHistoryDurationHoursMinutes(int hours, int minutes);
+
+  /// How long ago something happened. {duration} is already formatted, like '4 min'. Used at the start of a line (partyConnectionHistoryMoment) and in the middle of one (partyConnectionHistoryHeaderEnded).
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} ago'**
+  String partyConnectionHistoryAgo(String duration);
+
+  /// Less than a second ago. Used where partyConnectionHistoryAgo is used otherwise.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get partyConnectionHistoryJustNow;
+
+  /// Label above two choices in the connection history dialog, partyConnectionHistoryWindowRecent and partyConnectionHistoryWindowWhole: which part of the call to show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get partyConnectionHistoryWindowLabel;
+
+  /// Choice under partyConnectionHistoryWindowLabel. Also a line of the copied report.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 5 minutes'**
+  String get partyConnectionHistoryWindowRecent;
+
+  /// Choice under partyConnectionHistoryWindowLabel. Also a line of the copied report.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole call'**
+  String get partyConnectionHistoryWindowWhole;
+
+  /// The answer to 'was it me?' when the connection was gone for a while. It must not blame either side.
+  ///
+  /// In en, this message translates to:
+  /// **'Your link to the voice server was lost for {duration}. That could be your network or the server.'**
+  String partyConnectionHistoryVerdictDropped(String duration);
+
+  /// Shown instead of an answer for a peer-to-peer call, which does not go through a voice server.
+  ///
+  /// In en, this message translates to:
+  /// **'This was a direct call between players. Its connection is not measured.'**
+  String get partyConnectionHistoryVerdictDirect;
+
+  /// Shown instead of an answer while nothing is known about the connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been measured yet.'**
+  String get partyConnectionHistoryVerdictNotEnough;
+
+  /// The answer to 'was it me?' when most of the others in the call had a poor connection at the same time. Tentative on purpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Several people had trouble at the same time, so it was probably not just you: poor for {duration}.'**
+  String partyConnectionHistoryVerdictShared(String duration);
+
+  /// The answer to 'was it me?' when much of the player's audio was lost on the way. {loss} is the highest packet loss, already formatted like '8 %'. Tentative on purpose; 'up to' must stay, because the loss is a peak.
+  ///
+  /// In en, this message translates to:
+  /// **'It was probably your connection: poor for {duration}, up to {loss} of your voice lost.'**
+  String partyConnectionHistoryVerdictYoursLoss(String duration, String loss);
+
+  /// The answer to 'was it me?' when the player's audio took long to arrive. {roundTrip} is already formatted like '320 ms'. Round trip as in partyLinkQualityRoundTripLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'It was probably your connection: poor for {duration}, with a round trip of up to {roundTrip}.'**
+  String partyConnectionHistoryVerdictYoursRoundTrip(
+    String duration,
+    String roundTrip,
+  );
+
+  /// The answer to 'was it me?' when the player's audio arrived unevenly. {jitter} is already formatted like '60 ms'. Jitter as in partyLinkQualityJitterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'It was probably your connection: poor for {duration}, with jitter of up to {jitter}.'**
+  String partyConnectionHistoryVerdictYoursJitter(
+    String duration,
+    String jitter,
+  );
+
+  /// The answer to 'was it me?' when only the voice server's rating of the player's connection was poor.
+  ///
+  /// In en, this message translates to:
+  /// **'It was probably your connection: the voice server rated it poor for {duration}.'**
+  String partyConnectionHistoryVerdictYoursRated(String duration);
+
+  /// The answer to 'was it me?' when the connection was not bad but not good for a while. 'Fair' is the level partyLinkQualityFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection was a little unsteady: fair for {duration}. Others may have heard small gaps.'**
+  String partyConnectionHistoryVerdictUnsteady(String duration);
+
+  /// The answer to 'was it me?' when another person's connection was poor. It must not suggest that the app knows or says who.
+  ///
+  /// In en, this message translates to:
+  /// **'Your side looked fine. Someone else in the call probably had trouble, for {duration}.'**
+  String partyConnectionHistoryVerdictSomeoneElse(String duration);
+
+  /// The answer to 'was it me?' when little was measured but the voice server rated the player's connection as good.
+  ///
+  /// In en, this message translates to:
+  /// **'Your side looked fine, going by the voice server\'s rating.'**
+  String get partyConnectionHistoryVerdictRatedFine;
+
+  /// The answer to 'was it me?' when most of the time nothing is known about the connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Too little was measured to tell.'**
+  String get partyConnectionHistoryVerdictUnknown;
+
+  /// The answer to 'was it me?' when the player's connection was good.
+  ///
+  /// In en, this message translates to:
+  /// **'Your side looked fine.'**
+  String get partyConnectionHistoryVerdictClean;
+
+  /// Note under the answer in the connection history dialog and in the copied report: only the player's outgoing voice is measured.
+  ///
+  /// In en, this message translates to:
+  /// **'This is about what you send, not what you hear.'**
+  String get partyConnectionHistoryNote;
+
+  /// Screen reader label of the timeline picture. {summary} is a list of partyConnectionHistoryShare entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline from oldest to newest. {summary}'**
+  String partyConnectionHistoryStripLabel(String summary);
+
+  /// Caption at the start of the timeline. {duration} is the length of the timeline, already formatted like '5 min'; the other end is partyConnectionHistoryAxisNow or partyConnectionHistoryAxisEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} earlier'**
+  String partyConnectionHistoryAxisStart(String duration);
+
+  /// Caption at the end of the timeline of a running call.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get partyConnectionHistoryAxisNow;
+
+  /// Caption at the end of the timeline of a finished call.
+  ///
+  /// In en, this message translates to:
+  /// **'End of the call'**
+  String get partyConnectionHistoryAxisEnd;
+
+  /// Legend entry of the timeline: nothing was measured, but the voice server rated the player's connection as good.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated fine by the server'**
+  String get partyConnectionHistoryStateRatedFine;
+
+  /// Legend entry of the timeline: there was no link to the voice server.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost'**
+  String get partyConnectionHistoryStateDropped;
+
+  /// Explains the gaps in the timeline. {productName} is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Not measured, for example while {productName} was minimized or your microphone was off.'**
+  String partyConnectionHistoryGapNote(String productName);
+
+  /// Heading above the highest round trip, packet loss and jitter in the chosen part of the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest values'**
+  String get partyConnectionHistoryPeaksTitle;
+
+  /// Label of the row that says how often the link to the voice server was lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnects'**
+  String get partyConnectionHistoryReconnectsLabel;
+
+  /// Value of the partyConnectionHistoryReconnectsLabel row. {duration} is how long the link was lost in all, already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None} =1{1 time, {duration} in total} other{{count} times, {duration} in total}}'**
+  String partyConnectionHistoryReconnectsValue(int count, String duration);
+
+  /// Heading above a list of things that happened to the connection during the call, newest first.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened'**
+  String get partyConnectionHistoryMomentsTitle;
+
+  /// Shown under partyConnectionHistoryMomentsTitle when the list is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing stood out.'**
+  String get partyConnectionHistoryMomentsNone;
+
+  /// One line under partyConnectionHistoryMomentsTitle. {ago} is partyConnectionHistoryAgo; {what} is what happened, for example partyConnectionHistoryEventServerMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{ago}: {what}'**
+  String partyConnectionHistoryMoment(String ago, String what);
+
+  /// Last line under partyConnectionHistoryMomentsTitle when the list was cut short.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 older entry is not shown.} other{{count} older entries are not shown.}}'**
+  String partyConnectionHistoryMomentsOmitted(int count);
+
+  /// A stretch of bad connection in the list of what happened. {loss} is the highest packet loss, already formatted like '8 %'.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor for {duration}, up to {loss} lost'**
+  String partyConnectionHistoryTroubleLoss(String duration, String loss);
+
+  /// A stretch of bad connection in the list of what happened. {roundTrip} is already formatted like '320 ms'.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor for {duration}, round trip up to {roundTrip}'**
+  String partyConnectionHistoryTroubleRoundTrip(
+    String duration,
+    String roundTrip,
+  );
+
+  /// A stretch of bad connection in the list of what happened. {jitter} is already formatted like '60 ms'.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor for {duration}, jitter up to {jitter}'**
+  String partyConnectionHistoryTroubleJitter(String duration, String jitter);
+
+  /// A stretch of bad connection in the list of what happened, known only from the voice server's rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated poor by the voice server for {duration}'**
+  String partyConnectionHistoryTroubleRated(String duration);
+
+  /// Entry in the list of what happened: the link to the voice server was lost and came back.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnected after {duration}'**
+  String partyConnectionHistoryEventReconnected(String duration);
+
+  /// Entry in the list of what happened: the server side moved the call to another region.
+  ///
+  /// In en, this message translates to:
+  /// **'The call moved to another voice server'**
+  String get partyConnectionHistoryEventServerMoved;
+
+  /// Entry in the list of what happened: the microphone in use went away.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone disconnected'**
+  String get partyConnectionHistoryEventMicrophoneLost;
+
+  /// Entry in the list of what happened: the sound output in use went away.
+  ///
+  /// In en, this message translates to:
+  /// **'Headphones or speakers disconnected'**
+  String get partyConnectionHistoryEventOutputLost;
+
+  /// Entry in the list of what happened: microphone and sound output went away together.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected'**
+  String get partyConnectionHistoryEventHeadsetLost;
+
+  /// Entry in the list of what happened: a microphone, headphones or a headset was connected again and is in use.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio device is back'**
+  String get partyConnectionHistoryEventDeviceReturned;
+
+  /// Entry in the list of what happened: another microphone was chosen. The name is left out on purpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone changed'**
+  String get partyConnectionHistoryEventMicrophoneChanged;
+
+  /// Entry in the list of what happened: other headphones or speakers were chosen. The name is left out on purpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Output device changed'**
+  String get partyConnectionHistoryEventOutputChanged;
+
+  /// Entry in the list of what happened: the link to the voice server was lost and did not come back.
+  ///
+  /// In en, this message translates to:
+  /// **'The call ended while reconnecting'**
+  String get partyConnectionHistoryEventEndedReconnecting;
+
+  /// Share of the time in one state, in the screen reader label of the timeline and in the copied report. {state} is for example partyLinkQualityGood; {percent} is a whole number or '<1'. Follow your language's spacing before the percent sign.
+  ///
+  /// In en, this message translates to:
+  /// **'{state}: {percent} %'**
+  String partyConnectionHistoryShare(String state, String percent);
+
+  /// Button in the connection history dialog. Copies a plain-text summary of the open call.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy report'**
+  String get partyConnectionHistoryCopy;
+
+  /// Notice after the report was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Report copied. You can paste it in chat.'**
+  String get partyConnectionHistoryCopied;
+
+  /// Error notice when copying the report failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The report could not be copied. Try again.'**
+  String get partyConnectionHistoryCopyFailed;
+
+  /// Button in the connection history dialog, and the confirming button of the question partyConnectionHistoryClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get partyConnectionHistoryClear;
+
+  /// Title of a confirmation dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the connection history?'**
+  String get partyConnectionHistoryClearTitle;
+
+  /// Text of the partyConnectionHistoryClearTitle confirmation dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the earlier calls and starts the record of the current call over. It cannot be undone.'**
+  String get partyConnectionHistoryClearBody;
+
+  /// First line of the copied report, which players paste into a chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice connection report'**
+  String get partyConnectionHistoryReportHeading;
+
+  /// Line of the copied report. Each value is already formatted, like '42 ms', or is partyLinkQualityNotMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest: round trip {roundTrip}, packet loss {loss}, jitter {jitter}'**
+  String partyConnectionHistoryReportPeaks(
+    String roundTrip,
+    String loss,
+    String jitter,
+  );
+
+  /// A line of the copied report made of a label and its value, for example 'Reconnects: None'.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}'**
+  String partyConnectionHistoryReportLine(String label, String value);
 }
 
 class _FluxerLocalizationsDelegate

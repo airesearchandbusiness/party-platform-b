@@ -937,10 +937,77 @@ call while nothing is known yet.
 Where: **Settings > Gaming > Voice connection quality > Measure my voice
 connection**. Default on. All platforms. Off shows exactly the earlier
 icon, tooltip, Ping and Jitter rows. The reading is one statistics call every 2
-seconds while Party is on screen in a call. It stops while Party is
+seconds while Party is on screen in a call. With
+[Connection history](#connection-history) on (the default) it runs during
+the whole call, also while the signal icon is not in view; there is still
+only one reading, not two. It stops while Party is
 hidden or minimized when **Save resources while minimized** is on (the
 default), and while the app is in the background on phones. If a reading
 has not come back, Party does not start another one until it has.
+
+### Connection history
+
+"You were breaking up." By the time a teammate says it, the signal icon is
+green again. Connection history looks back: it remembers how your voice
+connection did in this call and up to four earlier ones, and answers "was
+it me?" in one sentence.
+
+Where: click or tap the voice status line for the connection details, then
+**Connection history**. Or **Settings > Gaming > Connection history >
+Open**, which also works after the call.
+
+Choose **Last 5 minutes** or **Whole call**. The first line that fits is
+the answer:
+
+| Answer | When |
+| --- | --- |
+| Your link to the voice server was lost | 1.5 seconds or more without a link. It could be your network or the server. |
+| Direct call, not measured | A call between players without a voice server. |
+| Nothing measured yet | Nothing is known about the chosen time. |
+| Probably not just you | Your connection was Poor for 6 seconds or more, and for at least half of that time at least two others were rated, more than half of them poor. |
+| Probably your connection | Your connection was Poor for 6 seconds or more. It names the worst of packet loss, round trip and jitter, or the voice server's rating. |
+| A little unsteady | Fair for 20 seconds or more, and for at least a quarter of the measured time. |
+| Someone else probably had trouble | Your side was fine while somebody else was rated poor for 6 seconds or more. Party does not say who. |
+| Looked fine, going by the server's rating | Less than half of the time was measured, but measured Good and good ratings together cover at least half. |
+| Too little was measured | Less than half of the time is known. |
+| Your side looked fine | None of the above. |
+
+Good, Fair and Poor have the limits listed under
+[Is it my connection?](#is-it-my-connection). Everything here is about what
+you **send**: it tells whether others may have heard you badly, not why you
+heard them badly.
+
+Below the answer are a timeline (each state has its own height or pattern,
+not only a colour), the highest round trip, packet loss and jitter, how
+often and how long the link was lost, and a list of what happened: bad
+stretches, reconnects, a move to another voice server, and headsets,
+microphones or speakers that went away, came back or were changed. The view
+does not move while you read; it is brought up to date when you open it or
+pick another call or time.
+
+**Gaps.** Some time cannot be measured and shows as **Not measured**: while
+Party is minimized with **Save resources while minimized** on, while the
+app is in the background on phones, while your microphone is not sending
+(muted, or push-to-talk released), and in direct calls. Reconnects, and
+ratings the voice server sends, can still show up for the time Party was
+minimized or you were muted.
+
+**Copy report** copies a short plain text (at most 1,800 characters) to
+paste in chat. It says how long ago things were, never a clock time, and has
+no names of people, communities, channels, devices or servers, no addresses
+and no ids. They are not in the history either.
+
+The history is only kept in memory and holds five calls at most. It is gone
+when Party closes, when you sign out or switch accounts, when you press
+**Clear history**, and when you turn the setting off. Nothing is saved,
+synced or sent.
+
+Setting: **Settings > Gaming > Connection history > Keep a connection
+history**. Default on. All platforms. While it is on, the reading described
+under [Is it my connection?](#is-it-my-connection) runs during the whole
+call instead of only while the signal icon or the details are in view.
+Turning **Measure my voice connection** off stops it; the history then has
+only the voice server's ratings, reconnects and device changes.
 
 ### When voice won't connect
 
@@ -2083,6 +2150,15 @@ game. They need a check before anyone relies on them:
   Windows); the CPU cost of the extra statistics read every 2 seconds
   during a long session with a game running; and how often a live voice
   server updates its own rating.
+- **Connection history**: whether the packet count really stands still while
+  muted or with push-to-talk released on each platform, so that old loss
+  values are left out; whether the voice server's ratings keep arriving
+  while Party is minimized; whether the answer matches what teammates heard
+  on a throttled link; one entry for a real move to another voice region,
+  and one for unplugging a real headset or a Bluetooth one that drops out;
+  how a call reads after the computer slept; the CPU cost during a match and
+  the memory after hours; the dialog at 125% and 150% display scaling and
+  with a screen reader; and copying the report on each platform.
 - Any of the desktop features on macOS and Linux.
 - Ready check: two or more real accounts in one call answering at once,
   changing answers and answering in the chat (the tests imitate the

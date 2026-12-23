@@ -157,6 +157,9 @@ final Map<String, PartyBackupLabel> kPartyBackupLabels =
       'party_measured_link_quality': PartyBackupLabel(
         (l10n, _) => l10n.partyLinkQualitySwitchLabel,
       ),
+      'party_connection_history': PartyBackupLabel(
+        (l10n, _) => l10n.partyConnectionHistorySwitchLabel,
+      ),
       'party_now_playing_enabled': PartyBackupLabel(
         (l10n, _) => l10n.partyNowPlayingSwitch,
       ),

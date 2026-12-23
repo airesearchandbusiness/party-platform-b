@@ -9,6 +9,7 @@ import 'package:fluxer_app/party/audio_devices/audio_device_binding.dart';
 import 'package:fluxer_app/party/audio_devices/default_output_binding.dart';
 import 'package:fluxer_app/party/background/hidden_video_suspend_binding.dart';
 import 'package:fluxer_app/party/background/livekit_stats_monitors.dart';
+import 'package:fluxer_app/party/connection_history/connection_history_binding.dart';
 import 'package:fluxer_app/party/desktop_toasts/incoming_call_binding.dart';
 import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_binding.dart';
 import 'package:fluxer_app/party/global_keys/elevation/elevated_notice.dart';
@@ -70,4 +71,5 @@ final List<ProviderListenable<Object?>> partyShellBindings =
       quickMessageBindingProvider,
       shotCallerBindingProvider,
       spokenRosterBindingProvider,
+      connectionHistoryBindingProvider,
     ];

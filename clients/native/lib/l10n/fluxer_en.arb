@@ -28636,5 +28636,543 @@
   "partyShotCallerKeywords": "shot caller, leader, quieter, volume, ducking",
   "@partyShotCallerKeywords": {
     "description": "Comma-separated search words that find the shot caller section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a way to hear their team's leader better."
+  },
+  "partyConnectionHistoryTitle": "Connection history",
+  "@partyConnectionHistoryTitle": {
+    "description": "Name of a feature: a look back at how the player's own voice connection did in the current call and up to four earlier ones. Used as the title of a dialog, as a section heading on the Gaming settings page and as the button in the voice connection details that opens the dialog."
+  },
+  "partyConnectionHistorySectionDescription": "Look back at the lag: how your voice connection did in this call and the last few, for when a teammate says you were breaking up.",
+  "@partyConnectionHistorySectionDescription": {
+    "description": "Description under the partyConnectionHistoryTitle heading on the Gaming settings page. 'Lag' is the gamer word for a slow or choppy connection."
+  },
+  "partyConnectionHistorySwitchLabel": "Keep a connection history",
+  "@partyConnectionHistorySwitchLabel": {
+    "description": "Label of an on/off switch. When on, the app remembers how the player's voice connection did during calls."
+  },
+  "partyConnectionHistorySwitchDescription": "Remembers this call and up to four earlier ones, only until the app closes. While on, your connection is measured during the whole call, one small reading every 2 seconds, but not while the app is hidden. Turning this off erases the history.",
+  "@partyConnectionHistorySwitchDescription": {
+    "description": "Description of the partyConnectionHistorySwitchLabel switch. It must keep three facts: what is remembered and for how long, that a small reading runs during the whole call, and that turning the switch off erases what was remembered."
+  },
+  "partyConnectionHistoryOpenRowTitle": "See your recent calls",
+  "@partyConnectionHistoryOpenRowTitle": {
+    "description": "Title of a settings row whose button opens the connection history dialog."
+  },
+  "partyConnectionHistoryOpenRowDescription": "A timeline, what probably went wrong, and a report you can paste in chat.",
+  "@partyConnectionHistoryOpenRowDescription": {
+    "description": "Description of the partyConnectionHistoryOpenRowTitle settings row."
+  },
+  "partyConnectionHistoryOpen": "Open",
+  "@partyConnectionHistoryOpen": {
+    "description": "Button on the partyConnectionHistoryOpenRowTitle settings row. Opens a dialog."
+  },
+  "partyConnectionHistorySearchHistory": "History",
+  "@partyConnectionHistorySearchHistory": {
+    "description": "Extra search word that finds the Connection history settings section. A single word, as a user would type it into settings search."
+  },
+  "partyConnectionHistorySearchLag": "Lag",
+  "@partyConnectionHistorySearchLag": {
+    "description": "Extra search word that finds the Connection history settings section. Gamer word for a slow or choppy connection; keep the common local gaming word."
+  },
+  "partyConnectionHistorySearchBreakingUp": "Breaking up",
+  "@partyConnectionHistorySearchBreakingUp": {
+    "description": "Extra search words that find the Connection history settings section. What teammates say when somebody's voice cuts in and out."
+  },
+  "partyConnectionHistoryOff": "Connection history is off, so nothing is remembered. You can turn it on in Settings, under Gaming.",
+  "@partyConnectionHistoryOff": {
+    "description": "Shown in the connection history dialog when the setting is off."
+  },
+  "partyConnectionHistoryEmpty": "No calls yet. The history starts by itself when you join a voice channel, and it is gone when {productName} closes.",
+  "@partyConnectionHistoryEmpty": {
+    "description": "Shown in the connection history dialog before the player has been in a call. {productName} is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyConnectionHistoryMeasuringOff": "“{setting}” is off, so only the voice server's ratings, reconnects and device changes are recorded.",
+  "@partyConnectionHistoryMeasuringOff": {
+    "description": "Notice in the connection history dialog. {setting} is the label of another switch, partyLinkQualitySwitchLabel, which must be on for the connection to be measured.",
+    "placeholders": {
+      "setting": {
+        "type": "String",
+        "example": "Measure my voice connection"
+      }
+    }
+  },
+  "partyConnectionHistoryHeaderCurrent": "This call, {duration} so far",
+  "@partyConnectionHistoryHeaderCurrent": {
+    "description": "Header of the running call in the connection history dialog. Pressing it opens the call. {duration} is already formatted, like '40 min'.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 min"
+      }
+    }
+  },
+  "partyConnectionHistoryHeaderEnded": "Ended {ago}, lasted {duration}",
+  "@partyConnectionHistoryHeaderEnded": {
+    "description": "Header of a finished call in the connection history dialog and first line of the copied report. {ago} is partyConnectionHistoryAgo or partyConnectionHistoryJustNow; {duration} is already formatted, like '40 min'.",
+    "placeholders": {
+      "ago": {
+        "type": "String",
+        "example": "12 min ago"
+      },
+      "duration": {
+        "type": "String",
+        "example": "40 min"
+      }
+    }
+  },
+  "partyConnectionHistoryDurationSeconds": "{seconds, plural, =1{1 s} other{{seconds} s}}",
+  "@partyConnectionHistoryDurationSeconds": {
+    "description": "A length of time in seconds, short form. Used inside other sentences, like 'Poor for 40 s'.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "partyConnectionHistoryDurationMinutes": "{minutes, plural, =1{1 min} other{{minutes} min}}",
+  "@partyConnectionHistoryDurationMinutes": {
+    "description": "A length of time in minutes, short form. Used inside other sentences.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "partyConnectionHistoryDurationMinutesSeconds": "{minutes} min {seconds} s",
+  "@partyConnectionHistoryDurationMinutesSeconds": {
+    "description": "A length of time in minutes and seconds, short form. Used inside other sentences.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "partyConnectionHistoryDurationHoursMinutes": "{hours} h {minutes} min",
+  "@partyConnectionHistoryDurationHoursMinutes": {
+    "description": "A length of time in hours and minutes, short form. Used inside other sentences.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "partyConnectionHistoryAgo": "{duration} ago",
+  "@partyConnectionHistoryAgo": {
+    "description": "How long ago something happened. {duration} is already formatted, like '4 min'. Used at the start of a line (partyConnectionHistoryMoment) and in the middle of one (partyConnectionHistoryHeaderEnded).",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "4 min"
+      }
+    }
+  },
+  "partyConnectionHistoryJustNow": "just now",
+  "@partyConnectionHistoryJustNow": {
+    "description": "Less than a second ago. Used where partyConnectionHistoryAgo is used otherwise."
+  },
+  "partyConnectionHistoryWindowLabel": "Show",
+  "@partyConnectionHistoryWindowLabel": {
+    "description": "Label above two choices in the connection history dialog, partyConnectionHistoryWindowRecent and partyConnectionHistoryWindowWhole: which part of the call to show."
+  },
+  "partyConnectionHistoryWindowRecent": "Last 5 minutes",
+  "@partyConnectionHistoryWindowRecent": {
+    "description": "Choice under partyConnectionHistoryWindowLabel. Also a line of the copied report."
+  },
+  "partyConnectionHistoryWindowWhole": "Whole call",
+  "@partyConnectionHistoryWindowWhole": {
+    "description": "Choice under partyConnectionHistoryWindowLabel. Also a line of the copied report."
+  },
+  "partyConnectionHistoryVerdictDropped": "Your link to the voice server was lost for {duration}. That could be your network or the server.",
+  "@partyConnectionHistoryVerdictDropped": {
+    "description": "The answer to 'was it me?' when the connection was gone for a while. It must not blame either side.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryVerdictDirect": "This was a direct call between players. Its connection is not measured.",
+  "@partyConnectionHistoryVerdictDirect": {
+    "description": "Shown instead of an answer for a peer-to-peer call, which does not go through a voice server."
+  },
+  "partyConnectionHistoryVerdictNotEnough": "Nothing has been measured yet.",
+  "@partyConnectionHistoryVerdictNotEnough": {
+    "description": "Shown instead of an answer while nothing is known about the connection."
+  },
+  "partyConnectionHistoryVerdictShared": "Several people had trouble at the same time, so it was probably not just you: poor for {duration}.",
+  "@partyConnectionHistoryVerdictShared": {
+    "description": "The answer to 'was it me?' when most of the others in the call had a poor connection at the same time. Tentative on purpose.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryVerdictYoursLoss": "It was probably your connection: poor for {duration}, up to {loss} of your voice lost.",
+  "@partyConnectionHistoryVerdictYoursLoss": {
+    "description": "The answer to 'was it me?' when much of the player's audio was lost on the way. {loss} is the highest packet loss, already formatted like '8 %'. Tentative on purpose; 'up to' must stay, because the loss is a peak.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      },
+      "loss": {
+        "type": "String",
+        "example": "8 %"
+      }
+    }
+  },
+  "partyConnectionHistoryVerdictYoursRoundTrip": "It was probably your connection: poor for {duration}, with a round trip of up to {roundTrip}.",
+  "@partyConnectionHistoryVerdictYoursRoundTrip": {
+    "description": "The answer to 'was it me?' when the player's audio took long to arrive. {roundTrip} is already formatted like '320 ms'. Round trip as in partyLinkQualityRoundTripLabel.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      },
+      "roundTrip": {
+        "type": "String",
+        "example": "320 ms"
+      }
+    }
+  },
+  "partyConnectionHistoryVerdictYoursJitter": "It was probably your connection: poor for {duration}, with jitter of up to {jitter}.",
+  "@partyConnectionHistoryVerdictYoursJitter": {
+    "description": "The answer to 'was it me?' when the player's audio arrived unevenly. {jitter} is already formatted like '60 ms'. Jitter as in partyLinkQualityJitterLabel.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      },
+      "jitter": {
+        "type": "String",
+        "example": "60 ms"
+      }
+    }
+  },
+  "partyConnectionHistoryVerdictYoursRated": "It was probably your connection: the voice server rated it poor for {duration}.",
+  "@partyConnectionHistoryVerdictYoursRated": {
+    "description": "The answer to 'was it me?' when only the voice server's rating of the player's connection was poor.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryVerdictUnsteady": "Your connection was a little unsteady: fair for {duration}. Others may have heard small gaps.",
+  "@partyConnectionHistoryVerdictUnsteady": {
+    "description": "The answer to 'was it me?' when the connection was not bad but not good for a while. 'Fair' is the level partyLinkQualityFair.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryVerdictSomeoneElse": "Your side looked fine. Someone else in the call probably had trouble, for {duration}.",
+  "@partyConnectionHistoryVerdictSomeoneElse": {
+    "description": "The answer to 'was it me?' when another person's connection was poor. It must not suggest that the app knows or says who.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryVerdictRatedFine": "Your side looked fine, going by the voice server's rating.",
+  "@partyConnectionHistoryVerdictRatedFine": {
+    "description": "The answer to 'was it me?' when little was measured but the voice server rated the player's connection as good."
+  },
+  "partyConnectionHistoryVerdictUnknown": "Too little was measured to tell.",
+  "@partyConnectionHistoryVerdictUnknown": {
+    "description": "The answer to 'was it me?' when most of the time nothing is known about the connection."
+  },
+  "partyConnectionHistoryVerdictClean": "Your side looked fine.",
+  "@partyConnectionHistoryVerdictClean": {
+    "description": "The answer to 'was it me?' when the player's connection was good."
+  },
+  "partyConnectionHistoryNote": "This is about what you send, not what you hear.",
+  "@partyConnectionHistoryNote": {
+    "description": "Note under the answer in the connection history dialog and in the copied report: only the player's outgoing voice is measured."
+  },
+  "partyConnectionHistoryStripLabel": "Timeline from oldest to newest. {summary}",
+  "@partyConnectionHistoryStripLabel": {
+    "description": "Screen reader label of the timeline picture. {summary} is a list of partyConnectionHistoryShare entries.",
+    "placeholders": {
+      "summary": {
+        "type": "String",
+        "example": "Good: 90 %, Poor: 10 %"
+      }
+    }
+  },
+  "partyConnectionHistoryAxisStart": "{duration} earlier",
+  "@partyConnectionHistoryAxisStart": {
+    "description": "Caption at the start of the timeline. {duration} is the length of the timeline, already formatted like '5 min'; the other end is partyConnectionHistoryAxisNow or partyConnectionHistoryAxisEnd.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "5 min"
+      }
+    }
+  },
+  "partyConnectionHistoryAxisNow": "Now",
+  "@partyConnectionHistoryAxisNow": {
+    "description": "Caption at the end of the timeline of a running call."
+  },
+  "partyConnectionHistoryAxisEnd": "End of the call",
+  "@partyConnectionHistoryAxisEnd": {
+    "description": "Caption at the end of the timeline of a finished call."
+  },
+  "partyConnectionHistoryStateRatedFine": "Rated fine by the server",
+  "@partyConnectionHistoryStateRatedFine": {
+    "description": "Legend entry of the timeline: nothing was measured, but the voice server rated the player's connection as good."
+  },
+  "partyConnectionHistoryStateDropped": "Connection lost",
+  "@partyConnectionHistoryStateDropped": {
+    "description": "Legend entry of the timeline: there was no link to the voice server."
+  },
+  "partyConnectionHistoryGapNote": "Not measured, for example while {productName} was minimized or your microphone was off.",
+  "@partyConnectionHistoryGapNote": {
+    "description": "Explains the gaps in the timeline. {productName} is the app's name.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyConnectionHistoryPeaksTitle": "Highest values",
+  "@partyConnectionHistoryPeaksTitle": {
+    "description": "Heading above the highest round trip, packet loss and jitter in the chosen part of the call."
+  },
+  "partyConnectionHistoryReconnectsLabel": "Reconnects",
+  "@partyConnectionHistoryReconnectsLabel": {
+    "description": "Label of the row that says how often the link to the voice server was lost."
+  },
+  "partyConnectionHistoryReconnectsValue": "{count, plural, =0{None} =1{1 time, {duration} in total} other{{count} times, {duration} in total}}",
+  "@partyConnectionHistoryReconnectsValue": {
+    "description": "Value of the partyConnectionHistoryReconnectsLabel row. {duration} is how long the link was lost in all, already formatted.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "String",
+        "example": "12 s"
+      }
+    }
+  },
+  "partyConnectionHistoryMomentsTitle": "What happened",
+  "@partyConnectionHistoryMomentsTitle": {
+    "description": "Heading above a list of things that happened to the connection during the call, newest first."
+  },
+  "partyConnectionHistoryMomentsNone": "Nothing stood out.",
+  "@partyConnectionHistoryMomentsNone": {
+    "description": "Shown under partyConnectionHistoryMomentsTitle when the list is empty."
+  },
+  "partyConnectionHistoryMoment": "{ago}: {what}",
+  "@partyConnectionHistoryMoment": {
+    "description": "One line under partyConnectionHistoryMomentsTitle. {ago} is partyConnectionHistoryAgo; {what} is what happened, for example partyConnectionHistoryEventServerMoved.",
+    "placeholders": {
+      "ago": {
+        "type": "String",
+        "example": "4 min ago"
+      },
+      "what": {
+        "type": "String",
+        "example": "Headset disconnected"
+      }
+    }
+  },
+  "partyConnectionHistoryMomentsOmitted": "{count, plural, =1{1 older entry is not shown.} other{{count} older entries are not shown.}}",
+  "@partyConnectionHistoryMomentsOmitted": {
+    "description": "Last line under partyConnectionHistoryMomentsTitle when the list was cut short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyConnectionHistoryTroubleLoss": "Poor for {duration}, up to {loss} lost",
+  "@partyConnectionHistoryTroubleLoss": {
+    "description": "A stretch of bad connection in the list of what happened. {loss} is the highest packet loss, already formatted like '8 %'.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      },
+      "loss": {
+        "type": "String",
+        "example": "8 %"
+      }
+    }
+  },
+  "partyConnectionHistoryTroubleRoundTrip": "Poor for {duration}, round trip up to {roundTrip}",
+  "@partyConnectionHistoryTroubleRoundTrip": {
+    "description": "A stretch of bad connection in the list of what happened. {roundTrip} is already formatted like '320 ms'.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      },
+      "roundTrip": {
+        "type": "String",
+        "example": "320 ms"
+      }
+    }
+  },
+  "partyConnectionHistoryTroubleJitter": "Poor for {duration}, jitter up to {jitter}",
+  "@partyConnectionHistoryTroubleJitter": {
+    "description": "A stretch of bad connection in the list of what happened. {jitter} is already formatted like '60 ms'.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      },
+      "jitter": {
+        "type": "String",
+        "example": "60 ms"
+      }
+    }
+  },
+  "partyConnectionHistoryTroubleRated": "Rated poor by the voice server for {duration}",
+  "@partyConnectionHistoryTroubleRated": {
+    "description": "A stretch of bad connection in the list of what happened, known only from the voice server's rating.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "40 s"
+      }
+    }
+  },
+  "partyConnectionHistoryEventReconnected": "Reconnected after {duration}",
+  "@partyConnectionHistoryEventReconnected": {
+    "description": "Entry in the list of what happened: the link to the voice server was lost and came back.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "12 s"
+      }
+    }
+  },
+  "partyConnectionHistoryEventServerMoved": "The call moved to another voice server",
+  "@partyConnectionHistoryEventServerMoved": {
+    "description": "Entry in the list of what happened: the server side moved the call to another region."
+  },
+  "partyConnectionHistoryEventMicrophoneLost": "Microphone disconnected",
+  "@partyConnectionHistoryEventMicrophoneLost": {
+    "description": "Entry in the list of what happened: the microphone in use went away."
+  },
+  "partyConnectionHistoryEventOutputLost": "Headphones or speakers disconnected",
+  "@partyConnectionHistoryEventOutputLost": {
+    "description": "Entry in the list of what happened: the sound output in use went away."
+  },
+  "partyConnectionHistoryEventHeadsetLost": "Headset disconnected",
+  "@partyConnectionHistoryEventHeadsetLost": {
+    "description": "Entry in the list of what happened: microphone and sound output went away together."
+  },
+  "partyConnectionHistoryEventDeviceReturned": "Audio device is back",
+  "@partyConnectionHistoryEventDeviceReturned": {
+    "description": "Entry in the list of what happened: a microphone, headphones or a headset was connected again and is in use."
+  },
+  "partyConnectionHistoryEventMicrophoneChanged": "Microphone changed",
+  "@partyConnectionHistoryEventMicrophoneChanged": {
+    "description": "Entry in the list of what happened: another microphone was chosen. The name is left out on purpose."
+  },
+  "partyConnectionHistoryEventOutputChanged": "Output device changed",
+  "@partyConnectionHistoryEventOutputChanged": {
+    "description": "Entry in the list of what happened: other headphones or speakers were chosen. The name is left out on purpose."
+  },
+  "partyConnectionHistoryEventEndedReconnecting": "The call ended while reconnecting",
+  "@partyConnectionHistoryEventEndedReconnecting": {
+    "description": "Entry in the list of what happened: the link to the voice server was lost and did not come back."
+  },
+  "partyConnectionHistoryShare": "{state}: {percent} %",
+  "@partyConnectionHistoryShare": {
+    "description": "Share of the time in one state, in the screen reader label of the timeline and in the copied report. {state} is for example partyLinkQualityGood; {percent} is a whole number or '<1'. Follow your language's spacing before the percent sign.",
+    "placeholders": {
+      "state": {
+        "type": "String",
+        "example": "Good"
+      },
+      "percent": {
+        "type": "String",
+        "example": "90"
+      }
+    }
+  },
+  "partyConnectionHistoryCopy": "Copy report",
+  "@partyConnectionHistoryCopy": {
+    "description": "Button in the connection history dialog. Copies a plain-text summary of the open call."
+  },
+  "partyConnectionHistoryCopied": "Report copied. You can paste it in chat.",
+  "@partyConnectionHistoryCopied": {
+    "description": "Notice after the report was copied."
+  },
+  "partyConnectionHistoryCopyFailed": "The report could not be copied. Try again.",
+  "@partyConnectionHistoryCopyFailed": {
+    "description": "Error notice when copying the report failed."
+  },
+  "partyConnectionHistoryClear": "Clear history",
+  "@partyConnectionHistoryClear": {
+    "description": "Button in the connection history dialog, and the confirming button of the question partyConnectionHistoryClearTitle."
+  },
+  "partyConnectionHistoryClearTitle": "Clear the connection history?",
+  "@partyConnectionHistoryClearTitle": {
+    "description": "Title of a confirmation dialog."
+  },
+  "partyConnectionHistoryClearBody": "This removes the earlier calls and starts the record of the current call over. It cannot be undone.",
+  "@partyConnectionHistoryClearBody": {
+    "description": "Text of the partyConnectionHistoryClearTitle confirmation dialog."
+  },
+  "partyConnectionHistoryReportHeading": "Voice connection report",
+  "@partyConnectionHistoryReportHeading": {
+    "description": "First line of the copied report, which players paste into a chat."
+  },
+  "partyConnectionHistoryReportPeaks": "Highest: round trip {roundTrip}, packet loss {loss}, jitter {jitter}",
+  "@partyConnectionHistoryReportPeaks": {
+    "description": "Line of the copied report. Each value is already formatted, like '42 ms', or is partyLinkQualityNotMeasured.",
+    "placeholders": {
+      "roundTrip": {
+        "type": "String",
+        "example": "42 ms"
+      },
+      "loss": {
+        "type": "String",
+        "example": "1.5 %"
+      },
+      "jitter": {
+        "type": "String",
+        "example": "12.3 ms"
+      }
+    }
+  },
+  "partyConnectionHistoryReportLine": "{label}: {value}",
+  "@partyConnectionHistoryReportLine": {
+    "description": "A line of the copied report made of a label and its value, for example 'Reconnects: None'.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Reconnects"
+      },
+      "value": {
+        "type": "String",
+        "example": "None"
+      }
+    }
   }
 }

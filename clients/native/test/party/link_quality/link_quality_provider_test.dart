@@ -15,6 +15,7 @@ import 'package:fluxer_app/party/background/hidden_budget_provider.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_classifier.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_provider.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_settings.dart';
+import 'package:fluxer_app/party/link_quality/link_stats_parser.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:livekit_client/livekit_client.dart' show ConnectionQuality;
 
@@ -48,20 +49,23 @@ class FakeLinkRoomView implements PartyLinkRoomView {
   }
 }
 
-List<StatsReport> _stats({double rttSeconds = 0.04, double jitter = 0.005}) =>
-    <StatsReport>[
-      StatsReport('OT1', 'outbound-rtp', 0, <dynamic, dynamic>{
-        'kind': 'audio',
-        'remoteId': 'RI1',
-        'packetsSent': 100,
-      }),
-      StatsReport('RI1', 'remote-inbound-rtp', 0, <dynamic, dynamic>{
-        'roundTripTime': rttSeconds,
-        'jitter': jitter,
-        'fractionLost': 0.0,
-        'packetsLost': 0,
-      }),
-    ];
+List<StatsReport> _stats({
+  double rttSeconds = 0.04,
+  double jitter = 0.005,
+  int packetsSent = 100,
+}) => <StatsReport>[
+  StatsReport('OT1', 'outbound-rtp', 0, <dynamic, dynamic>{
+    'kind': 'audio',
+    'remoteId': 'RI1',
+    'packetsSent': packetsSent,
+  }),
+  StatsReport('RI1', 'remote-inbound-rtp', 0, <dynamic, dynamic>{
+    'roundTripTime': rttSeconds,
+    'jitter': jitter,
+    'fractionLost': 0.0,
+    'packetsLost': 0,
+  }),
+];
 
 class _Value<T> extends Notifier<T> {
   _Value(this._initial);
@@ -389,6 +393,112 @@ void main() {
       room.pending.single.complete(_stats());
       async.elapse(Duration.zero);
       expect(async.periodicTimerCount, 0);
+    });
+  });
+
+  group('samples', () {
+    test('every applied reading is published once, before the hysteresis', () {
+      fakeAsync((FakeAsync async) {
+        final FakeLinkRoomView room = FakeLinkRoomView();
+        double rtt = 0.04;
+        int sent = 0;
+        bool sending = true;
+        room.onRead = () async {
+          sent += sending ? 100 : 0;
+          return _stats(rttSeconds: rtt, packetsSent: sent);
+        };
+        final _Harness h = _Harness(view: room);
+        final List<PartyLinkSample> samples = <PartyLinkSample>[];
+        final void Function() stop = h.container
+            .read(partyLinkSampleHubProvider)
+            .listen(samples.add);
+        async.elapse(Duration.zero);
+        expect(samples, hasLength(1));
+        expect(samples.single.level, LinkQualityLevel.good);
+        expect(samples.single.rttMs, 40);
+        expect(samples.single.sending, isNull);
+
+        // Equal readings do not change the view but are published.
+        async.elapse(kLinkQualityTick * 2);
+        expect(samples, hasLength(3));
+        expect(samples.last.sending, isTrue);
+
+        rtt = 0.35;
+        sending = false;
+        async.elapse(kLinkQualityTick);
+        expect(h.view.level, LinkQualityLevel.good);
+        expect(samples.last.level, LinkQualityLevel.poor);
+        expect(samples.last.serverQuality, ConnectionQuality.excellent);
+        expect(samples.last.sending, isFalse);
+        // Listening costs no reading.
+        expect(room.reads, 4);
+
+        stop();
+        async.elapse(kLinkQualityTick);
+        expect(samples, hasLength(4));
+        h.dispose();
+      });
+    });
+
+    test('nothing is published for a room that was left or after dispose', () {
+      fakeAsync((FakeAsync async) {
+        final FakeLinkRoomView first = FakeLinkRoomView()..onRead = null;
+        final FakeLinkRoomView second = FakeLinkRoomView()..onRead = null;
+        final _Harness h = _Harness(view: first);
+        final List<PartyLinkSample> samples = <PartyLinkSample>[];
+        h.container.read(partyLinkSampleHubProvider).listen(samples.add);
+        async.elapse(Duration.zero);
+        h.setView(second);
+        async.elapse(const Duration(milliseconds: 500));
+        first.pending.single.complete(_stats());
+        async.elapse(Duration.zero);
+        expect(samples, isEmpty);
+        h.dispose();
+        for (final Completer<List<StatsReport>?> read in second.pending) {
+          read.complete(_stats());
+        }
+        async.elapse(const Duration(seconds: 10));
+        expect(samples, isEmpty);
+      });
+    });
+
+    test('a listener that throws changes nothing for the others', () {
+      fakeAsync((FakeAsync async) {
+        final FakeLinkRoomView room = FakeLinkRoomView()
+          ..onRead = () async => _stats();
+        final _Harness h = _Harness(view: room);
+        final List<PartyLinkSample> samples = <PartyLinkSample>[];
+        h.container.read(partyLinkSampleHubProvider)
+          ..listen((_) => throw StateError('listener'))
+          ..listen(samples.add);
+        async.elapse(kLinkQualityTick * 2);
+        expect(samples, hasLength(3));
+        expect(h.view.level, LinkQualityLevel.good);
+        expect(async.periodicTimerCount, 1);
+        h.dispose();
+      });
+    });
+
+    test('linkIsSending', () {
+      LinkStatsSnapshot sent(int? packets) =>
+          LinkStatsSnapshot(packetsSent: packets);
+      for (final (
+            LinkStatsSnapshot? before,
+            LinkStatsSnapshot? now,
+            bool? sending,
+          )
+          in <(LinkStatsSnapshot?, LinkStatsSnapshot?, bool?)>[
+            (null, null, null),
+            (null, sent(5), null),
+            (sent(5), null, null),
+            (sent(null), sent(5), null),
+            (sent(5), sent(null), null),
+            (sent(5), sent(6), true),
+            (sent(5), sent(5), false),
+            (sent(5), sent(4), null),
+          ]) {
+        expect(linkIsSending(before, now), sending);
+      }
     });
   });
 

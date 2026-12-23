@@ -23304,4 +23304,352 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   @override
   String get partyShotCallerKeywords =>
       'shot caller, leader, quieter, volume, ducking';
+
+  @override
+  String get partyConnectionHistoryTitle => 'Connection history';
+
+  @override
+  String get partyConnectionHistorySectionDescription =>
+      'Look back at the lag: how your voice connection did in this call and the last few, for when a teammate says you were breaking up.';
+
+  @override
+  String get partyConnectionHistorySwitchLabel => 'Keep a connection history';
+
+  @override
+  String get partyConnectionHistorySwitchDescription =>
+      'Remembers this call and up to four earlier ones, only until the app closes. While on, your connection is measured during the whole call, one small reading every 2 seconds, but not while the app is hidden. Turning this off erases the history.';
+
+  @override
+  String get partyConnectionHistoryOpenRowTitle => 'See your recent calls';
+
+  @override
+  String get partyConnectionHistoryOpenRowDescription =>
+      'A timeline, what probably went wrong, and a report you can paste in chat.';
+
+  @override
+  String get partyConnectionHistoryOpen => 'Open';
+
+  @override
+  String get partyConnectionHistorySearchHistory => 'History';
+
+  @override
+  String get partyConnectionHistorySearchLag => 'Lag';
+
+  @override
+  String get partyConnectionHistorySearchBreakingUp => 'Breaking up';
+
+  @override
+  String get partyConnectionHistoryOff =>
+      'Connection history is off, so nothing is remembered. You can turn it on in Settings, under Gaming.';
+
+  @override
+  String partyConnectionHistoryEmpty(String productName) {
+    return 'No calls yet. The history starts by itself when you join a voice channel, and it is gone when $productName closes.';
+  }
+
+  @override
+  String partyConnectionHistoryMeasuringOff(String setting) {
+    return '“$setting” is off, so only the voice server\'s ratings, reconnects and device changes are recorded.';
+  }
+
+  @override
+  String partyConnectionHistoryHeaderCurrent(String duration) {
+    return 'This call, $duration so far';
+  }
+
+  @override
+  String partyConnectionHistoryHeaderEnded(String ago, String duration) {
+    return 'Ended $ago, lasted $duration';
+  }
+
+  @override
+  String partyConnectionHistoryDurationSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds s',
+      one: '1 s',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyConnectionHistoryDurationMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min',
+      one: '1 min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyConnectionHistoryDurationMinutesSeconds(
+    int minutes,
+    int seconds,
+  ) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
+  String partyConnectionHistoryDurationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String partyConnectionHistoryAgo(String duration) {
+    return '$duration ago';
+  }
+
+  @override
+  String get partyConnectionHistoryJustNow => 'just now';
+
+  @override
+  String get partyConnectionHistoryWindowLabel => 'Show';
+
+  @override
+  String get partyConnectionHistoryWindowRecent => 'Last 5 minutes';
+
+  @override
+  String get partyConnectionHistoryWindowWhole => 'Whole call';
+
+  @override
+  String partyConnectionHistoryVerdictDropped(String duration) {
+    return 'Your link to the voice server was lost for $duration. That could be your network or the server.';
+  }
+
+  @override
+  String get partyConnectionHistoryVerdictDirect =>
+      'This was a direct call between players. Its connection is not measured.';
+
+  @override
+  String get partyConnectionHistoryVerdictNotEnough =>
+      'Nothing has been measured yet.';
+
+  @override
+  String partyConnectionHistoryVerdictShared(String duration) {
+    return 'Several people had trouble at the same time, so it was probably not just you: poor for $duration.';
+  }
+
+  @override
+  String partyConnectionHistoryVerdictYoursLoss(String duration, String loss) {
+    return 'It was probably your connection: poor for $duration, up to $loss of your voice lost.';
+  }
+
+  @override
+  String partyConnectionHistoryVerdictYoursRoundTrip(
+    String duration,
+    String roundTrip,
+  ) {
+    return 'It was probably your connection: poor for $duration, with a round trip of up to $roundTrip.';
+  }
+
+  @override
+  String partyConnectionHistoryVerdictYoursJitter(
+    String duration,
+    String jitter,
+  ) {
+    return 'It was probably your connection: poor for $duration, with jitter of up to $jitter.';
+  }
+
+  @override
+  String partyConnectionHistoryVerdictYoursRated(String duration) {
+    return 'It was probably your connection: the voice server rated it poor for $duration.';
+  }
+
+  @override
+  String partyConnectionHistoryVerdictUnsteady(String duration) {
+    return 'Your connection was a little unsteady: fair for $duration. Others may have heard small gaps.';
+  }
+
+  @override
+  String partyConnectionHistoryVerdictSomeoneElse(String duration) {
+    return 'Your side looked fine. Someone else in the call probably had trouble, for $duration.';
+  }
+
+  @override
+  String get partyConnectionHistoryVerdictRatedFine =>
+      'Your side looked fine, going by the voice server\'s rating.';
+
+  @override
+  String get partyConnectionHistoryVerdictUnknown =>
+      'Too little was measured to tell.';
+
+  @override
+  String get partyConnectionHistoryVerdictClean => 'Your side looked fine.';
+
+  @override
+  String get partyConnectionHistoryNote =>
+      'This is about what you send, not what you hear.';
+
+  @override
+  String partyConnectionHistoryStripLabel(String summary) {
+    return 'Timeline from oldest to newest. $summary';
+  }
+
+  @override
+  String partyConnectionHistoryAxisStart(String duration) {
+    return '$duration earlier';
+  }
+
+  @override
+  String get partyConnectionHistoryAxisNow => 'Now';
+
+  @override
+  String get partyConnectionHistoryAxisEnd => 'End of the call';
+
+  @override
+  String get partyConnectionHistoryStateRatedFine => 'Rated fine by the server';
+
+  @override
+  String get partyConnectionHistoryStateDropped => 'Connection lost';
+
+  @override
+  String partyConnectionHistoryGapNote(String productName) {
+    return 'Not measured, for example while $productName was minimized or your microphone was off.';
+  }
+
+  @override
+  String get partyConnectionHistoryPeaksTitle => 'Highest values';
+
+  @override
+  String get partyConnectionHistoryReconnectsLabel => 'Reconnects';
+
+  @override
+  String partyConnectionHistoryReconnectsValue(int count, String duration) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times, $duration in total',
+      one: '1 time, $duration in total',
+      zero: 'None',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyConnectionHistoryMomentsTitle => 'What happened';
+
+  @override
+  String get partyConnectionHistoryMomentsNone => 'Nothing stood out.';
+
+  @override
+  String partyConnectionHistoryMoment(String ago, String what) {
+    return '$ago: $what';
+  }
+
+  @override
+  String partyConnectionHistoryMomentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count older entries are not shown.',
+      one: '1 older entry is not shown.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyConnectionHistoryTroubleLoss(String duration, String loss) {
+    return 'Poor for $duration, up to $loss lost';
+  }
+
+  @override
+  String partyConnectionHistoryTroubleRoundTrip(
+    String duration,
+    String roundTrip,
+  ) {
+    return 'Poor for $duration, round trip up to $roundTrip';
+  }
+
+  @override
+  String partyConnectionHistoryTroubleJitter(String duration, String jitter) {
+    return 'Poor for $duration, jitter up to $jitter';
+  }
+
+  @override
+  String partyConnectionHistoryTroubleRated(String duration) {
+    return 'Rated poor by the voice server for $duration';
+  }
+
+  @override
+  String partyConnectionHistoryEventReconnected(String duration) {
+    return 'Reconnected after $duration';
+  }
+
+  @override
+  String get partyConnectionHistoryEventServerMoved =>
+      'The call moved to another voice server';
+
+  @override
+  String get partyConnectionHistoryEventMicrophoneLost =>
+      'Microphone disconnected';
+
+  @override
+  String get partyConnectionHistoryEventOutputLost =>
+      'Headphones or speakers disconnected';
+
+  @override
+  String get partyConnectionHistoryEventHeadsetLost => 'Headset disconnected';
+
+  @override
+  String get partyConnectionHistoryEventDeviceReturned =>
+      'Audio device is back';
+
+  @override
+  String get partyConnectionHistoryEventMicrophoneChanged =>
+      'Microphone changed';
+
+  @override
+  String get partyConnectionHistoryEventOutputChanged =>
+      'Output device changed';
+
+  @override
+  String get partyConnectionHistoryEventEndedReconnecting =>
+      'The call ended while reconnecting';
+
+  @override
+  String partyConnectionHistoryShare(String state, String percent) {
+    return '$state: $percent %';
+  }
+
+  @override
+  String get partyConnectionHistoryCopy => 'Copy report';
+
+  @override
+  String get partyConnectionHistoryCopied =>
+      'Report copied. You can paste it in chat.';
+
+  @override
+  String get partyConnectionHistoryCopyFailed =>
+      'The report could not be copied. Try again.';
+
+  @override
+  String get partyConnectionHistoryClear => 'Clear history';
+
+  @override
+  String get partyConnectionHistoryClearTitle =>
+      'Clear the connection history?';
+
+  @override
+  String get partyConnectionHistoryClearBody =>
+      'This removes the earlier calls and starts the record of the current call over. It cannot be undone.';
+
+  @override
+  String get partyConnectionHistoryReportHeading => 'Voice connection report';
+
+  @override
+  String partyConnectionHistoryReportPeaks(
+    String roundTrip,
+    String loss,
+    String jitter,
+  ) {
+    return 'Highest: round trip $roundTrip, packet loss $loss, jitter $jitter';
+  }
+
+  @override
+  String partyConnectionHistoryReportLine(String label, String value) {
+    return '$label: $value';
+  }
 }

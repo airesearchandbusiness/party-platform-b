@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/features/voice/providers/voice_connection_stats_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/connection_history/connection_history_link.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_details.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -71,7 +72,8 @@ class _VoiceConnectionDetailsPopoutState
       return _buildDesktop(context, l10n, stats, sidebarWidth);
     }
 
-    return SizedBox(
+    // Party: named so that it can scroll below.
+    final Widget details = SizedBox(
       width: sidebarWidth,
       child: Padding(
         padding: EdgeInsets.all(layout.s3),
@@ -150,6 +152,9 @@ class _VoiceConnectionDetailsPopoutState
               ),
             ),
             SizedBox(height: layout.s3),
+            // Party: opens the connection history; brings its own gap and is
+            // empty while that is off.
+            PartyConnectionHistoryLink(onClose: widget.onClose, desktop: false),
             Semantics(
               button: true,
               expanded: _advancedExpanded,
@@ -205,6 +210,9 @@ class _VoiceConnectionDetailsPopoutState
         ),
       ),
     );
+    // Party: scrolls like the desktop layout, or a low window with large
+    // text cuts off the end.
+    return SingleChildScrollView(child: details);
   }
 
   Widget _buildDesktop(
@@ -288,6 +296,12 @@ class _VoiceConnectionDetailsPopoutState
                                   unavailable,
                             ),
                           ],
+                        ),
+                        // Party: opens the connection history; brings its
+                        // own gap and is empty while that is off.
+                        PartyConnectionHistoryLink(
+                          onClose: widget.onClose,
+                          desktop: true,
                         ),
                         gap,
                         _DesktopAdvancedAccordion(
