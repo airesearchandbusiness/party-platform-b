@@ -27,24 +27,15 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatNewMessagesBarMarkRead => 'पढ़ा गया मार्क करें';
 
   @override
-  String chatNewMessagesBarNewMessagesSinceEstimated(
-    int unreadCount,
-    String compactTime,
-  ) {
-    final intl.NumberFormat unreadCountNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String unreadCountString = unreadCountNumberFormat.format(
-      unreadCount,
-    );
+  String chatNewMessagesBarNewMessagesSinceEstimated(int unreadCount, String compactTime) {
+    final intl.NumberFormat unreadCountNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String unreadCountString = unreadCountNumberFormat.format(unreadCount);
 
     return '$compactTime से $unreadCountString+ नए मैसेज';
   }
 
   @override
-  String chatNewMessagesBarNewMessagesSince(
-    int unreadCount,
-    String compactTime,
-  ) {
+  String chatNewMessagesBarNewMessagesSince(int unreadCount, String compactTime) {
     String _temp0 = intl.Intl.pluralLogic(
       unreadCount,
       locale: localeName,
@@ -55,15 +46,9 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String chatNewMessagesBarNewSinceEstimated(
-    int unreadCount,
-    String shortTime,
-  ) {
-    final intl.NumberFormat unreadCountNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String unreadCountString = unreadCountNumberFormat.format(
-      unreadCount,
-    );
+  String chatNewMessagesBarNewSinceEstimated(int unreadCount, String shortTime) {
+    final intl.NumberFormat unreadCountNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String unreadCountString = unreadCountNumberFormat.format(unreadCount);
 
     return '$shortTime से $unreadCountString+ नए मैसेज';
   }
@@ -80,8 +65,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get reconnectingBody =>
-      'इंस्टेंस में कुछ समस्या है।\nएक सेकंड में ठीक हो जाएगा!';
+  String get reconnectingBody => 'इंस्टेंस में कुछ समस्या है।\nएक सेकंड में ठीक हो जाएगा!';
 
   @override
   String get gatewayReconnectingToast => 'फिर से कनेक्ट हो रहा है…';
@@ -98,8 +82,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get sessionExpiredToast =>
-      'आपका सत्र समाप्त हो गया है। कृपया पुनः साइन इन करें।';
+  String get sessionExpiredToast => 'आपका सत्र समाप्त हो गया है। कृपया पुनः साइन इन करें।';
 
   @override
   String accountDeletionScheduledNotice(String date) {
@@ -107,20 +90,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get accountDeletionScheduledNoticeNoDate =>
-      'आपका अकाउंट मिटाने के लिए शेड्यूल किया गया है। मिटाने की तारीख से पहले साइन इन करने पर यह रद्द हो जाता है।';
+  String get accountDeletionScheduledNoticeNoDate => 'आपका अकाउंट मिटाने के लिए शेड्यूल किया गया है। मिटाने की तारीख से पहले साइन इन करने पर यह रद्द हो जाता है।';
 
   @override
-  String get accountDeletionImmediateNotice =>
-      'हम अभी आपका अकाउंट मिटा रहे हैं। अगर आपके अकाउंट में ईमेल पता है, तो काम पूरा होने पर हम आपको ईमेल करेंगे।';
+  String get accountDeletionImmediateNotice => 'हम अभी आपका अकाउंट मिटा रहे हैं। अगर आपके अकाउंट में ईमेल पता है, तो काम पूरा होने पर हम आपको ईमेल करेंगे।';
 
   @override
-  String get accountDeletionImmediateNoticeNoEmail =>
-      'हम अभी आपका अकाउंट मिटा रहे हैं।';
+  String get accountDeletionImmediateNoticeNoEmail => 'हम अभी आपका अकाउंट मिटा रहे हैं।';
 
   @override
-  String get accountDisabledNotice =>
-      'आपका अकाउंट डिसेबल है। जब भी आप इसका इस्तेमाल करना चाहें, फिर से साइन इन करें।';
+  String get accountDisabledNotice => 'आपका अकाउंट डिसेबल है। जब भी आप इसका इस्तेमाल करना चाहें, फिर से साइन इन करें।';
 
   @override
   String splashStartupFailed(String error) {
@@ -178,12 +157,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get verificationResendEmail => 'ईमेल फिर से भेजें';
 
   @override
-  String get verificationEmailSent =>
-      'वेरिफ़िकेशन ईमेल भेजा गया है। अपना इनबॉक्स देखें।';
+  String get verificationEmailSent => 'वेरिफ़िकेशन ईमेल भेजा गया है। अपना इनबॉक्स देखें।';
 
   @override
-  String get verificationEmailRateLimited =>
-      'आपने बहुत ज़्यादा वेरिफ़िकेशन ईमेल का अनुरोध किया है। कृपया कुछ देर इंतज़ार करें और फिर से कोशिश करें।';
+  String get verificationEmailRateLimited => 'आपने बहुत ज़्यादा वेरिफ़िकेशन ईमेल का अनुरोध किया है। कृपया कुछ देर इंतज़ार करें और फिर से कोशिश करें।';
 
   @override
   String get nagbarOpenSettings => 'सेटिंग्स खोलें';
@@ -220,10 +197,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String nagbarPremiumGracePeriodNoAction(
-    String productName,
-    String graceDate,
-  ) {
+  String nagbarPremiumGracePeriodNoAction(String productName, String graceDate) {
     return 'आपकी $productName सदस्यता रिन्यू नहीं हो पाई। $graceDate तक आपके $productName फ़ायदे बने रहेंगे।';
   }
 
@@ -241,10 +215,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get nagbarManageSubscription => 'सदस्यता प्रबंधित करें';
 
   @override
-  String nagbarPremiumOnboardingDefault(
-    String productFullName,
-    String productName,
-  ) {
+  String nagbarPremiumOnboardingDefault(String productFullName, String productName) {
     return '$productFullName में आपका स्वागत है। अपने $productName के फ़ायदे देखें और अपनी सदस्यता प्रबंधित करें।';
   }
 
@@ -254,8 +225,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get nagbarGiftInventoryOne =>
-      'आपके उपहार इन्वेंट्री में एक नया उपहार कोड इंतज़ार कर रहा है।';
+  String get nagbarGiftInventoryOne => 'आपके उपहार इन्वेंट्री में एक नया उपहार कोड इंतज़ार कर रहा है।';
 
   @override
   String nagbarGiftInventoryMany(int count) {
@@ -266,8 +236,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get nagbarViewGiftInventory => 'उपहार इन्वेंट्री देखें';
 
   @override
-  String get nagbarVisionaryMfa =>
-      'अपने Visionary खाते को सुरक्षित करने के लिए दो-चरणीय प्रमाणीकरण सक्षम करें।';
+  String get nagbarVisionaryMfa => 'अपने Visionary खाते को सुरक्षित करने के लिए दो-चरणीय प्रमाणीकरण सक्षम करें।';
 
   @override
   String get nagbarEnableMfa => '2FA सक्षम करें';
@@ -288,8 +257,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get nagbarPushNotification =>
-      'सूचनाएं चालू करें ताकि आप संदेश और उल्लेख न चूकें।';
+  String get nagbarPushNotification => 'सूचनाएं चालू करें ताकि आप संदेश और उल्लेख न चूकें।';
 
   @override
   String get nagbarEnableNotifications => 'नोटिफ़िकेशन चालू करें';
@@ -316,23 +284,21 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get signInWithBrowser => 'Sign in with your browser';
 
   @override
-  String get signInWithBrowserPasskeyHint =>
-      'To use a passkey on this instance, sign in with your browser.';
+  String get signInWithBrowserPasskeyHint => 'To use a passkey on this instance, sign in with your browser.';
 
   @override
-  String get browserSignInFailed =>
-      'Couldn\'t sign in with your browser. Try again.';
+  String get browserSignInFailed => 'Couldn\'t sign in with your browser. Try again.';
 
   @override
   String loginLegalAgreement(String links) {
-    String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'साइन इन करके, आप <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत होते हैं।',
-      'terms':
-          'साइन इन करके, आप <terms>सेवा की शर्तों</terms> से सहमत होते हैं।',
-      'other':
-          'साइन इन करके, आप <privacy>गोपनीयता नीति</privacy> से सहमत होते हैं।',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      links,
+      {
+        'both': 'साइन इन करके, आप <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत होते हैं।',
+        'terms': 'साइन इन करके, आप <terms>सेवा की शर्तों</terms> से सहमत होते हैं।',
+        'other': 'साइन इन करके, आप <privacy>गोपनीयता नीति</privacy> से सहमत होते हैं।',
+      },
+    );
     return '$_temp0';
   }
 
@@ -342,8 +308,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get organizationSsoProvider =>
-      'अपने संगठन के सिंगल साइन-ऑन प्रोवाइडर से साइन इन करें।';
+  String get organizationSsoProvider => 'अपने संगठन के सिंगल साइन-ऑन प्रोवाइडर से साइन इन करें।';
 
   @override
   String get failedToStartSso => 'SSO शुरू नहीं हो पाया';
@@ -393,15 +358,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get ipAuthConnectionLost => 'कनेक्शन टूट गया';
 
   @override
-  String get ipAuthConnectionLostDescription =>
-      'ऑथराइज़ेशन का इंतज़ार करते समय हमारा कनेक्शन टूट गया। कृपया फिर से कोशिश करें।';
+  String get ipAuthConnectionLostDescription => 'ऑथराइज़ेशन का इंतज़ार करते समय हमारा कनेक्शन टूट गया। कृपया फिर से कोशिश करें।';
 
   @override
   String get ipAuthLinkExpired => 'साइन-इन लिंक समाप्त हो गया';
 
   @override
-  String get ipAuthLinkExpiredDescription =>
-      'यह प्राधिकरण लिंक समाप्त हो गया है। कृपया फिर से साइन इन करें।';
+  String get ipAuthLinkExpiredDescription => 'यह प्राधिकरण लिंक समाप्त हो गया है। कृपया फिर से साइन इन करें।';
 
   @override
   String get ipAuthResendEmail => 'ईमेल फिर से भेजें';
@@ -436,8 +399,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get mfaMethodWebauthn => 'सुरक्षा कुंजी / पासकी';
 
   @override
-  String get mfaTotpDescription =>
-      'अपने ऑथेंटिकेटर ऐप से 6 अंकों का कोड या अपने बैकअप कोड में से एक दर्ज करें।';
+  String get mfaTotpDescription => 'अपने ऑथेंटिकेटर ऐप से 6 अंकों का कोड या अपने बैकअप कोड में से एक दर्ज करें।';
 
   @override
   String get mfaCodeLabel => 'कोड';
@@ -446,8 +408,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get mfaTryAnotherMethod => 'कोई और तरीका आज़माएँ';
 
   @override
-  String get mfaPasskeyUnavailable =>
-      'इस इंस्टेंस की पासकी इस ऐप में काम नहीं करतीं, और आपके अकाउंट में वेरिफ़िकेशन का कोई दूसरा तरीका नहीं है। इसके बजाय वेब पर साइन इन करें।';
+  String get mfaPasskeyUnavailable => 'इस इंस्टेंस की पासकी इस ऐप में काम नहीं करतीं, और आपके अकाउंट में वेरिफ़िकेशन का कोई दूसरा तरीका नहीं है। इसके बजाय वेब पर साइन इन करें।';
 
   @override
   String get mfaUseSecurityKey => 'इसके बजाय सुरक्षा कुंजी/पासकी आज़माएँ';
@@ -462,15 +423,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get accountSelectorTitle => 'कोई अकाउंट चुनें';
 
   @override
-  String get accountSelectorDescription =>
-      'जारी रखने के लिए कोई अकाउंट चुनें, या कोई दूसरा जोड़ें।';
+  String get accountSelectorDescription => 'जारी रखने के लिए कोई अकाउंट चुनें, या कोई दूसरा जोड़ें।';
 
   @override
   String get accountAdd => 'अकाउंट जोड़ें';
 
   @override
-  String get accountRemoveDescription =>
-      'इससे इस अकाउंट का सेव किया गया सेशन हट जाएगा।';
+  String get accountRemoveDescription => 'इससे इस अकाउंट का सेव किया गया सेशन हट जाएगा।';
 
   @override
   String accountSignOutTitle(String identifier) {
@@ -489,8 +448,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get accountManageTitle => 'अकाउंट प्रबंधित करें';
 
   @override
-  String get accountSwitchFailed =>
-      'अकाउंट स्विच नहीं किया जा सका। फिर से कोशिश करें।';
+  String get accountSwitchFailed => 'अकाउंट स्विच नहीं किया जा सका। फिर से कोशिश करें।';
 
   @override
   String get profileTabMenuSwitchAccounts => 'अकाउंट बदलें';
@@ -653,8 +611,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get forgotPasswordTitle => 'पासवर्ड भूल गए?';
 
   @override
-  String get forgotPasswordDescription =>
-      'अपना ईमेल पता डालें और हम आपको पासवर्ड रीसेट करने के लिए एक लिंक भेजेंगे।';
+  String get forgotPasswordDescription => 'अपना ईमेल पता डालें और हम आपको पासवर्ड रीसेट करने के लिए एक लिंक भेजेंगे।';
 
   @override
   String get forgotPasswordSubmit => 'रीसेट लिंक भेजें';
@@ -663,8 +620,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get forgotPasswordSentTitle => 'अपना ईमेल देखें';
 
   @override
-  String get forgotPasswordSentDescription =>
-      'हमने आपके ईमेल पते पर पासवर्ड रीसेट करने के निर्देश भेज दिए हैं। कृपया अपना इनबॉक्स देखें और पासवर्ड रीसेट करने के लिए लिंक का पालन करें।';
+  String get forgotPasswordSentDescription => 'हमने आपके ईमेल पते पर पासवर्ड रीसेट करने के निर्देश भेज दिए हैं। कृपया अपना इनबॉक्स देखें और पासवर्ड रीसेट करने के लिए लिंक का पालन करें।';
 
   @override
   String get forgotPasswordBackToLogin => 'लॉगिन पर वापस जाएं';
@@ -673,8 +629,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get resetPasswordTitle => 'नया पासवर्ड सेट करें';
 
   @override
-  String get resetPasswordDescription =>
-      'अपना पासवर्ड रीसेट करने की प्रक्रिया पूरी करने के लिए नीचे अपना नया पासवर्ड दर्ज करें।';
+  String get resetPasswordDescription => 'अपना पासवर्ड रीसेट करने की प्रक्रिया पूरी करने के लिए नीचे अपना नया पासवर्ड दर्ज करें।';
 
   @override
   String get resetPasswordNewPassword => 'नया पासवर्ड';
@@ -692,31 +647,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get recoverAccountTitle => 'अपना खाता रिकवर करें';
 
   @override
-  String get recoverAccountDescription =>
-      'अपना यूज़रनेम और अपनी रिकवरी किट से रिकवरी की दर्ज करें, फिर एक नया पासवर्ड चुनें।';
+  String get recoverAccountDescription => 'अपना यूज़रनेम और अपनी रिकवरी किट से रिकवरी की दर्ज करें, फिर एक नया पासवर्ड चुनें।';
 
   @override
-  String get recoverAccountNoKit =>
-      'कोई रिकवरी किट नहीं है? पासवर्ड रीसेट लिंक के लिए इस इंस्टेंस के एडमिन से पूछें।';
+  String get recoverAccountNoKit => 'कोई रिकवरी किट नहीं है? पासवर्ड रीसेट लिंक के लिए इस इंस्टेंस के एडमिन से पूछें।';
 
   @override
   String get recoveryKitTitle => 'आपकी रिकवरी किट';
 
   @override
-  String get recoveryKitCreatedDescription =>
-      'अगर आप अपना पासवर्ड भूल जाते हैं, तो यह किट आपके खाते में वापस आने का एकमात्र तरीका है। इसे सुरक्षित जगह पर रखें, जैसे पासवर्ड मैनेजर या प्रिंट की हुई कॉपी।';
+  String get recoveryKitCreatedDescription => 'अगर आप अपना पासवर्ड भूल जाते हैं, तो यह किट आपके खाते में वापस आने का एकमात्र तरीका है। इसे सुरक्षित जगह पर रखें, जैसे पासवर्ड मैनेजर या प्रिंट की हुई कॉपी।';
 
   @override
-  String get recoveryKitReplacedDescription =>
-      'आपका पुराना रिकवरी किट अब काम नहीं करता है। इस नए किट को कहीं सुरक्षित रखें।';
+  String get recoveryKitReplacedDescription => 'आपका पुराना रिकवरी किट अब काम नहीं करता है। इस नए किट को कहीं सुरक्षित रखें।';
 
   @override
-  String get recoveryKitRecoveredDescription =>
-      'आपका पासवर्ड रीसेट हो गया है। आपकी पुरानी रिकवरी किट अब काम नहीं करेगी। इस नई किट को कहीं सुरक्षित रखें।';
+  String get recoveryKitRecoveredDescription => 'आपका पासवर्ड रीसेट हो गया है। आपकी पुरानी रिकवरी किट अब काम नहीं करेगी। इस नई किट को कहीं सुरक्षित रखें।';
 
   @override
-  String get recoveryKitWarning =>
-      'इस कुंजी वाला कोई भी व्यक्ति आपका पासवर्ड रीसेट कर सकता है। इसे कभी भी साझा न करें।';
+  String get recoveryKitWarning => 'इस कुंजी वाला कोई भी व्यक्ति आपका पासवर्ड रीसेट कर सकता है। इसे कभी भी साझा न करें।';
 
   @override
   String get recoveryKitKeyLabel => 'रिकवरी कुंजी';
@@ -727,8 +676,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get recoveryKitDocumentIntro =>
-      'इस पेज को सुरक्षित रखें। यदि आप अपना पासवर्ड भूल जाते हैं, तो आप अपने खाते में वापस जाने के लिए इसका उपयोग कर सकते हैं। इस रिकवरी कुंजी वाला कोई भी व्यक्ति आपका पासवर्ड रीसेट कर सकता है, इसलिए इसे कभी भी साझा न करें।';
+  String get recoveryKitDocumentIntro => 'इस पेज को सुरक्षित रखें। यदि आप अपना पासवर्ड भूल जाते हैं, तो आप अपने खाते में वापस जाने के लिए इसका उपयोग कर सकते हैं। इस रिकवरी कुंजी वाला कोई भी व्यक्ति आपका पासवर्ड रीसेट कर सकता है, इसलिए इसे कभी भी साझा न करें।';
 
   @override
   String get recoveryKitInstanceLabel => 'इंस्टेंस';
@@ -737,8 +685,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get recoveryKitCreatedAtLabel => 'बनाया गया';
 
   @override
-  String get recoveryKitQrCaption =>
-      'स्कैन करके अपना विवरण भरा हुआ रिकवरी पेज खोलें।';
+  String get recoveryKitQrCaption => 'स्कैन करके अपना विवरण भरा हुआ रिकवरी पेज खोलें।';
 
   @override
   String get recoveryKitStepsTitle => 'अपना खाता कैसे रिकवर करें';
@@ -752,22 +699,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get recoveryKitStepEnter => 'अपना यूज़रनेम और यह रिकवरी की दर्ज करें।';
 
   @override
-  String get recoveryKitStepPassword =>
-      'एक नया पासवर्ड चुनें। आपको एक नया रिकवरी किट मिलेगा और यह वाला काम करना बंद कर देगा।';
+  String get recoveryKitStepPassword => 'एक नया पासवर्ड चुनें। आपको एक नया रिकवरी किट मिलेगा और यह वाला काम करना बंद कर देगा।';
 
   @override
   String get recoveryKitBackupCodesTitle => 'टू-फैक्टर बैकअप कोड';
 
   @override
-  String get recoveryKitBackupCodesNote =>
-      'हर कोड एक बार आपके ऑथेंटिकेटर ऐप की जगह काम करता है।';
+  String get recoveryKitBackupCodesNote => 'हर कोड एक बार आपके ऑथेंटिकेटर ऐप की जगह काम करता है।';
 
   @override
   String get recoveryKitBackupCodesFailed => 'आपके बैकअप कोड लोड नहीं हो सके।';
 
   @override
-  String get recoveryKitIncludeBackupCodes =>
-      'सहेजी गई छवि में मेरे टू-फ़ैक्टर बैकअप कोड शामिल करें';
+  String get recoveryKitIncludeBackupCodes => 'सहेजी गई छवि में मेरे टू-फ़ैक्टर बैकअप कोड शामिल करें';
 
   @override
   String get recoveryKitCopy => 'कॉपी करें';
@@ -785,23 +729,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get recoveryKitSavedToPhotos => 'रिकवरी किट फ़ोटो में सहेजी गई';
 
   @override
-  String get recoveryKitSaveFailed =>
-      'रिकवरी किट सहेजी नहीं जा सकी। फिर से कोशिश करें या इसके बजाय कुंजी कॉपी करें।';
+  String get recoveryKitSaveFailed => 'रिकवरी किट सहेजी नहीं जा सकी। फिर से कोशिश करें या इसके बजाय कुंजी कॉपी करें।';
 
   @override
-  String get recoveryKitAcknowledge =>
-      'मैंने अपनी रिकवरी किट कहीं सुरक्षित रख ली है';
+  String get recoveryKitAcknowledge => 'मैंने अपनी रिकवरी किट कहीं सुरक्षित रख ली है';
 
   @override
-  String get recoveryKitCreateFailed =>
-      'आपका रिकवरी किट नहीं बनाया जा सका। आप इसे बाद में अपनी खाता सेटिंग में बना सकते हैं।';
+  String get recoveryKitCreateFailed => 'आपका रिकवरी किट नहीं बनाया जा सका। आप इसे बाद में अपनी खाता सेटिंग में बना सकते हैं।';
 
   @override
   String get recoveryKitSectionTitle => 'रिकवरी किट';
 
   @override
-  String get recoveryKitSectionDescription =>
-      'यह आपको अपना पासवर्ड भूल जाने पर रीसेट करने की सुविधा देता है।';
+  String get recoveryKitSectionDescription => 'यह आपको अपना पासवर्ड भूल जाने पर रीसेट करने की सुविधा देता है।';
 
   @override
   String get recoveryKitNone => 'आपके पास अभी तक कोई रिकवरी किट नहीं है';
@@ -821,34 +761,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get recoveryKitReplaceTitle => 'नया रिकवरी किट बनाएँ?';
 
   @override
-  String get recoveryKitReplaceDescription =>
-      'आपका मौजूदा किट नया किट बनने के तुरंत बाद काम करना बंद कर देगा।';
+  String get recoveryKitReplaceDescription => 'आपका मौजूदा किट नया किट बनने के तुरंत बाद काम करना बंद कर देगा।';
 
   @override
   String get recoveryKitReminderTitle => 'रिकवरी किट सहेजें';
 
   @override
-  String get recoveryKitReminderBody =>
-      'आपके खाते में कोई ईमेल पता नहीं है। यदि आप अपना पासवर्ड भूल जाते हैं, तो रिकवरी किट ही वापस आने का एकमात्र तरीका है। इसमें बस एक मिनट लगता है।';
+  String get recoveryKitReminderBody => 'आपके खाते में कोई ईमेल पता नहीं है। यदि आप अपना पासवर्ड भूल जाते हैं, तो रिकवरी किट ही वापस आने का एकमात्र तरीका है। इसमें बस एक मिनट लगता है।';
 
   @override
-  String get registerUsernameSignInHint =>
-      'आप इस यूज़रनेम से साइन इन करते हैं। ऐसा यूज़रनेम चुनें जो आपको याद रहे।';
+  String get registerUsernameSignInHint => 'आप इस यूज़रनेम से साइन इन करते हैं। ऐसा यूज़रनेम चुनें जो आपको याद रहे।';
 
   @override
-  String get registerUsernameTaken =>
-      'यह उपयोगकर्ता नाम पहले से ही लिया हुआ है';
+  String get registerUsernameTaken => 'यह उपयोगकर्ता नाम पहले से ही लिया हुआ है';
 
   @override
   String get registerUsernameAvailable => 'यह उपयोगकर्ता नाम उपलब्ध है';
 
   @override
-  String get claimAccountUsernameDescription =>
-      'अपना अकाउंट क्लेम करने के लिए एक यूज़रनेम और पासवर्ड चुनें। आप इनसे साइन इन करेंगे, इसलिए ऐसे चुनें जो आपको याद रहें।';
+  String get claimAccountUsernameDescription => 'अपना अकाउंट क्लेम करने के लिए एक यूज़रनेम और पासवर्ड चुनें। आप इनसे साइन इन करेंगे, इसलिए ऐसे चुनें जो आपको याद रहें।';
 
   @override
-  String get unclaimedAccountDescriptionUsername =>
-      'आपका खाता अभी तक क्लेम नहीं किया गया है। यूज़रनेम और पासवर्ड के बिना, आप अन्य डिवाइस से साइन इन नहीं कर पाएंगे और आप अपने खाते तक पहुंच खो सकते हैं। अपने खाते को सुरक्षित करने के लिए अभी क्लेम करें।';
+  String get unclaimedAccountDescriptionUsername => 'आपका खाता अभी तक क्लेम नहीं किया गया है। यूज़रनेम और पासवर्ड के बिना, आप अन्य डिवाइस से साइन इन नहीं कर पाएंगे और आप अपने खाते तक पहुंच खो सकते हैं। अपने खाते को सुरक्षित करने के लिए अभी क्लेम करें।';
 
   @override
   String get registerTitle => 'अकाउंट बनाएँ';
@@ -866,8 +800,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get registerUsernameHint => 'रैंडम यूज़रनेम के लिए खाली छोड़ दें';
 
   @override
-  String get registerUsernameTagHint =>
-      'एक 4-अंकीय टैग स्वचालित रूप से जोड़ा जाएगा ताकि विशिष्टता सुनिश्चित हो सके';
+  String get registerUsernameTagHint => 'एक 4-अंकीय टैग स्वचालित रूप से जोड़ा जाएगा ताकि विशिष्टता सुनिश्चित हो सके';
 
   @override
   String get registerDateOfBirth => 'जन्म तिथि';
@@ -889,18 +822,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
 
   @override
   String registerConsentLinks(String links) {
-    String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'मैं <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत हूँ',
-      'terms': 'मैं <terms>सेवा की शर्तों</terms> से सहमत हूँ',
-      'other': 'मैं <privacy>गोपनीयता नीति</privacy> से सहमत हूँ',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      links,
+      {
+        'both': 'मैं <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत हूँ',
+        'terms': 'मैं <terms>सेवा की शर्तों</terms> से सहमत हूँ',
+        'other': 'मैं <privacy>गोपनीयता नीति</privacy> से सहमत हूँ',
+      },
+    );
     return '$_temp0';
   }
 
   @override
-  String get registerConsentBuiltInRules =>
-      'मैं सहमत हूँ कि यह इंस्टेंस आपत्तिजनक सामग्री या अपमानजनक यूज़र्स को बिल्कुल बर्दाश्त नहीं करता, और इसके एडमिनिस्ट्रेटर इन नियमों को तोड़ने वाली सामग्री और अकाउंट हटा सकते हैं।';
+  String get registerConsentBuiltInRules => 'मैं सहमत हूँ कि यह इंस्टेंस आपत्तिजनक सामग्री या अपमानजनक यूज़र्स को बिल्कुल बर्दाश्त नहीं करता, और इसके एडमिनिस्ट्रेटर इन नियमों को तोड़ने वाली सामग्री और अकाउंट हटा सकते हैं।';
 
   @override
   String get registerConfirmPassword => 'पासवर्ड की पुष्टि करें';
@@ -912,63 +846,49 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get registerHaveAccount => 'पहले से ही अकाउंट है? ';
 
   @override
-  String get registerPendingApproval =>
-      'आपके अकाउंट का अनुरोध मंज़ूरी के इंतज़ार में है। एडमिन के मंज़ूर करने के बाद आप साइन इन कर सकेंगे।';
+  String get registerPendingApproval => 'आपके अकाउंट का अनुरोध मंज़ूरी के इंतज़ार में है। एडमिन के मंज़ूर करने के बाद आप साइन इन कर सकेंगे।';
 
   @override
-  String get registerClosed =>
-      'फ़िलहाल रजिस्ट्रेशन बंद है। अकाउंट बनाने के लिए किसी एडमिन से मिला रजिस्ट्रेशन लिंक इस्तेमाल करें।';
+  String get registerClosed => 'फ़िलहाल रजिस्ट्रेशन बंद है। अकाउंट बनाने के लिए किसी एडमिन से मिला रजिस्ट्रेशन लिंक इस्तेमाल करें।';
 
   @override
-  String get passkeyNoCredentials =>
-      'इस ऐप के लिए कोई पासकी नहीं मिली। इसके बजाय ईमेल और पासवर्ड से लॉग इन करें।';
+  String get passkeyNoCredentials => 'इस ऐप के लिए कोई पासकी नहीं मिली। इसके बजाय ईमेल और पासवर्ड से लॉग इन करें।';
 
   @override
-  String get passkeyNoCredentialsForAccount =>
-      'इस डिवाइस पर इस अकाउंट के लिए कोई पासकी नहीं है। वह डिवाइस या पासवर्ड मैनेजर इस्तेमाल करें जिसमें आपने इसे सेव किया था।';
+  String get passkeyNoCredentialsForAccount => 'इस डिवाइस पर इस अकाउंट के लिए कोई पासकी नहीं है। वह डिवाइस या पासवर्ड मैनेजर इस्तेमाल करें जिसमें आपने इसे सेव किया था।';
 
   @override
-  String get passkeyDeviceNotSupported =>
-      'यह डिवाइस पासकी का समर्थन नहीं करता है।';
+  String get passkeyDeviceNotSupported => 'यह डिवाइस पासकी का समर्थन नहीं करता है।';
 
   @override
-  String get passkeyDomainNotAssociated =>
-      'इस ऐप के लिए पासकी कॉन्फ़िगर नहीं की गई हैं। इसके बजाय ईमेल और पासवर्ड से लॉग इन करें।';
+  String get passkeyDomainNotAssociated => 'इस ऐप के लिए पासकी कॉन्फ़िगर नहीं की गई हैं। इसके बजाय ईमेल और पासवर्ड से लॉग इन करें।';
 
   @override
-  String get passkeyTimeout =>
-      'पासकी प्रमाणीकरण का समय समाप्त हो गया। कृपया पुनः प्रयास करें।';
+  String get passkeyTimeout => 'पासकी प्रमाणीकरण का समय समाप्त हो गया। कृपया पुनः प्रयास करें।';
 
   @override
-  String get passkeyFailed =>
-      'पासकी प्रमाणीकरण विफल रहा। कृपया पुनः प्रयास करें।';
+  String get passkeyFailed => 'पासकी प्रमाणीकरण विफल रहा। कृपया पुनः प्रयास करें।';
 
   @override
-  String get errorUnableToCreateAccount =>
-      'खाता बनाने में असमर्थ। कृपया पुनः प्रयास करें।';
+  String get errorUnableToCreateAccount => 'खाता बनाने में असमर्थ। कृपया पुनः प्रयास करें।';
 
   @override
-  String get errorUnableToSignIn =>
-      'अभी साइन इन करने में असमर्थ। कृपया पुनः प्रयास करें।';
+  String get errorUnableToSignIn => 'अभी साइन इन करने में असमर्थ। कृपया पुनः प्रयास करें।';
 
   @override
-  String get errorServiceUnavailable =>
-      'यह इंस्टेंस अस्थायी रूप से अनुपलब्ध है। थोड़ी देर में पुनः प्रयास करें।';
+  String get errorServiceUnavailable => 'यह इंस्टेंस अस्थायी रूप से अनुपलब्ध है। थोड़ी देर में पुनः प्रयास करें।';
 
   @override
   String get errorInvalidEmailOrPassword => 'अमान्य ईमेल या पासवर्ड।';
 
   @override
-  String get errorInvalidUsernameOrPassword =>
-      'अमान्य उपयोगकर्ता नाम या पासवर्ड।';
+  String get errorInvalidUsernameOrPassword => 'अमान्य उपयोगकर्ता नाम या पासवर्ड।';
 
   @override
-  String get errorUnableToSendResetLink =>
-      'रीसेट लिंक भेजने में असमर्थ। कृपया पुनः प्रयास करें।';
+  String get errorUnableToSendResetLink => 'रीसेट लिंक भेजने में असमर्थ। कृपया पुनः प्रयास करें।';
 
   @override
-  String get errorUnableToResetPassword =>
-      'पासवर्ड रीसेट करने में असमर्थ। कृपया पुनः प्रयास करें।';
+  String get errorUnableToResetPassword => 'पासवर्ड रीसेट करने में असमर्थ। कृपया पुनः प्रयास करें।';
 
   @override
   String get embedInviteJoin => 'कम्युनिटी में शामिल हों';
@@ -1013,8 +933,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get inviteAcceptInvitesPausedTryAgain =>
-      'इस कम्युनिटी ने इनवाइट रोक दिए हैं। आप बाद में फिर से कोशिश कर सकते हैं।';
+  String get inviteAcceptInvitesPausedTryAgain => 'इस कम्युनिटी ने इनवाइट रोक दिए हैं। आप बाद में फिर से कोशिश कर सकते हैं।';
 
   @override
   String inviteAcceptRaidInvitesPaused(String productName) {
@@ -1022,8 +941,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get inviteAcceptTitle =>
-      'आपको इसमें शामिल होने के लिए आमंत्रित किया गया है';
+  String get inviteAcceptTitle => 'आपको इसमें शामिल होने के लिए आमंत्रित किया गया है';
 
   @override
   String get inviteAcceptJoinButton => 'कम्युनिटी में शामिल हों';
@@ -1038,15 +956,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get inviteAcceptNotFoundTitle => 'आमंत्रण अमान्य';
 
   @override
-  String get inviteAcceptNotFoundDescription =>
-      'यह आमंत्रण समाप्त हो गया हो सकता है या अमान्य हो सकता है।';
+  String get inviteAcceptNotFoundDescription => 'यह आमंत्रण समाप्त हो गया हो सकता है या अमान्य हो सकता है।';
 
   @override
   String get invalidDeepLinkTitle => 'लिंक नहीं खोला जा सका';
 
   @override
-  String get invalidDeepLinkDescription =>
-      'यह लिंक टूटा हुआ हो सकता है, केवल वेब पर उपलब्ध हो सकता है, या आपके पास इसकी पहुँच नहीं हो सकती है। लिंक की जाँच करें और पुनः प्रयास करें।';
+  String get invalidDeepLinkDescription => 'यह लिंक टूटा हुआ हो सकता है, केवल वेब पर उपलब्ध हो सकता है, या आपके पास इसकी पहुँच नहीं हो सकती है। लिंक की जाँच करें और पुनः प्रयास करें।';
 
   @override
   String get invalidDeepLinkGoHomeButton => 'होम पर जाएं';
@@ -1069,8 +985,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelAccessDeniedTitle => 'चैनल का एक्सेस नहीं है';
 
   @override
-  String get channelAccessDeniedDescription =>
-      'आपके पास उस चैनल का एक्सेस नहीं है जहाँ यह मैसेज भेजा गया था।';
+  String get channelAccessDeniedDescription => 'आपके पास उस चैनल का एक्सेस नहीं है जहाँ यह मैसेज भेजा गया था।';
 
   @override
   String get messageJumpLinkNoAccess => 'कोई एक्सेस नहीं';
@@ -1082,8 +997,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get embedThemeTitle => 'शेयर की गई थीम';
 
   @override
-  String get embedThemeWebOnly =>
-      'आप थीम केवल वेब या डेस्कटॉप पर इंपोर्ट कर सकते हैं।';
+  String get embedThemeWebOnly => 'आप थीम केवल वेब या डेस्कटॉप पर इंपोर्ट कर सकते हैं।';
 
   @override
   String embedGiftVisionaryLifetime(String productName) {
@@ -1146,8 +1060,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get embedGiftAlreadyRedeemed => 'पहले ही रिडीम किया गया';
 
   @override
-  String get embedGiftClaimAccountHelp =>
-      'यह उपहार पाने के लिए अपना अकाउंट क्लेम करें।';
+  String get embedGiftClaimAccountHelp => 'यह उपहार पाने के लिए अपना अकाउंट क्लेम करें।';
 
   @override
   String get embedGiftClaim => 'उपहार क्लेम करें';
@@ -1159,8 +1072,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get embedGiftUnknownTitle => 'अज्ञात उपहार';
 
   @override
-  String get embedGiftUnknownSubtitle =>
-      'यह उपहार कोड अमान्य है या पहले ही क्लेम किया जा चुका है।';
+  String get embedGiftUnknownSubtitle => 'यह उपहार कोड अमान्य है या पहले ही क्लेम किया जा चुका है।';
 
   @override
   String giftAcceptClaimSubscription(String productName) {
@@ -1168,12 +1080,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get giftAcceptAlreadyClaimed =>
-      'यह उपहार पहले ही क्लेम किया जा चुका है।';
+  String get giftAcceptAlreadyClaimed => 'यह उपहार पहले ही क्लेम किया जा चुका है।';
 
   @override
-  String get giftAcceptLifetimeNotInApp =>
-      'यह उपहार iOS ऐप में क्लेम नहीं किया जा सकता। आप इसे डेस्कटॉप ऐप में क्लेम कर सकते हैं।';
+  String get giftAcceptLifetimeNotInApp => 'यह उपहार iOS ऐप में क्लेम नहीं किया जा सकता। आप इसे डेस्कटॉप ऐप में क्लेम कर सकते हैं।';
 
   @override
   String get giftAcceptMaybeLater => 'बाद में करें';
@@ -1185,16 +1095,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get giftRedeemInvalidTitle => 'अमान्य उपहार कोड';
 
   @override
-  String get giftRedeemInvalidMessage =>
-      'यह कोड अमान्य है या पहले ही इस्तेमाल किया जा चुका है।';
+  String get giftRedeemInvalidMessage => 'यह कोड अमान्य है या पहले ही इस्तेमाल किया जा चुका है।';
 
   @override
-  String get giftRedeemAlreadyRedeemedTitle =>
-      'उपहार पहले ही रिडीम किया जा चुका है';
+  String get giftRedeemAlreadyRedeemedTitle => 'उपहार पहले ही रिडीम किया जा चुका है';
 
   @override
-  String get giftRedeemAlreadyRedeemedMessage =>
-      'यह कोड पहले ही रिडीम किया जा चुका है।';
+  String get giftRedeemAlreadyRedeemedMessage => 'यह कोड पहले ही रिडीम किया जा चुका है।';
 
   @override
   String get giftRedeemNotFoundTitle => 'उपहार नहीं मिला';
@@ -1206,16 +1113,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get giftRedeemFailedTitle => 'गिफ्ट रिडीम करने में विफल';
 
   @override
-  String get giftRedeemFailedMessage =>
-      'यह उपहार रिडीम नहीं किया जा सका। फिर से कोशिश करें।';
+  String get giftRedeemFailedMessage => 'यह उपहार रिडीम नहीं किया जा सका। फिर से कोशिश करें।';
 
   @override
-  String get giftVisionaryCannotRedeemTitle =>
-      'यह उपहार रिडीम नहीं किया जा सकता';
+  String get giftVisionaryCannotRedeemTitle => 'यह उपहार रिडीम नहीं किया जा सकता';
 
   @override
-  String get giftVisionaryCannotRedeemMessage =>
-      'विजनरी खाते Plutonium उपहारों को रिडीम नहीं कर सकते हैं। इसके बजाय इसे किसी दोस्त के साथ साझा करने के लिए लिंक कॉपी करें।';
+  String get giftVisionaryCannotRedeemMessage => 'विजनरी खाते Plutonium उपहारों को रिडीम नहीं कर सकते हैं। इसके बजाय इसे किसी दोस्त के साथ साझा करने के लिए लिंक कॉपी करें।';
 
   @override
   String get giftCopyLink => 'उपहार लिंक कॉपी करें';
@@ -1227,19 +1131,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get privacyDirectMessages => 'डायरेक्ट मैसेज';
 
   @override
-  String get privacyDirectMessagesDescription =>
-      'इस समुदाय के अन्य सदस्यों से डायरेक्ट मैसेज की अनुमति दें';
+  String get privacyDirectMessagesDescription => 'इस समुदाय के अन्य सदस्यों से डायरेक्ट मैसेज की अनुमति दें';
 
   @override
   String get privacyBotDirectMessages => 'बॉट डायरेक्ट मैसेज';
 
   @override
-  String get privacyBotDirectMessagesDescription =>
-      'इस समुदाय के बॉट्स को आपको सीधे संदेश भेजने की अनुमति दें';
+  String get privacyBotDirectMessagesDescription => 'इस समुदाय के बॉट्स को आपको सीधे संदेश भेजने की अनुमति दें';
 
   @override
-  String get privacyMutualDmsDisabled =>
-      'समुदाय के एडमिन ने इस समुदाय में केवल आपसी सदस्यों से सीधे संदेश प्राप्त करना अक्षम कर दिया है।';
+  String get privacyMutualDmsDisabled => 'समुदाय के एडमिन ने इस समुदाय में केवल आपसी सदस्यों से सीधे संदेश प्राप्त करना अक्षम कर दिया है।';
 
   @override
   String get communityDebug => 'कम्युनिटी डीबग';
@@ -1256,8 +1157,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get notificationMuteDescription =>
-      'किसी समुदाय को म्यूट करने से आपको मेंशन किए जाने के अलावा, अनरीड इंडिकेटर और नोटिफ़िकेशन दिखाई नहीं देंगे';
+  String get notificationMuteDescription => 'किसी समुदाय को म्यूट करने से आपको मेंशन किए जाने के अलावा, अनरीड इंडिकेटर और नोटिफ़िकेशन दिखाई नहीं देंगे';
 
   @override
   String get notificationCommunitySettings => 'कम्युनिटी सूचना सेटिंग';
@@ -1340,8 +1240,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get dmDeleteMyMessagesTitle => 'इस बातचीत में अपने मैसेज मिटाएँ?';
 
   @override
-  String get dmDeleteMyMessagesDescription =>
-      'इससे इस बातचीत में आपके द्वारा भेजे गए सभी मैसेज हमेशा के लिए मिट जाएंगे। इसे पहले जैसा नहीं किया जा सकता।';
+  String get dmDeleteMyMessagesDescription => 'इससे इस बातचीत में आपके द्वारा भेजे गए सभी मैसेज हमेशा के लिए मिट जाएंगे। इसे पहले जैसा नहीं किया जा सकता।';
 
   @override
   String get dmCopyChannelId => 'चैनल आईडी कॉपी करें';
@@ -1386,20 +1285,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get incomingVoiceCallIgnore => 'अनदेखा करें';
 
   @override
-  String get directVoiceCallNotEligible =>
-      'यह कॉल अभी शुरू नहीं की जा सकती। थोड़ी देर बाद फिर से कोशिश करें।';
+  String get directVoiceCallNotEligible => 'यह कॉल अभी शुरू नहीं की जा सकती। थोड़ी देर बाद फिर से कोशिश करें।';
 
   @override
-  String get voiceJoinCallFailed =>
-      'इस कॉल से कनेक्ट नहीं हो सका। अपना कनेक्शन जांचें और दोबारा प्रयास करें।';
+  String get voiceJoinCallFailed => 'इस कॉल से कनेक्ट नहीं हो सका। अपना कनेक्शन जांचें और दोबारा प्रयास करें।';
 
   @override
-  String get voiceJoinIncomingCallFailed =>
-      'इस कॉल में शामिल नहीं हो सके। अपना कनेक्शन जांचें और दोबारा प्रयास करें।';
+  String get voiceJoinIncomingCallFailed => 'इस कॉल में शामिल नहीं हो सके। अपना कनेक्शन जांचें और दोबारा प्रयास करें।';
 
   @override
-  String get incomingVoiceRingingUpdateFailed =>
-      'सर्वर पर इस कॉल को अपडेट नहीं किया जा सका। अपना कनेक्शन जांचें और पुनः प्रयास करें।';
+  String get incomingVoiceRingingUpdateFailed => 'सर्वर पर इस कॉल को अपडेट नहीं किया जा सका। अपना कनेक्शन जांचें और पुनः प्रयास करें।';
 
   @override
   String get dmAddNote => 'नोट जोड़ें';
@@ -1422,8 +1317,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get dmInviteSendFailed =>
-      'इनवाइट भेजा नहीं जा सका। फिर से कोशिश करें।';
+  String get dmInviteSendFailed => 'इनवाइट भेजा नहीं जा सका। फिर से कोशिश करें।';
 
   @override
   String dmGroupMemberCount(int count) {
@@ -1560,8 +1454,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get addFriendNoUserFound => 'इस यूज़रनेम से कोई यूज़र नहीं मिला।';
 
   @override
-  String get addFriendInvalidUsername =>
-      'एक मान्य उपयोगकर्ता नाम दर्ज करें (Username#0000)।';
+  String get addFriendInvalidUsername => 'एक मान्य उपयोगकर्ता नाम दर्ज करें (Username#0000)।';
 
   @override
   String get addFriendOutgoingSuccess => 'फ्रेंड रिक्वेस्ट भेजी गई';
@@ -1570,15 +1463,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get addFriendClaimTitle => 'अपना अकाउंट क्लेम करें';
 
   @override
-  String get addFriendClaimDescription =>
-      'फ्रेंड रिक्वेस्ट भेजने के लिए अपना अकाउंट क्लेम करें।';
+  String get addFriendClaimDescription => 'फ्रेंड रिक्वेस्ट भेजने के लिए अपना अकाउंट क्लेम करें।';
 
   @override
   String get addFriendVerifyTitle => 'अपना ईमेल वेरिफ़ाई करें';
 
   @override
-  String get addFriendVerifyDescription =>
-      'फ्रेंड रिक्वेस्ट भेजने से पहले आपको अपना ईमेल पता वेरिफ़ाई करना होगा।';
+  String get addFriendVerifyDescription => 'फ्रेंड रिक्वेस्ट भेजने से पहले आपको अपना ईमेल पता वेरिफ़ाई करना होगा।';
 
   @override
   String get addFriendVerifyEmail => 'ईमेल वेरिफ़ाई करें';
@@ -1628,42 +1519,34 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get addFriendCancelRequest => 'अनुरोध रद्द करें';
 
   @override
-  String get addFriendCancelRequestFailed =>
-      'फ्रेंड रिक्वेस्ट रद्द नहीं की जा सकी। फिर से कोशिश करें।';
+  String get addFriendCancelRequestFailed => 'फ्रेंड रिक्वेस्ट रद्द नहीं की जा सकी। फिर से कोशिश करें।';
 
   @override
-  String get addFriendNotAcceptingRequests =>
-      'वे अभी फ्रेंड रिक्वेस्ट स्वीकार नहीं कर रहे हैं।';
+  String get addFriendNotAcceptingRequests => 'वे अभी फ्रेंड रिक्वेस्ट स्वीकार नहीं कर रहे हैं।';
 
   @override
-  String get addFriendUnblockFirst =>
-      'फ्रेंड रिक्वेस्ट भेजने के लिए पहले उन्हें अनब्लॉक करें।';
+  String get addFriendUnblockFirst => 'फ्रेंड रिक्वेस्ट भेजने के लिए पहले उन्हें अनब्लॉक करें।';
 
   @override
-  String get addFriendCannotSendToSelf =>
-      'आप खुद को फ्रेंड रिक्वेस्ट नहीं भेज सकते।';
+  String get addFriendCannotSendToSelf => 'आप खुद को फ्रेंड रिक्वेस्ट नहीं भेज सकते।';
 
   @override
   String get addFriendAlreadyFriends => 'आप पहले से ही इस यूज़र के दोस्त हैं।';
 
   @override
-  String get addFriendClaimToSend =>
-      'फ्रेंड रिक्वेस्ट भेजने के लिए साइन अप पूरा करें।';
+  String get addFriendClaimToSend => 'फ्रेंड रिक्वेस्ट भेजने के लिए साइन अप पूरा करें।';
 
   @override
-  String get addFriendVerifyToSend =>
-      'फ्रेंड रिक्वेस्ट भेजने से पहले अपना ईमेल वेरिफ़ाई करें।';
+  String get addFriendVerifyToSend => 'फ्रेंड रिक्वेस्ट भेजने से पहले अपना ईमेल वेरिफ़ाई करें।';
 
   @override
-  String get addFriendFriendsListFull =>
-      'आपकी या उनकी दोस्त सूची भर गई है। किसी को हटाएँ और फिर से कोशिश करें।';
+  String get addFriendFriendsListFull => 'आपकी या उनकी दोस्त सूची भर गई है। किसी को हटाएँ और फिर से कोशिश करें।';
 
   @override
   String get addFriendSendFailedTitle => 'फ्रेंड रिक्वेस्ट नहीं भेजी जा सकी';
 
   @override
-  String get addFriendSendFailedMessage =>
-      'फ्रेंड रिक्वेस्ट नहीं भेजी जा सकी। फिर से कोशिश करें।';
+  String get addFriendSendFailedMessage => 'फ्रेंड रिक्वेस्ट नहीं भेजी जा सकी। फिर से कोशिश करें।';
 
   @override
   String get userTagBot => 'बॉट';
@@ -1689,16 +1572,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get emojiInfoCustomGuildDescription =>
-      'यह इमोजी इस समुदाय से है। आप इसे कहीं भी इस्तेमाल कर सकते हैं।';
+  String get emojiInfoCustomGuildDescription => 'यह इमोजी इस समुदाय से है। आप इसे कहीं भी इस्तेमाल कर सकते हैं।';
 
   @override
-  String get emojiInfoCustomUnknownDescription =>
-      'यह किसी कम्युनिटी का कस्टम इमोजी है।';
+  String get emojiInfoCustomUnknownDescription => 'यह किसी कम्युनिटी का कस्टम इमोजी है।';
 
   @override
-  String get emojiInfoCustomInviteRequiredDescription =>
-      'यह एक समुदाय का कस्टम इमोजी है। इस इमोजी का इस्तेमाल करने के लिए लेखक से इनवाइट मांगें।';
+  String get emojiInfoCustomInviteRequiredDescription => 'यह एक समुदाय का कस्टम इमोजी है। इस इमोजी का इस्तेमाल करने के लिए लेखक से इनवाइट मांगें।';
 
   @override
   String get emojiInfoFromHeader => 'यह इमोजी इससे है';
@@ -1749,8 +1629,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get gifPickerFavoritesEmptyTitle => 'अभी तक कोई पसंदीदा GIF नहीं है';
 
   @override
-  String get gifPickerFavoritesEmptyDescription =>
-      'यहां देखने के लिए किसी GIF को स्टार करें।';
+  String get gifPickerFavoritesEmptyDescription => 'यहां देखने के लिए किसी GIF को स्टार करें।';
 
   @override
   String get gifPickerTrending => 'ट्रेंडिंग GIF';
@@ -1765,8 +1644,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get gifPickerLoadFailedTitle => 'GIF लोड नहीं हो सके';
 
   @override
-  String get gifPickerLoadFailedBody =>
-      'अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
+  String get gifPickerLoadFailedBody => 'अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
 
   @override
   String get emojiCategoryPeople => 'लोग';
@@ -1829,15 +1707,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get stickerPickerEmptyNoCommunitiesTitle => 'कोई स्टिकर उपलब्ध नहीं';
 
   @override
-  String get stickerPickerEmptyNoCommunitiesBody =>
-      'स्टिकर वाली किसी कम्युनिटी से जुड़ें, ताकि आप उन्हें यहाँ इस्तेमाल कर सकें।';
+  String get stickerPickerEmptyNoCommunitiesBody => 'स्टिकर वाली किसी कम्युनिटी से जुड़ें, ताकि आप उन्हें यहाँ इस्तेमाल कर सकें।';
 
   @override
   String get stickerPickerEmptyHereTitle => 'कोई स्टिकर उपलब्ध नहीं';
 
   @override
-  String get stickerPickerEmptyHereBody =>
-      'इस बातचीत में कोई स्टिकर उपलब्ध नहीं है।';
+  String get stickerPickerEmptyHereBody => 'इस बातचीत में कोई स्टिकर उपलब्ध नहीं है।';
 
   @override
   String get stickerPickerNoResultsTitle => 'कोई स्टिकर नहीं मिला';
@@ -1846,10 +1722,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get stickerPickerNoResultsBody => 'कोई दूसरा सर्च शब्द आज़माएँ।';
 
   @override
-  String stickerPlutoniumUpsellText(
-    String stickerCount,
-    String communityCount,
-  ) {
+  String stickerPlutoniumUpsellText(String stickerCount, String communityCount) {
     return 'Plutonium के साथ $communityCount से $stickerCount अनलॉक करें।';
   }
 
@@ -1873,8 +1746,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get externalLinkWarningDescription =>
-      'बाहरी लिंक खतरनाक हो सकते हैं। कृपया सावधान रहें।';
+  String get externalLinkWarningDescription => 'बाहरी लिंक खतरनाक हो सकते हैं। कृपया सावधान रहें।';
 
   @override
   String get externalLinkWarningDestinationUrl => 'गंतव्य यूआरएल:';
@@ -1883,15 +1755,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get externalLinksSectionTitle => 'बाहरी लिंक';
 
   @override
-  String get externalLinksSectionDescription =>
-      'बाहरी लिंक चेतावनियों को कैसे संभाला जाए, इसे कॉन्फ़िगर करें।';
+  String get externalLinksSectionDescription => 'बाहरी लिंक चेतावनियों को कैसे संभाला जाए, इसे कॉन्फ़िगर करें।';
 
   @override
   String get externalLinkWarningTrustPrefix => 'हमेशा भरोसा करें ';
 
   @override
-  String get externalLinkWarningTrustSuffix =>
-      ' — अगली बार इस चेतावनी को छोड़ें';
+  String get externalLinkWarningTrustSuffix => ' — अगली बार इस चेतावनी को छोड़ें';
 
   @override
   String get externalLinkVisitSite => 'साइट पर जाएं';
@@ -1900,38 +1770,31 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get externalLinkTrustAllLabel => 'सभी बाहरी लिंक पर भरोसा करें';
 
   @override
-  String get externalLinkStripTrackingLabel =>
-      'यूआरएल से ट्रैकिंग पैरामीटर हटाएँ';
+  String get externalLinkStripTrackingLabel => 'यूआरएल से ट्रैकिंग पैरामीटर हटाएँ';
 
   @override
-  String get externalLinkStripTrackingDescription =>
-      'आपके भेजे गए मैसेज में मौजूद यूआरएल से ट्रैकिंग पैरामीटर (जैसे utm_source, fbclid, gclid) अपने आप हटा दिए जाते हैं। लिंक किसी और तक पहुँचने से पहले ही साफ़ हो जाता है।';
+  String get externalLinkStripTrackingDescription => 'आपके भेजे गए मैसेज में मौजूद यूआरएल से ट्रैकिंग पैरामीटर (जैसे utm_source, fbclid, gclid) अपने आप हटा दिए जाते हैं। लिंक किसी और तक पहुँचने से पहले ही साफ़ हो जाता है।';
 
   @override
-  String get externalLinkTrustAllConfirmTitle =>
-      'सभी बाहरी लिंक पर भरोसा करें?';
+  String get externalLinkTrustAllConfirmTitle => 'सभी बाहरी लिंक पर भरोसा करें?';
 
   @override
-  String get externalLinkTrustAllConfirmDescription =>
-      'इससे सभी बाहरी लिंक पर भरोसा किया जाएगा और हर डोमेन के लिए चेतावनी को छोड़ दिया जाएगा। आपके मौजूदा भरोसेमंद डोमेन बदल दिए जाएँगे। यह कम सुरक्षित है।';
+  String get externalLinkTrustAllConfirmDescription => 'इससे सभी बाहरी लिंक पर भरोसा किया जाएगा और हर डोमेन के लिए चेतावनी को छोड़ दिया जाएगा। आपके मौजूदा भरोसेमंद डोमेन बदल दिए जाएँगे। यह कम सुरक्षित है।';
 
   @override
   String get externalLinkTrustAllConfirmAction => 'सभी पर भरोसा करें';
 
   @override
-  String get externalLinkStopTrustingAllTitle =>
-      'सभी लिंक पर भरोसा करना बंद करें?';
+  String get externalLinkStopTrustingAllTitle => 'सभी लिंक पर भरोसा करना बंद करें?';
 
   @override
-  String get externalLinkStopTrustingAllDescription =>
-      'बाहरी लिंक की चेतावनियां फिर से दिखाई जाएंगी। आपको विश्वसनीय डोमेन को एक-एक करके जोड़ना होगा।';
+  String get externalLinkStopTrustingAllDescription => 'बाहरी लिंक की चेतावनियां फिर से दिखाई जाएंगी। आपको विश्वसनीय डोमेन को एक-एक करके जोड़ना होगा।';
 
   @override
   String get externalLinkStopTrustingAllAction => 'सभी पर भरोसा करना बंद करें';
 
   @override
-  String get externalLinkTrustedAllDescription =>
-      'सभी बाहरी लिंक विश्वसनीय हैं। चेतावनियाँ नहीं दिखाई जाएँगी।';
+  String get externalLinkTrustedAllDescription => 'सभी बाहरी लिंक विश्वसनीय हैं। चेतावनियाँ नहीं दिखाई जाएँगी।';
 
   @override
   String externalLinkTrustedDomainsDescription(int count) {
@@ -1939,34 +1802,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get externalLinkTrustAllDisabledDescription =>
-      'सक्षम होने पर, बाहरी लिंक की कोई चेतावनी नहीं दिखाई जाएगी। यह कम सुरक्षित है।';
+  String get externalLinkTrustAllDisabledDescription => 'सक्षम होने पर, बाहरी लिंक की कोई चेतावनी नहीं दिखाई जाएगी। यह कम सुरक्षित है।';
 
   @override
-  String get imageFileTooLarge =>
-      'छवि फ़ाइल बहुत बड़ी है। कृपया 10 MB से छोटी फ़ाइल चुनें।';
+  String get imageFileTooLarge => 'छवि फ़ाइल बहुत बड़ी है। कृपया 10 MB से छोटी फ़ाइल चुनें।';
 
   @override
-  String get animatedAvatarsRequirePlutonium =>
-      'एनिमेटेड अवतारों के लिए Plutonium की आवश्यकता होती है';
+  String get animatedAvatarsRequirePlutonium => 'एनिमेटेड अवतारों के लिए Plutonium की आवश्यकता होती है';
 
   @override
-  String get animatedBannersRequirePlutonium =>
-      'एनिमेटेड बैनर के लिए Plutonium की आवश्यकता होती है';
+  String get animatedBannersRequirePlutonium => 'एनिमेटेड बैनर के लिए Plutonium की आवश्यकता होती है';
 
   @override
   String get animatedAvifNotSupported => 'एनिमेटेड AVIF समर्थित नहीं है';
 
   @override
-  String get animatedAvifNotSupportedBody =>
-      'एनिमेटेड AVIF फ़ाइलों को क्रॉप करना और घुमाना अभी समर्थित नहीं है। यदि आप आगे बढ़ते हैं, तो इसे इसके मूल रूप में अपलोड किया जाएगा।';
+  String get animatedAvifNotSupportedBody => 'एनिमेटेड AVIF फ़ाइलों को क्रॉप करना और घुमाना अभी समर्थित नहीं है। यदि आप आगे बढ़ते हैं, तो इसे इसके मूल रूप में अपलोड किया जाएगा।';
 
   @override
   String get uploadAsIs => 'जैसा है अपलोड करें';
 
   @override
-  String get croppingAnimatedNotSupported =>
-      'एनिमेटेड इमेज को क्रॉप करना अभी समर्थित नहीं है। मूल अपलोड का उपयोग किया जाएगा।';
+  String get croppingAnimatedNotSupported => 'एनिमेटेड इमेज को क्रॉप करना अभी समर्थित नहीं है। मूल अपलोड का उपयोग किया जाएगा।';
 
   @override
   String get cropAvatar => 'अवतार क्रॉप करें';
@@ -1981,8 +1838,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get crop => 'क्रॉप';
 
   @override
-  String get cropTouchHint =>
-      'ज़ूम करने के लिए पिंच करें, रीपोजिशन करने के लिए ड्रैग करें';
+  String get cropTouchHint => 'ज़ूम करने के लिए पिंच करें, रीपोजिशन करने के लिए ड्रैग करें';
 
   @override
   String get cropMouseHint => 'कोनों को खींचकर आकार बदलें, अंदर खींचकर ले जाएँ';
@@ -1991,16 +1847,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get changeYourFluxerTag => 'अपना यूज़रनेम बदलें';
 
   @override
-  String get fluxerTagDescriptionBase =>
-      'यूज़रनेम में सिर्फ़ अक्षर (a-z, A-Z), नंबर (0-9) और अंडरस्कोर हो सकते हैं। यूज़रनेम केस-इनसेंसिटिव होते हैं।';
+  String get fluxerTagDescriptionBase => 'यूज़रनेम में सिर्फ़ अक्षर (a-z, A-Z), नंबर (0-9) और अंडरस्कोर हो सकते हैं। यूज़रनेम केस-इनसेंसिटिव होते हैं।';
 
   @override
-  String get fluxerTagDescriptionVisionary =>
-      'उपयोगकर्ता नाम में केवल अक्षर (a-z, A-Z), संख्याएँ (0-9) और अंडरस्कोर हो सकते हैं। उपयोगकर्ता नाम केस-इनसेंसिटिव होते हैं। आप #0000 से #9999 तक कोई भी उपलब्ध 4-अंकीय टैग चुन सकते हैं।';
+  String get fluxerTagDescriptionVisionary => 'उपयोगकर्ता नाम में केवल अक्षर (a-z, A-Z), संख्याएँ (0-9) और अंडरस्कोर हो सकते हैं। उपयोगकर्ता नाम केस-इनसेंसिटिव होते हैं। आप #0000 से #9999 तक कोई भी उपलब्ध 4-अंकीय टैग चुन सकते हैं।';
 
   @override
-  String get fluxerTagDescriptionPremium =>
-      'उपयोगकर्ता नाम में केवल अक्षर (a-z, A-Z), संख्याएँ (0-9) और अंडरस्कोर हो सकते हैं। उपयोगकर्ता नाम केस-संवेदी नहीं होते हैं। आप #0001 से #9999 तक कोई भी उपलब्ध 4-अंकीय टैग चुन सकते हैं।';
+  String get fluxerTagDescriptionPremium => 'उपयोगकर्ता नाम में केवल अक्षर (a-z, A-Z), संख्याएँ (0-9) और अंडरस्कोर हो सकते हैं। उपयोगकर्ता नाम केस-संवेदी नहीं होते हैं। आप #0001 से #9999 तक कोई भी उपलब्ध 4-अंकीय टैग चुन सकते हैं।';
 
   @override
   String validationLengthRange(int min, int max) {
@@ -2008,8 +1861,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get validationAllowedChars =>
-      'केवल अक्षर (a-z, A-Z), संख्याएँ (0-9) और अंडरस्कोर (_)';
+  String get validationAllowedChars => 'केवल अक्षर (a-z, A-Z), संख्याएँ (0-9) और अंडरस्कोर (_)';
 
   @override
   String get fluxerTagAlreadyTaken => 'यूज़रनेम पहले से मौजूद है';
@@ -2028,15 +1880,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get customTagTemporaryBody =>
-      'आपका कस्टम 4-अंकीय टैग तभी उपलब्ध है जब आपकी Plutonium सदस्यता सक्रिय हो। जब आपकी सदस्यता समाप्त हो जाएगी, तो 3-दिन की छूट अवधि के बाद आपका टैग एक रैंडम रूप से असाइन किए गए नंबर पर वापस आ जाएगा।';
+  String get customTagTemporaryBody => 'आपका कस्टम 4-अंकीय टैग तभी उपलब्ध है जब आपकी Plutonium सदस्यता सक्रिय हो। जब आपकी सदस्यता समाप्त हो जाएगी, तो 3-दिन की छूट अवधि के बाद आपका टैग एक रैंडम रूप से असाइन किए गए नंबर पर वापस आ जाएगा।';
 
   @override
   String get iUnderstandContinue => 'मैं समझ गया, जारी रखें';
 
   @override
-  String get premiumWarningPendingDiscriminator =>
-      'अगर आप यह यूज़रनेम सेव करते हैं, तो आपकी Plutonium सदस्यता खत्म होने पर आपका कस्टम 4-अंकों वाला टैग एक रैंडम नंबर में बदल जाएगा। अगर आपकी सदस्यता रिन्यू नहीं हो पाती है, तो टैग बदलने से पहले आपके पास 3 दिन की छूट अवधि होगी।';
+  String get premiumWarningPendingDiscriminator => 'अगर आप यह यूज़रनेम सेव करते हैं, तो आपकी Plutonium सदस्यता खत्म होने पर आपका कस्टम 4-अंकों वाला टैग एक रैंडम नंबर में बदल जाएगा। अगर आपकी सदस्यता रिन्यू नहीं हो पाती है, तो टैग बदलने से पहले आपके पास 3 दिन की छूट अवधि होगी।';
 
   @override
   String premiumWarningActiveDiscriminator(String discriminator) {
@@ -2044,15 +1894,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get premiumUpsellCustomizeTag =>
-      'अपने 4-अंकीय टैग को कस्टमाइज़ करें या उपयोगकर्ता नाम बदलते समय इसे रखें';
+  String get premiumUpsellCustomizeTag => 'अपने 4-अंकीय टैग को कस्टमाइज़ करें या उपयोगकर्ता नाम बदलते समय इसे रखें';
 
   @override
   String get fluxerTagUpdated => 'यूज़रनेम अपडेट किया गया';
 
   @override
-  String get fluxerTagUpdateFailed =>
-      'उपयोगकर्ता नाम अपडेट करने में विफल। कृपया पुनः प्रयास करें।';
+  String get fluxerTagUpdateFailed => 'उपयोगकर्ता नाम अपडेट करने में विफल। कृपया पुनः प्रयास करें।';
 
   @override
   String get continueAction => 'जारी रखें';
@@ -2061,15 +1909,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get profileCustomizationTitle => 'प्रोफ़ाइल कस्टमाइज़ेशन';
 
   @override
-  String get profileCustomizationDescription =>
-      'अपनी प्रोफ़ाइल का स्वरूप बदलें और लाइव प्रीव्यू देखें';
+  String get profileCustomizationDescription => 'अपनी प्रोफ़ाइल का स्वरूप बदलें और लाइव प्रीव्यू देखें';
 
   @override
   String get usernameLabel => 'यूज़रनेम';
 
   @override
-  String get claimAccountToChangeFluxerTag =>
-      'अपना यूज़रनेम बदलने के लिए अपना अकाउंट क्लेम करें';
+  String get claimAccountToChangeFluxerTag => 'अपना यूज़रनेम बदलने के लिए अपना अकाउंट क्लेम करें';
 
   @override
   String get changeFluxerTag => 'यूज़रनेम बदलें';
@@ -2103,8 +1949,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get removeAvatar => 'अवतार हटाएँ';
 
   @override
-  String get avatarDescription =>
-      'PNG, JPEG, WebP, GIF. अधिकतम 10MB. अनुशंसित: 512×512px';
+  String get avatarDescription => 'PNG, JPEG, WebP, GIF. अधिकतम 10MB. अनुशंसित: 512×512px';
 
   @override
   String get bannerLabel => 'बैनर';
@@ -2116,22 +1961,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get removeBanner => 'बैनर हटाएँ';
 
   @override
-  String get bannerDescription =>
-      'PNG, JPEG, WebP, GIF. अधिकतम 10MB. न्यूनतम: 960×540px (16:9)';
+  String get bannerDescription => 'PNG, JPEG, WebP, GIF. अधिकतम 10MB. न्यूनतम: 960×540px (16:9)';
 
   @override
   String get accentColorLabel => 'एक्सेंट रंग';
 
   @override
-  String get accentColorDescription =>
-      'आपकी प्रोफ़ाइल पर बॉर्डर और बैनर का रंग कस्टमाइज़ करता है';
+  String get accentColorDescription => 'आपकी प्रोफ़ाइल पर बॉर्डर और बैनर का रंग कस्टमाइज़ करता है';
 
   @override
   String get aboutMeLabel => 'मेरे बारे में';
 
   @override
-  String get aboutMeHelperText =>
-      'आप लिंक, इमोजी और मार्कडाउन का इस्तेमाल कर सकते हैं।';
+  String get aboutMeHelperText => 'आप लिंक, इमोजी और मार्कडाउन का इस्तेमाल कर सकते हैं।';
 
   @override
   String get emojiPickerTitle => 'इमोजी';
@@ -2140,8 +1982,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get profileBadgesSettingsTitle => 'बैज';
 
   @override
-  String get profileBadgesSettingsDescription =>
-      'चुनें कि दूसरे लोग आपकी प्रोफ़ाइल पर कौन-से बैज देखें।';
+  String get profileBadgesSettingsDescription => 'चुनें कि दूसरे लोग आपकी प्रोफ़ाइल पर कौन-से बैज देखें।';
 
   @override
   String get profileBadgesSettingsEmpty => 'आपके पास अभी कोई बैज नहीं है।';
@@ -2174,22 +2015,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get profileBadgesVisionaryNumberNote =>
-      'यह तभी दिखता है जब आपका Visionary बैज दिख रहा हो और सदस्यता के रूप में न दिखाया गया हो।';
+  String get profileBadgesVisionaryNumberNote => 'यह तभी दिखता है जब आपका Visionary बैज दिख रहा हो और सदस्यता के रूप में न दिखाया गया हो।';
 
   @override
   String get plutoniumBadgePrivacyTitle => 'Plutonium बैज गोपनीयता';
 
   @override
-  String get plutoniumBadgePrivacyDescription =>
-      'नियंत्रित करें कि आपका Plutonium बैज दूसरों को कैसे दिखाई देता है';
+  String get plutoniumBadgePrivacyDescription => 'नियंत्रित करें कि आपका Plutonium बैज दूसरों को कैसे दिखाई देता है';
 
   @override
   String get hidePlutoniumBadgeLabel => 'Plutonium बैज को पूरी तरह से छिपाएँ';
 
   @override
-  String get hidePlutoniumBadgeDescription =>
-      'अन्य उपयोगकर्ताओं से अपना Plutonium बैज पूरी तरह से छिपाएँ';
+  String get hidePlutoniumBadgeDescription => 'अन्य उपयोगकर्ताओं से अपना Plutonium बैज पूरी तरह से छिपाएँ';
 
   @override
   String get hidePlutoniumPurchaseDate => 'Plutonium खरीदने की तारीख छिपाएँ';
@@ -2200,16 +2038,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get hidePurchaseDateDescription =>
-      'जब आपने पहली बार Plutonium खरीदा था, तो उसे अपने बैज से हटा दें';
+  String get hidePurchaseDateDescription => 'जब आपने पहली बार Plutonium खरीदा था, तो उसे अपने बैज से हटा दें';
 
   @override
-  String get maskVisionaryAsSubscription =>
-      'विजनरी को सदस्यता के रूप में दिखाएँ';
+  String get maskVisionaryAsSubscription => 'विजनरी को सदस्यता के रूप में दिखाएँ';
 
   @override
-  String get maskVisionaryDescription =>
-      'अपनी विजनरी को सामान्य सदस्यता के तौर पर दिखाएँ';
+  String get maskVisionaryDescription => 'अपनी विजनरी को सामान्य सदस्यता के तौर पर दिखाएँ';
 
   @override
   String get hideVisionaryIdBadge => 'विजनरी आईडी बैज छिपाएँ';
@@ -2239,16 +2074,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get operatorPassHideCount =>
-      'छिपाएँ कि आपके पास कितने Operator Pass हैं';
+  String get operatorPassHideCount => 'छिपाएँ कि आपके पास कितने Operator Pass हैं';
 
   @override
-  String get avatarDescriptionNonPremium =>
-      'JPEG, PNG, WebP. अधिकतम 10MB. अनुशंसित: 512×512px. एनिमेटेड अवतार (GIF) के लिए Plutonium की आवश्यकता होती है।';
+  String get avatarDescriptionNonPremium => 'JPEG, PNG, WebP. अधिकतम 10MB. अनुशंसित: 512×512px. एनिमेटेड अवतार (GIF) के लिए Plutonium की आवश्यकता होती है।';
 
   @override
-  String get bannerPlutoniumUpsell =>
-      'अपनी प्रोफ़ाइल को अलग दिखाने के लिए एक स्थिर या एनिमेटेड बैनर इमेज के साथ कस्टमाइज़ करें।';
+  String get bannerPlutoniumUpsell => 'अपनी प्रोफ़ाइल को अलग दिखाने के लिए एक स्थिर या एनिमेटेड बैनर इमेज के साथ कस्टमाइज़ करें।';
 
   @override
   String get getPlutonium => 'Plutonium पाएं';
@@ -2257,8 +2089,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get plutoniumNotAvailableTitle => 'Plutonium';
 
   @override
-  String get plutoniumNotSoldHere =>
-      'ऐप के इस वर्ज़न में Plutonium नहीं खरीदा जा सकता।';
+  String get plutoniumNotSoldHere => 'ऐप के इस वर्ज़न में Plutonium नहीं खरीदा जा सकता।';
 
   @override
   String get profilePreviewLabel => 'प्रीव्यू';
@@ -2275,8 +2106,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get unclaimedAccountTitle => 'क्लेम न किया गया अकाउंट';
 
   @override
-  String get unclaimedAccountDescription =>
-      'आपका खाता अभी तक दावा नहीं किया गया है। ईमेल और पासवर्ड के बिना, आप पहुंच खो सकते हैं। इसे सुरक्षित करने के लिए अभी अपने खाते का दावा करें।';
+  String get unclaimedAccountDescription => 'आपका खाता अभी तक दावा नहीं किया गया है। ईमेल और पासवर्ड के बिना, आप पहुंच खो सकते हैं। इसे सुरक्षित करने के लिए अभी अपने खाते का दावा करें।';
 
   @override
   String get claimAccount => 'अकाउंट क्लेम करें';
@@ -2288,15 +2118,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get profileTypeGlobal => 'ग्लोबल प्रोफ़ाइल';
 
   @override
-  String get profileTypeGuildDescription =>
-      'आप अपनी कम्युनिटी-विशिष्ट प्रोफ़ाइल एडिट कर रहे हैं। यह प्रोफ़ाइल सिर्फ़ इसी कम्युनिटी में दिखेगी और आपकी ग्लोबल प्रोफ़ाइल को ओवरराइड कर देगी।';
+  String get profileTypeGuildDescription => 'आप अपनी कम्युनिटी-विशिष्ट प्रोफ़ाइल एडिट कर रहे हैं। यह प्रोफ़ाइल सिर्फ़ इसी कम्युनिटी में दिखेगी और आपकी ग्लोबल प्रोफ़ाइल को ओवरराइड कर देगी।';
 
   @override
   String get communityNicknameLabel => 'कम्युनिटी उपनाम';
 
   @override
-  String get perGuildPremiumUpsellText =>
-      'अपने अवतार, बैनर, एक्सेंट रंग और बायो को अलग-अलग कम्युनिटी के लिए कस्टमाइज़ करने के लिए Plutonium की ज़रूरत होती है. कम्युनिटी का निकनेम और प्रोनाउन सभी के लिए मुफ़्त हैं।';
+  String get perGuildPremiumUpsellText => 'अपने अवतार, बैनर, एक्सेंट रंग और बायो को अलग-अलग कम्युनिटी के लिए कस्टमाइज़ करने के लिए Plutonium की ज़रूरत होती है. कम्युनिटी का निकनेम और प्रोनाउन सभी के लिए मुफ़्त हैं।';
 
   @override
   String get avatarModeInherit => 'ग्लोबल प्रोफ़ाइल का उपयोग करें';
@@ -2314,8 +2142,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get sudoTitle => 'अपनी पहचान सत्यापित करें';
 
   @override
-  String get sudoDescription =>
-      'इस क्रिया को जारी रखने के लिए सत्यापन की आवश्यकता है।';
+  String get sudoDescription => 'इस क्रिया को जारी रखने के लिए सत्यापन की आवश्यकता है।';
 
   @override
   String get sudoAuthenticatorCode => 'ऑथेंटिकेटर कोड';
@@ -2327,8 +2154,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get sudoMethodTotp => 'ऑथेंटिकेटर';
 
   @override
-  String get sudoVerificationFailed =>
-      'सत्यापन विफल रहा। कृपया पुनः प्रयास करें।';
+  String get sudoVerificationFailed => 'सत्यापन विफल रहा। कृपया पुनः प्रयास करें।';
 
   @override
   String get sudoWrongPassword => 'यह पासवर्ड गलत है। फिर से कोशिश करें।';
@@ -2337,8 +2163,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get sudoEmailCodeSend => 'मुझे एक कोड ईमेल करें';
 
   @override
-  String get sudoEmailCodeSent =>
-      'हमने आपके ईमेल पते पर 6 अंकों का कोड भेजा है।';
+  String get sudoEmailCodeSent => 'हमने आपके ईमेल पते पर 6 अंकों का कोड भेजा है।';
 
   @override
   String get sudoEmailCodeLabel => 'ईमेल में आया कोड';
@@ -2347,8 +2172,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get sudoEmailCodeResend => 'नया कोड भेजें';
 
   @override
-  String get sudoSsoReauthHint =>
-      'यह पक्का करने के लिए कि यह आप ही हैं, फिर से साइन इन करें।';
+  String get sudoSsoReauthHint => 'यह पक्का करने के लिए कि यह आप ही हैं, फिर से साइन इन करें।';
 
   @override
   String get sudoSsoReauthButtonGeneric => 'फिर से साइन इन करें';
@@ -2359,30 +2183,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get sudoSsoReauthWrongAccount =>
-      'आपने किसी दूसरे खाते में साइन इन किया। उसी खाते से साइन इन करें जिसका आप यहाँ उपयोग कर रहे हैं।';
+  String get sudoSsoReauthWrongAccount => 'आपने किसी दूसरे खाते में साइन इन किया। उसी खाते से साइन इन करें जिसका आप यहाँ उपयोग कर रहे हैं।';
 
   @override
-  String get sudoPasskeyUnavailable =>
-      'इस इंस्टेंस की पासकी इस ऐप में काम नहीं करतीं। अपना ऑथेंटिकेटर ऐप या बैकअप कोड इस्तेमाल करें, या वेब पर पुष्टि करें।';
+  String get sudoPasskeyUnavailable => 'इस इंस्टेंस की पासकी इस ऐप में काम नहीं करतीं। अपना ऑथेंटिकेटर ऐप या बैकअप कोड इस्तेमाल करें, या वेब पर पुष्टि करें।';
 
   @override
   String get securityAccountTitle => 'अकाउंट';
 
   @override
-  String get securityAccountDescription =>
-      'अपना ईमेल, पासवर्ड और खाता सेटिंग प्रबंधित करें';
+  String get securityAccountDescription => 'अपना ईमेल, पासवर्ड और खाता सेटिंग प्रबंधित करें';
 
   @override
   String get securitySectionTitle => 'सुरक्षा';
 
   @override
-  String get securitySectionDescription =>
-      'टू-फ़ैक्टर ऑथेंटिकेशन और पासकी से अपने अकाउंट को सुरक्षित रखें';
+  String get securitySectionDescription => 'टू-फ़ैक्टर ऑथेंटिकेशन और पासकी से अपने अकाउंट को सुरक्षित रखें';
 
   @override
-  String get securitySectionDescriptionNoPasskeys =>
-      'टू-फ़ैक्टर ऑथेंटिकेशन से अपने अकाउंट को सुरक्षित रखें';
+  String get securitySectionDescriptionNoPasskeys => 'टू-फ़ैक्टर ऑथेंटिकेशन से अपने अकाउंट को सुरक्षित रखें';
 
   @override
   String get securityLoginEmailSectionTitle => 'ईमेल सेटिंग्स';
@@ -2414,8 +2233,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get securityLoginPasswordSectionTitle => 'पासवर्ड';
 
   @override
-  String get securityLoginPasswordSectionDescription =>
-      'अपने खाते को सुरक्षित रखने के लिए अपना पासवर्ड बदलें';
+  String get securityLoginPasswordSectionDescription => 'अपने खाते को सुरक्षित रखने के लिए अपना पासवर्ड बदलें';
 
   @override
   String get securityLoginCurrentPasswordLabel => 'वर्तमान पासवर्ड';
@@ -2426,8 +2244,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get securityLoginPasswordNeverChanged =>
-      'पिछली बार बदला गया: कभी नहीं';
+  String get securityLoginPasswordNeverChanged => 'पिछली बार बदला गया: कभी नहीं';
 
   @override
   String get securityLoginNoPasswordSet => 'कोई पासवर्ड सेट नहीं है';
@@ -2442,8 +2259,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get passwordChangeTitle => 'पासवर्ड बदलें';
 
   @override
-  String get passwordChangeIntroDescription =>
-      'हम आपका पासवर्ड बदलने से पहले आपकी पहचान की पुष्टि करने के लिए आपके ईमेल पते पर एक सत्यापन कोड भेजेंगे।';
+  String get passwordChangeIntroDescription => 'हम आपका पासवर्ड बदलने से पहले आपकी पहचान की पुष्टि करने के लिए आपके ईमेल पते पर एक सत्यापन कोड भेजेंगे।';
 
   @override
   String get passwordChangeStart => 'शुरू करें';
@@ -2452,8 +2268,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get passwordChangeVerifyTitle => 'अपना ईमेल वेरिफ़ाई करें';
 
   @override
-  String get passwordChangeVerifyDescription =>
-      'अपने ईमेल पते पर भेजा गया सत्यापन कोड दर्ज करें।';
+  String get passwordChangeVerifyDescription => 'अपने ईमेल पते पर भेजा गया सत्यापन कोड दर्ज करें।';
 
   @override
   String get passwordChangeVerificationCode => 'वेरिफ़िकेशन कोड';
@@ -2465,8 +2280,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get passwordChangeNewPasswordTitle => 'नया पासवर्ड सेट करें';
 
   @override
-  String get passwordChangeNewPasswordDescription =>
-      'अपना नया पासवर्ड नीचे दर्ज करें।';
+  String get passwordChangeNewPasswordDescription => 'अपना नया पासवर्ड नीचे दर्ज करें।';
 
   @override
   String get passwordChangeNewPassword => 'नया पासवर्ड';
@@ -2484,15 +2298,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get passwordChangePasswordsDoNotMatch => 'पासवर्ड मेल नहीं खाते';
 
   @override
-  String get passwordChangeInvalidCode =>
-      'कोड अमान्य है या उसकी समय-सीमा समाप्त हो चुकी है';
+  String get passwordChangeInvalidCode => 'कोड अमान्य है या उसकी समय-सीमा समाप्त हो चुकी है';
 
   @override
   String get emailChangeTitle => 'ईमेल बदलें';
 
   @override
-  String get emailChangeIntroDescription =>
-      'हम आपका ईमेल पता बदलने से पहले आपकी पहचान सत्यापित करने के लिए सत्यापन कोड भेजेंगे।';
+  String get emailChangeIntroDescription => 'हम आपका ईमेल पता बदलने से पहले आपकी पहचान सत्यापित करने के लिए सत्यापन कोड भेजेंगे।';
 
   @override
   String get emailChangeStart => 'शुरू करें';
@@ -2501,15 +2313,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get emailChangeVerifyOriginalTitle => 'वर्तमान ईमेल सत्यापित करें';
 
   @override
-  String get emailChangeVerifyOriginalDescription =>
-      'अपने वर्तमान ईमेल पते पर भेजा गया सत्यापन कोड दर्ज करें।';
+  String get emailChangeVerifyOriginalDescription => 'अपने वर्तमान ईमेल पते पर भेजा गया सत्यापन कोड दर्ज करें।';
 
   @override
   String get emailChangeNewEmailTitle => 'नया ईमेल डालें';
 
   @override
-  String get emailChangeNewEmailDescription =>
-      'आप जिस नए ईमेल पते का उपयोग करना चाहते हैं, उसे दर्ज करें।';
+  String get emailChangeNewEmailDescription => 'आप जिस नए ईमेल पते का उपयोग करना चाहते हैं, उसे दर्ज करें।';
 
   @override
   String get emailChangeNewEmailLabel => 'नया ईमेल';
@@ -2521,15 +2331,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get emailChangeVerifyNewTitle => 'नया ईमेल सत्यापित करें';
 
   @override
-  String get emailChangeVerifyNewDescription =>
-      'अपने नए ईमेल पते पर भेजा गया सत्यापन कोड दर्ज करें।';
+  String get emailChangeVerifyNewDescription => 'अपने नए ईमेल पते पर भेजा गया सत्यापन कोड दर्ज करें।';
 
   @override
   String get emailChangeSuccess => 'ईमेल बदल गया';
 
   @override
-  String get emailChangeInvalidCode =>
-      'कोड अमान्य है या उसकी समय-सीमा समाप्त हो चुकी है';
+  String get emailChangeInvalidCode => 'कोड अमान्य है या उसकी समय-सीमा समाप्त हो चुकी है';
 
   @override
   String get resend => 'फिर से भेजें';
@@ -2561,8 +2369,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get securityTfaSectionTitle => 'दो-कारक प्रमाणीकरण';
 
   @override
-  String get securityTfaSectionDescription =>
-      'अपने अकाउंट में सुरक्षा की एक और लेयर जोड़ें';
+  String get securityTfaSectionDescription => 'अपने अकाउंट में सुरक्षा की एक और लेयर जोड़ें';
 
   @override
   String get securityTfaAuthenticatorApp => 'ऑथेंटिकेटर ऐप';
@@ -2571,15 +2378,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get securityTfaAuthenticatorEnabled => 'दो-कारक प्रमाणीकरण चालू है';
 
   @override
-  String get securityTfaAuthenticatorDisabled =>
-      'दो-कारक प्रमाणीकरण के लिए कोड जनरेट करने के लिए एक ऑथेंटिकेटर ऐप का उपयोग करें';
+  String get securityTfaAuthenticatorDisabled => 'दो-कारक प्रमाणीकरण के लिए कोड जनरेट करने के लिए एक ऑथेंटिकेटर ऐप का उपयोग करें';
 
   @override
   String get securityTfaBackupCodes => 'बैकअप कोड';
 
   @override
-  String get securityTfaBackupCodesDescription =>
-      'अकाउंट रिकवरी के लिए अपने बैकअप कोड देखें और प्रबंधित करें';
+  String get securityTfaBackupCodesDescription => 'अकाउंट रिकवरी के लिए अपने बैकअप कोड देखें और प्रबंधित करें';
 
   @override
   String get securityTfaViewCodes => 'कोड देखें';
@@ -2588,8 +2393,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get securityPasskeysSectionTitle => 'पासकी';
 
   @override
-  String get securityPasskeysSectionDescription =>
-      'पासवर्ड-रहित साइन-इन और दो-कारक प्रमाणीकरण के लिए पासकी का उपयोग करें';
+  String get securityPasskeysSectionDescription => 'पासवर्ड-रहित साइन-इन और दो-कारक प्रमाणीकरण के लिए पासकी का उपयोग करें';
 
   @override
   String get securityPasskeysRegistered => 'रजिस्टर्ड पासकी';
@@ -2639,33 +2443,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get securityPasskeyNameLabel => 'पासकी का नाम';
 
   @override
-  String get securityPasskeyNameHint =>
-      'जैसे: YubiKey, iPhone, ऑफ़िस का कंप्यूटर';
+  String get securityPasskeyNameHint => 'जैसे: YubiKey, iPhone, ऑफ़िस का कंप्यूटर';
 
   @override
   String get securityClaimTitle => 'सुरक्षा सुविधाएं';
 
   @override
-  String get securityClaimDescription =>
-      'दो-कारक प्रमाणीकरण और पासकी जैसे सुरक्षा फ़ीचर एक्सेस करने के लिए अपना अकाउंट क्लेम करें।';
+  String get securityClaimDescription => 'दो-कारक प्रमाणीकरण और पासकी जैसे सुरक्षा फ़ीचर एक्सेस करने के लिए अपना अकाउंट क्लेम करें।';
 
   @override
-  String get securityVerifyEmailRequired =>
-      'दो-कारक प्रमाणीकरण या पासकी सेट करने से पहले आपको अपना ईमेल पता सत्यापित करना होगा।';
+  String get securityVerifyEmailRequired => 'दो-कारक प्रमाणीकरण या पासकी सेट करने से पहले आपको अपना ईमेल पता सत्यापित करना होगा।';
 
   @override
   String get totpEnableTitle => 'ऑथेंटिकेटर ऐप सेट अप करें';
 
   @override
-  String get totpEnableDescription =>
-      'अपने ऑथेंटिकेटर ऐप से क्यूआर कोड स्कैन करें ताकि दो-कारक प्रमाणीकरण के लिए कोड जनरेट हो सकें।';
+  String get totpEnableDescription => 'अपने ऑथेंटिकेटर ऐप से क्यूआर कोड स्कैन करें ताकि दो-कारक प्रमाणीकरण के लिए कोड जनरेट हो सकें।';
 
   @override
   String get totpEnableCodeLabel => 'कोड';
 
   @override
-  String get totpEnableCodeHint =>
-      'अपने ऑथेंटिकेटर ऐप से 6-अंकीय कोड दर्ज करें';
+  String get totpEnableCodeHint => 'अपने ऑथेंटिकेटर ऐप से 6-अंकीय कोड दर्ज करें';
 
   @override
   String get totpEnableSuccess => 'टू-फैक्टर ऑथेंटिकेशन सक्षम कर दिया गया है';
@@ -2674,8 +2473,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get totpDisableTitle => 'ऑथेंटिकेटर ऐप हटाएँ';
 
   @override
-  String get totpDisableDescription =>
-      'अपने ऑथेंटिकेटर ऐप से 6-अंकीय कोड दर्ज करें ताकि टू-फैक्टर ऑथेंटिकेशन को डिसेबल किया जा सके।';
+  String get totpDisableDescription => 'अपने ऑथेंटिकेटर ऐप से 6-अंकीय कोड दर्ज करें ताकि टू-फैक्टर ऑथेंटिकेशन को डिसेबल किया जा सके।';
 
   @override
   String get totpDisableSuccess => 'दो-कारक प्रमाणीकरण बंद किया गया';
@@ -2684,8 +2482,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get backupCodesTitle => 'बैकअप कोड';
 
   @override
-  String get backupCodesWarning =>
-      'अगर आप अपने ऑथेंटिकेटर ऐप का ऐक्सेस खो देते हैं और आपके पास ये कोड नहीं हैं, तो आप अपने अकाउंट से स्थायी रूप से लॉक हो जाएंगे। इन्हें अभी डाउनलोड या कॉपी करें और कहीं सुरक्षित जगह पर रखें।';
+  String get backupCodesWarning => 'अगर आप अपने ऑथेंटिकेटर ऐप का ऐक्सेस खो देते हैं और आपके पास ये कोड नहीं हैं, तो आप अपने अकाउंट से स्थायी रूप से लॉक हो जाएंगे। इन्हें अभी डाउनलोड या कॉपी करें और कहीं सुरक्षित जगह पर रखें।';
 
   @override
   String get backupCodesCopy => 'कॉपी करें';
@@ -2694,8 +2491,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get backupCodesCopied => 'बैकअप कोड क्लिपबोर्ड पर कॉपी किए गए';
 
   @override
-  String get backupCodesAcknowledge =>
-      'मैंने अपने बैकअप कोड डाउनलोड या कॉपी कर लिए हैं और उन्हें सुरक्षित स्थान पर रख दिया है।';
+  String get backupCodesAcknowledge => 'मैंने अपने बैकअप कोड डाउनलोड या कॉपी कर लिए हैं और उन्हें सुरक्षित स्थान पर रख दिया है।';
 
   @override
   String get backupCodesDone => 'हो गया';
@@ -2704,30 +2500,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get dangerZoneSectionTitle => 'खतरे का क्षेत्र';
 
   @override
-  String get dangerZoneSectionDescription =>
-      'अपरिवर्तनीय और विनाशकारी क्रियाएं';
+  String get dangerZoneSectionDescription => 'अपरिवर्तनीय और विनाशकारी क्रियाएं';
 
   @override
   String get dangerZoneDisableTitle => 'अकाउंट निष्क्रिय करें';
 
   @override
-  String get dangerZoneDisableDescription =>
-      'अपना अकाउंट कुछ समय के लिए बंद करें। आप बाद में फिर से साइन इन करके इसे चालू कर सकते हैं।';
+  String get dangerZoneDisableDescription => 'अपना अकाउंट कुछ समय के लिए बंद करें। आप बाद में फिर से साइन इन करके इसे चालू कर सकते हैं।';
 
   @override
-  String get dangerZoneDeleteEntryDescription =>
-      'अपना अकाउंट और निजी डेटा मिटाएँ। आप अपने मैसेज भी मिटा सकते हैं।';
+  String get dangerZoneDeleteEntryDescription => 'अपना अकाउंट और निजी डेटा मिटाएँ। आप अपने मैसेज भी मिटा सकते हैं।';
 
   @override
-  String get dangerZoneDeleteIntro =>
-      'आपका अकाउंट, प्रोफ़ाइल और निजी डेटा मिटा दिया जाता है। जो मैसेज आप नहीं मिटाते, वे जहाँ भेजे गए थे वहीं रहते हैं, लेकिन आपके नाम या प्रोफ़ाइल के बिना।';
+  String get dangerZoneDeleteIntro => 'आपका अकाउंट, प्रोफ़ाइल और निजी डेटा मिटा दिया जाता है। जो मैसेज आप नहीं मिटाते, वे जहाँ भेजे गए थे वहीं रहते हैं, लेकिन आपके नाम या प्रोफ़ाइल के बिना।';
 
   @override
   String get dangerZoneDeleteMessagesLabel => 'मेरे मैसेज भी मिटाएँ';
 
   @override
-  String get dangerZoneDeleteMessagesHint =>
-      'आपके अकाउंट के साथ, DM, ग्रुप DM और कम्युनिटी में आपके भेजे गए हर मैसेज को मिटा देता है।';
+  String get dangerZoneDeleteMessagesHint => 'आपके अकाउंट के साथ, DM, ग्रुप DM और कम्युनिटी में आपके भेजे गए हर मैसेज को मिटा देता है।';
 
   @override
   String dangerZoneDeleteExportHint(String privacyDashboard) {
@@ -2738,15 +2529,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get dangerZoneDeleteLater => '14 दिनों में मिटाएँ';
 
   @override
-  String get dangerZoneDeleteLaterHint =>
-      'आप इन 14 दिनों के दौरान साइन इन करके इसे रद्द कर सकते हैं।';
+  String get dangerZoneDeleteLaterHint => 'आप इन 14 दिनों के दौरान साइन इन करके इसे रद्द कर सकते हैं।';
 
   @override
   String get dangerZoneDeleteSchedule => 'मिटाना शेड्यूल करें';
 
   @override
-  String get dangerZoneDeleteScheduleHint =>
-      'इस इंस्टेंस की इंतज़ार अवधि के बाद आपका अकाउंट मिटा दिया जाता है। उससे पहले साइन इन करने पर यह रद्द हो जाता है।';
+  String get dangerZoneDeleteScheduleHint => 'इस इंस्टेंस की इंतज़ार अवधि के बाद आपका अकाउंट मिटा दिया जाता है। उससे पहले साइन इन करने पर यह रद्द हो जाता है।';
 
   @override
   String get dangerZoneDeleteNow => 'अभी मिटाएँ';
@@ -2755,42 +2544,34 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get dangerZoneDeleteNowConfirmTitle => 'अपना अकाउंट अभी मिटाएँ?';
 
   @override
-  String get dangerZoneDeleteNowConfirmBody =>
-      'आपका अकाउंट तुरंत मिटा दिया जाता है और इसे वापस नहीं पाया जा सकता।';
+  String get dangerZoneDeleteNowConfirmBody => 'आपका अकाउंट तुरंत मिटा दिया जाता है और इसे वापस नहीं पाया जा सकता।';
 
   @override
-  String get dangerZoneDeleteAppStoreBilling =>
-      'आपकी Plutonium सदस्यता का बिल Apple देता है। अकाउंट मिटाने से यह रद्द नहीं होती, इसलिए पहले इसे App Store में रद्द करें।';
+  String get dangerZoneDeleteAppStoreBilling => 'आपकी Plutonium सदस्यता का बिल Apple देता है। अकाउंट मिटाने से यह रद्द नहीं होती, इसलिए पहले इसे App Store में रद्द करें।';
 
   @override
-  String get dangerZoneDeleteGooglePlayBilling =>
-      'आपकी Plutonium सदस्यता का बिल Google Play देता है। अकाउंट मिटाने से यह रद्द नहीं होती, इसलिए पहले इसे Google Play में रद्द करें।';
+  String get dangerZoneDeleteGooglePlayBilling => 'आपकी Plutonium सदस्यता का बिल Google Play देता है। अकाउंट मिटाने से यह रद्द नहीं होती, इसलिए पहले इसे Google Play में रद्द करें।';
 
   @override
-  String get dangerZoneDisableConfirmDescription =>
-      'आपका अकाउंट डिसेबल करने पर आपको सभी सेशन से लॉग आउट कर दिया जाएगा। आप कभी भी दोबारा लॉग इन करके अपना अकाउंट फिर से इनेबल कर सकते हैं।';
+  String get dangerZoneDisableConfirmDescription => 'आपका अकाउंट डिसेबल करने पर आपको सभी सेशन से लॉग आउट कर दिया जाएगा। आप कभी भी दोबारा लॉग इन करके अपना अकाउंट फिर से इनेबल कर सकते हैं।';
 
   @override
   String get dangerZoneDeleteTitle => 'अकाउंट मिटाएँ';
 
   @override
-  String get dangerZoneDeleteCannotDeleteAccount =>
-      'अकाउंट नहीं मिटाया जा सकता';
+  String get dangerZoneDeleteCannotDeleteAccount => 'अकाउंट नहीं मिटाया जा सकता';
 
   @override
-  String get dangerZoneDeleteOwnsCommunitiesList =>
-      'आप इन कम्युनिटी के मालिक हैं। अपना अकाउंट मिटाने से पहले, हर एक को मिटाएँ या किसी दूसरे सदस्य को सौंप दें।';
+  String get dangerZoneDeleteOwnsCommunitiesList => 'आप इन कम्युनिटी के मालिक हैं। अपना अकाउंट मिटाने से पहले, हर एक को मिटाएँ या किसी दूसरे सदस्य को सौंप दें।';
 
   @override
-  String get dangerZoneDeleteOwnedCommunitiesHelp =>
-      'किसी कम्युनिटी की सेटिंग्स खोलने के लिए उस पर टैप करें। \"कम्युनिटी मिटाएँ\" सबसे नीचे है। इसे किसी और को देने के लिए, \"सदस्य\" खोलें, किसी सदस्य पर टैप करें, उसकी प्रोफ़ाइल पर तीन बिंदुओं पर टैप करें और \"स्वामित्व ट्रांसफ़र करें\" चुनें।';
+  String get dangerZoneDeleteOwnedCommunitiesHelp => 'किसी कम्युनिटी की सेटिंग्स खोलने के लिए उस पर टैप करें। \"कम्युनिटी मिटाएँ\" सबसे नीचे है। इसे किसी और को देने के लिए, \"सदस्य\" खोलें, किसी सदस्य पर टैप करें, उसकी प्रोफ़ाइल पर तीन बिंदुओं पर टैप करें और \"स्वामित्व ट्रांसफ़र करें\" चुनें।';
 
   @override
   String get claimAccountTitle => 'अपना अकाउंट क्लेम करें';
 
   @override
-  String get claimAccountDescription =>
-      'ईमेल और पासवर्ड जोड़कर अपना अकाउंट क्लेम करें। पूरा करने से पहले हम आपके ईमेल की पुष्टि करने के लिए एक वेरिफ़िकेशन कोड भेजेंगे।';
+  String get claimAccountDescription => 'ईमेल और पासवर्ड जोड़कर अपना अकाउंट क्लेम करें। पूरा करने से पहले हम आपके ईमेल की पुष्टि करने के लिए एक वेरिफ़िकेशन कोड भेजेंगे।';
 
   @override
   String get claimAccountEmailLabel => 'ईमेल';
@@ -2802,8 +2583,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get claimAccountSendCode => 'कोड भेजें';
 
   @override
-  String get claimAccountVerifyDescription =>
-      'इसे वेरिफ़ाई करने के लिए, हमने आपके ईमेल पर जो कोड भेजा है उसे डालें। कोड कन्फ़र्म होने के बाद आपका पासवर्ड सेट हो जाएगा।';
+  String get claimAccountVerifyDescription => 'इसे वेरिफ़ाई करने के लिए, हमने आपके ईमेल पर जो कोड भेजा है उसे डालें। कोड कन्फ़र्म होने के बाद आपका पासवर्ड सेट हो जाएगा।';
 
   @override
   String get claimAccountSuccess => 'अकाउंट सफलतापूर्वक क्लेम किया गया';
@@ -2964,8 +2744,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get authorizedAppsEmptyTitle => 'कोई अधिकृत ऐप्लिकेशन नहीं';
 
   @override
-  String get authorizedAppsEmptyDescription =>
-      'आपने अपने अकाउंट का एक्सेस पाने के लिए किसी भी ऐप्लिकेशन को अनुमति नहीं दी है।';
+  String get authorizedAppsEmptyDescription => 'आपने अपने अकाउंट का एक्सेस पाने के लिए किसी भी ऐप्लिकेशन को अनुमति नहीं दी है।';
 
   @override
   String get authorizedAppsLoadError => 'अधिकृत ऐप्लिकेशन लोड नहीं हो पाए';
@@ -2990,23 +2769,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get authorizedAppsScopeIdentify =>
-      'आपकी बुनियादी प्रोफ़ाइल जानकारी (यूज़रनेम, अवतार आदि) एक्सेस करना';
+  String get authorizedAppsScopeIdentify => 'आपकी बुनियादी प्रोफ़ाइल जानकारी (यूज़रनेम, अवतार आदि) एक्सेस करना';
 
   @override
   String get authorizedAppsScopeEmail => 'अपना ईमेल पता देखें';
 
   @override
-  String get authorizedAppsScopeGuilds =>
-      'उन कम्युनिटी को देखें जिनके आप सदस्य हैं';
+  String get authorizedAppsScopeGuilds => 'उन कम्युनिटी को देखें जिनके आप सदस्य हैं';
 
   @override
-  String get authorizedAppsScopeConnections =>
-      'अपने कनेक्ट किए गए अकाउंट देखें';
+  String get authorizedAppsScopeConnections => 'अपने कनेक्ट किए गए अकाउंट देखें';
 
   @override
-  String get authorizedAppsScopeBot =>
-      'मांगी गई अनुमतियों के साथ किसी कम्युनिटी में बॉट जोड़ना';
+  String get authorizedAppsScopeBot => 'मांगी गई अनुमतियों के साथ किसी कम्युनिटी में बॉट जोड़ना';
 
   @override
   String get authorizedAppsScopeAdmin => 'प्रशासनिक एंडपॉइंट्स तक पहुँचें';
@@ -3021,8 +2796,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get applicationsCreateSubmit => 'बनाएँ';
 
   @override
-  String get applicationsCreateClaimTooltip =>
-      'ऐप्लिकेशन बनाने के लिए अपना अकाउंट क्लेम करें।';
+  String get applicationsCreateClaimTooltip => 'ऐप्लिकेशन बनाने के लिए अपना अकाउंट क्लेम करें।';
 
   @override
   String applicationsDocsLink(String domain) {
@@ -3033,8 +2807,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get applicationsLoadError => 'ऐप्लिकेशन लोड नहीं हो पा रहे हैं';
 
   @override
-  String get applicationsLoadErrorDescription =>
-      'अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
+  String get applicationsLoadErrorDescription => 'अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
 
   @override
   String get applicationsEmptyTitle => 'अभी तक कोई ऐप्लिकेशन नहीं';
@@ -3065,8 +2838,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get applicationsDetailLoadError => 'यह ऐप्लिकेशन लोड नहीं हो सका';
 
   @override
-  String get applicationsDetailLoadErrorDescription =>
-      'फिर से कोशिश करें या ऐप्लिकेशन सूची पर वापस जाएँ।';
+  String get applicationsDetailLoadErrorDescription => 'फिर से कोशिश करें या ऐप्लिकेशन सूची पर वापस जाएँ।';
 
   @override
   String get applicationsId => 'ऐप्लिकेशन आईडी';
@@ -3078,8 +2850,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get applicationsSecretsTitle => 'सीक्रेट और टोकन';
 
   @override
-  String get applicationsSecretsDescription =>
-      'इन्हें सुरक्षित रखें। फिर से जनरेट करने पर मौजूदा इंटिग्रेशन टूट जाएँगे।';
+  String get applicationsSecretsDescription => 'इन्हें सुरक्षित रखें। फिर से जनरेट करने पर मौजूदा इंटिग्रेशन टूट जाएँगे।';
 
   @override
   String get applicationsClientSecret => 'क्लाइंट सीक्रेट';
@@ -3091,53 +2862,43 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get applicationsRegenerate => 'फिर से जनरेट करें';
 
   @override
-  String get applicationsRegenerateClientSecretTitle =>
-      'क्लाइंट सीक्रेट फिर से जनरेट करें?';
+  String get applicationsRegenerateClientSecretTitle => 'क्लाइंट सीक्रेट फिर से जनरेट करें?';
 
   @override
-  String get applicationsRegenerateBotTokenTitle =>
-      'बॉट टोकन फिर से जनरेट करें?';
+  String get applicationsRegenerateBotTokenTitle => 'बॉट टोकन फिर से जनरेट करें?';
 
   @override
-  String get applicationsRegenerateClientSecretDescription =>
-      'फिर से जनरेट करने से मौजूदा सीक्रेट अमान्य हो जाएगा। पुराने मान का इस्तेमाल करने वाले किसी भी कोड को अपडेट करें।';
+  String get applicationsRegenerateClientSecretDescription => 'फिर से जनरेट करने से मौजूदा सीक्रेट अमान्य हो जाएगा। पुराने मान का इस्तेमाल करने वाले किसी भी कोड को अपडेट करें।';
 
   @override
-  String get applicationsRegenerateBotTokenDescription =>
-      'फिर से जनरेट करने से मौजूदा टोकन अमान्य हो जाएगा। पुराने मान का इस्तेमाल करने वाले किसी भी कोड को अपडेट करें।';
+  String get applicationsRegenerateBotTokenDescription => 'फिर से जनरेट करने से मौजूदा टोकन अमान्य हो जाएगा। पुराने मान का इस्तेमाल करने वाले किसी भी कोड को अपडेट करें।';
 
   @override
-  String get applicationsClientSecretRegenerated =>
-      'क्लाइंट सीक्रेट फिर से जनरेट हो गया है। पुराने सीक्रेट का इस्तेमाल करने वाले किसी भी कोड को अपडेट करें।';
+  String get applicationsClientSecretRegenerated => 'क्लाइंट सीक्रेट फिर से जनरेट हो गया है। पुराने सीक्रेट का इस्तेमाल करने वाले किसी भी कोड को अपडेट करें।';
 
   @override
-  String get applicationsBotTokenRegenerated =>
-      'बॉट टोकन फिर से जनरेट हो गया है। पुराने टोकन का इस्तेमाल करने वाले किसी भी कोड को अपडेट करें।';
+  String get applicationsBotTokenRegenerated => 'बॉट टोकन फिर से जनरेट हो गया है। पुराने टोकन का इस्तेमाल करने वाले किसी भी कोड को अपडेट करें।';
 
   @override
-  String get applicationsRegenerateFailed =>
-      'सीक्रेट रीजेनरेट नहीं किया जा सका';
+  String get applicationsRegenerateFailed => 'सीक्रेट रीजेनरेट नहीं किया जा सका';
 
   @override
   String get applicationsInfoTitle => 'ऐप्लिकेशन की जानकारी';
 
   @override
-  String get applicationsInfoDescription =>
-      'बुनियादी सेटिंग्स और अनुमत रीडायरेक्ट यूआरआई।';
+  String get applicationsInfoDescription => 'बुनियादी सेटिंग्स और अनुमत रीडायरेक्ट यूआरआई।';
 
   @override
   String get applicationsPublicBot => 'सार्वजनिक बॉट';
 
   @override
-  String get applicationsPublicBotDescription =>
-      'किसी को भी इस बॉट को अपनी कम्युनिटी में आमंत्रित करने की अनुमति दें।';
+  String get applicationsPublicBotDescription => 'किसी को भी इस बॉट को अपनी कम्युनिटी में आमंत्रित करने की अनुमति दें।';
 
   @override
   String get applicationsRequireCodeGrant => 'OAuth2 कोड ग्रांट ज़रूरी है';
 
   @override
-  String get applicationsRequireCodeGrantDescription =>
-      'इस बॉट को आमंत्रित करते समय रीडायरेक्ट यूआरआई और ऑथराइज़ेशन कोड ज़रूरी होता है।';
+  String get applicationsRequireCodeGrantDescription => 'इस बॉट को आमंत्रित करते समय रीडायरेक्ट यूआरआई और ऑथराइज़ेशन कोड ज़रूरी होता है।';
 
   @override
   String get applicationsRedirectUris => 'रीडायरेक्ट यूआरआई';
@@ -3152,8 +2913,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get applicationsBotProfileTitle => 'बॉट प्रोफ़ाइल';
 
   @override
-  String get applicationsBotProfileDescription =>
-      'आपके बॉट के लिए अवतार, टैग और विस्तृत प्रोफ़ाइल जानकारी।';
+  String get applicationsBotProfileDescription => 'आपके बॉट के लिए अवतार, टैग और विस्तृत प्रोफ़ाइल जानकारी।';
 
   @override
   String get applicationsBotAvatar => 'बॉट अवतार';
@@ -3162,12 +2922,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get applicationsUsernameRequired => 'यूज़रनेम ज़रूरी है';
 
   @override
-  String get applicationsUsernameTooLong =>
-      'यूज़रनेम ज़्यादा से ज़्यादा 32 वर्णों का होना चाहिए';
+  String get applicationsUsernameTooLong => 'यूज़रनेम ज़्यादा से ज़्यादा 32 वर्णों का होना चाहिए';
 
   @override
-  String get applicationsUsernameInvalid =>
-      'यूज़रनेम में सिर्फ़ अक्षर, नंबर और अंडरस्कोर हो सकते हैं';
+  String get applicationsUsernameInvalid => 'यूज़रनेम में सिर्फ़ अक्षर, नंबर और अंडरस्कोर हो सकते हैं';
 
   @override
   String get applicationsBotUsername => 'बॉट यूज़रनेम';
@@ -3188,23 +2946,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get applicationsFriendlyBot => 'फ्रेंडली बॉट';
 
   @override
-  String get applicationsFriendlyBotDescription =>
-      'यूज़र को मैन्युअल मंज़ूरी के लिए इस बॉट को फ्रेंड रिक्वेस्ट भेजने दें।';
+  String get applicationsFriendlyBotDescription => 'यूज़र को मैन्युअल मंज़ूरी के लिए इस बॉट को फ्रेंड रिक्वेस्ट भेजने दें।';
 
   @override
-  String get applicationsManualFriendApproval =>
-      'दोस्ती के लिए मैन्युअल मंज़ूरी ज़रूरी है';
+  String get applicationsManualFriendApproval => 'दोस्ती के लिए मैन्युअल मंज़ूरी ज़रूरी है';
 
   @override
-  String get applicationsManualFriendApprovalDescription =>
-      'इस बॉट को भेजी गई फ्रेंड रिक्वेस्ट को मैन्युअल मंज़ूरी की ज़रूरत है।';
+  String get applicationsManualFriendApprovalDescription => 'इस बॉट को भेजी गई फ्रेंड रिक्वेस्ट को मैन्युअल मंज़ूरी की ज़रूरत है।';
 
   @override
   String get applicationsOauthBuilderTitle => 'OAuth2 यूआरएल बिल्डर';
 
   @override
-  String get applicationsOauthBuilderDescription =>
-      'स्कोप और अनुमतियों के साथ एक ऑथोराइज़ URL बनाएँ।';
+  String get applicationsOauthBuilderDescription => 'स्कोप और अनुमतियों के साथ एक ऑथोराइज़ URL बनाएँ।';
 
   @override
   String get applicationsScopes => 'अनुमतियाँ';
@@ -3216,12 +2970,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get applicationsSelectRedirectUri => 'रीडायरेक्ट यूआरआई चुनें';
 
   @override
-  String get applicationsRedirectRequiredCodeGrant =>
-      'रीडायरेक्ट यूआरआई ज़रूरी है क्योंकि इस बॉट को OAuth2 कोड ग्रांट चाहिए।';
+  String get applicationsRedirectRequiredCodeGrant => 'रीडायरेक्ट यूआरआई ज़रूरी है क्योंकि इस बॉट को OAuth2 कोड ग्रांट चाहिए।';
 
   @override
-  String get applicationsRedirectRequiredScopes =>
-      'जब केवल बॉट स्कोप का उपयोग नहीं किया जा रहा हो, तो रीडायरेक्ट यूआरआई ज़रूरी है।';
+  String get applicationsRedirectRequiredScopes => 'जब केवल बॉट स्कोप का उपयोग नहीं किया जा रहा हो, तो रीडायरेक्ट यूआरआई ज़रूरी है।';
 
   @override
   String get applicationsBotPermissions => 'बॉट अनुमतियाँ';
@@ -3230,8 +2982,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get applicationsAuthorizeUrl => 'ऑथराइज़ यूआरएल';
 
   @override
-  String get applicationsAuthorizeUrlPlaceholder =>
-      'स्कोप चुनें (और अगर ज़रूरी हो, तो रीडायरेक्ट यूआरआई)';
+  String get applicationsAuthorizeUrlPlaceholder => 'स्कोप चुनें (और अगर ज़रूरी हो, तो रीडायरेक्ट यूआरआई)';
 
   @override
   String get applicationsCopyAuthorizeUrl => 'ऑथराइज़ URL कॉपी करें';
@@ -3243,12 +2994,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get applicationsDangerTitle => 'खतरे का क्षेत्र';
 
   @override
-  String get applicationsDangerSubtitle =>
-      'इसे पूर्ववत नहीं किया जा सकता। ऐप्लिकेशन हटाने से उसका बॉट भी हट जाएगा।';
+  String get applicationsDangerSubtitle => 'इसे पूर्ववत नहीं किया जा सकता। ऐप्लिकेशन हटाने से उसका बॉट भी हट जाएगा।';
 
   @override
-  String get applicationsDangerHelper =>
-      'एक बार डिलीट होने के बाद, ऐप्लिकेशन और उसके क्रेडेंशियल हमेशा के लिए हटा दिए जाते हैं।';
+  String get applicationsDangerHelper => 'एक बार डिलीट होने के बाद, ऐप्लिकेशन और उसके क्रेडेंशियल हमेशा के लिए हटा दिए जाते हैं।';
 
   @override
   String get applicationsDelete => 'ऐप्लिकेशन मिटाएँ';
@@ -3271,24 +3020,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get applicationsSearchBots => 'ऐप्लिकेशन और बॉट';
 
   @override
-  String get applicationsSearchBotsDescription =>
-      'अपने अकाउंट के लिए ऐप्लिकेशन और बॉट बनाएँ और मैनेज करें';
+  String get applicationsSearchBotsDescription => 'अपने अकाउंट के लिए ऐप्लिकेशन और बॉट बनाएँ और मैनेज करें';
 
   @override
-  String get applicationsSearchInfoDescription =>
-      'ऐप्लिकेशन की बुनियादी बातें और रीडायरेक्ट यूआरआई एडिट करें';
+  String get applicationsSearchInfoDescription => 'ऐप्लिकेशन की बुनियादी बातें और रीडायरेक्ट यूआरआई एडिट करें';
 
   @override
-  String get applicationsSearchBotProfileDescription =>
-      'बॉट अवतार, टैग, बायो, बैनर और फ्रेंड रिक्वेस्ट व्यवहार को एडिट करें';
+  String get applicationsSearchBotProfileDescription => 'बॉट अवतार, टैग, बायो, बैनर और फ्रेंड रिक्वेस्ट व्यवहार को एडिट करें';
 
   @override
-  String get applicationsSearchOauthDescription =>
-      'स्कोप, रीडायरेक्ट और बॉट अनुमतियों के साथ एक ऑथराइज़ेशन यूआरएल बनाएँ';
+  String get applicationsSearchOauthDescription => 'स्कोप, रीडायरेक्ट और बॉट अनुमतियों के साथ एक ऑथराइज़ेशन यूआरएल बनाएँ';
 
   @override
-  String get applicationsSearchSecretsDescription =>
-      'क्लाइंट सीक्रेट और बॉट टोकन देखें और फिर से जनरेट करें';
+  String get applicationsSearchSecretsDescription => 'क्लाइंट सीक्रेट और बॉट टोकन देखें और फिर से जनरेट करें';
 
   @override
   String get applicationsSearchBotsKeyword => 'बॉट';
@@ -3300,19 +3044,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get blockedUsersTitle => 'ब्लॉक किए गए यूज़र';
 
   @override
-  String get blockedUsersDescription =>
-      'ब्लॉक किए गए यूज़र आपको फ़्रेंड रिक्वेस्ट नहीं भेज सकते या सीधे मैसेज नहीं कर सकते।';
+  String get blockedUsersDescription => 'ब्लॉक किए गए यूज़र आपको फ़्रेंड रिक्वेस्ट नहीं भेज सकते या सीधे मैसेज नहीं कर सकते।';
 
   @override
   String get blockedUsersEmptyTitle => 'कोई ब्लॉक किया गया यूज़र नहीं';
 
   @override
-  String get blockedUsersEmptyDescription =>
-      'आपने अभी तक किसी को ब्लॉक नहीं किया है।';
+  String get blockedUsersEmptyDescription => 'आपने अभी तक किसी को ब्लॉक नहीं किया है।';
 
   @override
-  String get blockedUsersLoadError =>
-      'ब्लॉक किए गए उपयोगकर्ताओं को लोड करने में विफल';
+  String get blockedUsersLoadError => 'ब्लॉक किए गए उपयोगकर्ताओं को लोड करने में विफल';
 
   @override
   String get blockedUsersUnblock => 'अनब्लॉक करें';
@@ -3373,10 +3114,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String userProfilePremiumSubscriberSinceTooltip(
-    String premiumProductFullName,
-    String date,
-  ) {
+  String userProfilePremiumSubscriberSinceTooltip(String premiumProductFullName, String date) {
     return '$premiumProductFullName के सदस्य हैं $date से';
   }
 
@@ -3386,10 +3124,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String userProfileVisionaryBadgeSinceTooltip(
-    String productName,
-    String date,
-  ) {
+  String userProfileVisionaryBadgeSinceTooltip(String productName, String date) {
     return '$productName विजनरी, $date से';
   }
 
@@ -3469,8 +3204,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get userProfileNoRolesInCommunity =>
-      'इस यूज़र के इस कम्युनिटी में कोई रोल नहीं है।';
+  String get userProfileNoRolesInCommunity => 'इस यूज़र के इस कम्युनिटी में कोई रोल नहीं है।';
 
   @override
   String memberRolesNoRolesYet(String rolesSettingsPath) {
@@ -3523,10 +3257,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get profileLocalTimeNotSet => 'सेट नहीं है';
 
   @override
-  String profileLocalTimePrivacyNote(
-    String timezoneIdentifierExample,
-    String productName,
-  ) {
+  String profileLocalTimePrivacyNote(String timezoneIdentifierExample, String productName) {
     return 'जब आप प्रोफ़ाइल पर लोकल समय शेयर करना चुनते हैं, तभी दूसरे लोग आपका मौजूदा UTC ऑफ़सेट देख पाते हैं। उन्हें आपका सटीक टाइमज़ोन आईडी नहीं दिखता, जैसे $timezoneIdentifierExample। $productName वह आईडी सिर्फ़ इसलिए सेव रखता है ताकि डेलाइट सेविंग टाइम बदलने पर ऑफ़सेट अपने आप अपडेट हो सके।';
   }
 
@@ -3534,22 +3265,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get profileLocalTimePrivacyEveryone => 'हर कोई';
 
   @override
-  String get profileLocalTimePrivacyEveryoneDesc =>
-      'जो कोई भी आपकी पूरी प्रोफ़ाइल देख सकता है, उसे आपका स्थानीय समय देखने की अनुमति दें';
+  String get profileLocalTimePrivacyEveryoneDesc => 'जो कोई भी आपकी पूरी प्रोफ़ाइल देख सकता है, उसे आपका स्थानीय समय देखने की अनुमति दें';
 
   @override
   String get profileLocalTimePrivacyFriends => 'दोस्त';
 
   @override
-  String get profileLocalTimePrivacyFriendsDesc =>
-      'अपने दोस्तों को अपना स्थानीय समय देखने दें';
+  String get profileLocalTimePrivacyFriendsDesc => 'अपने दोस्तों को अपना स्थानीय समय देखने दें';
 
   @override
   String get profileLocalTimePrivacyCommunityMembers => 'कम्युनिटी सदस्य';
 
   @override
-  String get profileLocalTimePrivacyCommunityMembersDesc =>
-      'आप जिन कम्युनिटी में हैं, उनके सदस्यों को अपना स्थानीय समय देखने दें';
+  String get profileLocalTimePrivacyCommunityMembersDesc => 'आप जिन कम्युनिटी में हैं, उनके सदस्यों को अपना स्थानीय समय देखने दें';
 
   @override
   String get userProfileSameTimeAsYou => 'आपके जैसा ही समय';
@@ -3851,8 +3579,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get typingIndicatorFiesta => 'यहां तो टाइपिंग की धूम मची है';
 
   @override
-  String get typingIndicatorApocalypse =>
-      'अरे बाप रे, इतने सारे लोग टाइप कर रहे हैं';
+  String get typingIndicatorApocalypse => 'अरे बाप रे, इतने सारे लोग टाइप कर रहे हैं';
 
   @override
   String systemJoinGladYoureHere(String username) {
@@ -4001,8 +3728,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get linkedDevicesTitle => 'मेरे डिवाइस';
 
   @override
-  String get linkedDevicesDescription =>
-      'उन सभी डिवाइसों को देखें जो वर्तमान में आपके खाते में लॉग इन हैं। उन सत्रों को रद्द करें जिन्हें आप नहीं पहचानते हैं।';
+  String get linkedDevicesDescription => 'उन सभी डिवाइसों को देखें जो वर्तमान में आपके खाते में लॉग इन हैं। उन सत्रों को रद्द करें जिन्हें आप नहीं पहचानते हैं।';
 
   @override
   String get linkedDevicesCurrentDevice => 'मौजूदा डिवाइस';
@@ -4051,39 +3777,33 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get linkedDevicesSignOutAllSheetTitle =>
-      'अन्य सभी डिवाइस से साइन आउट करें';
+  String get linkedDevicesSignOutAllSheetTitle => 'अन्य सभी डिवाइस से साइन आउट करें';
 
   @override
   String linkedDevicesSignOutSheetDescription(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'यह चयनित डिवाइसों को आपके खाते से लॉग आउट कर देगा। आपको उन डिवाइसों पर फिर से लॉग इन करना होगा।',
-      one:
-          'यह चयनित डिवाइस को आपके खाते से लॉग आउट कर देगा। आपको उस डिवाइस पर फिर से लॉग इन करना होगा।',
+      other: 'यह चयनित डिवाइसों को आपके खाते से लॉग आउट कर देगा। आपको उन डिवाइसों पर फिर से लॉग इन करना होगा।',
+      one: 'यह चयनित डिवाइस को आपके खाते से लॉग आउट कर देगा। आपको उस डिवाइस पर फिर से लॉग इन करना होगा।',
     );
     return '$_temp0';
   }
 
   @override
-  String get linkedDevicesSignOutAllSheetDescription =>
-      'यह चयनित डिवाइसों को आपके खाते से लॉग आउट कर देगा। आपको उन डिवाइसों पर फिर से लॉग इन करना होगा।';
+  String get linkedDevicesSignOutAllSheetDescription => 'यह चयनित डिवाइसों को आपके खाते से लॉग आउट कर देगा। आपको उन डिवाइसों पर फिर से लॉग इन करना होगा।';
 
   @override
   String get linkedDevicesSignOutConfirm => 'जारी रखें';
 
   @override
-  String get linkedDevicesLogoutDisclaimer =>
-      'आपको सभी लॉग आउट किए गए डिवाइस पर फिर से लॉग इन करना होगा';
+  String get linkedDevicesLogoutDisclaimer => 'आपको सभी लॉग आउट किए गए डिवाइस पर फिर से लॉग इन करना होगा';
 
   @override
   String get linkedDevicesLoadErrorTitle => 'नेटवर्क में गड़बड़ी';
 
   @override
-  String get linkedDevicesLoadErrorDescription =>
-      'हम स्पेस-टाइम कॉन्टिनम से कनेक्ट करने में समस्या का सामना कर रहे हैं। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।';
+  String get linkedDevicesLoadErrorDescription => 'हम स्पेस-टाइम कॉन्टिनम से कनेक्ट करने में समस्या का सामना कर रहे हैं। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।';
 
   @override
   String linkedDevicesRevokeSuccess(int count) {
@@ -4097,8 +3817,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get linkedDevicesRevokeError =>
-      'साइन आउट नहीं हो सका। कृपया पुनः प्रयास करें।';
+  String get linkedDevicesRevokeError => 'साइन आउट नहीं हो सका। कृपया पुनः प्रयास करें।';
 
   @override
   String get linkedDevicesUnknownOs => 'अज्ञात OS';
@@ -4139,8 +3858,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get slowmodeTooltipActive =>
-      'आप स्लोमोड में हैं। कृपया अगला संदेश भेजने से पहले प्रतीक्षा करें।';
+  String get slowmodeTooltipActive => 'आप स्लोमोड में हैं। कृपया अगला संदेश भेजने से पहले प्रतीक्षा करें।';
 
   @override
   String get slowmodeTooltipImmune => 'स्लोमोड चालू है, लेकिन आप इम्यून हैं।';
@@ -4169,8 +3887,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get channelNoSendPermissionHint =>
-      'आप इस चैनल में मैसेज नहीं भेज सकते।';
+  String get channelNoSendPermissionHint => 'आप इस चैनल में मैसेज नहीं भेज सकते।';
 
   @override
   String systemDmComposerBarrier(String productName) {
@@ -4178,35 +3895,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get channelComposerBarrierGuildSendDisabled =>
-      'इस कम्युनिटी में मैसेजिंग अस्थायी रूप से रोक दी गई है।';
+  String get channelComposerBarrierGuildSendDisabled => 'इस कम्युनिटी में मैसेजिंग अस्थायी रूप से रोक दी गई है।';
 
   @override
-  String get channelComposerBarrierTimedOut =>
-      'आपका टाइमआउट चल रहा है। टाइमआउट खत्म होने तक मैसेजिंग, रिएक्शन और वॉइस रोक दिए गए हैं।';
+  String get channelComposerBarrierTimedOut => 'आपका टाइमआउट चल रहा है। टाइमआउट खत्म होने तक मैसेजिंग, रिएक्शन और वॉइस रोक दिए गए हैं।';
 
   @override
-  String get channelComposerBarrierUnclaimedAccount =>
-      'इस कम्युनिटी में मैसेज भेजने के लिए आपको अपना अकाउंट क्लेम करना होगा।';
+  String get channelComposerBarrierUnclaimedAccount => 'इस कम्युनिटी में मैसेज भेजने के लिए आपको अपना अकाउंट क्लेम करना होगा।';
 
   @override
-  String get channelComposerBarrierUnverifiedEmail =>
-      'इस कम्युनिटी में मैसेज भेजने के लिए आपको अपना ईमेल वेरिफ़ाई करना होगा।';
+  String get channelComposerBarrierUnverifiedEmail => 'इस कम्युनिटी में मैसेज भेजने के लिए आपको अपना ईमेल वेरिफ़ाई करना होगा।';
 
   @override
-  String get channelComposerBarrierAccountTooNew =>
-      'इस कम्युनिटी में मैसेज भेजने के लिए आपका अकाउंट बहुत नया है।';
+  String get channelComposerBarrierAccountTooNew => 'इस कम्युनिटी में मैसेज भेजने के लिए आपका अकाउंट बहुत नया है।';
 
   @override
-  String get channelComposerBarrierNotMemberLongEnough =>
-      'आप अभी इतने समय से इस कम्युनिटी के सदस्य नहीं हैं कि मैसेज भेज सकें।';
+  String get channelComposerBarrierNotMemberLongEnough => 'आप अभी इतने समय से इस कम्युनिटी के सदस्य नहीं हैं कि मैसेज भेज सकें।';
 
   @override
   String get channelComposerBarrierVerifyEmail => 'ईमेल वेरिफ़ाई करें';
 
   @override
-  String get accountLimitedNotice =>
-      'आपके अकाउंट पर मैसेजिंग अभी रुकी हुई है। आगे बढ़ने के लिए अपना ईमेल देखें, बस एक आसान स्टेप पूरा करना है।';
+  String get accountLimitedNotice => 'आपके अकाउंट पर मैसेजिंग अभी रुकी हुई है। आगे बढ़ने के लिए अपना ईमेल देखें, बस एक आसान स्टेप पूरा करना है।';
 
   @override
   String get messagingPausedTextDidNotGoThrough => 'मेरा SMS नहीं गया';
@@ -4246,8 +3956,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get chatAttachmentPayloadTooLarge =>
-      'ये फ़ाइलें एक साथ भेजने के लिए बहुत बड़ी हैं';
+  String get chatAttachmentPayloadTooLarge => 'ये फ़ाइलें एक साथ भेजने के लिए बहुत बड़ी हैं';
 
   @override
   String get chatAttachmentDropToUpload => 'अपलोड करने के लिए फ़ाइलें छोड़ें';
@@ -4259,8 +3968,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voiceMessageTitle => 'वॉइस मैसेज';
 
   @override
-  String get voiceMessageHoldHint =>
-      'दबाकर रिकॉर्ड करें। हटाने के लिए खींचें, लॉक करने के लिए ऊपर स्लाइड करें, या भेजने के लिए छोड़ें।';
+  String get voiceMessageHoldHint => 'दबाकर रिकॉर्ड करें। हटाने के लिए खींचें, लॉक करने के लिए ऊपर स्लाइड करें, या भेजने के लिए छोड़ें।';
 
   @override
   String get voiceMessageDiscard => 'वॉइस मैसेज हटाएँ';
@@ -4269,20 +3977,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voiceMessageSend => 'वॉइस मैसेज भेजें';
 
   @override
-  String get voiceMessageMicPermissionDenied =>
-      'रिकॉर्डिंग शुरू नहीं कर पा रहे हैं। माइक्रोफ़ोन एक्सेस की अनुमति दें।';
+  String get voiceMessageMicPermissionDenied => 'रिकॉर्डिंग शुरू नहीं कर पा रहे हैं। माइक्रोफ़ोन एक्सेस की अनुमति दें।';
 
   @override
-  String get voiceMessageMicInUse =>
-      'वॉयस मैसेज रिकॉर्ड करने के लिए वॉयस कॉल छोड़ें।';
+  String get voiceMessageMicInUse => 'वॉयस मैसेज रिकॉर्ड करने के लिए वॉयस कॉल छोड़ें।';
 
   @override
-  String get voiceMessageRecordingFailed =>
-      'रिकॉर्डिंग विफल रही। फिर से कोशिश करें।';
+  String get voiceMessageRecordingFailed => 'रिकॉर्डिंग विफल रही। फिर से कोशिश करें।';
 
   @override
-  String get voiceMessageSendFailed =>
-      'वॉइस मैसेज भेजा नहीं जा सका। फिर से कोशिश करें।';
+  String get voiceMessageSendFailed => 'वॉइस मैसेज भेजा नहीं जा सका। फिर से कोशिश करें।';
 
   @override
   String get voiceMessagePlay => 'चलाएँ';
@@ -4321,8 +4025,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatAttachmentDownloadedToast => 'फ़ोटो में सहेजा गया';
 
   @override
-  String get chatAttachmentDownloadFailedToast =>
-      'अटैचमेंट डाउनलोड नहीं हो सका';
+  String get chatAttachmentDownloadFailedToast => 'अटैचमेंट डाउनलोड नहीं हो सका';
 
   @override
   String chatAttachmentDownloadPhotosAccessToast(String productName) {
@@ -4330,8 +4033,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get chatAttachmentExpiredTooltip =>
-      'अटैचमेंट की समय-सीमा खत्म हो गई है';
+  String get chatAttachmentExpiredTooltip => 'अटैचमेंट की समय-सीमा खत्म हो गई है';
 
   @override
   String chatTextualPreviewExpandLines(int count) {
@@ -4459,12 +4161,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get matureMediaRevealLabel => 'संवेदनशील मीडिया दिखाएँ';
 
   @override
-  String get matureMediaAppLockedLabel =>
-      'iPhone और iPad पर संवेदनशील मीडिया छिपा हुआ है।';
+  String get matureMediaAppLockedLabel => 'iPhone और iPad पर संवेदनशील मीडिया छिपा हुआ है।';
 
   @override
-  String get matureMediaMinorLockedLabel =>
-      'आपके अकाउंट के लिए संवेदनशील मीडिया छिपा हुआ है।';
+  String get matureMediaMinorLockedLabel => 'आपके अकाउंट के लिए संवेदनशील मीडिया छिपा हुआ है।';
 
   @override
   String get matureContentTitle => 'वयस्क सामग्री';
@@ -4491,28 +4191,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get defaultContentWarningBody => 'इसमें संवेदनशील सामग्री है।';
 
   @override
-  String get matureCommunityBody =>
-      'यह कम्युनिटी वयस्क सामग्री के लिए चिह्नित है और इसमें ऐसी सामग्री हो सकती है जो कुछ यूज़र के लिए अनुपयुक्त हो सकती है।';
+  String get matureCommunityBody => 'यह कम्युनिटी वयस्क सामग्री के लिए चिह्नित है और इसमें ऐसी सामग्री हो सकती है जो कुछ यूज़र के लिए अनुपयुक्त हो सकती है।';
 
   @override
-  String get matureCategoryBody =>
-      'यह श्रेणी वयस्क सामग्री के लिए चिह्नित है और इसमें ऐसी सामग्री हो सकती है जो कुछ यूज़र के लिए अनुपयुक्त हो सकती है।';
+  String get matureCategoryBody => 'यह श्रेणी वयस्क सामग्री के लिए चिह्नित है और इसमें ऐसी सामग्री हो सकती है जो कुछ यूज़र के लिए अनुपयुक्त हो सकती है।';
 
   @override
-  String get matureChannelBody =>
-      'यह चैनल वयस्क सामग्री के लिए चिह्नित है और इसमें ऐसी सामग्री हो सकती है जो कुछ यूज़र के लिए अनुपयुक्त हो सकती है।';
+  String get matureChannelBody => 'यह चैनल वयस्क सामग्री के लिए चिह्नित है और इसमें ऐसी सामग्री हो सकती है जो कुछ यूज़र के लिए अनुपयुक्त हो सकती है।';
 
   @override
-  String get matureVoiceChannelBody =>
-      'यह वॉइस चैनल वयस्क सामग्री के लिए चिह्नित है और इसमें ऐसी सामग्री हो सकती है जो कुछ यूज़र के लिए अनुपयुक्त हो सकती है।';
+  String get matureVoiceChannelBody => 'यह वॉइस चैनल वयस्क सामग्री के लिए चिह्नित है और इसमें ऐसी सामग्री हो सकती है जो कुछ यूज़र के लिए अनुपयुक्त हो सकती है।';
 
   @override
-  String get matureLinkChannelBody =>
-      'यह लिंक चैनल वयस्क सामग्री के लिए चिह्नित है और ऐसी सामग्री खोल सकता है जो कुछ यूज़र के लिए अनुपयुक्त हो सकती है।';
+  String get matureLinkChannelBody => 'यह लिंक चैनल वयस्क सामग्री के लिए चिह्नित है और ऐसी सामग्री खोल सकता है जो कुछ यूज़र के लिए अनुपयुक्त हो सकती है।';
 
   @override
-  String get matureCommunityUnavailableBody =>
-      'यह वयस्क कम्युनिटी आपके अकाउंट के लिए उपलब्ध नहीं है।';
+  String get matureCommunityUnavailableBody => 'यह वयस्क कम्युनिटी आपके अकाउंट के लिए उपलब्ध नहीं है।';
 
   @override
   String matureContentIosWebOptInInstanceBody(String webAddress) {
@@ -4520,20 +4214,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get matureCategoryUnavailableBody =>
-      'यह वयस्क श्रेणी आपके अकाउंट के लिए उपलब्ध नहीं है।';
+  String get matureCategoryUnavailableBody => 'यह वयस्क श्रेणी आपके अकाउंट के लिए उपलब्ध नहीं है।';
 
   @override
-  String get matureChannelUnavailableBody =>
-      'यह वयस्क चैनल आपके अकाउंट के लिए उपलब्ध नहीं है।';
+  String get matureChannelUnavailableBody => 'यह वयस्क चैनल आपके अकाउंट के लिए उपलब्ध नहीं है।';
 
   @override
-  String get matureContentAppLockedBody =>
-      'iPhone और iPad पर 18+ सामग्री बंद है। यहाँ 18+ के रूप में मार्क की गई कम्युनिटी और चैनल देखने के लिए, वेब या डेस्कटॉप पर Fluxer खोलें, अपनी सेटिंग्स में \"गोपनीयता\" पर जाएँ और \"iPhone और iPad पर 18+ सामग्री की अनुमति दें\" चालू करें।';
+  String get matureContentAppLockedBody => 'iPhone और iPad पर 18+ सामग्री बंद है। यहाँ 18+ के रूप में मार्क की गई कम्युनिटी और चैनल देखने के लिए, वेब या डेस्कटॉप पर Fluxer खोलें, अपनी सेटिंग्स में \"गोपनीयता\" पर जाएँ और \"iPhone और iPad पर 18+ सामग्री की अनुमति दें\" चालू करें।';
 
   @override
-  String get matureContentRegionLockedBody =>
-      'आपके क्षेत्र के वयस्क सामग्री कानूनों के कारण, वयस्क सामग्री यहाँ से उपलब्ध नहीं है।';
+  String get matureContentRegionLockedBody => 'आपके क्षेत्र के वयस्क सामग्री कानूनों के कारण, वयस्क सामग्री यहाँ से उपलब्ध नहीं है।';
 
   @override
   String get matureMessageHiddenPreview => '18+ चैनल में मैसेज';
@@ -4542,20 +4232,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get ageRangeUnderMinimumTitle => 'Fluxer इस अकाउंट पर उपलब्ध नहीं है';
 
   @override
-  String get ageRangeUnderMinimumBody =>
-      'आपके Apple Account द्वारा शेयर की गई आयु सीमा 13 से कम है। Fluxer सिर्फ़ 13 साल और उससे ज़्यादा उम्र के लोगों के लिए है।';
+  String get ageRangeUnderMinimumBody => 'आपके Apple Account द्वारा शेयर की गई आयु सीमा 13 से कम है। Fluxer सिर्फ़ 13 साल और उससे ज़्यादा उम्र के लोगों के लिए है।';
 
   @override
-  String get ageRangeUnderMinimumBodyGoogle =>
-      'The age range shared by your Google Account is under 13. Fluxer is only for people aged 13 and over.';
+  String get ageRangeUnderMinimumBodyGoogle => 'The age range shared by your Google Account is under 13. Fluxer is only for people aged 13 and over.';
 
   @override
-  String get ageRangeUnlockBody =>
-      'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Apple Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.';
+  String get ageRangeUnlockBody => 'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Apple Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.';
 
   @override
-  String get ageRangeUnlockBodyGoogle =>
-      'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Google Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.';
+  String get ageRangeUnlockBodyGoogle => 'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Google Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.';
 
   @override
   String get ageRangeUnlockHelpLink => 'How unlocking mature content works';
@@ -4564,20 +4250,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get ageRangeUnlockButton => 'Unlock mature content';
 
   @override
-  String get ageRangeUnlockUnderAdult =>
-      'Mature content stays off because the age range on your Apple Account is under 18. The age range stays on this device and isn\'t sent to Fluxer.';
+  String get ageRangeUnlockUnderAdult => 'Mature content stays off because the age range on your Apple Account is under 18. The age range stays on this device and isn\'t sent to Fluxer.';
 
   @override
-  String get ageRangeUnlockUnderAdultGoogle =>
-      'Mature content stays off because the age range on your Google Account is under 18. The age range stays on this device and isn\'t sent to Fluxer.';
+  String get ageRangeUnlockUnderAdultGoogle => 'Mature content stays off because the age range on your Google Account is under 18. The age range stays on this device and isn\'t sent to Fluxer.';
 
   @override
-  String get ageRangeUnlockFailed =>
-      'Fluxer couldn\'t unlock mature content. Please try again later.';
+  String get ageRangeUnlockFailed => 'Fluxer couldn\'t unlock mature content. Please try again later.';
 
   @override
-  String get ageRangeUnlockDateOfBirthRequired =>
-      'Your account needs a date of birth before Fluxer can use your age range.';
+  String get ageRangeUnlockDateOfBirthRequired => 'Your account needs a date of birth before Fluxer can use your age range.';
 
   @override
   String get matureContentProceedButton => 'आगे बढ़ें';
@@ -4613,16 +4295,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get sensitiveContentSaveButton => 'सेव करें';
 
   @override
-  String get sensitiveContentAppLockedHint =>
-      'यहाँ \"दिखाएँ\" चुनने के लिए, वेब या डेस्कटॉप पर Fluxer खोलें, अपनी सेटिंग्स में \"गोपनीयता\" पर जाएँ और \"iPhone और iPad पर 18+ सामग्री की अनुमति दें\" चालू करें।';
+  String get sensitiveContentAppLockedHint => 'यहाँ \"दिखाएँ\" चुनने के लिए, वेब या डेस्कटॉप पर Fluxer खोलें, अपनी सेटिंग्स में \"गोपनीयता\" पर जाएँ और \"iPhone और iPad पर 18+ सामग्री की अनुमति दें\" चालू करें।';
 
   @override
-  String get sensitiveContentInstallFromPlayHint =>
-      'Unlocking mature content with your Google Account needs the copy of Fluxer from Google Play.';
+  String get sensitiveContentInstallFromPlayHint => 'Unlocking mature content with your Google Account needs the copy of Fluxer from Google Play.';
 
   @override
-  String get sensitiveContentFinishInPlayHint =>
-      'Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Unlock mature content\" again.';
+  String get sensitiveContentFinishInPlayHint => 'Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Unlock mature content\" again.';
 
   @override
   String chatUploadingAttachmentsSummary(int count) {
@@ -4657,12 +4336,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get connectionsEmptyTitle => 'अभी तक कोई कनेक्शन नहीं है';
 
   @override
-  String get connectionsEmptyDescriptionBluesky =>
-      'अपने ब्लूस्काई खाते को लिंक करें या अपने प्रोफ़ाइल पर दिखाने के लिए डोमेन स्वामित्व सत्यापित करें।';
+  String get connectionsEmptyDescriptionBluesky => 'अपने ब्लूस्काई खाते को लिंक करें या अपने प्रोफ़ाइल पर दिखाने के लिए डोमेन स्वामित्व सत्यापित करें।';
 
   @override
-  String get connectionsEmptyDescriptionDomainOnly =>
-      'अपनी प्रोफ़ाइल पर दिखाने के लिए डोमेन स्वामित्व सत्यापित करें।';
+  String get connectionsEmptyDescriptionDomainOnly => 'अपनी प्रोफ़ाइल पर दिखाने के लिए डोमेन स्वामित्व सत्यापित करें।';
 
   @override
   String get connectionsAddBluesky => 'ब्लूस्काई';
@@ -4686,8 +4363,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get connectionVerifiedLabel => 'यह कनेक्शन वेरिफ़ाई हो गया है।';
 
   @override
-  String get connectionUnverifiedLabel =>
-      'यह कनेक्शन वेरिफ़ाई नहीं किया गया है।';
+  String get connectionUnverifiedLabel => 'यह कनेक्शन वेरिफ़ाई नहीं किया गया है।';
 
   @override
   String get connectionAddTitle => 'कनेक्शन जोड़ें';
@@ -4720,8 +4396,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get connectionVerifyTitle => 'कनेक्शन वेरिफ़ाई करें';
 
   @override
-  String get connectionVerifyInstructions =>
-      'डोमेन स्वामित्व साबित करने के लिए नीचे दिए गए रिकॉर्ड का उपयोग करें।';
+  String get connectionVerifyInstructions => 'डोमेन स्वामित्व साबित करने के लिए नीचे दिए गए रिकॉर्ड का उपयोग करें।';
 
   @override
   String get connectionDnsRecordTitle => 'DNS TXT रिकॉर्ड';
@@ -4745,8 +4420,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get connectionTokenFileTitle => 'टोकन फ़ाइल होस्ट करें';
 
   @override
-  String get connectionTokenFileDescription =>
-      '**fluxer-verification** डाउनलोड करें और इसे अपने **.well-known** फ़ोल्डर में रखें ताकि हम डोमेन को मान्य कर सकें।';
+  String get connectionTokenFileDescription => '**fluxer-verification** डाउनलोड करें और इसे अपने **.well-known** फ़ोल्डर में रखें ताकि हम डोमेन को मान्य कर सकें।';
 
   @override
   String get connectionTokenFileDownload => 'fluxer-verification डाउनलोड करें';
@@ -4769,36 +4443,31 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get connectionEditTitle => 'कनेक्शन एडिट करें';
 
   @override
-  String get connectionEditDescription =>
-      'चुनें कि आपकी प्रोफ़ाइल पर यह कनेक्शन कौन देख सकता है।';
+  String get connectionEditDescription => 'चुनें कि आपकी प्रोफ़ाइल पर यह कनेक्शन कौन देख सकता है।';
 
   @override
   String get connectionVisibilityEveryone => 'हर कोई';
 
   @override
-  String get connectionVisibilityEveryoneDesc =>
-      'किसी को भी अपनी प्रोफ़ाइल पर यह कनेक्शन देखने दें';
+  String get connectionVisibilityEveryoneDesc => 'किसी को भी अपनी प्रोफ़ाइल पर यह कनेक्शन देखने दें';
 
   @override
   String get connectionVisibilityFriends => 'दोस्त';
 
   @override
-  String get connectionVisibilityFriendsDesc =>
-      'अपने दोस्तों को यह कनेक्शन देखने दें';
+  String get connectionVisibilityFriendsDesc => 'अपने दोस्तों को यह कनेक्शन देखने दें';
 
   @override
   String get connectionVisibilityCommunityMembers => 'कम्युनिटी सदस्य';
 
   @override
-  String get connectionVisibilityCommunityMembersDesc =>
-      'आप जिन कम्युनिटी में हैं, उनके सदस्यों को यह कनेक्शन देखने दें';
+  String get connectionVisibilityCommunityMembersDesc => 'आप जिन कम्युनिटी में हैं, उनके सदस्यों को यह कनेक्शन देखने दें';
 
   @override
   String get connectionRemoveTitle => 'कनेक्शन हटाएँ';
 
   @override
-  String get connectionRemoveDescription =>
-      'क्या आप निश्चित हैं कि आप इस कनेक्शन को हटाना चाहते हैं? इस कार्रवाई को पूर्ववत नहीं किया जा सकता है।';
+  String get connectionRemoveDescription => 'क्या आप निश्चित हैं कि आप इस कनेक्शन को हटाना चाहते हैं? इस कार्रवाई को पूर्ववत नहीं किया जा सकता है।';
 
   @override
   String get connectionRemoveConfirm => 'हटाएँ';
@@ -4810,16 +4479,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get connectionsReorderError => 'ऑर्डर अपडेट करने में विफल';
 
   @override
-  String get connectionInitiateFailed =>
-      'सत्यापन शुरू नहीं हो सका। दोबारा कोशिश करें।';
+  String get connectionInitiateFailed => 'सत्यापन शुरू नहीं हो सका। दोबारा कोशिश करें।';
 
   @override
-  String get connectionVerifyFailed =>
-      'सत्यापन नहीं हो सका। अपना DNS रिकॉर्ड जांचें और पुनः प्रयास करें।';
+  String get connectionVerifyFailed => 'सत्यापन नहीं हो सका। अपना DNS रिकॉर्ड जांचें और पुनः प्रयास करें।';
 
   @override
-  String get connectionBlueskyAuthorizeFailed =>
-      'ब्लूस्काई ऑथराइज़ेशन शुरू नहीं हो सका।';
+  String get connectionBlueskyAuthorizeFailed => 'ब्लूस्काई ऑथराइज़ेशन शुरू नहीं हो सका।';
 
   @override
   String get connectionUpdateFailed => 'कनेक्शन अपडेट नहीं हो सका';
@@ -4840,8 +4506,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get connectionEnterDomain => 'एक डोमेन दर्ज करें।';
 
   @override
-  String get connectionsEmptyDescriptionAccounts =>
-      'Link your accounts or verify domain ownership to display them on your profile.';
+  String get connectionsEmptyDescriptionAccounts => 'Link your accounts or verify domain ownership to display them on your profile.';
 
   @override
   String connectionsAddProviderAriaLabel(String providerName) {
@@ -4870,29 +4535,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get lookAndFeelThemeSectionTitle => 'थीम';
 
   @override
-  String get lookAndFeelThemeSectionDescription =>
-      'सिस्टम, डार्क, कोल या लाइट अपीयरेंस में से चुनें।';
+  String get lookAndFeelThemeSectionDescription => 'सिस्टम, डार्क, कोल या लाइट अपीयरेंस में से चुनें।';
 
   @override
   String get lookAndFeelHdrSectionTitle => 'हाई डायनामिक रेंज';
 
   @override
-  String get lookAndFeelHdrSectionDescription =>
-      'नियंत्रित करें कि HDR-सक्षम मॉनिटर पर HDR इमेज कैसे दिखें।';
+  String get lookAndFeelHdrSectionDescription => 'नियंत्रित करें कि HDR-सक्षम मॉनिटर पर HDR इमेज कैसे दिखें।';
 
   @override
   String get lookAndFeelHdrFullName => 'फुल डायनामिक रेंज';
 
   @override
-  String get lookAndFeelHdrFullDescription =>
-      'HDR इमेज को पूरी ब्राइटनेस और कलर रेंज में दिखाएँ।';
+  String get lookAndFeelHdrFullDescription => 'HDR इमेज को पूरी ब्राइटनेस और कलर रेंज में दिखाएँ।';
 
   @override
   String get lookAndFeelHdrStandardName => 'सामान्य रेंज';
 
   @override
-  String get lookAndFeelHdrStandardDescription =>
-      'HDR इमेज को सामान्य रेंज में टोन-मैप करें, जिससे पीक ब्राइटनेस कम हो जाएगी।';
+  String get lookAndFeelHdrStandardDescription => 'HDR इमेज को सामान्य रेंज में टोन-मैप करें, जिससे पीक ब्राइटनेस कम हो जाएगी।';
 
   @override
   String get lookAndFeelHdrDisplayModeLabel => 'हाई डायनामिक रेंज डिस्प्ले मोड';
@@ -4913,35 +4574,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get lookAndFeelThemeSystem => 'सिस्टम थीम';
 
   @override
-  String get lookAndFeelSyncThemeAcrossDevicesLabel =>
-      'सभी डिवाइस पर थीम सिंक करें';
+  String get lookAndFeelSyncThemeAcrossDevicesLabel => 'सभी डिवाइस पर थीम सिंक करें';
 
   @override
-  String get lookAndFeelSyncThemeAcrossDevicesDescription =>
-      'सक्षम होने पर, थीम परिवर्तन आपकी सभी डिवाइसों पर सिंक हो जाएंगे। अक्षम होने पर, यह डिवाइस अपनी थीम सेटिंग का उपयोग करेगी।';
+  String get lookAndFeelSyncThemeAcrossDevicesDescription => 'सक्षम होने पर, थीम परिवर्तन आपकी सभी डिवाइसों पर सिंक हो जाएंगे। अक्षम होने पर, यह डिवाइस अपनी थीम सेटिंग का उपयोग करेगी।';
 
   @override
-  String get lookAndFeelSyncThemeAcrossDevicesSystemDescription =>
-      'सिस्टम थीम इस डिवाइस पर आपकी सिस्टम की प्राथमिकता को ट्रैक करने के लिए सिंक को स्वचालित रूप से अक्षम कर देती है।';
+  String get lookAndFeelSyncThemeAcrossDevicesSystemDescription => 'सिस्टम थीम इस डिवाइस पर आपकी सिस्टम की प्राथमिकता को ट्रैक करने के लिए सिंक को स्वचालित रूप से अक्षम कर देती है।';
 
   @override
-  String get lookAndFeelUseSystemDynamicColorsLabel =>
-      'Use Material You colors';
+  String get lookAndFeelUseSystemDynamicColorsLabel => 'Use Material You colors';
 
   @override
-  String get lookAndFeelUseSystemDynamicColorsDescription =>
-      'Tint the theme with your device\'s system colors.';
+  String get lookAndFeelUseSystemDynamicColorsDescription => 'Tint the theme with your device\'s system colors.';
 
   @override
-  String get lookAndFeelThemeSyncFailed =>
-      'आपके खाते में थीम सिंक नहीं हो सकी। कृपया पुनः प्रयास करें।';
+  String get lookAndFeelThemeSyncFailed => 'आपके खाते में थीम सिंक नहीं हो सकी। कृपया पुनः प्रयास करें।';
 
   @override
   String get lookAndFeelThemeColorsTitle => 'थीम के रंग';
 
   @override
-  String get lookAndFeelThemeColorsConfigureDescription =>
-      'इस डिवाइस के लिए थीम के अलग-अलग रंग कस्टमाइज़ करें।';
+  String get lookAndFeelThemeColorsConfigureDescription => 'इस डिवाइस के लिए थीम के अलग-अलग रंग कस्टमाइज़ करें।';
 
   @override
   String lookAndFeelThemeColorsEditingMode(String mode) {
@@ -4952,31 +4606,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get lookAndFeelThemeColorsSyncSectionTitle => 'थीम स्टूडियो सिंक';
 
   @override
-  String get lookAndFeelThemeColorsSyncFromStudioLabel =>
-      'थीम स्टूडियो के रंग इस्तेमाल करें';
+  String get lookAndFeelThemeColorsSyncFromStudioLabel => 'थीम स्टूडियो के रंग इस्तेमाल करें';
 
   @override
-  String get lookAndFeelThemeColorsSyncFromStudioDescription =>
-      'चालू होने पर, डेस्कटॉप पर थीम स्टूडियो में किए गए रंग बदलाव इस डिवाइस पर लागू होते हैं। बंद होने पर, यह डिवाइस अपने रंग रखता है।';
+  String get lookAndFeelThemeColorsSyncFromStudioDescription => 'चालू होने पर, डेस्कटॉप पर थीम स्टूडियो में किए गए रंग बदलाव इस डिवाइस पर लागू होते हैं। बंद होने पर, यह डिवाइस अपने रंग रखता है।';
 
   @override
-  String get lookAndFeelThemeColorsSyncToStudioLabel =>
-      'रंग बदलाव थीम स्टूडियो को भेजें';
+  String get lookAndFeelThemeColorsSyncToStudioLabel => 'रंग बदलाव थीम स्टूडियो को भेजें';
 
   @override
-  String get lookAndFeelThemeColorsSyncToStudioDescription =>
-      'चालू होने पर, यहाँ बदले गए रंग आपके दूसरे डिवाइस पर थीम स्टूडियो में सिंक होते हैं। बंद होने पर, डेस्कटॉप थीम स्टूडियो अपने रंग रखता है।';
+  String get lookAndFeelThemeColorsSyncToStudioDescription => 'चालू होने पर, यहाँ बदले गए रंग आपके दूसरे डिवाइस पर थीम स्टूडियो में सिंक होते हैं। बंद होने पर, डेस्कटॉप थीम स्टूडियो अपने रंग रखता है।';
 
   @override
-  String get lookAndFeelThemeColorsSyncFromStudioOffBanner =>
-      'डेस्कटॉप थीम स्टूडियो के रंग बदलाव इस डिवाइस पर लागू नहीं होंगे।';
+  String get lookAndFeelThemeColorsSyncFromStudioOffBanner => 'डेस्कटॉप थीम स्टूडियो के रंग बदलाव इस डिवाइस पर लागू नहीं होंगे।';
 
   @override
   String get lookAndFeelThemeColorsEssentialSectionTitle => 'मुख्य रंग';
 
   @override
-  String get lookAndFeelThemeColorsChatBackgroundWallpaperNote =>
-      'अगर आपने चैट वॉलपेपर सेट किया है, तो आपको यह रंग नहीं दिखेगा।';
+  String get lookAndFeelThemeColorsChatBackgroundWallpaperNote => 'अगर आपने चैट वॉलपेपर सेट किया है, तो आपको यह रंग नहीं दिखेगा।';
 
   @override
   String lookAndFeelThemeColorsResetForMode(String mode) {
@@ -4984,8 +4632,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get lookAndFeelThemeColorsResetConfirmTitle =>
-      'थीम के रंग रीसेट करें?';
+  String get lookAndFeelThemeColorsResetConfirmTitle => 'थीम के रंग रीसेट करें?';
 
   @override
   String lookAndFeelThemeColorsResetConfirmBody(String mode) {
@@ -5023,8 +4670,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get lookAndFeelChatFontScalingTitle => 'चैट फ़ॉन्ट स्केलिंग';
 
   @override
-  String get lookAndFeelChatFontScalingDescription =>
-      'चैट एरिया में फ़ॉन्ट का साइज़ एडजस्ट करें।';
+  String get lookAndFeelChatFontScalingDescription => 'चैट एरिया में फ़ॉन्ट का साइज़ एडजस्ट करें।';
 
   @override
   String get lookAndFeelChatFontSizeLabel => 'चैट फ़ॉन्ट का आकार';
@@ -5039,16 +4685,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get lookAndFeelChatWallpaperTitle => 'चैट वॉलपेपर';
 
   @override
-  String get lookAndFeelChatWallpaperDescription =>
-      'चैट के लिए एक बैकग्राउंड चुनें। यह इसी डिवाइस पर रहेगा।';
+  String get lookAndFeelChatWallpaperDescription => 'चैट के लिए एक बैकग्राउंड चुनें। यह इसी डिवाइस पर रहेगा।';
 
   @override
-  String get lookAndFeelChatWallpaperLocalOnlyTooltip =>
-      'यह सेटिंग इसी डिवाइस पर रहेगी';
+  String get lookAndFeelChatWallpaperLocalOnlyTooltip => 'यह सेटिंग इसी डिवाइस पर रहेगी';
 
   @override
-  String get lookAndFeelChatWallpaperLocalOnlyToast =>
-      'चैट वॉलपेपर केवल इसी डिवाइस पर सेव होता है और दूसरे डिवाइस पर सिंक नहीं होता है।';
+  String get lookAndFeelChatWallpaperLocalOnlyToast => 'चैट वॉलपेपर केवल इसी डिवाइस पर सेव होता है और दूसरे डिवाइस पर सिंक नहीं होता है।';
 
   @override
   String get lookAndFeelChatWallpaperDefaultLabel => 'डिफ़ॉल्ट';
@@ -5073,15 +4716,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get lookAndFeelChatWallpaperDimLabel => 'वॉलपेपर को डिम करें';
 
   @override
-  String get lookAndFeelChatWallpaperPickFailed =>
-      'उस इमेज को आपके वॉलपेपर के रूप में सेट नहीं किया जा सका।';
+  String get lookAndFeelChatWallpaperPickFailed => 'उस इमेज को आपके वॉलपेपर के रूप में सेट नहीं किया जा सका।';
 
   @override
   String get lookAndFeelMessagesSectionTitle => 'मैसेज';
 
   @override
-  String get lookAndFeelMessagesSectionDescription =>
-      'चुनें कि चैट चैनलों में मैसेज कैसे दिखते हैं।';
+  String get lookAndFeelMessagesSectionDescription => 'चुनें कि चैट चैनलों में मैसेज कैसे दिखते हैं।';
 
   @override
   String get lookAndFeelMessageGroupSpacingLabel => 'मैसेज ग्रुप के बीच की जगह';
@@ -5103,15 +4744,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get lookAndFeelMessageDisplayComfyName => 'आरामदायक';
 
   @override
-  String get lookAndFeelMessageDisplayComfyDescription =>
-      'मैसेज के बीच साफ़ विज़ुअल सेपरेशन के साथ ज़्यादा जगह वाला लेआउट।';
+  String get lookAndFeelMessageDisplayComfyDescription => 'मैसेज के बीच साफ़ विज़ुअल सेपरेशन के साथ ज़्यादा जगह वाला लेआउट।';
 
   @override
   String get lookAndFeelMessageDisplayDenseName => 'सघन';
 
   @override
-  String get lookAndFeelMessageDisplayDenseDescription =>
-      'कम से कम स्पेस के साथ ज़्यादा से ज़्यादा मैसेज दिखते हैं।';
+  String get lookAndFeelMessageDisplayDenseDescription => 'कम से कम स्पेस के साथ ज़्यादा से ज़्यादा मैसेज दिखते हैं।';
 
   @override
   String get lookAndFeelHideUserAvatarsLabel => 'यूज़र अवतार छिपाएं';
@@ -5120,47 +4759,37 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get lookAndFeelInterfaceTitle => 'इंटरफ़ेस';
 
   @override
-  String get lookAndFeelInterfaceDescription =>
-      'इंटरफ़ेस एलिमेंट और व्यवहार को कस्टमाइज़ करें।';
+  String get lookAndFeelInterfaceDescription => 'इंटरफ़ेस एलिमेंट और व्यवहार को कस्टमाइज़ करें।';
 
   @override
-  String get lookAndFeelChannelTypingIndicatorsTitle =>
-      'चैनल सूची में टाइपिंग इंडिकेटर';
+  String get lookAndFeelChannelTypingIndicatorsTitle => 'चैनल सूची में टाइपिंग इंडिकेटर';
 
   @override
-  String get lookAndFeelChannelTypingIndicatorsDescription =>
-      'चैनल सूची में टाइपिंग इंडिकेटर कैसे दिखें, यह चुनें कि जब कोई चैनल में टाइप कर रहा हो।';
+  String get lookAndFeelChannelTypingIndicatorsDescription => 'चैनल सूची में टाइपिंग इंडिकेटर कैसे दिखें, यह चुनें कि जब कोई चैनल में टाइप कर रहा हो।';
 
   @override
-  String get lookAndFeelChannelTypingIndicatorAvatarsName =>
-      'टाइपिंग इंडिकेटर + अवतार';
+  String get lookAndFeelChannelTypingIndicatorAvatarsName => 'टाइपिंग इंडिकेटर + अवतार';
 
   @override
-  String get lookAndFeelChannelTypingIndicatorAvatarsDescription =>
-      'चैनल सूची में यूज़र अवतार के साथ टाइपिंग इंडिकेटर दिखाएं';
+  String get lookAndFeelChannelTypingIndicatorAvatarsDescription => 'चैनल सूची में यूज़र अवतार के साथ टाइपिंग इंडिकेटर दिखाएं';
 
   @override
-  String get lookAndFeelChannelTypingIndicatorOnlyName =>
-      'सिर्फ़ टाइपिंग इंडिकेटर';
+  String get lookAndFeelChannelTypingIndicatorOnlyName => 'सिर्फ़ टाइपिंग इंडिकेटर';
 
   @override
-  String get lookAndFeelChannelTypingIndicatorOnlyDescription =>
-      'बिना अवतार के सिर्फ़ टाइपिंग इंडिकेटर दिखाएं';
+  String get lookAndFeelChannelTypingIndicatorOnlyDescription => 'बिना अवतार के सिर्फ़ टाइपिंग इंडिकेटर दिखाएं';
 
   @override
   String get lookAndFeelChannelTypingIndicatorHiddenName => 'छिपा हुआ';
 
   @override
-  String get lookAndFeelChannelTypingIndicatorHiddenDescription =>
-      'चैनल सूची में टाइपिंग इंडिकेटर न दिखाएं';
+  String get lookAndFeelChannelTypingIndicatorHiddenDescription => 'चैनल सूची में टाइपिंग इंडिकेटर न दिखाएं';
 
   @override
-  String get lookAndFeelShowSelectedChannelTypingIndicatorLabel =>
-      'चुने हुए चैनल पर टाइपिंग दिखाएँ';
+  String get lookAndFeelShowSelectedChannelTypingIndicatorLabel => 'चुने हुए चैनल पर टाइपिंग दिखाएँ';
 
   @override
-  String get lookAndFeelShowSelectedChannelTypingIndicatorDescription =>
-      'जब अक्षम (डिफ़ॉल्ट) हो, तो टाइपिंग इंडिकेटर उस चैनल पर दिखाई नहीं देंगे जिसे आप वर्तमान में देख रहे हैं।';
+  String get lookAndFeelShowSelectedChannelTypingIndicatorDescription => 'जब अक्षम (डिफ़ॉल्ट) हो, तो टाइपिंग इंडिकेटर उस चैनल पर दिखाई नहीं देंगे जिसे आप वर्तमान में देख रहे हैं।';
 
   @override
   String get lookAndFeelTypingIndicatorPreviewChannelName => 'सामान्य';
@@ -5169,33 +4798,27 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get lookAndFeelKeyboardHintsTitle => 'कीबोर्ड हिंट';
 
   @override
-  String get lookAndFeelKeyboardHintsDescription =>
-      'टूलटिप्स के अंदर कीबोर्ड शॉर्टकट संकेत दिखाई दें या नहीं, इसे नियंत्रित करें।';
+  String get lookAndFeelKeyboardHintsDescription => 'टूलटिप्स के अंदर कीबोर्ड शॉर्टकट संकेत दिखाई दें या नहीं, इसे नियंत्रित करें।';
 
   @override
-  String get lookAndFeelHideKeyboardHintsLabel =>
-      'टूलटिप्स में कीबोर्ड संकेत छिपाएँ';
+  String get lookAndFeelHideKeyboardHintsLabel => 'टूलटिप्स में कीबोर्ड संकेत छिपाएँ';
 
   @override
-  String get lookAndFeelHideKeyboardHintsDescription =>
-      'सक्षम होने पर, शॉर्टकट बैज टूलटिप पॉपअप में छिपे रहेंगे।';
+  String get lookAndFeelHideKeyboardHintsDescription => 'सक्षम होने पर, शॉर्टकट बैज टूलटिप पॉपअप में छिपे रहेंगे।';
 
   @override
   String get lookAndFeelGuildSidebarTitle => 'गिल्ड साइडबार';
 
   @override
-  String get lookAndFeelGuildSidebarDescription =>
-      'डायरेक्ट मैसेज कैसे दिखें, इसे कॉन्फ़िगर करें।';
+  String get lookAndFeelGuildSidebarDescription => 'डायरेक्ट मैसेज कैसे दिखें, इसे कॉन्फ़िगर करें।';
 
   @override
   String guildUnavailableOutageTooltip(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count समुदाय फ़्लक्स कैपेसिटर में खराबी के कारण अस्थायी रूप से अनुपलब्ध हैं।',
-      one:
-          '1 समुदाय फ़्लक्स कैपेसिटर में खराबी के कारण अस्थायी रूप से अनुपलब्ध है।',
+      other: '$count समुदाय फ़्लक्स कैपेसिटर में खराबी के कारण अस्थायी रूप से अनुपलब्ध हैं।',
+      one: '1 समुदाय फ़्लक्स कैपेसिटर में खराबी के कारण अस्थायी रूप से अनुपलब्ध है।',
     );
     return '$_temp0';
   }
@@ -5204,22 +4827,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get communityTemporarilyUnavailable => 'कम्युनिटी अभी उपलब्ध नहीं है';
 
   @override
-  String get guildUnavailableDescription =>
-      'कुछ गड़बड़ हो गई है। हम इसे ठीक करने में लगे हैं।';
+  String get guildUnavailableDescription => 'कुछ गड़बड़ हो गई है। हम इसे ठीक करने में लगे हैं।';
 
   @override
-  String get guildNotFoundTitle =>
-      'यह वह कम्युनिटी नहीं है जिसे आप ढूंढ रहे हैं।';
+  String get guildNotFoundTitle => 'यह वह कम्युनिटी नहीं है जिसे आप ढूंढ रहे हैं।';
 
   @override
-  String get guildNotFoundDescription =>
-      'आप जिस कम्युनिटी को ढूंढ रहे हैं, हो सकता है उसे डिलीट कर दिया गया हो या आपके पास उसका एक्सेस न हो।';
+  String get guildNotFoundDescription => 'आप जिस कम्युनिटी को ढूंढ रहे हैं, हो सकता है उसे डिलीट कर दिया गया हो या आपके पास उसका एक्सेस न हो।';
 
   @override
-  String guildStaffOnlyAccessibleNagbar(
-    String communityName,
-    String productName,
-  ) {
+  String guildStaffOnlyAccessibleNagbar(String communityName, String productName) {
     return '$communityName अभी केवल $productName स्टाफ़ सदस्यों के लिए ही उपलब्ध है';
   }
 
@@ -5235,56 +4852,46 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get lookAndFeelOpenCommunitiesToLastChannelLabel =>
-      'कम्युनिटी को आपके आखिरी चैनल पर खोलें';
+  String get lookAndFeelOpenCommunitiesToLastChannelLabel => 'कम्युनिटी को आपके आखिरी चैनल पर खोलें';
 
   @override
-  String get lookAndFeelOpenCommunitiesToLastChannelDescription =>
-      'किसी कम्युनिटी पर टैप करने से आप सीधे उस चैनल पर पहुँचते हैं जिसे आपने वहाँ आखिरी बार देखा था। उसकी चैनल सूची देखने के लिए दाईं ओर स्वाइप करें।';
+  String get lookAndFeelOpenCommunitiesToLastChannelDescription => 'किसी कम्युनिटी पर टैप करने से आप सीधे उस चैनल पर पहुँचते हैं जिसे आपने वहाँ आखिरी बार देखा था। उसकी चैनल सूची देखने के लिए दाईं ओर स्वाइप करें।';
 
   @override
   String get lookAndFeelChannelListSectionTitle => 'चैनल सूची';
 
   @override
-  String get lookAndFeelChannelListSectionDescription =>
-      'चैनल सूची में म्यूट किए गए चैनलों के लिए न पढ़े गए इंडिकेटर के व्यवहार को नियंत्रित करें।';
+  String get lookAndFeelChannelListSectionDescription => 'चैनल सूची में म्यूट किए गए चैनलों के लिए न पढ़े गए इंडिकेटर के व्यवहार को नियंत्रित करें।';
 
   @override
-  String get lookAndFeelShowFadedUnreadOnMutedChannelsLabel =>
-      'म्यूट किए गए चैनलों पर न पढ़े गए इंडिकेटर दिखाएं';
+  String get lookAndFeelShowFadedUnreadOnMutedChannelsLabel => 'म्यूट किए गए चैनलों पर न पढ़े गए इंडिकेटर दिखाएं';
 
   @override
-  String get lookAndFeelShowFadedUnreadOnMutedChannelsDescription =>
-      'जब सक्षम किया जाता है, तो म्यूट किए गए चैनलों पर बाईं ओर एक हल्का अनरीड इंडिकेटर दिखाई देता है। इस सेटिंग के बावजूद उल्लेख अभी भी दिखाई देते हैं।';
+  String get lookAndFeelShowFadedUnreadOnMutedChannelsDescription => 'जब सक्षम किया जाता है, तो म्यूट किए गए चैनलों पर बाईं ओर एक हल्का अनरीड इंडिकेटर दिखाई देता है। इस सेटिंग के बावजूद उल्लेख अभी भी दिखाई देते हैं।';
 
   @override
   String get lookAndFeelActiveNowSectionTitle => 'अभी सक्रिय';
 
   @override
-  String get lookAndFeelActiveNowSectionDescription =>
-      'ऐप में \'अभी सक्रिय\' कैसे दिखे, इसे नियंत्रित करें।';
+  String get lookAndFeelActiveNowSectionDescription => 'ऐप में \'अभी सक्रिय\' कैसे दिखे, इसे नियंत्रित करें।';
 
   @override
-  String get lookAndFeelShowActiveNowLabel =>
-      'होम स्क्रीन पर \'अभी सक्रिय\' दिखाएं';
+  String get lookAndFeelShowActiveNowLabel => 'होम स्क्रीन पर \'अभी सक्रिय\' दिखाएं';
 
   @override
-  String get lookAndFeelShowActiveNowDescription =>
-      'होम स्क्रीन पर \'अभी सक्रिय\' दिखाएं ताकि आप उन दोस्तों को देख सकें जो वॉइस चैट में सक्रिय हैं। आपको एक झलक, चैनल का संदर्भ, कौन पहले से मौजूद है, और तुरंत जुड़ने का एक आसान तरीका दिखाई देगा।';
+  String get lookAndFeelShowActiveNowDescription => 'होम स्क्रीन पर \'अभी सक्रिय\' दिखाएं ताकि आप उन दोस्तों को देख सकें जो वॉइस चैट में सक्रिय हैं। आपको एक झलक, चैनल का संदर्भ, कौन पहले से मौजूद है, और तुरंत जुड़ने का एक आसान तरीका दिखाई देगा।';
 
   @override
   String get lookAndFeelFavoritesSectionTitle => 'पसंदीदा';
 
   @override
-  String get lookAndFeelFavoritesSectionDescription =>
-      'ऐप में पसंदीदा की दृश्यता को नियंत्रित करें।';
+  String get lookAndFeelFavoritesSectionDescription => 'ऐप में पसंदीदा की दृश्यता को नियंत्रित करें।';
 
   @override
   String get lookAndFeelEnableFavoritesLabel => 'पसंदीदा चालू करें';
 
   @override
-  String get lookAndFeelEnableFavoritesDescription =>
-      'चालू होने पर, आप चैनलों को पसंदीदा बना सकते हैं और वे पसंदीदा अनुभाग में दिखाई देंगे। बंद होने पर, पसंदीदा से संबंधित सभी यूआई तत्व (बटन, मेनू आइटम) छिपे रहेंगे। आपके मौजूदा पसंदीदा सुरक्षित रहेंगे।';
+  String get lookAndFeelEnableFavoritesDescription => 'चालू होने पर, आप चैनलों को पसंदीदा बना सकते हैं और वे पसंदीदा अनुभाग में दिखाई देंगे। बंद होने पर, पसंदीदा से संबंधित सभी यूआई तत्व (बटन, मेनू आइटम) छिपे रहेंगे। आपके मौजूदा पसंदीदा सुरक्षित रहेंगे।';
 
   @override
   String get favoritesTitle => 'पसंदीदा';
@@ -5293,15 +4900,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get favoritesEmptyTitle => 'अभी कोई पसंदीदा नहीं';
 
   @override
-  String get favoritesEmptyDescription =>
-      'चैट हेडर से चैनलों को स्टार करें ताकि वे यहीं रहें।';
+  String get favoritesEmptyDescription => 'चैट हेडर से चैनलों को स्टार करें ताकि वे यहीं रहें।';
 
   @override
   String get favoritesWelcomeTitle => 'पसंदीदा में आपका स्वागत है';
 
   @override
-  String get favoritesWelcomeDescription =>
-      'आपके पसंदीदा चैनल, DM और ग्रुप तक तुरंत पहुँचने के लिए आपकी निजी जगह। किसी भी चैनल को यहाँ जोड़ने के लिए उस पर स्टार दबाएँ।';
+  String get favoritesWelcomeDescription => 'आपके पसंदीदा चैनल, DM और ग्रुप तक तुरंत पहुँचने के लिए आपकी निजी जगह। किसी भी चैनल को यहाँ जोड़ने के लिए उस पर स्टार दबाएँ।';
 
   @override
   String get favoritesWelcomeTip => 'आपके लिए नहीं है? इसे कभी भी बंद कर दें।';
@@ -5370,12 +4975,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get favoritesRemoveFromSavedMedia => 'सेव किए गए मीडिया से हटाएँ';
 
   @override
-  String get favoritesAddToUrlOnlyGifFavorites =>
-      'सिर्फ़ URL वाले पसंदीदा GIF में जोड़ें';
+  String get favoritesAddToUrlOnlyGifFavorites => 'सिर्फ़ URL वाले पसंदीदा GIF में जोड़ें';
 
   @override
-  String get favoritesRemoveFromUrlOnlyGifFavorites =>
-      'सिर्फ़ URL वाले पसंदीदा GIF से हटाएँ';
+  String get favoritesRemoveFromUrlOnlyGifFavorites => 'सिर्फ़ URL वाले पसंदीदा GIF से हटाएँ';
 
   @override
   String get savedMediaAddTitle => 'सेव किए गए मीडिया में जोड़ें';
@@ -5399,8 +5002,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get savedMediaFormTagsHint => 'मज़ेदार, प्रतिक्रिया, काम';
 
   @override
-  String get savedMediaSaveError =>
-      'सहेजे गए मीडिया को अपडेट नहीं किया जा सका।';
+  String get savedMediaSaveError => 'सहेजे गए मीडिया को अपडेट नहीं किया जा सका।';
 
   @override
   String get savedMediaNameRequired => 'नाम ज़रूरी है।';
@@ -5420,8 +5022,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get savedMediaDeleteFailed =>
-      'सेव किया गया मीडिया मिटाया नहीं जा सका।';
+  String get savedMediaDeleteFailed => 'सेव किया गया मीडिया मिटाया नहीं जा सका।';
 
   @override
   String get savedMediaSearchHint => 'सेव किया गया मीडिया खोजें';
@@ -5436,15 +5037,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get savedMediaEmptyTitle => 'कोई सेव किया गया मीडिया नहीं';
 
   @override
-  String get savedMediaEmptyBody =>
-      'मैसेज से मीडिया सेव करें, ताकि वह यहाँ दिखे।';
+  String get savedMediaEmptyBody => 'मैसेज से मीडिया सेव करें, ताकि वह यहाँ दिखे।';
 
   @override
   String get savedMediaNoResultsTitle => 'कोई परिणाम नहीं';
 
   @override
-  String get savedMediaNoResultsBody =>
-      'कोई दूसरा सर्च शब्द या फ़िल्टर आज़माएँ।';
+  String get savedMediaNoResultsBody => 'कोई दूसरा सर्च शब्द या फ़िल्टर आज़माएँ।';
 
   @override
   String get savedMediaFilterAll => 'सभी';
@@ -5465,38 +5064,31 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get savedMediaGifBadge => 'GIF';
 
   @override
-  String get gifFavoriteFirstTimeTitle =>
-      'आप अपने GIF पसंदीदा को कैसे सहेजना चाहेंगे?';
+  String get gifFavoriteFirstTimeTitle => 'आप अपने GIF पसंदीदा को कैसे सहेजना चाहेंगे?';
 
   @override
-  String get gifFavoriteFirstTimeDescription =>
-      'आप स्टार किए गए GIF को केवल-URL पसंदीदा के रूप में सहेज सकते हैं या उन्हें अपने सहेजे गए मीडिया में अपलोड कर सकते हैं। वह चुनें जो आपके उपयोग के तरीके के अनुकूल हो। आप इसे कभी भी सेटिंग्स > एडवांस्ड > मीडिया में बदल सकते हैं।';
+  String get gifFavoriteFirstTimeDescription => 'आप स्टार किए गए GIF को केवल-URL पसंदीदा के रूप में सहेज सकते हैं या उन्हें अपने सहेजे गए मीडिया में अपलोड कर सकते हैं। वह चुनें जो आपके उपयोग के तरीके के अनुकूल हो। आप इसे कभी भी सेटिंग्स > एडवांस्ड > मीडिया में बदल सकते हैं।';
 
   @override
-  String get gifFavoriteFirstTimeUrlOnlyDetails =>
-      'URL-ओनली पसंदीदा (डिफ़ॉल्ट): आपके डिवाइसों में सिंक हो जाते हैं, कोई अपलोड नहीं, सेव किए गए मीडिया के विरुद्ध नहीं गिने जाते। यदि मूल मीडिया का होस्ट उसे हटा देता है तो वह गायब हो सकता है।';
+  String get gifFavoriteFirstTimeUrlOnlyDetails => 'URL-ओनली पसंदीदा (डिफ़ॉल्ट): आपके डिवाइसों में सिंक हो जाते हैं, कोई अपलोड नहीं, सेव किए गए मीडिया के विरुद्ध नहीं गिने जाते। यदि मूल मीडिया का होस्ट उसे हटा देता है तो वह गायब हो सकता है।';
 
   @override
-  String get gifFavoriteFirstTimeSavedMediaDetails =>
-      'सहेजा गया मीडिया: अपलोड किया गया, टैग करने योग्य, खोजने योग्य और स्थायी, लेकिन आपकी सहेजे गए मीडिया सीमा के विरुद्ध गिना जाता है।';
+  String get gifFavoriteFirstTimeSavedMediaDetails => 'सहेजा गया मीडिया: अपलोड किया गया, टैग करने योग्य, खोजने योग्य और स्थायी, लेकिन आपकी सहेजे गए मीडिया सीमा के विरुद्ध गिना जाता है।';
 
   @override
   String get gifFavoriteFirstTimeHint => 'हम केवल एक बार पूछेंगे।';
 
   @override
-  String get gifFavoriteFirstTimeUseUrlOnly =>
-      'केवल यूआरएल का प्रयोग करें (अनुशंसित)';
+  String get gifFavoriteFirstTimeUseUrlOnly => 'केवल यूआरएल का प्रयोग करें (अनुशंसित)';
 
   @override
-  String get gifFavoriteFirstTimeUseSavedMedia =>
-      'सहेजे गए मीडिया का उपयोग करें';
+  String get gifFavoriteFirstTimeUseSavedMedia => 'सहेजे गए मीडिया का उपयोग करें';
 
   @override
   String get favoritesHideConfirmTitle => 'पसंदीदा छिपाएं';
 
   @override
-  String get favoritesHideConfirmDescription =>
-      'इससे सभी पसंदीदा से संबंधित UI तत्व छिप जाएंगे, जिनमें बटन और मेनू आइटम शामिल हैं। आपके मौजूदा पसंदीदा सुरक्षित रहेंगे और इन्हें कभी भी Settings > Advanced > Appearance से फिर से सक्षम किया जा सकता है।';
+  String get favoritesHideConfirmDescription => 'इससे सभी पसंदीदा से संबंधित UI तत्व छिप जाएंगे, जिनमें बटन और मेनू आइटम शामिल हैं। आपके मौजूदा पसंदीदा सुरक्षित रहेंगे और इन्हें कभी भी Settings > Advanced > Appearance से फिर से सक्षम किया जा सकता है।';
 
   @override
   String get favoritesDirectMessageSubtitle => 'डायरेक्ट मैसेज';
@@ -5505,76 +5097,61 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get messagesMediaDisplayGroupTitle => 'डिस्प्ले';
 
   @override
-  String get messagesMediaDisplayGroupDescription =>
-      'संदेशों, मीडिया और अन्य सामग्री को कैसे प्रदर्शित किया जाए, इसे नियंत्रित करें।';
+  String get messagesMediaDisplayGroupDescription => 'संदेशों, मीडिया और अन्य सामग्री को कैसे प्रदर्शित किया जाए, इसे नियंत्रित करें।';
 
   @override
   String get messagesMediaMediaGroupTitle => 'मीडिया';
 
   @override
-  String get messagesMediaMediaGroupDescription =>
-      'मीडिया का आकार और बटन की प्राथमिकताएँ सेट करें।';
+  String get messagesMediaMediaGroupDescription => 'मीडिया का आकार और बटन की प्राथमिकताएँ सेट करें।';
 
   @override
   String get messagesMediaInputGroupTitle => 'इनपुट';
 
   @override
-  String get messagesMediaInputGroupDescription =>
-      'संदेश इनपुट सेटिंग को कस्टमाइज़ करें।';
+  String get messagesMediaInputGroupDescription => 'संदेश इनपुट सेटिंग को कस्टमाइज़ करें।';
 
   @override
   String get messagesMediaSidebarGroupTitle => 'साइडबार';
 
   @override
-  String get messagesMediaSidebarGroupDescription =>
-      'समुदाय साइडबार कैसे प्रदर्शित होता है, इसे कॉन्फ़िगर करें।';
+  String get messagesMediaSidebarGroupDescription => 'समुदाय साइडबार कैसे प्रदर्शित होता है, इसे कॉन्फ़िगर करें।';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsLabel =>
-      'म्यूट किए गए चैनल डिफ़ॉल्ट रूप से छिपाएँ';
+  String get messagesMediaDefaultHideMutedChannelsLabel => 'म्यूट किए गए चैनल डिफ़ॉल्ट रूप से छिपाएँ';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsDescription =>
-      'नई कम्युनिटी में शामिल होने पर म्यूट किए गए चैनल को साइडबार में अपने आप छिपाएँ';
+  String get messagesMediaDefaultHideMutedChannelsDescription => 'नई कम्युनिटी में शामिल होने पर म्यूट किए गए चैनल को साइडबार में अपने आप छिपाएँ';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsEnableTitle =>
-      'म्यूट किए गए चैनल डिफ़ॉल्ट रूप से छिपाएँ?';
+  String get messagesMediaDefaultHideMutedChannelsEnableTitle => 'म्यूट किए गए चैनल डिफ़ॉल्ट रूप से छिपाएँ?';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsEnableDescription =>
-      'आप जिन नई कम्युनिटी में शामिल होंगे, उनमें म्यूट किए गए चैनल अपने आप छिपे रहेंगे। क्या आप यह सेटिंग अपनी सभी मौजूदा कम्युनिटी पर भी लागू करना चाहेंगे?';
+  String get messagesMediaDefaultHideMutedChannelsEnableDescription => 'आप जिन नई कम्युनिटी में शामिल होंगे, उनमें म्यूट किए गए चैनल अपने आप छिपे रहेंगे। क्या आप यह सेटिंग अपनी सभी मौजूदा कम्युनिटी पर भी लागू करना चाहेंगे?';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsDisableTitle =>
-      'म्यूट किए गए चैनल को डिफ़ॉल्ट रूप से छिपाना बंद करें?';
+  String get messagesMediaDefaultHideMutedChannelsDisableTitle => 'म्यूट किए गए चैनल को डिफ़ॉल्ट रूप से छिपाना बंद करें?';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsDisableDescription =>
-      'आप जिन नई कम्युनिटी में शामिल होंगे, उनमें म्यूट किए गए चैनल अब अपने आप नहीं छिपेंगे। क्या आप अपनी सभी मौजूदा कम्युनिटी में भी म्यूट किए गए चैनल दिखाना चाहेंगे?';
+  String get messagesMediaDefaultHideMutedChannelsDisableDescription => 'आप जिन नई कम्युनिटी में शामिल होंगे, उनमें म्यूट किए गए चैनल अब अपने आप नहीं छिपेंगे। क्या आप अपनी सभी मौजूदा कम्युनिटी में भी म्यूट किए गए चैनल दिखाना चाहेंगे?';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsApplyAllAction =>
-      'सभी कम्युनिटी पर लागू करें';
+  String get messagesMediaDefaultHideMutedChannelsApplyAllAction => 'सभी कम्युनिटी पर लागू करें';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsShowAllAction =>
-      'सभी कम्युनिटी में दिखाएं';
+  String get messagesMediaDefaultHideMutedChannelsShowAllAction => 'सभी कम्युनिटी में दिखाएं';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsNewOnlyAction =>
-      'सिर्फ़ नई कम्युनिटी';
+  String get messagesMediaDefaultHideMutedChannelsNewOnlyAction => 'सिर्फ़ नई कम्युनिटी';
 
   @override
   String get messagesMediaDisplaySectionTitle => 'मीडिया डिस्प्ले';
 
   @override
-  String get messagesMediaDisplaySectionDescription =>
-      'यह नियंत्रित करें कि चित्र, वीडियो और अन्य मीडिया कैसे दिखाए जाते हैं। सभी मीडिया का आकार बदला जाता है और परिवर्तित किया जाता है। संपीड़न योग्य पूर्वावलोकन में संपीड़ित नहीं की जा सकने वाली अत्यंत बड़ी फ़ाइलें इन सेटिंग्स की परवाह किए बिना एम्बेड नहीं होंगी।';
+  String get messagesMediaDisplaySectionDescription => 'यह नियंत्रित करें कि चित्र, वीडियो और अन्य मीडिया कैसे दिखाए जाते हैं। सभी मीडिया का आकार बदला जाता है और परिवर्तित किया जाता है। संपीड़न योग्य पूर्वावलोकन में संपीड़ित नहीं की जा सकने वाली अत्यंत बड़ी फ़ाइलें इन सेटिंग्स की परवाह किए बिना एम्बेड नहीं होंगी।';
 
   @override
-  String get messagesMediaDisplayInlineEmbedLabel =>
-      'जब चैट पर लिंक के तौर पर पोस्ट किया जाए';
+  String get messagesMediaDisplayInlineEmbedLabel => 'जब चैट पर लिंक के तौर पर पोस्ट किया जाए';
 
   @override
   String messagesMediaDisplayInlineAttachmentLabel(String productName) {
@@ -5585,30 +5162,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get messagesMediaLinkPreviewsSectionTitle => 'लिंक प्रीव्यू';
 
   @override
-  String get messagesMediaLinkPreviewsSectionDescription =>
-      'चैट में वेबसाइट लिंक का पूर्वावलोकन कैसे करें, इसे नियंत्रित करें';
+  String get messagesMediaLinkPreviewsSectionDescription => 'चैट में वेबसाइट लिंक का पूर्वावलोकन कैसे करें, इसे नियंत्रित करें';
 
   @override
-  String get messagesMediaLinkPreviewsToggleLabel =>
-      'एम्बेड और वेबसाइट लिंक का प्रीव्यू दिखाएं';
+  String get messagesMediaLinkPreviewsToggleLabel => 'एम्बेड और वेबसाइट लिंक का प्रीव्यू दिखाएं';
 
   @override
   String get messagesMediaReactionsSectionTitle => 'रिएक्शन';
 
   @override
-  String get messagesMediaReactionsSectionDescription =>
-      'संदेशों पर इमोजी प्रतिक्रियाएँ कॉन्फ़िगर करें';
+  String get messagesMediaReactionsSectionDescription => 'संदेशों पर इमोजी प्रतिक्रियाएँ कॉन्फ़िगर करें';
 
   @override
-  String get messagesMediaReactionsToggleLabel =>
-      'मैसेज पर इमोजी रिएक्शन दिखाएं';
+  String get messagesMediaReactionsToggleLabel => 'मैसेज पर इमोजी रिएक्शन दिखाएं';
 
   @override
   String get messagesMediaSpoilersSectionTitle => 'स्पॉइलर कॉन्टेंट';
 
   @override
-  String get messagesMediaSpoilersSectionDescription =>
-      'स्पॉइलर सामग्री कैसे प्रदर्शित की जाती है, इसे नियंत्रित करें';
+  String get messagesMediaSpoilersSectionDescription => 'स्पॉइलर सामग्री कैसे प्रदर्शित की जाती है, इसे नियंत्रित करें';
 
   @override
   String get messagesMediaSpoilersRadioLabel => 'स्पॉइलर सामग्री दिखाएं';
@@ -5617,30 +5189,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get messagesMediaSpoilersOnClickName => 'क्लिक करने पर';
 
   @override
-  String get messagesMediaSpoilersOnClickDescription =>
-      'क्लिक करने पर स्पॉइलर कॉन्टेंट दिखाएँ';
+  String get messagesMediaSpoilersOnClickDescription => 'क्लिक करने पर स्पॉइलर कॉन्टेंट दिखाएँ';
 
   @override
-  String get messagesMediaSpoilersIfModeratorName =>
-      'जिन चैनलों का मैं मॉडरेटर हूँ';
+  String get messagesMediaSpoilersIfModeratorName => 'जिन चैनलों का मैं मॉडरेटर हूँ';
 
   @override
-  String get messagesMediaSpoilersIfModeratorDescription =>
-      'उन चैनलों में स्पॉइलर सामग्री हमेशा दिखाएं जहाँ आपके पास \"संदेश प्रबंधित करें\" की अनुमति है';
+  String get messagesMediaSpoilersIfModeratorDescription => 'उन चैनलों में स्पॉइलर सामग्री हमेशा दिखाएं जहाँ आपके पास \"संदेश प्रबंधित करें\" की अनुमति है';
 
   @override
   String get messagesMediaSpoilersAlwaysName => 'हमेशा';
 
   @override
-  String get messagesMediaSpoilersAlwaysDescription =>
-      'स्पॉइलर सामग्री हमेशा दिखाएं';
+  String get messagesMediaSpoilersAlwaysDescription => 'स्पॉइलर सामग्री हमेशा दिखाएं';
 
   @override
   String get messagesMediaSizeSectionTitle => 'मीडिया आकार की प्राथमिकताएँ';
 
   @override
-  String get messagesMediaSizeSectionDescription =>
-      'एंबेडेड और अटैच किए गए मीडिया के लिए अधिकतम डिस्प्ले आकार को कस्टमाइज़ करें। छोटे आकार कम स्क्रीन स्पेस का उपयोग करते हैं, जबकि बड़े आकार अधिक विवरण दिखाते हैं।';
+  String get messagesMediaSizeSectionDescription => 'एंबेडेड और अटैच किए गए मीडिया के लिए अधिकतम डिस्प्ले आकार को कस्टमाइज़ करें। छोटे आकार कम स्क्रीन स्पेस का उपयोग करते हैं, जबकि बड़े आकार अधिक विवरण दिखाते हैं।';
 
   @override
   String get messagesMediaSizeEmbedLabel => 'लिंक से मीडिया (एंबेड)';
@@ -5658,15 +5225,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get messagesMediaSizeComfortableName => 'आरामदायक (550x400)';
 
   @override
-  String get messagesMediaSizeComfortableDescription =>
-      'अधिक विवरण के साथ बड़ी मीडिया साइज़';
+  String get messagesMediaSizeComfortableDescription => 'अधिक विवरण के साथ बड़ी मीडिया साइज़';
 
   @override
   String get messagesMediaGifsSectionTitle => 'GIF व्यवहार';
 
   @override
-  String get messagesMediaGifsSectionDescription =>
-      'चैट में GIF कैसे डाले जाते हैं, इसे नियंत्रित करें';
+  String get messagesMediaGifsSectionDescription => 'चैट में GIF कैसे डाले जाते हैं, इसे नियंत्रित करें';
 
   @override
   String get messagesMediaGifsAutoSendLabel => 'चुनने पर GIF अपने आप भेजें';
@@ -5675,36 +5240,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get messagesMediaCameraUploadsSectionTitle => 'कैमरा अपलोड';
 
   @override
-  String get messagesMediaCameraUploadsSectionDescription =>
-      'चुनें कि इन-ऐप कैमरे से ली गई फ़ोटो और वीडियो आपके डिवाइस पर रखी जाएं या नहीं';
+  String get messagesMediaCameraUploadsSectionDescription => 'चुनें कि इन-ऐप कैमरे से ली गई फ़ोटो और वीडियो आपके डिवाइस पर रखी जाएं या नहीं';
 
   @override
-  String get messagesMediaCameraUploadsSaveToDeviceLabel =>
-      'डिवाइस पर सेव करें';
+  String get messagesMediaCameraUploadsSaveToDeviceLabel => 'डिवाइस पर सेव करें';
 
   @override
-  String get messagesMediaAutocompleteSectionTitle =>
-      'एक्सप्रेशन ऑटो-कम्प्लीट (कोलन ऑटो-कम्प्लीट)';
+  String get messagesMediaAutocompleteSectionTitle => 'एक्सप्रेशन ऑटो-कम्प्लीट (कोलन ऑटो-कम्प्लीट)';
 
   @override
-  String get messagesMediaAutocompleteSectionDescription =>
-      'जब आप कोलन टाइप करते हैं तो एक्सप्रेशन ऑटो-कम्प्लीट में क्या दिखाई देता है, उसे कंट्रोल करें। अपनी पसंद के अनुसार सुझावों को कस्टमाइज़ करें।';
+  String get messagesMediaAutocompleteSectionDescription => 'जब आप कोलन टाइप करते हैं तो एक्सप्रेशन ऑटो-कम्प्लीट में क्या दिखाई देता है, उसे कंट्रोल करें। अपनी पसंद के अनुसार सुझावों को कस्टमाइज़ करें।';
 
   @override
-  String get messagesMediaAutocompleteDefaultEmojisLabel =>
-      'एक्सप्रेशन ऑटो-कम्प्लीट में डिफ़ॉल्ट इमोजी दिखाएं';
+  String get messagesMediaAutocompleteDefaultEmojisLabel => 'एक्सप्रेशन ऑटो-कम्प्लीट में डिफ़ॉल्ट इमोजी दिखाएं';
 
   @override
-  String get messagesMediaAutocompleteCustomEmojisLabel =>
-      'एक्सप्रेशन ऑटो-कम्प्लीट में कस्टम इमोजी दिखाएं';
+  String get messagesMediaAutocompleteCustomEmojisLabel => 'एक्सप्रेशन ऑटो-कम्प्लीट में कस्टम इमोजी दिखाएं';
 
   @override
-  String get messagesMediaAutocompleteStickersLabel =>
-      'एक्सप्रेशन ऑटो-कम्प्लीट में स्टिकर दिखाएं';
+  String get messagesMediaAutocompleteStickersLabel => 'एक्सप्रेशन ऑटो-कम्प्लीट में स्टिकर दिखाएं';
 
   @override
-  String get messagesMediaAutocompleteSavedMediaLabel =>
-      'एक्सप्रेशन ऑटो-कम्प्लीट में सेव किया गया मीडिया दिखाएं';
+  String get messagesMediaAutocompleteSavedMediaLabel => 'एक्सप्रेशन ऑटो-कम्प्लीट में सेव किया गया मीडिया दिखाएं';
 
   @override
   String get accessibilitySaturationTitle => 'सैचुरेशन';
@@ -5713,20 +5270,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get accessibilityVisualGroupTitle => 'विज़ुअल';
 
   @override
-  String get accessibilityAlwaysUnderlineLinksLabel =>
-      'लिंक को हमेशा रेखांकित करें';
+  String get accessibilityAlwaysUnderlineLinksLabel => 'लिंक को हमेशा रेखांकित करें';
 
   @override
-  String get accessibilityShowAltTextOnImagesLabel =>
-      'छवियों पर वैकल्पिक टेक्स्ट दिखाएँ';
+  String get accessibilityShowAltTextOnImagesLabel => 'छवियों पर वैकल्पिक टेक्स्ट दिखाएँ';
 
   @override
-  String get accessibilityShowAltTextOnImagesDescription =>
-      'जब उपलब्ध हो, तो छवियों के नीचे वैकल्पिक टेक्स्ट दिखाएँ।';
+  String get accessibilityShowAltTextOnImagesDescription => 'जब उपलब्ध हो, तो छवियों के नीचे वैकल्पिक टेक्स्ट दिखाएँ।';
 
   @override
-  String get accessibilityDimStrikethroughTextLabel =>
-      'स्ट्राइकथ्रू टेक्स्ट को हल्का करें';
+  String get accessibilityDimStrikethroughTextLabel => 'स्ट्राइकथ्रू टेक्स्ट को हल्का करें';
 
   @override
   String get accessibilityDmMessagePreviewGroupTitle => 'DM मैसेज प्रीव्यू';
@@ -5738,22 +5291,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get accessibilityDmMessagePreviewAllName => 'सभी मैसेज';
 
   @override
-  String get accessibilityDmMessagePreviewAllDescription =>
-      'सभी DM चैट के लिए मैसेज के प्रीव्यू दिखाएं';
+  String get accessibilityDmMessagePreviewAllDescription => 'सभी DM चैट के लिए मैसेज के प्रीव्यू दिखाएं';
 
   @override
   String get accessibilityDmMessagePreviewUnreadOnlyName => 'केवल अपठित DM';
 
   @override
-  String get accessibilityDmMessagePreviewUnreadOnlyDescription =>
-      'केवल बिना पढ़े मैसेज वाले DM के लिए मैसेज प्रीव्यू दिखाएं';
+  String get accessibilityDmMessagePreviewUnreadOnlyDescription => 'केवल बिना पढ़े मैसेज वाले DM के लिए मैसेज प्रीव्यू दिखाएं';
 
   @override
   String get accessibilityDmMessagePreviewNoneName => 'कोई नहीं';
 
   @override
-  String get accessibilityDmMessagePreviewNoneDescription =>
-      'DM सूची में मैसेज के प्रीव्यू न दिखाएं';
+  String get accessibilityDmMessagePreviewNoneDescription => 'DM सूची में मैसेज के प्रीव्यू न दिखाएं';
 
   @override
   String get accessibilityScreenReaderGroupTitle => 'स्क्रीन रीडर';
@@ -5764,19 +5314,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get accessibilityScreenReaderAnnounceNewMessagesLabel =>
-      'नए मैसेज की घोषणा करें';
+  String get accessibilityScreenReaderAnnounceNewMessagesLabel => 'नए मैसेज की घोषणा करें';
 
   @override
-  String get accessibilityScreenReaderAnnounceNewMessagesDescription =>
-      'जब खुले चैनल में नए मैसेज आएं, तो स्क्रीन रीडर उन्हें अनाउंस करें। नोटिफ़िकेशन की आवाज़ पर कोई असर नहीं होगा।';
+  String get accessibilityScreenReaderAnnounceNewMessagesDescription => 'जब खुले चैनल में नए मैसेज आएं, तो स्क्रीन रीडर उन्हें अनाउंस करें। नोटिफ़िकेशन की आवाज़ पर कोई असर नहीं होगा।';
 
   @override
   String get accessibilityTtsGroupTitle => 'टेक्स्ट-टू-स्पीच';
 
   @override
-  String get accessibilityTtsGroupDescription =>
-      'बोले गए टेक्स्ट के लिए एक गति चुनें।';
+  String get accessibilityTtsGroupDescription => 'बोले गए टेक्स्ट के लिए एक गति चुनें।';
 
   @override
   String get accessibilityTtsSpeechPlaybackSpeedLabel => 'स्पीच प्लेबैक स्पीड';
@@ -5802,27 +5349,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get accessibilityKeyboardGroupTitle => 'कीबोर्ड';
 
   @override
-  String get accessibilityShowTextareaFocusRingLabel =>
-      'चैट टेक्स्ट एरिया पर फ़ोकस रिंग दिखाएं';
+  String get accessibilityShowTextareaFocusRingLabel => 'चैट टेक्स्ट एरिया पर फ़ोकस रिंग दिखाएं';
 
   @override
-  String get accessibilityEscapeExitsKeyboardModeLabel =>
-      'एस्केप कुंजी कीबोर्ड मोड से बाहर निकालती है';
+  String get accessibilityEscapeExitsKeyboardModeLabel => 'एस्केप कुंजी कीबोर्ड मोड से बाहर निकालती है';
 
   @override
-  String get accessibilityShowContextMenuShortcutsLabel =>
-      'कॉन्टेक्स्ट मेन्यू शॉर्टकट दिखाएं';
+  String get accessibilityShowContextMenuShortcutsLabel => 'कॉन्टेक्स्ट मेन्यू शॉर्टकट दिखाएं';
 
   @override
-  String get accessibilityConfirmBeforeStartingCallsLabel =>
-      'कॉल शुरू करने से पहले पुष्टि करें';
+  String get accessibilityConfirmBeforeStartingCallsLabel => 'कॉल शुरू करने से पहले पुष्टि करें';
 
   @override
   String get accessibilityAnimationGroupTitle => 'एनिमेशन';
 
   @override
-  String get accessibilityReducedMotionActiveNote =>
-      'कम की गई गति चालू है, इसलिए सामग्री एनिमेशन डिफ़ॉल्ट रूप से रुके हुए हैं। आप इसे चलाने के लिए अभी भी इनमें से किसी को भी वापस चालू कर सकते हैं।';
+  String get accessibilityReducedMotionActiveNote => 'कम की गई गति चालू है, इसलिए सामग्री एनिमेशन डिफ़ॉल्ट रूप से रुके हुए हैं। आप इसे चलाने के लिए अभी भी इनमें से किसी को भी वापस चालू कर सकते हैं।';
 
   @override
   String get accessibilityPlayAnimatedEmojisLabel => 'एनिमेटेड इमोजी चलाएं';
@@ -5836,113 +5378,91 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get accessibilityPlayingDespiteReducedMotion =>
-      'कम गति के बावजूद चल रहा है।';
+  String get accessibilityPlayingDespiteReducedMotion => 'कम गति के बावजूद चल रहा है।';
 
   @override
-  String get accessibilityPausedEmojiByReducedMotion =>
-      'कम गति के कारण रोका गया। एनिमेटेड इमोजी चलाने के लिए चालू करें।';
+  String get accessibilityPausedEmojiByReducedMotion => 'कम गति के कारण रोका गया। एनिमेटेड इमोजी चलाने के लिए चालू करें।';
 
   @override
-  String get accessibilityPausedGifByReducedMotion =>
-      'कम गति के कारण रोका गया। GIF चलाने के लिए चालू करें।';
+  String get accessibilityPausedGifByReducedMotion => 'कम गति के कारण रोका गया। GIF चलाने के लिए चालू करें।';
 
   @override
   String get accessibilityStickerAnimationsTitle => 'स्टिकर एनिमेशन';
 
   @override
-  String get accessibilityStickerAnimationPreferenceLabel =>
-      'स्टिकर एनिमेशन की पसंद';
+  String get accessibilityStickerAnimationPreferenceLabel => 'स्टिकर एनिमेशन की पसंद';
 
   @override
   String get accessibilityStickerAlwaysAnimateName => 'हमेशा ऐनिमेट करें';
 
   @override
-  String get accessibilityStickerAlwaysAnimateDescription =>
-      'स्टिकर हमेशा एनिमेट होंगे';
+  String get accessibilityStickerAlwaysAnimateDescription => 'स्टिकर हमेशा एनिमेट होंगे';
 
   @override
-  String get accessibilityStickerAnimateOnInteractionName =>
-      'इंटरैक्शन पर एनिमेट करें';
+  String get accessibilityStickerAnimateOnInteractionName => 'इंटरैक्शन पर एनिमेट करें';
 
   @override
-  String get accessibilityStickerAnimateOnPressDescription =>
-      'स्टिकर दबाने पर ऐनिमेट होंगे';
+  String get accessibilityStickerAnimateOnPressDescription => 'स्टिकर दबाने पर ऐनिमेट होंगे';
 
   @override
-  String get accessibilityStickerAnimateOnHoverDescription =>
-      'स्टिकर तब ऐनिमेट होंगे, जब आप उन पर होवर करेंगे या उनसे इंटरैक्ट करेंगे';
+  String get accessibilityStickerAnimateOnHoverDescription => 'स्टिकर तब ऐनिमेट होंगे, जब आप उन पर होवर करेंगे या उनसे इंटरैक्ट करेंगे';
 
   @override
   String get accessibilityStickerNeverAnimateName => 'कभी ऐनिमेट न करें';
 
   @override
-  String get accessibilityStickerNeverAnimateDescription =>
-      'स्टिकर कभी ऐनिमेट नहीं होंगे';
+  String get accessibilityStickerNeverAnimateDescription => 'स्टिकर कभी ऐनिमेट नहीं होंगे';
 
   @override
-  String get accessibilityStickersAlwaysDespiteReducedMotion =>
-      'कम गति के बावजूद हमेशा एनिमेट हो रहा है।';
+  String get accessibilityStickersAlwaysDespiteReducedMotion => 'कम गति के बावजूद हमेशा एनिमेट हो रहा है।';
 
   @override
-  String get accessibilityStickersReducedMotionHint =>
-      'कम की गई गति स्टिकर को इंटरैक्शन पर एनिमेट करने तक सीमित करती है। ओवरराइड करने के लिए हमेशा एनिमेट चुनें।';
+  String get accessibilityStickersReducedMotionHint => 'कम की गई गति स्टिकर को इंटरैक्शन पर एनिमेट करने तक सीमित करती है। ओवरराइड करने के लिए हमेशा एनिमेट चुनें।';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'बैटरी बचाने के लिए मोबाइल पर इंटरैक्शन पर डिफ़ॉल्ट रूप से ऐनिमेट होता है।';
+  String get accessibilityStickersDefaultsOnMobile => 'बैटरी बचाने के लिए मोबाइल पर इंटरैक्शन पर डिफ़ॉल्ट रूप से ऐनिमेट होता है।';
 
   @override
   String get accessibilityMotionGroupTitle => 'मोशन';
 
   @override
-  String get accessibilitySyncReducedMotionWithSystemLabel =>
-      'सिस्टम के साथ कम मोशन सेटिंग सिंक करें';
+  String get accessibilitySyncReducedMotionWithSystemLabel => 'सिस्टम के साथ कम मोशन सेटिंग सिंक करें';
 
   @override
-  String get accessibilitySyncReducedMotionWithSystemDescription =>
-      'इस डिवाइस की सिस्टम रिड्यूस्ड मोशन प्राथमिकता का उपयोग करें या इसे नीचे कस्टमाइज़ करें।';
+  String get accessibilitySyncReducedMotionWithSystemDescription => 'इस डिवाइस की सिस्टम रिड्यूस्ड मोशन प्राथमिकता का उपयोग करें या इसे नीचे कस्टमाइज़ करें।';
 
   @override
   String get accessibilityReducedMotionOverrideLabel => 'मोशन कम करें';
 
   @override
-  String get accessibilityReducedMotionOverrideSyncedDescription =>
-      'एनिमेशन और ट्रांज़िशन बंद करें। यह अभी आपकी सिस्टम सेटिंग से कंट्रोल होता है।';
+  String get accessibilityReducedMotionOverrideSyncedDescription => 'एनिमेशन और ट्रांज़िशन बंद करें। यह अभी आपकी सिस्टम सेटिंग से कंट्रोल होता है।';
 
   @override
-  String get accessibilityReducedMotionOverrideManualDescription =>
-      'पूरे ऐप में एनिमेशन और ट्रांज़िशन बंद करें।';
+  String get accessibilityReducedMotionOverrideManualDescription => 'पूरे ऐप में एनिमेशन और ट्रांज़िशन बंद करें।';
 
   @override
-  String get accessibilityReducedMotionAnimationTabHint =>
-      'एनिमेटेड इमोजी, GIF और स्टिकर एनिमेशन टैब में आपके नियंत्रण में रहते हैं।';
+  String get accessibilityReducedMotionAnimationTabHint => 'एनिमेटेड इमोजी, GIF और स्टिकर एनिमेशन टैब में आपके नियंत्रण में रहते हैं।';
 
   @override
   String get accessibilityConfirmStartCallTitle => 'कॉल शुरू करें?';
 
   @override
-  String get accessibilityConfirmStartCallDescription =>
-      'क्या आप वाकई यह कॉल शुरू करना चाहते हैं?';
+  String get accessibilityConfirmStartCallDescription => 'क्या आप वाकई यह कॉल शुरू करना चाहते हैं?';
 
   @override
   String get accessibilityConfirmStartCallConfirmLabel => 'कॉल शुरू करें';
 
   @override
-  String get accessibilityTtsSampleDescription =>
-      'चुनी हुई स्पीड पर सैंपल लाइन सुनें।';
+  String get accessibilityTtsSampleDescription => 'चुनी हुई स्पीड पर सैंपल लाइन सुनें।';
 
   @override
-  String get accessibilityTtsSampleText =>
-      'डॉक्टर, मैं भविष्य से आया हूँ। मैं आपकी बनाई टाइम मशीन से यहाँ आया हूँ। अब, मुझे 1985 में वापस जाने के लिए आपकी मदद चाहिए।';
+  String get accessibilityTtsSampleText => 'डॉक्टर, मैं भविष्य से आया हूँ। मैं आपकी बनाई टाइम मशीन से यहाँ आया हूँ। अब, मुझे 1985 में वापस जाने के लिए आपकी मदद चाहिए।';
 
   @override
-  String get accessibilityTtsUnsupportedDescription =>
-      'इस डिवाइस पर स्पीच सिंथेसिस उपलब्ध नहीं है।';
+  String get accessibilityTtsUnsupportedDescription => 'इस डिवाइस पर स्पीच सिंथेसिस उपलब्ध नहीं है।';
 
   @override
-  String get accessibilityTtsPlaybackFailedDescription =>
-      'स्पीच प्लेबैक विफल रहा। फिर से कोशिश करें, या जाँचें कि ऑडियो आउटपुट काम कर रहा है या नहीं।';
+  String get accessibilityTtsPlaybackFailedDescription => 'स्पीच प्लेबैक विफल रहा। फिर से कोशिश करें, या जाँचें कि ऑडियो आउटपुट काम कर रहा है या नहीं।';
 
   @override
   String get ttsSubstitutionUnknownUser => 'अज्ञात यूज़र';
@@ -5975,11 +5495,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String ttsReplyingToSaid(
-    String replyAuthorName,
-    String authorName,
-    String formatted,
-  ) {
+  String ttsReplyingToSaid(String replyAuthorName, String authorName, String formatted) {
     return '$replyAuthorName को जवाब देते हुए, $authorName ने कहा: $formatted';
   }
 
@@ -6142,10 +5658,8 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'आप पहले से ही $count अन्य डिवाइस से इस वॉयस चैनल से जुड़े हुए हैं। आप क्या करना चाहेंगे?',
-      one:
-          'आप पहले से ही 1 अन्य डिवाइस से इस वॉयस चैनल से जुड़े हुए हैं। आप क्या करना चाहेंगे?',
+      other: 'आप पहले से ही $count अन्य डिवाइस से इस वॉयस चैनल से जुड़े हुए हैं। आप क्या करना चाहेंगे?',
+      one: 'आप पहले से ही 1 अन्य डिवाइस से इस वॉयस चैनल से जुड़े हुए हैं। आप क्या करना चाहेंगे?',
     );
     return '$_temp0';
   }
@@ -6154,19 +5668,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voiceConnectionConfirmSwitch => 'इस डिवाइस पर स्विच करें';
 
   @override
-  String get voiceConnectionConfirmJustJoin =>
-      'बस शामिल हों (अन्य कनेक्शन रखें)';
+  String get voiceConnectionConfirmJustJoin => 'बस शामिल हों (अन्य कनेक्शन रखें)';
 
   @override
-  String get voiceConnectionConfirmDoNothing =>
-      'कुछ न करें, मुझे शामिल नहीं होना';
+  String get voiceConnectionConfirmDoNothing => 'कुछ न करें, मुझे शामिल नहीं होना';
 
   @override
   String get voiceJoinFailedTitle => 'आवाज़ में शामिल नहीं हो सके';
 
   @override
-  String get voiceMultiDeviceDisconnectFailed =>
-      'आपके अन्य डिवाइस डिस्कनेक्ट नहीं हो सके। थोड़ी देर में फिर से प्रयास करें।';
+  String get voiceMultiDeviceDisconnectFailed => 'आपके अन्य डिवाइस डिस्कनेक्ट नहीं हो सके। थोड़ी देर में फिर से प्रयास करें।';
 
   @override
   String get voiceChannelJoin => 'वॉइस चैनल में शामिल हों';
@@ -6178,32 +5689,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voiceChannelJoinConnect => 'वॉइस से कनेक्ट करें';
 
   @override
-  String get voiceChannelNoConnectPermission =>
-      'आपके पास इस वॉइस चैनल से जुड़ने की अनुमति नहीं है';
+  String get voiceChannelNoConnectPermission => 'आपके पास इस वॉइस चैनल से जुड़ने की अनुमति नहीं है';
 
   @override
-  String get voiceChannelE2eeEncrypted =>
-      'माइक्रोफ़ोन, कैमरा और स्क्रीन शेयर की सामग्री एंड-टू-एंड एन्क्रिप्टेड है।';
+  String get voiceChannelE2eeEncrypted => 'माइक्रोफ़ोन, कैमरा और स्क्रीन शेयर की सामग्री एंड-टू-एंड एन्क्रिप्टेड है।';
 
   @override
-  String get voiceCallE2eeEncrypted =>
-      'माइक्रोफ़ोन, कैमरा और स्क्रीन शेयर की सामग्री एंड-टू-एंड एन्क्रिप्टेड है।';
+  String get voiceCallE2eeEncrypted => 'माइक्रोफ़ोन, कैमरा और स्क्रीन शेयर की सामग्री एंड-टू-एंड एन्क्रिप्टेड है।';
 
   @override
-  String get voiceChannelE2eeBroken =>
-      'एंड-टू-एंड एन्क्रिप्शन उपलब्ध नहीं है क्योंकि इस वॉइस चैनल में एक असमर्थित प्रतिभागी है।';
+  String get voiceChannelE2eeBroken => 'एंड-टू-एंड एन्क्रिप्शन उपलब्ध नहीं है क्योंकि इस वॉइस चैनल में एक असमर्थित प्रतिभागी है।';
 
   @override
-  String get voiceCallE2eeBroken =>
-      'एंड-टू-एंड एन्क्रिप्शन उपलब्ध नहीं है क्योंकि इस कॉल में एक असमर्थित प्रतिभागी है।';
+  String get voiceCallE2eeBroken => 'एंड-टू-एंड एन्क्रिप्शन उपलब्ध नहीं है क्योंकि इस कॉल में एक असमर्थित प्रतिभागी है।';
 
   @override
-  String get voiceE2eeUpdateRequired =>
-      'इस एन्क्रिप्टेड कॉल में शामिल होने के लिए इस क्लाइंट को अपडेट किया जाना चाहिए।';
+  String get voiceE2eeUpdateRequired => 'इस एन्क्रिप्टेड कॉल में शामिल होने के लिए इस क्लाइंट को अपडेट किया जाना चाहिए।';
 
   @override
-  String get voiceMicPublishFailedStayConnected =>
-      'आपका माइक्रोफ़ोन शुरू नहीं हो सका। आप अभी भी कॉल में हैं।';
+  String get voiceMicPublishFailedStayConnected => 'आपका माइक्रोफ़ोन शुरू नहीं हो सका। आप अभी भी कॉल में हैं।';
 
   @override
   String get voiceChannelStatusConnecting => 'कनेक्ट हो रहा है…';
@@ -6417,12 +5921,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voiceAnnounceMicUnmuted => 'Microphone unmuted';
 
   @override
-  String get accessibilityAnnounceCallJoinsAndLeavesLabel =>
-      'Announce call joins and leaves';
+  String get accessibilityAnnounceCallJoinsAndLeavesLabel => 'Announce call joins and leaves';
 
   @override
-  String get accessibilityAnnounceCallJoinsAndLeavesDescription =>
-      'Let screen readers say who joins or leaves the voice call you\'re in. Connection changes and moderator actions are always announced.';
+  String get accessibilityAnnounceCallJoinsAndLeavesDescription => 'Let screen readers say who joins or leaves the voice call you\'re in. Connection changes and moderator actions are always announced.';
 
   @override
   String get voiceConnectionDisconnected => 'डिस्कनेक्ट हो गया';
@@ -6587,8 +6089,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voicePanelOnlyShowVideosLabel => 'सिर्फ़ वीडियो दिखाएँ';
 
   @override
-  String get voicePanelOnlyShowVideosDescription =>
-      'केवल उन प्रतिभागियों को दिखाएं जिनका कैमरा चालू है।';
+  String get voicePanelOnlyShowVideosDescription => 'केवल उन प्रतिभागियों को दिखाएं जिनका कैमरा चालू है।';
 
   @override
   String get voicePanelShowOwnCameraLabel => 'मेरा कैमरा दिखाएं';
@@ -6611,24 +6112,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get voiceCameraPermissionRequired =>
-      'वीडियो के लिए कैमरा अनुमति आवश्यक है।';
+  String get voiceCameraPermissionRequired => 'वीडियो के लिए कैमरा अनुमति आवश्यक है।';
 
   @override
-  String get voiceMicPermissionRequired =>
-      'इस कॉल में अनम्यूट करने के लिए माइक्रोफ़ोन एक्सेस की अनुमति दें।';
+  String get voiceMicPermissionRequired => 'इस कॉल में अनम्यूट करने के लिए माइक्रोफ़ोन एक्सेस की अनुमति दें।';
 
   @override
-  String get voiceErrorScreenShareToggle =>
-      'स्क्रीन शेयरिंग शुरू नहीं हो सकी। कृपया पुनः प्रयास करें।';
+  String get voiceErrorScreenShareToggle => 'स्क्रीन शेयरिंग शुरू नहीं हो सकी। कृपया पुनः प्रयास करें।';
 
   @override
-  String get voiceErrorScreenSharePermissionDenied =>
-      'स्क्रीन-शेयरिंग की अनुमति अस्वीकार कर दी गई थी।';
+  String get voiceErrorScreenSharePermissionDenied => 'स्क्रीन-शेयरिंग की अनुमति अस्वीकार कर दी गई थी।';
 
   @override
-  String get voiceErrorScreenShareUnsupported =>
-      'इस डिवाइस पर स्क्रीन शेयरिंग उपलब्ध नहीं है।';
+  String get voiceErrorScreenShareUnsupported => 'इस डिवाइस पर स्क्रीन शेयरिंग उपलब्ध नहीं है।';
 
   @override
   String get voiceWatchStream => 'स्ट्रीम देखें';
@@ -6637,15 +6133,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voiceStopWatching => 'देखना बंद करें';
 
   @override
-  String get voiceStopWatchingCurrentStreamTooltip =>
-      'वर्तमान स्ट्रीम देखना बंद करें';
+  String get voiceStopWatchingCurrentStreamTooltip => 'वर्तमान स्ट्रीम देखना बंद करें';
 
   @override
   String get voiceScreenShareEnterFullscreenTooltip => 'फ़ुल स्क्रीन';
 
   @override
-  String get voiceScreenShareExitFullscreenTooltip =>
-      'फ़ुल स्क्रीन से बाहर निकलें';
+  String get voiceScreenShareExitFullscreenTooltip => 'फ़ुल स्क्रीन से बाहर निकलें';
 
   @override
   String get voiceScreenSharePickerTitle => 'Choose something to share';
@@ -6669,23 +6163,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voiceScreenSharePickerDisplayFallback => 'Display';
 
   @override
-  String get voiceScreenSharePickerNoWindowsTitle =>
-      'No application windows found';
+  String get voiceScreenSharePickerNoWindowsTitle => 'No application windows found';
 
   @override
-  String get voiceScreenSharePickerNoWindowsBody =>
-      'Open an application window, then try again.';
+  String get voiceScreenSharePickerNoWindowsBody => 'Open an application window, then try again.';
 
   @override
   String get voiceScreenSharePickerNoDisplaysTitle => 'No displays found';
 
   @override
-  String get voiceScreenSharePickerNoDisplaysBody =>
-      'Connect a display, then try again.';
+  String get voiceScreenSharePickerNoDisplaysBody => 'Connect a display, then try again.';
 
   @override
-  String get voiceScreenSharePickerLoadFailed =>
-      'Failed to load shareable sources.';
+  String get voiceScreenSharePickerLoadFailed => 'Failed to load shareable sources.';
 
   @override
   String get voiceScreenSharePickerStreamSettings => 'Stream settings';
@@ -6703,12 +6193,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voiceScreenShareAudioNone => 'No audio';
 
   @override
-  String get voiceScreenSharePickerCheckingPermission =>
-      'Checking screen recording permission...';
+  String get voiceScreenSharePickerCheckingPermission => 'Checking screen recording permission...';
 
   @override
-  String get voiceScreenSharePickerPermissionRequired =>
-      'Screen recording permission required';
+  String get voiceScreenSharePickerPermissionRequired => 'Screen recording permission required';
 
   @override
   String voiceScreenSharePickerPermissionBody(String productName) {
@@ -6716,8 +6204,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get voiceScreenSharePickerPermissionWaiting =>
-      'Still waiting for screen recording access';
+  String get voiceScreenSharePickerPermissionWaiting => 'Still waiting for screen recording access';
 
   @override
   String voiceScreenSharePickerPermissionRelaunchBody(String productName) {
@@ -6740,8 +6227,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voiceScreenShareEndTooltip => 'End screen share';
 
   @override
-  String get voiceScreenShareConfigureTooltip =>
-      'Configure or end screen share';
+  String get voiceScreenShareConfigureTooltip => 'Configure or end screen share';
 
   @override
   String voiceVideoZoomLevel(String scale) {
@@ -6752,12 +6238,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voiceOwnScreenShareTitle => 'आप प्रसारण कर रहे हैं';
 
   @override
-  String get voiceOwnScreenShareSubtitle =>
-      'आपकी स्ट्रीम प्रतिभागियों के लिए लाइव है।';
+  String get voiceOwnScreenShareSubtitle => 'आपकी स्ट्रीम प्रतिभागियों के लिए लाइव है।';
 
   @override
-  String get voiceBlockedParticipantVideoHidden =>
-      'आपके ब्लॉक किए गए किसी व्यक्ति का वीडियो';
+  String get voiceBlockedParticipantVideoHidden => 'आपके ब्लॉक किए गए किसी व्यक्ति का वीडियो';
 
   @override
   String get voiceLiveBadge => 'लाइव';
@@ -6817,15 +6301,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get notificationsMentionFiltersTitle => 'Mention फ़िल्टर';
 
   @override
-  String get notificationsMentionIncludeEveryone =>
-      '@everyone और @here मेंशन शामिल करें';
+  String get notificationsMentionIncludeEveryone => '@everyone और @here मेंशन शामिल करें';
 
   @override
   String get notificationsMentionIncludeRoles => 'भूमिका उल्लेख शामिल करें';
 
   @override
-  String get notificationsMentionIncludeGuilds =>
-      'सभी कम्युनिटी मेंशन शामिल करें';
+  String get notificationsMentionIncludeGuilds => 'सभी कम्युनिटी मेंशन शामिल करें';
 
   @override
   String get notificationsNoUnreadTitle => 'कोई अपठित मैसेज नहीं';
@@ -6837,15 +6319,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get notificationsNoMentionsTitle => 'कोई हालिया मेंशन नहीं';
 
   @override
-  String get notificationsNoMentionsBody =>
-      'आपके सभी @उल्लेख यहाँ 7 दिनों के लिए दिखाई देंगे।';
+  String get notificationsNoMentionsBody => 'आपके सभी @उल्लेख यहाँ 7 दिनों के लिए दिखाई देंगे।';
 
   @override
   String get notificationsMentionsEndTitle => 'आप अंत तक पहुँच गए हैं';
 
   @override
-  String get notificationsMentionsEndBody =>
-      'आपने अपने सभी हालिया उल्लेख देख लिए हैं। चिंता न करें, जल्द ही और भी यहाँ दिखाई देंगे।';
+  String get notificationsMentionsEndBody => 'आपने अपने सभी हालिया उल्लेख देख लिए हैं। चिंता न करें, जल्द ही और भी यहाँ दिखाई देंगे।';
 
   @override
   String get notificationsJump => 'जाएं';
@@ -6912,19 +6392,14 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
 
   @override
   String characterCounterTooLongToast(int maxLength) {
-    final intl.NumberFormat maxLengthNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat maxLengthNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String maxLengthString = maxLengthNumberFormat.format(maxLength);
 
     return 'मैसेज में ज़्यादा से ज़्यादा $maxLengthString कैरेक्टर हो सकते हैं। इसे भेजने के लिए मैसेज छोटा करें।';
   }
 
   @override
-  String characterCounterRemainingPlutoniumUpsell(
-    int remaining,
-    String productName,
-    int premiumMaxLength,
-  ) {
+  String characterCounterRemainingPlutoniumUpsell(int remaining, String productName, int premiumMaxLength) {
     return '$remaining अक्षर बचे हैं। $premiumMaxLength अक्षर तक लिखने के लिए $productName प्राप्त करें।';
   }
 
@@ -6932,8 +6407,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatMessageFailedToSend => 'संदेश भेजने में विफल';
 
   @override
-  String get chatMessageFailedToSendTapForOptions =>
-      'संदेश भेजने में विफल। विकल्पों के लिए टैप करें।';
+  String get chatMessageFailedToSendTapForOptions => 'संदेश भेजने में विफल। विकल्पों के लिए टैप करें।';
 
   @override
   String chatSendFailureDmRestricted(String settingsPath) {
@@ -6941,28 +6415,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get chatSendFailureUnclaimedDm =>
-      'आपका मैसेज डिलीवर नहीं हो पाया। डायरेक्ट मैसेज भेजने के लिए आपको अपना अकाउंट क्लेम करना होगा।';
+  String get chatSendFailureUnclaimedDm => 'आपका मैसेज डिलीवर नहीं हो पाया। डायरेक्ट मैसेज भेजने के लिए आपको अपना अकाउंट क्लेम करना होगा।';
 
   @override
-  String get chatSendFailureUnclaimedGeneral =>
-      'आपका मैसेज डिलीवर नहीं हो पाया। मैसेज भेजने के लिए आपको अपना अकाउंट क्लेम करना होगा।';
+  String get chatSendFailureUnclaimedGeneral => 'आपका मैसेज डिलीवर नहीं हो पाया। मैसेज भेजने के लिए आपको अपना अकाउंट क्लेम करना होगा।';
 
   @override
-  String get chatSendFailureContentBlocked =>
-      'आपका मैसेज डिलीवर नहीं हो सका क्योंकि इसे हमारे सुरक्षा सिस्टम ने फ़्लैग किया था। अगर आपको लगता है कि यह गलती से हुआ है, तो कृपया सहायता टीम से संपर्क करें।';
+  String get chatSendFailureContentBlocked => 'आपका मैसेज डिलीवर नहीं हो सका क्योंकि इसे हमारे सुरक्षा सिस्टम ने फ़्लैग किया था। अगर आपको लगता है कि यह गलती से हुआ है, तो कृपया सहायता टीम से संपर्क करें।';
 
   @override
-  String get chatSendFailureContentBlockedSelfHosted =>
-      'आपका मैसेज डिलीवर नहीं हो सका क्योंकि इसे हमारे सुरक्षा सिस्टम ने फ़्लैग किया था। अगर आपको लगता है कि यह गलती से हुआ है, तो कृपया इस इंस्टेंस के एडमिनिस्ट्रेटर से संपर्क करें।';
+  String get chatSendFailureContentBlockedSelfHosted => 'आपका मैसेज डिलीवर नहीं हो सका क्योंकि इसे हमारे सुरक्षा सिस्टम ने फ़्लैग किया था। अगर आपको लगता है कि यह गलती से हुआ है, तो कृपया इस इंस्टेंस के एडमिनिस्ट्रेटर से संपर्क करें।';
 
   @override
-  String get chatSendFailureNsfwEmojiSticker =>
-      'आपका संदेश डिलीवर नहीं हो सका क्योंकि इसमें ऐसे परिपक्व इमोजी या स्टिकर थे जो इस संदर्भ में अनुमत नहीं हैं।';
+  String get chatSendFailureNsfwEmojiSticker => 'आपका संदेश डिलीवर नहीं हो सका क्योंकि इसमें ऐसे परिपक्व इमोजी या स्टिकर थे जो इस संदर्भ में अनुमत नहीं हैं।';
 
   @override
-  String get chatClientSystemOnlyYouCanSee =>
-      'यह संदेश केवल आप ही देख सकते हैं।';
+  String get chatClientSystemOnlyYouCanSee => 'यह संदेश केवल आप ही देख सकते हैं।';
 
   @override
   String get chatClientSystemDismiss => 'खारिज करें';
@@ -6974,8 +6442,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get privacyDashboardProfilePrivacySection => 'प्रोफ़ाइल गोपनीयता';
 
   @override
-  String get privacyDashboardFriendsAndDirectMessagesSection =>
-      'दोस्त और डायरेक्ट मैसेज';
+  String get privacyDashboardFriendsAndDirectMessagesSection => 'दोस्त और डायरेक्ट मैसेज';
 
   @override
   String get privacyDashboardActivitySharingSection => 'गतिविधि शेयरिंग';
@@ -6990,31 +6457,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get privacyDashboardDataDeletionSection => 'डेटा मिटाना';
 
   @override
-  String get privacyDashboardProfilePrivacyTitle =>
-      'आपकी पूरी प्रोफ़ाइल कौन देख सकता है';
+  String get privacyDashboardProfilePrivacyTitle => 'आपकी पूरी प्रोफ़ाइल कौन देख सकता है';
 
   @override
-  String get privacyDashboardProfilePrivacyAllCommunities =>
-      'दोस्त और सभी कम्युनिटी';
+  String get privacyDashboardProfilePrivacyAllCommunities => 'दोस्त और सभी कम्युनिटी';
 
   @override
-  String get privacyDashboardProfilePrivacyAllCommunitiesDesc =>
-      'आपकी पूरी प्रोफ़ाइल दोस्तों और आपकी कम्युनिटी में मौजूद किसी भी व्यक्ति को दिखाई देती है';
+  String get privacyDashboardProfilePrivacyAllCommunitiesDesc => 'आपकी पूरी प्रोफ़ाइल दोस्तों और आपकी कम्युनिटी में मौजूद किसी भी व्यक्ति को दिखाई देती है';
 
   @override
-  String get privacyDashboardProfilePrivacySmallCommunities =>
-      'सिर्फ़ दोस्त और छोटी कम्युनिटी';
+  String get privacyDashboardProfilePrivacySmallCommunities => 'सिर्फ़ दोस्त और छोटी कम्युनिटी';
 
   @override
-  String get privacyDashboardProfilePrivacySmallCommunitiesDesc =>
-      'आपकी पूरी प्रोफ़ाइल आपके दोस्तों को और आपकी उन कम्युनिटी के सदस्यों को दिखाई देती है जिनमें 200 या उससे कम सदस्य हैं';
+  String get privacyDashboardProfilePrivacySmallCommunitiesDesc => 'आपकी पूरी प्रोफ़ाइल आपके दोस्तों को और आपकी उन कम्युनिटी के सदस्यों को दिखाई देती है जिनमें 200 या उससे कम सदस्य हैं';
 
   @override
   String get privacyDashboardProfilePrivacyFriendsOnly => 'सिर्फ़ दोस्त';
 
   @override
-  String get privacyDashboardProfilePrivacyFriendsOnlyDesc =>
-      'आपकी पूरी प्रोफ़ाइल केवल आपके दोस्तों को दिखाई देती है';
+  String get privacyDashboardProfilePrivacyFriendsOnlyDesc => 'आपकी पूरी प्रोफ़ाइल केवल आपके दोस्तों को दिखाई देती है';
 
   @override
   String get privacyDashboardFriendRequestsTitle => 'फ्रेंड रिक्वेस्ट';
@@ -7023,23 +6484,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get privacyDashboardFriendRequestsEveryone => 'हर कोई';
 
   @override
-  String get privacyDashboardFriendRequestsFriendsOfFriends =>
-      'दोस्तों के दोस्त';
+  String get privacyDashboardFriendRequestsFriendsOfFriends => 'दोस्तों के दोस्त';
 
   @override
-  String get privacyDashboardFriendRequestsCommunityMembers =>
-      'कम्युनिटी सदस्य';
+  String get privacyDashboardFriendRequestsCommunityMembers => 'कम्युनिटी सदस्य';
 
   @override
   String get privacyDashboardDirectMessagesTitle => 'डायरेक्ट मैसेज';
 
   @override
-  String get privacyDashboardDirectMessagesMembers =>
-      'कम्युनिटी सदस्यों से डायरेक्ट मैसेज की अनुमति दें';
+  String get privacyDashboardDirectMessagesMembers => 'कम्युनिटी सदस्यों से डायरेक्ट मैसेज की अनुमति दें';
 
   @override
-  String get privacyDashboardDirectMessagesBots =>
-      'कम्युनिटी बॉट से डायरेक्ट मैसेज की अनुमति दें';
+  String get privacyDashboardDirectMessagesBots => 'कम्युनिटी बॉट से डायरेक्ट मैसेज की अनुमति दें';
 
   @override
   String get privacyDashboardIncomingCallsTitle => 'इनकमिंग कॉल';
@@ -7048,20 +6505,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get privacyDashboardAllowedCallers => 'अनुमत कॉलर';
 
   @override
-  String get privacyDashboardIncomingCallNobodyDesc =>
-      'सभी आने वाली कॉल ब्लॉक करें';
+  String get privacyDashboardIncomingCallNobodyDesc => 'सभी आने वाली कॉल ब्लॉक करें';
 
   @override
-  String get privacyDashboardIncomingCallFriendsOnlyDesc =>
-      'केवल दोस्तों को आपको कॉल करने की अनुमति दें (अनुशंसित)';
+  String get privacyDashboardIncomingCallFriendsOnlyDesc => 'केवल दोस्तों को आपको कॉल करने की अनुमति दें (अनुशंसित)';
 
   @override
-  String get privacyDashboardIncomingCallCustomDesc =>
-      'दोस्तों को अनुमति दें और अतिरिक्त समूह जिन्हें आप चुनते हैं';
+  String get privacyDashboardIncomingCallCustomDesc => 'दोस्तों को अनुमति दें और अतिरिक्त समूह जिन्हें आप चुनते हैं';
 
   @override
-  String get privacyDashboardIncomingCallEveryoneDesc =>
-      'किसी को भी आपको कॉल करने दें, अजनबी भी';
+  String get privacyDashboardIncomingCallEveryoneDesc => 'किसी को भी आपको कॉल करने दें, अजनबी भी';
 
   @override
   String get privacyDashboardAdditionalGroups => 'अतिरिक्त समूह';
@@ -7073,59 +6526,46 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get privacyDashboardSilentCalls => 'सभी से साइलेंट कॉल';
 
   @override
-  String get privacyDashboardGroupDmTitle =>
-      'आपको ग्रुप चैट में कौन जोड़ सकता है';
+  String get privacyDashboardGroupDmTitle => 'आपको ग्रुप चैट में कौन जोड़ सकता है';
 
   @override
   String get privacyDashboardAllowedInvites => 'अनुमत इनवाइट';
 
   @override
-  String get privacyDashboardGroupDmNobodyDesc =>
-      'किसी को भी आपको पूछे बिना ग्रुप चैट में जोड़ने न दें';
+  String get privacyDashboardGroupDmNobodyDesc => 'किसी को भी आपको पूछे बिना ग्रुप चैट में जोड़ने न दें';
 
   @override
-  String get privacyDashboardGroupDmFriendsOnlyDesc =>
-      'सिर्फ़ दोस्तों को बिना पूछे आपको जोड़ने की अनुमति दें (अनुशंसित)';
+  String get privacyDashboardGroupDmFriendsOnlyDesc => 'सिर्फ़ दोस्तों को बिना पूछे आपको जोड़ने की अनुमति दें (अनुशंसित)';
 
   @override
-  String get privacyDashboardGroupDmCustomDesc =>
-      'दोस्तों के साथ-साथ अतिरिक्त ग्रुप को भी आपको जोड़ने की अनुमति दें';
+  String get privacyDashboardGroupDmCustomDesc => 'दोस्तों के साथ-साथ अतिरिक्त ग्रुप को भी आपको जोड़ने की अनुमति दें';
 
   @override
-  String get privacyDashboardGroupDmEveryoneDesc =>
-      'सभी को आपको बिना पूछे ग्रुप चैट में जोड़ने की अनुमति दें';
+  String get privacyDashboardGroupDmEveryoneDesc => 'सभी को आपको बिना पूछे ग्रुप चैट में जोड़ने की अनुमति दें';
 
   @override
-  String get privacyDashboardVoiceActivityTitle =>
-      '\'अभी सक्रिय\' में वॉइस गतिविधि';
+  String get privacyDashboardVoiceActivityTitle => '\'अभी सक्रिय\' में वॉइस गतिविधि';
 
   @override
-  String get privacyDashboardShareVoiceActivity =>
-      'दोस्तों के साथ अपनी वॉइस गतिविधि शेयर करें';
+  String get privacyDashboardShareVoiceActivity => 'दोस्तों के साथ अपनी वॉइस गतिविधि शेयर करें';
 
   @override
-  String get privacyDashboardVoiceActivityEnableTitle =>
-      'सभी दोस्तों के साथ वॉइस गतिविधि शेयर करें?';
+  String get privacyDashboardVoiceActivityEnableTitle => 'सभी दोस्तों के साथ वॉइस गतिविधि शेयर करें?';
 
   @override
-  String get privacyDashboardVoiceActivityDisableTitle =>
-      'सभी दोस्तों के साथ वॉइस गतिविधि शेयर करना बंद करें?';
+  String get privacyDashboardVoiceActivityDisableTitle => 'सभी दोस्तों के साथ वॉइस गतिविधि शेयर करना बंद करें?';
 
   @override
-  String get privacyDashboardVoiceActivityEnableDesc =>
-      'आप अपनी वॉइस गतिविधि अपने सभी दोस्तों के साथ शेयर करने वाले हैं, जिनमें आगे बनने वाले दोस्त भी शामिल हैं। यह उन सभी को एक अपडेट भेजेगा और इसे दोबारा 24 घंटे बाद ही बदला जा सकेगा।';
+  String get privacyDashboardVoiceActivityEnableDesc => 'आप अपनी वॉइस गतिविधि अपने सभी दोस्तों के साथ शेयर करने वाले हैं, जिनमें आगे बनने वाले दोस्त भी शामिल हैं। यह उन सभी को एक अपडेट भेजेगा और इसे दोबारा 24 घंटे बाद ही बदला जा सकेगा।';
 
   @override
-  String get privacyDashboardVoiceActivityDisableDesc =>
-      'आप अपनी वॉइस गतिविधि अपने सभी दोस्तों के साथ शेयर करना बंद करने वाले हैं, जिनमें आगे बनने वाले दोस्त भी शामिल हैं। यह उन सभी को एक अपडेट भेजेगा और इसे दोबारा 24 घंटे बाद ही बदला जा सकेगा।';
+  String get privacyDashboardVoiceActivityDisableDesc => 'आप अपनी वॉइस गतिविधि अपने सभी दोस्तों के साथ शेयर करना बंद करने वाले हैं, जिनमें आगे बनने वाले दोस्त भी शामिल हैं। यह उन सभी को एक अपडेट भेजेगा और इसे दोबारा 24 घंटे बाद ही बदला जा सकेगा।';
 
   @override
-  String get privacyDashboardVoiceActivityEnableConfirm =>
-      'हाँ, सभी दोस्तों के साथ शेयर करें';
+  String get privacyDashboardVoiceActivityEnableConfirm => 'हाँ, सभी दोस्तों के साथ शेयर करें';
 
   @override
-  String get privacyDashboardVoiceActivityDisableConfirm =>
-      'हाँ, शेयर करना बंद करें';
+  String get privacyDashboardVoiceActivityDisableConfirm => 'हाँ, शेयर करना बंद करें';
 
   @override
   String privacyDashboardVoiceActivityCooldown(String time) {
@@ -7133,70 +6573,55 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get privacyDashboardVoiceActivityUpdated =>
-      'वॉइस गतिविधि शेयरिंग अपडेट की गई';
+  String get privacyDashboardVoiceActivityUpdated => 'वॉइस गतिविधि शेयरिंग अपडेट की गई';
 
   @override
-  String get privacyDashboardVoiceActivityUpdateFailed =>
-      'वॉइस गतिविधि शेयरिंग अभी अपडेट नहीं की जा सकी';
+  String get privacyDashboardVoiceActivityUpdateFailed => 'वॉइस गतिविधि शेयरिंग अभी अपडेट नहीं की जा सकी';
 
   @override
-  String get privacyDashboardDataExportDesc =>
-      'अपने अकाउंट डेटा का डाउनलोड करने लायक आर्काइव बनाएँ, जिसमें मैसेज और अटैचमेंट यूआरएल शामिल हैं। ज़्यादातर लोग सब कुछ चाहते हैं, लेकिन आप नीचे दायरे को सीमित कर सकते हैं।';
+  String get privacyDashboardDataExportDesc => 'अपने अकाउंट डेटा का डाउनलोड करने लायक आर्काइव बनाएँ, जिसमें मैसेज और अटैचमेंट यूआरएल शामिल हैं। ज़्यादातर लोग सब कुछ चाहते हैं, लेकिन आप नीचे दायरे को सीमित कर सकते हैं।';
 
   @override
   String get privacyDashboardExportMyData => 'मेरा डेटा एक्सपोर्ट करें';
 
   @override
-  String get privacyDashboardDataDeletionDesc =>
-      'DM, ग्रुप DM और कम्युनिटी में आपके भेजे गए मैसेज स्थायी रूप से हटा दें। यह काम बैकग्राउंड में चलता है और पूरा होने पर आपको एक DM मिलेगा।';
+  String get privacyDashboardDataDeletionDesc => 'DM, ग्रुप DM और कम्युनिटी में आपके भेजे गए मैसेज स्थायी रूप से हटा दें। यह काम बैकग्राउंड में चलता है और पूरा होने पर आपको एक DM मिलेगा।';
 
   @override
   String get privacyDashboardDeleteMyMessages => 'मेरे मैसेज मिटाएँ';
 
   @override
-  String get privacyDashboardDmConfirmAllowMembersTitle =>
-      'क्या आप कम्युनिटी सदस्यों से डायरेक्ट मैसेज की अनुमति देना चाहते हैं?';
+  String get privacyDashboardDmConfirmAllowMembersTitle => 'क्या आप कम्युनिटी सदस्यों से डायरेक्ट मैसेज की अनुमति देना चाहते हैं?';
 
   @override
-  String get privacyDashboardDmConfirmBlockMembersTitle =>
-      'क्या आप कम्युनिटी सदस्यों से डायरेक्ट मैसेज ब्लॉक करना चाहते हैं?';
+  String get privacyDashboardDmConfirmBlockMembersTitle => 'क्या आप कम्युनिटी सदस्यों से डायरेक्ट मैसेज ब्लॉक करना चाहते हैं?';
 
   @override
-  String get privacyDashboardDmConfirmAllowBotsTitle =>
-      'क्या बॉट आपको डायरेक्ट मैसेज भेज सकते हैं?';
+  String get privacyDashboardDmConfirmAllowBotsTitle => 'क्या बॉट आपको डायरेक्ट मैसेज भेज सकते हैं?';
 
   @override
-  String get privacyDashboardDmConfirmBlockBotsTitle =>
-      'क्या आप बॉट से आने वाले डायरेक्ट मैसेज ब्लॉक करना चाहते हैं?';
+  String get privacyDashboardDmConfirmBlockBotsTitle => 'क्या आप बॉट से आने वाले डायरेक्ट मैसेज ब्लॉक करना चाहते हैं?';
 
   @override
-  String get privacyDashboardDmConfirmAllowMembersDesc =>
-      'क्या आप अपनी मौजूदा कम्युनिटी के सदस्यों से डायरेक्ट मैसेज की अनुमति भी देना चाहते हैं?';
+  String get privacyDashboardDmConfirmAllowMembersDesc => 'क्या आप अपनी मौजूदा कम्युनिटी के सदस्यों से डायरेक्ट मैसेज की अनुमति भी देना चाहते हैं?';
 
   @override
-  String get privacyDashboardDmConfirmBlockMembersDesc =>
-      'क्या आप अपनी मौजूदा कम्युनिटी के सदस्यों के डायरेक्ट मैसेज भी ब्लॉक करना चाहते हैं?';
+  String get privacyDashboardDmConfirmBlockMembersDesc => 'क्या आप अपनी मौजूदा कम्युनिटी के सदस्यों के डायरेक्ट मैसेज भी ब्लॉक करना चाहते हैं?';
 
   @override
-  String get privacyDashboardDmConfirmAllowBotsDesc =>
-      'क्या आप अपनी मौजूदा कम्युनिटी के बॉट को भी आपको डायरेक्ट मैसेज भेजने की अनुमति देना चाहते हैं?';
+  String get privacyDashboardDmConfirmAllowBotsDesc => 'क्या आप अपनी मौजूदा कम्युनिटी के बॉट को भी आपको डायरेक्ट मैसेज भेजने की अनुमति देना चाहते हैं?';
 
   @override
-  String get privacyDashboardDmConfirmBlockBotsDesc =>
-      'क्या आप अपने मौजूदा समुदायों से बॉट को भी ब्लॉक करना चाहते हैं?';
+  String get privacyDashboardDmConfirmBlockBotsDesc => 'क्या आप अपने मौजूदा समुदायों से बॉट को भी ब्लॉक करना चाहते हैं?';
 
   @override
-  String get privacyDashboardDmConfirmPerCommunityHint =>
-      'आप समुदाय का नाम देर तक दबाकर और \'गोपनीयता सेटिंग्स\' चुनकर इस सेटिंग को प्रति-समुदाय भी बदल सकते हैं।';
+  String get privacyDashboardDmConfirmPerCommunityHint => 'आप समुदाय का नाम देर तक दबाकर और \'गोपनीयता सेटिंग्स\' चुनकर इस सेटिंग को प्रति-समुदाय भी बदल सकते हैं।';
 
   @override
-  String get privacyDashboardDmConfirmAllowAll =>
-      'सभी कम्युनिटी के लिए अनुमति दें';
+  String get privacyDashboardDmConfirmAllowAll => 'सभी कम्युनिटी के लिए अनुमति दें';
 
   @override
-  String get privacyDashboardDmConfirmBlockAll =>
-      'सभी कम्युनिटी के लिए ब्लॉक करें';
+  String get privacyDashboardDmConfirmBlockAll => 'सभी कम्युनिटी के लिए ब्लॉक करें';
 
   @override
   String get privacyDashboardDmConfirmSkip => 'यह चरण छोड़ें';
@@ -7205,19 +6630,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get privacyDashboardDataRequestGoBack => 'वापस जाएँ';
 
   @override
-  String get privacyDashboardDataRequestExportTitle =>
-      'मेरा डेटा एक्सपोर्ट करें';
+  String get privacyDashboardDataRequestExportTitle => 'मेरा डेटा एक्सपोर्ट करें';
 
   @override
   String get privacyDashboardDataRequestDeleteTitle => 'मेरे मैसेज मिटाएँ';
 
   @override
-  String get privacyDashboardDataRequestExportSuccess =>
-      'हम इसे जल्द से जल्द प्रोसेस करेंगे। आपका आर्काइव तैयार होने पर आपको एक ईमेल मिलेगा।';
+  String get privacyDashboardDataRequestExportSuccess => 'हम इसे जल्द से जल्द प्रोसेस करेंगे। आपका आर्काइव तैयार होने पर आपको एक ईमेल मिलेगा।';
 
   @override
-  String get privacyDashboardDataRequestDeleteSuccess =>
-      'हम इसे जल्द से जल्द प्रोसेस करेंगे। पूरा होने पर आपको हमारी ओर से एक DM मिलेगा।';
+  String get privacyDashboardDataRequestDeleteSuccess => 'हम इसे जल्द से जल्द प्रोसेस करेंगे। पूरा होने पर आपको हमारी ओर से एक DM मिलेगा।';
 
   @override
   String get privacyDashboardDataRequestScopeTitle => 'क्या शामिल करें';
@@ -7226,38 +6648,31 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get privacyDashboardDataRequestExportEverything => 'सब कुछ';
 
   @override
-  String get privacyDashboardDataRequestExportEverythingDesc =>
-      'आपके द्वारा भेजे गए सभी मैसेज, साथ ही आपकी सभी अकाउंट सेटिंग, मेंबरशिप और मेटाडेटा एक्सपोर्ट करें।';
+  String get privacyDashboardDataRequestExportEverythingDesc => 'आपके द्वारा भेजे गए सभी मैसेज, साथ ही आपकी सभी अकाउंट सेटिंग, मेंबरशिप और मेटाडेटा एक्सपोर्ट करें।';
 
   @override
   String get privacyDashboardDataRequestExportCustom => 'कस्टम चयन';
 
   @override
-  String get privacyDashboardDataRequestExportCustomDesc =>
-      'आर्काइव में शामिल करने के लिए बातचीत के प्रकार, कम्युनिटी और समय-सीमा चुनें।';
+  String get privacyDashboardDataRequestExportCustomDesc => 'आर्काइव में शामिल करने के लिए बातचीत के प्रकार, कम्युनिटी और समय-सीमा चुनें।';
 
   @override
-  String get privacyDashboardDataRequestDeleteSelected =>
-      'चुनें कि क्या शामिल करना है';
+  String get privacyDashboardDataRequestDeleteSelected => 'चुनें कि क्या शामिल करना है';
 
   @override
-  String get privacyDashboardDataRequestDeleteSelectedDesc =>
-      'चुनें कि किस तरह की बातचीत को साफ़ करना है।';
+  String get privacyDashboardDataRequestDeleteSelectedDesc => 'चुनें कि किस तरह की बातचीत को साफ़ करना है।';
 
   @override
-  String get privacyDashboardDataRequestDeleteInaccessible =>
-      'केवल वे जगहें जहाँ अब मेरा एक्सेस नहीं है';
+  String get privacyDashboardDataRequestDeleteInaccessible => 'केवल वे जगहें जहाँ अब मेरा एक्सेस नहीं है';
 
   @override
-  String get privacyDashboardDataRequestDeleteInaccessibleDesc =>
-      'केवल उन कम्युनिटी और ग्रुप DM से मैसेज मिटाएं जिन्हें आपने छोड़ा है या जिनसे आपको हटा दिया गया है।';
+  String get privacyDashboardDataRequestDeleteInaccessibleDesc => 'केवल उन कम्युनिटी और ग्रुप DM से मैसेज मिटाएं जिन्हें आपने छोड़ा है या जिनसे आपको हटा दिया गया है।';
 
   @override
   String get privacyDashboardDataRequestKindsTitle => 'कौन सी बातचीत';
 
   @override
-  String get privacyDashboardDataRequestKindsBody =>
-      'आप जिन बातचीत को शामिल करना चाहते हैं, उनके प्रकार टॉगल करें।';
+  String get privacyDashboardDataRequestKindsBody => 'आप जिन बातचीत को शामिल करना चाहते हैं, उनके प्रकार टॉगल करें।';
 
   @override
   String get privacyDashboardDataRequestKindDms => 'खुले DM';
@@ -7278,15 +6693,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get privacyDashboardDataRequestGuildFilterMode => 'कम्युनिटी फ़िल्टर';
 
   @override
-  String get privacyDashboardDataRequestGuildFilterExclude =>
-      'चुने गए को छोड़कर सभी शामिल करें';
+  String get privacyDashboardDataRequestGuildFilterExclude => 'चुने गए को छोड़कर सभी शामिल करें';
 
   @override
   String get privacyDashboardDataRequestGuildFilterInclude => 'सिर्फ़ चुने हुए';
 
   @override
-  String get privacyDashboardDataRequestCommunitiesEmpty =>
-      'आप अभी किसी भी कम्युनिटी में नहीं हैं।';
+  String get privacyDashboardDataRequestCommunitiesEmpty => 'आप अभी किसी भी कम्युनिटी में नहीं हैं।';
 
   @override
   String get privacyDashboardDataRequestWhenTitle => 'समय अवधि';
@@ -7307,40 +6720,31 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get privacyDashboardDataRequestEndDate => 'अंतिम तिथि';
 
   @override
-  String get privacyDashboardDataRequestDateHelper =>
-      'विंडो के उस सिरे को असीमित छोड़ने के लिए किसी भी फ़ील्ड को खाली छोड़ दें।';
+  String get privacyDashboardDataRequestDateHelper => 'विंडो के उस सिरे को असीमित छोड़ने के लिए किसी भी फ़ील्ड को खाली छोड़ दें।';
 
   @override
-  String get privacyDashboardDataRequestNeedInclusion =>
-      'शामिल करने के लिए कम से कम एक तरह की बातचीत चुनें।';
+  String get privacyDashboardDataRequestNeedInclusion => 'शामिल करने के लिए कम से कम एक तरह की बातचीत चुनें।';
 
   @override
-  String get privacyDashboardDataRequestDateRangeError =>
-      'शुरुआती तारीख, आखिरी तारीख से पहले होनी चाहिए।';
+  String get privacyDashboardDataRequestDateRangeError => 'शुरुआती तारीख, आखिरी तारीख से पहले होनी चाहिए।';
 
   @override
-  String get privacyDashboardDataRequestConfirmTitle =>
-      'समीक्षा करें और पुष्टि करें';
+  String get privacyDashboardDataRequestConfirmTitle => 'समीक्षा करें और पुष्टि करें';
 
   @override
-  String get privacyDashboardDataRequestExportConfirmEverything =>
-      'हम आपके भेजे गए हर मैसेज का डाउनलोड करने लायक आर्काइव बनाएंगे और तैयार होने पर आपको ईमेल करेंगे। उस ईमेल में डाउनलोड लिंक 7 दिनों के बाद समाप्त हो जाएगा।';
+  String get privacyDashboardDataRequestExportConfirmEverything => 'हम आपके भेजे गए हर मैसेज का डाउनलोड करने लायक आर्काइव बनाएंगे और तैयार होने पर आपको ईमेल करेंगे। उस ईमेल में डाउनलोड लिंक 7 दिनों के बाद समाप्त हो जाएगा।';
 
   @override
-  String get privacyDashboardDataRequestExportConfirmCustom =>
-      'हम नीचे दिए गए फ़िल्टर से मेल खाने वाला डाउनलोड करने लायक आर्काइव बनाएंगे और तैयार होने पर आपको ईमेल करेंगे। उस ईमेल में डाउनलोड लिंक 7 दिनों के बाद समाप्त हो जाएगा।';
+  String get privacyDashboardDataRequestExportConfirmCustom => 'हम नीचे दिए गए फ़िल्टर से मेल खाने वाला डाउनलोड करने लायक आर्काइव बनाएंगे और तैयार होने पर आपको ईमेल करेंगे। उस ईमेल में डाउनलोड लिंक 7 दिनों के बाद समाप्त हो जाएगा।';
 
   @override
-  String get privacyDashboardDataRequestDeleteConfirm =>
-      'नीचे दिए गए फ़िल्टर से मेल खाने वाले मैसेज हमेशा के लिए मिटा दें। इसे पहले जैसा नहीं किया जा सकता।';
+  String get privacyDashboardDataRequestDeleteConfirm => 'नीचे दिए गए फ़िल्टर से मेल खाने वाले मैसेज हमेशा के लिए मिटा दें। इसे पहले जैसा नहीं किया जा सकता।';
 
   @override
-  String get privacyDashboardDataRequestDeleteDanger =>
-      'एक बार शुरू होने के बाद इसे वापस नहीं पाया जा सकता है। पूरा होने पर हम आपको DM करेंगे।';
+  String get privacyDashboardDataRequestDeleteDanger => 'एक बार शुरू होने के बाद इसे वापस नहीं पाया जा सकता है। पूरा होने पर हम आपको DM करेंगे।';
 
   @override
-  String get privacyDashboardDataRequestRequestExport =>
-      'एक्सपोर्ट का अनुरोध करें';
+  String get privacyDashboardDataRequestRequestExport => 'एक्सपोर्ट का अनुरोध करें';
 
   @override
   String get privacyDashboardDataRequestDeleteMessages => 'मैसेज मिटाएँ';
@@ -7401,19 +6805,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get privacyDashboardDataRequestSummaryDmsOpen => 'खुले डायरेक्ट मैसेज';
 
   @override
-  String get privacyDashboardDataRequestSummaryDmsClosed =>
-      'बंद किए गए डायरेक्ट मैसेज';
+  String get privacyDashboardDataRequestSummaryDmsClosed => 'बंद किए गए डायरेक्ट मैसेज';
 
   @override
-  String get privacyDashboardDataRequestSummaryDmsBoth =>
-      'डायरेक्ट मैसेज (खुले और बंद)';
+  String get privacyDashboardDataRequestSummaryDmsBoth => 'डायरेक्ट मैसेज (खुले और बंद)';
 
   @override
   String get privacyDashboardDataRequestSummaryGroupDms => 'ग्रुप DM';
 
   @override
-  String get privacyDashboardDataRequestSummaryCommunitiesIncluded =>
-      'कम्युनिटी';
+  String get privacyDashboardDataRequestSummaryCommunitiesIncluded => 'कम्युनिटी';
 
   @override
   String privacyDashboardDurationHoursMinutes(int hours, int minutes) {
@@ -7472,8 +6873,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get privacyDashboardRetry => 'पुनः प्रयास करें';
 
   @override
-  String get privacyDashboardSensitiveContentSaveFailed =>
-      'संवेदनशील सामग्री सेटिंग सहेजने में विफल।';
+  String get privacyDashboardSensitiveContentSaveFailed => 'संवेदनशील सामग्री सेटिंग सहेजने में विफल।';
 
   @override
   String get privacyDashboardDataRequestFailed => 'अनुरोध पूरा करने में विफल।';
@@ -7491,8 +6891,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get doubleTapReactionHint => 'किसी मैसेज पर डबल टैप करके रिएक्ट करें:';
 
   @override
-  String get doubleTapEditHint =>
-      'अपना मैसेज एडिट करने के लिए उस पर डबल टैप करें';
+  String get doubleTapEditHint => 'अपना मैसेज एडिट करने के लिए उस पर डबल टैप करें';
 
   @override
   String get doubleTapReactionEdit => 'एडिट करें';
@@ -7507,15 +6906,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get messagesMediaGesturesSectionTitle => 'जेस्चर';
 
   @override
-  String get messagesMediaGesturesSectionDescription =>
-      'मैसेज पर डबल टैप और स्वाइप कॉन्फ़िगर करें।';
+  String get messagesMediaGesturesSectionDescription => 'मैसेज पर डबल टैप और स्वाइप कॉन्फ़िगर करें।';
 
   @override
   String get messagesMediaGesturesReactionLabel => 'रिएक्शन इमोजी';
 
   @override
-  String get messagesMediaGesturesReactionDescription =>
-      'तब इस्तेमाल होता है जब डबल टैप रिएक्शन जोड़ने पर सेट हो।';
+  String get messagesMediaGesturesReactionDescription => 'तब इस्तेमाल होता है जब डबल टैप रिएक्शन जोड़ने पर सेट हो।';
 
   @override
   String get messagesMediaGesturesDoubleTapActionLabel => 'डबल टैप एक्शन';
@@ -7524,42 +6921,34 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get messagesMediaGesturesDoubleTapActionReactName => 'रिएक्शन जोड़ें';
 
   @override
-  String get messagesMediaGesturesDoubleTapActionReactDescription =>
-      'आपकी डिफ़ॉल्ट डबल टैप इमोजी को रिएक्शन के रूप में जोड़ता है।';
+  String get messagesMediaGesturesDoubleTapActionReactDescription => 'आपकी डिफ़ॉल्ट डबल टैप इमोजी को रिएक्शन के रूप में जोड़ता है।';
 
   @override
   String get messagesMediaGesturesDoubleTapActionEditName => 'मैसेज एडिट करें';
 
   @override
-  String get messagesMediaGesturesDoubleTapActionEditDescription =>
-      'आपके भेजे गए मैसेज पर एडिटर खोलता है। दूसरे मैसेज पर कुछ नहीं होता।';
+  String get messagesMediaGesturesDoubleTapActionEditDescription => 'आपके भेजे गए मैसेज पर एडिटर खोलता है। दूसरे मैसेज पर कुछ नहीं होता।';
 
   @override
   String get messagesMediaGesturesDoubleTapActionNoneName => 'कुछ नहीं';
 
   @override
-  String get messagesMediaGesturesDoubleTapActionNoneDescription =>
-      'डबल टैप बंद है।';
+  String get messagesMediaGesturesDoubleTapActionNoneDescription => 'डबल टैप बंद है।';
 
   @override
-  String get messagesMediaGesturesSwipeRightToLeftLabel =>
-      'दाएँ से बाएँ स्वाइप करें';
+  String get messagesMediaGesturesSwipeRightToLeftLabel => 'दाएँ से बाएँ स्वाइप करें';
 
   @override
-  String get messagesMediaGesturesSwipeRightToLeftReplyName =>
-      'स्वाइप करके जवाब दें';
+  String get messagesMediaGesturesSwipeRightToLeftReplyName => 'स्वाइप करके जवाब दें';
 
   @override
-  String get messagesMediaGesturesSwipeRightToLeftReplyDescription =>
-      'जवाब देने के लिए मैसेज को स्वाइप करें, और अपने मैसेज एडिट करने के लिए दबाकर रखें।';
+  String get messagesMediaGesturesSwipeRightToLeftReplyDescription => 'जवाब देने के लिए मैसेज को स्वाइप करें, और अपने मैसेज एडिट करने के लिए दबाकर रखें।';
 
   @override
-  String get messagesMediaGesturesSwipeRightToLeftChannelDetailsName =>
-      'चैनल विवरण दिखाएँ';
+  String get messagesMediaGesturesSwipeRightToLeftChannelDetailsName => 'चैनल विवरण दिखाएँ';
 
   @override
-  String get messagesMediaGesturesSwipeRightToLeftChannelDetailsDescription =>
-      'साइड पैनल में चैनल विवरण खोलने के लिए मैसेज को स्वाइप करें या चैनल हेडर पर टैप करें।';
+  String get messagesMediaGesturesSwipeRightToLeftChannelDetailsDescription => 'साइड पैनल में चैनल विवरण खोलने के लिए मैसेज को स्वाइप करें या चैनल हेडर पर टैप करें।';
 
   @override
   String get chatMessageEdit => 'मैसेज एडिट करें';
@@ -7589,8 +6978,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get notificationChannelMessagesSilent => 'बिना आवाज़ वाले मैसेज';
 
   @override
-  String get notificationChannelDirectMessagesSilent =>
-      'बिना आवाज़ वाले डायरेक्ट मैसेज';
+  String get notificationChannelDirectMessagesSilent => 'बिना आवाज़ वाले डायरेक्ट मैसेज';
 
   @override
   String get notificationChannelDescription => 'मैसेज और अलर्ट';
@@ -7644,12 +7032,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get forwardSuccessToast => 'मैसेज फ़ॉरवर्ड किया गया';
 
   @override
-  String get forwardCommentSlowmodeDisabled =>
-      'टिप्पणियाँ उपलब्ध नहीं हैं क्योंकि चयनित चैनल में स्लोमोड सक्षम है।';
+  String get forwardCommentSlowmodeDisabled => 'टिप्पणियाँ उपलब्ध नहीं हैं क्योंकि चयनित चैनल में स्लोमोड सक्षम है।';
 
   @override
-  String get forwardSendSlowmodeBlocked =>
-      'एक या ज़्यादा चुने गए चैनलों में स्लोमोड के खत्म होने का इंतज़ार किया जा रहा है।';
+  String get forwardSendSlowmodeBlocked => 'एक या ज़्यादा चुने गए चैनलों में स्लोमोड के खत्म होने का इंतज़ार किया जा रहा है।';
 
   @override
   String get slowmodeRateLimitedTitle => 'स्लोमोड सक्रिय है';
@@ -7660,8 +7046,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get chatAttachmentDropSlowmodeDisabled =>
-      'धीमी गति के दौरान डायरेक्ट अपलोड अक्षम है।';
+  String get chatAttachmentDropSlowmodeDisabled => 'धीमी गति के दौरान डायरेक्ट अपलोड अक्षम है।';
 
   @override
   String get shareMediaTitle => 'इस पर शेयर करें';
@@ -7684,24 +7069,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get shareMediaFailedToast => 'मीडिया शेयर करने में विफल';
 
   @override
-  String get forwardDestinationNoSendPermission =>
-      'आप यहाँ संदेश नहीं भेज सकते';
+  String get forwardDestinationNoSendPermission => 'आप यहाँ संदेश नहीं भेज सकते';
 
   @override
-  String get forwardDestinationNoEmbedPermission =>
-      'आप यहाँ लिंक एम्बेड नहीं कर सकते';
+  String get forwardDestinationNoEmbedPermission => 'आप यहाँ लिंक एम्बेड नहीं कर सकते';
 
   @override
-  String get forwardDestinationNoAttachPermission =>
-      'आप यहां फ़ाइलें अटैच नहीं कर सकते';
+  String get forwardDestinationNoAttachPermission => 'आप यहां फ़ाइलें अटैच नहीं कर सकते';
 
   @override
-  String get forwardDestinationGuildSendDisabled =>
-      'इस कम्युनिटी में मैसेज भेजना बंद है';
+  String get forwardDestinationGuildSendDisabled => 'इस कम्युनिटी में मैसेज भेजना बंद है';
 
   @override
-  String get forwardDestinationTimedOut =>
-      'आप इस कम्युनिटी में टाइम आउट पर हैं';
+  String get forwardDestinationTimedOut => 'आप इस कम्युनिटी में टाइम आउट पर हैं';
 
   @override
   String forwardDestinationSlowmodeCoolingDown(String remaining) {
@@ -7732,12 +7112,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatMessageTranslating => 'अनुवाद हो रहा है…';
 
   @override
-  String get chatMessageTranslateFailed =>
-      'इस संदेश का अनुवाद नहीं किया जा सका।';
+  String get chatMessageTranslateFailed => 'इस संदेश का अनुवाद नहीं किया जा सका।';
 
   @override
-  String get chatMessageTranslateUnavailable =>
-      'इस डिवाइस पर अनुवाद उपलब्ध नहीं है।';
+  String get chatMessageTranslateUnavailable => 'इस डिवाइस पर अनुवाद उपलब्ध नहीं है।';
 
   @override
   String get chatMessageSpeak => 'मैसेज बोलकर सुनाएँ';
@@ -7806,15 +7184,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatMessageDebugCopyJson => 'JSON कॉपी करें';
 
   @override
-  String get chatMessageDebugJsonCopiedToast =>
-      'संदेश JSON क्लिपबोर्ड पर कॉपी किया गया';
+  String get chatMessageDebugJsonCopiedToast => 'संदेश JSON क्लिपबोर्ड पर कॉपी किया गया';
 
   @override
   String get chatReactionsSheetTitle => 'रिएक्शन';
 
   @override
-  String get chatReactionsSheetEmpty =>
-      'अभी तक किसी ने इससे रिएक्ट नहीं किया है।';
+  String get chatReactionsSheetEmpty => 'अभी तक किसी ने इससे रिएक्ट नहीं किया है।';
 
   @override
   String get chatReactionAddFailed => 'प्रतिक्रिया जोड़ने में विफल';
@@ -7838,8 +7214,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get reportFlowSummaryTitle => 'अपनी रिपोर्ट जाँचें';
 
   @override
-  String get reportFlowSummarySubtitle =>
-      'भेजने से पहले सुनिश्चित करें कि यह सही दिख रहा है।';
+  String get reportFlowSummarySubtitle => 'भेजने से पहले सुनिश्चित करें कि यह सही दिख रहा है।';
 
   @override
   String reportFlowDisclaimer(String guidelines) {
@@ -7850,8 +7225,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get reportFlowCommunityGuidelinesLink => 'कम्युनिटी दिशानिर्देशों';
 
   @override
-  String get reportFlowDisclaimerNoLink =>
-      'केवल वही रिपोर्ट करें जो आपको ईमानदारी से लगता है कि नियमों को तोड़ता है, और कृपया एक ही रिपोर्ट दो बार न भेजें।';
+  String get reportFlowDisclaimerNoLink => 'केवल वही रिपोर्ट करें जो आपको ईमानदारी से लगता है कि नियमों को तोड़ता है, और कृपया एक ही रिपोर्ट दो बार न भेजें।';
 
   @override
   String get reportFlowSelectedMessage => 'आप जिस मैसेज की रिपोर्ट कर रहे हैं';
@@ -7860,8 +7234,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get reportFlowSelectedPerson => 'आप जिस व्यक्ति की रिपोर्ट कर रहे हैं';
 
   @override
-  String get reportFlowSelectedCommunity =>
-      'जिस कम्युनिटी की आप रिपोर्ट कर रहे हैं';
+  String get reportFlowSelectedCommunity => 'जिस कम्युनिटी की आप रिपोर्ट कर रहे हैं';
 
   @override
   String get reportFlowReportCategory => 'आपके जवाब';
@@ -7882,8 +7255,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get reportFlowThankYouTitle => 'रिपोर्ट भेजी गई';
 
   @override
-  String get reportFlowThankYouNoReportTitle =>
-      'इसे फ़्लैग करने के लिए धन्यवाद';
+  String get reportFlowThankYouNoReportTitle => 'इसे फ़्लैग करने के लिए धन्यवाद';
 
   @override
   String reportFlowThankYouBody(String productName) {
@@ -7891,16 +7263,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get reportFlowThankYouBodySelfHosted =>
-      'इस इंस्टेंस के एडमिनिस्ट्रेटर आपकी रिपोर्ट की समीक्षा करेंगे। हम यह नहीं बताएंगे कि यह आपसे आई है।';
+  String get reportFlowThankYouBodySelfHosted => 'इस इंस्टेंस के एडमिनिस्ट्रेटर आपकी रिपोर्ट की समीक्षा करेंगे। हम यह नहीं बताएंगे कि यह आपसे आई है।';
 
   @override
-  String get reportFlowThankYouNoReportBody =>
-      'हमें बताने के लिए धन्यवाद। यह अपने आप में हमारे नियमों का उल्लंघन नहीं करता है, इसलिए हमने कोई रिपोर्ट नहीं भेजी। यदि यह किसी को लक्षित करता है या अपशब्दों का प्रयोग करता है, तो इसे फिर से रिपोर्ट करें और “अपमानजनक या हानिकारक सामग्री” चुनें।';
+  String get reportFlowThankYouNoReportBody => 'हमें बताने के लिए धन्यवाद। यह अपने आप में हमारे नियमों का उल्लंघन नहीं करता है, इसलिए हमने कोई रिपोर्ट नहीं भेजी। यदि यह किसी को लक्षित करता है या अपशब्दों का प्रयोग करता है, तो इसे फिर से रिपोर्ट करें और “अपमानजनक या हानिकारक सामग्री” चुनें।';
 
   @override
-  String get reportFlowThankYouNoReportBodyShort =>
-      'हमें बताने के लिए धन्यवाद। यह अपने आप में हमारे नियमों का उल्लंघन नहीं करता है, इसलिए हमने कोई रिपोर्ट नहीं भेजी।';
+  String get reportFlowThankYouNoReportBodyShort => 'हमें बताने के लिए धन्यवाद। यह अपने आप में हमारे नियमों का उल्लंघन नहीं करता है, इसलिए हमने कोई रिपोर्ट नहीं भेजी।';
 
   @override
   String get reportFlowMoreYouCanDo => 'आपके विकल्प';
@@ -7911,8 +7280,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get reportFlowBlockDescription =>
-      'उनके मैसेज छिपाए जाते हैं और वे आपको मैसेज नहीं भेज पाते';
+  String get reportFlowBlockDescription => 'उनके मैसेज छिपाए जाते हैं और वे आपको मैसेज नहीं भेज पाते';
 
   @override
   String get reportFlowBlockButton => 'ब्लॉक करें';
@@ -7921,8 +7289,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get reportFlowBlockedButton => 'ब्लॉक किया गया';
 
   @override
-  String get reportFlowUrgentBanner =>
-      'अगर कोई तत्काल खतरे में है, तो पहले स्थानीय आपातकालीन सेवाओं से संपर्क करें।';
+  String get reportFlowUrgentBanner => 'अगर कोई तत्काल खतरे में है, तो पहले स्थानीय आपातकालीन सेवाओं से संपर्क करें।';
 
   @override
   String get reportFlowLoadFailed => 'रिपोर्ट फ़ॉर्म लोड नहीं हो सका।';
@@ -7931,32 +7298,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get reportFlowTryAgain => 'फिर से कोशिश करें';
 
   @override
-  String get reportFlowOutdated =>
-      'रिपोर्ट फ़ॉर्म बदल गया है। कृपया फिर से शुरू करें।';
+  String get reportFlowOutdated => 'रिपोर्ट फ़ॉर्म बदल गया है। कृपया फिर से शुरू करें।';
 
   @override
-  String get reportFlowAlreadyReported =>
-      'आपने इस मैसेज की पहले ही रिपोर्ट कर दी है।';
+  String get reportFlowAlreadyReported => 'आपने इस मैसेज की पहले ही रिपोर्ट कर दी है।';
 
   @override
-  String get reportFlowAlreadyReportedProfile =>
-      'आपने आज इस प्रोफ़ाइल की पहले ही रिपोर्ट कर दी है।';
+  String get reportFlowAlreadyReportedProfile => 'आपने आज इस प्रोफ़ाइल की पहले ही रिपोर्ट कर दी है।';
 
   @override
-  String get reportFlowAlreadyReportedCommunity =>
-      'आपने इस कम्युनिटी की पहले ही रिपोर्ट कर दी है।';
+  String get reportFlowAlreadyReportedCommunity => 'आपने इस कम्युनिटी की पहले ही रिपोर्ट कर दी है।';
 
   @override
-  String get reportFlowRateLimited =>
-      'आप बहुत तेज़ी से रिपोर्ट भेज रहे हैं। बाद में फिर से कोशिश करें।';
+  String get reportFlowRateLimited => 'आप बहुत तेज़ी से रिपोर्ट भेज रहे हैं। बाद में फिर से कोशिश करें।';
 
   @override
-  String get reportFlowSubmitFailed =>
-      'आपकी रिपोर्ट नहीं भेजी जा सकी। फिर से कोशिश करें।';
+  String get reportFlowSubmitFailed => 'आपकी रिपोर्ट नहीं भेजी जा सकी। फिर से कोशिश करें।';
 
   @override
-  String get reportFlowAccountSetupRequired =>
-      'रिपोर्ट भेजने के लिए अपना अकाउंट क्लेम करें और अपना ईमेल वेरिफ़ाई करें।';
+  String get reportFlowAccountSetupRequired => 'रिपोर्ट भेजने के लिए अपना अकाउंट क्लेम करें और अपना ईमेल वेरिफ़ाई करें।';
 
   @override
   String get chatMessageSuppressEmbeds => 'एम्बेड छिपाएँ';
@@ -7971,15 +7331,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatMessageDeleteConfirmTitle => 'मैसेज मिटाएँ';
 
   @override
-  String get chatMessageDeleteConfirmDescription =>
-      'क्या आप वाकई यह संदेश हटाना चाहते हैं?';
+  String get chatMessageDeleteConfirmDescription => 'क्या आप वाकई यह संदेश हटाना चाहते हैं?';
 
   @override
   String get chatMessageDeleteAttachment => 'अटैचमेंट मिटाएँ';
 
   @override
-  String get chatMessageDeleteAttachmentConfirmDescription =>
-      'क्या आप वाकई यह अटैचमेंट डिलीट करना चाहते हैं?';
+  String get chatMessageDeleteAttachmentConfirmDescription => 'क्या आप वाकई यह अटैचमेंट डिलीट करना चाहते हैं?';
 
   @override
   String get chatMessageEditAttachmentAltText => 'ऑल्ट टेक्स्ट एडिट करें';
@@ -8022,12 +7380,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get chatReplyHiddenBlockedAuthor =>
-      'जवाब छिपा दिया गया है क्योंकि मूल लेखक ब्लॉक किया गया है।';
+  String get chatReplyHiddenBlockedAuthor => 'जवाब छिपा दिया गया है क्योंकि मूल लेखक ब्लॉक किया गया है।';
 
   @override
-  String get chatReplyHiddenSpammerAuthor =>
-      'जवाब छिपा दिया गया है क्योंकि मूल लेखक को स्पैमर के तौर पर मार्क किया गया है।';
+  String get chatReplyHiddenSpammerAuthor => 'जवाब छिपा दिया गया है क्योंकि मूल लेखक को स्पैमर के तौर पर मार्क किया गया है।';
 
   @override
   String get devMarkAsSpamLocally => 'स्थानीय रूप से स्पैम मार्क करें';
@@ -8064,16 +7420,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatReplyMentionIgnorePreference => 'प्राथमिकता को अनदेखा करें';
 
   @override
-  String get chatReplyMentionDisableTooltip =>
-      'जिस यूज़र को आप जवाब दे रहे हैं, उसे पिंग करना बंद करने के लिए क्लिक करें।';
+  String get chatReplyMentionDisableTooltip => 'जिस यूज़र को आप जवाब दे रहे हैं, उसे पिंग करना बंद करने के लिए क्लिक करें।';
 
   @override
-  String get chatReplyMentionEnableTooltip =>
-      'जिस यूज़र को आप जवाब दे रहे हैं, उसे पिंग करने के लिए क्लिक करें।';
+  String get chatReplyMentionEnableTooltip => 'जिस यूज़र को आप जवाब दे रहे हैं, उसे पिंग करने के लिए क्लिक करें।';
 
   @override
-  String get chatReplyMentionAccessibilityLabel =>
-      'जवाब दिए गए यूज़र का ज़िक्र करें';
+  String get chatReplyMentionAccessibilityLabel => 'जवाब दिए गए यूज़र का ज़िक्र करें';
 
   @override
   String get chatReplyMentionOn => 'चालू';
@@ -8113,8 +7466,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatEditFailedEditAgain => 'फिर से एडिट करें';
 
   @override
-  String get chatChannelNotReady =>
-      'यह चैनल अभी तैयार नहीं है। थोड़ी देर में फिर से प्रयास करें।';
+  String get chatChannelNotReady => 'यह चैनल अभी तैयार नहीं है। थोड़ी देर में फिर से प्रयास करें।';
 
   @override
   String get chatMessageEdited => '(संपादित)';
@@ -8217,8 +7569,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatImageCouldNotLoad => 'यह इमेज लोड नहीं हो सकी।';
 
   @override
-  String get composerAutocompleteRoleMentionDescription =>
-      'इस रोल वाले उन यूज़र को नोटिफ़ाई करें जिनके पास इस चैनल को देखने की अनुमति है।';
+  String get composerAutocompleteRoleMentionDescription => 'इस रोल वाले उन यूज़र को नोटिफ़ाई करें जिनके पास इस चैनल को देखने की अनुमति है।';
 
   @override
   String get composerAutocompleteSuggestions => 'सुझाव';
@@ -8230,8 +7581,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get composerAutocompleteChoicesHeading => 'विकल्प';
 
   @override
-  String get composerAutocompleteOptionalArgumentsHeading =>
-      'वैकल्पिक आर्ग्युमेंट';
+  String get composerAutocompleteOptionalArgumentsHeading => 'वैकल्पिक आर्ग्युमेंट';
 
   @override
   String get composerAutocompleteMediaHeading => 'मीडिया';
@@ -8249,47 +7599,37 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get composerAutocompleteNoGifs => 'कोई GIF नहीं मिला';
 
   @override
-  String get composerCommandShrugDescription =>
-      'आपके मैसेज में ¯\\_(ツ)_/¯ जोड़ता है।';
+  String get composerCommandShrugDescription => 'आपके मैसेज में ¯\\_(ツ)_/¯ जोड़ता है।';
 
   @override
-  String get composerCommandTableflipDescription =>
-      'आपके मैसेज में (╯°□°)╯︵ ┻━┻ जोड़ता है।';
+  String get composerCommandTableflipDescription => 'आपके मैसेज में (╯°□°)╯︵ ┻━┻ जोड़ता है।';
 
   @override
-  String get composerCommandUnflipDescription =>
-      'आपके मैसेज में ┬─┬ ノ( ゜-゜ノ) जोड़ता है।';
+  String get composerCommandUnflipDescription => 'आपके मैसेज में ┬─┬ ノ( ゜-゜ノ) जोड़ता है।';
 
   @override
-  String get composerCommandMeDescription =>
-      'एक्शन मैसेज भेजें (इटैलिक में रैप हो जाता है)।';
+  String get composerCommandMeDescription => 'एक्शन मैसेज भेजें (इटैलिक में रैप हो जाता है)।';
 
   @override
-  String get composerCommandSpoilerDescription =>
-      'स्पॉइलर मैसेज भेजें (स्पॉइलर टैग में रैप हो जाता है)।';
+  String get composerCommandSpoilerDescription => 'स्पॉइलर मैसेज भेजें (स्पॉइलर टैग में रैप हो जाता है)।';
 
   @override
   String get composerCommandTtsDescription => 'टेक्स्ट-टू-स्पीच मैसेज भेजें।';
 
   @override
-  String get composerCommandNickDescription =>
-      'इस कम्युनिटी में अपना उपनाम बदलें।';
+  String get composerCommandNickDescription => 'इस कम्युनिटी में अपना उपनाम बदलें।';
 
   @override
-  String get composerCommandKickDescription =>
-      'इस कम्युनिटी से किसी सदस्य को किक करें।';
+  String get composerCommandKickDescription => 'इस कम्युनिटी से किसी सदस्य को किक करें।';
 
   @override
-  String get composerCommandBanDescription =>
-      'इस कम्युनिटी से किसी सदस्य को बैन करें।';
+  String get composerCommandBanDescription => 'इस कम्युनिटी से किसी सदस्य को बैन करें।';
 
   @override
-  String get composerCommandMsgDescription =>
-      'किसी यूज़र को डायरेक्ट मैसेज भेजें।';
+  String get composerCommandMsgDescription => 'किसी यूज़र को डायरेक्ट मैसेज भेजें।';
 
   @override
-  String get composerCommandSavedDescription =>
-      'सेव किया गया मीडिया आइटम भेजें।';
+  String get composerCommandSavedDescription => 'सेव किया गया मीडिया आइटम भेजें।';
 
   @override
   String get composerCommandStickerDescription => 'स्टिकर भेजें।';
@@ -8310,12 +7650,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get composerCommandQueryOption => 'क्या खोजना है।';
 
   @override
-  String get composerCommandNicknameOption =>
-      'आपका नया उपनाम, या इसे रीसेट करने के लिए खाली छोड़ दें।';
+  String get composerCommandNicknameOption => 'आपका नया उपनाम, या इसे रीसेट करने के लिए खाली छोड़ दें।';
 
   @override
-  String get composerCommandDeleteMessagesOption =>
-      'सदस्य की हालिया मैसेज हिस्ट्री का कितना हिस्सा मिटाना है।';
+  String get composerCommandDeleteMessagesOption => 'सदस्य की हालिया मैसेज हिस्ट्री का कितना हिस्सा मिटाना है।';
 
   @override
   String get composerCommandDeleteMessagesNone => 'कोई भी डिलीट न करें';
@@ -8329,17 +7667,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get composerCommandDeleteMessagesOneDay => 'पिछले 24 घंटे';
 
   @override
-  String get composerCommandOptionRequired =>
-      'यह विकल्प आवश्यक है। कृपया कोई मान दें।';
+  String get composerCommandOptionRequired => 'यह विकल्प आवश्यक है। कृपया कोई मान दें।';
 
   @override
   String get composerCommandClear => 'कमांड साफ़ करें';
 
   @override
-  String composerCommandNicknameChanged(
-    String previousNickname,
-    String newNickname,
-  ) {
+  String composerCommandNicknameChanged(String previousNickname, String newNickname) {
     return 'आपने इस कम्युनिटी में अपना उपनाम **$previousNickname** से बदलकर **$newNickname** कर लिया है।';
   }
 
@@ -8360,8 +7694,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get addGuildModalTitle => 'कम्युनिटी जोड़ें';
 
   @override
-  String get addGuildModalLandingDescription =>
-      'एक नई कम्युनिटी बनाएँ या किसी मौजूदा कम्युनिटी से जुड़ें।';
+  String get addGuildModalLandingDescription => 'एक नई कम्युनिटी बनाएँ या किसी मौजूदा कम्युनिटी से जुड़ें।';
 
   @override
   String get addGuildCreateCommunity => 'कम्युनिटी बनाएँ';
@@ -8376,8 +7709,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get addGuildJoinTitle => 'कम्युनिटी में शामिल हों';
 
   @override
-  String get addGuildJoinDescription =>
-      'किसी कम्युनिटी में शामिल होने के लिए इनवाइट लिंक डालें।';
+  String get addGuildJoinDescription => 'किसी कम्युनिटी में शामिल होने के लिए इनवाइट लिंक डालें।';
 
   @override
   String get addGuildInviteLinkLabel => 'इनवाइट लिंक';
@@ -8386,15 +7718,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get addGuildJoinSubmit => 'कम्युनिटी में शामिल हों';
 
   @override
-  String get addGuildInviteInvalid =>
-      'यह आमंत्रण अमान्य है या समाप्त हो गया है।';
+  String get addGuildInviteInvalid => 'यह आमंत्रण अमान्य है या समाप्त हो गया है।';
 
   @override
   String get addGuildCreateTitle => 'कम्युनिटी बनाएँ';
 
   @override
-  String get addGuildCreateDescription =>
-      'अपने और दोस्तों के चैट करने के लिए एक कम्युनिटी बनाएँ।';
+  String get addGuildCreateDescription => 'अपने और दोस्तों के चैट करने के लिए एक कम्युनिटी बनाएँ।';
 
   @override
   String get addGuildCreateNameLabel => 'कम्युनिटी का नाम';
@@ -8403,30 +7733,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get addGuildCreateSubmit => 'कम्युनिटी बनाएँ';
 
   @override
-  String get addGuildCreateFailed =>
-      'समुदाय नहीं बना सका। कृपया पुनः प्रयास करें।';
+  String get addGuildCreateFailed => 'समुदाय नहीं बना सका। कृपया पुनः प्रयास करें।';
 
   @override
   String get addGuildCreateClaimTitle => 'अपना अकाउंट क्लेम करें';
 
   @override
-  String get addGuildCreateClaimDescription =>
-      'कम्युनिटी बनाने से पहले आपको अपना अकाउंट क्लेम करना होगा।';
+  String get addGuildCreateClaimDescription => 'कम्युनिटी बनाने से पहले आपको अपना अकाउंट क्लेम करना होगा।';
 
   @override
   String get addGuildCreateVerifyTitle => 'अपना ईमेल वेरिफ़ाई करें';
 
   @override
-  String get addGuildCreateVerifyDescription =>
-      'कम्युनिटी बनाने से पहले आपको अपना ईमेल पता वेरिफ़ाई करना होगा।';
+  String get addGuildCreateVerifyDescription => 'कम्युनिटी बनाने से पहले आपको अपना ईमेल पता वेरिफ़ाई करना होगा।';
 
   @override
-  String get addGuildCreateAnimatedIconUnsupported =>
-      'नई कम्युनिटी बनाते समय एनिमेटेड आइकॉन समर्थित नहीं हैं। स्थिर इमेज इस्तेमाल करें।';
+  String get addGuildCreateAnimatedIconUnsupported => 'नई कम्युनिटी बनाते समय एनिमेटेड आइकॉन समर्थित नहीं हैं। स्थिर इमेज इस्तेमाल करें।';
 
   @override
-  String get addGuildCreateGuidelinesBefore =>
-      'समुदाय बनाकर, आप इनका पालन करने और इन्हें बनाए रखने के लिए सहमत होते हैं ';
+  String get addGuildCreateGuidelinesBefore => 'समुदाय बनाकर, आप इनका पालन करने और इन्हें बनाए रखने के लिए सहमत होते हैं ';
 
   @override
   String addGuildCreateGuidelinesLink(String productName) {
@@ -8434,8 +7759,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get addGuildCreateSingleCommunityBlocked =>
-      'यह इंस्टेंस एक ही समुदाय का है, इसलिए अतिरिक्त समुदाय नहीं बनाए जा सकते।';
+  String get addGuildCreateSingleCommunityBlocked => 'यह इंस्टेंस एक ही समुदाय का है, इसलिए अतिरिक्त समुदाय नहीं बनाए जा सकते।';
 
   @override
   String get addGuildCreateChangeIcon => 'आइकॉन बदलें';
@@ -8444,38 +7768,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get addGuildCreateIconLabel => 'कम्युनिटी आइकॉन';
 
   @override
-  String get addGuildCreateIconHint =>
-      'PNG, JPEG, WebP, AVIF, HEIC, HEIF, JXL, SVG. अधिकतम 10MB. अनुशंसित: 512×512px';
+  String get addGuildCreateIconHint => 'PNG, JPEG, WebP, AVIF, HEIC, HEIF, JXL, SVG. अधिकतम 10MB. अनुशंसित: 512×512px';
 
   @override
-  String get addGuildImportDescription =>
-      'अपने नए समुदाय में संरचना आयात करने के लिए एक डिस्कॉर्ड टेम्प्लेट यूआरएल पेस्ट करें।';
+  String get addGuildImportDescription => 'अपने नए समुदाय में संरचना आयात करने के लिए एक डिस्कॉर्ड टेम्प्लेट यूआरएल पेस्ट करें।';
 
   @override
   String get addGuildImportUrlLabel => 'टेम्पलेट यूआरएल';
 
   @override
-  String get addGuildImportUrlInvalid =>
-      'एक मान्य डिस्कॉर्ड टेम्पलेट यूआरएल या कोड दर्ज करें।';
+  String get addGuildImportUrlInvalid => 'एक मान्य डिस्कॉर्ड टेम्पलेट यूआरएल या कोड दर्ज करें।';
 
   @override
-  String get addGuildImportFetchFailed =>
-      'समुदाय टेम्पलेट लाने में विफल। टेम्पलेट मौजूद नहीं हो सकता है या बाहरी सेवा अनुपलब्ध है।';
+  String get addGuildImportFetchFailed => 'समुदाय टेम्पलेट लाने में विफल। टेम्पलेट मौजूद नहीं हो सकता है या बाहरी सेवा अनुपलब्ध है।';
 
   @override
-  String get addGuildImportInvalidResponse =>
-      'यह एक मान्य टेम्प्लेट प्रतिक्रिया नहीं लगती है।';
+  String get addGuildImportInvalidResponse => 'यह एक मान्य टेम्प्लेट प्रतिक्रिया नहीं लगती है।';
 
   @override
   String get addGuildImportTemplateLabel => 'टेम्पलेट';
 
   @override
-  String addGuildImportTemplateStats(
-    int textChannelCount,
-    int voiceChannelCount,
-    int categoryCount,
-    int roleCount,
-  ) {
+  String addGuildImportTemplateStats(int textChannelCount, int voiceChannelCount, int categoryCount, int roleCount) {
     return '$textChannelCount टेक्स्ट, $voiceChannelCount वॉइस, $categoryCount कैटेगरी, $roleCount भूमिकाएँ';
   }
 
@@ -8483,36 +7797,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get addGuildImportRemoveIcon => 'आइकॉन हटाएँ';
 
   @override
-  String get addGuildImportTemplateInvalid =>
-      'समुदाय टेम्पलेट डेटा अमान्य या खराब है।';
+  String get addGuildImportTemplateInvalid => 'समुदाय टेम्पलेट डेटा अमान्य या खराब है।';
 
   @override
   String get chatMessageRemoveAllReactionsConfirmTitle => 'सभी रिएक्शन हटाएँ';
 
   @override
-  String get chatMessageRemoveAllReactionsConfirmDescription =>
-      'क्या आप वाकई इस संदेश से सभी प्रतिक्रियाएँ हटाना चाहते हैं?';
+  String get chatMessageRemoveAllReactionsConfirmDescription => 'क्या आप वाकई इस संदेश से सभी प्रतिक्रियाएँ हटाना चाहते हैं?';
 
   @override
   String get chatMessagePinConfirm => 'पिन करें';
 
   @override
-  String get chatMessagePinConfirmDescription =>
-      'इस मैसेज को चैनल में पिन करें ताकि सभी देख सकें।';
+  String get chatMessagePinConfirmDescription => 'इस मैसेज को चैनल में पिन करें ताकि सभी देख सकें।';
 
   @override
   String get chatMessageUnpinConfirmTitle => 'मैसेज अनपिन करें';
 
   @override
-  String get chatMessageUnpinConfirmDescription =>
-      'इस पिन को अतीत में वापस भेज दें?';
+  String get chatMessageUnpinConfirmDescription => 'इस पिन को अतीत में वापस भेज दें?';
 
   @override
-  String systemPinMessage(
-    String username,
-    String messageLink,
-    String allPinsLink,
-  ) {
+  String systemPinMessage(String username, String messageLink, String allPinsLink) {
     return '$username ने $messageLink को इस चैनल पर पिन किया। $allPinsLink देखें।';
   }
 
@@ -8668,16 +7974,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsTopicTooLongTitle => 'चैनल का विषय बहुत लंबा है।';
 
   @override
-  String get channelSettingsTopicTooLongMessage =>
-      'विषय छोटा करें और फिर से कोशिश करें।';
+  String get channelSettingsTopicTooLongMessage => 'विषय छोटा करें और फिर से कोशिश करें।';
 
   @override
   String get channelSettingsSlowmode => 'स्लोमोड';
 
   @override
-  String channelSettingsSlowmodeDescription(
-    String bypassSlowmodePermissionLabel,
-  ) {
+  String channelSettingsSlowmodeDescription(String bypassSlowmodePermissionLabel) {
     return 'संदेशों के बीच प्रतीक्षा करें। \"$bypassSlowmodePermissionLabel\" इसे बायपास कर सकता है।';
   }
 
@@ -8713,8 +8016,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsVoiceQuality => 'वॉइस क्वालिटी';
 
   @override
-  String get channelSettingsVoiceQualityDescription =>
-      'उच्च बिटरेट = बेहतर गुणवत्ता और अधिक बैंडविड्थ का उपयोग।';
+  String get channelSettingsVoiceQualityDescription => 'उच्च बिटरेट = बेहतर गुणवत्ता और अधिक बैंडविड्थ का उपयोग।';
 
   @override
   String channelSettingsVoiceQualityKbps(int kilobits) {
@@ -8725,8 +8027,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsParticipantLimit => 'प्रतिभागी सीमा';
 
   @override
-  String get channelSettingsParticipantLimitDescription =>
-      'एक बार में शामिल होने वाले सदस्यों की अधिकतम संख्या। 0 का मतलब असीमित है।';
+  String get channelSettingsParticipantLimitDescription => 'एक बार में शामिल होने वाले सदस्यों की अधिकतम संख्या। 0 का मतलब असीमित है।';
 
   @override
   String channelSettingsParticipantLimitValue(int count) {
@@ -8744,8 +8045,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsConnectionLimit => 'कनेक्शन सीमा';
 
   @override
-  String get channelSettingsConnectionLimitDescription =>
-      'इस चैनल में एक सदस्य अधिकतम कितने सक्रिय कनेक्शन रख सकता है।';
+  String get channelSettingsConnectionLimitDescription => 'इस चैनल में एक सदस्य अधिकतम कितने सक्रिय कनेक्शन रख सकता है।';
 
   @override
   String channelSettingsConnectionLimitValue(int count) {
@@ -8762,19 +8062,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsVoiceRegion => 'वॉइस रीजन';
 
   @override
-  String get channelSettingsVoiceRegionDescription =>
-      'इस चैनल के लिए एक वॉयस रीजन चुनें। ऑटोमैटिक सबसे नज़दीकी रीजन का उपयोग करता है।';
+  String get channelSettingsVoiceRegionDescription => 'इस चैनल के लिए एक वॉयस रीजन चुनें। ऑटोमैटिक सबसे नज़दीकी रीजन का उपयोग करता है।';
 
   @override
   String get channelSettingsVoiceRegionAutomatic => 'ऑटोमैटिक';
 
   @override
-  String get channelSettingsVoiceRegionsLoadFailed =>
-      'वॉइस क्षेत्र लोड नहीं हो पाए';
+  String get channelSettingsVoiceRegionsLoadFailed => 'वॉइस क्षेत्र लोड नहीं हो पाए';
 
   @override
-  String get channelSettingsVoiceRegionsLoadFailedDescription =>
-      'कुछ देर में फिर से कोशिश करें।';
+  String get channelSettingsVoiceRegionsLoadFailedDescription => 'कुछ देर में फिर से कोशिश करें।';
 
   @override
   String channelSettingsMatureContentSectionDescription(String scopeLevel) {
@@ -8791,12 +8088,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsMatureContentOff => 'बंद';
 
   @override
-  String get channelSettingsMatureContentOnDescription =>
-      'इस चैनल को परिपक्व सामग्री के लिए चिह्नित करें।';
+  String get channelSettingsMatureContentOnDescription => 'इस चैनल को परिपक्व सामग्री के लिए चिह्नित करें।';
 
   @override
-  String get channelSettingsMatureContentOffDescription =>
-      'इस चैनल को परिपक्व सामग्री के लिए अनियंत्रित छोड़ दें।';
+  String get channelSettingsMatureContentOffDescription => 'इस चैनल को परिपक्व सामग्री के लिए अनियंत्रित छोड़ दें।';
 
   @override
   String channelSettingsMatureContentInheritsOn(String inheritedSourceLabel) {
@@ -8815,19 +8110,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsMatureContentCommunityScope => 'कम्युनिटी';
 
   @override
-  String get channelSettingsContentWarningToggle =>
-      'इस चैनल में सामग्री चेतावनी दिखाएं';
+  String get channelSettingsContentWarningToggle => 'इस चैनल में सामग्री चेतावनी दिखाएं';
 
   @override
-  String get channelSettingsContentWarningToggleDescription =>
-      'इस चैनल में प्रवेश करने से पहले एक सहमति प्रॉम्प्ट चालू करता है।';
+  String get channelSettingsContentWarningToggleDescription => 'इस चैनल में प्रवेश करने से पहले एक सहमति प्रॉम्प्ट चालू करता है।';
 
   @override
   String get channelSettingsContentWarningText => 'कस्टम चेतावनी टेक्स्ट';
 
   @override
-  String get channelSettingsContentWarningDefault =>
-      'इसमें संवेदनशील सामग्री है।';
+  String get channelSettingsContentWarningDefault => 'इसमें संवेदनशील सामग्री है।';
 
   @override
   String get channelSettingsUnknownRole => 'अज्ञात रोल';
@@ -8847,66 +8139,55 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get channelSettingsPermissionsBackToOverrides =>
-      'ओवरराइड पर वापस जाएँ';
+  String get channelSettingsPermissionsBackToOverrides => 'ओवरराइड पर वापस जाएँ';
 
   @override
-  String get channelSettingsPermissionsConfigureBaseAccess =>
-      'इस चैनल के लिए मूल एक्सेस कॉन्फ़िगर करें';
+  String get channelSettingsPermissionsConfigureBaseAccess => 'इस चैनल के लिए मूल एक्सेस कॉन्फ़िगर करें';
 
   @override
-  String get channelSettingsPermissionsConfigureRoleOverrides =>
-      'इस रोल के लिए ओवरराइड कॉन्फ़िगर करें';
+  String get channelSettingsPermissionsConfigureRoleOverrides => 'इस रोल के लिए ओवरराइड कॉन्फ़िगर करें';
 
   @override
-  String get channelSettingsPermissionsConfigureMemberOverrides =>
-      'इस सदस्य के लिए ओवरराइड कॉन्फ़िगर करें';
+  String get channelSettingsPermissionsConfigureMemberOverrides => 'इस सदस्य के लिए ओवरराइड कॉन्फ़िगर करें';
 
   @override
   String get channelSettingsPermissionsSearchPlaceholder => 'अनुमतियाँ खोजें…';
 
   @override
-  String get channelSettingsPermissionsChannelAccessUpdated =>
-      'चैनल एक्सेस अपडेट किया गया';
+  String get channelSettingsPermissionsChannelAccessUpdated => 'चैनल एक्सेस अपडेट किया गया';
 
   @override
   String get channelSettingsPermissionsTitle => 'पहुँच नियंत्रण';
 
   @override
-  String get channelSettingsPermissionsSyncedWithParentPrefix =>
-      'यह चैनल पैरेंट कैटेगरी के साथ सिंक किया गया है ';
+  String get channelSettingsPermissionsSyncedWithParentPrefix => 'यह चैनल पैरेंट कैटेगरी के साथ सिंक किया गया है ';
 
   @override
   String get channelSettingsPermissionsSyncedWithParentSuffix => '।';
 
   @override
-  String get channelSettingsPermissionsNotSyncedWithParentPrefix =>
-      'यह चैनल पैरेंट कैटेगरी के साथ सिंक नहीं है ';
+  String get channelSettingsPermissionsNotSyncedWithParentPrefix => 'यह चैनल पैरेंट कैटेगरी के साथ सिंक नहीं है ';
 
   @override
   String get channelSettingsPermissionsNotSyncedWithParentSuffix => '।';
 
   @override
-  String get channelSettingsPermissionsSyncWithCategory =>
-      'श्रेणी के साथ सिंक करें';
+  String get channelSettingsPermissionsSyncWithCategory => 'श्रेणी के साथ सिंक करें';
 
   @override
-  String get channelSettingsPermissionsSyncedWithParentToast =>
-      'चैनल पैरेंट श्रेणी से सिंक किया गया';
+  String get channelSettingsPermissionsSyncedWithParentToast => 'चैनल पैरेंट श्रेणी से सिंक किया गया';
 
   @override
   String get channelSettingsPermissionsAddOverride => 'ओवरराइड जोड़ें';
 
   @override
-  String get channelSettingsPermissionsSearchRolesOrMembers =>
-      'रोल या सदस्य खोजें…';
+  String get channelSettingsPermissionsSearchRolesOrMembers => 'रोल या सदस्य खोजें…';
 
   @override
   String get channelSettingsDeleteInvite => 'इनवाइट मिटाएँ';
 
   @override
-  String get channelSettingsDeleteInviteConfirm =>
-      'यह इनवाइट मिटाएँ? इसे पूर्ववत नहीं किया जा सकता है।';
+  String get channelSettingsDeleteInviteConfirm => 'यह इनवाइट मिटाएँ? इसे पूर्ववत नहीं किया जा सकता है।';
 
   @override
   String get channelSettingsCopyInviteCode => 'इनवाइट कोड कॉपी करें';
@@ -8924,8 +8205,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsCreateWebhook => 'वेबहुक बनाएँ';
 
   @override
-  String get channelSettingsInvitesDescription =>
-      'इस चैनल के लिए इनवाइट लिंक प्रबंधित करें।';
+  String get channelSettingsInvitesDescription => 'इस चैनल के लिए इनवाइट लिंक प्रबंधित करें।';
 
   @override
   String get channelSettingsInvitesCreate => 'इनवाइट बनाएँ';
@@ -8934,27 +8214,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsInvitesEmpty => 'कोई इनवाइट लिंक नहीं';
 
   @override
-  String get channelSettingsInvitesEmptyDescription =>
-      'इस चैनल में अभी तक कोई इनवाइट लिंक नहीं है। लोगों को इस चैनल में इनवाइट करने के लिए एक बनाएँ।';
+  String get channelSettingsInvitesEmptyDescription => 'इस चैनल में अभी तक कोई इनवाइट लिंक नहीं है। लोगों को इस चैनल में इनवाइट करने के लिए एक बनाएँ।';
 
   @override
-  String get channelSettingsInvitesLoadFailedDescription =>
-      'इस चैनल के लिए इनवाइट लिंक लोड करने में समस्या हुई। फिर से कोशिश करें।';
+  String get channelSettingsInvitesLoadFailedDescription => 'इस चैनल के लिए इनवाइट लिंक लोड करने में समस्या हुई। फिर से कोशिश करें।';
 
   @override
-  String get channelSettingsWebhooksDescription =>
-      'इस चैनल में मैसेज पोस्ट कर सकने वाले इनकमिंग वेबहुक प्रबंधित करें।';
+  String get channelSettingsWebhooksDescription => 'इस चैनल में मैसेज पोस्ट कर सकने वाले इनकमिंग वेबहुक प्रबंधित करें।';
 
   @override
   String get channelSettingsWebhooksEmpty => 'कोई वेबहुक नहीं';
 
   @override
-  String get channelSettingsWebhooksEmptyDescription =>
-      'इस चैनल के लिए कोई वेबहुक कॉन्फ़िगर नहीं किया गया है। बाहरी ऐप्लिकेशन को मैसेज पोस्ट करने की अनुमति देने के लिए एक वेबहुक बनाएँ।';
+  String get channelSettingsWebhooksEmptyDescription => 'इस चैनल के लिए कोई वेबहुक कॉन्फ़िगर नहीं किया गया है। बाहरी ऐप्लिकेशन को मैसेज पोस्ट करने की अनुमति देने के लिए एक वेबहुक बनाएँ।';
 
   @override
-  String get channelSettingsWebhooksUnsupported =>
-      'यह चैनल वेबहुक को सपोर्ट नहीं करता है।';
+  String get channelSettingsWebhooksUnsupported => 'यह चैनल वेबहुक को सपोर्ट नहीं करता है।';
 
   @override
   String channelSettingsWebhooksPermissionRequired(String permission) {
@@ -8965,8 +8240,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsWebhooksLoadFailedTitle => 'वेबहुक लोड नहीं हो पाए';
 
   @override
-  String get channelSettingsWebhooksLoadFailedDescription =>
-      'इस चैनल के लिए वेबहुक लोड करने में समस्या हुई। फिर से कोशिश करें।';
+  String get channelSettingsWebhooksLoadFailedDescription => 'इस चैनल के लिए वेबहुक लोड करने में समस्या हुई। फिर से कोशिश करें।';
 
   @override
   String channelSettingsWebhooksCreatedBy(String creator, String date) {
@@ -9001,16 +8275,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsWebhooksDelete => 'वेबहुक मिटाएँ';
 
   @override
-  String get channelSettingsWebhooksDeleteFailed =>
-      'इस वेबहुक को हटाया नहीं जा सका';
+  String get channelSettingsWebhooksDeleteFailed => 'इस वेबहुक को हटाया नहीं जा सका';
 
   @override
-  String get channelSettingsWebhooksDeleteConfirm =>
-      'इस वेबहुक को हटा दें? इसे वापस नहीं लाया जा सकता।';
+  String get channelSettingsWebhooksDeleteConfirm => 'इस वेबहुक को हटा दें? इसे वापस नहीं लाया जा सकता।';
 
   @override
-  String get channelSettingsWebhookTryAgainInAMoment =>
-      'कुछ देर में फिर से कोशिश करें।';
+  String get channelSettingsWebhookTryAgainInAMoment => 'कुछ देर में फिर से कोशिश करें।';
 
   @override
   String get channelMenuOpenChat => 'चैट खोलें';
@@ -9043,16 +8314,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get channelMenuResetMatureContentAgreeState =>
-      'वयस्क सामग्री सहमति स्थिति रीसेट करें';
+  String get channelMenuResetMatureContentAgreeState => 'वयस्क सामग्री सहमति स्थिति रीसेट करें';
 
   @override
-  String get channelMenuDeleteMyMessagesTitle =>
-      'इस चैनल में अपने मैसेज मिटाएँ?';
+  String get channelMenuDeleteMyMessagesTitle => 'इस चैनल में अपने मैसेज मिटाएँ?';
 
   @override
-  String get channelMenuDeleteMyMessagesDescription =>
-      'इससे इस चैनल में आपके द्वारा भेजे गए सभी मैसेज हमेशा के लिए मिट जाएंगे। इसे पहले जैसा नहीं किया जा सकता है।';
+  String get channelMenuDeleteMyMessagesDescription => 'इससे इस चैनल में आपके द्वारा भेजे गए सभी मैसेज हमेशा के लिए मिट जाएंगे। इसे पहले जैसा नहीं किया जा सकता है।';
 
   @override
   String get channelMenuDeleteMyMessagesConfirm => 'मेरे मैसेज मिटाएँ';
@@ -9061,8 +8329,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelMenuDeletedYourMessages => 'आपके संदेश हटा दिए गए';
 
   @override
-  String get channelMenuCouldNotDeleteYourMessages =>
-      'आपके मैसेज मिटाए नहीं जा सके';
+  String get channelMenuCouldNotDeleteYourMessages => 'आपके मैसेज मिटाए नहीं जा सके';
 
   @override
   String get channelDetailsSystemMessage => 'सिस्टम संदेश';
@@ -9095,8 +8362,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelDetailsUnmutedChannel => 'चैनल अनम्यूट किया गया';
 
   @override
-  String get channelDetailsNotificationSettingsUpdated =>
-      'सूचना सेटिंग अपडेट की गईं';
+  String get channelDetailsNotificationSettingsUpdated => 'सूचना सेटिंग अपडेट की गईं';
 
   @override
   String get channelDetailsTabMembers => 'सदस्य';
@@ -9120,33 +8386,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelDetailsMembersEmptyTitle => 'कोई सदस्य नहीं';
 
   @override
-  String get channelDetailsMembersEmptyBody =>
-      'सदस्य यहाँ तब दिखाई देंगे जब समुदाय का डेटा लोड हो जाएगा।';
+  String get channelDetailsMembersEmptyBody => 'सदस्य यहाँ तब दिखाई देंगे जब समुदाय का डेटा लोड हो जाएगा।';
 
   @override
   String get memberListPermissionDeniedTitle => 'आप सदस्य नहीं देख सकते';
 
   @override
-  String get memberListPermissionDeniedBody =>
-      'आप इस कम्युनिटी में इस चैनल के सदस्यों को नहीं देख सकते';
+  String get memberListPermissionDeniedBody => 'आप इस कम्युनिटी में इस चैनल के सदस्यों को नहीं देख सकते';
 
   @override
   String get memberListUnavailableTitle => 'सदस्य सूची उपलब्ध नहीं है';
 
   @override
-  String get memberListUnavailableBody =>
-      'इस कम्युनिटी में सदस्यों की सूची अभी उपलब्ध नहीं है';
+  String get memberListUnavailableBody => 'इस कम्युनिटी में सदस्यों की सूची अभी उपलब्ध नहीं है';
 
   @override
   String get channelDetailsPinsLoadFailedTitle => 'पिन लोड नहीं हो सके';
 
   @override
-  String get channelDetailsPinsGuildEndHint =>
-      '\"Pin Messages\" अनुमति वाले सदस्य संदेशों को पिन कर सकते हैं ताकि सभी देख सकें।';
+  String get channelDetailsPinsGuildEndHint => '\"Pin Messages\" अनुमति वाले सदस्य संदेशों को पिन कर सकते हैं ताकि सभी देख सकें।';
 
   @override
-  String get channelDetailsPinsDmEndHint =>
-      'आप इस बातचीत में संदेशों को पिन कर सकते हैं ताकि सभी देख सकें।';
+  String get channelDetailsPinsDmEndHint => 'आप इस बातचीत में संदेशों को पिन कर सकते हैं ताकि सभी देख सकें।';
 
   @override
   String get channelDetailsPinsEndReached => 'आप अंत तक पहुँच गए हैं';
@@ -9213,8 +8474,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelDetailsSearchAuthorTypeWebhook => 'वेबहुक';
 
   @override
-  String get channelDetailsSearchFilterByChannel =>
-      'चैनल के अनुसार फ़िल्टर करें';
+  String get channelDetailsSearchFilterByChannel => 'चैनल के अनुसार फ़िल्टर करें';
 
   @override
   String get channelDetailsSearchChannelsHint => 'चैनल खोजें';
@@ -9250,8 +8510,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelDetailsSearchMoreFiltersLink => 'लिंक होस्टनाम';
 
   @override
-  String get channelDetailsSearchMoreFiltersFileName =>
-      'फ़ाइल नाम में शामिल है';
+  String get channelDetailsSearchMoreFiltersFileName => 'फ़ाइल नाम में शामिल है';
 
   @override
   String get channelDetailsSearchMoreFiltersFileType => 'फ़ाइल एक्सटेंशन';
@@ -9266,8 +8525,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelDetailsSearchContentForward => 'फ़ॉरवर्ड करें';
 
   @override
-  String get channelDetailsSearchContentForwardDescription =>
-      'फॉरवर्ड किए गए संदेश';
+  String get channelDetailsSearchContentForwardDescription => 'फॉरवर्ड किए गए संदेश';
 
   @override
   String get channelDetailsSearchFilterSort => 'क्रमबद्ध करें';
@@ -9309,8 +8567,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSearchFilterFromLabel => 'किसी खास व्यक्ति से';
 
   @override
-  String get channelSearchFilterMentionsLabel =>
-      'किसी खास व्यक्ति को मेंशन करता है';
+  String get channelSearchFilterMentionsLabel => 'किसी खास व्यक्ति को मेंशन करता है';
 
   @override
   String get channelSearchFilterHasLabel => 'इसमें लिंक, फ़ाइल या एम्बेड है';
@@ -9356,8 +8613,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
 
   @override
   String channelSearchTabCount(String label, int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return '$label ($countString)';
@@ -9370,23 +8626,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelHeaderSearchFilterDescMentions => 'कोई यूज़र';
 
   @override
-  String get channelHeaderSearchFilterDescHas =>
-      'लिंक, एम्बेड, इमेज, वीडियो, साउंड, फ़ाइल, स्टिकर, …';
+  String get channelHeaderSearchFilterDescHas => 'लिंक, एम्बेड, इमेज, वीडियो, साउंड, फ़ाइल, स्टिकर, …';
 
   @override
-  String get channelHeaderSearchFilterDescBefore =>
-      'कोई तारीख या तारीखों की रेंज';
+  String get channelHeaderSearchFilterDescBefore => 'कोई तारीख या तारीखों की रेंज';
 
   @override
   String get channelHeaderSearchFilterDescOn => 'कोई तारीख या तारीखों की रेंज';
 
   @override
-  String get channelHeaderSearchFilterDescDuring =>
-      'कोई तारीख या तारीखों की रेंज';
+  String get channelHeaderSearchFilterDescDuring => 'कोई तारीख या तारीखों की रेंज';
 
   @override
-  String get channelHeaderSearchFilterDescAfter =>
-      'कोई तारीख या तारीखों की रेंज';
+  String get channelHeaderSearchFilterDescAfter => 'कोई तारीख या तारीखों की रेंज';
 
   @override
   String get channelHeaderSearchFilterDescIn => 'एक चैनल';
@@ -9395,20 +8647,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelHeaderSearchFilterDescPinned => 'सही या गलत';
 
   @override
-  String get channelHeaderSearchFilterDescAuthorType =>
-      'उपयोगकर्ता, बॉट या वेबहुक';
+  String get channelHeaderSearchFilterDescAuthorType => 'उपयोगकर्ता, बॉट या वेबहुक';
 
   @override
-  String get channelHeaderSearchFilterDescLinkFrom =>
-      'एक होस्टनाम, जैसे example.com';
+  String get channelHeaderSearchFilterDescLinkFrom => 'एक होस्टनाम, जैसे example.com';
 
   @override
-  String get channelHeaderSearchFilterDescFileName =>
-      'अटैचमेंट फ़ाइल नाम का हिस्सा';
+  String get channelHeaderSearchFilterDescFileName => 'अटैचमेंट फ़ाइल नाम का हिस्सा';
 
   @override
-  String get channelHeaderSearchFilterDescFileType =>
-      'एक फ़ाइल एक्सटेंशन, जैसे png';
+  String get channelHeaderSearchFilterDescFileType => 'एक फ़ाइल एक्सटेंशन, जैसे png';
 
   @override
   String get channelHeaderSearchFilterDescSort => 'टाइमस्टैंप या प्रासंगिकता';
@@ -9418,8 +8666,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
 
   @override
   String channelDetailsSearchResultCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -9435,12 +8682,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelDetailsSearchFilterByUser => 'यूज़र के अनुसार फ़िल्टर करें';
 
   @override
-  String get channelDetailsSearchFilterByContent =>
-      'कंटेंट के अनुसार फ़िल्टर करें';
+  String get channelDetailsSearchFilterByContent => 'कंटेंट के अनुसार फ़िल्टर करें';
 
   @override
-  String get channelDetailsSearchSortBy =>
-      'परिणामों को इनके अनुसार क्रमबद्ध करें';
+  String get channelDetailsSearchSortBy => 'परिणामों को इनके अनुसार क्रमबद्ध करें';
 
   @override
   String get channelDetailsSearchIn => 'इसमें खोजें';
@@ -9449,23 +8694,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelDetailsSearchEmptyTitle => 'इस बातचीत में खोजें';
 
   @override
-  String get channelDetailsSearchEmptyBody =>
-      'संदेश खोजने के लिए टेक्स्ट, लेखक या सामग्री फ़िल्टर दर्ज करें।';
+  String get channelDetailsSearchEmptyBody => 'संदेश खोजने के लिए टेक्स्ट, लेखक या सामग्री फ़िल्टर दर्ज करें।';
 
   @override
-  String get channelDetailsSearchIndexingTitle =>
-      'संदेश इंडेक्स किए जा रहे हैं';
+  String get channelDetailsSearchIndexingTitle => 'संदेश इंडेक्स किए जा रहे हैं';
 
   @override
-  String get channelDetailsSearchIndexingBody =>
-      'इस दायरे की खोज पूरी होने के बाद थोड़ी देर में फिर से प्रयास करें।';
+  String get channelDetailsSearchIndexingBody => 'इस दायरे की खोज पूरी होने के बाद थोड़ी देर में फिर से प्रयास करें।';
 
   @override
   String get channelDetailsSearchNoResultsTitle => 'कोई परिणाम नहीं';
 
   @override
-  String get channelDetailsSearchNoResultsBody =>
-      'अलग-अलग खोज शब्द या फ़िल्टर आज़माएँ।';
+  String get channelDetailsSearchNoResultsBody => 'अलग-अलग खोज शब्द या फ़िल्टर आज़माएँ।';
 
   @override
   String get channelDetailsMembersOnline => 'ऑनलाइन';
@@ -9480,8 +8721,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelDetailsSearchUsersHint => 'यूज़र खोजें';
 
   @override
-  String get channelDetailsSearchUsersTypeToSearch =>
-      'सदस्यों को खोजने के लिए टाइप करें';
+  String get channelDetailsSearchUsersTypeToSearch => 'सदस्यों को खोजने के लिए टाइप करें';
 
   @override
   String get channelDetailsSearchUsersEmpty => 'कोई यूज़र नहीं मिला';
@@ -9493,8 +8733,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelDetailsDone => 'हो गया';
 
   @override
-  String get channelDetailsHasFilterPrompt =>
-      'ऐसे मैसेज दिखाएं जिनमें ये शामिल हों:';
+  String get channelDetailsHasFilterPrompt => 'ऐसे मैसेज दिखाएं जिनमें ये शामिल हों:';
 
   @override
   String get channelDetailsRetry => 'पुनः प्रयास करें';
@@ -9542,48 +8781,37 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelDetailsSearchScopeOpenDms => 'खुले DM';
 
   @override
-  String get channelDetailsSearchScopeAllDmsAndCommunities =>
-      'सभी DM + कम्युनिटी';
+  String get channelDetailsSearchScopeAllDmsAndCommunities => 'सभी DM + कम्युनिटी';
 
   @override
-  String get channelDetailsSearchScopeOpenDmsAndCommunities =>
-      'खुले DM + कम्युनिटी';
+  String get channelDetailsSearchScopeOpenDmsAndCommunities => 'खुले DM + कम्युनिटी';
 
   @override
-  String get channelDetailsSearchScopeCurrentCommunityDescription =>
-      'सिर्फ़ इस कम्युनिटी में खोजें';
+  String get channelDetailsSearchScopeCurrentCommunityDescription => 'सिर्फ़ इस कम्युनिटी में खोजें';
 
   @override
-  String get channelDetailsSearchScopeCurrentDmDescription =>
-      'सिर्फ़ इस DM में खोजें';
+  String get channelDetailsSearchScopeCurrentDmDescription => 'सिर्फ़ इस DM में खोजें';
 
   @override
-  String get channelDetailsSearchScopeAllCommunitiesDescription =>
-      'आपके द्वारा वर्तमान में शामिल की गई सभी कम्युनिटीज़ में';
+  String get channelDetailsSearchScopeAllCommunitiesDescription => 'आपके द्वारा वर्तमान में शामिल की गई सभी कम्युनिटीज़ में';
 
   @override
-  String get channelDetailsSearchScopeAllDmsOnlyGuildDescription =>
-      'सिर्फ़ उन सभी DM में जिनमें आप कभी रहे हैं';
+  String get channelDetailsSearchScopeAllDmsOnlyGuildDescription => 'सिर्फ़ उन सभी DM में जिनमें आप कभी रहे हैं';
 
   @override
-  String get channelDetailsSearchScopeAllDmsDescription =>
-      'उन सभी DM में जिनमें आप कभी रहे हैं';
+  String get channelDetailsSearchScopeAllDmsDescription => 'उन सभी DM में जिनमें आप कभी रहे हैं';
 
   @override
-  String get channelDetailsSearchScopeOpenDmsOnlyGuildDescription =>
-      'आपके द्वारा खोले गए सभी डीएम में';
+  String get channelDetailsSearchScopeOpenDmsOnlyGuildDescription => 'आपके द्वारा खोले गए सभी डीएम में';
 
   @override
-  String get channelDetailsSearchScopeOpenDmsDescription =>
-      'आपके द्वारा खोले गए सभी डीएम में';
+  String get channelDetailsSearchScopeOpenDmsDescription => 'आपके द्वारा खोले गए सभी डीएम में';
 
   @override
-  String get channelDetailsSearchScopeAllDmsAndCommunitiesDescription =>
-      'आपके द्वारा की गई सभी DMs + आपके द्वारा वर्तमान में शामिल सभी समुदायों में';
+  String get channelDetailsSearchScopeAllDmsAndCommunitiesDescription => 'आपके द्वारा की गई सभी DMs + आपके द्वारा वर्तमान में शामिल सभी समुदायों में';
 
   @override
-  String get channelDetailsSearchScopeOpenDmsAndCommunitiesDescription =>
-      'आपके सभी खुले हुए DMs + आपके द्वारा वर्तमान में शामिल सभी समुदायों में';
+  String get channelDetailsSearchScopeOpenDmsAndCommunitiesDescription => 'आपके सभी खुले हुए DMs + आपके द्वारा वर्तमान में शामिल सभी समुदायों में';
 
   @override
   String get channelDetailsSearchSortNewest => 'सबसे नया पहले';
@@ -9595,16 +8823,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelDetailsSearchSortRelevance => 'सबसे ज़्यादा प्रासंगिक';
 
   @override
-  String get channelDetailsSearchSortNewestDescription =>
-      'सबसे नए मैसेज पहले दिखाएं';
+  String get channelDetailsSearchSortNewestDescription => 'सबसे नए मैसेज पहले दिखाएं';
 
   @override
-  String get channelDetailsSearchSortOldestDescription =>
-      'सबसे पुराने मैसेज पहले दिखाएं';
+  String get channelDetailsSearchSortOldestDescription => 'सबसे पुराने मैसेज पहले दिखाएं';
 
   @override
-  String get channelDetailsSearchSortRelevanceDescription =>
-      'सबसे प्रासंगिक मैसेज पहले दिखाएं';
+  String get channelDetailsSearchSortRelevanceDescription => 'सबसे प्रासंगिक मैसेज पहले दिखाएं';
 
   @override
   String get channelDetailsSearchContentImage => 'इमेज अपलोड';
@@ -9628,32 +8853,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelDetailsSearchContentSticker => 'स्टिकर';
 
   @override
-  String get channelDetailsSearchContentImageDescription =>
-      'सिर्फ़ अपलोड की गई इमेज फ़ाइलें';
+  String get channelDetailsSearchContentImageDescription => 'सिर्फ़ अपलोड की गई इमेज फ़ाइलें';
 
   @override
-  String get channelDetailsSearchContentVideoDescription =>
-      'सिर्फ़ अपलोड की गई वीडियो फ़ाइलें';
+  String get channelDetailsSearchContentVideoDescription => 'सिर्फ़ अपलोड की गई वीडियो फ़ाइलें';
 
   @override
-  String get channelDetailsSearchContentAudioDescription =>
-      'सिर्फ़ अपलोड की गई ऑडियो फ़ाइलें';
+  String get channelDetailsSearchContentAudioDescription => 'सिर्फ़ अपलोड की गई ऑडियो फ़ाइलें';
 
   @override
-  String get channelDetailsSearchContentFileDescription =>
-      'कोई भी अपलोड किया गया अटैचमेंट';
+  String get channelDetailsSearchContentFileDescription => 'कोई भी अपलोड किया गया अटैचमेंट';
 
   @override
-  String get channelDetailsSearchContentLinkDescription =>
-      'मैसेज टेक्स्ट में टाइप किया गया यूआरएल';
+  String get channelDetailsSearchContentLinkDescription => 'मैसेज टेक्स्ट में टाइप किया गया यूआरएल';
 
   @override
-  String get channelDetailsSearchContentEmbedDescription =>
-      'लिंक से बने प्रीव्यू और रिच एम्बेड, अपलोड नहीं';
+  String get channelDetailsSearchContentEmbedDescription => 'लिंक से बने प्रीव्यू और रिच एम्बेड, अपलोड नहीं';
 
   @override
-  String get channelDetailsSearchContentStickerDescription =>
-      'मैसेज के साथ स्टिकर अटैच किया गया';
+  String get channelDetailsSearchContentStickerDescription => 'मैसेज के साथ स्टिकर अटैच किया गया';
 
   @override
   String channelDetailsSearchContentTypesCount(int count) {
@@ -9664,8 +8882,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get personalNotesTitle => 'निजी नोट्स';
 
   @override
-  String get personalNotesSubtitle =>
-      'आपके विचारों और रिमाइंडर के लिए आपकी निजी जगह';
+  String get personalNotesSubtitle => 'आपके विचारों और रिमाइंडर के लिए आपकी निजी जगह';
 
   @override
   String groupDmWelcome(String displayName) {
@@ -9691,8 +8908,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get groupDmMyGroup => 'मेरा ग्रुप';
 
   @override
-  String get groupDmGroupNameMaxLength =>
-      'ग्रुप का नाम 100 वर्ण से ज़्यादा नहीं होना चाहिए';
+  String get groupDmGroupNameMaxLength => 'ग्रुप का नाम 100 वर्ण से ज़्यादा नहीं होना चाहिए';
 
   @override
   String get groupDmGroupIcon => 'ग्रुप आइकॉन';
@@ -9710,16 +8926,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get groupDmUpdated => 'ग्रुप अपडेट किया गया';
 
   @override
-  String get groupDmUpdateFailed =>
-      'समूह को अपडेट नहीं किया जा सका। पुनः प्रयास करें।';
+  String get groupDmUpdateFailed => 'समूह को अपडेट नहीं किया जा सका। पुनः प्रयास करें।';
 
   @override
-  String get groupDmAnimatedIconNotSupported =>
-      'एनिमेटेड आइकॉन समर्थित नहीं हैं। स्थिर इमेज इस्तेमाल करें।';
+  String get groupDmAnimatedIconNotSupported => 'एनिमेटेड आइकॉन समर्थित नहीं हैं। स्थिर इमेज इस्तेमाल करें।';
 
   @override
-  String get groupDmAnimatedIconNotSupportedTitle =>
-      'एनिमेटेड आइकॉन समर्थित नहीं हैं';
+  String get groupDmAnimatedIconNotSupportedTitle => 'एनिमेटेड आइकॉन समर्थित नहीं हैं';
 
   @override
   String get groupDmIconFileTooLargeTitle => 'आइकॉन फ़ाइल बहुत बड़ी है';
@@ -9739,8 +8952,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get groupDmInvalidImage => 'अमान्य इमेज';
 
   @override
-  String get groupDmInvalidImageBody =>
-      'यह इमेज अमान्य है। कोई दूसरी इमेज आज़माएँ।';
+  String get groupDmInvalidImageBody => 'यह इमेज अमान्य है। कोई दूसरी इमेज आज़माएँ।';
 
   @override
   String get groupDmAddFriends => 'जोड़ें';
@@ -9755,43 +8967,34 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get groupDmCreateInvite => 'बनाएँ';
 
   @override
-  String get groupDmInviteExpires24Hours =>
-      'आपका इनवाइट 24 घंटे में समाप्त हो जाएगा';
+  String get groupDmInviteExpires24Hours => 'आपका इनवाइट 24 घंटे में समाप्त हो जाएगा';
 
   @override
-  String get groupDmAddFriendFailed =>
-      'इस दोस्त को ग्रुप में नहीं जोड़ा जा सका। कृपया फिर से कोशिश करें।';
+  String get groupDmAddFriendFailed => 'इस दोस्त को ग्रुप में नहीं जोड़ा जा सका। कृपया फिर से कोशिश करें।';
 
   @override
-  String get groupDmGroupFull =>
-      'यह ग्रुप भरा हुआ है। और लोगों को जोड़ने से पहले किसी को हटाएँ।';
+  String get groupDmGroupFull => 'यह ग्रुप भरा हुआ है। और लोगों को जोड़ने से पहले किसी को हटाएँ।';
 
   @override
-  String get groupDmRateLimited =>
-      'आप बहुत तेज़ी से आगे बढ़ रहे हैं। कुछ देर इंतज़ार करें और फिर से कोशिश करें।';
+  String get groupDmRateLimited => 'आप बहुत तेज़ी से आगे बढ़ रहे हैं। कुछ देर इंतज़ार करें और फिर से कोशिश करें।';
 
   @override
-  String get groupDmCreateInviteFailedBody =>
-      'इनवाइट लिंक जनरेट नहीं किया जा सका। कृपया फिर से कोशिश करें।';
+  String get groupDmCreateInviteFailedBody => 'इनवाइट लिंक जनरेट नहीं किया जा सका। कृपया फिर से कोशिश करें।';
 
   @override
-  String get guildNavbarCreateInviteFailed =>
-      'आमंत्रण लिंक नहीं बना सका। कृपया पुनः प्रयास करें।';
+  String get guildNavbarCreateInviteFailed => 'आमंत्रण लिंक नहीं बना सका। कृपया पुनः प्रयास करें।';
 
   @override
-  String get guildNavbarCreateInviteMissingPermissions =>
-      'इस चैनल में आमंत्रण बनाने की आपकी अनुमति नहीं है।';
+  String get guildNavbarCreateInviteMissingPermissions => 'इस चैनल में आमंत्रण बनाने की आपकी अनुमति नहीं है।';
 
   @override
-  String get guildNavbarCreateInviteMaxInvites =>
-      'यह समुदाय अपनी आमंत्रण सीमा तक पहुँच गया है।';
+  String get guildNavbarCreateInviteMaxInvites => 'यह समुदाय अपनी आमंत्रण सीमा तक पहुँच गया है।';
 
   @override
   String get groupDmCopyInviteFailed => 'इनवाइट लिंक कॉपी नहीं हो पाया';
 
   @override
-  String get groupDmInvitesOwnerOnly =>
-      'केवल ग्रुप का मालिक ही इनवाइट मैनेज कर सकता है।';
+  String get groupDmInvitesOwnerOnly => 'केवल ग्रुप का मालिक ही इनवाइट मैनेज कर सकता है।';
 
   @override
   String get groupDmNoInvitesCreated => 'कोई इनवाइट नहीं बनाया गया';
@@ -9800,12 +9003,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get groupDmLoadingInvites => 'इनवाइट लोड हो रहे हैं…';
 
   @override
-  String get groupDmInvitesLoadFailed =>
-      'इनवाइट लोड नहीं हो पाए। फिर से कोशिश करें।';
+  String get groupDmInvitesLoadFailed => 'इनवाइट लोड नहीं हो पाए। फिर से कोशिश करें।';
 
   @override
-  String get groupDmInvitesRevokeConfirm =>
-      'यह इनवाइट रद्द करें? इसे पूर्ववत नहीं किया जा सकता।';
+  String get groupDmInvitesRevokeConfirm => 'यह इनवाइट रद्द करें? इसे पूर्ववत नहीं किया जा सकता।';
 
   @override
   String get groupDmInviteRevoked => 'इनवाइट रद्द किया गया';
@@ -9882,19 +9083,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatAttachmentPanelFiles => 'फ़ाइलें';
 
   @override
-  String get chatAttachmentLibraryPermissionTitle =>
-      'फोटो लाइब्रेरी एक्सेस की आवश्यकता है';
+  String get chatAttachmentLibraryPermissionTitle => 'फोटो लाइब्रेरी एक्सेस की आवश्यकता है';
 
   @override
-  String get chatAttachmentLibraryPermissionBody =>
-      'हाल की फ़ोटो और वीडियो देखने और अटैच करने के लिए फ़ोटो लाइब्रेरी एक्सेस की अनुमति दें।';
+  String get chatAttachmentLibraryPermissionBody => 'हाल की फ़ोटो और वीडियो देखने और अटैच करने के लिए फ़ोटो लाइब्रेरी एक्सेस की अनुमति दें।';
 
   @override
   String get chatAttachmentLibraryPermissionSettings => 'सेटिंग्स खोलें';
 
   @override
-  String get chatAttachmentLibraryLimitedBody =>
-      'यहाँ सिर्फ़ वही फ़ोटो और वीडियो दिखते हैं जिन्हें आपने शेयर करने के लिए चुना है।';
+  String get chatAttachmentLibraryLimitedBody => 'यहाँ सिर्फ़ वही फ़ोटो और वीडियो दिखते हैं जिन्हें आपने शेयर करने के लिए चुना है।';
 
   @override
   String get chatAttachmentLibraryLimitedManage => 'प्रबंधित करें';
@@ -9938,8 +9136,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get messageAccessibilitySpoilerAttachmentSummary =>
-      'एक स्पॉइलर अटैचमेंट';
+  String get messageAccessibilitySpoilerAttachmentSummary => 'एक स्पॉइलर अटैचमेंट';
 
   @override
   String get messageAccessibilityEmbedSummary => 'एक एम्बेड';
@@ -9954,8 +9151,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get purgePersonalNotes => 'निजी नोट्स मिटाएँ';
 
   @override
-  String get purgePersonalNotesConfirmDescription =>
-      'यह आपके व्यक्तिगत नोट्स में हर संदेश और अटैचमेंट को स्थायी रूप से हटा देगा। इसे वापस नहीं लाया जा सकता।';
+  String get purgePersonalNotesConfirmDescription => 'यह आपके व्यक्तिगत नोट्स में हर संदेश और अटैचमेंट को स्थायी रूप से हटा देगा। इसे वापस नहीं लाया जा सकता।';
 
   @override
   String get purgePersonalNotesConfirmButton => 'मिटाएँ';
@@ -10022,15 +9218,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get giftSettingsClaimAccountTitle => 'अपना अकाउंट क्लेम करें';
 
   @override
-  String get giftSettingsClaimAccountDescription =>
-      'Plutonium उपहार कोड को रिडीम करने या प्रबंधित करने के लिए अपना खाता क्लेम करें।';
+  String get giftSettingsClaimAccountDescription => 'Plutonium उपहार कोड को रिडीम करने या प्रबंधित करने के लिए अपना खाता क्लेम करें।';
 
   @override
   String get giftSettingsRedeemTitle => 'उपहार रिडीम करें';
 
   @override
-  String get giftSettingsRedeemDescription =>
-      'अपने खाते के लिए Plutonium रिडीम करने के लिए एक उपहार कोड दर्ज करें।';
+  String get giftSettingsRedeemDescription => 'अपने खाते के लिए Plutonium रिडीम करने के लिए एक उपहार कोड दर्ज करें।';
 
   @override
   String get giftSettingsRedeemPlaceholder => 'उपहार कोड डालें…';
@@ -10039,22 +9233,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get giftSettingsRedeemButton => 'रिडीम करें';
 
   @override
-  String get giftSettingsRedeemSuccess =>
-      'उपहार सफलतापूर्वक रिडीम हो गया. अपने Plutonium का आनंद लें।';
+  String get giftSettingsRedeemSuccess => 'उपहार सफलतापूर्वक रिडीम हो गया. अपने Plutonium का आनंद लें।';
 
   @override
   String get giftSettingsPurchasedTitle => 'खरीदे गए उपहार';
 
   @override
-  String get giftSettingsPurchasedDescription =>
-      'अपने खरीदे गए Plutonium उपहार कोड प्रबंधित करें। उपहार URL किसी खास व्यक्ति के साथ साझा करें या इसे अपने लिए रिडीम करें!';
+  String get giftSettingsPurchasedDescription => 'अपने खरीदे गए Plutonium उपहार कोड प्रबंधित करें। उपहार URL किसी खास व्यक्ति के साथ साझा करें या इसे अपने लिए रिडीम करें!';
 
   @override
   String get giftSettingsEmptyTitle => 'अभी तक कोई उपहार नहीं';
 
   @override
-  String get giftSettingsEmptyDescription =>
-      'दोस्तों के साथ साझा करने के लिए Plutonium टैब से Plutonium उपहार खरीदें।';
+  String get giftSettingsEmptyDescription => 'दोस्तों के साथ साझा करने के लिए Plutonium टैब से Plutonium उपहार खरीदें।';
 
   @override
   String get giftSettingsGoToPlutonium => 'Plutonium पर जाएँ';
@@ -10102,8 +9293,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get giftSettingsShareWithFriend => 'किसी दोस्त के साथ शेयर करें';
 
   @override
-  String get premiumPlutoniumTagline =>
-      'एक स्वतंत्र संचार प्लेटफ़ॉर्म को सपोर्ट करते हुए ज़्यादा बड़ी सीमाएँ और खास सुविधाएँ अनलॉक करें।';
+  String get premiumPlutoniumTagline => 'एक स्वतंत्र संचार प्लेटफ़ॉर्म को सपोर्ट करते हुए ज़्यादा बड़ी सीमाएँ और खास सुविधाएँ अनलॉक करें।';
 
   @override
   String get premiumPurchaseMode => 'खरीदने का तरीका';
@@ -10145,8 +9335,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get premiumOneMonthGift => '1 महीने का उपहार';
 
   @override
-  String get premiumScrollPrompt =>
-      'Plutonium के साथ शामिल सभी सुविधाओं को देखने के लिए नीचे स्क्रॉल करें';
+  String get premiumScrollPrompt => 'Plutonium के साथ शामिल सभी सुविधाओं को देखने के लिए नीचे स्क्रॉल करें';
 
   @override
   String get premiumFreeVsPlutonium => 'मुफ़्त बनाम Plutonium';
@@ -10158,12 +9347,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get premiumGiftSectionTitle => 'Plutonium उपहार में दें';
 
   @override
-  String get premiumGiftSectionDescription =>
-      'अपने दोस्तों के साथ उपहार सदस्यता खरीदकर Plutonium का अनुभव साझा करें।';
+  String get premiumGiftSectionDescription => 'अपने दोस्तों के साथ उपहार सदस्यता खरीदकर Plutonium का अनुभव साझा करें।';
 
   @override
-  String get premiumGiftBannerOne =>
-      'आपके लिए एक नया उपहार कोड इंतज़ार कर रहा है!';
+  String get premiumGiftBannerOne => 'आपके लिए एक नया उपहार कोड इंतज़ार कर रहा है!';
 
   @override
   String premiumGiftBannerMany(int count) {
@@ -10192,8 +9379,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get premiumCancelSubscriptionTitle => 'सदस्यता रद्द करें?';
 
   @override
-  String get premiumCancelSubscriptionBody =>
-      'आपके पर्क आपकी अगली रिन्यूअल तारीख तक बने रहेंगे, फिर दोबारा सदस्यता लेने और अपनी सब्सक्राइबर हिस्ट्री बनाए रखने के लिए 3 दिन का ग्रेस पीरियड मिलेगा।';
+  String get premiumCancelSubscriptionBody => 'आपके पर्क आपकी अगली रिन्यूअल तारीख तक बने रहेंगे, फिर दोबारा सदस्यता लेने और अपनी सब्सक्राइबर हिस्ट्री बनाए रखने के लिए 3 दिन का ग्रेस पीरियड मिलेगा।';
 
   @override
   String get premiumCancelSubscriptionConfirm => 'सदस्यता रद्द करें';
@@ -10202,8 +9388,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get premiumPurchaseHistoryTitle => 'खरीद इतिहास';
 
   @override
-  String get premiumPurchaseHistoryDescription =>
-      'आपकी हाल की इनवॉइस। अपने सब्सक्रिप्शन के लिए भुगतान विधि बदलने के लिए, बिलिंग पोर्टल में एक जोड़ें या चुनें और उसे डिफ़ॉल्ट बनाएं।';
+  String get premiumPurchaseHistoryDescription => 'आपकी हाल की इनवॉइस। अपने सब्सक्रिप्शन के लिए भुगतान विधि बदलने के लिए, बिलिंग पोर्टल में एक जोड़ें या चुनें और उसे डिफ़ॉल्ट बनाएं।';
 
   @override
   String get premiumManagePaymentMethods => 'भुगतान के तरीके प्रबंधित करें';
@@ -10213,36 +9398,40 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
 
   @override
   String premiumDisclaimerAgreement(String links) {
-    String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत होते हैं।',
-      'terms':
-          'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> से सहमत होते हैं।',
-      'other':
-          'खरीदारी करके, आप <privacy>गोपनीयता नीति</privacy> से सहमत होते हैं।',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      links,
+      {
+        'both': 'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत होते हैं।',
+        'terms': 'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> से सहमत होते हैं।',
+        'other': 'खरीदारी करके, आप <privacy>गोपनीयता नीति</privacy> से सहमत होते हैं।',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String premiumDisclaimerAgreementPast(String links) {
-    String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत हुए।',
-      'terms': 'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> से सहमत हुए।',
-      'other': 'खरीदारी करके, आप <privacy>गोपनीयता नीति</privacy> से सहमत हुए।',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      links,
+      {
+        'both': 'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> और <privacy>गोपनीयता नीति</privacy> से सहमत हुए।',
+        'terms': 'खरीदारी करके, आप <terms>सेवा की शर्तों</terms> से सहमत हुए।',
+        'other': 'खरीदारी करके, आप <privacy>गोपनीयता नीति</privacy> से सहमत हुए।',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String instanceLegalLinksList(String links) {
-    String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          '<terms>सेवा की शर्तें</terms> और <privacy>गोपनीयता नीति</privacy>',
-      'terms': '<terms>सेवा की शर्तें</terms>',
-      'other': '<privacy>गोपनीयता नीति</privacy>',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      links,
+      {
+        'both': '<terms>सेवा की शर्तें</terms> और <privacy>गोपनीयता नीति</privacy>',
+        'terms': '<terms>सेवा की शर्तें</terms>',
+        'other': '<privacy>गोपनीयता नीति</privacy>',
+      },
+    );
     return '$_temp0';
   }
 
@@ -10268,19 +9457,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get premiumGiftGraceEnded =>
-      'आपका उपहार समय समाप्त हो गया है। Plutonium जारी रखने के लिए सब्सक्राइब करें।';
+  String get premiumGiftGraceEnded => 'आपका उपहार समय समाप्त हो गया है। Plutonium जारी रखने के लिए सब्सक्राइब करें।';
 
   @override
-  String get premiumGiftTimeAddedAfterSubscription =>
-      'आपको अभी शुल्क लिया जाएगा। आपके उपहार का शेष समय आपके भुगतान की अवधि के बाद जोड़ा जाएगा, इसलिए इसमें से कुछ भी व्यर्थ नहीं जाएगा।';
+  String get premiumGiftTimeAddedAfterSubscription => 'आपको अभी शुल्क लिया जाएगा। आपके उपहार का शेष समय आपके भुगतान की अवधि के बाद जोड़ा जाएगा, इसलिए इसमें से कुछ भी व्यर्थ नहीं जाएगा।';
 
   @override
   String get premiumComparisonFeatureColumn => 'सुविधा';
 
   @override
-  String get premiumDisclaimerRefund =>
-      'भुगतान के 3 दिनों के भीतर, हर 30 दिनों में एक बार, सेल्फ़-सर्व रिफंड उपलब्ध है। सदस्यता वापस करने से वह रद्द हो जाती है। EU/EEA खरीदार तुरंत सामग्री एक्सेस करने के लिए चेकआउट पर 14-दिन के निकासी के अधिकार को छोड़ देते हैं। चार्जबैक के बजाय इन-ऐप रिफंड बटन का उपयोग करें। चार्जबैक आपके अकाउंट को स्थायी रूप से प्रतिबंधित कर सकते हैं। Stripe भुगतान को सुरक्षित रूप से संभालता है। हम आपका पूरा कार्ड नंबर कभी नहीं देखते हैं।';
+  String get premiumDisclaimerRefund => 'भुगतान के 3 दिनों के भीतर, हर 30 दिनों में एक बार, सेल्फ़-सर्व रिफंड उपलब्ध है। सदस्यता वापस करने से वह रद्द हो जाती है। EU/EEA खरीदार तुरंत सामग्री एक्सेस करने के लिए चेकआउट पर 14-दिन के निकासी के अधिकार को छोड़ देते हैं। चार्जबैक के बजाय इन-ऐप रिफंड बटन का उपयोग करें। चार्जबैक आपके अकाउंट को स्थायी रूप से प्रतिबंधित कर सकते हैं। Stripe भुगतान को सुरक्षित रूप से संभालता है। हम आपका पूरा कार्ड नंबर कभी नहीं देखते हैं।';
 
   @override
   String get premiumTermsOfService => 'सेवा की शर्तें';
@@ -10292,16 +9478,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get premiumCheckoutStartFailedTitle => 'चेकआउट शुरू नहीं किया जा सका';
 
   @override
-  String get premiumCheckoutStartFailedBody =>
-      'चेकआउट शुरू करते समय कुछ गड़बड़ हो गई। कृपया कुछ देर बाद फिर से कोशिश करें।';
+  String get premiumCheckoutStartFailedBody => 'चेकआउट शुरू करते समय कुछ गड़बड़ हो गई। कृपया कुछ देर बाद फिर से कोशिश करें।';
 
   @override
-  String get premiumPlanUnavailable =>
-      'यह प्लान उपलब्ध नहीं है। सहायता से संपर्क करें।';
+  String get premiumPlanUnavailable => 'यह प्लान उपलब्ध नहीं है। सहायता से संपर्क करें।';
 
   @override
-  String get premiumPlanUnavailableSelfHosted =>
-      'यह प्लान उपलब्ध नहीं है। इस इंस्टेंस के एडमिनिस्ट्रेटर से संपर्क करें।';
+  String get premiumPlanUnavailableSelfHosted => 'यह प्लान उपलब्ध नहीं है। इस इंस्टेंस के एडमिनिस्ट्रेटर से संपर्क करें।';
 
   @override
   String premiumDistributionPriceNote(String percent) {
@@ -10312,22 +9495,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get premiumCompletePaymentTitle => 'भुगतान पूरा करें';
 
   @override
-  String get premiumCompletePaymentBody =>
-      'आप भुगतान पूरा करने के लिए अब स्ट्राइप पर जा रहे हैं। इसे पूरा करने के बाद Fluxer पर वापस आएं।';
+  String get premiumCompletePaymentBody => 'आप भुगतान पूरा करने के लिए अब स्ट्राइप पर जा रहे हैं। इसे पूरा करने के बाद Fluxer पर वापस आएं।';
 
   @override
   String get premiumChoosePaymentMethodTitle => 'भुगतान का तरीका चुनें';
 
   @override
-  String get premiumPixPaymentPromptDescription =>
-      'अपने ब्राज़ीलियाई बैंक से सीधे आवर्ती शुल्क को अधिकृत करने के लिए Pix ऑटोमैटिको से भुगतान करें। या अगले स्क्रीन पर स्ट्राइप पर क्रेडिट कार्ड दर्ज करने के लिए कार्ड का उपयोग करें।';
+  String get premiumPixPaymentPromptDescription => 'अपने ब्राज़ीलियाई बैंक से सीधे आवर्ती शुल्क को अधिकृत करने के लिए Pix ऑटोमैटिको से भुगतान करें। या अगले स्क्रीन पर स्ट्राइप पर क्रेडिट कार्ड दर्ज करने के लिए कार्ड का उपयोग करें।';
 
   @override
   String get premiumUsePix => 'Pix का उपयोग करें';
 
   @override
-  String get premiumUpiPaymentPromptDescription =>
-      'UPI से भुगतान करके अपने भारतीय बैंक से RBI-अनुपालक ई-मैंडेट सेट करें। या स्ट्राइप की अगली स्क्रीन पर क्रेडिट कार्ड डालने के लिए कार्ड का उपयोग करें।';
+  String get premiumUpiPaymentPromptDescription => 'UPI से भुगतान करके अपने भारतीय बैंक से RBI-अनुपालक ई-मैंडेट सेट करें। या स्ट्राइप की अगली स्क्रीन पर क्रेडिट कार्ड डालने के लिए कार्ड का उपयोग करें।';
 
   @override
   String get premiumUseUpi => 'UPI का उपयोग करें';
@@ -10336,26 +9516,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get premiumUseCard => 'कार्ड का उपयोग करें';
 
   @override
-  String get premiumCustomerPortalOpenFailedTitle =>
-      'बिलिंग पोर्टल नहीं खुल सका';
+  String get premiumCustomerPortalOpenFailedTitle => 'बिलिंग पोर्टल नहीं खुल सका';
 
   @override
-  String get premiumCustomerPortalOpenFailedBody =>
-      'बिलिंग पोर्टल खोलते समय कुछ गड़बड़ हो गई। कृपया कुछ देर बाद फिर से कोशिश करें।';
+  String get premiumCustomerPortalOpenFailedBody => 'बिलिंग पोर्टल खोलते समय कुछ गड़बड़ हो गई। कृपया कुछ देर बाद फिर से कोशिश करें।';
 
   @override
   String get premiumAlreadyVisionaryTitle => 'आप पहले से ही विजनरी हैं';
 
   @override
-  String get premiumAlreadyVisionaryBody =>
-      'विजनरी में पहले से ही परमानेंट एक्सेस शामिल है, इसलिए बार-बार सदस्यता लेने की ज़रूरत नहीं है। आप अभी भी दूसरों के लिए उपहार खरीद सकते हैं।';
+  String get premiumAlreadyVisionaryBody => 'विजनरी में पहले से ही परमानेंट एक्सेस शामिल है, इसलिए बार-बार सदस्यता लेने की ज़रूरत नहीं है। आप अभी भी दूसरों के लिए उपहार खरीद सकते हैं।';
 
   @override
   String get premiumExistingSubscriptionTitle => 'सदस्यता पहले से मौजूद है';
 
   @override
-  String get premiumExistingSubscriptionBody =>
-      'हमें इस खाते के लिए एक मौजूदा Fluxer Plutonium सदस्यता मिली है। भुगतान विवरण अपडेट करने या नवीनीकरण की स्थिति जांचने के लिए इसे सुरक्षित बिलिंग पोर्टल में प्रबंधित करें। यदि आपने अभी भुगतान किया है, तो एक मिनट प्रतीक्षा करें और इस पृष्ठ को पुनः खोलें।';
+  String get premiumExistingSubscriptionBody => 'हमें इस खाते के लिए एक मौजूदा Fluxer Plutonium सदस्यता मिली है। भुगतान विवरण अपडेट करने या नवीनीकरण की स्थिति जांचने के लिए इसे सुरक्षित बिलिंग पोर्टल में प्रबंधित करें। यदि आपने अभी भुगतान किया है, तो एक मिनट प्रतीक्षा करें और इस पृष्ठ को पुनः खोलें।';
 
   @override
   String get premiumPurchasesDisabledTitle => 'खरीदारी उपलब्ध नहीं है';
@@ -10366,16 +9542,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get premiumPurchasesDisabledBodySelfHosted =>
-      'इस खाते के लिए खरीदारी अक्षम कर दी गई है। यदि यह गलत लगता है तो इस इंस्टेंस के एडमिनिस्ट्रेटर से संपर्क करें।';
+  String get premiumPurchasesDisabledBodySelfHosted => 'इस खाते के लिए खरीदारी अक्षम कर दी गई है। यदि यह गलत लगता है तो इस इंस्टेंस के एडमिनिस्ट्रेटर से संपर्क करें।';
 
   @override
-  String get premiumClaimAccountToPurchase =>
-      'Fluxer Plutonium खरीदने के लिए अपना खाता क्लेम करें।';
+  String get premiumClaimAccountToPurchase => 'Fluxer Plutonium खरीदने के लिए अपना खाता क्लेम करें।';
 
   @override
-  String get premiumVerifyEmailToPurchase =>
-      'Fluxer Plutonium खरीदने से पहले आपको अपना ईमेल वेरिफाई करना होगा।';
+  String get premiumVerifyEmailToPurchase => 'Fluxer Plutonium खरीदने से पहले आपको अपना ईमेल वेरिफाई करना होगा।';
 
   @override
   String get premiumPerkCommunities => 'कम्युनिटी';
@@ -10396,8 +9569,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get premiumPerkVideoQuality => 'वीडियो क्वालिटी';
 
   @override
-  String get premiumPerkAnimatedAvatarsBanners =>
-      'एनिमेटेड अवतार और प्रोफ़ाइल बैनर';
+  String get premiumPerkAnimatedAvatarsBanners => 'एनिमेटेड अवतार और प्रोफ़ाइल बैनर';
 
   @override
   String get premiumPerkEarlyAccess => 'नई सुविधाओं का अर्ली एक्सेस';
@@ -10426,36 +9598,31 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get storePlutoniumEmojiTitle => 'आपके इमोजी, हर जगह';
 
   @override
-  String get storePlutoniumEmojiBody =>
-      'अपने किसी भी कम्युनिटी के कस्टम इमोजी और स्टिकर को अपने हर चैट और कम्युनिटी में लाएं।';
+  String get storePlutoniumEmojiBody => 'अपने किसी भी कम्युनिटी के कस्टम इमोजी और स्टिकर को अपने हर चैट और कम्युनिटी में लाएं।';
 
   @override
   String get storePlutoniumProfileTitle => 'एक प्रोफ़ाइल जो सबसे अलग दिखे';
 
   @override
-  String get storePlutoniumProfileBody =>
-      'एक एनिमेटेड अवतार और बैनर, एक सब्सक्राइबर बैज, अपने यूज़रनेम* के बाद अपनी पसंद का चार अंकों वाला टैग और हर कम्युनिटी के लिए एक अलग प्रोफ़ाइल पाएँ।';
+  String get storePlutoniumProfileBody => 'एक एनिमेटेड अवतार और बैनर, एक सब्सक्राइबर बैज, अपने यूज़रनेम* के बाद अपनी पसंद का चार अंकों वाला टैग और हर कम्युनिटी के लिए एक अलग प्रोफ़ाइल पाएँ।';
 
   @override
   String get storePlutoniumFilesTitle => '500 MB तक की फ़ाइलें भेजें';
 
   @override
-  String get storePlutoniumFilesBody =>
-      'बिना छोटा किए पूरे वीडियो और बड़ी फ़ाइलें शेयर करें। मुफ़्त अकाउंट 25 MB तक भेज सकते हैं।';
+  String get storePlutoniumFilesBody => 'बिना छोटा किए पूरे वीडियो और बड़ी फ़ाइलें शेयर करें। मुफ़्त अकाउंट 25 MB तक भेज सकते हैं।';
 
   @override
   String get storePlutoniumStreamTitle => '60 FPS पर 4K में स्ट्रीम करें';
 
   @override
-  String get storePlutoniumStreamBody =>
-      'अपनी स्क्रीन या कैमरा 4K 60fps तक स्ट्रीम करें। मुफ़्त खाते 720p 30fps तक स्ट्रीम करते हैं।';
+  String get storePlutoniumStreamBody => 'अपनी स्क्रीन या कैमरा 4K 60fps तक स्ट्रीम करें। मुफ़्त खाते 720p 30fps तक स्ट्रीम करते हैं।';
 
   @override
   String get storePlutoniumStreamTitleIos => 'बेहतर क्वालिटी में स्ट्रीम करें';
 
   @override
-  String get storePlutoniumStreamBodyIos =>
-      'ऐप में 60 फ़्रेम प्रति सेकंड पर 1080p तक, और डेस्कटॉप ऐप में 60 पर 4K तक अपनी स्क्रीन या कैमरा शेयर करें। मुफ़्त अकाउंट 30 पर 720p तक स्ट्रीम करते हैं।';
+  String get storePlutoniumStreamBodyIos => 'ऐप में 60 फ़्रेम प्रति सेकंड पर 1080p तक, और डेस्कटॉप ऐप में 60 पर 4K तक अपनी स्क्रीन या कैमरा शेयर करें। मुफ़्त अकाउंट 30 पर 720p तक स्ट्रीम करते हैं।';
 
   @override
   String get storePlutoniumManageHeading => 'आपकी सदस्यता';
@@ -10464,8 +9631,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get storePlutoniumCompareTitle => 'फ़्री और Plutonium की तुलना करें';
 
   @override
-  String get storePlutoniumCompareMobileNote =>
-      'इनमें से सभी सुविधाएं मोबाइल ऐप में नहीं हैं। कुछ केवल डेस्कटॉप पर उपलब्ध हैं।';
+  String get storePlutoniumCompareMobileNote => 'इनमें से सभी सुविधाएं मोबाइल ऐप में नहीं हैं। कुछ केवल डेस्कटॉप पर उपलब्ध हैं।';
 
   @override
   String get storePlutoniumNotAvailable => 'उपलब्ध नहीं है';
@@ -10474,23 +9640,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get storePlutoniumAvailable => 'उपलब्ध';
 
   @override
-  String get storePlutoniumCompareTag =>
-      'अपने यूज़रनेम के बाद 4 अंकों का नंबर चुनें*';
+  String get storePlutoniumCompareTag => 'अपने यूज़रनेम के बाद 4 अंकों का नंबर चुनें*';
 
   @override
-  String get storePlutoniumCompareProfile =>
-      'हर कम्युनिटी के लिए एक अलग प्रोफ़ाइल';
+  String get storePlutoniumCompareProfile => 'हर कम्युनिटी के लिए एक अलग प्रोफ़ाइल';
 
   @override
   String get storePlutoniumCompareBadge => 'आपकी प्रोफ़ाइल पर सब्सक्राइबर बैज';
 
   @override
-  String get storePlutoniumCompareBackgrounds =>
-      'सहेजे जा सकने वाले वीडियो कॉल बैकग्राउंड';
+  String get storePlutoniumCompareBackgrounds => 'सहेजे जा सकने वाले वीडियो कॉल बैकग्राउंड';
 
   @override
-  String get storePlutoniumCompareCommunities =>
-      'आप जिन कम्युनिटी से जुड़ सकते हैं';
+  String get storePlutoniumCompareCommunities => 'आप जिन कम्युनिटी से जुड़ सकते हैं';
 
   @override
   String get storePlutoniumCompareCharacters => 'एक संदेश में अक्षर';
@@ -10502,20 +9664,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get storePlutoniumCompareUpload => 'अपलोड करने के लिए सबसे बड़ी फ़ाइल';
 
   @override
-  String get storePlutoniumCompareSavedMedia =>
-      'बाद में सहेजने के लिए मीडिया आइटम';
+  String get storePlutoniumCompareSavedMedia => 'बाद में सहेजने के लिए मीडिया आइटम';
 
   @override
-  String get storePlutoniumCompareAnimatedEmoji =>
-      'संदेशों में एनिमेटेड इमोजी का उपयोग करें';
+  String get storePlutoniumCompareAnimatedEmoji => 'संदेशों में एनिमेटेड इमोजी का उपयोग करें';
 
   @override
-  String get storePlutoniumCompareCustomEmoji =>
-      'किसी भी कम्युनिटी में कस्टम इमोजी और स्टिकर का उपयोग करें';
+  String get storePlutoniumCompareCustomEmoji => 'किसी भी कम्युनिटी में कस्टम इमोजी और स्टिकर का उपयोग करें';
 
   @override
-  String get storePlutoniumCompareVideo =>
-      'वीडियो कॉल और स्क्रीन शेयर की क्वालिटी';
+  String get storePlutoniumCompareVideo => 'वीडियो कॉल और स्क्रीन शेयर की क्वालिटी';
 
   @override
   String get storePlutoniumCompareAvatar => 'एनिमेटेड अवतार और प्रोफ़ाइल बैनर';
@@ -10533,94 +9691,76 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get storePlutoniumVideoPlutonium => '60 FPS पर 4K तक';
 
   @override
-  String get storePlutoniumVideoPlutoniumIos =>
-      'ऐप में 60 FPS पर 1080p तक, डेस्कटॉप पर 60 FPS पर 4K तक';
+  String get storePlutoniumVideoPlutoniumIos => 'ऐप में 60 FPS पर 1080p तक, डेस्कटॉप पर 60 FPS पर 4K तक';
 
   @override
-  String get storePlutoniumTagFootnote =>
-      'आप केवल एक ऐसा टैग चुन सकते हैं जो उसी यूज़रनेम वाले किसी और के पास पहले से न हो। यूज़रनेम केस-सेंसिटिव नहीं होते हैं, इसलिए Mina#4821 और mina#4821 एक ही माने जाते हैं। #0000 टैग Fluxer Visionary सदस्यों के लिए आरक्षित है।';
+  String get storePlutoniumTagFootnote => 'आप केवल एक ऐसा टैग चुन सकते हैं जो उसी यूज़रनेम वाले किसी और के पास पहले से न हो। यूज़रनेम केस-सेंसिटिव नहीं होते हैं, इसलिए Mina#4821 और mina#4821 एक ही माने जाते हैं। #0000 टैग Fluxer Visionary सदस्यों के लिए आरक्षित है।';
 
   @override
-  String get storePlutoniumTagFootnoteIos =>
-      'आप केवल एक ऐसा टैग चुन सकते हैं जो उसी यूज़रनेम वाले किसी और के पास पहले से न हो। यूज़रनेम केस-सेंसिटिव नहीं होते हैं, इसलिए Mina#4821 और mina#4821 एक ही माने जाते हैं।';
+  String get storePlutoniumTagFootnoteIos => 'आप केवल एक ऐसा टैग चुन सकते हैं जो उसी यूज़रनेम वाले किसी और के पास पहले से न हो। यूज़रनेम केस-सेंसिटिव नहीं होते हैं, इसलिए Mina#4821 और mina#4821 एक ही माने जाते हैं।';
 
   @override
   String get storePlutoniumLearnVisionary => 'Visionary के बारे में और जानें।';
 
   @override
-  String get storePlutoniumDonatePrompt =>
-      'क्या आप केवल Fluxer के ओपन सोर्स डेवलपमेंट का समर्थन करना चाहते हैं? ';
+  String get storePlutoniumDonatePrompt => 'क्या आप केवल Fluxer के ओपन सोर्स डेवलपमेंट का समर्थन करना चाहते हैं? ';
 
   @override
   String get storePlutoniumDonateLink => 'इसके बजाय दान करें।';
 
   @override
-  String get storePlutoniumHighlightsLead =>
-      'सदस्यता Fluxer को फंड करती है और अनलॉक करती है';
+  String get storePlutoniumHighlightsLead => 'सदस्यता Fluxer को फंड करती है और अनलॉक करती है';
 
   @override
-  String get storePlutoniumHighlightEmoji =>
-      'किसी भी चैट में कस्टम इमोजी और स्टिकर';
+  String get storePlutoniumHighlightEmoji => 'किसी भी चैट में कस्टम इमोजी और स्टिकर';
 
   @override
-  String get storePlutoniumHighlightProfile =>
-      'एनिमेटेड प्रोफ़ाइल, बैज और कस्टम 4-अंकीय संख्या';
+  String get storePlutoniumHighlightProfile => 'एनिमेटेड प्रोफ़ाइल, बैज और कस्टम 4-अंकीय संख्या';
 
   @override
   String get storePlutoniumHighlightFiles => '500 MB तक अपलोड करें';
 
   @override
-  String get storePlutoniumHighlightMessages =>
-      '4,000 वर्णों तक के मैसेज भेजें';
+  String get storePlutoniumHighlightMessages => '4,000 वर्णों तक के मैसेज भेजें';
 
   @override
-  String get storePlutoniumHighlightCommunityProfile =>
-      'हर कम्युनिटी के लिए एक अलग प्रोफ़ाइल';
+  String get storePlutoniumHighlightCommunityProfile => 'हर कम्युनिटी के लिए एक अलग प्रोफ़ाइल';
 
   @override
   String get storePlutoniumHighlightsMore => 'और भी बहुत कुछ';
 
   @override
-  String get storePlutoniumRenewsThroughPlay =>
-      'जब तक आप रद्द नहीं करते, Google Play के माध्यम से अपने आप नवीनीकृत हो जाता है।';
+  String get storePlutoniumRenewsThroughPlay => 'जब तक आप रद्द नहीं करते, Google Play के माध्यम से अपने आप नवीनीकृत हो जाता है।';
 
   @override
-  String get storePlutoniumRenewsThroughAppStore =>
-      'जब तक आप रद्द नहीं करते, तब तक App Store के माध्यम से अपने आप नवीनीकृत होता रहता है।';
+  String get storePlutoniumRenewsThroughAppStore => 'जब तक आप रद्द नहीं करते, तब तक App Store के माध्यम से अपने आप नवीनीकृत होता रहता है।';
 
   @override
-  String get storePlutoniumAppleEula =>
-      'Apple की स्टैंडर्ड उपयोग की शर्तें (EULA)';
+  String get storePlutoniumAppleEula => 'Apple की स्टैंडर्ड उपयोग की शर्तें (EULA)';
 
   @override
   String get storePlutoniumRestorePurchases => 'खरीदारी रीस्टोर करें';
 
   @override
-  String get storePlutoniumRestoreDone =>
-      'आपकी Plutonium सदस्यता रीस्टोर हो गई।';
+  String get storePlutoniumRestoreDone => 'आपकी Plutonium सदस्यता रीस्टोर हो गई।';
 
   @override
-  String get storePlutoniumRestoreNothing =>
-      'इस Apple Account के लिए रीस्टोर करने को कोई Plutonium सदस्यता नहीं है।';
+  String get storePlutoniumRestoreNothing => 'इस Apple Account के लिए रीस्टोर करने को कोई Plutonium सदस्यता नहीं है।';
 
   @override
-  String get storePlutoniumRestoreFailed =>
-      'खरीदारी रीस्टोर नहीं हो सकी। थोड़ी देर में फिर से कोशिश करें।';
+  String get storePlutoniumRestoreFailed => 'खरीदारी रीस्टोर नहीं हो सकी। थोड़ी देर में फिर से कोशिश करें।';
 
   @override
-  String get storePlutoniumAlreadySubscribed =>
-      'आपके पास पहले से ही Fluxer Plutonium की सदस्यता है।';
+  String get storePlutoniumAlreadySubscribed => 'आपके पास पहले से ही Fluxer Plutonium की सदस्यता है।';
 
   @override
-  String get storePlutoniumOwnedByOtherAccount =>
-      'इस डिवाइस का Apple Account पहले से किसी दूसरे Fluxer अकाउंट के Plutonium के लिए भुगतान कर रहा है।';
+  String get storePlutoniumOwnedByOtherAccount => 'इस डिवाइस का Apple Account पहले से किसी दूसरे Fluxer अकाउंट के Plutonium के लिए भुगतान कर रहा है।';
 
   @override
   String get storePlutoniumClaimFailedTitle => 'Plutonium नहीं जोड़ा गया';
 
   @override
-  String get storePlutoniumClaimFailedBody =>
-      'App Store ने आपकी खरीदारी की पुष्टि कर दी है, लेकिन Plutonium इस अकाउंट में नहीं जोड़ा जा सका। फिर से कोशिश करने के लिए \"खरीदारी रीस्टोर करें\" पर टैप करें, या अगर फिर भी काम न करे तो सहायता टीम से संपर्क करें।';
+  String get storePlutoniumClaimFailedBody => 'App Store ने आपकी खरीदारी की पुष्टि कर दी है, लेकिन Plutonium इस अकाउंट में नहीं जोड़ा जा सका। फिर से कोशिश करने के लिए \"खरीदारी रीस्टोर करें\" पर टैप करें, या अगर फिर भी काम न करे तो सहायता टीम से संपर्क करें।';
 
   @override
   String storePlutoniumSavePercent(int percent) {
@@ -10628,23 +9768,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get storePlutoniumWaiting =>
-      'खरीद प्राप्त हुई। Plutonium सक्रिय होने के बाद यहां दिखाई देगा।';
+  String get storePlutoniumWaiting => 'खरीद प्राप्त हुई। Plutonium सक्रिय होने के बाद यहां दिखाई देगा।';
 
   @override
-  String get storePlutoniumApprovalPending =>
-      'आपकी खरीदारी मंज़ूरी का इंतज़ार कर रही है। मंज़ूरी मिलते ही Plutonium आपके अकाउंट में जोड़ दिया जाएगा।';
+  String get storePlutoniumApprovalPending => 'आपकी खरीदारी मंज़ूरी का इंतज़ार कर रही है। मंज़ूरी मिलते ही Plutonium आपके अकाउंट में जोड़ दिया जाएगा।';
 
   @override
-  String get storePlutoniumLoadFailed =>
-      'Plutonium प्लान लोड नहीं हो सके। अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
+  String get storePlutoniumLoadFailed => 'Plutonium प्लान लोड नहीं हो सके। अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
 
   @override
   String get storePlutoniumRetry => 'फिर से कोशिश करें';
 
   @override
-  String get storePlutoniumVisionaryStatus =>
-      'Visionary में पहले से ही स्थायी एक्सेस शामिल है, इसलिए बार-बार सदस्यता लेने की आवश्यकता नहीं है।';
+  String get storePlutoniumVisionaryStatus => 'Visionary में पहले से ही स्थायी एक्सेस शामिल है, इसलिए बार-बार सदस्यता लेने की आवश्यकता नहीं है।';
 
   @override
   String get userSettingsNavPrivacyDashboard => 'निजता डैशबोर्ड';
@@ -10680,23 +9816,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get audioAndVideoAudioSectionTitle => 'ऑडियो';
 
   @override
-  String get audioAndVideoAudioSectionDescription =>
-      'अपने माइक्रोफ़ोन, स्पीकर और वॉयस प्रोसेसिंग को कॉन्फ़िगर करें।';
+  String get audioAndVideoAudioSectionDescription => 'अपने माइक्रोफ़ोन, स्पीकर और वॉयस प्रोसेसिंग को कॉन्फ़िगर करें।';
 
   @override
   String get audioAndVideoVideoSectionTitle => 'वीडियो';
 
   @override
-  String get audioAndVideoVideoSectionDescription =>
-      'अपने कैमरे और स्क्रीन शेयरिंग की क्वालिटी सेट करें।';
+  String get audioAndVideoVideoSectionDescription => 'अपने कैमरे और स्क्रीन शेयरिंग की क्वालिटी सेट करें।';
 
   @override
-  String get audioAndVideoInCallBehaviorSectionTitle =>
-      'कॉल के दौरान का व्यवहार';
+  String get audioAndVideoInCallBehaviorSectionTitle => 'कॉल के दौरान का व्यवहार';
 
   @override
-  String get audioAndVideoInCallBehaviorSectionDescription =>
-      'कॉल के दौरान पुष्टि प्रॉम्प्ट को नियंत्रित करें।';
+  String get audioAndVideoInCallBehaviorSectionDescription => 'कॉल के दौरान पुष्टि प्रॉम्प्ट को नियंत्रित करें।';
 
   @override
   String get audioAndVideoInputAndOutputTitle => 'Input and output';
@@ -10714,8 +9846,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get audioAndVideoUseSpeakerLabel => 'स्पीकर का उपयोग करें';
 
   @override
-  String get audioAndVideoUseSpeakerDescription =>
-      'जब बंद हो, तो ऑडियो ईयरपीस या कनेक्टेड हेडफ़ोन के माध्यम से चलेगा।';
+  String get audioAndVideoUseSpeakerDescription => 'जब बंद हो, तो ऑडियो ईयरपीस या कनेक्टेड हेडफ़ोन के माध्यम से चलेगा।';
 
   @override
   String get audioAndVideoInputVolumeLabel => 'इनपुट वॉल्यूम';
@@ -10730,22 +9861,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get audioAndVideoFocusedVoiceLabel => 'फ़ोकस्ड वॉइस';
 
   @override
-  String get audioAndVideoFocusedVoiceDescription =>
-      'सुझाया गया। स्पष्ट आवाज़ के लिए आपके माइक ऑडियो को साफ़ करता है।';
+  String get audioAndVideoFocusedVoiceDescription => 'सुझाया गया। स्पष्ट आवाज़ के लिए आपके माइक ऑडियो को साफ़ करता है।';
 
   @override
   String get audioAndVideoDirectInputLabel => 'सीधा इनपुट';
 
   @override
-  String get audioAndVideoDirectInputDescription =>
-      'आपका ऑडियो बिना किसी बदलाव के भेजता है। अगर आप बाहरी ऑडियो सॉफ़्टवेयर का उपयोग कर रहे हैं तो यह सबसे अच्छा है।';
+  String get audioAndVideoDirectInputDescription => 'आपका ऑडियो बिना किसी बदलाव के भेजता है। अगर आप बाहरी ऑडियो सॉफ़्टवेयर का उपयोग कर रहे हैं तो यह सबसे अच्छा है।';
 
   @override
   String get audioAndVideoCustomProfileLabel => 'कस्टम';
 
   @override
-  String get audioAndVideoCustomProfileDescription =>
-      'हर सेटिंग खुद एडजस्ट करें: शोर दबाना, इको कैंसलेशन और गेन।';
+  String get audioAndVideoCustomProfileDescription => 'हर सेटिंग खुद एडजस्ट करें: शोर दबाना, इको कैंसलेशन और गेन।';
 
   @override
   String get audioAndVideoNoiseSuppressionSectionTitle => 'शोर दबाना';
@@ -10760,58 +9888,45 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get audioAndVideoAutomaticGainControlLabel => 'ऑटोमैटिक गेन कंट्रोल';
 
   @override
-  String get audioAndVideoAutoGainControlDescription =>
-      'Evens out your mic volume so you are not too quiet.';
+  String get audioAndVideoAutoGainControlDescription => 'Evens out your mic volume so you are not too quiet.';
 
   @override
   String get audioAndVideoNoiseSuppressionGateLabel => 'Noise gate';
 
   @override
-  String get audioAndVideoNoiseSuppressionNoneDescription =>
-      'Keeps all background noise.';
+  String get audioAndVideoNoiseSuppressionNoneDescription => 'Keeps all background noise.';
 
   @override
-  String get audioAndVideoNoiseSuppressionStandardDescription =>
-      'Reduces steady sounds like fans.';
+  String get audioAndVideoNoiseSuppressionStandardDescription => 'Reduces steady sounds like fans.';
 
   @override
-  String get audioAndVideoNoiseSuppressionGateDescription =>
-      'Mutes your mic while you\'re quiet. Doesn\'t remove noise while you talk.';
+  String get audioAndVideoNoiseSuppressionGateDescription => 'Mutes your mic while you\'re quiet. Doesn\'t remove noise while you talk.';
 
   @override
-  String get audioAndVideoNoiseSuppressionRnnoiseDescription =>
-      'Recommended. Removes noise like typing and fans while you talk.';
+  String get audioAndVideoNoiseSuppressionRnnoiseDescription => 'Recommended. Removes noise like typing and fans while you talk.';
 
   @override
-  String audioAndVideoNoiseSuppressionFallback(
-    String requested,
-    String effective,
-  ) {
+  String audioAndVideoNoiseSuppressionFallback(String requested, String effective) {
     return '$requested could not start. Using $effective instead.';
   }
 
   @override
-  String get audioAndVideoEchoCancellationDescription =>
-      'Stops your speakers from looping back into your mic.';
+  String get audioAndVideoEchoCancellationDescription => 'Stops your speakers from looping back into your mic.';
 
   @override
-  String get voiceAudioProcessingDirectInput =>
-      'Audio processing (direct input, raw)';
+  String get voiceAudioProcessingDirectInput => 'Audio processing (direct input, raw)';
 
   @override
-  String get voiceAudioProcessingFocusedVoice =>
-      'Audio processing (focused voice)';
+  String get voiceAudioProcessingFocusedVoice => 'Audio processing (focused voice)';
 
   @override
-  String get voiceAudioProcessingCustomEnhanced =>
-      'Audio processing (custom, enhanced)';
+  String get voiceAudioProcessingCustomEnhanced => 'Audio processing (custom, enhanced)';
 
   @override
   String get voiceAudioProcessingCustom => 'Audio processing (custom)';
 
   @override
-  String get voiceAudioProcessingCustomNoSuppression =>
-      'Audio processing (custom, no suppression)';
+  String get voiceAudioProcessingCustomNoSuppression => 'Audio processing (custom, no suppression)';
 
   @override
   String audioAndVideoExternalProcessorWarning(String processor) {
@@ -10849,8 +9964,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get audioAndVideoCameraQuality1080pLabel => '1080p';
 
   @override
-  String get audioAndVideoScreenShareQualitySectionTitle =>
-      'स्क्रीन शेयर क्वालिटी';
+  String get audioAndVideoScreenShareQualitySectionTitle => 'स्क्रीन शेयर क्वालिटी';
 
   @override
   String get audioAndVideoFrameRateSectionTitle => 'फ़्रेम रेट';
@@ -10886,24 +10000,17 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get audioAndVideoStreamingModeCustom => 'Custom';
 
   @override
-  String audioAndVideoStreamingModeGamingDescription(
-    int frameRate,
-    String resolution,
-  ) {
+  String audioAndVideoStreamingModeGamingDescription(int frameRate, String resolution) {
     return 'Smooth $frameRate FPS at up to $resolution';
   }
 
   @override
-  String audioAndVideoStreamingModeScreenShareDescription(
-    String resolution,
-    int frameRate,
-  ) {
+  String audioAndVideoStreamingModeScreenShareDescription(String resolution, int frameRate) {
     return 'Sharp text at up to $resolution, $frameRate FPS';
   }
 
   @override
-  String get audioAndVideoStreamingModeCustomDescription =>
-      'Dial in your own numbers';
+  String get audioAndVideoStreamingModeCustomDescription => 'Dial in your own numbers';
 
   @override
   String audioAndVideoScreenSharePresetOwned(String preset) {
@@ -10911,13 +10018,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String audioAndVideoScreenShareSavedNeedsPremium(
-    String savedResolution,
-    int savedFrameRate,
-    String premiumProductName,
-    String resolution,
-    int frameRate,
-  ) {
+  String audioAndVideoScreenShareSavedNeedsPremium(String savedResolution, int savedFrameRate, String premiumProductName, String resolution, int frameRate) {
     return 'Your saved $savedResolution at $savedFrameRate FPS needs $premiumProductName, so shares use $resolution at $frameRate FPS.';
   }
 
@@ -10930,12 +10031,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get audioAndVideoScreenShareUpsellDescription =>
-      'Share your screen in high definition (1080p), quad HD (1440p), or native source resolution, at up to 60 FPS.';
+  String get audioAndVideoScreenShareUpsellDescription => 'Share your screen in high definition (1080p), quad HD (1440p), or native source resolution, at up to 60 FPS.';
 
   @override
-  String get audioAndVideoScreenShareUpsellDescriptionMobile =>
-      'Share your screen in 1080p in the app, and in quad HD (1440p) or native source resolution at up to 60 FPS in the desktop app.';
+  String get audioAndVideoScreenShareUpsellDescriptionMobile => 'Share your screen in 1080p in the app, and in quad HD (1440p) or native source resolution at up to 60 FPS in the desktop app.';
 
   @override
   String audioAndVideoGetPremium(String premiumProductName) {
@@ -10943,12 +10042,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get audioAndVideoAdvancedVideoSettingsLabel =>
-      'Advanced video settings';
+  String get audioAndVideoAdvancedVideoSettingsLabel => 'Advanced video settings';
 
   @override
-  String get audioAndVideoOpenAdvancedMediaSettings =>
-      'Open advanced media settings';
+  String get audioAndVideoOpenAdvancedMediaSettings => 'Open advanced media settings';
 
   @override
   String audioAndVideoHighFrameRateRequiresPremium(String premiumProductName) {
@@ -10956,23 +10053,18 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String audioAndVideoInstanceScreenShareLimit(
-    String resolution,
-    int frameRate,
-  ) {
+  String audioAndVideoInstanceScreenShareLimit(String resolution, int frameRate) {
     return 'This instance currently allows screen sharing up to $resolution at $frameRate FPS.';
   }
 
   @override
-  String get audioAndVideoIosScreenShareLimit =>
-      'Screen sharing on iOS is limited to 1080p.';
+  String get audioAndVideoIosScreenShareLimit => 'Screen sharing on iOS is limited to 1080p.';
 
   @override
   String get audioAndVideoScreenShareBitrateLabel => 'Bitrate';
 
   @override
-  String get audioAndVideoScreenShareBitrateDescription =>
-      'With Automatic, the bitrate follows your resolution and frame rate. Higher values keep fast motion sharper and use more upload bandwidth.';
+  String get audioAndVideoScreenShareBitrateDescription => 'With Automatic, the bitrate follows your resolution and frame rate. Higher values keep fast motion sharper and use more upload bandwidth.';
 
   @override
   String get audioAndVideoScreenShareBitrateAutomatic => 'Automatic';
@@ -10983,12 +10075,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get audioAndVideoSkipHideOwnCameraConfirmLabel =>
-      'कैमरा छिपाने पर न पूछें';
+  String get audioAndVideoSkipHideOwnCameraConfirmLabel => 'कैमरा छिपाने पर न पूछें';
 
   @override
-  String get audioAndVideoSkipHideOwnScreenshareConfirmLabel =>
-      'अपनी स्क्रीन शेयर छिपाते समय न पूछें';
+  String get audioAndVideoSkipHideOwnScreenshareConfirmLabel => 'अपनी स्क्रीन शेयर छिपाते समय न पूछें';
 
   @override
   String get userSettingsNavNotifications => 'सूचनाएँ';
@@ -11005,16 +10095,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get notificationsEnableDesktopNotificationsLabel =>
-      'डेस्कटॉप नोटिफ़िकेशन चालू करें';
+  String get notificationsEnableDesktopNotificationsLabel => 'डेस्कटॉप नोटिफ़िकेशन चालू करें';
 
   @override
-  String get notificationsEnableDesktopNotificationsDescription =>
-      'OS के सूचना केंद्र का उपयोग करता है। चैनल या कम्युनिटी के हिसाब से कंट्रोल के लिए, किसी कम्युनिटी आइकन पर राइट-क्लिक करें और सूचना सेटिंग्स खोलें।';
+  String get notificationsEnableDesktopNotificationsDescription => 'OS के सूचना केंद्र का उपयोग करता है। चैनल या कम्युनिटी के हिसाब से कंट्रोल के लिए, किसी कम्युनिटी आइकन पर राइट-क्लिक करें और सूचना सेटिंग्स खोलें।';
 
   @override
-  String get notificationsPushInactiveTimeoutLabel =>
-      'पुश नोटिफ़िकेशन निष्क्रिय टाइमआउट';
+  String get notificationsPushInactiveTimeoutLabel => 'पुश नोटिफ़िकेशन निष्क्रिय टाइमआउट';
 
   @override
   String notificationsPushInactiveTimeoutDescription(String productName) {
@@ -11035,44 +10122,37 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get notificationsMentionPreferenceSectionTitle => 'मेंशन प्राथमिकता';
 
   @override
-  String get notificationsReplyMentionPreferenceAriaLabel =>
-      'रिप्लाई मेंशन प्राथमिकता';
+  String get notificationsReplyMentionPreferenceAriaLabel => 'रिप्लाई मेंशन प्राथमिकता';
 
   @override
   String get notificationsMentionNoPreferenceName => 'कोई प्राथमिकता नहीं';
 
   @override
-  String get notificationsMentionNoPreferenceDescription =>
-      'भेजने वाले के इरादे का सम्मान करें, @मेंशन टॉगल करने पर कोई चेतावनी नहीं';
+  String get notificationsMentionNoPreferenceDescription => 'भेजने वाले के इरादे का सम्मान करें, @मेंशन टॉगल करने पर कोई चेतावनी नहीं';
 
   @override
   String get notificationsMentionPreferMentionName => '@मेंशन चाहिए';
 
   @override
-  String get notificationsMentionPreferMentionDescription =>
-      'डिफ़ॉल्ट रूप से जवाब आपको @मेंशन करें, और अगर भेजने वाला इसे बंद करता है, तो उसे चेतावनी दें';
+  String get notificationsMentionPreferMentionDescription => 'डिफ़ॉल्ट रूप से जवाब आपको @मेंशन करें, और अगर भेजने वाला इसे बंद करता है, तो उसे चेतावनी दें';
 
   @override
   String get notificationsMentionPreferNoMentionName => '@मेंशन नहीं चाहिए';
 
   @override
-  String get notificationsMentionPreferNoMentionDescription =>
-      'डिफ़ॉल्ट रूप से @मेंशन को जवाबों से हटा दें, और अगर भेजने वाला इसे चालू करता है, तो उसे चेतावनी दें';
+  String get notificationsMentionPreferNoMentionDescription => 'डिफ़ॉल्ट रूप से @मेंशन को जवाबों से हटा दें, और अगर भेजने वाला इसे चालू करता है, तो उसे चेतावनी दें';
 
   @override
   String get notificationsTtsSectionTitle => 'टेक्स्ट-टू-स्पीच सूचनाएं';
 
   @override
-  String get notificationsTtsEnableCommandLabel =>
-      '/tts स्पीच प्लेबैक चालू करें';
+  String get notificationsTtsEnableCommandLabel => '/tts स्पीच प्लेबैक चालू करें';
 
   @override
-  String get notificationsTtsEnableCommandDescription =>
-      '/tts को आपका मैसेज ज़ोर से पढ़ने दें। सेटिंग बंद करने पर ये कमांड सामान्य टेक्स्ट के रूप में दिखेंगे।';
+  String get notificationsTtsEnableCommandDescription => '/tts को आपका मैसेज ज़ोर से पढ़ने दें। सेटिंग बंद करने पर ये कमांड सामान्य टेक्स्ट के रूप में दिखेंगे।';
 
   @override
-  String get notificationsTtsAccessibilityLinkPrefix =>
-      'प्लेबैक स्पीड एडजस्ट करें ';
+  String get notificationsTtsAccessibilityLinkPrefix => 'प्लेबैक स्पीड एडजस्ट करें ';
 
   @override
   String get notificationsTtsAccessibilityLinkLabel => 'एक्सेसिबिलिटी';
@@ -11084,29 +10164,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get notificationsTtsAutoNarrationTitle => 'मैसेज अपने आप सुनाना';
 
   @override
-  String get notificationsTtsAutoNarrationDescription =>
-      'आने वाले कॉन्टेंट को स्पीच में बदलता है, भले ही वह /tts से आया हो या नहीं।';
+  String get notificationsTtsAutoNarrationDescription => 'आने वाले कॉन्टेंट को स्पीच में बदलता है, भले ही वह /tts से आया हो या नहीं।';
 
   @override
   String get notificationsTtsModeAllChannelsName => 'हर चैनल';
 
   @override
-  String get notificationsTtsModeAllChannelsDescription =>
-      'हर आने वाले मैसेज को बोलकर सुनाया जाए, चाहे कोई भी चैनल खुला हो।';
+  String get notificationsTtsModeAllChannelsDescription => 'हर आने वाले मैसेज को बोलकर सुनाया जाए, चाहे कोई भी चैनल खुला हो।';
 
   @override
   String get notificationsTtsModeCurrentChannelName => 'केवल सक्रिय चैनल';
 
   @override
-  String get notificationsTtsModeCurrentChannelDescription =>
-      'सिर्फ़ उसी चैनल को सुनाता है जिसे आप देख रहे हैं। आप चैनल बदलते हैं तो सुनाना भी आपके साथ चलता है।';
+  String get notificationsTtsModeCurrentChannelDescription => 'सिर्फ़ उसी चैनल को सुनाता है जिसे आप देख रहे हैं। आप चैनल बदलते हैं तो सुनाना भी आपके साथ चलता है।';
 
   @override
   String get notificationsTtsModeNeverName => 'कभी भी अपने आप नहीं';
 
   @override
-  String get notificationsTtsModeNeverDescription =>
-      'जब तक कोई खुद /tts न चलाए, तब तक कुछ नहीं सुनाया जाता।';
+  String get notificationsTtsModeNeverDescription => 'जब तक कोई खुद /tts न चलाए, तब तक कुछ नहीं सुनाया जाता।';
 
   @override
   String get notificationsTtsModeAriaLabel => 'सभी मैसेज बोलकर सुनाएं';
@@ -11118,20 +10194,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get notificationsMasterVolumeLabel => 'मास्टर वॉल्यूम';
 
   @override
-  String get notificationsMasterVolumeDescription =>
-      'हर ध्वनि प्रभाव के लिए लेवल सेट करता है। अलग-अलग ध्वनि के ओवरराइड इसे अनदेखा करते हैं।';
+  String get notificationsMasterVolumeDescription => 'हर ध्वनि प्रभाव के लिए लेवल सेट करता है। अलग-अलग ध्वनि के ओवरराइड इसे अनदेखा करते हैं।';
 
   @override
-  String get notificationsResetToDefaultVolume =>
-      'डिफ़ॉल्ट वॉल्यूम पर रीसेट करें';
+  String get notificationsResetToDefaultVolume => 'डिफ़ॉल्ट वॉल्यूम पर रीसेट करें';
 
   @override
-  String get notificationsDisableAllSoundsLabel =>
-      'सभी सूचनाओं की आवाज़ बंद करें';
+  String get notificationsDisableAllSoundsLabel => 'सभी सूचनाओं की आवाज़ बंद करें';
 
   @override
-  String get notificationsDisableAllSoundsDescription =>
-      'आपकी मौजूदा नोटिफ़िकेशन साउंड सेटिंग्स सेव रहेंगी।';
+  String get notificationsDisableAllSoundsDescription => 'आपकी मौजूदा नोटिफ़िकेशन साउंड सेटिंग्स सेव रहेंगी।';
 
   @override
   String get notificationsShowMoreSoundEffects => 'ज़्यादा ध्वनि प्रभाव दिखाएं';
@@ -11146,8 +10218,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get notificationsPerSoundVolumeTitle => 'हर ध्वनि के लिए वॉल्यूम';
 
   @override
-  String get notificationsPerSoundVolumeDescription =>
-      'अलग-अलग आवाज़ों के लिए कस्टम वॉल्यूम सेट करें। जिन आवाज़ों में ओवरराइड नहीं है, वे मास्टर वॉल्यूम के अनुसार होंगी।';
+  String get notificationsPerSoundVolumeDescription => 'अलग-अलग आवाज़ों के लिए कस्टम वॉल्यूम सेट करें। जिन आवाज़ों में ओवरराइड नहीं है, वे मास्टर वॉल्यूम के अनुसार होंगी।';
 
   @override
   String notificationsPerSoundVolumeOverrideDescription(int overrideCount) {
@@ -11184,8 +10255,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get notificationsSoundDirectMessage => 'डायरेक्ट मैसेज की सूचनाएँ';
 
   @override
-  String get notificationsSoundSameChannelMessage =>
-      'मौजूदा चैनल के मैसेज की सूचनाएँ';
+  String get notificationsSoundSameChannelMessage => 'मौजूदा चैनल के मैसेज की सूचनाएँ';
 
   @override
   String get notificationsSoundMute => 'वॉइस म्यूट';
@@ -11233,19 +10303,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get notificationsSoundScreenShareStop => 'स्क्रीन शेयर बंद होना';
 
   @override
-  String get notificationsAfkTimeoutSyncFailed =>
-      'पुश सूचना टाइमआउट अपडेट नहीं हो सका। पुनः प्रयास करें।';
+  String get notificationsAfkTimeoutSyncFailed => 'पुश सूचना टाइमआउट अपडेट नहीं हो सका। पुनः प्रयास करें।';
 
   @override
-  String get notificationsMentionPreferenceSyncFailed =>
-      'Mention preference अपडेट नहीं हो सका। दोबारा कोशिश करें।';
+  String get notificationsMentionPreferenceSyncFailed => 'Mention preference अपडेट नहीं हो सका। दोबारा कोशिश करें।';
 
   @override
   String get notificationsPermissionDeniedTitle => 'सूचनाएँ ब्लॉक की गईं';
 
   @override
-  String get notificationsEnableNotificationsPermissionDenied =>
-      'सूचनाएं चालू नहीं की जा सकीं। जारी रखने के लिए सूचना अनुमति दें।';
+  String get notificationsEnableNotificationsPermissionDenied => 'सूचनाएं चालू नहीं की जा सकीं। जारी रखने के लिए सूचना अनुमति दें।';
 
   @override
   String get notificationsPushDeliveryProviderLabel => 'पुश प्रोवाइडर';
@@ -11257,12 +10324,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get notificationsPushDeliveryDistributorNone => 'चुना नहीं गया';
 
   @override
-  String get notificationsPushDeliveryDistributorSheetTitle =>
-      'डिस्ट्रीब्यूटर चुनें';
+  String get notificationsPushDeliveryDistributorSheetTitle => 'डिस्ट्रीब्यूटर चुनें';
 
   @override
-  String get notificationsPushDeliveryDistributorPickAccessibility =>
-      'पुश डिस्ट्रीब्यूटर बदलें';
+  String get notificationsPushDeliveryDistributorPickAccessibility => 'पुश डिस्ट्रीब्यूटर बदलें';
 
   @override
   String get notificationsPushDeliveryGatewayLabel => 'गेटवे';
@@ -11274,8 +10339,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get notificationsPushDeliveryBackgroundRestricted => 'Restricted';
 
   @override
-  String get notificationsPushDeliveryBackgroundAllowAccessibility =>
-      'Background delivery restricted. Allow this app to run in the background so notifications arrive on time';
+  String get notificationsPushDeliveryBackgroundAllowAccessibility => 'Background delivery restricted. Allow this app to run in the background so notifications arrive on time';
 
   @override
   String get notificationsPushDeliveryRelayLabel => 'Fluxer Push रिले';
@@ -11298,12 +10362,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get notificationsPushRelayConsentLabel =>
-      'Fluxer पुश रिले का उपयोग करें';
+  String get notificationsPushRelayConsentLabel => 'Fluxer पुश रिले का उपयोग करें';
 
   @override
-  String get notificationsPushRelayConsentDescription =>
-      'इसे बंद करने पर इस डिवाइस का पुश पंजीकरण हट जाएगा और डिवाइस को पुश सूचनाएँ मिलना बंद हो जाएँगी।';
+  String get notificationsPushRelayConsentDescription => 'इसे बंद करने पर इस डिवाइस का पुश पंजीकरण हट जाएगा और डिवाइस को पुश सूचनाएँ मिलना बंद हो जाएँगी।';
 
   @override
   String get pushRelayConsentTitle => 'पुश सूचना रिले';
@@ -11314,15 +10376,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get pushRelayConsentNoticePrefix =>
-      'इस डिवाइस पर पुश सूचनाएँ चालू करने के लिए ';
+  String get pushRelayConsentNoticePrefix => 'इस डिवाइस पर पुश सूचनाएँ चालू करने के लिए ';
 
   @override
   String get pushRelayConsentNoticeLink => 'पुश रिले गोपनीयता सूचना';
 
   @override
-  String get pushRelayConsentNoticeSuffix =>
-      ' स्वीकार करें। हर डिवाइस पर केवल एक बार स्वीकार करना होता है।';
+  String get pushRelayConsentNoticeSuffix => ' स्वीकार करें। हर डिवाइस पर केवल एक बार स्वीकार करना होता है।';
 
   @override
   String get pushRelayConsentAgree => 'स्वीकार करें और जारी रखें';
@@ -11345,15 +10405,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get languageAndTimeLanguageSectionTitle => 'इंटरफ़ेस भाषा';
 
   @override
-  String get languageAndTimeLanguageSectionDescription =>
-      'ऐप में इस्तेमाल की जाने वाली भाषा चुनें';
+  String get languageAndTimeLanguageSectionDescription => 'ऐप में इस्तेमाल की जाने वाली भाषा चुनें';
 
   @override
   String get languageAndTimeTimeFormatSectionTitle => 'समय फ़ॉर्मैट';
 
   @override
-  String get languageAndTimeTimeFormatSectionDescription =>
-      'चुनें कि ऐप में समय कैसे दिखाया जाए';
+  String get languageAndTimeTimeFormatSectionDescription => 'चुनें कि ऐप में समय कैसे दिखाया जाए';
 
   @override
   String get languageAndTimeTimeFormatSelectionLabel => 'समय फ़ॉर्मैट चुनें';
@@ -11378,12 +10436,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get languageAndTimeUseSystemLocaleForTimeFormat =>
-      'समय फ़ॉर्मैट के लिए सिस्टम का लोकेल इस्तेमाल करें';
+  String get languageAndTimeUseSystemLocaleForTimeFormat => 'समय फ़ॉर्मैट के लिए सिस्टम का लोकेल इस्तेमाल करें';
 
   @override
-  String get languageAndTimeTimeFormatSyncFailed =>
-      'समय प्रारूप अपडेट करने में विफल';
+  String get languageAndTimeTimeFormatSyncFailed => 'समय प्रारूप अपडेट करने में विफल';
 
   @override
   String get userSettingsNavDefaultApps => 'डिफ़ॉल्ट ऐप्स';
@@ -11392,12 +10448,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get defaultAppsWebBrowserSectionTitle => 'वेब ब्राउज़र';
 
   @override
-  String get defaultAppsWebBrowserSectionDescription =>
-      'वह ब्राउज़र चुनें जो लिंक पर टैप करने पर खुलता है।';
+  String get defaultAppsWebBrowserSectionDescription => 'वह ब्राउज़र चुनें जो लिंक पर टैप करने पर खुलता है।';
 
   @override
-  String get defaultAppsWebBrowserNativeAppNote =>
-      'अगर किसी साइट के लिए कोई ऐप इंस्टॉल किया गया है, तो लिंक पहले उस ऐप में खुलेंगे।';
+  String get defaultAppsWebBrowserNativeAppNote => 'अगर किसी साइट के लिए कोई ऐप इंस्टॉल किया गया है, तो लिंक पहले उस ऐप में खुलेंगे।';
 
   @override
   String get defaultAppsWebBrowserInApp => 'इन-ऐप ब्राउज़र';
@@ -11412,12 +10466,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get appIconSectionTitle => 'ऐप आइकॉन';
 
   @override
-  String get appIconSectionDescription =>
-      'चुनें कि आपकी होम स्क्रीन पर कौन सा आइकॉन दिखाई देता है।';
+  String get appIconSectionDescription => 'चुनें कि आपकी होम स्क्रीन पर कौन सा आइकॉन दिखाई देता है।';
 
   @override
-  String get appIconSectionDescriptionAndroid =>
-      'चुनें कि आपकी होम स्क्रीन पर कौन-सा आइकॉन दिखे। आइकॉन बदलने पर ऐप रीस्टार्ट हो जाता है।';
+  String get appIconSectionDescriptionAndroid => 'चुनें कि आपकी होम स्क्रीन पर कौन-सा आइकॉन दिखे। आइकॉन बदलने पर ऐप रीस्टार्ट हो जाता है।';
 
   @override
   String get appIconAndroidChangeTitle => 'ऐप आइकॉन बदलें?';
@@ -11467,28 +10519,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedPerformanceReportingTitle => 'प्रदर्शन रिपोर्टिंग';
 
   @override
-  String get advancedCrashReportingSectionDescription =>
-      'Share crash and performance data to help fix bugs in this app. This is off by default.';
+  String get advancedCrashReportingSectionDescription => 'Share crash and performance data to help fix bugs in this app. This is off by default.';
 
   @override
-  String get advancedPerformanceReportingLabel =>
-      'क्रैश और परफॉरमेंस रिपोर्ट भेजें';
+  String get advancedPerformanceReportingLabel => 'क्रैश और परफॉरमेंस रिपोर्ट भेजें';
 
   @override
-  String get advancedCrashReportingDescription =>
-      'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
+  String get advancedCrashReportingDescription => 'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
 
   @override
-  String get observabilityReportingConsentTitle =>
-      'क्रैश ठीक करने में मदद करें';
+  String get observabilityReportingConsentTitle => 'क्रैश ठीक करने में मदद करें';
 
   @override
-  String get observabilityReportingConsentSubtitle =>
-      'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
+  String get observabilityReportingConsentSubtitle => 'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
 
   @override
-  String get observabilityReportingConsentBody =>
-      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
+  String get observabilityReportingConsentBody => 'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -11529,199 +10575,160 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedSettingsCategoryDeveloper => 'डेवलपर';
 
   @override
-  String get advancedSettingEnableTextSelectionLabel =>
-      'टेक्स्ट चुनने की सुविधा चालू करें';
+  String get advancedSettingEnableTextSelectionLabel => 'टेक्स्ट चुनने की सुविधा चालू करें';
 
   @override
-  String get advancedSettingEnableTextSelectionDescription =>
-      'ऐप में टेक्स्ट चुनने की अनुमति दें';
+  String get advancedSettingEnableTextSelectionDescription => 'ऐप में टेक्स्ट चुनने की अनुमति दें';
 
   @override
-  String get advancedSettingVideoSeekThumbnailsLabel =>
-      'वीडियो सीक थंबनेल चालू करें';
+  String get advancedSettingVideoSeekThumbnailsLabel => 'वीडियो सीक थंबनेल चालू करें';
 
   @override
-  String get advancedSettingVideoSeekThumbnailsDescription =>
-      'वीडियो स्क्रब करते समय थंबनेल या लाइव फ़्रेम';
+  String get advancedSettingVideoSeekThumbnailsDescription => 'वीडियो स्क्रब करते समय थंबनेल या लाइव फ़्रेम';
 
   @override
   String get advancedSettingHapticFeedbackLabel => 'हैप्टिक फ़ीडबैक';
 
   @override
-  String get advancedSettingHapticFeedbackDescription =>
-      'टैप और क्रियाओं के लिए कंपन प्रतिक्रिया। डिवाइसों में सिंक नहीं होगी।';
+  String get advancedSettingHapticFeedbackDescription => 'टैप और क्रियाओं के लिए कंपन प्रतिक्रिया। डिवाइसों में सिंक नहीं होगी।';
 
   @override
   String get advancedSettingShowNekoLabel => 'नेको दिखाएं';
 
   @override
-  String get advancedSettingShowNekoDescription =>
-      'आपके कर्सर का पीछा करने वाली नेको बिल्ली';
+  String get advancedSettingShowNekoDescription => 'आपके कर्सर का पीछा करने वाली नेको बिल्ली';
 
   @override
-  String get advancedSettingShowNekoDescriptionTouch =>
-      'अपनी चैट इनपुट पर नेको दिखाएं';
+  String get advancedSettingShowNekoDescriptionTouch => 'अपनी चैट इनपुट पर नेको दिखाएं';
 
   @override
-  String get advancedSettingMobileSplashZoomAnimationLabel =>
-      'स्प्लैश ज़ूम एनिमेशन';
+  String get advancedSettingMobileSplashZoomAnimationLabel => 'स्प्लैश ज़ूम एनिमेशन';
 
   @override
-  String get advancedSettingMobileSplashZoomAnimationDescription =>
-      'स्प्लैश स्क्रीन से बाहर निकलते समय लोगो को ज़ूम आउट करें';
+  String get advancedSettingMobileSplashZoomAnimationDescription => 'स्प्लैश स्क्रीन से बाहर निकलते समय लोगो को ज़ूम आउट करें';
 
   @override
   String get advancedSettingSplashQuotesLabel => 'स्प्लैश स्क्रीन कोट्स';
 
   @override
-  String get advancedSettingSplashQuotesDescription =>
-      'स्प्लैश स्क्रीन पर एक रैंडम कोट दिखाएँ। डिवाइस के बीच सिंक नहीं होगा।';
+  String get advancedSettingSplashQuotesDescription => 'स्प्लैश स्क्रीन पर एक रैंडम कोट दिखाएँ। डिवाइस के बीच सिंक नहीं होगा।';
 
   @override
   String get advancedSettingKeyboardHintsLabel => 'कीबोर्ड हिंट';
 
   @override
-  String get advancedSettingKeyboardHintsDescription =>
-      'टूलटिप में कीबोर्ड शॉर्टकट हिंट';
+  String get advancedSettingKeyboardHintsDescription => 'टूलटिप में कीबोर्ड शॉर्टकट हिंट';
 
   @override
   String get advancedSettingEnableFavoritesLabel => 'पसंदीदा चालू करें';
 
   @override
-  String get advancedSettingEnableFavoritesDescription =>
-      'पूरे ऐप में पसंदीदा दिखाएं';
+  String get advancedSettingEnableFavoritesDescription => 'पूरे ऐप में पसंदीदा दिखाएं';
 
   @override
-  String get advancedSettingVoiceChannelJoinBehaviorLabel =>
-      'वॉइस चैनल में शामिल होने का तरीका';
+  String get advancedSettingVoiceChannelJoinBehaviorLabel => 'वॉइस चैनल में शामिल होने का तरीका';
 
   @override
-  String get advancedSettingVoiceChannelJoinBehaviorDescription =>
-      'कम्युनिटी वॉइस जॉइन के लिए पुष्टि या डबल-क्लिक';
+  String get advancedSettingVoiceChannelJoinBehaviorDescription => 'कम्युनिटी वॉइस जॉइन के लिए पुष्टि या डबल-क्लिक';
 
   @override
-  String get advancedSettingRequireDoubleClickJoinLabel =>
-      'वॉइस चैनल से जुड़ने के लिए डबल-क्लिक ज़रूरी है';
+  String get advancedSettingRequireDoubleClickJoinLabel => 'वॉइस चैनल से जुड़ने के लिए डबल-क्लिक ज़रूरी है';
 
   @override
-  String get advancedSettingConfirmBeforeJoiningVoiceLabel =>
-      'वॉइस चैनल में शामिल होने से पहले पुष्टि करें';
+  String get advancedSettingConfirmBeforeJoiningVoiceLabel => 'वॉइस चैनल में शामिल होने से पहले पुष्टि करें';
 
   @override
   String get advancedSettingAutoSendGifsLabel => 'चुनने पर GIF अपने आप भेजें';
 
   @override
-  String get advancedSettingAutoSendGifsDescription =>
-      'पुष्टि के बिना सीधे पिकर से GIF भेजें';
+  String get advancedSettingAutoSendGifsDescription => 'पुष्टि के बिना सीधे पिकर से GIF भेजें';
 
   @override
-  String get advancedSettingSaveGifFavoritesLabel =>
-      'GIF पसंदीदा को सेव किए गए मीडिया के तौर पर सेव करें';
+  String get advancedSettingSaveGifFavoritesLabel => 'GIF पसंदीदा को सेव किए गए मीडिया के तौर पर सेव करें';
 
   @override
-  String get advancedSettingSaveGifFavoritesDescription =>
-      'चुनें कि स्टार किए गए GIF पसंदीदा कैसे स्टोर किए जाते हैं';
+  String get advancedSettingSaveGifFavoritesDescription => 'चुनें कि स्टार किए गए GIF पसंदीदा कैसे स्टोर किए जाते हैं';
 
   @override
   String get advancedSettingMediaButtonsLabel => 'मीडिया बटन';
 
   @override
-  String get advancedSettingMediaButtonsDescription =>
-      'मीडिया अटैचमेंट और एम्बेड पर दिखने वाले बटन और इंडिकेटर को कस्टमाइज़ करें';
+  String get advancedSettingMediaButtonsDescription => 'मीडिया अटैचमेंट और एम्बेड पर दिखने वाले बटन और इंडिकेटर को कस्टमाइज़ करें';
 
   @override
-  String get advancedSettingPreuploadAttachmentsLabel =>
-      'भेजने से पहले अटैचमेंट अपलोड करें';
+  String get advancedSettingPreuploadAttachmentsLabel => 'भेजने से पहले अटैचमेंट अपलोड करें';
 
   @override
-  String get advancedSettingPreuploadAttachmentsDescription =>
-      'मैसेज इनपुट में जोड़े जाते ही अटैचमेंट अपलोड करना शुरू करें';
+  String get advancedSettingPreuploadAttachmentsDescription => 'मैसेज इनपुट में जोड़े जाते ही अटैचमेंट अपलोड करना शुरू करें';
 
   @override
-  String get advancedSettingStripTrackingLabel =>
-      'यूआरएल से ट्रैकिंग पैरामीटर हटाएँ';
+  String get advancedSettingStripTrackingLabel => 'यूआरएल से ट्रैकिंग पैरामीटर हटाएँ';
 
   @override
-  String get advancedSettingStripTrackingDescription =>
-      'आपके भेजे गए मैसेज में यूआरएल से ट्रैकिंग पैरामीटर अपने-आप हटाएँ';
+  String get advancedSettingStripTrackingDescription => 'आपके भेजे गए मैसेज में यूआरएल से ट्रैकिंग पैरामीटर अपने-आप हटाएँ';
 
   @override
-  String get advancedSettingTrustAllLinksLabel =>
-      'सभी बाहरी लिंक पर भरोसा करें';
+  String get advancedSettingTrustAllLinksLabel => 'सभी बाहरी लिंक पर भरोसा करें';
 
   @override
   String get advancedSettingSearchEnginesLabel => 'सर्च इंजन';
 
   @override
-  String get advancedSettingSearchEnginesDescription =>
-      'चयनित टेक्स्ट से उपयोग किए जाने वाले खोज इंजन को कॉन्फ़िगर करें';
+  String get advancedSettingSearchEnginesDescription => 'चयनित टेक्स्ट से उपयोग किए जाने वाले खोज इंजन को कॉन्फ़िगर करें';
 
   @override
   String get advancedSettingTranslatorsLabel => 'अनुवादक';
 
   @override
-  String get advancedSettingTranslatorsDescription =>
-      'चयनित टेक्स्ट से उपयोग किए जाने वाले अनुवादक प्रदाताओं को कॉन्फ़िगर करें';
+  String get advancedSettingTranslatorsDescription => 'चयनित टेक्स्ट से उपयोग किए जाने वाले अनुवादक प्रदाताओं को कॉन्फ़िगर करें';
 
   @override
   String get advancedSettingReverseImageSearchLabel => 'रिवर्स इमेज सर्च';
 
   @override
-  String get advancedSettingReverseImageSearchDescription =>
-      'रिवर्स इमेज सर्च प्रोवाइडर';
+  String get advancedSettingReverseImageSearchDescription => 'रिवर्स इमेज सर्च प्रोवाइडर';
 
   @override
   String get advancedSettingMessageActionBarLabel => 'मैसेज एक्शन बार';
 
   @override
-  String get advancedSettingMessageActionBarDescription =>
-      'मैसेज पर होवर करने पर दिखने वाले ऐक्शन बार को कस्टमाइज़ करें';
+  String get advancedSettingMessageActionBarDescription => 'मैसेज पर होवर करने पर दिखने वाले ऐक्शन बार को कस्टमाइज़ करें';
 
   @override
-  String get advancedSettingExpressionAutocompleteLabel =>
-      'एक्सप्रेशन ऑटो-कम्प्लीट';
+  String get advancedSettingExpressionAutocompleteLabel => 'एक्सप्रेशन ऑटो-कम्प्लीट';
 
   @override
-  String get advancedSettingExpressionAutocompleteDescription =>
-      'चुनें कि मैसेज इनपुट में कोलन टाइप करने पर क्या दिखे';
+  String get advancedSettingExpressionAutocompleteDescription => 'चुनें कि मैसेज इनपुट में कोलन टाइप करने पर क्या दिखे';
 
   @override
   String get advancedSettingInputButtonsLabel => 'मैसेज इनपुट बटन';
 
   @override
-  String get advancedSettingInputButtonsDescription =>
-      'चुनें कि मैसेज इनपुट में कौन से बटन दिखें';
+  String get advancedSettingInputButtonsDescription => 'चुनें कि मैसेज इनपुट में कौन से बटन दिखें';
 
   @override
-  String get advancedSettingScrollToBottomOnSendLabel =>
-      'मैसेज भेजने पर सबसे नीचे स्क्रॉल करें';
+  String get advancedSettingScrollToBottomOnSendLabel => 'मैसेज भेजने पर सबसे नीचे स्क्रॉल करें';
 
   @override
-  String get advancedSettingScrollToBottomOnSendDescription =>
-      'मैसेज भेजने के बाद चैट कैसे आगे बढ़े, यह चुनें';
+  String get advancedSettingScrollToBottomOnSendDescription => 'मैसेज भेजने के बाद चैट कैसे आगे बढ़े, यह चुनें';
 
   @override
-  String get advancedSettingSkipMarkAllAsReadLabel =>
-      '\"सभी को पढ़ा गया मार्क करें\" की पुष्टि छोड़ें';
+  String get advancedSettingSkipMarkAllAsReadLabel => '\"सभी को पढ़ा गया मार्क करें\" की पुष्टि छोड़ें';
 
   @override
-  String get advancedSettingSkipMarkAllAsReadDescription =>
-      'सभी अपठित इनबॉक्स चैनलों को बिना पुष्टि पूछे तुरंत पढ़ा गया मार्क करें';
+  String get advancedSettingSkipMarkAllAsReadDescription => 'सभी अपठित इनबॉक्स चैनलों को बिना पुष्टि पूछे तुरंत पढ़ा गया मार्क करें';
 
   @override
-  String get advancedSettingHideMutedChannelsLabel =>
-      'म्यूट किए गए चैनल डिफ़ॉल्ट रूप से छिपाएँ';
+  String get advancedSettingHideMutedChannelsLabel => 'म्यूट किए गए चैनल डिफ़ॉल्ट रूप से छिपाएँ';
 
   @override
-  String get advancedSettingHideMutedChannelsDescription =>
-      'म्यूट किए गए चैनल कम्युनिटी साइडबार से छिपाएं';
+  String get advancedSettingHideMutedChannelsDescription => 'म्यूट किए गए चैनल कम्युनिटी साइडबार से छिपाएं';
 
   @override
   String get advancedSettingShowGifIndicatorLabel => 'GIF इंडिकेटर दिखाएं';
 
   @override
-  String get advancedSettingShowAttachmentExpiryLabel =>
-      'अटैचमेंट की समय-सीमा खत्म होने का इंडिकेटर दिखाएं';
+  String get advancedSettingShowAttachmentExpiryLabel => 'अटैचमेंट की समय-सीमा खत्म होने का इंडिकेटर दिखाएं';
 
   @override
   String get advancedSettingShowMediaDeleteLabel => 'डिलीट बटन दिखाएं';
@@ -11733,12 +10740,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedSettingShowMediaFavoriteLabel => 'पसंदीदा बटन दिखाएं';
 
   @override
-  String get advancedSettingShowSuppressEmbedsLabel =>
-      'एम्बेड छिपाने का बटन दिखाएं';
+  String get advancedSettingShowSuppressEmbedsLabel => 'एम्बेड छिपाने का बटन दिखाएं';
 
   @override
-  String get advancedSettingShowMessageActionBarLabel =>
-      'मैसेज ऐक्शन बार दिखाएं';
+  String get advancedSettingShowMessageActionBarLabel => 'मैसेज ऐक्शन बार दिखाएं';
 
   @override
   String get advancedSettingShowOnlyMoreButtonLabel => 'सिर्फ़ और बटन दिखाएं';
@@ -11747,24 +10752,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedSettingShowQuickReactionsLabel => 'क्विक रिएक्शन दिखाएं';
 
   @override
-  String get advancedSettingEnableShiftToExpandLabel =>
-      'शिफ़्ट दबाकर बड़ा करना चालू करें';
+  String get advancedSettingEnableShiftToExpandLabel => 'शिफ़्ट दबाकर बड़ा करना चालू करें';
 
   @override
-  String get advancedSettingShowDefaultEmojisAutocompleteLabel =>
-      'एक्सप्रेशन ऑटो-कम्प्लीट में डिफ़ॉल्ट इमोजी दिखाएं';
+  String get advancedSettingShowDefaultEmojisAutocompleteLabel => 'एक्सप्रेशन ऑटो-कम्प्लीट में डिफ़ॉल्ट इमोजी दिखाएं';
 
   @override
-  String get advancedSettingShowCustomEmojisAutocompleteLabel =>
-      'एक्सप्रेशन ऑटो-कम्प्लीट में कस्टम इमोजी दिखाएं';
+  String get advancedSettingShowCustomEmojisAutocompleteLabel => 'एक्सप्रेशन ऑटो-कम्प्लीट में कस्टम इमोजी दिखाएं';
 
   @override
-  String get advancedSettingShowStickersAutocompleteLabel =>
-      'एक्सप्रेशन ऑटो-कम्प्लीट में स्टिकर दिखाएं';
+  String get advancedSettingShowStickersAutocompleteLabel => 'एक्सप्रेशन ऑटो-कम्प्लीट में स्टिकर दिखाएं';
 
   @override
-  String get advancedSettingShowSavedMediaAutocompleteLabel =>
-      'एक्सप्रेशन ऑटो-कम्प्लीट में सेव किया गया मीडिया दिखाएं';
+  String get advancedSettingShowSavedMediaAutocompleteLabel => 'एक्सप्रेशन ऑटो-कम्प्लीट में सेव किया गया मीडिया दिखाएं';
 
   @override
   String get advancedSettingShowGifsButtonLabel => 'GIF बटन दिखाएं';
@@ -11785,31 +10785,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedSettingNewDeviceAlertsLabel => 'नए डिवाइस अलर्ट दिखाएं';
 
   @override
-  String get advancedSettingNewDeviceAlertsDescription =>
-      'नया ऑडियो डिवाइस कनेक्ट होने पर पूछें';
+  String get advancedSettingNewDeviceAlertsDescription => 'नया ऑडियो डिवाइस कनेक्ट होने पर पूछें';
 
   @override
-  String get advancedSettingConnectionVolumeControlsLabel =>
-      'कनेक्शन वॉल्यूम नियंत्रण';
+  String get advancedSettingConnectionVolumeControlsLabel => 'कनेक्शन वॉल्यूम नियंत्रण';
 
   @override
-  String get advancedSettingConnectionVolumeControlsDescription =>
-      'वॉइस मेन्यू में प्रति-डिवाइस प्रतिभागी वॉल्यूम स्लाइडर दिखाएं';
+  String get advancedSettingConnectionVolumeControlsDescription => 'वॉइस मेन्यू में प्रति-डिवाइस प्रतिभागी वॉल्यूम स्लाइडर दिखाएं';
 
   @override
-  String get advancedSettingScreenSharePreviewBehaviorLabel =>
-      'स्क्रीन शेयर प्रीव्यू का तरीका';
+  String get advancedSettingScreenSharePreviewBehaviorLabel => 'स्क्रीन शेयर प्रीव्यू का तरीका';
 
   @override
-  String get advancedSettingScreenSharePreviewBehaviorDescription =>
-      'प्रीव्यू, पॉपआउट और स्ट्रीम थंबनेल का व्यवहार';
+  String get advancedSettingScreenSharePreviewBehaviorDescription => 'प्रीव्यू, पॉपआउट और स्ट्रीम थंबनेल का व्यवहार';
 
   @override
   String get advancedSettingScreenShareCodecLabel => 'स्क्रीन शेयर कोडेक';
 
   @override
-  String get advancedSettingScreenShareCodecDescription =>
-      'स्क्रीन शेयर के लिए वीडियो कोडेक';
+  String get advancedSettingScreenShareCodecDescription => 'स्क्रीन शेयर के लिए वीडियो कोडेक';
 
   @override
   String get advancedSettingScreenShareCodecAuto => 'स्वचालित (अनुशंसित)';
@@ -11830,12 +10824,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedSettingScreenShareCodecVp8 => 'VP8';
 
   @override
-  String get advancedSettingPauseScreenSharePreviewLabel =>
-      'बैकग्राउंड में मेरा स्क्रीन शेयर प्रीव्यू रोकें';
+  String get advancedSettingPauseScreenSharePreviewLabel => 'बैकग्राउंड में मेरा स्क्रीन शेयर प्रीव्यू रोकें';
 
   @override
-  String get advancedSettingHideStreamPreviewLabel =>
-      'मेरे स्ट्रीम पूर्वावलोकन थंबनेल को छिपाएँ';
+  String get advancedSettingHideStreamPreviewLabel => 'मेरे स्ट्रीम पूर्वावलोकन थंबनेल को छिपाएँ';
 
   @override
   String get advancedSettingDeveloperModeLabel => 'डेवलपर मोड चालू करें';
@@ -11847,15 +10839,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedSettingDefaultSearchEngineLabel => 'डिफ़ॉल्ट सर्च इंजन';
 
   @override
-  String get advancedSettingDefaultSearchEngineDescription =>
-      'चुने गए टेक्स्ट को सर्च करते समय डिफ़ॉल्ट रूप से किस सर्च इंजन का उपयोग किया जाता है, उसे चुनें।';
+  String get advancedSettingDefaultSearchEngineDescription => 'चुने गए टेक्स्ट को सर्च करते समय डिफ़ॉल्ट रूप से किस सर्च इंजन का उपयोग किया जाता है, उसे चुनें।';
 
   @override
   String get advancedSettingBuiltInSearchEnginesLabel => 'बिल्ट-इन सर्च इंजन';
 
   @override
-  String get advancedSettingBuiltInSearchEnginesDescription =>
-      'बिल्ट-इन सर्च इंजन को चालू या बंद करें। टेक्स्ट चुने जाने पर चालू किए गए इंजन मैसेज कॉन्टेक्स्ट मेन्यू में दिखते हैं।';
+  String get advancedSettingBuiltInSearchEnginesDescription => 'बिल्ट-इन सर्च इंजन को चालू या बंद करें। टेक्स्ट चुने जाने पर चालू किए गए इंजन मैसेज कॉन्टेक्स्ट मेन्यू में दिखते हैं।';
 
   @override
   String get advancedSettingCustomSearchEnginesLabel => 'कस्टम सर्च इंजन';
@@ -11869,8 +10859,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedSettingAddSearchEngineLabel => 'सर्च इंजन जोड़ें';
 
   @override
-  String get advancedSettingEnableAtLeastOneSearchEngineLabel =>
-      'नीचे कम से कम एक सर्च इंजन चालू करें।';
+  String get advancedSettingEnableAtLeastOneSearchEngineLabel => 'नीचे कम से कम एक सर्च इंजन चालू करें।';
 
   @override
   String get advancedSettingRemoveSearchEngineLabel => 'सर्च इंजन हटाएँ';
@@ -11879,15 +10868,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedSettingDefaultTranslatorLabel => 'डिफ़ॉल्ट अनुवादक';
 
   @override
-  String get advancedSettingDefaultTranslatorDescription =>
-      'चुने गए टेक्स्ट का अनुवाद करने के लिए डिफ़ॉल्ट रूप से किस अनुवादक का उपयोग किया जाता है, उसे चुनें।';
+  String get advancedSettingDefaultTranslatorDescription => 'चुने गए टेक्स्ट का अनुवाद करने के लिए डिफ़ॉल्ट रूप से किस अनुवादक का उपयोग किया जाता है, उसे चुनें।';
 
   @override
   String get advancedSettingBuiltInTranslatorsLabel => 'बिल्ट-इन ट्रांसलेटर';
 
   @override
-  String get advancedSettingBuiltInTranslatorsDescription =>
-      'बिल्ट-इन ट्रांसलेटर चालू या बंद करें। टेक्स्ट चुने जाने पर चालू ट्रांसलेटर मैसेज कॉन्टेक्स्ट मेन्यू में दिखते हैं।';
+  String get advancedSettingBuiltInTranslatorsDescription => 'बिल्ट-इन ट्रांसलेटर चालू या बंद करें। टेक्स्ट चुने जाने पर चालू ट्रांसलेटर मैसेज कॉन्टेक्स्ट मेन्यू में दिखते हैं।';
 
   @override
   String get advancedSettingCustomTranslatorsLabel => 'कस्टम अनुवादक';
@@ -11901,31 +10888,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedSettingAddTranslatorLabel => 'अनुवादक जोड़ें';
 
   @override
-  String get advancedSettingEnableAtLeastOneTranslatorLabel =>
-      'नीचे कम से कम एक अनुवादक चालू करें।';
+  String get advancedSettingEnableAtLeastOneTranslatorLabel => 'नीचे कम से कम एक अनुवादक चालू करें।';
 
   @override
   String get advancedSettingRemoveTranslatorLabel => 'अनुवादक हटाएँ';
 
   @override
-  String get advancedSettingDefaultReverseImageSearchLabel =>
-      'डिफ़ॉल्ट रिवर्स इमेज सर्च';
+  String get advancedSettingDefaultReverseImageSearchLabel => 'डिफ़ॉल्ट रिवर्स इमेज सर्च';
 
   @override
-  String get advancedSettingDefaultReverseImageSearchDescription =>
-      'चुनें कि इमेज सर्च करने के लिए डिफ़ॉल्ट रूप से किस रिवर्स इमेज सर्च सेवा का उपयोग किया जाता है।';
+  String get advancedSettingDefaultReverseImageSearchDescription => 'चुनें कि इमेज सर्च करने के लिए डिफ़ॉल्ट रूप से किस रिवर्स इमेज सर्च सेवा का उपयोग किया जाता है।';
 
   @override
-  String get advancedSettingBuiltInReverseImageSearchLabel =>
-      'बिल्ट-इन रिवर्स इमेज सर्च';
+  String get advancedSettingBuiltInReverseImageSearchLabel => 'बिल्ट-इन रिवर्स इमेज सर्च';
 
   @override
-  String get advancedSettingBuiltInReverseImageSearchDescription =>
-      'बिल्ट-इन रिवर्स इमेज सर्च प्रोवाइडर को चालू या बंद करें। चालू प्रोवाइडर इमेज के विकल्पों में दिखते हैं।';
+  String get advancedSettingBuiltInReverseImageSearchDescription => 'बिल्ट-इन रिवर्स इमेज सर्च प्रोवाइडर को चालू या बंद करें। चालू प्रोवाइडर इमेज के विकल्पों में दिखते हैं।';
 
   @override
-  String get advancedSettingCustomReverseImageSearchLabel =>
-      'कस्टम रिवर्स इमेज सर्च';
+  String get advancedSettingCustomReverseImageSearchLabel => 'कस्टम रिवर्स इमेज सर्च';
 
   @override
   String advancedSettingCustomReverseImageSearchDescription(Object url) {
@@ -11933,8 +10914,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get advancedSettingAddReverseImageSearchLabel =>
-      'रिवर्स इमेज सर्च जोड़ें';
+  String get advancedSettingAddReverseImageSearchLabel => 'रिवर्स इमेज सर्च जोड़ें';
 
   @override
   String searchProviderSearchWith(String engine) {
@@ -11947,12 +10927,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get advancedSettingEnableAtLeastOneReverseImageSearchLabel =>
-      'नीचे कम से कम एक रिवर्स इमेज सर्च प्रोवाइडर चालू करें।';
+  String get advancedSettingEnableAtLeastOneReverseImageSearchLabel => 'नीचे कम से कम एक रिवर्स इमेज सर्च प्रोवाइडर चालू करें।';
 
   @override
-  String get advancedSettingRemoveReverseImageSearchLabel =>
-      'रिवर्स इमेज सर्च हटाएँ';
+  String get advancedSettingRemoveReverseImageSearchLabel => 'रिवर्स इमेज सर्च हटाएँ';
 
   @override
   String get advancedSettingAddSearchEngineTitle => 'सर्च इंजन जोड़ें';
@@ -11967,12 +10945,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedSettingEditTranslatorTitle => 'अनुवाद प्रदाता एडिट करें';
 
   @override
-  String get advancedSettingAddReverseImageSearchTitle =>
-      'रिवर्स इमेज सर्च इंजन जोड़ें';
+  String get advancedSettingAddReverseImageSearchTitle => 'रिवर्स इमेज सर्च इंजन जोड़ें';
 
   @override
-  String get advancedSettingEditReverseImageSearchTitle =>
-      'रिवर्स इमेज सर्च इंजन एडिट करें';
+  String get advancedSettingEditReverseImageSearchTitle => 'रिवर्स इमेज सर्च इंजन एडिट करें';
 
   @override
   String get advancedSettingSearchProviderNameLabel => 'नाम';
@@ -11981,16 +10957,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedSettingSearchProviderUrlLabel => 'यूआरएल पैटर्न';
 
   @override
-  String get advancedSettingSearchProviderNameTextPlaceholder =>
-      'मेरा सर्च इंजन';
+  String get advancedSettingSearchProviderNameTextPlaceholder => 'मेरा सर्च इंजन';
 
   @override
-  String get advancedSettingSearchProviderNameTranslatePlaceholder =>
-      'मेरा अनुवादक';
+  String get advancedSettingSearchProviderNameTranslatePlaceholder => 'मेरा अनुवादक';
 
   @override
-  String get advancedSettingSearchProviderNameImagePlaceholder =>
-      'मेरा रिवर्स इमेज सर्च';
+  String get advancedSettingSearchProviderNameImagePlaceholder => 'मेरा रिवर्स इमेज सर्च';
 
   @override
   String advancedSettingSearchProviderUrlTextHint(Object query) {
@@ -12011,8 +10984,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedSettingSearchProviderNameRequired => 'नाम ज़रूरी है।';
 
   @override
-  String get advancedSettingSearchProviderUrlRequired =>
-      'यूआरएल पैटर्न ज़रूरी है।';
+  String get advancedSettingSearchProviderUrlRequired => 'यूआरएल पैटर्न ज़रूरी है।';
 
   @override
   String advancedSettingSearchProviderUrlMustContainQuery(Object query) {
@@ -12025,8 +10997,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get advancedSettingSearchProviderUrlMustBeValid =>
-      'यूआरएल पैटर्न एक मान्य यूआरएल होना चाहिए।';
+  String get advancedSettingSearchProviderUrlMustBeValid => 'यूआरएल पैटर्न एक मान्य यूआरएल होना चाहिए।';
 
   @override
   String get advancedSettingAddSearchProviderAction => 'जोड़ें';
@@ -12038,9 +11009,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get advancedSettingRemoveSearchProviderConfirmAction => 'हटाएँ';
 
   @override
-  String advancedSettingRemoveSearchProviderConfirmDescription(
-    String engineName,
-  ) {
+  String advancedSettingRemoveSearchProviderConfirmDescription(String engineName) {
     return 'क्या आप वाकई $engineName को हटाना चाहते हैं?';
   }
 
@@ -12051,8 +11020,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get userSettingsNavAppLogs => 'ऐप लॉग';
 
   @override
-  String get userSettingsNavFluxerAppPrivacyPolicy =>
-      'Fluxer ऐप की गोपनीयता नीति';
+  String get userSettingsNavFluxerAppPrivacyPolicy => 'Fluxer ऐप की गोपनीयता नीति';
 
   @override
   String get userSettingsTitle => 'सेटिंग्स';
@@ -12085,8 +11053,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get userSettingsNavAppLicenses => 'ऐप लाइसेंस';
 
   @override
-  String get userSettingsAppLicensesDescription =>
-      'इस ऐप द्वारा उपयोग किया जाने वाला ओपन-सोर्स सॉफ़्टवेयर। यह ऐप फ़्लटर के साथ बनाया गया है।';
+  String get userSettingsAppLicensesDescription => 'इस ऐप द्वारा उपयोग किया जाने वाला ओपन-सोर्स सॉफ़्टवेयर। यह ऐप फ़्लटर के साथ बनाया गया है।';
 
   @override
   String get userSettingsAppLicensesLoadError => 'ऐप लाइसेंस लोड नहीं हो सके।';
@@ -12109,8 +11076,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get userSettingsLogOutConfirmTitle => 'साइन आउट करें?';
 
   @override
-  String get userSettingsLogOutConfirmDescription =>
-      'आप कभी भी वापस साइन इन कर सकते हैं।';
+  String get userSettingsLogOutConfirmDescription => 'आप कभी भी वापस साइन इन कर सकते हैं।';
 
   @override
   String get quickSwitcherTabSearch => 'खोजें';
@@ -12128,19 +11094,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get quickSwitcherNoMatchesFound => 'कोई मिलान नहीं मिला';
 
   @override
-  String get quickSwitcherEmptyHint =>
-      'कोई दूसरा नाम आज़माएँ या नतीजों को फ़िल्टर करने के लिए @ / # / ! / * प्रीफ़िक्स का इस्तेमाल करें।';
+  String get quickSwitcherEmptyHint => 'कोई दूसरा नाम आज़माएँ या नतीजों को फ़िल्टर करने के लिए @ / # / ! / * प्रीफ़िक्स का इस्तेमाल करें।';
 
   @override
   String get quickSwitcherTitle => 'Quick switcher';
 
   @override
-  String quickSwitcherFooterPrefixHint(
-    String peoplePrefix,
-    String textChannelPrefix,
-    String voiceChannelPrefix,
-    String communityPrefix,
-  ) {
+  String quickSwitcherFooterPrefixHint(String peoplePrefix, String textChannelPrefix, String voiceChannelPrefix, String communityPrefix) {
     return 'Start searches with $peoplePrefix $textChannelPrefix $voiceChannelPrefix $communityPrefix to narrow down results.';
   }
 
@@ -12201,8 +11161,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get savedMessagesEmptyTitle => 'कोई बुकमार्क नहीं';
 
   @override
-  String get savedMessagesEmptyBody =>
-      'मैसेज बुकमार्क करें ताकि वे बाद के लिए सेव रहें।';
+  String get savedMessagesEmptyBody => 'मैसेज बुकमार्क करें ताकि वे बाद के लिए सेव रहें।';
 
   @override
   String get savedMessagesEndBody => 'यहां देखने के लिए और कुछ नहीं है।';
@@ -12223,12 +11182,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get quickSwitcherFriendsEmptyTitle => 'अभी कोई दोस्त नहीं';
 
   @override
-  String get quickSwitcherFriendsEmptyHint =>
-      'शुरू करने के लिए किसी दोस्त को जोड़ें।';
+  String get quickSwitcherFriendsEmptyHint => 'शुरू करने के लिए किसी दोस्त को जोड़ें।';
 
   @override
-  String get quickSwitcherFriendsNoMatchTitle =>
-      'इस खोज से कोई दोस्त मेल नहीं खाता';
+  String get quickSwitcherFriendsNoMatchTitle => 'इस खोज से कोई दोस्त मेल नहीं खाता';
 
   @override
   String get quickSwitcherFriendsNoMatchHint => 'कोई दूसरा नाम आज़माएँ।';
@@ -12351,8 +11308,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get mentionConfirmButton => 'मेंशन करें';
 
   @override
-  String get composerEmojiUnavailable =>
-      'आप यहाँ वह इमोजी इस्तेमाल नहीं कर सकते।';
+  String get composerEmojiUnavailable => 'आप यहाँ वह इमोजी इस्तेमाल नहीं कर सकते।';
 
   @override
   String get instanceUrlLabel => 'इंस्टेंस यूआरएल';
@@ -12361,8 +11317,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get instanceUrlPlaceholder => 'chat.example.org';
 
   @override
-  String get instanceUrlHelper =>
-      'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
+  String get instanceUrlHelper => 'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
 
   @override
   String get resetToDefaultInstance => 'Reset to default instance';
@@ -12382,8 +11337,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get instanceInvalidDiscoveryResponse =>
-      'इस इंस्टेंस का कॉन्फ़िगरेशन पढ़ा नहीं जा सका। पता जाँचें और फिर से कोशिश करें।';
+  String get instanceInvalidDiscoveryResponse => 'इस इंस्टेंस का कॉन्फ़िगरेशन पढ़ा नहीं जा सका। पता जाँचें और फिर से कोशिश करें।';
 
   @override
   String instanceOutdatedForClient(String domain) {
@@ -12406,8 +11360,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get instanceCompatibilityTitle =>
-      'इस इंस्टेंस का इस्तेमाल नहीं हो सकता';
+  String get instanceCompatibilityTitle => 'इस इंस्टेंस का इस्तेमाल नहीं हो सकता';
 
   @override
   String get instanceCompatibilityRetry => 'फिर से कोशिश करें';
@@ -12416,8 +11369,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get instanceCompatibilityUpdateApp => 'ऐप अपडेट करें';
 
   @override
-  String get instanceCompatibilityStatusPagePrompt =>
-      'अपडेट के लिए स्टेटस पेज देखें।';
+  String get instanceCompatibilityStatusPagePrompt => 'अपडेट के लिए स्टेटस पेज देखें।';
 
   @override
   String get instanceCompatibilityStatusPageLink => 'स्टेटस पेज';
@@ -12437,26 +11389,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get changeInstance => 'बदलें';
 
   @override
-  String get instanceConnectionRequired =>
-      'साइन इन करने के लिए इंस्टेंस से कनेक्ट करें';
+  String get instanceConnectionRequired => 'साइन इन करने के लिए इंस्टेंस से कनेक्ट करें';
 
   @override
   String get guildNavbarDirectMessages => 'डायरेक्ट मैसेज';
 
   @override
-  String get guildNavbarExploreDiscoverableCommunities =>
-      'कम्युनिटी एक्सप्लोर करें';
+  String get guildNavbarExploreDiscoverableCommunities => 'कम्युनिटी एक्सप्लोर करें';
 
   @override
   String get discoveryExplore => 'एक्सप्लोर';
 
   @override
-  String get discoveryExplorePublicCommunities =>
-      'सार्वजनिक समुदायों को एक्सप्लोर करें';
+  String get discoveryExplorePublicCommunities => 'सार्वजनिक समुदायों को एक्सप्लोर करें';
 
   @override
-  String get discoveryListingSubheading =>
-      'क्या आप अपना समुदाय यहाँ सूचीबद्ध करना चाहते हैं? यदि आप अपनी कम्युनिटी की सेटिंग्स > एक्सप्लोर में दी गई आवश्यकताओं को पूरा करते हैं तो आवेदन करें।';
+  String get discoveryListingSubheading => 'क्या आप अपना समुदाय यहाँ सूचीबद्ध करना चाहते हैं? यदि आप अपनी कम्युनिटी की सेटिंग्स > एक्सप्लोर में दी गई आवश्यकताओं को पूरा करते हैं तो आवेदन करें।';
 
   @override
   String get discoverySearchCommunities => 'कम्युनिटी खोजें';
@@ -12534,8 +11482,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
 
   @override
   String discoveryMemberCount(num count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -12554,50 +11501,40 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get discoveryCommunities => 'कम्युनिटी';
 
   @override
-  String get discoveryJoinErrorGenericTitle =>
-      'इस कम्युनिटी में शामिल नहीं हो सके';
+  String get discoveryJoinErrorGenericTitle => 'इस कम्युनिटी में शामिल नहीं हो सके';
 
   @override
-  String get discoveryJoinErrorGenericMessage =>
-      'कुछ गड़बड़ हो गई। कृपया कुछ देर बाद फिर से कोशिश करें।';
+  String get discoveryJoinErrorGenericMessage => 'कुछ गड़बड़ हो गई। कृपया कुछ देर बाद फिर से कोशिश करें।';
 
   @override
   String get discoveryJoinErrorFullTitle => 'यह कम्युनिटी भरी हुई है';
 
   @override
-  String get discoveryJoinErrorFullMessage =>
-      'इस कम्युनिटी में सदस्यों की संख्या पूरी हो चुकी है, इसलिए आप अभी इसमें शामिल नहीं हो सकते हैं।';
+  String get discoveryJoinErrorFullMessage => 'इस कम्युनिटी में सदस्यों की संख्या पूरी हो चुकी है, इसलिए आप अभी इसमें शामिल नहीं हो सकते हैं।';
 
   @override
-  String get discoveryJoinErrorMaxGuildsTitle =>
-      'आप कम्युनिटी की अधिकतम सीमा तक पहुँच गए हैं';
+  String get discoveryJoinErrorMaxGuildsTitle => 'आप कम्युनिटी की अधिकतम सीमा तक पहुँच गए हैं';
 
   @override
-  String get discoveryJoinErrorMaxGuildsMessage =>
-      'आप अधिकतम कम्युनिटी की सीमा तक पहुँच गए हैं। किसी एक को छोड़ें और फिर से कोशिश करें।';
+  String get discoveryJoinErrorMaxGuildsMessage => 'आप अधिकतम कम्युनिटी की सीमा तक पहुँच गए हैं। किसी एक को छोड़ें और फिर से कोशिश करें।';
 
   @override
-  String get discoveryJoinErrorBannedTitle =>
-      'आप इस कम्युनिटी से नहीं जुड़ सकते';
+  String get discoveryJoinErrorBannedTitle => 'आप इस कम्युनिटी से नहीं जुड़ सकते';
 
   @override
-  String get discoveryJoinErrorBannedMessage =>
-      'आपको इस कम्युनिटी से बैन कर दिया गया है।';
+  String get discoveryJoinErrorBannedMessage => 'आपको इस कम्युनिटी से बैन कर दिया गया है।';
 
   @override
-  String get discoveryJoinErrorNotAvailableTitle =>
-      'यह कम्युनिटी अब उपलब्ध नहीं है';
+  String get discoveryJoinErrorNotAvailableTitle => 'यह कम्युनिटी अब उपलब्ध नहीं है';
 
   @override
-  String get discoveryJoinErrorNotAvailableMessage =>
-      'हो सकता है कि यह एक्सप्लोर से हट गई हो या इसने नए लोगों का शामिल होना बंद कर दिया हो। पेज रीफ़्रेश करें और यह आपको दोबारा नहीं दिखेगी।';
+  String get discoveryJoinErrorNotAvailableMessage => 'हो सकता है कि यह एक्सप्लोर से हट गई हो या इसने नए लोगों का शामिल होना बंद कर दिया हो। पेज रीफ़्रेश करें और यह आपको दोबारा नहीं दिखेगी।';
 
   @override
   String get discoveryJoinErrorRateLimitTitle => 'आप बहुत तेज़ जा रहे हैं';
 
   @override
-  String get discoveryJoinErrorRateLimitMessage =>
-      'कृपया कुछ देर प्रतीक्षा करें और फिर से कोशिश करें।';
+  String get discoveryJoinErrorRateLimitMessage => 'कृपया कुछ देर प्रतीक्षा करें और फिर से कोशिश करें।';
 
   @override
   String get guildNavbarAddCommunity => 'कम्युनिटी जोड़ें';
@@ -12646,8 +11583,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get authCheckStillWorking => 'अभी भी काम कर रहा है…';
 
   @override
-  String get authVerificationFailed =>
-      'सत्यापन पूरा नहीं हो सका। फिर से कोशिश करें।';
+  String get authVerificationFailed => 'सत्यापन पूरा नहीं हो सका। फिर से कोशिश करें।';
 
   @override
   String get chatLoadingMessages => 'संदेश लोड हो रहे हैं';
@@ -12680,8 +11616,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get friendsActiveNowEmptyTitle => 'अभी सन्नाटा है...';
 
   @override
-  String get friendsActiveNowEmptyBody =>
-      'जब दोस्त वॉइस चैनल में सक्रिय होंगे, तो उनकी गतिविधि यहां दिखेगी।';
+  String get friendsActiveNowEmptyBody => 'जब दोस्त वॉइस चैनल में सक्रिय होंगे, तो उनकी गतिविधि यहां दिखेगी।';
 
   @override
   String get friendsTabOnline => 'ऑनलाइन';
@@ -12711,8 +11646,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get friendsEmptySearchTitle => 'इस खोज से कोई दोस्त मेल नहीं खाता';
 
   @override
-  String get friendsEmptySearchBody =>
-      'कोई दूसरा नाम आज़माएँ या अपनी स्पेलिंग जाँचें।';
+  String get friendsEmptySearchBody => 'कोई दूसरा नाम आज़माएँ या अपनी स्पेलिंग जाँचें।';
 
   @override
   String get friendsEmptyOnlineTitle => 'कोई दोस्त ऑनलाइन नहीं';
@@ -12724,8 +11658,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get friendsEmptyAllTitle => 'अभी कोई दोस्त नहीं';
 
   @override
-  String get friendsEmptyAllBody =>
-      'जहाँ हम जा रहे हैं, वहाँ हमें और दोस्त चाहिए।';
+  String get friendsEmptyAllBody => 'जहाँ हम जा रहे हैं, वहाँ हमें और दोस्त चाहिए।';
 
   @override
   String get friendsEmptyPendingTitle => 'कोई लंबित रिक्वेस्ट नहीं';
@@ -12821,12 +11754,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildBulkCommunityNotificationSettings => 'कम्युनिटी सूचना सेटिंग';
 
   @override
-  String get guildBulkCommunityPrivacySettings =>
-      'कम्युनिटी प्राइवेसी सेटिंग्स';
+  String get guildBulkCommunityPrivacySettings => 'कम्युनिटी प्राइवेसी सेटिंग्स';
 
   @override
-  String get guildBulkAllowEveryoneAndHere =>
-      '@everyone और @here की अनुमति दें';
+  String get guildBulkAllowEveryoneAndHere => '@everyone और @here की अनुमति दें';
 
   @override
   String get guildBulkAllowRoleMentions => 'रोल के मेंशन की अनुमति दें';
@@ -12844,12 +11775,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildBulkBlockDirectMessages => 'डायरेक्ट मैसेज ब्लॉक करें';
 
   @override
-  String get guildBulkAllowBotDirectMessages =>
-      'बॉट से डायरेक्ट मैसेज की अनुमति दें';
+  String get guildBulkAllowBotDirectMessages => 'बॉट से डायरेक्ट मैसेज की अनुमति दें';
 
   @override
-  String get guildBulkBlockBotDirectMessages =>
-      'बॉट के डायरेक्ट मैसेज ब्लॉक करें';
+  String get guildBulkBlockBotDirectMessages => 'बॉट के डायरेक्ट मैसेज ब्लॉक करें';
 
   @override
   String get guildNavbarGroupDm => 'ग्रुप DM';
@@ -12864,22 +11793,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildNavbarTextChannel => 'टेक्स्ट चैनल';
 
   @override
-  String get guildNavbarTextChannelDescription =>
-      'संदेश, चित्र, GIF और इमोजी भेजें';
+  String get guildNavbarTextChannelDescription => 'संदेश, चित्र, GIF और इमोजी भेजें';
 
   @override
   String get guildNavbarVoiceChannel => 'वॉइस चैनल';
 
   @override
-  String get guildNavbarVoiceChannelDescription =>
-      'आवाज़, वीडियो और स्क्रीन शेयर के साथ एक साथ समय बिताएं';
+  String get guildNavbarVoiceChannelDescription => 'आवाज़, वीडियो और स्क्रीन शेयर के साथ एक साथ समय बिताएं';
 
   @override
   String get guildNavbarLinkChannel => 'चैनल लिंक करें';
 
   @override
-  String get guildNavbarLinkChannelDescription =>
-      'किसी बाहरी वेबसाइट या संसाधन तक त्वरित पहुँच';
+  String get guildNavbarLinkChannelDescription => 'किसी बाहरी वेबसाइट या संसाधन तक त्वरित पहुँच';
 
   @override
   String get guildNavbarNameLabel => 'नाम';
@@ -12900,8 +11826,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildNavbarPrivateChannel => 'निजी चैनल';
 
   @override
-  String get guildNavbarPrivateChannelDescription =>
-      'केवल चुने गए सदस्य और रोल ही इस चैनल को देख पाएंगे।';
+  String get guildNavbarPrivateChannelDescription => 'केवल चुने गए सदस्य और रोल ही इस चैनल को देख पाएंगे।';
 
   @override
   String get guildNavbarAddMembersOrRoles => 'सदस्य या रोल जोड़ें';
@@ -12935,8 +11860,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildNavbarNoResults => 'कोई परिणाम नहीं';
 
   @override
-  String get guildNavbarInviteLinkPrompt =>
-      'या, किसी दोस्त को इनवाइट लिंक भेजें:';
+  String get guildNavbarInviteLinkPrompt => 'या, किसी दोस्त को इनवाइट लिंक भेजें:';
 
   @override
   String get guildNavbarInviteLink => 'इनवाइट लिंक';
@@ -12948,12 +11872,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildNavbarCopied => 'कॉपी किया गया!';
 
   @override
-  String get guildNavbarInviteExpiresSevenDays =>
-      'आपकी आमंत्रण लिंक 7 दिनों में समाप्त हो जाएगी।';
+  String get guildNavbarInviteExpiresSevenDays => 'आपकी आमंत्रण लिंक 7 दिनों में समाप्त हो जाएगी।';
 
   @override
-  String get guildNavbarInviteNeverExpires =>
-      'यह इनवाइट लिंक कभी समाप्त नहीं होगा।';
+  String get guildNavbarInviteNeverExpires => 'यह इनवाइट लिंक कभी समाप्त नहीं होगा।';
 
   @override
   String guildNavbarInviteExpiresIn(String duration) {
@@ -12976,8 +11898,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildNavbarGrantTemporaryMembership => 'अस्थायी सदस्यता दें';
 
   @override
-  String get guildNavbarTemporaryMembershipDescription =>
-      'सदस्य ऑफ़लाइन होने पर हटा दिए जाएंगे, जब तक कि कोई भूमिका न सौंपी जाए';
+  String get guildNavbarTemporaryMembershipDescription => 'सदस्य ऑफ़लाइन होने पर हटा दिए जाएंगे, जब तक कि कोई भूमिका न सौंपी जाए';
 
   @override
   String get guildNavbarCreateNewLink => 'नया लिंक बनाएँ';
@@ -12992,19 +11913,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildNavbarLeaveCommunityTitle => 'कम्युनिटी छोड़ें';
 
   @override
-  String get guildNavbarLeaveCommunityDescription =>
-      'क्या आप निश्चित हैं कि आप इस समुदाय को छोड़ना चाहते हैं? आप कोई भी संदेश नहीं देख पाएंगे।';
+  String get guildNavbarLeaveCommunityDescription => 'क्या आप निश्चित हैं कि आप इस समुदाय को छोड़ना चाहते हैं? आप कोई भी संदेश नहीं देख पाएंगे।';
 
   @override
   String get guildNavbarLeaveCommunityConfirm => 'कम्युनिटी छोड़ें';
 
   @override
-  String get guildNavbarDeleteMyMessagesTitle =>
-      'इस कम्युनिटी में अपने मैसेज मिटाएँ?';
+  String get guildNavbarDeleteMyMessagesTitle => 'इस कम्युनिटी में अपने मैसेज मिटाएँ?';
 
   @override
-  String get guildNavbarDeleteMyMessagesDescription =>
-      'आपके द्वारा यहाँ भेजे गए सभी संदेश, हर चैनल में, स्थायी रूप से हटा दिए जाएंगे। इसे वापस नहीं लाया जा सकता।';
+  String get guildNavbarDeleteMyMessagesDescription => 'आपके द्वारा यहाँ भेजे गए सभी संदेश, हर चैनल में, स्थायी रूप से हटा दिए जाएंगे। इसे वापस नहीं लाया जा सकता।';
 
   @override
   String get guildNavbarDeleteMyMessagesConfirm => 'मेरे मैसेज मिटाएँ';
@@ -13013,8 +11931,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildNavbarDeletedYourMessages => 'आपके संदेश हटा दिए गए';
 
   @override
-  String get guildNavbarCouldNotDeleteYourMessages =>
-      'आपके मैसेज मिटाए नहीं जा सके';
+  String get guildNavbarCouldNotDeleteYourMessages => 'आपके मैसेज मिटाए नहीं जा सके';
 
   @override
   String get guildNavbarRemoveOverride => 'ओवरराइड हटाएँ';
@@ -13033,12 +11950,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get guildNavbarInvitesPaused =>
-      'इस कम्युनिटी में इनवाइट अभी रोके गए हैं';
+  String get guildNavbarInvitesPaused => 'इस कम्युनिटी में इनवाइट अभी रोके गए हैं';
 
   @override
-  String get guildNavbarInvitesPausedRaid =>
-      'संदिग्ध रेड के बाद इनवाइट रोक दिए गए हैं';
+  String get guildNavbarInvitesPausedRaid => 'संदिग्ध रेड के बाद इनवाइट रोक दिए गए हैं';
 
   @override
   String get guildNavbarDurationNever => 'कभी नहीं';
@@ -13152,8 +12067,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildMenuSettingsChannels => 'चैनल';
 
   @override
-  String get guildSettingsNoPermission =>
-      'आपके पास इस सेटिंग टैब को देखने की अनुमति नहीं है।';
+  String get guildSettingsNoPermission => 'आपके पास इस सेटिंग टैब को देखने की अनुमति नहीं है।';
 
   @override
   String get guildSettingsOverviewIconTitle => 'आइकॉन';
@@ -13191,8 +12105,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsRolesEditSubtitle =>
-      'रोल सेटिंग्स और अनुमतियाँ कॉन्फ़िगर करें';
+  String get guildSettingsRolesEditSubtitle => 'रोल सेटिंग्स और अनुमतियाँ कॉन्फ़िगर करें';
 
   @override
   String get guildSettingsRolesDisplaySection => 'दिखाएँ';
@@ -13204,19 +12117,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsRolesRoleColor => 'रोल का रंग';
 
   @override
-  String get guildSettingsRolesRoleColorHelper =>
-      'कोई रंग टाइप करें (hex, rgb(), hsl(), या नाम) या पिकर का उपयोग करें।';
+  String get guildSettingsRolesRoleColorHelper => 'कोई रंग टाइप करें (hex, rgb(), hsl(), या नाम) या पिकर का उपयोग करें।';
 
   @override
   String get guildSettingsRolesShowSeparately => 'यह रोल अलग से दिखाएं';
 
   @override
-  String get guildSettingsRolesShowSeparatelyHelper =>
-      'सदस्य सूची में इस रोल वाले सदस्यों को उनके अपने सेक्शन में दिखाता है।';
+  String get guildSettingsRolesShowSeparatelyHelper => 'सदस्य सूची में इस रोल वाले सदस्यों को उनके अपने सेक्शन में दिखाता है।';
 
   @override
-  String get guildSettingsRolesAllowMentions =>
-      'इस रोल के लिए मेंशन की अनुमति दें';
+  String get guildSettingsRolesAllowMentions => 'इस रोल के लिए मेंशन की अनुमति दें';
 
   @override
   String guildSettingsRolesAllowMentionsHelper(String permission) {
@@ -13227,21 +12137,15 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsRolesRoleIcon => 'रोल आइकॉन';
 
   @override
-  String get guildSettingsRolesRoleIconHelper =>
-      'इमेज अपलोड करें या इमोजी चुनें। हर सदस्य के नाम के पास उसके सबसे ऊँचे ऐसे रोल का आइकॉन दिखता है जिसमें आइकॉन हो।';
+  String get guildSettingsRolesRoleIconHelper => 'इमेज अपलोड करें या इमोजी चुनें। हर सदस्य के नाम के पास उसके सबसे ऊँचे ऐसे रोल का आइकॉन दिखता है जिसमें आइकॉन हो।';
 
   @override
-  String guildSettingsRolesRoleIconUploadHint(
-    String formats,
-    String minimumSize,
-    String maxSize,
-  ) {
+  String guildSettingsRolesRoleIconUploadHint(String formats, String minimumSize, String maxSize) {
     return '$formats. कम से कम $minimumSize, अधिकतम $maxSize.';
   }
 
   @override
-  String get guildSettingsRolesRoleIconUploadAccessibility =>
-      'रोल आइकॉन अपलोड करें';
+  String get guildSettingsRolesRoleIconUploadAccessibility => 'रोल आइकॉन अपलोड करें';
 
   @override
   String guildSettingsRolesRoleIconCurrentEmojiAccessibility(String emojiName) {
@@ -13249,8 +12153,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsRolesRoleIconCurrentImageAccessibility =>
-      'मौजूदा रोल आइकॉन, अपलोड की गई इमेज';
+  String get guildSettingsRolesRoleIconCurrentImageAccessibility => 'मौजूदा रोल आइकॉन, अपलोड की गई इमेज';
 
   @override
   String get guildSettingsRolesRoleIconChooseEmoji => 'इमोजी चुनें';
@@ -13262,8 +12165,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsRolesRoleIconRemove => 'आइकॉन हटाएँ';
 
   @override
-  String get guildSettingsRolesRoleIconAnimatedError =>
-      'एनिमेटेड आइकॉन समर्थित नहीं हैं। स्थिर इमेज इस्तेमाल करें।';
+  String get guildSettingsRolesRoleIconAnimatedError => 'एनिमेटेड आइकॉन समर्थित नहीं हैं। स्थिर इमेज इस्तेमाल करें।';
 
   @override
   String guildSettingsRolesRoleIconUnsupportedTypeError(String formats) {
@@ -13271,12 +12173,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsRolesRoleIconLoadError =>
-      'यह इमेज लोड नहीं हो सकी। कोई दूसरी आज़माएँ।';
+  String get guildSettingsRolesRoleIconLoadError => 'यह इमेज लोड नहीं हो सकी। कोई दूसरी आज़माएँ।';
 
   @override
-  String get guildSettingsRolesRoleIconUsagePreviewMessage =>
-      'मैसेज ऐसे दिखते हैं';
+  String get guildSettingsRolesRoleIconUsagePreviewMessage => 'मैसेज ऐसे दिखते हैं';
 
   @override
   String roleIconAccessibilityLabel(String roleName) {
@@ -13293,8 +12193,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get roleIconCropSkip => 'क्रॉप करना छोड़ें';
 
   @override
-  String get roleIconCropFailed =>
-      'आइकॉन क्रॉप नहीं हो पाया। फिर से कोशिश करें।';
+  String get roleIconCropFailed => 'आइकॉन क्रॉप नहीं हो पाया। फिर से कोशिश करें।';
 
   @override
   String roleIconCropDescription(int minimumWidth, int minimumHeight) {
@@ -13302,8 +12201,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsRolesClearPermissionsHelp =>
-      'सभी अनुमतियाँ तुरंत हटाने के लिए इस बटन का उपयोग करें।';
+  String get guildSettingsRolesClearPermissionsHelp => 'सभी अनुमतियाँ तुरंत हटाने के लिए इस बटन का उपयोग करें।';
 
   @override
   String get guildSettingsRolesClearPermissions => 'अनुमतियाँ साफ़ करें';
@@ -13336,12 +12234,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsRolesResetHoistOrder => 'डिफ़ॉल्ट पर रीसेट करें';
 
   @override
-  String get guildSettingsRolesHoistOrderHelp =>
-      'सदस्य सूची में रोल के दिखने का क्रम बदलने के लिए उन्हें खींचें।';
+  String get guildSettingsRolesHoistOrderHelp => 'सदस्य सूची में रोल के दिखने का क्रम बदलने के लिए उन्हें खींचें।';
 
   @override
-  String get guildSettingsRolesNoHoistedRoles =>
-      'कोई होइस्टेड रोल नहीं। किसी रोल को यहाँ देखने के लिए उस पर \"यह रोल अलग से दिखाएं\" चालू करें।';
+  String get guildSettingsRolesNoHoistedRoles => 'कोई होइस्टेड रोल नहीं। किसी रोल को यहाँ देखने के लिए उस पर \"यह रोल अलग से दिखाएं\" चालू करें।';
 
   @override
   String guildSettingsRolesNeedManageRolesPermission(String permission) {
@@ -13349,16 +12245,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsRolesCannotEditHigherRole =>
-      'आप अपने सबसे ऊँचे रोल के बराबर या उससे ऊपर के रोल को एडिट नहीं कर सकते';
+  String get guildSettingsRolesCannotEditHigherRole => 'आप अपने सबसे ऊँचे रोल के बराबर या उससे ऊपर के रोल को एडिट नहीं कर सकते';
 
   @override
-  String get guildSettingsRolesCannotGrantPermission =>
-      'आप ऐसी अनुमति नहीं दे सकते जो आपके पास नहीं है';
+  String get guildSettingsRolesCannotGrantPermission => 'आप ऐसी अनुमति नहीं दे सकते जो आपके पास नहीं है';
 
   @override
-  String get guildSettingsRolesCannotRemoveOwnPermission =>
-      'आप यह अनुमति नहीं हटा सकते क्योंकि इससे यह आपके लिए भी हट जाएगी';
+  String get guildSettingsRolesCannotRemoveOwnPermission => 'आप यह अनुमति नहीं हटा सकते क्योंकि इससे यह आपके लिए भी हट जाएगी';
 
   @override
   String get guildSettingsRolesUpdatedSuccess => 'रोल सफलतापूर्वक अपडेट किए गए';
@@ -13367,19 +12260,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsRolesCreatedSuccess => 'रोल सफलतापूर्वक बन गया';
 
   @override
-  String get guildSettingsRolesDeletedSuccess =>
-      'रोल सफलतापूर्वक मिटा दिया गया';
+  String get guildSettingsRolesDeletedSuccess => 'रोल सफलतापूर्वक मिटा दिया गया';
 
   @override
-  String get guildSettingsRolesHoistResetSuccess =>
-      'होइस्ट क्रम डिफ़ॉल्ट पर रीसेट किया गया';
+  String get guildSettingsRolesHoistResetSuccess => 'होइस्ट क्रम डिफ़ॉल्ट पर रीसेट किया गया';
 
   @override
   String get guildSettingsRolesNameRequiredTitle => 'रोल का नाम ज़रूरी है';
 
   @override
-  String get guildSettingsRolesNameRequiredBody =>
-      'सेव करने से पहले रोल को एक नाम दें।';
+  String get guildSettingsRolesNameRequiredBody => 'सेव करने से पहले रोल को एक नाम दें।';
 
   @override
   String get guildSettingsRolesCreateFailedTitle => 'रोल नहीं बनाया जा सका';
@@ -13396,12 +12286,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsRolesResetHoistFailedTitle =>
-      'होइस्ट क्रम रीसेट नहीं किया जा सका';
+  String get guildSettingsRolesResetHoistFailedTitle => 'होइस्ट क्रम रीसेट नहीं किया जा सका';
 
   @override
-  String get guildSettingsRolesTryAgainInAMoment =>
-      'कुछ देर में फिर से कोशिश करें।';
+  String get guildSettingsRolesTryAgainInAMoment => 'कुछ देर में फिर से कोशिश करें।';
 
   @override
   String guildSettingsRolesDeleteConfirm(String name) {
@@ -13430,29 +12318,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get permissionAdministrator => 'एडमिनिस्ट्रेटर';
 
   @override
-  String get permissionAdministratorDescription =>
-      'सभी अनुमतियाँ देता है और चैनल प्रतिबंधों को बायपास करता है। अत्यधिक संवेदनशील।';
+  String get permissionAdministratorDescription => 'सभी अनुमतियाँ देता है और चैनल प्रतिबंधों को बायपास करता है। अत्यधिक संवेदनशील।';
 
   @override
   String get permissionViewActivityLog => 'गतिविधि लॉग देखें';
 
   @override
-  String get permissionViewActivityLogDescription =>
-      'कम्युनिटी के बदलावों और मॉडरेशन कार्रवाइयों का गतिविधि लॉग पढ़ें।';
+  String get permissionViewActivityLogDescription => 'कम्युनिटी के बदलावों और मॉडरेशन कार्रवाइयों का गतिविधि लॉग पढ़ें।';
 
   @override
   String get permissionManageCommunity => 'कम्युनिटी प्रबंधित करें';
 
   @override
-  String get permissionManageCommunityDescription =>
-      'नाम, विवरण और आइकॉन जैसी ग्लोबल सेटिंग्स एडिट करें।';
+  String get permissionManageCommunityDescription => 'नाम, विवरण और आइकॉन जैसी ग्लोबल सेटिंग्स एडिट करें।';
 
   @override
   String get permissionManageRoles => 'रोल प्रबंधित करें';
 
   @override
-  String get permissionManageRolesDescription =>
-      'अपने सबसे ऊँचे रोल से नीचे के रोल बनाएँ, एडिट करें या मिटाएँ। चैनल की अनुमति ओवरराइट एडिट करने की भी अनुमति देता है।';
+  String get permissionManageRolesDescription => 'अपने सबसे ऊँचे रोल से नीचे के रोल बनाएँ, एडिट करें या मिटाएँ। चैनल की अनुमति ओवरराइट एडिट करने की भी अनुमति देता है।';
 
   @override
   String get permissionManageChannels => 'चैनल प्रबंधित करें';
@@ -13461,27 +12345,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get permissionManageChannel => 'चैनल प्रबंधित करें';
 
   @override
-  String get permissionManageChannelDescription =>
-      'इस चैनल का नाम बदलें और इसकी सेटिंग्स एडिट करें।';
+  String get permissionManageChannelDescription => 'इस चैनल का नाम बदलें और इसकी सेटिंग्स एडिट करें।';
 
   @override
   String get permissionManagePermissions => 'अनुमतियाँ प्रबंधित करें';
 
   @override
-  String get permissionManagePermissionsDescription =>
-      'इस चैनल में रोल और सदस्यों के लिए ओवरराइट एडिट करें।';
+  String get permissionManagePermissionsDescription => 'इस चैनल में रोल और सदस्यों के लिए ओवरराइट एडिट करें।';
 
   @override
-  String get permissionManageWebhooksChannelDescription =>
-      'इस चैनल के लिए वेबहुक बनाएँ, एडिट करें या मिटाएँ।';
+  String get permissionManageWebhooksChannelDescription => 'इस चैनल के लिए वेबहुक बनाएँ, एडिट करें या मिटाएँ।';
 
   @override
-  String get permissionViewChannelMembersChannelDescription =>
-      'इस चैनल के सदस्यों की सूची देखें।';
+  String get permissionViewChannelMembersChannelDescription => 'इस चैनल के सदस्यों की सूची देखें।';
 
   @override
-  String get permissionCreateInviteLinksChannelDescription =>
-      'इस चैनल के लिए इनवाइट लिंक प्रबंधित करें।';
+  String get permissionCreateInviteLinksChannelDescription => 'इस चैनल के लिए इनवाइट लिंक प्रबंधित करें।';
 
   @override
   String get permissionOverwriteDeny => 'अस्वीकार करें';
@@ -13493,12 +12372,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get permissionOverwriteAllow => 'अनुमति दें';
 
   @override
-  String get permissionOverwriteSetAllHelp =>
-      'सभी अनुमतियाँ तुरंत सेट करने के लिए इन बटनों का उपयोग करें।';
+  String get permissionOverwriteSetAllHelp => 'सभी अनुमतियाँ तुरंत सेट करने के लिए इन बटनों का उपयोग करें।';
 
   @override
-  String get permissionManageChannelsDescription =>
-      'चैनल और श्रेणियाँ बनाएँ, एडिट करें या मिटाएँ।';
+  String get permissionManageChannelsDescription => 'चैनल और श्रेणियाँ बनाएँ, एडिट करें या मिटाएँ।';
 
   @override
   String get permissionKickMembers => 'सदस्यों को किक करें';
@@ -13519,29 +12396,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get permissionManageNicknames => 'उपनाम प्रबंधित करें';
 
   @override
-  String get permissionManageNicknamesDescription =>
-      'अन्य सदस्यों के उपनाम बदलें।';
+  String get permissionManageNicknamesDescription => 'अन्य सदस्यों के उपनाम बदलें।';
 
   @override
   String get permissionCreateEmojiStickers => 'इमोजी और स्टिकर बनाएँ';
 
   @override
-  String get permissionCreateEmojiStickersDescription =>
-      'नए इमोजी और स्टिकर अपलोड करें, और अपनी बनाई चीज़ें मैनेज करें।';
+  String get permissionCreateEmojiStickersDescription => 'नए इमोजी और स्टिकर अपलोड करें, और अपनी बनाई चीज़ें मैनेज करें।';
 
   @override
   String get permissionManageEmojiStickers => 'इमोजी और स्टिकर प्रबंधित करें';
 
   @override
-  String get permissionManageEmojiStickersDescription =>
-      'दूसरे सदस्यों द्वारा बनाए गए इमोजी और स्टिकर को एडिट या डिलीट करें।';
+  String get permissionManageEmojiStickersDescription => 'दूसरे सदस्यों द्वारा बनाए गए इमोजी और स्टिकर को एडिट या डिलीट करें।';
 
   @override
   String get permissionManageWebhooks => 'वेबहुक प्रबंधित करें';
 
   @override
-  String get permissionManageWebhooksDescription =>
-      'वेबहुक बनाएँ, एडिट करें या मिटाएँ।';
+  String get permissionManageWebhooksDescription => 'वेबहुक बनाएँ, एडिट करें या मिटाएँ।';
 
   @override
   String get permissionSendMessages => 'मैसेज भेजें';
@@ -13550,15 +12423,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get permissionSendTtsMessages => 'TTS मैसेज भेजें';
 
   @override
-  String get permissionSendTtsMessagesDescription =>
-      'टेक्स्ट-टू-स्पीच संदेश भेजें।';
+  String get permissionSendTtsMessagesDescription => 'टेक्स्ट-टू-स्पीच संदेश भेजें।';
 
   @override
   String get permissionManageMessages => 'मैसेज प्रबंधित करें';
 
   @override
-  String get permissionManageMessagesDescription =>
-      'अन्य सदस्यों के मैसेज मिटाएँ। पिन करना अलग से नियंत्रित होता है।';
+  String get permissionManageMessagesDescription => 'अन्य सदस्यों के मैसेज मिटाएँ। पिन करना अलग से नियंत्रित होता है।';
 
   @override
   String get permissionPinMessages => 'मैसेज पिन करें';
@@ -13570,19 +12441,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get permissionAttachFiles => 'फ़ाइलें अटैच करें';
 
   @override
-  String get permissionMentionEveryone =>
-      '@everyone/@here और @role का उपयोग करें';
+  String get permissionMentionEveryone => '@everyone/@here और @role का उपयोग करें';
 
   @override
-  String get permissionMentionEveryoneDescription =>
-      'सभी को या किसी भी रोल को मेंशन करें (भले ही रोल मेंशन करने योग्य न हो)।';
+  String get permissionMentionEveryoneDescription => 'सभी को या किसी भी रोल को मेंशन करें (भले ही रोल मेंशन करने योग्य न हो)।';
 
   @override
   String get permissionUseExternalEmoji => 'बाहरी इमोजी इस्तेमाल करें';
 
   @override
-  String get permissionUseExternalEmojiDescription =>
-      'अन्य कम्युनिटी से इमोजी इस्तेमाल करें।';
+  String get permissionUseExternalEmojiDescription => 'अन्य कम्युनिटी से इमोजी इस्तेमाल करें।';
 
   @override
   String get permissionUseExternalStickers => 'बाहरी स्टिकर इस्तेमाल करें';
@@ -13597,15 +12465,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get permissionBypassSlowmode => 'स्लोमोड को बायपास करें';
 
   @override
-  String get permissionBypassSlowmodeDescription =>
-      'प्रति-चैनल मैसेज रेट लिमिट को अनदेखा करें।';
+  String get permissionBypassSlowmodeDescription => 'प्रति-चैनल मैसेज रेट लिमिट को अनदेखा करें।';
 
   @override
   String get permissionTimeOutMembers => 'सदस्यों को टाइमआउट करें';
 
   @override
-  String get permissionTimeOutMembersDescription =>
-      'सदस्यों को एक तय समय के लिए मैसेज भेजने, रिएक्शन देने और वॉइस में शामिल होने से रोकें।';
+  String get permissionTimeOutMembersDescription => 'सदस्यों को एक तय समय के लिए मैसेज भेजने, रिएक्शन देने और वॉइस में शामिल होने से रोकें।';
 
   @override
   String get permissionViewChannel => 'चैनल देखें';
@@ -13614,8 +12480,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get permissionViewChannelMembers => 'चैनल के सदस्य देखें';
 
   @override
-  String get permissionViewChannelMembersDescription =>
-      'इस कम्युनिटी के चैनलों के लिए सदस्यों की सूची देखें।';
+  String get permissionViewChannelMembersDescription => 'इस कम्युनिटी के चैनलों के लिए सदस्यों की सूची देखें।';
 
   @override
   String get permissionConnect => 'कनेक्ट करें';
@@ -13630,8 +12495,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get permissionUseVoiceActivity => 'वॉइस गतिविधि का इस्तेमाल करें';
 
   @override
-  String get permissionUseVoiceActivityDescription =>
-      'इस अनुमति के बिना, पुश-टू-टॉक ज़रूरी है।';
+  String get permissionUseVoiceActivityDescription => 'इस अनुमति के बिना, पुश-टू-टॉक ज़रूरी है।';
 
   @override
   String get permissionPrioritySpeaker => 'प्राथमिकता वाला स्पीकर';
@@ -13646,8 +12510,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get permissionMoveMembers => 'सदस्यों को मूव करें';
 
   @override
-  String get permissionMoveMembersDescription =>
-      'उन सदस्यों को उन चैनलों के बीच खींचें जहाँ वे पहुँच सकते हैं।';
+  String get permissionMoveMembersDescription => 'उन सदस्यों को उन चैनलों के बीच खींचें जहाँ वे पहुँच सकते हैं।';
 
   @override
   String get permissionSetVoiceRegion => 'वॉइस क्षेत्र सेट करें';
@@ -13656,84 +12519,70 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get permissionManageThreads => 'थ्रेड प्रबंधित करें';
 
   @override
-  String get permissionManageThreadsDescription =>
-      'थ्रेड का नाम बदलें, उन्हें आर्काइव, लॉक और डिलीट करें, उनका स्लोमोड सेट करें, और निजी थ्रेड देखें।';
+  String get permissionManageThreadsDescription => 'थ्रेड का नाम बदलें, उन्हें आर्काइव, लॉक और डिलीट करें, उनका स्लोमोड सेट करें, और निजी थ्रेड देखें।';
 
   @override
   String get permissionCreatePublicThreads => 'सार्वजनिक थ्रेड बनाएँ';
 
   @override
-  String get permissionCreatePublicThreadsDescription =>
-      'ऐसे थ्रेड शुरू करें जिन्हें चैनल देख सकने वाला हर कोई देख सके।';
+  String get permissionCreatePublicThreadsDescription => 'ऐसे थ्रेड शुरू करें जिन्हें चैनल देख सकने वाला हर कोई देख सके।';
 
   @override
   String get permissionCreatePrivateThreads => 'निजी थ्रेड बनाएँ';
 
   @override
-  String get permissionCreatePrivateThreadsDescription =>
-      'सिर्फ़ इनवाइट वाले थ्रेड शुरू करें।';
+  String get permissionCreatePrivateThreadsDescription => 'सिर्फ़ इनवाइट वाले थ्रेड शुरू करें।';
 
   @override
   String get permissionSendMessagesInThreads => 'थ्रेड में मैसेज भेजें';
 
   @override
-  String get permissionSendMessagesInThreadsDescription =>
-      'थ्रेड और फ़ोरम पोस्ट में मैसेज भेजें।';
+  String get permissionSendMessagesInThreadsDescription => 'थ्रेड और फ़ोरम पोस्ट में मैसेज भेजें।';
 
   @override
   String get permissionCreatePosts => 'Create posts';
 
   @override
-  String get permissionCreatePostsDescription =>
-      'Allows members to create posts in this channel.';
+  String get permissionCreatePostsDescription => 'Allows members to create posts in this channel.';
 
   @override
   String get permissionSendMessagesInPosts => 'Send messages in posts';
 
   @override
-  String get permissionSendMessagesInPostsDescription =>
-      'Allows members to send messages in posts.';
+  String get permissionSendMessagesInPostsDescription => 'Allows members to send messages in posts.';
 
   @override
   String get permissionManagePosts => 'Manage posts';
 
   @override
-  String get permissionManagePostsDescription =>
-      'Allows members to rename, close, lock, pin and delete posts, and to edit their tags.';
+  String get permissionManagePostsDescription => 'Allows members to rename, close, lock, pin and delete posts, and to edit their tags.';
 
   @override
   String get threadErrorArchived => 'यह थ्रेड आर्काइव है।';
 
   @override
-  String get threadErrorLocked =>
-      'यह थ्रेड लॉक है। सिर्फ़ मॉडरेटर ही इसमें पोस्ट कर सकते हैं या इसे फिर से खोल सकते हैं।';
+  String get threadErrorLocked => 'यह थ्रेड लॉक है। सिर्फ़ मॉडरेटर ही इसमें पोस्ट कर सकते हैं या इसे फिर से खोल सकते हैं।';
 
   @override
-  String get threadErrorAlreadyCreated =>
-      'इस मैसेज के लिए पहले से एक थ्रेड मौजूद है।';
+  String get threadErrorAlreadyCreated => 'इस मैसेज के लिए पहले से एक थ्रेड मौजूद है।';
 
   @override
-  String get threadErrorMaxActiveThreads =>
-      'यह कम्युनिटी सक्रिय थ्रेड की अपनी सीमा तक पहुँच गई है।';
+  String get threadErrorMaxActiveThreads => 'यह कम्युनिटी सक्रिय थ्रेड की अपनी सीमा तक पहुँच गई है।';
 
   @override
-  String get threadErrorMaxMembers =>
-      'यह थ्रेड अपनी सदस्य सीमा तक पहुँच गया है।';
+  String get threadErrorMaxMembers => 'यह थ्रेड अपनी सदस्य सीमा तक पहुँच गया है।';
 
   @override
-  String get threadErrorMaxPinnedPosts =>
-      'इस फ़ोरम में सिर्फ़ एक पोस्ट पिन की जा सकती है।';
+  String get threadErrorMaxPinnedPosts => 'इस फ़ोरम में सिर्फ़ एक पोस्ट पिन की जा सकती है।';
 
   @override
-  String get threadErrorMaxForumTags =>
-      'एक फ़ोरम में ज़्यादा से ज़्यादा 20 टैग हो सकते हैं।';
+  String get threadErrorMaxForumTags => 'एक फ़ोरम में ज़्यादा से ज़्यादा 20 टैग हो सकते हैं।';
 
   @override
   String get threadErrorTagNamesUnique => 'टैग के नाम अलग-अलग होने चाहिए।';
 
   @override
-  String get threadErrorNoTagsForEveryone =>
-      'टैग ज़रूरी करने से पहले ऐसा टैग जोड़ें जिसे हर कोई इस्तेमाल कर सके।';
+  String get threadErrorNoTagsForEveryone => 'टैग ज़रूरी करने से पहले ऐसा टैग जोड़ें जिसे हर कोई इस्तेमाल कर सके।';
 
   @override
   String get threadErrorTagRequired => 'इस पोस्ट के लिए कम से कम एक टैग चुनें।';
@@ -13742,16 +12591,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get threadErrorUnknownTag => 'चुने गए टैग में से एक अब मौजूद नहीं है।';
 
   @override
-  String get threadErrorInvalidNotificationSettings =>
-      'ये सूचना सेटिंग्स थ्रेड के लिए मान्य नहीं हैं।';
+  String get threadErrorInvalidNotificationSettings => 'ये सूचना सेटिंग्स थ्रेड के लिए मान्य नहीं हैं।';
 
   @override
-  String get threadErrorSearchIndexNotReady =>
-      'पोस्ट अभी इंडेक्स हो रही हैं। थोड़ी देर में फिर से कोशिश करें।';
+  String get threadErrorSearchIndexNotReady => 'पोस्ट अभी इंडेक्स हो रही हैं। थोड़ी देर में फिर से कोशिश करें।';
 
   @override
-  String get threadErrorInvalidChannelType =>
-      'यह एक्शन इस चैनल में उपलब्ध नहीं है।';
+  String get threadErrorInvalidChannelType => 'यह एक्शन इस चैनल में उपलब्ध नहीं है।';
 
   @override
   String get threadCreate => 'थ्रेड बनाएँ';
@@ -13769,15 +12615,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get threadPrivate => 'निजी थ्रेड';
 
   @override
-  String get threadPrivateDescription =>
-      'केवल आपके द्वारा आमंत्रित लोग और मॉडरेटर ही इस थ्रेड को देख सकते हैं।';
+  String get threadPrivateDescription => 'केवल आपके द्वारा आमंत्रित लोग और मॉडरेटर ही इस थ्रेड को देख सकते हैं।';
 
   @override
   String get threadStarterMessage => 'मैसेज';
 
   @override
-  String get threadStarterMessagePlaceholder =>
-      'बातचीत शुरू करने के लिए एक मैसेज लिखें!';
+  String get threadStarterMessagePlaceholder => 'बातचीत शुरू करने के लिए एक मैसेज लिखें!';
 
   @override
   String threadCreateCooldown(int seconds) {
@@ -13817,8 +12661,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get threadBrowserPrivate => 'निजी थ्रेड';
 
   @override
-  String get threadBrowserEmpty =>
-      'कोई थ्रेड नहीं है। थ्रेड एक अस्थायी टेक्स्ट चैनल है, जिससे आप किसी एक बातचीत पर ध्यान बनाए रख सकते हैं।';
+  String get threadBrowserEmpty => 'कोई थ्रेड नहीं है। थ्रेड एक अस्थायी टेक्स्ट चैनल है, जिससे आप किसी एक बातचीत पर ध्यान बनाए रख सकते हैं।';
 
   @override
   String get threadBrowserArchivedEmpty => 'कोई बंद थ्रेड नहीं है।';
@@ -13833,16 +12676,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get threadBrowserSearchEmpty => 'कोई थ्रेड मेल नहीं खाता';
 
   @override
-  String get threadBrowserSearchEmptyHint =>
-      'कोई दूसरा नाम आज़माएँ या दूसरा टैब देखें।';
+  String get threadBrowserSearchEmptyHint => 'कोई दूसरा नाम आज़माएँ या दूसरा टैब देखें।';
 
   @override
-  String get threadBrowserSearchFailed =>
-      'थ्रेड्स में खोज नहीं हो सकी। बाद में फिर से प्रयास करें।';
+  String get threadBrowserSearchFailed => 'थ्रेड्स में खोज नहीं हो सकी। बाद में फिर से प्रयास करें।';
 
   @override
-  String get threadBrowserSearchIndexing =>
-      'इस कम्युनिटी के लिए खोज तैयार हो रही है। थोड़ी देर में फिर से कोशिश की जाएगी...';
+  String get threadBrowserSearchIndexing => 'इस कम्युनिटी के लिए खोज तैयार हो रही है। थोड़ी देर में फिर से कोशिश की जाएगी...';
 
   @override
   String threadMessageCount(int count) {
@@ -13856,8 +12696,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get threadFailedToMentionSomeRoles =>
-      'मेंशन किए गए कुछ रोल इस थ्रेड में नहीं जोड़े गए।';
+  String get threadFailedToMentionSomeRoles => 'मेंशन किए गए कुछ रोल इस थ्रेड में नहीं जोड़े गए।';
 
   @override
   String get threadMembers => 'थ्रेड सदस्य';
@@ -13888,16 +12727,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get threadLeave => 'थ्रेड छोड़ें';
 
   @override
-  String get threadJoinNotice =>
-      'इस थ्रेड को अपनी चैनल सूची में फ़ॉलो करने और सूचनाएँ पाने के लिए इसमें शामिल हों।';
+  String get threadJoinNotice => 'इस थ्रेड को अपनी चैनल सूची में फ़ॉलो करने और सूचनाएँ पाने के लिए इसमें शामिल हों।';
 
   @override
-  String get threadArchivedNotice =>
-      'यह थ्रेड बंद है। मैसेज भेजने पर यह फिर से खुल जाएगा।';
+  String get threadArchivedNotice => 'यह थ्रेड बंद है। मैसेज भेजने पर यह फिर से खुल जाएगा।';
 
   @override
-  String get threadLockedNotice =>
-      'यह थ्रेड लॉक है। केवल मॉडरेटर ही मैसेज भेज सकते हैं।';
+  String get threadLockedNotice => 'यह थ्रेड लॉक है। केवल मॉडरेटर ही मैसेज भेज सकते हैं।';
 
   @override
   String get threadArchive => 'थ्रेड बंद करें';
@@ -13962,16 +12798,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get threadAutoArchive => 'निष्क्रियता के बाद छिपाएँ';
 
   @override
-  String get threadAutoArchiveDescription =>
-      'इतने समय तक कोई गतिविधि न होने पर थ्रेड चैनल सूची में दिखना बंद हो जाता है।';
+  String get threadAutoArchiveDescription => 'इतने समय तक कोई गतिविधि न होने पर थ्रेड चैनल सूची में दिखना बंद हो जाता है।';
 
   @override
-  String get threadDefaultAutoArchive =>
-      'निष्क्रियता के बाद डिफ़ॉल्ट रूप से छिपाएँ';
+  String get threadDefaultAutoArchive => 'निष्क्रियता के बाद डिफ़ॉल्ट रूप से छिपाएँ';
 
   @override
-  String get threadDefaultAutoArchiveDescription =>
-      'इतने समय तक कोई गतिविधि न होने पर नए थ्रेड चैनल सूची में दिखना बंद हो जाते हैं।';
+  String get threadDefaultAutoArchiveDescription => 'इतने समय तक कोई गतिविधि न होने पर नए थ्रेड चैनल सूची में दिखना बंद हो जाते हैं।';
 
   @override
   String get threadDefaultSlowmode => 'डिफ़ॉल्ट थ्रेड स्लोमोड';
@@ -13992,8 +12825,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get threadInvitable => 'सभी सदस्यों को इनवाइट करने की अनुमति दें';
 
   @override
-  String get threadInvitableDescription =>
-      'इस निजी थ्रेड के सदस्य दूसरे लोगों को जोड़ सकते हैं।';
+  String get threadInvitableDescription => 'इस निजी थ्रेड के सदस्य दूसरे लोगों को जोड़ सकते हैं।';
 
   @override
   String threadStartedBy(String name) {
@@ -14004,11 +12836,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get threadStarterDeleted => 'मूल मैसेज मिटा दिया गया था।';
 
   @override
-  String systemThreadCreated(
-    String username,
-    String threadLink,
-    String allThreadsLink,
-  ) {
+  String systemThreadCreated(String username, String threadLink, String allThreadsLink) {
     return '$username ने एक थ्रेड शुरू किया: $threadLink। $allThreadsLink देखें।';
   }
 
@@ -14033,70 +12861,58 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsModerationVerificationTitle => 'सदस्य वेरिफ़िकेशन';
 
   @override
-  String get guildSettingsModerationVerificationDescription =>
-      'चुनें कि सदस्यों को पोस्ट करने या कम्युनिटी के सदस्यों को DM करने से पहले क्या करना होगा।';
+  String get guildSettingsModerationVerificationDescription => 'चुनें कि सदस्यों को पोस्ट करने या कम्युनिटी के सदस्यों को DM करने से पहले क्या करना होगा।';
 
   @override
-  String get guildSettingsModerationVerificationRolesBypass =>
-      'रोल वाले सदस्य इन जाँचों को बायपास कर सकते हैं। सार्वजनिक जगहों के लिए, हम वेरिफ़िकेशन चालू करने की सलाह देते हैं।';
+  String get guildSettingsModerationVerificationRolesBypass => 'रोल वाले सदस्य इन जाँचों को बायपास कर सकते हैं। सार्वजनिक जगहों के लिए, हम वेरिफ़िकेशन चालू करने की सलाह देते हैं।';
 
   @override
-  String get guildSettingsModerationVerificationDiscoveryNote =>
-      'एक्सप्लोर में लिस्ट की गई कम्युनिटी के लिए कम से कम ईमेल वेरिफ़िकेशन ज़रूरी है। जब तक आपकी कम्युनिटी एक्सप्लोर में लिस्ट है, आप \"कोई नहीं\" नहीं चुन सकते।';
+  String get guildSettingsModerationVerificationDiscoveryNote => 'एक्सप्लोर में लिस्ट की गई कम्युनिटी के लिए कम से कम ईमेल वेरिफ़िकेशन ज़रूरी है। जब तक आपकी कम्युनिटी एक्सप्लोर में लिस्ट है, आप \"कोई नहीं\" नहीं चुन सकते।';
 
   @override
-  String get guildSettingsModerationMatureTitle =>
-      'वयस्क सामग्री और सामग्री चेतावनियाँ';
+  String get guildSettingsModerationMatureTitle => 'वयस्क सामग्री और सामग्री चेतावनियाँ';
 
   @override
-  String get guildSettingsModerationMatureSectionDescription =>
-      'सदस्यों के लिए परिपक्व सामग्री लेबलिंग और वैकल्पिक सामग्री चेतावनियाँ कॉन्फ़िगर करें।';
+  String get guildSettingsModerationMatureSectionDescription => 'सदस्यों के लिए परिपक्व सामग्री लेबलिंग और वैकल्पिक सामग्री चेतावनियाँ कॉन्फ़िगर करें।';
 
   @override
   String get guildSettingsModerationMatureToggle => 'वयस्क सामग्री';
 
   @override
-  String get guildSettingsModerationMatureToggleDescription =>
-      'इस समुदाय को परिपक्व सामग्री वाला चिह्नित करें।';
+  String get guildSettingsModerationMatureToggleDescription => 'इस समुदाय को परिपक्व सामग्री वाला चिह्नित करें।';
 
   @override
   String get guildSettingsVerificationNone => 'कोई नहीं';
 
   @override
-  String get guildSettingsVerificationNoneDescription =>
-      'किसी वेरिफ़िकेशन की ज़रूरत नहीं है।';
+  String get guildSettingsVerificationNoneDescription => 'किसी वेरिफ़िकेशन की ज़रूरत नहीं है।';
 
   @override
   String get guildSettingsVerificationLow => 'कम';
 
   @override
-  String get guildSettingsVerificationLowDescription =>
-      'वेरिफ़ाइड ईमेल पता ज़रूरी है।';
+  String get guildSettingsVerificationLowDescription => 'वेरिफ़ाइड ईमेल पता ज़रूरी है।';
 
   @override
   String get guildSettingsVerificationMedium => 'मध्यम';
 
   @override
-  String get guildSettingsVerificationMediumDescription =>
-      'एक सत्यापित ईमेल पते और कम से कम 5 मिनट पुराने खाते की आवश्यकता है।';
+  String get guildSettingsVerificationMediumDescription => 'एक सत्यापित ईमेल पते और कम से कम 5 मिनट पुराने खाते की आवश्यकता है।';
 
   @override
   String get guildSettingsVerificationHigh => 'उच्च';
 
   @override
-  String get guildSettingsVerificationHighDescription =>
-      'मध्यम की सभी शर्तें, साथ ही कम से कम 10 मिनट से कम्युनिटी का सदस्य होना ज़रूरी है।';
+  String get guildSettingsVerificationHighDescription => 'मध्यम की सभी शर्तें, साथ ही कम से कम 10 मिनट से कम्युनिटी का सदस्य होना ज़रूरी है।';
 
   @override
-  String get guildSettingsAuditLogDescription =>
-      'कम्युनिटी में मॉडरेटर की कार्रवाइयों को ट्रैक करें।';
+  String get guildSettingsAuditLogDescription => 'कम्युनिटी में मॉडरेटर की कार्रवाइयों को ट्रैक करें।';
 
   @override
   String get guildSettingsAuditLogEmpty => 'अभी तक कोई लॉग नहीं';
 
   @override
-  String get guildSettingsAuditLogEmptyDescription =>
-      'मॉडरेशन ऐक्शन और कम्युनिटी में किए गए बदलाव यहां दिखेंगे।';
+  String get guildSettingsAuditLogEmptyDescription => 'मॉडरेशन ऐक्शन और कम्युनिटी में किए गए बदलाव यहां दिखेंगे।';
 
   @override
   String get guildSettingsAuditLogFilterAllUsers => 'सभी यूज़र';
@@ -14153,8 +12969,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get auditLogActionChannelOverwriteCreate => 'चैनल ओवरराइट जोड़ा गया';
 
   @override
-  String get auditLogActionChannelOverwriteUpdate =>
-      'चैनल ओवरराइट अपडेट किया गया';
+  String get auditLogActionChannelOverwriteUpdate => 'चैनल ओवरराइट अपडेट किया गया';
 
   @override
   String get auditLogActionChannelOverwriteDelete => 'चैनल ओवरराइट हटाया गया';
@@ -14284,11 +13099,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryChannelOverwriteCreateInChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryChannelOverwriteCreateInChannel(String actor, String target, String channel) {
     return '$actor ने $channel में $target के लिए चैनल अनुमतियाँ जोड़ीं।';
   }
 
@@ -14298,11 +13109,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryChannelOverwriteUpdateInChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryChannelOverwriteUpdateInChannel(String actor, String target, String channel) {
     return '$actor ने $channel में $target के लिए चैनल अनुमतियाँ अपडेट कीं।';
   }
 
@@ -14312,11 +13119,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryChannelOverwriteDeleteInChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryChannelOverwriteDeleteInChannel(String actor, String target, String channel) {
     return '$actor ने $channel में $target के लिए चैनल अनुमतियाँ हटा दीं।';
   }
 
@@ -14361,11 +13164,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryMemberMoveToChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryMemberMoveToChannel(String actor, String target, String channel) {
     return '$actor ने $target को $channel में ले जाया।';
   }
 
@@ -14400,11 +13199,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryInviteCreateForChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryInviteCreateForChannel(String actor, String target, String channel) {
     return '$actor ने $channel के लिए $target आमंत्रण बनाया।';
   }
 
@@ -14414,11 +13209,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryInviteUpdateForChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryInviteUpdateForChannel(String actor, String target, String channel) {
     return '$actor ने $channel के लिए आमंत्रण $target को अपडेट किया।';
   }
 
@@ -14428,11 +13219,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryInviteDeleteForChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryInviteDeleteForChannel(String actor, String target, String channel) {
     return '$actor ने $channel के लिए $target आमंत्रण हटा दिया।';
   }
 
@@ -14502,19 +13289,12 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryMessageBulkDeleteInChannel(
-    String actor,
-    String channel,
-  ) {
+  String auditLogSummaryMessageBulkDeleteInChannel(String actor, String channel) {
     return '$actor ने $channel में कई संदेश हटा दिए।';
   }
 
   @override
-  String auditLogSummaryMessageBulkDeleteCountInChannel(
-    String actor,
-    int count,
-    String channel,
-  ) {
+  String auditLogSummaryMessageBulkDeleteCountInChannel(String actor, int count, String channel) {
     return '$actor ने $channel में $count संदेश हटा दिए।';
   }
 
@@ -14544,11 +13324,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String auditLogChangeUpdatedFromTo(
-    String field,
-    String oldValue,
-    String newValue,
-  ) {
+  String auditLogChangeUpdatedFromTo(String field, String oldValue, String newValue) {
     return '$field को $oldValue से $newValue में अपडेट किया गया।';
   }
 
@@ -14573,8 +13349,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get auditLogChangeUpdatedCommunityIcon =>
-      'कम्युनिटी आइकॉन अपडेट किया गया।';
+  String get auditLogChangeUpdatedCommunityIcon => 'कम्युनिटी आइकॉन अपडेट किया गया।';
 
   @override
   String get auditLogChangePausedInvites => 'इनवाइट रोके गए।';
@@ -14589,36 +13364,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get auditLogChangeTurnedOffDetachedBanner => 'अलग बैनर बंद किया गया।';
 
   @override
-  String get auditLogChangeAllowedFlexibleChannelNames =>
-      'लचीले टेक्स्ट चैनल नामों की अनुमति दी गई।';
+  String get auditLogChangeAllowedFlexibleChannelNames => 'लचीले टेक्स्ट चैनल नामों की अनुमति दी गई।';
 
   @override
-  String get auditLogChangeDisallowedFlexibleChannelNames =>
-      'लचीले टेक्स्ट चैनल नामों की अनुमति बंद की गई।';
+  String get auditLogChangeDisallowedFlexibleChannelNames => 'लचीले टेक्स्ट चैनल नामों की अनुमति बंद की गई।';
 
   @override
-  String get auditLogChangeHidOwnerCrown =>
-      'कम्युनिटी मालिक का ताज छिपाया गया।';
+  String get auditLogChangeHidOwnerCrown => 'कम्युनिटी मालिक का ताज छिपाया गया।';
 
   @override
-  String get auditLogChangeShowedOwnerCrown =>
-      'कम्युनिटी मालिक का ताज छिपाना बंद किया गया।';
+  String get auditLogChangeShowedOwnerCrown => 'कम्युनिटी मालिक का ताज छिपाना बंद किया गया।';
 
   @override
-  String get auditLogChangeAllowedEmojiCloning =>
-      'दूसरों को इस कम्युनिटी के इमोजी क्लोन करने की अनुमति दी गई।';
+  String get auditLogChangeAllowedEmojiCloning => 'दूसरों को इस कम्युनिटी के इमोजी क्लोन करने की अनुमति दी गई।';
 
   @override
-  String get auditLogChangeStoppedEmojiCloning =>
-      'दूसरों को इस कम्युनिटी के इमोजी क्लोन करने की अनुमति बंद की गई।';
+  String get auditLogChangeStoppedEmojiCloning => 'दूसरों को इस कम्युनिटी के इमोजी क्लोन करने की अनुमति बंद की गई।';
 
   @override
-  String get auditLogChangeAllowedStickerCloning =>
-      'दूसरों को इस कम्युनिटी के स्टिकर क्लोन करने की अनुमति दी गई।';
+  String get auditLogChangeAllowedStickerCloning => 'दूसरों को इस कम्युनिटी के स्टिकर क्लोन करने की अनुमति दी गई।';
 
   @override
-  String get auditLogChangeStoppedStickerCloning =>
-      'दूसरों को इस कम्युनिटी के स्टिकर क्लोन करने की अनुमति बंद की गई।';
+  String get auditLogChangeStoppedStickerCloning => 'दूसरों को इस कम्युनिटी के स्टिकर क्लोन करने की अनुमति बंद की गई।';
 
   @override
   String auditLogChangeRenamedChannel(String name) {
@@ -14634,12 +13401,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get auditLogChangeEnabledMatureContent =>
-      'परिपक्व सामग्री सक्षम की गई।';
+  String get auditLogChangeEnabledMatureContent => 'परिपक्व सामग्री सक्षम की गई।';
 
   @override
-  String get auditLogChangeDisabledMatureContent =>
-      'परिपक्व सामग्री अक्षम की गई।';
+  String get auditLogChangeDisabledMatureContent => 'परिपक्व सामग्री अक्षम की गई।';
 
   @override
   String auditLogChangeSetNickname(String nickname) {
@@ -14733,20 +13498,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get auditLogOptionInviteNeverExpires =>
-      'यह आमंत्रण कभी समाप्त नहीं होता है।';
+  String get auditLogOptionInviteNeverExpires => 'यह आमंत्रण कभी समाप्त नहीं होता है।';
 
   @override
-  String get auditLogOptionTemporaryMembership =>
-      'अस्थायी सदस्यता प्रदान करता है।';
+  String get auditLogOptionTemporaryMembership => 'अस्थायी सदस्यता प्रदान करता है।';
 
   @override
-  String get auditLogOptionPermanentMembership =>
-      'स्थायी सदस्यता प्रदान करता है।';
+  String get auditLogOptionPermanentMembership => 'स्थायी सदस्यता प्रदान करता है।';
 
   @override
-  String get guildSettingsWebhooksDescription =>
-      'अपनी कम्युनिटी में कॉन्फ़िगर किए गए सभी वेबहुक देखें और प्रबंधित करें।';
+  String get guildSettingsWebhooksDescription => 'अपनी कम्युनिटी में कॉन्फ़िगर किए गए सभी वेबहुक देखें और प्रबंधित करें।';
 
   @override
   String get guildSettingsWebhooksEmpty => 'कोई वेबहुक नहीं';
@@ -14765,8 +13526,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsWebhooksLoadFailedTitle => 'वेबहुक लोड नहीं हो पाए';
 
   @override
-  String get guildSettingsWebhooksLoadFailedDescription =>
-      'वेबहुक लोड करने में समस्या हुई। फिर से कोशिश करें।';
+  String get guildSettingsWebhooksLoadFailedDescription => 'वेबहुक लोड करने में समस्या हुई। फिर से कोशिश करें।';
 
   @override
   String get guildSettingsWebhooksUpdated => 'वेबहुक अपडेट किए गए';
@@ -14781,12 +13541,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsCopiedUrl => 'यूआरएल क्लिपबोर्ड पर कॉपी हो गया';
 
   @override
-  String get guildSettingsDiscoveryDescription =>
-      'अपनी कम्युनिटी को एक्सप्लोर में लिस्ट करें ताकि दूसरे उसे ढूंढकर जॉइन कर सकें।';
+  String get guildSettingsDiscoveryDescription => 'अपनी कम्युनिटी को एक्सप्लोर में लिस्ट करें ताकि दूसरे उसे ढूंढकर जॉइन कर सकें।';
 
   @override
-  String get guildSettingsDiscoveryNotEnoughMembersTitle =>
-      'पर्याप्त सदस्य नहीं हैं';
+  String get guildSettingsDiscoveryNotEnoughMembersTitle => 'पर्याप्त सदस्य नहीं हैं';
 
   @override
   String guildSettingsDiscoveryNotEligible(int count) {
@@ -14820,33 +13578,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsDiscoveryApprovedInfo =>
-      'आपकी कम्युनिटी एक्सप्लोर में लिस्ट की गई है। आप नीचे अपनी लिस्टिंग की जानकारी अपडेट कर सकते हैं या इसे हटाने के लिए वापस ले सकते हैं।';
+  String get guildSettingsDiscoveryApprovedInfo => 'आपकी कम्युनिटी एक्सप्लोर में लिस्ट की गई है। आप नीचे अपनी लिस्टिंग की जानकारी अपडेट कर सकते हैं या इसे हटाने के लिए वापस ले सकते हैं।';
 
   @override
-  String get guildSettingsDiscoveryPendingInfo =>
-      'आपका आवेदन समीक्षा के लिए लंबित है। आप अभी भी अपनी लिस्टिंग का विवरण अपडेट कर सकते हैं या आवेदन वापस ले सकते हैं।';
+  String get guildSettingsDiscoveryPendingInfo => 'आपका आवेदन समीक्षा के लिए लंबित है। आप अभी भी अपनी लिस्टिंग का विवरण अपडेट कर सकते हैं या आवेदन वापस ले सकते हैं।';
 
   @override
   String get guildSettingsDiscoveryCategory => 'श्रेणी';
 
   @override
-  String get guildSettingsDiscoveryCategoryHelp =>
-      'वह श्रेणी चुनें जो आपकी कम्युनिटी के लिए सबसे सही हो। आप इसे कभी भी बदल सकते हैं।';
+  String get guildSettingsDiscoveryCategoryHelp => 'वह श्रेणी चुनें जो आपकी कम्युनिटी के लिए सबसे सही हो। आप इसे कभी भी बदल सकते हैं।';
 
   @override
   String get guildSettingsDiscoveryPrimaryLanguage => 'प्राथमिक भाषा';
 
   @override
-  String get guildSettingsDiscoveryPrimaryLanguageHelp =>
-      'आपकी कम्युनिटी के ज़्यादातर लोग जिस भाषा में बात करते हैं। इसका इस्तेमाल एक्सप्लोर में नतीजों को फ़िल्टर करने के लिए किया जाता है।';
+  String get guildSettingsDiscoveryPrimaryLanguageHelp => 'आपकी कम्युनिटी के ज़्यादातर लोग जिस भाषा में बात करते हैं। इसका इस्तेमाल एक्सप्लोर में नतीजों को फ़िल्टर करने के लिए किया जाता है।';
 
   @override
   String get guildSettingsDiscoveryDescriptionField => 'विवरण';
 
   @override
-  String get guildSettingsDiscoveryDescriptionPlaceholder =>
-      'बताएं कि आपकी कम्युनिटी किस बारे में है';
+  String get guildSettingsDiscoveryDescriptionPlaceholder => 'बताएं कि आपकी कम्युनिटी किस बारे में है';
 
   @override
   String get guildSettingsDiscoveryDescriptionRequired => 'विवरण ज़रूरी है।';
@@ -14903,24 +13656,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsDiscoveryWithdraw => 'आवेदन वापस लें';
 
   @override
-  String get guildSettingsDiscoveryApplicationSent =>
-      'एक्सप्लोर में लिस्टिंग का आवेदन भेजा गया';
+  String get guildSettingsDiscoveryApplicationSent => 'एक्सप्लोर में लिस्टिंग का आवेदन भेजा गया';
 
   @override
-  String get guildSettingsDiscoveryListingUpdated =>
-      'एक्सप्लोर लिस्टिंग अपडेट की गई';
+  String get guildSettingsDiscoveryListingUpdated => 'एक्सप्लोर लिस्टिंग अपडेट की गई';
 
   @override
-  String get guildSettingsDiscoveryApplicationWithdrawn =>
-      'एक्सप्लोर में लिस्टिंग का आवेदन वापस ले लिया गया';
+  String get guildSettingsDiscoveryApplicationWithdrawn => 'एक्सप्लोर में लिस्टिंग का आवेदन वापस ले लिया गया';
 
   @override
-  String get guildSettingsDiscoveryWithdrawErrorTitle =>
-      'आवेदन वापस नहीं लिया जा सका';
+  String get guildSettingsDiscoveryWithdrawErrorTitle => 'आवेदन वापस नहीं लिया जा सका';
 
   @override
-  String get guildSettingsDiscoveryWithdrawErrorDescription =>
-      'कुछ देर में फिर से कोशिश करें।';
+  String get guildSettingsDiscoveryWithdrawErrorDescription => 'कुछ देर में फिर से कोशिश करें।';
 
   @override
   String get guildSettingsMembersSearchHint => 'यूज़रनेम या आईडी से खोजें';
@@ -14965,16 +13713,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildMembersColumnRoles => 'रोल';
 
   @override
-  String get guildMembersFilterMemberSince =>
-      'सदस्य बनने की तारीख के अनुसार फ़िल्टर करें';
+  String get guildMembersFilterMemberSince => 'सदस्य बनने की तारीख के अनुसार फ़िल्टर करें';
 
   @override
-  String get guildMembersFilterJoinedProduct =>
-      'अकाउंट बनाने की तारीख के अनुसार फ़िल्टर करें';
+  String get guildMembersFilterJoinedProduct => 'अकाउंट बनाने की तारीख के अनुसार फ़िल्टर करें';
 
   @override
-  String get guildMembersFilterJoinMethod =>
-      'शामिल होने के तरीके से फ़िल्टर करें';
+  String get guildMembersFilterJoinMethod => 'शामिल होने के तरीके से फ़िल्टर करें';
 
   @override
   String get guildMembersFilterRoles => 'रोल के अनुसार फ़िल्टर करें';
@@ -15025,8 +13770,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildMembersEmptySearch => 'इस खोज से कोई मेल नहीं खाता।';
 
   @override
-  String get guildMembersLoadError =>
-      'सदस्यों को लोड करने में कुछ गड़बड़ हो गई। बाद में फिर से कोशिश करें।';
+  String get guildMembersLoadError => 'सदस्यों को लोड करने में कुछ गड़बड़ हो गई। बाद में फिर से कोशिश करें।';
 
   @override
   String get guildMembersIndexing => 'सदस्यों को इंडेक्स किया जा रहा है…';
@@ -15100,29 +13844,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsInvitesTitle => 'इनवाइट';
 
   @override
-  String get guildSettingsInvitesDescription =>
-      'इस कम्युनिटी के सभी इनवाइट देखें। नया इनवाइट बनाने के लिए किसी चैनल पर जाएं और इनवाइट बटन का इस्तेमाल करें।';
+  String get guildSettingsInvitesDescription => 'इस कम्युनिटी के सभी इनवाइट देखें। नया इनवाइट बनाने के लिए किसी चैनल पर जाएं और इनवाइट बटन का इस्तेमाल करें।';
 
   @override
   String get guildSettingsInvitesEmpty => 'कोई इनवाइट लिंक नहीं';
 
   @override
-  String get guildSettingsInvitesEmptyDescription =>
-      'इस कम्युनिटी में अभी कोई इनवाइट लिंक नहीं है। किसी चैनल पर जाकर लोगों को इनवाइट करने के लिए इनवाइट बनाएँ।';
+  String get guildSettingsInvitesEmptyDescription => 'इस कम्युनिटी में अभी कोई इनवाइट लिंक नहीं है। किसी चैनल पर जाकर लोगों को इनवाइट करने के लिए इनवाइट बनाएँ।';
 
   @override
   String get guildSettingsInvitesLoadFailedTitle => 'इनवाइट लोड नहीं हो पाए';
 
   @override
-  String get guildSettingsInvitesLoadFailedDescription =>
-      'इनवाइट लोड करने में समस्या हुई। फिर से कोशिश करें।';
+  String get guildSettingsInvitesLoadFailedDescription => 'इनवाइट लोड करने में समस्या हुई। फिर से कोशिश करें।';
 
   @override
   String get guildSettingsInvitesTryAgain => 'फिर से कोशिश करें';
 
   @override
-  String get guildSettingsInvitesShowCreatedDate =>
-      'एक्सपायरी की तारीख के बजाय बनने की तारीख दिखाएं';
+  String get guildSettingsInvitesShowCreatedDate => 'एक्सपायरी की तारीख के बजाय बनने की तारीख दिखाएं';
 
   @override
   String get guildSettingsInvitesPauseInvites => 'इनवाइट रोकें';
@@ -15131,27 +13871,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsInvitesEnableInvites => 'इनवाइट चालू करें';
 
   @override
-  String get guildSettingsInvitesPauseForCommunityTitle =>
-      'इस कम्युनिटी के लिए इनवाइट रोकें';
+  String get guildSettingsInvitesPauseForCommunityTitle => 'इस कम्युनिटी के लिए इनवाइट रोकें';
 
   @override
-  String get guildSettingsInvitesEnableForCommunityTitle =>
-      'इस कम्युनिटी के लिए इनवाइट चालू करें';
+  String get guildSettingsInvitesEnableForCommunityTitle => 'इस कम्युनिटी के लिए इनवाइट चालू करें';
 
   @override
-  String get guildSettingsInvitesPauseConfirmDescription =>
-      'इनवाइट रोकें? जब तक आप इन्हें फिर से चालू नहीं करते, नए यूज़र इनवाइट लिंक के ज़रिए शामिल नहीं हो पाएँगे। मौजूदा सदस्यों पर कोई असर नहीं पड़ेगा।';
+  String get guildSettingsInvitesPauseConfirmDescription => 'इनवाइट रोकें? जब तक आप इन्हें फिर से चालू नहीं करते, नए यूज़र इनवाइट लिंक के ज़रिए शामिल नहीं हो पाएँगे। मौजूदा सदस्यों पर कोई असर नहीं पड़ेगा।';
 
   @override
-  String get guildSettingsInvitesEnableConfirmDescription =>
-      'इनवाइट चालू करें? यूज़र फिर से इनवाइट लिंक के ज़रिए इस कम्युनिटी में शामिल हो पाएँगे।';
+  String get guildSettingsInvitesEnableConfirmDescription => 'इनवाइट चालू करें? यूज़र फिर से इनवाइट लिंक के ज़रिए इस कम्युनिटी में शामिल हो पाएँगे।';
 
   @override
   String get guildSettingsInvitesPause => 'रोकें';
 
   @override
-  String get guildSettingsInvitesPausedForCommunity =>
-      'इस कम्युनिटी के लिए इनवाइट रोके गए हैं।';
+  String get guildSettingsInvitesPausedForCommunity => 'इस कम्युनिटी के लिए इनवाइट रोके गए हैं।';
 
   @override
   String guildSettingsInvitesPausedBecauseRaid(String productName) {
@@ -15195,16 +13930,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsInvitesRevoke => 'इनवाइट रद्द करें';
 
   @override
-  String get guildSettingsInvitesRevokeFailedTitle =>
-      'इनवाइट रद्द नहीं किया जा सका';
+  String get guildSettingsInvitesRevokeFailedTitle => 'इनवाइट रद्द नहीं किया जा सका';
 
   @override
-  String get guildSettingsInvitesRevokeFailedDescription =>
-      'लिंक अभी भी काम कर सकता है। कुछ देर में फिर से कोशिश करें।';
+  String get guildSettingsInvitesRevokeFailedDescription => 'लिंक अभी भी काम कर सकता है। कुछ देर में फिर से कोशिश करें।';
 
   @override
-  String get guildSettingsBansDescription =>
-      'बैन किए गए यूज़र देखें और प्रबंधित करें।';
+  String get guildSettingsBansDescription => 'बैन किए गए यूज़र देखें और प्रबंधित करें।';
 
   @override
   String get guildSettingsBansSearchHint => 'बैन खोजें';
@@ -15216,8 +13948,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsBanExpiresLabel => 'समाप्त होगा';
 
   @override
-  String get guildSettingsBansNoSearchResults =>
-      'आपकी खोज से मेल खाने वाला कोई बैन नहीं मिला।';
+  String get guildSettingsBansNoSearchResults => 'आपकी खोज से मेल खाने वाला कोई बैन नहीं मिला।';
 
   @override
   String get guildSettingsBanDetailsTitle => 'बैन विवरण';
@@ -15251,15 +13982,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsDeleteCommunity => 'कम्युनिटी मिटाएँ';
 
   @override
-  String get guildSettingsDeleteCommunityConfirm =>
-      'क्या आप वाकई इस कम्युनिटी को मिटाना चाहते हैं? इस कार्रवाई को पहले जैसा नहीं किया जा सकता। सभी चैनल, मैसेज और सेटिंग्स हमेशा के लिए मिटा दिए जाएंगे।';
+  String get guildSettingsDeleteCommunityConfirm => 'क्या आप वाकई इस कम्युनिटी को मिटाना चाहते हैं? इस कार्रवाई को पहले जैसा नहीं किया जा सकता। सभी चैनल, मैसेज और सेटिंग्स हमेशा के लिए मिटा दिए जाएंगे।';
 
   @override
   String get guildSettingsCommunityDeleted => 'कम्युनिटी मिटा दी गई';
 
   @override
-  String get guildSettingsDeleteCommunityFailed =>
-      'इस कम्युनिटी को हटाया नहीं जा सका';
+  String get guildSettingsDeleteCommunityFailed => 'इस कम्युनिटी को हटाया नहीं जा सका';
 
   @override
   String get guildSettingsCategoryExpressions => 'एक्सप्रेशन';
@@ -15277,8 +14006,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsOverviewBrandingTitle => 'ब्रांडिंग';
 
   @override
-  String get guildSettingsOverviewBrandingDescription =>
-      'अपना आइकॉन, नाम, बैनर और इनवाइट बैकग्राउंड अपडेट करें';
+  String get guildSettingsOverviewBrandingDescription => 'अपना आइकॉन, नाम, बैनर और इनवाइट बैकग्राउंड अपडेट करें';
 
   @override
   String get guildSettingsOverviewBannerUpload => 'बैनर अपलोड करें';
@@ -15287,37 +14015,31 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsOverviewIdleTitle => 'निष्क्रियता सेटिंग्स';
 
   @override
-  String get guildSettingsOverviewIdleDescription =>
-      'AFK चैनल और टाइमआउट कॉन्फ़िगर करें';
+  String get guildSettingsOverviewIdleDescription => 'AFK चैनल और टाइमआउट कॉन्फ़िगर करें';
 
   @override
   String get guildSettingsOverviewSystemTitle => 'सिस्टम और स्वागत';
 
   @override
-  String get guildSettingsOverviewSystemDescription =>
-      'सिस्टम और स्वागत संदेशों के लिए गंतव्य चुनें';
+  String get guildSettingsOverviewSystemDescription => 'सिस्टम और स्वागत संदेशों के लिए गंतव्य चुनें';
 
   @override
   String get guildSettingsOverviewNotificationsTitle => 'डिफ़ॉल्ट नोटिफ़िकेशन';
 
   @override
-  String get guildSettingsOverviewNotificationsLargeGuild =>
-      '250 से ज़्यादा लोगों वाली कम्युनिटी पर \"सिर्फ़ मेंशन\" सेटिंग लागू कर दी जाती है। आपकी मूल सेटिंग सुरक्षित रहती है और कम्युनिटी के सदस्य 250 से कम होने पर वह वापस लागू कर दी जाएगी।';
+  String get guildSettingsOverviewNotificationsLargeGuild => '250 से ज़्यादा लोगों वाली कम्युनिटी पर \"सिर्फ़ मेंशन\" सेटिंग लागू कर दी जाती है। आपकी मूल सेटिंग सुरक्षित रहती है और कम्युनिटी के सदस्य 250 से कम होने पर वह वापस लागू कर दी जाएगी।';
 
   @override
-  String get guildSettingsOverviewFlexibleNames =>
-      'टेक्स्ट चैनल के नामों को लचीला रखें';
+  String get guildSettingsOverviewFlexibleNames => 'टेक्स्ट चैनल के नामों को लचीला रखें';
 
   @override
-  String get guildSettingsOverviewHideOwnerCrown =>
-      'कम्युनिटी मालिक का क्राउन छिपाएं';
+  String get guildSettingsOverviewHideOwnerCrown => 'कम्युनिटी मालिक का क्राउन छिपाएं';
 
   @override
   String get guildSettingsOverviewDetachedBanner => 'अलग बैनर';
 
   @override
-  String get guildSettingsOverviewDetachedBannerHint =>
-      'कम्युनिटी हेडर के नीचे बैनर को उसके अपने सेक्शन में दिखाता है।';
+  String get guildSettingsOverviewDetachedBannerHint => 'कम्युनिटी हेडर के नीचे बैनर को उसके अपने सेक्शन में दिखाता है।';
 
   @override
   String get guildSettingsOverviewUploadIcon => 'आइकॉन अपलोड करें';
@@ -15335,31 +14057,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsOverviewUploadBackground => 'बैकग्राउंड अपलोड करें';
 
   @override
-  String get guildSettingsOverviewNoCommunityBanner =>
-      'कोई कम्युनिटी बैनर नहीं';
+  String get guildSettingsOverviewNoCommunityBanner => 'कोई कम्युनिटी बैनर नहीं';
 
   @override
-  String get guildSettingsOverviewNoInviteBackground =>
-      'कोई इनवाइट बैकग्राउंड नहीं';
+  String get guildSettingsOverviewNoInviteBackground => 'कोई इनवाइट बैकग्राउंड नहीं';
 
   @override
   String get guildSettingsOverviewInvitePreviewTitle => 'प्रीव्यू';
 
   @override
-  String get guildSettingsOverviewInvitePreviewHint =>
-      'देखें कि आपका इनवाइट विज़िटर को कैसा दिखता है।';
+  String get guildSettingsOverviewInvitePreviewHint => 'देखें कि आपका इनवाइट विज़िटर को कैसा दिखता है।';
 
   @override
-  String get guildSettingsOverviewTextChannelNamesTitle =>
-      'टेक्स्ट चैनल के नाम';
+  String get guildSettingsOverviewTextChannelNamesTitle => 'टेक्स्ट चैनल के नाम';
 
   @override
-  String get guildSettingsOverviewOwnerCrownTitle =>
-      'कम्युनिटी मालिक का क्राउन';
+  String get guildSettingsOverviewOwnerCrownTitle => 'कम्युनिटी मालिक का क्राउन';
 
   @override
-  String get guildSettingsOverviewOwnerCrownDescription =>
-      'समुदाय के मालिक के बगल में क्राउन आइकन दिखाया जाए या नहीं, इसे कॉन्फ़िगर करें';
+  String get guildSettingsOverviewOwnerCrownDescription => 'समुदाय के मालिक के बगल में क्राउन आइकन दिखाया जाए या नहीं, इसे कॉन्फ़िगर करें';
 
   @override
   String get guildSettingsSplashCardAlignment => 'कार्ड अलाइनमेंट';
@@ -15374,8 +14090,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsSplashAlignmentRight => 'दाएँ';
 
   @override
-  String get guildSettingsSplashAlignmentHint =>
-      'केवल चौड़ी स्क्रीन पर लागू होता है।';
+  String get guildSettingsSplashAlignmentHint => 'केवल चौड़ी स्क्रीन पर लागू होता है।';
 
   @override
   String get permissionReadMessageHistory => 'मैसेज हिस्ट्री पढ़ें';
@@ -15391,50 +14106,40 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsOverviewMessageHistoryOpen =>
-      'मैसेज हिस्ट्री थ्रेशोल्ड खोलें';
+  String get guildSettingsOverviewMessageHistoryOpen => 'मैसेज हिस्ट्री थ्रेशोल्ड खोलें';
 
   @override
-  String get guildSettingsMessageHistoryThresholdTitle =>
-      'मैसेज हिस्ट्री थ्रेशोल्ड';
+  String get guildSettingsMessageHistoryThresholdTitle => 'मैसेज हिस्ट्री थ्रेशोल्ड';
 
   @override
-  String get guildSettingsMessageHistoryThresholdEnable =>
-      'मैसेज हिस्ट्री थ्रेशोल्ड चालू करें';
+  String get guildSettingsMessageHistoryThresholdEnable => 'मैसेज हिस्ट्री थ्रेशोल्ड चालू करें';
 
   @override
   String get guildSettingsMessageHistoryThresholdDate => 'थ्रेशोल्ड की तारीख';
 
   @override
-  String get guildSettingsMessageHistoryThresholdDateHint =>
-      'इस तारीख के बाद भेजे गए संदेशों को उन सदस्यों द्वारा देखा जा सकता है जिनके पास संदेश इतिहास पढ़ने की अनुमति नहीं है।';
+  String get guildSettingsMessageHistoryThresholdDateHint => 'इस तारीख के बाद भेजे गए संदेशों को उन सदस्यों द्वारा देखा जा सकता है जिनके पास संदेश इतिहास पढ़ने की अनुमति नहीं है।';
 
   @override
-  String get guildSettingsMessageHistoryThresholdUpdated =>
-      'मैसेज हिस्ट्री थ्रेशोल्ड अपडेट किया गया';
+  String get guildSettingsMessageHistoryThresholdUpdated => 'मैसेज हिस्ट्री थ्रेशोल्ड अपडेट किया गया';
 
   @override
-  String get guildSettingsOverviewFlexibleNamesHint =>
-      'टेक्स्ट चैनल के नामों में बड़े अक्षरों और स्पेस की अनुमति दें। बंद रहने पर नाम सिर्फ़ छोटे अक्षरों, हाइफ़न और अंडरस्कोर तक सीमित रहते हैं।';
+  String get guildSettingsOverviewFlexibleNamesHint => 'टेक्स्ट चैनल के नामों में बड़े अक्षरों और स्पेस की अनुमति दें। बंद रहने पर नाम सिर्फ़ छोटे अक्षरों, हाइफ़न और अंडरस्कोर तक सीमित रहते हैं।';
 
   @override
-  String get guildSettingsOverviewHideOwnerCrownHint =>
-      'समुदाय के मालिक के बगल में लगे क्राउन आइकन को सभी जगहों से छिपाता है।';
+  String get guildSettingsOverviewHideOwnerCrownHint => 'समुदाय के मालिक के बगल में लगे क्राउन आइकन को सभी जगहों से छिपाता है।';
 
   @override
-  String get guildSettingsAnimatedIconRequiresFeature =>
-      'एनिमेटेड आइकन के लिए एनिमेटेड आइकन कम्युनिटी फ़ीचर की आवश्यकता होती है।';
+  String get guildSettingsAnimatedIconRequiresFeature => 'एनिमेटेड आइकन के लिए एनिमेटेड आइकन कम्युनिटी फ़ीचर की आवश्यकता होती है।';
 
   @override
-  String get guildSettingsAnimatedBannerRequiresFeature =>
-      'एनिमेटेड बैनर के लिए एनिमेटेड बैनर कम्युनिटी फ़ीचर की आवश्यकता होती है।';
+  String get guildSettingsAnimatedBannerRequiresFeature => 'एनिमेटेड बैनर के लिए एनिमेटेड बैनर कम्युनिटी फ़ीचर की आवश्यकता होती है।';
 
   @override
   String get guildSettingsAfkChannel => 'AFK / निष्क्रिय चैनल';
 
   @override
-  String get guildSettingsAfkChannelHint =>
-      'जब सदस्य AFK हों तो उन्हें इस चैनल में ले जाएँ।';
+  String get guildSettingsAfkChannelHint => 'जब सदस्य AFK हों तो उन्हें इस चैनल में ले जाएँ।';
 
   @override
   String get guildSettingsNoAfkChannel => 'कोई AFK चैनल नहीं';
@@ -15466,8 +14171,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsSystemChannel => 'गंतव्य चैनल';
 
   @override
-  String get guildSettingsSystemChannelHint =>
-      'स्वागत और सिस्टम संदेश यहाँ दिखाई देंगे।';
+  String get guildSettingsSystemChannelHint => 'स्वागत और सिस्टम संदेश यहाँ दिखाई देंगे।';
 
   @override
   String get guildSettingsNoSystemChannel => 'कोई सिस्टम चैनल नहीं';
@@ -15476,96 +14180,79 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsHideJoinMessages => 'शामिल होने के मैसेज छिपाएं';
 
   @override
-  String get guildSettingsHideJoinMessagesHint =>
-      'गंतव्य चैनल में शामिल होने के संदेशों को दबाता है।';
+  String get guildSettingsHideJoinMessagesHint => 'गंतव्य चैनल में शामिल होने के संदेशों को दबाता है।';
 
   @override
-  String get guildSettingsDefaultNotifications =>
-      'डिफ़ॉल्ट नोटिफ़िकेशन सेटिंग्स';
+  String get guildSettingsDefaultNotifications => 'डिफ़ॉल्ट नोटिफ़िकेशन सेटिंग्स';
 
   @override
   String get guildSettingsNotificationsAll => 'सभी मैसेज';
 
   @override
-  String get guildSettingsNotificationsAllDescription =>
-      'सभी संदेशों पर सूचना दें';
+  String get guildSettingsNotificationsAllDescription => 'सभी संदेशों पर सूचना दें';
 
   @override
   String get guildSettingsNotificationsMentions => 'सिर्फ़ मेंशन';
 
   @override
-  String get guildSettingsNotificationsMentionsDescription =>
-      'सिर्फ़ मेंशन पर सूचना दें';
+  String get guildSettingsNotificationsMentionsDescription => 'सिर्फ़ मेंशन पर सूचना दें';
 
   @override
-  String get guildSettingsOverviewSplashUploadHint =>
-      'JPEG, PNG, WebP, AVIF. अधिकतम 10MB. न्यूनतम: 960×540px (16:9)';
+  String get guildSettingsOverviewSplashUploadHint => 'JPEG, PNG, WebP, AVIF. अधिकतम 10MB. न्यूनतम: 960×540px (16:9)';
 
   @override
-  String get guildSettingsOverviewEmbedSplashUploadHint =>
-      'JPEG, PNG, WebP, AVIF. अधिकतम 10MB. न्यूनतम: 960×540px (16:9). चैट में इनवाइट एम्बेड में दिखाया गया है।';
+  String get guildSettingsOverviewEmbedSplashUploadHint => 'JPEG, PNG, WebP, AVIF. अधिकतम 10MB. न्यूनतम: 960×540px (16:9). चैट में इनवाइट एम्बेड में दिखाया गया है।';
 
   @override
   String get guildSettingsModerationContentFilterTitle => 'कंटेंट फ़िल्टरिंग';
 
   @override
-  String get guildSettingsModerationContentFilterDescription =>
-      'परिपक्व सामग्री के लिए चिह्नित न किए गए चैनलों में मैसेज में अश्लील सामग्री की अपने आप जाँच करें।';
+  String get guildSettingsModerationContentFilterDescription => 'परिपक्व सामग्री के लिए चिह्नित न किए गए चैनलों में मैसेज में अश्लील सामग्री की अपने आप जाँच करें।';
 
   @override
-  String get guildSettingsModerationContentFilterDiscoveryNote =>
-      'एक्सप्लोर में लिस्ट की गई कम्युनिटी को सभी सदस्यों के मैसेज स्कैन करने होंगे। जब तक आपकी कम्युनिटी एक्सप्लोर में लिस्ट है, आप यह सेटिंग नहीं बदल सकते।';
+  String get guildSettingsModerationContentFilterDiscoveryNote => 'एक्सप्लोर में लिस्ट की गई कम्युनिटी को सभी सदस्यों के मैसेज स्कैन करने होंगे। जब तक आपकी कम्युनिटी एक्सप्लोर में लिस्ट है, आप यह सेटिंग नहीं बदल सकते।';
 
   @override
   String get guildSettingsContentFilterOff => 'बंद';
 
   @override
-  String get guildSettingsContentFilterOffDescription =>
-      'कम्युनिटी को खुद मॉडरेट करने दें';
+  String get guildSettingsContentFilterOffDescription => 'कम्युनिटी को खुद मॉडरेट करने दें';
 
   @override
-  String get guildSettingsContentFilterNoRole =>
-      'बिना रोल वाले सदस्यों को फ़िल्टर करें';
+  String get guildSettingsContentFilterNoRole => 'बिना रोल वाले सदस्यों को फ़िल्टर करें';
 
   @override
-  String get guildSettingsContentFilterNoRoleDescription =>
-      'ज़्यादातर कम्युनिटी के लिए सुझाया गया';
+  String get guildSettingsContentFilterNoRoleDescription => 'ज़्यादातर कम्युनिटी के लिए सुझाया गया';
 
   @override
   String get guildSettingsContentFilterAll => 'सभी को फ़िल्टर करें';
 
   @override
-  String get guildSettingsContentFilterAllDescription =>
-      'परिवार के अनुकूल जगहों के लिए अधिकतम सुरक्षा';
+  String get guildSettingsContentFilterAllDescription => 'परिवार के अनुकूल जगहों के लिए अधिकतम सुरक्षा';
 
   @override
   String get guildSettingsContentWarningToggle => 'सामग्री चेतावनी दिखाएं';
 
   @override
-  String get guildSettingsContentWarningToggleDescription =>
-      'किसी भी चैनल में प्रवेश करने से पहले एक सहमति प्रॉम्प्ट को टॉगल करता है।';
+  String get guildSettingsContentWarningToggleDescription => 'किसी भी चैनल में प्रवेश करने से पहले एक सहमति प्रॉम्प्ट को टॉगल करता है।';
 
   @override
   String get guildSettingsContentWarningText => 'कस्टम चेतावनी टेक्स्ट';
 
   @override
-  String get guildSettingsContentWarningTextPlaceholder =>
-      'इसमें संवेदनशील सामग्री है।';
+  String get guildSettingsContentWarningTextPlaceholder => 'इसमें संवेदनशील सामग्री है।';
 
   @override
   String get guildSettingsModeration2faTitle => '2FA ज़रूरी';
 
   @override
-  String get guildSettingsModeration2faDescription =>
-      'मॉडरेटर के बैन करने, किक करने, टाइम आउट करने या मैसेज हटाने से पहले उनके लिए दो-फ़ैक्टर ऑथेंटिकेशन ज़रूरी करें।';
+  String get guildSettingsModeration2faDescription => 'मॉडरेटर के बैन करने, किक करने, टाइम आउट करने या मैसेज हटाने से पहले उनके लिए दो-फ़ैक्टर ऑथेंटिकेशन ज़रूरी करें।';
 
   @override
-  String get guildSettingsModeration2faSwitchLabel =>
-      'मॉडरेशन ऐक्शन के लिए 2FA ज़रूरी करें';
+  String get guildSettingsModeration2faSwitchLabel => 'मॉडरेशन ऐक्शन के लिए 2FA ज़रूरी करें';
 
   @override
-  String get guildSettingsModeration2faEnableFirstTooltip =>
-      'यह सेटिंग बदलने के लिए अपने अकाउंट पर 2FA चालू करें';
+  String get guildSettingsModeration2faEnableFirstTooltip => 'यह सेटिंग बदलने के लिए अपने अकाउंट पर 2FA चालू करें';
 
   @override
   String get guildSettingsEmojiSearchHint => 'इमोजी खोजें';
@@ -15577,20 +14264,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsEmojiSlotsTitle => 'इमोजी स्लॉट';
 
   @override
-  String get guildSettingsEmojiDropZone =>
-      'इमोजी फ़ाइलों को यहां खींचें और छोड़ें';
+  String get guildSettingsEmojiDropZone => 'इमोजी फ़ाइलों को यहां खींचें और छोड़ें';
 
   @override
-  String get guildSettingsEmojiLoadFailed =>
-      'इमोजी लोड नहीं हो पाए। बाद में फिर से कोशिश करें।';
+  String get guildSettingsEmojiLoadFailed => 'इमोजी लोड नहीं हो पाए। बाद में फिर से कोशिश करें।';
 
   @override
-  String get guildSettingsEmojiSearchEmpty =>
-      'आपकी खोज से मेल खाने वाले कोई इमोजी नहीं मिले।';
+  String get guildSettingsEmojiSearchEmpty => 'आपकी खोज से मेल खाने वाले कोई इमोजी नहीं मिले।';
 
   @override
-  String get guildSettingsEmojiSlotsFull =>
-      'आप इमोजी की अधिकतम संख्या तक पहुँच गए हैं। जगह बनाने के लिए कुछ मौजूदा इमोजी हटाएँ।';
+  String get guildSettingsEmojiSlotsFull => 'आप इमोजी की अधिकतम संख्या तक पहुँच गए हैं। जगह बनाने के लिए कुछ मौजूदा इमोजी हटाएँ।';
 
   @override
   String guildSettingsEmojiUploadRequirements(String maxSize) {
@@ -15621,43 +14304,34 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsEmojiPurgeLabel =>
-      'इस इमोजी को स्टोरेज और CDN से हटाएँ';
+  String get guildSettingsEmojiPurgeLabel => 'इस इमोजी को स्टोरेज और CDN से हटाएँ';
 
   @override
-  String get guildSettingsEmojiNameTooShort =>
-      'इमोजी का नाम कम से कम 2 वर्णों का होना चाहिए';
+  String get guildSettingsEmojiNameTooShort => 'इमोजी का नाम कम से कम 2 वर्णों का होना चाहिए';
 
   @override
-  String get guildSettingsEmojiNameTooLong =>
-      'इमोजी का नाम ज़्यादा से ज़्यादा 32 वर्णों का होना चाहिए';
+  String get guildSettingsEmojiNameTooLong => 'इमोजी का नाम ज़्यादा से ज़्यादा 32 वर्णों का होना चाहिए';
 
   @override
   String get guildSettingsEmojiInvalidNameTitle => 'अमान्य इमोजी नाम';
 
   @override
-  String get guildSettingsEmojiRenameFailedTitle =>
-      'इस इमोजी का नाम नहीं बदला जा सका';
+  String get guildSettingsEmojiRenameFailedTitle => 'इस इमोजी का नाम नहीं बदला जा सका';
 
   @override
-  String get guildSettingsEmojiDeleteFailedTitle =>
-      'यह इमोजी मिटाया नहीं जा सका';
+  String get guildSettingsEmojiDeleteFailedTitle => 'यह इमोजी मिटाया नहीं जा सका';
 
   @override
-  String get guildSettingsCloneEmojiTitle =>
-      'दूसरों को अपने इमोजी क्लोन करने दें';
+  String get guildSettingsCloneEmojiTitle => 'दूसरों को अपने इमोजी क्लोन करने दें';
 
   @override
-  String get guildSettingsCloneEmojiDescription =>
-      'चालू होने पर, दूसरे समुदायों के सदस्य आपके कस्टम इमोजी पर इन-ऐप वन-क्लिक \"क्लोन\" शॉर्टकट का इस्तेमाल कर सकते हैं। इससे उन्हें इमेज सेव करने और उसे खुद अपलोड करने से नहीं रोका जा सकता।';
+  String get guildSettingsCloneEmojiDescription => 'चालू होने पर, दूसरे समुदायों के सदस्य आपके कस्टम इमोजी पर इन-ऐप वन-क्लिक \"क्लोन\" शॉर्टकट का इस्तेमाल कर सकते हैं। इससे उन्हें इमेज सेव करने और उसे खुद अपलोड करने से नहीं रोका जा सकता।';
 
   @override
-  String get guildSettingsCloneStickerTitle =>
-      'दूसरों को अपने स्टिकर क्लोन करने दें';
+  String get guildSettingsCloneStickerTitle => 'दूसरों को अपने स्टिकर क्लोन करने दें';
 
   @override
-  String get guildSettingsCloneStickerDescription =>
-      'चालू होने पर, दूसरे समुदायों के सदस्य आपके कस्टम स्टिकर पर इन-ऐप वन-क्लिक \"क्लोन\" शॉर्टकट का उपयोग कर सकते हैं। यह उन्हें इमेज सेव करने और उसे खुद अपलोड करने से नहीं रोकता है।';
+  String get guildSettingsCloneStickerDescription => 'चालू होने पर, दूसरे समुदायों के सदस्य आपके कस्टम स्टिकर पर इन-ऐप वन-क्लिक \"क्लोन\" शॉर्टकट का उपयोग कर सकते हैं। यह उन्हें इमेज सेव करने और उसे खुद अपलोड करने से नहीं रोकता है।';
 
   @override
   String guildSettingsClonePermissionHint(String permission) {
@@ -15665,12 +14339,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsCloneEmojiUpdateFailed =>
-      'इमोजी क्लोनिंग अपडेट नहीं की जा सकी';
+  String get guildSettingsCloneEmojiUpdateFailed => 'इमोजी क्लोनिंग अपडेट नहीं की जा सकी';
 
   @override
-  String get guildSettingsCloneStickerUpdateFailed =>
-      'स्टिकर क्लोनिंग अपडेट नहीं की जा सकी';
+  String get guildSettingsCloneStickerUpdateFailed => 'स्टिकर क्लोनिंग अपडेट नहीं की जा सकी';
 
   @override
   String guildSettingsNonAnimatedEmoji(int count) {
@@ -15692,8 +14364,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsStickerUploadTitle => 'स्टिकर अपलोड करें';
 
   @override
-  String get guildSettingsStickerDropZone =>
-      'यहां एक स्टिकर फ़ाइल खींचें और छोड़ें (एक बार में एक)';
+  String get guildSettingsStickerDropZone => 'यहां एक स्टिकर फ़ाइल खींचें और छोड़ें (एक बार में एक)';
 
   @override
   String get guildSettingsStickerDensity => 'स्टिकर घनत्व';
@@ -15708,16 +14379,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsStickersLoadFailedTitle => 'स्टिकर लोड नहीं हो पाए';
 
   @override
-  String get guildSettingsStickersLoadFailedBody =>
-      'स्टिकर लोड करने में समस्या हुई। फिर से कोशिश करें।';
+  String get guildSettingsStickersLoadFailedBody => 'स्टिकर लोड करने में समस्या हुई। फिर से कोशिश करें।';
 
   @override
-  String get guildSettingsStickersSearchEmpty =>
-      'आपकी खोज से मेल खाने वाले कोई स्टिकर नहीं मिले।';
+  String get guildSettingsStickersSearchEmpty => 'आपकी खोज से मेल खाने वाले कोई स्टिकर नहीं मिले।';
 
   @override
-  String get guildSettingsStickerSlotsFull =>
-      'आप स्टिकर की अधिकतम संख्या तक पहुँच गए हैं। जगह बनाने के लिए कुछ मौजूदा स्टिकर हटाएँ।';
+  String get guildSettingsStickerSlotsFull => 'आप स्टिकर की अधिकतम संख्या तक पहुँच गए हैं। जगह बनाने के लिए कुछ मौजूदा स्टिकर हटाएँ।';
 
   @override
   String guildSettingsStickerUploadRequirements(String maxSize) {
@@ -15757,20 +14425,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsStickerNameRequired => 'नाम ज़रूरी है';
 
   @override
-  String get guildSettingsStickerNameTooShort =>
-      'नाम कम से कम 2 वर्णों का होना चाहिए';
+  String get guildSettingsStickerNameTooShort => 'नाम कम से कम 2 वर्णों का होना चाहिए';
 
   @override
-  String get guildSettingsStickerNameTooLong =>
-      'नाम 30 अक्षरों या उससे कम का होना चाहिए';
+  String get guildSettingsStickerNameTooLong => 'नाम 30 अक्षरों या उससे कम का होना चाहिए';
 
   @override
-  String get guildSettingsStickerDescriptionTooLong =>
-      'विवरण 500 वर्णों या उससे कम का होना चाहिए';
+  String get guildSettingsStickerDescriptionTooLong => 'विवरण 500 वर्णों या उससे कम का होना चाहिए';
 
   @override
-  String get guildSettingsStickerCreateFailedTitle =>
-      'यह स्टिकर नहीं बनाया जा सका';
+  String get guildSettingsStickerCreateFailedTitle => 'यह स्टिकर नहीं बनाया जा सका';
 
   @override
   String get guildSettingsStickerDeleteTitle => 'स्टिकर मिटाएँ';
@@ -15781,12 +14445,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsStickerPurgeLabel =>
-      'इस स्टिकर को स्टोरेज और CDN से हटाएँ';
+  String get guildSettingsStickerPurgeLabel => 'इस स्टिकर को स्टोरेज और CDN से हटाएँ';
 
   @override
-  String get guildSettingsStickerDeleteFailedTitle =>
-      'इस स्टिकर को डिलीट नहीं किया जा सका';
+  String get guildSettingsStickerDeleteFailedTitle => 'इस स्टिकर को डिलीट नहीं किया जा सका';
 
   @override
   String guildSettingsWebhooksInfo(String channelSettingsPath) {
@@ -15818,8 +14480,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildSettingsAuditLogFilterUser => 'यूज़र के अनुसार फ़िल्टर करें';
 
   @override
-  String get guildSettingsAuditLogFilterAction =>
-      'कार्रवाई के अनुसार फ़िल्टर करें';
+  String get guildSettingsAuditLogFilterAction => 'कार्रवाई के अनुसार फ़िल्टर करें';
 
   @override
   String get createDm => 'DM बनाएँ';
@@ -15834,8 +14495,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get createDmSelectFriends => 'दोस्त चुनें';
 
   @override
-  String get createDmChooseFriendsSubtitle =>
-      'मैसेज करने के लिए दोस्तों को चुनें।';
+  String get createDmChooseFriendsSubtitle => 'मैसेज करने के लिए दोस्तों को चुनें।';
 
   @override
   String get createDmSearchFriends => 'दोस्त खोजें';
@@ -15847,12 +14507,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get createDmNoFriendsYet => 'आपके अभी तक कोई दोस्त नहीं हैं';
 
   @override
-  String get createDmClaimToStartDms =>
-      'DM शुरू करने के लिए अपना अकाउंट क्लेम करें।';
+  String get createDmClaimToStartDms => 'DM शुरू करने के लिए अपना अकाउंट क्लेम करें।';
 
   @override
-  String get createDmVerifyToStartDms =>
-      'DM शुरू करने के लिए अपना ईमेल वेरिफ़ाई करें।';
+  String get createDmVerifyToStartDms => 'DM शुरू करने के लिए अपना ईमेल वेरिफ़ाई करें।';
 
   @override
   String get createDmVerifyYourEmail => 'अपना ईमेल वेरिफ़ाई करें';
@@ -15877,8 +14535,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get createDmDuplicateGroupDescription =>
-      'इन यूज़र के साथ आपका पहले से एक ग्रुप है। क्या आप सच में नया ग्रुप बनाना चाहते हैं? वो भी ठीक है!';
+  String get createDmDuplicateGroupDescription => 'इन यूज़र के साथ आपका पहले से एक ग्रुप है। क्या आप सच में नया ग्रुप बनाना चाहते हैं? वो भी ठीक है!';
 
   @override
   String get createDmNoActivityYet => 'अभी कोई गतिविधि नहीं';
@@ -15890,8 +14547,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get createDmCreateWithoutThem => 'उनके बिना बनाएँ';
 
   @override
-  String get createDmUnaddableIntro =>
-      'इन लोगों को इस ग्रुप DM में नहीं जोड़ा जा सकता:';
+  String get createDmUnaddableIntro => 'इन लोगों को इस ग्रुप DM में नहीं जोड़ा जा सकता:';
 
   @override
   String createDmUnaddableProceed(int count) {
@@ -15899,8 +14555,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get createDmUnaddableNoneRemaining =>
-      'ग्रुप DM बनाने के लिए कोई और प्राप्तकर्ता नहीं बचा है।';
+  String get createDmUnaddableNoneRemaining => 'ग्रुप DM बनाने के लिए कोई और प्राप्तकर्ता नहीं बचा है।';
 
   @override
   String get createDmUnaddableUserNotFound => 'यूज़र नहीं मिला';
@@ -15912,8 +14567,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get createDmUnaddableNotFriends => 'आपकी दोस्त सूची में नहीं हैं';
 
   @override
-  String get createDmUnaddableGroupDisabled =>
-      'ग्रुप DM में जोड़े जाने की अनुमति नहीं देते';
+  String get createDmUnaddableGroupDisabled => 'ग्रुप DM में जोड़े जाने की अनुमति नहीं देते';
 
   @override
   String get dmListMessagesTitle => 'मैसेज';
@@ -15967,34 +14621,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get keybindActionSwitchChannels => 'चैनलों के बीच स्विच करें';
 
   @override
-  String get keybindActionHistoryBack =>
-      'देखे गए चैनल की हिस्ट्री में पीछे जाएं';
+  String get keybindActionHistoryBack => 'देखे गए चैनल की हिस्ट्री में पीछे जाएं';
 
   @override
-  String get keybindActionHistoryForward =>
-      'देखे गए चैनल की हिस्ट्री में आगे बढ़ें';
+  String get keybindActionHistoryForward => 'देखे गए चैनल की हिस्ट्री में आगे बढ़ें';
 
   @override
   String get keybindActionJumpUnreadChannels => 'अपठित चैनलों के बीच जाएं';
 
   @override
-  String get keybindActionJumpMentionChannels =>
-      'मेंशन वाले अपठित चैनलों के बीच जाएं';
+  String get keybindActionJumpMentionChannels => 'मेंशन वाले अपठित चैनलों के बीच जाएं';
 
   @override
   String get keybindActionJumpCurrentCall => 'मौजूदा कॉल पर जाएं';
 
   @override
-  String get keybindActionToggleLastGuildDms =>
-      'पिछली कम्युनिटी और DM के बीच टॉगल करें';
+  String get keybindActionToggleLastGuildDms => 'पिछली कम्युनिटी और DM के बीच टॉगल करें';
 
   @override
-  String get keybindActionPreviousCommunityOrDms =>
-      'पिछली कम्युनिटी या DM पर स्विच करें';
+  String get keybindActionPreviousCommunityOrDms => 'पिछली कम्युनिटी या DM पर स्विच करें';
 
   @override
-  String get keybindActionNextCommunityOrDms =>
-      'अगली कम्युनिटी या DM पर स्विच करें';
+  String get keybindActionNextCommunityOrDms => 'अगली कम्युनिटी या DM पर स्विच करें';
 
   @override
   String get keybindActionGoToDms => 'डायरेक्ट मैसेज पर जाएं';
@@ -16027,8 +14675,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get keybindActionToggleQuickSwitcher => 'क्विक स्विचर टॉगल करें';
 
   @override
-  String get keybindActionCreateOrJoinCommunity =>
-      'कम्युनिटी बनाएँ या उसमें शामिल हों';
+  String get keybindActionCreateOrJoinCommunity => 'कम्युनिटी बनाएँ या उसमें शामिल हों';
 
   @override
   String get keybindActionStartDragAndDrop => 'खींचकर छोड़ना शुरू करें';
@@ -16043,8 +14690,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get keybindActionCancel => 'रद्द करें';
 
   @override
-  String get keybindActionMarkCommunityRead =>
-      'कम्युनिटी को पढ़ा गया मार्क करें';
+  String get keybindActionMarkCommunityRead => 'कम्युनिटी को पढ़ा गया मार्क करें';
 
   @override
   String get keybindActionMarkChannelRead => 'चैनल को पढ़ा गया मार्क करें';
@@ -16059,16 +14705,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get keybindActionToggleInbox => 'इनबॉक्स टॉगल करें';
 
   @override
-  String get keybindActionMarkTopInboxRead =>
-      'सबसे ऊपर वाले इनबॉक्स चैनल को पढ़ा गया मार्क करें';
+  String get keybindActionMarkTopInboxRead => 'सबसे ऊपर वाले इनबॉक्स चैनल को पढ़ा गया मार्क करें';
 
   @override
-  String get keybindActionMarkAllInboxRead =>
-      'सभी इनबॉक्स चैनलों को पढ़ा गया मार्क करें';
+  String get keybindActionMarkAllInboxRead => 'सभी इनबॉक्स चैनलों को पढ़ा गया मार्क करें';
 
   @override
-  String get keybindActionToggleMemberList =>
-      'सदस्य सूची या वॉइस चैट टॉगल करें';
+  String get keybindActionToggleMemberList => 'सदस्य सूची या वॉइस चैट टॉगल करें';
 
   @override
   String get keybindActionToggleEmojiPicker => 'इमोजी पिकर टॉगल करें';
@@ -16116,8 +14759,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get keybindActionToggleSoundboard => 'साउंडबोर्ड टॉगल करें';
 
   @override
-  String get keybindActionToggleCompactCallView =>
-      'कॉम्पैक्ट कॉल व्यू को बड़ा या छोटा करें';
+  String get keybindActionToggleCompactCallView => 'कॉम्पैक्ट कॉल व्यू को बड़ा या छोटा करें';
 
   @override
   String get keybindActionPushToTalkPriority => 'पुश टू टॉक (प्राथमिकता)';
@@ -16150,8 +14792,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get keybindActionZoomReset => 'ज़ूम रीसेट करें';
 
   @override
-  String get clipboardPasteFailed =>
-      'पेस्ट नहीं कर सका। क्लिपबोर्ड खाली था या इस ऐप के लिए ब्लॉक था।';
+  String get clipboardPasteFailed => 'पेस्ट नहीं कर सका। क्लिपबोर्ड खाली था या इस ऐप के लिए ब्लॉक था।';
 
   @override
   String get homeQuickActionDms => 'DM';
@@ -16207,8 +14848,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildNavbarAnnouncementChannel => 'घोषणा चैनल';
 
   @override
-  String get guildNavbarAnnouncementChannelDescription =>
-      'अपडेट पोस्ट करें जिन्हें अन्य कम्युनिटी अपने चैनलों में फ़ॉलो कर सकते हैं';
+  String get guildNavbarAnnouncementChannelDescription => 'अपडेट पोस्ट करें जिन्हें अन्य कम्युनिटी अपने चैनलों में फ़ॉलो कर सकते हैं';
 
   @override
   String get channelDetailsAnnouncementChannel => 'घोषणा चैनल';
@@ -16217,29 +14857,24 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsAnnouncementChannel => 'घोषणा चैनल';
 
   @override
-  String get channelSettingsAnnouncementChannelDescription =>
-      'अन्य कम्युनिटी को इस चैनल को फ़ॉलो करने और आपके द्वारा प्रकाशित की गई सामग्री की प्रतियां प्राप्त करने की अनुमति देता है।';
+  String get channelSettingsAnnouncementChannelDescription => 'अन्य कम्युनिटी को इस चैनल को फ़ॉलो करने और आपके द्वारा प्रकाशित की गई सामग्री की प्रतियां प्राप्त करने की अनुमति देता है।';
 
   @override
-  String get channelSettingsStopAnnouncementTitle =>
-      'घोषणा चैनल बनना बंद करें?';
+  String get channelSettingsStopAnnouncementTitle => 'घोषणा चैनल बनना बंद करें?';
 
   @override
   String channelSettingsStopAnnouncementBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count चैनल इस चैनल को फ़ॉलो करते हैं। इसे टेक्स्ट चैनल में बदलने से वे फ़ॉलो हट जाएँगे।',
-      one:
-          '1 चैनल इस चैनल को फ़ॉलो करता है। इसे टेक्स्ट चैनल में बदलने से वह फ़ॉलो हट जाएगा।',
+      other: '$count चैनल इस चैनल को फ़ॉलो करते हैं। इसे टेक्स्ट चैनल में बदलने से वे फ़ॉलो हट जाएँगे।',
+      one: '1 चैनल इस चैनल को फ़ॉलो करता है। इसे टेक्स्ट चैनल में बदलने से वह फ़ॉलो हट जाएगा।',
     );
     return '$_temp0';
   }
 
   @override
-  String get channelSettingsStopAnnouncementUnknown =>
-      'इस चैनल को टेक्स्ट चैनल में बदलने पर इसे फ़ॉलो करने वाले सभी चैनलों का फ़ॉलो हट जाएगा।';
+  String get channelSettingsStopAnnouncementUnknown => 'इस चैनल को टेक्स्ट चैनल में बदलने पर इसे फ़ॉलो करने वाले सभी चैनलों का फ़ॉलो हट जाएगा।';
 
   @override
   String get channelSettingsConvertChannel => 'बदलें';
@@ -16248,8 +14883,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsConvertFailed => 'इस चैनल को बदला नहीं जा सका';
 
   @override
-  String get channelSettingsChannelHasFollowers =>
-      'दूसरे चैनल अभी भी इस चैनल को फ़ॉलो कर रहे हैं। इसे बदलने से पहले उन फ़ॉलो को हटा दें।';
+  String get channelSettingsChannelHasFollowers => 'दूसरे चैनल अभी भी इस चैनल को फ़ॉलो कर रहे हैं। इसे बदलने से पहले उन फ़ॉलो को हटा दें।';
 
   @override
   String get channelMenuFollow => 'चैनल फ़ॉलो करें';
@@ -16258,8 +14892,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelFollowTitle => 'इस चैनल को फ़ॉलो करें';
 
   @override
-  String get channelFollowBody =>
-      'चुनें कि इसके प्रकाशित संदेश कहाँ जाने चाहिए। आप किसी भी समय कम्युनिटी सेटिंग → वेबहुक में अनफ़ॉलो कर सकते हैं।';
+  String get channelFollowBody => 'चुनें कि इसके प्रकाशित संदेश कहाँ जाने चाहिए। आप किसी भी समय कम्युनिटी सेटिंग → वेबहुक में अनफ़ॉलो कर सकते हैं।';
 
   @override
   String get channelFollowCommunity => 'कम्युनिटी';
@@ -16268,20 +14901,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelFollowChannel => 'चैनल';
 
   @override
-  String get channelFollowAgeWarning =>
-      'यह एक आयु-प्रतिबंधित चैनल है। अपडेट केवल आयु-प्रतिबंधित चैनलों पर ही जा सकते हैं।';
+  String get channelFollowAgeWarning => 'यह एक आयु-प्रतिबंधित चैनल है। अपडेट केवल आयु-प्रतिबंधित चैनलों पर ही जा सकते हैं।';
 
   @override
-  String get channelFollowContentWarning =>
-      'इस चैनल पर सामग्री चेतावनी है। अपडेट केवल सामग्री चेतावनी या आयु प्रतिबंध वाले चैनलों पर ही जा सकते हैं।';
+  String get channelFollowContentWarning => 'इस चैनल पर सामग्री चेतावनी है। अपडेट केवल सामग्री चेतावनी या आयु प्रतिबंध वाले चैनलों पर ही जा सकते हैं।';
 
   @override
-  String get channelFollowHiddenHint =>
-      'जिन कम्युनिटी और चैनलों में आप वेबहुक प्रबंधित नहीं कर सकते, वे छिपे हुए हैं।';
+  String get channelFollowHiddenHint => 'जिन कम्युनिटी और चैनलों में आप वेबहुक प्रबंधित नहीं कर सकते, वे छिपे हुए हैं।';
 
   @override
-  String get channelFollowEmpty =>
-      'आप किसी भी कम्युनिटी में वेबहुक प्रबंधित नहीं कर सकते। इस चैनल को फ़ॉलो करने के लिए किसी एडमिन से पूछें।';
+  String get channelFollowEmpty => 'आप किसी भी कम्युनिटी में वेबहुक प्रबंधित नहीं कर सकते। इस चैनल को फ़ॉलो करने के लिए किसी एडमिन से पूछें।';
 
   @override
   String get channelFollowSubmit => 'फ़ॉलो करें';
@@ -16301,8 +14930,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelFollowSuccessDismiss => 'ठीक है!';
 
   @override
-  String get channelFollowBarrier =>
-      'अपनी पसंद के चैनल में ये घोषणाएँ पाने के लिए इस चैनल को फ़ॉलो करें।';
+  String get channelFollowBarrier => 'अपनी पसंद के चैनल में ये घोषणाएँ पाने के लिए इस चैनल को फ़ॉलो करें।';
 
   @override
   String get channelHeaderFollow => 'चैनल फ़ॉलो करें';
@@ -16317,22 +14945,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatMessagePublishConfirmTitle => 'संदेश प्रकाशित करें?';
 
   @override
-  String get chatMessagePublishConfirmBody =>
-      'यह इस चैनल को फ़ॉलो करने वाले हर चैनल को एक कॉपी भेजता है।';
+  String get chatMessagePublishConfirmBody => 'यह इस चैनल को फ़ॉलो करने वाले हर चैनल को एक कॉपी भेजता है।';
 
   @override
   String get chatMessagePublishedToast => 'संदेश प्रकाशित';
 
   @override
-  String get chatMessageAlreadyPublished =>
-      'यह मैसेज पहले ही प्रकाशित हो चुका है।';
+  String get chatMessageAlreadyPublished => 'यह मैसेज पहले ही प्रकाशित हो चुका है।';
 
   @override
   String get chatMessagePublishFailedTitle => 'यह संदेश प्रकाशित नहीं हो सका';
 
   @override
-  String get chatMessagePublishFailedBody =>
-      'कुछ गलत हो गया। थोड़ी देर में फिर से कोशिश करें।';
+  String get chatMessagePublishFailedBody => 'कुछ गलत हो गया। थोड़ी देर में फिर से कोशिश करें।';
 
   @override
   String get chatMessagePublishLimitTitle => 'ज़रा धीरे चलें';
@@ -16343,19 +14968,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get chatMessagePublishLimitUnknown =>
-      'आप बहुत तेज़ी से प्रकाशित कर रहे हैं। कुछ देर में फिर से कोशिश करें।';
+  String get chatMessagePublishLimitUnknown => 'आप बहुत तेज़ी से प्रकाशित कर रहे हैं। कुछ देर में फिर से कोशिश करें।';
 
   @override
-  String get chatMessageDeletePublished =>
-      'यह उन चैनलों को भेजी गई कॉपियों को भी हटा देता है जो इस चैनल को फ़ॉलो कर रहे थे।';
+  String get chatMessageDeletePublished => 'यह उन चैनलों को भेजी गई कॉपियों को भी हटा देता है जो इस चैनल को फ़ॉलो कर रहे थे।';
 
   @override
   String get chatMessageEditPublishedTitle => 'प्रकाशित संदेश संपादित करें?';
 
   @override
-  String get chatMessageEditPublishedBody =>
-      'यह उन कॉपी को अपडेट करता है जो इस चैनल को फ़ॉलो करने वाले चैनलों को भेजी गई थीं।';
+  String get chatMessageEditPublishedBody => 'यह उन कॉपी को अपडेट करता है जो इस चैनल को फ़ॉलो करने वाले चैनलों को भेजी गई थीं।';
 
   @override
   String get chatMessageEditPublishedSave => 'सेव करें';
@@ -16369,8 +14991,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get chatMessageEditLimitUnknown =>
-      'आप इस प्रकाशित संदेश को बहुत तेज़ी से संपादित कर रहे हैं। कुछ देर में फिर से प्रयास करें।';
+  String get chatMessageEditLimitUnknown => 'आप इस प्रकाशित संदेश को बहुत तेज़ी से संपादित कर रहे हैं। कुछ देर में फिर से प्रयास करें।';
 
   @override
   String get chatMessageOriginalDeleted => '[मूल संदेश हटा दिया गया]';
@@ -16401,12 +15022,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelSettingsFollowedChannels => 'फ़ॉलो किए गए चैनल';
 
   @override
-  String get channelSettingsFollowedChannelsDescription =>
-      'घोषणा चैनल जिन्हें यह चैनल फ़ॉलो करता है। कॉपी प्राप्त करना बंद करने के लिए अनफ़ॉलो करें।';
+  String get channelSettingsFollowedChannelsDescription => 'घोषणा चैनल जिन्हें यह चैनल फ़ॉलो करता है। कॉपी प्राप्त करना बंद करने के लिए अनफ़ॉलो करें।';
 
   @override
-  String get guildSettingsFollowedChannelsDescription =>
-      'इस कम्युनिटी के चैनलों द्वारा फ़ॉलो किए गए घोषणा चैनल।';
+  String get guildSettingsFollowedChannelsDescription => 'इस कम्युनिटी के चैनलों द्वारा फ़ॉलो किए गए घोषणा चैनल।';
 
   @override
   String channelSettingsFollowedFrom(String guildName, String channelName) {
@@ -16414,8 +15033,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get channelSettingsFollowedPaused =>
-      'अपडेट रोक दिए गए हैं क्योंकि स्रोत चैनल अब उपलब्ध नहीं है।';
+  String get channelSettingsFollowedPaused => 'अपडेट रोक दिए गए हैं क्योंकि स्रोत चैनल अब उपलब्ध नहीं है।';
 
   @override
   String channelSettingsUnfollowTitle(String name) {
@@ -16423,8 +15041,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get channelSettingsUnfollowBody =>
-      'यह चैनल उस घोषणा चैनल से कॉपी प्राप्त करना बंद कर देगा।';
+  String get channelSettingsUnfollowBody => 'यह चैनल उस घोषणा चैनल से कॉपी प्राप्त करना बंद कर देगा।';
 
   @override
   String get channelSettingsUnfollow => 'अनफ़ॉलो';
@@ -16439,8 +15056,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get crosspostJoinCommunity => 'कम्युनिटी में शामिल हों';
 
   @override
-  String get crosspostSourceFailed =>
-      'इस कम्युनिटी को लोड नहीं किया जा सका। थोड़ी देर में फिर से प्रयास करें।';
+  String get crosspostSourceFailed => 'इस कम्युनिटी को लोड नहीं किया जा सका। थोड़ी देर में फिर से प्रयास करें।';
 
   @override
   String crosspostMembers(int count) {
@@ -16478,8 +15094,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelUnsupportedTitle => 'असमर्थित चैनल प्रकार';
 
   @override
-  String get channelUnsupportedBody =>
-      'ऐप का यह वर्शन इस चैनल प्रकार का समर्थन नहीं करता है।';
+  String get channelUnsupportedBody => 'ऐप का यह वर्शन इस चैनल प्रकार का समर्थन नहीं करता है।';
 
   @override
   String get channelDetailsUnsupportedChannel => 'असमर्थित चैनल';
@@ -16488,15 +15103,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get forumChannelTypeForum => 'फ़ोरम';
 
   @override
-  String get forumChannelTypeForumDescription =>
-      'विषय और टैग के अनुसार व्यवस्थित पोस्ट';
+  String get forumChannelTypeForumDescription => 'विषय और टैग के अनुसार व्यवस्थित पोस्ट';
 
   @override
   String get forumChannelTypeMedia => 'मीडिया';
 
   @override
-  String get forumChannelTypeMediaDescription =>
-      'इमेज और वीडियो पर आधारित पोस्ट';
+  String get forumChannelTypeMediaDescription => 'इमेज और वीडियो पर आधारित पोस्ट';
 
   @override
   String get forumNewPost => 'नई पोस्ट';
@@ -16511,22 +15124,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get forumViewOptions => 'सॉर्ट और व्यू';
 
   @override
-  String get forumSearchIndexing =>
-      'इस कम्युनिटी के लिए खोज अभी तैयार हो रही है। तैयार होते ही पोस्ट यहाँ दिखेंगी।';
+  String get forumSearchIndexing => 'इस कम्युनिटी के लिए खोज अभी तैयार हो रही है। तैयार होते ही पोस्ट यहाँ दिखेंगी।';
 
   @override
   String get forumNoPosts => 'अभी तक कोई पोस्ट नहीं है';
 
   @override
-  String get forumNoPostsHint =>
-      'यहाँ बातचीत शुरू करने वाले पहले व्यक्ति बनें।';
+  String get forumNoPostsHint => 'यहाँ बातचीत शुरू करने वाले पहले व्यक्ति बनें।';
 
   @override
   String get forumNoSearchResults => 'कोई पोस्ट आपकी खोज से मेल नहीं खाती';
 
   @override
-  String get forumNoSearchResultsHint =>
-      'अलग शब्द आज़माएँ या टैग फ़िल्टर साफ़ करें।';
+  String get forumNoSearchResultsHint => 'अलग शब्द आज़माएँ या टैग फ़िल्टर साफ़ करें।';
 
   @override
   String get forumCreateFirstPost => 'पहली पोस्ट बनाएँ';
@@ -16556,8 +15166,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get forumPostStarterDeleted => 'मूल मैसेज डिलीट कर दिया गया था।';
 
   @override
-  String get forumPostBlockedAuthor =>
-      'आपके ब्लॉक किए गए किसी व्यक्ति की पोस्ट';
+  String get forumPostBlockedAuthor => 'आपके ब्लॉक किए गए किसी व्यक्ति की पोस्ट';
 
   @override
   String get threadBlockedAuthor => 'आपके ब्लॉक किए गए किसी व्यक्ति का थ्रेड';
@@ -16637,8 +15246,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get forumPostGuidelines => 'पोस्ट गाइडलाइन';
 
   @override
-  String get forumGuidelinesPlaceholder =>
-      'लोगों को बताएँ कि यहाँ क्या पोस्ट करना है और कैसे पोस्ट करना है।';
+  String get forumGuidelinesPlaceholder => 'लोगों को बताएँ कि यहाँ क्या पोस्ट करना है और कैसे पोस्ट करना है।';
 
   @override
   String get forumPostTitle => 'शीर्षक';
@@ -16674,8 +15282,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get forumPostTitleRequired => 'अपनी पोस्ट को एक शीर्षक दें।';
 
   @override
-  String get forumPostMediaRequired =>
-      'यहाँ पोस्ट करने के लिए कम से कम एक इमेज या वीडियो जोड़ें।';
+  String get forumPostMediaRequired => 'यहाँ पोस्ट करने के लिए कम से कम एक इमेज या वीडियो जोड़ें।';
 
   @override
   String get forumPostContentRequired => 'कोई मैसेज लिखें या फ़ाइल जोड़ें।';
@@ -16696,8 +15303,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get forumNewPostsUnread => 'नई पोस्ट पर अपठित दिखाएँ';
 
   @override
-  String get forumNewPostsUnreadDescription =>
-      'जब कोई पोस्ट बनाए, तो इस चैनल को अपठित मार्क करें।';
+  String get forumNewPostsUnreadDescription => 'जब कोई पोस्ट बनाए, तो इस चैनल को अपठित मार्क करें।';
 
   @override
   String get forumPostSlowmode => 'पोस्ट स्लोमोड';
@@ -16711,15 +15317,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get forumMessageSlowmode => 'पोस्ट में मैसेज स्लोमोड';
 
   @override
-  String get forumMessageSlowmodeDescription =>
-      'नई पोस्ट में मैसेज पर लागू होने वाला स्लोमोड।';
+  String get forumMessageSlowmodeDescription => 'नई पोस्ट में मैसेज पर लागू होने वाला स्लोमोड।';
 
   @override
   String get forumDefaultAutoArchive => 'निष्क्रियता के बाद छिपाएँ';
 
   @override
-  String get forumDefaultAutoArchiveDescription =>
-      'इतने समय तक कोई गतिविधि न होने पर नई पोस्ट आर्काइव हो जाती हैं।';
+  String get forumDefaultAutoArchiveDescription => 'इतने समय तक कोई गतिविधि न होने पर नई पोस्ट आर्काइव हो जाती हैं।';
 
   @override
   String get forumDefaultReaction => 'डिफ़ॉल्ट रिएक्शन';
@@ -16752,15 +15356,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get forumRequireTag => 'टैग ज़रूरी करें';
 
   @override
-  String get forumRequireTagDescription =>
-      'पोस्ट बनाते समय लोगों को कम से कम एक टैग चुनना होगा।';
+  String get forumRequireTagDescription => 'पोस्ट बनाते समय लोगों को कम से कम एक टैग चुनना होगा।';
 
   @override
   String get forumHideMediaDownloads => 'मीडिया डाउनलोड विकल्प छिपाएँ';
 
   @override
-  String get forumHideMediaDownloadsDescription =>
-      'पोस्ट में इमेज और वीडियो के लिए डाउनलोड, ब्राउज़र में खोलें और लिंक कॉपी करें विकल्प छिपाएँ।';
+  String get forumHideMediaDownloadsDescription => 'पोस्ट में इमेज और वीडियो के लिए डाउनलोड, ब्राउज़र में खोलें और लिंक कॉपी करें विकल्प छिपाएँ।';
 
   @override
   String forumTagsTitle(int count, int max) {
@@ -16768,8 +15370,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get forumTagsDescription =>
-      'टैग से लोग पोस्ट ढूंढ और फ़िल्टर कर सकते हैं। मॉडरेटेड टैग सिर्फ़ मॉडरेटर ही लगा सकते हैं।';
+  String get forumTagsDescription => 'टैग से लोग पोस्ट ढूंढ और फ़िल्टर कर सकते हैं। मॉडरेटेड टैग सिर्फ़ मॉडरेटर ही लगा सकते हैं।';
 
   @override
   String get forumCreateTag => 'टैग बनाएँ';
@@ -16796,8 +15397,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get forumTagModerated => 'सिर्फ़ मॉडरेटर लगा सकते हैं';
 
   @override
-  String get forumTagModeratedDescription =>
-      'सिर्फ़ वे सदस्य जो थ्रेड प्रबंधित कर सकते हैं, इस टैग को लगा या हटा सकते हैं।';
+  String get forumTagModeratedDescription => 'सिर्फ़ वे सदस्य जो थ्रेड प्रबंधित कर सकते हैं, इस टैग को लगा या हटा सकते हैं।';
 
   @override
   String get forumTagModeratedBadge => 'मॉडरेटेड';
@@ -16847,44 +15447,37 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voiceP2pAlwaysAgreeLabel => 'दोबारा न पूछें, हमेशा सहमति दें';
 
   @override
-  String get voiceP2pAlwaysAgreeSettingLabel =>
-      'P2P कॉल में शामिल होने के लिए हमेशा सहमति दें';
+  String get voiceP2pAlwaysAgreeSettingLabel => 'P2P कॉल में शामिल होने के लिए हमेशा सहमति दें';
 
   @override
-  String get voiceP2pAlwaysAgreeSettingDescription =>
-      'बिना पूछे P2P कॉल में शामिल हों। दूसरे प्रतिभागी आपका IP एड्रेस देख सकते हैं।';
+  String get voiceP2pAlwaysAgreeSettingDescription => 'बिना पूछे P2P कॉल में शामिल हों। दूसरे प्रतिभागी आपका IP एड्रेस देख सकते हैं।';
 
   @override
   String get voiceP2pIndicatorLabel => 'P2P';
 
   @override
-  String get voiceP2pIndicatorDescription =>
-      'सीधा कनेक्शन। मीडिया प्रतिभागियों के बीच एन्क्रिप्टेड है।';
+  String get voiceP2pIndicatorDescription => 'सीधा कनेक्शन। मीडिया प्रतिभागियों के बीच एन्क्रिप्टेड है।';
 
   @override
   String get voiceP2pSwitchToStandard => 'स्टैंडर्ड कॉल पर स्विच करें';
 
   @override
-  String get voiceP2pSwitchToStandardDescription =>
-      'कॉल में मौजूद सभी लोग सर्वर के ज़रिए स्टैंडर्ड कॉल पर चले जाते हैं।';
+  String get voiceP2pSwitchToStandardDescription => 'कॉल में मौजूद सभी लोग सर्वर के ज़रिए स्टैंडर्ड कॉल पर चले जाते हैं।';
 
   @override
-  String get voiceP2pPeerFailedDescription =>
-      'सीधा कनेक्शन नहीं बन सका। कॉल छोड़ें या सभी को स्टैंडर्ड कॉल पर स्विच करें।';
+  String get voiceP2pPeerFailedDescription => 'सीधा कनेक्शन नहीं बन सका। कॉल छोड़ें या सभी को स्टैंडर्ड कॉल पर स्विच करें।';
 
   @override
   String get voiceP2pUnavailableError => 'अभी P2P कॉल उपलब्ध नहीं हैं।';
 
   @override
-  String get voiceP2pConsentRequiredError =>
-      'यह P2P कॉल है और इसमें शामिल होने के लिए आपकी सहमति ज़रूरी है।';
+  String get voiceP2pConsentRequiredError => 'यह P2P कॉल है और इसमें शामिल होने के लिए आपकी सहमति ज़रूरी है।';
 
   @override
   String get voiceChannelFullError => 'यह कॉल भर चुकी है।';
 
   @override
-  String get voiceP2pScreenShareUnavailable =>
-      'P2P कॉल में इस डिवाइस से स्क्रीन शेयर करना उपलब्ध नहीं है।';
+  String get voiceP2pScreenShareUnavailable => 'P2P कॉल में इस डिवाइस से स्क्रीन शेयर करना उपलब्ध नहीं है।';
 
   @override
   String get channelMenuJoinP2p => 'P2P कॉल शुरू करें';
@@ -16906,38 +15499,31 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get favoritesRenameCategory => 'श्रेणी का नाम बदलें';
 
   @override
-  String get friendAcceptFailedTitle =>
-      'फ्रेंड रिक्वेस्ट स्वीकार नहीं की जा सकी';
+  String get friendAcceptFailedTitle => 'फ्रेंड रिक्वेस्ट स्वीकार नहीं की जा सकी';
 
   @override
-  String get friendAcceptUnavailable =>
-      'वह फ्रेंड रिक्वेस्ट अब उपलब्ध नहीं है। रीफ़्रेश करें और फिर से कोशिश करें।';
+  String get friendAcceptUnavailable => 'वह फ्रेंड रिक्वेस्ट अब उपलब्ध नहीं है। रीफ़्रेश करें और फिर से कोशिश करें।';
 
   @override
-  String get friendAcceptClaimToAccept =>
-      'फ्रेंड रिक्वेस्ट स्वीकार करने के लिए साइन अप पूरा करें।';
+  String get friendAcceptClaimToAccept => 'फ्रेंड रिक्वेस्ट स्वीकार करने के लिए साइन अप पूरा करें।';
 
   @override
-  String get friendAcceptFailedMessage =>
-      'फ्रेंड रिक्वेस्ट स्वीकार नहीं की जा सकी। फिर से कोशिश करें।';
+  String get friendAcceptFailedMessage => 'फ्रेंड रिक्वेस्ट स्वीकार नहीं की जा सकी। फिर से कोशिश करें।';
 
   @override
   String get friendCancelFailedTitle => 'फ्रेंड रिक्वेस्ट रद्द नहीं की जा सकी';
 
   @override
-  String get friendIgnoreFailedTitle =>
-      'फ्रेंड रिक्वेस्ट को अनदेखा नहीं किया जा सका';
+  String get friendIgnoreFailedTitle => 'फ्रेंड रिक्वेस्ट को अनदेखा नहीं किया जा सका';
 
   @override
-  String get friendIgnoreFailedMessage =>
-      'फ्रेंड रिक्वेस्ट को अनदेखा नहीं किया जा सका। फिर से कोशिश करें।';
+  String get friendIgnoreFailedMessage => 'फ्रेंड रिक्वेस्ट को अनदेखा नहीं किया जा सका। फिर से कोशिश करें।';
 
   @override
   String get friendRemoveFailedTitle => 'दोस्त को हटाया नहीं जा सका';
 
   @override
-  String get friendRemoveFailedMessage =>
-      'इस दोस्त को हटाया नहीं जा सका। फिर से कोशिश करें।';
+  String get friendRemoveFailedMessage => 'इस दोस्त को हटाया नहीं जा सका। फिर से कोशिश करें।';
 
   @override
   String get userBlockFailedTitle => 'यूज़र को ब्लॉक नहीं किया जा सका';
@@ -16946,15 +15532,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get userBlockSystemAccount => 'इस अकाउंट को ब्लॉक नहीं किया जा सकता।';
 
   @override
-  String get userBlockFailedMessage =>
-      'इस यूज़र को ब्लॉक नहीं किया जा सका। फिर से कोशिश करें।';
+  String get userBlockFailedMessage => 'इस यूज़र को ब्लॉक नहीं किया जा सका। फिर से कोशिश करें।';
 
   @override
   String get userUnblockFailedTitle => 'यूज़र को अनब्लॉक नहीं किया जा सका';
 
   @override
-  String get userUnblockFailedMessage =>
-      'इस यूज़र को अनब्लॉक नहीं किया जा सका। फिर से कोशिश करें।';
+  String get userUnblockFailedMessage => 'इस यूज़र को अनब्लॉक नहीं किया जा सका। फिर से कोशिश करें।';
 
   @override
   String friendCancelRequestConfirmDescription(String userName) {
@@ -16965,71 +15549,58 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get errorSomethingWentWrongTitle => 'कुछ गड़बड़ हो गई';
 
   @override
-  String get errorUnexpectedTryAgain =>
-      'कोई अनपेक्षित गड़बड़ी हुई। फिर से कोशिश करें।';
+  String get errorUnexpectedTryAgain => 'कोई अनपेक्षित गड़बड़ी हुई। फिर से कोशिश करें।';
 
   @override
-  String get errorTwoFactorRequiredTitle =>
-      'Two-factor authentication required';
+  String get errorTwoFactorRequiredTitle => 'Two-factor authentication required';
 
   @override
-  String get errorTwoFactorRequiredMessage =>
-      'This community requires two-factor authentication for moderation actions. Set up 2FA on your account to continue.';
+  String get errorTwoFactorRequiredMessage => 'This community requires two-factor authentication for moderation actions. Set up 2FA on your account to continue.';
 
   @override
   String get errorTwoFactorRequiredSetUp => 'Set up 2FA';
 
   @override
-  String get memberRolesUpdateFailed =>
-      'Couldn\'t update this member\'s roles. Try again.';
+  String get memberRolesUpdateFailed => 'Couldn\'t update this member\'s roles. Try again.';
 
   @override
   String get errorMessagingPausedTitle => 'मैसेजिंग अभी रुकी हुई है';
 
   @override
-  String get errorMessagingPausedMessage =>
-      'आपके अकाउंट पर मैसेजिंग अभी रुकी हुई है। आगे बढ़ने के लिए अपना ईमेल देखें, बस एक आसान स्टेप पूरा करना है।';
+  String get errorMessagingPausedMessage => 'आपके अकाउंट पर मैसेजिंग अभी रुकी हुई है। आगे बढ़ने के लिए अपना ईमेल देखें, बस एक आसान स्टेप पूरा करना है।';
 
   @override
   String get errorFeatureDisabledTitle => 'सुविधा अस्थायी रूप से बंद है';
 
   @override
-  String get errorFeatureDisabledMessage =>
-      'यह सुविधा रोकी गई है। बाद में फिर से कोशिश करें।';
+  String get errorFeatureDisabledMessage => 'यह सुविधा रोकी गई है। बाद में फिर से कोशिश करें।';
 
   @override
   String get dmErrorStartConversationTitle => 'यह बातचीत शुरू नहीं की जा सकी';
 
   @override
-  String get dmErrorCannotMessageMessage =>
-      'हो सकता है कि वे आपसे मैसेज स्वीकार न कर रहे हों या अब आप किसी कम्युनिटी में साथ न हों।';
+  String get dmErrorCannotMessageMessage => 'हो सकता है कि वे आपसे मैसेज स्वीकार न कर रहे हों या अब आप किसी कम्युनिटी में साथ न हों।';
 
   @override
-  String get dmErrorUnknownUserMessage =>
-      'यह यूज़र अब मौजूद नहीं है। रीफ़्रेश करें और फिर से कोशिश करें।';
+  String get dmErrorUnknownUserMessage => 'यह यूज़र अब मौजूद नहीं है। रीफ़्रेश करें और फिर से कोशिश करें।';
 
   @override
-  String get dmErrorClaimMessage =>
-      'डायरेक्ट मैसेज शुरू करने से पहले आपको अपना अकाउंट क्लेम करना होगा।';
+  String get dmErrorClaimMessage => 'डायरेक्ट मैसेज शुरू करने से पहले आपको अपना अकाउंट क्लेम करना होगा।';
 
   @override
-  String get dmErrorVerifyEmailMessage =>
-      'डायरेक्ट मैसेज शुरू करने से पहले आपको अपना ईमेल पता वेरिफ़ाई करना होगा।';
+  String get dmErrorVerifyEmailMessage => 'डायरेक्ट मैसेज शुरू करने से पहले आपको अपना ईमेल पता वेरिफ़ाई करना होगा।';
 
   @override
-  String get dmErrorTooManyRecipientsTitle =>
-      'इस ग्रुप में बहुत ज़्यादा लोग हैं';
+  String get dmErrorTooManyRecipientsTitle => 'इस ग्रुप में बहुत ज़्यादा लोग हैं';
 
   @override
-  String get dmErrorTooManyRecipientsMessage =>
-      'आपने ग्रुप DM की अनुमत संख्या से ज़्यादा लोगों को जोड़ दिया है। कुछ लोगों को हटाएँ और फिर से कोशिश करें।';
+  String get dmErrorTooManyRecipientsMessage => 'आपने ग्रुप DM की अनुमत संख्या से ज़्यादा लोगों को जोड़ दिया है। कुछ लोगों को हटाएँ और फिर से कोशिश करें।';
 
   @override
   String get dmErrorMaxGroupDmsTitle => 'आप ग्रुप DM की सीमा तक पहुँच गए हैं';
 
   @override
-  String get dmErrorMaxGroupDmsMessage =>
-      'आपके या जिसे आप जोड़ रहे हैं उसके पास पहले से ही अधिकतम ग्रुप DM खुले हैं। किसी एक को छोड़ें और फिर से कोशिश करें।';
+  String get dmErrorMaxGroupDmsMessage => 'आपके या जिसे आप जोड़ रहे हैं उसके पास पहले से ही अधिकतम ग्रुप DM खुले हैं। किसी एक को छोड़ें और फिर से कोशिश करें।';
 
   @override
   String get groupDmAddFailedTitle => 'ग्रुप में जोड़ा नहीं जा सका';
@@ -17047,50 +15618,43 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get inviteJoinFailedTitle => 'कम्युनिटी में शामिल नहीं हो सके';
 
   @override
-  String get inviteErrorPausedMessage =>
-      'एडमिन ने इनवाइट रोक दिए हैं। आप अभी शामिल नहीं हो सकते।';
+  String get inviteErrorPausedMessage => 'एडमिन ने इनवाइट रोक दिए हैं। आप अभी शामिल नहीं हो सकते।';
 
   @override
   String get inviteErrorAtCapacityTitle => 'कम्युनिटी की क्षमता पूरी हो गई';
 
   @override
-  String get inviteErrorAtCapacityMessage =>
-      'यह कम्युनिटी अपनी अधिकतम सदस्य संख्या तक पहुँच गई है और अभी नए सदस्यों को स्वीकार नहीं कर रही है।';
+  String get inviteErrorAtCapacityMessage => 'यह कम्युनिटी अपनी अधिकतम सदस्य संख्या तक पहुँच गई है और अभी नए सदस्यों को स्वीकार नहीं कर रही है।';
 
   @override
   String get inviteErrorPresenceTitle => 'गेटवे कनेक्शन ज़रूरी है';
 
   @override
-  String get inviteErrorPresenceMessage =>
-      'अस्थायी इनवाइट के लिए लाइव कनेक्शन चाहिए। अपना कनेक्शन जांचें और फिर से कोशिश करें।';
+  String get inviteErrorPresenceMessage => 'अस्थायी इनवाइट के लिए लाइव कनेक्शन चाहिए। अपना कनेक्शन जांचें और फिर से कोशिश करें।';
 
   @override
   String get inviteErrorBannedTitle => 'आपको बैन कर दिया गया है';
 
   @override
-  String get inviteErrorBannedMessage =>
-      'आपको इस कम्युनिटी से बैन कर दिया गया है और आप इसमें शामिल नहीं हो सकते।';
+  String get inviteErrorBannedMessage => 'आपको इस कम्युनिटी से बैन कर दिया गया है और आप इसमें शामिल नहीं हो सकते।';
 
   @override
   String get inviteErrorIpBannedTitle => 'आपका आईपी बैन है';
 
   @override
-  String get inviteErrorIpBannedMessage =>
-      'आपका आईपी पता इस कम्युनिटी से बैन कर दिया गया है और आप इसमें शामिल नहीं हो सकते।';
+  String get inviteErrorIpBannedMessage => 'आपका आईपी पता इस कम्युनिटी से बैन कर दिया गया है और आप इसमें शामिल नहीं हो सकते।';
 
   @override
   String get inviteErrorClaimTitle => 'अकाउंट वेरिफ़िकेशन ज़रूरी है';
 
   @override
-  String get inviteErrorClaimMessage =>
-      'पहले अपने अकाउंट में ईमेल और पासवर्ड जोड़ें।';
+  String get inviteErrorClaimMessage => 'पहले अपने अकाउंट में ईमेल और पासवर्ड जोड़ें।';
 
   @override
   String get leaveCommunityFailedTitle => 'कम्युनिटी नहीं छोड़ पाए';
 
   @override
-  String get leaveCommunityFailedMessage =>
-      'अभी नहीं छोड़ा जा सका। कुछ देर में फिर से कोशिश करें।';
+  String get leaveCommunityFailedMessage => 'अभी नहीं छोड़ा जा सका। कुछ देर में फिर से कोशिश करें।';
 
   @override
   String get chatSendFailedTitle => 'आपका मैसेज भेजा नहीं जा सका';
@@ -17102,15 +15666,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatSendTooQuickTitle => 'आप बहुत तेज़ी से मैसेज भेज रहे हैं';
 
   @override
-  String get chatRateLimitedMessage =>
-      'थोड़ा धीरे — दोबारा कोशिश करने से पहले एक पल रुकें।';
+  String get chatRateLimitedMessage => 'थोड़ा धीरे — दोबारा कोशिश करने से पहले एक पल रुकें।';
 
   @override
   String get chatMatureContentTitle => 'वयस्क सामग्री की अनुमति नहीं है';
 
   @override
-  String get chatMatureContentGuildMessage =>
-      'यह चैनल वयस्क सामग्री के लिए चिह्नित नहीं है। वयस्क सामग्री सिर्फ़ उन्हीं चैनलों में भेजी जा सकती है जो वयस्क सामग्री के लिए चिह्नित हों। अगर उचित हो, तो इस चैनल को अपडेट करने के लिए किसी मॉडरेटर से कहें।';
+  String get chatMatureContentGuildMessage => 'यह चैनल वयस्क सामग्री के लिए चिह्नित नहीं है। वयस्क सामग्री सिर्फ़ उन्हीं चैनलों में भेजी जा सकती है जो वयस्क सामग्री के लिए चिह्नित हों। अगर उचित हो, तो इस चैनल को अपडेट करने के लिए किसी मॉडरेटर से कहें।';
 
   @override
   String chatMatureContentDmMessage(String settingsPath) {
@@ -17118,8 +15680,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get chatMatureContentGroupDmMessage =>
-      'यह ग्रुप वयस्क सामग्री के लिए चिह्नित नहीं है। अगर ग्रुप के सभी सदस्य 18 वर्ष या उससे अधिक उम्र के हैं, तो ग्रुप का मालिक ग्रुप की सेटिंग में वयस्क सामग्री चालू कर सकता है।';
+  String get chatMatureContentGroupDmMessage => 'यह ग्रुप वयस्क सामग्री के लिए चिह्नित नहीं है। अगर ग्रुप के सभी सदस्य 18 वर्ष या उससे अधिक उम्र के हैं, तो ग्रुप का मालिक ग्रुप की सेटिंग में वयस्क सामग्री चालू कर सकता है।';
 
   @override
   String get chatFileTooLargeTitle => 'फ़ाइल का साइज़ बहुत बड़ा है';
@@ -17133,12 +15694,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatHeavyTitle => 'अरे, यह तो बहुत ज़्यादा है';
 
   @override
-  String get chatReactionsHeavyMessage =>
-      'यह एक भारी मैसेज है। और रिएक्शन जोड़ने से पहले आपको कुछ रिएक्शन हटाने होंगे।';
+  String get chatReactionsHeavyMessage => 'यह एक भारी मैसेज है। और रिएक्शन जोड़ने से पहले आपको कुछ रिएक्शन हटाने होंगे।';
 
   @override
-  String get chatReactionTimedOut =>
-      'टाइमआउट के दौरान आप नए रिएक्शन नहीं जोड़ सकते।';
+  String get chatReactionTimedOut => 'टाइमआउट के दौरान आप नए रिएक्शन नहीं जोड़ सकते।';
 
   @override
   String chatTooManyAttachmentsMessage(int count) {
@@ -17155,15 +15714,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatEditTooQuickTitle => 'आप बहुत तेज़ी से मैसेज एडिट कर रहे हैं';
 
   @override
-  String get chatEditFailedMessage =>
-      'अपना मैसेज फिर से एडिट करने की कोशिश करें।';
+  String get chatEditFailedMessage => 'अपना मैसेज फिर से एडिट करने की कोशिश करें।';
 
   @override
   String get chatDeleteTooQuickTitle => 'आप बहुत तेज़ी से मैसेज मिटा रहे हैं';
 
   @override
-  String get chatDeleteTooQuickMessage =>
-      'और मैसेज डिलीट करने से पहले थोड़ा इंतज़ार करें।';
+  String get chatDeleteTooQuickMessage => 'और मैसेज डिलीट करने से पहले थोड़ा इंतज़ार करें।';
 
   @override
   String get chatDeleteFailedTitle => 'वह मैसेज डिलीट नहीं हो सका';
@@ -17175,8 +15732,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatAttachmentDeleteFailedTitle => 'अटैचमेंट मिटाया नहीं जा सका';
 
   @override
-  String get chatAttachmentDeleteFailedMessage =>
-      'उस अटैचमेंट को फिर से मिटाने की कोशिश करें।';
+  String get chatAttachmentDeleteFailedMessage => 'उस अटैचमेंट को फिर से मिटाने की कोशिश करें।';
 
   @override
   String get chatAltTextFailedTitle => 'ऑल्ट टेक्स्ट अपडेट नहीं किया जा सका';
@@ -17188,12 +15744,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatAltTextNoPermission => 'आप इस मैसेज को एडिट नहीं कर सकते हैं।';
 
   @override
-  String get chatAltTextUnavailable =>
-      'एडिटिंग अस्थायी रूप से अनुपलब्ध है। कृपया बाद में फिर से कोशिश करें।';
+  String get chatAltTextUnavailable => 'एडिटिंग अस्थायी रूप से अनुपलब्ध है। कृपया बाद में फिर से कोशिश करें।';
 
   @override
-  String get chatAltTextFailedMessage =>
-      'ऑल्ट टेक्स्ट अपडेट नहीं किया जा सका। कृपया फिर से कोशिश करें।';
+  String get chatAltTextFailedMessage => 'ऑल्ट टेक्स्ट अपडेट नहीं किया जा सका। कृपया फिर से कोशिश करें।';
 
   @override
   String get chatPinFailedTitle => 'मैसेज पिन नहीं हो पाया';
@@ -17202,12 +15756,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get chatUnpinFailedTitle => 'मैसेज अनपिन नहीं हो पाया';
 
   @override
-  String get chatPinFailedMessage =>
-      'कुछ गड़बड़ हो गई। बाद में फिर से कोशिश करें।';
+  String get chatPinFailedMessage => 'कुछ गड़बड़ हो गई। बाद में फिर से कोशिश करें।';
 
   @override
-  String get chatPinBlockedMessage =>
-      'आप अभी इस यूज़र के साथ इंटरैक्ट नहीं कर सकते हैं।';
+  String get chatPinBlockedMessage => 'आप अभी इस यूज़र के साथ इंटरैक्ट नहीं कर सकते हैं।';
 
   @override
   String get bookmarkLimitTitle => 'बुकमार्क की सीमा पूरी हो गई';
@@ -17241,12 +15793,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get errorContentBlockedTitle => 'कंटेंट ब्लॉक किया गया';
 
   @override
-  String get errorContentBlockedMessage =>
-      'आपकी कार्रवाई पूरी नहीं हो पाई क्योंकि इसे हमारे सुरक्षा सिस्टम ने फ़्लैग किया है। अगर आपको लगता है कि यह गलती से हुआ है, तो कृपया सहायता टीम से संपर्क करें।';
+  String get errorContentBlockedMessage => 'आपकी कार्रवाई पूरी नहीं हो पाई क्योंकि इसे हमारे सुरक्षा सिस्टम ने फ़्लैग किया है। अगर आपको लगता है कि यह गलती से हुआ है, तो कृपया सहायता टीम से संपर्क करें।';
 
   @override
-  String get errorContentBlockedSelfHostedMessage =>
-      'आपकी कार्रवाई पूरी नहीं हो पाई क्योंकि इसे हमारे सुरक्षा सिस्टम ने फ़्लैग किया है। अगर आपको लगता है कि यह गलती से हुआ है, तो कृपया इस इंस्टेंस के एडमिनिस्ट्रेटर से संपर्क करें।';
+  String get errorContentBlockedSelfHostedMessage => 'आपकी कार्रवाई पूरी नहीं हो पाई क्योंकि इसे हमारे सुरक्षा सिस्टम ने फ़्लैग किया है। अगर आपको लगता है कि यह गलती से हुआ है, तो कृपया इस इंस्टेंस के एडमिनिस्ट्रेटर से संपर्क करें।';
 
   @override
   String get channelDeletedToast => 'चैनल मिटा दिया गया';
@@ -17258,34 +15808,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelDeleteNoPermissionTitle => 'आप इसे हटा नहीं सकते';
 
   @override
-  String get channelDeleteNoPermissionChannel =>
-      'आपके पास इस चैनल को हटाने की अनुमति नहीं है।';
+  String get channelDeleteNoPermissionChannel => 'आपके पास इस चैनल को हटाने की अनुमति नहीं है।';
 
   @override
-  String get channelDeleteNoPermissionCategory =>
-      'आपके पास इस श्रेणी को हटाने की अनुमति नहीं है।';
+  String get channelDeleteNoPermissionCategory => 'आपके पास इस श्रेणी को हटाने की अनुमति नहीं है।';
 
   @override
   String get channelDeleteAlreadyDeletedTitle => 'पहले ही हटा दिया गया है';
 
   @override
-  String get channelDeleteAlreadyDeletedChannel =>
-      'यह चैनल अब मौजूद नहीं है। हो सकता है इसे पहले ही हटा दिया गया हो।';
+  String get channelDeleteAlreadyDeletedChannel => 'यह चैनल अब मौजूद नहीं है। हो सकता है इसे पहले ही हटा दिया गया हो।';
 
   @override
-  String get channelDeleteAlreadyDeletedCategory =>
-      'यह श्रेणी अब मौजूद नहीं है। हो सकता है इसे पहले ही हटा दिया गया हो।';
+  String get channelDeleteAlreadyDeletedCategory => 'यह श्रेणी अब मौजूद नहीं है। हो सकता है इसे पहले ही हटा दिया गया हो।';
 
   @override
   String get channelDeleteFailedChannelTitle => 'यह चैनल हटाया नहीं जा सका';
 
   @override
-  String get channelDeleteFailedCategoryTitle =>
-      'इस श्रेणी को हटाया नहीं जा सका';
+  String get channelDeleteFailedCategoryTitle => 'इस श्रेणी को हटाया नहीं जा सका';
 
   @override
-  String get channelPermissionsUpdateFailedTitle =>
-      'चैनल अनुमतियाँ अपडेट नहीं की जा सकीं';
+  String get channelPermissionsUpdateFailedTitle => 'चैनल अनुमतियाँ अपडेट नहीं की जा सकीं';
 
   @override
   String get channelSettingsSaveFailedTitle => 'चैनल सेटिंग सेव नहीं हो सकी';
@@ -17297,34 +15841,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get stickerSlotsFullTitle => 'कोई स्टिकर स्लॉट उपलब्ध नहीं';
 
   @override
-  String get emojiSomeFailedMessage =>
-      'इन फ़ाइलों की समीक्षा करें और छोटी या सरल इमेज के साथ फिर से कोशिश करें।';
+  String get emojiSomeFailedMessage => 'इन फ़ाइलों की समीक्षा करें और छोटी या सरल इमेज के साथ फिर से कोशिश करें।';
 
   @override
-  String get emojiNameInvalidCharacters =>
-      'इमोजी के नाम में सिर्फ़ अक्षर, संख्याएँ और अंडरस्कोर हो सकते हैं।';
+  String get emojiNameInvalidCharacters => 'इमोजी के नाम में सिर्फ़ अक्षर, संख्याएँ और अंडरस्कोर हो सकते हैं।';
 
   @override
   String get emojiErrorGoneTitle => 'यह इमोजी अब मौजूद नहीं है';
 
   @override
-  String get emojiRenameGoneMessage =>
-      'हो सकता है इसे हटा दिया गया हो। नाम को पहले जैसा कर दिया गया है।';
+  String get emojiRenameGoneMessage => 'हो सकता है इसे हटा दिया गया हो। नाम को पहले जैसा कर दिया गया है।';
 
   @override
   String get emojiRenameNoPermissionTitle => 'आप इस इमोजी का नाम नहीं बदल सकते';
 
   @override
-  String get emojiRenameNoPermissionMessage =>
-      'आपके पास इस इमोजी का नाम बदलने की अनुमति नहीं है। नाम को पहले जैसा कर दिया गया है।';
+  String get emojiRenameNoPermissionMessage => 'आपके पास इस इमोजी का नाम बदलने की अनुमति नहीं है। नाम को पहले जैसा कर दिया गया है।';
 
   @override
-  String get emojiRenameRateLimitedMessage =>
-      'कृपया कुछ देर प्रतीक्षा करें और फिर से नाम बदलने का प्रयास करें।';
+  String get emojiRenameRateLimitedMessage => 'कृपया कुछ देर प्रतीक्षा करें और फिर से नाम बदलने का प्रयास करें।';
 
   @override
-  String get emojiRenameFailedMessage =>
-      'नाम पहले जैसा हो गया है। कृपया कुछ देर बाद फिर से कोशिश करें।';
+  String get emojiRenameFailedMessage => 'नाम पहले जैसा हो गया है। कृपया कुछ देर बाद फिर से कोशिश करें।';
 
   @override
   String get emojiDeleteGoneMessage => 'लगता है इसे पहले ही हटा दिया गया था।';
@@ -17333,12 +15871,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get emojiDeleteNoPermissionTitle => 'आप इस इमोजी को हटा नहीं सकते';
 
   @override
-  String get emojiDeleteNoPermissionMessage =>
-      'आपके पास इस इमोजी को हटाने की अनुमति नहीं है।';
+  String get emojiDeleteNoPermissionMessage => 'आपके पास इस इमोजी को हटाने की अनुमति नहीं है।';
 
   @override
-  String get emojiDeleteRateLimitedMessage =>
-      'कृपया कुछ देर प्रतीक्षा करें और फिर से हटाने का प्रयास करें।';
+  String get emojiDeleteRateLimitedMessage => 'कृपया कुछ देर प्रतीक्षा करें और फिर से हटाने का प्रयास करें।';
 
   @override
   String get stickerTooLargeTitle => 'स्टिकर बहुत बड़ा है';
@@ -17349,27 +15885,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get stickerCreateFailedMessage =>
-      'इस स्टिकर को तैयार करते समय कुछ गड़बड़ हो गई। कोई दूसरी फ़ाइल आज़माएँ या कुछ देर बाद फिर से कोशिश करें।';
+  String get stickerCreateFailedMessage => 'इस स्टिकर को तैयार करते समय कुछ गड़बड़ हो गई। कोई दूसरी फ़ाइल आज़माएँ या कुछ देर बाद फिर से कोशिश करें।';
 
   @override
   String get stickerUpdateFailedTitle => 'यह स्टिकर अपडेट नहीं हो सका';
 
   @override
-  String get moderationTimeoutFailed =>
-      'सदस्य को टाइमआउट नहीं किया जा सका। फिर से कोशिश करें।';
+  String get moderationTimeoutFailed => 'सदस्य को टाइमआउट नहीं किया जा सका। फिर से कोशिश करें।';
 
   @override
-  String get moderationRemoveTimeoutFailed =>
-      'टाइमआउट नहीं हटाया जा सका। फिर से कोशिश करें।';
+  String get moderationRemoveTimeoutFailed => 'टाइमआउट नहीं हटाया जा सका। फिर से कोशिश करें।';
 
   @override
-  String get moderationKickFailed =>
-      'सदस्य को किक नहीं कर पाए। फिर से कोशिश करें।';
+  String get moderationKickFailed => 'सदस्य को किक नहीं कर पाए। फिर से कोशिश करें।';
 
   @override
-  String get moderationBanFailed =>
-      'सदस्य को बैन नहीं कर पाए। फिर से कोशिश करें।';
+  String get moderationBanFailed => 'सदस्य को बैन नहीं कर पाए। फिर से कोशिश करें।';
 
   @override
   String get transferOwnershipFailedTitle => 'स्वामित्व ट्रांसफ़र नहीं हो पाया';
@@ -17386,41 +15917,34 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voiceModerationNoPermissionTitle => 'आप ऐसा नहीं कर सकते';
 
   @override
-  String get voiceModerationNoPermissionMessage =>
-      'आपके पास इस सदस्य के लिए ऐसा करने की अनुमति नहीं है।';
+  String get voiceModerationNoPermissionMessage => 'आपके पास इस सदस्य के लिए ऐसा करने की अनुमति नहीं है।';
 
   @override
   String get voiceModerationLeftTitle => 'उन्होंने कॉल छोड़ दी';
 
   @override
-  String get voiceModerationLeftMessage =>
-      'यह सदस्य अब वॉइस से कनेक्टेड नहीं है।';
+  String get voiceModerationLeftMessage => 'यह सदस्य अब वॉइस से कनेक्टेड नहीं है।';
 
   @override
   String get voiceModerationUnknownMemberTitle => 'सदस्य नहीं मिला';
 
   @override
-  String get voiceModerationUnknownMemberMessage =>
-      'यह सदस्य अब कम्युनिटी में नहीं है। रीफ़्रेश करें और फिर से कोशिश करें।';
+  String get voiceModerationUnknownMemberMessage => 'यह सदस्य अब कम्युनिटी में नहीं है। रीफ़्रेश करें और फिर से कोशिश करें।';
 
   @override
   String get voiceJoinTimedOut => 'टाइमआउट के दौरान आप शामिल नहीं हो सकते।';
 
   @override
-  String get voiceJoinClaimAccount =>
-      'इस वॉइस चैनल से जुड़ने के लिए अपना अकाउंट क्लेम करें।';
+  String get voiceJoinClaimAccount => 'इस वॉइस चैनल से जुड़ने के लिए अपना अकाउंट क्लेम करें।';
 
   @override
-  String get voiceJoinClaimAccountDirectCall =>
-      '1:1 कॉल शुरू करने या उसमें शामिल होने के लिए अपना अकाउंट क्लेम करें।';
+  String get voiceJoinClaimAccountDirectCall => '1:1 कॉल शुरू करने या उसमें शामिल होने के लिए अपना अकाउंट क्लेम करें।';
 
   @override
-  String get voiceJoinUserLimit =>
-      'इस वॉइस चैनल में यूज़र की संख्या पूरी हो चुकी है। बाद में फिर से कोशिश करें या कोई दूसरा चैनल जॉइन करें।';
+  String get voiceJoinUserLimit => 'इस वॉइस चैनल में यूज़र की संख्या पूरी हो चुकी है। बाद में फिर से कोशिश करें या कोई दूसरा चैनल जॉइन करें।';
 
   @override
-  String get voiceJoinConnectionLimit =>
-      'आप इस वॉइस चैनल की कनेक्शन सीमा तक पहुँच गए हैं।';
+  String get voiceJoinConnectionLimit => 'आप इस वॉइस चैनल की कनेक्शन सीमा तक पहुँच गए हैं।';
 
   @override
   String get voiceJoinChannelUnavailable => 'यह वॉइस चैनल अब उपलब्ध नहीं है।';
@@ -17441,88 +15965,73 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get premiumPaymentsUnavailableTitle => 'भुगतान अनुपलब्ध हैं';
 
   @override
-  String get premiumPaymentsUnavailableMessage =>
-      'भुगतान अस्थायी रूप से अनुपलब्ध हैं। कृपया कुछ देर बाद फिर से प्रयास करें।';
+  String get premiumPaymentsUnavailableMessage => 'भुगतान अस्थायी रूप से अनुपलब्ध हैं। कृपया कुछ देर बाद फिर से प्रयास करें।';
 
   @override
   String get premiumNoSubscriptionTitle => 'कोई सक्रिय सदस्यता नहीं';
 
   @override
-  String get premiumNoSubscriptionMessage =>
-      'हमें इस अकाउंट पर कोई सक्रिय सदस्यता नहीं मिली। रीफ़्रेश करें और फिर से कोशिश करें।';
+  String get premiumNoSubscriptionMessage => 'हमें इस अकाउंट पर कोई सक्रिय सदस्यता नहीं मिली। रीफ़्रेश करें और फिर से कोशिश करें।';
 
   @override
   String get premiumAlreadyCancelingTitle => 'पहले से रद्द करने के लिए सेट है';
 
   @override
-  String get premiumAlreadyCancelingMessage =>
-      'आपकी सदस्यता पहले से ही आपकी बिलिंग अवधि के अंत में रद्द होने के लिए सेट है।';
+  String get premiumAlreadyCancelingMessage => 'आपकी सदस्यता पहले से ही आपकी बिलिंग अवधि के अंत में रद्द होने के लिए सेट है।';
 
   @override
   String get premiumNotCancelingTitle => 'सदस्यता रद्द नहीं हो रही है';
 
   @override
-  String get premiumNotCancelingMessage =>
-      'आपकी सदस्यता रद्द होने के लिए सेट नहीं है, इसलिए फिर से सक्रिय करने के लिए कुछ भी नहीं है।';
+  String get premiumNotCancelingMessage => 'आपकी सदस्यता रद्द होने के लिए सेट नहीं है, इसलिए फिर से सक्रिय करने के लिए कुछ भी नहीं है।';
 
   @override
   String get premiumCancelFailedTitle => 'आपकी सदस्यता रद्द नहीं हो पाई';
 
   @override
-  String get premiumCancelFailedMessage =>
-      'आपकी सदस्यता रद्द करते समय कुछ गड़बड़ हो गई। कृपया कुछ देर बाद फिर से कोशिश करें।';
+  String get premiumCancelFailedMessage => 'आपकी सदस्यता रद्द करते समय कुछ गड़बड़ हो गई। कृपया कुछ देर बाद फिर से कोशिश करें।';
 
   @override
-  String get premiumReactivateFailedTitle =>
-      'आपकी सदस्यता फिर से सक्रिय नहीं की जा सकी';
+  String get premiumReactivateFailedTitle => 'आपकी सदस्यता फिर से सक्रिय नहीं की जा सकी';
 
   @override
-  String get premiumReactivateFailedMessage =>
-      'आपकी सदस्यता को फिर से सक्रिय करते समय कुछ गड़बड़ हो गई। कृपया कुछ देर बाद फिर से कोशिश करें।';
+  String get premiumReactivateFailedMessage => 'आपकी सदस्यता को फिर से सक्रिय करते समय कुछ गड़बड़ हो गई। कृपया कुछ देर बाद फिर से कोशिश करें।';
 
   @override
-  String get premiumRefundConfirmTitle =>
-      'अपनी सबसे हाल की खरीदारी रिफ़ंड करें?';
+  String get premiumRefundConfirmTitle => 'अपनी सबसे हाल की खरीदारी रिफ़ंड करें?';
 
   @override
-  String get premiumRefundConfirmBody =>
-      'इससे आपके सबसे हाल के इनवॉइस का रिफंड हो जाता है और उससे जुड़ी कोई भी सदस्यता रद्द हो जाती है। इसके बाद आप 30 दिन तक फिर से खुद रिफंड नहीं ले पाएंगे।';
+  String get premiumRefundConfirmBody => 'इससे आपके सबसे हाल के इनवॉइस का रिफंड हो जाता है और उससे जुड़ी कोई भी सदस्यता रद्द हो जाती है। इसके बाद आप 30 दिन तक फिर से खुद रिफंड नहीं ले पाएंगे।';
 
   @override
   String get premiumRefundConfirm => 'खरीदारी रिफ़ंड करें';
 
   @override
-  String get premiumRefundIssuedToast =>
-      'रिफ़ंड जारी कर दिया गया है। इसे दिखने में कुछ कार्यदिवस लग सकते हैं।';
+  String get premiumRefundIssuedToast => 'रिफ़ंड जारी कर दिया गया है। इसे दिखने में कुछ कार्यदिवस लग सकते हैं।';
 
   @override
   String get premiumRefundOutsideWindowTitle => 'रिफ़ंड विंडो के बाहर';
 
   @override
-  String get premiumRefundOutsideWindowMessage =>
-      'आपकी हाल की खरीदारी अब रिफ़ंड विंडो के अंदर नहीं है। बिलिंग संबंधी समस्याओं के लिए सहायता से संपर्क करें।';
+  String get premiumRefundOutsideWindowMessage => 'आपकी हाल की खरीदारी अब रिफ़ंड विंडो के अंदर नहीं है। बिलिंग संबंधी समस्याओं के लिए सहायता से संपर्क करें।';
 
   @override
   String get premiumRefundCooldownTitle => 'आपने हाल ही में रिफंड किया है';
 
   @override
-  String get premiumRefundCooldownMessage =>
-      'आपने हाल ही में सेल्फ़-सर्व रिफ़ंड का इस्तेमाल किया है। कूलडाउन खत्म होने के बाद आप फिर से रिफ़ंड कर सकते हैं।';
+  String get premiumRefundCooldownMessage => 'आपने हाल ही में सेल्फ़-सर्व रिफ़ंड का इस्तेमाल किया है। कूलडाउन खत्म होने के बाद आप फिर से रिफ़ंड कर सकते हैं।';
 
   @override
   String get premiumRefundNothingTitle => 'रिफ़ंड के लिए कुछ नहीं';
 
   @override
-  String get premiumRefundNothingMessage =>
-      'हमें इस अकाउंट पर रिफ़ंड के लिए हाल की कोई खरीदारी नहीं मिली।';
+  String get premiumRefundNothingMessage => 'हमें इस अकाउंट पर रिफ़ंड के लिए हाल की कोई खरीदारी नहीं मिली।';
 
   @override
-  String get premiumRefundFailedTitle =>
-      'इस खरीदारी का रिफ़ंड नहीं किया जा सका';
+  String get premiumRefundFailedTitle => 'इस खरीदारी का रिफ़ंड नहीं किया जा सका';
 
   @override
-  String get premiumRefundFailedMessage =>
-      'आपका रिफंड जारी करते समय कुछ गड़बड़ हो गई। अगर ऐसा बार-बार होता है, तो सहायता टीम से संपर्क करें।';
+  String get premiumRefundFailedMessage => 'आपका रिफंड जारी करते समय कुछ गड़बड़ हो गई। अगर ऐसा बार-बार होता है, तो सहायता टीम से संपर्क करें।';
 
   @override
   String get premiumVerifyEmailTitle => 'पहले अपना ईमेल वेरिफ़ाई करें';
@@ -17541,8 +16050,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get premiumCheckoutBlockedBodySelfHosted =>
-      'इस अकाउंट के लिए चेकआउट ब्लॉक है।';
+  String get premiumCheckoutBlockedBodySelfHosted => 'इस अकाउंट के लिए चेकआउट ब्लॉक है।';
 
   @override
   String splashGatewayUnreachable(String domain) {
@@ -17615,8 +16123,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get appLockPinMismatch => 'The PINs don\'t match. Try again.';
 
   @override
-  String get appLockTooManyAttemptsShort =>
-      'Too many attempts. Wait before trying again.';
+  String get appLockTooManyAttemptsShort => 'Too many attempts. Wait before trying again.';
 
   @override
   String appLockUnlockTitle(String productName) {
@@ -17643,8 +16150,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get appLockSignOutConfirmTitle => 'Sign out and turn off app lock?';
 
   @override
-  String get appLockSignOutConfirmBody =>
-      'Every account on this device will be signed out and app lock will be turned off.';
+  String get appLockSignOutConfirmBody => 'Every account on this device will be signed out and app lock will be turned off.';
 
   @override
   String appLockBiometricReason(String productName) {
@@ -17725,8 +16231,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get voiceDiagnosticsCopy => 'Copy voice diagnostics';
 
   @override
-  String get voiceDiagnosticsCopyDescription =>
-      'Share with the developers to help fix call issues';
+  String get voiceDiagnosticsCopyDescription => 'Share with the developers to help fix call issues';
 
   @override
   String get voiceDiagnosticsCopied => 'Copied voice diagnostics to clipboard';
@@ -17750,8 +16255,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
 
   @override
   String desktopDownloadsViewActive(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -17782,8 +16286,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get desktopDownloadsCompleted => 'Completed';
 
   @override
-  String get desktopDownloadsCancelled =>
-      'Cancelled. The partial file was deleted.';
+  String get desktopDownloadsCancelled => 'Cancelled. The partial file was deleted.';
 
   @override
   String get desktopDownloadsFileMissing => 'The file was moved or deleted.';
@@ -17814,8 +16317,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
 
   @override
   String desktopBadgeUnreadMessages(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'Unread messages: $countString';
@@ -17902,59 +16404,49 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get desktopSettingsStartMinimized => 'Start minimized';
 
   @override
-  String get desktopSettingsStartMinimizedTrayDescription =>
-      'When launched at login, start in the system tray instead of opening the window';
+  String get desktopSettingsStartMinimizedTrayDescription => 'When launched at login, start in the system tray instead of opening the window';
 
   @override
-  String get desktopSettingsStartMinimizedMenuBarDescription =>
-      'When launched at login, start in the menu bar instead of opening the window';
+  String get desktopSettingsStartMinimizedMenuBarDescription => 'When launched at login, start in the menu bar instead of opening the window';
 
   @override
-  String get desktopSettingsRememberWindowState =>
-      'Remember window size and position';
+  String get desktopSettingsRememberWindowState => 'Remember window size and position';
 
   @override
   String get desktopSettingsColoredTrayIcon => 'Use colored tray icon';
 
   @override
-  String get desktopSettingsColoredTrayIconDescription =>
-      'Show the full-color icon instead of a monochrome one that matches your taskbar.';
+  String get desktopSettingsColoredTrayIconDescription => 'Show the full-color icon instead of a monochrome one that matches your taskbar.';
 
   @override
-  String get desktopSettingsUnreadLauncherBadge =>
-      'Badge the app icon for unread messages';
+  String get desktopSettingsUnreadLauncherBadge => 'Badge the app icon for unread messages';
 
   @override
-  String get desktopSettingsUnreadLauncherBadgeDescription =>
-      'Linux taskbars can only show a number, so unread messages without mentions show as 1. Mentions always show their count.';
+  String get desktopSettingsUnreadLauncherBadgeDescription => 'Linux taskbars can only show a number, so unread messages without mentions show as 1. Mentions always show their count.';
 
   @override
   String get desktopSettingsDarkTaskbarBadge => 'Use dark taskbar badge';
 
   @override
-  String get desktopSettingsDarkTaskbarBadgeDescription =>
-      'Draw the unread badge on the taskbar button in dark gray instead of red.';
+  String get desktopSettingsDarkTaskbarBadgeDescription => 'Draw the unread badge on the taskbar button in dark gray instead of red.';
 
   @override
   String get desktopSettingsUseNativeTitleBar => 'Use native title bar';
 
   @override
-  String get desktopSettingsRestartRequiredDescription =>
-      'Takes effect after you restart the app.';
+  String get desktopSettingsRestartRequiredDescription => 'Takes effect after you restart the app.';
 
   @override
   String get desktopSettingsTrayIconColorTitle => 'Tray icon color';
 
   @override
-  String get desktopSettingsTrayIconColorColoredNotice =>
-      'Turn off the colored tray icon to choose a color here.';
+  String get desktopSettingsTrayIconColorColoredNotice => 'Turn off the colored tray icon to choose a color here.';
 
   @override
   String get desktopSettingsTrayIconColorAuto => 'Match the taskbar';
 
   @override
-  String get desktopSettingsTrayIconColorAutoDescription =>
-      'Pick white or black from the color of your taskbar or panel.';
+  String get desktopSettingsTrayIconColorAutoDescription => 'Pick white or black from the color of your taskbar or panel.';
 
   @override
   String get desktopSettingsTrayIconColorWhite => 'White';
@@ -17966,8 +16458,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get desktopBadgeUnreadMessagesNoCount => 'Unread messages';
 
   @override
-  String get notificationsUnreadMessageBadgeLabel =>
-      'Enable unread message badge';
+  String get notificationsUnreadMessageBadgeLabel => 'Enable unread message badge';
 
   @override
   String get keybindActionPushToTalk => 'Push to talk';
@@ -17976,15 +16467,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get keybindActionPushToMute => 'Push to mute';
 
   @override
-  String get keybindActionToggleVoiceActivity =>
-      'Toggle voice activity / push-to-talk';
+  String get keybindActionToggleVoiceActivity => 'Toggle voice activity / push-to-talk';
 
   @override
   String get keybindRecorderSemanticLabel => 'Record keybind';
 
   @override
-  String get keybindRecorderRecording =>
-      'Press a key combination or mouse button…';
+  String get keybindRecorderRecording => 'Press a key combination or mouse button…';
 
   @override
   String get keybindRecorderUnassigned => 'Not assigned';
@@ -18013,8 +16502,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get keybindsCustomSectionTitle => 'Custom keybinds';
 
   @override
-  String get keybindsCustomSectionDescription =>
-      'Add your own keybinds. A custom keybind replaces the built-in shortcut for the same action.';
+  String get keybindsCustomSectionDescription => 'Add your own keybinds. A custom keybind replaces the built-in shortcut for the same action.';
 
   @override
   String get keybindsAddKeybind => 'Add keybind';
@@ -18029,15 +16517,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get keybindsDisableBuiltinLabel => 'Disable built-in shortcuts';
 
   @override
-  String get keybindsDisableBuiltinDescription =>
-      'Only your custom keybinds will work.';
+  String get keybindsDisableBuiltinDescription => 'Only your custom keybinds will work.';
 
   @override
   String get keybindsSyncAcrossDevicesLabel => 'Sync keybinds across devices';
 
   @override
-  String get keybindsSyncAcrossDevicesDescription =>
-      'Use the same custom keybinds and push-to-talk settings on every device signed in to this account.';
+  String get keybindsSyncAcrossDevicesDescription => 'Use the same custom keybinds and push-to-talk settings on every device signed in to this account.';
 
   @override
   String get audioAndVideoInputModeTitle => 'Input mode';
@@ -18046,8 +16532,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get audioAndVideoPushToTalkLabel => 'Push-to-talk';
 
   @override
-  String get audioAndVideoPushToTalkDescription =>
-      'Your microphone only transmits while you hold the push-to-talk key and the app is focused.';
+  String get audioAndVideoPushToTalkDescription => 'Your microphone only transmits while you hold the push-to-talk key and the app is focused.';
 
   @override
   String get audioAndVideoPushToTalkKeybindLabel => 'Push-to-talk keybind';
@@ -18056,8 +16541,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get audioAndVideoReleaseDelayLabel => 'Release delay';
 
   @override
-  String get audioAndVideoReleaseDelayDescription =>
-      'How long your microphone stays on after you let go of the key.';
+  String get audioAndVideoReleaseDelayDescription => 'How long your microphone stays on after you let go of the key.';
 
   @override
   String audioAndVideoReleaseDelayMilliseconds(int milliseconds) {
@@ -18070,64 +16554,52 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get audioAndVideoAutoActivityThresholdLabel =>
-      'Auto-set activity threshold';
+  String get audioAndVideoAutoActivityThresholdLabel => 'Auto-set activity threshold';
 
   @override
-  String get audioAndVideoAutoActivityThresholdDescription =>
-      'Turn off to choose how loud you need to be before your microphone transmits.';
+  String get audioAndVideoAutoActivityThresholdDescription => 'Turn off to choose how loud you need to be before your microphone transmits.';
 
   @override
   String get audioAndVideoActivityThresholdLabel => 'Activity threshold';
 
   @override
-  String get audioAndVideoActivityThresholdDescription =>
-      'Your microphone transmits when your input is above this level. Use the mic test to check your levels.';
+  String get audioAndVideoActivityThresholdDescription => 'Your microphone transmits when your input is above this level. Use the mic test to check your levels.';
 
   @override
   String get audioAndVideoShowConnectionIdsLabel => 'Show connection IDs';
 
   @override
-  String get audioAndVideoShowConnectionIdsDescription =>
-      'Show the connection ID in the voice connection panel, useful when reporting call problems.';
+  String get audioAndVideoShowConnectionIdsDescription => 'Show the connection ID in the voice connection panel, useful when reporting call problems.';
 
   @override
-  String get advancedSettingDisableScreenSharePipLabel =>
-      'Disable picture-in-picture popout for screen shares';
+  String get advancedSettingDisableScreenSharePipLabel => 'Disable picture-in-picture popout for screen shares';
 
   @override
-  String get advancedSettingScreenShareAv1OptInLabel =>
-      'Allow AV1 screen sharing';
+  String get advancedSettingScreenShareAv1OptInLabel => 'Allow AV1 screen sharing';
 
   @override
-  String get advancedSettingScreenShareHevcOptInLabel =>
-      'Allow H.265 (HEVC) screen sharing';
+  String get advancedSettingScreenShareHevcOptInLabel => 'Allow H.265 (HEVC) screen sharing';
 
   @override
-  String get advancedSettingScreenShareOptInDescription =>
-      'Off by default because it may cause compatibility issues for viewers.';
+  String get advancedSettingScreenShareOptInDescription => 'Off by default because it may cause compatibility issues for viewers.';
 
   @override
   String get entranceSoundSectionTitle => 'Entrance sound';
 
   @override
-  String get entranceSoundSectionDescription =>
-      'Play a short sound for everyone when you join a voice channel.';
+  String get entranceSoundSectionDescription => 'Play a short sound for everyone when you join a voice channel.';
 
   @override
-  String get entranceSoundUnavailable =>
-      'Custom entrance sounds aren\'t available on your account.';
+  String get entranceSoundUnavailable => 'Custom entrance sounds aren\'t available on your account.';
 
   @override
   String get entranceSoundLoadFailed => 'Couldn\'t load your entrance sounds.';
 
   @override
-  String get entranceSoundUploadFailed =>
-      'Couldn\'t upload that sound. Use an MP3, OGG, M4A or WAV clip up to 5.2 seconds.';
+  String get entranceSoundUploadFailed => 'Couldn\'t upload that sound. Use an MP3, OGG, M4A or WAV clip up to 5.2 seconds.';
 
   @override
-  String get entranceSoundUpdateFailed =>
-      'Couldn\'t update your entrance sound.';
+  String get entranceSoundUpdateFailed => 'Couldn\'t update your entrance sound.';
 
   @override
   String get entranceSoundTooLarge => 'That file is larger than 1 MB.';
@@ -18139,26 +16611,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get entranceSoundScopeGlobal => 'All communities and DMs';
 
   @override
-  String get entranceSoundScopeGlobalDescription =>
-      'Used by default unless a community or DM sound overrides it.';
+  String get entranceSoundScopeGlobalDescription => 'Used by default unless a community or DM sound overrides it.';
 
   @override
   String get entranceSoundScopeGuilds => 'All communities';
 
   @override
-  String get entranceSoundScopeGuildsDescription =>
-      'Used in communities that do not have their own sound.';
+  String get entranceSoundScopeGuildsDescription => 'Used in communities that do not have their own sound.';
 
   @override
   String get entranceSoundScopeDms => 'Direct messages';
 
   @override
-  String get entranceSoundScopeDmsDescription =>
-      'Used for all direct-message calls.';
+  String get entranceSoundScopeDmsDescription => 'Used for all direct-message calls.';
 
   @override
-  String get entranceSoundScopeGuildDescription =>
-      'Used only in this community.';
+  String get entranceSoundScopeGuildDescription => 'Used only in this community.';
 
   @override
   String get entranceSoundNone => 'No sound';
@@ -18186,33 +16654,28 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get streamerModeSectionTitle => 'Streamer mode';
 
   @override
-  String get streamerModeSectionDescription =>
-      'Hide personal details and quiet the app while you stream or share your screen.';
+  String get streamerModeSectionDescription => 'Hide personal details and quiet the app while you stream or share your screen.';
 
   @override
   String get streamerModeEnableLabel => 'Enable streamer mode';
 
   @override
-  String get streamerModeAutoEnableLabel =>
-      'Automatically enable streamer mode';
+  String get streamerModeAutoEnableLabel => 'Automatically enable streamer mode';
 
   @override
-  String get streamerModeAutoEnableDescription =>
-      'Turns on when OBS or XSplit is running.';
+  String get streamerModeAutoEnableDescription => 'Turns on when OBS or XSplit is running.';
 
   @override
   String get streamerModeHidePersonalLabel => 'Hide personal information';
 
   @override
-  String get streamerModeHidePersonalDescription =>
-      'Hides your email, profile connections and notes.';
+  String get streamerModeHidePersonalDescription => 'Hides your email, profile connections and notes.';
 
   @override
   String get streamerModeHideInviteLinksLabel => 'Hide invite links';
 
   @override
-  String get streamerModeHideInviteLinksDescription =>
-      'Invite links are hidden but can still be copied.';
+  String get streamerModeHideInviteLinksDescription => 'Invite links are hidden but can still be copied.';
 
   @override
   String get streamerModeDisableSoundsLabel => 'Disable all sound effects';
@@ -18221,8 +16684,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get streamerModeDisableNotificationsLabel => 'Disable notifications';
 
   @override
-  String get streamerModeNagbarMessage =>
-      'Streamer mode is on. Personal details are hidden.';
+  String get streamerModeNagbarMessage => 'Streamer mode is on. Personal details are hidden.';
 
   @override
   String get streamerModeNagbarDisable => 'Turn off';
@@ -18231,8 +16693,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get languageAndTimeRegionalFormatTitle => 'Regional format';
 
   @override
-  String get languageAndTimeRegionalFormatDescription =>
-      'Dates, times and numbers follow this format. Prices stay in the currency of your billing country.';
+  String get languageAndTimeRegionalFormatDescription => 'Dates, times and numbers follow this format. Prices stay in the currency of your billing country.';
 
   @override
   String get languageAndTimeRegionalFormatSearch => 'Search formats…';
@@ -18259,39 +16720,31 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get languageAndTimeDateFormatMonthFirst => 'Month first';
 
   @override
-  String get languageAndTimeFormatSyncFailed =>
-      'Couldn\'t save your format. Try again.';
+  String get languageAndTimeFormatSyncFailed => 'Couldn\'t save your format. Try again.';
 
   @override
-  String get advancedSettingSequentialFileSendLabel =>
-      'Send file messages in order';
+  String get advancedSettingSequentialFileSendLabel => 'Send file messages in order';
 
   @override
-  String get advancedSettingSequentialFileSendDescription =>
-      'Wait for earlier uploads to finish so messages with files arrive in the order you sent them.';
+  String get advancedSettingSequentialFileSendDescription => 'Wait for earlier uploads to finish so messages with files arrive in the order you sent them.';
 
   @override
-  String get advancedSettingKeepAttachmentsOnEmptyEditLabel =>
-      'Keep attachments when clearing an edit';
+  String get advancedSettingKeepAttachmentsOnEmptyEditLabel => 'Keep attachments when clearing an edit';
 
   @override
-  String get advancedSettingKeepAttachmentsOnEmptyEditDescription =>
-      'Saving an edit with no text keeps the attachments instead of doing nothing.';
+  String get advancedSettingKeepAttachmentsOnEmptyEditDescription => 'Saving an edit with no text keeps the attachments instead of doing nothing.';
 
   @override
-  String get advancedSettingDoubleClickActionsLabel =>
-      'Double-click a message to edit or reply';
+  String get advancedSettingDoubleClickActionsLabel => 'Double-click a message to edit or reply';
 
   @override
-  String get advancedSettingDoubleClickActionsDescription =>
-      'Double-click your own message to edit it, or someone else\'s to reply.';
+  String get advancedSettingDoubleClickActionsDescription => 'Double-click your own message to edit it, or someone else\'s to reply.';
 
   @override
   String get messagesMediaConvertEmoticonsLabel => 'Convert emoticons to emoji';
 
   @override
-  String get messagesMediaConvertEmoticonsDescription =>
-      'Turns text like :) into 🙂 when you send a message.';
+  String get messagesMediaConvertEmoticonsDescription => 'Turns text like :) into 🙂 when you send a message.';
 
   @override
   String get languageAndTimeSpellcheckTitle => 'Spellcheck';
@@ -18300,49 +16753,40 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get languageAndTimeSpellcheckLabel => 'Enable spellcheck';
 
   @override
-  String get languageAndTimeSpellcheckDescription =>
-      'Underline misspelled words while you type messages.';
+  String get languageAndTimeSpellcheckDescription => 'Underline misspelled words while you type messages.';
 
   @override
-  String get securityPasskeyTwoFactorLabel =>
-      'Require a passkey as your second factor';
+  String get securityPasskeyTwoFactorLabel => 'Require a passkey as your second factor';
 
   @override
-  String get securityPasskeyTwoFactorDescription =>
-      'Ask for a passkey after your password when you sign in.';
+  String get securityPasskeyTwoFactorDescription => 'Ask for a passkey after your password when you sign in.';
 
   @override
-  String get securityPasskeyTwoFactorFailed =>
-      'Couldn\'t update passkey two-factor authentication.';
+  String get securityPasskeyTwoFactorFailed => 'Couldn\'t update passkey two-factor authentication.';
 
   @override
   String get advancedSettingShowHelpButtonLabel => 'Show help center button';
 
   @override
-  String get advancedSettingShowHelpButtonDescription =>
-      'Show the question mark button at the bottom of the community list.';
+  String get advancedSettingShowHelpButtonDescription => 'Show the question mark button at the bottom of the community list.';
 
   @override
   String get advancedSettingsCategoryExperimental => 'Experimental';
 
   @override
-  String get advancedSettingHideBlockedMessagesLabel =>
-      'Hide messages from blocked users';
+  String get advancedSettingHideBlockedMessagesLabel => 'Hide messages from blocked users';
 
   @override
-  String get advancedSettingHideBlockedMessagesDescription =>
-      'Blocked messages are removed from the chat instead of showing a collapsed row.';
+  String get advancedSettingHideBlockedMessagesDescription => 'Blocked messages are removed from the chat instead of showing a collapsed row.';
 
   @override
-  String get accessibilityAnimateGifPickerLabel =>
-      'Play GIFs in the GIF picker';
+  String get accessibilityAnimateGifPickerLabel => 'Play GIFs in the GIF picker';
 
   @override
   String get guildVanityUrlTitle => 'Vanity URL';
 
   @override
-  String get guildVanityUrlDescription =>
-      'Give your community a custom invite link. Leave it empty to remove it.';
+  String get guildVanityUrlDescription => 'Give your community a custom invite link. Leave it empty to remove it.';
 
   @override
   String get guildVanityUrlHint => 'your-community';
@@ -18368,24 +16812,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get guildVanityUrlRemoved => 'Your vanity URL has been removed.';
 
   @override
-  String get guildVanityUrlSaveFailed =>
-      'Couldn\'t save the vanity URL. It may already be taken.';
+  String get guildVanityUrlSaveFailed => 'Couldn\'t save the vanity URL. It may already be taken.';
 
   @override
-  String get guildVanityUrlLoadFailed =>
-      'Failed to load vanity URL. Try again.';
+  String get guildVanityUrlLoadFailed => 'Failed to load vanity URL. Try again.';
 
   @override
-  String get guildVanityUrlTooShort =>
-      'Vanity URL must be at least 2 characters long.';
+  String get guildVanityUrlTooShort => 'Vanity URL must be at least 2 characters long.';
 
   @override
-  String get guildVanityUrlTooLong =>
-      'Vanity URL must be no more than 32 characters long.';
+  String get guildVanityUrlTooLong => 'Vanity URL must be no more than 32 characters long.';
 
   @override
-  String get guildVanityUrlInvalidCharacters =>
-      'Vanity URL can only contain letters, numbers and hyphens between them.';
+  String get guildVanityUrlInvalidCharacters => 'Vanity URL can only contain letters, numbers and hyphens between them.';
 
   @override
   String get operatorPassWallTitle => 'Operators\' wall';
@@ -18394,41 +16833,34 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get operatorPassWallShowMeLabel => 'Show me on the wall';
 
   @override
-  String get operatorPassWallSendChangesLabel =>
-      'Send profile changes to the wall';
+  String get operatorPassWallSendChangesLabel => 'Send profile changes to the wall';
 
   @override
-  String get operatorPassWallReleaseListLabel =>
-      'Add my name to the yearly Operators list';
+  String get operatorPassWallReleaseListLabel => 'Add my name to the yearly Operators list';
 
   @override
-  String get operatorPassWallReleaseListDescription =>
-      'Each yearly list goes into the notes of a Fluxer release and a file in its source code. Earlier versions and copies others made can\'t be recalled.';
+  String get operatorPassWallReleaseListDescription => 'Each yearly list goes into the notes of a Fluxer release and a file in its source code. Earlier versions and copies others made can\'t be recalled.';
 
   @override
   String get operatorPassLabsTitle => 'Fluxer Labs';
 
   @override
-  String get operatorPassLabsDescription =>
-      'Your pass opens #operators in Fluxer Labs, where you can talk about self-hosting, bots and the API.';
+  String get operatorPassLabsDescription => 'Your pass opens #operators in Fluxer Labs, where you can talk about self-hosting, bots and the API.';
 
   @override
   String get operatorPassShowOperatorsLabel => 'Show #operators';
 
   @override
-  String get operatorPassShowOperatorsDescription =>
-      'Turning this off takes away your access to #operators until you turn it on again.';
+  String get operatorPassShowOperatorsDescription => 'Turning this off takes away your access to #operators until you turn it on again.';
 
   @override
   String get operatorPassGreetingLabel => 'Welcome me in #operators';
 
   @override
-  String get operatorPassGreetingDescription =>
-      'We welcome you by name in #operators once, soon after your pass is delivered or you turn this on.';
+  String get operatorPassGreetingDescription => 'We welcome you by name in #operators once, soon after your pass is delivered or you turn this on.';
 
   @override
-  String get operatorPassUpdateFailed =>
-      'Couldn\'t update your Operator Pass settings.';
+  String get operatorPassUpdateFailed => 'Couldn\'t update your Operator Pass settings.';
 
   @override
   String get macPermissionMicrophone => 'Microphone';
@@ -18449,12 +16881,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get macPermissionCameraPurpose => 'Lets people see you on video.';
 
   @override
-  String get macPermissionScreenRecordingPurpose =>
-      'Lets you share your screen or a window.';
+  String get macPermissionScreenRecordingPurpose => 'Lets you share your screen or a window.';
 
   @override
-  String get macPermissionInputMonitoringPurpose =>
-      'Lets push-to-talk and keybinds work in other apps.';
+  String get macPermissionInputMonitoringPurpose => 'Lets push-to-talk and keybinds work in other apps.';
 
   @override
   String get macPermissionAllow => 'Allow';
@@ -18498,27 +16928,21 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String audioAndVideoPushToTalkPermissionLimited(
-    String productName,
-    String permissionName,
-  ) {
+  String audioAndVideoPushToTalkPermissionLimited(String productName, String permissionName) {
     return 'Push-to-talk only works while $productName is focused until $permissionName is enabled.';
   }
 
   @override
-  String get audioAndVideoPushToTalkGlobalDescription =>
-      'Your microphone only transmits while you hold the push-to-talk key.';
+  String get audioAndVideoPushToTalkGlobalDescription => 'Your microphone only transmits while you hold the push-to-talk key.';
 
   @override
-  String get mediaPermissionBlockedMicrophoneTitle =>
-      'Microphone permission required';
+  String get mediaPermissionBlockedMicrophoneTitle => 'Microphone permission required';
 
   @override
   String get mediaPermissionBlockedCameraTitle => 'Camera permission required';
 
   @override
-  String get mediaPermissionBlockedScreenTitle =>
-      'Screen recording permission required';
+  String get mediaPermissionBlockedScreenTitle => 'Screen recording permission required';
 
   @override
   String mediaPermissionBlockedMicrophoneBody(String productName) {
@@ -18659,15 +17083,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get gifImportMore => 'Import more';
 
   @override
-  String get gifImportBackground =>
-      'You can close this modal. The import will continue in the background.';
+  String get gifImportBackground => 'You can close this modal. The import will continue in the background.';
 
   @override
-  String gifImportProgress(
-    int processedCount,
-    int totalCount,
-    int importedCount,
-  ) {
+  String gifImportProgress(int processedCount, int totalCount, int importedCount) {
     return 'Importing… $processedCount / $totalCount processed, $importedCount added.';
   }
 
@@ -18687,10 +17106,8 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       importedCount,
       locale: localeName,
-      other:
-          'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
-      one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
+      other: 'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
+      one: 'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
     );
     return '$_temp0';
   }
@@ -18742,57 +17159,69 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
 
   @override
   String chatMediaCopy(String kind) {
-    String _temp0 = intl.Intl.selectLogic(kind, {
-      'image': 'Copy image',
-      'gif': 'Copy GIF',
-      'gifv': 'Copy GIF',
-      'video': 'Copy video',
-      'audio': 'Copy audio',
-      'file': 'Copy link',
-      'other': 'Copy media',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'image': 'Copy image',
+        'gif': 'Copy GIF',
+        'gifv': 'Copy GIF',
+        'video': 'Copy video',
+        'audio': 'Copy audio',
+        'file': 'Copy link',
+        'other': 'Copy media',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String chatMediaCopyLink(String kind) {
-    String _temp0 = intl.Intl.selectLogic(kind, {
-      'image': 'Copy image link',
-      'gif': 'Copy GIF link',
-      'gifv': 'Copy GIF link',
-      'video': 'Copy video link',
-      'audio': 'Copy audio link',
-      'file': 'Copy file link',
-      'other': 'Copy link',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'image': 'Copy image link',
+        'gif': 'Copy GIF link',
+        'gifv': 'Copy GIF link',
+        'video': 'Copy video link',
+        'audio': 'Copy audio link',
+        'file': 'Copy file link',
+        'other': 'Copy link',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String chatMediaOpenLink(String kind) {
-    String _temp0 = intl.Intl.selectLogic(kind, {
-      'image': 'Open image link',
-      'gif': 'Open GIF link',
-      'gifv': 'Open GIF link',
-      'video': 'Open video link',
-      'audio': 'Open audio link',
-      'file': 'Open file link',
-      'other': 'Open link',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'image': 'Open image link',
+        'gif': 'Open GIF link',
+        'gifv': 'Open GIF link',
+        'video': 'Open video link',
+        'audio': 'Open audio link',
+        'file': 'Open file link',
+        'other': 'Open link',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String chatMediaDownload(String kind) {
-    String _temp0 = intl.Intl.selectLogic(kind, {
-      'image': 'Download image',
-      'gif': 'Download GIF',
-      'gifv': 'Download GIF',
-      'video': 'Download video',
-      'audio': 'Download audio',
-      'file': 'Download file',
-      'other': 'Download media',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'image': 'Download image',
+        'gif': 'Download GIF',
+        'gifv': 'Download GIF',
+        'video': 'Download video',
+        'audio': 'Download audio',
+        'file': 'Download file',
+        'other': 'Download media',
+      },
+    );
     return '$_temp0';
   }
 
@@ -18811,12 +17240,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get railMenuCollapseInlineDmList => 'Collapse inline DM list';
 
   @override
-  String get railMenuShowUnreadDmCountWhenCollapsed =>
-      'Show unread DM count when collapsed';
+  String get railMenuShowUnreadDmCountWhenCollapsed => 'Show unread DM count when collapsed';
 
   @override
-  String get railMenuShowIncomingFriendRequestCount =>
-      'Show incoming friend request count';
+  String get railMenuShowIncomingFriendRequestCount => 'Show incoming friend request count';
 
   @override
   String get railMenuMarkAllCommunitiesRead => 'Mark all communities as read';
@@ -18846,8 +17273,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get railMenuGroupChatAddsNobody => 'Group chat adds: nobody';
 
   @override
-  String get railMenuGroupChatAddsFriendsOnly =>
-      'Group chat adds: friends only';
+  String get railMenuGroupChatAddsFriendsOnly => 'Group chat adds: friends only';
 
   @override
   String get railMenuGroupChatAddsEveryone => 'Group chat adds: everyone';
@@ -18862,8 +17288,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get channelHeaderHideMembers => 'Hide members';
 
   @override
-  String get channelHeaderMembersUnavailable =>
-      'Member list unavailable at this screen width';
+  String get channelHeaderMembersUnavailable => 'Member list unavailable at this screen width';
 
   @override
   String chatInlineEditEscapeHint(String action) {
@@ -18905,8 +17330,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get composerPlusCustomize => 'Customize';
 
   @override
-  String get composerPlusCannotUploadFiles =>
-      'You can\'t upload files in this channel.';
+  String get composerPlusCannotUploadFiles => 'You can\'t upload files in this channel.';
 
   @override
   String get composerPendingStickerRemove => 'Remove sticker';
@@ -18922,16 +17346,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get uploadDropDescription =>
-      'You can add comments before uploading. Hold Shift to upload directly.';
+  String get uploadDropDescription => 'You can add comments before uploading. Hold Shift to upload directly.';
 
   @override
-  String get uploadDropDirectDescription =>
-      'Files will be sent immediately without preview.';
+  String get uploadDropDirectDescription => 'Files will be sent immediately without preview.';
 
   @override
-  String get uploadDropSlowmodeDescription =>
-      'You can add comments before uploading. Direct upload is disabled during slowmode.';
+  String get uploadDropSlowmodeDescription => 'You can add comments before uploading. Direct upload is disabled during slowmode.';
 
   @override
   String get uploadDropDirectActive => 'Direct upload active';
@@ -19028,8 +17449,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get userProfileEditNoteLabel => 'Edit note';
 
   @override
-  String get userProfileLimitedNotice =>
-      'This user has limited their profile. Some details are hidden from people who aren\'t their friends.';
+  String get userProfileLimitedNotice => 'This user has limited their profile. Some details are hidden from people who aren\'t their friends.';
 
   @override
   String get userProfileVoiceInVoice => 'In voice';
@@ -19142,8 +17562,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get keybindActionSwitchAccountRecent => 'Switch back to last account';
 
   @override
-  String get keybindActionJumpOtherAccountMention =>
-      'Jump to newest mention on another account';
+  String get keybindActionJumpOtherAccountMention => 'Jump to newest mention on another account';
 
   @override
   String get keybindActionSearchOtherAccounts => 'Search other accounts';
@@ -19154,8 +17573,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get keybindsNoOtherAccountMentions =>
-      'No new mentions on your other accounts.';
+  String get keybindsNoOtherAccountMentions => 'No new mentions on your other accounts.';
 
   @override
   String get quickSwitcherSectionOtherAccounts => 'Other accounts';
@@ -19220,8 +17638,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get keybindsResetAllTitle => 'Reset all keybinds?';
 
   @override
-  String get keybindsResetAllDescription =>
-      'This removes every custom keybind and re-enables all built-in keybinds. This cannot be undone.';
+  String get keybindsResetAllDescription => 'This removes every custom keybind and re-enables all built-in keybinds. This cannot be undone.';
 
   @override
   String keybindsConflictsWith(String label) {
@@ -19250,8 +17667,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get keybindsChipUnassigned => 'Unassigned';
 
   @override
-  String get keybindsPausedWhileRecording =>
-      'Keybinds are paused while recording.';
+  String get keybindsPausedWhileRecording => 'Keybinds are paused while recording.';
 
   @override
   String get keybindRecorderClear => 'Clear keybind';
@@ -19266,8 +17682,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get accountSwitcherOpenHint => 'Open this anytime with';
 
   @override
-  String get accountSwitcherManageHint =>
-      'Choose an account to manage it, or drag accounts to reorder them.';
+  String get accountSwitcherManageHint => 'Choose an account to manage it, or drag accounts to reorder them.';
 
   @override
   String get accountSwitcherDone => 'Done';
@@ -19303,8 +17718,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partySettingsNavGaming => 'Gaming';
 
   @override
-  String get partySettingsGamingSearchKeywords =>
-      'game, games, gamer, gaming, play, playing, match, in-game';
+  String get partySettingsGamingSearchKeywords => 'game, games, gamer, gaming, play, playing, match, in-game';
 
   @override
   String get partySettingsResetSectionTitle => 'Reset';
@@ -19321,15 +17735,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partySettingsResetConfirmTitle => 'Reset gaming settings?';
 
   @override
-  String get partySettingsResetConfirmDescription =>
-      'Every Gaming setting goes back to its default on this device. This can\'t be undone.';
+  String get partySettingsResetConfirmDescription => 'Every Gaming setting goes back to its default on this device. This can\'t be undone.';
 
   @override
   String get partySettingsResetConfirmAction => 'Reset';
 
   @override
-  String get partySettingsGamingEmpty =>
-      'There are no gaming settings for this device right now.';
+  String get partySettingsGamingEmpty => 'There are no gaming settings for this device right now.';
 
   @override
   String partyPauseAnimationsWhenUnfocusedLabel(String productName) {
@@ -19387,12 +17799,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyGlobalDefaultKeysLabel =>
-      'Use the default mute and deafen keys in games';
+  String get partyGlobalDefaultKeysLabel => 'Use the default mute and deafen keys in games';
 
   @override
-  String get partyGlobalDefaultKeysDescription =>
-      'Other apps still receive these keys, so a browser shortcut on the same keys runs too.';
+  String get partyGlobalDefaultKeysDescription => 'Other apps still receive these keys, so a browser shortcut on the same keys runs too.';
 
   @override
   String partyGlobalKeysStartFailed(String productName) {
@@ -19412,8 +17822,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partySoundVoiceConnection => 'Voice connection lost and back';
 
   @override
-  String get partyVoiceSelfStateNotSynced =>
-      'Not synced yet: others may still see your old state';
+  String get partyVoiceSelfStateNotSynced => 'Not synced yet: others may still see your old state';
 
   @override
   String partyVoiceReconnectAttempt(int attempt) {
@@ -19427,22 +17836,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyPttBindKeyAction => 'Bind a key';
 
   @override
-  String get partyPttNoKeyWarning =>
-      'Push-to-talk has no key. Your mic stays closed until you bind one.';
+  String get partyPttNoKeyWarning => 'Push-to-talk has no key. Your mic stays closed until you bind one.';
 
   @override
   String get partyGameModeTitle => 'Game mode';
 
   @override
-  String get partyGameModeSwitchDescription =>
-      'Only calls, DMs, mentions and your voice channel\'s chat alert you. Other messages wait in your unread badges. Friends don\'t see this.';
+  String get partyGameModeSwitchDescription => 'Only calls, DMs, mentions and your voice channel\'s chat alert you. Other messages wait in your unread badges. Friends don\'t see this.';
 
   @override
   String get partyGameModeLetThroughLabel => 'What still reaches you';
 
   @override
-  String get partyGameModeLetThroughCallsDmsMentions =>
-      'Calls, DMs and mentions';
+  String get partyGameModeLetThroughCallsDmsMentions => 'Calls, DMs and mentions';
 
   @override
   String get partyGameModeLetThroughCallsOnly => 'Calls only';
@@ -19451,20 +17857,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyGameModeAutoInVoiceLabel => 'Turn on while I\'m in voice';
 
   @override
-  String get partyGameModeStreamerBreakthroughLabel =>
-      'Streamer mode: still alert me for DMs and mentions';
+  String get partyGameModeStreamerBreakthroughLabel => 'Streamer mode: still alert me for DMs and mentions';
 
   @override
-  String get partyGameModeStreamerBreakthroughDescription =>
-      'Shows a notification without the sender or message. No sound if streamer mode mutes sounds.';
+  String get partyGameModeStreamerBreakthroughDescription => 'Shows a notification without the sender or message. No sound if streamer mode mutes sounds.';
 
   @override
-  String get partyGameModeIndicatorTooltip =>
-      'Game mode is on: only calls, DMs and mentions alert you. Click to turn off.';
+  String get partyGameModeIndicatorTooltip => 'Game mode is on: only calls, DMs and mentions alert you. Click to turn off.';
 
   @override
-  String get partyGameModeIndicatorTooltipCallsOnly =>
-      'Game mode is on: only calls alert you. Click to turn off.';
+  String get partyGameModeIndicatorTooltipCallsOnly => 'Game mode is on: only calls alert you. Click to turn off.';
 
   @override
   String get partyGameModeKeybindLabel => 'Toggle Game mode';
@@ -19479,15 +17881,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyTtsDirectAndMentionsName => 'DMs and mentions only';
 
   @override
-  String get partyTtsDirectAndMentionsDescription =>
-      'Narrates direct messages and messages that mention you by name, in any channel.';
+  String get partyTtsDirectAndMentionsDescription => 'Narrates direct messages and messages that mention you by name, in any channel.';
 
   @override
   String get partyReadabilityTitle => 'Readability';
 
   @override
-  String get partyReadabilityDescription =>
-      'Colors and text for long sessions in a dark room.';
+  String get partyReadabilityDescription => 'Colors and text for long sessions in a dark room.';
 
   @override
   String get partyReadabilityContrastLabel => 'Color contrast';
@@ -19496,45 +17896,37 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyReadabilityContrastStandard => 'Standard (recommended)';
 
   @override
-  String get partyReadabilityContrastStandardDescription =>
-      'Lifts text and status colors that are too faint to read.';
+  String get partyReadabilityContrastStandardDescription => 'Lifts text and status colors that are too faint to read.';
 
   @override
   String get partyReadabilityContrastHigh => 'High';
 
   @override
-  String get partyReadabilityContrastHighDescription =>
-      'Stronger text for small, distant or dim screens.';
+  String get partyReadabilityContrastHighDescription => 'Stronger text for small, distant or dim screens.';
 
   @override
   String get partyReadabilityContrastAsDesigned => 'Theme colors as designed';
 
   @override
-  String get partyReadabilityContrastAsDesignedDescription =>
-      'Shows the theme exactly as it was made, even where text is faint.';
+  String get partyReadabilityContrastAsDesignedDescription => 'Shows the theme exactly as it was made, even where text is faint.';
 
   @override
   String get partyReadabilitySofterTextLabel => 'Softer white text';
 
   @override
-  String get partyReadabilitySofterTextDescription =>
-      'Dims the brightest text in dark themes to reduce glare. Text stays well above the readable minimum.';
+  String get partyReadabilitySofterTextDescription => 'Dims the brightest text in dark themes to reduce glare. Text stays well above the readable minimum.';
 
   @override
-  String get partyReadabilityLegibleNamesLabel =>
-      'Make dark name colors readable';
+  String get partyReadabilityLegibleNamesLabel => 'Make dark name colors readable';
 
   @override
-  String get partyReadabilityLegibleNamesDescription =>
-      'Lightens or darkens role colors that are hard to read on your theme. The color keeps its hue.';
+  String get partyReadabilityLegibleNamesDescription => 'Lightens or darkens role colors that are hard to read on your theme. The color keeps its hue.';
 
   @override
-  String get partyReadabilityShapeCuesLabel =>
-      'Show unread, open and mentioned with shapes, not only color';
+  String get partyReadabilityShapeCuesLabel => 'Show unread, open and mentioned with shapes, not only color';
 
   @override
-  String get partyReadabilityShapeCuesDescription =>
-      'Mentions of you get a thicker bar, unread channels are bold and, on desktop, the open channel gets an outline.';
+  String get partyReadabilityShapeCuesDescription => 'Mentions of you get a thicker bar, unread channels are bold and, on desktop, the open channel gets an outline.';
 
   @override
   String partyReadabilityNote(String productName) {
@@ -19542,8 +17934,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyReadabilitySystemHighContrastNote =>
-      'Your system\'s high contrast setting is on, so Standard works like High.';
+  String get partyReadabilitySystemHighContrastNote => 'Your system\'s high contrast setting is on, so Standard works like High.';
 
   @override
   String partyWindowPinTooltipPin(String productName) {
@@ -19564,15 +17955,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyWindowPinSwitchDescription =>
-      'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.';
+  String get partyWindowPinSwitchDescription => 'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.';
 
   @override
   String get partyReadHoldSectionTitle => 'Unread messages';
 
   @override
-  String get partyReadHoldSwitchLabel =>
-      'Keep messages unread while another window has focus';
+  String get partyReadHoldSwitchLabel => 'Keep messages unread while another window has focus';
 
   @override
   String partyReadHoldSwitchDescription(String productName) {
@@ -19652,8 +18041,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partySelfCueVolumeLabel => 'Mute and push-to-talk sound volume';
 
   @override
-  String get partySelfCueVolumeDescription =>
-      'Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.';
+  String get partySelfCueVolumeDescription => 'Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.';
 
   @override
   String partySelfCueVolumeValue(int percent) {
@@ -19671,10 +18059,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String partyAudioDeviceHeadsetLost(
-    String microphoneName,
-    String speakerName,
-  ) {
+  String partyAudioDeviceHeadsetLost(String microphoneName, String speakerName) {
     return 'Headset disconnected. Using $microphoneName and $speakerName.';
   }
 
@@ -19684,15 +18069,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyAudioDeviceOutputLostToSpeaker =>
-      'Headset disconnected. Sound is on the speaker.';
+  String get partyAudioDeviceOutputLostToSpeaker => 'Headset disconnected. Sound is on the speaker.';
 
   @override
   String get partyAudioDeviceUseEarpieceAction => 'Use earpiece';
 
   @override
-  String get partyAudioDeviceMicSilenced =>
-      'Android has paused your microphone for another app';
+  String get partyAudioDeviceMicSilenced => 'Android has paused your microphone for another app';
 
   @override
   String get partyAudioDeviceMicBack => 'Microphone is back';
@@ -19723,8 +18106,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyAudioDevicesReturnLabel =>
-      'Switch back to my headset when it is reconnected';
+  String get partyAudioDevicesReturnLabel => 'Switch back to my headset when it is reconnected';
 
   @override
   String get partyAudioDeviceYourBluetoothHeadset => 'your Bluetooth headset';
@@ -19751,8 +18133,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyVoiceJoinPendingLabelNoChannel =>
-      'Joining voice when connected…';
+  String get partyVoiceJoinPendingLabelNoChannel => 'Joining voice when connected…';
 
   @override
   String partyVoiceJoinGatewayNotReady(String channel) {
@@ -19760,8 +18141,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyVoiceJoinGatewayNotReadyNoChannel =>
-      'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.';
+  String get partyVoiceJoinGatewayNotReadyNoChannel => 'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.';
 
   @override
   String partyVoiceRejoinNeedsAnswer(String channel) {
@@ -19825,8 +18205,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partySideWindowSectionTitle => 'Narrow window';
 
   @override
-  String get partySideWindowSectionDescription =>
-      'Below 720 pixels wide, communities and channels fold into a drawer and the voice controls stay at the bottom.';
+  String get partySideWindowSectionDescription => 'Below 720 pixels wide, communities and channels fold into a drawer and the voice controls stay at the bottom.';
 
   @override
   String get partySideWindowHideLabel => 'Hide the channel list';
@@ -19837,8 +18216,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partySideWindowHideHintNoKey =>
-      'Folds communities and channels into a drawer. The channels button at the bottom left shows them.';
+  String get partySideWindowHideHintNoKey => 'Folds communities and channels into a drawer. The channels button at the bottom left shows them.';
 
   @override
   String get partyHiddenSaverSectionTitle => 'In the background';
@@ -19882,12 +18260,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyVoiceGlanceSectionTitle => 'Taskbar and tray';
 
   @override
-  String get partyVoiceGlanceSwitchLabel =>
-      'Show voice state on the taskbar and tray';
+  String get partyVoiceGlanceSwitchLabel => 'Show voice state on the taskbar and tray';
 
   @override
-  String get partyVoiceGlanceSwitchDescription =>
-      'Marks the taskbar button and tray icon when you are muted, deafened, reconnecting or disconnected, and adds your voice state and Game mode to the window title. Turn off if you show your taskbar or this window\'s title on stream.';
+  String get partyVoiceGlanceSwitchDescription => 'Marks the taskbar button and tray icon when you are muted, deafened, reconnecting or disconnected, and adds your voice state and Game mode to the window title. Turn off if you show your taskbar or this window\'s title on stream.';
 
   @override
   String get partyVoiceGlanceDisconnected => 'Disconnected from voice';
@@ -19896,27 +18272,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partySpeakingRingsSectionTitle => 'Who is talking';
 
   @override
-  String get partySpeakingRingsSwitchLabel =>
-      'Show who is talking in the channel list';
+  String get partySpeakingRingsSwitchLabel => 'Show who is talking in the channel list';
 
   @override
-  String get partySpeakingRingsSwitchDescription =>
-      'A ring around each person talking in your voice channel, visible even in a narrow window. In the wide desktop layout, your own avatar also shows a ring while you are heard, whether this is on or off.';
+  String get partySpeakingRingsSwitchDescription => 'A ring around each person talking in your voice channel, visible even in a narrow window. In the wide desktop layout, your own avatar also shows a ring while you are heard, whether this is on or off.';
 
   @override
-  String get partyGameModeAutoFullScreenLabel =>
-      'Turn on when a full-screen game is running';
+  String get partyGameModeAutoFullScreenLabel => 'Turn on when a full-screen game is running';
 
   @override
-  String get partyGameModeAutoFullScreenDescription =>
-      'Also follows Windows quiet hours and presentation mode.';
+  String get partyGameModeAutoFullScreenDescription => 'Also follows Windows quiet hours and presentation mode.';
 
   @override
   String get partyQuietLabelGameModeAutomatic => 'Game mode · automatic';
 
   @override
-  String get partyQuietLabelGameModePaused =>
-      'Game mode · paused until the game closes';
+  String get partyQuietLabelGameModePaused => 'Game mode · paused until the game closes';
 
   @override
   String partyQuietLabelDndUntil(String status, String time) {
@@ -19927,8 +18298,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyQuietLabelStreamer => 'Streamer mode · alerts hidden';
 
   @override
-  String get partyQuietReasonFullScreen =>
-      'Turned on because a full-screen game is running';
+  String get partyQuietReasonFullScreen => 'Turned on because a full-screen game is running';
 
   @override
   String get partyQuietReasonInVoice => 'Turned on because you\'re in voice';
@@ -19937,12 +18307,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyQuietReasonByYou => 'Turned on by you';
 
   @override
-  String get partyQuietReasonStreamerAuto =>
-      'Streamer mode turned on because OBS or XSplit is running';
+  String get partyQuietReasonStreamerAuto => 'Streamer mode turned on because OBS or XSplit is running';
 
   @override
-  String get partyQuietReasonPaused =>
-      'You turned it off. It turns on again with the next full-screen game.';
+  String get partyQuietReasonPaused => 'You turned it off. It turns on again with the next full-screen game.';
 
   @override
   String get partyQuietActionResume => 'Click to turn Game mode back on.';
@@ -19951,8 +18319,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyQuietActionDnd => 'Click to change your status.';
 
   @override
-  String get partyQuietActionStreamer =>
-      'Click to open streamer mode settings.';
+  String get partyQuietActionStreamer => 'Click to open streamer mode settings.';
 
   @override
   String partyQuietAnnounceGameModeOn(String reason) {
@@ -20010,12 +18377,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyGameModeSummarySwitchLabel => 'Show what waited for me';
 
   @override
-  String get partyGameModeSummarySwitchDescription =>
-      'When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.';
+  String get partyGameModeSummarySwitchDescription => 'When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.';
 
   @override
-  String get partyQuietLabelStreamerSoundsMuted =>
-      'Streamer mode · sounds muted';
+  String get partyQuietLabelStreamerSoundsMuted => 'Streamer mode · sounds muted';
 
   @override
   String get partyVoiceSelfStatusLive => 'Live';
@@ -20051,8 +18416,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyVoiceSelfStatusMicBlocked => 'Mic not working';
 
   @override
-  String get partyVoiceSelfStatusLiveDetail =>
-      'Your mic is on. Others hear you when you speak.';
+  String get partyVoiceSelfStatusLiveDetail => 'Your mic is on. Others hear you when you speak.';
 
   @override
   String get partyVoiceSelfStatusTalkingDetail => 'Others hear you now.';
@@ -20063,28 +18427,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyVoiceSelfStatusPushToTalkDetailNoKeyName =>
-      'Hold your push-to-talk key to talk.';
+  String get partyVoiceSelfStatusPushToTalkDetailNoKeyName => 'Hold your push-to-talk key to talk.';
 
   @override
-  String get partyVoiceSelfStatusNoPttKeyDetail =>
-      'Nobody hears you until you bind a push-to-talk key in Keybinds settings.';
+  String get partyVoiceSelfStatusNoPttKeyDetail => 'Nobody hears you until you bind a push-to-talk key in Keybinds settings.';
 
   @override
-  String get partyVoiceSelfStatusMicBlockedDetail =>
-      'Your mic could not be opened, so nobody hears you. Check the input device and the microphone permission.';
+  String get partyVoiceSelfStatusMicBlockedDetail => 'Your mic could not be opened, so nobody hears you. Check the input device and the microphone permission.';
 
   @override
-  String get partyVoiceSelfStatusServerMutedDetail =>
-      'A moderator muted you. You cannot unmute yourself.';
+  String get partyVoiceSelfStatusServerMutedDetail => 'A moderator muted you. You cannot unmute yourself.';
 
   @override
-  String get partyVoiceSelfStatusDeafenedDetail =>
-      'You hear nobody, and nobody hears you.';
+  String get partyVoiceSelfStatusDeafenedDetail => 'You hear nobody, and nobody hears you.';
 
   @override
-  String get partyVoiceSelfStatusServerDeafenedDetail =>
-      'A moderator deafened you.';
+  String get partyVoiceSelfStatusServerDeafenedDetail => 'A moderator deafened you.';
 
   @override
   String get partyVoiceSelfStatusMutedDetail => 'Nobody hears you.';
@@ -20093,12 +18451,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyVoiceSelfStatusPushToMuteDetail => 'Push to mute is held.';
 
   @override
-  String get partyVoiceSelfStatusReconnectingDetail =>
-      'The call dropped. Nobody hears you until it is back.';
+  String get partyVoiceSelfStatusReconnectingDetail => 'The call dropped. Nobody hears you until it is back.';
 
   @override
-  String get partyVoiceSelfStatusConnectingDetail =>
-      'Joining the call. Nobody hears you yet.';
+  String get partyVoiceSelfStatusConnectingDetail => 'Joining the call. Nobody hears you yet.';
 
   @override
   String get partyVoiceSelfStatusAlsoMuted => 'You are also muted.';
@@ -20107,8 +18463,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyVoiceSelfStatusAlsoDeafened => 'You are also deafened.';
 
   @override
-  String get partyVoiceSelfStatusAlsoServerMuted =>
-      'A moderator has also muted you.';
+  String get partyVoiceSelfStatusAlsoServerMuted => 'A moderator has also muted you.';
 
   @override
   String get partyVoiceSelfStatusPending => 'Waiting for the server to confirm';
@@ -20127,26 +18482,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyDesktopAlertsTitle => 'Calls and notifications';
 
   @override
-  String get partyDesktopAlertsCallToastLabel =>
-      'Show incoming calls as a Windows notification';
+  String get partyDesktopAlertsCallToastLabel => 'Show incoming calls as a Windows notification';
 
   @override
-  String get partyDesktopAlertsFlashLabel =>
-      'Flash the taskbar for incoming calls';
+  String get partyDesktopAlertsFlashLabel => 'Flash the taskbar for incoming calls';
 
   @override
   String get partyDesktopAlertsCollapseLabel => 'One notification per channel';
 
   @override
-  String get partyDesktopAlertsCollapseDescription =>
-      'New messages in the same channel update one notification instead of adding more.';
+  String get partyDesktopAlertsCollapseDescription => 'New messages in the same channel update one notification instead of adding more.';
 
   @override
   String get partyDesktopAlertsRingLabel => 'Ring for calls in streamer mode';
 
   @override
-  String get partyDesktopAlertsRingDescription =>
-      'When off, and streamer mode mutes sounds, a call flashes the taskbar instead of ringing. It still rings when the flash cannot be seen, for example while the app is hidden in the tray.';
+  String get partyDesktopAlertsRingDescription => 'When off, and streamer mode mutes sounds, a call flashes the taskbar instead of ringing. It still rings when the flash cannot be seen, for example while the app is hidden in the tray.';
 
   @override
   String partyDesktopAlertsMoreMessages(int count) {
@@ -20181,8 +18532,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyElevatedKeysOpenSettings => 'Open Gaming settings';
 
   @override
-  String get partyCrashReportingUnavailable =>
-      'Not available in this build. It was made without an error tracker, so no reports are sent.';
+  String get partyCrashReportingUnavailable => 'Not available in this build. It was made without an error tracker, so no reports are sent.';
 
   @override
   String get partyGlobalMouseButtonsLabel => 'Mouse buttons in games';
@@ -20264,12 +18614,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyQuickSwitcherRankingSectionTitle => 'Quick switcher';
 
   @override
-  String get partyQuickSwitcherRankingLabel =>
-      'Put mentions and busy voice channels first';
+  String get partyQuickSwitcherRankingLabel => 'Put mentions and busy voice channels first';
 
   @override
-  String get partyQuickSwitcherRankingDescription =>
-      'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.';
+  String get partyQuickSwitcherRankingDescription => 'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.';
 
   @override
   String get partyQuickSwitcherInVoice => 'you are in this channel';
@@ -20278,8 +18626,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyQuickSwitcherConnectedBadge => 'Connected';
 
   @override
-  String get partyQuickSwitcherJoinFooterHint =>
-      'Ctrl+Enter joins the selected voice channel';
+  String get partyQuickSwitcherJoinFooterHint => 'Ctrl+Enter joins the selected voice channel';
 
   @override
   String partyNotificationChannelDirectMessages(String productName) {
@@ -20325,8 +18672,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyKeybindIssueGameKey =>
-      'Games use this key. Pressing it in a game also runs this bind.';
+  String get partyKeybindIssueGameKey => 'Games use this key. Pressing it in a game also runs this bind.';
 
   @override
   String get partyKeyOwnerWindows => 'Windows';
@@ -20366,8 +18712,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyShortcutsCheatsheetOpen => 'Show all shortcuts';
 
   @override
-  String get partyChatSendWaitingForConnection =>
-      'Waiting for connection. Sends when you\'re back online.';
+  String get partyChatSendWaitingForConnection => 'Waiting for connection. Sends when you\'re back online.';
 
   @override
   String get partyChatSendRetryingSoon => 'Connection dropped. Trying again…';
@@ -20376,8 +18721,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyChatSendBlipSectionTitle => 'Sending messages';
 
   @override
-  String get partyChatSendBlipSwitchLabel =>
-      'Resend messages after a network blip';
+  String get partyChatSendBlipSwitchLabel => 'Resend messages after a network blip';
 
   @override
   String partyChatSendBlipSwitchDescription(String productName) {
@@ -20385,18 +18729,12 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String partyOwnDeviceNoticeGuarded(
-    int count,
-    String channel,
-    String productName,
-  ) {
+  String partyOwnDeviceNoticeGuarded(int count, String channel, String productName) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'You\'re also in $channel on $count other devices. $productName isn\'t playing them here.',
-      one:
-          'You\'re also in $channel on another device. $productName isn\'t playing it here.',
+      other: 'You\'re also in $channel on $count other devices. $productName isn\'t playing them here.',
+      one: 'You\'re also in $channel on another device. $productName isn\'t playing it here.',
     );
     return '$_temp0';
   }
@@ -20406,8 +18744,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'You\'re also in $channel on $count other devices. You may hear yourself.',
+      other: 'You\'re also in $channel on $count other devices. You may hear yourself.',
       one: 'You\'re also in $channel on another device. You may hear yourself.',
     );
     return '$_temp0';
@@ -20423,52 +18760,40 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyOwnDevicesSectionTitle => 'Your other devices';
 
   @override
-  String get partyOwnDevicesMuteSwitchLabel =>
-      'Don\'t play my other devices here';
+  String get partyOwnDevicesMuteSwitchLabel => 'Don\'t play my other devices here';
 
   @override
-  String get partyOwnDevicesMuteSwitchDescription =>
-      'When you\'re in the same voice call on this device and another one, this device doesn\'t play the other one\'s microphone, so you don\'t hear yourself. Others in the call still hear both until you leave on one.';
+  String get partyOwnDevicesMuteSwitchDescription => 'When you\'re in the same voice call on this device and another one, this device doesn\'t play the other one\'s microphone, so you don\'t hear yourself. Others in the call still hear both until you leave on one.';
 
   @override
-  String get partyOwnDevicesSearchKeywords =>
-      'echo, phone, second device, two devices, hear myself, other device';
+  String get partyOwnDevicesSearchKeywords => 'echo, phone, second device, two devices, hear myself, other device';
 
   @override
-  String get partyVoiceErrorNoNetwork =>
-      'You\'re offline. Join voice again once your internet is back.';
+  String get partyVoiceErrorNoNetwork => 'You\'re offline. Join voice again once your internet is back.';
 
   @override
-  String get partyVoiceErrorServerUnreachable =>
-      'Can\'t reach the voice server. Check your connection, or try again in a minute.';
+  String get partyVoiceErrorServerUnreachable => 'Can\'t reach the voice server. Check your connection, or try again in a minute.';
 
   @override
-  String get partyVoiceErrorTls =>
-      'The server\'s security certificate couldn\'t be verified. Check your device\'s date and time; if it keeps happening, tell the server admin.';
+  String get partyVoiceErrorTls => 'The server\'s security certificate couldn\'t be verified. Check your device\'s date and time; if it keeps happening, tell the server admin.';
 
   @override
-  String get partyVoiceErrorMediaBlocked =>
-      'Reached the server, but voice audio couldn\'t get through. A firewall, VPN or router may be blocking it.';
+  String get partyVoiceErrorMediaBlocked => 'Reached the server, but voice audio couldn\'t get through. A firewall, VPN or router may be blocking it.';
 
   @override
-  String get partyVoiceErrorNotAllowed =>
-      'The voice server refused this join. Try again; if it keeps happening, ask an admin to check your voice permissions.';
+  String get partyVoiceErrorNotAllowed => 'The voice server refused this join. Try again; if it keeps happening, ask an admin to check your voice permissions.';
 
   @override
-  String get partyVoiceErrorChatReconnecting =>
-      'Chat is reconnecting. Join voice again once you\'re back online.';
+  String get partyVoiceErrorChatReconnecting => 'Chat is reconnecting. Join voice again once you\'re back online.';
 
   @override
-  String get partyVoiceErrorLostBeforeJoin =>
-      'Lost connection before joining voice. Try again in a moment.';
+  String get partyVoiceErrorLostBeforeJoin => 'Lost connection before joining voice. Try again in a moment.';
 
   @override
-  String get partyVoiceErrorJoinTimedOut =>
-      'Voice took too long to connect. Try again.';
+  String get partyVoiceErrorJoinTimedOut => 'Voice took too long to connect. Try again.';
 
   @override
-  String get partyVoiceErrorNoServerDetails =>
-      'The server didn\'t send voice connection details. Try again in a moment.';
+  String get partyVoiceErrorNoServerDetails => 'The server didn\'t send voice connection details. Try again in a moment.';
 
   @override
   String get partyVoiceCopyErrorDetails => 'Copy details';
@@ -20477,42 +18802,34 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyVoiceErrorDetailsCopied => 'Copied error details';
 
   @override
-  String get partyVoiceErrorNoNetworkShort =>
-      'You\'re offline. Rejoin once you\'re online.';
+  String get partyVoiceErrorNoNetworkShort => 'You\'re offline. Rejoin once you\'re online.';
 
   @override
-  String get partyVoiceErrorServerUnreachableShort =>
-      'Can\'t reach the voice server. Try again.';
+  String get partyVoiceErrorServerUnreachableShort => 'Can\'t reach the voice server. Try again.';
 
   @override
   String get partyVoiceErrorTlsShort => 'Certificate failed. Check your clock.';
 
   @override
-  String get partyVoiceErrorMediaBlockedShort =>
-      'Voice audio blocked. Firewall or VPN?';
+  String get partyVoiceErrorMediaBlockedShort => 'Voice audio blocked. Firewall or VPN?';
 
   @override
-  String get partyVoiceErrorNotAllowedShort =>
-      'Voice server refused the join. Try again.';
+  String get partyVoiceErrorNotAllowedShort => 'Voice server refused the join. Try again.';
 
   @override
-  String get partyVoiceErrorChatReconnectingShort =>
-      'Chat is reconnecting. Rejoin when online.';
+  String get partyVoiceErrorChatReconnectingShort => 'Chat is reconnecting. Rejoin when online.';
 
   @override
-  String get partyVoiceErrorLostBeforeJoinShort =>
-      'Lost connection before joining voice.';
+  String get partyVoiceErrorLostBeforeJoinShort => 'Lost connection before joining voice.';
 
   @override
-  String get partyVoiceErrorNoServerDetailsShort =>
-      'Server sent no voice details. Try again.';
+  String get partyVoiceErrorNoServerDetailsShort => 'Server sent no voice details. Try again.';
 
   @override
   String get partyNarrowVoiceLabel => 'Compact voice page';
 
   @override
-  String get partyNarrowVoiceHint =>
-      'Below 600 pixels wide, people in the call are listed in a column and the call controls stay in view.';
+  String get partyNarrowVoiceHint => 'Below 600 pixels wide, people in the call are listed in a column and the call controls stay in view.';
 
   @override
   String get partyNarrowVoiceParticipantsLabel => 'People in the call';
@@ -20521,20 +18838,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyCalmMotionSectionTitle => 'Calm motion';
 
   @override
-  String get partyCalmMotionDuringGameLabel =>
-      'Calm motion while a full-screen game is running';
+  String get partyCalmMotionDuringGameLabel => 'Calm motion while a full-screen game is running';
 
   @override
-  String get partyCalmMotionDuringGameDescription =>
-      'Until the game closes, transitions are instant instead of sliding or fading. While reduced motion syncs with your system, animated emoji and GIFs also pause and Accessibility shows Reduce motion as on, unless you keep them playing there.';
+  String get partyCalmMotionDuringGameDescription => 'Until the game closes, transitions are instant instead of sliding or fading. While reduced motion syncs with your system, animated emoji and GIFs also pause and Accessibility shows Reduce motion as on, unless you keep them playing there.';
 
   @override
-  String get partyCalmMotionNeedsDetectionHint =>
-      'Needs \"Turn on when a full-screen game is running\" in Game mode.';
+  String get partyCalmMotionNeedsDetectionHint => 'Needs \"Turn on when a full-screen game is running\" in Game mode.';
 
   @override
-  String get partyCalmMotionSearchKeywords =>
-      'motion, animation, calm, reduce, transitions';
+  String get partyCalmMotionSearchKeywords => 'motion, animation, calm, reduce, transitions';
 
   @override
   String get partyFirstRunTitle => 'Join your friends\' community';
@@ -20562,15 +18875,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyInviteIsSignUpLink =>
-      'This is a sign-up link, not an invite. Open it before you sign in to create an account.';
+  String get partyInviteIsSignUpLink => 'This is a sign-up link, not an invite. Open it before you sign in to create an account.';
 
   @override
   String get partyLinkQualitySectionTitle => 'Voice connection quality';
 
   @override
-  String get partyLinkQualitySectionDescription =>
-      'Shows how well your own microphone reaches the voice server, measured during the call, so you can tell whether choppy voice comes from your connection.';
+  String get partyLinkQualitySectionDescription => 'Shows how well your own microphone reaches the voice server, measured during the call, so you can tell whether choppy voice comes from your connection.';
 
   @override
   String get partyLinkQualitySwitchLabel => 'Measure my voice connection';
@@ -20627,8 +18938,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyLinkQualityNotMeasured => 'Not measured';
 
   @override
-  String get partyLinkQualityEstimatedNote =>
-      'Estimated by the voice server; nothing could be measured from your microphone right now.';
+  String get partyLinkQualityEstimatedNote => 'Estimated by the voice server; nothing could be measured from your microphone right now.';
 
   @override
   String get partyLinkQualityServerLabel => 'Voice server rating';
@@ -20658,19 +18968,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyPipNamesSwitchLabel => 'Show names in picture-in-picture';
 
   @override
-  String get partyPipNamesSwitchDescription =>
-      'Show who is on the small floating video, with a lock when a moderator muted or deafened them.';
+  String get partyPipNamesSwitchDescription => 'Show who is on the small floating video, with a lock when a moderator muted or deafened them.';
 
   @override
   String get partyNowPlayingSectionTitle => 'What I\'m playing';
 
   @override
-  String get partyNowPlayingSwitch =>
-      'Show the game I\'m playing as my custom status';
+  String get partyNowPlayingSwitch => 'Show the game I\'m playing as my custom status';
 
   @override
-  String get partyNowPlayingSwitchSubtitle =>
-      'When a game runs full screen for 30 seconds, your status says what you\'re playing. It clears about a minute after the game closes.';
+  String get partyNowPlayingSwitchSubtitle => 'When a game runs full screen for 30 seconds, your status says what you\'re playing. It clears about a minute after the game closes.';
 
   @override
   String partyNowPlayingStatusText(String game) {
@@ -20678,19 +18985,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyNowPlayingExistingLabel =>
-      'If you already have a custom status';
+  String get partyNowPlayingExistingLabel => 'If you already have a custom status';
 
   @override
   String get partyNowPlayingExistingKeepMine => 'Keep mine';
 
   @override
-  String get partyNowPlayingExistingRestore =>
-      'Show the game, then put mine back';
+  String get partyNowPlayingExistingRestore => 'Show the game, then put mine back';
 
   @override
-  String get partyNowPlayingPrivacy =>
-      'Anyone who can see your status sees the game\'s name. It also shows on your other devices.';
+  String get partyNowPlayingPrivacy => 'Anyone who can see your status sees the game\'s name. It also shows on your other devices.';
 
   @override
   String partyNowPlayingSeenTitle(String productName) {
@@ -20724,8 +19028,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyHighlightWordsTitle => 'Highlight words';
 
   @override
-  String get partyHighlightWordsDescription =>
-      'Messages from others with one of these words count as mentions on this device: Game mode, sounds, notifications and speech treat them like an @mention, and the message is highlighted.';
+  String get partyHighlightWordsDescription => 'Messages from others with one of these words count as mentions on this device: Game mode, sounds, notifications and speech treat them like an @mention, and the message is highlighted.';
 
   @override
   String partyHighlightWordsCount(int count, int max) {
@@ -20739,12 +19042,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyHighlightWordsNone =>
-      'No highlight words. Only @mentions count.';
+  String get partyHighlightWordsNone => 'No highlight words. Only @mentions count.';
 
   @override
-  String get partyHighlightWordsAddHint =>
-      'A word or short phrase, like tank or [KRT]';
+  String get partyHighlightWordsAddHint => 'A word or short phrase, like tank or [KRT]';
 
   @override
   String get partyHighlightWordsAdd => 'Add';
@@ -20760,8 +19061,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyHighlightWordsMatchingNote =>
-      'A word counts when it appears whole, in any letter case, in someone else\'s message. Words inside code, links, spoilers and mentions don\'t count. Alerts are checked when a message arrives; editing it later doesn\'t alert again.';
+  String get partyHighlightWordsMatchingNote => 'A word counts when it appears whole, in any letter case, in someone else\'s message. Words inside code, links, spoilers and mentions don\'t count. Alerts are checked when a message arrives; editing it later doesn\'t alert again.';
 
   @override
   String partyHighlightWordsErrorTooShort(int min) {
@@ -20774,8 +19074,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyHighlightWordsErrorDuplicate =>
-      'That word is already in the list.';
+  String get partyHighlightWordsErrorDuplicate => 'That word is already in the list.';
 
   @override
   String partyHighlightWordsErrorFull(int max) {
@@ -20783,8 +19082,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyHighlightWordsErrorUnmatchable =>
-      'Leave out backticks, ||, < and ://. Text inside code, spoilers, mentions and links is never matched.';
+  String get partyHighlightWordsErrorUnmatchable => 'Leave out backticks, ||, < and ://. Text inside code, spoilers, mentions and links is never matched.';
 
   @override
   String get partyHighlightWordsSearchKeyword => 'Keyword';
@@ -20799,12 +19097,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyQuickMessageTitle => 'Quick messages';
 
   @override
-  String get partyQuickMessageDescription =>
-      'Short messages you keep ready. Pick one from the button next to the message box, or put one on a key.';
+  String get partyQuickMessageDescription => 'Short messages you keep ready. Pick one from the button next to the message box, or put one on a key.';
 
   @override
-  String get partyQuickMessageDescriptionPhone =>
-      'Short messages you keep ready. Pick one from the button next to the message box.';
+  String get partyQuickMessageDescriptionPhone => 'Short messages you keep ready. Pick one from the button next to the message box.';
 
   @override
   String partyQuickMessageCount(int count, int max) {
@@ -20818,8 +19114,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyQuickMessageNone =>
-      'No quick messages yet. Add one and a button appears next to the message box.';
+  String get partyQuickMessageNone => 'No quick messages yet. Add one and a button appears next to the message box.';
 
   @override
   String get partyQuickMessageAddHint => 'A short message, like \"back in 5\"';
@@ -20862,8 +19157,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyQuickMessageErrorDuplicate =>
-      'That message is already in the list.';
+  String get partyQuickMessageErrorDuplicate => 'That message is already in the list.';
 
   @override
   String partyQuickMessageErrorFull(int max) {
@@ -20871,12 +19165,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyQuickMessageErrorCommand =>
-      'This would run as a command, not send as a message. Start with something else.';
+  String get partyQuickMessageErrorCommand => 'This would run as a command, not send as a message. Start with something else.';
 
   @override
-  String get partyQuickMessagePingWarning =>
-      'When it is sent from the list or a key, @everyone, @here and role pings are taken out.';
+  String get partyQuickMessagePingWarning => 'When it is sent from the list or a key, @everyone, @here and role pings are taken out.';
 
   @override
   String get partyQuickMessagePickerActionLabel => 'Picking a message';
@@ -20885,15 +19177,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyQuickMessagePickerActionInsert => 'Put it in the message box';
 
   @override
-  String get partyQuickMessagePickerActionInsertDescription =>
-      'You can change it before sending.';
+  String get partyQuickMessagePickerActionInsertDescription => 'You can change it before sending.';
 
   @override
   String get partyQuickMessagePickerActionSend => 'Send it at once';
 
   @override
-  String get partyQuickMessagePickerActionSendDescription =>
-      'Goes to the chat you have open.';
+  String get partyQuickMessagePickerActionSendDescription => 'Goes to the chat you have open.';
 
   @override
   String get partyQuickMessageDestinationLabel => 'Keys send to';
@@ -20902,22 +19192,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyQuickMessageDestinationNone => 'Nowhere';
 
   @override
-  String get partyQuickMessageDestinationNoneDescription =>
-      'Your keys do nothing until you choose a chat.';
+  String get partyQuickMessageDestinationNoneDescription => 'Your keys do nothing until you choose a chat.';
 
   @override
   String get partyQuickMessageDestinationCall => 'Chat of the call I\'m in';
 
   @override
-  String get partyQuickMessageDestinationCallDescription =>
-      'Does nothing while you are not in a call.';
+  String get partyQuickMessageDestinationCallDescription => 'Does nothing while you are not in a call.';
 
   @override
   String get partyQuickMessageDestinationPinned => 'A channel I pick';
 
   @override
-  String get partyQuickMessageDestinationPinnedDescription =>
-      'Always the same one, whatever is open.';
+  String get partyQuickMessageDestinationPinnedDescription => 'Always the same one, whatever is open.';
 
   @override
   String partyQuickMessagePinnedCurrent(String channel) {
@@ -20925,8 +19212,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyQuickMessagePinnedNone =>
-      'No channel picked yet. Open the channel, then come back here.';
+  String get partyQuickMessagePinnedNone => 'No channel picked yet. Open the channel, then come back here.';
 
   @override
   String partyQuickMessagePinnedGone(String channel) {
@@ -20950,8 +19236,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyQuickMessageKeysLabel => 'Keys';
 
   @override
-  String get partyQuickMessageKeysDescription =>
-      'Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. One key press sends one message.';
+  String get partyQuickMessageKeysDescription => 'Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. One key press sends one message.';
 
   @override
   String partyQuickMessageKeyRow(int number) {
@@ -20972,23 +19257,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyQuickMessageKeysNoDestination =>
-      'These keys send nothing until you choose a chat under \"Keys send to\".';
+  String get partyQuickMessageKeysNoDestination => 'These keys send nothing until you choose a chat under \"Keys send to\".';
 
   @override
   String get partyQuickMessageKeysNoMessage => 'Pick a message for this key.';
 
   @override
-  String get partyQuickMessagePrivacy =>
-      'Your messages stay on this device. Keys follow the sync option in Shortcuts, so on another device a key can be set with no message on it.';
+  String get partyQuickMessagePrivacy => 'Your messages stay on this device. Keys follow the sync option in Shortcuts, so on another device a key can be set with no message on it.';
 
   @override
-  String get partyQuickMessagePrivacyPhone =>
-      'Your messages stay on this device.';
+  String get partyQuickMessagePrivacyPhone => 'Your messages stay on this device.';
 
   @override
-  String get partyQuickMessageKeyRefused =>
-      'This key can\'t send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.';
+  String get partyQuickMessageKeyRefused => 'This key can\'t send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.';
 
   @override
   String get partyQuickMessageKeybindOpen => 'Open quick messages';
@@ -21013,48 +19294,37 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyQuickMessageToastNoMessage =>
-      'No message on this key. Set one in Settings > Gaming > Quick messages.';
+  String get partyQuickMessageToastNoMessage => 'No message on this key. Set one in Settings > Gaming > Quick messages.';
 
   @override
-  String get partyQuickMessageToastNotChosen =>
-      'Choose where keys send quick messages in Settings > Gaming > Quick messages.';
+  String get partyQuickMessageToastNotChosen => 'Choose where keys send quick messages in Settings > Gaming > Quick messages.';
 
   @override
-  String get partyQuickMessageToastNotInCall =>
-      'Quick message not sent: you\'re not in a call.';
+  String get partyQuickMessageToastNotInCall => 'Quick message not sent: you\'re not in a call.';
 
   @override
-  String get partyQuickMessageToastOffline =>
-      'Quick message not sent: no connection.';
+  String get partyQuickMessageToastOffline => 'Quick message not sent: no connection.';
 
   @override
-  String get partyQuickMessageToastBusy =>
-      'Quick message not sent: the last one is still sending.';
+  String get partyQuickMessageToastBusy => 'Quick message not sent: the last one is still sending.';
 
   @override
-  String get partyQuickMessageToastCoolingDown =>
-      'Quick message not sent: too soon after the last one.';
+  String get partyQuickMessageToastCoolingDown => 'Quick message not sent: too soon after the last one.';
 
   @override
-  String get partyQuickMessageToastNoPermission =>
-      'Quick message not sent: you can\'t write in that channel.';
+  String get partyQuickMessageToastNoPermission => 'Quick message not sent: you can\'t write in that channel.';
 
   @override
-  String get partyQuickMessageToastSlowmode =>
-      'Quick message not sent: slow mode is on in that channel.';
+  String get partyQuickMessageToastSlowmode => 'Quick message not sent: slow mode is on in that channel.';
 
   @override
-  String get partyQuickMessageToastNotReady =>
-      'Quick message not sent: that channel hasn\'t loaded yet. Try again.';
+  String get partyQuickMessageToastNotReady => 'Quick message not sent: that channel hasn\'t loaded yet. Try again.';
 
   @override
-  String get partyQuickMessageToastChannelGone =>
-      'Quick message not sent: that channel no longer exists.';
+  String get partyQuickMessageToastChannelGone => 'Quick message not sent: that channel no longer exists.';
 
   @override
-  String get partyQuickMessageToastEmpty =>
-      'Quick message not sent: only pings of everyone or a role were in it.';
+  String get partyQuickMessageToastEmpty => 'Quick message not sent: only pings of everyone or a role were in it.';
 
   @override
   String get partyQuickMessageSoundLabel => 'Quick message sent or not sent';
@@ -21075,8 +19345,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyHeaderMoreLabel => 'More channel actions';
 
   @override
-  String get partyHeaderMoreLabelUnread =>
-      'More channel actions, something unread';
+  String get partyHeaderMoreLabelUnread => 'More channel actions, something unread';
 
   @override
   String get partyHeaderCloseSearch => 'Close search';
@@ -21085,23 +19354,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyCompactHeaderSectionTitle => 'Channel header';
 
   @override
-  String get partyCompactHeaderSectionDescription =>
-      'How the channel header fits a narrow window.';
+  String get partyCompactHeaderSectionDescription => 'How the channel header fits a narrow window.';
 
   @override
   String get partyCompactHeaderLabel => 'Fold header buttons into a menu';
 
   @override
-  String get partyCompactHeaderHint =>
-      'When the channel header is too narrow for all its buttons, search becomes a button and the least used buttons move into a More menu.';
+  String get partyCompactHeaderHint => 'When the channel header is too narrow for all its buttons, search becomes a button and the least used buttons move into a More menu.';
 
   @override
-  String get partyCompactUserAreaLabel =>
-      'Compact voice panel in short windows';
+  String get partyCompactUserAreaLabel => 'Compact voice panel in short windows';
 
   @override
-  String get partyCompactUserAreaHint =>
-      'In a call in a short window, the voice panel at the bottom shrinks to one row with mute, deafen and disconnect, so the call gets more room.';
+  String get partyCompactUserAreaHint => 'In a call in a short window, the voice panel at the bottom shrinks to one row with mute, deafen and disconnect, so the call gets more room.';
 
   @override
   String get partyCompactUserAreaExpandTooltip => 'Show the full voice panel';
@@ -21110,15 +19375,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyCompactUserAreaCollapseTooltip => 'Show less';
 
   @override
-  String get partyReadyCheckMessage =>
-      'Ready check: react with ✅ if you are ready, ❌ if not.';
+  String get partyReadyCheckMessage => 'Ready check: react with ✅ if you are ready, ❌ if not.';
 
   @override
   String get partyReadyCheckStartLabel => 'Ready check';
 
   @override
-  String get partyReadyCheckStartDescription =>
-      'Ask everyone in the call if they are ready';
+  String get partyReadyCheckStartDescription => 'Ask everyone in the call if they are ready';
 
   @override
   String partyReadyCheckStartBlocked(String reason) {
@@ -21126,8 +19389,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyReadyCheckKeybindLabel =>
-      'Ready check: start, or answer Ready';
+  String get partyReadyCheckKeybindLabel => 'Ready check: start, or answer Ready';
 
   @override
   String get partyReadyCheckTitle => 'Ready check';
@@ -21244,8 +19506,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyReadyCheckAnnounce =>
-      'Ready check. Answer Ready or Not ready.';
+  String get partyReadyCheckAnnounce => 'Ready check. Answer Ready or Not ready.';
 
   @override
   String partyReadyCheckAnnounceOutcome(String result) {
@@ -21253,16 +19514,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyReadyCheckBlockedNotInCall =>
-      'You are not connected to a call yet.';
+  String get partyReadyCheckBlockedNotInCall => 'You are not connected to a call yet.';
 
   @override
-  String get partyReadyCheckBlockedOffline =>
-      'You are offline. Try again once you are connected.';
+  String get partyReadyCheckBlockedOffline => 'You are offline. Try again once you are connected.';
 
   @override
-  String get partyReadyCheckBlockedAlreadyRunning =>
-      'A ready check is already running.';
+  String get partyReadyCheckBlockedAlreadyRunning => 'A ready check is already running.';
 
   @override
   String get partyReadyCheckBlockedStarting => 'The ready check is starting.';
@@ -21271,26 +19529,21 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyReadyCheckBlockedAlone => 'Nobody else is in the call.';
 
   @override
-  String get partyReadyCheckBlockedPermissionsUnknown =>
-      'Couldn\'t check what you may do in this chat. Try again in a moment.';
+  String get partyReadyCheckBlockedPermissionsUnknown => 'Couldn\'t check what you may do in this chat. Try again in a moment.';
 
   @override
-  String get partyReadyCheckBlockedCannotSend =>
-      'You can\'t send messages in this call\'s chat.';
+  String get partyReadyCheckBlockedCannotSend => 'You can\'t send messages in this call\'s chat.';
 
   @override
-  String get partyReadyCheckBlockedCannotReact =>
-      'You can\'t add reactions in this call\'s chat.';
+  String get partyReadyCheckBlockedCannotReact => 'You can\'t add reactions in this call\'s chat.';
 
   @override
   String partyReadyCheckBlockedSlowMode(int seconds) {
     String _temp0 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
-      other:
-          'Slow mode is on in this call\'s chat. Try again in $seconds seconds.',
-      one:
-          'Slow mode is on in this call\'s chat. Try again in $seconds second.',
+      other: 'Slow mode is on in this call\'s chat. Try again in $seconds seconds.',
+      one: 'Slow mode is on in this call\'s chat. Try again in $seconds second.',
     );
     return '$_temp0';
   }
@@ -21307,46 +19560,37 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyReadyCheckKeyHidden =>
-      'You hid a ready check that may still be running. To start another one, use the Ready check button in the call.';
+  String get partyReadyCheckKeyHidden => 'You hid a ready check that may still be running. To start another one, use the Ready check button in the call.';
 
   @override
-  String get partyReadyCheckErrorSend =>
-      'Couldn\'t start the ready check. Try again.';
+  String get partyReadyCheckErrorSend => 'Couldn\'t start the ready check. Try again.';
 
   @override
-  String get partyReadyCheckErrorReactions =>
-      'Couldn\'t add the ✅ and ❌ reactions, so the ready check was cancelled.';
+  String get partyReadyCheckErrorReactions => 'Couldn\'t add the ✅ and ❌ reactions, so the ready check was cancelled.';
 
   @override
-  String get partyReadyCheckErrorAnswer =>
-      'Couldn\'t send your answer. Try again.';
+  String get partyReadyCheckErrorAnswer => 'Couldn\'t send your answer. Try again.';
 
   @override
-  String get partyReadyCheckErrorCancel =>
-      'Couldn\'t delete the ready check message. You can delete it in the call\'s chat.';
+  String get partyReadyCheckErrorCancel => 'Couldn\'t delete the ready check message. You can delete it in the call\'s chat.';
 
   @override
   String get partyReadyCheckSettingsTitle => 'Ready check';
 
   @override
-  String get partyReadyCheckSettingsLabel =>
-      'Show ready checks from people in my call';
+  String get partyReadyCheckSettingsLabel => 'Show ready checks from people in my call';
 
   @override
-  String get partyReadyCheckSettingsDescription =>
-      'A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call\'s chat, so with this off you can still answer there with a reaction, and you can still start one yourself. The shortcut then always starts a new one and never answers.';
+  String get partyReadyCheckSettingsDescription => 'A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call\'s chat, so with this off you can still answer there with a reaction, and you can still start one yourself. The shortcut then always starts a new one and never answers.';
 
   @override
-  String get partyReadyCheckSearchKeywords =>
-      'ready, not ready, squad, lobby, poll, vote, match start, everyone ready';
+  String get partyReadyCheckSearchKeywords => 'ready, not ready, squad, lobby, poll, vote, match start, everyone ready';
 
   @override
   String get partySettingsBackupTitle => 'Back up and move';
 
   @override
-  String get partySettingsBackupDescription =>
-      'Save your Gaming settings to a file, then load them after a reinstall or on another device.';
+  String get partySettingsBackupDescription => 'Save your Gaming settings to a file, then load them after a reinstall or on another device.';
 
   @override
   String partySettingsBackupContents(String productName) {
@@ -21354,8 +19598,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partySettingsBackupSearchKeywords =>
-      'backup, export, import, transfer, new PC, reinstall';
+  String get partySettingsBackupSearchKeywords => 'backup, export, import, transfer, new PC, reinstall';
 
   @override
   String get partySettingsBackupSave => 'Save to a file';
@@ -21370,8 +19613,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partySettingsBackupStopWaiting => 'Stop waiting';
 
   @override
-  String get partySettingsBackupWaitingHint =>
-      'Waiting for the file window. If it did not open, stop waiting and try again.';
+  String get partySettingsBackupWaitingHint => 'Waiting for the file window. If it did not open, stop waiting and try again.';
 
   @override
   String partySettingsBackupSaveDialogTitle(String productName) {
@@ -21387,8 +19629,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partySettingsBackupSaved => 'Settings saved to a file';
 
   @override
-  String get partySettingsBackupSaveFailed =>
-      'Could not save the file. Check that you can write to that folder, then try again.';
+  String get partySettingsBackupSaveFailed => 'Could not save the file. Check that you can write to that folder, then try again.';
 
   @override
   String partySettingsBackupLoaded(int count) {
@@ -21416,8 +19657,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partySettingsBackupNothingToUndo =>
-      'Nothing left to undo. Those settings have changed since the load.';
+  String get partySettingsBackupNothingToUndo => 'Nothing left to undo. Those settings have changed since the load.';
 
   @override
   String partySettingsBackupNotAFile(String productName) {
@@ -21435,16 +19675,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partySettingsBackupCouldNotRead =>
-      'Could not read that file. Nothing was changed.';
+  String get partySettingsBackupCouldNotRead => 'Could not read that file. Nothing was changed.';
 
   @override
-  String get partySettingsBackupCouldNotApply =>
-      'Could not apply these settings. Everything was put back as it was.';
+  String get partySettingsBackupCouldNotApply => 'Could not apply these settings. Everything was put back as it was.';
 
   @override
-  String get partySettingsBackupUndoFailed =>
-      'Could not undo the load. Your settings were left as they are.';
+  String get partySettingsBackupUndoFailed => 'Could not undo the load. Your settings were left as they are.';
 
   @override
   String partySettingsBackupNotKept(String productName) {
@@ -21455,8 +19692,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partySettingsBackupPreviewTitle => 'Load these settings?';
 
   @override
-  String get partySettingsBackupPreviewIntro =>
-      'Ticked sections change at once. Settings that are not listed stay as they are.';
+  String get partySettingsBackupPreviewIntro => 'Ticked sections change at once. Settings that are not listed stay as they are.';
 
   @override
   String partySettingsBackupPreviewSavedOn(String date) {
@@ -21464,12 +19700,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partySettingsBackupPreviewListNote =>
-      'A ticked list replaces the one you have now.';
+  String get partySettingsBackupPreviewListNote => 'A ticked list replaces the one you have now.';
 
   @override
-  String get partySettingsBackupPreviewMatches =>
-      'Your settings already match this file.';
+  String get partySettingsBackupPreviewMatches => 'Your settings already match this file.';
 
   @override
   String get partySettingsBackupSelectAll => 'Select all';
@@ -21512,8 +19746,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partySettingsBackupSettingUnknown => 'Another setting';
 
   @override
-  String get partySettingsBackupSettingIgnoredApps =>
-      'Apps never shown to friends';
+  String get partySettingsBackupSettingIgnoredApps => 'Apps never shown to friends';
 
   @override
   String get partySettingsBackupSettingRenamedApps => 'Names you gave apps';
@@ -21557,20 +19790,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partySettingsBackupListReordered =>
-      'Same entries, in a different order';
+  String get partySettingsBackupListReordered => 'Same entries, in a different order';
 
   @override
-  String get partySettingsBackupReviewFriends =>
-      'Changes what friends can see about the game you play, so this starts unticked.';
+  String get partySettingsBackupReviewFriends => 'Changes what friends can see about the game you play, so this starts unticked.';
 
   @override
-  String get partySettingsBackupReviewKeys =>
-      'Lets keys or mouse buttons work while another app is in front, so this starts unticked.';
+  String get partySettingsBackupReviewKeys => 'Lets keys or mouse buttons work while another app is in front, so this starts unticked.';
 
   @override
-  String get partySettingsBackupReviewSends =>
-      'Changes where your quick message keys send, so this starts unticked.';
+  String get partySettingsBackupReviewSends => 'Changes where your quick message keys send, so this starts unticked.';
 
   @override
   String partySettingsBackupReviewRejoin(String productName) {
@@ -21604,8 +19833,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count list entries in the file are left out because they are not valid.',
+      other: '$count list entries in the file are left out because they are not valid.',
       one: '1 list entry in the file is left out because it is not valid.',
     );
     return '$_temp0';
@@ -21615,8 +19843,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyMatchCheckTitle => 'Pre-match check';
 
   @override
-  String get partyMatchCheckDescription =>
-      'See in one place whether your friends will hear you and you will hear them: microphone, sound, push-to-talk, mute, connection, Game mode and notifications. The microphone opens only when you start its test, and nothing is saved.';
+  String get partyMatchCheckDescription => 'See in one place whether your friends will hear you and you will hear them: microphone, sound, push-to-talk, mute, connection, Game mode and notifications. The microphone opens only when you start its test, and nothing is saved.';
 
   @override
   String get partyMatchCheckRun => 'Run the check';
@@ -21637,8 +19864,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyMatchCheckStatusUnknown => 'Can\'t tell';
 
   @override
-  String get partyMatchCheckSummaryReady =>
-      'Ready. Your friends can hear you and you can hear them.';
+  String get partyMatchCheckSummaryReady => 'Ready. Your friends can hear you and you can hear them.';
 
   @override
   String partyMatchCheckSummaryAttention(int count) {
@@ -21744,46 +19970,37 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyMatchCheckLevelHeardInCall => 'The call shows you speaking.';
 
   @override
-  String get partyMatchCheckLevelSaySomething =>
-      'Say something. This turns OK when the call shows you speaking.';
+  String get partyMatchCheckLevelSaySomething => 'Say something. This turns OK when the call shows you speaking.';
 
   @override
   String get partyMatchCheckLevelHeard => 'We hear you.';
 
   @override
-  String get partyMatchCheckLevelBelowActivation =>
-      'We hear you, but too quietly for your activation level. Lower the level or move the microphone closer.';
+  String get partyMatchCheckLevelBelowActivation => 'We hear you, but too quietly for your activation level. Lower the level or move the microphone closer.';
 
   @override
-  String get partyMatchCheckLevelSilent =>
-      'Nothing was heard. Speak, then check your headset\'s own mute switch.';
+  String get partyMatchCheckLevelSilent => 'Nothing was heard. Speak, then check your headset\'s own mute switch.';
 
   @override
-  String get partyMatchCheckLevelFailed =>
-      'The microphone couldn\'t be opened. Another app may be using it.';
+  String get partyMatchCheckLevelFailed => 'The microphone couldn\'t be opened. Another app may be using it.';
 
   @override
-  String get partyMatchCheckLevelPermissionDenied =>
-      'The test needs permission to use the microphone.';
+  String get partyMatchCheckLevelPermissionDenied => 'The test needs permission to use the microphone.';
 
   @override
-  String get partyMatchCheckLevelNotRun =>
-      'Not tested yet. Press play and speak. Use headphones, because the test may play your voice.';
+  String get partyMatchCheckLevelNotRun => 'Not tested yet. Press play and speak. Use headphones, because the test may play your voice.';
 
   @override
   String get partyMatchCheckLevelStarting => 'Opening the microphone.';
 
   @override
-  String get partyMatchCheckLevelListening =>
-      'Listening. Speak as you would in a match.';
+  String get partyMatchCheckLevelListening => 'Listening. Speak as you would in a match.';
 
   @override
-  String get partyMatchCheckLevelUnclear =>
-      'Something came in, but it didn\'t stand out as a voice. Speak a little louder.';
+  String get partyMatchCheckLevelUnclear => 'Something came in, but it didn\'t stand out as a voice. Speak a little louder.';
 
   @override
-  String get partyMatchCheckLevelNoSamples =>
-      'The microphone opened, but no level arrived, so this can\'t be told here.';
+  String get partyMatchCheckLevelNoSamples => 'The microphone opened, but no level arrived, so this can\'t be told here.';
 
   @override
   String get partyMatchCheckOutputVolumeZero => 'Your output volume is at 0%.';
@@ -21799,8 +20016,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyMatchCheckOutputNotHeard =>
-      'You didn\'t hear the test sound. Check the output device and the system volume, then press Check again.';
+  String get partyMatchCheckOutputNotHeard => 'You didn\'t hear the test sound. Check the output device and the system volume, then press Check again.';
 
   @override
   String get partyMatchCheckOutputHeard => 'You heard the test sound.';
@@ -21812,12 +20028,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyMatchCheckOutputQuestion => 'Did you hear it?';
 
   @override
-  String get partyMatchCheckModeVoiceActivity =>
-      'Your microphone opens when you speak.';
+  String get partyMatchCheckModeVoiceActivity => 'Your microphone opens when you speak.';
 
   @override
-  String get partyMatchCheckModeNoKey =>
-      'Push-to-talk is on, but it has no key, so nobody can hear you.';
+  String get partyMatchCheckModeNoKey => 'Push-to-talk is on, but it has no key, so nobody can hear you.';
 
   @override
   String partyMatchCheckModeKeyWorks(String key) {
@@ -21850,10 +20064,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String partyMatchCheckModeFocusedOnlyPlatform(
-    String key,
-    String productName,
-  ) {
+  String partyMatchCheckModeFocusedOnlyPlatform(String key, String productName) {
     return '$key works only while $productName has the keyboard. This system has no way to use it in a game.';
   }
 
@@ -21863,23 +20074,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyMatchCheckSelfServerMuted =>
-      'You are muted by the server. Ask a moderator.';
+  String get partyMatchCheckSelfServerMuted => 'You are muted by the server. Ask a moderator.';
 
   @override
-  String get partyMatchCheckSelfServerDeafened =>
-      'You are deafened by the server. Ask a moderator.';
+  String get partyMatchCheckSelfServerDeafened => 'You are deafened by the server. Ask a moderator.';
 
   @override
   String get partyMatchCheckSelfMuted => 'You are muted.';
 
   @override
-  String get partyMatchCheckSelfDeafened =>
-      'You are deafened, so you hear nobody and nobody hears you.';
+  String get partyMatchCheckSelfDeafened => 'You are deafened, so you hear nobody and nobody hears you.';
 
   @override
-  String get partyMatchCheckSelfPending =>
-      'Waiting for the server to confirm your last change.';
+  String get partyMatchCheckSelfPending => 'Waiting for the server to confirm your last change.';
 
   @override
   String get partyMatchCheckSelfClear => 'You aren\'t muted or deafened.';
@@ -21891,8 +20098,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyMatchCheckLinkConnecting => 'Joining voice.';
 
   @override
-  String get partyMatchCheckLinkFailed =>
-      'The voice connection failed. Leave and join again.';
+  String get partyMatchCheckLinkFailed => 'The voice connection failed. Leave and join again.';
 
   @override
   String partyMatchCheckLinkQuality(String level) {
@@ -21908,12 +20114,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyMatchCheckLinkUnknown => 'Voice quality isn\'t measured yet.';
 
   @override
-  String get partyMatchCheckLinkGatewayConnected =>
-      'Connected. Voice quality is measured once you are in a call.';
+  String get partyMatchCheckLinkGatewayConnected => 'Connected. Voice quality is measured once you are in a call.';
 
   @override
-  String get partyMatchCheckLinkOffline =>
-      'This device has no internet connection.';
+  String get partyMatchCheckLinkOffline => 'This device has no internet connection.';
 
   @override
   String partyMatchCheckLinkGatewayConnecting(String productName) {
@@ -21939,24 +20143,19 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyMatchCheckGameModeOn => 'Game mode is on.';
 
   @override
-  String get partyMatchCheckGameModePaused =>
-      'Game mode is paused until the game closes.';
+  String get partyMatchCheckGameModePaused => 'Game mode is paused until the game closes.';
 
   @override
-  String get partyMatchCheckGameModeAutoFullScreen =>
-      'Turns on by itself when a full-screen game is running.';
+  String get partyMatchCheckGameModeAutoFullScreen => 'Turns on by itself when a full-screen game is running.';
 
   @override
-  String get partyMatchCheckGameModeAutoInVoice =>
-      'Turns on by itself while you are in voice.';
+  String get partyMatchCheckGameModeAutoInVoice => 'Turns on by itself while you are in voice.';
 
   @override
-  String get partyMatchCheckGameModeOff =>
-      'Off, and it won\'t turn on by itself.';
+  String get partyMatchCheckGameModeOff => 'Off, and it won\'t turn on by itself.';
 
   @override
-  String get partyMatchCheckGameModeOffNoDetection =>
-      'Off, and it won\'t turn on by itself. Full-screen games can\'t be detected on this system.';
+  String get partyMatchCheckGameModeOffNoDetection => 'Off, and it won\'t turn on by itself. Full-screen games can\'t be detected on this system.';
 
   @override
   String partyMatchCheckNotificationsAppOff(String productName) {
@@ -21964,8 +20163,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyMatchCheckNotificationsStreamer =>
-      'Streamer mode is hiding notifications.';
+  String get partyMatchCheckNotificationsStreamer => 'Streamer mode is hiding notifications.';
 
   @override
   String partyMatchCheckNotificationsBlocked(String productName) {
@@ -22045,11 +20243,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyMatchCheckActionFailed => 'That didn\'t work. Try again.';
 
   @override
-  String partyMatchCheckRowSemantics(
-    String title,
-    String status,
-    String reason,
-  ) {
+  String partyMatchCheckRowSemantics(String title, String status, String reason) {
     return '$title: $status. $reason';
   }
 
@@ -22115,8 +20309,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyPlayTimeEveryoneSees =>
-      'Everyone sees this in their own time zone';
+  String get partyPlayTimeEveryoneSees => 'Everyone sees this in their own time zone';
 
   @override
   String partyPlayTimeShifted(String time) {
@@ -22129,8 +20322,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyPlayTimeErrorAmbiguous =>
-      'Morning or evening? Add am or pm, or type it like 21:30.';
+  String get partyPlayTimeErrorAmbiguous => 'Morning or evening? Add am or pm, or type it like 21:30.';
 
   @override
   String get partyPlayTimeErrorPast => 'That time has already passed.';
@@ -22153,15 +20345,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyPlayTimesTitle => 'Planning a session';
 
   @override
-  String get partyPlayTimesDescription =>
-      'Put a time in a message and everyone sees it in their own time zone. In the message box, press + and choose Insert a time.';
+  String get partyPlayTimesDescription => 'Put a time in a message and everyone sees it in their own time zone. In the message box, press + and choose Insert a time.';
 
   @override
   String get partyPlayTimeSuggestionsLabel => 'Suggest a time when I type one';
 
   @override
-  String get partyPlayTimeSuggestionsDescription =>
-      'Typing \"tonight at 9\" or \"fri 20:30\" shows a line above the message box that can turn it into a time for everyone. Nothing changes unless you press it.';
+  String get partyPlayTimeSuggestionsDescription => 'Typing \"tonight at 9\" or \"fri 20:30\" shows a line above the message box that can turn it into a time for everyone. Nothing changes unless you press it.';
 
   @override
   String partyReminderBefore(int minutes) {
@@ -22218,15 +20408,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'You already have $count reminders. Cancel one in Settings > Gaming first.',
+      other: 'You already have $count reminders. Cancel one in Settings > Gaming first.',
     );
     return '$_temp0';
   }
 
   @override
-  String get partyReminderPassed =>
-      'Too late for a reminder: that time is over or about to start.';
+  String get partyReminderPassed => 'Too late for a reminder: that time is over or about to start.';
 
   @override
   String partyReminderStartsIn(int minutes) {
@@ -22297,15 +20485,13 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyReminderListEmpty => 'No reminders set.';
 
   @override
-  String get partyReminderListDesktopOnly =>
-      'Reminders for times in messages are in the desktop app.';
+  String get partyReminderListDesktopOnly => 'Reminders for times in messages are in the desktop app.';
 
   @override
   String get partyTeamPickerTitle => 'Teams and random picks';
 
   @override
-  String get partyTeamPickerEntryHint =>
-      'Random teams, turn order, or a map from a list';
+  String get partyTeamPickerEntryHint => 'Random teams, turn order, or a map from a list';
 
   @override
   String get partyTeamPickerModeLabel => 'What to draw';
@@ -22358,8 +20544,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyTeamPickerRetry => 'Retry';
 
   @override
-  String get partyTeamPickerOnlyYou =>
-      'Only you are in this call. Add the others by name.';
+  String get partyTeamPickerOnlyYou => 'Only you are in this call. Add the others by name.';
 
   @override
   String get partyTeamPickerGuestField => 'Add someone who is not in the call';
@@ -22467,8 +20652,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyTeamPickerListField => 'Your list';
 
   @override
-  String get partyTeamPickerListHint =>
-      'One entry per line, or separated by commas';
+  String get partyTeamPickerListHint => 'One entry per line, or separated by commas';
 
   @override
   String get partyTeamPickerRecentLists => 'Recent lists';
@@ -22511,8 +20695,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyTeamPickerBlockedNoPeople => 'Tick someone who is playing.';
 
   @override
-  String get partyTeamPickerBlockedTooFewPeople =>
-      'Tick at least 2 people, or add someone by name.';
+  String get partyTeamPickerBlockedTooFewPeople => 'Tick at least 2 people, or add someone by name.';
 
   @override
   String partyTeamPickerBlockedTooManyPeople(int max) {
@@ -22526,12 +20709,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyTeamPickerRollAgain => 'Roll again';
 
   @override
-  String get partyTeamPickerImpossibleContradiction =>
-      'The rules contradict each other: two people are kept both together and apart.';
+  String get partyTeamPickerImpossibleContradiction => 'The rules contradict each other: two people are kept both together and apart.';
 
   @override
-  String get partyTeamPickerImpossibleTogetherTooLarge =>
-      'Too many people are kept together to fit in one team.';
+  String get partyTeamPickerImpossibleTogetherTooLarge => 'Too many people are kept together to fit in one team.';
 
   @override
   String partyTeamPickerImpossibleNoArrangement(int count) {
@@ -22545,8 +20726,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyTeamPickerRandomFailed =>
-      'Could not get a random number. Nothing was drawn.';
+  String get partyTeamPickerRandomFailed => 'Could not get a random number. Nothing was drawn.';
 
   @override
   String partyTeamPickerRollNumber(int number) {
@@ -22554,8 +20734,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyTeamPickerPrivate =>
-      'Only you can see this until you post it.';
+  String get partyTeamPickerPrivate => 'Only you can see this until you post it.';
 
   @override
   String partyTeamPickerTeamHeading(int number) {
@@ -22622,28 +20801,22 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyTeamPickerPosted => 'Posted to the call\'s chat.';
 
   @override
-  String get partyTeamPickerPostLeftCall =>
-      'You left this call. You can still copy the text.';
+  String get partyTeamPickerPostLeftCall => 'You left this call. You can still copy the text.';
 
   @override
-  String get partyTeamPickerPostNotAllowed =>
-      'You can\'t send messages in this call\'s chat. You can still copy the text.';
+  String get partyTeamPickerPostNotAllowed => 'You can\'t send messages in this call\'s chat. You can still copy the text.';
 
   @override
-  String get partyTeamPickerPostTooLong =>
-      'Too long to post here. You can still copy the text.';
+  String get partyTeamPickerPostTooLong => 'Too long to post here. You can still copy the text.';
 
   @override
-  String get partyTeamPickerPostNoConnection =>
-      'You are offline. Post when the connection is back.';
+  String get partyTeamPickerPostNoConnection => 'You are offline. Post when the connection is back.';
 
   @override
-  String get partyTeamPickerPostChecking =>
-      'Checking whether you can post here...';
+  String get partyTeamPickerPostChecking => 'Checking whether you can post here...';
 
   @override
-  String get partyTeamPickerPostSlowmode =>
-      'Slowmode is on in this chat. Try again in a moment.';
+  String get partyTeamPickerPostSlowmode => 'Slowmode is on in this chat. Try again in a moment.';
 
   @override
   String partyTeamPickerPostSlowmodeWait(int seconds) {
@@ -22657,32 +20830,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyTeamPickerPostSlowmodeOver =>
-      'Not posted yet: slowmode was on.';
+  String get partyTeamPickerPostSlowmodeOver => 'Not posted yet: slowmode was on.';
 
   @override
-  String get partyTeamPickerPostUnreachable =>
-      'Could not reach the server. Nothing was posted.';
+  String get partyTeamPickerPostUnreachable => 'Could not reach the server. Nothing was posted.';
 
   @override
-  String get partyTeamPickerPostFailed =>
-      'The server turned the message down. Nothing was posted.';
+  String get partyTeamPickerPostFailed => 'The server turned the message down. Nothing was posted.';
 
   @override
-  String get partyTeamPickerPostUnsure =>
-      'Could not confirm that it was posted. Check the chat, or try again: it will not be posted twice.';
+  String get partyTeamPickerPostUnsure => 'Could not confirm that it was posted. Check the chat, or try again: it will not be posted twice.';
 
   @override
-  String get partyTeamPickerPostUnsureExpired =>
-      'Check the chat. If it is not there, copy the text.';
+  String get partyTeamPickerPostUnsureExpired => 'Check the chat. If it is not there, copy the text.';
 
   @override
-  String get partyTeamPickerClosedNotPosted =>
-      'Your random result was not posted to the call\'s chat.';
+  String get partyTeamPickerClosedNotPosted => 'Your random result was not posted to the call\'s chat.';
 
   @override
-  String get partyTeamPickerClosedUnsure =>
-      'Could not confirm that your random result was posted. Check the call\'s chat.';
+  String get partyTeamPickerClosedUnsure => 'Could not confirm that your random result was posted. Check the call\'s chat.';
 
   @override
   String partyTeamPickerPostTeamsTitle(int number) {
@@ -22705,11 +20871,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String partyTeamPickerPostOrderRoleLine(
-    int position,
-    String name,
-    String role,
-  ) {
+  String partyTeamPickerPostOrderRoleLine(int position, String name, String role) {
     return '$position: $name, $role';
   }
 
@@ -22749,8 +20911,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyUploadFitSectionTitle => 'Sharing screenshots';
 
   @override
-  String get partyUploadFitSectionDescription =>
-      'What happens when a picture is over the upload limit.';
+  String get partyUploadFitSectionDescription => 'What happens when a picture is over the upload limit.';
 
   @override
   String get partyUploadFitOfferLabel => 'Offer a smaller copy';
@@ -22761,8 +20922,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyUploadFitSearchTerms =>
-      'screenshot, image size, upload limit, compress';
+  String get partyUploadFitSearchTerms => 'screenshot, image size, upload limit, compress';
 
   @override
   String get partyUploadFitDialogTitle => 'Attach a smaller copy?';
@@ -22800,26 +20960,12 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String partyUploadFitBeforeAfter(
-    int width,
-    int height,
-    String size,
-    int newWidth,
-    int newHeight,
-    String newSize,
-  ) {
+  String partyUploadFitBeforeAfter(int width, int height, String size, int newWidth, int newHeight, String newSize) {
     return '$width × $height, $size → $newWidth × $newHeight, $newSize';
   }
 
   @override
-  String partyUploadFitBeforeAfterSpoken(
-    int width,
-    int height,
-    String size,
-    int newWidth,
-    int newHeight,
-    String newSize,
-  ) {
+  String partyUploadFitBeforeAfterSpoken(int width, int height, String size, int newWidth, int newHeight, String newSize) {
     return 'Original $width by $height pixels, $size. Smaller copy $newWidth by $newHeight pixels, $newSize.';
   }
 
@@ -22835,8 +20981,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyUploadFitOriginalNote =>
-      'The original is not changed. Location and camera details are not in the smaller copy.';
+  String get partyUploadFitOriginalNote => 'The original is not changed. Location and camera details are not in the smaller copy.';
 
   @override
   String get partyUploadFitAttachOne => 'Attach smaller copy';
@@ -22864,32 +21009,25 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyUploadFitAnnounceNone =>
-      'No smaller copy could be made, so nothing will be attached.';
+  String get partyUploadFitAnnounceNone => 'No smaller copy could be made, so nothing will be attached.';
 
   @override
-  String get partyUploadFitReasonAnimated =>
-      'Animated pictures can\'t be made smaller here. This one won\'t be attached.';
+  String get partyUploadFitReasonAnimated => 'Animated pictures can\'t be made smaller here. This one won\'t be attached.';
 
   @override
-  String get partyUploadFitReasonUnsupported =>
-      'This type of file can\'t be made smaller here. It won\'t be attached.';
+  String get partyUploadFitReasonUnsupported => 'This type of file can\'t be made smaller here. It won\'t be attached.';
 
   @override
-  String get partyUploadFitReasonTooLarge =>
-      'This is too large to make smaller here. It won\'t be attached.';
+  String get partyUploadFitReasonTooLarge => 'This is too large to make smaller here. It won\'t be attached.';
 
   @override
-  String get partyUploadFitReasonUnreadable =>
-      'This picture couldn\'t be read. It won\'t be attached.';
+  String get partyUploadFitReasonUnreadable => 'This picture couldn\'t be read. It won\'t be attached.';
 
   @override
-  String get partyUploadFitReasonCannotFit =>
-      'This can\'t be made small enough and still be readable. It won\'t be attached.';
+  String get partyUploadFitReasonCannotFit => 'This can\'t be made small enough and still be readable. It won\'t be attached.';
 
   @override
-  String get partyUploadFitReasonTimedOut =>
-      'Making a smaller copy took too long. This won\'t be attached.';
+  String get partyUploadFitReasonTimedOut => 'Making a smaller copy took too long. This won\'t be attached.';
 
   @override
   String get partyRecentSquadTitle => 'Recent squad';
@@ -22901,19 +21039,16 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyRecentSquadLinkDetail => 'People you were in a call with';
 
   @override
-  String get partyRecentSquadSectionDescription =>
-      'Remember who you played with, so you can find them after the match.';
+  String get partyRecentSquadSectionDescription => 'Remember who you played with, so you can find them after the match.';
 
   @override
   String get partyRecentSquadSwitchLabel => 'Remember people from my calls';
 
   @override
-  String get partyRecentSquadSwitchDescription =>
-      'Lists people you spent at least a minute with in a voice call. Turning this off stops adding people and hides the list. It does not delete people already saved.';
+  String get partyRecentSquadSwitchDescription => 'Lists people you spent at least a minute with in a voice call. Turning this off stops adding people and hides the list. It does not delete people already saved.';
 
   @override
-  String get partyRecentSquadPrivacy =>
-      'The list stays on this device. It keeps up to 100 people for 30 days, leaves out people you blocked, and is deleted when you sign out.';
+  String get partyRecentSquadPrivacy => 'The list stays on this device. It keeps up to 100 people for 30 days, leaves out people you blocked, and is deleted when you sign out.';
 
   @override
   String get partyRecentSquadSearchPlayedWith => 'Played with';
@@ -22934,34 +21069,20 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyRecentSquadClearConfirmTitle => 'Clear Recent squad?';
 
   @override
-  String get partyRecentSquadClearConfirmBody =>
-      'Everyone on the list is removed from this device. This can\'t be undone. Your friends and messages stay as they are.';
+  String get partyRecentSquadClearConfirmBody => 'Everyone on the list is removed from this device. This can\'t be undone. Your friends and messages stay as they are.';
 
   @override
-  String partyRecentSquadDetail(
-    String duration,
-    String channel,
-    String community,
-    String when,
-  ) {
+  String partyRecentSquadDetail(String duration, String channel, String community, String when) {
     return '$when, $duration in #$channel ($community)';
   }
 
   @override
-  String partyRecentSquadDetailNoCommunity(
-    String duration,
-    String channel,
-    String when,
-  ) {
+  String partyRecentSquadDetailNoCommunity(String duration, String channel, String when) {
     return '$when, $duration in #$channel';
   }
 
   @override
-  String partyRecentSquadDetailUnknownChannel(
-    String duration,
-    String community,
-    String when,
-  ) {
+  String partyRecentSquadDetailUnknownChannel(String duration, String community, String when) {
     return '$when, $duration in a voice channel ($community)';
   }
 
@@ -23012,8 +21133,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   String get partyRecentSquadEmptyTitle => 'Nobody yet';
 
   @override
-  String get partyRecentSquadEmptyBody =>
-      'People you spend at least a minute with in a voice call show up here for 30 days.';
+  String get partyRecentSquadEmptyBody => 'People you spend at least a minute with in a voice call show up here for 30 days.';
 
   @override
   String get partyRecentSquadError => 'Couldn\'t load your recent squad';
@@ -23069,8 +21189,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyRecentSquadInviteNotSent =>
-      'Your call changed, so no invite was sent';
+  String get partyRecentSquadInviteNotSent => 'Your call changed, so no invite was sent';
 
   @override
   String get partyRecentSquadDetailHereNow => 'In your call now';
@@ -23089,16 +21208,121 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
   }
 
   @override
-  String get partyStreamSaverNeedsDetectionHint =>
-      'Needs \"Turn on when a full-screen game is running\" in Game mode.';
+  String get partyStreamSaverNeedsDetectionHint => 'Needs \"Turn on when a full-screen game is running\" in Game mode.';
 
   @override
-  String get partyStreamSaverKeywords =>
-      'stream, video, bandwidth, ping, lag, camera';
+  String get partyStreamSaverKeywords => 'stream, video, bandwidth, ping, lag, camera';
 
   @override
   String get partyStreamSaverPausedNote => 'Paused for your game';
 
   @override
   String get partyStreamSaverKeepLabel => 'Keep playing under a game';
+
+  @override
+  String get partyCallTimeShortUnderMinute => '< 1 min';
+
+  @override
+  String partyCallTimeShortMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String partyCallTimeShortHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String partyCallTimeShortHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get partyCallTimeWordsUnderMinute => 'less than a minute';
+
+  @override
+  String partyCallTimeWordsMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyCallTimeWordsHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyCallTimeWordsHoursAndMinutes(String hours, String minutes) {
+    return '$hours $minutes';
+  }
+
+  @override
+  String partyCallTimeSemantics(String time) {
+    return 'In this call for $time';
+  }
+
+  @override
+  String partyCallTimeHoursMinutesSeconds(int hours, int minutes, int seconds) {
+    return '${hours}h ${minutes}m ${seconds}s';
+  }
+
+  @override
+  String get partyCallTimeSectionTitle => 'Call time and breaks';
+
+  @override
+  String get partyCallTimeShownLabel => 'Show how long I\'ve been in the call';
+
+  @override
+  String get partyCallTimeKeywords => 'timer, duration, break, reminder';
+
+  @override
+  String partyBreakSectionDescription(String productName) {
+    return 'Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside $productName, with no sound.';
+  }
+
+  @override
+  String get partyBreakSettingLabel => 'Suggest a break after';
+
+  @override
+  String get partyBreakOptionOff => 'Off';
+
+  @override
+  String get partyBreakOptionOneHour => '1 hour';
+
+  @override
+  String get partyBreakOptionNinetyMinutes => '1.5 hours';
+
+  @override
+  String get partyBreakOptionTwoHours => '2 hours';
+
+  @override
+  String get partyBreakOptionThreeHours => '3 hours';
+
+  @override
+  String partyBreakCardText(String time) {
+    return 'You\'ve been going for about $time. Good moment for a short break, if you want one.';
+  }
+
+  @override
+  String get partyBreakGotIt => 'Got it';
+
+  @override
+  String get partyBreakSnooze => 'In 15 minutes';
+
+  @override
+  String get partyBreakTurnOff => 'Turn off';
+
+  @override
+  String get partyBreakTurnedOffToast => 'Break reminders are off. You can turn them back on in Settings > Gaming.';
 }

@@ -100,8 +100,7 @@ import 'fluxer_localizations_zh.dart';
 /// be consistent with the languages listed in the FluxerLocalizations.supportedLocales
 /// property.
 abstract class FluxerLocalizations {
-  FluxerLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  FluxerLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -109,8 +108,7 @@ abstract class FluxerLocalizations {
     return Localizations.of<FluxerLocalizations>(context, FluxerLocalizations)!;
   }
 
-  static const LocalizationsDelegate<FluxerLocalizations> delegate =
-      _FluxerLocalizationsDelegate();
+  static const LocalizationsDelegate<FluxerLocalizations> delegate = _FluxerLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -122,13 +120,12 @@ abstract class FluxerLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -176,7 +173,7 @@ abstract class FluxerLocalizations {
     Locale('uk'),
     Locale('vi'),
     Locale('zh'),
-    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')
   ];
 
   /// Title on the reconnecting / instance error screen.
@@ -219,19 +216,13 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{unreadCount}+ new messages since {compactTime}'**
-  String chatNewMessagesBarNewMessagesSinceEstimated(
-    int unreadCount,
-    String compactTime,
-  );
+  String chatNewMessagesBarNewMessagesSinceEstimated(int unreadCount, String compactTime);
 
   /// Wide new messages bar label. compactTime is the date and time of the oldest unread message.
   ///
   /// In en, this message translates to:
   /// **'{unreadCount, plural, one {{unreadCount} new message} other {{unreadCount} new messages}} since {compactTime}'**
-  String chatNewMessagesBarNewMessagesSince(
-    int unreadCount,
-    String compactTime,
-  );
+  String chatNewMessagesBarNewMessagesSince(int unreadCount, String compactTime);
 
   /// Compact new messages bar label when the unread count is a lower bound.
   ///
@@ -489,10 +480,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Welcome to {productFullName}. Explore your {productName} perks and manage your subscription.'**
-  String nagbarPremiumOnboardingDefault(
-    String productFullName,
-    String productName,
-  );
+  String nagbarPremiumOnboardingDefault(String productFullName, String productName);
 
   /// Premium onboarding nagbar CTA.
   ///
@@ -5586,10 +5574,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{premiumProductFullName} subscriber since {date}'**
-  String userProfilePremiumSubscriberSinceTooltip(
-    String premiumProductFullName,
-    String date,
-  );
+  String userProfilePremiumSubscriberSinceTooltip(String premiumProductFullName, String date);
 
   /// Short badge title in the user profile badges popout. English locales use Title Case for official badge titles; other locales should use natural local capitalization.
   ///
@@ -5823,10 +5808,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Other people can only see your current UTC offset when you choose to share profile local time. They do not see your exact time zone identifier, such as {timezoneIdentifierExample}. {productName} stores that identifier only so the offset can update automatically when daylight saving time changes.'**
-  String profileLocalTimePrivacyNote(
-    String timezoneIdentifierExample,
-    String productName,
-  );
+  String profileLocalTimePrivacyNote(String timezoneIdentifierExample, String productName);
 
   /// Profile timezone privacy option label.
   ///
@@ -8388,10 +8370,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{communityName} is currently only accessible to {productName} staff members'**
-  String guildStaffOnlyAccessibleNagbar(
-    String communityName,
-    String productName,
-  );
+  String guildStaffOnlyAccessibleNagbar(String communityName, String productName);
 
   /// Accessibility label suffix for unavailable guild icons.
   ///
@@ -9669,11 +9648,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Replying to {replyAuthorName}, {authorName} said: {formatted}'**
-  String ttsReplyingToSaid(
-    String replyAuthorName,
-    String authorName,
-    String formatted,
-  );
+  String ttsReplyingToSaid(String replyAuthorName, String authorName, String formatted);
 
   /// TTS sentence for non-text-only messages.
   ///
@@ -11203,11 +11178,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{remaining} characters left. Get {productName} to write up to {premiumMaxLength} characters.'**
-  String characterCounterRemainingPlutoniumUpsell(
-    int remaining,
-    String productName,
-    int premiumMaxLength,
-  );
+  String characterCounterRemainingPlutoniumUpsell(int remaining, String productName, int premiumMaxLength);
 
   /// Status label shown under a failed outgoing chat message.
   ///
@@ -13511,10 +13482,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'You changed your nickname in this community from **{previousNickname}** to **{newNickname}**.'**
-  String composerCommandNicknameChanged(
-    String previousNickname,
-    String newNickname,
-  );
+  String composerCommandNicknameChanged(String previousNickname, String newNickname);
 
   /// Fallback name in local command system messages when the current user is unavailable.
   ///
@@ -13730,12 +13698,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{textChannelCount} text, {voiceChannelCount} voice, {categoryCount} categories, {roleCount} roles'**
-  String addGuildImportTemplateStats(
-    int textChannelCount,
-    int voiceChannelCount,
-    int categoryCount,
-    int roleCount,
-  );
+  String addGuildImportTemplateStats(int textChannelCount, int voiceChannelCount, int categoryCount, int roleCount);
 
   /// Button label to clear the selected community icon on the import-template create step.
   ///
@@ -13789,11 +13752,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{username} pinned {messageLink} to this channel. See {allPinsLink}.'**
-  String systemPinMessage(
-    String username,
-    String messageLink,
-    String allPinsLink,
-  );
+  String systemPinMessage(String username, String messageLink, String allPinsLink);
 
   /// Link label in the pin system message for jumping to the pinned message.
   ///
@@ -14093,9 +14052,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Wait between messages. Members with \"{bypassSlowmodePermissionLabel}\" can bypass this.'**
-  String channelSettingsSlowmodeDescription(
-    String bypassSlowmodePermissionLabel,
-  );
+  String channelSettingsSlowmodeDescription(String bypassSlowmodePermissionLabel);
 
   /// Slowmode option for no rate limit.
   ///
@@ -17641,10 +17598,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{requested} could not start. Using {effective} instead.'**
-  String audioAndVideoNoiseSuppressionFallback(
-    String requested,
-    String effective,
-  );
+  String audioAndVideoNoiseSuppressionFallback(String requested, String effective);
 
   /// Description for echo cancellation toggle.
   ///
@@ -17824,19 +17778,13 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Smooth {frameRate} FPS at up to {resolution}'**
-  String audioAndVideoStreamingModeGamingDescription(
-    int frameRate,
-    String resolution,
-  );
+  String audioAndVideoStreamingModeGamingDescription(int frameRate, String resolution);
 
   /// Description of the Screen share preset. FPS is a technical token.
   ///
   /// In en, this message translates to:
   /// **'Sharp text at up to {resolution}, {frameRate} FPS'**
-  String audioAndVideoStreamingModeScreenShareDescription(
-    String resolution,
-    int frameRate,
-  );
+  String audioAndVideoStreamingModeScreenShareDescription(String resolution, int frameRate);
 
   /// Description of the Custom preset. Lightly playful.
   ///
@@ -17854,13 +17802,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Your saved {savedResolution} at {savedFrameRate} FPS needs {premiumProductName}, so shares use {resolution} at {frameRate} FPS.'**
-  String audioAndVideoScreenShareSavedNeedsPremium(
-    String savedResolution,
-    int savedFrameRate,
-    String premiumProductName,
-    String resolution,
-    int frameRate,
-  );
+  String audioAndVideoScreenShareSavedNeedsPremium(String savedResolution, int savedFrameRate, String premiumProductName, String resolution, int frameRate);
 
   /// Video settings group title for screen share quality options.
   ///
@@ -17914,10 +17856,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'This instance currently allows screen sharing up to {resolution} at {frameRate} FPS.'**
-  String audioAndVideoInstanceScreenShareLimit(
-    String resolution,
-    int frameRate,
-  );
+  String audioAndVideoInstanceScreenShareLimit(String resolution, int frameRate);
 
   /// Note in video settings on iOS, where the system broadcast sends at most 1080p.
   ///
@@ -19717,9 +19656,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Are you sure you want to remove {engineName}?'**
-  String advancedSettingRemoveSearchProviderConfirmDescription(
-    String engineName,
-  );
+  String advancedSettingRemoveSearchProviderConfirmDescription(String engineName);
 
   /// User settings navigation item for developer applications.
   ///
@@ -19881,12 +19818,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Start searches with {peoplePrefix} {textChannelPrefix} {voiceChannelPrefix} {communityPrefix} to narrow down results.'**
-  String quickSwitcherFooterPrefixHint(
-    String peoplePrefix,
-    String textChannelPrefix,
-    String voiceChannelPrefix,
-    String communityPrefix,
-  );
+  String quickSwitcherFooterPrefixHint(String peoplePrefix, String textChannelPrefix, String voiceChannelPrefix, String communityPrefix);
 
   /// Short label in the Explore page sidebar. Keep it concise.
   ///
@@ -21824,11 +21756,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{formats}. At least {minimumSize}, up to {maxSize}.'**
-  String guildSettingsRolesRoleIconUploadHint(
-    String formats,
-    String minimumSize,
-    String maxSize,
-  );
+  String guildSettingsRolesRoleIconUploadHint(String formats, String minimumSize, String maxSize);
 
   /// Accessibility label for empty role icon upload tile.
   ///
@@ -23124,11 +23052,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{username} started a thread: {threadLink}. See {allThreadsLink}.'**
-  String systemThreadCreated(
-    String username,
-    String threadLink,
-    String allThreadsLink,
-  );
+  String systemThreadCreated(String username, String threadLink, String allThreadsLink);
 
   /// Link text in the thread started system message that opens the thread browser.
   ///
@@ -23614,11 +23538,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{actor} added channel permissions for {target} in {channel}.'**
-  String auditLogSummaryChannelOverwriteCreateInChannel(
-    String actor,
-    String target,
-    String channel,
-  );
+  String auditLogSummaryChannelOverwriteCreateInChannel(String actor, String target, String channel);
 
   /// Activity log entry summary.
   ///
@@ -23630,11 +23550,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{actor} updated channel permissions for {target} in {channel}.'**
-  String auditLogSummaryChannelOverwriteUpdateInChannel(
-    String actor,
-    String target,
-    String channel,
-  );
+  String auditLogSummaryChannelOverwriteUpdateInChannel(String actor, String target, String channel);
 
   /// Activity log entry summary.
   ///
@@ -23646,11 +23562,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{actor} removed channel permissions for {target} in {channel}.'**
-  String auditLogSummaryChannelOverwriteDeleteInChannel(
-    String actor,
-    String target,
-    String channel,
-  );
+  String auditLogSummaryChannelOverwriteDeleteInChannel(String actor, String target, String channel);
 
   /// Activity log entry summary.
   ///
@@ -23704,11 +23616,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{actor} moved {target} to {channel}.'**
-  String auditLogSummaryMemberMoveToChannel(
-    String actor,
-    String target,
-    String channel,
-  );
+  String auditLogSummaryMemberMoveToChannel(String actor, String target, String channel);
 
   /// Activity log entry summary.
   ///
@@ -23750,11 +23658,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{actor} created the invite {target} for {channel}.'**
-  String auditLogSummaryInviteCreateForChannel(
-    String actor,
-    String target,
-    String channel,
-  );
+  String auditLogSummaryInviteCreateForChannel(String actor, String target, String channel);
 
   /// Activity log entry summary.
   ///
@@ -23766,11 +23670,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{actor} updated the invite {target} for {channel}.'**
-  String auditLogSummaryInviteUpdateForChannel(
-    String actor,
-    String target,
-    String channel,
-  );
+  String auditLogSummaryInviteUpdateForChannel(String actor, String target, String channel);
 
   /// Activity log entry summary.
   ///
@@ -23782,11 +23682,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{actor} deleted the invite {target} for {channel}.'**
-  String auditLogSummaryInviteDeleteForChannel(
-    String actor,
-    String target,
-    String channel,
-  );
+  String auditLogSummaryInviteDeleteForChannel(String actor, String target, String channel);
 
   /// Activity log entry summary.
   ///
@@ -23870,20 +23766,13 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{actor} deleted multiple messages in {channel}.'**
-  String auditLogSummaryMessageBulkDeleteInChannel(
-    String actor,
-    String channel,
-  );
+  String auditLogSummaryMessageBulkDeleteInChannel(String actor, String channel);
 
   /// Activity log entry summary.
   ///
   /// In en, this message translates to:
   /// **'{actor} deleted {count} messages in {channel}.'**
-  String auditLogSummaryMessageBulkDeleteCountInChannel(
-    String actor,
-    int count,
-    String channel,
-  );
+  String auditLogSummaryMessageBulkDeleteCountInChannel(String actor, int count, String channel);
 
   /// Activity log entry summary.
   ///
@@ -23919,11 +23808,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Updated {field} from {oldValue} to {newValue}.'**
-  String auditLogChangeUpdatedFromTo(
-    String field,
-    String oldValue,
-    String newValue,
-  );
+  String auditLogChangeUpdatedFromTo(String field, String oldValue, String newValue);
 
   /// Fallback change detail sentence.
   ///
@@ -30415,10 +30300,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Push-to-talk only works while {productName} is focused until {permissionName} is enabled.'**
-  String audioAndVideoPushToTalkPermissionLimited(
-    String productName,
-    String permissionName,
-  );
+  String audioAndVideoPushToTalkPermissionLimited(String productName, String permissionName);
 
   /// Description under the push-to-talk toggle on platforms where push-to-talk also works while other apps are focused.
   ///
@@ -30682,11 +30564,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Importing… {processedCount} / {totalCount} processed, {importedCount} added.'**
-  String gifImportProgress(
-    int processedCount,
-    int totalCount,
-    int importedCount,
-  );
+  String gifImportProgress(int processedCount, int totalCount, int importedCount);
 
   /// Completion text in the favorite GIF import modal.
   ///
@@ -33290,11 +33168,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{You\'re also in {channel} on another device. {productName} isn\'t playing it here.} other{You\'re also in {channel} on {count} other devices. {productName} isn\'t playing them here.}}'**
-  String partyOwnDeviceNoticeGuarded(
-    int count,
-    String channel,
-    String productName,
-  );
+  String partyOwnDeviceNoticeGuarded(int count, String channel, String productName);
 
   /// Same notice as partyOwnDeviceNoticeGuarded, used when the user turned off the setting that stops this device playing their other devices: this device plays the other device's microphone, so the user may hear their own voice with a delay. 'channel' is the voice channel name with a leading # (for example '#squad') or the phrase 'this call'. 'count' is how many other devices joined.
   ///
@@ -35658,11 +35532,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{title}: {status}. {reason}'**
-  String partyMatchCheckRowSemantics(
-    String title,
-    String status,
-    String reason,
-  );
+  String partyMatchCheckRowSemantics(String title, String status, String reason);
 
   /// Pre-match check screen, a list of checks of the player's voice setup. Shown for a moment after it opens, as the headline and as the reason on a row, while the first readings are still coming in.
   ///
@@ -36508,11 +36378,7 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{position}: {name}, {role}'**
-  String partyTeamPickerPostOrderRoleLine(
-    int position,
-    String name,
-    String role,
-  );
+  String partyTeamPickerPostOrderRoleLine(int position, String name, String role);
 
   /// First line of a message posted to the chat with one person picked at random. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
   ///
@@ -36614,27 +36480,13 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{width} × {height}, {size} → {newWidth} × {newHeight}, {newSize}'**
-  String partyUploadFitBeforeAfter(
-    int width,
-    int height,
-    String size,
-    int newWidth,
-    int newHeight,
-    String newSize,
-  );
+  String partyUploadFitBeforeAfter(int width, int height, String size, int newWidth, int newHeight, String newSize);
 
   /// What a screen reader says for partyUploadFitBeforeAfter.
   ///
   /// In en, this message translates to:
   /// **'Original {width} by {height} pixels, {size}. Smaller copy {newWidth} by {newHeight} pixels, {newSize}.'**
-  String partyUploadFitBeforeAfterSpoken(
-    int width,
-    int height,
-    String size,
-    int newWidth,
-    int newHeight,
-    String newSize,
-  );
+  String partyUploadFitBeforeAfterSpoken(int width, int height, String size, int newWidth, int newHeight, String newSize);
 
   /// Line in the smaller-copy dialog: how many files added at the same time already fit and are attached without changes if the player confirms.
   ///
@@ -36796,32 +36648,19 @@ abstract class FluxerLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{when}, {duration} in #{channel} ({community})'**
-  String partyRecentSquadDetail(
-    String duration,
-    String channel,
-    String community,
-    String when,
-  );
+  String partyRecentSquadDetail(String duration, String channel, String community, String when);
 
   /// Like partyRecentSquadDetail, when the community's name is not known.
   ///
   /// In en, this message translates to:
   /// **'{when}, {duration} in #{channel}'**
-  String partyRecentSquadDetailNoCommunity(
-    String duration,
-    String channel,
-    String when,
-  );
+  String partyRecentSquadDetailNoCommunity(String duration, String channel, String when);
 
   /// Like partyRecentSquadDetail, when the channel no longer exists or cannot be seen.
   ///
   /// In en, this message translates to:
   /// **'{when}, {duration} in a voice channel ({community})'**
-  String partyRecentSquadDetailUnknownChannel(
-    String duration,
-    String community,
-    String when,
-  );
+  String partyRecentSquadDetailUnknownChannel(String duration, String community, String when);
 
   /// Like partyRecentSquadDetail, when neither the channel nor the community is known.
   ///
@@ -36996,198 +36835,256 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Keep playing under a game'**
   String get partyStreamSaverKeepLabel;
+
+  /// Label beside the player's microphone status in the sidebar's voice panel: how long they have been in this voice call, when it is less than a minute. Must stay very short; use the usual abbreviation of minute.
+  ///
+  /// In en, this message translates to:
+  /// **'< 1 min'**
+  String get partyCallTimeShortUnderMinute;
+
+  /// The same label from 1 to 59 minutes, for example '12 min'. Must stay very short; use the usual abbreviation of minute.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String partyCallTimeShortMinutes(int minutes);
+
+  /// The same label for a whole number of hours, for example '2 h'. Must stay very short; use the usual abbreviation of hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String partyCallTimeShortHours(int hours);
+
+  /// The same label with hours and minutes, for example '1 h 12 min'. Must stay very short: there is room for about 12 characters.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String partyCallTimeShortHoursMinutes(int hours, int minutes);
+
+  /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for less than a minute'), so use the form that fits inside that sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'less than a minute'**
+  String get partyCallTimeWordsUnderMinute;
+
+  /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 12 minutes') and in partyBreakCardText ('going for about 55 minutes'), or {minutes} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String partyCallTimeWordsMinutes(int minutes);
+
+  /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 2 hours') and in partyBreakCardText ('going for about 2 hours'), or {hours} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{1 hour} other{{hours} hours}}'**
+  String partyCallTimeWordsHours(int hours);
+
+  /// Joins hours and minutes in words, for example '1 hour 12 minutes'. {hours} is the text of partyCallTimeWordsHours and {minutes} the text of partyCallTimeWordsMinutes. The result replaces {time} in partyCallTimeSemantics and partyBreakCardText.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} {minutes}'**
+  String partyCallTimeWordsHoursAndMinutes(String hours, String minutes);
+
+  /// What a screen reader says for the call time label. {time} is a length of time in words, such as '1 hour 12 minutes' or 'less than a minute'.
+  ///
+  /// In en, this message translates to:
+  /// **'In this call for {time}'**
+  String partyCallTimeSemantics(String time);
+
+  /// Time in the call in the connection details popout, from one hour on. Below one hour voiceConnectionDuration is used; keep the same style.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m {seconds}s'**
+  String partyCallTimeHoursMinutesSeconds(int hours, int minutes, int seconds);
+
+  /// Title of a section of the Gaming settings page: showing how long the player has been in a voice call, and suggesting breaks.
+  ///
+  /// In en, this message translates to:
+  /// **'Call time and breaks'**
+  String get partyCallTimeSectionTitle;
+
+  /// Switch in the 'Call time and breaks' section of the Gaming settings page. When on, a small label such as '1 h 12 min' shows beside the player's own microphone status during a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Show how long I\'ve been in the call'**
+  String get partyCallTimeShownLabel;
+
+  /// Comma-separated search words that find the 'Call time and breaks' section in settings search. Never shown as a sentence; translate each word into terms a player would type.
+  ///
+  /// In en, this message translates to:
+  /// **'timer, duration, break, reminder'**
+  String get partyCallTimeKeywords;
+
+  /// Description under the 'Call time and breaks' section title. It explains the break suggestions. 'Starts it again' means the count goes back to zero. The placeholder is the app's name. Neutral tone.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside {productName}, with no sound.'**
+  String partyBreakSectionDescription(String productName);
+
+  /// Label of a choice in the 'Call time and breaks' section. The options are Off, 1 hour, 1.5 hours, 2 hours and 3 hours. Neutral tone: an offer, not a rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a break after'**
+  String get partyBreakSettingLabel;
+
+  /// Option of partyBreakSettingLabel: never suggest a break.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get partyBreakOptionOff;
+
+  /// Option of partyBreakSettingLabel: suggest a break after 1 hour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get partyBreakOptionOneHour;
+
+  /// Option of partyBreakSettingLabel: suggest a break after one and a half hours. Use your language's decimal separator, or its word for one and a half.
+  ///
+  /// In en, this message translates to:
+  /// **'1.5 hours'**
+  String get partyBreakOptionNinetyMinutes;
+
+  /// Option of partyBreakSettingLabel: suggest a break after 2 hours.
+  ///
+  /// In en, this message translates to:
+  /// **'2 hours'**
+  String get partyBreakOptionTwoHours;
+
+  /// Option of partyBreakSettingLabel: suggest a break after 3 hours.
+  ///
+  /// In en, this message translates to:
+  /// **'3 hours'**
+  String get partyBreakOptionThreeHours;
+
+  /// Text of a small card that suggests a break after a long time in calls or games. {time} is a length of time in words, such as '2 hours' or '1 hour 30 minutes'. Keep the tone neutral and friendly. It must not blame or praise the player, warn them, or claim anything about health.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve been going for about {time}. Good moment for a short break, if you want one.'**
+  String partyBreakCardText(String time);
+
+  /// Button on the break suggestion card: closes it. The next suggestion comes after another full stretch. Neutral tone.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get partyBreakGotIt;
+
+  /// Button on the break suggestion card: closes it and suggests a break again in 15 minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'In 15 minutes'**
+  String get partyBreakSnooze;
+
+  /// Button on the break suggestion card: turns off all break suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get partyBreakTurnOff;
+
+  /// Short message after the player pressed partyBreakTurnOff. 'Settings > Gaming' is where the setting is; use the same names as the settings pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Break reminders are off. You can turn them back on in Settings > Gaming.'**
+  String get partyBreakTurnedOffToast;
 }
 
-class _FluxerLocalizationsDelegate
-    extends LocalizationsDelegate<FluxerLocalizations> {
+class _FluxerLocalizationsDelegate extends LocalizationsDelegate<FluxerLocalizations> {
   const _FluxerLocalizationsDelegate();
 
   @override
   Future<FluxerLocalizations> load(Locale locale) {
-    return SynchronousFuture<FluxerLocalizations>(
-      lookupFluxerLocalizations(locale),
-    );
+    return SynchronousFuture<FluxerLocalizations>(lookupFluxerLocalizations(locale));
   }
 
   @override
-  bool isSupported(Locale locale) => <String>[
-    'ar',
-    'art',
-    'be',
-    'bg',
-    'bn',
-    'ca',
-    'cs',
-    'da',
-    'de',
-    'el',
-    'en',
-    'es',
-    'fi',
-    'fil',
-    'fr',
-    'he',
-    'hi',
-    'hr',
-    'hu',
-    'id',
-    'it',
-    'ja',
-    'ko',
-    'lt',
-    'lv',
-    'nb',
-    'nl',
-    'pl',
-    'pt',
-    'ro',
-    'ru',
-    'sk',
-    'sl',
-    'sq',
-    'sv',
-    'th',
-    'tr',
-    'uk',
-    'vi',
-    'zh',
-  ].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'art', 'be', 'bg', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'fi', 'fil', 'fr', 'he', 'hi', 'hr', 'hu', 'id', 'it', 'ja', 'ko', 'lt', 'lv', 'nb', 'nl', 'pl', 'pt', 'ro', 'ru', 'sk', 'sl', 'sq', 'sv', 'th', 'tr', 'uk', 'vi', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_FluxerLocalizationsDelegate old) => false;
 }
 
 FluxerLocalizations lookupFluxerLocalizations(Locale locale) {
+
   // Lookup logic when language+script codes are specified.
   switch (locale.languageCode) {
-    case 'zh':
-      {
-        switch (locale.scriptCode) {
-          case 'Hant':
-            return FluxerLocalizationsZhHant();
-        }
-        break;
-      }
+    case 'zh': {
+  switch (locale.scriptCode) {
+    case 'Hant': return FluxerLocalizationsZhHant();
+   }
+  break;
+   }
   }
 
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'en':
-      {
-        switch (locale.countryCode) {
-          case 'GB':
-            return FluxerLocalizationsEnGb();
-          case 'US':
-            return FluxerLocalizationsEnUs();
-        }
-        break;
-      }
-    case 'es':
-      {
-        switch (locale.countryCode) {
-          case '419':
-            return FluxerLocalizationsEs419();
-        }
-        break;
-      }
-    case 'pt':
-      {
-        switch (locale.countryCode) {
-          case 'BR':
-            return FluxerLocalizationsPtBr();
-        }
-        break;
-      }
+    case 'en': {
+  switch (locale.countryCode) {
+    case 'GB': return FluxerLocalizationsEnGb();
+case 'US': return FluxerLocalizationsEnUs();
+   }
+  break;
+   }
+    case 'es': {
+  switch (locale.countryCode) {
+    case '419': return FluxerLocalizationsEs419();
+   }
+  break;
+   }
+    case 'pt': {
+  switch (locale.countryCode) {
+    case 'BR': return FluxerLocalizationsPtBr();
+   }
+  break;
+   }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar':
-      return FluxerLocalizationsAr();
-    case 'art':
-      return FluxerLocalizationsArt();
-    case 'be':
-      return FluxerLocalizationsBe();
-    case 'bg':
-      return FluxerLocalizationsBg();
-    case 'bn':
-      return FluxerLocalizationsBn();
-    case 'ca':
-      return FluxerLocalizationsCa();
-    case 'cs':
-      return FluxerLocalizationsCs();
-    case 'da':
-      return FluxerLocalizationsDa();
-    case 'de':
-      return FluxerLocalizationsDe();
-    case 'el':
-      return FluxerLocalizationsEl();
-    case 'en':
-      return FluxerLocalizationsEn();
-    case 'es':
-      return FluxerLocalizationsEs();
-    case 'fi':
-      return FluxerLocalizationsFi();
-    case 'fil':
-      return FluxerLocalizationsFil();
-    case 'fr':
-      return FluxerLocalizationsFr();
-    case 'he':
-      return FluxerLocalizationsHe();
-    case 'hi':
-      return FluxerLocalizationsHi();
-    case 'hr':
-      return FluxerLocalizationsHr();
-    case 'hu':
-      return FluxerLocalizationsHu();
-    case 'id':
-      return FluxerLocalizationsId();
-    case 'it':
-      return FluxerLocalizationsIt();
-    case 'ja':
-      return FluxerLocalizationsJa();
-    case 'ko':
-      return FluxerLocalizationsKo();
-    case 'lt':
-      return FluxerLocalizationsLt();
-    case 'lv':
-      return FluxerLocalizationsLv();
-    case 'nb':
-      return FluxerLocalizationsNb();
-    case 'nl':
-      return FluxerLocalizationsNl();
-    case 'pl':
-      return FluxerLocalizationsPl();
-    case 'pt':
-      return FluxerLocalizationsPt();
-    case 'ro':
-      return FluxerLocalizationsRo();
-    case 'ru':
-      return FluxerLocalizationsRu();
-    case 'sk':
-      return FluxerLocalizationsSk();
-    case 'sl':
-      return FluxerLocalizationsSl();
-    case 'sq':
-      return FluxerLocalizationsSq();
-    case 'sv':
-      return FluxerLocalizationsSv();
-    case 'th':
-      return FluxerLocalizationsTh();
-    case 'tr':
-      return FluxerLocalizationsTr();
-    case 'uk':
-      return FluxerLocalizationsUk();
-    case 'vi':
-      return FluxerLocalizationsVi();
-    case 'zh':
-      return FluxerLocalizationsZh();
+    case 'ar': return FluxerLocalizationsAr();
+    case 'art': return FluxerLocalizationsArt();
+    case 'be': return FluxerLocalizationsBe();
+    case 'bg': return FluxerLocalizationsBg();
+    case 'bn': return FluxerLocalizationsBn();
+    case 'ca': return FluxerLocalizationsCa();
+    case 'cs': return FluxerLocalizationsCs();
+    case 'da': return FluxerLocalizationsDa();
+    case 'de': return FluxerLocalizationsDe();
+    case 'el': return FluxerLocalizationsEl();
+    case 'en': return FluxerLocalizationsEn();
+    case 'es': return FluxerLocalizationsEs();
+    case 'fi': return FluxerLocalizationsFi();
+    case 'fil': return FluxerLocalizationsFil();
+    case 'fr': return FluxerLocalizationsFr();
+    case 'he': return FluxerLocalizationsHe();
+    case 'hi': return FluxerLocalizationsHi();
+    case 'hr': return FluxerLocalizationsHr();
+    case 'hu': return FluxerLocalizationsHu();
+    case 'id': return FluxerLocalizationsId();
+    case 'it': return FluxerLocalizationsIt();
+    case 'ja': return FluxerLocalizationsJa();
+    case 'ko': return FluxerLocalizationsKo();
+    case 'lt': return FluxerLocalizationsLt();
+    case 'lv': return FluxerLocalizationsLv();
+    case 'nb': return FluxerLocalizationsNb();
+    case 'nl': return FluxerLocalizationsNl();
+    case 'pl': return FluxerLocalizationsPl();
+    case 'pt': return FluxerLocalizationsPt();
+    case 'ro': return FluxerLocalizationsRo();
+    case 'ru': return FluxerLocalizationsRu();
+    case 'sk': return FluxerLocalizationsSk();
+    case 'sl': return FluxerLocalizationsSl();
+    case 'sq': return FluxerLocalizationsSq();
+    case 'sv': return FluxerLocalizationsSv();
+    case 'th': return FluxerLocalizationsTh();
+    case 'tr': return FluxerLocalizationsTr();
+    case 'uk': return FluxerLocalizationsUk();
+    case 'vi': return FluxerLocalizationsVi();
+    case 'zh': return FluxerLocalizationsZh();
   }
 
   throw FlutterError(
     'FluxerLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

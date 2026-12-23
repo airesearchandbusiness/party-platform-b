@@ -805,6 +805,63 @@ one sound when it comes back. A shorter blip makes no sound.
 No setting; the sound is **Voice connection lost and back** in
 **Settings > Notifications > Sounds**. All platforms.
 
+### How long you've been in the call
+
+A small time such as "1 h 12 min" sits beside your microphone status in the
+sidebar's voice panel (on a phone, in the drawer). It counts whole minutes,
+so it never moves while you play. A screen reader hears "In this call for
+1 hour 12 minutes".
+
+It keeps counting while a dropped call reconnects and when the call changes
+to another voice region. It starts again when you leave, switch channel or
+are moved to another channel, and when Party restarts.
+
+For seconds, click or tap the voice status line (for example "In voice
+chat"): **Duration** in the connection details shows the same count, from
+one hour on with hours, such as "3h 7m 5s". That row is there whether or not
+the setting below is on. The time does not show in the one-row panel of a
+short window, in the call bar or on the call screen, and it does not tick
+while Party is hidden.
+
+Where: **Settings > Gaming > Call time and breaks > Show how long I've been
+in the call**. Default on. All platforms.
+
+### Break suggestions
+
+Party can suggest a short break after a long stretch. Choose 1, 1.5, 2 or
+3 hours. When the time is up, a small card appears at the top of Party's own
+window: "You've been going for about 2 hours. Good moment for a short break,
+if you want one." It makes no sound, sends no notification and never takes
+focus.
+
+- **What counts**: time in a voice call and, on Windows, time in a
+  full-screen game that Party detects. Both at once count once. Five
+  minutes away from both is a break and starts the count again, and so does
+  the computer sleeping for that long. A shorter pause, such as a game
+  restart, does not reset it and is not counted.
+- **When it shows**: never over a full-screen game or a full-screen call.
+  It waits until the game is over and you look at Party.
+- **Got it** closes the card; the next one comes after another full
+  stretch. **In 15 minutes** asks again then. **Turn off** turns the
+  suggestions off. With the keyboard, Tab reaches the buttons, and Escape
+  means Got it while one of them has focus.
+
+Where: **Settings > Gaming > Call time and breaks > Suggest a break after**.
+Default off. All platforms. Only the setting is saved, on this device. The
+time itself is kept in memory, never saved and never sent.
+
+Known limits:
+
+- Party cannot tell a match from a game's menu. After switching from a game
+  straight to Party the card may take about a minute, and it can then show
+  while that game still runs on another screen. If you paused Game mode for
+  that game, the card waits until Party has seen the game close.
+- With full-screen game detection off, or on macOS, Linux and phones, only
+  calls count and games cannot be recognised. The card still shows only
+  inside Party.
+- Being away from the keyboard in a call still counts.
+- Restarting Party starts the count again.
+
 ### Is it my connection?
 
 When voice is choppy, the signal icon next to your voice status (in the
@@ -1949,6 +2006,22 @@ game. They need a check before anyone relies on them:
   Windows); the CPU cost of the extra statistics read every 2 seconds
   during a long session with a game running; and how often a live voice
   server updates its own rating.
+- **How long you've been in the call** and **Break suggestions**: a real
+  dropped call that recovers, a real voice region change and a
+  peer-to-peer call becoming a standard one, all keeping the count; with
+  real exclusive and borderless games on Windows, that the card stays away
+  while a game is in front and appears after it closes, both when Windows
+  gives focus to the desktop first and when it goes straight to Party (up
+  to about a minute later), and when Game mode was paused for that game;
+  sleep and resume on Windows, macOS and Linux during a call or a game
+  counting as a break; the timers on an Android phone in a call with the
+  screen off; no measurable cost of the label and the once-a-minute check
+  beside a running game, and no ticking while Party is minimized or in the
+  tray; NVDA, Narrator, VoiceOver and TalkBack reading the time once with
+  the call status, and the card once without moving focus, with its
+  buttons; the sidebar and the card at 125% and 150% display scaling, on a
+  phone with a notch and on a foldable; and whether players find the time
+  unobtrusive and the wording neutral.
 - Any of the desktop features on macOS and Linux.
 - Ready check: two or more real accounts in one call answering at once,
   changing answers and answering in the chat (the tests imitate the

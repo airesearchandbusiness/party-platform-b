@@ -157,6 +157,19 @@ final Map<String, PartyBackupLabel> kPartyBackupLabels =
       'party_measured_link_quality': PartyBackupLabel(
         (l10n, _) => l10n.partyLinkQualitySwitchLabel,
       ),
+      'party_call_time_shown': PartyBackupLabel(
+        (l10n, _) => l10n.partyCallTimeShownLabel,
+      ),
+      'party_break_reminder': PartyBackupLabel(
+        (l10n, _) => l10n.partyBreakSettingLabel,
+        values: <String, PartySettingsText>{
+          'off': (l10n, _) => l10n.partyBreakOptionOff,
+          'oneHour': (l10n, _) => l10n.partyBreakOptionOneHour,
+          'ninetyMinutes': (l10n, _) => l10n.partyBreakOptionNinetyMinutes,
+          'twoHours': (l10n, _) => l10n.partyBreakOptionTwoHours,
+          'threeHours': (l10n, _) => l10n.partyBreakOptionThreeHours,
+        },
+      ),
       'party_now_playing_enabled': PartyBackupLabel(
         (l10n, _) => l10n.partyNowPlayingSwitch,
       ),

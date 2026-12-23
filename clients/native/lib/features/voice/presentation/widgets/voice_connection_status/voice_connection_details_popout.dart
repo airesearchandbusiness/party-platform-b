@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/providers/layout/shell_sidebar_width_provider.dart';
@@ -9,6 +7,8 @@ import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/features/voice/providers/voice_connection_stats_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/call_time/call_time_format.dart';
+import 'package:fluxer_app/party/call_time/call_time_ticker.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_details.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -26,33 +26,6 @@ class VoiceConnectionDetailsPopout extends ConsumerStatefulWidget {
 class _VoiceConnectionDetailsPopoutState
     extends ConsumerState<VoiceConnectionDetailsPopout> {
   bool _advancedExpanded = false;
-  Timer? _durationTicker;
-
-  @override
-  void initState() {
-    super.initState();
-    _durationTicker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) {
-        setState(() {});
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _durationTicker?.cancel();
-    super.dispose();
-  }
-
-  String _formatDuration(FluxerLocalizations l10n, Duration? duration) {
-    if (duration == null) {
-      return l10n.voiceConnectionUnavailable;
-    }
-    return l10n.voiceConnectionDuration(
-      duration.inMinutes,
-      duration.inSeconds % 60,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,9 +78,16 @@ class _VoiceConnectionDetailsPopoutState
             _Section(
               title: l10n.voiceConnectionSessionSection,
               children: <Widget>[
-                _Row(
-                  label: l10n.voiceConnectionDurationLabel,
-                  value: _formatDuration(l10n, stats.sessionDuration),
+                // Party: only this row ticks, and a recovery does not
+                // restart it.
+                PartyCallTimeTicker(
+                  step: const Duration(seconds: 1),
+                  builder: (BuildContext context, Duration? elapsed) => _Row(
+                    label: l10n.voiceConnectionDurationLabel,
+                    value: elapsed == null
+                        ? unavailable
+                        : callTimeExact(l10n, elapsed),
+                  ),
                 ),
                 _Row(
                   label: l10n.voiceConnectionParticipantsLabel,
@@ -274,12 +254,19 @@ class _VoiceConnectionDetailsPopoutState
                                       ),
                               ),
                             ),
-                            _DesktopRow(
-                              label: l10n.voiceConnectionDurationLabel,
-                              value: _formatDuration(
-                                l10n,
-                                stats.sessionDuration,
-                              ),
+                            // Party: only this row ticks, and a
+                            // recovery does not restart it.
+                            PartyCallTimeTicker(
+                              step: const Duration(seconds: 1),
+                              builder:
+                                  (BuildContext context, Duration? elapsed) =>
+                                      _DesktopRow(
+                                        label:
+                                            l10n.voiceConnectionDurationLabel,
+                                        value: elapsed == null
+                                            ? unavailable
+                                            : callTimeExact(l10n, elapsed),
+                                      ),
                             ),
                             _DesktopRow(
                               label: l10n.voiceConnectionParticipantsLabel,

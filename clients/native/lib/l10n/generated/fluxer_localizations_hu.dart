@@ -18,8 +18,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatViewingOlderMessages => 'Régebbi üzeneteket nézel';
 
   @override
-  String get chatNewMessagesBarJumpToFirstUnread =>
-      'Ugrás az első olvasatlan üzenetre';
+  String get chatNewMessagesBarJumpToFirstUnread => 'Ugrás az első olvasatlan üzenetre';
 
   @override
   String get chatNewMessagesBarMarkAsRead => 'Megjelölés olvasottként';
@@ -28,24 +27,15 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatNewMessagesBarMarkRead => 'Megjelölés olvasottként';
 
   @override
-  String chatNewMessagesBarNewMessagesSinceEstimated(
-    int unreadCount,
-    String compactTime,
-  ) {
-    final intl.NumberFormat unreadCountNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String unreadCountString = unreadCountNumberFormat.format(
-      unreadCount,
-    );
+  String chatNewMessagesBarNewMessagesSinceEstimated(int unreadCount, String compactTime) {
+    final intl.NumberFormat unreadCountNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String unreadCountString = unreadCountNumberFormat.format(unreadCount);
 
     return '$unreadCountString+ új üzenet $compactTime óta';
   }
 
   @override
-  String chatNewMessagesBarNewMessagesSince(
-    int unreadCount,
-    String compactTime,
-  ) {
+  String chatNewMessagesBarNewMessagesSince(int unreadCount, String compactTime) {
     String _temp0 = intl.Intl.pluralLogic(
       unreadCount,
       locale: localeName,
@@ -56,15 +46,9 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String chatNewMessagesBarNewSinceEstimated(
-    int unreadCount,
-    String shortTime,
-  ) {
-    final intl.NumberFormat unreadCountNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String unreadCountString = unreadCountNumberFormat.format(
-      unreadCount,
-    );
+  String chatNewMessagesBarNewSinceEstimated(int unreadCount, String shortTime) {
+    final intl.NumberFormat unreadCountNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String unreadCountString = unreadCountNumberFormat.format(unreadCount);
 
     return '$unreadCountString+ új üzenet $shortTime óta';
   }
@@ -81,8 +65,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get reconnectingBody =>
-      'Valami hiba történt az instanciával.\nHamarosan javítjuk!';
+  String get reconnectingBody => 'Valami hiba történt az instanciával.\nHamarosan javítjuk!';
 
   @override
   String get gatewayReconnectingToast => 'Újracsatlakozás…';
@@ -99,8 +82,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get sessionExpiredToast =>
-      'A munkamenet lejárt. Kérlek, jelentkezz be újra.';
+  String get sessionExpiredToast => 'A munkamenet lejárt. Kérlek, jelentkezz be újra.';
 
   @override
   String accountDeletionScheduledNotice(String date) {
@@ -108,20 +90,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get accountDeletionScheduledNoticeNoDate =>
-      'A fiókod törlése ütemezve van. Ha a törlés napja előtt bejelentkezel, a törlés megszakad.';
+  String get accountDeletionScheduledNoticeNoDate => 'A fiókod törlése ütemezve van. Ha a törlés napja előtt bejelentkezel, a törlés megszakad.';
 
   @override
-  String get accountDeletionImmediateNotice =>
-      'Most töröljük a fiókodat. Ha a fiókodhoz tartozik e-mail-cím, e-mailt küldünk, amikor elkészült.';
+  String get accountDeletionImmediateNotice => 'Most töröljük a fiókodat. Ha a fiókodhoz tartozik e-mail-cím, e-mailt küldünk, amikor elkészült.';
 
   @override
-  String get accountDeletionImmediateNoticeNoEmail =>
-      'Most töröljük a fiókodat.';
+  String get accountDeletionImmediateNoticeNoEmail => 'Most töröljük a fiókodat.';
 
   @override
-  String get accountDisabledNotice =>
-      'A fiókod inaktiválva van. Jelentkezz be újra, amikor használni szeretnéd.';
+  String get accountDisabledNotice => 'A fiókod inaktiválva van. Jelentkezz be újra, amikor használni szeretnéd.';
 
   @override
   String splashStartupFailed(String error) {
@@ -179,12 +157,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get verificationResendEmail => 'E-mail újraküldése';
 
   @override
-  String get verificationEmailSent =>
-      'Ellenőrző e-mail elküldve. Nézd meg a beérkező üzeneteidet.';
+  String get verificationEmailSent => 'Ellenőrző e-mail elküldve. Nézd meg a beérkező üzeneteidet.';
 
   @override
-  String get verificationEmailRateLimited =>
-      'Túl sok ellenőrző e-mailt kértél. Kérjük, várj egy kicsit, majd próbáld újra.';
+  String get verificationEmailRateLimited => 'Túl sok ellenőrző e-mailt kértél. Kérjük, várj egy kicsit, majd próbáld újra.';
 
   @override
   String get nagbarOpenSettings => 'Beállítások megnyitása';
@@ -221,10 +197,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String nagbarPremiumGracePeriodNoAction(
-    String productName,
-    String graceDate,
-  ) {
+  String nagbarPremiumGracePeriodNoAction(String productName, String graceDate) {
     return 'A(z) $productName előfizetésed nem újult meg. A(z) $productName előnyeid $graceDate napjáig megmaradnak.';
   }
 
@@ -242,10 +215,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get nagbarManageSubscription => 'Előfizetés kezelése';
 
   @override
-  String nagbarPremiumOnboardingDefault(
-    String productFullName,
-    String productName,
-  ) {
+  String nagbarPremiumOnboardingDefault(String productFullName, String productName) {
     return 'Üdvözöljük a(z) $productFullName szolgáltatásban! Fedezze fel $productName előnyeit, és kezelje előfizetését.';
   }
 
@@ -255,8 +225,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get nagbarGiftInventoryOne =>
-      'Van egy új ajándékkódod az ajándéklistádon.';
+  String get nagbarGiftInventoryOne => 'Van egy új ajándékkódod az ajándéklistádon.';
 
   @override
   String nagbarGiftInventoryMany(int count) {
@@ -267,8 +236,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get nagbarViewGiftInventory => 'Ajándékok megtekintése';
 
   @override
-  String get nagbarVisionaryMfa =>
-      'Engedélyezd a kétfaktoros hitelesítést a Visionary-fiókod védelméhez.';
+  String get nagbarVisionaryMfa => 'Engedélyezd a kétfaktoros hitelesítést a Visionary-fiókod védelméhez.';
 
   @override
   String get nagbarEnableMfa => 'Engedélyezd a 2FA-t';
@@ -289,8 +257,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get nagbarPushNotification =>
-      'Engedélyezd az értesítéseket, hogy ne maradj le az üzenetekről és a megemlítésekről.';
+  String get nagbarPushNotification => 'Engedélyezd az értesítéseket, hogy ne maradj le az üzenetekről és a megemlítésekről.';
 
   @override
   String get nagbarEnableNotifications => 'Értesítések engedélyezése';
@@ -317,23 +284,21 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get signInWithBrowser => 'Sign in with your browser';
 
   @override
-  String get signInWithBrowserPasskeyHint =>
-      'To use a passkey on this instance, sign in with your browser.';
+  String get signInWithBrowserPasskeyHint => 'To use a passkey on this instance, sign in with your browser.';
 
   @override
-  String get browserSignInFailed =>
-      'Couldn\'t sign in with your browser. Try again.';
+  String get browserSignInFailed => 'Couldn\'t sign in with your browser. Try again.';
 
   @override
   String loginLegalAgreement(String links) {
-    String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'A bejelentkezéssel elfogadod a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>.',
-      'terms':
-          'A bejelentkezéssel elfogadod a <terms>Szolgáltatási feltételeket</terms>.',
-      'other':
-          'A bejelentkezéssel elfogadod az <privacy>Adatvédelmi irányelveket</privacy>.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      links,
+      {
+        'both': 'A bejelentkezéssel elfogadod a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>.',
+        'terms': 'A bejelentkezéssel elfogadod a <terms>Szolgáltatási feltételeket</terms>.',
+        'other': 'A bejelentkezéssel elfogadod az <privacy>Adatvédelmi irányelveket</privacy>.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -343,12 +308,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get organizationSsoProvider =>
-      'Jelentkezz be a szervezeted egységes bejelentkezési szolgáltatójával.';
+  String get organizationSsoProvider => 'Jelentkezz be a szervezeted egységes bejelentkezési szolgáltatójával.';
 
   @override
-  String get failedToStartSso =>
-      'Nem sikerült elindítani az egységes bejelentkezést (SSO)';
+  String get failedToStartSso => 'Nem sikerült elindítani az egységes bejelentkezést (SSO)';
 
   @override
   String get ssoCancelled => 'Az SSO bejelentkezés megszakítva';
@@ -395,15 +358,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get ipAuthConnectionLost => 'Kapcsolat megszakadt';
 
   @override
-  String get ipAuthConnectionLostDescription =>
-      'Elvesztettük a kapcsolatot az engedélyezésre várva. Kérjük, próbáld újra.';
+  String get ipAuthConnectionLostDescription => 'Elvesztettük a kapcsolatot az engedélyezésre várva. Kérjük, próbáld újra.';
 
   @override
   String get ipAuthLinkExpired => 'A bejelentkezési link lejárt';
 
   @override
-  String get ipAuthLinkExpiredDescription =>
-      'Ez az engedélyezési link lejárt. Kérjük, jelentkezz be újra.';
+  String get ipAuthLinkExpiredDescription => 'Ez az engedélyezési link lejárt. Kérjük, jelentkezz be újra.';
 
   @override
   String get ipAuthResendEmail => 'E-mail újraküldése';
@@ -438,8 +399,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get mfaMethodWebauthn => 'Biztonsági kulcs / jelszókulcs';
 
   @override
-  String get mfaTotpDescription =>
-      'Add meg a 6 számjegyű kódot a hitelesítő alkalmazásodból, vagy az egyik biztonsági mentési kódodat.';
+  String get mfaTotpDescription => 'Add meg a 6 számjegyű kódot a hitelesítő alkalmazásodból, vagy az egyik biztonsági mentési kódodat.';
 
   @override
   String get mfaCodeLabel => 'Kód';
@@ -448,33 +408,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get mfaTryAnotherMethod => 'Próbálj másik módszert';
 
   @override
-  String get mfaPasskeyUnavailable =>
-      'Ennek a példánynak a jelszókulcsai nem működnek ebben az alkalmazásban, és a fiókodhoz nincs más ellenőrzési mód. Jelentkezz be inkább a weben.';
+  String get mfaPasskeyUnavailable => 'Ennek a példánynak a jelszókulcsai nem működnek ebben az alkalmazásban, és a fiókodhoz nincs más ellenőrzési mód. Jelentkezz be inkább a weben.';
 
   @override
-  String get mfaUseSecurityKey =>
-      'Biztonsági kulcs vagy jelszókulcs használata';
+  String get mfaUseSecurityKey => 'Biztonsági kulcs vagy jelszókulcs használata';
 
   @override
   String get mfaUseBackupCode => 'Biztonsági mentési kód használata';
 
   @override
-  String get mfaUseAuthenticatorCode =>
-      'Kód használata a hitelesítő alkalmazásból';
+  String get mfaUseAuthenticatorCode => 'Kód használata a hitelesítő alkalmazásból';
 
   @override
   String get accountSelectorTitle => 'Fiók kiválasztása';
 
   @override
-  String get accountSelectorDescription =>
-      'Válassz egy fiókot a folytatáshoz, vagy adj hozzá egy másikat.';
+  String get accountSelectorDescription => 'Válassz egy fiókot a folytatáshoz, vagy adj hozzá egy másikat.';
 
   @override
   String get accountAdd => 'Fiók hozzáadása';
 
   @override
-  String get accountRemoveDescription =>
-      'Ezzel eltávolítja a mentett munkamenetet ehhez a fiókhoz.';
+  String get accountRemoveDescription => 'Ezzel eltávolítja a mentett munkamenetet ehhez a fiókhoz.';
 
   @override
   String accountSignOutTitle(String identifier) {
@@ -493,8 +448,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get accountManageTitle => 'Fiókok kezelése';
 
   @override
-  String get accountSwitchFailed =>
-      'Nem sikerült fiókot váltani. Próbáld újra.';
+  String get accountSwitchFailed => 'Nem sikerült fiókot váltani. Próbáld újra.';
 
   @override
   String get profileTabMenuSwitchAccounts => 'Fiókváltás';
@@ -557,12 +511,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get statusClearAfter3Days => '3 nap';
 
   @override
-  String get statusDndDescription =>
-      'Nem fogsz értesítéseket kapni az asztali gépen';
+  String get statusDndDescription => 'Nem fogsz értesítéseket kapni az asztali gépen';
 
   @override
-  String get statusInvisibleDescription =>
-      'Offline állapotban fogsz megjelenni';
+  String get statusInvisibleDescription => 'Offline állapotban fogsz megjelenni';
 
   @override
   String get customStatusSetTitle => 'Egyéni állapot beállítása';
@@ -659,8 +611,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forgotPasswordTitle => 'Elfelejtetted a jelszavad?';
 
   @override
-  String get forgotPasswordDescription =>
-      'Add meg az e-mail-címedet, és küldünk egy linket a jelszavad visszaállításához.';
+  String get forgotPasswordDescription => 'Add meg az e-mail-címedet, és küldünk egy linket a jelszavad visszaállításához.';
 
   @override
   String get forgotPasswordSubmit => 'Jelszó-visszaállító link küldése';
@@ -669,8 +620,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forgotPasswordSentTitle => 'Ellenőrizd az e-mailjeidet';
 
   @override
-  String get forgotPasswordSentDescription =>
-      'Küldtünk egy e-mailt a jelszavad visszaállításához. Kérjük, ellenőrizd a beérkezett üzeneteidet, és kövesd a linket a jelszavad visszaállításához.';
+  String get forgotPasswordSentDescription => 'Küldtünk egy e-mailt a jelszavad visszaállításához. Kérjük, ellenőrizd a beérkezett üzeneteidet, és kövesd a linket a jelszavad visszaállításához.';
 
   @override
   String get forgotPasswordBackToLogin => 'Vissza a bejelentkezéshez';
@@ -679,8 +629,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get resetPasswordTitle => 'Új jelszó beállítása';
 
   @override
-  String get resetPasswordDescription =>
-      'Add meg az új jelszavadat az alábbi mezőbe a visszaállítási folyamat befejezéséhez.';
+  String get resetPasswordDescription => 'Add meg az új jelszavadat az alábbi mezőbe a visszaállítási folyamat befejezéséhez.';
 
   @override
   String get resetPasswordNewPassword => 'Új jelszó';
@@ -698,31 +647,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get recoverAccountTitle => 'Fiókod helyreállítása';
 
   @override
-  String get recoverAccountDescription =>
-      'Add meg a felhasználónevedet és a helyreállítási kulcsodat a helyreállítási csomagodból, majd válassz egy új jelszót.';
+  String get recoverAccountDescription => 'Add meg a felhasználónevedet és a helyreállítási kulcsodat a helyreállítási csomagodból, majd válassz egy új jelszót.';
 
   @override
-  String get recoverAccountNoKit =>
-      'Nincs helyreállító csomagod? Kérj jelszó-visszaállítási linket az instanciád rendszergazdájától.';
+  String get recoverAccountNoKit => 'Nincs helyreállító csomagod? Kérj jelszó-visszaállítási linket az instanciád rendszergazdájától.';
 
   @override
   String get recoveryKitTitle => 'A helyreállító készleted';
 
   @override
-  String get recoveryKitCreatedDescription =>
-      'Ha elfelejted a jelszavadat, ez a készlet az egyetlen módja a fiókodba való visszajutásnak. Tárold biztonságos helyen, például jelszókezelőben vagy kinyomtatva.';
+  String get recoveryKitCreatedDescription => 'Ha elfelejted a jelszavadat, ez a készlet az egyetlen módja a fiókodba való visszajutásnak. Tárold biztonságos helyen, például jelszókezelőben vagy kinyomtatva.';
 
   @override
-  String get recoveryKitReplacedDescription =>
-      'A régi helyreállító kulcsod már nem működik. Tárold ezt az újat biztonságos helyen.';
+  String get recoveryKitReplacedDescription => 'A régi helyreállító kulcsod már nem működik. Tárold ezt az újat biztonságos helyen.';
 
   @override
-  String get recoveryKitRecoveredDescription =>
-      'Jelszavad vissza lett állítva. A régi visszaállító kulcsod már nem érvényes. Tárold ezt az újat biztonságos helyen.';
+  String get recoveryKitRecoveredDescription => 'Jelszavad vissza lett állítva. A régi visszaállító kulcsod már nem érvényes. Tárold ezt az újat biztonságos helyen.';
 
   @override
-  String get recoveryKitWarning =>
-      'Aki birtokolja ezt a kulcsot, visszaállíthatja a jelszavát. Soha ne oszd meg senkivel.';
+  String get recoveryKitWarning => 'Aki birtokolja ezt a kulcsot, visszaállíthatja a jelszavát. Soha ne oszd meg senkivel.';
 
   @override
   String get recoveryKitKeyLabel => 'Helyreállítási kulcs';
@@ -733,8 +676,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get recoveryKitDocumentIntro =>
-      'Őrizd meg ezt az oldalt biztonságos helyen. Ha elfelejtenéd a jelszavadat, ezzel léphetsz be újra a fiókodba. Bárki, aki birtokolja ezt a visszaállítási kulcsot, visszaállíthatja a jelszavadat, ezért soha ne oszd meg senkivel.';
+  String get recoveryKitDocumentIntro => 'Őrizd meg ezt az oldalt biztonságos helyen. Ha elfelejtenéd a jelszavadat, ezzel léphetsz be újra a fiókodba. Bárki, aki birtokolja ezt a visszaállítási kulcsot, visszaállíthatja a jelszavadat, ezért soha ne oszd meg senkivel.';
 
   @override
   String get recoveryKitInstanceLabel => 'Példány';
@@ -743,8 +685,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get recoveryKitCreatedAtLabel => 'Létrehozva';
 
   @override
-  String get recoveryKitQrCaption =>
-      'A beolvasással megnyithatod a helyreállítási oldalt, amelyen az adataid már ki vannak töltve.';
+  String get recoveryKitQrCaption => 'A beolvasással megnyithatod a helyreállítási oldalt, amelyen az adataid már ki vannak töltve.';
 
   @override
   String get recoveryKitStepsTitle => 'Fiókod helyreállításának módja';
@@ -755,27 +696,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get recoveryKitStepEnter =>
-      'Add meg a felhasználónevedet és ezt a helyreállítási kulcsot.';
+  String get recoveryKitStepEnter => 'Add meg a felhasználónevedet és ezt a helyreállítási kulcsot.';
 
   @override
-  String get recoveryKitStepPassword =>
-      'Válassz új jelszót. Új helyreállítási készletet kapsz, és ez a készlet nem fog működni.';
+  String get recoveryKitStepPassword => 'Válassz új jelszót. Új helyreállítási készletet kapsz, és ez a készlet nem fog működni.';
 
   @override
   String get recoveryKitBackupCodesTitle => 'Kétfaktoros biztonsági kódok';
 
   @override
-  String get recoveryKitBackupCodesNote =>
-      'Minden kód egyszer használható az automatikus hitelesítő alkalmazásod helyett.';
+  String get recoveryKitBackupCodesNote => 'Minden kód egyszer használható az automatikus hitelesítő alkalmazásod helyett.';
 
   @override
-  String get recoveryKitBackupCodesFailed =>
-      'Nem sikerült betölteni a biztonsági mentési kódokat.';
+  String get recoveryKitBackupCodesFailed => 'Nem sikerült betölteni a biztonsági mentési kódokat.';
 
   @override
-  String get recoveryKitIncludeBackupCodes =>
-      'A kétlépcsős azonosítás tartalékkódjaim szerepeljenek a mentett képen';
+  String get recoveryKitIncludeBackupCodes => 'A kétlépcsős azonosítás tartalékkódjaim szerepeljenek a mentett képen';
 
   @override
   String get recoveryKitCopy => 'Másolás';
@@ -790,27 +726,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get recoveryKitSaved => 'Helyreállítási csomag mentve';
 
   @override
-  String get recoveryKitSavedToPhotos =>
-      'Helyreállítási csomag mentve a fotók közé';
+  String get recoveryKitSavedToPhotos => 'Helyreállítási csomag mentve a fotók közé';
 
   @override
-  String get recoveryKitSaveFailed =>
-      'Nem sikerült menteni a helyreállítási csomagot. Próbáld újra, vagy másold ki inkább a kulcsot.';
+  String get recoveryKitSaveFailed => 'Nem sikerült menteni a helyreállítási csomagot. Próbáld újra, vagy másold ki inkább a kulcsot.';
 
   @override
-  String get recoveryKitAcknowledge =>
-      'Elmentettem a helyreállító készletemet egy biztonságos helyre';
+  String get recoveryKitAcknowledge => 'Elmentettem a helyreállító készletemet egy biztonságos helyre';
 
   @override
-  String get recoveryKitCreateFailed =>
-      'Nem sikerült létrehozni a helyreállító csomagot. Később is létrehozhatsz egyet a fiókbeállításaidban.';
+  String get recoveryKitCreateFailed => 'Nem sikerült létrehozni a helyreállító csomagot. Később is létrehozhatsz egyet a fiókbeállításaidban.';
 
   @override
   String get recoveryKitSectionTitle => 'Helyreállítási készlet';
 
   @override
-  String get recoveryKitSectionDescription =>
-      'Lehetővé teszi a jelszavad visszaállítását, ha elfelejtenéd.';
+  String get recoveryKitSectionDescription => 'Lehetővé teszi a jelszavad visszaállítását, ha elfelejtenéd.';
 
   @override
   String get recoveryKitNone => 'Még nincs helyreállítási csomagod';
@@ -830,20 +761,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get recoveryKitReplaceTitle => 'Új helyreállítókészletet hoz létre?';
 
   @override
-  String get recoveryKitReplaceDescription =>
-      'Az aktuális készleted azonnal használhatatlanná válik, amint létrehozol egy újat.';
+  String get recoveryKitReplaceDescription => 'Az aktuális készleted azonnal használhatatlanná válik, amint létrehozol egy újat.';
 
   @override
-  String get recoveryKitReminderTitle =>
-      'Helyezz el egy helyreállító készletet';
+  String get recoveryKitReminderTitle => 'Helyezz el egy helyreállító készletet';
 
   @override
-  String get recoveryKitReminderBody =>
-      'Fiókodhoz nincs hozzárendelve e-mail cím. Ha elfelejted a jelszavadat, csak egy helyreállítási csomaggal tudsz visszajutni. Csak egy percet vesz igénybe.';
+  String get recoveryKitReminderBody => 'Fiókodhoz nincs hozzárendelve e-mail cím. Ha elfelejted a jelszavadat, csak egy helyreállítási csomaggal tudsz visszajutni. Csak egy percet vesz igénybe.';
 
   @override
-  String get registerUsernameSignInHint =>
-      'Ezzel a felhasználónévvel jelentkezel be. Válassz egyet, amit meg fogsz jegyezni.';
+  String get registerUsernameSignInHint => 'Ezzel a felhasználónévvel jelentkezel be. Válassz egyet, amit meg fogsz jegyezni.';
 
   @override
   String get registerUsernameTaken => 'Ez a felhasználónév már foglalt';
@@ -852,12 +779,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get registerUsernameAvailable => 'Ez a felhasználónév szabad';
 
   @override
-  String get claimAccountUsernameDescription =>
-      'Foglald le a fiókodat egy felhasználónév és jelszó kiválasztásával. Ezekkel jelentkezel be, ezért olyanokat válassz, amiket meg fogsz jegyezni.';
+  String get claimAccountUsernameDescription => 'Foglald le a fiókodat egy felhasználónév és jelszó kiválasztásával. Ezekkel jelentkezel be, ezért olyanokat válassz, amiket meg fogsz jegyezni.';
 
   @override
-  String get unclaimedAccountDescriptionUsername =>
-      'A fiókod még nincs igényelve. Felhasználónév és jelszó nélkül nem tudsz bejelentkezni más eszközökről, és elveszítheted a hozzáférést a fiókodhoz. Igényeld a fiókodat most, hogy biztosítsd.';
+  String get unclaimedAccountDescriptionUsername => 'A fiókod még nincs igényelve. Felhasználónév és jelszó nélkül nem tudsz bejelentkezni más eszközökről, és elveszítheted a hozzáférést a fiókodhoz. Igényeld a fiókodat most, hogy biztosítsd.';
 
   @override
   String get registerTitle => 'Fiók létrehozása';
@@ -872,12 +797,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get registerUsername => 'Felhasználónév (opcionális)';
 
   @override
-  String get registerUsernameHint =>
-      'Hagyd üresen, ha véletlenszerű felhasználónevet szeretnél';
+  String get registerUsernameHint => 'Hagyd üresen, ha véletlenszerű felhasználónevet szeretnél';
 
   @override
-  String get registerUsernameTagHint =>
-      'Egy 4 számjegyű címke automatikusan hozzáadásra kerül az egyediség biztosítása érdekében';
+  String get registerUsernameTagHint => 'Egy 4 számjegyű címke automatikusan hozzáadásra kerül az egyediség biztosítása érdekében';
 
   @override
   String get registerDateOfBirth => 'Születési dátum';
@@ -899,18 +822,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String registerConsentLinks(String links) {
-    String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'Elfogadom a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>',
-      'terms': 'Elfogadom a <terms>Szolgáltatási feltételeket</terms>',
-      'other': 'Elfogadom az <privacy>Adatvédelmi irányelveket</privacy>',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      links,
+      {
+        'both': 'Elfogadom a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>',
+        'terms': 'Elfogadom a <terms>Szolgáltatási feltételeket</terms>',
+        'other': 'Elfogadom az <privacy>Adatvédelmi irányelveket</privacy>',
+      },
+    );
     return '$_temp0';
   }
 
   @override
-  String get registerConsentBuiltInRules =>
-      'Elfogadom, hogy ez a példány nem tűri a kifogásolható tartalmakat és a bántalmazó felhasználókat, és hogy az adminisztrátorai eltávolíthatják az e szabályokat megszegő tartalmakat és fiókokat.';
+  String get registerConsentBuiltInRules => 'Elfogadom, hogy ez a példány nem tűri a kifogásolható tartalmakat és a bántalmazó felhasználókat, és hogy az adminisztrátorai eltávolíthatják az e szabályokat megszegő tartalmakat és fiókokat.';
 
   @override
   String get registerConfirmPassword => 'Jelszó megerősítése';
@@ -922,64 +846,49 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get registerHaveAccount => 'Már van fiókod? ';
 
   @override
-  String get registerPendingApproval =>
-      'A fiókkérelmed jóváhagyásra vár. Bejelentkezhetsz, miután egy admin jóváhagyta.';
+  String get registerPendingApproval => 'A fiókkérelmed jóváhagyásra vár. Bejelentkezhetsz, miután egy admin jóváhagyta.';
 
   @override
-  String get registerClosed =>
-      'A regisztráció jelenleg zárva van. Fiók létrehozásához használj egy admintól kapott regisztrációs hivatkozást.';
+  String get registerClosed => 'A regisztráció jelenleg zárva van. Fiók létrehozásához használj egy admintól kapott regisztrációs hivatkozást.';
 
   @override
-  String get passkeyNoCredentials =>
-      'Nincsenek hitelesítő adatok ehhez az alkalmazáshoz. Jelentkezz be inkább e-maillel és jelszóval.';
+  String get passkeyNoCredentials => 'Nincsenek hitelesítő adatok ehhez az alkalmazáshoz. Jelentkezz be inkább e-maillel és jelszóval.';
 
   @override
-  String get passkeyNoCredentialsForAccount =>
-      'Ezen az eszközön nincs jelszókulcs ehhez a fiókhoz. Használd azt az eszközt vagy jelszókezelőt, ahová elmentetted.';
+  String get passkeyNoCredentialsForAccount => 'Ezen az eszközön nincs jelszókulcs ehhez a fiókhoz. Használd azt az eszközt vagy jelszókezelőt, ahová elmentetted.';
 
   @override
-  String get passkeyDeviceNotSupported =>
-      'A jelszavak nem támogatottak ezen az eszközön.';
+  String get passkeyDeviceNotSupported => 'A jelszavak nem támogatottak ezen az eszközön.';
 
   @override
-  String get passkeyDomainNotAssociated =>
-      'A jelszavak nincsenek konfigurálva ehhez az alkalmazáshoz. Jelentkezz be inkább e-maillel és jelszóval.';
+  String get passkeyDomainNotAssociated => 'A jelszavak nincsenek konfigurálva ehhez az alkalmazáshoz. Jelentkezz be inkább e-maillel és jelszóval.';
 
   @override
-  String get passkeyTimeout =>
-      'A jelszó-hitelesítés időtúllépése. Kérjük, próbáld újra.';
+  String get passkeyTimeout => 'A jelszó-hitelesítés időtúllépése. Kérjük, próbáld újra.';
 
   @override
-  String get passkeyFailed =>
-      'A jelszóazonosító hitelesítése sikertelen volt. Kérjük, próbálkozzon újra.';
+  String get passkeyFailed => 'A jelszóazonosító hitelesítése sikertelen volt. Kérjük, próbálkozzon újra.';
 
   @override
-  String get errorUnableToCreateAccount =>
-      'Nem sikerült létrehozni a fiókot. Kérjük, próbálkozzon újra.';
+  String get errorUnableToCreateAccount => 'Nem sikerült létrehozni a fiókot. Kérjük, próbálkozzon újra.';
 
   @override
-  String get errorUnableToSignIn =>
-      'Jelenleg nem tudunk bejelentkezni. Kérjük, próbálkozzon újra.';
+  String get errorUnableToSignIn => 'Jelenleg nem tudunk bejelentkezni. Kérjük, próbálkozzon újra.';
 
   @override
-  String get errorServiceUnavailable =>
-      'Ez az példány átmenetileg nem elérhető. Próbálkozzon újra egy pillanat múlva.';
+  String get errorServiceUnavailable => 'Ez az példány átmenetileg nem elérhető. Próbálkozzon újra egy pillanat múlva.';
 
   @override
-  String get errorInvalidEmailOrPassword =>
-      'Érvénytelen e-mail cím vagy jelszó.';
+  String get errorInvalidEmailOrPassword => 'Érvénytelen e-mail cím vagy jelszó.';
 
   @override
-  String get errorInvalidUsernameOrPassword =>
-      'Érvénytelen felhasználónév vagy jelszó.';
+  String get errorInvalidUsernameOrPassword => 'Érvénytelen felhasználónév vagy jelszó.';
 
   @override
-  String get errorUnableToSendResetLink =>
-      'Nem sikerült elküldeni az alaphelyzetbe állító linket. Kérjük, próbálkozzon újra.';
+  String get errorUnableToSendResetLink => 'Nem sikerült elküldeni az alaphelyzetbe állító linket. Kérjük, próbálkozzon újra.';
 
   @override
-  String get errorUnableToResetPassword =>
-      'Nem sikerült alaphelyzetbe állítani a jelszót. Kérjük, próbálkozzon újra.';
+  String get errorUnableToResetPassword => 'Nem sikerült alaphelyzetbe állítani a jelszót. Kérjük, próbálkozzon újra.';
 
   @override
   String get embedInviteJoin => 'Csatlakozás a közösséghez';
@@ -1024,8 +933,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get inviteAcceptInvitesPausedTryAgain =>
-      'Ez a közösség szünetelteti a meghívókat. Később újra próbálkozhatsz.';
+  String get inviteAcceptInvitesPausedTryAgain => 'Ez a közösség szünetelteti a meghívókat. Később újra próbálkozhatsz.';
 
   @override
   String inviteAcceptRaidInvitesPaused(String productName) {
@@ -1048,15 +956,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get inviteAcceptNotFoundTitle => 'Érvénytelen meghívó';
 
   @override
-  String get inviteAcceptNotFoundDescription =>
-      'Ez a meghívó lejárt vagy érvénytelen lehet.';
+  String get inviteAcceptNotFoundDescription => 'Ez a meghívó lejárt vagy érvénytelen lehet.';
 
   @override
   String get invalidDeepLinkTitle => 'A hivatkozás nem nyitható meg';
 
   @override
-  String get invalidDeepLinkDescription =>
-      'Lehet, hogy ez a hivatkozás hibás, csak webes böngészőben érhető el, vagy nincs hozzáférésed. Ellenőrizd a hivatkozást, és próbáld meg újra.';
+  String get invalidDeepLinkDescription => 'Lehet, hogy ez a hivatkozás hibás, csak webes böngészőben érhető el, vagy nincs hozzáférésed. Ellenőrizd a hivatkozást, és próbáld meg újra.';
 
   @override
   String get invalidDeepLinkGoHomeButton => 'Ugrás a kezdőoldalra';
@@ -1079,8 +985,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelAccessDeniedTitle => 'Csatorna-hozzáférés megtagadva';
 
   @override
-  String get channelAccessDeniedDescription =>
-      'Nincs hozzáférésed ahhoz a csatornához, ahová ezt az üzenetet küldték.';
+  String get channelAccessDeniedDescription => 'Nincs hozzáférésed ahhoz a csatornához, ahová ezt az üzenetet küldték.';
 
   @override
   String get messageJumpLinkNoAccess => 'Nincs hozzáférés';
@@ -1092,8 +997,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get embedThemeTitle => 'Megosztott téma';
 
   @override
-  String get embedThemeWebOnly =>
-      'Témákat csak weben vagy asztali gépen importálhatsz.';
+  String get embedThemeWebOnly => 'Témákat csak weben vagy asztali gépen importálhatsz.';
 
   @override
   String embedGiftVisionaryLifetime(String productName) {
@@ -1156,22 +1060,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get embedGiftAlreadyRedeemed => 'Már beváltva';
 
   @override
-  String get embedGiftClaimAccountHelp =>
-      'Az ajándék beváltásához fejezd be a fiókod regisztrációját.';
+  String get embedGiftClaimAccountHelp => 'Az ajándék beváltásához fejezd be a fiókod regisztrációját.';
 
   @override
   String get embedGiftClaim => 'Ajándék beváltása';
 
   @override
-  String get embedGiftClaimAccount =>
-      'A beváltáshoz fejezd be a fiókregisztrációt';
+  String get embedGiftClaimAccount => 'A beváltáshoz fejezd be a fiókregisztrációt';
 
   @override
   String get embedGiftUnknownTitle => 'Ismeretlen ajándék';
 
   @override
-  String get embedGiftUnknownSubtitle =>
-      'Ez az ajándékkód érvénytelen vagy már felhasználták.';
+  String get embedGiftUnknownSubtitle => 'Ez az ajándékkód érvénytelen vagy már felhasználták.';
 
   @override
   String giftAcceptClaimSubscription(String productName) {
@@ -1182,8 +1083,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get giftAcceptAlreadyClaimed => 'Ezt az ajándékot már beváltották.';
 
   @override
-  String get giftAcceptLifetimeNotInApp =>
-      'Ez az ajándék nem igényelhető az iOS-alkalmazásban. Az asztali alkalmazásban igényelheted.';
+  String get giftAcceptLifetimeNotInApp => 'Ez az ajándék nem igényelhető az iOS-alkalmazásban. Az asztali alkalmazásban igényelheted.';
 
   @override
   String get giftAcceptMaybeLater => 'Talán később';
@@ -1195,8 +1095,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get giftRedeemInvalidTitle => 'Érvénytelen ajándékkód';
 
   @override
-  String get giftRedeemInvalidMessage =>
-      'Ez a kód érvénytelen vagy már felhasználták.';
+  String get giftRedeemInvalidMessage => 'Ez a kód érvénytelen vagy már felhasználták.';
 
   @override
   String get giftRedeemAlreadyRedeemedTitle => 'Az ajándék már be lett váltva';
@@ -1214,15 +1113,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get giftRedeemFailedTitle => 'Ajándék beváltása sikertelen';
 
   @override
-  String get giftRedeemFailedMessage =>
-      'Nem sikerült beváltani az ajándékot. Próbáld újra.';
+  String get giftRedeemFailedMessage => 'Nem sikerült beváltani az ajándékot. Próbáld újra.';
 
   @override
   String get giftVisionaryCannotRedeemTitle => 'Nem váltható be ez az ajándék';
 
   @override
-  String get giftVisionaryCannotRedeemMessage =>
-      'A Visionary fiókok nem tudják beváltani a Plutonium ajándékokat. Másold a linket, hogy megosztd a barátaiddal.';
+  String get giftVisionaryCannotRedeemMessage => 'A Visionary fiókok nem tudják beváltani a Plutonium ajándékokat. Másold a linket, hogy megosztd a barátaiddal.';
 
   @override
   String get giftCopyLink => 'Ajándéklink másolása';
@@ -1234,19 +1131,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get privacyDirectMessages => 'Közvetlen üzenetek';
 
   @override
-  String get privacyDirectMessagesDescription =>
-      'Engedélyezze a névtelen üzeneteket más tagoktól ebben a közösségben';
+  String get privacyDirectMessagesDescription => 'Engedélyezze a névtelen üzeneteket más tagoktól ebben a közösségben';
 
   @override
   String get privacyBotDirectMessages => 'Botok közvetlen üzenetei';
 
   @override
-  String get privacyBotDirectMessagesDescription =>
-      'Engedélyezze, hogy a közösség botjai névtelen üzeneteket küldjenek neked';
+  String get privacyBotDirectMessagesDescription => 'Engedélyezze, hogy a közösség botjai névtelen üzeneteket küldjenek neked';
 
   @override
-  String get privacyMutualDmsDisabled =>
-      'A közösség rendszergazdái letiltották a kizárólag kölcsönös tagoktól érkező névtelen üzenetek fogadását ebben a közösségben.';
+  String get privacyMutualDmsDisabled => 'A közösség rendszergazdái letiltották a kizárólag kölcsönös tagoktól érkező névtelen üzenetek fogadását ebben a közösségben.';
 
   @override
   String get communityDebug => 'Közösségi hibakeresés';
@@ -1263,12 +1157,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get notificationMuteDescription =>
-      'Egy közösség némítása megakadályozza a jelöletlen üzenetek és értesítések megjelenését, hacsak nem említettek téged.';
+  String get notificationMuteDescription => 'Egy közösség némítása megakadályozza a jelöletlen üzenetek és értesítések megjelenését, hacsak nem említettek téged.';
 
   @override
-  String get notificationCommunitySettings =>
-      'Közösségi értesítési beállítások';
+  String get notificationCommunitySettings => 'Közösségi értesítési beállítások';
 
   @override
   String get notificationAllMessages => 'Összes üzenet';
@@ -1304,12 +1196,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationUnmuteChannel => 'Csatorna némításának feloldása';
 
   @override
-  String get notificationUseCategoryDefault =>
-      'Kategória alapértelmezésének használata';
+  String get notificationUseCategoryDefault => 'Kategória alapértelmezésének használata';
 
   @override
-  String get notificationUseCommunityDefault =>
-      'A közösség alapértelmezett beállításainak használata';
+  String get notificationUseCommunityDefault => 'A közösség alapértelmezett beállításainak használata';
 
   @override
   String get notificationNoCategory => 'Nincs kategória';
@@ -1347,12 +1237,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get dmDeleteMyMessagesTitle =>
-      'Törlöd az üzeneteidet ebből a beszélgetésből?';
+  String get dmDeleteMyMessagesTitle => 'Törlöd az üzeneteidet ebből a beszélgetésből?';
 
   @override
-  String get dmDeleteMyMessagesDescription =>
-      'Ez véglegesen törli az összes üzenetet, amit valaha küldtél ebben a beszélgetésben. Ez nem vonható vissza.';
+  String get dmDeleteMyMessagesDescription => 'Ez véglegesen törli az összes üzenetet, amit valaha küldtél ebben a beszélgetésben. Ez nem vonható vissza.';
 
   @override
   String get dmCopyChannelId => 'Csatornaazonosító másolása';
@@ -1397,20 +1285,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get incomingVoiceCallIgnore => 'Elutasítás';
 
   @override
-  String get directVoiceCallNotEligible =>
-      'Ez a hívás jelenleg nem indítható el. Próbáld meg később.';
+  String get directVoiceCallNotEligible => 'Ez a hívás jelenleg nem indítható el. Próbáld meg később.';
 
   @override
-  String get voiceJoinCallFailed =>
-      'Nem sikerült csatlakozni ehhez a híváshoz. Ellenőrizd a kapcsolatodat, és próbáld meg újra.';
+  String get voiceJoinCallFailed => 'Nem sikerült csatlakozni ehhez a híváshoz. Ellenőrizd a kapcsolatodat, és próbáld meg újra.';
 
   @override
-  String get voiceJoinIncomingCallFailed =>
-      'Nem sikerült csatlakozni ehhez a híváshoz. Ellenőrizd a kapcsolatodat, és próbáld meg újra.';
+  String get voiceJoinIncomingCallFailed => 'Nem sikerült csatlakozni ehhez a híváshoz. Ellenőrizd a kapcsolatodat, és próbáld meg újra.';
 
   @override
-  String get incomingVoiceRingingUpdateFailed =>
-      'Nem sikerült frissíteni ezt a hívást a szerveren. Ellenőrizd a kapcsolatodat, és próbáld meg újra.';
+  String get incomingVoiceRingingUpdateFailed => 'Nem sikerült frissíteni ezt a hívást a szerveren. Ellenőrizd a kapcsolatodat, és próbáld meg újra.';
 
   @override
   String get dmAddNote => 'Jegyzet hozzáadása';
@@ -1433,8 +1317,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get dmInviteSendFailed =>
-      'Nem sikerült elküldeni a meghívót. Próbáld újra.';
+  String get dmInviteSendFailed => 'Nem sikerült elküldeni a meghívót. Próbáld újra.';
 
   @override
   String dmGroupMemberCount(int count) {
@@ -1489,12 +1372,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get dmUnfavoriteDm => 'DM eltávolítása a kedvencek közül';
 
   @override
-  String get dmFavoriteGroupDm =>
-      'Csoportos beszélgetés hozzáadása a kedvencekhez';
+  String get dmFavoriteGroupDm => 'Csoportos beszélgetés hozzáadása a kedvencekhez';
 
   @override
-  String get dmUnfavoriteGroupDm =>
-      'Csoportos beszélgetés eltávolítása a kedvencek közül';
+  String get dmUnfavoriteGroupDm => 'Csoportos beszélgetés eltávolítása a kedvencek közül';
 
   @override
   String get dmChangeFriendNickname => 'Ismerős becenevének módosítása';
@@ -1570,12 +1451,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get addFriendSendRequest => 'Kérés küldése';
 
   @override
-  String get addFriendNoUserFound =>
-      'Nem található felhasználó ezzel a felhasználónévvel.';
+  String get addFriendNoUserFound => 'Nem található felhasználó ezzel a felhasználónévvel.';
 
   @override
-  String get addFriendInvalidUsername =>
-      'Adjon meg érvényes felhasználónevet (Felhasználónév#0000).';
+  String get addFriendInvalidUsername => 'Adjon meg érvényes felhasználónevet (Felhasználónév#0000).';
 
   @override
   String get addFriendOutgoingSuccess => 'Ismerősjelölés elküldve';
@@ -1584,15 +1463,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get addFriendClaimTitle => 'Fejezd be a fiókod regisztrációját';
 
   @override
-  String get addFriendClaimDescription =>
-      'Fejezd be a fiókod regisztrációját, hogy ismerősjelöléseket küldhess.';
+  String get addFriendClaimDescription => 'Fejezd be a fiókod regisztrációját, hogy ismerősjelöléseket küldhess.';
 
   @override
   String get addFriendVerifyTitle => 'E-mail-cím megerősítése';
 
   @override
-  String get addFriendVerifyDescription =>
-      'Ismerősjelölések küldése előtt meg kell erősítened az e-mail-címedet.';
+  String get addFriendVerifyDescription => 'Ismerősjelölések küldése előtt meg kell erősítened az e-mail-címedet.';
 
   @override
   String get addFriendVerifyEmail => 'E-mail-cím megerősítése';
@@ -1642,44 +1519,34 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get addFriendCancelRequest => 'Kérelem visszavonása';
 
   @override
-  String get addFriendCancelRequestFailed =>
-      'Nem sikerült visszavonni az ismerősjelölést. Próbáld újra.';
+  String get addFriendCancelRequestFailed => 'Nem sikerült visszavonni az ismerősjelölést. Próbáld újra.';
 
   @override
-  String get addFriendNotAcceptingRequests =>
-      'Jelenleg nem fogad ismerősjelöléseket.';
+  String get addFriendNotAcceptingRequests => 'Jelenleg nem fogad ismerősjelöléseket.';
 
   @override
-  String get addFriendUnblockFirst =>
-      'Ismerősjelölés küldéséhez előbb oldd fel a letiltását.';
+  String get addFriendUnblockFirst => 'Ismerősjelölés küldéséhez előbb oldd fel a letiltását.';
 
   @override
-  String get addFriendCannotSendToSelf =>
-      'Nem küldhetsz magadnak ismerősjelölést.';
+  String get addFriendCannotSendToSelf => 'Nem küldhetsz magadnak ismerősjelölést.';
 
   @override
-  String get addFriendAlreadyFriends =>
-      'Már ismerősök vagytok ezzel a felhasználóval.';
+  String get addFriendAlreadyFriends => 'Már ismerősök vagytok ezzel a felhasználóval.';
 
   @override
-  String get addFriendClaimToSend =>
-      'Fejezd be a regisztrációt, hogy ismerősjelöléseket küldhess.';
+  String get addFriendClaimToSend => 'Fejezd be a regisztrációt, hogy ismerősjelöléseket küldhess.';
 
   @override
-  String get addFriendVerifyToSend =>
-      'Ismerősjelölések küldése előtt erősítsd meg az e-mail-címedet.';
+  String get addFriendVerifyToSend => 'Ismerősjelölések küldése előtt erősítsd meg az e-mail-címedet.';
 
   @override
-  String get addFriendFriendsListFull =>
-      'Megtelt az ismerőslistád vagy az övé. Távolíts el valakit, és próbáld újra.';
+  String get addFriendFriendsListFull => 'Megtelt az ismerőslistád vagy az övé. Távolíts el valakit, és próbáld újra.';
 
   @override
-  String get addFriendSendFailedTitle =>
-      'Nem sikerült elküldeni az ismerősjelölést';
+  String get addFriendSendFailedTitle => 'Nem sikerült elküldeni az ismerősjelölést';
 
   @override
-  String get addFriendSendFailedMessage =>
-      'Nem sikerült elküldeni az ismerősjelölést. Próbáld újra.';
+  String get addFriendSendFailedMessage => 'Nem sikerült elküldeni az ismerősjelölést. Próbáld újra.';
 
   @override
   String get userTagBot => 'BOT';
@@ -1694,8 +1561,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get emojiSearchPlaceholder => 'Keresd meg álmaid emojiját';
 
   @override
-  String get emojiSearchEmpty =>
-      'Nincs olyan emoji, ami megfelelne a keresésednek';
+  String get emojiSearchEmpty => 'Nincs olyan emoji, ami megfelelne a keresésednek';
 
   @override
   String get emojiAutocompleteDefaultLabel => 'Alapértelmezett emoji';
@@ -1706,16 +1572,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get emojiInfoCustomGuildDescription =>
-      'Ez az emojit ebből a közösségből származik. Bárhol használhatod.';
+  String get emojiInfoCustomGuildDescription => 'Ez az emojit ebből a közösségből származik. Bárhol használhatod.';
 
   @override
-  String get emojiInfoCustomUnknownDescription =>
-      'Ez egy közösség egyéni emojija.';
+  String get emojiInfoCustomUnknownDescription => 'Ez egy közösség egyéni emojija.';
 
   @override
-  String get emojiInfoCustomInviteRequiredDescription =>
-      'Ez egy közösségi egyéni hangulatjel. Kérd el a szerzőtől a meghívót, hogy használni tudd.';
+  String get emojiInfoCustomInviteRequiredDescription => 'Ez egy közösségi egyéni hangulatjel. Kérd el a szerzőtől a meghívót, hogy használni tudd.';
 
   @override
   String get emojiInfoFromHeader => 'Ez az emoji innen származik:';
@@ -1766,8 +1629,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get gifPickerFavoritesEmptyTitle => 'Még nincsenek kedvenc GIF-ek';
 
   @override
-  String get gifPickerFavoritesEmptyDescription =>
-      'Jelölj csillaggal egy GIF-et, hogy itt lásd.';
+  String get gifPickerFavoritesEmptyDescription => 'Jelölj csillaggal egy GIF-et, hogy itt lásd.';
 
   @override
   String get gifPickerTrending => 'Felkapott GIF-ek';
@@ -1782,8 +1644,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get gifPickerLoadFailedTitle => 'Nem sikerült betölteni a GIF-eket';
 
   @override
-  String get gifPickerLoadFailedBody =>
-      'Ellenőrizd a kapcsolatot, és próbáld újra.';
+  String get gifPickerLoadFailedBody => 'Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
   String get emojiCategoryPeople => 'Személyek';
@@ -1843,32 +1704,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get stickerPickerSearchHint => 'Találd meg a tökéletes matricát';
 
   @override
-  String get stickerPickerEmptyNoCommunitiesTitle =>
-      'Nincsenek elérhető matricák';
+  String get stickerPickerEmptyNoCommunitiesTitle => 'Nincsenek elérhető matricák';
 
   @override
-  String get stickerPickerEmptyNoCommunitiesBody =>
-      'Csatlakozz egy matricákkal rendelkező közösséghez, hogy itt használhasd őket.';
+  String get stickerPickerEmptyNoCommunitiesBody => 'Csatlakozz egy matricákkal rendelkező közösséghez, hogy itt használhasd őket.';
 
   @override
   String get stickerPickerEmptyHereTitle => 'Nincsenek elérhető matricák';
 
   @override
-  String get stickerPickerEmptyHereBody =>
-      'Ebben a beszélgetésben nincsenek elérhető matricák.';
+  String get stickerPickerEmptyHereBody => 'Ebben a beszélgetésben nincsenek elérhető matricák.';
 
   @override
   String get stickerPickerNoResultsTitle => 'Nem található matrica';
 
   @override
-  String get stickerPickerNoResultsBody =>
-      'Próbálj meg egy másik keresőkifejezést.';
+  String get stickerPickerNoResultsBody => 'Próbálj meg egy másik keresőkifejezést.';
 
   @override
-  String stickerPlutoniumUpsellText(
-    String stickerCount,
-    String communityCount,
-  ) {
+  String stickerPlutoniumUpsellText(String stickerCount, String communityCount) {
     return 'Oldd fel a Plutoniummal: $stickerCount $communityCount kínálatából.';
   }
 
@@ -1892,8 +1746,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get externalLinkWarningDescription =>
-      'A külső hivatkozások veszélyesek lehetnek. Kérjük, légy óvatos.';
+  String get externalLinkWarningDescription => 'A külső hivatkozások veszélyesek lehetnek. Kérjük, légy óvatos.';
 
   @override
   String get externalLinkWarningDestinationUrl => 'Cél URL:';
@@ -1902,58 +1755,46 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get externalLinksSectionTitle => 'Külső hivatkozások';
 
   @override
-  String get externalLinksSectionDescription =>
-      'Konfiguráld, hogyan kezelje a rendszer a külső hivatkozásokra vonatkozó figyelmeztetéseket.';
+  String get externalLinksSectionDescription => 'Konfiguráld, hogyan kezelje a rendszer a külső hivatkozásokra vonatkozó figyelmeztetéseket.';
 
   @override
   String get externalLinkWarningTrustPrefix => 'Mindig megbízik ';
 
   @override
-  String get externalLinkWarningTrustSuffix =>
-      ' — kihagyja ezt a figyelmeztetést a következő alkalommal';
+  String get externalLinkWarningTrustSuffix => ' — kihagyja ezt a figyelmeztetést a következő alkalommal';
 
   @override
   String get externalLinkVisitSite => 'Webhely felkeresése';
 
   @override
-  String get externalLinkTrustAllLabel =>
-      'Minden külső link megjelölése megbízhatóként';
+  String get externalLinkTrustAllLabel => 'Minden külső link megjelölése megbízhatóként';
 
   @override
-  String get externalLinkStripTrackingLabel =>
-      'Követési paraméterek eltávolítása az URL-ekből';
+  String get externalLinkStripTrackingLabel => 'Követési paraméterek eltávolítása az URL-ekből';
 
   @override
-  String get externalLinkStripTrackingDescription =>
-      'Automatikusan eltávolítja a követési paramétereket (például utm_source, fbclid, gclid) az elküldött üzenetekben lévő URL-ekből. A linket megtisztítja, mielőtt az bárki máshoz eljutna.';
+  String get externalLinkStripTrackingDescription => 'Automatikusan eltávolítja a követési paramétereket (például utm_source, fbclid, gclid) az elküldött üzenetekben lévő URL-ekből. A linket megtisztítja, mielőtt az bárki máshoz eljutna.';
 
   @override
-  String get externalLinkTrustAllConfirmTitle =>
-      'Megbízol minden külső hivatkozásban?';
+  String get externalLinkTrustAllConfirmTitle => 'Megbízol minden külső hivatkozásban?';
 
   @override
-  String get externalLinkTrustAllConfirmDescription =>
-      'Ez megbízhatónak jelöl minden külső hivatkozást, és kihagyja a figyelmeztetést minden domain esetében. A meglévő megbízható domainjeid felülíródnak. Ez kevésbé biztonságos.';
+  String get externalLinkTrustAllConfirmDescription => 'Ez megbízhatónak jelöl minden külső hivatkozást, és kihagyja a figyelmeztetést minden domain esetében. A meglévő megbízható domainjeid felülíródnak. Ez kevésbé biztonságos.';
 
   @override
-  String get externalLinkTrustAllConfirmAction =>
-      'Összes megjelölése megbízhatóként';
+  String get externalLinkTrustAllConfirmAction => 'Összes megjelölése megbízhatóként';
 
   @override
-  String get externalLinkStopTrustingAllTitle =>
-      'Minden link megbízhatóságának megszüntetése?';
+  String get externalLinkStopTrustingAllTitle => 'Minden link megbízhatóságának megszüntetése?';
 
   @override
-  String get externalLinkStopTrustingAllDescription =>
-      'A külső hivatkozásokra vonatkozó figyelmeztetések újra megjelennek. A megbízható domaineket egyenként kell hozzáadnod.';
+  String get externalLinkStopTrustingAllDescription => 'A külső hivatkozásokra vonatkozó figyelmeztetések újra megjelennek. A megbízható domaineket egyenként kell hozzáadnod.';
 
   @override
-  String get externalLinkStopTrustingAllAction =>
-      'Minden hivatkozás automatikus elfogadásának kikapcsolása';
+  String get externalLinkStopTrustingAllAction => 'Minden hivatkozás automatikus elfogadásának kikapcsolása';
 
   @override
-  String get externalLinkTrustedAllDescription =>
-      'Minden külső hivatkozás megbízható. A figyelmeztetések nem jelennek meg.';
+  String get externalLinkTrustedAllDescription => 'Minden külső hivatkozás megbízható. A figyelmeztetések nem jelennek meg.';
 
   @override
   String externalLinkTrustedDomainsDescription(int count) {
@@ -1961,34 +1802,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get externalLinkTrustAllDisabledDescription =>
-      'Ha engedélyezve van, nem jelennek meg figyelmeztetések a külső hivatkozásokra. Ez kevésbé biztonságos.';
+  String get externalLinkTrustAllDisabledDescription => 'Ha engedélyezve van, nem jelennek meg figyelmeztetések a külső hivatkozásokra. Ez kevésbé biztonságos.';
 
   @override
-  String get imageFileTooLarge =>
-      'A képfájl túl nagy. Válassz kisebb, 10 MB alatti fájlt.';
+  String get imageFileTooLarge => 'A képfájl túl nagy. Válassz kisebb, 10 MB alatti fájlt.';
 
   @override
-  String get animatedAvatarsRequirePlutonium =>
-      'Az animált avatarokhoz Plutonium szükséges';
+  String get animatedAvatarsRequirePlutonium => 'Az animált avatarokhoz Plutonium szükséges';
 
   @override
-  String get animatedBannersRequirePlutonium =>
-      'Az animált bannerekhez Plutonium szükséges';
+  String get animatedBannersRequirePlutonium => 'Az animált bannerekhez Plutonium szükséges';
 
   @override
   String get animatedAvifNotSupported => 'Animált AVIF nem támogatott';
 
   @override
-  String get animatedAvifNotSupportedBody =>
-      'Az animált AVIF fájlok vágása és forgatása még nem támogatott. Ha folytatod, az eredeti formájában lesz feltöltve.';
+  String get animatedAvifNotSupportedBody => 'Az animált AVIF fájlok vágása és forgatása még nem támogatott. Ha folytatod, az eredeti formájában lesz feltöltve.';
 
   @override
   String get uploadAsIs => 'Feltöltés változatlanul';
 
   @override
-  String get croppingAnimatedNotSupported =>
-      'Az animált képek vágása még nem támogatott. Az eredeti feltöltés kerül felhasználásra.';
+  String get croppingAnimatedNotSupported => 'Az animált képek vágása még nem támogatott. Az eredeti feltöltés kerül felhasználásra.';
 
   @override
   String get cropAvatar => 'Profilkép körbevágása';
@@ -2006,23 +1841,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get cropTouchHint => 'Csippentéssel nagyíthatsz, húzással mozgathatod';
 
   @override
-  String get cropMouseHint =>
-      'A sarkok húzásával átméretezhetsz, belül húzva mozgathatod';
+  String get cropMouseHint => 'A sarkok húzásával átméretezhetsz, belül húzva mozgathatod';
 
   @override
   String get changeYourFluxerTag => 'Felhasználónév módosítása';
 
   @override
-  String get fluxerTagDescriptionBase =>
-      'A felhasználónevek csak betűket (a-z, A-Z), számokat (0-9) és aláhúzásjeleket tartalmazhatnak. A felhasználónevek nem különböztetik meg a kis- és nagybetűket.';
+  String get fluxerTagDescriptionBase => 'A felhasználónevek csak betűket (a-z, A-Z), számokat (0-9) és aláhúzásjeleket tartalmazhatnak. A felhasználónevek nem különböztetik meg a kis- és nagybetűket.';
 
   @override
-  String get fluxerTagDescriptionVisionary =>
-      'A felhasználónevek csak betűket (a-z, A-Z), számokat (0-9) és aláhúzásjeleket tartalmazhatnak. A felhasználónevek nem érzékenyek a kis- és nagybetűk megkülönböztetésére. Bármilyen elérhető 4 számjegyű taget választhatsz a #0000-tól a #9999-ig.';
+  String get fluxerTagDescriptionVisionary => 'A felhasználónevek csak betűket (a-z, A-Z), számokat (0-9) és aláhúzásjeleket tartalmazhatnak. A felhasználónevek nem érzékenyek a kis- és nagybetűk megkülönböztetésére. Bármilyen elérhető 4 számjegyű taget választhatsz a #0000-tól a #9999-ig.';
 
   @override
-  String get fluxerTagDescriptionPremium =>
-      'A felhasználónevek csak betűket (a-z, A-Z), számokat (0-9) és aláhúzásjeleket tartalmazhatnak. A felhasználónevek nem érzékenyek a kis- és nagybetűk megkülönböztetésére. Bármilyen elérhető 4 számjegyű taget választhatsz a #0001-től a #9999-ig.';
+  String get fluxerTagDescriptionPremium => 'A felhasználónevek csak betűket (a-z, A-Z), számokat (0-9) és aláhúzásjeleket tartalmazhatnak. A felhasználónevek nem érzékenyek a kis- és nagybetűk megkülönböztetésére. Bármilyen elérhető 4 számjegyű taget választhatsz a #0001-től a #9999-ig.';
 
   @override
   String validationLengthRange(int min, int max) {
@@ -2030,8 +1861,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get validationAllowedChars =>
-      'Csak betűk (a-z, A-Z), számok (0-9) és aláhúzásjelek (_)';
+  String get validationAllowedChars => 'Csak betűk (a-z, A-Z), számok (0-9) és aláhúzásjelek (_)';
 
   @override
   String get fluxerTagAlreadyTaken => 'A felhasználónév már foglalt';
@@ -2050,15 +1880,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get customTagTemporaryBody =>
-      'Az egyéni 4 számjegyű tagod csak akkor érhető el, amíg a Plutonium előfizetésed aktív. Amikor az előfizetésed lejár, a tagod egy véletlenszerűen hozzárendelt számra változik egy 3 napos türelmi idő után.';
+  String get customTagTemporaryBody => 'Az egyéni 4 számjegyű tagod csak akkor érhető el, amíg a Plutonium előfizetésed aktív. Amikor az előfizetésed lejár, a tagod egy véletlenszerűen hozzárendelt számra változik egy 3 napos türelmi idő után.';
 
   @override
   String get iUnderstandContinue => 'Értem, folytatás';
 
   @override
-  String get premiumWarningPendingDiscriminator =>
-      'Ha elmented ezt a Felhasználónév-et, az egyéni 4 számjegyű tagod véletlenszerű számra változik, amikor a Plutonium előfizetésed véget ér. Ha az előfizetésed nem újul meg, 3 napos türelmi időd lesz, mielőtt a tag megváltozik.';
+  String get premiumWarningPendingDiscriminator => 'Ha elmented ezt a Felhasználónév-et, az egyéni 4 számjegyű tagod véletlenszerű számra változik, amikor a Plutonium előfizetésed véget ér. Ha az előfizetésed nem újul meg, 3 napos türelmi időd lesz, mielőtt a tag megváltozik.';
 
   @override
   String premiumWarningActiveDiscriminator(String discriminator) {
@@ -2066,15 +1894,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get premiumUpsellCustomizeTag =>
-      'Szabd testre a 4 számjegyű tagodat, vagy tartsd meg a felhasználóneved módosításakor';
+  String get premiumUpsellCustomizeTag => 'Szabd testre a 4 számjegyű tagodat, vagy tartsd meg a felhasználóneved módosításakor';
 
   @override
   String get fluxerTagUpdated => 'Felhasználónév frissítve';
 
   @override
-  String get fluxerTagUpdateFailed =>
-      'A Felhasználónév frissítése sikertelen. Kérlek, próbáld újra.';
+  String get fluxerTagUpdateFailed => 'A Felhasználónév frissítése sikertelen. Kérlek, próbáld újra.';
 
   @override
   String get continueAction => 'Folytatás';
@@ -2083,15 +1909,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get profileCustomizationTitle => 'Profil testreszabása';
 
   @override
-  String get profileCustomizationDescription =>
-      'Profilod megjelenésének szerkesztése és élő előnézet megtekintése';
+  String get profileCustomizationDescription => 'Profilod megjelenésének szerkesztése és élő előnézet megtekintése';
 
   @override
   String get usernameLabel => 'Felhasználónév';
 
   @override
-  String get claimAccountToChangeFluxerTag =>
-      'A felhasználóneved megváltoztatásához fejezd be a fiókod regisztrációját';
+  String get claimAccountToChangeFluxerTag => 'A felhasználóneved megváltoztatásához fejezd be a fiókod regisztrációját';
 
   @override
   String get changeFluxerTag => 'Felhasználónév módosítása';
@@ -2102,8 +1926,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get changeUsernameAndTagHint =>
-      'Felhasználónév és 4 számjegyű tag módosítása';
+  String get changeUsernameAndTagHint => 'Felhasználónév és 4 számjegyű tag módosítása';
 
   @override
   String customTagSubscriptionWarning(String discriminator) {
@@ -2126,8 +1949,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get removeAvatar => 'Profilkép eltávolítása';
 
   @override
-  String get avatarDescription =>
-      'PNG, JPEG, WebP, GIF. Max. 10 MB. Ajánlott: 512×512px';
+  String get avatarDescription => 'PNG, JPEG, WebP, GIF. Max. 10 MB. Ajánlott: 512×512px';
 
   @override
   String get bannerLabel => 'Borítókép';
@@ -2139,22 +1961,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get removeBanner => 'Borítókép eltávolítása';
 
   @override
-  String get bannerDescription =>
-      'PNG, JPEG, WebP, GIF. Max. 10 MB. Minimum: 960×540px (16:9)';
+  String get bannerDescription => 'PNG, JPEG, WebP, GIF. Max. 10 MB. Minimum: 960×540px (16:9)';
 
   @override
   String get accentColorLabel => 'Kiemelőszín';
 
   @override
-  String get accentColorDescription =>
-      'A profilod szegélyének és borítóképének színét szabályozza';
+  String get accentColorDescription => 'A profilod szegélyének és borítóképének színét szabályozza';
 
   @override
   String get aboutMeLabel => 'Rólam';
 
   @override
-  String get aboutMeHelperText =>
-      'Használhatsz linkeket, emojikat és Markdown-formázást.';
+  String get aboutMeHelperText => 'Használhatsz linkeket, emojikat és Markdown-formázást.';
 
   @override
   String get emojiPickerTitle => 'Emoji';
@@ -2163,15 +1982,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get profileBadgesSettingsTitle => 'Jelvények';
 
   @override
-  String get profileBadgesSettingsDescription =>
-      'Válaszd ki, mely jelvényeket látják mások a profilodon.';
+  String get profileBadgesSettingsDescription => 'Válaszd ki, mely jelvényeket látják mások a profilodon.';
 
   @override
   String get profileBadgesSettingsEmpty => 'Még nincs egy jelvényed sem.';
 
   @override
-  String get profileBadgesSettingsLoadFailed =>
-      'Nem sikerült betölteni a jelvényeidet.';
+  String get profileBadgesSettingsLoadFailed => 'Nem sikerült betölteni a jelvényeidet.';
 
   @override
   String profileBadgesShowOnProfile(String badgeLabel) {
@@ -2198,26 +2015,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get profileBadgesVisionaryNumberNote =>
-      'Csak akkor látszik, ha a Visionary-jelvényed látható, és nem normál előfizetésként jelenik meg.';
+  String get profileBadgesVisionaryNumberNote => 'Csak akkor látszik, ha a Visionary-jelvényed látható, és nem normál előfizetésként jelenik meg.';
 
   @override
   String get plutoniumBadgePrivacyTitle => 'Plutonium jelvény adatvédelme';
 
   @override
-  String get plutoniumBadgePrivacyDescription =>
-      'Szabályozd, hogyan jelenjen meg a Plutonium jelvényed mások számára';
+  String get plutoniumBadgePrivacyDescription => 'Szabályozd, hogyan jelenjen meg a Plutonium jelvényed mások számára';
 
   @override
   String get hidePlutoniumBadgeLabel => 'Plutonium jelvény teljes elrejtése';
 
   @override
-  String get hidePlutoniumBadgeDescription =>
-      'Teljesen rejtsd el a Plutonium jelvényedet más felhasználók elől';
+  String get hidePlutoniumBadgeDescription => 'Teljesen rejtsd el a Plutonium jelvényedet más felhasználók elől';
 
   @override
-  String get hidePlutoniumPurchaseDate =>
-      'Plutonium vásárlási dátumának elrejtése';
+  String get hidePlutoniumPurchaseDate => 'Plutonium vásárlási dátumának elrejtése';
 
   @override
   String hidePlutoniumPurchaseDateWithDate(String date) {
@@ -2225,20 +2038,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get hidePurchaseDateDescription =>
-      'Távolítsd el a Plutonium vásárlásának dátumát a jelvényedről';
+  String get hidePurchaseDateDescription => 'Távolítsd el a Plutonium vásárlásának dátumát a jelvényedről';
 
   @override
-  String get maskVisionaryAsSubscription =>
-      'A Visionary megjelenítése normál előfizetésként';
+  String get maskVisionaryAsSubscription => 'A Visionary megjelenítése normál előfizetésként';
 
   @override
-  String get maskVisionaryDescription =>
-      'A Visionary-előfizetés megjelenítése normál előfizetésként';
+  String get maskVisionaryDescription => 'A Visionary-előfizetés megjelenítése normál előfizetésként';
 
   @override
-  String get hideVisionaryIdBadge =>
-      'Visionary-azonosító jelvényének elrejtése';
+  String get hideVisionaryIdBadge => 'Visionary-azonosító jelvényének elrejtése';
 
   @override
   String hideVisionaryIdBadgeWithSequence(int sequence) {
@@ -2246,8 +2055,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get hideVisionaryIdDescription =>
-      'Visionary-azonosító jelvényének eltávolítása';
+  String get hideVisionaryIdDescription => 'Visionary-azonosító jelvényének eltávolítása';
 
   @override
   String get operatorPassName => 'Operator Pass';
@@ -2258,8 +2066,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get operatorPassShowBadgeOnProfile =>
-      'Jelvény megjelenítése a profilomon';
+  String get operatorPassShowBadgeOnProfile => 'Jelvény megjelenítése a profilomon';
 
   @override
   String operatorPassHideDate(String operatorPassName) {
@@ -2267,16 +2074,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get operatorPassHideCount =>
-      'Annak elrejtése, hány Operator Passod van';
+  String get operatorPassHideCount => 'Annak elrejtése, hány Operator Passod van';
 
   @override
-  String get avatarDescriptionNonPremium =>
-      'JPEG, PNG, WebP. Max. 10 MB. Ajánlott: 512×512px. Animált profilképek (GIF) Plutoniumot igényelnek.';
+  String get avatarDescriptionNonPremium => 'JPEG, PNG, WebP. Max. 10 MB. Ajánlott: 512×512px. Animált profilképek (GIF) Plutoniumot igényelnek.';
 
   @override
-  String get bannerPlutoniumUpsell =>
-      'Tedd egyedivé a profilodat egy álló vagy animált borítóképével, hogy kitűnjön.';
+  String get bannerPlutoniumUpsell => 'Tedd egyedivé a profilodat egy álló vagy animált borítóképével, hogy kitűnjön.';
 
   @override
   String get getPlutonium => 'Plutonium beszerzése';
@@ -2285,8 +2089,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get plutoniumNotAvailableTitle => 'Plutonium';
 
   @override
-  String get plutoniumNotSoldHere =>
-      'A Plutonium nem vásárolható meg az alkalmazás ezen verziójában.';
+  String get plutoniumNotSoldHere => 'A Plutonium nem vásárolható meg az alkalmazás ezen verziójában.';
 
   @override
   String get profilePreviewLabel => 'Előnézet';
@@ -2303,8 +2106,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get unclaimedAccountTitle => 'Befejezetlen regisztrációjú fiók';
 
   @override
-  String get unclaimedAccountDescription =>
-      'A fiókod még nincs igényelve. E-mail és jelszó nélkül elveszítheted a hozzáférést. Igényeld a fiókodat most a biztonság érdekében.';
+  String get unclaimedAccountDescription => 'A fiókod még nincs igényelve. E-mail és jelszó nélkül elveszítheted a hozzáférést. Igényeld a fiókodat most a biztonság érdekében.';
 
   @override
   String get claimAccount => 'Fiókregisztráció befejezése';
@@ -2316,15 +2118,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get profileTypeGlobal => 'Globális profil';
 
   @override
-  String get profileTypeGuildDescription =>
-      'A közösségi profilodat szerkeszted. Ez a profil csak ebben a közösségben lesz látható, és felülírja a globális profilodat.';
+  String get profileTypeGuildDescription => 'A közösségi profilodat szerkeszted. Ez a profil csak ebben a közösségben lesz látható, és felülírja a globális profilodat.';
 
   @override
   String get communityNicknameLabel => 'Közösségi becenév';
 
   @override
-  String get perGuildPremiumUpsellText =>
-      'Az avatar, a banner, a kiemelőszín és az életrajz testreszabása az egyes közösségekhez Plutoniumot igényel. A közösségi becenév és a névmások mindenki számára ingyenesek.';
+  String get perGuildPremiumUpsellText => 'Az avatar, a banner, a kiemelőszín és az életrajz testreszabása az egyes közösségekhez Plutoniumot igényel. A közösségi becenév és a névmások mindenki számára ingyenesek.';
 
   @override
   String get avatarModeInherit => 'Globális profil használata';
@@ -2342,8 +2142,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get sudoTitle => 'Hitelesítsd az adataidat';
 
   @override
-  String get sudoDescription =>
-      'Ez a művelet hitelesítést igényel a folytatáshoz.';
+  String get sudoDescription => 'Ez a művelet hitelesítést igényel a folytatáshoz.';
 
   @override
   String get sudoAuthenticatorCode => 'Hitelesítő kód';
@@ -2355,8 +2154,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get sudoMethodTotp => 'Hitelesítő';
 
   @override
-  String get sudoVerificationFailed =>
-      'A hitelesítés sikertelen volt. Kérlek, próbáld újra.';
+  String get sudoVerificationFailed => 'A hitelesítés sikertelen volt. Kérlek, próbáld újra.';
 
   @override
   String get sudoWrongPassword => 'A jelszó helytelen. Próbáld újra.';
@@ -2365,8 +2163,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get sudoEmailCodeSend => 'Küldj egy kódot e-mailben';
 
   @override
-  String get sudoEmailCodeSent =>
-      'Elküldtünk egy 6 jegyű kódot az e-mail-címedre.';
+  String get sudoEmailCodeSent => 'Elküldtünk egy 6 jegyű kódot az e-mail-címedre.';
 
   @override
   String get sudoEmailCodeLabel => 'Az e-mailben kapott kód';
@@ -2375,8 +2172,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get sudoEmailCodeResend => 'Küldj egy új kódot';
 
   @override
-  String get sudoSsoReauthHint =>
-      'Jelentkezz be újra, hogy megerősítsd, hogy te vagy az.';
+  String get sudoSsoReauthHint => 'Jelentkezz be újra, hogy megerősítsd, hogy te vagy az.';
 
   @override
   String get sudoSsoReauthButtonGeneric => 'Jelentkezz be újra';
@@ -2387,30 +2183,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get sudoSsoReauthWrongAccount =>
-      'Egy másik fiókba jelentkeztél be. Azzal a fiókkal jelentkezz be, amelyet itt használsz.';
+  String get sudoSsoReauthWrongAccount => 'Egy másik fiókba jelentkeztél be. Azzal a fiókkal jelentkezz be, amelyet itt használsz.';
 
   @override
-  String get sudoPasskeyUnavailable =>
-      'Ennek a példánynak a jelszókulcsai nem működnek ebben az alkalmazásban. Használd a hitelesítő alkalmazásodat vagy egy biztonsági kódot, vagy erősítsd meg a weben.';
+  String get sudoPasskeyUnavailable => 'Ennek a példánynak a jelszókulcsai nem működnek ebben az alkalmazásban. Használd a hitelesítő alkalmazásodat vagy egy biztonsági kódot, vagy erősítsd meg a weben.';
 
   @override
   String get securityAccountTitle => 'Fiók';
 
   @override
-  String get securityAccountDescription =>
-      'Kezeld az e-mail címedet, jelszavadat és fiókbeállításaidat';
+  String get securityAccountDescription => 'Kezeld az e-mail címedet, jelszavadat és fiókbeállításaidat';
 
   @override
   String get securitySectionTitle => 'Biztonság';
 
   @override
-  String get securitySectionDescription =>
-      'Védje meg fiókodat kétfaktoros hitelesítéssel és jelszavaimáddal';
+  String get securitySectionDescription => 'Védje meg fiókodat kétfaktoros hitelesítéssel és jelszavaimáddal';
 
   @override
-  String get securitySectionDescriptionNoPasskeys =>
-      'Védd meg a fiókodat kétfaktoros hitelesítéssel';
+  String get securitySectionDescriptionNoPasskeys => 'Védd meg a fiókodat kétfaktoros hitelesítéssel';
 
   @override
   String get securityLoginEmailSectionTitle => 'E-mail beállítások';
@@ -2442,8 +2233,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get securityLoginPasswordSectionTitle => 'Jelszó';
 
   @override
-  String get securityLoginPasswordSectionDescription =>
-      'Változtasd meg a jelszavadat a fiókod biztonságban tartása érdekében';
+  String get securityLoginPasswordSectionDescription => 'Változtasd meg a jelszavadat a fiókod biztonságban tartása érdekében';
 
   @override
   String get securityLoginCurrentPasswordLabel => 'Jelenlegi jelszó';
@@ -2469,8 +2259,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get passwordChangeTitle => 'Jelszó módosítása';
 
   @override
-  String get passwordChangeIntroDescription =>
-      'Elküldünk egy ellenőrző kódot az e-mail címedre, hogy megerősítsük személyazonosságodat, mielőtt módosítanánk a jelszavadat.';
+  String get passwordChangeIntroDescription => 'Elküldünk egy ellenőrző kódot az e-mail címedre, hogy megerősítsük személyazonosságodat, mielőtt módosítanánk a jelszavadat.';
 
   @override
   String get passwordChangeStart => 'Kezdés';
@@ -2479,8 +2268,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get passwordChangeVerifyTitle => 'E-mail-cím megerősítése';
 
   @override
-  String get passwordChangeVerifyDescription =>
-      'Add meg az e-mail címedre küldött ellenőrző kódot.';
+  String get passwordChangeVerifyDescription => 'Add meg az e-mail címedre küldött ellenőrző kódot.';
 
   @override
   String get passwordChangeVerificationCode => 'Ellenőrző kód';
@@ -2492,8 +2280,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get passwordChangeNewPasswordTitle => 'Új jelszó beállítása';
 
   @override
-  String get passwordChangeNewPasswordDescription =>
-      'Add meg az új jelszavadat lent.';
+  String get passwordChangeNewPasswordDescription => 'Add meg az új jelszavadat lent.';
 
   @override
   String get passwordChangeNewPassword => 'Új jelszó';
@@ -2517,26 +2304,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get emailChangeTitle => 'E-mail-cím módosítása';
 
   @override
-  String get emailChangeIntroDescription =>
-      'Az e-mail cím megváltoztatása előtt ellenőrző kódokat küldünk az Ön személyazonosságának igazolásához.';
+  String get emailChangeIntroDescription => 'Az e-mail cím megváltoztatása előtt ellenőrző kódokat küldünk az Ön személyazonosságának igazolásához.';
 
   @override
   String get emailChangeStart => 'Kezdés';
 
   @override
-  String get emailChangeVerifyOriginalTitle =>
-      'Jelenlegi e-mail cím ellenőrzése';
+  String get emailChangeVerifyOriginalTitle => 'Jelenlegi e-mail cím ellenőrzése';
 
   @override
-  String get emailChangeVerifyOriginalDescription =>
-      'Adja meg az aktuális e-mail címére küldött ellenőrző kódot.';
+  String get emailChangeVerifyOriginalDescription => 'Adja meg az aktuális e-mail címére küldött ellenőrző kódot.';
 
   @override
   String get emailChangeNewEmailTitle => 'Új e-mail-cím megadása';
 
   @override
-  String get emailChangeNewEmailDescription =>
-      'Adja meg az új e-mail címet, amelyet használni szeretne.';
+  String get emailChangeNewEmailDescription => 'Adja meg az új e-mail címet, amelyet használni szeretne.';
 
   @override
   String get emailChangeNewEmailLabel => 'Új e-mail-cím';
@@ -2548,8 +2331,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get emailChangeVerifyNewTitle => 'Új e-mail cím ellenőrzése';
 
   @override
-  String get emailChangeVerifyNewDescription =>
-      'Adja meg az új e-mail címére küldött ellenőrző kódot.';
+  String get emailChangeVerifyNewDescription => 'Adja meg az új e-mail címére küldött ellenőrző kódot.';
 
   @override
   String get emailChangeSuccess => 'E-mail-cím megváltoztatva';
@@ -2587,26 +2369,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get securityTfaSectionTitle => 'Kétlépcsős azonosítás';
 
   @override
-  String get securityTfaSectionDescription =>
-      'Tedd még biztonságosabbá a fiókodat';
+  String get securityTfaSectionDescription => 'Tedd még biztonságosabbá a fiókodat';
 
   @override
   String get securityTfaAuthenticatorApp => 'Hitelesítő alkalmazás';
 
   @override
-  String get securityTfaAuthenticatorEnabled =>
-      'A kétlépcsős azonosítás engedélyezve van';
+  String get securityTfaAuthenticatorEnabled => 'A kétlépcsős azonosítás engedélyezve van';
 
   @override
-  String get securityTfaAuthenticatorDisabled =>
-      'Használj hitelesítő alkalmazást a kétlépcsős azonosításhoz szükséges kódok generálásához';
+  String get securityTfaAuthenticatorDisabled => 'Használj hitelesítő alkalmazást a kétlépcsős azonosításhoz szükséges kódok generálásához';
 
   @override
   String get securityTfaBackupCodes => 'Biztonsági kódok';
 
   @override
-  String get securityTfaBackupCodesDescription =>
-      'Fiók-helyreállító biztonsági kódok megtekintése és kezelése';
+  String get securityTfaBackupCodesDescription => 'Fiók-helyreállító biztonsági kódok megtekintése és kezelése';
 
   @override
   String get securityTfaViewCodes => 'Kódok megtekintése';
@@ -2615,15 +2393,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get securityPasskeysSectionTitle => 'Jelszókulcsok';
 
   @override
-  String get securityPasskeysSectionDescription =>
-      'Használjon jelszó nélküli kulcsokat a jelszó nélküli bejelentkezéshez és a kétfaktoros hitelesítéshez';
+  String get securityPasskeysSectionDescription => 'Használjon jelszó nélküli kulcsokat a jelszó nélküli bejelentkezéshez és a kétfaktoros hitelesítéshez';
 
   @override
   String get securityPasskeysRegistered => 'Regisztrált jelszókulcsok';
 
   @override
-  String get securityPasskeysNone =>
-      'Nincsenek regisztrált jelszó nélküli kulcsok';
+  String get securityPasskeysNone => 'Nincsenek regisztrált jelszó nélküli kulcsok';
 
   @override
   String securityPasskeysCount(int count) {
@@ -2667,33 +2443,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get securityPasskeyNameLabel => 'Jelszókulcs neve';
 
   @override
-  String get securityPasskeyNameHint =>
-      'pl. YubiKey, iPhone, munkahelyi számítógép';
+  String get securityPasskeyNameHint => 'pl. YubiKey, iPhone, munkahelyi számítógép';
 
   @override
   String get securityClaimTitle => 'Biztonsági funkciók';
 
   @override
-  String get securityClaimDescription =>
-      'Fejezd be a fiókod regisztrációját, hogy hozzáférhess a biztonsági funkciókhoz, például a kétlépcsős azonosításhoz és a jelszókulcsokhoz.';
+  String get securityClaimDescription => 'Fejezd be a fiókod regisztrációját, hogy hozzáférhess a biztonsági funkciókhoz, például a kétlépcsős azonosításhoz és a jelszókulcsokhoz.';
 
   @override
-  String get securityVerifyEmailRequired =>
-      'E-mail címedet igazolnod kell, mielőtt beállíthatod a kétfaktoros hitelesítést vagy a jelszómentes belépést.';
+  String get securityVerifyEmailRequired => 'E-mail címedet igazolnod kell, mielőtt beállíthatod a kétfaktoros hitelesítést vagy a jelszómentes belépést.';
 
   @override
   String get totpEnableTitle => 'Hitelesítő alkalmazás beállítása';
 
   @override
-  String get totpEnableDescription =>
-      'Olvassa be a QR-kódot a hitelesítő alkalmazásoddal, hogy kódokat generáljon a kétfaktoros hitelesítéshez.';
+  String get totpEnableDescription => 'Olvassa be a QR-kódot a hitelesítő alkalmazásoddal, hogy kódokat generáljon a kétfaktoros hitelesítéshez.';
 
   @override
   String get totpEnableCodeLabel => 'Kód';
 
   @override
-  String get totpEnableCodeHint =>
-      'Add meg a 6 számjegyű kódot a hitelesítő alkalmazásodból';
+  String get totpEnableCodeHint => 'Add meg a 6 számjegyű kódot a hitelesítő alkalmazásodból';
 
   @override
   String get totpEnableSuccess => 'A kétfaktoros hitelesítés engedélyezve lett';
@@ -2702,8 +2473,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get totpDisableTitle => 'Hitelesítő alkalmazás eltávolítása';
 
   @override
-  String get totpDisableDescription =>
-      'Add meg a 6 számjegyű kódot a hitelesítő alkalmazásodból a kétfaktoros hitelesítés letiltásához.';
+  String get totpDisableDescription => 'Add meg a 6 számjegyű kódot a hitelesítő alkalmazásodból a kétfaktoros hitelesítés letiltásához.';
 
   @override
   String get totpDisableSuccess => 'Kétlépcsős azonosítás kikapcsolva';
@@ -2712,19 +2482,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get backupCodesTitle => 'Biztonsági kódok';
 
   @override
-  String get backupCodesWarning =>
-      'Ha elveszíted a hozzáférést a hitelesítő alkalmazásodhoz, és nincsenek meg ezek a kódok, akkor véglegesen kizáródsz a fiókodból. Töltsd le vagy másold ki őket most, és tárold őket biztonságos helyen.';
+  String get backupCodesWarning => 'Ha elveszíted a hozzáférést a hitelesítő alkalmazásodhoz, és nincsenek meg ezek a kódok, akkor véglegesen kizáródsz a fiókodból. Töltsd le vagy másold ki őket most, és tárold őket biztonságos helyen.';
 
   @override
   String get backupCodesCopy => 'Másolás';
 
   @override
-  String get backupCodesCopied =>
-      'A biztonsági mentési kódok a vágólapra másolva';
+  String get backupCodesCopied => 'A biztonsági mentési kódok a vágólapra másolva';
 
   @override
-  String get backupCodesAcknowledge =>
-      'Letöltöttem vagy kimásoltam a biztonsági mentési kódjaimat, és biztonságos helyen tároltam őket.';
+  String get backupCodesAcknowledge => 'Letöltöttem vagy kimásoltam a biztonsági mentési kódjaimat, és biztonságos helyen tároltam őket.';
 
   @override
   String get backupCodesDone => 'Kész';
@@ -2733,30 +2500,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get dangerZoneSectionTitle => 'Veszélyzóna';
 
   @override
-  String get dangerZoneSectionDescription =>
-      'Visszavonhatatlan és pusztító műveletek';
+  String get dangerZoneSectionDescription => 'Visszavonhatatlan és pusztító műveletek';
 
   @override
   String get dangerZoneDisableTitle => 'Fiók inaktiválása';
 
   @override
-  String get dangerZoneDisableDescription =>
-      'Ideiglenesen inaktiválhatod a fiókodat. Később újraaktiválhatod, ha bejelentkezel.';
+  String get dangerZoneDisableDescription => 'Ideiglenesen inaktiválhatod a fiókodat. Később újraaktiválhatod, ha bejelentkezel.';
 
   @override
-  String get dangerZoneDeleteEntryDescription =>
-      'Fiókod és személyes adataid törlése. Az üzeneteidet is törölheted.';
+  String get dangerZoneDeleteEntryDescription => 'Fiókod és személyes adataid törlése. Az üzeneteidet is törölheted.';
 
   @override
-  String get dangerZoneDeleteIntro =>
-      'A fiókod, a profilod és a személyes adataid törlődnek. Azok az üzenetek, amelyeket nem törölsz, ott maradnak, ahová küldted őket, a neved és a profilod nélkül.';
+  String get dangerZoneDeleteIntro => 'A fiókod, a profilod és a személyes adataid törlődnek. Azok az üzenetek, amelyeket nem törölsz, ott maradnak, ahová küldted őket, a neved és a profilod nélkül.';
 
   @override
   String get dangerZoneDeleteMessagesLabel => 'Az üzeneteim törlése is';
 
   @override
-  String get dangerZoneDeleteMessagesHint =>
-      'A fiókoddal együtt törli az összes üzenetet, amelyet DM-ekben, csoportos beszélgetésekben és közösségekben küldtél.';
+  String get dangerZoneDeleteMessagesHint => 'A fiókoddal együtt törli az összes üzenetet, amelyet DM-ekben, csoportos beszélgetésekben és közösségekben küldtél.';
 
   @override
   String dangerZoneDeleteExportHint(String privacyDashboard) {
@@ -2767,15 +2529,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get dangerZoneDeleteLater => 'Törlés 14 nap múlva';
 
   @override
-  String get dangerZoneDeleteLaterHint =>
-      'A 14 nap alatt bejelentkezéssel megszakíthatod a törlést.';
+  String get dangerZoneDeleteLaterHint => 'A 14 nap alatt bejelentkezéssel megszakíthatod a törlést.';
 
   @override
   String get dangerZoneDeleteSchedule => 'Törlés ütemezése';
 
   @override
-  String get dangerZoneDeleteScheduleHint =>
-      'A fiókod a példány várakozási ideje után törlődik. Ha előtte bejelentkezel, a törlés megszakad.';
+  String get dangerZoneDeleteScheduleHint => 'A fiókod a példány várakozási ideje után törlődik. Ha előtte bejelentkezel, a törlés megszakad.';
 
   @override
   String get dangerZoneDeleteNow => 'Törlés most';
@@ -2784,20 +2544,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get dangerZoneDeleteNowConfirmTitle => 'Most törlöd a fiókodat?';
 
   @override
-  String get dangerZoneDeleteNowConfirmBody =>
-      'A fiókod azonnal törlődik, és nem állítható vissza.';
+  String get dangerZoneDeleteNowConfirmBody => 'A fiókod azonnal törlődik, és nem állítható vissza.';
 
   @override
-  String get dangerZoneDeleteAppStoreBilling =>
-      'A Plutonium-előfizetésedet az Apple számlázza. A fiókod törlése nem mondja le, ezért előbb mondd le az App Store-ban.';
+  String get dangerZoneDeleteAppStoreBilling => 'A Plutonium-előfizetésedet az Apple számlázza. A fiókod törlése nem mondja le, ezért előbb mondd le az App Store-ban.';
 
   @override
-  String get dangerZoneDeleteGooglePlayBilling =>
-      'A Plutonium-előfizetésedet a Google Play számlázza. A fiókod törlése nem mondja le, ezért előbb mondd le a Google Playen.';
+  String get dangerZoneDeleteGooglePlayBilling => 'A Plutonium-előfizetésedet a Google Play számlázza. A fiókod törlése nem mondja le, ezért előbb mondd le a Google Playen.';
 
   @override
-  String get dangerZoneDisableConfirmDescription =>
-      'A fiókod letiltása minden munkamenetből kiléptet. Bármikor újra aktiválhatod a fiókodat, ha újra bejelentkezel.';
+  String get dangerZoneDisableConfirmDescription => 'A fiókod letiltása minden munkamenetből kiléptet. Bármikor újra aktiválhatod a fiókodat, ha újra bejelentkezel.';
 
   @override
   String get dangerZoneDeleteTitle => 'Fiók törlése';
@@ -2806,19 +2562,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get dangerZoneDeleteCannotDeleteAccount => 'A fiók nem törölhető';
 
   @override
-  String get dangerZoneDeleteOwnsCommunitiesList =>
-      'Ezeknek a közösségeknek te vagy a tulajdonosa. A fiókod törlése előtt mindegyiket töröld, vagy add át egy másik tagnak.';
+  String get dangerZoneDeleteOwnsCommunitiesList => 'Ezeknek a közösségeknek te vagy a tulajdonosa. A fiókod törlése előtt mindegyiket töröld, vagy add át egy másik tagnak.';
 
   @override
-  String get dangerZoneDeleteOwnedCommunitiesHelp =>
-      'Koppints egy közösségre a beállításai megnyitásához. A „Közösség törlése” legalul található. Az átadáshoz nyisd meg a „Tagok” részt, koppints egy tagra, koppints a profilján a három pontra, és válaszd a „Tulajdonjog átruházása” lehetőséget.';
+  String get dangerZoneDeleteOwnedCommunitiesHelp => 'Koppints egy közösségre a beállításai megnyitásához. A „Közösség törlése” legalul található. Az átadáshoz nyisd meg a „Tagok” részt, koppints egy tagra, koppints a profilján a három pontra, és válaszd a „Tulajdonjog átruházása” lehetőséget.';
 
   @override
   String get claimAccountTitle => 'Fejezd be a fiókod regisztrációját';
 
   @override
-  String get claimAccountDescription =>
-      'Fejezd be a fiókod regisztrációját egy e-mail-cím és jelszó megadásával. A befejezés előtt ellenőrző kódot küldünk az e-mail-címed megerősítéséhez.';
+  String get claimAccountDescription => 'Fejezd be a fiókod regisztrációját egy e-mail-cím és jelszó megadásával. A befejezés előtt ellenőrző kódot küldünk az e-mail-címed megerősítéséhez.';
 
   @override
   String get claimAccountEmailLabel => 'E-mail';
@@ -2830,8 +2583,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get claimAccountSendCode => 'Kód küldése';
 
   @override
-  String get claimAccountVerifyDescription =>
-      'Add meg az e-mail-címedre küldött kódot az ellenőrzéshez. A jelszavad a kód megerősítése után lesz beállítva.';
+  String get claimAccountVerifyDescription => 'Add meg az e-mail-címedre küldött kódot az ellenőrzéshez. A jelszavad a kód megerősítése után lesz beállítva.';
 
   @override
   String get claimAccountSuccess => 'A fiókregisztráció sikeresen befejeződött';
@@ -2840,8 +2592,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get genericError => 'Hiba történt';
 
   @override
-  String get networkErrorMessage =>
-      'Valami hiba történt. Kérlek, próbáld újra.';
+  String get networkErrorMessage => 'Valami hiba történt. Kérlek, próbáld újra.';
 
   @override
   String get invalidCode => 'Érvénytelen kód';
@@ -2993,12 +2744,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get authorizedAppsEmptyTitle => 'Nincsenek engedélyezett alkalmazások';
 
   @override
-  String get authorizedAppsEmptyDescription =>
-      'Még egyetlen alkalmazásnak sem adtál hozzáférést a fiókodhoz.';
+  String get authorizedAppsEmptyDescription => 'Még egyetlen alkalmazásnak sem adtál hozzáférést a fiókodhoz.';
 
   @override
-  String get authorizedAppsLoadError =>
-      'Nem sikerült betölteni az engedélyezett alkalmazásokat';
+  String get authorizedAppsLoadError => 'Nem sikerült betölteni az engedélyezett alkalmazásokat';
 
   @override
   String authorizedAppsAuthorizedOn(String date) {
@@ -3012,8 +2761,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get authorizedAppsRevoke => 'Visszavonás';
 
   @override
-  String get authorizedAppsRevokeTitle =>
-      'Alkalmazás hozzáférésének visszavonása';
+  String get authorizedAppsRevokeTitle => 'Alkalmazás hozzáférésének visszavonása';
 
   @override
   String authorizedAppsRevokeDescription(String appName) {
@@ -3021,22 +2769,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get authorizedAppsScopeIdentify =>
-      'Hozzáférés az alapvető profiladataidhoz (felhasználónév, profilkép stb.)';
+  String get authorizedAppsScopeIdentify => 'Hozzáférés az alapvető profiladataidhoz (felhasználónév, profilkép stb.)';
 
   @override
   String get authorizedAppsScopeEmail => 'E-mail-címed megtekintése';
 
   @override
-  String get authorizedAppsScopeGuilds =>
-      'Azoknak a közösségeknek a megtekintése, amelyeknek tagja vagy';
+  String get authorizedAppsScopeGuilds => 'Azoknak a közösségeknek a megtekintése, amelyeknek tagja vagy';
 
   @override
   String get authorizedAppsScopeConnections => 'Kapcsolt fiókok megtekintése';
 
   @override
-  String get authorizedAppsScopeBot =>
-      'Bot hozzáadása egy közösséghez a kért jogosultságokkal';
+  String get authorizedAppsScopeBot => 'Bot hozzáadása egy közösséghez a kért jogosultságokkal';
 
   @override
   String get authorizedAppsScopeAdmin => 'Adminisztratív végpontok elérése';
@@ -3051,8 +2796,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get applicationsCreateSubmit => 'Létrehozás';
 
   @override
-  String get applicationsCreateClaimTooltip =>
-      'Alkalmazások létrehozásához fejezd be a fiókod regisztrációját.';
+  String get applicationsCreateClaimTooltip => 'Alkalmazások létrehozásához fejezd be a fiókod regisztrációját.';
 
   @override
   String applicationsDocsLink(String domain) {
@@ -3060,12 +2804,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get applicationsLoadError =>
-      'Nem sikerült betölteni az alkalmazásokat';
+  String get applicationsLoadError => 'Nem sikerült betölteni az alkalmazásokat';
 
   @override
-  String get applicationsLoadErrorDescription =>
-      'Ellenőrizd a kapcsolatot, és próbáld újra.';
+  String get applicationsLoadErrorDescription => 'Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
   String get applicationsEmptyTitle => 'Még nincsenek alkalmazások';
@@ -3093,12 +2835,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get applicationsBackToList => 'Vissza a listához';
 
   @override
-  String get applicationsDetailLoadError =>
-      'Nem sikerült betölteni az alkalmazást';
+  String get applicationsDetailLoadError => 'Nem sikerült betölteni az alkalmazást';
 
   @override
-  String get applicationsDetailLoadErrorDescription =>
-      'Próbáld újra, vagy térj vissza az alkalmazások listájához.';
+  String get applicationsDetailLoadErrorDescription => 'Próbáld újra, vagy térj vissza az alkalmazások listájához.';
 
   @override
   String get applicationsId => 'Alkalmazásazonosító';
@@ -3110,8 +2850,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get applicationsSecretsTitle => 'Titkos kulcsok és tokenek';
 
   @override
-  String get applicationsSecretsDescription =>
-      'Őrizd meg őket biztonságosan. Az újragenerálás működésképtelenné teszi a meglévő integrációkat.';
+  String get applicationsSecretsDescription => 'Őrizd meg őket biztonságosan. Az újragenerálás működésképtelenné teszi a meglévő integrációkat.';
 
   @override
   String get applicationsClientSecret => 'Kliens titkos kulcsa';
@@ -3123,54 +2862,43 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get applicationsRegenerate => 'Újragenerálás';
 
   @override
-  String get applicationsRegenerateClientSecretTitle =>
-      'Újragenerálod a kliens titkos kulcsát?';
+  String get applicationsRegenerateClientSecretTitle => 'Újragenerálod a kliens titkos kulcsát?';
 
   @override
-  String get applicationsRegenerateBotTokenTitle =>
-      'Újragenerálod a bot tokenjét?';
+  String get applicationsRegenerateBotTokenTitle => 'Újragenerálod a bot tokenjét?';
 
   @override
-  String get applicationsRegenerateClientSecretDescription =>
-      'Az újragenerálás érvényteleníti a jelenlegi titkos kulcsot. Frissítsd az összes kódot, amely a régi értéket használja.';
+  String get applicationsRegenerateClientSecretDescription => 'Az újragenerálás érvényteleníti a jelenlegi titkos kulcsot. Frissítsd az összes kódot, amely a régi értéket használja.';
 
   @override
-  String get applicationsRegenerateBotTokenDescription =>
-      'Az újragenerálás érvényteleníti az aktuális tokent. Frissítsd az összes kódot, amely a régi értéket használja.';
+  String get applicationsRegenerateBotTokenDescription => 'Az újragenerálás érvényteleníti az aktuális tokent. Frissítsd az összes kódot, amely a régi értéket használja.';
 
   @override
-  String get applicationsClientSecretRegenerated =>
-      'A kliens titkos kulcsa újra lett generálva. Frissítsd az összes kódot, amely a régi kulcsot használja.';
+  String get applicationsClientSecretRegenerated => 'A kliens titkos kulcsa újra lett generálva. Frissítsd az összes kódot, amely a régi kulcsot használja.';
 
   @override
-  String get applicationsBotTokenRegenerated =>
-      'A bottoken újra lett generálva. Frissítsd az összes kódot, amely a régi tokent használja.';
+  String get applicationsBotTokenRegenerated => 'A bottoken újra lett generálva. Frissítsd az összes kódot, amely a régi tokent használja.';
 
   @override
-  String get applicationsRegenerateFailed =>
-      'Nem sikerült újra létrehozni a titkos kulcsot';
+  String get applicationsRegenerateFailed => 'Nem sikerült újra létrehozni a titkos kulcsot';
 
   @override
   String get applicationsInfoTitle => 'Alkalmazás adatai';
 
   @override
-  String get applicationsInfoDescription =>
-      'Alapbeállítások és engedélyezett átirányítási URI-k.';
+  String get applicationsInfoDescription => 'Alapbeállítások és engedélyezett átirányítási URI-k.';
 
   @override
   String get applicationsPublicBot => 'Nyilvános bot';
 
   @override
-  String get applicationsPublicBotDescription =>
-      'Engedélyezi, hogy bárki meghívhassa ezt a botot a közösségeibe.';
+  String get applicationsPublicBotDescription => 'Engedélyezi, hogy bárki meghívhassa ezt a botot a közösségeibe.';
 
   @override
-  String get applicationsRequireCodeGrant =>
-      'OAuth2 engedélyezési kód megkövetelése';
+  String get applicationsRequireCodeGrant => 'OAuth2 engedélyezési kód megkövetelése';
 
   @override
-  String get applicationsRequireCodeGrantDescription =>
-      'A bot meghívásához átirányítási URI és engedélyezési kód szükséges.';
+  String get applicationsRequireCodeGrantDescription => 'A bot meghívásához átirányítási URI és engedélyezési kód szükséges.';
 
   @override
   String get applicationsRedirectUris => 'Átirányítási URI-k';
@@ -3185,8 +2913,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get applicationsBotProfileTitle => 'Botprofil';
 
   @override
-  String get applicationsBotProfileDescription =>
-      'A botod profilképe, címkéje és részletes profiladatai.';
+  String get applicationsBotProfileDescription => 'A botod profilképe, címkéje és részletes profiladatai.';
 
   @override
   String get applicationsBotAvatar => 'Bot profilképe';
@@ -3195,12 +2922,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get applicationsUsernameRequired => 'Felhasználónév megadása kötelező';
 
   @override
-  String get applicationsUsernameTooLong =>
-      'A felhasználónév legfeljebb 32 karakterből állhat';
+  String get applicationsUsernameTooLong => 'A felhasználónév legfeljebb 32 karakterből állhat';
 
   @override
-  String get applicationsUsernameInvalid =>
-      'A felhasználónév csak betűket, számokat és aláhúzásjeleket tartalmazhat';
+  String get applicationsUsernameInvalid => 'A felhasználónév csak betűket, számokat és aláhúzásjeleket tartalmazhat';
 
   @override
   String get applicationsBotUsername => 'Bot felhasználóneve';
@@ -3212,8 +2937,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get applicationsBotBio => 'Bot bemutatkozása';
 
   @override
-  String get applicationsBotBioHint =>
-      'Egy segítőkész bot, ami csodálatos dolgokra képes!';
+  String get applicationsBotBioHint => 'Egy segítőkész bot, ami csodálatos dolgokra képes!';
 
   @override
   String get applicationsNoBotBanner => 'A botnak nincs borítóképe';
@@ -3222,23 +2946,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get applicationsFriendlyBot => 'Barátságos bot';
 
   @override
-  String get applicationsFriendlyBotDescription =>
-      'A felhasználók kézi jóváhagyást igénylő ismerősjelöléseket küldhetnek ennek a botnak.';
+  String get applicationsFriendlyBotDescription => 'A felhasználók kézi jóváhagyást igénylő ismerősjelöléseket küldhetnek ennek a botnak.';
 
   @override
-  String get applicationsManualFriendApproval =>
-      'Ismerősjelölések kézi jóváhagyásának megkövetelése';
+  String get applicationsManualFriendApproval => 'Ismerősjelölések kézi jóváhagyásának megkövetelése';
 
   @override
-  String get applicationsManualFriendApprovalDescription =>
-      'A botnak küldött ismerősjelöléseket kézzel kell jóváhagyni.';
+  String get applicationsManualFriendApprovalDescription => 'A botnak küldött ismerősjelöléseket kézzel kell jóváhagyni.';
 
   @override
   String get applicationsOauthBuilderTitle => 'OAuth2 URL-készítő';
 
   @override
-  String get applicationsOauthBuilderDescription =>
-      'Hozz létre egy engedélyezési URL-t hatókörökkel és jogosultságokkal.';
+  String get applicationsOauthBuilderDescription => 'Hozz létre egy engedélyezési URL-t hatókörökkel és jogosultságokkal.';
 
   @override
   String get applicationsScopes => 'Hatókörök';
@@ -3250,12 +2970,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get applicationsSelectRedirectUri => 'Átirányítási URI kiválasztása';
 
   @override
-  String get applicationsRedirectRequiredCodeGrant =>
-      'Átirányítási URI szükséges, mert ez a bot OAuth2 engedélyezési kódot igényel.';
+  String get applicationsRedirectRequiredCodeGrant => 'Átirányítási URI szükséges, mert ez a bot OAuth2 engedélyezési kódot igényel.';
 
   @override
-  String get applicationsRedirectRequiredScopes =>
-      'Átirányítási URI szükséges, ha a bot hatókörön kívül más hatókört is használsz.';
+  String get applicationsRedirectRequiredScopes => 'Átirányítási URI szükséges, ha a bot hatókörön kívül más hatókört is használsz.';
 
   @override
   String get applicationsBotPermissions => 'Botjogosultságok';
@@ -3264,8 +2982,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get applicationsAuthorizeUrl => 'URL engedélyezése';
 
   @override
-  String get applicationsAuthorizeUrlPlaceholder =>
-      'Hatókörök kiválasztása (és átirányítási URI, ha szükséges)';
+  String get applicationsAuthorizeUrlPlaceholder => 'Hatókörök kiválasztása (és átirányítási URI, ha szükséges)';
 
   @override
   String get applicationsCopyAuthorizeUrl => 'Engedélyezési URL másolása';
@@ -3277,12 +2994,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get applicationsDangerTitle => 'Veszélyzóna';
 
   @override
-  String get applicationsDangerSubtitle =>
-      'Ezt nem lehet visszavonni. Az alkalmazás eltávolítása a botját is törli.';
+  String get applicationsDangerSubtitle => 'Ezt nem lehet visszavonni. Az alkalmazás eltávolítása a botját is törli.';
 
   @override
-  String get applicationsDangerHelper =>
-      'Törlés után az alkalmazás és a hitelesítő adatai véglegesen eltávolításra kerülnek.';
+  String get applicationsDangerHelper => 'Törlés után az alkalmazás és a hitelesítő adatai véglegesen eltávolításra kerülnek.';
 
   @override
   String get applicationsDelete => 'Alkalmazás törlése';
@@ -3305,24 +3020,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get applicationsSearchBots => 'Alkalmazások és botok';
 
   @override
-  String get applicationsSearchBotsDescription =>
-      'Alkalmazások és botok létrehozása és kezelése a fiókodhoz';
+  String get applicationsSearchBotsDescription => 'Alkalmazások és botok létrehozása és kezelése a fiókodhoz';
 
   @override
-  String get applicationsSearchInfoDescription =>
-      'Alapvető alkalmazásadatok és átirányítási URI-k szerkesztése';
+  String get applicationsSearchInfoDescription => 'Alapvető alkalmazásadatok és átirányítási URI-k szerkesztése';
 
   @override
-  String get applicationsSearchBotProfileDescription =>
-      'A bot profilképének, címkéjének, bemutatkozásának, borítóképének és ismerősjelölési beállításainak szerkesztése';
+  String get applicationsSearchBotProfileDescription => 'A bot profilképének, címkéjének, bemutatkozásának, borítóképének és ismerősjelölési beállításainak szerkesztése';
 
   @override
-  String get applicationsSearchOauthDescription =>
-      'Engedélyezési URL létrehozása hatókörökkel, átirányításokkal és botjogosultságokkal';
+  String get applicationsSearchOauthDescription => 'Engedélyezési URL létrehozása hatókörökkel, átirányításokkal és botjogosultságokkal';
 
   @override
-  String get applicationsSearchSecretsDescription =>
-      'Kliensek titkos kulcsainak és bottokeneknek a megtekintése és újragenerálása';
+  String get applicationsSearchSecretsDescription => 'Kliensek titkos kulcsainak és bottokeneknek a megtekintése és újragenerálása';
 
   @override
   String get applicationsSearchBotsKeyword => 'Botok';
@@ -3334,8 +3044,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get blockedUsersTitle => 'Letiltott felhasználók';
 
   @override
-  String get blockedUsersDescription =>
-      'A letiltott felhasználók nem küldhetnek neked ismerősjelölést vagy közvetlen üzenetet.';
+  String get blockedUsersDescription => 'A letiltott felhasználók nem küldhetnek neked ismerősjelölést vagy közvetlen üzenetet.';
 
   @override
   String get blockedUsersEmptyTitle => 'Nincsenek letiltott felhasználók';
@@ -3344,8 +3053,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get blockedUsersEmptyDescription => 'Még senkit sem tiltottál le.';
 
   @override
-  String get blockedUsersLoadError =>
-      'Nem sikerült betölteni a letiltott felhasználókat';
+  String get blockedUsersLoadError => 'Nem sikerült betölteni a letiltott felhasználókat';
 
   @override
   String get blockedUsersUnblock => 'Tiltás feloldása';
@@ -3406,10 +3114,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String userProfilePremiumSubscriberSinceTooltip(
-    String premiumProductFullName,
-    String date,
-  ) {
+  String userProfilePremiumSubscriberSinceTooltip(String premiumProductFullName, String date) {
     return '$premiumProductFullName előfizető $date óta';
   }
 
@@ -3419,10 +3124,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String userProfileVisionaryBadgeSinceTooltip(
-    String productName,
-    String date,
-  ) {
+  String userProfileVisionaryBadgeSinceTooltip(String productName, String date) {
     return '$productName Visionary $date óta';
   }
 
@@ -3502,8 +3204,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get userProfileNoRolesInCommunity =>
-      'Ennek a felhasználónak nincsenek szerepkörei ebben a közösségben.';
+  String get userProfileNoRolesInCommunity => 'Ennek a felhasználónak nincsenek szerepkörei ebben a közösségben.';
 
   @override
   String memberRolesNoRolesYet(String rolesSettingsPath) {
@@ -3556,10 +3257,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get profileLocalTimeNotSet => 'Nincs beállítva';
 
   @override
-  String profileLocalTimePrivacyNote(
-    String timezoneIdentifierExample,
-    String productName,
-  ) {
+  String profileLocalTimePrivacyNote(String timezoneIdentifierExample, String productName) {
     return 'Ha megosztod a helyi időt a profilodon, mások csak az aktuális UTC-eltolódásodat látják. A pontos időzóna-azonosítót, például ezt: $timezoneIdentifierExample, nem látják. A(z) $productName csak azért tárolja ezt az azonosítót, hogy az eltolódás a nyári időszámítás változásakor automatikusan frissülhessen.';
   }
 
@@ -3567,22 +3265,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get profileLocalTimePrivacyEveryone => 'Mindenki';
 
   @override
-  String get profileLocalTimePrivacyEveryoneDesc =>
-      'Bárki láthatja a helyi idődet, aki megtekintheti a teljes profilodat';
+  String get profileLocalTimePrivacyEveryoneDesc => 'Bárki láthatja a helyi idődet, aki megtekintheti a teljes profilodat';
 
   @override
   String get profileLocalTimePrivacyFriends => 'Ismerősök';
 
   @override
-  String get profileLocalTimePrivacyFriendsDesc =>
-      'Az ismerőseid láthatják a helyi idődet';
+  String get profileLocalTimePrivacyFriendsDesc => 'Az ismerőseid láthatják a helyi idődet';
 
   @override
   String get profileLocalTimePrivacyCommunityMembers => 'Közösségi tagok';
 
   @override
-  String get profileLocalTimePrivacyCommunityMembersDesc =>
-      'A közösségeid tagjai láthatják a helyi idődet';
+  String get profileLocalTimePrivacyCommunityMembersDesc => 'A közösségeid tagjai láthatják a helyi idődet';
 
   @override
   String get userProfileSameTimeAsYou => 'Ugyanannyi az idő, mint nálad';
@@ -3666,8 +3361,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get userProfileUnblockConfirmTitle =>
-      'Felhasználó letiltásának feloldása';
+  String get userProfileUnblockConfirmTitle => 'Felhasználó letiltásának feloldása';
 
   @override
   String userProfileUnblockConfirmDescription(String username) {
@@ -3675,8 +3369,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get userProfileRemoveFriendConfirmTitle =>
-      'Eltávolítás az ismerősök közül';
+  String get userProfileRemoveFriendConfirmTitle => 'Eltávolítás az ismerősök közül';
 
   @override
   String userProfileRemoveFriendConfirmDescription(String username) {
@@ -3779,8 +3472,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get userProfileTimeoutDurationLabel =>
-      'Ideiglenes korlátozás időtartama';
+  String get userProfileTimeoutDurationLabel => 'Ideiglenes korlátozás időtartama';
 
   @override
   String get userProfileTimeoutSubmit => 'Tag némítása';
@@ -3878,12 +3570,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get typingIndicatorMultiple => 'Többen is épp írnak...';
 
   @override
-  String get typingIndicatorHandful =>
-      'Egy maréknyi billentyűzet-harcos gyülekezik...';
+  String get typingIndicatorHandful => 'Egy maréknyi billentyűzet-harcos gyülekezik...';
 
   @override
-  String get typingIndicatorSymphony =>
-      'A billentyűk koppanásának szimfóniája zajlik...';
+  String get typingIndicatorSymphony => 'A billentyűk koppanásának szimfóniája zajlik...';
 
   @override
   String get typingIndicatorFiesta => 'Itt teljes kiőrlésű író-parti zajlik';
@@ -4038,8 +3728,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get linkedDevicesTitle => 'Saját eszközök';
 
   @override
-  String get linkedDevicesDescription =>
-      'Tekintsd meg az összes eszközt, amely jelenleg be van jelentkezve a fiókodba. Vonj vissza minden olyan munkamenetet, amelyet nem ismersz fel.';
+  String get linkedDevicesDescription => 'Tekintsd meg az összes eszközt, amely jelenleg be van jelentkezve a fiókodba. Vonj vissza minden olyan munkamenetet, amelyet nem ismersz fel.';
 
   @override
   String get linkedDevicesCurrentDevice => 'Jelenlegi eszköz';
@@ -4063,8 +3752,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get linkedDevicesRevokeTooltip => 'Eszköz visszavonása';
 
   @override
-  String get linkedDevicesSignOutAll =>
-      'Kijelentkezés az összes többi eszközről';
+  String get linkedDevicesSignOutAll => 'Kijelentkezés az összes többi eszközről';
 
   @override
   String linkedDevicesSignOutN(int count) {
@@ -4089,39 +3777,33 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get linkedDevicesSignOutAllSheetTitle =>
-      'Kijelentkezés az összes többi eszközről';
+  String get linkedDevicesSignOutAllSheetTitle => 'Kijelentkezés az összes többi eszközről';
 
   @override
   String linkedDevicesSignOutSheetDescription(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Ez kijelentkezteti a kijelölt eszközöket a fiókodból. Újra be kell jelentkezned azokon az eszközökön.',
-      one:
-          'Ez kijelentkezteti a kijelölt eszközt a fiókodból. Újra be kell jelentkezned azon az eszközön.',
+      other: 'Ez kijelentkezteti a kijelölt eszközöket a fiókodból. Újra be kell jelentkezned azokon az eszközökön.',
+      one: 'Ez kijelentkezteti a kijelölt eszközt a fiókodból. Újra be kell jelentkezned azon az eszközön.',
     );
     return '$_temp0';
   }
 
   @override
-  String get linkedDevicesSignOutAllSheetDescription =>
-      'Ez kijelentkezteti a kijelölt eszközöket a fiókodból. Újra be kell jelentkezned azokon az eszközökön.';
+  String get linkedDevicesSignOutAllSheetDescription => 'Ez kijelentkezteti a kijelölt eszközöket a fiókodból. Újra be kell jelentkezned azokon az eszközökön.';
 
   @override
   String get linkedDevicesSignOutConfirm => 'Folytatás';
 
   @override
-  String get linkedDevicesLogoutDisclaimer =>
-      'Minden kijelentkeztetett eszközön újra be kell jelentkezned';
+  String get linkedDevicesLogoutDisclaimer => 'Minden kijelentkeztetett eszközön újra be kell jelentkezned';
 
   @override
   String get linkedDevicesLoadErrorTitle => 'Hálózati hiba';
 
   @override
-  String get linkedDevicesLoadErrorDescription =>
-      'Problémáink vannak a tér-idő kontinuumhoz való kapcsolódással. Kérjük, ellenőrizd a kapcsolatodat, és próbáld újra.';
+  String get linkedDevicesLoadErrorDescription => 'Problémáink vannak a tér-idő kontinuumhoz való kapcsolódással. Kérjük, ellenőrizd a kapcsolatodat, és próbáld újra.';
 
   @override
   String linkedDevicesRevokeSuccess(int count) {
@@ -4135,8 +3817,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get linkedDevicesRevokeError =>
-      'Nem sikerült kijelentkeztetni. Próbáld újra.';
+  String get linkedDevicesRevokeError => 'Nem sikerült kijelentkeztetni. Próbáld újra.';
 
   @override
   String get linkedDevicesUnknownOs => 'Ismeretlen operációs rendszer';
@@ -4177,12 +3858,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get slowmodeTooltipActive =>
-      'Lassú módban vagy. Kérlek, várj, mielőtt újabb üzenetet küldesz.';
+  String get slowmodeTooltipActive => 'Lassú módban vagy. Kérlek, várj, mielőtt újabb üzenetet küldesz.';
 
   @override
-  String get slowmodeTooltipImmune =>
-      'A lassú mód engedélyezve van, de immunis vagy rá.';
+  String get slowmodeTooltipImmune => 'A lassú mód engedélyezve van, de immunis vagy rá.';
 
   @override
   String get slowmodeStatusEnabled => 'A lassú mód be van kapcsolva';
@@ -4208,8 +3887,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get channelNoSendPermissionHint =>
-      'Ebben a csatornában nem küldhetsz üzeneteket.';
+  String get channelNoSendPermissionHint => 'Ebben a csatornában nem küldhetsz üzeneteket.';
 
   @override
   String systemDmComposerBarrier(String productName) {
@@ -4217,35 +3895,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get channelComposerBarrierGuildSendDisabled =>
-      'Az üzenetküldés átmenetileg szünetel ebben a közösségben.';
+  String get channelComposerBarrierGuildSendDisabled => 'Az üzenetküldés átmenetileg szünetel ebben a közösségben.';
 
   @override
-  String get channelComposerBarrierTimedOut =>
-      'Ideiglenes korlátozás alatt állsz. A lejártáig nem küldhetsz üzeneteket, nem reagálhatsz és nem csatlakozhatsz hangbeszélgetéshez.';
+  String get channelComposerBarrierTimedOut => 'Ideiglenes korlátozás alatt állsz. A lejártáig nem küldhetsz üzeneteket, nem reagálhatsz és nem csatlakozhatsz hangbeszélgetéshez.';
 
   @override
-  String get channelComposerBarrierUnclaimedAccount =>
-      'Ahhoz, hogy ebben a közösségben üzeneteket küldhess, be kell fejezned a fiókod regisztrációját.';
+  String get channelComposerBarrierUnclaimedAccount => 'Ahhoz, hogy ebben a közösségben üzeneteket küldhess, be kell fejezned a fiókod regisztrációját.';
 
   @override
-  String get channelComposerBarrierUnverifiedEmail =>
-      'Ahhoz, hogy üzeneteket küldhess ebben a közösségben, igazolnod kell az e-mail-címedet.';
+  String get channelComposerBarrierUnverifiedEmail => 'Ahhoz, hogy üzeneteket küldhess ebben a közösségben, igazolnod kell az e-mail-címedet.';
 
   @override
-  String get channelComposerBarrierAccountTooNew =>
-      'A fiókod túl új ahhoz, hogy üzeneteket küldj ebben a közösségben.';
+  String get channelComposerBarrierAccountTooNew => 'A fiókod túl új ahhoz, hogy üzeneteket küldj ebben a közösségben.';
 
   @override
-  String get channelComposerBarrierNotMemberLongEnough =>
-      'Még nem vagy elég régóta tagja ennek a közösségnek ahhoz, hogy üzeneteket küldhess.';
+  String get channelComposerBarrierNotMemberLongEnough => 'Még nem vagy elég régóta tagja ennek a közösségnek ahhoz, hogy üzeneteket küldhess.';
 
   @override
   String get channelComposerBarrierVerifyEmail => 'E-mail-cím megerősítése';
 
   @override
-  String get accountLimitedNotice =>
-      'Az üzenetküldés jelenleg szünetel a fiókodban. Nézd meg az e-mailjeidet: egy gyors lépés, és folytathatod.';
+  String get accountLimitedNotice => 'Az üzenetküldés jelenleg szünetel a fiókodban. Nézd meg az e-mailjeidet: egy gyors lépés, és folytathatod.';
 
   @override
   String get messagingPausedTextDidNotGoThrough => 'Nem ment át az SMS-em';
@@ -4285,22 +3956,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get chatAttachmentPayloadTooLarge =>
-      'Ezek a fájlok túl nagyok ahhoz, hogy együtt elküldhetők legyenek';
+  String get chatAttachmentPayloadTooLarge => 'Ezek a fájlok túl nagyok ahhoz, hogy együtt elküldhetők legyenek';
 
   @override
   String get chatAttachmentDropToUpload => 'Húzd ide a fájlokat a feltöltéshez';
 
   @override
-  String get chatAttachmentDropToSend =>
-      'Húzd ide a fájlokat az azonnali küldéshez';
+  String get chatAttachmentDropToSend => 'Húzd ide a fájlokat az azonnali küldéshez';
 
   @override
   String get voiceMessageTitle => 'Hangüzenet';
 
   @override
-  String get voiceMessageHoldHint =>
-      'Tartsd lenyomva a rögzítéshez. Húzd a kukába a törléshez, csúsztasd felfelé a zároláshoz, vagy engedd el a küldéshez.';
+  String get voiceMessageHoldHint => 'Tartsd lenyomva a rögzítéshez. Húzd a kukába a törléshez, csúsztasd felfelé a zároláshoz, vagy engedd el a küldéshez.';
 
   @override
   String get voiceMessageDiscard => 'Hangüzenet elvetése';
@@ -4309,20 +3977,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceMessageSend => 'Hangüzenet küldése';
 
   @override
-  String get voiceMessageMicPermissionDenied =>
-      'Nem sikerült elindítani a felvételt. Engedélyezd a mikrofonhoz való hozzáférést.';
+  String get voiceMessageMicPermissionDenied => 'Nem sikerült elindítani a felvételt. Engedélyezd a mikrofonhoz való hozzáférést.';
 
   @override
-  String get voiceMessageMicInUse =>
-      'Hagyd el a hanghívást a hangüzenet rögzítéséhez.';
+  String get voiceMessageMicInUse => 'Hagyd el a hanghívást a hangüzenet rögzítéséhez.';
 
   @override
-  String get voiceMessageRecordingFailed =>
-      'A felvétel sikertelen. Próbáld újra.';
+  String get voiceMessageRecordingFailed => 'A felvétel sikertelen. Próbáld újra.';
 
   @override
-  String get voiceMessageSendFailed =>
-      'Nem sikerült elküldeni a hangüzenetet. Próbáld újra.';
+  String get voiceMessageSendFailed => 'Nem sikerült elküldeni a hangüzenetet. Próbáld újra.';
 
   @override
   String get voiceMessagePlay => 'Lejátszás';
@@ -4361,8 +4025,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatAttachmentDownloadedToast => 'Mentve a fotók közé';
 
   @override
-  String get chatAttachmentDownloadFailedToast =>
-      'Nem sikerült letölteni a mellékletet';
+  String get chatAttachmentDownloadFailedToast => 'Nem sikerült letölteni a mellékletet';
 
   @override
   String chatAttachmentDownloadPhotosAccessToast(String productName) {
@@ -4465,8 +4128,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get chatTextualPreviewLoadError =>
-      'Nem sikerült betölteni az előnézetet.';
+  String get chatTextualPreviewLoadError => 'Nem sikerült betölteni az előnézetet.';
 
   @override
   String get chatTextualPreviewLanguagePlaintext => 'Egyszerű szöveg';
@@ -4499,12 +4161,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get matureMediaRevealLabel => 'Érzékeny média felfedése';
 
   @override
-  String get matureMediaAppLockedLabel =>
-      'Az érzékeny média rejtve van iPhone-on és iPaden.';
+  String get matureMediaAppLockedLabel => 'Az érzékeny média rejtve van iPhone-on és iPaden.';
 
   @override
-  String get matureMediaMinorLockedLabel =>
-      'Az érzékeny média rejtve van a fiókod számára.';
+  String get matureMediaMinorLockedLabel => 'Az érzékeny média rejtve van a fiókod számára.';
 
   @override
   String get matureContentTitle => 'Felnőtt tartalom';
@@ -4519,43 +4179,34 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get matureChannelTitle => 'Felnőtt tartalmú csatorna';
 
   @override
-  String get communityContentWarningTitle =>
-      'Közösségi tartalomra vonatkozó figyelmeztetés';
+  String get communityContentWarningTitle => 'Közösségi tartalomra vonatkozó figyelmeztetés';
 
   @override
-  String get categoryContentWarningTitle =>
-      'A kategória tartalmára vonatkozó figyelmeztetés';
+  String get categoryContentWarningTitle => 'A kategória tartalmára vonatkozó figyelmeztetés';
 
   @override
-  String get channelContentWarningTitle =>
-      'A csatorna tartalmára vonatkozó figyelmeztetés';
+  String get channelContentWarningTitle => 'A csatorna tartalmára vonatkozó figyelmeztetés';
 
   @override
   String get defaultContentWarningBody => 'Ez érzékeny tartalmat tartalmaz.';
 
   @override
-  String get matureCommunityBody =>
-      'Ez a közösség felnőtt tartalomként van megjelölve, és olyan anyagokat tartalmazhat, amelyek egyes felhasználók számára nem megfelelőek.';
+  String get matureCommunityBody => 'Ez a közösség felnőtt tartalomként van megjelölve, és olyan anyagokat tartalmazhat, amelyek egyes felhasználók számára nem megfelelőek.';
 
   @override
-  String get matureCategoryBody =>
-      'Ez a kategória felnőtt tartalommal van megjelölve, és olyan anyagokat tartalmazhat, amelyek egyes felhasználók számára nem megfelelőek.';
+  String get matureCategoryBody => 'Ez a kategória felnőtt tartalommal van megjelölve, és olyan anyagokat tartalmazhat, amelyek egyes felhasználók számára nem megfelelőek.';
 
   @override
-  String get matureChannelBody =>
-      'Ez a csatorna felnőtt tartalommal van megjelölve, és olyan anyagokat tartalmazhat, amelyek egyes felhasználók számára nem megfelelőek.';
+  String get matureChannelBody => 'Ez a csatorna felnőtt tartalommal van megjelölve, és olyan anyagokat tartalmazhat, amelyek egyes felhasználók számára nem megfelelőek.';
 
   @override
-  String get matureVoiceChannelBody =>
-      'Ez a hangcsatorna felnőtt tartalommal van megjelölve, és olyan anyagokat tartalmazhat, amelyek egyes felhasználók számára nem megfelelőek.';
+  String get matureVoiceChannelBody => 'Ez a hangcsatorna felnőtt tartalommal van megjelölve, és olyan anyagokat tartalmazhat, amelyek egyes felhasználók számára nem megfelelőek.';
 
   @override
-  String get matureLinkChannelBody =>
-      'Ez a linkcsatorna felnőtt tartalomként van megjelölve, és olyan anyagokat nyithat meg, amelyek egyes felhasználók számára nem megfelelőek.';
+  String get matureLinkChannelBody => 'Ez a linkcsatorna felnőtt tartalomként van megjelölve, és olyan anyagokat nyithat meg, amelyek egyes felhasználók számára nem megfelelőek.';
 
   @override
-  String get matureCommunityUnavailableBody =>
-      'Ez a felnőtt tartalmú közösség nem érhető el a fiókod számára.';
+  String get matureCommunityUnavailableBody => 'Ez a felnőtt tartalmú közösség nem érhető el a fiókod számára.';
 
   @override
   String matureContentIosWebOptInInstanceBody(String webAddress) {
@@ -4563,43 +4214,34 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get matureCategoryUnavailableBody =>
-      'Ez a felnőtt tartalmú kategória nem érhető el a fiókod számára.';
+  String get matureCategoryUnavailableBody => 'Ez a felnőtt tartalmú kategória nem érhető el a fiókod számára.';
 
   @override
-  String get matureChannelUnavailableBody =>
-      'Ez a felnőtt tartalmú csatorna nem érhető el a fiókod számára.';
+  String get matureChannelUnavailableBody => 'Ez a felnőtt tartalmú csatorna nem érhető el a fiókod számára.';
 
   @override
-  String get matureContentAppLockedBody =>
-      'A 18+ tartalom ki van kapcsolva iPhone-on és iPaden. Ha itt szeretnéd megtekinteni a 18+ jelölésű közösségeket és csatornákat, nyisd meg a Fluxert a weben vagy asztali gépen, a beállításaidban lépj az „Adatvédelem” részre, és kapcsold be a „18+ tartalom engedélyezése iPhone-on és iPaden” lehetőséget.';
+  String get matureContentAppLockedBody => 'A 18+ tartalom ki van kapcsolva iPhone-on és iPaden. Ha itt szeretnéd megtekinteni a 18+ jelölésű közösségeket és csatornákat, nyisd meg a Fluxert a weben vagy asztali gépen, a beállításaidban lépj az „Adatvédelem” részre, és kapcsold be a „18+ tartalom engedélyezése iPhone-on és iPaden” lehetőséget.';
 
   @override
-  String get matureContentRegionLockedBody =>
-      'A tartózkodási helyeden érvényes, felnőtt tartalomra vonatkozó jogszabályok miatt a felnőtt tartalom innen nem érhető el.';
+  String get matureContentRegionLockedBody => 'A tartózkodási helyeden érvényes, felnőtt tartalomra vonatkozó jogszabályok miatt a felnőtt tartalom innen nem érhető el.';
 
   @override
   String get matureMessageHiddenPreview => 'Üzenet egy 18+ csatornában';
 
   @override
-  String get ageRangeUnderMinimumTitle =>
-      'A Fluxer nem érhető el ezen a fiókon';
+  String get ageRangeUnderMinimumTitle => 'A Fluxer nem érhető el ezen a fiókon';
 
   @override
-  String get ageRangeUnderMinimumBody =>
-      'Az Apple Account által megosztott korcsoport 13 év alatti. A Fluxer csak 13 éves és idősebb személyeknek szól.';
+  String get ageRangeUnderMinimumBody => 'Az Apple Account által megosztott korcsoport 13 év alatti. A Fluxer csak 13 éves és idősebb személyeknek szól.';
 
   @override
-  String get ageRangeUnderMinimumBodyGoogle =>
-      'The age range shared by your Google Account is under 13. Fluxer is only for people aged 13 and over.';
+  String get ageRangeUnderMinimumBodyGoogle => 'The age range shared by your Google Account is under 13. Fluxer is only for people aged 13 and over.';
 
   @override
-  String get ageRangeUnlockBody =>
-      'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Apple Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.';
+  String get ageRangeUnlockBody => 'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Apple Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.';
 
   @override
-  String get ageRangeUnlockBodyGoogle =>
-      'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Google Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.';
+  String get ageRangeUnlockBodyGoogle => 'Where you are, the law says a date of birth you type in isn\'t enough for mature content, and you can use the age range on your Google Account to unlock it. Fluxer only gets the age range if it\'s 18 or over. An age range under 18 stays on this device.';
 
   @override
   String get ageRangeUnlockHelpLink => 'How unlocking mature content works';
@@ -4608,20 +4250,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get ageRangeUnlockButton => 'Unlock mature content';
 
   @override
-  String get ageRangeUnlockUnderAdult =>
-      'Mature content stays off because the age range on your Apple Account is under 18. The age range stays on this device and isn\'t sent to Fluxer.';
+  String get ageRangeUnlockUnderAdult => 'Mature content stays off because the age range on your Apple Account is under 18. The age range stays on this device and isn\'t sent to Fluxer.';
 
   @override
-  String get ageRangeUnlockUnderAdultGoogle =>
-      'Mature content stays off because the age range on your Google Account is under 18. The age range stays on this device and isn\'t sent to Fluxer.';
+  String get ageRangeUnlockUnderAdultGoogle => 'Mature content stays off because the age range on your Google Account is under 18. The age range stays on this device and isn\'t sent to Fluxer.';
 
   @override
-  String get ageRangeUnlockFailed =>
-      'Fluxer couldn\'t unlock mature content. Please try again later.';
+  String get ageRangeUnlockFailed => 'Fluxer couldn\'t unlock mature content. Please try again later.';
 
   @override
-  String get ageRangeUnlockDateOfBirthRequired =>
-      'Your account needs a date of birth before Fluxer can use your age range.';
+  String get ageRangeUnlockDateOfBirthRequired => 'Your account needs a date of birth before Fluxer can use your age range.';
 
   @override
   String get matureContentProceedButton => 'Tovább';
@@ -4657,16 +4295,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get sensitiveContentSaveButton => 'Mentés';
 
   @override
-  String get sensitiveContentAppLockedHint =>
-      'Ha itt a „Megjelenítés” lehetőséget szeretnéd választani, nyisd meg a Fluxert a weben vagy asztali gépen, a beállításaidban lépj az „Adatvédelem” részre, és kapcsold be a „18+ tartalom engedélyezése iPhone-on és iPaden” lehetőséget.';
+  String get sensitiveContentAppLockedHint => 'Ha itt a „Megjelenítés” lehetőséget szeretnéd választani, nyisd meg a Fluxert a weben vagy asztali gépen, a beállításaidban lépj az „Adatvédelem” részre, és kapcsold be a „18+ tartalom engedélyezése iPhone-on és iPaden” lehetőséget.';
 
   @override
-  String get sensitiveContentInstallFromPlayHint =>
-      'Unlocking mature content with your Google Account needs the copy of Fluxer from Google Play.';
+  String get sensitiveContentInstallFromPlayHint => 'Unlocking mature content with your Google Account needs the copy of Fluxer from Google Play.';
 
   @override
-  String get sensitiveContentFinishInPlayHint =>
-      'Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Unlock mature content\" again.';
+  String get sensitiveContentFinishInPlayHint => 'Google Play needs one more step before it can share an age range. Open the Play Store to finish it, then come back and press \"Unlock mature content\" again.';
 
   @override
   String chatUploadingAttachmentsSummary(int count) {
@@ -4701,12 +4336,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get connectionsEmptyTitle => 'Még nincsenek összekapcsolt fiókok';
 
   @override
-  String get connectionsEmptyDescriptionBluesky =>
-      'Kapcsold össze a Bluesky-fiókodat, vagy hitelesítsd a domain tulajdonjogát, hogy megjelenjenek a profilodon.';
+  String get connectionsEmptyDescriptionBluesky => 'Kapcsold össze a Bluesky-fiókodat, vagy hitelesítsd a domain tulajdonjogát, hogy megjelenjenek a profilodon.';
 
   @override
-  String get connectionsEmptyDescriptionDomainOnly =>
-      'Hitelesítsd a domain tulajdonjogát, hogy megjelenjen a profilodon.';
+  String get connectionsEmptyDescriptionDomainOnly => 'Hitelesítsd a domain tulajdonjogát, hogy megjelenjen a profilodon.';
 
   @override
   String get connectionsAddBluesky => 'Bluesky';
@@ -4730,8 +4363,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get connectionVerifiedLabel => 'Ez a kapcsolat ellenőrizve lett.';
 
   @override
-  String get connectionUnverifiedLabel =>
-      'Ez a kapcsolat még nincs ellenőrizve.';
+  String get connectionUnverifiedLabel => 'Ez a kapcsolat még nincs ellenőrizve.';
 
   @override
   String get connectionAddTitle => 'Kapcsolat hozzáadása';
@@ -4764,8 +4396,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get connectionVerifyTitle => 'Kapcsolat ellenőrzése';
 
   @override
-  String get connectionVerifyInstructions =>
-      'Használd az alábbi rekordot a tartomány tulajdonjogának igazolásához.';
+  String get connectionVerifyInstructions => 'Használd az alábbi rekordot a tartomány tulajdonjogának igazolásához.';
 
   @override
   String get connectionDnsRecordTitle => 'DNS TXT rekord';
@@ -4789,8 +4420,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get connectionTokenFileTitle => 'Tokenfájl kiszolgálása';
 
   @override
-  String get connectionTokenFileDescription =>
-      'Töltsd le a **fluxer-verification** fájlt, és helyezd el a **.well-known** mappába, hogy érvényesíteni tudjuk a tartományt.';
+  String get connectionTokenFileDescription => 'Töltsd le a **fluxer-verification** fájlt, és helyezd el a **.well-known** mappába, hogy érvényesíteni tudjuk a tartományt.';
 
   @override
   String get connectionTokenFileDownload => 'fluxer-verification letöltése';
@@ -4813,36 +4443,31 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get connectionEditTitle => 'Kapcsolat szerkesztése';
 
   @override
-  String get connectionEditDescription =>
-      'Válaszd ki, ki láthatja ezt a kapcsolatot a profilodon.';
+  String get connectionEditDescription => 'Válaszd ki, ki láthatja ezt a kapcsolatot a profilodon.';
 
   @override
   String get connectionVisibilityEveryone => 'Mindenki';
 
   @override
-  String get connectionVisibilityEveryoneDesc =>
-      'Bárki láthatja ezt a kapcsolatot a profilodon';
+  String get connectionVisibilityEveryoneDesc => 'Bárki láthatja ezt a kapcsolatot a profilodon';
 
   @override
   String get connectionVisibilityFriends => 'Ismerősök';
 
   @override
-  String get connectionVisibilityFriendsDesc =>
-      'Engedélyezd, hogy az ismerőseid lássák ezt a kapcsolatot';
+  String get connectionVisibilityFriendsDesc => 'Engedélyezd, hogy az ismerőseid lássák ezt a kapcsolatot';
 
   @override
   String get connectionVisibilityCommunityMembers => 'Közösségi tagok';
 
   @override
-  String get connectionVisibilityCommunityMembersDesc =>
-      'A közösségeid tagjai láthatják ezt a kapcsolatot';
+  String get connectionVisibilityCommunityMembersDesc => 'A közösségeid tagjai láthatják ezt a kapcsolatot';
 
   @override
   String get connectionRemoveTitle => 'Fiók összekapcsolásának megszüntetése';
 
   @override
-  String get connectionRemoveDescription =>
-      'Biztosan el akarod távolítani ezt a kapcsolatot? Ez a művelet nem vonható vissza.';
+  String get connectionRemoveDescription => 'Biztosan el akarod távolítani ezt a kapcsolatot? Ez a művelet nem vonható vissza.';
 
   @override
   String get connectionRemoveConfirm => 'Eltávolítás';
@@ -4854,23 +4479,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get connectionsReorderError => 'A sorrend frissítése sikertelen';
 
   @override
-  String get connectionInitiateFailed =>
-      'Nem sikerült elindítani az ellenőrzést. Próbáld újra.';
+  String get connectionInitiateFailed => 'Nem sikerült elindítani az ellenőrzést. Próbáld újra.';
 
   @override
-  String get connectionVerifyFailed =>
-      'Nem sikerült ellenőrizni. Ellenőrizd a DNS rekordodat, és próbáld újra.';
+  String get connectionVerifyFailed => 'Nem sikerült ellenőrizni. Ellenőrizd a DNS rekordodat, és próbáld újra.';
 
   @override
-  String get connectionBlueskyAuthorizeFailed =>
-      'Nem sikerült elindítani a Bluesky engedélyezést.';
+  String get connectionBlueskyAuthorizeFailed => 'Nem sikerült elindítani a Bluesky engedélyezést.';
 
   @override
   String get connectionUpdateFailed => 'Nem sikerült frissíteni a kapcsolatot';
 
   @override
-  String get connectionRemoveFailed =>
-      'Nem sikerült eltávolítani a kapcsolatot';
+  String get connectionRemoveFailed => 'Nem sikerült eltávolítani a kapcsolatot';
 
   @override
   String get connectionTokenSavedToast => 'fluxer-verification mentve';
@@ -4885,8 +4506,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get connectionEnterDomain => 'Adjon meg egy tartományt.';
 
   @override
-  String get connectionsEmptyDescriptionAccounts =>
-      'Link your accounts or verify domain ownership to display them on your profile.';
+  String get connectionsEmptyDescriptionAccounts => 'Link your accounts or verify domain ownership to display them on your profile.';
 
   @override
   String connectionsAddProviderAriaLabel(String providerName) {
@@ -4915,33 +4535,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get lookAndFeelThemeSectionTitle => 'Téma';
 
   @override
-  String get lookAndFeelThemeSectionDescription =>
-      'Válassz a rendszer, a sötét, a szénszínű vagy a világos megjelenés között.';
+  String get lookAndFeelThemeSectionDescription => 'Válassz a rendszer, a sötét, a szénszínű vagy a világos megjelenés között.';
 
   @override
   String get lookAndFeelHdrSectionTitle => 'Nagy dinamikatartomány';
 
   @override
-  String get lookAndFeelHdrSectionDescription =>
-      'Állítsd be, hogyan jelenjenek meg a HDR-képek a HDR-képes monitorokon.';
+  String get lookAndFeelHdrSectionDescription => 'Állítsd be, hogyan jelenjenek meg a HDR-képek a HDR-képes monitorokon.';
 
   @override
   String get lookAndFeelHdrFullName => 'Teljes dinamikatartomány';
 
   @override
-  String get lookAndFeelHdrFullDescription =>
-      'HDR-képek megjelenítése teljes fényerővel és színskálával.';
+  String get lookAndFeelHdrFullDescription => 'HDR-képek megjelenítése teljes fényerővel és színskálával.';
 
   @override
   String get lookAndFeelHdrStandardName => 'Normál tartomány';
 
   @override
-  String get lookAndFeelHdrStandardDescription =>
-      'A HDR képek tónusleképezése normál tartományba, csökkentve a csúcsfényerőt.';
+  String get lookAndFeelHdrStandardDescription => 'A HDR képek tónusleképezése normál tartományba, csökkentve a csúcsfényerőt.';
 
   @override
-  String get lookAndFeelHdrDisplayModeLabel =>
-      'Nagy dinamikatartományú megjelenítési mód';
+  String get lookAndFeelHdrDisplayModeLabel => 'Nagy dinamikatartományú megjelenítési mód';
 
   @override
   String get lookAndFeelThemeDark => 'Sötét téma';
@@ -4959,35 +4574,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get lookAndFeelThemeSystem => 'Rendszertéma';
 
   @override
-  String get lookAndFeelSyncThemeAcrossDevicesLabel =>
-      'Téma szinkronizálása az eszközökön';
+  String get lookAndFeelSyncThemeAcrossDevicesLabel => 'Téma szinkronizálása az eszközökön';
 
   @override
-  String get lookAndFeelSyncThemeAcrossDevicesDescription =>
-      'Ha engedélyezve van, a téma módosításai szinkronizálódnak az összes eszközöddel. Ha le van tiltva, ez az eszköz a saját téma-beállítását használja.';
+  String get lookAndFeelSyncThemeAcrossDevicesDescription => 'Ha engedélyezve van, a téma módosításai szinkronizálódnak az összes eszközöddel. Ha le van tiltva, ez az eszköz a saját téma-beállítását használja.';
 
   @override
-  String get lookAndFeelSyncThemeAcrossDevicesSystemDescription =>
-      'A Rendszer téma automatikusan letiltja a szinkronizálást, hogy ezen az eszközön kövesse a rendszered preferenciáit.';
+  String get lookAndFeelSyncThemeAcrossDevicesSystemDescription => 'A Rendszer téma automatikusan letiltja a szinkronizálást, hogy ezen az eszközön kövesse a rendszered preferenciáit.';
 
   @override
-  String get lookAndFeelUseSystemDynamicColorsLabel =>
-      'Use Material You colors';
+  String get lookAndFeelUseSystemDynamicColorsLabel => 'Use Material You colors';
 
   @override
-  String get lookAndFeelUseSystemDynamicColorsDescription =>
-      'Tint the theme with your device\'s system colors.';
+  String get lookAndFeelUseSystemDynamicColorsDescription => 'Tint the theme with your device\'s system colors.';
 
   @override
-  String get lookAndFeelThemeSyncFailed =>
-      'Nem sikerült szinkronizálni a témát a fiókoddal. Kérlek, próbáld újra.';
+  String get lookAndFeelThemeSyncFailed => 'Nem sikerült szinkronizálni a témát a fiókoddal. Kérlek, próbáld újra.';
 
   @override
   String get lookAndFeelThemeColorsTitle => 'Témaszínek';
 
   @override
-  String get lookAndFeelThemeColorsConfigureDescription =>
-      'Egyes témaszínek testreszabása ezen az eszközön.';
+  String get lookAndFeelThemeColorsConfigureDescription => 'Egyes témaszínek testreszabása ezen az eszközön.';
 
   @override
   String lookAndFeelThemeColorsEditingMode(String mode) {
@@ -4995,35 +4603,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get lookAndFeelThemeColorsSyncSectionTitle =>
-      'Theme Studio-szinkronizálás';
+  String get lookAndFeelThemeColorsSyncSectionTitle => 'Theme Studio-szinkronizálás';
 
   @override
-  String get lookAndFeelThemeColorsSyncFromStudioLabel =>
-      'Színek használata a Theme Studióból';
+  String get lookAndFeelThemeColorsSyncFromStudioLabel => 'Színek használata a Theme Studióból';
 
   @override
-  String get lookAndFeelThemeColorsSyncFromStudioDescription =>
-      'Ha be van kapcsolva, az asztali Theme Studióban végzett színmódosítások ezen az eszközön is érvényesek. Ha ki van kapcsolva, ez az eszköz megtartja a saját színeit.';
+  String get lookAndFeelThemeColorsSyncFromStudioDescription => 'Ha be van kapcsolva, az asztali Theme Studióban végzett színmódosítások ezen az eszközön is érvényesek. Ha ki van kapcsolva, ez az eszköz megtartja a saját színeit.';
 
   @override
-  String get lookAndFeelThemeColorsSyncToStudioLabel =>
-      'Színmódosítások küldése a Theme Studióba';
+  String get lookAndFeelThemeColorsSyncToStudioLabel => 'Színmódosítások küldése a Theme Studióba';
 
   @override
-  String get lookAndFeelThemeColorsSyncToStudioDescription =>
-      'Ha be van kapcsolva, az itt módosított színek szinkronizálódnak a Theme Studióval a többi eszközödön. Ha ki van kapcsolva, az asztali Theme Studio megtartja a saját színeit.';
+  String get lookAndFeelThemeColorsSyncToStudioDescription => 'Ha be van kapcsolva, az itt módosított színek szinkronizálódnak a Theme Studióval a többi eszközödön. Ha ki van kapcsolva, az asztali Theme Studio megtartja a saját színeit.';
 
   @override
-  String get lookAndFeelThemeColorsSyncFromStudioOffBanner =>
-      'Az asztali Theme Studio színmódosításai nem lesznek érvényesek ezen az eszközön.';
+  String get lookAndFeelThemeColorsSyncFromStudioOffBanner => 'Az asztali Theme Studio színmódosításai nem lesznek érvényesek ezen az eszközön.';
 
   @override
   String get lookAndFeelThemeColorsEssentialSectionTitle => 'Alapvető színek';
 
   @override
-  String get lookAndFeelThemeColorsChatBackgroundWallpaperNote =>
-      'Ha be van állítva csevegési háttérkép, ezt a színt nem fogod látni.';
+  String get lookAndFeelThemeColorsChatBackgroundWallpaperNote => 'Ha be van állítva csevegési háttérkép, ezt a színt nem fogod látni.';
 
   @override
   String lookAndFeelThemeColorsResetForMode(String mode) {
@@ -5031,8 +4632,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get lookAndFeelThemeColorsResetConfirmTitle =>
-      'Visszaállítod a témaszíneket?';
+  String get lookAndFeelThemeColorsResetConfirmTitle => 'Visszaállítod a témaszíneket?';
 
   @override
   String lookAndFeelThemeColorsResetConfirmBody(String mode) {
@@ -5058,12 +4658,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get lookAndFeelThemeColorsGroupStatus => 'Állapot';
 
   @override
-  String get lookAndFeelThemeColorsGroupEmbedsMarkup =>
-      'Beágyazások és említések';
+  String get lookAndFeelThemeColorsGroupEmbedsMarkup => 'Beágyazások és említések';
 
   @override
-  String get lookAndFeelThemeColorsGroupAccentsAlerts =>
-      'Kiemelések és figyelmeztetések';
+  String get lookAndFeelThemeColorsGroupAccentsAlerts => 'Kiemelések és figyelmeztetések';
 
   @override
   String get lookAndFeelThemeColorsGroupControls => 'Felületek és vezérlők';
@@ -5072,8 +4670,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get lookAndFeelChatFontScalingTitle => 'Csevegés betűméretezése';
 
   @override
-  String get lookAndFeelChatFontScalingDescription =>
-      'A betűméret módosítása a csevegőfelületen.';
+  String get lookAndFeelChatFontScalingDescription => 'A betűméret módosítása a csevegőfelületen.';
 
   @override
   String get lookAndFeelChatFontSizeLabel => 'Csevegés betűmérete';
@@ -5082,23 +4679,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get lookAndFeelAppZoomTitle => 'Alkalmazás nagyítási szintje';
 
   @override
-  String get lookAndFeelAppZoomDescription =>
-      'Az alkalmazás nagyítási szintjének beállítása.';
+  String get lookAndFeelAppZoomDescription => 'Az alkalmazás nagyítási szintjének beállítása.';
 
   @override
   String get lookAndFeelChatWallpaperTitle => 'Csevegés háttere';
 
   @override
-  String get lookAndFeelChatWallpaperDescription =>
-      'Válassz hátteret a csevegéshez. Ez az eszközön marad.';
+  String get lookAndFeelChatWallpaperDescription => 'Válassz hátteret a csevegéshez. Ez az eszközön marad.';
 
   @override
-  String get lookAndFeelChatWallpaperLocalOnlyTooltip =>
-      'Ez a beállítás ezen az eszközön marad';
+  String get lookAndFeelChatWallpaperLocalOnlyTooltip => 'Ez a beállítás ezen az eszközön marad';
 
   @override
-  String get lookAndFeelChatWallpaperLocalOnlyToast =>
-      'A csevegés háttere csak ezen az eszközön van mentve, és nem szinkronizálódik más eszközökre.';
+  String get lookAndFeelChatWallpaperLocalOnlyToast => 'A csevegés háttere csak ezen az eszközön van mentve, és nem szinkronizálódik más eszközökre.';
 
   @override
   String get lookAndFeelChatWallpaperDefaultLabel => 'Alapértelmezett';
@@ -5123,19 +4716,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get lookAndFeelChatWallpaperDimLabel => 'Háttérkép elsötétítése';
 
   @override
-  String get lookAndFeelChatWallpaperPickFailed =>
-      'Nem sikerült beállítani ezt a képet háttérképként.';
+  String get lookAndFeelChatWallpaperPickFailed => 'Nem sikerült beállítani ezt a képet háttérképként.';
 
   @override
   String get lookAndFeelMessagesSectionTitle => 'Üzenetek';
 
   @override
-  String get lookAndFeelMessagesSectionDescription =>
-      'Válaszd ki, hogyan jelenjenek meg az üzenetek a csevegőcsatornákon.';
+  String get lookAndFeelMessagesSectionDescription => 'Válaszd ki, hogyan jelenjenek meg az üzenetek a csevegőcsatornákon.';
 
   @override
-  String get lookAndFeelMessageGroupSpacingLabel =>
-      'Térköz az üzenetcsoportok között';
+  String get lookAndFeelMessageGroupSpacingLabel => 'Térköz az üzenetcsoportok között';
 
   @override
   String lookAndFeelMessageGroupSpacingValue(int spacing) {
@@ -5148,71 +4738,58 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get lookAndFeelMessageDisplayModeLabel =>
-      'Üzenetek megjelenítési módja';
+  String get lookAndFeelMessageDisplayModeLabel => 'Üzenetek megjelenítési módja';
 
   @override
   String get lookAndFeelMessageDisplayComfyName => 'Kényelmes';
 
   @override
-  String get lookAndFeelMessageDisplayComfyDescription =>
-      'Tágas elrendezés, világos vizuális elkülönítéssel az üzenetek között.';
+  String get lookAndFeelMessageDisplayComfyDescription => 'Tágas elrendezés, világos vizuális elkülönítéssel az üzenetek között.';
 
   @override
   String get lookAndFeelMessageDisplayDenseName => 'Sűrű';
 
   @override
-  String get lookAndFeelMessageDisplayDenseDescription =>
-      'Maximalizálja a látható üzenetek számát minimális térközzel.';
+  String get lookAndFeelMessageDisplayDenseDescription => 'Maximalizálja a látható üzenetek számát minimális térközzel.';
 
   @override
-  String get lookAndFeelHideUserAvatarsLabel =>
-      'Felhasználói profilképek elrejtése';
+  String get lookAndFeelHideUserAvatarsLabel => 'Felhasználói profilképek elrejtése';
 
   @override
   String get lookAndFeelInterfaceTitle => 'Felület';
 
   @override
-  String get lookAndFeelInterfaceDescription =>
-      'Felület elemeinek és viselkedésének testreszabása.';
+  String get lookAndFeelInterfaceDescription => 'Felület elemeinek és viselkedésének testreszabása.';
 
   @override
-  String get lookAndFeelChannelTypingIndicatorsTitle =>
-      'A csatornalista gépelésjelzői';
+  String get lookAndFeelChannelTypingIndicatorsTitle => 'A csatornalista gépelésjelzői';
 
   @override
-  String get lookAndFeelChannelTypingIndicatorsDescription =>
-      'Válaszd ki, hogyan jelenjenek meg a gépelési jelzők a csatornalistában, amikor valaki gépel egy csatornában.';
+  String get lookAndFeelChannelTypingIndicatorsDescription => 'Válaszd ki, hogyan jelenjenek meg a gépelési jelzők a csatornalistában, amikor valaki gépel egy csatornában.';
 
   @override
-  String get lookAndFeelChannelTypingIndicatorAvatarsName =>
-      'Gépelésjelző + profilképek';
+  String get lookAndFeelChannelTypingIndicatorAvatarsName => 'Gépelésjelző + profilképek';
 
   @override
-  String get lookAndFeelChannelTypingIndicatorAvatarsDescription =>
-      'Gépelésjelző megjelenítése profilképekkel a csatornalistában';
+  String get lookAndFeelChannelTypingIndicatorAvatarsDescription => 'Gépelésjelző megjelenítése profilképekkel a csatornalistában';
 
   @override
   String get lookAndFeelChannelTypingIndicatorOnlyName => 'Csak gépelésjelző';
 
   @override
-  String get lookAndFeelChannelTypingIndicatorOnlyDescription =>
-      'Csak a gépelésjelző megjelenítése, profilképek nélkül';
+  String get lookAndFeelChannelTypingIndicatorOnlyDescription => 'Csak a gépelésjelző megjelenítése, profilképek nélkül';
 
   @override
   String get lookAndFeelChannelTypingIndicatorHiddenName => 'Rejtett';
 
   @override
-  String get lookAndFeelChannelTypingIndicatorHiddenDescription =>
-      'Ne jelenjenek meg a gépelési jelzők a csatornalistában';
+  String get lookAndFeelChannelTypingIndicatorHiddenDescription => 'Ne jelenjenek meg a gépelési jelzők a csatornalistában';
 
   @override
-  String get lookAndFeelShowSelectedChannelTypingIndicatorLabel =>
-      'Gépelés mutatása a kiválasztott csatornán';
+  String get lookAndFeelShowSelectedChannelTypingIndicatorLabel => 'Gépelés mutatása a kiválasztott csatornán';
 
   @override
-  String get lookAndFeelShowSelectedChannelTypingIndicatorDescription =>
-      'Ha le van tiltva (alapértelmezett), a gépelési jelzők nem jelennek meg az éppen megtekintett csatornán.';
+  String get lookAndFeelShowSelectedChannelTypingIndicatorDescription => 'Ha le van tiltva (alapértelmezett), a gépelési jelzők nem jelennek meg az éppen megtekintett csatornán.';
 
   @override
   String get lookAndFeelTypingIndicatorPreviewChannelName => 'általános';
@@ -5221,57 +4798,45 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get lookAndFeelKeyboardHintsTitle => 'Billentyűzetsúgók';
 
   @override
-  String get lookAndFeelKeyboardHintsDescription =>
-      'Szabályozd, hogy a billentyűparancs-tippek megjelenjenek-e az eszköztippekben.';
+  String get lookAndFeelKeyboardHintsDescription => 'Szabályozd, hogy a billentyűparancs-tippek megjelenjenek-e az eszköztippekben.';
 
   @override
-  String get lookAndFeelHideKeyboardHintsLabel =>
-      'Billentyűzet tippek elrejtése az eszköztippekben';
+  String get lookAndFeelHideKeyboardHintsLabel => 'Billentyűzet tippek elrejtése az eszköztippekben';
 
   @override
-  String get lookAndFeelHideKeyboardHintsDescription =>
-      'Ha engedélyezve van, a parancsikonok elrejtésre kerülnek az eszköztippekben.';
+  String get lookAndFeelHideKeyboardHintsDescription => 'Ha engedélyezve van, a parancsikonok elrejtésre kerülnek az eszköztippekben.';
 
   @override
   String get lookAndFeelGuildSidebarTitle => 'Kiszolgáló oldalsáv';
 
   @override
-  String get lookAndFeelGuildSidebarDescription =>
-      'Konfiguráld, hogyan jelenítse meg a kiszolgáló oldalsáv a közvetlen üzeneteket.';
+  String get lookAndFeelGuildSidebarDescription => 'Konfiguráld, hogyan jelenítse meg a kiszolgáló oldalsáv a közvetlen üzeneteket.';
 
   @override
   String guildUnavailableOutageTooltip(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count közösség átmenetileg nem elérhető egy fluxus kondenzátor meghibásodása miatt.',
-      one:
-          '1 közösség átmenetileg nem elérhető egy fluxus kondenzátor meghibásodása miatt.',
+      other: '$count közösség átmenetileg nem elérhető egy fluxus kondenzátor meghibásodása miatt.',
+      one: '1 közösség átmenetileg nem elérhető egy fluxus kondenzátor meghibásodása miatt.',
     );
     return '$_temp0';
   }
 
   @override
-  String get communityTemporarilyUnavailable =>
-      'A közösség átmenetileg nem elérhető';
+  String get communityTemporarilyUnavailable => 'A közösség átmenetileg nem elérhető';
 
   @override
-  String get guildUnavailableDescription =>
-      'Valami hiba történt. Dolgozunk rajta.';
+  String get guildUnavailableDescription => 'Valami hiba történt. Dolgozunk rajta.';
 
   @override
   String get guildNotFoundTitle => 'Ez nem az a közösség, amit keresel.';
 
   @override
-  String get guildNotFoundDescription =>
-      'Lehet, hogy a keresett közösséget törölték, vagy nincs hozzáférésed.';
+  String get guildNotFoundDescription => 'Lehet, hogy a keresett közösséget törölték, vagy nincs hozzáférésed.';
 
   @override
-  String guildStaffOnlyAccessibleNagbar(
-    String communityName,
-    String productName,
-  ) {
+  String guildStaffOnlyAccessibleNagbar(String communityName, String productName) {
     return 'A(z) $communityName jelenleg csak a(z) $productName munkatársai számára érhető el';
   }
 
@@ -5287,56 +4852,46 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get lookAndFeelOpenCommunitiesToLastChannelLabel =>
-      'Közösségek megnyitása az utolsó csatornánál';
+  String get lookAndFeelOpenCommunitiesToLastChannelLabel => 'Közösségek megnyitása az utolsó csatornánál';
 
   @override
-  String get lookAndFeelOpenCommunitiesToLastChannelDescription =>
-      'Egy közösségre koppintva közvetlenül az ott utoljára megtekintett csatornára jutsz. Jobbra húzva láthatod a csatornalistáját.';
+  String get lookAndFeelOpenCommunitiesToLastChannelDescription => 'Egy közösségre koppintva közvetlenül az ott utoljára megtekintett csatornára jutsz. Jobbra húzva láthatod a csatornalistáját.';
 
   @override
   String get lookAndFeelChannelListSectionTitle => 'Csatornalista';
 
   @override
-  String get lookAndFeelChannelListSectionDescription =>
-      'A némított csatornák olvasatlanjelzőjének viselkedése a csatornalistákban.';
+  String get lookAndFeelChannelListSectionDescription => 'A némított csatornák olvasatlanjelzőjének viselkedése a csatornalistákban.';
 
   @override
-  String get lookAndFeelShowFadedUnreadOnMutedChannelsLabel =>
-      'Olvasatlan jelzése némított csatornákon';
+  String get lookAndFeelShowFadedUnreadOnMutedChannelsLabel => 'Olvasatlan jelzése némított csatornákon';
 
   @override
-  String get lookAndFeelShowFadedUnreadOnMutedChannelsDescription =>
-      'Ha engedélyezve van, a némított csatornák halvány olvasatlan jelzőt mutatnak a bal oldalon. Az említések továbbra is megjelennek e beállításoktól függetlenül.';
+  String get lookAndFeelShowFadedUnreadOnMutedChannelsDescription => 'Ha engedélyezve van, a némított csatornák halvány olvasatlan jelzőt mutatnak a bal oldalon. Az említések továbbra is megjelennek e beállításoktól függetlenül.';
 
   @override
   String get lookAndFeelActiveNowSectionTitle => 'Most aktívak';
 
   @override
-  String get lookAndFeelActiveNowSectionDescription =>
-      'Szabályozd, hogyan jelenjen meg a Most aktív az alkalmazásban.';
+  String get lookAndFeelActiveNowSectionDescription => 'Szabályozd, hogyan jelenjen meg a Most aktív az alkalmazásban.';
 
   @override
-  String get lookAndFeelShowActiveNowLabel =>
-      'Most aktívak megjelenítése a kezdőképernyőn';
+  String get lookAndFeelShowActiveNowLabel => 'Most aktívak megjelenítése a kezdőképernyőn';
 
   @override
-  String get lookAndFeelShowActiveNowDescription =>
-      'Jelenítsd meg a Most aktívak részt a kezdőképernyőn, hogy lásd a hangbeszélgetésekben részt vevő ismerőseidet. Előnézetet kapsz, láthatod a csatornát és a résztvevőket, és gyorsan csatlakozhatsz.';
+  String get lookAndFeelShowActiveNowDescription => 'Jelenítsd meg a Most aktívak részt a kezdőképernyőn, hogy lásd a hangbeszélgetésekben részt vevő ismerőseidet. Előnézetet kapsz, láthatod a csatornát és a résztvevőket, és gyorsan csatlakozhatsz.';
 
   @override
   String get lookAndFeelFavoritesSectionTitle => 'Kedvencek';
 
   @override
-  String get lookAndFeelFavoritesSectionDescription =>
-      'Szabályozd a kedvencek láthatóságát az alkalmazásban.';
+  String get lookAndFeelFavoritesSectionDescription => 'Szabályozd a kedvencek láthatóságát az alkalmazásban.';
 
   @override
   String get lookAndFeelEnableFavoritesLabel => 'Kedvencek engedélyezése';
 
   @override
-  String get lookAndFeelEnableFavoritesDescription =>
-      'Ha engedélyezve van, csatornákat kedvelhetsz meg, és azok megjelennek a Kedvencek részben. Ha le van tiltva, az összes kedvencekkel kapcsolatos UI elem (gombok, menüelemek) el lesz rejtve. Meglévő kedvenceid megmaradnak.';
+  String get lookAndFeelEnableFavoritesDescription => 'Ha engedélyezve van, csatornákat kedvelhetsz meg, és azok megjelennek a Kedvencek részben. Ha le van tiltva, az összes kedvencekkel kapcsolatos UI elem (gombok, menüelemek) el lesz rejtve. Meglévő kedvenceid megmaradnak.';
 
   @override
   String get favoritesTitle => 'Kedvencek';
@@ -5345,15 +4900,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get favoritesEmptyTitle => 'Még nincsenek kedvencek';
 
   @override
-  String get favoritesEmptyDescription =>
-      'Jelöld a csatornákat a csevegés fejlécében, hogy itt tartsd őket.';
+  String get favoritesEmptyDescription => 'Jelöld a csatornákat a csevegés fejlécében, hogy itt tartsd őket.';
 
   @override
   String get favoritesWelcomeTitle => 'Üdv a kedvencek között';
 
   @override
-  String get favoritesWelcomeDescription =>
-      'Személyes tered, ahol gyorsan elérheted a kedvenc csatornáidat, közvetlen üzeneteidet és csoportjaidat. Nyomd meg a csillagot bármelyik csatornán, hogy hozzáadd ide.';
+  String get favoritesWelcomeDescription => 'Személyes tered, ahol gyorsan elérheted a kedvenc csatornáidat, közvetlen üzeneteidet és csoportjaidat. Nyomd meg a csillagot bármelyik csatornán, hogy hozzáadd ide.';
 
   @override
   String get favoritesWelcomeTip => 'Nem neked való? Bármikor kikapcsolhatod.';
@@ -5419,16 +4972,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get favoritesAddToSavedMedia => 'Hozzáadás a mentett médiához';
 
   @override
-  String get favoritesRemoveFromSavedMedia =>
-      'Eltávolítás a mentett média közül';
+  String get favoritesRemoveFromSavedMedia => 'Eltávolítás a mentett média közül';
 
   @override
-  String get favoritesAddToUrlOnlyGifFavorites =>
-      'Hozzáadás az URL-alapú GIF-kedvencekhez';
+  String get favoritesAddToUrlOnlyGifFavorites => 'Hozzáadás az URL-alapú GIF-kedvencekhez';
 
   @override
-  String get favoritesRemoveFromUrlOnlyGifFavorites =>
-      'Eltávolítás az URL-en alapuló GIF-kedvencek közül';
+  String get favoritesRemoveFromUrlOnlyGifFavorites => 'Eltávolítás az URL-en alapuló GIF-kedvencek közül';
 
   @override
   String get savedMediaAddTitle => 'Hozzáadás a mentett médiához';
@@ -5487,15 +5037,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get savedMediaEmptyTitle => 'Nincs mentett média';
 
   @override
-  String get savedMediaEmptyBody =>
-      'Ments médiát az üzenetekből, hogy itt lásd.';
+  String get savedMediaEmptyBody => 'Ments médiát az üzenetekből, hogy itt lásd.';
 
   @override
   String get savedMediaNoResultsTitle => 'Nincs találat';
 
   @override
-  String get savedMediaNoResultsBody =>
-      'Próbálj meg egy másik keresőkifejezést vagy szűrőt.';
+  String get savedMediaNoResultsBody => 'Próbálj meg egy másik keresőkifejezést vagy szűrőt.';
 
   @override
   String get savedMediaFilterAll => 'Összes';
@@ -5516,20 +5064,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get savedMediaGifBadge => 'GIF';
 
   @override
-  String get gifFavoriteFirstTimeTitle =>
-      'Hogyan mentsük el a GIF kedvenceidet?';
+  String get gifFavoriteFirstTimeTitle => 'Hogyan mentsük el a GIF kedvenceidet?';
 
   @override
-  String get gifFavoriteFirstTimeDescription =>
-      'Elmentheted a kedvenc GIF-jeidet URL-ként, vagy feltöltheted őket a mentett médiatárba. Válaszd ki, amelyik jobban illik a használatodhoz. Bármikor módosíthatod a Beállítások > Speciális > Média menüpontban.';
+  String get gifFavoriteFirstTimeDescription => 'Elmentheted a kedvenc GIF-jeidet URL-ként, vagy feltöltheted őket a mentett médiatárba. Válaszd ki, amelyik jobban illik a használatodhoz. Bármikor módosíthatod a Beállítások > Speciális > Média menüpontban.';
 
   @override
-  String get gifFavoriteFirstTimeUrlOnlyDetails =>
-      'URL-only kedvencek (alapértelmezett): szinkronizálva az eszközeid között, nincs feltöltés, nem számít bele a mentett médiába. Az eredeti média eltűnhet, ha a tárhely eltávolítja azt.';
+  String get gifFavoriteFirstTimeUrlOnlyDetails => 'URL-only kedvencek (alapértelmezett): szinkronizálva az eszközeid között, nincs feltöltés, nem számít bele a mentett médiába. Az eredeti média eltűnhet, ha a tárhely eltávolítja azt.';
 
   @override
-  String get gifFavoriteFirstTimeSavedMediaDetails =>
-      'Média mentve: feltölthető, címkézhető, kereshető és megmarad, de beleszámít a mentett média korlátodba.';
+  String get gifFavoriteFirstTimeSavedMediaDetails => 'Média mentve: feltölthető, címkézhető, kereshető és megmarad, de beleszámít a mentett média korlátodba.';
 
   @override
   String get gifFavoriteFirstTimeHint => 'Csak egyszer kérdezzük meg.';
@@ -5544,8 +5088,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get favoritesHideConfirmTitle => 'Kedvencek elrejtése';
 
   @override
-  String get favoritesHideConfirmDescription =>
-      'Ez elrejti az összes kedvencekkel kapcsolatos UI elemet, beleértve a gombokat és menüelemeket. Meglévő kedvenceid megmaradnak, és bármikor újra engedélyezheted őket a Beállítások > Speciális > Megjelenés menüpontban.';
+  String get favoritesHideConfirmDescription => 'Ez elrejti az összes kedvencekkel kapcsolatos UI elemet, beleértve a gombokat és menüelemeket. Meglévő kedvenceid megmaradnak, és bármikor újra engedélyezheted őket a Beállítások > Speciális > Megjelenés menüpontban.';
 
   @override
   String get favoritesDirectMessageSubtitle => 'Közvetlen üzenet';
@@ -5554,76 +5097,61 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get messagesMediaDisplayGroupTitle => 'Megjelenítés';
 
   @override
-  String get messagesMediaDisplayGroupDescription =>
-      'Szabályozd, hogyan jelenjenek meg az üzenetek, média és egyéb tartalmak.';
+  String get messagesMediaDisplayGroupDescription => 'Szabályozd, hogyan jelenjenek meg az üzenetek, média és egyéb tartalmak.';
 
   @override
   String get messagesMediaMediaGroupTitle => 'Média';
 
   @override
-  String get messagesMediaMediaGroupDescription =>
-      'Szabja testre a média méretére és gombjaira vonatkozó beállításokat.';
+  String get messagesMediaMediaGroupDescription => 'Szabja testre a média méretére és gombjaira vonatkozó beállításokat.';
 
   @override
   String get messagesMediaInputGroupTitle => 'Bevitel';
 
   @override
-  String get messagesMediaInputGroupDescription =>
-      'Szabja testre az üzenetbeviteli beállításokat.';
+  String get messagesMediaInputGroupDescription => 'Szabja testre az üzenetbeviteli beállításokat.';
 
   @override
   String get messagesMediaSidebarGroupTitle => 'Oldalsáv';
 
   @override
-  String get messagesMediaSidebarGroupDescription =>
-      'Konfigurálja a közösségi oldalsáv megjelenítését.';
+  String get messagesMediaSidebarGroupDescription => 'Konfigurálja a közösségi oldalsáv megjelenítését.';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsLabel =>
-      'Némított csatornák elrejtése alapértelmezetten';
+  String get messagesMediaDefaultHideMutedChannelsLabel => 'Némított csatornák elrejtése alapértelmezetten';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsDescription =>
-      'Automatikus némított csatornák elrejtése az oldalsávban, amikor új közösségekhez csatlakozol';
+  String get messagesMediaDefaultHideMutedChannelsDescription => 'Automatikus némított csatornák elrejtése az oldalsávban, amikor új közösségekhez csatlakozol';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsEnableTitle =>
-      'Alapértelmezés szerint elrejted a némított csatornákat?';
+  String get messagesMediaDefaultHideMutedChannelsEnableTitle => 'Alapértelmezés szerint elrejted a némított csatornákat?';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsEnableDescription =>
-      'Azokban a közösségekben, amelyekhez ezután csatlakozol, a némított csatornák automatikusan rejtve lesznek. Szeretnéd ezt a beállítást az összes meglévő közösségedre is alkalmazni?';
+  String get messagesMediaDefaultHideMutedChannelsEnableDescription => 'Azokban a közösségekben, amelyekhez ezután csatlakozol, a némított csatornák automatikusan rejtve lesznek. Szeretnéd ezt a beállítást az összes meglévő közösségedre is alkalmazni?';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsDisableTitle =>
-      'Kikapcsolod a némított csatornák alapértelmezett elrejtését?';
+  String get messagesMediaDefaultHideMutedChannelsDisableTitle => 'Kikapcsolod a némított csatornák alapértelmezett elrejtését?';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsDisableDescription =>
-      'Azokban a közösségekben, amelyekhez ezután csatlakozol, a némított csatornák többé nem lesznek automatikusan elrejtve. Szeretnéd az összes meglévő közösségedben is megjeleníteni a némított csatornákat?';
+  String get messagesMediaDefaultHideMutedChannelsDisableDescription => 'Azokban a közösségekben, amelyekhez ezután csatlakozol, a némított csatornák többé nem lesznek automatikusan elrejtve. Szeretnéd az összes meglévő közösségedben is megjeleníteni a némított csatornákat?';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsApplyAllAction =>
-      'Alkalmazás az összes közösségre';
+  String get messagesMediaDefaultHideMutedChannelsApplyAllAction => 'Alkalmazás az összes közösségre';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsShowAllAction =>
-      'Megjelenítés az összes közösségben';
+  String get messagesMediaDefaultHideMutedChannelsShowAllAction => 'Megjelenítés az összes közösségben';
 
   @override
-  String get messagesMediaDefaultHideMutedChannelsNewOnlyAction =>
-      'Csak új közösségek';
+  String get messagesMediaDefaultHideMutedChannelsNewOnlyAction => 'Csak új közösségek';
 
   @override
   String get messagesMediaDisplaySectionTitle => 'Média megjelenítése';
 
   @override
-  String get messagesMediaDisplaySectionDescription =>
-      'Szabályozd, hogyan jelenjenek meg a képek, videók és egyéb médiaelemek. Minden média átméretezésre és konvertálásra kerül. Az extrém nagy fájlok, amelyeket nem lehet előnézetbe tömöríteni, nem lesznek beágyazva, függetlenül ezektől a beállításoktól.';
+  String get messagesMediaDisplaySectionDescription => 'Szabályozd, hogyan jelenjenek meg a képek, videók és egyéb médiaelemek. Minden média átméretezésre és konvertálásra kerül. Az extrém nagy fájlok, amelyeket nem lehet előnézetbe tömöríteni, nem lesznek beágyazva, függetlenül ezektől a beállításoktól.';
 
   @override
-  String get messagesMediaDisplayInlineEmbedLabel =>
-      'Amikor linkként van közzétéve a csevegésben';
+  String get messagesMediaDisplayInlineEmbedLabel => 'Amikor linkként van közzétéve a csevegésben';
 
   @override
   String messagesMediaDisplayInlineAttachmentLabel(String productName) {
@@ -5634,67 +5162,55 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get messagesMediaLinkPreviewsSectionTitle => 'Linkelőnézetek';
 
   @override
-  String get messagesMediaLinkPreviewsSectionDescription =>
-      'Szabályozd, hogyan jelenjenek meg a weboldal linkek előnézetei a csevegésben';
+  String get messagesMediaLinkPreviewsSectionDescription => 'Szabályozd, hogyan jelenjenek meg a weboldal linkek előnézetei a csevegésben';
 
   @override
-  String get messagesMediaLinkPreviewsToggleLabel =>
-      'Beágyazott tartalmak és webhelylinkek előnézetének megjelenítése';
+  String get messagesMediaLinkPreviewsToggleLabel => 'Beágyazott tartalmak és webhelylinkek előnézetének megjelenítése';
 
   @override
   String get messagesMediaReactionsSectionTitle => 'Reakciók';
 
   @override
-  String get messagesMediaReactionsSectionDescription =>
-      'Emoji reakciók beállítása üzenetekhez';
+  String get messagesMediaReactionsSectionDescription => 'Emoji reakciók beállítása üzenetekhez';
 
   @override
-  String get messagesMediaReactionsToggleLabel =>
-      'Emojireakciók megjelenítése az üzeneteken';
+  String get messagesMediaReactionsToggleLabel => 'Emojireakciók megjelenítése az üzeneteken';
 
   @override
   String get messagesMediaSpoilersSectionTitle => 'Spoilertartalom';
 
   @override
-  String get messagesMediaSpoilersSectionDescription =>
-      'A rejtett tartalom megjelenítésének szabályozása';
+  String get messagesMediaSpoilersSectionDescription => 'A rejtett tartalom megjelenítésének szabályozása';
 
   @override
-  String get messagesMediaSpoilersRadioLabel =>
-      'Rejtett tartalom megjelenítése';
+  String get messagesMediaSpoilersRadioLabel => 'Rejtett tartalom megjelenítése';
 
   @override
   String get messagesMediaSpoilersOnClickName => 'Kattintásra';
 
   @override
-  String get messagesMediaSpoilersOnClickDescription =>
-      'Spoiler tartalom megjelenítése kattintásra';
+  String get messagesMediaSpoilersOnClickDescription => 'Spoiler tartalom megjelenítése kattintásra';
 
   @override
-  String get messagesMediaSpoilersIfModeratorName =>
-      'Az általam moderált csatornákon';
+  String get messagesMediaSpoilersIfModeratorName => 'Az általam moderált csatornákon';
 
   @override
-  String get messagesMediaSpoilersIfModeratorDescription =>
-      'Mindig jelenítse meg a rejtett tartalmat azokon a csatornákon, ahol \"Üzenetek kezelése\" engedéllyel rendelkezik';
+  String get messagesMediaSpoilersIfModeratorDescription => 'Mindig jelenítse meg a rejtett tartalmat azokon a csatornákon, ahol \"Üzenetek kezelése\" engedéllyel rendelkezik';
 
   @override
   String get messagesMediaSpoilersAlwaysName => 'Mindig';
 
   @override
-  String get messagesMediaSpoilersAlwaysDescription =>
-      'A spoilertartalom mindig legyen látható';
+  String get messagesMediaSpoilersAlwaysDescription => 'A spoilertartalom mindig legyen látható';
 
   @override
   String get messagesMediaSizeSectionTitle => 'Média méretpreferenciák';
 
   @override
-  String get messagesMediaSizeSectionDescription =>
-      'A beágyazott és mellékelt média maximális megjelenítési méretének testreszabása. A kisebb méretek kevesebb helyet foglalnak, míg a nagyobbak több részletet mutatnak.';
+  String get messagesMediaSizeSectionDescription => 'A beágyazott és mellékelt média maximális megjelenítési méretének testreszabása. A kisebb méretek kevesebb helyet foglalnak, míg a nagyobbak több részletet mutatnak.';
 
   @override
-  String get messagesMediaSizeEmbedLabel =>
-      'Hivatkozásokból származó média (beágyazások)';
+  String get messagesMediaSizeEmbedLabel => 'Hivatkozásokból származó média (beágyazások)';
 
   @override
   String get messagesMediaSizeAttachmentLabel => 'Feltöltött mellékletek';
@@ -5709,53 +5225,43 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get messagesMediaSizeComfortableName => 'Kényelmes (550x400)';
 
   @override
-  String get messagesMediaSizeComfortableDescription =>
-      'Nagyobb média méret, több részlettel';
+  String get messagesMediaSizeComfortableDescription => 'Nagyobb média méret, több részlettel';
 
   @override
   String get messagesMediaGifsSectionTitle => 'GIF viselkedés';
 
   @override
-  String get messagesMediaGifsSectionDescription =>
-      'A GIF-ek csevegésbe való beszúrásának szabályozása';
+  String get messagesMediaGifsSectionDescription => 'A GIF-ek csevegésbe való beszúrásának szabályozása';
 
   @override
-  String get messagesMediaGifsAutoSendLabel =>
-      'GIF-ek automatikus küldése kiválasztáskor';
+  String get messagesMediaGifsAutoSendLabel => 'GIF-ek automatikus küldése kiválasztáskor';
 
   @override
   String get messagesMediaCameraUploadsSectionTitle => 'Kameraképek feltöltése';
 
   @override
-  String get messagesMediaCameraUploadsSectionDescription =>
-      'Válaszd ki, hogy az alkalmazáson belüli kamerával készített fényképek és videók megmaradjanak-e az eszközödön';
+  String get messagesMediaCameraUploadsSectionDescription => 'Válaszd ki, hogy az alkalmazáson belüli kamerával készített fényképek és videók megmaradjanak-e az eszközödön';
 
   @override
   String get messagesMediaCameraUploadsSaveToDeviceLabel => 'Mentés eszközre';
 
   @override
-  String get messagesMediaAutocompleteSectionTitle =>
-      'Kifejezés automatikus kiegészítése (kettőspontos kiegészítés)';
+  String get messagesMediaAutocompleteSectionTitle => 'Kifejezés automatikus kiegészítése (kettőspontos kiegészítés)';
 
   @override
-  String get messagesMediaAutocompleteSectionDescription =>
-      'Szabályozza, hogy mi jelenjen meg a kifejezés automatikus kiegészítésében, amikor kettőspontot ír. Testreszabhatja, hogy mely javaslatok jelenjenek meg a preferenciáinak megfelelően.';
+  String get messagesMediaAutocompleteSectionDescription => 'Szabályozza, hogy mi jelenjen meg a kifejezés automatikus kiegészítésében, amikor kettőspontot ír. Testreszabhatja, hogy mely javaslatok jelenjenek meg a preferenciáinak megfelelően.';
 
   @override
-  String get messagesMediaAutocompleteDefaultEmojisLabel =>
-      'Alapértelmezett emojik megjelenítése a kifejezés-automatikus kiegészítésben';
+  String get messagesMediaAutocompleteDefaultEmojisLabel => 'Alapértelmezett emojik megjelenítése a kifejezés-automatikus kiegészítésben';
 
   @override
-  String get messagesMediaAutocompleteCustomEmojisLabel =>
-      'Egyéni emojik megjelenítése az automatikus kiegészítésben';
+  String get messagesMediaAutocompleteCustomEmojisLabel => 'Egyéni emojik megjelenítése az automatikus kiegészítésben';
 
   @override
-  String get messagesMediaAutocompleteStickersLabel =>
-      'Matricák megjelenítése az automatikus kiegészítésben';
+  String get messagesMediaAutocompleteStickersLabel => 'Matricák megjelenítése az automatikus kiegészítésben';
 
   @override
-  String get messagesMediaAutocompleteSavedMediaLabel =>
-      'Mentett média megjelenítése a kifejezés-automatikus kiegészítésben';
+  String get messagesMediaAutocompleteSavedMediaLabel => 'Mentett média megjelenítése a kifejezés-automatikus kiegészítésben';
 
   @override
   String get accessibilitySaturationTitle => 'Telítettség';
@@ -5764,49 +5270,40 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get accessibilityVisualGroupTitle => 'Vizuális';
 
   @override
-  String get accessibilityAlwaysUnderlineLinksLabel =>
-      'Mindig aláhúzza a hivatkozásokat';
+  String get accessibilityAlwaysUnderlineLinksLabel => 'Mindig aláhúzza a hivatkozásokat';
 
   @override
-  String get accessibilityShowAltTextOnImagesLabel =>
-      'Alternatív szöveg megjelenítése a képeken';
+  String get accessibilityShowAltTextOnImagesLabel => 'Alternatív szöveg megjelenítése a képeken';
 
   @override
-  String get accessibilityShowAltTextOnImagesDescription =>
-      'Alternatív szöveg megjelenítése a képek alatt, ha elérhető.';
+  String get accessibilityShowAltTextOnImagesDescription => 'Alternatív szöveg megjelenítése a képek alatt, ha elérhető.';
 
   @override
-  String get accessibilityDimStrikethroughTextLabel =>
-      'Áthúzott szöveg halványítása';
+  String get accessibilityDimStrikethroughTextLabel => 'Áthúzott szöveg halványítása';
 
   @override
   String get accessibilityDmMessagePreviewGroupTitle => 'DM-üzenetek előnézete';
 
   @override
-  String get accessibilityDmMessagePreviewModeLabel =>
-      'DM-üzenetek előnézeti módja';
+  String get accessibilityDmMessagePreviewModeLabel => 'DM-üzenetek előnézeti módja';
 
   @override
   String get accessibilityDmMessagePreviewAllName => 'Összes üzenet';
 
   @override
-  String get accessibilityDmMessagePreviewAllDescription =>
-      'Üzenetelőnézetek megjelenítése minden közvetlen beszélgetésnél';
+  String get accessibilityDmMessagePreviewAllDescription => 'Üzenetelőnézetek megjelenítése minden közvetlen beszélgetésnél';
 
   @override
-  String get accessibilityDmMessagePreviewUnreadOnlyName =>
-      'Csak olvasatlan DM-ek';
+  String get accessibilityDmMessagePreviewUnreadOnlyName => 'Csak olvasatlan DM-ek';
 
   @override
-  String get accessibilityDmMessagePreviewUnreadOnlyDescription =>
-      'Üzenetelőnézetek megjelenítése csak az olvasatlan üzeneteket tartalmazó közvetlen beszélgetéseknél';
+  String get accessibilityDmMessagePreviewUnreadOnlyDescription => 'Üzenetelőnézetek megjelenítése csak az olvasatlan üzeneteket tartalmazó közvetlen beszélgetéseknél';
 
   @override
   String get accessibilityDmMessagePreviewNoneName => 'Nincs';
 
   @override
-  String get accessibilityDmMessagePreviewNoneDescription =>
-      'Ne jelenjenek meg üzenetelőnézetek a DM-listában';
+  String get accessibilityDmMessagePreviewNoneDescription => 'Ne jelenjenek meg üzenetelőnézetek a DM-listában';
 
   @override
   String get accessibilityScreenReaderGroupTitle => 'Képernyőolvasó';
@@ -5817,23 +5314,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get accessibilityScreenReaderAnnounceNewMessagesLabel =>
-      'Új üzenetek bemondása';
+  String get accessibilityScreenReaderAnnounceNewMessagesLabel => 'Új üzenetek bemondása';
 
   @override
-  String get accessibilityScreenReaderAnnounceNewMessagesDescription =>
-      'A képernyőolvasók felolvassák az új üzeneteket, amint azok megérkeznek a megnyitott csatornára. Az értesítési hangok változatlanok maradnak.';
+  String get accessibilityScreenReaderAnnounceNewMessagesDescription => 'A képernyőolvasók felolvassák az új üzeneteket, amint azok megérkeznek a megnyitott csatornára. Az értesítési hangok változatlanok maradnak.';
 
   @override
   String get accessibilityTtsGroupTitle => 'Szövegfelolvasás';
 
   @override
-  String get accessibilityTtsGroupDescription =>
-      'Válaszd ki a felolvasás sebességét.';
+  String get accessibilityTtsGroupDescription => 'Válaszd ki a felolvasás sebességét.';
 
   @override
-  String get accessibilityTtsSpeechPlaybackSpeedLabel =>
-      'Beszédlejátszás sebessége';
+  String get accessibilityTtsSpeechPlaybackSpeedLabel => 'Beszédlejátszás sebessége';
 
   @override
   String get accessibilityTtsPlaySampleLabel => 'Minta lejátszása';
@@ -5856,35 +5349,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get accessibilityKeyboardGroupTitle => 'Billentyűzet';
 
   @override
-  String get accessibilityShowTextareaFocusRingLabel =>
-      'Fókuszgyűrű megjelenítése a csevegés szövegmezőjén';
+  String get accessibilityShowTextareaFocusRingLabel => 'Fókuszgyűrű megjelenítése a csevegés szövegmezőjén';
 
   @override
-  String get accessibilityEscapeExitsKeyboardModeLabel =>
-      'Az Esc billentyűvel léphetsz ki a billentyűzetes módból';
+  String get accessibilityEscapeExitsKeyboardModeLabel => 'Az Esc billentyűvel léphetsz ki a billentyűzetes módból';
 
   @override
-  String get accessibilityShowContextMenuShortcutsLabel =>
-      'Billentyűparancsok megjelenítése a helyi menüben';
+  String get accessibilityShowContextMenuShortcutsLabel => 'Billentyűparancsok megjelenítése a helyi menüben';
 
   @override
-  String get accessibilityConfirmBeforeStartingCallsLabel =>
-      'Megerősítés hívás indítása előtt';
+  String get accessibilityConfirmBeforeStartingCallsLabel => 'Megerősítés hívás indítása előtt';
 
   @override
   String get accessibilityAnimationGroupTitle => 'Animáció';
 
   @override
-  String get accessibilityReducedMotionActiveNote =>
-      'A csökkentett mozgás be van kapcsolva, így a tartalmi animációk alapértelmezetten szünetelnek. Ettől függetlenül bármelyiket újra bekapcsolhatod a lejátszáshoz.';
+  String get accessibilityReducedMotionActiveNote => 'A csökkentett mozgás be van kapcsolva, így a tartalmi animációk alapértelmezetten szünetelnek. Ettől függetlenül bármelyiket újra bekapcsolhatod a lejátszáshoz.';
 
   @override
-  String get accessibilityPlayAnimatedEmojisLabel =>
-      'Animált emojik lejátszása';
+  String get accessibilityPlayAnimatedEmojisLabel => 'Animált emojik lejátszása';
 
   @override
-  String get accessibilityAutoPlayGifsMobileLabel =>
-      'GIF-ek automatikus lejátszása';
+  String get accessibilityAutoPlayGifsMobileLabel => 'GIF-ek automatikus lejátszása';
 
   @override
   String accessibilityAutoPlayGifsDesktopLabel(String productName) {
@@ -5892,113 +5378,91 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get accessibilityPlayingDespiteReducedMotion =>
-      'Lejátszás a csökkentett mozgás ellenére.';
+  String get accessibilityPlayingDespiteReducedMotion => 'Lejátszás a csökkentett mozgás ellenére.';
 
   @override
-  String get accessibilityPausedEmojiByReducedMotion =>
-      'A csökkentett mozgás miatt szünetel. Kapcsold be az animált emojik folyamatos lejátszásához.';
+  String get accessibilityPausedEmojiByReducedMotion => 'A csökkentett mozgás miatt szünetel. Kapcsold be az animált emojik folyamatos lejátszásához.';
 
   @override
-  String get accessibilityPausedGifByReducedMotion =>
-      'A csökkentett mozgás miatt szünetel. Kapcsold be a GIF-ek folyamatos lejátszásához.';
+  String get accessibilityPausedGifByReducedMotion => 'A csökkentett mozgás miatt szünetel. Kapcsold be a GIF-ek folyamatos lejátszásához.';
 
   @override
   String get accessibilityStickerAnimationsTitle => 'Matricaanimációk';
 
   @override
-  String get accessibilityStickerAnimationPreferenceLabel =>
-      'Matricaanimáció beállításai';
+  String get accessibilityStickerAnimationPreferenceLabel => 'Matricaanimáció beállításai';
 
   @override
   String get accessibilityStickerAlwaysAnimateName => 'Folyamatos animáció';
 
   @override
-  String get accessibilityStickerAlwaysAnimateDescription =>
-      'A matricák mindig animálva lesznek';
+  String get accessibilityStickerAlwaysAnimateDescription => 'A matricák mindig animálva lesznek';
 
   @override
-  String get accessibilityStickerAnimateOnInteractionName =>
-      'Animálás interakciókor';
+  String get accessibilityStickerAnimateOnInteractionName => 'Animálás interakciókor';
 
   @override
-  String get accessibilityStickerAnimateOnPressDescription =>
-      'A matricák megnyomásra animálódnak';
+  String get accessibilityStickerAnimateOnPressDescription => 'A matricák megnyomásra animálódnak';
 
   @override
-  String get accessibilityStickerAnimateOnHoverDescription =>
-      'A matricák animálódnak, ha föléjük viszed az egeret, vagy interakcióba lépsz velük';
+  String get accessibilityStickerAnimateOnHoverDescription => 'A matricák animálódnak, ha föléjük viszed az egeret, vagy interakcióba lépsz velük';
 
   @override
   String get accessibilityStickerNeverAnimateName => 'Soha ne animáljon';
 
   @override
-  String get accessibilityStickerNeverAnimateDescription =>
-      'A matricák sosem fognak animálódni';
+  String get accessibilityStickerNeverAnimateDescription => 'A matricák sosem fognak animálódni';
 
   @override
-  String get accessibilityStickersAlwaysDespiteReducedMotion =>
-      'Mindig animált, a csökkentett mozgás ellenére.';
+  String get accessibilityStickersAlwaysDespiteReducedMotion => 'Mindig animált, a csökkentett mozgás ellenére.';
 
   @override
-  String get accessibilityStickersReducedMotionHint =>
-      'A csökkentett mozgás korlátozza a matricák animálását interakcióra. Az „mindig animálja” választásával felülbírálhatja.';
+  String get accessibilityStickersReducedMotionHint => 'A csökkentett mozgás korlátozza a matricák animálását interakcióra. Az „mindig animálja” választásával felülbírálhatja.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Alapértelmezés szerint mobilon interakcióra animál, az akkumulátor kímélése érdekében.';
+  String get accessibilityStickersDefaultsOnMobile => 'Alapértelmezés szerint mobilon interakcióra animál, az akkumulátor kímélése érdekében.';
 
   @override
   String get accessibilityMotionGroupTitle => 'Mozgás';
 
   @override
-  String get accessibilitySyncReducedMotionWithSystemLabel =>
-      'Rendszer mozgáscsökkentési beállításainak szinkronizálása';
+  String get accessibilitySyncReducedMotionWithSystemLabel => 'Rendszer mozgáscsökkentési beállításainak szinkronizálása';
 
   @override
-  String get accessibilitySyncReducedMotionWithSystemDescription =>
-      'Használd az eszközöd rendszerének mozgáscsökkentési beállítását, vagy szabd testre alább.';
+  String get accessibilitySyncReducedMotionWithSystemDescription => 'Használd az eszközöd rendszerének mozgáscsökkentési beállítását, vagy szabd testre alább.';
 
   @override
   String get accessibilityReducedMotionOverrideLabel => 'Mozgás csökkentése';
 
   @override
-  String get accessibilityReducedMotionOverrideSyncedDescription =>
-      'Animációk és átmenetek letiltása. Jelenleg a rendszerbeállítások vezérlik.';
+  String get accessibilityReducedMotionOverrideSyncedDescription => 'Animációk és átmenetek letiltása. Jelenleg a rendszerbeállítások vezérlik.';
 
   @override
-  String get accessibilityReducedMotionOverrideManualDescription =>
-      'Animációk és átmenetek kikapcsolása az alkalmazásban.';
+  String get accessibilityReducedMotionOverrideManualDescription => 'Animációk és átmenetek kikapcsolása az alkalmazásban.';
 
   @override
-  String get accessibilityReducedMotionAnimationTabHint =>
-      'Az animált emojik, GIF-ek és matricák működését az Animáció lapon szabályozhatod.';
+  String get accessibilityReducedMotionAnimationTabHint => 'Az animált emojik, GIF-ek és matricák működését az Animáció lapon szabályozhatod.';
 
   @override
   String get accessibilityConfirmStartCallTitle => 'Hívás indítása?';
 
   @override
-  String get accessibilityConfirmStartCallDescription =>
-      'Biztosan el akarod indítani ezt a hívást?';
+  String get accessibilityConfirmStartCallDescription => 'Biztosan el akarod indítani ezt a hívást?';
 
   @override
   String get accessibilityConfirmStartCallConfirmLabel => 'Hívás indítása';
 
   @override
-  String get accessibilityTtsSampleDescription =>
-      'Hallgasd meg a mintamondatot a kiválasztott sebességgel.';
+  String get accessibilityTtsSampleDescription => 'Hallgasd meg a mintamondatot a kiválasztott sebességgel.';
 
   @override
-  String get accessibilityTtsSampleText =>
-      'Doki, a jövőből jöttem. Azzal az időgéppel érkeztem, amit te találtál fel. Most a segítségedre van szükségem, hogy visszajussak 1985-be.';
+  String get accessibilityTtsSampleText => 'Doki, a jövőből jöttem. Azzal az időgéppel érkeztem, amit te találtál fel. Most a segítségedre van szükségem, hogy visszajussak 1985-be.';
 
   @override
-  String get accessibilityTtsUnsupportedDescription =>
-      'A szövegbeszéd nem érhető el ezen az eszközön.';
+  String get accessibilityTtsUnsupportedDescription => 'A szövegbeszéd nem érhető el ezen az eszközön.';
 
   @override
-  String get accessibilityTtsPlaybackFailedDescription =>
-      'A beszédlejátszás sikertelen. Próbáld újra, vagy ellenőrizd, hogy működik-e a hangkimenet.';
+  String get accessibilityTtsPlaybackFailedDescription => 'A beszédlejátszás sikertelen. Próbáld újra, vagy ellenőrizd, hogy működik-e a hangkimenet.';
 
   @override
   String get ttsSubstitutionUnknownUser => 'ismeretlen felhasználó';
@@ -6031,11 +5495,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String ttsReplyingToSaid(
-    String replyAuthorName,
-    String authorName,
-    String formatted,
-  ) {
+  String ttsReplyingToSaid(String replyAuthorName, String authorName, String formatted) {
     return '$replyAuthorName üzenetére válaszolva $authorName ezt mondta: $formatted';
   }
 
@@ -6198,10 +5658,8 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Már $count másik eszközről csatlakoztál ehhez a hangcsatornához. Mit szeretnél tenni?',
-      one:
-          'Már 1 másik eszközről csatlakoztál ehhez a hangcsatornához. Mit szeretnél tenni?',
+      other: 'Már $count másik eszközről csatlakoztál ehhez a hangcsatornához. Mit szeretnél tenni?',
+      one: 'Már 1 másik eszközről csatlakoztál ehhez a hangcsatornához. Mit szeretnél tenni?',
     );
     return '$_temp0';
   }
@@ -6210,8 +5668,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceConnectionConfirmSwitch => 'Váltás erre az eszközre';
 
   @override
-  String get voiceConnectionConfirmJustJoin =>
-      'Csatlakozás (egyéb kapcsolatok megtartása)';
+  String get voiceConnectionConfirmJustJoin => 'Csatlakozás (egyéb kapcsolatok megtartása)';
 
   @override
   String get voiceConnectionConfirmDoNothing => 'Nem csatlakozom';
@@ -6220,8 +5677,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceJoinFailedTitle => 'Nem sikerült csatlakozni a hanghíváshoz';
 
   @override
-  String get voiceMultiDeviceDisconnectFailed =>
-      'Nem tudtuk leválasztani a többi eszközödet. Próbáld meg újra egy pillanat múlva.';
+  String get voiceMultiDeviceDisconnectFailed => 'Nem tudtuk leválasztani a többi eszközödet. Próbáld meg újra egy pillanat múlva.';
 
   @override
   String get voiceChannelJoin => 'Csatlakozás a hangcsatornához';
@@ -6233,32 +5689,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceChannelJoinConnect => 'Csatlakozás hangcsatornához';
 
   @override
-  String get voiceChannelNoConnectPermission =>
-      'Nincs jogosultságod csatlakozni ehhez a hangcsatornához';
+  String get voiceChannelNoConnectPermission => 'Nincs jogosultságod csatlakozni ehhez a hangcsatornához';
 
   @override
-  String get voiceChannelE2eeEncrypted =>
-      'A mikrofon-, kamera- és képernyőmegosztás során továbbított adatok végpontok közötti titkosítással vannak védve.';
+  String get voiceChannelE2eeEncrypted => 'A mikrofon-, kamera- és képernyőmegosztás során továbbított adatok végpontok közötti titkosítással vannak védve.';
 
   @override
-  String get voiceCallE2eeEncrypted =>
-      'A mikrofon-, kamera- és képernyőmegosztás során továbbított adatok végpontok közötti titkosítással vannak védve.';
+  String get voiceCallE2eeEncrypted => 'A mikrofon-, kamera- és képernyőmegosztás során továbbított adatok végpontok közötti titkosítással vannak védve.';
 
   @override
-  String get voiceChannelE2eeBroken =>
-      'A végpontok közötti titkosítás nem érhető el, mert a hangcsatorna egyik résztvevőjének kliense nem támogatja.';
+  String get voiceChannelE2eeBroken => 'A végpontok közötti titkosítás nem érhető el, mert a hangcsatorna egyik résztvevőjének kliense nem támogatja.';
 
   @override
-  String get voiceCallE2eeBroken =>
-      'A végpontok közötti titkosítás nem érhető el, mert a hívás egyik résztvevőjének kliense nem támogatja.';
+  String get voiceCallE2eeBroken => 'A végpontok közötti titkosítás nem érhető el, mert a hívás egyik résztvevőjének kliense nem támogatja.';
 
   @override
-  String get voiceE2eeUpdateRequired =>
-      'Ezt az klienst frissíteni kell a titkosított hívásba való belépés előtt.';
+  String get voiceE2eeUpdateRequired => 'Ezt az klienst frissíteni kell a titkosított hívásba való belépés előtt.';
 
   @override
-  String get voiceMicPublishFailedStayConnected =>
-      'Nem sikerült elindítani a mikrofont. Továbbra is a hívásban vagy.';
+  String get voiceMicPublishFailedStayConnected => 'Nem sikerült elindítani a mikrofont. Továbbra is a hívásban vagy.';
 
   @override
   String get voiceChannelStatusConnecting => 'Csatlakozás…';
@@ -6276,8 +5725,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceParticipantTooltipMuted => 'Némítva';
 
   @override
-  String get voiceParticipantTooltipCommunityDeafened =>
-      'Közösség süketítette le';
+  String get voiceParticipantTooltipCommunityDeafened => 'Közösség süketítette le';
 
   @override
   String get voiceParticipantTooltipDeafened => 'Hang kikapcsolva';
@@ -6473,12 +5921,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceAnnounceMicUnmuted => 'Microphone unmuted';
 
   @override
-  String get accessibilityAnnounceCallJoinsAndLeavesLabel =>
-      'Announce call joins and leaves';
+  String get accessibilityAnnounceCallJoinsAndLeavesLabel => 'Announce call joins and leaves';
 
   @override
-  String get accessibilityAnnounceCallJoinsAndLeavesDescription =>
-      'Let screen readers say who joins or leaves the voice call you\'re in. Connection changes and moderator actions are always announced.';
+  String get accessibilityAnnounceCallJoinsAndLeavesDescription => 'Let screen readers say who joins or leaves the voice call you\'re in. Connection changes and moderator actions are always announced.';
 
   @override
   String get voiceConnectionDisconnected => 'Kapcsolat megszakadt';
@@ -6506,8 +5952,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceConnectionAdvancedStats => 'Speciális';
 
   @override
-  String get voiceShowCallAvatars =>
-      'Hívásban lévők profilképeinek megjelenítése';
+  String get voiceShowCallAvatars => 'Hívásban lévők profilképeinek megjelenítése';
 
   @override
   String get voiceShowConnectionId => 'Kapcsolatazonosító megjelenítése';
@@ -6584,12 +6029,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceParticipantMenuUnfocus => 'Kiemelés megszüntetése';
 
   @override
-  String get voiceParticipantMenuCommunityMute =>
-      'Mikrofon némítása közösségi szinten';
+  String get voiceParticipantMenuCommunityMute => 'Mikrofon némítása közösségi szinten';
 
   @override
-  String get voiceParticipantMenuCommunityDeafen =>
-      'Hang kikapcsolása közösségi szinten';
+  String get voiceParticipantMenuCommunityDeafen => 'Hang kikapcsolása közösségi szinten';
 
   @override
   String get voiceParticipantMenuUserVolume => 'Felhasználó hangereje';
@@ -6616,8 +6059,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voicePanelSettingsSectionTitle => 'Hangbeállítások';
 
   @override
-  String get voicePanelUseEarpieceLabel =>
-      'Hangszóró helyett a telefon hangszóróját használja';
+  String get voicePanelUseEarpieceLabel => 'Hangszóró helyett a telefon hangszóróját használja';
 
   @override
   String get voiceOutputRouteSpeaker => 'Hangszóró';
@@ -6647,8 +6089,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voicePanelOnlyShowVideosLabel => 'Csak a videók megjelenítése';
 
   @override
-  String get voicePanelOnlyShowVideosDescription =>
-      'Csak azokat a résztvevőket jeleníti meg, akik bekapcsolták a kamerájukat.';
+  String get voicePanelOnlyShowVideosDescription => 'Csak azokat a résztvevőket jeleníti meg, akik bekapcsolták a kamerájukat.';
 
   @override
   String get voicePanelShowOwnCameraLabel => 'Saját kamera megjelenítése';
@@ -6671,24 +6112,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get voiceCameraPermissionRequired =>
-      'A videóhoz kamerahasználati engedély szükséges.';
+  String get voiceCameraPermissionRequired => 'A videóhoz kamerahasználati engedély szükséges.';
 
   @override
-  String get voiceMicPermissionRequired =>
-      'Engedélyezd a mikrofonhoz való hozzáférést, hogy feloldhasd a némítást ebben a hívásban.';
+  String get voiceMicPermissionRequired => 'Engedélyezd a mikrofonhoz való hozzáférést, hogy feloldhasd a némítást ebben a hívásban.';
 
   @override
-  String get voiceErrorScreenShareToggle =>
-      'Nem sikerült elindítani a képernyőmegosztást. Kérlek, próbáld újra.';
+  String get voiceErrorScreenShareToggle => 'Nem sikerült elindítani a képernyőmegosztást. Kérlek, próbáld újra.';
 
   @override
-  String get voiceErrorScreenSharePermissionDenied =>
-      'A képernyőmegosztási engedély megtagadva.';
+  String get voiceErrorScreenSharePermissionDenied => 'A képernyőmegosztási engedély megtagadva.';
 
   @override
-  String get voiceErrorScreenShareUnsupported =>
-      'A képernyőmegosztás nem érhető el ezen az eszközön.';
+  String get voiceErrorScreenShareUnsupported => 'A képernyőmegosztás nem érhető el ezen az eszközön.';
 
   @override
   String get voiceWatchStream => 'Adás megtekintése';
@@ -6697,15 +6133,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceStopWatching => 'Nézés leállítása';
 
   @override
-  String get voiceStopWatchingCurrentStreamTooltip =>
-      'Leállítja az aktuális stream megtekintését';
+  String get voiceStopWatchingCurrentStreamTooltip => 'Leállítja az aktuális stream megtekintését';
 
   @override
   String get voiceScreenShareEnterFullscreenTooltip => 'Teljes képernyő';
 
   @override
-  String get voiceScreenShareExitFullscreenTooltip =>
-      'Kilépés a teljes képernyőből';
+  String get voiceScreenShareExitFullscreenTooltip => 'Kilépés a teljes képernyőből';
 
   @override
   String get voiceScreenSharePickerTitle => 'Choose something to share';
@@ -6729,23 +6163,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceScreenSharePickerDisplayFallback => 'Display';
 
   @override
-  String get voiceScreenSharePickerNoWindowsTitle =>
-      'No application windows found';
+  String get voiceScreenSharePickerNoWindowsTitle => 'No application windows found';
 
   @override
-  String get voiceScreenSharePickerNoWindowsBody =>
-      'Open an application window, then try again.';
+  String get voiceScreenSharePickerNoWindowsBody => 'Open an application window, then try again.';
 
   @override
   String get voiceScreenSharePickerNoDisplaysTitle => 'No displays found';
 
   @override
-  String get voiceScreenSharePickerNoDisplaysBody =>
-      'Connect a display, then try again.';
+  String get voiceScreenSharePickerNoDisplaysBody => 'Connect a display, then try again.';
 
   @override
-  String get voiceScreenSharePickerLoadFailed =>
-      'Failed to load shareable sources.';
+  String get voiceScreenSharePickerLoadFailed => 'Failed to load shareable sources.';
 
   @override
   String get voiceScreenSharePickerStreamSettings => 'Stream settings';
@@ -6763,12 +6193,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceScreenShareAudioNone => 'No audio';
 
   @override
-  String get voiceScreenSharePickerCheckingPermission =>
-      'Checking screen recording permission...';
+  String get voiceScreenSharePickerCheckingPermission => 'Checking screen recording permission...';
 
   @override
-  String get voiceScreenSharePickerPermissionRequired =>
-      'Screen recording permission required';
+  String get voiceScreenSharePickerPermissionRequired => 'Screen recording permission required';
 
   @override
   String voiceScreenSharePickerPermissionBody(String productName) {
@@ -6776,8 +6204,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get voiceScreenSharePickerPermissionWaiting =>
-      'Still waiting for screen recording access';
+  String get voiceScreenSharePickerPermissionWaiting => 'Still waiting for screen recording access';
 
   @override
   String voiceScreenSharePickerPermissionRelaunchBody(String productName) {
@@ -6800,8 +6227,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceScreenShareEndTooltip => 'End screen share';
 
   @override
-  String get voiceScreenShareConfigureTooltip =>
-      'Configure or end screen share';
+  String get voiceScreenShareConfigureTooltip => 'Configure or end screen share';
 
   @override
   String voiceVideoZoomLevel(String scale) {
@@ -6812,12 +6238,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceOwnScreenShareTitle => 'Te közvetítesz';
 
   @override
-  String get voiceOwnScreenShareSubtitle =>
-      'A streamed élőben látható a résztvevők számára.';
+  String get voiceOwnScreenShareSubtitle => 'A streamed élőben látható a résztvevők számára.';
 
   @override
-  String get voiceBlockedParticipantVideoHidden =>
-      'Videó egy általad letiltott személytől';
+  String get voiceBlockedParticipantVideoHidden => 'Videó egy általad letiltott személytől';
 
   @override
   String get voiceLiveBadge => 'Élő';
@@ -6829,8 +6253,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get dmVoiceCallFullScreen => 'Teljes képernyő';
 
   @override
-  String get dmVoiceCallFullScreenTooltip =>
-      'Hívás megnyitása teljes képernyőn';
+  String get dmVoiceCallFullScreenTooltip => 'Hívás megnyitása teljes képernyőn';
 
   @override
   String get dmVoiceStripStatusConnecting => 'Csatlakozás…';
@@ -6878,16 +6301,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationsMentionFiltersTitle => 'Említésszűrők';
 
   @override
-  String get notificationsMentionIncludeEveryone =>
-      'Tartalmazza a @everyone és @here említéseket';
+  String get notificationsMentionIncludeEveryone => 'Tartalmazza a @everyone és @here említéseket';
 
   @override
-  String get notificationsMentionIncludeRoles =>
-      'Tartalmazza a szerepkör említéseket';
+  String get notificationsMentionIncludeRoles => 'Tartalmazza a szerepkör említéseket';
 
   @override
-  String get notificationsMentionIncludeGuilds =>
-      'Összes közösségi említés belefoglalása';
+  String get notificationsMentionIncludeGuilds => 'Összes közösségi említés belefoglalása';
 
   @override
   String get notificationsNoUnreadTitle => 'Nincsenek olvasatlan üzenetek';
@@ -6899,15 +6319,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationsNoMentionsTitle => 'Nincsenek legutóbbi említések';
 
   @override
-  String get notificationsNoMentionsBody =>
-      'Minden, ami téged említ, itt jelenik meg 7 napig.';
+  String get notificationsNoMentionsBody => 'Minden, ami téged említ, itt jelenik meg 7 napig.';
 
   @override
   String get notificationsMentionsEndTitle => 'Elérted a végét';
 
   @override
-  String get notificationsMentionsEndBody =>
-      'Láttad az összes új említésedet. Ne aggódj, hamarosan újabbak jelennek meg itt.';
+  String get notificationsMentionsEndBody => 'Láttad az összes új említésedet. Ne aggódj, hamarosan újabbak jelennek meg itt.';
 
   @override
   String get notificationsJump => 'Ugrás';
@@ -6974,19 +6392,14 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String characterCounterTooLongToast(int maxLength) {
-    final intl.NumberFormat maxLengthNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat maxLengthNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String maxLengthString = maxLengthNumberFormat.format(maxLength);
 
     return 'Az üzenetek legfeljebb $maxLengthString karakteresek lehetnek. Rövidítsd le ezt az üzenetet, hogy elküldhesd.';
   }
 
   @override
-  String characterCounterRemainingPlutoniumUpsell(
-    int remaining,
-    String productName,
-    int premiumMaxLength,
-  ) {
+  String characterCounterRemainingPlutoniumUpsell(int remaining, String productName, int premiumMaxLength) {
     return '$remaining karakter maradt. Szerezd meg a(z) $productName terméket, hogy akár $premiumMaxLength karaktert írhass.';
   }
 
@@ -6994,8 +6407,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatMessageFailedToSend => 'Az üzenet küldése sikertelen';
 
   @override
-  String get chatMessageFailedToSendTapForOptions =>
-      'Nem sikerült elküldeni az üzenetet. Érintsd meg a lehetőségekért.';
+  String get chatMessageFailedToSendTapForOptions => 'Nem sikerült elküldeni az üzenetet. Érintsd meg a lehetőségekért.';
 
   @override
   String chatSendFailureDmRestricted(String settingsPath) {
@@ -7003,28 +6415,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get chatSendFailureUnclaimedDm =>
-      'Az üzenetedet nem sikerült kézbesíteni. Közvetlen üzenetek küldéséhez fejezd be a fiókod regisztrációját.';
+  String get chatSendFailureUnclaimedDm => 'Az üzenetedet nem sikerült kézbesíteni. Közvetlen üzenetek küldéséhez fejezd be a fiókod regisztrációját.';
 
   @override
-  String get chatSendFailureUnclaimedGeneral =>
-      'Az üzenetedet nem sikerült kézbesíteni. Üzenetek küldéséhez fejezd be a fiókod regisztrációját.';
+  String get chatSendFailureUnclaimedGeneral => 'Az üzenetedet nem sikerült kézbesíteni. Üzenetek küldéséhez fejezd be a fiókod regisztrációját.';
 
   @override
-  String get chatSendFailureContentBlocked =>
-      'Az üzenetedet nem sikerült kézbesíteni, mert a biztonsági rendszereink megjelölték. Ha úgy gondolod, ez tévedés, kérjük, vedd fel a kapcsolatot az ügyfélszolgálattal.';
+  String get chatSendFailureContentBlocked => 'Az üzenetedet nem sikerült kézbesíteni, mert a biztonsági rendszereink megjelölték. Ha úgy gondolod, ez tévedés, kérjük, vedd fel a kapcsolatot az ügyfélszolgálattal.';
 
   @override
-  String get chatSendFailureContentBlockedSelfHosted =>
-      'Az üzenetedet nem sikerült kézbesíteni, mert a biztonsági rendszereink megjelölték. Ha úgy gondolod, ez tévedés, kérjük, vedd fel a kapcsolatot ennek a példánynak az adminisztrátoraival.';
+  String get chatSendFailureContentBlockedSelfHosted => 'Az üzenetedet nem sikerült kézbesíteni, mert a biztonsági rendszereink megjelölték. Ha úgy gondolod, ez tévedés, kérjük, vedd fel a kapcsolatot ennek a példánynak az adminisztrátoraival.';
 
   @override
-  String get chatSendFailureNsfwEmojiSticker =>
-      'Az üzenetedet nem lehetett kézbesíteni, mert olyan felnőtt tartalmú hangulatjeleket vagy matricákat tartalmaz, amelyek ebben a kontextusban nem engedélyezettek.';
+  String get chatSendFailureNsfwEmojiSticker => 'Az üzenetedet nem lehetett kézbesíteni, mert olyan felnőtt tartalmú hangulatjeleket vagy matricákat tartalmaz, amelyek ebben a kontextusban nem engedélyezettek.';
 
   @override
-  String get chatClientSystemOnlyYouCanSee =>
-      'Csak te láthatod ezt az üzenetet.';
+  String get chatClientSystemOnlyYouCanSee => 'Csak te láthatod ezt az üzenetet.';
 
   @override
   String get chatClientSystemDismiss => 'Elvetés';
@@ -7036,8 +6442,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get privacyDashboardProfilePrivacySection => 'Profil adatvédelme';
 
   @override
-  String get privacyDashboardFriendsAndDirectMessagesSection =>
-      'Ismerősök és közvetlen üzenetek';
+  String get privacyDashboardFriendsAndDirectMessagesSection => 'Ismerősök és közvetlen üzenetek';
 
   @override
   String get privacyDashboardActivitySharingSection => 'Tevékenységmegosztás';
@@ -7052,31 +6457,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get privacyDashboardDataDeletionSection => 'Adattörlés';
 
   @override
-  String get privacyDashboardProfilePrivacyTitle =>
-      'Ki láthatja a teljes profilodat';
+  String get privacyDashboardProfilePrivacyTitle => 'Ki láthatja a teljes profilodat';
 
   @override
-  String get privacyDashboardProfilePrivacyAllCommunities =>
-      'Ismerősök és minden közösség';
+  String get privacyDashboardProfilePrivacyAllCommunities => 'Ismerősök és minden közösség';
 
   @override
-  String get privacyDashboardProfilePrivacyAllCommunitiesDesc =>
-      'A teljes profilod látható az ismerőseid és a közösségeid összes tagja számára';
+  String get privacyDashboardProfilePrivacyAllCommunitiesDesc => 'A teljes profilod látható az ismerőseid és a közösségeid összes tagja számára';
 
   @override
-  String get privacyDashboardProfilePrivacySmallCommunities =>
-      'Csak ismerősök és kis közösségek';
+  String get privacyDashboardProfilePrivacySmallCommunities => 'Csak ismerősök és kis közösségek';
 
   @override
-  String get privacyDashboardProfilePrivacySmallCommunitiesDesc =>
-      'A teljes profilod látható az ismerőseid és a 200 vagy annál kevesebb tagot számláló közösségeid tagjai számára';
+  String get privacyDashboardProfilePrivacySmallCommunitiesDesc => 'A teljes profilod látható az ismerőseid és a 200 vagy annál kevesebb tagot számláló közösségeid tagjai számára';
 
   @override
   String get privacyDashboardProfilePrivacyFriendsOnly => 'Csak ismerősök';
 
   @override
-  String get privacyDashboardProfilePrivacyFriendsOnlyDesc =>
-      'A teljes profilod csak az ismerőseid számára látható';
+  String get privacyDashboardProfilePrivacyFriendsOnlyDesc => 'A teljes profilod csak az ismerőseid számára látható';
 
   @override
   String get privacyDashboardFriendRequestsTitle => 'Ismerősjelölések';
@@ -7085,23 +6484,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get privacyDashboardFriendRequestsEveryone => 'Mindenki';
 
   @override
-  String get privacyDashboardFriendRequestsFriendsOfFriends =>
-      'Ismerősök ismerősei';
+  String get privacyDashboardFriendRequestsFriendsOfFriends => 'Ismerősök ismerősei';
 
   @override
-  String get privacyDashboardFriendRequestsCommunityMembers =>
-      'Közösségi tagok';
+  String get privacyDashboardFriendRequestsCommunityMembers => 'Közösségi tagok';
 
   @override
   String get privacyDashboardDirectMessagesTitle => 'Közvetlen üzenetek';
 
   @override
-  String get privacyDashboardDirectMessagesMembers =>
-      'Közvetlen üzenetek engedélyezése a közösség tagjaitól';
+  String get privacyDashboardDirectMessagesMembers => 'Közvetlen üzenetek engedélyezése a közösség tagjaitól';
 
   @override
-  String get privacyDashboardDirectMessagesBots =>
-      'Közvetlen üzenetek engedélyezése közösségi botoktól';
+  String get privacyDashboardDirectMessagesBots => 'Közvetlen üzenetek engedélyezése közösségi botoktól';
 
   @override
   String get privacyDashboardIncomingCallsTitle => 'Bejövő hívások';
@@ -7110,20 +6505,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get privacyDashboardAllowedCallers => 'Engedélyezett hívók';
 
   @override
-  String get privacyDashboardIncomingCallNobodyDesc =>
-      'Minden bejövő hívás letiltása';
+  String get privacyDashboardIncomingCallNobodyDesc => 'Minden bejövő hívás letiltása';
 
   @override
-  String get privacyDashboardIncomingCallFriendsOnlyDesc =>
-      'Csak a barátaid hívhassanak (ajánlott)';
+  String get privacyDashboardIncomingCallFriendsOnlyDesc => 'Csak a barátaid hívhassanak (ajánlott)';
 
   @override
-  String get privacyDashboardIncomingCallCustomDesc =>
-      'Engedélyezd a barátoknak és további, általad választott csoportoknak';
+  String get privacyDashboardIncomingCallCustomDesc => 'Engedélyezd a barátoknak és további, általad választott csoportoknak';
 
   @override
-  String get privacyDashboardIncomingCallEveryoneDesc =>
-      'Engedélyezd bárkinek, hogy felhívjon, akár idegeneknek is';
+  String get privacyDashboardIncomingCallEveryoneDesc => 'Engedélyezd bárkinek, hogy felhívjon, akár idegeneknek is';
 
   @override
   String get privacyDashboardAdditionalGroups => 'További csoportok';
@@ -7132,63 +6523,49 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get privacyDashboardRingBehavior => 'Csengetés működése';
 
   @override
-  String get privacyDashboardSilentCalls =>
-      'Csengetés nélküli hívások mindenkitől';
+  String get privacyDashboardSilentCalls => 'Csengetés nélküli hívások mindenkitől';
 
   @override
-  String get privacyDashboardGroupDmTitle =>
-      'Ki vehet fel csoportos beszélgetésekbe';
+  String get privacyDashboardGroupDmTitle => 'Ki vehet fel csoportos beszélgetésekbe';
 
   @override
   String get privacyDashboardAllowedInvites => 'Engedélyezett meghívások';
 
   @override
-  String get privacyDashboardGroupDmNobodyDesc =>
-      'Senki se vehessen fel csoportos csevegésekbe kérés nélkül';
+  String get privacyDashboardGroupDmNobodyDesc => 'Senki se vehessen fel csoportos csevegésekbe kérés nélkül';
 
   @override
-  String get privacyDashboardGroupDmFriendsOnlyDesc =>
-      'Csak a barátaid adhatnak hozzá kérés nélkül (ajánlott)';
+  String get privacyDashboardGroupDmFriendsOnlyDesc => 'Csak a barátaid adhatnak hozzá kérés nélkül (ajánlott)';
 
   @override
-  String get privacyDashboardGroupDmCustomDesc =>
-      'Engedélyezd barátoknak és további csoportoknak, hogy hozzáadjanak';
+  String get privacyDashboardGroupDmCustomDesc => 'Engedélyezd barátoknak és további csoportoknak, hogy hozzáadjanak';
 
   @override
-  String get privacyDashboardGroupDmEveryoneDesc =>
-      'Bárki hozzáadhat csoportos csevegésekhez anélkül, hogy engedélyt kérne';
+  String get privacyDashboardGroupDmEveryoneDesc => 'Bárki hozzáadhat csoportos csevegésekhez anélkül, hogy engedélyt kérne';
 
   @override
-  String get privacyDashboardVoiceActivityTitle =>
-      'Hangtevékenység a Most aktívak részben';
+  String get privacyDashboardVoiceActivityTitle => 'Hangtevékenység a Most aktívak részben';
 
   @override
-  String get privacyDashboardShareVoiceActivity =>
-      'Hangtevékenység megosztása ismerősökkel';
+  String get privacyDashboardShareVoiceActivity => 'Hangtevékenység megosztása ismerősökkel';
 
   @override
-  String get privacyDashboardVoiceActivityEnableTitle =>
-      'Megosztod a hangtevékenységedet az összes ismerősöddel?';
+  String get privacyDashboardVoiceActivityEnableTitle => 'Megosztod a hangtevékenységedet az összes ismerősöddel?';
 
   @override
-  String get privacyDashboardVoiceActivityDisableTitle =>
-      'Leállítod a hangtevékenységed megosztását az összes ismerősöddel?';
+  String get privacyDashboardVoiceActivityDisableTitle => 'Leállítod a hangtevékenységed megosztását az összes ismerősöddel?';
 
   @override
-  String get privacyDashboardVoiceActivityEnableDesc =>
-      'Megosztod a hangtevékenységedet az összes ismerősöddel, a később hozzáadottakkal is. Erről mindannyian frissítést kapnak, és a beállítást csak 24 óra múlva módosíthatod újra.';
+  String get privacyDashboardVoiceActivityEnableDesc => 'Megosztod a hangtevékenységedet az összes ismerősöddel, a később hozzáadottakkal is. Erről mindannyian frissítést kapnak, és a beállítást csak 24 óra múlva módosíthatod újra.';
 
   @override
-  String get privacyDashboardVoiceActivityDisableDesc =>
-      'Leállítod a hangtevékenységed megosztását az összes ismerősöddel, a később hozzáadottakkal is. Erről mindannyian frissítést kapnak, és a beállítást csak 24 óra múlva módosíthatod újra.';
+  String get privacyDashboardVoiceActivityDisableDesc => 'Leállítod a hangtevékenységed megosztását az összes ismerősöddel, a később hozzáadottakkal is. Erről mindannyian frissítést kapnak, és a beállítást csak 24 óra múlva módosíthatod újra.';
 
   @override
-  String get privacyDashboardVoiceActivityEnableConfirm =>
-      'Igen, megosztás az összes ismerőssel';
+  String get privacyDashboardVoiceActivityEnableConfirm => 'Igen, megosztás az összes ismerőssel';
 
   @override
-  String get privacyDashboardVoiceActivityDisableConfirm =>
-      'Igen, leállítom a megosztást';
+  String get privacyDashboardVoiceActivityDisableConfirm => 'Igen, leállítom a megosztást';
 
   @override
   String privacyDashboardVoiceActivityCooldown(String time) {
@@ -7196,66 +6573,52 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get privacyDashboardVoiceActivityUpdated =>
-      'Hangtevékenység megosztása frissítve';
+  String get privacyDashboardVoiceActivityUpdated => 'Hangtevékenység megosztása frissítve';
 
   @override
-  String get privacyDashboardVoiceActivityUpdateFailed =>
-      'Nem sikerült frissíteni a hangtevékenység megosztását';
+  String get privacyDashboardVoiceActivityUpdateFailed => 'Nem sikerült frissíteni a hangtevékenység megosztását';
 
   @override
-  String get privacyDashboardDataExportDesc =>
-      'Készíts letölthető archívumot a fiókadataidról, beleértve az üzeneteket és a mellékletek URL-jeit. A legtöbben mindent szeretnének exportálni, de alább szűkítheted a kört.';
+  String get privacyDashboardDataExportDesc => 'Készíts letölthető archívumot a fiókadataidról, beleértve az üzeneteket és a mellékletek URL-jeit. A legtöbben mindent szeretnének exportálni, de alább szűkítheted a kört.';
 
   @override
   String get privacyDashboardExportMyData => 'Adataim exportálása';
 
   @override
-  String get privacyDashboardDataDeletionDesc =>
-      'Véglegesen törli a közvetlen és csoportos beszélgetésekben, valamint a közösségekben küldött üzeneteidet. A folyamat a háttérben fut, és közvetlen üzenetben értesítünk, ha elkészült.';
+  String get privacyDashboardDataDeletionDesc => 'Véglegesen törli a közvetlen és csoportos beszélgetésekben, valamint a közösségekben küldött üzeneteidet. A folyamat a háttérben fut, és közvetlen üzenetben értesítünk, ha elkészült.';
 
   @override
   String get privacyDashboardDeleteMyMessages => 'Üzeneteim törlése';
 
   @override
-  String get privacyDashboardDmConfirmAllowMembersTitle =>
-      'Engedélyezed a közvetlen üzeneteket a közösség tagjaitól?';
+  String get privacyDashboardDmConfirmAllowMembersTitle => 'Engedélyezed a közvetlen üzeneteket a közösség tagjaitól?';
 
   @override
-  String get privacyDashboardDmConfirmBlockMembersTitle =>
-      'Letiltod a közvetlen üzeneteket a közösség tagjaitól?';
+  String get privacyDashboardDmConfirmBlockMembersTitle => 'Letiltod a közvetlen üzeneteket a közösség tagjaitól?';
 
   @override
-  String get privacyDashboardDmConfirmAllowBotsTitle =>
-      'Engedélyezed, hogy a botok közvetlen üzeneteket küldjenek neked?';
+  String get privacyDashboardDmConfirmAllowBotsTitle => 'Engedélyezed, hogy a botok közvetlen üzeneteket küldjenek neked?';
 
   @override
-  String get privacyDashboardDmConfirmBlockBotsTitle =>
-      'Megtiltod, hogy a botok közvetlen üzeneteket küldjenek neked?';
+  String get privacyDashboardDmConfirmBlockBotsTitle => 'Megtiltod, hogy a botok közvetlen üzeneteket küldjenek neked?';
 
   @override
-  String get privacyDashboardDmConfirmAllowMembersDesc =>
-      'Szeretnéd engedélyezni a közvetlen üzeneteket a meglévő közösségeid tagjaitól is?';
+  String get privacyDashboardDmConfirmAllowMembersDesc => 'Szeretnéd engedélyezni a közvetlen üzeneteket a meglévő közösségeid tagjaitól is?';
 
   @override
-  String get privacyDashboardDmConfirmBlockMembersDesc =>
-      'Szeretnéd letiltani a közvetlen üzeneteket a meglévő közösségeid tagjaitól is?';
+  String get privacyDashboardDmConfirmBlockMembersDesc => 'Szeretnéd letiltani a közvetlen üzeneteket a meglévő közösségeid tagjaitól is?';
 
   @override
-  String get privacyDashboardDmConfirmAllowBotsDesc =>
-      'Szeretnéd, hogy a meglévő közösségeid botjai is küldhessenek neked közvetlen üzeneteket?';
+  String get privacyDashboardDmConfirmAllowBotsDesc => 'Szeretnéd, hogy a meglévő közösségeid botjai is küldhessenek neked közvetlen üzeneteket?';
 
   @override
-  String get privacyDashboardDmConfirmBlockBotsDesc =>
-      'Szeretnéd blokkolni a botokat a meglévő közösségeidből is?';
+  String get privacyDashboardDmConfirmBlockBotsDesc => 'Szeretnéd blokkolni a botokat a meglévő közösségeidből is?';
 
   @override
-  String get privacyDashboardDmConfirmPerCommunityHint =>
-      'Ezt a beállítást közösségenként is módosíthatod, ha hosszan nyomod a közösség nevét, és kiválasztod az Adatvédelmi beállítások lehetőséget.';
+  String get privacyDashboardDmConfirmPerCommunityHint => 'Ezt a beállítást közösségenként is módosíthatod, ha hosszan nyomod a közösség nevét, és kiválasztod az Adatvédelmi beállítások lehetőséget.';
 
   @override
-  String get privacyDashboardDmConfirmAllowAll =>
-      'Engedélyezés minden közösség számára';
+  String get privacyDashboardDmConfirmAllowAll => 'Engedélyezés minden közösség számára';
 
   @override
   String get privacyDashboardDmConfirmBlockAll => 'Letiltás minden közösségben';
@@ -7273,12 +6636,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get privacyDashboardDataRequestDeleteTitle => 'Üzeneteim törlése';
 
   @override
-  String get privacyDashboardDataRequestExportSuccess =>
-      'A lehető leghamarabb feldolgozzuk. E-mailt kapsz, ha az archívumod elkészült.';
+  String get privacyDashboardDataRequestExportSuccess => 'A lehető leghamarabb feldolgozzuk. E-mailt kapsz, ha az archívumod elkészült.';
 
   @override
-  String get privacyDashboardDataRequestDeleteSuccess =>
-      'A lehető leghamarabb feldolgozzuk. Ha elkészültünk, DM-et kapsz tőlünk.';
+  String get privacyDashboardDataRequestDeleteSuccess => 'A lehető leghamarabb feldolgozzuk. Ha elkészültünk, DM-et kapsz tőlünk.';
 
   @override
   String get privacyDashboardDataRequestScopeTitle => 'Mit tartalmazzon';
@@ -7287,49 +6648,40 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get privacyDashboardDataRequestExportEverything => 'Mindent';
 
   @override
-  String get privacyDashboardDataRequestExportEverythingDesc =>
-      'Exportáld az összes valaha elküldött üzenetedet, valamint az összes fiókbeállításodat, tagságodat és metaadatodat.';
+  String get privacyDashboardDataRequestExportEverythingDesc => 'Exportáld az összes valaha elküldött üzenetedet, valamint az összes fiókbeállításodat, tagságodat és metaadatodat.';
 
   @override
   String get privacyDashboardDataRequestExportCustom => 'Egyéni kiválasztás';
 
   @override
-  String get privacyDashboardDataRequestExportCustomDesc =>
-      'Válaszd ki, mely beszélgetéstípusokat, közösségeket és időszakot szeretnéd belefoglalni az archívumba.';
+  String get privacyDashboardDataRequestExportCustomDesc => 'Válaszd ki, mely beszélgetéstípusokat, közösségeket és időszakot szeretnéd belefoglalni az archívumba.';
 
   @override
-  String get privacyDashboardDataRequestDeleteSelected =>
-      'Válaszd ki, mit szeretnél belefoglalni';
+  String get privacyDashboardDataRequestDeleteSelected => 'Válaszd ki, mit szeretnél belefoglalni';
 
   @override
-  String get privacyDashboardDataRequestDeleteSelectedDesc =>
-      'Válaszd ki, mely beszélgetéstípusok üzeneteit szeretnéd törölni.';
+  String get privacyDashboardDataRequestDeleteSelectedDesc => 'Válaszd ki, mely beszélgetéstípusok üzeneteit szeretnéd törölni.';
 
   @override
-  String get privacyDashboardDataRequestDeleteInaccessible =>
-      'Csak azok a helyek, amikhez már nincs hozzáférésem';
+  String get privacyDashboardDataRequestDeleteInaccessible => 'Csak azok a helyek, amikhez már nincs hozzáférésem';
 
   @override
-  String get privacyDashboardDataRequestDeleteInaccessibleDesc =>
-      'Csak azokból a közösségekből és csoportos beszélgetésekből törölje az üzeneteidet, amelyeket elhagytál, vagy amelyekből eltávolítottak.';
+  String get privacyDashboardDataRequestDeleteInaccessibleDesc => 'Csak azokból a közösségekből és csoportos beszélgetésekből törölje az üzeneteidet, amelyeket elhagytál, vagy amelyekből eltávolítottak.';
 
   @override
   String get privacyDashboardDataRequestKindsTitle => 'Mely beszélgetések';
 
   @override
-  String get privacyDashboardDataRequestKindsBody =>
-      'Válaszd ki, milyen típusú beszélgetéseket szeretnél belefoglalni.';
+  String get privacyDashboardDataRequestKindsBody => 'Válaszd ki, milyen típusú beszélgetéseket szeretnél belefoglalni.';
 
   @override
   String get privacyDashboardDataRequestKindDms => 'Nyitott közvetlen üzenetek';
 
   @override
-  String get privacyDashboardDataRequestKindDmsClosed =>
-      'Bezárt közvetlen beszélgetések';
+  String get privacyDashboardDataRequestKindDmsClosed => 'Bezárt közvetlen beszélgetések';
 
   @override
-  String get privacyDashboardDataRequestKindGroupDms =>
-      'Csoportos beszélgetések';
+  String get privacyDashboardDataRequestKindGroupDms => 'Csoportos beszélgetések';
 
   @override
   String get privacyDashboardDataRequestKindCommunities => 'Közösségek';
@@ -7341,16 +6693,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get privacyDashboardDataRequestGuildFilterMode => 'Közösségi szűrő';
 
   @override
-  String get privacyDashboardDataRequestGuildFilterExclude =>
-      'Minden, kivéve a kijelölteket';
+  String get privacyDashboardDataRequestGuildFilterExclude => 'Minden, kivéve a kijelölteket';
 
   @override
-  String get privacyDashboardDataRequestGuildFilterInclude =>
-      'Csak a kiválasztottak';
+  String get privacyDashboardDataRequestGuildFilterInclude => 'Csak a kiválasztottak';
 
   @override
-  String get privacyDashboardDataRequestCommunitiesEmpty =>
-      'Jelenleg nem vagy tagja egyetlen közösségnek sem.';
+  String get privacyDashboardDataRequestCommunitiesEmpty => 'Jelenleg nem vagy tagja egyetlen közösségnek sem.';
 
   @override
   String get privacyDashboardDataRequestWhenTitle => 'Időtartomány';
@@ -7371,36 +6720,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get privacyDashboardDataRequestEndDate => 'Befejezés dátuma';
 
   @override
-  String get privacyDashboardDataRequestDateHelper =>
-      'Hagyd üresen bármelyik mezőt, ha a tartomány adott végét nem szeretnéd korlátozni.';
+  String get privacyDashboardDataRequestDateHelper => 'Hagyd üresen bármelyik mezőt, ha a tartomány adott végét nem szeretnéd korlátozni.';
 
   @override
-  String get privacyDashboardDataRequestNeedInclusion =>
-      'Válassz ki legalább egy beszélgetéstípust, amelyre a művelet kiterjedjen.';
+  String get privacyDashboardDataRequestNeedInclusion => 'Válassz ki legalább egy beszélgetéstípust, amelyre a művelet kiterjedjen.';
 
   @override
-  String get privacyDashboardDataRequestDateRangeError =>
-      'A kezdő dátumnak korábbinak kell lennie, mint a befejező dátum.';
+  String get privacyDashboardDataRequestDateRangeError => 'A kezdő dátumnak korábbinak kell lennie, mint a befejező dátum.';
 
   @override
-  String get privacyDashboardDataRequestConfirmTitle =>
-      'Áttekintés és megerősítés';
+  String get privacyDashboardDataRequestConfirmTitle => 'Áttekintés és megerősítés';
 
   @override
-  String get privacyDashboardDataRequestExportConfirmEverything =>
-      'Letölthető archívumot készítünk az összes valaha elküldött üzenetedből, és e-mailben értesítünk, ha elkészült. Az e-mailben található letöltési link 7 nap után lejár.';
+  String get privacyDashboardDataRequestExportConfirmEverything => 'Letölthető archívumot készítünk az összes valaha elküldött üzenetedből, és e-mailben értesítünk, ha elkészült. Az e-mailben található letöltési link 7 nap után lejár.';
 
   @override
-  String get privacyDashboardDataRequestExportConfirmCustom =>
-      'Létrehozunk egy letölthető archívumot az alábbi szűrők alapján, és e-mailben értesítünk, ha elkészült. Az e-mailben található letöltési link 7 nap múlva lejár.';
+  String get privacyDashboardDataRequestExportConfirmCustom => 'Létrehozunk egy letölthető archívumot az alábbi szűrők alapján, és e-mailben értesítünk, ha elkészült. Az e-mailben található letöltési link 7 nap múlva lejár.';
 
   @override
-  String get privacyDashboardDataRequestDeleteConfirm =>
-      'Véglegesen törli az alábbi szűrőknek megfelelő üzeneteket. Ez a művelet nem vonható vissza.';
+  String get privacyDashboardDataRequestDeleteConfirm => 'Véglegesen törli az alábbi szűrőknek megfelelő üzeneteket. Ez a művelet nem vonható vissza.';
 
   @override
-  String get privacyDashboardDataRequestDeleteDanger =>
-      'Ha elindult, már nincs visszaút. DM-ben értesítünk, ha elkészült.';
+  String get privacyDashboardDataRequestDeleteDanger => 'Ha elindult, már nincs visszaút. DM-ben értesítünk, ha elkészült.';
 
   @override
   String get privacyDashboardDataRequestRequestExport => 'Exportálás kérése';
@@ -7461,24 +6802,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get privacyDashboardDataRequestSummaryDmsOpen =>
-      'Nyitott közvetlen üzenetek';
+  String get privacyDashboardDataRequestSummaryDmsOpen => 'Nyitott közvetlen üzenetek';
 
   @override
-  String get privacyDashboardDataRequestSummaryDmsClosed =>
-      'Bezárt közvetlen beszélgetések';
+  String get privacyDashboardDataRequestSummaryDmsClosed => 'Bezárt közvetlen beszélgetések';
 
   @override
-  String get privacyDashboardDataRequestSummaryDmsBoth =>
-      'Közvetlen beszélgetések (megnyitottak és bezártak)';
+  String get privacyDashboardDataRequestSummaryDmsBoth => 'Közvetlen beszélgetések (megnyitottak és bezártak)';
 
   @override
-  String get privacyDashboardDataRequestSummaryGroupDms =>
-      'Csoportos beszélgetések';
+  String get privacyDashboardDataRequestSummaryGroupDms => 'Csoportos beszélgetések';
 
   @override
-  String get privacyDashboardDataRequestSummaryCommunitiesIncluded =>
-      'Közösségek';
+  String get privacyDashboardDataRequestSummaryCommunitiesIncluded => 'Közösségek';
 
   @override
   String privacyDashboardDurationHoursMinutes(int hours, int minutes) {
@@ -7531,19 +6867,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get privacyDashboardLoadFailed =>
-      'A titoktartási beállítások betöltése sikertelen';
+  String get privacyDashboardLoadFailed => 'A titoktartási beállítások betöltése sikertelen';
 
   @override
   String get privacyDashboardRetry => 'Újrapróbálkozás';
 
   @override
-  String get privacyDashboardSensitiveContentSaveFailed =>
-      'Nem sikerült menteni az érzékeny tartalom beállításait.';
+  String get privacyDashboardSensitiveContentSaveFailed => 'Nem sikerült menteni az érzékeny tartalom beállításait.';
 
   @override
-  String get privacyDashboardDataRequestFailed =>
-      'A kérés teljesítése sikertelen.';
+  String get privacyDashboardDataRequestFailed => 'A kérés teljesítése sikertelen.';
 
   @override
   String get chatMessageDeleteFailed => 'Törlés sikertelen';
@@ -7555,12 +6888,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatMessageOtherReaction => 'Other reaction…';
 
   @override
-  String get doubleTapReactionHint =>
-      'Koppints duplán egy üzenetre, hogy reagálj ezzel:';
+  String get doubleTapReactionHint => 'Koppints duplán egy üzenetre, hogy reagálj ezzel:';
 
   @override
-  String get doubleTapEditHint =>
-      'Koppints duplán a saját üzenetedre a szerkesztéséhez';
+  String get doubleTapEditHint => 'Koppints duplán a saját üzenetedre a szerkesztéséhez';
 
   @override
   String get doubleTapReactionEdit => 'Szerkesztés';
@@ -7569,69 +6900,55 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get doubleTapReactionEditTitle => 'Alapértelmezett szerkesztése';
 
   @override
-  String get doubleTapReactionEditSubtitle =>
-      'Válassz dupla koppintásos emojit';
+  String get doubleTapReactionEditSubtitle => 'Válassz dupla koppintásos emojit';
 
   @override
   String get messagesMediaGesturesSectionTitle => 'Kézmozdulatok';
 
   @override
-  String get messagesMediaGesturesSectionDescription =>
-      'Az üzeneteken végzett dupla koppintás és húzás beállítása.';
+  String get messagesMediaGesturesSectionDescription => 'Az üzeneteken végzett dupla koppintás és húzás beállítása.';
 
   @override
   String get messagesMediaGesturesReactionLabel => 'Reakcióemoji';
 
   @override
-  String get messagesMediaGesturesReactionDescription =>
-      'Akkor használatos, ha a dupla koppintás reakció hozzáadására van állítva.';
+  String get messagesMediaGesturesReactionDescription => 'Akkor használatos, ha a dupla koppintás reakció hozzáadására van állítva.';
 
   @override
-  String get messagesMediaGesturesDoubleTapActionLabel =>
-      'Dupla koppintás művelete';
+  String get messagesMediaGesturesDoubleTapActionLabel => 'Dupla koppintás művelete';
 
   @override
-  String get messagesMediaGesturesDoubleTapActionReactName =>
-      'Reakció hozzáadása';
+  String get messagesMediaGesturesDoubleTapActionReactName => 'Reakció hozzáadása';
 
   @override
-  String get messagesMediaGesturesDoubleTapActionReactDescription =>
-      'Hozzáadja az alapértelmezett dupla koppintásos emojidat reakcióként.';
+  String get messagesMediaGesturesDoubleTapActionReactDescription => 'Hozzáadja az alapértelmezett dupla koppintásos emojidat reakcióként.';
 
   @override
-  String get messagesMediaGesturesDoubleTapActionEditName =>
-      'Üzenet szerkesztése';
+  String get messagesMediaGesturesDoubleTapActionEditName => 'Üzenet szerkesztése';
 
   @override
-  String get messagesMediaGesturesDoubleTapActionEditDescription =>
-      'Megnyitja a szerkesztőt az általad küldött üzeneteken. Más üzenetekre nincs hatással.';
+  String get messagesMediaGesturesDoubleTapActionEditDescription => 'Megnyitja a szerkesztőt az általad küldött üzeneteken. Más üzenetekre nincs hatással.';
 
   @override
   String get messagesMediaGesturesDoubleTapActionNoneName => 'Semmi';
 
   @override
-  String get messagesMediaGesturesDoubleTapActionNoneDescription =>
-      'A dupla koppintás ki van kapcsolva.';
+  String get messagesMediaGesturesDoubleTapActionNoneDescription => 'A dupla koppintás ki van kapcsolva.';
 
   @override
-  String get messagesMediaGesturesSwipeRightToLeftLabel =>
-      'Húzás jobbról balra';
+  String get messagesMediaGesturesSwipeRightToLeftLabel => 'Húzás jobbról balra';
 
   @override
-  String get messagesMediaGesturesSwipeRightToLeftReplyName =>
-      'Válasz húzással';
+  String get messagesMediaGesturesSwipeRightToLeftReplyName => 'Válasz húzással';
 
   @override
-  String get messagesMediaGesturesSwipeRightToLeftReplyDescription =>
-      'Húzz el egy üzenetet a válaszhoz, a saját üzeneteidet pedig nyomva tartással szerkesztheted.';
+  String get messagesMediaGesturesSwipeRightToLeftReplyDescription => 'Húzz el egy üzenetet a válaszhoz, a saját üzeneteidet pedig nyomva tartással szerkesztheted.';
 
   @override
-  String get messagesMediaGesturesSwipeRightToLeftChannelDetailsName =>
-      'Csatornaadatok megjelenítése';
+  String get messagesMediaGesturesSwipeRightToLeftChannelDetailsName => 'Csatornaadatok megjelenítése';
 
   @override
-  String get messagesMediaGesturesSwipeRightToLeftChannelDetailsDescription =>
-      'Húzz el egy üzenetet, vagy koppints a csatorna fejlécére, hogy oldalpanelen megnyisd a csatorna adatait.';
+  String get messagesMediaGesturesSwipeRightToLeftChannelDetailsDescription => 'Húzz el egy üzenetet, vagy koppints a csatorna fejlécére, hogy oldalpanelen megnyisd a csatorna adatait.';
 
   @override
   String get chatMessageEdit => 'Üzenet szerkesztése';
@@ -7661,8 +6978,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationChannelMessagesSilent => 'Üzenetek hang nélkül';
 
   @override
-  String get notificationChannelDirectMessagesSilent =>
-      'Közvetlen üzenetek hang nélkül';
+  String get notificationChannelDirectMessagesSilent => 'Közvetlen üzenetek hang nélkül';
 
   @override
   String get notificationChannelDescription => 'Üzenetek és figyelmeztetések';
@@ -7716,12 +7032,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forwardSuccessToast => 'Üzenet továbbítva';
 
   @override
-  String get forwardCommentSlowmodeDisabled =>
-      'Megjegyzések nem érhetők el, mert a kiválasztott csatornán be van kapcsolva a lassú mód.';
+  String get forwardCommentSlowmodeDisabled => 'Megjegyzések nem érhetők el, mert a kiválasztott csatornán be van kapcsolva a lassú mód.';
 
   @override
-  String get forwardSendSlowmodeBlocked =>
-      'Várakozás, amíg a lassú mód lejár egy vagy több kiválasztott csatornán.';
+  String get forwardSendSlowmodeBlocked => 'Várakozás, amíg a lassú mód lejár egy vagy több kiválasztott csatornán.';
 
   @override
   String get slowmodeRateLimitedTitle => 'Lassú mód aktív';
@@ -7732,8 +7046,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get chatAttachmentDropSlowmodeDisabled =>
-      'Közvetlen feltöltés nem engedélyezett lassú módban.';
+  String get chatAttachmentDropSlowmodeDisabled => 'Közvetlen feltöltés nem engedélyezett lassú módban.';
 
   @override
   String get shareMediaTitle => 'Megosztás';
@@ -7756,24 +7069,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get shareMediaFailedToast => 'Média megosztása sikertelen';
 
   @override
-  String get forwardDestinationNoSendPermission =>
-      'Nem küldhetsz ide üzeneteket';
+  String get forwardDestinationNoSendPermission => 'Nem küldhetsz ide üzeneteket';
 
   @override
-  String get forwardDestinationNoEmbedPermission =>
-      'Nem tudsz ide linkeket beágyazni';
+  String get forwardDestinationNoEmbedPermission => 'Nem tudsz ide linkeket beágyazni';
 
   @override
-  String get forwardDestinationNoAttachPermission =>
-      'Nem tudsz ide fájlokat csatolni';
+  String get forwardDestinationNoAttachPermission => 'Nem tudsz ide fájlokat csatolni';
 
   @override
-  String get forwardDestinationGuildSendDisabled =>
-      'Az üzenetküldés le van tiltva ebben a közösségben';
+  String get forwardDestinationGuildSendDisabled => 'Az üzenetküldés le van tiltva ebben a közösségben';
 
   @override
-  String get forwardDestinationTimedOut =>
-      'Időkérésben vagy ebben a közösségben';
+  String get forwardDestinationTimedOut => 'Időkérésben vagy ebben a közösségben';
 
   @override
   String forwardDestinationSlowmodeCoolingDown(String remaining) {
@@ -7804,12 +7112,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatMessageTranslating => 'Fordítás…';
 
   @override
-  String get chatMessageTranslateFailed =>
-      'Nem sikerült lefordítani ezt az üzenetet.';
+  String get chatMessageTranslateFailed => 'Nem sikerült lefordítani ezt az üzenetet.';
 
   @override
-  String get chatMessageTranslateUnavailable =>
-      'A fordítás nem érhető el ezen az eszközön.';
+  String get chatMessageTranslateUnavailable => 'A fordítás nem érhető el ezen az eszközön.';
 
   @override
   String get chatMessageSpeak => 'Üzenet felolvasása';
@@ -7830,8 +7136,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatMessageBookmark => 'Üzenet mentése';
 
   @override
-  String get chatMessageRemoveBookmark =>
-      'Eltávolítás a mentett üzenetek közül';
+  String get chatMessageRemoveBookmark => 'Eltávolítás a mentett üzenetek közül';
 
   @override
   String get chatMessageMarkAsUnread => 'Olvasatlanként jelölés';
@@ -7879,8 +7184,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatMessageDebugCopyJson => 'JSON másolása';
 
   @override
-  String get chatMessageDebugJsonCopiedToast =>
-      'Üzenet JSON másolva a vágólapra';
+  String get chatMessageDebugJsonCopiedToast => 'Üzenet JSON másolva a vágólapra';
 
   @override
   String get chatReactionsSheetTitle => 'Reakciók';
@@ -7910,8 +7214,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get reportFlowSummaryTitle => 'A bejelentésed ellenőrzése';
 
   @override
-  String get reportFlowSummarySubtitle =>
-      'Ellenőrizd, hogy minden rendben van-e, mielőtt elküldöd.';
+  String get reportFlowSummarySubtitle => 'Ellenőrizd, hogy minden rendben van-e, mielőtt elküldöd.';
 
   @override
   String reportFlowDisclaimer(String guidelines) {
@@ -7922,8 +7225,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get reportFlowCommunityGuidelinesLink => 'közösségi irányelvek';
 
   @override
-  String get reportFlowDisclaimerNoLink =>
-      'Csak olyat jelents be, amiről őszintén úgy gondolod, hogy megszegi a szabályokat, és kérjük, ne küldd el ugyanazt a bejelentést kétszer.';
+  String get reportFlowDisclaimerNoLink => 'Csak olyat jelents be, amiről őszintén úgy gondolod, hogy megszegi a szabályokat, és kérjük, ne küldd el ugyanazt a bejelentést kétszer.';
 
   @override
   String get reportFlowSelectedMessage => 'Az általad bejelentett üzenet';
@@ -7961,16 +7263,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get reportFlowThankYouBodySelfHosted =>
-      'A példány adminisztrátorai áttekintik a bejelentésedet. Nem fogjuk felfedni, hogy tőled érkezett.';
+  String get reportFlowThankYouBodySelfHosted => 'A példány adminisztrátorai áttekintik a bejelentésedet. Nem fogjuk felfedni, hogy tőled érkezett.';
 
   @override
-  String get reportFlowThankYouNoReportBody =>
-      'Köszönjük, hogy szóltál. Ez önmagában nem sérti a szabályainkat, ezért nem küldtünk bejelentést. Ha valakit célba vesz, vagy gyalázkodó szavakat használ, jelentsd be újra, és válaszd a „Bántalmazó vagy káros tartalom” lehetőséget.';
+  String get reportFlowThankYouNoReportBody => 'Köszönjük, hogy szóltál. Ez önmagában nem sérti a szabályainkat, ezért nem küldtünk bejelentést. Ha valakit célba vesz, vagy gyalázkodó szavakat használ, jelentsd be újra, és válaszd a „Bántalmazó vagy káros tartalom” lehetőséget.';
 
   @override
-  String get reportFlowThankYouNoReportBodyShort =>
-      'Köszönjük, hogy szóltál. Ez önmagában nem sérti a szabályainkat, ezért nem küldtünk bejelentést.';
+  String get reportFlowThankYouNoReportBodyShort => 'Köszönjük, hogy szóltál. Ez önmagában nem sérti a szabályainkat, ezért nem küldtünk bejelentést.';
 
   @override
   String get reportFlowMoreYouCanDo => 'A lehetőségeid';
@@ -7981,8 +7280,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get reportFlowBlockDescription =>
-      'Elrejti az üzeneteit, és megakadályozza, hogy üzenetet küldjön neked';
+  String get reportFlowBlockDescription => 'Elrejti az üzeneteit, és megakadályozza, hogy üzenetet küldjön neked';
 
   @override
   String get reportFlowBlockButton => 'Letiltás';
@@ -7991,49 +7289,40 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get reportFlowBlockedButton => 'Letiltva';
 
   @override
-  String get reportFlowUrgentBanner =>
-      'Ha valaki azonnali veszélyben van, először vedd fel a kapcsolatot a helyi segélyhívóval.';
+  String get reportFlowUrgentBanner => 'Ha valaki azonnali veszélyben van, először vedd fel a kapcsolatot a helyi segélyhívóval.';
 
   @override
-  String get reportFlowLoadFailed =>
-      'Nem sikerült betölteni a bejelentési űrlapot.';
+  String get reportFlowLoadFailed => 'Nem sikerült betölteni a bejelentési űrlapot.';
 
   @override
   String get reportFlowTryAgain => 'Újra';
 
   @override
-  String get reportFlowOutdated =>
-      'A bejelentési űrlap megváltozott. Kérjük, kezdd újra.';
+  String get reportFlowOutdated => 'A bejelentési űrlap megváltozott. Kérjük, kezdd újra.';
 
   @override
   String get reportFlowAlreadyReported => 'Már bejelentetted ezt az üzenetet.';
 
   @override
-  String get reportFlowAlreadyReportedProfile =>
-      'Ezt a profilt ma már bejelentetted.';
+  String get reportFlowAlreadyReportedProfile => 'Ezt a profilt ma már bejelentetted.';
 
   @override
-  String get reportFlowAlreadyReportedCommunity =>
-      'Már bejelentetted ezt a közösséget.';
+  String get reportFlowAlreadyReportedCommunity => 'Már bejelentetted ezt a közösséget.';
 
   @override
-  String get reportFlowRateLimited =>
-      'Túl gyorsan küldöd a bejelentéseket. Próbáld újra később.';
+  String get reportFlowRateLimited => 'Túl gyorsan küldöd a bejelentéseket. Próbáld újra később.';
 
   @override
-  String get reportFlowSubmitFailed =>
-      'A bejelentésedet nem sikerült elküldeni. Próbáld újra.';
+  String get reportFlowSubmitFailed => 'A bejelentésedet nem sikerült elküldeni. Próbáld újra.';
 
   @override
-  String get reportFlowAccountSetupRequired =>
-      'A bejelentések küldéséhez fejezd be a fiókod regisztrációját, és erősítsd meg az e-mail-címedet.';
+  String get reportFlowAccountSetupRequired => 'A bejelentések küldéséhez fejezd be a fiókod regisztrációját, és erősítsd meg az e-mail-címedet.';
 
   @override
   String get chatMessageSuppressEmbeds => 'Beágyazott tartalmak elrejtése';
 
   @override
-  String get chatMessageUnsuppressEmbeds =>
-      'Beágyazott tartalmak megjelenítése';
+  String get chatMessageUnsuppressEmbeds => 'Beágyazott tartalmak megjelenítése';
 
   @override
   String get chatMessageDelete => 'Üzenet törlése';
@@ -8042,19 +7331,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatMessageDeleteConfirmTitle => 'Üzenet törlése';
 
   @override
-  String get chatMessageDeleteConfirmDescription =>
-      'Biztosan törölni szeretnéd ezt az üzenetet?';
+  String get chatMessageDeleteConfirmDescription => 'Biztosan törölni szeretnéd ezt az üzenetet?';
 
   @override
   String get chatMessageDeleteAttachment => 'Melléklet törlése';
 
   @override
-  String get chatMessageDeleteAttachmentConfirmDescription =>
-      'Biztosan törölni szeretnéd ezt a mellékletet?';
+  String get chatMessageDeleteAttachmentConfirmDescription => 'Biztosan törölni szeretnéd ezt a mellékletet?';
 
   @override
-  String get chatMessageEditAttachmentAltText =>
-      'Alternatív szöveg szerkesztése';
+  String get chatMessageEditAttachmentAltText => 'Alternatív szöveg szerkesztése';
 
   @override
   String get chatMessageMore => 'Továbbiak';
@@ -8066,8 +7352,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatReplyOriginalDeleted => 'Az eredeti üzenet törölve lett';
 
   @override
-  String get chatReplyOriginalFailedToLoad =>
-      'Az eredeti üzenet betöltése sikertelen';
+  String get chatReplyOriginalFailedToLoad => 'Az eredeti üzenet betöltése sikertelen';
 
   @override
   String get chatReplyAttachedMedia => 'Az üzenet médiamellékletet tartalmaz';
@@ -8095,12 +7380,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get chatReplyHiddenBlockedAuthor =>
-      'A válasz elrejtve, mert az eredeti szerző le van tiltva.';
+  String get chatReplyHiddenBlockedAuthor => 'A válasz elrejtve, mert az eredeti szerző le van tiltva.';
 
   @override
-  String get chatReplyHiddenSpammerAuthor =>
-      'A válasz elrejtve, mert az eredeti szerző spammerként van megjelölve.';
+  String get chatReplyHiddenSpammerAuthor => 'A válasz elrejtve, mert az eredeti szerző spammerként van megjelölve.';
 
   @override
   String get devMarkAsSpamLocally => 'Jelölés spamként (csak nálam)';
@@ -8121,8 +7404,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatMessagesFailedToLoad => 'Az üzenetek betöltése sikertelen';
 
   @override
-  String get chatReplyMentionOverrideTitle =>
-      'Felülbírálod az említési beállítást?';
+  String get chatReplyMentionOverrideTitle => 'Felülbírálod az említési beállítást?';
 
   @override
   String chatReplyMentionPrefersMentionBody(String authorNickname) {
@@ -8138,16 +7420,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatReplyMentionIgnorePreference => 'Beállítás mellőzése';
 
   @override
-  String get chatReplyMentionDisableTooltip =>
-      'Kattints ide, ha nem szeretnéd értesíteni a felhasználót, akinek válaszolsz.';
+  String get chatReplyMentionDisableTooltip => 'Kattints ide, ha nem szeretnéd értesíteni a felhasználót, akinek válaszolsz.';
 
   @override
-  String get chatReplyMentionEnableTooltip =>
-      'Kattints ide, hogy értesítést küldj annak a felhasználónak, akinek válaszolsz.';
+  String get chatReplyMentionEnableTooltip => 'Kattints ide, hogy értesítést küldj annak a felhasználónak, akinek válaszolsz.';
 
   @override
-  String get chatReplyMentionAccessibilityLabel =>
-      'Válaszolt felhasználó említése';
+  String get chatReplyMentionAccessibilityLabel => 'Válaszolt felhasználó említése';
 
   @override
   String get chatReplyMentionOn => 'BE';
@@ -8187,8 +7466,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatEditFailedEditAgain => 'Újraszerkesztés';
 
   @override
-  String get chatChannelNotReady =>
-      'Ez a csatorna még nem áll készen. Próbáld meg később.';
+  String get chatChannelNotReady => 'Ez a csatorna még nem áll készen. Próbáld meg később.';
 
   @override
   String get chatMessageEdited => '(szerkesztve)';
@@ -8267,8 +7545,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get videoPlayerFullScreen => 'Teljes képernyő';
 
   @override
-  String get chatAttachmentVideoToggleControls =>
-      'Videóvezérlők megjelenítése/elrejtése';
+  String get chatAttachmentVideoToggleControls => 'Videóvezérlők megjelenítése/elrejtése';
 
   @override
   String get chatAttachmentVideoMute => 'Videó némítása';
@@ -8292,8 +7569,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatImageCouldNotLoad => 'Nem sikerült betölteni a képet.';
 
   @override
-  String get composerAutocompleteRoleMentionDescription =>
-      'Az ezzel a szerepkörrel rendelkező, a csatorna megtekintésére jogosult felhasználók értesítése.';
+  String get composerAutocompleteRoleMentionDescription => 'Az ezzel a szerepkörrel rendelkező, a csatorna megtekintésére jogosult felhasználók értesítése.';
 
   @override
   String get composerAutocompleteSuggestions => 'Javaslatok';
@@ -8305,8 +7581,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get composerAutocompleteChoicesHeading => 'Választási lehetőségek';
 
   @override
-  String get composerAutocompleteOptionalArgumentsHeading =>
-      'Opcionális argumentumok';
+  String get composerAutocompleteOptionalArgumentsHeading => 'Opcionális argumentumok';
 
   @override
   String get composerAutocompleteMediaHeading => 'Média';
@@ -8324,43 +7599,34 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get composerAutocompleteNoGifs => 'Nem található GIF';
 
   @override
-  String get composerCommandShrugDescription =>
-      'Hozzáfűzi a ¯\\_(ツ)_/¯ jelet az üzenetedhez.';
+  String get composerCommandShrugDescription => 'Hozzáfűzi a ¯\\_(ツ)_/¯ jelet az üzenetedhez.';
 
   @override
-  String get composerCommandTableflipDescription =>
-      'Ezt fűzi hozzá az üzenetedhez: (╯°□°)╯︵ ┻━┻.';
+  String get composerCommandTableflipDescription => 'Ezt fűzi hozzá az üzenetedhez: (╯°□°)╯︵ ┻━┻.';
 
   @override
-  String get composerCommandUnflipDescription =>
-      'Ezt fűzi hozzá az üzenetedhez: ┬─┬ ノ( ゜-゜ノ).';
+  String get composerCommandUnflipDescription => 'Ezt fűzi hozzá az üzenetedhez: ┬─┬ ノ( ゜-゜ノ).';
 
   @override
-  String get composerCommandMeDescription =>
-      'Műveleti üzenet küldése (dőlt betűvel).';
+  String get composerCommandMeDescription => 'Műveleti üzenet küldése (dőlt betűvel).';
 
   @override
-  String get composerCommandSpoilerDescription =>
-      'Spoilerüzenet küldése (spoilerjelölők közé zárva).';
+  String get composerCommandSpoilerDescription => 'Spoilerüzenet küldése (spoilerjelölők közé zárva).';
 
   @override
   String get composerCommandTtsDescription => 'Szövegfelolvasó üzenet küldése.';
 
   @override
-  String get composerCommandNickDescription =>
-      'Változtasd meg a beceneved ebben a közösségben.';
+  String get composerCommandNickDescription => 'Változtasd meg a beceneved ebben a közösségben.';
 
   @override
-  String get composerCommandKickDescription =>
-      'Tag kirúgása ebből a közösségből.';
+  String get composerCommandKickDescription => 'Tag kirúgása ebből a közösségből.';
 
   @override
-  String get composerCommandBanDescription =>
-      'Tag kitiltása ebből a közösségből.';
+  String get composerCommandBanDescription => 'Tag kitiltása ebből a közösségből.';
 
   @override
-  String get composerCommandMsgDescription =>
-      'Közvetlen üzenet küldése egy felhasználónak.';
+  String get composerCommandMsgDescription => 'Közvetlen üzenet küldése egy felhasználónak.';
 
   @override
   String get composerCommandSavedDescription => 'Mentett médiaelem küldése.';
@@ -8384,12 +7650,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get composerCommandQueryOption => 'Mit keress.';
 
   @override
-  String get composerCommandNicknameOption =>
-      'Az új beceneved, vagy hagyd üresen az alapértelmezés visszaállításához.';
+  String get composerCommandNicknameOption => 'Az új beceneved, vagy hagyd üresen az alapértelmezés visszaállításához.';
 
   @override
-  String get composerCommandDeleteMessagesOption =>
-      'A tag legutóbbi üzeneteiből törlendő időszak.';
+  String get composerCommandDeleteMessagesOption => 'A tag legutóbbi üzeneteiből törlendő időszak.';
 
   @override
   String get composerCommandDeleteMessagesNone => 'Ne törölj semmit';
@@ -8403,17 +7667,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get composerCommandDeleteMessagesOneDay => 'Előző 24 óra';
 
   @override
-  String get composerCommandOptionRequired =>
-      'Ez az opció kötelező. Kérlek, adj meg egy értéket.';
+  String get composerCommandOptionRequired => 'Ez az opció kötelező. Kérlek, adj meg egy értéket.';
 
   @override
   String get composerCommandClear => 'Parancs törlése';
 
   @override
-  String composerCommandNicknameChanged(
-    String previousNickname,
-    String newNickname,
-  ) {
+  String composerCommandNicknameChanged(String previousNickname, String newNickname) {
     return 'Megváltoztattad a becenevedet ebben a közösségben. Korábbi becenév: **$previousNickname**. Új becenév: **$newNickname**.';
   }
 
@@ -8434,8 +7694,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get addGuildModalTitle => 'Közösség hozzáadása';
 
   @override
-  String get addGuildModalLandingDescription =>
-      'Új közösség létrehozása vagy csatlakozás egy meglévőhöz.';
+  String get addGuildModalLandingDescription => 'Új közösség létrehozása vagy csatlakozás egy meglévőhöz.';
 
   @override
   String get addGuildCreateCommunity => 'Közösség létrehozása';
@@ -8450,8 +7709,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get addGuildJoinTitle => 'Csatlakozás közösséghez';
 
   @override
-  String get addGuildJoinDescription =>
-      'Írd be a meghívólinket a közösséghez való csatlakozáshoz.';
+  String get addGuildJoinDescription => 'Írd be a meghívólinket a közösséghez való csatlakozáshoz.';
 
   @override
   String get addGuildInviteLinkLabel => 'Meghívólink';
@@ -8466,8 +7724,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get addGuildCreateTitle => 'Közösség létrehozása';
 
   @override
-  String get addGuildCreateDescription =>
-      'Hozz létre egy közösséget, ahol az ismerőseiddel cseveghetsz.';
+  String get addGuildCreateDescription => 'Hozz létre egy közösséget, ahol az ismerőseiddel cseveghetsz.';
 
   @override
   String get addGuildCreateNameLabel => 'Közösség neve';
@@ -8476,30 +7733,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get addGuildCreateSubmit => 'Közösség létrehozása';
 
   @override
-  String get addGuildCreateFailed =>
-      'Nem sikerült létrehozni a közösséget. Kérlek, próbáld újra.';
+  String get addGuildCreateFailed => 'Nem sikerült létrehozni a közösséget. Kérlek, próbáld újra.';
 
   @override
   String get addGuildCreateClaimTitle => 'Fejezd be a fiókod regisztrációját';
 
   @override
-  String get addGuildCreateClaimDescription =>
-      'Közösség létrehozása előtt be kell fejezned a fiókod regisztrációját.';
+  String get addGuildCreateClaimDescription => 'Közösség létrehozása előtt be kell fejezned a fiókod regisztrációját.';
 
   @override
   String get addGuildCreateVerifyTitle => 'E-mail-cím megerősítése';
 
   @override
-  String get addGuildCreateVerifyDescription =>
-      'Közösség létrehozása előtt meg kell erősítened az e-mail-címedet.';
+  String get addGuildCreateVerifyDescription => 'Közösség létrehozása előtt meg kell erősítened az e-mail-címedet.';
 
   @override
-  String get addGuildCreateAnimatedIconUnsupported =>
-      'Új közösség létrehozásakor nem támogatottak az animált ikonok. Használj statikus képet.';
+  String get addGuildCreateAnimatedIconUnsupported => 'Új közösség létrehozásakor nem támogatottak az animált ikonok. Használj statikus képet.';
 
   @override
-  String get addGuildCreateGuidelinesBefore =>
-      'A közösség létrehozásával beleegyezel, hogy betartod a ';
+  String get addGuildCreateGuidelinesBefore => 'A közösség létrehozásával beleegyezel, hogy betartod a ';
 
   @override
   String addGuildCreateGuidelinesLink(String productName) {
@@ -8507,8 +7759,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get addGuildCreateSingleCommunityBlocked =>
-      'Ez a példány egyetlen közösség, így további közösségek nem hozhatók létre.';
+  String get addGuildCreateSingleCommunityBlocked => 'Ez a példány egyetlen közösség, így további közösségek nem hozhatók létre.';
 
   @override
   String get addGuildCreateChangeIcon => 'Ikon módosítása';
@@ -8517,38 +7768,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get addGuildCreateIconLabel => 'Közösség ikonja';
 
   @override
-  String get addGuildCreateIconHint =>
-      'PNG, JPEG, WebP, AVIF, HEIC, HEIF, JXL, SVG. Max 10MB. Javasolt: 512×512px';
+  String get addGuildCreateIconHint => 'PNG, JPEG, WebP, AVIF, HEIC, HEIF, JXL, SVG. Max 10MB. Javasolt: 512×512px';
 
   @override
-  String get addGuildImportDescription =>
-      'Illessz be egy Discord sablon URL-t, hogy annak struktúráját importáld egy új közösségbe.';
+  String get addGuildImportDescription => 'Illessz be egy Discord sablon URL-t, hogy annak struktúráját importáld egy új közösségbe.';
 
   @override
   String get addGuildImportUrlLabel => 'Sablon URL-je';
 
   @override
-  String get addGuildImportUrlInvalid =>
-      'Adj meg egy érvényes Discord sablon URL-t vagy kódot.';
+  String get addGuildImportUrlInvalid => 'Adj meg egy érvényes Discord sablon URL-t vagy kódot.';
 
   @override
-  String get addGuildImportFetchFailed =>
-      'Nem sikerült lekérni a közösségsablont. Lehetséges, hogy a sablon nem létezik, vagy a külső szolgáltatás nem érhető el.';
+  String get addGuildImportFetchFailed => 'Nem sikerült lekérni a közösségsablont. Lehetséges, hogy a sablon nem létezik, vagy a külső szolgáltatás nem érhető el.';
 
   @override
-  String get addGuildImportInvalidResponse =>
-      'Ez nem tűnik érvényes sablonválasznak.';
+  String get addGuildImportInvalidResponse => 'Ez nem tűnik érvényes sablonválasznak.';
 
   @override
   String get addGuildImportTemplateLabel => 'Sablon';
 
   @override
-  String addGuildImportTemplateStats(
-    int textChannelCount,
-    int voiceChannelCount,
-    int categoryCount,
-    int roleCount,
-  ) {
+  String addGuildImportTemplateStats(int textChannelCount, int voiceChannelCount, int categoryCount, int roleCount) {
     return '$textChannelCount szöveges, $voiceChannelCount hang, $categoryCount kategória, $roleCount szerepkör';
   }
 
@@ -8556,37 +7797,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get addGuildImportRemoveIcon => 'Ikon eltávolítása';
 
   @override
-  String get addGuildImportTemplateInvalid =>
-      'A közösségsablon adatai érvénytelenek vagy hibásan formázottak.';
+  String get addGuildImportTemplateInvalid => 'A közösségsablon adatai érvénytelenek vagy hibásan formázottak.';
 
   @override
-  String get chatMessageRemoveAllReactionsConfirmTitle =>
-      'Összes reakció eltávolítása';
+  String get chatMessageRemoveAllReactionsConfirmTitle => 'Összes reakció eltávolítása';
 
   @override
-  String get chatMessageRemoveAllReactionsConfirmDescription =>
-      'Biztosan el szeretné távolítani az összes reakciót erről az üzenetről?';
+  String get chatMessageRemoveAllReactionsConfirmDescription => 'Biztosan el szeretné távolítani az összes reakciót erről az üzenetről?';
 
   @override
   String get chatMessagePinConfirm => 'Rögzítés';
 
   @override
-  String get chatMessagePinConfirmDescription =>
-      'Rögzítsd ezt az üzenetet a csatornában, hogy mindenki láthassa.';
+  String get chatMessagePinConfirmDescription => 'Rögzítsd ezt az üzenetet a csatornában, hogy mindenki láthassa.';
 
   @override
   String get chatMessageUnpinConfirmTitle => 'Üzenet rögzítésének feloldása';
 
   @override
-  String get chatMessageUnpinConfirmDescription =>
-      'Visszaküldöd ezt a rögzítést az időben?';
+  String get chatMessageUnpinConfirmDescription => 'Visszaküldöd ezt a rögzítést az időben?';
 
   @override
-  String systemPinMessage(
-    String username,
-    String messageLink,
-    String allPinsLink,
-  ) {
+  String systemPinMessage(String username, String messageLink, String allPinsLink) {
     return '$username rögzítette $messageLink ebben a csatornában. Lásd: $allPinsLink.';
   }
 
@@ -8600,8 +7832,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelPinsEmptyTitle => 'Nincsenek rögzített üzenetek';
 
   @override
-  String get channelPinsEmptyDescription =>
-      'A rögzített üzenetek itt jelennek meg.';
+  String get channelPinsEmptyDescription => 'A rögzített üzenetek itt jelennek meg.';
 
   @override
   String get channelDetailsFallbackTitle => 'Részletek';
@@ -8643,8 +7874,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelMenuCopyRedirectLink => 'Átirányítási hivatkozás másolása';
 
   @override
-  String get channelDetailsAddFriendsToGroup =>
-      'Ismerősök hozzáadása a csoporthoz';
+  String get channelDetailsAddFriendsToGroup => 'Ismerősök hozzáadása a csoporthoz';
 
   @override
   String get channelDetailsGroupInvites => 'Csoportmeghívók';
@@ -8735,27 +7965,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSettingsTopic => 'Téma';
 
   @override
-  String get channelSettingsTopicPlaceholder =>
-      'Adj hozzá témát ehhez a csatornához';
+  String get channelSettingsTopicPlaceholder => 'Adj hozzá témát ehhez a csatornához';
 
   @override
   String get channelSettingsInsertEmoji => 'Emoji beszúrása';
 
   @override
-  String get channelSettingsTopicTooLongTitle =>
-      'A csatorna témája túl hosszú.';
+  String get channelSettingsTopicTooLongTitle => 'A csatorna témája túl hosszú.';
 
   @override
-  String get channelSettingsTopicTooLongMessage =>
-      'Rövidítsd le a témát, és próbáld újra.';
+  String get channelSettingsTopicTooLongMessage => 'Rövidítsd le a témát, és próbáld újra.';
 
   @override
   String get channelSettingsSlowmode => 'Lassú mód';
 
   @override
-  String channelSettingsSlowmodeDescription(
-    String bypassSlowmodePermissionLabel,
-  ) {
+  String channelSettingsSlowmodeDescription(String bypassSlowmodePermissionLabel) {
     return 'Üzenetek közötti várakozási idő. A \"$bypassSlowmodePermissionLabel\" felülbírálhatja ezt.';
   }
 
@@ -8791,8 +8016,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSettingsVoiceQuality => 'Hangminőség';
 
   @override
-  String get channelSettingsVoiceQualityDescription =>
-      'Nagyobb bitráta = jobb minőség és nagyobb sávszélesség-használat.';
+  String get channelSettingsVoiceQualityDescription => 'Nagyobb bitráta = jobb minőség és nagyobb sávszélesség-használat.';
 
   @override
   String channelSettingsVoiceQualityKbps(int kilobits) {
@@ -8803,8 +8027,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSettingsParticipantLimit => 'Résztvevők korlátja';
 
   @override
-  String get channelSettingsParticipantLimitDescription =>
-      'Legfeljebb ennyi tag csatlakozhat egyszerre. A 0 korlátlan.';
+  String get channelSettingsParticipantLimitDescription => 'Legfeljebb ennyi tag csatlakozhat egyszerre. A 0 korlátlan.';
 
   @override
   String channelSettingsParticipantLimitValue(int count) {
@@ -8822,8 +8045,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSettingsConnectionLimit => 'Kapcsolatkorlát';
 
   @override
-  String get channelSettingsConnectionLimitDescription =>
-      'Egy tag által ebben a csatornában fenntartható maximális aktív kapcsolatok száma.';
+  String get channelSettingsConnectionLimitDescription => 'Egy tag által ebben a csatornában fenntartható maximális aktív kapcsolatok száma.';
 
   @override
   String channelSettingsConnectionLimitValue(int count) {
@@ -8840,19 +8062,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSettingsVoiceRegion => 'Hangrégió';
 
   @override
-  String get channelSettingsVoiceRegionDescription =>
-      'Válassz hangrégiót ehhez a csatornához. Az Automatikus a legközelebbi régiót használja.';
+  String get channelSettingsVoiceRegionDescription => 'Válassz hangrégiót ehhez a csatornához. Az Automatikus a legközelebbi régiót használja.';
 
   @override
   String get channelSettingsVoiceRegionAutomatic => 'Automatikus';
 
   @override
-  String get channelSettingsVoiceRegionsLoadFailed =>
-      'Nem sikerült betölteni a hangrégiókat';
+  String get channelSettingsVoiceRegionsLoadFailed => 'Nem sikerült betölteni a hangrégiókat';
 
   @override
-  String get channelSettingsVoiceRegionsLoadFailedDescription =>
-      'Próbáld újra egy kis idő múlva.';
+  String get channelSettingsVoiceRegionsLoadFailedDescription => 'Próbáld újra egy kis idő múlva.';
 
   @override
   String channelSettingsMatureContentSectionDescription(String scopeLevel) {
@@ -8869,12 +8088,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSettingsMatureContentOff => 'Ki';
 
   @override
-  String get channelSettingsMatureContentOnDescription =>
-      'Megjelöli ezt a csatornát, mint amely felnőtteknek szóló tartalmat jelenít meg.';
+  String get channelSettingsMatureContentOnDescription => 'Megjelöli ezt a csatornát, mint amely felnőtteknek szóló tartalmat jelenít meg.';
 
   @override
-  String get channelSettingsMatureContentOffDescription =>
-      'Hagyd ezt a csatornát felnőtt tartalomra megnyitva.';
+  String get channelSettingsMatureContentOffDescription => 'Hagyd ezt a csatornát felnőtt tartalomra megnyitva.';
 
   @override
   String channelSettingsMatureContentInheritsOn(String inheritedSourceLabel) {
@@ -8893,19 +8110,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSettingsMatureContentCommunityScope => 'Közösség';
 
   @override
-  String get channelSettingsContentWarningToggle =>
-      'Tartalmi figyelmeztetés megjelenítése ebben a csatornában';
+  String get channelSettingsContentWarningToggle => 'Tartalmi figyelmeztetés megjelenítése ebben a csatornában';
 
   @override
-  String get channelSettingsContentWarningToggleDescription =>
-      'Bekapcsol egy hozzájárulási felszólítást, mielőtt belépnél ebbe a csatornába.';
+  String get channelSettingsContentWarningToggleDescription => 'Bekapcsol egy hozzájárulási felszólítást, mielőtt belépnél ebbe a csatornába.';
 
   @override
   String get channelSettingsContentWarningText => 'Egyéni figyelmeztető szöveg';
 
   @override
-  String get channelSettingsContentWarningDefault =>
-      'Ez érzékeny tartalmat tartalmaz.';
+  String get channelSettingsContentWarningDefault => 'Ez érzékeny tartalmat tartalmaz.';
 
   @override
   String get channelSettingsUnknownRole => 'Ismeretlen szerepkör';
@@ -8917,8 +8131,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSettingsEveryoneRole => '@everyone';
 
   @override
-  String get channelSettingsPermissionsAccessOverrides =>
-      'Egyéni hozzáférési jogosultságok';
+  String get channelSettingsPermissionsAccessOverrides => 'Egyéni hozzáférési jogosultságok';
 
   @override
   String channelSettingsPermissionsEditAccessFor(String name) {
@@ -8926,68 +8139,55 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get channelSettingsPermissionsBackToOverrides =>
-      'Vissza az egyéni jogosultságokhoz';
+  String get channelSettingsPermissionsBackToOverrides => 'Vissza az egyéni jogosultságokhoz';
 
   @override
-  String get channelSettingsPermissionsConfigureBaseAccess =>
-      'Alapértelmezett hozzáférés beállítása ehhez a csatornához';
+  String get channelSettingsPermissionsConfigureBaseAccess => 'Alapértelmezett hozzáférés beállítása ehhez a csatornához';
 
   @override
-  String get channelSettingsPermissionsConfigureRoleOverrides =>
-      'Egyéni jogosultságok beállítása ehhez a szerepkörhöz';
+  String get channelSettingsPermissionsConfigureRoleOverrides => 'Egyéni jogosultságok beállítása ehhez a szerepkörhöz';
 
   @override
-  String get channelSettingsPermissionsConfigureMemberOverrides =>
-      'Egyéni jogosultságok beállítása ehhez a taghoz';
+  String get channelSettingsPermissionsConfigureMemberOverrides => 'Egyéni jogosultságok beállítása ehhez a taghoz';
 
   @override
-  String get channelSettingsPermissionsSearchPlaceholder =>
-      'Jogosultságok keresése…';
+  String get channelSettingsPermissionsSearchPlaceholder => 'Jogosultságok keresése…';
 
   @override
-  String get channelSettingsPermissionsChannelAccessUpdated =>
-      'Csatorna-hozzáférés frissítve';
+  String get channelSettingsPermissionsChannelAccessUpdated => 'Csatorna-hozzáférés frissítve';
 
   @override
   String get channelSettingsPermissionsTitle => 'Hozzáférések kezelése';
 
   @override
-  String get channelSettingsPermissionsSyncedWithParentPrefix =>
-      'Ez a csatorna szinkronizálva van a szülő kategóriával ';
+  String get channelSettingsPermissionsSyncedWithParentPrefix => 'Ez a csatorna szinkronizálva van a szülő kategóriával ';
 
   @override
   String get channelSettingsPermissionsSyncedWithParentSuffix => '.';
 
   @override
-  String get channelSettingsPermissionsNotSyncedWithParentPrefix =>
-      'Ez a csatorna nincs szinkronizálva a szülő kategóriával ';
+  String get channelSettingsPermissionsNotSyncedWithParentPrefix => 'Ez a csatorna nincs szinkronizálva a szülő kategóriával ';
 
   @override
   String get channelSettingsPermissionsNotSyncedWithParentSuffix => '.';
 
   @override
-  String get channelSettingsPermissionsSyncWithCategory =>
-      'Szinkronizálás kategóriával';
+  String get channelSettingsPermissionsSyncWithCategory => 'Szinkronizálás kategóriával';
 
   @override
-  String get channelSettingsPermissionsSyncedWithParentToast =>
-      'A csatorna szinkronizálva van a szülőkategóriával';
+  String get channelSettingsPermissionsSyncedWithParentToast => 'A csatorna szinkronizálva van a szülőkategóriával';
 
   @override
-  String get channelSettingsPermissionsAddOverride =>
-      'Egyéni jogosultságok hozzáadása';
+  String get channelSettingsPermissionsAddOverride => 'Egyéni jogosultságok hozzáadása';
 
   @override
-  String get channelSettingsPermissionsSearchRolesOrMembers =>
-      'Szerepkörök vagy tagok keresése…';
+  String get channelSettingsPermissionsSearchRolesOrMembers => 'Szerepkörök vagy tagok keresése…';
 
   @override
   String get channelSettingsDeleteInvite => 'Meghívó törlése';
 
   @override
-  String get channelSettingsDeleteInviteConfirm =>
-      'Törlöd ezt a meghívót? A művelet nem vonható vissza.';
+  String get channelSettingsDeleteInviteConfirm => 'Törlöd ezt a meghívót? A művelet nem vonható vissza.';
 
   @override
   String get channelSettingsCopyInviteCode => 'Meghívókód másolása';
@@ -8999,15 +8199,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSettingsWebhookCreated => 'Webhook létrehozva';
 
   @override
-  String get channelSettingsWebhookCreateFailed =>
-      'Nem sikerült létrehozni a webhookot';
+  String get channelSettingsWebhookCreateFailed => 'Nem sikerült létrehozni a webhookot';
 
   @override
   String get channelSettingsCreateWebhook => 'Webhook létrehozása';
 
   @override
-  String get channelSettingsInvitesDescription =>
-      'A csatorna meghívólinkjeinek kezelése.';
+  String get channelSettingsInvitesDescription => 'A csatorna meghívólinkjeinek kezelése.';
 
   @override
   String get channelSettingsInvitesCreate => 'Meghívó létrehozása';
@@ -9016,27 +8214,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSettingsInvitesEmpty => 'Nincsenek meghívólinkek';
 
   @override
-  String get channelSettingsInvitesEmptyDescription =>
-      'Ennek a csatornának még nincsenek meghívólinkjei. Hozz létre egyet, hogy meghívhass embereket a csatornára.';
+  String get channelSettingsInvitesEmptyDescription => 'Ennek a csatornának még nincsenek meghívólinkjei. Hozz létre egyet, hogy meghívhass embereket a csatornára.';
 
   @override
-  String get channelSettingsInvitesLoadFailedDescription =>
-      'Hiba történt a csatorna meghívólinkjeinek betöltésekor. Próbáld újra.';
+  String get channelSettingsInvitesLoadFailedDescription => 'Hiba történt a csatorna meghívólinkjeinek betöltésekor. Próbáld újra.';
 
   @override
-  String get channelSettingsWebhooksDescription =>
-      'Bejövő webhookok kezelése, amelyek üzeneteket tehetnek közzé ezen a csatornán.';
+  String get channelSettingsWebhooksDescription => 'Bejövő webhookok kezelése, amelyek üzeneteket tehetnek közzé ezen a csatornán.';
 
   @override
   String get channelSettingsWebhooksEmpty => 'Nincsenek webhookok';
 
   @override
-  String get channelSettingsWebhooksEmptyDescription =>
-      'Ehhez a csatornához nincsenek konfigurálva webhookok. Hozz létre egy webhookot, hogy külső alkalmazások üzeneteket küldhessenek.';
+  String get channelSettingsWebhooksEmptyDescription => 'Ehhez a csatornához nincsenek konfigurálva webhookok. Hozz létre egy webhookot, hogy külső alkalmazások üzeneteket küldhessenek.';
 
   @override
-  String get channelSettingsWebhooksUnsupported =>
-      'Ez a csatorna nem támogatja a webhookokat.';
+  String get channelSettingsWebhooksUnsupported => 'Ez a csatorna nem támogatja a webhookokat.';
 
   @override
   String channelSettingsWebhooksPermissionRequired(String permission) {
@@ -9044,12 +8237,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get channelSettingsWebhooksLoadFailedTitle =>
-      'Nem sikerült betölteni a webhookokat';
+  String get channelSettingsWebhooksLoadFailedTitle => 'Nem sikerült betölteni a webhookokat';
 
   @override
-  String get channelSettingsWebhooksLoadFailedDescription =>
-      'Hiba történt a csatorna webhookjainak betöltésekor. Próbáld újra.';
+  String get channelSettingsWebhooksLoadFailedDescription => 'Hiba történt a csatorna webhookjainak betöltésekor. Próbáld újra.';
 
   @override
   String channelSettingsWebhooksCreatedBy(String creator, String date) {
@@ -9084,16 +8275,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSettingsWebhooksDelete => 'Webhook törlése';
 
   @override
-  String get channelSettingsWebhooksDeleteFailed =>
-      'Nem sikerült törölni a webhookot';
+  String get channelSettingsWebhooksDeleteFailed => 'Nem sikerült törölni a webhookot';
 
   @override
-  String get channelSettingsWebhooksDeleteConfirm =>
-      'Töröljem ezt a webhookot? Nem vonható vissza.';
+  String get channelSettingsWebhooksDeleteConfirm => 'Töröljem ezt a webhookot? Nem vonható vissza.';
 
   @override
-  String get channelSettingsWebhookTryAgainInAMoment =>
-      'Próbáld újra egy kis idő múlva.';
+  String get channelSettingsWebhookTryAgainInAMoment => 'Próbáld újra egy kis idő múlva.';
 
   @override
   String get channelMenuOpenChat => 'Csevegés megnyitása';
@@ -9126,16 +8314,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get channelMenuResetMatureContentAgreeState =>
-      'Felnőtt tartalomra vonatkozó beleegyezés állapotának visszaállítása';
+  String get channelMenuResetMatureContentAgreeState => 'Felnőtt tartalomra vonatkozó beleegyezés állapotának visszaállítása';
 
   @override
-  String get channelMenuDeleteMyMessagesTitle =>
-      'Törlöd az üzeneteidet ebből a csatornából?';
+  String get channelMenuDeleteMyMessagesTitle => 'Törlöd az üzeneteidet ebből a csatornából?';
 
   @override
-  String get channelMenuDeleteMyMessagesDescription =>
-      'Ez véglegesen törli az összes üzenetet, amit valaha küldtél ebben a csatornában. Ez a művelet nem vonható vissza.';
+  String get channelMenuDeleteMyMessagesDescription => 'Ez véglegesen törli az összes üzenetet, amit valaha küldtél ebben a csatornában. Ez a művelet nem vonható vissza.';
 
   @override
   String get channelMenuDeleteMyMessagesConfirm => 'Üzeneteim törlése';
@@ -9144,8 +8329,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelMenuDeletedYourMessages => 'Törölted az üzeneteidet';
 
   @override
-  String get channelMenuCouldNotDeleteYourMessages =>
-      'Nem sikerült törölni az üzeneteket';
+  String get channelMenuCouldNotDeleteYourMessages => 'Nem sikerült törölni az üzeneteket';
 
   @override
   String get channelDetailsSystemMessage => 'Rendszerüzenet';
@@ -9169,8 +8353,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelDetailsMutedConversation => 'Némított beszélgetés';
 
   @override
-  String get channelDetailsUnmutedConversation =>
-      'Beszélgetés némításának feloldása';
+  String get channelDetailsUnmutedConversation => 'Beszélgetés némításának feloldása';
 
   @override
   String get channelDetailsMutedChannel => 'Csatorna némítva';
@@ -9179,8 +8362,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelDetailsUnmutedChannel => 'Csatorna némítása megszüntetve';
 
   @override
-  String get channelDetailsNotificationSettingsUpdated =>
-      'Értesítési beállítások frissítve';
+  String get channelDetailsNotificationSettingsUpdated => 'Értesítési beállítások frissítve';
 
   @override
   String get channelDetailsTabMembers => 'Tagok';
@@ -9204,33 +8386,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelDetailsMembersEmptyTitle => 'Nincsenek tagok';
 
   @override
-  String get channelDetailsMembersEmptyBody =>
-      'A tagok itt jelennek meg, amint a közösség adatai betöltődtek.';
+  String get channelDetailsMembersEmptyBody => 'A tagok itt jelennek meg, amint a közösség adatai betöltődtek.';
 
   @override
   String get memberListPermissionDeniedTitle => 'Nem tekintheted meg a tagokat';
 
   @override
-  String get memberListPermissionDeniedBody =>
-      'Nem tekintheted meg a csatorna tagjait ebben a közösségben';
+  String get memberListPermissionDeniedBody => 'Nem tekintheted meg a csatorna tagjait ebben a közösségben';
 
   @override
   String get memberListUnavailableTitle => 'A taglista nem érhető el';
 
   @override
-  String get memberListUnavailableBody =>
-      'A taglisták átmenetileg nem érhetők el ebben a közösségben';
+  String get memberListUnavailableBody => 'A taglisták átmenetileg nem érhetők el ebben a közösségben';
 
   @override
   String get channelDetailsPinsLoadFailedTitle => 'A tűzések nem tölthetők be';
 
   @override
-  String get channelDetailsPinsGuildEndHint =>
-      'Az \"Üzenetek rögzítése\" engedéllyel rendelkező tagok rögzíthetik az üzeneteket, hogy mindenki láthassa.';
+  String get channelDetailsPinsGuildEndHint => 'Az \"Üzenetek rögzítése\" engedéllyel rendelkező tagok rögzíthetik az üzeneteket, hogy mindenki láthassa.';
 
   @override
-  String get channelDetailsPinsDmEndHint =>
-      'Ebben a beszélgetésben üzeneteket tűzhetsz ki, hogy mindenki lássa őket.';
+  String get channelDetailsPinsDmEndHint => 'Ebben a beszélgetésben üzeneteket tűzhetsz ki, hogy mindenki lássa őket.';
 
   @override
   String get channelDetailsPinsEndReached => 'Elérted a végét';
@@ -9239,8 +8416,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelHeaderPinnedMessages => 'Rögzített üzenetek';
 
   @override
-  String get channelHeaderPinnedMessagesUnread =>
-      'Közvetlen üzenetek, olvasatlan';
+  String get channelHeaderPinnedMessagesUnread => 'Közvetlen üzenetek, olvasatlan';
 
   @override
   String get channelHeaderMemberList => 'Taglista';
@@ -9249,8 +8425,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelHeaderInbox => 'Beérkezett üzenetek';
 
   @override
-  String get channelHeaderNotificationSettingsMuted =>
-      'Értesítési beállítások, némítva';
+  String get channelHeaderNotificationSettingsMuted => 'Értesítési beállítások, némítva';
 
   @override
   String get channelHeaderOpenDetails => 'Csatorna részleteinek megnyitása';
@@ -9335,8 +8510,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelDetailsSearchMoreFiltersLink => 'Hivatkozás gazdagép';
 
   @override
-  String get channelDetailsSearchMoreFiltersFileName =>
-      'A fájlnév tartalmazza a következőt';
+  String get channelDetailsSearchMoreFiltersFileName => 'A fájlnév tartalmazza a következőt';
 
   @override
   String get channelDetailsSearchMoreFiltersFileType => 'Fájltípus';
@@ -9345,15 +8519,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelDetailsSearchContentPoll => 'Szavazás';
 
   @override
-  String get channelDetailsSearchContentPollDescription =>
-      'Üzenetek szavazással';
+  String get channelDetailsSearchContentPollDescription => 'Üzenetek szavazással';
 
   @override
   String get channelDetailsSearchContentForward => 'Továbbítás';
 
   @override
-  String get channelDetailsSearchContentForwardDescription =>
-      'Továbbított üzenetek';
+  String get channelDetailsSearchContentForwardDescription => 'Továbbított üzenetek';
 
   @override
   String get channelDetailsSearchFilterSort => 'Rendezés';
@@ -9383,8 +8555,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelHeaderSearchClearHistory => 'Törlés';
 
   @override
-  String get channelSearchRemoveRecent =>
-      'Eltávolítás a legutóbbi keresések közül';
+  String get channelSearchRemoveRecent => 'Eltávolítás a legutóbbi keresések közül';
 
   @override
   String get channelSearchFiltersButton => 'Szűrők';
@@ -9399,8 +8570,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSearchFilterMentionsLabel => 'Egy adott személyt említ';
 
   @override
-  String get channelSearchFilterHasLabel =>
-      'Linket, fájlt vagy beágyazást tartalmaz';
+  String get channelSearchFilterHasLabel => 'Linket, fájlt vagy beágyazást tartalmaz';
 
   @override
   String get channelSearchFilterInLabel => 'Egy adott csatornában';
@@ -9443,8 +8613,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String channelSearchTabCount(String label, int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return '$label ($countString)';
@@ -9457,8 +8626,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelHeaderSearchFilterDescMentions => 'egy felhasználó';
 
   @override
-  String get channelHeaderSearchFilterDescHas =>
-      'link, beágyazás, kép, videó, hang, fájl, matrica, …';
+  String get channelHeaderSearchFilterDescHas => 'link, beágyazás, kép, videó, hang, fájl, matrica, …';
 
   @override
   String get channelHeaderSearchFilterDescBefore => 'dátum vagy dátumtartomány';
@@ -9479,20 +8647,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelHeaderSearchFilterDescPinned => 'igaz vagy hamis';
 
   @override
-  String get channelHeaderSearchFilterDescAuthorType =>
-      'felhasználó, bot vagy webhook';
+  String get channelHeaderSearchFilterDescAuthorType => 'felhasználó, bot vagy webhook';
 
   @override
-  String get channelHeaderSearchFilterDescLinkFrom =>
-      'egy hosztnév, pl. example.com';
+  String get channelHeaderSearchFilterDescLinkFrom => 'egy hosztnév, pl. example.com';
 
   @override
-  String get channelHeaderSearchFilterDescFileName =>
-      'a melléklet fájlnevének része';
+  String get channelHeaderSearchFilterDescFileName => 'a melléklet fájlnevének része';
 
   @override
-  String get channelHeaderSearchFilterDescFileType =>
-      'fájlkiterjesztés, pl. png';
+  String get channelHeaderSearchFilterDescFileType => 'fájlkiterjesztés, pl. png';
 
   @override
   String get channelHeaderSearchFilterDescSort => 'idő vagy relevancia';
@@ -9502,8 +8666,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String channelDetailsSearchResultCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -9531,23 +8694,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelDetailsSearchEmptyTitle => 'Keresés ebben a beszélgetésben';
 
   @override
-  String get channelDetailsSearchEmptyBody =>
-      'Írj be szöveget, szerzőt vagy tartalom-szűrőt az üzenetek kereséséhez.';
+  String get channelDetailsSearchEmptyBody => 'Írj be szöveget, szerzőt vagy tartalom-szűrőt az üzenetek kereséséhez.';
 
   @override
-  String get channelDetailsSearchIndexingTitle =>
-      'Az üzenetek indexelése folyamatban van';
+  String get channelDetailsSearchIndexingTitle => 'Az üzenetek indexelése folyamatban van';
 
   @override
-  String get channelDetailsSearchIndexingBody =>
-      'Próbáld meg később, amint a keresés befejezi az indexelést ezen a hatókörön.';
+  String get channelDetailsSearchIndexingBody => 'Próbáld meg később, amint a keresés befejezi az indexelést ezen a hatókörön.';
 
   @override
   String get channelDetailsSearchNoResultsTitle => 'Nincs találat';
 
   @override
-  String get channelDetailsSearchNoResultsBody =>
-      'Próbálj más keresési kifejezéseket vagy szűrőket.';
+  String get channelDetailsSearchNoResultsBody => 'Próbálj más keresési kifejezéseket vagy szűrőket.';
 
   @override
   String get channelDetailsMembersOnline => 'Online';
@@ -9562,22 +8721,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelDetailsSearchUsersHint => 'Felhasználók keresése';
 
   @override
-  String get channelDetailsSearchUsersTypeToSearch =>
-      'Írj be a tagok kereséséhez';
+  String get channelDetailsSearchUsersTypeToSearch => 'Írj be a tagok kereséséhez';
 
   @override
   String get channelDetailsSearchUsersEmpty => 'Nem található felhasználó';
 
   @override
-  String get channelDetailsSearchUsersNoAvailable =>
-      'Nincsenek elérhető felhasználók';
+  String get channelDetailsSearchUsersNoAvailable => 'Nincsenek elérhető felhasználók';
 
   @override
   String get channelDetailsDone => 'Kész';
 
   @override
-  String get channelDetailsHasFilterPrompt =>
-      'Az alábbiakat tartalmazó üzenetek megjelenítése:';
+  String get channelDetailsHasFilterPrompt => 'Az alábbiakat tartalmazó üzenetek megjelenítése:';
 
   @override
   String get channelDetailsRetry => 'Újrapróbálkozás';
@@ -9607,15 +8763,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelDetailsSearchScopeCurrentCommunity => 'Jelenlegi közösség';
 
   @override
-  String get channelDetailsSearchScopeCurrentDm =>
-      'Aktuális közvetlen beszélgetés';
+  String get channelDetailsSearchScopeCurrentDm => 'Aktuális közvetlen beszélgetés';
 
   @override
   String get channelDetailsSearchScopeAllCommunities => 'Összes közösség';
 
   @override
-  String get channelDetailsSearchScopeAllDmsOnlyGuild =>
-      'Csak közvetlen beszélgetések';
+  String get channelDetailsSearchScopeAllDmsOnlyGuild => 'Csak közvetlen beszélgetések';
 
   @override
   String get channelDetailsSearchScopeAllDms => 'Összes közvetlen beszélgetés';
@@ -9627,48 +8781,37 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelDetailsSearchScopeOpenDms => 'Nyitott közvetlen üzenetek';
 
   @override
-  String get channelDetailsSearchScopeAllDmsAndCommunities =>
-      'Összes közvetlen beszélgetés + közösség';
+  String get channelDetailsSearchScopeAllDmsAndCommunities => 'Összes közvetlen beszélgetés + közösség';
 
   @override
-  String get channelDetailsSearchScopeOpenDmsAndCommunities =>
-      'Nyitott DM-ek + közösségek';
+  String get channelDetailsSearchScopeOpenDmsAndCommunities => 'Nyitott DM-ek + közösségek';
 
   @override
-  String get channelDetailsSearchScopeCurrentCommunityDescription =>
-      'Keresés csak az aktuális közösségben';
+  String get channelDetailsSearchScopeCurrentCommunityDescription => 'Keresés csak az aktuális közösségben';
 
   @override
-  String get channelDetailsSearchScopeCurrentDmDescription =>
-      'Keresés csak az aktuális közvetlen beszélgetésben';
+  String get channelDetailsSearchScopeCurrentDmDescription => 'Keresés csak az aktuális közvetlen beszélgetésben';
 
   @override
-  String get channelDetailsSearchScopeAllCommunitiesDescription =>
-      'Az összes, jelenleg tagja általad elért közösségben';
+  String get channelDetailsSearchScopeAllCommunitiesDescription => 'Az összes, jelenleg tagja általad elért közösségben';
 
   @override
-  String get channelDetailsSearchScopeAllDmsOnlyGuildDescription =>
-      'Csak az összes közvetlen beszélgetésben, amelyben valaha részt vettél';
+  String get channelDetailsSearchScopeAllDmsOnlyGuildDescription => 'Csak az összes közvetlen beszélgetésben, amelyben valaha részt vettél';
 
   @override
-  String get channelDetailsSearchScopeAllDmsDescription =>
-      'Az összes közvetlen beszélgetésben, amelyben valaha részt vettél';
+  String get channelDetailsSearchScopeAllDmsDescription => 'Az összes közvetlen beszélgetésben, amelyben valaha részt vettél';
 
   @override
-  String get channelDetailsSearchScopeOpenDmsOnlyGuildDescription =>
-      'Minden megnyitott privát üzenetedben';
+  String get channelDetailsSearchScopeOpenDmsOnlyGuildDescription => 'Minden megnyitott privát üzenetedben';
 
   @override
-  String get channelDetailsSearchScopeOpenDmsDescription =>
-      'Minden megnyitott privát üzenetedben';
+  String get channelDetailsSearchScopeOpenDmsDescription => 'Minden megnyitott privát üzenetedben';
 
   @override
-  String get channelDetailsSearchScopeAllDmsAndCommunitiesDescription =>
-      'Minden DM-ben, ahol valaha voltál + minden Közösségben, ahol jelenleg vagy';
+  String get channelDetailsSearchScopeAllDmsAndCommunitiesDescription => 'Minden DM-ben, ahol valaha voltál + minden Közösségben, ahol jelenleg vagy';
 
   @override
-  String get channelDetailsSearchScopeOpenDmsAndCommunitiesDescription =>
-      'Minden megnyitott privát üzenetben + minden csatlakozott Közösségben';
+  String get channelDetailsSearchScopeOpenDmsAndCommunitiesDescription => 'Minden megnyitott privát üzenetben + minden csatlakozott Közösségben';
 
   @override
   String get channelDetailsSearchSortNewest => 'Legújabb elöl';
@@ -9680,16 +8823,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelDetailsSearchSortRelevance => 'Legrelevánsabb';
 
   @override
-  String get channelDetailsSearchSortNewestDescription =>
-      'Legutóbbi üzenetek elöl';
+  String get channelDetailsSearchSortNewestDescription => 'Legutóbbi üzenetek elöl';
 
   @override
-  String get channelDetailsSearchSortOldestDescription =>
-      'Először a legrégebbi üzenetek mutatása';
+  String get channelDetailsSearchSortOldestDescription => 'Először a legrégebbi üzenetek mutatása';
 
   @override
-  String get channelDetailsSearchSortRelevanceDescription =>
-      'A legrelevánsabb üzenetek jelenjenek meg először';
+  String get channelDetailsSearchSortRelevanceDescription => 'A legrelevánsabb üzenetek jelenjenek meg először';
 
   @override
   String get channelDetailsSearchContentImage => 'Képfeltöltés';
@@ -9707,39 +8847,31 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelDetailsSearchContentLink => 'Link';
 
   @override
-  String get channelDetailsSearchContentEmbed =>
-      'Linkelőnézet vagy beágyazott tartalom';
+  String get channelDetailsSearchContentEmbed => 'Linkelőnézet vagy beágyazott tartalom';
 
   @override
   String get channelDetailsSearchContentSticker => 'Matrica';
 
   @override
-  String get channelDetailsSearchContentImageDescription =>
-      'Csak feltöltött képfájlok';
+  String get channelDetailsSearchContentImageDescription => 'Csak feltöltött képfájlok';
 
   @override
-  String get channelDetailsSearchContentVideoDescription =>
-      'Csak feltöltött videófájlok';
+  String get channelDetailsSearchContentVideoDescription => 'Csak feltöltött videófájlok';
 
   @override
-  String get channelDetailsSearchContentAudioDescription =>
-      'Csak feltöltött hangfájlok';
+  String get channelDetailsSearchContentAudioDescription => 'Csak feltöltött hangfájlok';
 
   @override
-  String get channelDetailsSearchContentFileDescription =>
-      'Bármely feltöltött melléklet';
+  String get channelDetailsSearchContentFileDescription => 'Bármely feltöltött melléklet';
 
   @override
-  String get channelDetailsSearchContentLinkDescription =>
-      'URL beírva az üzenet szövegébe';
+  String get channelDetailsSearchContentLinkDescription => 'URL beírva az üzenet szövegébe';
 
   @override
-  String get channelDetailsSearchContentEmbedDescription =>
-      'Lekért előnézetek és részletes beágyazott tartalmak, feltöltések nélkül';
+  String get channelDetailsSearchContentEmbedDescription => 'Lekért előnézetek és részletes beágyazott tartalmak, feltöltések nélkül';
 
   @override
-  String get channelDetailsSearchContentStickerDescription =>
-      'Matrica csatolva az üzenethez';
+  String get channelDetailsSearchContentStickerDescription => 'Matrica csatolva az üzenethez';
 
   @override
   String channelDetailsSearchContentTypesCount(int count) {
@@ -9750,8 +8882,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get personalNotesTitle => 'Személyes jegyzetek';
 
   @override
-  String get personalNotesSubtitle =>
-      'A privát tered gondolatokhoz és emlékeztetőkhöz';
+  String get personalNotesSubtitle => 'A privát tered gondolatokhoz és emlékeztetőkhöz';
 
   @override
   String groupDmWelcome(String displayName) {
@@ -9777,8 +8908,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get groupDmMyGroup => 'Saját csoportom';
 
   @override
-  String get groupDmGroupNameMaxLength =>
-      'A csoport neve legfeljebb 100 karakterből állhat';
+  String get groupDmGroupNameMaxLength => 'A csoport neve legfeljebb 100 karakterből állhat';
 
   @override
   String get groupDmGroupIcon => 'Csoport ikonja';
@@ -9796,16 +8926,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get groupDmUpdated => 'Csoport frissítve';
 
   @override
-  String get groupDmUpdateFailed =>
-      'Nem sikerült frissíteni a csoportot. Próbáld újra.';
+  String get groupDmUpdateFailed => 'Nem sikerült frissíteni a csoportot. Próbáld újra.';
 
   @override
-  String get groupDmAnimatedIconNotSupported =>
-      'Az animált ikonok nem támogatottak. Használj statikus képet.';
+  String get groupDmAnimatedIconNotSupported => 'Az animált ikonok nem támogatottak. Használj statikus képet.';
 
   @override
-  String get groupDmAnimatedIconNotSupportedTitle =>
-      'Az animált ikonok nem támogatottak';
+  String get groupDmAnimatedIconNotSupportedTitle => 'Az animált ikonok nem támogatottak';
 
   @override
   String get groupDmIconFileTooLargeTitle => 'Az ikonfájl túl nagy';
@@ -9825,8 +8952,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get groupDmInvalidImage => 'Érvénytelen kép';
 
   @override
-  String get groupDmInvalidImageBody =>
-      'Ez a kép érvénytelen. Próbálj másikat.';
+  String get groupDmInvalidImageBody => 'Ez a kép érvénytelen. Próbálj másikat.';
 
   @override
   String get groupDmAddFriends => 'Hozzáadás';
@@ -9844,40 +8970,31 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get groupDmInviteExpires24Hours => 'A meghívód 24 óra múlva lejár';
 
   @override
-  String get groupDmAddFriendFailed =>
-      'Nem sikerült hozzáadni ezt az ismerőst a csoporthoz. Kérjük, próbáld újra.';
+  String get groupDmAddFriendFailed => 'Nem sikerült hozzáadni ezt az ismerőst a csoporthoz. Kérjük, próbáld újra.';
 
   @override
-  String get groupDmGroupFull =>
-      'Ez a csoport megtelt. Távolíts el valakit, mielőtt további személyeket adnál hozzá.';
+  String get groupDmGroupFull => 'Ez a csoport megtelt. Távolíts el valakit, mielőtt további személyeket adnál hozzá.';
 
   @override
-  String get groupDmRateLimited =>
-      'Túl gyorsan haladsz. Várj egy pillanatot, és próbáld újra.';
+  String get groupDmRateLimited => 'Túl gyorsan haladsz. Várj egy pillanatot, és próbáld újra.';
 
   @override
-  String get groupDmCreateInviteFailedBody =>
-      'Nem sikerült meghívólinket létrehozni. Kérjük, próbáld újra.';
+  String get groupDmCreateInviteFailedBody => 'Nem sikerült meghívólinket létrehozni. Kérjük, próbáld újra.';
 
   @override
-  String get guildNavbarCreateInviteFailed =>
-      'Nem sikerült meghívó linket létrehozni. Kérlek, próbáld újra.';
+  String get guildNavbarCreateInviteFailed => 'Nem sikerült meghívó linket létrehozni. Kérlek, próbáld újra.';
 
   @override
-  String get guildNavbarCreateInviteMissingPermissions =>
-      'Nincs engedélyed meghívót létrehozni ebben a csatornában.';
+  String get guildNavbarCreateInviteMissingPermissions => 'Nincs engedélyed meghívót létrehozni ebben a csatornában.';
 
   @override
-  String get guildNavbarCreateInviteMaxInvites =>
-      'Ez a közösség elérte a meghívási limitet.';
+  String get guildNavbarCreateInviteMaxInvites => 'Ez a közösség elérte a meghívási limitet.';
 
   @override
-  String get groupDmCopyInviteFailed =>
-      'Nem sikerült kimásolni a meghívólinket';
+  String get groupDmCopyInviteFailed => 'Nem sikerült kimásolni a meghívólinket';
 
   @override
-  String get groupDmInvitesOwnerOnly =>
-      'Csak a csoport tulajdonosa kezelheti a meghívókat.';
+  String get groupDmInvitesOwnerOnly => 'Csak a csoport tulajdonosa kezelheti a meghívókat.';
 
   @override
   String get groupDmNoInvitesCreated => 'Még nincsenek meghívók létrehozva';
@@ -9886,12 +9003,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get groupDmLoadingInvites => 'Meghívók betöltése…';
 
   @override
-  String get groupDmInvitesLoadFailed =>
-      'Nem sikerült betölteni a meghívókat. Próbáld újra.';
+  String get groupDmInvitesLoadFailed => 'Nem sikerült betölteni a meghívókat. Próbáld újra.';
 
   @override
-  String get groupDmInvitesRevokeConfirm =>
-      'Visszavonod ezt a meghívót? Ez nem vonható vissza.';
+  String get groupDmInvitesRevokeConfirm => 'Visszavonod ezt a meghívót? Ez nem vonható vissza.';
 
   @override
   String get groupDmInviteRevoked => 'Meghívó visszavonva';
@@ -9950,8 +9065,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get composerHint => 'Üzenet';
 
   @override
-  String get composerOpenExpressionPicker =>
-      'Emoji és médiaválasztó megnyitása';
+  String get composerOpenExpressionPicker => 'Emoji és médiaválasztó megnyitása';
 
   @override
   String get composerShowKeyboard => 'Billentyűzet megjelenítése';
@@ -9969,20 +9083,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatAttachmentPanelFiles => 'Fájlok';
 
   @override
-  String get chatAttachmentLibraryPermissionTitle =>
-      'A fotótár eléréséhez engedély szükséges';
+  String get chatAttachmentLibraryPermissionTitle => 'A fotótár eléréséhez engedély szükséges';
 
   @override
-  String get chatAttachmentLibraryPermissionBody =>
-      'Engedélyezze a fotókönyvtár elérését a legutóbbi fotók és videók böngészéséhez és csatolásához.';
+  String get chatAttachmentLibraryPermissionBody => 'Engedélyezze a fotókönyvtár elérését a legutóbbi fotók és videók böngészéséhez és csatolásához.';
 
   @override
-  String get chatAttachmentLibraryPermissionSettings =>
-      'Beállítások megnyitása';
+  String get chatAttachmentLibraryPermissionSettings => 'Beállítások megnyitása';
 
   @override
-  String get chatAttachmentLibraryLimitedBody =>
-      'Itt csak azok a fotók és videók jelennek meg, amelyeket megosztásra kiválasztottál.';
+  String get chatAttachmentLibraryLimitedBody => 'Itt csak azok a fotók és videók jelennek meg, amelyeket megosztásra kiválasztottál.';
 
   @override
   String get chatAttachmentLibraryLimitedManage => 'Kezelés';
@@ -10026,8 +9136,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get messageAccessibilitySpoilerAttachmentSummary =>
-      'egy rejtett melléklet';
+  String get messageAccessibilitySpoilerAttachmentSummary => 'egy rejtett melléklet';
 
   @override
   String get messageAccessibilityEmbedSummary => 'beágyazás';
@@ -10042,8 +9151,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get purgePersonalNotes => 'Személyes jegyzetek törlése';
 
   @override
-  String get purgePersonalNotesConfirmDescription =>
-      'Ez véglegesen törölni fog minden üzenetet és mellékletet a személyes jegyzeteidből. Ezt nem lehet visszavonni.';
+  String get purgePersonalNotesConfirmDescription => 'Ez véglegesen törölni fog minden üzenetet és mellékletet a személyes jegyzeteidből. Ezt nem lehet visszavonni.';
 
   @override
   String get purgePersonalNotesConfirmButton => 'Törlés';
@@ -10054,12 +9162,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get purgePersonalNotesAlreadyEmpty =>
-      'A személyes jegyzetek már üresek voltak';
+  String get purgePersonalNotesAlreadyEmpty => 'A személyes jegyzetek már üresek voltak';
 
   @override
-  String get purgePersonalNotesFailed =>
-      'Nem sikerült törölni a személyes jegyzeteket';
+  String get purgePersonalNotesFailed => 'Nem sikerült törölni a személyes jegyzeteket';
 
   @override
   String get userSettingsGroupYourAccount => 'A számlád';
@@ -10086,8 +9192,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get userSettingsSearchNoResults => 'Nem található beállítás';
 
   @override
-  String get userSettingsCopyLinkToSection =>
-      'A szakasz hivatkozásának másolása';
+  String get userSettingsCopyLinkToSection => 'A szakasz hivatkozásának másolása';
 
   @override
   String get userSettingsCopyLinkToPage => 'Az oldal hivatkozásának másolása';
@@ -10110,19 +9215,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get userSettingsNavGiftsAndCodes => 'Ajándékok';
 
   @override
-  String get giftSettingsClaimAccountTitle =>
-      'Fejezd be a fiókod regisztrációját';
+  String get giftSettingsClaimAccountTitle => 'Fejezd be a fiókod regisztrációját';
 
   @override
-  String get giftSettingsClaimAccountDescription =>
-      'Foglald le a fiókodat a Plutonium ajándékkódok beváltásához vagy kezeléséhez.';
+  String get giftSettingsClaimAccountDescription => 'Foglald le a fiókodat a Plutonium ajándékkódok beváltásához vagy kezeléséhez.';
 
   @override
   String get giftSettingsRedeemTitle => 'Ajándék beváltása';
 
   @override
-  String get giftSettingsRedeemDescription =>
-      'Adj meg egy ajándékkódot, hogy Plutoniumot válts be a fiókodban.';
+  String get giftSettingsRedeemDescription => 'Adj meg egy ajándékkódot, hogy Plutoniumot válts be a fiókodban.';
 
   @override
   String get giftSettingsRedeemPlaceholder => 'Ajándékkód megadása…';
@@ -10131,29 +9233,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get giftSettingsRedeemButton => 'Beváltás';
 
   @override
-  String get giftSettingsRedeemSuccess =>
-      'Ajándék sikeresen beváltva. Jó szórakozást a Plutoniummal!';
+  String get giftSettingsRedeemSuccess => 'Ajándék sikeresen beváltva. Jó szórakozást a Plutoniummal!';
 
   @override
   String get giftSettingsPurchasedTitle => 'Megvásárolt ajándékok';
 
   @override
-  String get giftSettingsPurchasedDescription =>
-      'Kezeld a megvásárolt Plutonium ajándékkódjaidat. Oszd meg az ajándék URL-t valakivel, akit szeretsz, vagy váltsd be magadnak!';
+  String get giftSettingsPurchasedDescription => 'Kezeld a megvásárolt Plutonium ajándékkódjaidat. Oszd meg az ajándék URL-t valakivel, akit szeretsz, vagy váltsd be magadnak!';
 
   @override
   String get giftSettingsEmptyTitle => 'Még nincsenek ajándékok';
 
   @override
-  String get giftSettingsEmptyDescription =>
-      'Vásárolj Plutonium ajándékot a Plutonium fülön, hogy megoszd a barátaiddal.';
+  String get giftSettingsEmptyDescription => 'Vásárolj Plutonium ajándékot a Plutonium fülön, hogy megoszd a barátaiddal.';
 
   @override
   String get giftSettingsGoToPlutonium => 'Ugrás a Plutoniumra';
 
   @override
-  String get giftSettingsLoadFailedTitle =>
-      'Nem sikerült betölteni az ajándékokat';
+  String get giftSettingsLoadFailedTitle => 'Nem sikerült betölteni az ajándékokat';
 
   @override
   String get giftSettingsLoadFailedDescription => 'Próbáld újra később.';
@@ -10195,8 +9293,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get giftSettingsShareWithFriend => 'Megosztás egy ismerőssel';
 
   @override
-  String get premiumPlutoniumTagline =>
-      'Oldj fel magasabb limiteket és exkluzív funkciókat, miközben támogatsz egy független kommunikációs platformot.';
+  String get premiumPlutoniumTagline => 'Oldj fel magasabb limiteket és exkluzív funkciókat, miközben támogatsz egy független kommunikációs platformot.';
 
   @override
   String get premiumPurchaseMode => 'Vásárlási mód';
@@ -10238,8 +9335,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get premiumOneMonthGift => '1 hónapos ajándék';
 
   @override
-  String get premiumScrollPrompt =>
-      'Görgess lefelé, hogy megtekintsd a Plutonium összes előnyét';
+  String get premiumScrollPrompt => 'Görgess lefelé, hogy megtekintsd a Plutonium összes előnyét';
 
   @override
   String get premiumFreeVsPlutonium => 'Ingyenes vs. Plutonium';
@@ -10251,8 +9347,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get premiumGiftSectionTitle => 'Plutonium ajándékozása';
 
   @override
-  String get premiumGiftSectionDescription =>
-      'Oszd meg a Plutonium élményt barátaiddal egy ajándék-előfizetés megvásárlásával.';
+  String get premiumGiftSectionDescription => 'Oszd meg a Plutonium élményt barátaiddal egy ajándék-előfizetés megvásárlásával.';
 
   @override
   String get premiumGiftBannerOne => 'Új ajándékkód vár rád!';
@@ -10284,8 +9379,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get premiumCancelSubscriptionTitle => 'Előfizetés lemondása?';
 
   @override
-  String get premiumCancelSubscriptionBody =>
-      'Az előnyöket a következő megújítási dátumig megtartod. Ezután 3 napos türelmi időszak áll rendelkezésedre, hogy újra előfizess és megőrizd az előfizetői előzményeidet.';
+  String get premiumCancelSubscriptionBody => 'Az előnyöket a következő megújítási dátumig megtartod. Ezután 3 napos türelmi időszak áll rendelkezésedre, hogy újra előfizess és megőrizd az előfizetői előzményeidet.';
 
   @override
   String get premiumCancelSubscriptionConfirm => 'Előfizetés lemondása';
@@ -10294,50 +9388,50 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get premiumPurchaseHistoryTitle => 'Vásárlási előzmények';
 
   @override
-  String get premiumPurchaseHistoryDescription =>
-      'A legutóbbi számláid. Az előfizetésed fizetési módjának módosításához adj hozzá vagy válassz ki egyet a számlázási portálon, és állítsd be alapértelmezettként.';
+  String get premiumPurchaseHistoryDescription => 'A legutóbbi számláid. Az előfizetésed fizetési módjának módosításához adj hozzá vagy válassz ki egyet a számlázási portálon, és állítsd be alapértelmezettként.';
 
   @override
   String get premiumManagePaymentMethods => 'Fizetési módok kezelése';
 
   @override
-  String get premiumSelfServeRefundButton =>
-      'Legutóbbi vásárlás visszatérítése';
+  String get premiumSelfServeRefundButton => 'Legutóbbi vásárlás visszatérítése';
 
   @override
   String premiumDisclaimerAgreement(String links) {
-    String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'A vásárlással elfogadod a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>.',
-      'terms':
-          'A vásárlással elfogadod a <terms>Szolgáltatási feltételeket</terms>.',
-      'other':
-          'A vásárlással elfogadod az <privacy>Adatvédelmi irányelveket</privacy>.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      links,
+      {
+        'both': 'A vásárlással elfogadod a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>.',
+        'terms': 'A vásárlással elfogadod a <terms>Szolgáltatási feltételeket</terms>.',
+        'other': 'A vásárlással elfogadod az <privacy>Adatvédelmi irányelveket</privacy>.',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String premiumDisclaimerAgreementPast(String links) {
-    String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          'A vásárlással elfogadtad a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>.',
-      'terms':
-          'A vásárlással elfogadtad a <terms>Szolgáltatási feltételeket</terms>.',
-      'other':
-          'A vásárlással elfogadtad az <privacy>Adatvédelmi irányelveket</privacy>.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      links,
+      {
+        'both': 'A vásárlással elfogadtad a <terms>Szolgáltatási feltételeket</terms> és az <privacy>Adatvédelmi irányelveket</privacy>.',
+        'terms': 'A vásárlással elfogadtad a <terms>Szolgáltatási feltételeket</terms>.',
+        'other': 'A vásárlással elfogadtad az <privacy>Adatvédelmi irányelveket</privacy>.',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String instanceLegalLinksList(String links) {
-    String _temp0 = intl.Intl.selectLogic(links, {
-      'both':
-          '<terms>Szolgáltatási feltételek</terms> és <privacy>Adatvédelmi irányelvek</privacy>',
-      'terms': '<terms>Szolgáltatási feltételek</terms>',
-      'other': '<privacy>Adatvédelmi irányelvek</privacy>',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      links,
+      {
+        'both': '<terms>Szolgáltatási feltételek</terms> és <privacy>Adatvédelmi irányelvek</privacy>',
+        'terms': '<terms>Szolgáltatási feltételek</terms>',
+        'other': '<privacy>Adatvédelmi irányelvek</privacy>',
+      },
+    );
     return '$_temp0';
   }
 
@@ -10363,19 +9457,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get premiumGiftGraceEnded =>
-      'Ajándékidőszakod lejárt. Iratkozz fel, hogy megtarthasd a(z) Plutonium előfizetést.';
+  String get premiumGiftGraceEnded => 'Ajándékidőszakod lejárt. Iratkozz fel, hogy megtarthasd a(z) Plutonium előfizetést.';
 
   @override
-  String get premiumGiftTimeAddedAfterSubscription =>
-      'Most terhelünk. A fennmaradó ajándékidő a fizetett időszak után kerül hozzáadásra, így nem vész el.';
+  String get premiumGiftTimeAddedAfterSubscription => 'Most terhelünk. A fennmaradó ajándékidő a fizetett időszak után kerül hozzáadásra, így nem vész el.';
 
   @override
   String get premiumComparisonFeatureColumn => 'Funkció';
 
   @override
-  String get premiumDisclaimerRefund =>
-      'A fizetéstől számított 3 napon belül, 30 naponta egyszer önkiszolgáló visszatérítés kérhető. Az előfizetés visszatérítése megszünteti az előfizetést. Az EU/EGT vásárlói fizetéskor lemondanak a 14 napos elállási jogukról, hogy azonnal hozzáférhessenek a tartalomhoz. Banki visszaterhelés helyett használd az alkalmazáson belüli visszatérítési gombot. A banki visszaterhelés a fiókod végleges korlátozását eredményezheti. A fizetést a Stripe biztonságosan kezeli. A teljes kártyaszámodat soha nem látjuk.';
+  String get premiumDisclaimerRefund => 'A fizetéstől számított 3 napon belül, 30 naponta egyszer önkiszolgáló visszatérítés kérhető. Az előfizetés visszatérítése megszünteti az előfizetést. Az EU/EGT vásárlói fizetéskor lemondanak a 14 napos elállási jogukról, hogy azonnal hozzáférhessenek a tartalomhoz. Banki visszaterhelés helyett használd az alkalmazáson belüli visszatérítési gombot. A banki visszaterhelés a fiókod végleges korlátozását eredményezheti. A fizetést a Stripe biztonságosan kezeli. A teljes kártyaszámodat soha nem látjuk.';
 
   @override
   String get premiumTermsOfService => 'Szolgáltatási feltételek';
@@ -10384,20 +9475,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get premiumPrivacyPolicy => 'Adatvédelmi irányelvek';
 
   @override
-  String get premiumCheckoutStartFailedTitle =>
-      'Nem sikerült elindítani a fizetést';
+  String get premiumCheckoutStartFailedTitle => 'Nem sikerült elindítani a fizetést';
 
   @override
-  String get premiumCheckoutStartFailedBody =>
-      'Hiba történt a fizetés elindításakor. Próbáld újra egy kis idő múlva.';
+  String get premiumCheckoutStartFailedBody => 'Hiba történt a fizetés elindításakor. Próbáld újra egy kis idő múlva.';
 
   @override
-  String get premiumPlanUnavailable =>
-      'Ez a csomag nem elérhető. Vedd fel a kapcsolatot az ügyfélszolgálattal.';
+  String get premiumPlanUnavailable => 'Ez a csomag nem elérhető. Vedd fel a kapcsolatot az ügyfélszolgálattal.';
 
   @override
-  String get premiumPlanUnavailableSelfHosted =>
-      'Ez a csomag nem elérhető. Vedd fel a kapcsolatot ennek a példánynak az adminisztrátoraival.';
+  String get premiumPlanUnavailableSelfHosted => 'Ez a csomag nem elérhető. Vedd fel a kapcsolatot ennek a példánynak az adminisztrátoraival.';
 
   @override
   String premiumDistributionPriceNote(String percent) {
@@ -10408,22 +9495,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get premiumCompletePaymentTitle => 'Fizetés befejezése';
 
   @override
-  String get premiumCompletePaymentBody =>
-      'Most a rendszer átirányít a Stripe oldalára a fizetés befejezéséhez. Miután befejezted, térj vissza a Fluxerbe.';
+  String get premiumCompletePaymentBody => 'Most a rendszer átirányít a Stripe oldalára a fizetés befejezéséhez. Miután befejezted, térj vissza a Fluxerbe.';
 
   @override
   String get premiumChoosePaymentMethodTitle => 'Fizetési mód kiválasztása';
 
   @override
-  String get premiumPixPaymentPromptDescription =>
-      'Fizess automatikus Pix-szel, hogy jóváhagyd az ismétlődő terheléseket közvetlenül a brazil bankszámládról. Vagy válaszd a kártyás fizetést, hogy megadd a hitelkártya adataidat a Stripe következő képernyőjén.';
+  String get premiumPixPaymentPromptDescription => 'Fizess automatikus Pix-szel, hogy jóváhagyd az ismétlődő terheléseket közvetlenül a brazil bankszámládról. Vagy válaszd a kártyás fizetést, hogy megadd a hitelkártya adataidat a Stripe következő képernyőjén.';
 
   @override
   String get premiumUsePix => 'Használj Pixet';
 
   @override
-  String get premiumUpiPaymentPromptDescription =>
-      'Fizess UPI-vel, hogy RBI-kompatibilis e-felhatalmazást állíts be indiai bankszámládról. Vagy válaszd a kártyás fizetést, és add meg a hitelkártya adataidat a Stripe következő képernyőjén.';
+  String get premiumUpiPaymentPromptDescription => 'Fizess UPI-vel, hogy RBI-kompatibilis e-felhatalmazást állíts be indiai bankszámládról. Vagy válaszd a kártyás fizetést, és add meg a hitelkártya adataidat a Stripe következő képernyőjén.';
 
   @override
   String get premiumUseUpi => 'UPI használata';
@@ -10432,26 +9516,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get premiumUseCard => 'Kártya használata';
 
   @override
-  String get premiumCustomerPortalOpenFailedTitle =>
-      'Nem sikerült megnyitni a számlázási portált';
+  String get premiumCustomerPortalOpenFailedTitle => 'Nem sikerült megnyitni a számlázási portált';
 
   @override
-  String get premiumCustomerPortalOpenFailedBody =>
-      'Hiba történt a számlázási portál megnyitásakor. Próbáld újra egy kis idő múlva.';
+  String get premiumCustomerPortalOpenFailedBody => 'Hiba történt a számlázási portál megnyitásakor. Próbáld újra egy kis idő múlva.';
 
   @override
   String get premiumAlreadyVisionaryTitle => 'Már Visionary vagy';
 
   @override
-  String get premiumAlreadyVisionaryBody =>
-      'A Visionary már tartalmazza az állandó hozzáférést, így nincs szükség ismétlődő előfizetésre. Továbbra is vásárolhatsz ajándékokat másoknak.';
+  String get premiumAlreadyVisionaryBody => 'A Visionary már tartalmazza az állandó hozzáférést, így nincs szükség ismétlődő előfizetésre. Továbbra is vásárolhatsz ajándékokat másoknak.';
 
   @override
   String get premiumExistingSubscriptionTitle => 'Az előfizetés már létezik';
 
   @override
-  String get premiumExistingSubscriptionBody =>
-      'Már találtunk egy meglévő Fluxer Plutonium előfizetést ehhez a fiókhoz. Kezeld a biztonságos számlázási portálon a fizetési adatok frissítéséhez vagy az újítási állapot ellenőrzéséhez. Ha most fizettél, várj egy percet, és nyisd meg újra ezt az oldalt.';
+  String get premiumExistingSubscriptionBody => 'Már találtunk egy meglévő Fluxer Plutonium előfizetést ehhez a fiókhoz. Kezeld a biztonságos számlázási portálon a fizetési adatok frissítéséhez vagy az újítási állapot ellenőrzéséhez. Ha most fizettél, várj egy percet, és nyisd meg újra ezt az oldalt.';
 
   @override
   String get premiumPurchasesDisabledTitle => 'Vásárlások nem elérhetők';
@@ -10462,16 +9542,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get premiumPurchasesDisabledBodySelfHosted =>
-      'A vásárlások le vannak tiltva ehhez a fiókhoz. Ha úgy gondolod, hogy ez hiba, lépj kapcsolatba ennek a példánynak az adminisztrátoraival.';
+  String get premiumPurchasesDisabledBodySelfHosted => 'A vásárlások le vannak tiltva ehhez a fiókhoz. Ha úgy gondolod, hogy ez hiba, lépj kapcsolatba ennek a példánynak az adminisztrátoraival.';
 
   @override
-  String get premiumClaimAccountToPurchase =>
-      'Igényeld a fiókodat a Fluxer Plutonium megvásárlásához.';
+  String get premiumClaimAccountToPurchase => 'Igényeld a fiókodat a Fluxer Plutonium megvásárlásához.';
 
   @override
-  String get premiumVerifyEmailToPurchase =>
-      'A Fluxer Plutonium megvásárlásához először igazolnod kell az e-mail címedet.';
+  String get premiumVerifyEmailToPurchase => 'A Fluxer Plutonium megvásárlásához először igazolnod kell az e-mail címedet.';
 
   @override
   String get premiumPerkCommunities => 'Közösségek';
@@ -10492,8 +9569,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get premiumPerkVideoQuality => 'Videó minősége';
 
   @override
-  String get premiumPerkAnimatedAvatarsBanners =>
-      'Animált profilképek és borítóképek';
+  String get premiumPerkAnimatedAvatarsBanners => 'Animált profilképek és borítóképek';
 
   @override
   String get premiumPerkEarlyAccess => 'Korai hozzáférés az új funkciókhoz';
@@ -10522,48 +9598,40 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get storePlutoniumEmojiTitle => 'Emojijaid mindenhol';
 
   @override
-  String get storePlutoniumEmojiBody =>
-      'Hozd el a közösségeid egyedi emojijait és matricáit minden csevegésbe és közösségbe, ahol éppen vagy.';
+  String get storePlutoniumEmojiBody => 'Hozd el a közösségeid egyedi emojijait és matricáit minden csevegésbe és közösségbe, ahol éppen vagy.';
 
   @override
   String get storePlutoniumProfileTitle => 'Egy profil, ami kitűnik';
 
   @override
-  String get storePlutoniumProfileBody =>
-      'Szerezz animált profilképet és borítóképet, előfizetői jelvényt, a kívánt négyjegyű címkét a felhasználóneved után*, és külön profilt minden közösséghez.';
+  String get storePlutoniumProfileBody => 'Szerezz animált profilképet és borítóképet, előfizetői jelvényt, a kívánt négyjegyű címkét a felhasználóneved után*, és külön profilt minden közösséghez.';
 
   @override
   String get storePlutoniumFilesTitle => 'Fájlok küldése akár 500 MB-ig';
 
   @override
-  String get storePlutoniumFilesBody =>
-      'Ossz meg teljes hosszúságú videókat és nagy fájlokat anélkül, hogy előbb lekicsinyítenéd őket. Az ingyenes fiókok legfeljebb 25 MB-ot küldhetnek.';
+  String get storePlutoniumFilesBody => 'Ossz meg teljes hosszúságú videókat és nagy fájlokat anélkül, hogy előbb lekicsinyítenéd őket. Az ingyenes fiókok legfeljebb 25 MB-ot küldhetnek.';
 
   @override
-  String get storePlutoniumStreamTitle =>
-      'Streamelj 4K felbontásban, 60 FPS sebességgel';
+  String get storePlutoniumStreamTitle => 'Streamelj 4K felbontásban, 60 FPS sebességgel';
 
   @override
-  String get storePlutoniumStreamBody =>
-      'Oszd meg a képernyődet vagy a kamerádat akár 4K felbontásban, 60 képkocka/másodperc sebességgel. Az ingyenes fiókok 720p felbontásban, 30 képkocka/másodperc sebességgel streamelnek.';
+  String get storePlutoniumStreamBody => 'Oszd meg a képernyődet vagy a kamerádat akár 4K felbontásban, 60 képkocka/másodperc sebességgel. Az ingyenes fiókok 720p felbontásban, 30 képkocka/másodperc sebességgel streamelnek.';
 
   @override
   String get storePlutoniumStreamTitleIos => 'Streamelj jobb minőségben';
 
   @override
-  String get storePlutoniumStreamBodyIos =>
-      'Oszd meg a képernyődet vagy a kamerádat akár 1080p felbontásban, 60 képkocka/másodperc sebességgel az alkalmazásban, és akár 4K felbontásban, 60 képkocka/másodperc sebességgel az asztali alkalmazásban. Az ingyenes fiókok legfeljebb 720p felbontásban, 30 képkocka/másodperc sebességgel streamelnek.';
+  String get storePlutoniumStreamBodyIos => 'Oszd meg a képernyődet vagy a kamerádat akár 1080p felbontásban, 60 képkocka/másodperc sebességgel az alkalmazásban, és akár 4K felbontásban, 60 képkocka/másodperc sebességgel az asztali alkalmazásban. Az ingyenes fiókok legfeljebb 720p felbontásban, 30 képkocka/másodperc sebességgel streamelnek.';
 
   @override
   String get storePlutoniumManageHeading => 'Az előfizetésed';
 
   @override
-  String get storePlutoniumCompareTitle =>
-      'Ingyenes és Plutonium összehasonlítása';
+  String get storePlutoniumCompareTitle => 'Ingyenes és Plutonium összehasonlítása';
 
   @override
-  String get storePlutoniumCompareMobileNote =>
-      'Nem mindegyik funkció érhető el a mobilalkalmazásban. Néhány csak asztali gépen használható.';
+  String get storePlutoniumCompareMobileNote => 'Nem mindegyik funkció érhető el a mobilalkalmazásban. Néhány csak asztali gépen használható.';
 
   @override
   String get storePlutoniumNotAvailable => 'Nem elérhető';
@@ -10572,8 +9640,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get storePlutoniumAvailable => 'Elérhető';
 
   @override
-  String get storePlutoniumCompareTag =>
-      'Válaszd ki a felhasználóneved utáni 4 jegyű számot*';
+  String get storePlutoniumCompareTag => 'Válaszd ki a felhasználóneved utáni 4 jegyű számot*';
 
   @override
   String get storePlutoniumCompareProfile => 'Külön profil minden közösséghez';
@@ -10582,8 +9649,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get storePlutoniumCompareBadge => 'Előfizetői jelvény a profilodon';
 
   @override
-  String get storePlutoniumCompareBackgrounds =>
-      'Elmenthető videohívási háttérképek';
+  String get storePlutoniumCompareBackgrounds => 'Elmenthető videohívási háttérképek';
 
   @override
   String get storePlutoniumCompareCommunities => 'Csatlakozható közösségek';
@@ -10592,135 +9658,109 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get storePlutoniumCompareCharacters => 'Karakterek egyetlen üzenetben';
 
   @override
-  String get storePlutoniumCompareBookmarks =>
-      'Üzenetek, amelyeket megjelölhetsz';
+  String get storePlutoniumCompareBookmarks => 'Üzenetek, amelyeket megjelölhetsz';
 
   @override
   String get storePlutoniumCompareUpload => 'Legnagyobb feltölthető fájl';
 
   @override
-  String get storePlutoniumCompareSavedMedia =>
-      'Médiaelemek, amelyeket elmenthetsz későbbre';
+  String get storePlutoniumCompareSavedMedia => 'Médiaelemek, amelyeket elmenthetsz későbbre';
 
   @override
-  String get storePlutoniumCompareAnimatedEmoji =>
-      'Animált emojik használata az üzenetekben';
+  String get storePlutoniumCompareAnimatedEmoji => 'Animált emojik használata az üzenetekben';
 
   @override
-  String get storePlutoniumCompareCustomEmoji =>
-      'Használj egyéni emojikat és matricákat bármelyik közösségben';
+  String get storePlutoniumCompareCustomEmoji => 'Használj egyéni emojikat és matricákat bármelyik közösségben';
 
   @override
-  String get storePlutoniumCompareVideo =>
-      'Videohívás és képernyőmegosztás minősége';
+  String get storePlutoniumCompareVideo => 'Videohívás és képernyőmegosztás minősége';
 
   @override
   String get storePlutoniumCompareAvatar => 'Animált avatár és profilbanner';
 
   @override
-  String get storePlutoniumCompareEarlyAccess =>
-      'Korai hozzáférés az új funkciókhoz';
+  String get storePlutoniumCompareEarlyAccess => 'Korai hozzáférés az új funkciókhoz';
 
   @override
   String get storePlutoniumCompareThemes => 'Egyéni témák az alkalmazáshoz';
 
   @override
-  String get storePlutoniumVideoFree =>
-      'Akár 720p felbontás 30 FPS sebességgel';
+  String get storePlutoniumVideoFree => 'Akár 720p felbontás 30 FPS sebességgel';
 
   @override
-  String get storePlutoniumVideoPlutonium =>
-      'Akár 4K felbontás 60 FPS sebességgel';
+  String get storePlutoniumVideoPlutonium => 'Akár 4K felbontás 60 FPS sebességgel';
 
   @override
-  String get storePlutoniumVideoPlutoniumIos =>
-      'Akár 1080p 60 FPS-sel az alkalmazásban, akár 4K 60 FPS-sel asztali gépen';
+  String get storePlutoniumVideoPlutoniumIos => 'Akár 1080p 60 FPS-sel az alkalmazásban, akár 4K 60 FPS-sel asztali gépen';
 
   @override
-  String get storePlutoniumTagFootnote =>
-      'Csak olyan címkét választhatsz, amellyel még senki más nem rendelkezik ugyanazzal a felhasználónévvel. A felhasználónevek nem különböztetik meg a kis- és nagybetűket, így a Mina#4821 és a mina#4821 ugyanannak számít. A #0000 címke a Fluxer Visionary tagok számára van fenntartva.';
+  String get storePlutoniumTagFootnote => 'Csak olyan címkét választhatsz, amellyel még senki más nem rendelkezik ugyanazzal a felhasználónévvel. A felhasználónevek nem különböztetik meg a kis- és nagybetűket, így a Mina#4821 és a mina#4821 ugyanannak számít. A #0000 címke a Fluxer Visionary tagok számára van fenntartva.';
 
   @override
-  String get storePlutoniumTagFootnoteIos =>
-      'Csak olyan címkét választhatsz, amely még senkinél sincs meg ugyanezzel a felhasználónévvel. A felhasználónevek nem különböztetik meg a kis- és nagybetűket, így a Mina#4821 és a mina#4821 ugyanannak számít.';
+  String get storePlutoniumTagFootnoteIos => 'Csak olyan címkét választhatsz, amely még senkinél sincs meg ugyanezzel a felhasználónévvel. A felhasználónevek nem különböztetik meg a kis- és nagybetűket, így a Mina#4821 és a mina#4821 ugyanannak számít.';
 
   @override
   String get storePlutoniumLearnVisionary => 'Tudj meg többet a Visionaryról.';
 
   @override
-  String get storePlutoniumDonatePrompt =>
-      'Csak a Fluxer nyílt forráskódú fejlesztését szeretnéd támogatni? ';
+  String get storePlutoniumDonatePrompt => 'Csak a Fluxer nyílt forráskódú fejlesztését szeretnéd támogatni? ';
 
   @override
   String get storePlutoniumDonateLink => 'Adományozz inkább.';
 
   @override
-  String get storePlutoniumHighlightsLead =>
-      'Az előfizetéssel támogatod a Fluxert, és feloldod a következőket';
+  String get storePlutoniumHighlightsLead => 'Az előfizetéssel támogatod a Fluxert, és feloldod a következőket';
 
   @override
-  String get storePlutoniumHighlightEmoji =>
-      'Egyéni emojik és matricák bármely csevegésben';
+  String get storePlutoniumHighlightEmoji => 'Egyéni emojik és matricák bármely csevegésben';
 
   @override
-  String get storePlutoniumHighlightProfile =>
-      'Animált profil, jelvény és egyedi 4 számjegyű szám';
+  String get storePlutoniumHighlightProfile => 'Animált profil, jelvény és egyedi 4 számjegyű szám';
 
   @override
   String get storePlutoniumHighlightFiles => 'Feltöltések akár 500 MB-ig';
 
   @override
-  String get storePlutoniumHighlightMessages =>
-      'Akár 4000 karakteres üzenetek küldése';
+  String get storePlutoniumHighlightMessages => 'Akár 4000 karakteres üzenetek küldése';
 
   @override
-  String get storePlutoniumHighlightCommunityProfile =>
-      'Külön profil minden közösséghez';
+  String get storePlutoniumHighlightCommunityProfile => 'Külön profil minden közösséghez';
 
   @override
   String get storePlutoniumHighlightsMore => 'És még sok más';
 
   @override
-  String get storePlutoniumRenewsThroughPlay =>
-      'A lemondásig automatikusan megújul a Google Playen keresztül.';
+  String get storePlutoniumRenewsThroughPlay => 'A lemondásig automatikusan megújul a Google Playen keresztül.';
 
   @override
-  String get storePlutoniumRenewsThroughAppStore =>
-      'Az App Store-on keresztül automatikusan megújul, amíg le nem mondod.';
+  String get storePlutoniumRenewsThroughAppStore => 'Az App Store-on keresztül automatikusan megújul, amíg le nem mondod.';
 
   @override
-  String get storePlutoniumAppleEula =>
-      'Az Apple általános felhasználási feltételei (EULA)';
+  String get storePlutoniumAppleEula => 'Az Apple általános felhasználási feltételei (EULA)';
 
   @override
   String get storePlutoniumRestorePurchases => 'Vásárlások visszaállítása';
 
   @override
-  String get storePlutoniumRestoreDone =>
-      'A Plutonium-előfizetésed visszaállítva.';
+  String get storePlutoniumRestoreDone => 'A Plutonium-előfizetésed visszaállítva.';
 
   @override
-  String get storePlutoniumRestoreNothing =>
-      'Ehhez az Apple Accounthoz nincs visszaállítható Plutonium-előfizetés.';
+  String get storePlutoniumRestoreNothing => 'Ehhez az Apple Accounthoz nincs visszaállítható Plutonium-előfizetés.';
 
   @override
-  String get storePlutoniumRestoreFailed =>
-      'Nem sikerült visszaállítani a vásárlásokat. Próbáld újra egy kicsit később.';
+  String get storePlutoniumRestoreFailed => 'Nem sikerült visszaállítani a vásárlásokat. Próbáld újra egy kicsit később.';
 
   @override
-  String get storePlutoniumAlreadySubscribed =>
-      'Már van Fluxer Plutonium előfizetésed.';
+  String get storePlutoniumAlreadySubscribed => 'Már van Fluxer Plutonium előfizetésed.';
 
   @override
-  String get storePlutoniumOwnedByOtherAccount =>
-      'Az ezen az eszközön lévő Apple Account már egy másik Fluxer-fiók Plutonium-előfizetését fizeti.';
+  String get storePlutoniumOwnedByOtherAccount => 'Az ezen az eszközön lévő Apple Account már egy másik Fluxer-fiók Plutonium-előfizetését fizeti.';
 
   @override
   String get storePlutoniumClaimFailedTitle => 'A Plutonium nem lett hozzáadva';
 
   @override
-  String get storePlutoniumClaimFailedBody =>
-      'Az App Store megerősítette a vásárlásodat, de a Plutoniumot nem sikerült hozzáadni ehhez a fiókhoz. Az újrapróbáláshoz koppints a „Vásárlások visszaállítása” gombra, vagy ha továbbra sem működik, lépj kapcsolatba az ügyfélszolgálattal.';
+  String get storePlutoniumClaimFailedBody => 'Az App Store megerősítette a vásárlásodat, de a Plutoniumot nem sikerült hozzáadni ehhez a fiókhoz. Az újrapróbáláshoz koppints a „Vásárlások visszaállítása” gombra, vagy ha továbbra sem működik, lépj kapcsolatba az ügyfélszolgálattal.';
 
   @override
   String storePlutoniumSavePercent(int percent) {
@@ -10728,23 +9768,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get storePlutoniumWaiting =>
-      'Vásárlás megérkezett. A Plutonium itt jelenik meg, amint aktiválódik.';
+  String get storePlutoniumWaiting => 'Vásárlás megérkezett. A Plutonium itt jelenik meg, amint aktiválódik.';
 
   @override
-  String get storePlutoniumApprovalPending =>
-      'A vásárlásod jóváhagyásra vár. A jóváhagyás után a Plutonium hozzáadódik a fiókodhoz.';
+  String get storePlutoniumApprovalPending => 'A vásárlásod jóváhagyásra vár. A jóváhagyás után a Plutonium hozzáadódik a fiókodhoz.';
 
   @override
-  String get storePlutoniumLoadFailed =>
-      'Nem sikerült betölteni a Plutonium-csomagokat. Ellenőrizd a kapcsolatodat, és próbáld újra.';
+  String get storePlutoniumLoadFailed => 'Nem sikerült betölteni a Plutonium-csomagokat. Ellenőrizd a kapcsolatodat, és próbáld újra.';
 
   @override
   String get storePlutoniumRetry => 'Újra';
 
   @override
-  String get storePlutoniumVisionaryStatus =>
-      'A Visionary már tartalmazza az állandó hozzáférést, így nincs szükség ismétlődő előfizetésre.';
+  String get storePlutoniumVisionaryStatus => 'A Visionary már tartalmazza az állandó hozzáférést, így nincs szükség ismétlődő előfizetésre.';
 
   @override
   String get userSettingsNavPrivacyDashboard => 'Adatvédelmi irányítópult';
@@ -10780,23 +9816,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get audioAndVideoAudioSectionTitle => 'Hang';
 
   @override
-  String get audioAndVideoAudioSectionDescription =>
-      'Állítsd be a mikrofonodat, hangszóróidat és a hangfeldolgozást.';
+  String get audioAndVideoAudioSectionDescription => 'Állítsd be a mikrofonodat, hangszóróidat és a hangfeldolgozást.';
 
   @override
   String get audioAndVideoVideoSectionTitle => 'Videó';
 
   @override
-  String get audioAndVideoVideoSectionDescription =>
-      'Állítsd be a kamerádat és a képernyőmegosztás minőségét.';
+  String get audioAndVideoVideoSectionDescription => 'Állítsd be a kamerádat és a képernyőmegosztás minőségét.';
 
   @override
-  String get audioAndVideoInCallBehaviorSectionTitle =>
-      'Hívás közbeni viselkedés';
+  String get audioAndVideoInCallBehaviorSectionTitle => 'Hívás közbeni viselkedés';
 
   @override
-  String get audioAndVideoInCallBehaviorSectionDescription =>
-      'Megerősítő üzenetek megjelenítése hang- és videohívások közben.';
+  String get audioAndVideoInCallBehaviorSectionDescription => 'Megerősítő üzenetek megjelenítése hang- és videohívások közben.';
 
   @override
   String get audioAndVideoInputAndOutputTitle => 'Input and output';
@@ -10814,8 +9846,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get audioAndVideoUseSpeakerLabel => 'Hangszóró használata';
 
   @override
-  String get audioAndVideoUseSpeakerDescription =>
-      'Amikor ki van kapcsolva, akkor a hang a beszédhangszórón vagy a csatlakoztatott fejhallgatón játszódik le.';
+  String get audioAndVideoUseSpeakerDescription => 'Amikor ki van kapcsolva, akkor a hang a beszédhangszórón vagy a csatlakoztatott fejhallgatón játszódik le.';
 
   @override
   String get audioAndVideoInputVolumeLabel => 'Bemeneti hangerő';
@@ -10830,22 +9861,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get audioAndVideoFocusedVoiceLabel => 'Beszédkiemelés';
 
   @override
-  String get audioAndVideoFocusedVoiceDescription =>
-      'Ajánlott. Megtisztítja a mikrofon hangját az érthető beszédhez.';
+  String get audioAndVideoFocusedVoiceDescription => 'Ajánlott. Megtisztítja a mikrofon hangját az érthető beszédhez.';
 
   @override
   String get audioAndVideoDirectInputLabel => 'Közvetlen bemenet';
 
   @override
-  String get audioAndVideoDirectInputDescription =>
-      'Érintetlenül küldi a hangot. Akkor a legjobb, ha külső audioszoftvert használsz.';
+  String get audioAndVideoDirectInputDescription => 'Érintetlenül küldi a hangot. Akkor a legjobb, ha külső audioszoftvert használsz.';
 
   @override
   String get audioAndVideoCustomProfileLabel => 'Egyéni';
 
   @override
-  String get audioAndVideoCustomProfileDescription =>
-      'Állítsd be az egyes beállításokat magad: zajszűrés, visszhangszűrés és erősítés.';
+  String get audioAndVideoCustomProfileDescription => 'Állítsd be az egyes beállításokat magad: zajszűrés, visszhangszűrés és erősítés.';
 
   @override
   String get audioAndVideoNoiseSuppressionSectionTitle => 'Zajszűrés';
@@ -10857,62 +9885,48 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get audioAndVideoEchoCancellationLabel => 'Visszhangszűrés';
 
   @override
-  String get audioAndVideoAutomaticGainControlLabel =>
-      'Automatikus erősítésszabályozás';
+  String get audioAndVideoAutomaticGainControlLabel => 'Automatikus erősítésszabályozás';
 
   @override
-  String get audioAndVideoAutoGainControlDescription =>
-      'Evens out your mic volume so you are not too quiet.';
+  String get audioAndVideoAutoGainControlDescription => 'Evens out your mic volume so you are not too quiet.';
 
   @override
   String get audioAndVideoNoiseSuppressionGateLabel => 'Noise gate';
 
   @override
-  String get audioAndVideoNoiseSuppressionNoneDescription =>
-      'Keeps all background noise.';
+  String get audioAndVideoNoiseSuppressionNoneDescription => 'Keeps all background noise.';
 
   @override
-  String get audioAndVideoNoiseSuppressionStandardDescription =>
-      'Reduces steady sounds like fans.';
+  String get audioAndVideoNoiseSuppressionStandardDescription => 'Reduces steady sounds like fans.';
 
   @override
-  String get audioAndVideoNoiseSuppressionGateDescription =>
-      'Mutes your mic while you\'re quiet. Doesn\'t remove noise while you talk.';
+  String get audioAndVideoNoiseSuppressionGateDescription => 'Mutes your mic while you\'re quiet. Doesn\'t remove noise while you talk.';
 
   @override
-  String get audioAndVideoNoiseSuppressionRnnoiseDescription =>
-      'Recommended. Removes noise like typing and fans while you talk.';
+  String get audioAndVideoNoiseSuppressionRnnoiseDescription => 'Recommended. Removes noise like typing and fans while you talk.';
 
   @override
-  String audioAndVideoNoiseSuppressionFallback(
-    String requested,
-    String effective,
-  ) {
+  String audioAndVideoNoiseSuppressionFallback(String requested, String effective) {
     return '$requested could not start. Using $effective instead.';
   }
 
   @override
-  String get audioAndVideoEchoCancellationDescription =>
-      'Stops your speakers from looping back into your mic.';
+  String get audioAndVideoEchoCancellationDescription => 'Stops your speakers from looping back into your mic.';
 
   @override
-  String get voiceAudioProcessingDirectInput =>
-      'Audio processing (direct input, raw)';
+  String get voiceAudioProcessingDirectInput => 'Audio processing (direct input, raw)';
 
   @override
-  String get voiceAudioProcessingFocusedVoice =>
-      'Audio processing (focused voice)';
+  String get voiceAudioProcessingFocusedVoice => 'Audio processing (focused voice)';
 
   @override
-  String get voiceAudioProcessingCustomEnhanced =>
-      'Audio processing (custom, enhanced)';
+  String get voiceAudioProcessingCustomEnhanced => 'Audio processing (custom, enhanced)';
 
   @override
   String get voiceAudioProcessingCustom => 'Audio processing (custom)';
 
   @override
-  String get voiceAudioProcessingCustomNoSuppression =>
-      'Audio processing (custom, no suppression)';
+  String get voiceAudioProcessingCustomNoSuppression => 'Audio processing (custom, no suppression)';
 
   @override
   String audioAndVideoExternalProcessorWarning(String processor) {
@@ -10950,8 +9964,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get audioAndVideoCameraQuality1080pLabel => '1080p';
 
   @override
-  String get audioAndVideoScreenShareQualitySectionTitle =>
-      'Képernyőmegosztás minősége';
+  String get audioAndVideoScreenShareQualitySectionTitle => 'Képernyőmegosztás minősége';
 
   @override
   String get audioAndVideoFrameRateSectionTitle => 'Képkockasebesség';
@@ -10987,24 +10000,17 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get audioAndVideoStreamingModeCustom => 'Custom';
 
   @override
-  String audioAndVideoStreamingModeGamingDescription(
-    int frameRate,
-    String resolution,
-  ) {
+  String audioAndVideoStreamingModeGamingDescription(int frameRate, String resolution) {
     return 'Smooth $frameRate FPS at up to $resolution';
   }
 
   @override
-  String audioAndVideoStreamingModeScreenShareDescription(
-    String resolution,
-    int frameRate,
-  ) {
+  String audioAndVideoStreamingModeScreenShareDescription(String resolution, int frameRate) {
     return 'Sharp text at up to $resolution, $frameRate FPS';
   }
 
   @override
-  String get audioAndVideoStreamingModeCustomDescription =>
-      'Dial in your own numbers';
+  String get audioAndVideoStreamingModeCustomDescription => 'Dial in your own numbers';
 
   @override
   String audioAndVideoScreenSharePresetOwned(String preset) {
@@ -11012,13 +10018,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String audioAndVideoScreenShareSavedNeedsPremium(
-    String savedResolution,
-    int savedFrameRate,
-    String premiumProductName,
-    String resolution,
-    int frameRate,
-  ) {
+  String audioAndVideoScreenShareSavedNeedsPremium(String savedResolution, int savedFrameRate, String premiumProductName, String resolution, int frameRate) {
     return 'Your saved $savedResolution at $savedFrameRate FPS needs $premiumProductName, so shares use $resolution at $frameRate FPS.';
   }
 
@@ -11031,12 +10031,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get audioAndVideoScreenShareUpsellDescription =>
-      'Share your screen in high definition (1080p), quad HD (1440p), or native source resolution, at up to 60 FPS.';
+  String get audioAndVideoScreenShareUpsellDescription => 'Share your screen in high definition (1080p), quad HD (1440p), or native source resolution, at up to 60 FPS.';
 
   @override
-  String get audioAndVideoScreenShareUpsellDescriptionMobile =>
-      'Share your screen in 1080p in the app, and in quad HD (1440p) or native source resolution at up to 60 FPS in the desktop app.';
+  String get audioAndVideoScreenShareUpsellDescriptionMobile => 'Share your screen in 1080p in the app, and in quad HD (1440p) or native source resolution at up to 60 FPS in the desktop app.';
 
   @override
   String audioAndVideoGetPremium(String premiumProductName) {
@@ -11044,12 +10042,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get audioAndVideoAdvancedVideoSettingsLabel =>
-      'Advanced video settings';
+  String get audioAndVideoAdvancedVideoSettingsLabel => 'Advanced video settings';
 
   @override
-  String get audioAndVideoOpenAdvancedMediaSettings =>
-      'Open advanced media settings';
+  String get audioAndVideoOpenAdvancedMediaSettings => 'Open advanced media settings';
 
   @override
   String audioAndVideoHighFrameRateRequiresPremium(String premiumProductName) {
@@ -11057,23 +10053,18 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String audioAndVideoInstanceScreenShareLimit(
-    String resolution,
-    int frameRate,
-  ) {
+  String audioAndVideoInstanceScreenShareLimit(String resolution, int frameRate) {
     return 'This instance currently allows screen sharing up to $resolution at $frameRate FPS.';
   }
 
   @override
-  String get audioAndVideoIosScreenShareLimit =>
-      'Screen sharing on iOS is limited to 1080p.';
+  String get audioAndVideoIosScreenShareLimit => 'Screen sharing on iOS is limited to 1080p.';
 
   @override
   String get audioAndVideoScreenShareBitrateLabel => 'Bitrate';
 
   @override
-  String get audioAndVideoScreenShareBitrateDescription =>
-      'With Automatic, the bitrate follows your resolution and frame rate. Higher values keep fast motion sharper and use more upload bandwidth.';
+  String get audioAndVideoScreenShareBitrateDescription => 'With Automatic, the bitrate follows your resolution and frame rate. Higher values keep fast motion sharper and use more upload bandwidth.';
 
   @override
   String get audioAndVideoScreenShareBitrateAutomatic => 'Automatic';
@@ -11084,12 +10075,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get audioAndVideoSkipHideOwnCameraConfirmLabel =>
-      'Ne kérdezze, ha elrejtem a kamerámat';
+  String get audioAndVideoSkipHideOwnCameraConfirmLabel => 'Ne kérdezze, ha elrejtem a kamerámat';
 
   @override
-  String get audioAndVideoSkipHideOwnScreenshareConfirmLabel =>
-      'Ne kérdezze, amikor elrejtem a képernyőmegosztásomat';
+  String get audioAndVideoSkipHideOwnScreenshareConfirmLabel => 'Ne kérdezze, amikor elrejtem a képernyőmegosztásomat';
 
   @override
   String get userSettingsNavNotifications => 'Értesítések';
@@ -11098,8 +10087,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationsGeneralSectionTitle => 'Általános';
 
   @override
-  String get notificationsEnableNotificationsLabel =>
-      'Értesítések engedélyezése';
+  String get notificationsEnableNotificationsLabel => 'Értesítések engedélyezése';
 
   @override
   String notificationsEnableNotificationsDescription(String productName) {
@@ -11107,16 +10095,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get notificationsEnableDesktopNotificationsLabel =>
-      'Asztali értesítések engedélyezése';
+  String get notificationsEnableDesktopNotificationsLabel => 'Asztali értesítések engedélyezése';
 
   @override
-  String get notificationsEnableDesktopNotificationsDescription =>
-      'Az operációs rendszer értesítési központját használja. A csatornánkénti és közösségenkénti beállításokhoz kattints jobb gombbal egy közösség ikonjára, és nyisd meg az értesítési beállításokat.';
+  String get notificationsEnableDesktopNotificationsDescription => 'Az operációs rendszer értesítési központját használja. A csatornánkénti és közösségenkénti beállításokhoz kattints jobb gombbal egy közösség ikonjára, és nyisd meg az értesítési beállításokat.';
 
   @override
-  String get notificationsPushInactiveTimeoutLabel =>
-      'Pushértesítésekhez szükséges inaktivitási idő';
+  String get notificationsPushInactiveTimeoutLabel => 'Pushértesítésekhez szükséges inaktivitási idő';
 
   @override
   String notificationsPushInactiveTimeoutDescription(String productName) {
@@ -11134,50 +10119,40 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get notificationsMentionPreferenceSectionTitle =>
-      'Említés beállításai';
+  String get notificationsMentionPreferenceSectionTitle => 'Említés beállításai';
 
   @override
-  String get notificationsReplyMentionPreferenceAriaLabel =>
-      'Említési beállítás válaszokhoz';
+  String get notificationsReplyMentionPreferenceAriaLabel => 'Említési beállítás válaszokhoz';
 
   @override
   String get notificationsMentionNoPreferenceName => 'Nincs preferencia';
 
   @override
-  String get notificationsMentionNoPreferenceDescription =>
-      'Tartsa tiszteletben a küldő szándékát, figyelmeztetés nélkül, amikor be- vagy kikapcsolja az @ említést';
+  String get notificationsMentionNoPreferenceDescription => 'Tartsa tiszteletben a küldő szándékát, figyelmeztetés nélkül, amikor be- vagy kikapcsolja az @ említést';
 
   @override
-  String get notificationsMentionPreferMentionName =>
-      '@említés előnyben részesítése';
+  String get notificationsMentionPreferMentionName => '@említés előnyben részesítése';
 
   @override
-  String get notificationsMentionPreferMentionDescription =>
-      'A neked szóló válaszok alapértelmezés szerint tartalmazzanak @említést; a küldő kapjon figyelmeztetést, ha kikapcsolja';
+  String get notificationsMentionPreferMentionDescription => 'A neked szóló válaszok alapértelmezés szerint tartalmazzanak @említést; a küldő kapjon figyelmeztetést, ha kikapcsolja';
 
   @override
-  String get notificationsMentionPreferNoMentionName =>
-      'Említés mellőzésének előnyben részesítése';
+  String get notificationsMentionPreferNoMentionName => 'Említés mellőzésének előnyben részesítése';
 
   @override
-  String get notificationsMentionPreferNoMentionDescription =>
-      'A neked szóló válaszok alapértelmezés szerint ne tartalmazzanak @említést; a küldő kapjon figyelmeztetést, ha bekapcsolja';
+  String get notificationsMentionPreferNoMentionDescription => 'A neked szóló válaszok alapértelmezés szerint ne tartalmazzanak @említést; a küldő kapjon figyelmeztetést, ha bekapcsolja';
 
   @override
   String get notificationsTtsSectionTitle => 'Értesítések szövegfelolvasással';
 
   @override
-  String get notificationsTtsEnableCommandLabel =>
-      'A /tts paranccsal küldött szöveg felolvasásának engedélyezése';
+  String get notificationsTtsEnableCommandLabel => 'A /tts paranccsal küldött szöveg felolvasásának engedélyezése';
 
   @override
-  String get notificationsTtsEnableCommandDescription =>
-      'A /tts felolvassa az üzenetedet. A beállítás kikapcsolásával ezek a parancsok sima szövegként jelennek meg.';
+  String get notificationsTtsEnableCommandDescription => 'A /tts felolvassa az üzenetedet. A beállítás kikapcsolásával ezek a parancsok sima szövegként jelennek meg.';
 
   @override
-  String get notificationsTtsAccessibilityLinkPrefix =>
-      'Lejátszási sebesség beállítása a következőben ';
+  String get notificationsTtsAccessibilityLinkPrefix => 'Lejátszási sebesség beállítása a következőben ';
 
   @override
   String get notificationsTtsAccessibilityLinkLabel => 'Kisegítő lehetőségek';
@@ -11186,34 +10161,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationsTtsAccessibilityLinkSuffix => '.';
 
   @override
-  String get notificationsTtsAutoNarrationTitle =>
-      'Üzenetek automatikus felolvasása';
+  String get notificationsTtsAutoNarrationTitle => 'Üzenetek automatikus felolvasása';
 
   @override
-  String get notificationsTtsAutoNarrationDescription =>
-      'A bejövő tartalmat beszéddé alakítja, függetlenül attól, hogy a /tts paranccsal érkezett-e.';
+  String get notificationsTtsAutoNarrationDescription => 'A bejövő tartalmat beszéddé alakítja, függetlenül attól, hogy a /tts paranccsal érkezett-e.';
 
   @override
   String get notificationsTtsModeAllChannelsName => 'Minden csatorna';
 
   @override
-  String get notificationsTtsModeAllChannelsDescription =>
-      'Minden bejövő üzenet felolvasása, függetlenül attól, hogy melyik csatorna van megnyitva.';
+  String get notificationsTtsModeAllChannelsDescription => 'Minden bejövő üzenet felolvasása, függetlenül attól, hogy melyik csatorna van megnyitva.';
 
   @override
-  String get notificationsTtsModeCurrentChannelName =>
-      'Csak az aktív csatornán';
+  String get notificationsTtsModeCurrentChannelName => 'Csak az aktív csatornán';
 
   @override
-  String get notificationsTtsModeCurrentChannelDescription =>
-      'Csak az éppen megtekintett csatorna üzeneteit olvassa fel. A felolvasás a csatornaváltásokat is követi.';
+  String get notificationsTtsModeCurrentChannelDescription => 'Csak az éppen megtekintett csatorna üzeneteit olvassa fel. A felolvasás a csatornaváltásokat is követi.';
 
   @override
   String get notificationsTtsModeNeverName => 'Soha ne automatikusan';
 
   @override
-  String get notificationsTtsModeNeverDescription =>
-      'Maradjon csendben, hacsak valaki manuálisan nem futtatja a /tts parancsot.';
+  String get notificationsTtsModeNeverDescription => 'Maradjon csendben, hacsak valaki manuálisan nem futtatja a /tts parancsot.';
 
   @override
   String get notificationsTtsModeAriaLabel => 'Összes üzenet felolvasása';
@@ -11225,28 +10194,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationsMasterVolumeLabel => 'Fő hangerő';
 
   @override
-  String get notificationsMasterVolumeDescription =>
-      'Beállítja az összes hangeffekt hangerőszintjét. Az egyes hangokhoz megadott egyéni hangerő figyelmen kívül hagyja ezt.';
+  String get notificationsMasterVolumeDescription => 'Beállítja az összes hangeffekt hangerőszintjét. Az egyes hangokhoz megadott egyéni hangerő figyelmen kívül hagyja ezt.';
 
   @override
-  String get notificationsResetToDefaultVolume =>
-      'Alapértelmezett hangerő visszaállítása';
+  String get notificationsResetToDefaultVolume => 'Alapértelmezett hangerő visszaállítása';
 
   @override
-  String get notificationsDisableAllSoundsLabel =>
-      'Összes értesítési hang kikapcsolása';
+  String get notificationsDisableAllSoundsLabel => 'Összes értesítési hang kikapcsolása';
 
   @override
-  String get notificationsDisableAllSoundsDescription =>
-      'A meglévő értesítési hangbeállításaid megmaradnak.';
+  String get notificationsDisableAllSoundsDescription => 'A meglévő értesítési hangbeállításaid megmaradnak.';
 
   @override
-  String get notificationsShowMoreSoundEffects =>
-      'Több hangeffektus megjelenítése';
+  String get notificationsShowMoreSoundEffects => 'Több hangeffektus megjelenítése';
 
   @override
-  String get notificationsShowFewerSoundEffects =>
-      'Kevesebb hangeffektus megjelenítése';
+  String get notificationsShowFewerSoundEffects => 'Kevesebb hangeffektus megjelenítése';
 
   @override
   String get notificationsPreviewSound => 'Hang előnézete';
@@ -11255,8 +10218,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationsPerSoundVolumeTitle => 'Hangonkénti hangerő';
 
   @override
-  String get notificationsPerSoundVolumeDescription =>
-      'Egyéni hangerő beállítása az egyes hangokhoz. Egyéni beállítás nélkül a hangok a fő hangerőt követik.';
+  String get notificationsPerSoundVolumeDescription => 'Egyéni hangerő beállítása az egyes hangokhoz. Egyéni beállítás nélkül a hangok a fő hangerőt követik.';
 
   @override
   String notificationsPerSoundVolumeOverrideDescription(int overrideCount) {
@@ -11274,8 +10236,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get notificationsResetAllOverrides =>
-      'Összes felülbírálás visszaállítása';
+  String get notificationsResetAllOverrides => 'Összes felülbírálás visszaállítása';
 
   @override
   String notificationsMuteSound(String label) {
@@ -11291,12 +10252,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationsSoundMessage => 'Közösségi üzenetek értesítései';
 
   @override
-  String get notificationsSoundDirectMessage =>
-      'Közvetlen üzenetek értesítései';
+  String get notificationsSoundDirectMessage => 'Közvetlen üzenetek értesítései';
 
   @override
-  String get notificationsSoundSameChannelMessage =>
-      'Az aktuális csatorna üzenetértesítései';
+  String get notificationsSoundSameChannelMessage => 'Az aktuális csatorna üzenetértesítései';
 
   @override
   String get notificationsSoundMute => 'Mikrofon némítása';
@@ -11311,8 +10270,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationsSoundUndeaf => 'Bejövő hang visszakapcsolása';
 
   @override
-  String get notificationsSoundUserJoin =>
-      'Felhasználó csatlakozik a csatornához';
+  String get notificationsSoundUserJoin => 'Felhasználó csatlakozik a csatornához';
 
   @override
   String get notificationsSoundUserLeave => 'Felhasználó elhagyja a csatornát';
@@ -11321,12 +10279,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationsSoundUserMove => 'Felhasználó áthelyezte a csatornát';
 
   @override
-  String get notificationsSoundViewerJoin =>
-      'Néző csatlakozott az élő közvetítéshez';
+  String get notificationsSoundViewerJoin => 'Néző csatlakozott az élő közvetítéshez';
 
   @override
-  String get notificationsSoundViewerLeave =>
-      'A néző elhagyja az élő közvetítést';
+  String get notificationsSoundViewerLeave => 'A néző elhagyja az élő közvetítést';
 
   @override
   String get notificationsSoundVoiceDisconnect => 'Hanghívás megszakadt';
@@ -11344,23 +10300,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationsSoundScreenShareStart => 'Képernyőmegosztás indítása';
 
   @override
-  String get notificationsSoundScreenShareStop =>
-      'Képernyőmegosztás leállítása';
+  String get notificationsSoundScreenShareStop => 'Képernyőmegosztás leállítása';
 
   @override
-  String get notificationsAfkTimeoutSyncFailed =>
-      'Nem sikerült frissíteni a push értesítések időtúllépését. Próbáld újra.';
+  String get notificationsAfkTimeoutSyncFailed => 'Nem sikerült frissíteni a push értesítések időtúllépését. Próbáld újra.';
 
   @override
-  String get notificationsMentionPreferenceSyncFailed =>
-      'Nem sikerült frissíteni az említés beállításait. Próbálja újra.';
+  String get notificationsMentionPreferenceSyncFailed => 'Nem sikerült frissíteni az említés beállításait. Próbálja újra.';
 
   @override
   String get notificationsPermissionDeniedTitle => 'Értesítések letiltva';
 
   @override
-  String get notificationsEnableNotificationsPermissionDenied =>
-      'Nem sikerült engedélyezni az értesítéseket. Engedélyezze az értesítési hozzáférést a folytatáshoz.';
+  String get notificationsEnableNotificationsPermissionDenied => 'Nem sikerült engedélyezni az értesítéseket. Engedélyezze az értesítési hozzáférést a folytatáshoz.';
 
   @override
   String get notificationsPushDeliveryProviderLabel => 'Push-szolgáltató';
@@ -11372,12 +10324,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationsPushDeliveryDistributorNone => 'Nincs kiválasztva';
 
   @override
-  String get notificationsPushDeliveryDistributorSheetTitle =>
-      'Disztribútor kiválasztása';
+  String get notificationsPushDeliveryDistributorSheetTitle => 'Disztribútor kiválasztása';
 
   @override
-  String get notificationsPushDeliveryDistributorPickAccessibility =>
-      'Push-disztribútor módosítása';
+  String get notificationsPushDeliveryDistributorPickAccessibility => 'Push-disztribútor módosítása';
 
   @override
   String get notificationsPushDeliveryGatewayLabel => 'Átjáró';
@@ -11389,8 +10339,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationsPushDeliveryBackgroundRestricted => 'Restricted';
 
   @override
-  String get notificationsPushDeliveryBackgroundAllowAccessibility =>
-      'Background delivery restricted. Allow this app to run in the background so notifications arrive on time';
+  String get notificationsPushDeliveryBackgroundAllowAccessibility => 'Background delivery restricted. Allow this app to run in the background so notifications arrive on time';
 
   @override
   String get notificationsPushDeliveryRelayLabel => 'Fluxer Push-továbbító';
@@ -11405,8 +10354,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get notificationsPushDeliveryRelayNotUsed => 'Nincs használatban';
 
   @override
-  String get notificationsPushRelaySectionTitle =>
-      'Push-értesítések továbbítója';
+  String get notificationsPushRelaySectionTitle => 'Push-értesítések továbbítója';
 
   @override
   String notificationsPushRelaySectionDescription(String pushProvider) {
@@ -11414,12 +10362,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get notificationsPushRelayConsentLabel =>
-      'A Fluxer push-továbbítójának használata';
+  String get notificationsPushRelayConsentLabel => 'A Fluxer push-továbbítójának használata';
 
   @override
-  String get notificationsPushRelayConsentDescription =>
-      'Ha ezt kikapcsolod, az eszköz push-regisztrációja törlődik, és az eszköz nem kap több push-értesítést.';
+  String get notificationsPushRelayConsentDescription => 'Ha ezt kikapcsolod, az eszköz push-regisztrációja törlődik, és az eszköz nem kap több push-értesítést.';
 
   @override
   String get pushRelayConsentTitle => 'Push-értesítések továbbítója';
@@ -11433,12 +10379,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get pushRelayConsentNoticePrefix => 'Fogadd el a ';
 
   @override
-  String get pushRelayConsentNoticeLink =>
-      'push-továbbító adatvédelmi tájékoztatóját';
+  String get pushRelayConsentNoticeLink => 'push-továbbító adatvédelmi tájékoztatóját';
 
   @override
-  String get pushRelayConsentNoticeSuffix =>
-      ', hogy bekapcsold a push-értesítéseket ezen az eszközön. Eszközönként csak egyszer kell elfogadnod.';
+  String get pushRelayConsentNoticeSuffix => ', hogy bekapcsold a push-értesítéseket ezen az eszközön. Eszközönként csak egyszer kell elfogadnod.';
 
   @override
   String get pushRelayConsentAgree => 'Elfogadom és folytatom';
@@ -11461,19 +10405,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get languageAndTimeLanguageSectionTitle => 'Felület nyelve';
 
   @override
-  String get languageAndTimeLanguageSectionDescription =>
-      'Válaszd ki az alkalmazásban használt nyelvet';
+  String get languageAndTimeLanguageSectionDescription => 'Válaszd ki az alkalmazásban használt nyelvet';
 
   @override
   String get languageAndTimeTimeFormatSectionTitle => 'Időformátum';
 
   @override
-  String get languageAndTimeTimeFormatSectionDescription =>
-      'Válaszd ki, hogyan jelenjenek meg az időpontok az alkalmazásban';
+  String get languageAndTimeTimeFormatSectionDescription => 'Válaszd ki, hogyan jelenjenek meg az időpontok az alkalmazásban';
 
   @override
-  String get languageAndTimeTimeFormatSelectionLabel =>
-      'Időformátum kiválasztása';
+  String get languageAndTimeTimeFormatSelectionLabel => 'Időformátum kiválasztása';
 
   @override
   String get languageAndTimeTimeFormatAuto => 'Automatikus';
@@ -11495,12 +10436,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get languageAndTimeUseSystemLocaleForTimeFormat =>
-      'Rendszer területi beállításainak használata az időformátumhoz';
+  String get languageAndTimeUseSystemLocaleForTimeFormat => 'Rendszer területi beállításainak használata az időformátumhoz';
 
   @override
-  String get languageAndTimeTimeFormatSyncFailed =>
-      'A formátum frissítése sikertelen';
+  String get languageAndTimeTimeFormatSyncFailed => 'A formátum frissítése sikertelen';
 
   @override
   String get userSettingsNavDefaultApps => 'Alapértelmezett alkalmazások';
@@ -11509,12 +10448,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get defaultAppsWebBrowserSectionTitle => 'Webböngésző';
 
   @override
-  String get defaultAppsWebBrowserSectionDescription =>
-      'Válaszd ki, melyik böngésző nyissa meg a hivatkozásokat.';
+  String get defaultAppsWebBrowserSectionDescription => 'Válaszd ki, melyik böngésző nyissa meg a hivatkozásokat.';
 
   @override
-  String get defaultAppsWebBrowserNativeAppNote =>
-      'Ha egy webhelyhez telepítettél egy alkalmazást, a hivatkozások először abban az alkalmazásban nyílnak meg.';
+  String get defaultAppsWebBrowserNativeAppNote => 'Ha egy webhelyhez telepítettél egy alkalmazást, a hivatkozások először abban az alkalmazásban nyílnak meg.';
 
   @override
   String get defaultAppsWebBrowserInApp => 'Alkalmazáson belüli böngésző';
@@ -11529,12 +10466,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get appIconSectionTitle => 'Alkalmazásikon';
 
   @override
-  String get appIconSectionDescription =>
-      'Válaszd ki, melyik ikon jelenjen meg a kezdőképernyődön.';
+  String get appIconSectionDescription => 'Válaszd ki, melyik ikon jelenjen meg a kezdőképernyődön.';
 
   @override
-  String get appIconSectionDescriptionAndroid =>
-      'Válaszd ki, melyik ikon jelenjen meg a kezdőképernyőn. Az ikon módosítása újraindítja az alkalmazást.';
+  String get appIconSectionDescriptionAndroid => 'Válaszd ki, melyik ikon jelenjen meg a kezdőképernyőn. Az ikon módosítása újraindítja az alkalmazást.';
 
   @override
   String get appIconAndroidChangeTitle => 'Módosítod az alkalmazásikont?';
@@ -11575,8 +10510,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get appIconOptionGreyscaleBrutalist => 'Szürkeárnyalatos brutalista';
 
   @override
-  String get appIconUnsupported =>
-      'Az alkalmazásikon megváltoztatása nem érhető el ezen az eszközön.';
+  String get appIconUnsupported => 'Az alkalmazásikon megváltoztatása nem érhető el ezen az eszközön.';
 
   @override
   String get userSettingsNavAdvanced => 'Speciális';
@@ -11585,28 +10519,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get advancedPerformanceReportingTitle => 'Teljesítményjelentés';
 
   @override
-  String get advancedCrashReportingSectionDescription =>
-      'Share crash and performance data to help fix bugs in this app. This is off by default.';
+  String get advancedCrashReportingSectionDescription => 'Share crash and performance data to help fix bugs in this app. This is off by default.';
 
   @override
-  String get advancedPerformanceReportingLabel =>
-      'Küldj hiba- és teljesítményjelentéseket';
+  String get advancedPerformanceReportingLabel => 'Küldj hiba- és teljesítményjelentéseket';
 
   @override
-  String get advancedCrashReportingDescription =>
-      'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
+  String get advancedCrashReportingDescription => 'Reports go to the error tracker this build was set up with, even when you\'re signed in to another instance. They\'re linked to a random ID for this install and don\'t include your account ID, instance names or message content.';
 
   @override
-  String get observabilityReportingConsentTitle =>
-      'Segíts az összeomlások javításában';
+  String get observabilityReportingConsentTitle => 'Segíts az összeomlások javításában';
 
   @override
-  String get observabilityReportingConsentSubtitle =>
-      'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
+  String get observabilityReportingConsentSubtitle => 'The app closed unexpectedly. Sending a crash report helps us find and fix the problem faster.';
 
   @override
-  String get observabilityReportingConsentBody =>
-      'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
+  String get observabilityReportingConsentBody => 'Reports include crash logs, errors, performance data, network request timings and the screens and taps that led up to a problem, linked to a random ID for this install. They never include message content, and they go only to the error tracker this build was set up with. You can turn this off at any time.';
 
   @override
   String observabilityReportingConsentEnableLater(String reportingToggle) {
@@ -11614,8 +10542,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get observabilityReportingConsentAgree =>
-      'Összeomlási jelentések küldése';
+  String get observabilityReportingConsentAgree => 'Összeomlási jelentések küldése';
 
   @override
   String get observabilityReportingConsentDecline => 'Ne kérdezze többet';
@@ -11648,248 +10575,196 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get advancedSettingsCategoryDeveloper => 'Fejlesztő';
 
   @override
-  String get advancedSettingEnableTextSelectionLabel =>
-      'Szövegkijelölés engedélyezése';
+  String get advancedSettingEnableTextSelectionLabel => 'Szövegkijelölés engedélyezése';
 
   @override
-  String get advancedSettingEnableTextSelectionDescription =>
-      'Szöveg kijelölésének engedélyezése az alkalmazásban';
+  String get advancedSettingEnableTextSelectionDescription => 'Szöveg kijelölésének engedélyezése az alkalmazásban';
 
   @override
-  String get advancedSettingVideoSeekThumbnailsLabel =>
-      'Videótekerési bélyegképek engedélyezése';
+  String get advancedSettingVideoSeekThumbnailsLabel => 'Videótekerési bélyegképek engedélyezése';
 
   @override
-  String get advancedSettingVideoSeekThumbnailsDescription =>
-      'Bélyegkép vagy aktuális képkocka videótekerés közben';
+  String get advancedSettingVideoSeekThumbnailsDescription => 'Bélyegkép vagy aktuális képkocka videótekerés közben';
 
   @override
   String get advancedSettingHapticFeedbackLabel => 'Rezgés visszajelzés';
 
   @override
-  String get advancedSettingHapticFeedbackDescription =>
-      'Rezgés visszajelzés koppintásokra és műveletekre. Nem szinkronizálódik az eszközök között.';
+  String get advancedSettingHapticFeedbackDescription => 'Rezgés visszajelzés koppintásokra és műveletekre. Nem szinkronizálódik az eszközök között.';
 
   @override
   String get advancedSettingShowNekoLabel => 'Neko megjelenítése';
 
   @override
-  String get advancedSettingShowNekoDescription =>
-      'Neko macska, amely követi az egérmutatót';
+  String get advancedSettingShowNekoDescription => 'Neko macska, amely követi az egérmutatót';
 
   @override
-  String get advancedSettingShowNekoDescriptionTouch =>
-      'Mutasd a Neko-t a csevegőbeíráskor';
+  String get advancedSettingShowNekoDescriptionTouch => 'Mutasd a Neko-t a csevegőbeíráskor';
 
   @override
-  String get advancedSettingMobileSplashZoomAnimationLabel =>
-      'Csobbanás nagyítás animáció';
+  String get advancedSettingMobileSplashZoomAnimationLabel => 'Csobbanás nagyítás animáció';
 
   @override
-  String get advancedSettingMobileSplashZoomAnimationDescription =>
-      'A logó kicsinyítése a kezdőképernyőről való kilépéskor';
+  String get advancedSettingMobileSplashZoomAnimationDescription => 'A logó kicsinyítése a kezdőképernyőről való kilépéskor';
 
   @override
   String get advancedSettingSplashQuotesLabel => 'Idézetek az indítóképernyőn';
 
   @override
-  String get advancedSettingSplashQuotesDescription =>
-      'Egy véletlenszerű idézet megjelenítése az indítóképernyőn. Nem szinkronizálódik az eszközök között.';
+  String get advancedSettingSplashQuotesDescription => 'Egy véletlenszerű idézet megjelenítése az indítóképernyőn. Nem szinkronizálódik az eszközök között.';
 
   @override
   String get advancedSettingKeyboardHintsLabel => 'Billentyűzetsúgók';
 
   @override
-  String get advancedSettingKeyboardHintsDescription =>
-      'Billentyűparancsok jelzése a buboréksúgókban';
+  String get advancedSettingKeyboardHintsDescription => 'Billentyűparancsok jelzése a buboréksúgókban';
 
   @override
   String get advancedSettingEnableFavoritesLabel => 'Kedvencek engedélyezése';
 
   @override
-  String get advancedSettingEnableFavoritesDescription =>
-      'A kedvencek megjelenítése az alkalmazásban';
+  String get advancedSettingEnableFavoritesDescription => 'A kedvencek megjelenítése az alkalmazásban';
 
   @override
-  String get advancedSettingVoiceChannelJoinBehaviorLabel =>
-      'Csatlakozási viselkedés hangcsatornán';
+  String get advancedSettingVoiceChannelJoinBehaviorLabel => 'Csatlakozási viselkedés hangcsatornán';
 
   @override
-  String get advancedSettingVoiceChannelJoinBehaviorDescription =>
-      'Megerősítés vagy dupla kattintás a közösségi hangcsatornákhoz való csatlakozáshoz.';
+  String get advancedSettingVoiceChannelJoinBehaviorDescription => 'Megerősítés vagy dupla kattintás a közösségi hangcsatornákhoz való csatlakozáshoz.';
 
   @override
-  String get advancedSettingRequireDoubleClickJoinLabel =>
-      'Dupla kattintás szükséges a hangcsatornákhoz való csatlakozáshoz';
+  String get advancedSettingRequireDoubleClickJoinLabel => 'Dupla kattintás szükséges a hangcsatornákhoz való csatlakozáshoz';
 
   @override
-  String get advancedSettingConfirmBeforeJoiningVoiceLabel =>
-      'Megerősítés hangcsatornákhoz való csatlakozás előtt';
+  String get advancedSettingConfirmBeforeJoiningVoiceLabel => 'Megerősítés hangcsatornákhoz való csatlakozás előtt';
 
   @override
-  String get advancedSettingAutoSendGifsLabel =>
-      'GIF-ek automatikus küldése kiválasztáskor';
+  String get advancedSettingAutoSendGifsLabel => 'GIF-ek automatikus küldése kiválasztáskor';
 
   @override
-  String get advancedSettingAutoSendGifsDescription =>
-      'GIF-ek automatikus küldése a választóból megerősítés nélkül';
+  String get advancedSettingAutoSendGifsDescription => 'GIF-ek automatikus küldése a választóból megerősítés nélkül';
 
   @override
-  String get advancedSettingSaveGifFavoritesLabel =>
-      'GIF-kedvencek mentése mentett médiaként';
+  String get advancedSettingSaveGifFavoritesLabel => 'GIF-kedvencek mentése mentett médiaként';
 
   @override
-  String get advancedSettingSaveGifFavoritesDescription =>
-      'Válaszd ki, hogyan tároljuk a csillagozott GIF-kedvenceket';
+  String get advancedSettingSaveGifFavoritesDescription => 'Válaszd ki, hogyan tároljuk a csillagozott GIF-kedvenceket';
 
   @override
   String get advancedSettingMediaButtonsLabel => 'Médiagombok';
 
   @override
-  String get advancedSettingMediaButtonsDescription =>
-      'Állítsd be, mely gombok és jelzők jelenjenek meg a médiamellékleteken és a beágyazott tartalmakon';
+  String get advancedSettingMediaButtonsDescription => 'Állítsd be, mely gombok és jelzők jelenjenek meg a médiamellékleteken és a beágyazott tartalmakon';
 
   @override
-  String get advancedSettingPreuploadAttachmentsLabel =>
-      'Mellékletek feltöltése küldés előtt';
+  String get advancedSettingPreuploadAttachmentsLabel => 'Mellékletek feltöltése küldés előtt';
 
   @override
-  String get advancedSettingPreuploadAttachmentsDescription =>
-      'Mellékletek feltöltésének indítása, amint hozzáadod őket az üzenetbeviteli mezőhöz';
+  String get advancedSettingPreuploadAttachmentsDescription => 'Mellékletek feltöltésének indítása, amint hozzáadod őket az üzenetbeviteli mezőhöz';
 
   @override
-  String get advancedSettingStripTrackingLabel =>
-      'Követési paraméterek eltávolítása az URL-ekből';
+  String get advancedSettingStripTrackingLabel => 'Követési paraméterek eltávolítása az URL-ekből';
 
   @override
-  String get advancedSettingStripTrackingDescription =>
-      'Automatikusan eltávolítja a követési paramétereket az elküldött üzenetekben lévő URL-ekből';
+  String get advancedSettingStripTrackingDescription => 'Automatikusan eltávolítja a követési paramétereket az elküldött üzenetekben lévő URL-ekből';
 
   @override
-  String get advancedSettingTrustAllLinksLabel =>
-      'Minden külső link megjelölése megbízhatóként';
+  String get advancedSettingTrustAllLinksLabel => 'Minden külső link megjelölése megbízhatóként';
 
   @override
   String get advancedSettingSearchEnginesLabel => 'Keresőmotorok';
 
   @override
-  String get advancedSettingSearchEnginesDescription =>
-      'Kijelölt szöveg kereséséhez használt keresőmotorok beállítása';
+  String get advancedSettingSearchEnginesDescription => 'Kijelölt szöveg kereséséhez használt keresőmotorok beállítása';
 
   @override
   String get advancedSettingTranslatorsLabel => 'Fordítók';
 
   @override
-  String get advancedSettingTranslatorsDescription =>
-      'Kijelölt szöveg fordításához használt szolgáltatók beállítása';
+  String get advancedSettingTranslatorsDescription => 'Kijelölt szöveg fordításához használt szolgáltatók beállítása';
 
   @override
-  String get advancedSettingReverseImageSearchLabel =>
-      'Képek fordított keresése';
+  String get advancedSettingReverseImageSearchLabel => 'Képek fordított keresése';
 
   @override
-  String get advancedSettingReverseImageSearchDescription =>
-      'Fordított képkereső szolgáltatók';
+  String get advancedSettingReverseImageSearchDescription => 'Fordított képkereső szolgáltatók';
 
   @override
   String get advancedSettingMessageActionBarLabel => 'Üzenetműveletek sávja';
 
   @override
-  String get advancedSettingMessageActionBarDescription =>
-      'Az üzenet fölé vitt egérmutatónál megjelenő műveletsáv testreszabása';
+  String get advancedSettingMessageActionBarDescription => 'Az üzenet fölé vitt egérmutatónál megjelenő műveletsáv testreszabása';
 
   @override
-  String get advancedSettingExpressionAutocompleteLabel =>
-      'Kifejezés-automatikus kiegészítés';
+  String get advancedSettingExpressionAutocompleteLabel => 'Kifejezés-automatikus kiegészítés';
 
   @override
-  String get advancedSettingExpressionAutocompleteDescription =>
-      'Válaszd ki, mi jelenjen meg, amikor kettőspontot írsz az üzenetbeviteli mezőbe';
+  String get advancedSettingExpressionAutocompleteDescription => 'Válaszd ki, mi jelenjen meg, amikor kettőspontot írsz az üzenetbeviteli mezőbe';
 
   @override
   String get advancedSettingInputButtonsLabel => 'Üzenetbeviteli gombok';
 
   @override
-  String get advancedSettingInputButtonsDescription =>
-      'Válaszd ki, mely gombok jelenjenek meg az üzenetbeviteli mezőben';
+  String get advancedSettingInputButtonsDescription => 'Válaszd ki, mely gombok jelenjenek meg az üzenetbeviteli mezőben';
 
   @override
-  String get advancedSettingScrollToBottomOnSendLabel =>
-      'Görgetés az aljára üzenetküldéskor';
+  String get advancedSettingScrollToBottomOnSendLabel => 'Görgetés az aljára üzenetküldéskor';
 
   @override
-  String get advancedSettingScrollToBottomOnSendDescription =>
-      'Válaszd ki, hogyan görgessen a csevegés az üzenet elküldése után';
+  String get advancedSettingScrollToBottomOnSendDescription => 'Válaszd ki, hogyan görgessen a csevegés az üzenet elküldése után';
 
   @override
-  String get advancedSettingSkipMarkAllAsReadLabel =>
-      '„Összes megjelölése olvasottként” megerősítés kihagyása';
+  String get advancedSettingSkipMarkAllAsReadLabel => '„Összes megjelölése olvasottként” megerősítés kihagyása';
 
   @override
-  String get advancedSettingSkipMarkAllAsReadDescription =>
-      'A beérkezett üzenetek összes olvasatlan csatornájának azonnali megjelölése olvasottként, megerősítés nélkül';
+  String get advancedSettingSkipMarkAllAsReadDescription => 'A beérkezett üzenetek összes olvasatlan csatornájának azonnali megjelölése olvasottként, megerősítés nélkül';
 
   @override
-  String get advancedSettingHideMutedChannelsLabel =>
-      'Némított csatornák elrejtése alapértelmezetten';
+  String get advancedSettingHideMutedChannelsLabel => 'Némított csatornák elrejtése alapértelmezetten';
 
   @override
-  String get advancedSettingHideMutedChannelsDescription =>
-      'A némított csatornák elrejtése a közösségi oldalsávokból';
+  String get advancedSettingHideMutedChannelsDescription => 'A némított csatornák elrejtése a közösségi oldalsávokból';
 
   @override
   String get advancedSettingShowGifIndicatorLabel => 'GIF-jelző megjelenítése';
 
   @override
-  String get advancedSettingShowAttachmentExpiryLabel =>
-      'Melléklet lejárati jelzőjének megjelenítése';
+  String get advancedSettingShowAttachmentExpiryLabel => 'Melléklet lejárati jelzőjének megjelenítése';
 
   @override
   String get advancedSettingShowMediaDeleteLabel => 'Törlés gomb megjelenítése';
 
   @override
-  String get advancedSettingShowMediaDownloadLabel =>
-      'Letöltés gomb megjelenítése';
+  String get advancedSettingShowMediaDownloadLabel => 'Letöltés gomb megjelenítése';
 
   @override
-  String get advancedSettingShowMediaFavoriteLabel =>
-      'Kedvenc gomb megjelenítése';
+  String get advancedSettingShowMediaFavoriteLabel => 'Kedvenc gomb megjelenítése';
 
   @override
-  String get advancedSettingShowSuppressEmbedsLabel =>
-      'Beágyazott tartalmak elrejtésére szolgáló gomb megjelenítése';
+  String get advancedSettingShowSuppressEmbedsLabel => 'Beágyazott tartalmak elrejtésére szolgáló gomb megjelenítése';
 
   @override
-  String get advancedSettingShowMessageActionBarLabel =>
-      'Üzenetműveletek sávjának megjelenítése';
+  String get advancedSettingShowMessageActionBarLabel => 'Üzenetműveletek sávjának megjelenítése';
 
   @override
-  String get advancedSettingShowOnlyMoreButtonLabel =>
-      'Csak a további gomb megjelenítése';
+  String get advancedSettingShowOnlyMoreButtonLabel => 'Csak a további gomb megjelenítése';
 
   @override
-  String get advancedSettingShowQuickReactionsLabel =>
-      'Gyorsreakciók megjelenítése';
+  String get advancedSettingShowQuickReactionsLabel => 'Gyorsreakciók megjelenítése';
 
   @override
-  String get advancedSettingEnableShiftToExpandLabel =>
-      'Shift billentyűvel kibontás engedélyezése';
+  String get advancedSettingEnableShiftToExpandLabel => 'Shift billentyűvel kibontás engedélyezése';
 
   @override
-  String get advancedSettingShowDefaultEmojisAutocompleteLabel =>
-      'Alapértelmezett emojik megjelenítése a kifejezés-automatikus kiegészítésben';
+  String get advancedSettingShowDefaultEmojisAutocompleteLabel => 'Alapértelmezett emojik megjelenítése a kifejezés-automatikus kiegészítésben';
 
   @override
-  String get advancedSettingShowCustomEmojisAutocompleteLabel =>
-      'Egyéni emojik megjelenítése az automatikus kiegészítésben';
+  String get advancedSettingShowCustomEmojisAutocompleteLabel => 'Egyéni emojik megjelenítése az automatikus kiegészítésben';
 
   @override
-  String get advancedSettingShowStickersAutocompleteLabel =>
-      'Matricák megjelenítése az automatikus kiegészítésben';
+  String get advancedSettingShowStickersAutocompleteLabel => 'Matricák megjelenítése az automatikus kiegészítésben';
 
   @override
-  String get advancedSettingShowSavedMediaAutocompleteLabel =>
-      'Mentett média megjelenítése a kifejezés-automatikus kiegészítésben';
+  String get advancedSettingShowSavedMediaAutocompleteLabel => 'Mentett média megjelenítése a kifejezés-automatikus kiegészítésben';
 
   @override
   String get advancedSettingShowGifsButtonLabel => 'GIF-gomb megjelenítése';
@@ -11898,8 +10773,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get advancedSettingShowMediaButtonLabel => 'Médiagomb megjelenítése';
 
   @override
-  String get advancedSettingShowStickersButtonLabel =>
-      'Matricák gomb megjelenítése';
+  String get advancedSettingShowStickersButtonLabel => 'Matricák gomb megjelenítése';
 
   @override
   String get advancedSettingShowEmojiButtonLabel => 'Emojigomb megjelenítése';
@@ -11908,35 +10782,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get advancedSettingShowSendButtonLabel => 'Küldés gomb megjelenítése';
 
   @override
-  String get advancedSettingNewDeviceAlertsLabel =>
-      'Új eszközre vonatkozó riasztások megjelenítése';
+  String get advancedSettingNewDeviceAlertsLabel => 'Új eszközre vonatkozó riasztások megjelenítése';
 
   @override
-  String get advancedSettingNewDeviceAlertsDescription =>
-      'Rákérdezés új hangeszközök csatlakoztatásakor';
+  String get advancedSettingNewDeviceAlertsDescription => 'Rákérdezés új hangeszközök csatlakoztatásakor';
 
   @override
-  String get advancedSettingConnectionVolumeControlsLabel =>
-      'Kapcsolati hangerőszabályzók';
+  String get advancedSettingConnectionVolumeControlsLabel => 'Kapcsolati hangerőszabályzók';
 
   @override
-  String get advancedSettingConnectionVolumeControlsDescription =>
-      'Résztvevőnként és eszközönként külön hangerőcsúszkák megjelenítése a hangmenükben';
+  String get advancedSettingConnectionVolumeControlsDescription => 'Résztvevőnként és eszközönként külön hangerőcsúszkák megjelenítése a hangmenükben';
 
   @override
-  String get advancedSettingScreenSharePreviewBehaviorLabel =>
-      'Képernyőmegosztás előnézetének viselkedése';
+  String get advancedSettingScreenSharePreviewBehaviorLabel => 'Képernyőmegosztás előnézetének viselkedése';
 
   @override
-  String get advancedSettingScreenSharePreviewBehaviorDescription =>
-      'Előnézetek, külön ablakok és streambélyegképek működése';
+  String get advancedSettingScreenSharePreviewBehaviorDescription => 'Előnézetek, külön ablakok és streambélyegképek működése';
 
   @override
   String get advancedSettingScreenShareCodecLabel => 'Képernyőmegosztási kodek';
 
   @override
-  String get advancedSettingScreenShareCodecDescription =>
-      'Videokodek képernyőmegosztáshoz';
+  String get advancedSettingScreenShareCodecDescription => 'Videokodek képernyőmegosztáshoz';
 
   @override
   String get advancedSettingScreenShareCodecAuto => 'Automatikus (ajánlott)';
@@ -11957,36 +10824,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get advancedSettingScreenShareCodecVp8 => 'VP8';
 
   @override
-  String get advancedSettingPauseScreenSharePreviewLabel =>
-      'A képernyőmegosztás előnézetének szüneteltetése a háttérben';
+  String get advancedSettingPauseScreenSharePreviewLabel => 'A képernyőmegosztás előnézetének szüneteltetése a háttérben';
 
   @override
-  String get advancedSettingHideStreamPreviewLabel =>
-      'Saját stream előnézeti bélyegképének elrejtése';
+  String get advancedSettingHideStreamPreviewLabel => 'Saját stream előnézeti bélyegképének elrejtése';
 
   @override
-  String get advancedSettingDeveloperModeLabel =>
-      'Fejlesztői mód engedélyezése';
+  String get advancedSettingDeveloperModeLabel => 'Fejlesztői mód engedélyezése';
 
   @override
-  String get advancedSettingDeveloperModeDescription =>
-      'Fejlesztői mód engedélyezése';
+  String get advancedSettingDeveloperModeDescription => 'Fejlesztői mód engedélyezése';
 
   @override
-  String get advancedSettingDefaultSearchEngineLabel =>
-      'Alapértelmezett keresőmotor';
+  String get advancedSettingDefaultSearchEngineLabel => 'Alapértelmezett keresőmotor';
 
   @override
-  String get advancedSettingDefaultSearchEngineDescription =>
-      'Válaszd ki, melyik keresőmotort használja az alkalmazás alapértelmezés szerint a kijelölt szöveg keresésekor.';
+  String get advancedSettingDefaultSearchEngineDescription => 'Válaszd ki, melyik keresőmotort használja az alkalmazás alapértelmezés szerint a kijelölt szöveg keresésekor.';
 
   @override
-  String get advancedSettingBuiltInSearchEnginesLabel =>
-      'Beépített keresőmotorok';
+  String get advancedSettingBuiltInSearchEnginesLabel => 'Beépített keresőmotorok';
 
   @override
-  String get advancedSettingBuiltInSearchEnginesDescription =>
-      'Beépített keresőmotorok engedélyezése vagy letiltása. Az engedélyezett keresőmotorok megjelennek az üzenet helyi menüjében, amikor szöveget jelölsz ki.';
+  String get advancedSettingBuiltInSearchEnginesDescription => 'Beépített keresőmotorok engedélyezése vagy letiltása. Az engedélyezett keresőmotorok megjelennek az üzenet helyi menüjében, amikor szöveget jelölsz ki.';
 
   @override
   String get advancedSettingCustomSearchEnginesLabel => 'Egyéni keresőmotorok';
@@ -12000,26 +10859,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get advancedSettingAddSearchEngineLabel => 'Keresőmotor hozzáadása';
 
   @override
-  String get advancedSettingEnableAtLeastOneSearchEngineLabel =>
-      'Engedélyezz legalább egy keresőmotort az alábbiak közül.';
+  String get advancedSettingEnableAtLeastOneSearchEngineLabel => 'Engedélyezz legalább egy keresőmotort az alábbiak közül.';
 
   @override
-  String get advancedSettingRemoveSearchEngineLabel =>
-      'Keresőmotor eltávolítása';
+  String get advancedSettingRemoveSearchEngineLabel => 'Keresőmotor eltávolítása';
 
   @override
   String get advancedSettingDefaultTranslatorLabel => 'Alapértelmezett fordító';
 
   @override
-  String get advancedSettingDefaultTranslatorDescription =>
-      'Válaszd ki, melyik fordító legyen az alapértelmezett a kijelölt szöveg fordításakor.';
+  String get advancedSettingDefaultTranslatorDescription => 'Válaszd ki, melyik fordító legyen az alapértelmezett a kijelölt szöveg fordításakor.';
 
   @override
   String get advancedSettingBuiltInTranslatorsLabel => 'Beépített fordítók';
 
   @override
-  String get advancedSettingBuiltInTranslatorsDescription =>
-      'Beépített fordítók engedélyezése vagy letiltása. Az engedélyezett fordítók megjelennek az üzenet helyi menüjében, amikor szöveget jelölsz ki.';
+  String get advancedSettingBuiltInTranslatorsDescription => 'Beépített fordítók engedélyezése vagy letiltása. Az engedélyezett fordítók megjelennek az üzenet helyi menüjében, amikor szöveget jelölsz ki.';
 
   @override
   String get advancedSettingCustomTranslatorsLabel => 'Egyéni fordítók';
@@ -12033,31 +10888,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get advancedSettingAddTranslatorLabel => 'Fordító hozzáadása';
 
   @override
-  String get advancedSettingEnableAtLeastOneTranslatorLabel =>
-      'Engedélyezz legalább egy fordítót az alábbiak közül.';
+  String get advancedSettingEnableAtLeastOneTranslatorLabel => 'Engedélyezz legalább egy fordítót az alábbiak közül.';
 
   @override
   String get advancedSettingRemoveTranslatorLabel => 'Fordító eltávolítása';
 
   @override
-  String get advancedSettingDefaultReverseImageSearchLabel =>
-      'Alapértelmezett fordított képkeresés';
+  String get advancedSettingDefaultReverseImageSearchLabel => 'Alapértelmezett fordított képkeresés';
 
   @override
-  String get advancedSettingDefaultReverseImageSearchDescription =>
-      'Válaszd ki, melyik fordított képkereső szolgáltatást használja az alkalmazás alapértelmezetten, amikor képet keresel.';
+  String get advancedSettingDefaultReverseImageSearchDescription => 'Válaszd ki, melyik fordított képkereső szolgáltatást használja az alkalmazás alapértelmezetten, amikor képet keresel.';
 
   @override
-  String get advancedSettingBuiltInReverseImageSearchLabel =>
-      'Beépített fordított képkeresés';
+  String get advancedSettingBuiltInReverseImageSearchLabel => 'Beépített fordított képkeresés';
 
   @override
-  String get advancedSettingBuiltInReverseImageSearchDescription =>
-      'A beépített fordított képkereső szolgáltatók be- vagy kikapcsolása. A bekapcsolt szolgáltatók a képek beállításai között jelennek meg.';
+  String get advancedSettingBuiltInReverseImageSearchDescription => 'A beépített fordított képkereső szolgáltatók be- vagy kikapcsolása. A bekapcsolt szolgáltatók a képek beállításai között jelennek meg.';
 
   @override
-  String get advancedSettingCustomReverseImageSearchLabel =>
-      'Egyéni fordított képkeresés';
+  String get advancedSettingCustomReverseImageSearchLabel => 'Egyéni fordított képkeresés';
 
   @override
   String advancedSettingCustomReverseImageSearchDescription(Object url) {
@@ -12065,8 +10914,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get advancedSettingAddReverseImageSearchLabel =>
-      'Fordított képkeresés hozzáadása';
+  String get advancedSettingAddReverseImageSearchLabel => 'Fordított képkeresés hozzáadása';
 
   @override
   String searchProviderSearchWith(String engine) {
@@ -12079,12 +10927,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get advancedSettingEnableAtLeastOneReverseImageSearchLabel =>
-      'Engedélyezz legalább egy fordított képkereső szolgáltatót alább.';
+  String get advancedSettingEnableAtLeastOneReverseImageSearchLabel => 'Engedélyezz legalább egy fordított képkereső szolgáltatót alább.';
 
   @override
-  String get advancedSettingRemoveReverseImageSearchLabel =>
-      'Fordított képkeresés eltávolítása';
+  String get advancedSettingRemoveReverseImageSearchLabel => 'Fordított képkeresés eltávolítása';
 
   @override
   String get advancedSettingAddSearchEngineTitle => 'Keresőmotor hozzáadása';
@@ -12093,20 +10939,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get advancedSettingEditSearchEngineTitle => 'Keresőmotor szerkesztése';
 
   @override
-  String get advancedSettingAddTranslatorTitle =>
-      'Fordítószolgáltató hozzáadása';
+  String get advancedSettingAddTranslatorTitle => 'Fordítószolgáltató hozzáadása';
 
   @override
-  String get advancedSettingEditTranslatorTitle =>
-      'Fordításszolgáltató szerkesztése';
+  String get advancedSettingEditTranslatorTitle => 'Fordításszolgáltató szerkesztése';
 
   @override
-  String get advancedSettingAddReverseImageSearchTitle =>
-      'Fordított képkereső hozzáadása';
+  String get advancedSettingAddReverseImageSearchTitle => 'Fordított képkereső hozzáadása';
 
   @override
-  String get advancedSettingEditReverseImageSearchTitle =>
-      'Fordított képkereső szerkesztése';
+  String get advancedSettingEditReverseImageSearchTitle => 'Fordított képkereső szerkesztése';
 
   @override
   String get advancedSettingSearchProviderNameLabel => 'Név';
@@ -12115,16 +10957,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get advancedSettingSearchProviderUrlLabel => 'URL-minta';
 
   @override
-  String get advancedSettingSearchProviderNameTextPlaceholder =>
-      'Saját keresőmotor';
+  String get advancedSettingSearchProviderNameTextPlaceholder => 'Saját keresőmotor';
 
   @override
-  String get advancedSettingSearchProviderNameTranslatePlaceholder =>
-      'Saját fordító';
+  String get advancedSettingSearchProviderNameTranslatePlaceholder => 'Saját fordító';
 
   @override
-  String get advancedSettingSearchProviderNameImagePlaceholder =>
-      'Saját fordított képkeresés';
+  String get advancedSettingSearchProviderNameImagePlaceholder => 'Saját fordított képkeresés';
 
   @override
   String advancedSettingSearchProviderUrlTextHint(Object query) {
@@ -12142,12 +10981,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get advancedSettingSearchProviderNameRequired =>
-      'Név megadása kötelező.';
+  String get advancedSettingSearchProviderNameRequired => 'Név megadása kötelező.';
 
   @override
-  String get advancedSettingSearchProviderUrlRequired =>
-      'URL-minta megadása kötelező.';
+  String get advancedSettingSearchProviderUrlRequired => 'URL-minta megadása kötelező.';
 
   @override
   String advancedSettingSearchProviderUrlMustContainQuery(Object query) {
@@ -12160,8 +10997,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get advancedSettingSearchProviderUrlMustBeValid =>
-      'Az URL-mintának érvényes URL-nek kell lennie.';
+  String get advancedSettingSearchProviderUrlMustBeValid => 'Az URL-mintának érvényes URL-nek kell lennie.';
 
   @override
   String get advancedSettingAddSearchProviderAction => 'Hozzáadás';
@@ -12173,9 +11009,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get advancedSettingRemoveSearchProviderConfirmAction => 'Eltávolítás';
 
   @override
-  String advancedSettingRemoveSearchProviderConfirmDescription(
-    String engineName,
-  ) {
+  String advancedSettingRemoveSearchProviderConfirmDescription(String engineName) {
     return 'Biztosan el szeretnéd távolítani a(z) $engineName keresőmotort?';
   }
 
@@ -12186,8 +11020,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get userSettingsNavAppLogs => 'Alkalmazásnaplók';
 
   @override
-  String get userSettingsNavFluxerAppPrivacyPolicy =>
-      'A Fluxer alkalmazás adatvédelmi irányelvei';
+  String get userSettingsNavFluxerAppPrivacyPolicy => 'A Fluxer alkalmazás adatvédelmi irányelvei';
 
   @override
   String get userSettingsTitle => 'Beállítások';
@@ -12220,12 +11053,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get userSettingsNavAppLicenses => 'Alkalmazáslicencek';
 
   @override
-  String get userSettingsAppLicensesDescription =>
-      'A szoftver nyílt forráskódú komponenseket használ. Ez az alkalmazás Flutterrel készült.';
+  String get userSettingsAppLicensesDescription => 'A szoftver nyílt forráskódú komponenseket használ. Ez az alkalmazás Flutterrel készült.';
 
   @override
-  String get userSettingsAppLicensesLoadError =>
-      'Nem sikerült betölteni az alkalmazáslicenceket.';
+  String get userSettingsAppLicensesLoadError => 'Nem sikerült betölteni az alkalmazáslicenceket.';
 
   @override
   String userSettingsAppLicensesPackageCount(int count) {
@@ -12245,8 +11076,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get userSettingsLogOutConfirmTitle => 'Kijelentkezés?';
 
   @override
-  String get userSettingsLogOutConfirmDescription =>
-      'Bármikor újra bejelentkezhetsz.';
+  String get userSettingsLogOutConfirmDescription => 'Bármikor újra bejelentkezhetsz.';
 
   @override
   String get quickSwitcherTabSearch => 'Keresés';
@@ -12255,8 +11085,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get quickSwitcherTabFriends => 'Ismerősök';
 
   @override
-  String get quickSwitcherSearchPlaceholder =>
-      'Csatornák, személyek vagy közösségek keresése';
+  String get quickSwitcherSearchPlaceholder => 'Csatornák, személyek vagy közösségek keresése';
 
   @override
   String get quickSwitcherSearchFriends => 'Ismerősök keresése';
@@ -12265,19 +11094,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get quickSwitcherNoMatchesFound => 'Nincs találat';
 
   @override
-  String get quickSwitcherEmptyHint =>
-      'Próbálj meg egy másik nevet, vagy használj @ / # / ! / * előtagokat az eredmények szűréséhez.';
+  String get quickSwitcherEmptyHint => 'Próbálj meg egy másik nevet, vagy használj @ / # / ! / * előtagokat az eredmények szűréséhez.';
 
   @override
   String get quickSwitcherTitle => 'Quick switcher';
 
   @override
-  String quickSwitcherFooterPrefixHint(
-    String peoplePrefix,
-    String textChannelPrefix,
-    String voiceChannelPrefix,
-    String communityPrefix,
-  ) {
+  String quickSwitcherFooterPrefixHint(String peoplePrefix, String textChannelPrefix, String voiceChannelPrefix, String communityPrefix) {
     return 'Start searches with $peoplePrefix $textChannelPrefix $voiceChannelPrefix $communityPrefix to narrow down results.';
   }
 
@@ -12338,22 +11161,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get savedMessagesEmptyTitle => 'Nincsenek mentett üzenetek';
 
   @override
-  String get savedMessagesEmptyBody =>
-      'Mentsd el az üzeneteket, hogy később visszatérhess hozzájuk.';
+  String get savedMessagesEmptyBody => 'Mentsd el az üzeneteket, hogy később visszatérhess hozzájuk.';
 
   @override
   String get savedMessagesEndBody => 'Itt nincs több látnivaló.';
 
   @override
-  String get savedMessagesRemoveTooltip =>
-      'Eltávolítás a mentett üzenetek közül';
+  String get savedMessagesRemoveTooltip => 'Eltávolítás a mentett üzenetek közül';
 
   @override
   String get savedMessagesAddedToast => 'Hozzáadva a mentett üzenetekhez';
 
   @override
-  String get savedMessagesRemovedToast =>
-      'Eltávolítva a mentett üzenetek közül';
+  String get savedMessagesRemovedToast => 'Eltávolítva a mentett üzenetek közül';
 
   @override
   String get quickSwitcherMentionsLabel => 'Említések';
@@ -12362,12 +11182,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get quickSwitcherFriendsEmptyTitle => 'Még nincsenek ismerőseid';
 
   @override
-  String get quickSwitcherFriendsEmptyHint =>
-      'Kezdéshez vegyél fel egy ismerőst.';
+  String get quickSwitcherFriendsEmptyHint => 'Kezdéshez vegyél fel egy ismerőst.';
 
   @override
-  String get quickSwitcherFriendsNoMatchTitle =>
-      'Nincs a keresésnek megfelelő ismerős';
+  String get quickSwitcherFriendsNoMatchTitle => 'Nincs a keresésnek megfelelő ismerős';
 
   @override
   String get quickSwitcherFriendsNoMatchHint => 'Próbálj meg egy másik nevet.';
@@ -12499,8 +11317,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get instanceUrlPlaceholder => 'chat.example.org';
 
   @override
-  String get instanceUrlHelper =>
-      'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
+  String get instanceUrlHelper => 'Enter the exact address of the instance you want to use, such as chat.example.org or 203.0.113.5:8443.';
 
   @override
   String get resetToDefaultInstance => 'Reset to default instance';
@@ -12520,8 +11337,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get instanceInvalidDiscoveryResponse =>
-      'Nem sikerült beolvasni a példány konfigurációját. Ellenőrizd a címet, és próbáld újra.';
+  String get instanceInvalidDiscoveryResponse => 'Nem sikerült beolvasni a példány konfigurációját. Ellenőrizd a címet, és próbáld újra.';
 
   @override
   String instanceOutdatedForClient(String domain) {
@@ -12553,8 +11369,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get instanceCompatibilityUpdateApp => 'Alkalmazás frissítése';
 
   @override
-  String get instanceCompatibilityStatusPagePrompt =>
-      'A frissítésekért nézd meg az állapotoldalt.';
+  String get instanceCompatibilityStatusPagePrompt => 'A frissítésekért nézd meg az állapotoldalt.';
 
   @override
   String get instanceCompatibilityStatusPageLink => 'állapotoldal';
@@ -12574,26 +11389,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get changeInstance => 'Váltás';
 
   @override
-  String get instanceConnectionRequired =>
-      'Csatlakozz az instanchoz a bejelentkezéshez';
+  String get instanceConnectionRequired => 'Csatlakozz az instanchoz a bejelentkezéshez';
 
   @override
   String get guildNavbarDirectMessages => 'Közvetlen üzenetek';
 
   @override
-  String get guildNavbarExploreDiscoverableCommunities =>
-      'Közösségek felfedezése';
+  String get guildNavbarExploreDiscoverableCommunities => 'Közösségek felfedezése';
 
   @override
   String get discoveryExplore => 'Felfedezés';
 
   @override
-  String get discoveryExplorePublicCommunities =>
-      'Nyilvános közösségek felfedezése';
+  String get discoveryExplorePublicCommunities => 'Nyilvános közösségek felfedezése';
 
   @override
-  String get discoveryListingSubheading =>
-      'Szeretnéd, hogy a közösséged itt szerepeljen? Jelentkezz, ha megfelelsz a követelményeknek a közösséged beállításaiban > Felfedezés.';
+  String get discoveryListingSubheading => 'Szeretnéd, hogy a közösséged itt szerepeljen? Jelentkezz, ha megfelelsz a követelményeknek a közösséged beállításaiban > Felfedezés.';
 
   @override
   String get discoverySearchCommunities => 'Közösségek keresése';
@@ -12671,8 +11482,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String discoveryMemberCount(num count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -12691,50 +11501,40 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get discoveryCommunities => 'Közösségek';
 
   @override
-  String get discoveryJoinErrorGenericTitle =>
-      'Nem sikerült csatlakozni ehhez a közösséghez';
+  String get discoveryJoinErrorGenericTitle => 'Nem sikerült csatlakozni ehhez a közösséghez';
 
   @override
-  String get discoveryJoinErrorGenericMessage =>
-      'Hiba történt. Próbáld újra egy kis idő múlva.';
+  String get discoveryJoinErrorGenericMessage => 'Hiba történt. Próbáld újra egy kis idő múlva.';
 
   @override
   String get discoveryJoinErrorFullTitle => 'Ez a közösség megtelt';
 
   @override
-  String get discoveryJoinErrorFullMessage =>
-      'Ez a közösség elérte a taglétszám-korlátját, így most nem tudsz csatlakozni.';
+  String get discoveryJoinErrorFullMessage => 'Ez a közösség elérte a taglétszám-korlátját, így most nem tudsz csatlakozni.';
 
   @override
-  String get discoveryJoinErrorMaxGuildsTitle =>
-      'Elérted a közösségek számának korlátját';
+  String get discoveryJoinErrorMaxGuildsTitle => 'Elérted a közösségek számának korlátját';
 
   @override
-  String get discoveryJoinErrorMaxGuildsMessage =>
-      'A maximális számú közösségben vagy. Hagyj el egyet, és próbáld újra.';
+  String get discoveryJoinErrorMaxGuildsMessage => 'A maximális számú közösségben vagy. Hagyj el egyet, és próbáld újra.';
 
   @override
-  String get discoveryJoinErrorBannedTitle =>
-      'Nem csatlakozhatsz ehhez a közösséghez';
+  String get discoveryJoinErrorBannedTitle => 'Nem csatlakozhatsz ehhez a közösséghez';
 
   @override
-  String get discoveryJoinErrorBannedMessage =>
-      'Ki lettél tiltva ebből a közösségből.';
+  String get discoveryJoinErrorBannedMessage => 'Ki lettél tiltva ebből a közösségből.';
 
   @override
-  String get discoveryJoinErrorNotAvailableTitle =>
-      'Ez a közösség már nem elérhető';
+  String get discoveryJoinErrorNotAvailableTitle => 'Ez a közösség már nem elérhető';
 
   @override
-  String get discoveryJoinErrorNotAvailableMessage =>
-      'Lehet, hogy már nem szerepel a Felfedezésben, vagy letiltotta az új csatlakozásokat. Frissítsd az oldalt, és többé nem fogod látni.';
+  String get discoveryJoinErrorNotAvailableMessage => 'Lehet, hogy már nem szerepel a Felfedezésben, vagy letiltotta az új csatlakozásokat. Frissítsd az oldalt, és többé nem fogod látni.';
 
   @override
   String get discoveryJoinErrorRateLimitTitle => 'Túl gyors vagy';
 
   @override
-  String get discoveryJoinErrorRateLimitMessage =>
-      'Kérjük, várj egy pillanatot, majd próbáld újra.';
+  String get discoveryJoinErrorRateLimitMessage => 'Kérjük, várj egy pillanatot, majd próbáld újra.';
 
   @override
   String get guildNavbarAddCommunity => 'Közösség hozzáadása';
@@ -12783,8 +11583,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get authCheckStillWorking => 'Még dolgozunk rajta…';
 
   @override
-  String get authVerificationFailed =>
-      'Nem sikerült befejezni az ellenőrzést. Próbáld újra.';
+  String get authVerificationFailed => 'Nem sikerült befejezni az ellenőrzést. Próbáld újra.';
 
   @override
   String get chatLoadingMessages => 'Üzenetek betöltése';
@@ -12817,8 +11616,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get friendsActiveNowEmptyTitle => 'Most csend van...';
 
   @override
-  String get friendsActiveNowEmptyBody =>
-      'Amikor az ismerősök aktívak a hangcsatornákon, a tevékenységük itt fog megjelenni.';
+  String get friendsActiveNowEmptyBody => 'Amikor az ismerősök aktívak a hangcsatornákon, a tevékenységük itt fog megjelenni.';
 
   @override
   String get friendsTabOnline => 'Online';
@@ -12848,30 +11646,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get friendsEmptySearchTitle => 'Nincs a keresésnek megfelelő ismerős';
 
   @override
-  String get friendsEmptySearchBody =>
-      'Próbálj meg egy másik nevet, vagy ellenőrizd a helyesírást.';
+  String get friendsEmptySearchBody => 'Próbálj meg egy másik nevet, vagy ellenőrizd a helyesírást.';
 
   @override
   String get friendsEmptyOnlineTitle => 'Nincs online ismerős';
 
   @override
-  String get friendsEmptyOnlineBody =>
-      'Amikor online lesznek, itt fognak megjelenni.';
+  String get friendsEmptyOnlineBody => 'Amikor online lesznek, itt fognak megjelenni.';
 
   @override
   String get friendsEmptyAllTitle => 'Még nincsenek ismerőseid';
 
   @override
-  String get friendsEmptyAllBody =>
-      'Ahová tartunk, ott több ismerősre lesz szükségünk.';
+  String get friendsEmptyAllBody => 'Ahová tartunk, ott több ismerősre lesz szükségünk.';
 
   @override
-  String get friendsEmptyPendingTitle =>
-      'Nincsenek függőben lévő ismerősjelölések';
+  String get friendsEmptyPendingTitle => 'Nincsenek függőben lévő ismerősjelölések';
 
   @override
-  String get friendsEmptyPendingBody =>
-      'A függőben lévő ismerősjelölések itt jelennek meg.';
+  String get friendsEmptyPendingBody => 'A függőben lévő ismerősjelölések itt jelennek meg.';
 
   @override
   String get friendsEmptyBlockedBody => 'Még senkit sem tiltottál le.';
@@ -12919,8 +11712,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildFolderColorLabel => 'Mappa színe';
 
   @override
-  String get guildFolderShowIconWhenCollapsed =>
-      'Ikon megjelenítése összecsukott állapotban';
+  String get guildFolderShowIconWhenCollapsed => 'Ikon megjelenítése összecsukott állapotban';
 
   @override
   String get guildFolderIconLabel => 'Mappa ikonja';
@@ -12959,16 +11751,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildBulkUnmuteCommunities => 'Közösségek némításának feloldása';
 
   @override
-  String get guildBulkCommunityNotificationSettings =>
-      'Közösségi értesítési beállítások';
+  String get guildBulkCommunityNotificationSettings => 'Közösségi értesítési beállítások';
 
   @override
-  String get guildBulkCommunityPrivacySettings =>
-      'Közösségi adatvédelmi beállítások';
+  String get guildBulkCommunityPrivacySettings => 'Közösségi adatvédelmi beállítások';
 
   @override
-  String get guildBulkAllowEveryoneAndHere =>
-      'Engedélyezze az @everyone és az @here használatát';
+  String get guildBulkAllowEveryoneAndHere => 'Engedélyezze az @everyone és az @here használatát';
 
   @override
   String get guildBulkAllowRoleMentions => 'Szerepkör-említések engedélyezése';
@@ -12986,12 +11775,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildBulkBlockDirectMessages => 'Közvetlen üzenetek letiltása';
 
   @override
-  String get guildBulkAllowBotDirectMessages =>
-      'Botok közvetlen üzeneteinek engedélyezése';
+  String get guildBulkAllowBotDirectMessages => 'Botok közvetlen üzeneteinek engedélyezése';
 
   @override
-  String get guildBulkBlockBotDirectMessages =>
-      'Botok közvetlen üzeneteinek letiltása';
+  String get guildBulkBlockBotDirectMessages => 'Botok közvetlen üzeneteinek letiltása';
 
   @override
   String get guildNavbarGroupDm => 'Csoportos beszélgetés';
@@ -13006,22 +11793,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildNavbarTextChannel => 'Szöveges csatorna';
 
   @override
-  String get guildNavbarTextChannelDescription =>
-      'Üzenetek, képek, GIF-ek és emojik küldése';
+  String get guildNavbarTextChannelDescription => 'Üzenetek, képek, GIF-ek és emojik küldése';
 
   @override
   String get guildNavbarVoiceChannel => 'Hangcsatorna';
 
   @override
-  String get guildNavbarVoiceChannelDescription =>
-      'Lógj együtt hanggal, videóval és képernyőmegosztással';
+  String get guildNavbarVoiceChannelDescription => 'Lógj együtt hanggal, videóval és képernyőmegosztással';
 
   @override
   String get guildNavbarLinkChannel => 'Hivatkozás csatorna';
 
   @override
-  String get guildNavbarLinkChannelDescription =>
-      'Gyors hozzáférés egy külső webhelyhez vagy erőforráshoz';
+  String get guildNavbarLinkChannelDescription => 'Gyors hozzáférés egy külső webhelyhez vagy erőforráshoz';
 
   @override
   String get guildNavbarNameLabel => 'Név';
@@ -13042,16 +11826,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildNavbarPrivateChannel => 'Privát csatorna';
 
   @override
-  String get guildNavbarPrivateChannelDescription =>
-      'Csak a kiválasztott tagok és szerepkörök láthatják ezt a csatornát.';
+  String get guildNavbarPrivateChannelDescription => 'Csak a kiválasztott tagok és szerepkörök láthatják ezt a csatornát.';
 
   @override
-  String get guildNavbarAddMembersOrRoles =>
-      'Tagok vagy szerepkörök hozzáadása';
+  String get guildNavbarAddMembersOrRoles => 'Tagok vagy szerepkörök hozzáadása';
 
   @override
-  String get guildNavbarAddMembersOrRolesHint =>
-      'Tagok vagy szerepkörök keresése';
+  String get guildNavbarAddMembersOrRolesHint => 'Tagok vagy szerepkörök keresése';
 
   @override
   String get guildNavbarCreateCategory => 'Kategória létrehozása';
@@ -13079,8 +11860,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildNavbarNoResults => 'Nincs találat';
 
   @override
-  String get guildNavbarInviteLinkPrompt =>
-      'Vagy küldj meghívó linket egy barátnak:';
+  String get guildNavbarInviteLinkPrompt => 'Vagy küldj meghívó linket egy barátnak:';
 
   @override
   String get guildNavbarInviteLink => 'Meghívólink';
@@ -13092,8 +11872,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildNavbarCopied => 'Kimásolva!';
 
   @override
-  String get guildNavbarInviteExpiresSevenDays =>
-      'A meghívó linked 7 nap múlva lejár.';
+  String get guildNavbarInviteExpiresSevenDays => 'A meghívó linked 7 nap múlva lejár.';
 
   @override
   String get guildNavbarInviteNeverExpires => 'Ez a meghívólink sosem jár le.';
@@ -13116,12 +11895,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildNavbarMaxUses => 'Felhasználások maximális száma';
 
   @override
-  String get guildNavbarGrantTemporaryMembership =>
-      'Ideiglenes tagság megadása';
+  String get guildNavbarGrantTemporaryMembership => 'Ideiglenes tagság megadása';
 
   @override
-  String get guildNavbarTemporaryMembershipDescription =>
-      'A tagokat eltávolítjuk, amikor offline állapotba kerülnek, hacsak nincs hozzárendelve szerepkör';
+  String get guildNavbarTemporaryMembershipDescription => 'A tagokat eltávolítjuk, amikor offline állapotba kerülnek, hacsak nincs hozzárendelve szerepkör';
 
   @override
   String get guildNavbarCreateNewLink => 'Új hivatkozás létrehozása';
@@ -13136,19 +11913,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildNavbarLeaveCommunityTitle => 'Közösség elhagyása';
 
   @override
-  String get guildNavbarLeaveCommunityDescription =>
-      'Biztosan el akarod hagyni ezt a közösséget? Többé nem láthatsz üzeneteket.';
+  String get guildNavbarLeaveCommunityDescription => 'Biztosan el akarod hagyni ezt a közösséget? Többé nem láthatsz üzeneteket.';
 
   @override
   String get guildNavbarLeaveCommunityConfirm => 'Közösség elhagyása';
 
   @override
-  String get guildNavbarDeleteMyMessagesTitle =>
-      'Törlöd az üzeneteidet ebből a közösségből?';
+  String get guildNavbarDeleteMyMessagesTitle => 'Törlöd az üzeneteidet ebből a közösségből?';
 
   @override
-  String get guildNavbarDeleteMyMessagesDescription =>
-      'Véglegesen töröl minden itt, minden csatornában küldött üzenetedet. Nem vonható vissza.';
+  String get guildNavbarDeleteMyMessagesDescription => 'Véglegesen töröl minden itt, minden csatornában küldött üzenetedet. Nem vonható vissza.';
 
   @override
   String get guildNavbarDeleteMyMessagesConfirm => 'Üzeneteim törlése';
@@ -13157,8 +11931,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildNavbarDeletedYourMessages => 'Törölte az üzeneteidet';
 
   @override
-  String get guildNavbarCouldNotDeleteYourMessages =>
-      'Nem sikerült törölni az üzeneteket';
+  String get guildNavbarCouldNotDeleteYourMessages => 'Nem sikerült törölni az üzeneteket';
 
   @override
   String get guildNavbarRemoveOverride => 'Egyéni beállítás eltávolítása';
@@ -13177,12 +11950,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildNavbarInvitesPaused =>
-      'A meghívók jelenleg szünetelnek ebben a közösségben';
+  String get guildNavbarInvitesPaused => 'A meghívók jelenleg szünetelnek ebben a közösségben';
 
   @override
-  String get guildNavbarInvitesPausedRaid =>
-      'Meghívók szüneteltetve feltételezett összehangolt támadás után';
+  String get guildNavbarInvitesPausedRaid => 'Meghívók szüneteltetve feltételezett összehangolt támadás után';
 
   @override
   String get guildNavbarDurationNever => 'soha';
@@ -13296,8 +12067,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildMenuSettingsChannels => 'Csatornák';
 
   @override
-  String get guildSettingsNoPermission =>
-      'Nincs engedélyed megtekinteni ezt a beállítások lapot.';
+  String get guildSettingsNoPermission => 'Nincs engedélyed megtekinteni ezt a beállítások lapot.';
 
   @override
   String get guildSettingsOverviewIconTitle => 'Ikon';
@@ -13335,8 +12105,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsRolesEditSubtitle =>
-      'Szerepkör-beállítások és jogosultságok megadása';
+  String get guildSettingsRolesEditSubtitle => 'Szerepkör-beállítások és jogosultságok megadása';
 
   @override
   String get guildSettingsRolesDisplaySection => 'Megjelenítés';
@@ -13348,20 +12117,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsRolesRoleColor => 'Szerepkör színe';
 
   @override
-  String get guildSettingsRolesRoleColorHelper =>
-      'Írj be egy színt (hex, rgb(), hsl() vagy név) vagy használd a színválasztót.';
+  String get guildSettingsRolesRoleColorHelper => 'Írj be egy színt (hex, rgb(), hsl() vagy név) vagy használd a színválasztót.';
 
   @override
-  String get guildSettingsRolesShowSeparately =>
-      'Szerepkör külön megjelenítése';
+  String get guildSettingsRolesShowSeparately => 'Szerepkör külön megjelenítése';
 
   @override
-  String get guildSettingsRolesShowSeparatelyHelper =>
-      'Az ezzel a szerepkörrel rendelkező tagokat külön szakaszban jeleníti meg a taglistában.';
+  String get guildSettingsRolesShowSeparatelyHelper => 'Az ezzel a szerepkörrel rendelkező tagokat külön szakaszban jeleníti meg a taglistában.';
 
   @override
-  String get guildSettingsRolesAllowMentions =>
-      'Említések engedélyezése ehhez a szerepkörhöz';
+  String get guildSettingsRolesAllowMentions => 'Említések engedélyezése ehhez a szerepkörhöz';
 
   @override
   String guildSettingsRolesAllowMentionsHelper(String permission) {
@@ -13372,21 +12137,15 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsRolesRoleIcon => 'Szerepkör ikonja';
 
   @override
-  String get guildSettingsRolesRoleIconHelper =>
-      'Tölts fel egy képet, vagy válassz egy emojit. A tagoknál a legmagasabb olyan szerepkörük ikonja látszik, amelynek van ikonja.';
+  String get guildSettingsRolesRoleIconHelper => 'Tölts fel egy képet, vagy válassz egy emojit. A tagoknál a legmagasabb olyan szerepkörük ikonja látszik, amelynek van ikonja.';
 
   @override
-  String guildSettingsRolesRoleIconUploadHint(
-    String formats,
-    String minimumSize,
-    String maxSize,
-  ) {
+  String guildSettingsRolesRoleIconUploadHint(String formats, String minimumSize, String maxSize) {
     return '$formats. Legalább $minimumSize, legfeljebb $maxSize.';
   }
 
   @override
-  String get guildSettingsRolesRoleIconUploadAccessibility =>
-      'Szerepkör ikonjának feltöltése';
+  String get guildSettingsRolesRoleIconUploadAccessibility => 'Szerepkör ikonjának feltöltése';
 
   @override
   String guildSettingsRolesRoleIconCurrentEmojiAccessibility(String emojiName) {
@@ -13394,8 +12153,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsRolesRoleIconCurrentImageAccessibility =>
-      'A szerepkör jelenlegi ikonja, feltöltött kép';
+  String get guildSettingsRolesRoleIconCurrentImageAccessibility => 'A szerepkör jelenlegi ikonja, feltöltött kép';
 
   @override
   String get guildSettingsRolesRoleIconChooseEmoji => 'Emoji kiválasztása';
@@ -13407,8 +12165,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsRolesRoleIconRemove => 'Ikon eltávolítása';
 
   @override
-  String get guildSettingsRolesRoleIconAnimatedError =>
-      'Az animált ikonok nem támogatottak. Használj statikus képet.';
+  String get guildSettingsRolesRoleIconAnimatedError => 'Az animált ikonok nem támogatottak. Használj statikus képet.';
 
   @override
   String guildSettingsRolesRoleIconUnsupportedTypeError(String formats) {
@@ -13416,12 +12173,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsRolesRoleIconLoadError =>
-      'Ezt a képet nem sikerült betölteni. Próbálj meg egy másikat.';
+  String get guildSettingsRolesRoleIconLoadError => 'Ezt a képet nem sikerült betölteni. Próbálj meg egy másikat.';
 
   @override
-  String get guildSettingsRolesRoleIconUsagePreviewMessage =>
-      'Így jelennek meg az üzenetek';
+  String get guildSettingsRolesRoleIconUsagePreviewMessage => 'Így jelennek meg az üzenetek';
 
   @override
   String roleIconAccessibilityLabel(String roleName) {
@@ -13438,8 +12193,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get roleIconCropSkip => 'Körbevágás kihagyása';
 
   @override
-  String get roleIconCropFailed =>
-      'Nem sikerült körbevágni az ikont. Próbáld újra.';
+  String get roleIconCropFailed => 'Nem sikerült körbevágni az ikont. Próbáld újra.';
 
   @override
   String roleIconCropDescription(int minimumWidth, int minimumHeight) {
@@ -13447,8 +12201,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsRolesClearPermissionsHelp =>
-      'Ezzel a gombbal gyorsan törölheted az összes jogosultságot.';
+  String get guildSettingsRolesClearPermissionsHelp => 'Ezzel a gombbal gyorsan törölheted az összes jogosultságot.';
 
   @override
   String get guildSettingsRolesClearPermissions => 'Jogosultságok törlése';
@@ -13472,23 +12225,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsRolesTwoColumns => 'Két oszlop';
 
   @override
-  String get guildSettingsRolesNoPermissionsFound =>
-      'Nem található jogosultság';
+  String get guildSettingsRolesNoPermissionsFound => 'Nem található jogosultság';
 
   @override
-  String get guildSettingsRolesHoistOrder =>
-      'Külön megjelenített szerepkörök sorrendje';
+  String get guildSettingsRolesHoistOrder => 'Külön megjelenített szerepkörök sorrendje';
 
   @override
   String get guildSettingsRolesResetHoistOrder => 'Alaphelyzetbe állítás';
 
   @override
-  String get guildSettingsRolesHoistOrderHelp =>
-      'Húzd a szerepköröket a taglistában megjelenő sorrendjük beállításához.';
+  String get guildSettingsRolesHoistOrderHelp => 'Húzd a szerepköröket a taglistában megjelenő sorrendjük beállításához.';
 
   @override
-  String get guildSettingsRolesNoHoistedRoles =>
-      'Nincsenek külön megjelenített szerepkörök. Kapcsold be egy szerepkörnél a „Szerepkör külön megjelenítése” beállítást, hogy itt megjelenjen.';
+  String get guildSettingsRolesNoHoistedRoles => 'Nincsenek külön megjelenített szerepkörök. Kapcsold be egy szerepkörnél a „Szerepkör külön megjelenítése” beállítást, hogy itt megjelenjen.';
 
   @override
   String guildSettingsRolesNeedManageRolesPermission(String permission) {
@@ -13496,50 +12245,40 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsRolesCannotEditHigherRole =>
-      'Nem szerkeszthetsz a legmagasabb szerepköröddel azonos vagy annál magasabb szintű szerepkört';
+  String get guildSettingsRolesCannotEditHigherRole => 'Nem szerkeszthetsz a legmagasabb szerepköröddel azonos vagy annál magasabb szintű szerepkört';
 
   @override
-  String get guildSettingsRolesCannotGrantPermission =>
-      'Nem adhatsz meg olyan jogosultságot, amellyel te sem rendelkezel';
+  String get guildSettingsRolesCannotGrantPermission => 'Nem adhatsz meg olyan jogosultságot, amellyel te sem rendelkezel';
 
   @override
-  String get guildSettingsRolesCannotRemoveOwnPermission =>
-      'Nem távolíthatod el ezt az engedélyt, mert akkor magadtól is elvennéd';
+  String get guildSettingsRolesCannotRemoveOwnPermission => 'Nem távolíthatod el ezt az engedélyt, mert akkor magadtól is elvennéd';
 
   @override
-  String get guildSettingsRolesUpdatedSuccess =>
-      'Szerepkörök sikeresen frissítve';
+  String get guildSettingsRolesUpdatedSuccess => 'Szerepkörök sikeresen frissítve';
 
   @override
-  String get guildSettingsRolesCreatedSuccess =>
-      'Szerepkör sikeresen létrehozva';
+  String get guildSettingsRolesCreatedSuccess => 'Szerepkör sikeresen létrehozva';
 
   @override
   String get guildSettingsRolesDeletedSuccess => 'Szerepkör sikeresen törölve';
 
   @override
-  String get guildSettingsRolesHoistResetSuccess =>
-      'A külön megjelenített szerepkörök sorrendje visszaállítva az alapértelmezettre';
+  String get guildSettingsRolesHoistResetSuccess => 'A külön megjelenített szerepkörök sorrendje visszaállítva az alapértelmezettre';
 
   @override
   String get guildSettingsRolesNameRequiredTitle => 'Szerepkör neve kötelező';
 
   @override
-  String get guildSettingsRolesNameRequiredBody =>
-      'Adj nevet a szerepkörnek mentés előtt.';
+  String get guildSettingsRolesNameRequiredBody => 'Adj nevet a szerepkörnek mentés előtt.';
 
   @override
-  String get guildSettingsRolesCreateFailedTitle =>
-      'Nem sikerült létrehozni a szerepkört';
+  String get guildSettingsRolesCreateFailedTitle => 'Nem sikerült létrehozni a szerepkört';
 
   @override
-  String get guildSettingsRolesUpdateFailedTitle =>
-      'Nem sikerült frissíteni a szerepköröket';
+  String get guildSettingsRolesUpdateFailedTitle => 'Nem sikerült frissíteni a szerepköröket';
 
   @override
-  String get guildSettingsRolesDeleteFailedTitle =>
-      'Nem sikerült törölni a szerepkört';
+  String get guildSettingsRolesDeleteFailedTitle => 'Nem sikerült törölni a szerepkört';
 
   @override
   String guildSettingsRolesDeleteFailedBody(String name) {
@@ -13547,12 +12286,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsRolesResetHoistFailedTitle =>
-      'Nem sikerült visszaállítani a külön megjelenített szerepkörök sorrendjét';
+  String get guildSettingsRolesResetHoistFailedTitle => 'Nem sikerült visszaállítani a külön megjelenített szerepkörök sorrendjét';
 
   @override
-  String get guildSettingsRolesTryAgainInAMoment =>
-      'Próbáld újra egy kis idő múlva.';
+  String get guildSettingsRolesTryAgainInAMoment => 'Próbáld újra egy kis idő múlva.';
 
   @override
   String guildSettingsRolesDeleteConfirm(String name) {
@@ -13581,29 +12318,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get permissionAdministrator => 'Rendszergazda';
 
   @override
-  String get permissionAdministratorDescription =>
-      'Minden jogosultságot megad, és megkerüli a csatornakorlátozásokat. Különösen érzékeny jogosultság.';
+  String get permissionAdministratorDescription => 'Minden jogosultságot megad, és megkerüli a csatornakorlátozásokat. Különösen érzékeny jogosultság.';
 
   @override
   String get permissionViewActivityLog => 'Tevékenységnapló megtekintése';
 
   @override
-  String get permissionViewActivityLogDescription =>
-      'A közösség módosításait és moderálási műveleteit rögzítő tevékenységnapló megtekintése.';
+  String get permissionViewActivityLogDescription => 'A közösség módosításait és moderálási műveleteit rögzítő tevékenységnapló megtekintése.';
 
   @override
   String get permissionManageCommunity => 'Közösség kezelése';
 
   @override
-  String get permissionManageCommunityDescription =>
-      'Globális beállítások szerkesztése, például név, leírás és ikon.';
+  String get permissionManageCommunityDescription => 'Globális beállítások szerkesztése, például név, leírás és ikon.';
 
   @override
   String get permissionManageRoles => 'Szerepkörök kezelése';
 
   @override
-  String get permissionManageRolesDescription =>
-      'A legmagasabb szerepkörödnél alacsonyabb szerepkörök létrehozása, szerkesztése vagy törlése. Az egyéni csatornajogosultságok szerkesztését is lehetővé teszi.';
+  String get permissionManageRolesDescription => 'A legmagasabb szerepkörödnél alacsonyabb szerepkörök létrehozása, szerkesztése vagy törlése. Az egyéni csatornajogosultságok szerkesztését is lehetővé teszi.';
 
   @override
   String get permissionManageChannels => 'Csatornák kezelése';
@@ -13612,27 +12345,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get permissionManageChannel => 'Csatorna kezelése';
 
   @override
-  String get permissionManageChannelDescription =>
-      'A csatorna átnevezése és beállításainak szerkesztése.';
+  String get permissionManageChannelDescription => 'A csatorna átnevezése és beállításainak szerkesztése.';
 
   @override
   String get permissionManagePermissions => 'Jogosultságok kezelése';
 
   @override
-  String get permissionManagePermissionsDescription =>
-      'Szerepkörök és tagok egyéni jogosultságainak szerkesztése ebben a csatornában.';
+  String get permissionManagePermissionsDescription => 'Szerepkörök és tagok egyéni jogosultságainak szerkesztése ebben a csatornában.';
 
   @override
-  String get permissionManageWebhooksChannelDescription =>
-      'Webhookok létrehozása, szerkesztése vagy törlése ehhez a csatornához.';
+  String get permissionManageWebhooksChannelDescription => 'Webhookok létrehozása, szerkesztése vagy törlése ehhez a csatornához.';
 
   @override
-  String get permissionViewChannelMembersChannelDescription =>
-      'A csatorna taglistájának megtekintése.';
+  String get permissionViewChannelMembersChannelDescription => 'A csatorna taglistájának megtekintése.';
 
   @override
-  String get permissionCreateInviteLinksChannelDescription =>
-      'A csatorna meghívólinkjeinek kezelése.';
+  String get permissionCreateInviteLinksChannelDescription => 'A csatorna meghívólinkjeinek kezelése.';
 
   @override
   String get permissionOverwriteDeny => 'Elutasítás';
@@ -13644,12 +12372,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get permissionOverwriteAllow => 'Engedélyezés';
 
   @override
-  String get permissionOverwriteSetAllHelp =>
-      'Ezekkel a gombokkal gyorsan beállíthatod az összes jogosultságot.';
+  String get permissionOverwriteSetAllHelp => 'Ezekkel a gombokkal gyorsan beállíthatod az összes jogosultságot.';
 
   @override
-  String get permissionManageChannelsDescription =>
-      'Csatornák és kategóriák létrehozása, szerkesztése vagy törlése.';
+  String get permissionManageChannelsDescription => 'Csatornák és kategóriák létrehozása, szerkesztése vagy törlése.';
 
   @override
   String get permissionKickMembers => 'Tagok kirúgása';
@@ -13664,36 +12390,31 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get permissionChangeOwnNickname => 'Saját becenév módosítása';
 
   @override
-  String get permissionChangeOwnNicknameDescription =>
-      'Szerkeszd a saját beceneved.';
+  String get permissionChangeOwnNicknameDescription => 'Szerkeszd a saját beceneved.';
 
   @override
   String get permissionManageNicknames => 'Becenevek kezelése';
 
   @override
-  String get permissionManageNicknamesDescription =>
-      'Más tagok becenevének módosítása.';
+  String get permissionManageNicknamesDescription => 'Más tagok becenevének módosítása.';
 
   @override
   String get permissionCreateEmojiStickers => 'Emojik és matricák létrehozása';
 
   @override
-  String get permissionCreateEmojiStickersDescription =>
-      'Új emojik és matricák feltöltése, valamint saját alkotások kezelése.';
+  String get permissionCreateEmojiStickersDescription => 'Új emojik és matricák feltöltése, valamint saját alkotások kezelése.';
 
   @override
   String get permissionManageEmojiStickers => 'Emojik és matricák kezelése';
 
   @override
-  String get permissionManageEmojiStickersDescription =>
-      'Más tagok által létrehozott emojik és matricák szerkesztése vagy törlése.';
+  String get permissionManageEmojiStickersDescription => 'Más tagok által létrehozott emojik és matricák szerkesztése vagy törlése.';
 
   @override
   String get permissionManageWebhooks => 'Webhookok kezelése';
 
   @override
-  String get permissionManageWebhooksDescription =>
-      'Webhookok létrehozása, szerkesztése vagy törlése.';
+  String get permissionManageWebhooksDescription => 'Webhookok létrehozása, szerkesztése vagy törlése.';
 
   @override
   String get permissionSendMessages => 'Üzenetek küldése';
@@ -13702,15 +12423,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get permissionSendTtsMessages => 'TTS-üzenetek küldése';
 
   @override
-  String get permissionSendTtsMessagesDescription =>
-      'Szöveges üzenetek küldése szövegből beszéddé alakítással.';
+  String get permissionSendTtsMessagesDescription => 'Szöveges üzenetek küldése szövegből beszéddé alakítással.';
 
   @override
   String get permissionManageMessages => 'Üzenetek kezelése';
 
   @override
-  String get permissionManageMessagesDescription =>
-      'Más tagok üzeneteinek törlése. A rögzítés külön szabályozható.';
+  String get permissionManageMessagesDescription => 'Más tagok üzeneteinek törlése. A rögzítés külön szabályozható.';
 
   @override
   String get permissionPinMessages => 'Üzenetek rögzítése';
@@ -13722,19 +12441,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get permissionAttachFiles => 'Fájlok csatolása';
 
   @override
-  String get permissionMentionEveryone =>
-      'Használj @everyone/@here és @szerepkör';
+  String get permissionMentionEveryone => 'Használj @everyone/@here és @szerepkör';
 
   @override
-  String get permissionMentionEveryoneDescription =>
-      'Mindenki vagy bármelyik szerepkör megemlítése (akkor is, ha a szerepkör nincs beállítva megemlíthetőként).';
+  String get permissionMentionEveryoneDescription => 'Mindenki vagy bármelyik szerepkör megemlítése (akkor is, ha a szerepkör nincs beállítva megemlíthetőként).';
 
   @override
   String get permissionUseExternalEmoji => 'Külső emojik használata';
 
   @override
-  String get permissionUseExternalEmojiDescription =>
-      'Más közösségek emojijainak használata.';
+  String get permissionUseExternalEmojiDescription => 'Más közösségek emojijainak használata.';
 
   @override
   String get permissionUseExternalStickers => 'Külső matricák használata';
@@ -13743,22 +12459,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get permissionAddReactions => 'Reakciók hozzáadása';
 
   @override
-  String get permissionAddReactionsDescription =>
-      'Új reakciók hozzáadása az üzenetekhez.';
+  String get permissionAddReactionsDescription => 'Új reakciók hozzáadása az üzenetekhez.';
 
   @override
   String get permissionBypassSlowmode => 'Lassú mód megkerülése';
 
   @override
-  String get permissionBypassSlowmodeDescription =>
-      'Csatornánkénti üzenetküldési korlátok figyelmen kívül hagyása.';
+  String get permissionBypassSlowmodeDescription => 'Csatornánkénti üzenetküldési korlátok figyelmen kívül hagyása.';
 
   @override
   String get permissionTimeOutMembers => 'Tagok ideiglenes korlátozása';
 
   @override
-  String get permissionTimeOutMembersDescription =>
-      'Megakadályozza, hogy a tagok üzeneteket küldjenek, reakciókat használjanak és hanghívásokhoz csatlakozzanak egy bizonyos ideig.';
+  String get permissionTimeOutMembersDescription => 'Megakadályozza, hogy a tagok üzeneteket küldjenek, reakciókat használjanak és hanghívásokhoz csatlakozzanak egy bizonyos ideig.';
 
   @override
   String get permissionViewChannel => 'Csatorna megtekintése';
@@ -13767,8 +12480,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get permissionViewChannelMembers => 'Csatornatagok megtekintése';
 
   @override
-  String get permissionViewChannelMembersDescription =>
-      'A közösség csatornáihoz tartozó taglisták megtekintése.';
+  String get permissionViewChannelMembersDescription => 'A közösség csatornáihoz tartozó taglisták megtekintése.';
 
   @override
   String get permissionConnect => 'Csatlakozás';
@@ -13783,8 +12495,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get permissionUseVoiceActivity => 'Beszédérzékelés használata';
 
   @override
-  String get permissionUseVoiceActivityDescription =>
-      'E jogosultság nélkül adásgombot kell használni.';
+  String get permissionUseVoiceActivityDescription => 'E jogosultság nélkül adásgombot kell használni.';
 
   @override
   String get permissionPrioritySpeaker => 'Elsőbbségi beszélő';
@@ -13799,8 +12510,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get permissionMoveMembers => 'Tagok áthelyezése';
 
   @override
-  String get permissionMoveMembersDescription =>
-      'Húzd át a tagokat az általuk elérhető csatornák között.';
+  String get permissionMoveMembersDescription => 'Húzd át a tagokat az általuk elérhető csatornák között.';
 
   @override
   String get permissionSetVoiceRegion => 'Hangrégió beállítása';
@@ -13809,105 +12519,85 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get permissionManageThreads => 'Szálak kezelése';
 
   @override
-  String get permissionManageThreadsDescription =>
-      'Szálak átnevezése, archiválása, zárolása és törlése, lassú módjuk beállítása, valamint a privát szálak megtekintése.';
+  String get permissionManageThreadsDescription => 'Szálak átnevezése, archiválása, zárolása és törlése, lassú módjuk beállítása, valamint a privát szálak megtekintése.';
 
   @override
   String get permissionCreatePublicThreads => 'Nyilvános szálak létrehozása';
 
   @override
-  String get permissionCreatePublicThreadsDescription =>
-      'Olyan szálak indítása, amelyeket mindenki láthat, aki látja a csatornát.';
+  String get permissionCreatePublicThreadsDescription => 'Olyan szálak indítása, amelyeket mindenki láthat, aki látja a csatornát.';
 
   @override
   String get permissionCreatePrivateThreads => 'Privát szálak létrehozása';
 
   @override
-  String get permissionCreatePrivateThreadsDescription =>
-      'Csak meghívással elérhető szálak indítása.';
+  String get permissionCreatePrivateThreadsDescription => 'Csak meghívással elérhető szálak indítása.';
 
   @override
   String get permissionSendMessagesInThreads => 'Üzenetek küldése szálakban';
 
   @override
-  String get permissionSendMessagesInThreadsDescription =>
-      'Üzenetek küldése szálakban és fórumbejegyzésekben.';
+  String get permissionSendMessagesInThreadsDescription => 'Üzenetek küldése szálakban és fórumbejegyzésekben.';
 
   @override
   String get permissionCreatePosts => 'Create posts';
 
   @override
-  String get permissionCreatePostsDescription =>
-      'Allows members to create posts in this channel.';
+  String get permissionCreatePostsDescription => 'Allows members to create posts in this channel.';
 
   @override
   String get permissionSendMessagesInPosts => 'Send messages in posts';
 
   @override
-  String get permissionSendMessagesInPostsDescription =>
-      'Allows members to send messages in posts.';
+  String get permissionSendMessagesInPostsDescription => 'Allows members to send messages in posts.';
 
   @override
   String get permissionManagePosts => 'Manage posts';
 
   @override
-  String get permissionManagePostsDescription =>
-      'Allows members to rename, close, lock, pin and delete posts, and to edit their tags.';
+  String get permissionManagePostsDescription => 'Allows members to rename, close, lock, pin and delete posts, and to edit their tags.';
 
   @override
   String get threadErrorArchived => 'Ez a szál archiválva van.';
 
   @override
-  String get threadErrorLocked =>
-      'Ez a szál zárolva van. Csak a moderátorok írhatnak bele vagy nyithatják meg újra.';
+  String get threadErrorLocked => 'Ez a szál zárolva van. Csak a moderátorok írhatnak bele vagy nyithatják meg újra.';
 
   @override
-  String get threadErrorAlreadyCreated =>
-      'Ehhez az üzenethez már létezik szál.';
+  String get threadErrorAlreadyCreated => 'Ehhez az üzenethez már létezik szál.';
 
   @override
-  String get threadErrorMaxActiveThreads =>
-      'Ez a közösség elérte az aktív szálak maximális számát.';
+  String get threadErrorMaxActiveThreads => 'Ez a közösség elérte az aktív szálak maximális számát.';
 
   @override
-  String get threadErrorMaxMembers =>
-      'Ez a szál elérte a tagok maximális számát.';
+  String get threadErrorMaxMembers => 'Ez a szál elérte a tagok maximális számát.';
 
   @override
-  String get threadErrorMaxPinnedPosts =>
-      'Ebben a fórumban csak egy bejegyzés rögzíthető.';
+  String get threadErrorMaxPinnedPosts => 'Ebben a fórumban csak egy bejegyzés rögzíthető.';
 
   @override
-  String get threadErrorMaxForumTags =>
-      'Egy fórumnak legfeljebb 20 címkéje lehet.';
+  String get threadErrorMaxForumTags => 'Egy fórumnak legfeljebb 20 címkéje lehet.';
 
   @override
-  String get threadErrorTagNamesUnique =>
-      'A címkék nevének egyedinek kell lennie.';
+  String get threadErrorTagNamesUnique => 'A címkék nevének egyedinek kell lennie.';
 
   @override
-  String get threadErrorNoTagsForEveryone =>
-      'Mielőtt kötelezővé teszed a címkéket, adj hozzá egy olyan címkét, amelyet mindenki használhat.';
+  String get threadErrorNoTagsForEveryone => 'Mielőtt kötelezővé teszed a címkéket, adj hozzá egy olyan címkét, amelyet mindenki használhat.';
 
   @override
-  String get threadErrorTagRequired =>
-      'Válassz legalább egy címkét ehhez a bejegyzéshez.';
+  String get threadErrorTagRequired => 'Válassz legalább egy címkét ehhez a bejegyzéshez.';
 
   @override
-  String get threadErrorUnknownTag =>
-      'Az egyik kiválasztott címke már nem létezik.';
+  String get threadErrorUnknownTag => 'Az egyik kiválasztott címke már nem létezik.';
 
   @override
-  String get threadErrorInvalidNotificationSettings =>
-      'Ezek az értesítési beállítások nem érvényesek egy szálhoz.';
+  String get threadErrorInvalidNotificationSettings => 'Ezek az értesítési beállítások nem érvényesek egy szálhoz.';
 
   @override
-  String get threadErrorSearchIndexNotReady =>
-      'A bejegyzések indexelése még folyamatban van. Próbáld újra egy kicsit később.';
+  String get threadErrorSearchIndexNotReady => 'A bejegyzések indexelése még folyamatban van. Próbáld újra egy kicsit később.';
 
   @override
-  String get threadErrorInvalidChannelType =>
-      'Ez a művelet nem érhető el ebben a csatornában.';
+  String get threadErrorInvalidChannelType => 'Ez a művelet nem érhető el ebben a csatornában.';
 
   @override
   String get threadCreate => 'Szál létrehozása';
@@ -13925,15 +12615,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get threadPrivate => 'Privát szál';
 
   @override
-  String get threadPrivateDescription =>
-      'Ezt a szálat csak a meghívott személyek és a moderátorok láthatják.';
+  String get threadPrivateDescription => 'Ezt a szálat csak a meghívott személyek és a moderátorok láthatják.';
 
   @override
   String get threadStarterMessage => 'Üzenet';
 
   @override
-  String get threadStarterMessagePlaceholder =>
-      'Írj egy üzenetet a beszélgetés elindításához!';
+  String get threadStarterMessagePlaceholder => 'Írj egy üzenetet a beszélgetés elindításához!';
 
   @override
   String threadCreateCooldown(int seconds) {
@@ -13973,8 +12661,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get threadBrowserPrivate => 'Privát szálak';
 
   @override
-  String get threadBrowserEmpty =>
-      'Nincsenek szálak. Egy szállal, azaz ideiglenes szöveges csatornával egy beszélgetésre koncentrálhatsz.';
+  String get threadBrowserEmpty => 'Nincsenek szálak. Egy szállal, azaz ideiglenes szöveges csatornával egy beszélgetésre koncentrálhatsz.';
 
   @override
   String get threadBrowserArchivedEmpty => 'Nincsenek lezárt szálak.';
@@ -13989,16 +12676,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get threadBrowserSearchEmpty => 'Nincs egyező szál';
 
   @override
-  String get threadBrowserSearchEmptyHint =>
-      'Próbálj ki egy másik nevet, vagy nézd meg a másik lapot.';
+  String get threadBrowserSearchEmptyHint => 'Próbálj ki egy másik nevet, vagy nézd meg a másik lapot.';
 
   @override
-  String get threadBrowserSearchFailed =>
-      'Nem sikerült a szálak keresése. Próbáld meg később.';
+  String get threadBrowserSearchFailed => 'Nem sikerült a szálak keresése. Próbáld meg később.';
 
   @override
-  String get threadBrowserSearchIndexing =>
-      'A keresés még előkészítés alatt áll ebben a közösségben. Hamarosan újra próbálkozunk…';
+  String get threadBrowserSearchIndexing => 'A keresés még előkészítés alatt áll ebben a közösségben. Hamarosan újra próbálkozunk…';
 
   @override
   String threadMessageCount(int count) {
@@ -14012,8 +12696,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get threadFailedToMentionSomeRoles =>
-      'Néhány említett szerepkör nem lett hozzáadva ehhez a szálhoz.';
+  String get threadFailedToMentionSomeRoles => 'Néhány említett szerepkör nem lett hozzáadva ehhez a szálhoz.';
 
   @override
   String get threadMembers => 'Szál tagjai';
@@ -14030,8 +12713,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get threadMembersEmpty =>
-      'Még senki sem csatlakozott ehhez a szálhoz.';
+  String get threadMembersEmpty => 'Még senki sem csatlakozott ehhez a szálhoz.';
 
   @override
   String threadRemoveMember(String name) {
@@ -14045,16 +12727,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get threadLeave => 'Kilépés a szálból';
 
   @override
-  String get threadJoinNotice =>
-      'Csatlakozz ehhez a szálhoz, hogy követhesd a csatornalistádban, és értesítéseket kapj.';
+  String get threadJoinNotice => 'Csatlakozz ehhez a szálhoz, hogy követhesd a csatornalistádban, és értesítéseket kapj.';
 
   @override
-  String get threadArchivedNotice =>
-      'Ez a szál le van zárva. Üzenet küldésével újra megnyílik.';
+  String get threadArchivedNotice => 'Ez a szál le van zárva. Üzenet küldésével újra megnyílik.';
 
   @override
-  String get threadLockedNotice =>
-      'Ez a szál zárolva van. Csak a moderátorok küldhetnek üzeneteket.';
+  String get threadLockedNotice => 'Ez a szál zárolva van. Csak a moderátorok küldhetnek üzeneteket.';
 
   @override
   String get threadArchive => 'Szál lezárása';
@@ -14098,8 +12777,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get threadNotificationSettings => 'Értesítési beállítások';
 
   @override
-  String get threadNotificationParentDefault =>
-      'A csatorna alapértelmezésének használata';
+  String get threadNotificationParentDefault => 'A csatorna alapértelmezésének használata';
 
   @override
   String get threadCopyLink => 'Link másolása';
@@ -14120,16 +12798,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get threadAutoArchive => 'Elrejtés inaktivitás után';
 
   @override
-  String get threadAutoArchiveDescription =>
-      'A szál ennyi idő inaktivitás után eltűnik a csatornalistából.';
+  String get threadAutoArchiveDescription => 'A szál ennyi idő inaktivitás után eltűnik a csatornalistából.';
 
   @override
-  String get threadDefaultAutoArchive =>
-      'Alapértelmezett elrejtés inaktivitás után';
+  String get threadDefaultAutoArchive => 'Alapértelmezett elrejtés inaktivitás után';
 
   @override
-  String get threadDefaultAutoArchiveDescription =>
-      'Az új szálak ennyi idő inaktivitás után eltűnnek a csatornalistából.';
+  String get threadDefaultAutoArchiveDescription => 'Az új szálak ennyi idő inaktivitás után eltűnnek a csatornalistából.';
 
   @override
   String get threadDefaultSlowmode => 'Alapértelmezett lassú mód a szálakhoz';
@@ -14150,8 +12825,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get threadInvitable => 'Mindenki meghívhat';
 
   @override
-  String get threadInvitableDescription =>
-      'A privát szál tagjai más személyeket is hozzáadhatnak.';
+  String get threadInvitableDescription => 'A privát szál tagjai más személyeket is hozzáadhatnak.';
 
   @override
   String threadStartedBy(String name) {
@@ -14162,11 +12836,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get threadStarterDeleted => 'Az eredeti üzenetet törölték.';
 
   @override
-  String systemThreadCreated(
-    String username,
-    String threadLink,
-    String allThreadsLink,
-  ) {
+  String systemThreadCreated(String username, String threadLink, String allThreadsLink) {
     return '$username szálat indított: $threadLink. Lásd: $allThreadsLink.';
   }
 
@@ -14191,70 +12861,58 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsModerationVerificationTitle => 'Tagellenőrzés';
 
   @override
-  String get guildSettingsModerationVerificationDescription =>
-      'Válaszd ki, hogy a tagoknak mivel kell rendelkezniük, mielőtt bejegyzéseket tehetnek közzé vagy közvetlen üzenetet küldhetnek a közösség tagjainak.';
+  String get guildSettingsModerationVerificationDescription => 'Válaszd ki, hogy a tagoknak mivel kell rendelkezniük, mielőtt bejegyzéseket tehetnek közzé vagy közvetlen üzenetet küldhetnek a közösség tagjainak.';
 
   @override
-  String get guildSettingsModerationVerificationRolesBypass =>
-      'A szerepkörrel rendelkező tagok megkerülhetik ezeket az ellenőrzéseket. Nyilvános terek esetén javasoljuk az ellenőrzés engedélyezését.';
+  String get guildSettingsModerationVerificationRolesBypass => 'A szerepkörrel rendelkező tagok megkerülhetik ezeket az ellenőrzéseket. Nyilvános terek esetén javasoljuk az ellenőrzés engedélyezését.';
 
   @override
-  String get guildSettingsModerationVerificationDiscoveryNote =>
-      'A Felfedezésben szereplő közösségeknek legalább e-mail-cím-megerősítést kell megkövetelniük. Amíg a közösséged szerepel a Felfedezésben, nem választhatod a „Nincs” lehetőséget.';
+  String get guildSettingsModerationVerificationDiscoveryNote => 'A Felfedezésben szereplő közösségeknek legalább e-mail-cím-megerősítést kell megkövetelniük. Amíg a közösséged szerepel a Felfedezésben, nem választhatod a „Nincs” lehetőséget.';
 
   @override
-  String get guildSettingsModerationMatureTitle =>
-      'Felnőtt tartalom és tartalmi figyelmeztetések';
+  String get guildSettingsModerationMatureTitle => 'Felnőtt tartalom és tartalmi figyelmeztetések';
 
   @override
-  String get guildSettingsModerationMatureSectionDescription =>
-      'Konfiguráld a felnőtt tartalom címkézését és az opcionális figyelmeztetéseket a tagok számára.';
+  String get guildSettingsModerationMatureSectionDescription => 'Konfiguráld a felnőtt tartalom címkézését és az opcionális figyelmeztetéseket a tagok számára.';
 
   @override
   String get guildSettingsModerationMatureToggle => 'Felnőtt tartalom';
 
   @override
-  String get guildSettingsModerationMatureToggleDescription =>
-      'Jelöld meg ezt a közösséget felnőtt tartalommal.';
+  String get guildSettingsModerationMatureToggleDescription => 'Jelöld meg ezt a közösséget felnőtt tartalommal.';
 
   @override
   String get guildSettingsVerificationNone => 'Nincs';
 
   @override
-  String get guildSettingsVerificationNoneDescription =>
-      'Nincs szükség ellenőrzésre.';
+  String get guildSettingsVerificationNoneDescription => 'Nincs szükség ellenőrzésre.';
 
   @override
   String get guildSettingsVerificationLow => 'Alacsony';
 
   @override
-  String get guildSettingsVerificationLowDescription =>
-      'Megerősített e-mail-cím szükséges.';
+  String get guildSettingsVerificationLowDescription => 'Megerősített e-mail-cím szükséges.';
 
   @override
   String get guildSettingsVerificationMedium => 'Közepes';
 
   @override
-  String get guildSettingsVerificationMediumDescription =>
-      'Ellenőrzött e-mail címet és legalább 5 perces fiókot igényel.';
+  String get guildSettingsVerificationMediumDescription => 'Ellenőrzött e-mail címet és legalább 5 perces fiókot igényel.';
 
   @override
   String get guildSettingsVerificationHigh => 'Magas';
 
   @override
-  String get guildSettingsVerificationHighDescription =>
-      'A közepes szint minden feltételét megköveteli, továbbá legalább 10 perces közösségi tagságot.';
+  String get guildSettingsVerificationHighDescription => 'A közepes szint minden feltételét megköveteli, továbbá legalább 10 perces közösségi tagságot.';
 
   @override
-  String get guildSettingsAuditLogDescription =>
-      'Kövesd nyomon a moderátori műveleteket a közösségben.';
+  String get guildSettingsAuditLogDescription => 'Kövesd nyomon a moderátori műveleteket a közösségben.';
 
   @override
   String get guildSettingsAuditLogEmpty => 'Még nincsenek naplók';
 
   @override
-  String get guildSettingsAuditLogEmptyDescription =>
-      'Itt jelennek meg a moderálási műveletek és a közösségi változások.';
+  String get guildSettingsAuditLogEmptyDescription => 'Itt jelennek meg a moderálási műveletek és a közösségi változások.';
 
   @override
   String get guildSettingsAuditLogFilterAllUsers => 'Minden felhasználó';
@@ -14308,16 +12966,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get auditLogActionThreadDelete => 'Szál törölve';
 
   @override
-  String get auditLogActionChannelOverwriteCreate =>
-      'Csatorna felülírás hozzáadva';
+  String get auditLogActionChannelOverwriteCreate => 'Csatorna felülírás hozzáadva';
 
   @override
-  String get auditLogActionChannelOverwriteUpdate =>
-      'Csatorna felülírás frissítve';
+  String get auditLogActionChannelOverwriteUpdate => 'Csatorna felülírás frissítve';
 
   @override
-  String get auditLogActionChannelOverwriteDelete =>
-      'Csatorna felülírás eltávolítva';
+  String get auditLogActionChannelOverwriteDelete => 'Csatorna felülírás eltávolítva';
 
   @override
   String get auditLogActionMemberKick => 'Tag kirúgva';
@@ -14444,11 +13099,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryChannelOverwriteCreateInChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryChannelOverwriteCreateInChannel(String actor, String target, String channel) {
     return '$actor csatornaengedélyeket adott $target számára a(z) $channel csatornában.';
   }
 
@@ -14458,11 +13109,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryChannelOverwriteUpdateInChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryChannelOverwriteUpdateInChannel(String actor, String target, String channel) {
     return '$actor frissítette a csatornaengedélyeket $target számára a(z) $channel csatornában.';
   }
 
@@ -14472,11 +13119,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryChannelOverwriteDeleteInChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryChannelOverwriteDeleteInChannel(String actor, String target, String channel) {
     return '$actor eltávolította a csatornaengedélyeket $target számára a(z) $channel csatornában.';
   }
 
@@ -14521,11 +13164,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryMemberMoveToChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryMemberMoveToChannel(String actor, String target, String channel) {
     return '$actor áthelyezte $target a(z) $channel csatornába.';
   }
 
@@ -14560,11 +13199,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryInviteCreateForChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryInviteCreateForChannel(String actor, String target, String channel) {
     return '$actor létrehozta a(z) $target meghívót a(z) $channel csatornához.';
   }
 
@@ -14574,11 +13209,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryInviteUpdateForChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryInviteUpdateForChannel(String actor, String target, String channel) {
     return '$actor frissítette a(z) $target meghívót a(z) $channel csatornához.';
   }
 
@@ -14588,11 +13219,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryInviteDeleteForChannel(
-    String actor,
-    String target,
-    String channel,
-  ) {
+  String auditLogSummaryInviteDeleteForChannel(String actor, String target, String channel) {
     return '$actor törölte a(z) $target meghívót a(z) $channel csatornához.';
   }
 
@@ -14662,19 +13289,12 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String auditLogSummaryMessageBulkDeleteInChannel(
-    String actor,
-    String channel,
-  ) {
+  String auditLogSummaryMessageBulkDeleteInChannel(String actor, String channel) {
     return '$actor több üzenetet törölt itt: $channel.';
   }
 
   @override
-  String auditLogSummaryMessageBulkDeleteCountInChannel(
-    String actor,
-    int count,
-    String channel,
-  ) {
+  String auditLogSummaryMessageBulkDeleteCountInChannel(String actor, int count, String channel) {
     return '$actor $count üzenetet törölt itt: $channel.';
   }
 
@@ -14704,11 +13324,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String auditLogChangeUpdatedFromTo(
-    String field,
-    String oldValue,
-    String newValue,
-  ) {
+  String auditLogChangeUpdatedFromTo(String field, String oldValue, String newValue) {
     return '$field frissítve erről: $oldValue, erre: $newValue.';
   }
 
@@ -14733,8 +13349,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get auditLogChangeUpdatedCommunityIcon =>
-      'A közösség ikonja frissítve.';
+  String get auditLogChangeUpdatedCommunityIcon => 'A közösség ikonja frissítve.';
 
   @override
   String get auditLogChangePausedInvites => 'Szüneteltette a meghívókat.';
@@ -14743,44 +13358,34 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get auditLogChangeResumedInvites => 'Újra engedélyezte a meghívókat.';
 
   @override
-  String get auditLogChangeTurnedOnDetachedBanner =>
-      'Bekapcsolta a különálló borítóképet.';
+  String get auditLogChangeTurnedOnDetachedBanner => 'Bekapcsolta a különálló borítóképet.';
 
   @override
-  String get auditLogChangeTurnedOffDetachedBanner =>
-      'Kikapcsolta a különálló borítóképet.';
+  String get auditLogChangeTurnedOffDetachedBanner => 'Kikapcsolta a különálló borítóképet.';
 
   @override
-  String get auditLogChangeAllowedFlexibleChannelNames =>
-      'Engedélyezte a rugalmas szöveges csatornaneveket.';
+  String get auditLogChangeAllowedFlexibleChannelNames => 'Engedélyezte a rugalmas szöveges csatornaneveket.';
 
   @override
-  String get auditLogChangeDisallowedFlexibleChannelNames =>
-      'Már nem engedélyezi a rugalmas szöveges csatornaneveket.';
+  String get auditLogChangeDisallowedFlexibleChannelNames => 'Már nem engedélyezi a rugalmas szöveges csatornaneveket.';
 
   @override
-  String get auditLogChangeHidOwnerCrown =>
-      'Elrejtette a közösség tulajdonosának koronáját.';
+  String get auditLogChangeHidOwnerCrown => 'Elrejtette a közösség tulajdonosának koronáját.';
 
   @override
-  String get auditLogChangeShowedOwnerCrown =>
-      'Már nem rejti el a közösség tulajdonosának koronáját.';
+  String get auditLogChangeShowedOwnerCrown => 'Már nem rejti el a közösség tulajdonosának koronáját.';
 
   @override
-  String get auditLogChangeAllowedEmojiCloning =>
-      'Engedélyezte másoknak a közösség emojijainak klónozását.';
+  String get auditLogChangeAllowedEmojiCloning => 'Engedélyezte másoknak a közösség emojijainak klónozását.';
 
   @override
-  String get auditLogChangeStoppedEmojiCloning =>
-      'Már nem engedélyezi másoknak a közösség emojijainak klónozását.';
+  String get auditLogChangeStoppedEmojiCloning => 'Már nem engedélyezi másoknak a közösség emojijainak klónozását.';
 
   @override
-  String get auditLogChangeAllowedStickerCloning =>
-      'Engedélyezte másoknak a közösség matricáinak klónozását.';
+  String get auditLogChangeAllowedStickerCloning => 'Engedélyezte másoknak a közösség matricáinak klónozását.';
 
   @override
-  String get auditLogChangeStoppedStickerCloning =>
-      'Már nem engedélyezi másoknak a közösség matricáinak klónozását.';
+  String get auditLogChangeStoppedStickerCloning => 'Már nem engedélyezi másoknak a közösség matricáinak klónozását.';
 
   @override
   String auditLogChangeRenamedChannel(String name) {
@@ -14796,8 +13401,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get auditLogChangeEnabledMatureContent =>
-      'Érett tartalom engedélyezve.';
+  String get auditLogChangeEnabledMatureContent => 'Érett tartalom engedélyezve.';
 
   @override
   String get auditLogChangeDisabledMatureContent => 'Érett tartalom letiltva.';
@@ -14848,16 +13452,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get auditLogChangeRoleEmojiRemoved => 'Eltávolítva a szerepkör ikonja';
 
   @override
-  String get auditLogChangeRoleIconSet =>
-      'Beállított egy egyéni szerepkörikont';
+  String get auditLogChangeRoleIconSet => 'Beállított egy egyéni szerepkörikont';
 
   @override
-  String get auditLogChangeRoleIconChanged =>
-      'Megváltoztatta az egyéni szerepkör ikonját';
+  String get auditLogChangeRoleIconChanged => 'Megváltoztatta az egyéni szerepkör ikonját';
 
   @override
-  String get auditLogChangeRoleIconRemoved =>
-      'Eltávolítva az egyéni szerepkör ikonja';
+  String get auditLogChangeRoleIconRemoved => 'Eltávolítva az egyéni szerepkör ikonja';
 
   @override
   String auditLogOptionChannel(String value) {
@@ -14897,8 +13498,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get auditLogOptionInviteNeverExpires =>
-      'Ez a meghívó soha nem jár le.';
+  String get auditLogOptionInviteNeverExpires => 'Ez a meghívó soha nem jár le.';
 
   @override
   String get auditLogOptionTemporaryMembership => 'Ideiglenes tagságot ad.';
@@ -14907,8 +13507,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get auditLogOptionPermanentMembership => 'Állandó tagságot ad.';
 
   @override
-  String get guildSettingsWebhooksDescription =>
-      'A közösségedben beállított összes webhook megtekintése és kezelése.';
+  String get guildSettingsWebhooksDescription => 'A közösségedben beállított összes webhook megtekintése és kezelése.';
 
   @override
   String get guildSettingsWebhooksEmpty => 'Nincsenek webhookok';
@@ -14924,19 +13523,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsWebhooksLoadFailedTitle =>
-      'Nem sikerült betölteni a webhookokat';
+  String get guildSettingsWebhooksLoadFailedTitle => 'Nem sikerült betölteni a webhookokat';
 
   @override
-  String get guildSettingsWebhooksLoadFailedDescription =>
-      'Hiba történt a webhookok betöltésekor. Próbáld újra.';
+  String get guildSettingsWebhooksLoadFailedDescription => 'Hiba történt a webhookok betöltésekor. Próbáld újra.';
 
   @override
   String get guildSettingsWebhooksUpdated => 'Webhookok frissítve';
 
   @override
-  String get guildSettingsWebhooksUpdateFailed =>
-      'Nem sikerült frissíteni a webhookokat';
+  String get guildSettingsWebhooksUpdateFailed => 'Nem sikerült frissíteni a webhookokat';
 
   @override
   String get guildSettingsUnknownChannel => 'Ismeretlen csatorna';
@@ -14945,8 +13541,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsCopiedUrl => 'URL vágólapra másolva';
 
   @override
-  String get guildSettingsDiscoveryDescription =>
-      'Tedd közzé a közösségedet a Felfedezésben, hogy mások is megtalálhassák és csatlakozhassanak hozzá.';
+  String get guildSettingsDiscoveryDescription => 'Tedd közzé a közösségedet a Felfedezésben, hogy mások is megtalálhassák és csatlakozhassanak hozzá.';
 
   @override
   String get guildSettingsDiscoveryNotEnoughMembersTitle => 'Nincs elég tag';
@@ -14983,37 +13578,31 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsDiscoveryApprovedInfo =>
-      'A közösséged szerepel a Felfedezésben. Alább frissítheted a bejegyzés adatait, vagy visszavonhatod, hogy eltávolítsd.';
+  String get guildSettingsDiscoveryApprovedInfo => 'A közösséged szerepel a Felfedezésben. Alább frissítheted a bejegyzés adatait, vagy visszavonhatod, hogy eltávolítsd.';
 
   @override
-  String get guildSettingsDiscoveryPendingInfo =>
-      'A jelentkezésed felülvizsgálatra vár. Addig is frissítheted a bejegyzésed adatait, vagy visszavonhatod a jelentkezést.';
+  String get guildSettingsDiscoveryPendingInfo => 'A jelentkezésed felülvizsgálatra vár. Addig is frissítheted a bejegyzésed adatait, vagy visszavonhatod a jelentkezést.';
 
   @override
   String get guildSettingsDiscoveryCategory => 'Kategória';
 
   @override
-  String get guildSettingsDiscoveryCategoryHelp =>
-      'Válaszd ki a kategóriát, amely a legjobban leírja a közösségedet. Ezt bármikor megváltoztathatod.';
+  String get guildSettingsDiscoveryCategoryHelp => 'Válaszd ki a kategóriát, amely a legjobban leírja a közösségedet. Ezt bármikor megváltoztathatod.';
 
   @override
   String get guildSettingsDiscoveryPrimaryLanguage => 'Elsődleges nyelv';
 
   @override
-  String get guildSettingsDiscoveryPrimaryLanguageHelp =>
-      'A közösségedben leggyakrabban használt nyelv. Ezzel szűrhetők a találatok a Felfedezésben.';
+  String get guildSettingsDiscoveryPrimaryLanguageHelp => 'A közösségedben leggyakrabban használt nyelv. Ezzel szűrhetők a találatok a Felfedezésben.';
 
   @override
   String get guildSettingsDiscoveryDescriptionField => 'Leírás';
 
   @override
-  String get guildSettingsDiscoveryDescriptionPlaceholder =>
-      'Írd le, miről szól a közösséged';
+  String get guildSettingsDiscoveryDescriptionPlaceholder => 'Írd le, miről szól a közösséged';
 
   @override
-  String get guildSettingsDiscoveryDescriptionRequired =>
-      'Leírás megadása kötelező.';
+  String get guildSettingsDiscoveryDescriptionRequired => 'Leírás megadása kötelező.';
 
   @override
   String guildSettingsDiscoveryDescriptionMinLength(int minLength) {
@@ -15034,8 +13623,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsDiscoveryTagsHint =>
-      'Adj meg egy címkét, majd nyomd meg az Entert';
+  String get guildSettingsDiscoveryTagsHint => 'Adj meg egy címkét, majd nyomd meg az Entert';
 
   @override
   String get guildSettingsDiscoveryAddTag => 'Hozzáadás';
@@ -15046,8 +13634,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsDiscoveryTagErrorTitle =>
-      'Nem sikerült hozzáadni a címkét';
+  String get guildSettingsDiscoveryTagErrorTitle => 'Nem sikerült hozzáadni a címkét';
 
   @override
   String guildSettingsDiscoveryTagRequirements(int maxLength) {
@@ -15069,28 +13656,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsDiscoveryWithdraw => 'Visszavonás';
 
   @override
-  String get guildSettingsDiscoveryApplicationSent =>
-      'A Felfedezésbe való jelentkezés elküldve';
+  String get guildSettingsDiscoveryApplicationSent => 'A Felfedezésbe való jelentkezés elküldve';
 
   @override
-  String get guildSettingsDiscoveryListingUpdated =>
-      'A Felfedezésben szereplő bejegyzés frissítve';
+  String get guildSettingsDiscoveryListingUpdated => 'A Felfedezésben szereplő bejegyzés frissítve';
 
   @override
-  String get guildSettingsDiscoveryApplicationWithdrawn =>
-      'A Felfedezésbe való jelentkezés visszavonva';
+  String get guildSettingsDiscoveryApplicationWithdrawn => 'A Felfedezésbe való jelentkezés visszavonva';
 
   @override
-  String get guildSettingsDiscoveryWithdrawErrorTitle =>
-      'Nem sikerült visszavonni a jelentkezést';
+  String get guildSettingsDiscoveryWithdrawErrorTitle => 'Nem sikerült visszavonni a jelentkezést';
 
   @override
-  String get guildSettingsDiscoveryWithdrawErrorDescription =>
-      'Próbáld újra egy kis idő múlva.';
+  String get guildSettingsDiscoveryWithdrawErrorDescription => 'Próbáld újra egy kis idő múlva.';
 
   @override
-  String get guildSettingsMembersSearchHint =>
-      'Keresés felhasználónév vagy azonosító alapján';
+  String get guildSettingsMembersSearchHint => 'Keresés felhasználónév vagy azonosító alapján';
 
   @override
   String guildSettingsMembersResultsTitle(int count) {
@@ -15135,8 +13716,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildMembersFilterMemberSince => 'Szűrés tagság kezdete szerint';
 
   @override
-  String get guildMembersFilterJoinedProduct =>
-      'Szűrés fióklétrehozás dátuma szerint';
+  String get guildMembersFilterJoinedProduct => 'Szűrés fióklétrehozás dátuma szerint';
 
   @override
   String get guildMembersFilterJoinMethod => 'Szűrés csatlakozási mód szerint';
@@ -15190,8 +13770,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildMembersEmptySearch => 'Senki sem felel meg a keresésnek.';
 
   @override
-  String get guildMembersLoadError =>
-      'Hiba történt a tagok betöltésekor. Próbáld újra később.';
+  String get guildMembersLoadError => 'Hiba történt a tagok betöltésekor. Próbáld újra később.';
 
   @override
   String get guildMembersIndexing => 'Tagok indexelése…';
@@ -15265,30 +13844,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsInvitesTitle => 'Meghívók';
 
   @override
-  String get guildSettingsInvitesDescription =>
-      'A közösség összes meghívójának megtekintése. Új meghívó létrehozásához nyiss meg egy csatornát, és használd a meghívás gombot.';
+  String get guildSettingsInvitesDescription => 'A közösség összes meghívójának megtekintése. Új meghívó létrehozásához nyiss meg egy csatornát, és használd a meghívás gombot.';
 
   @override
   String get guildSettingsInvitesEmpty => 'Nincsenek meghívólinkek';
 
   @override
-  String get guildSettingsInvitesEmptyDescription =>
-      'Ennek a közösségnek még nincsenek meghívólinkjei. Menj egy csatornára, és hozz létre egy meghívót, hogy meghívhass embereket.';
+  String get guildSettingsInvitesEmptyDescription => 'Ennek a közösségnek még nincsenek meghívólinkjei. Menj egy csatornára, és hozz létre egy meghívót, hogy meghívhass embereket.';
 
   @override
-  String get guildSettingsInvitesLoadFailedTitle =>
-      'Meghívók betöltése sikertelen';
+  String get guildSettingsInvitesLoadFailedTitle => 'Meghívók betöltése sikertelen';
 
   @override
-  String get guildSettingsInvitesLoadFailedDescription =>
-      'Hiba történt a meghívók betöltésekor. Próbáld újra.';
+  String get guildSettingsInvitesLoadFailedDescription => 'Hiba történt a meghívók betöltésekor. Próbáld újra.';
 
   @override
   String get guildSettingsInvitesTryAgain => 'Újra';
 
   @override
-  String get guildSettingsInvitesShowCreatedDate =>
-      'Létrehozás dátumának megjelenítése a lejárati dátum helyett';
+  String get guildSettingsInvitesShowCreatedDate => 'Létrehozás dátumának megjelenítése a lejárati dátum helyett';
 
   @override
   String get guildSettingsInvitesPauseInvites => 'Meghívók szüneteltetése';
@@ -15297,27 +13871,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsInvitesEnableInvites => 'Meghívók engedélyezése';
 
   @override
-  String get guildSettingsInvitesPauseForCommunityTitle =>
-      'Meghívók szüneteltetése ebben a közösségben';
+  String get guildSettingsInvitesPauseForCommunityTitle => 'Meghívók szüneteltetése ebben a közösségben';
 
   @override
-  String get guildSettingsInvitesEnableForCommunityTitle =>
-      'Meghívók engedélyezése ehhez a közösséghez';
+  String get guildSettingsInvitesEnableForCommunityTitle => 'Meghívók engedélyezése ehhez a közösséghez';
 
   @override
-  String get guildSettingsInvitesPauseConfirmDescription =>
-      'Szünetelteted a meghívókat? Az új felhasználók nem tudnak csatlakozni meghívólinken keresztül, amíg újra nem engedélyezed. A meglévő tagokat ez nem érinti.';
+  String get guildSettingsInvitesPauseConfirmDescription => 'Szünetelteted a meghívókat? Az új felhasználók nem tudnak csatlakozni meghívólinken keresztül, amíg újra nem engedélyezed. A meglévő tagokat ez nem érinti.';
 
   @override
-  String get guildSettingsInvitesEnableConfirmDescription =>
-      'Meghívók engedélyezése? A felhasználók ismét meghívólinkeken keresztül csatlakozhatnak ehhez a közösséghez.';
+  String get guildSettingsInvitesEnableConfirmDescription => 'Meghívók engedélyezése? A felhasználók ismét meghívólinkeken keresztül csatlakozhatnak ehhez a közösséghez.';
 
   @override
   String get guildSettingsInvitesPause => 'Szüneteltetés';
 
   @override
-  String get guildSettingsInvitesPausedForCommunity =>
-      'A meghívók szünetelnek ebben a közösségben.';
+  String get guildSettingsInvitesPausedForCommunity => 'A meghívók szünetelnek ebben a közösségben.';
 
   @override
   String guildSettingsInvitesPausedBecauseRaid(String productName) {
@@ -15361,16 +13930,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsInvitesRevoke => 'Meghívó visszavonása';
 
   @override
-  String get guildSettingsInvitesRevokeFailedTitle =>
-      'Nem sikerült visszavonni a meghívót';
+  String get guildSettingsInvitesRevokeFailedTitle => 'Nem sikerült visszavonni a meghívót';
 
   @override
-  String get guildSettingsInvitesRevokeFailedDescription =>
-      'Lehet, hogy a link még működik. Próbáld meg újra egy pillanat múlva.';
+  String get guildSettingsInvitesRevokeFailedDescription => 'Lehet, hogy a link még működik. Próbáld meg újra egy pillanat múlva.';
 
   @override
-  String get guildSettingsBansDescription =>
-      'Kitiltott felhasználók megtekintése és kezelése.';
+  String get guildSettingsBansDescription => 'Kitiltott felhasználók megtekintése és kezelése.';
 
   @override
   String get guildSettingsBansSearchHint => 'Kitiltások keresése';
@@ -15382,8 +13948,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsBanExpiresLabel => 'Lejár';
 
   @override
-  String get guildSettingsBansNoSearchResults =>
-      'Nincs a keresésnek megfelelő kitiltás.';
+  String get guildSettingsBansNoSearchResults => 'Nincs a keresésnek megfelelő kitiltás.';
 
   @override
   String get guildSettingsBanDetailsTitle => 'Kitiltás részletei';
@@ -15417,15 +13982,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsDeleteCommunity => 'Közösség törlése';
 
   @override
-  String get guildSettingsDeleteCommunityConfirm =>
-      'Biztosan törölni szeretnéd ezt a közösséget? Ez a művelet nem vonható vissza. Minden csatorna, üzenet és beállítás véglegesen törlődik.';
+  String get guildSettingsDeleteCommunityConfirm => 'Biztosan törölni szeretnéd ezt a közösséget? Ez a művelet nem vonható vissza. Minden csatorna, üzenet és beállítás véglegesen törlődik.';
 
   @override
   String get guildSettingsCommunityDeleted => 'Közösség törölve';
 
   @override
-  String get guildSettingsDeleteCommunityFailed =>
-      'Nem sikerült törölni ezt a közösséget';
+  String get guildSettingsDeleteCommunityFailed => 'Nem sikerült törölni ezt a közösséget';
 
   @override
   String get guildSettingsCategoryExpressions => 'Kifejezések';
@@ -15443,8 +14006,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsOverviewBrandingTitle => 'Arculat';
 
   @override
-  String get guildSettingsOverviewBrandingDescription =>
-      'Profilkép, név, banner és meghívó háttér frissítése';
+  String get guildSettingsOverviewBrandingDescription => 'Profilkép, név, banner és meghívó háttér frissítése';
 
   @override
   String get guildSettingsOverviewBannerUpload => 'Borítókép feltöltése';
@@ -15453,38 +14015,31 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsOverviewIdleTitle => 'Inaktivitási beállítások';
 
   @override
-  String get guildSettingsOverviewIdleDescription =>
-      'AFK csatorna és időtúllépés konfigurálása';
+  String get guildSettingsOverviewIdleDescription => 'AFK csatorna és időtúllépés konfigurálása';
 
   @override
   String get guildSettingsOverviewSystemTitle => 'Rendszer és üdvözlés';
 
   @override
-  String get guildSettingsOverviewSystemDescription =>
-      'Rendszer- és üdvözlő üzenetek célállomásának kiválasztása';
+  String get guildSettingsOverviewSystemDescription => 'Rendszer- és üdvözlő üzenetek célállomásának kiválasztása';
 
   @override
-  String get guildSettingsOverviewNotificationsTitle =>
-      'Alapértelmezett értesítések';
+  String get guildSettingsOverviewNotificationsTitle => 'Alapértelmezett értesítések';
 
   @override
-  String get guildSettingsOverviewNotificationsLargeGuild =>
-      'A 250 főnél nagyobb közösségekben kötelező a „Csak említések” beállítás. Az eredeti beállításod megmarad, és visszaáll, ha a közösség létszáma 250 alá csökken.';
+  String get guildSettingsOverviewNotificationsLargeGuild => 'A 250 főnél nagyobb közösségekben kötelező a „Csak említések” beállítás. Az eredeti beállításod megmarad, és visszaáll, ha a közösség létszáma 250 alá csökken.';
 
   @override
-  String get guildSettingsOverviewFlexibleNames =>
-      'Rugalmas szöveges csatornanevek engedélyezése';
+  String get guildSettingsOverviewFlexibleNames => 'Rugalmas szöveges csatornanevek engedélyezése';
 
   @override
-  String get guildSettingsOverviewHideOwnerCrown =>
-      'Közösségtulajdonosi korona elrejtése';
+  String get guildSettingsOverviewHideOwnerCrown => 'Közösségtulajdonosi korona elrejtése';
 
   @override
   String get guildSettingsOverviewDetachedBanner => 'Különálló borítókép';
 
   @override
-  String get guildSettingsOverviewDetachedBannerHint =>
-      'A borítóképet külön szakaszban jeleníti meg a közösség fejléce alatt.';
+  String get guildSettingsOverviewDetachedBannerHint => 'A borítóképet külön szakaszban jeleníti meg a közösség fejléce alatt.';
 
   @override
   String get guildSettingsOverviewUploadIcon => 'Ikon feltöltése';
@@ -15496,38 +14051,31 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsOverviewSplashTitle => 'Meghívó háttere';
 
   @override
-  String get guildSettingsOverviewEmbedSplashTitle =>
-      'Csevegésbe ágyazott tartalom háttere';
+  String get guildSettingsOverviewEmbedSplashTitle => 'Csevegésbe ágyazott tartalom háttere';
 
   @override
   String get guildSettingsOverviewUploadBackground => 'Háttér feltöltése';
 
   @override
-  String get guildSettingsOverviewNoCommunityBanner =>
-      'Nincs közösségi borítókép';
+  String get guildSettingsOverviewNoCommunityBanner => 'Nincs közösségi borítókép';
 
   @override
-  String get guildSettingsOverviewNoInviteBackground =>
-      'Nincs meghívó-háttérkép';
+  String get guildSettingsOverviewNoInviteBackground => 'Nincs meghívó-háttérkép';
 
   @override
   String get guildSettingsOverviewInvitePreviewTitle => 'Előnézet';
 
   @override
-  String get guildSettingsOverviewInvitePreviewHint =>
-      'Nézd meg, hogyan néz ki a meghívód a látogatók számára.';
+  String get guildSettingsOverviewInvitePreviewHint => 'Nézd meg, hogyan néz ki a meghívód a látogatók számára.';
 
   @override
-  String get guildSettingsOverviewTextChannelNamesTitle =>
-      'Szöveges csatornák nevei';
+  String get guildSettingsOverviewTextChannelNamesTitle => 'Szöveges csatornák nevei';
 
   @override
-  String get guildSettingsOverviewOwnerCrownTitle =>
-      'Közösségtulajdonosi korona';
+  String get guildSettingsOverviewOwnerCrownTitle => 'Közösségtulajdonosi korona';
 
   @override
-  String get guildSettingsOverviewOwnerCrownDescription =>
-      'Konfigurálja, hogy a korona ikonja megjelenjen-e a közösség tulajdonosa mellett';
+  String get guildSettingsOverviewOwnerCrownDescription => 'Konfigurálja, hogy a korona ikonja megjelenjen-e a közösség tulajdonosa mellett';
 
   @override
   String get guildSettingsSplashCardAlignment => 'Kártya igazítása';
@@ -15542,8 +14090,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsSplashAlignmentRight => 'Jobbra';
 
   @override
-  String get guildSettingsSplashAlignmentHint =>
-      'Csak széles képernyőn jelenik meg.';
+  String get guildSettingsSplashAlignmentHint => 'Csak széles képernyőn jelenik meg.';
 
   @override
   String get permissionReadMessageHistory => 'Üzenetelőzmények olvasása';
@@ -15559,51 +14106,40 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsOverviewMessageHistoryOpen =>
-      'Üzenetelőzmények küszöbértékének megnyitása';
+  String get guildSettingsOverviewMessageHistoryOpen => 'Üzenetelőzmények küszöbértékének megnyitása';
 
   @override
-  String get guildSettingsMessageHistoryThresholdTitle =>
-      'Üzenetelőzmények küszöbértéke';
+  String get guildSettingsMessageHistoryThresholdTitle => 'Üzenetelőzmények küszöbértéke';
 
   @override
-  String get guildSettingsMessageHistoryThresholdEnable =>
-      'Üzenetelőzmények kezdődátumának engedélyezése';
+  String get guildSettingsMessageHistoryThresholdEnable => 'Üzenetelőzmények kezdődátumának engedélyezése';
 
   @override
   String get guildSettingsMessageHistoryThresholdDate => 'Küszöbdátum';
 
   @override
-  String get guildSettingsMessageHistoryThresholdDateHint =>
-      'Az Üzenetelőzmények olvasása engedéllyel nem rendelkező tagok e dátum után küldött üzeneteket tekinthetik meg.';
+  String get guildSettingsMessageHistoryThresholdDateHint => 'Az Üzenetelőzmények olvasása engedéllyel nem rendelkező tagok e dátum után küldött üzeneteket tekinthetik meg.';
 
   @override
-  String get guildSettingsMessageHistoryThresholdUpdated =>
-      'Üzenetelőzmények küszöbértéke frissítve';
+  String get guildSettingsMessageHistoryThresholdUpdated => 'Üzenetelőzmények küszöbértéke frissítve';
 
   @override
-  String get guildSettingsOverviewFlexibleNamesHint =>
-      'A szöveges csatornanevek tartalmazhatnak nagybetűket és szóközöket. Kikapcsolva a nevek kisbetűsek, kötőjelekkel és aláhúzásokkal.';
+  String get guildSettingsOverviewFlexibleNamesHint => 'A szöveges csatornanevek tartalmazhatnak nagybetűket és szóközöket. Kikapcsolva a nevek kisbetűsek, kötőjelekkel és aláhúzásokkal.';
 
   @override
-  String get guildSettingsOverviewHideOwnerCrownHint =>
-      'Elrejti a korona ikont a közösség tulajdonosa mellett minden felületen.';
+  String get guildSettingsOverviewHideOwnerCrownHint => 'Elrejti a korona ikont a közösség tulajdonosa mellett minden felületen.';
 
   @override
-  String get guildSettingsAnimatedIconRequiresFeature =>
-      'Az animált ikonokhoz az Animált ikon közösségi funkció szükséges.';
+  String get guildSettingsAnimatedIconRequiresFeature => 'Az animált ikonokhoz az Animált ikon közösségi funkció szükséges.';
 
   @override
-  String get guildSettingsAnimatedBannerRequiresFeature =>
-      'Az animált bannerekhez az Animált banner közösségi funkció szükséges.';
+  String get guildSettingsAnimatedBannerRequiresFeature => 'Az animált bannerekhez az Animált banner közösségi funkció szükséges.';
 
   @override
-  String get guildSettingsAfkChannel =>
-      'AFK-csatorna / inaktív tagok csatornája';
+  String get guildSettingsAfkChannel => 'AFK-csatorna / inaktív tagok csatornája';
 
   @override
-  String get guildSettingsAfkChannelHint =>
-      'Mozgassa a tagokat ebbe a csatornába, ha AFK-ban vannak.';
+  String get guildSettingsAfkChannelHint => 'Mozgassa a tagokat ebbe a csatornába, ha AFK-ban vannak.';
 
   @override
   String get guildSettingsNoAfkChannel => 'Nincs AFK-csatorna';
@@ -15635,8 +14171,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsSystemChannel => 'Célcsatorna';
 
   @override
-  String get guildSettingsSystemChannelHint =>
-      'Az üdvözlő és rendszerüzenetek itt jelennek meg.';
+  String get guildSettingsSystemChannelHint => 'Az üdvözlő és rendszerüzenetek itt jelennek meg.';
 
   @override
   String get guildSettingsNoSystemChannel => 'Nincs rendszerüzenet-csatorna';
@@ -15645,97 +14180,79 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsHideJoinMessages => 'Csatlakozási üzenetek elrejtése';
 
   @override
-  String get guildSettingsHideJoinMessagesHint =>
-      'Elrejti a csatlakozási üzeneteket a célcsatornában.';
+  String get guildSettingsHideJoinMessagesHint => 'Elrejti a csatlakozási üzeneteket a célcsatornában.';
 
   @override
-  String get guildSettingsDefaultNotifications =>
-      'Alapértelmezett értesítési beállítások';
+  String get guildSettingsDefaultNotifications => 'Alapértelmezett értesítési beállítások';
 
   @override
   String get guildSettingsNotificationsAll => 'Összes üzenet';
 
   @override
-  String get guildSettingsNotificationsAllDescription =>
-      'Értesítés minden üzenetről';
+  String get guildSettingsNotificationsAllDescription => 'Értesítés minden üzenetről';
 
   @override
   String get guildSettingsNotificationsMentions => 'Csak említések';
 
   @override
-  String get guildSettingsNotificationsMentionsDescription =>
-      'Értesítés csak említésekről';
+  String get guildSettingsNotificationsMentionsDescription => 'Értesítés csak említésekről';
 
   @override
-  String get guildSettingsOverviewSplashUploadHint =>
-      'JPEG, PNG, WebP, AVIF. Max. 10 MB. Minimum: 960×540px (16:9)';
+  String get guildSettingsOverviewSplashUploadHint => 'JPEG, PNG, WebP, AVIF. Max. 10 MB. Minimum: 960×540px (16:9)';
 
   @override
-  String get guildSettingsOverviewEmbedSplashUploadHint =>
-      'JPEG, PNG, WebP, AVIF. Max. 10 MB. Minimum: 960×540px (16:9). Megjelenik a meghívó beágyazásokban a csevegésben.';
+  String get guildSettingsOverviewEmbedSplashUploadHint => 'JPEG, PNG, WebP, AVIF. Max. 10 MB. Minimum: 960×540px (16:9). Megjelenik a meghívó beágyazásokban a csevegésben.';
 
   @override
   String get guildSettingsModerationContentFilterTitle => 'Tartalomszűrés';
 
   @override
-  String get guildSettingsModerationContentFilterDescription =>
-      'Automatikusan ellenőrzi, hogy tartalmaznak-e explicit tartalmat a felnőtt tartalomra nem megjelölt csatornák üzenetei.';
+  String get guildSettingsModerationContentFilterDescription => 'Automatikusan ellenőrzi, hogy tartalmaznak-e explicit tartalmat a felnőtt tartalomra nem megjelölt csatornák üzenetei.';
 
   @override
-  String get guildSettingsModerationContentFilterDiscoveryNote =>
-      'A Felfedezésben szereplő közösségeknek minden tag üzeneteit ellenőrizniük kell. Amíg a közösséged szerepel a Felfedezésben, ez a beállítás nem módosítható.';
+  String get guildSettingsModerationContentFilterDiscoveryNote => 'A Felfedezésben szereplő közösségeknek minden tag üzeneteit ellenőrizniük kell. Amíg a közösséged szerepel a Felfedezésben, ez a beállítás nem módosítható.';
 
   @override
   String get guildSettingsContentFilterOff => 'Ki';
 
   @override
-  String get guildSettingsContentFilterOffDescription =>
-      'Engedd, hogy a közösség önmagát moderálja';
+  String get guildSettingsContentFilterOffDescription => 'Engedd, hogy a közösség önmagát moderálja';
 
   @override
-  String get guildSettingsContentFilterNoRole =>
-      'Szerepkör nélküli tagok üzeneteinek szűrése';
+  String get guildSettingsContentFilterNoRole => 'Szerepkör nélküli tagok üzeneteinek szűrése';
 
   @override
-  String get guildSettingsContentFilterNoRoleDescription =>
-      'A legtöbb közösség számára ajánlott';
+  String get guildSettingsContentFilterNoRoleDescription => 'A legtöbb közösség számára ajánlott';
 
   @override
   String get guildSettingsContentFilterAll => 'Minden tag üzeneteinek szűrése';
 
   @override
-  String get guildSettingsContentFilterAllDescription =>
-      'Maximális védelem a családbarát tereknek';
+  String get guildSettingsContentFilterAllDescription => 'Maximális védelem a családbarát tereknek';
 
   @override
-  String get guildSettingsContentWarningToggle =>
-      'Tartalmi figyelmeztetés megjelenítése';
+  String get guildSettingsContentWarningToggle => 'Tartalmi figyelmeztetés megjelenítése';
 
   @override
-  String get guildSettingsContentWarningToggleDescription =>
-      'Bekapcsol egy beleegyezési felszólítást, mielőtt bármelyik csatornába belépnél.';
+  String get guildSettingsContentWarningToggleDescription => 'Bekapcsol egy beleegyezési felszólítást, mielőtt bármelyik csatornába belépnél.';
 
   @override
   String get guildSettingsContentWarningText => 'Egyéni figyelmeztető szöveg';
 
   @override
-  String get guildSettingsContentWarningTextPlaceholder =>
-      'Ez érzékeny tartalmat tartalmaz.';
+  String get guildSettingsContentWarningTextPlaceholder => 'Ez érzékeny tartalmat tartalmaz.';
 
   @override
   String get guildSettingsModeration2faTitle => '2FA-követelmény';
 
   @override
-  String get guildSettingsModeration2faDescription =>
-      'Követeld meg a moderátoroktól a kétfaktoros hitelesítést, mielőtt kitilthatnak, eltávolíthatnak, időtúllépést adhatnak, vagy törölhetnek üzeneteket.';
+  String get guildSettingsModeration2faDescription => 'Követeld meg a moderátoroktól a kétfaktoros hitelesítést, mielőtt kitilthatnak, eltávolíthatnak, időtúllépést adhatnak, vagy törölhetnek üzeneteket.';
 
   @override
-  String get guildSettingsModeration2faSwitchLabel =>
-      'Kétlépcsős azonosítás megkövetelése a moderálási műveletekhez';
+  String get guildSettingsModeration2faSwitchLabel => 'Kétlépcsős azonosítás megkövetelése a moderálási műveletekhez';
 
   @override
-  String get guildSettingsModeration2faEnableFirstTooltip =>
-      'A beállítás módosításához engedélyezd a kétlépcsős azonosítást a fiókodon';
+  String get guildSettingsModeration2faEnableFirstTooltip => 'A beállítás módosításához engedélyezd a kétlépcsős azonosítást a fiókodon';
 
   @override
   String get guildSettingsEmojiSearchHint => 'Emojik keresése';
@@ -15750,16 +14267,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsEmojiDropZone => 'Húzd ide az emojifájlokat';
 
   @override
-  String get guildSettingsEmojiLoadFailed =>
-      'Nem sikerült betölteni az emojikat. Próbáld újra később.';
+  String get guildSettingsEmojiLoadFailed => 'Nem sikerült betölteni az emojikat. Próbáld újra később.';
 
   @override
-  String get guildSettingsEmojiSearchEmpty =>
-      'Nincs a keresésnek megfelelő emoji.';
+  String get guildSettingsEmojiSearchEmpty => 'Nincs a keresésnek megfelelő emoji.';
 
   @override
-  String get guildSettingsEmojiSlotsFull =>
-      'Elérted az emojik maximális számát. Törölj néhány meglévő emojit, hogy helyet szabadíts fel.';
+  String get guildSettingsEmojiSlotsFull => 'Elérted az emojik maximális számát. Törölj néhány meglévő emojit, hogy helyet szabadíts fel.';
 
   @override
   String guildSettingsEmojiUploadRequirements(String maxSize) {
@@ -15767,15 +14281,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsEmojiSomeFailedTitle =>
-      'Néhány emojit nem sikerült hozzáadni';
+  String get guildSettingsEmojiSomeFailedTitle => 'Néhány emojit nem sikerült hozzáadni';
 
   @override
   String get guildSettingsEmojiRenameTitle => 'Emoji átnevezése';
 
   @override
-  String get guildSettingsEmojiRenameHint =>
-      '2-32 karakter, betűk, számok, aláhúzások.';
+  String get guildSettingsEmojiRenameHint => '2-32 karakter, betűk, számok, aláhúzások.';
 
   @override
   String get guildSettingsEmojiColumnName => 'Név';
@@ -15792,43 +14304,34 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsEmojiPurgeLabel =>
-      'Emoji törlése a tárhelyről és a CDN-ről';
+  String get guildSettingsEmojiPurgeLabel => 'Emoji törlése a tárhelyről és a CDN-ről';
 
   @override
-  String get guildSettingsEmojiNameTooShort =>
-      'Az emoji nevének legalább 2 karakter hosszúnak kell lennie';
+  String get guildSettingsEmojiNameTooShort => 'Az emoji nevének legalább 2 karakter hosszúnak kell lennie';
 
   @override
-  String get guildSettingsEmojiNameTooLong =>
-      'Az emoji neve legfeljebb 32 karakter hosszú lehet';
+  String get guildSettingsEmojiNameTooLong => 'Az emoji neve legfeljebb 32 karakter hosszú lehet';
 
   @override
   String get guildSettingsEmojiInvalidNameTitle => 'Érvénytelen emojinév';
 
   @override
-  String get guildSettingsEmojiRenameFailedTitle =>
-      'Nem sikerült átnevezni ezt az emojit';
+  String get guildSettingsEmojiRenameFailedTitle => 'Nem sikerült átnevezni ezt az emojit';
 
   @override
-  String get guildSettingsEmojiDeleteFailedTitle =>
-      'Nem sikerült törölni ezt az emojit';
+  String get guildSettingsEmojiDeleteFailedTitle => 'Nem sikerült törölni ezt az emojit';
 
   @override
-  String get guildSettingsCloneEmojiTitle =>
-      'Engedélyezd másoknak az emojid klónozását';
+  String get guildSettingsCloneEmojiTitle => 'Engedélyezd másoknak az emojid klónozását';
 
   @override
-  String get guildSettingsCloneEmojiDescription =>
-      'Ha engedélyezve van, más közösségek tagjai is használhatják az alkalmazáson belüli egykattintásos \"Klónozás\" parancsikont az egyéni emojijaidon. Ez nem akadályozza meg őket abban, hogy elmentsék a képet, és maguk töltsék fel.';
+  String get guildSettingsCloneEmojiDescription => 'Ha engedélyezve van, más közösségek tagjai is használhatják az alkalmazáson belüli egykattintásos \"Klónozás\" parancsikont az egyéni emojijaidon. Ez nem akadályozza meg őket abban, hogy elmentsék a képet, és maguk töltsék fel.';
 
   @override
-  String get guildSettingsCloneStickerTitle =>
-      'Engedélyezi, hogy mások klónozzák a matricáit';
+  String get guildSettingsCloneStickerTitle => 'Engedélyezi, hogy mások klónozzák a matricáit';
 
   @override
-  String get guildSettingsCloneStickerDescription =>
-      'Ha engedélyezve van, más közösségek tagjai is használhatják az alkalmazáson belüli egykattintásos \"Klónozás\" parancsikont az egyéni matricáidon. Ez nem akadályozza meg őket abban, hogy elmentsék a képet, és maguk töltsék fel.';
+  String get guildSettingsCloneStickerDescription => 'Ha engedélyezve van, más közösségek tagjai is használhatják az alkalmazáson belüli egykattintásos \"Klónozás\" parancsikont az egyéni matricáidon. Ez nem akadályozza meg őket abban, hogy elmentsék a képet, és maguk töltsék fel.';
 
   @override
   String guildSettingsClonePermissionHint(String permission) {
@@ -15836,12 +14339,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsCloneEmojiUpdateFailed =>
-      'Nem sikerült frissíteni az emoji másolási beállítását';
+  String get guildSettingsCloneEmojiUpdateFailed => 'Nem sikerült frissíteni az emoji másolási beállítását';
 
   @override
-  String get guildSettingsCloneStickerUpdateFailed =>
-      'Nem sikerült frissíteni a matrica másolási beállítását';
+  String get guildSettingsCloneStickerUpdateFailed => 'Nem sikerült frissíteni a matrica másolási beállítását';
 
   @override
   String guildSettingsNonAnimatedEmoji(int count) {
@@ -15863,8 +14364,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsStickerUploadTitle => 'Matrica feltöltése';
 
   @override
-  String get guildSettingsStickerDropZone =>
-      'Húzz ide egy matricafájlt (egyet egyszerre)';
+  String get guildSettingsStickerDropZone => 'Húzz ide egy matricafájlt (egyet egyszerre)';
 
   @override
   String get guildSettingsStickerDensity => 'Matricasűrűség';
@@ -15876,20 +14376,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsStickerDensityCompact => 'Kompakt';
 
   @override
-  String get guildSettingsStickersLoadFailedTitle =>
-      'A matricák betöltése sikertelen';
+  String get guildSettingsStickersLoadFailedTitle => 'A matricák betöltése sikertelen';
 
   @override
-  String get guildSettingsStickersLoadFailedBody =>
-      'Hiba történt a matricák betöltésekor. Próbáld újra.';
+  String get guildSettingsStickersLoadFailedBody => 'Hiba történt a matricák betöltésekor. Próbáld újra.';
 
   @override
-  String get guildSettingsStickersSearchEmpty =>
-      'Nincsenek a keresésnek megfelelő matricák.';
+  String get guildSettingsStickersSearchEmpty => 'Nincsenek a keresésnek megfelelő matricák.';
 
   @override
-  String get guildSettingsStickerSlotsFull =>
-      'Elérted a matricák maximális számát. Törölj néhány meglévő matricát, hogy helyet szabadíts fel.';
+  String get guildSettingsStickerSlotsFull => 'Elérted a matricák maximális számát. Törölj néhány meglévő matricát, hogy helyet szabadíts fel.';
 
   @override
   String guildSettingsStickerUploadRequirements(String maxSize) {
@@ -15929,20 +14425,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildSettingsStickerNameRequired => 'Név megadása kötelező';
 
   @override
-  String get guildSettingsStickerNameTooShort =>
-      'A névnek legalább 2 karakter hosszúnak kell lennie';
+  String get guildSettingsStickerNameTooShort => 'A névnek legalább 2 karakter hosszúnak kell lennie';
 
   @override
-  String get guildSettingsStickerNameTooLong =>
-      'A név legfeljebb 30 karakterből állhat';
+  String get guildSettingsStickerNameTooLong => 'A név legfeljebb 30 karakterből állhat';
 
   @override
-  String get guildSettingsStickerDescriptionTooLong =>
-      'A leírás legfeljebb 500 karakter lehet';
+  String get guildSettingsStickerDescriptionTooLong => 'A leírás legfeljebb 500 karakter lehet';
 
   @override
-  String get guildSettingsStickerCreateFailedTitle =>
-      'Nem sikerült létrehozni a matricát';
+  String get guildSettingsStickerCreateFailedTitle => 'Nem sikerült létrehozni a matricát';
 
   @override
   String get guildSettingsStickerDeleteTitle => 'Matrica törlése';
@@ -15953,12 +14445,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get guildSettingsStickerPurgeLabel =>
-      'Matrica törlése a tárhelyről és a CDN-ről';
+  String get guildSettingsStickerPurgeLabel => 'Matrica törlése a tárhelyről és a CDN-ről';
 
   @override
-  String get guildSettingsStickerDeleteFailedTitle =>
-      'Nem sikerült törölni ezt a matricát';
+  String get guildSettingsStickerDeleteFailedTitle => 'Nem sikerült törölni ezt a matricát';
 
   @override
   String guildSettingsWebhooksInfo(String channelSettingsPath) {
@@ -16005,8 +14495,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get createDmSelectFriends => 'Ismerősök kiválasztása';
 
   @override
-  String get createDmChooseFriendsSubtitle =>
-      'Válassz ismerősöket az üzenetküldéshez.';
+  String get createDmChooseFriendsSubtitle => 'Válassz ismerősöket az üzenetküldéshez.';
 
   @override
   String get createDmSearchFriends => 'Ismerősök keresése';
@@ -16018,12 +14507,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get createDmNoFriendsYet => 'Még nincsenek ismerőseid';
 
   @override
-  String get createDmClaimToStartDms =>
-      'Fejezd be a fiókod regisztrációját, hogy közvetlen beszélgetéseket kezdeményezhess.';
+  String get createDmClaimToStartDms => 'Fejezd be a fiókod regisztrációját, hogy közvetlen beszélgetéseket kezdeményezhess.';
 
   @override
-  String get createDmVerifyToStartDms =>
-      'Közvetlen beszélgetések indításához erősítsd meg az e-mail-címedet.';
+  String get createDmVerifyToStartDms => 'Közvetlen beszélgetések indításához erősítsd meg az e-mail-címedet.';
 
   @override
   String get createDmVerifyYourEmail => 'E-mail-cím megerősítése';
@@ -16048,22 +14535,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get createDmDuplicateGroupDescription =>
-      'Már van egy csoportod ezekkel a felhasználókkal. Biztosan újat szeretnél létrehozni? Az is rendben van!';
+  String get createDmDuplicateGroupDescription => 'Már van egy csoportod ezekkel a felhasználókkal. Biztosan újat szeretnél létrehozni? Az is rendben van!';
 
   @override
   String get createDmNoActivityYet => 'Még nincs aktivitás';
 
   @override
-  String get createDmSomeUsersCantBeAdded =>
-      'Néhány felhasználó nem adható hozzá';
+  String get createDmSomeUsersCantBeAdded => 'Néhány felhasználó nem adható hozzá';
 
   @override
   String get createDmCreateWithoutThem => 'Létrehozás nélkülük';
 
   @override
-  String get createDmUnaddableIntro =>
-      'A következő személyek nem adhatók hozzá ehhez a csoportos beszélgetéshez:';
+  String get createDmUnaddableIntro => 'A következő személyek nem adhatók hozzá ehhez a csoportos beszélgetéshez:';
 
   @override
   String createDmUnaddableProceed(int count) {
@@ -16071,22 +14555,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get createDmUnaddableNoneRemaining =>
-      'Nincs több címzett, akivel csoportos beszélgetést hozhatnál létre.';
+  String get createDmUnaddableNoneRemaining => 'Nincs több címzett, akivel csoportos beszélgetést hozhatnál létre.';
 
   @override
   String get createDmUnaddableUserNotFound => 'A felhasználó nem található';
 
   @override
-  String get createDmUnaddableBlocked =>
-      'Ezt a felhasználót nem tudod üzenetben elérni';
+  String get createDmUnaddableBlocked => 'Ezt a felhasználót nem tudod üzenetben elérni';
 
   @override
   String get createDmUnaddableNotFriends => 'Nincs az ismerőseid között';
 
   @override
-  String get createDmUnaddableGroupDisabled =>
-      'Nem engedi, hogy csoportos beszélgetésekhez adják';
+  String get createDmUnaddableGroupDisabled => 'Nem engedi, hogy csoportos beszélgetésekhez adják';
 
   @override
   String get dmListMessagesTitle => 'Üzenetek';
@@ -16122,8 +14603,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindSectionMisc => 'Egyéb';
 
   @override
-  String get keybindActionShowShortcutsList =>
-      'Billentyűparancsok listájának megjelenítése';
+  String get keybindActionShowShortcutsList => 'Billentyűparancsok listájának megjelenítése';
 
   @override
   String get keybindActionCopyText => 'Szöveg másolása';
@@ -16141,35 +14621,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindActionSwitchChannels => 'Váltás a csatornák között';
 
   @override
-  String get keybindActionHistoryBack =>
-      'Visszalépés a megtekintett csatornaelőzményekben';
+  String get keybindActionHistoryBack => 'Visszalépés a megtekintett csatornaelőzményekben';
 
   @override
-  String get keybindActionHistoryForward =>
-      'Előre a megtekintett csatornaelőzményekben';
+  String get keybindActionHistoryForward => 'Előre a megtekintett csatornaelőzményekben';
 
   @override
-  String get keybindActionJumpUnreadChannels =>
-      'Ugrás az olvasatlan csatornák között';
+  String get keybindActionJumpUnreadChannels => 'Ugrás az olvasatlan csatornák között';
 
   @override
-  String get keybindActionJumpMentionChannels =>
-      'Ugrás az olvasatlan, említéseket tartalmazó csatornák között';
+  String get keybindActionJumpMentionChannels => 'Ugrás az olvasatlan, említéseket tartalmazó csatornák között';
 
   @override
   String get keybindActionJumpCurrentCall => 'Ugrás az aktuális híváshoz';
 
   @override
-  String get keybindActionToggleLastGuildDms =>
-      'Váltás az utolsó közösség és a közvetlen üzenetek között';
+  String get keybindActionToggleLastGuildDms => 'Váltás az utolsó közösség és a közvetlen üzenetek között';
 
   @override
-  String get keybindActionPreviousCommunityOrDms =>
-      'Váltás az előző közösségre vagy DM-ekre';
+  String get keybindActionPreviousCommunityOrDms => 'Váltás az előző közösségre vagy DM-ekre';
 
   @override
-  String get keybindActionNextCommunityOrDms =>
-      'Váltás a következő közösségre vagy DM-re';
+  String get keybindActionNextCommunityOrDms => 'Váltás a következő közösségre vagy DM-re';
 
   @override
   String get keybindActionGoToDms => 'Ugrás a közvetlen üzenetekhez';
@@ -16196,15 +14669,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindActionGoToSeventhCommunity => 'Ugrás a hetedik közösséghez';
 
   @override
-  String get keybindActionGoToEighthCommunity =>
-      'Ugrás a nyolcadik közösséghez';
+  String get keybindActionGoToEighthCommunity => 'Ugrás a nyolcadik közösséghez';
 
   @override
   String get keybindActionToggleQuickSwitcher => 'Gyorsváltó be/ki kapcsolása';
 
   @override
-  String get keybindActionCreateOrJoinCommunity =>
-      'Közösség létrehozása vagy csatlakozás';
+  String get keybindActionCreateOrJoinCommunity => 'Közösség létrehozása vagy csatlakozás';
 
   @override
   String get keybindActionStartDragAndDrop => 'Húzás és ejtés indítása';
@@ -16219,46 +14690,37 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindActionCancel => 'Mégse';
 
   @override
-  String get keybindActionMarkCommunityRead =>
-      'Közösség megjelölése olvasottként';
+  String get keybindActionMarkCommunityRead => 'Közösség megjelölése olvasottként';
 
   @override
-  String get keybindActionMarkChannelRead =>
-      'Csatorna megjelölése olvasottként';
+  String get keybindActionMarkChannelRead => 'Csatorna megjelölése olvasottként';
 
   @override
   String get keybindActionStartGroupDm => 'Csoportos beszélgetés indítása';
 
   @override
-  String get keybindActionTogglePinnedMessages =>
-      'Rögzített üzenetek megjelenítése/elrejtése';
+  String get keybindActionTogglePinnedMessages => 'Rögzített üzenetek megjelenítése/elrejtése';
 
   @override
-  String get keybindActionToggleInbox =>
-      'Beérkezett üzenetek megjelenítése/elrejtése';
+  String get keybindActionToggleInbox => 'Beérkezett üzenetek megjelenítése/elrejtése';
 
   @override
-  String get keybindActionMarkTopInboxRead =>
-      'A beérkezett üzenetek legfelső csatornájának megjelölése olvasottként';
+  String get keybindActionMarkTopInboxRead => 'A beérkezett üzenetek legfelső csatornájának megjelölése olvasottként';
 
   @override
-  String get keybindActionMarkAllInboxRead =>
-      'A beérkezett üzenetek összes csatornájának megjelölése olvasottként';
+  String get keybindActionMarkAllInboxRead => 'A beérkezett üzenetek összes csatornájának megjelölése olvasottként';
 
   @override
-  String get keybindActionToggleMemberList =>
-      'Taglista vagy hangcsevegés be/ki kapcsolása';
+  String get keybindActionToggleMemberList => 'Taglista vagy hangcsevegés be/ki kapcsolása';
 
   @override
-  String get keybindActionToggleEmojiPicker =>
-      'Emojiválasztó megnyitása/bezárása';
+  String get keybindActionToggleEmojiPicker => 'Emojiválasztó megnyitása/bezárása';
 
   @override
   String get keybindActionToggleGifPicker => 'GIF-választó megnyitása/bezárása';
 
   @override
-  String get keybindActionToggleStickerPicker =>
-      'Matricaválasztó megnyitása/bezárása';
+  String get keybindActionToggleStickerPicker => 'Matricaválasztó megnyitása/bezárása';
 
   @override
   String get keybindActionScrollChatUp => 'Csevegés görgetése felfelé';
@@ -16267,8 +14729,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindActionScrollChatDown => 'Csevegés görgetése lefelé';
 
   @override
-  String get keybindActionJumpOldestUnread =>
-      'Ugrás a legrégebbi olvasatlan üzenetre';
+  String get keybindActionJumpOldestUnread => 'Ugrás a legrégebbi olvasatlan üzenetre';
 
   @override
   String get keybindActionFocusComposer => 'Fókuszálj a szövegmezőre';
@@ -16280,8 +14741,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindActionCopyChannelLink => 'Csatornalink másolása';
 
   @override
-  String get keybindActionToggleSavedMedia =>
-      'Mentett média megjelenítése/elrejtése';
+  String get keybindActionToggleSavedMedia => 'Mentett média megjelenítése/elrejtése';
 
   @override
   String get keybindActionSendVoiceMessage => 'Hangüzenet küldése';
@@ -16293,22 +14753,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindActionDeclineCall => 'Bejövő hívás elutasítása';
 
   @override
-  String get keybindActionStartDmCall =>
-      'Hívás indítása DM-ben vagy csoportban';
+  String get keybindActionStartDmCall => 'Hívás indítása DM-ben vagy csoportban';
 
   @override
   String get keybindActionToggleSoundboard => 'Hangpanel megnyitása/bezárása';
 
   @override
-  String get keybindActionToggleCompactCallView =>
-      'Kompakt hívásnézet kibontása vagy összecsukása';
+  String get keybindActionToggleCompactCallView => 'Kompakt hívásnézet kibontása vagy összecsukása';
 
   @override
   String get keybindActionPushToTalkPriority => 'Adásgomb (elsőbbségi)';
 
   @override
-  String get keybindActionVoiceActivityPriority =>
-      'Beszédérzékelés elsőbbséggel';
+  String get keybindActionVoiceActivityPriority => 'Beszédérzékelés elsőbbséggel';
 
   @override
   String get keybindActionOpenHelp => 'Súgó megnyitása';
@@ -16323,8 +14780,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindActionOpenSettings => 'Beállítások megnyitása';
 
   @override
-  String get keybindActionOpenThemeStudio =>
-      'Témastúdió felugró ablakának megnyitása';
+  String get keybindActionOpenThemeStudio => 'Témastúdió felugró ablakának megnyitása';
 
   @override
   String get keybindActionZoomIn => 'Nagyítás';
@@ -16336,8 +14792,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindActionZoomReset => 'Nagyítás visszaállítása';
 
   @override
-  String get clipboardPasteFailed =>
-      'Nem sikerült beilleszteni. A vágólap üres volt, vagy az alkalmazás nem férhetett hozzá.';
+  String get clipboardPasteFailed => 'Nem sikerült beilleszteni. A vágólap üres volt, vagy az alkalmazás nem férhetett hozzá.';
 
   @override
   String get homeQuickActionDms => 'Személyes üzenetek';
@@ -16352,8 +14807,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get assistantNotFound => 'Couldn\'t find that.';
 
   @override
-  String get assistantDmsDisabled =>
-      'A közvetlen üzenetek le vannak tiltva ezen a példányon.';
+  String get assistantDmsDisabled => 'A közvetlen üzenetek le vannak tiltva ezen a példányon.';
 
   @override
   String get assistantFailed => 'Couldn\'t complete that.';
@@ -16394,8 +14848,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildNavbarAnnouncementChannel => 'Bejelentési csatorna';
 
   @override
-  String get guildNavbarAnnouncementChannelDescription =>
-      'Tegyél közzé frissítéseket, amelyeket más közösségek is követhetnek a saját csatornáikon';
+  String get guildNavbarAnnouncementChannelDescription => 'Tegyél közzé frissítéseket, amelyeket más közösségek is követhetnek a saját csatornáikon';
 
   @override
   String get channelDetailsAnnouncementChannel => 'Bejelentési csatorna';
@@ -16404,40 +14857,33 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSettingsAnnouncementChannel => 'Bejelentési csatorna';
 
   @override
-  String get channelSettingsAnnouncementChannelDescription =>
-      'Más közösségek is követhetik ezt a csatornát, és másolatot kaphatnak a közzétett tartalmakról.';
+  String get channelSettingsAnnouncementChannelDescription => 'Más közösségek is követhetik ezt a csatornát, és másolatot kaphatnak a közzétett tartalmakról.';
 
   @override
-  String get channelSettingsStopAnnouncementTitle =>
-      'Ne legyen többé bejelentési csatorna?';
+  String get channelSettingsStopAnnouncementTitle => 'Ne legyen többé bejelentési csatorna?';
 
   @override
   String channelSettingsStopAnnouncementBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count csatorna követi ezt a csatornát. Szöveges csatornává alakítva megszűnnek ezek a követések.',
-      one:
-          '1 csatorna követi ezt a csatornát. Szöveges csatornává alakítva megszűnik ez a követés.',
+      other: '$count csatorna követi ezt a csatornát. Szöveges csatornává alakítva megszűnnek ezek a követések.',
+      one: '1 csatorna követi ezt a csatornát. Szöveges csatornává alakítva megszűnik ez a követés.',
     );
     return '$_temp0';
   }
 
   @override
-  String get channelSettingsStopAnnouncementUnknown =>
-      'Ha szöveges csatornává alakítod ezt a csatornát, egyetlen csatorna sem fogja tovább követni.';
+  String get channelSettingsStopAnnouncementUnknown => 'Ha szöveges csatornává alakítod ezt a csatornát, egyetlen csatorna sem fogja tovább követni.';
 
   @override
   String get channelSettingsConvertChannel => 'Átalakítás';
 
   @override
-  String get channelSettingsConvertFailed =>
-      'Nem sikerült átalakítani ezt a csatornát';
+  String get channelSettingsConvertFailed => 'Nem sikerült átalakítani ezt a csatornát';
 
   @override
-  String get channelSettingsChannelHasFollowers =>
-      'Ezt a csatornát még más csatornák követik. Az átalakítás előtt szüntesd meg ezeket a követéseket.';
+  String get channelSettingsChannelHasFollowers => 'Ezt a csatornát még más csatornák követik. Az átalakítás előtt szüntesd meg ezeket a követéseket.';
 
   @override
   String get channelMenuFollow => 'Csatorna követése';
@@ -16446,8 +14892,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelFollowTitle => 'Kövesd ezt a csatornát';
 
   @override
-  String get channelFollowBody =>
-      'Válaszd ki, hová kerüljenek a közzétett üzenetei. A követést bármikor megszüntetheted a Közösségi beállítások → Webhookok menüpontban.';
+  String get channelFollowBody => 'Válaszd ki, hová kerüljenek a közzétett üzenetei. A követést bármikor megszüntetheted a Közösségi beállítások → Webhookok menüpontban.';
 
   @override
   String get channelFollowCommunity => 'Közösség';
@@ -16456,20 +14901,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelFollowChannel => 'Csatorna';
 
   @override
-  String get channelFollowAgeWarning =>
-      'Ez egy korhatáros csatorna. Frissítések csak korhatáros csatornákra küldhetők.';
+  String get channelFollowAgeWarning => 'Ez egy korhatáros csatorna. Frissítések csak korhatáros csatornákra küldhetők.';
 
   @override
-  String get channelFollowContentWarning =>
-      'Ez a csatorna tartalmaz egy tartalomra vonatkozó figyelmeztetést. Frissítések csak tartalomra vonatkozó figyelmeztetéssel vagy korhatáros besorolással rendelkező csatornákra küldhetők.';
+  String get channelFollowContentWarning => 'Ez a csatorna tartalmaz egy tartalomra vonatkozó figyelmeztetést. Frissítések csak tartalomra vonatkozó figyelmeztetéssel vagy korhatáros besorolással rendelkező csatornákra küldhetők.';
 
   @override
-  String get channelFollowHiddenHint =>
-      'A közösségek és csatornák, ahol nem tudsz webhookokat kezelni, el vannak rejtve.';
+  String get channelFollowHiddenHint => 'A közösségek és csatornák, ahol nem tudsz webhookokat kezelni, el vannak rejtve.';
 
   @override
-  String get channelFollowEmpty =>
-      'Nem tudsz webhookokat kezelni egyetlen közösségben sem. Kérj meg egy rendszergazdát, hogy kövesse ezt a csatornát.';
+  String get channelFollowEmpty => 'Nem tudsz webhookokat kezelni egyetlen közösségben sem. Kérj meg egy rendszergazdát, hogy kövesse ezt a csatornát.';
 
   @override
   String get channelFollowSubmit => 'Követés';
@@ -16489,8 +14930,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelFollowSuccessDismiss => 'Értettem!';
 
   @override
-  String get channelFollowBarrier =>
-      'Kövesd ezt a csatornát, hogy ezeket a bejelentéseket egy általad választott csatornán kapd meg.';
+  String get channelFollowBarrier => 'Kövesd ezt a csatornát, hogy ezeket a bejelentéseket egy általad választott csatornán kapd meg.';
 
   @override
   String get channelHeaderFollow => 'Csatorna követése';
@@ -16505,8 +14945,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatMessagePublishConfirmTitle => 'Üzenet közzététele?';
 
   @override
-  String get chatMessagePublishConfirmBody =>
-      'Ez másolatot küld minden csatornára, amely ezt a csatornát követi.';
+  String get chatMessagePublishConfirmBody => 'Ez másolatot küld minden csatornára, amely ezt a csatornát követi.';
 
   @override
   String get chatMessagePublishedToast => 'Üzenet közzétéve';
@@ -16515,12 +14954,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatMessageAlreadyPublished => 'Ez az üzenet már közzé van téve.';
 
   @override
-  String get chatMessagePublishFailedTitle =>
-      'Nem sikerült közzétenni ezt az üzenetet';
+  String get chatMessagePublishFailedTitle => 'Nem sikerült közzétenni ezt az üzenetet';
 
   @override
-  String get chatMessagePublishFailedBody =>
-      'Valami hiba történt. Próbáld újra egy pillanat múlva.';
+  String get chatMessagePublishFailedBody => 'Valami hiba történt. Próbáld újra egy pillanat múlva.';
 
   @override
   String get chatMessagePublishLimitTitle => 'Lassíts';
@@ -16531,19 +14968,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get chatMessagePublishLimitUnknown =>
-      'Túl gyorsan teszel közzé. Próbáld újra egy pillanat múlva.';
+  String get chatMessagePublishLimitUnknown => 'Túl gyorsan teszel közzé. Próbáld újra egy pillanat múlva.';
 
   @override
-  String get chatMessageDeletePublished =>
-      'Ez azokat a másolatokat is eltávolítja, amelyeket az ezt a csatornát követő csatornákra küldtünk.';
+  String get chatMessageDeletePublished => 'Ez azokat a másolatokat is eltávolítja, amelyeket az ezt a csatornát követő csatornákra küldtünk.';
 
   @override
   String get chatMessageEditPublishedTitle => 'Közzétett üzenet szerkesztése?';
 
   @override
-  String get chatMessageEditPublishedBody =>
-      'Ez frissíti azokat a másolatokat, amelyeket az ezt a csatornát követő csatornákra küldtünk.';
+  String get chatMessageEditPublishedBody => 'Ez frissíti azokat a másolatokat, amelyeket az ezt a csatornát követő csatornákra küldtünk.';
 
   @override
   String get chatMessageEditPublishedSave => 'Mentés';
@@ -16557,8 +14991,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get chatMessageEditLimitUnknown =>
-      'Túl gyorsan szerkeszted ezt a közzétett üzenetet. Próbáld újra egy pillanat múlva.';
+  String get chatMessageEditLimitUnknown => 'Túl gyorsan szerkeszted ezt a közzétett üzenetet. Próbáld újra egy pillanat múlva.';
 
   @override
   String get chatMessageOriginalDeleted => '[Eredeti üzenet törölve]';
@@ -16589,12 +15022,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelSettingsFollowedChannels => 'Követett csatornák';
 
   @override
-  String get channelSettingsFollowedChannelsDescription =>
-      'Bejelentési csatornák, amelyeket ez a csatorna követ. Szüntesd meg a követést, ha nem szeretnél több másolatot kapni.';
+  String get channelSettingsFollowedChannelsDescription => 'Bejelentési csatornák, amelyeket ez a csatorna követ. Szüntesd meg a követést, ha nem szeretnél több másolatot kapni.';
 
   @override
-  String get guildSettingsFollowedChannelsDescription =>
-      'A közösség csatornái által követett bejelentési csatornák.';
+  String get guildSettingsFollowedChannelsDescription => 'A közösség csatornái által követett bejelentési csatornák.';
 
   @override
   String channelSettingsFollowedFrom(String guildName, String channelName) {
@@ -16602,8 +15033,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get channelSettingsFollowedPaused =>
-      'A frissítések szünetelnek, mert a forráscsatorna már nem elérhető.';
+  String get channelSettingsFollowedPaused => 'A frissítések szünetelnek, mert a forráscsatorna már nem elérhető.';
 
   @override
   String channelSettingsUnfollowTitle(String name) {
@@ -16611,8 +15041,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get channelSettingsUnfollowBody =>
-      'Ez a csatorna többé nem kap másolatokat attól a bejelentési csatornától.';
+  String get channelSettingsUnfollowBody => 'Ez a csatorna többé nem kap másolatokat attól a bejelentési csatornától.';
 
   @override
   String get channelSettingsUnfollow => 'Követés megszüntetése';
@@ -16627,8 +15056,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get crosspostJoinCommunity => 'Csatlakozás a közösséghez';
 
   @override
-  String get crosspostSourceFailed =>
-      'Nem sikerült betölteni ezt a közösséget. Próbáld meg később újra.';
+  String get crosspostSourceFailed => 'Nem sikerült betölteni ezt a közösséget. Próbáld meg később újra.';
 
   @override
   String crosspostMembers(int count) {
@@ -16666,8 +15094,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelUnsupportedTitle => 'Nem támogatott csatornatípus';
 
   @override
-  String get channelUnsupportedBody =>
-      'Az alkalmazás ezen verziója nem támogatja ezt a csatornatípust.';
+  String get channelUnsupportedBody => 'Az alkalmazás ezen verziója nem támogatja ezt a csatornatípust.';
 
   @override
   String get channelDetailsUnsupportedChannel => 'Nem támogatott csatorna';
@@ -16676,15 +15103,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forumChannelTypeForum => 'Fórum';
 
   @override
-  String get forumChannelTypeForumDescription =>
-      'Témák és címkék szerint rendezett bejegyzések';
+  String get forumChannelTypeForumDescription => 'Témák és címkék szerint rendezett bejegyzések';
 
   @override
   String get forumChannelTypeMedia => 'Média';
 
   @override
-  String get forumChannelTypeMediaDescription =>
-      'Képekre és videókra épülő bejegyzések';
+  String get forumChannelTypeMediaDescription => 'Képekre és videókra épülő bejegyzések';
 
   @override
   String get forumNewPost => 'Új bejegyzés';
@@ -16699,8 +15124,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forumViewOptions => 'Rendezés és nézet';
 
   @override
-  String get forumSearchIndexing =>
-      'A keresés még előkészítés alatt áll ebben a közösségben. A bejegyzések itt jelennek meg, amint elkészül.';
+  String get forumSearchIndexing => 'A keresés még előkészítés alatt áll ebben a közösségben. A bejegyzések itt jelennek meg, amint elkészül.';
 
   @override
   String get forumNoPosts => 'Még nincsenek bejegyzések';
@@ -16709,12 +15133,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forumNoPostsHint => 'Indíts itt elsőként beszélgetést.';
 
   @override
-  String get forumNoSearchResults =>
-      'Nem található bejegyzés a keresésed alapján';
+  String get forumNoSearchResults => 'Nem található bejegyzés a keresésed alapján';
 
   @override
-  String get forumNoSearchResultsHint =>
-      'Próbálj más szavakat, vagy töröld a címkeszűrőt.';
+  String get forumNoSearchResultsHint => 'Próbálj más szavakat, vagy töröld a címkeszűrőt.';
 
   @override
   String get forumCreateFirstPost => 'Az első bejegyzés létrehozása';
@@ -16744,8 +15166,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forumPostStarterDeleted => 'Az eredeti üzenetet törölték.';
 
   @override
-  String get forumPostBlockedAuthor =>
-      'Bejegyzés egy általad letiltott személytől';
+  String get forumPostBlockedAuthor => 'Bejegyzés egy általad letiltott személytől';
 
   @override
   String get threadBlockedAuthor => 'Szál egy általad letiltott személytől';
@@ -16825,8 +15246,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forumPostGuidelines => 'Közzétételi irányelvek';
 
   @override
-  String get forumGuidelinesPlaceholder =>
-      'Írd le, mit és hogyan lehet ide közzétenni.';
+  String get forumGuidelinesPlaceholder => 'Írd le, mit és hogyan lehet ide közzétenni.';
 
   @override
   String get forumPostTitle => 'Cím';
@@ -16835,8 +15255,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forumPostMessage => 'Üzenet';
 
   @override
-  String get forumPostMessagePlaceholder =>
-      'Írd meg a bejegyzésed első üzenetét';
+  String get forumPostMessagePlaceholder => 'Írd meg a bejegyzésed első üzenetét';
 
   @override
   String get forumPostMediaPlaceholder => 'Képaláírás hozzáadása';
@@ -16863,12 +15282,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forumPostTitleRequired => 'Adj címet a bejegyzésednek.';
 
   @override
-  String get forumPostMediaRequired =>
-      'Adj hozzá legalább egy képet vagy videót, hogy itt közzétehesd a bejegyzést.';
+  String get forumPostMediaRequired => 'Adj hozzá legalább egy képet vagy videót, hogy itt közzétehesd a bejegyzést.';
 
   @override
-  String get forumPostContentRequired =>
-      'Írj egy üzenetet, vagy adj hozzá egy fájlt.';
+  String get forumPostContentRequired => 'Írj egy üzenetet, vagy adj hozzá egy fájlt.';
 
   @override
   String get forumSortLatestActivity => 'Legutóbb aktív';
@@ -16886,8 +15303,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forumNewPostsUnread => 'Új bejegyzések jelzése olvasatlanként';
 
   @override
-  String get forumNewPostsUnreadDescription =>
-      'A csatorna olvasatlannak jelölése, amikor valaki bejegyzést hoz létre.';
+  String get forumNewPostsUnreadDescription => 'A csatorna olvasatlannak jelölése, amikor valaki bejegyzést hoz létre.';
 
   @override
   String get forumPostSlowmode => 'Lassú mód bejegyzésekhez';
@@ -16901,15 +15317,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forumMessageSlowmode => 'Lassú mód üzenetekhez a bejegyzésekben';
 
   @override
-  String get forumMessageSlowmodeDescription =>
-      'Az új bejegyzések üzeneteire alkalmazott lassú mód.';
+  String get forumMessageSlowmodeDescription => 'Az új bejegyzések üzeneteire alkalmazott lassú mód.';
 
   @override
   String get forumDefaultAutoArchive => 'Elrejtés inaktivitás után';
 
   @override
-  String get forumDefaultAutoArchiveDescription =>
-      'Az új bejegyzések ennyi idő tétlenség után archiválódnak.';
+  String get forumDefaultAutoArchiveDescription => 'Az új bejegyzések ennyi idő tétlenség után archiválódnak.';
 
   @override
   String get forumDefaultReaction => 'Alapértelmezett reakció';
@@ -16942,15 +15356,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forumRequireTag => 'Címkék megkövetelése';
 
   @override
-  String get forumRequireTagDescription =>
-      'Bejegyzés létrehozásakor legalább egy címkét ki kell választani.';
+  String get forumRequireTagDescription => 'Bejegyzés létrehozásakor legalább egy címkét ki kell választani.';
 
   @override
   String get forumHideMediaDownloads => 'Médialetöltési lehetőségek elrejtése';
 
   @override
-  String get forumHideMediaDownloadsDescription =>
-      'A letöltés, a böngészőben való megnyitás és a link másolása elrejtése a bejegyzésekben lévő képeknél és videóknál.';
+  String get forumHideMediaDownloadsDescription => 'A letöltés, a böngészőben való megnyitás és a link másolása elrejtése a bejegyzésekben lévő képeknél és videóknál.';
 
   @override
   String forumTagsTitle(int count, int max) {
@@ -16958,8 +15370,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get forumTagsDescription =>
-      'A címkék segítenek megtalálni és szűrni a bejegyzéseket. Moderált címkéket csak moderátorok adhatnak hozzá.';
+  String get forumTagsDescription => 'A címkék segítenek megtalálni és szűrni a bejegyzéseket. Moderált címkéket csak moderátorok adhatnak hozzá.';
 
   @override
   String get forumCreateTag => 'Címke létrehozása';
@@ -16986,8 +15397,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get forumTagModerated => 'Csak moderátorok adhatják hozzá';
 
   @override
-  String get forumTagModeratedDescription =>
-      'Ezt a címkét csak a szálakat kezelni tudó tagok adhatják hozzá vagy távolíthatják el.';
+  String get forumTagModeratedDescription => 'Ezt a címkét csak a szálakat kezelni tudó tagok adhatják hozzá vagy távolíthatják el.';
 
   @override
   String get forumTagModeratedBadge => 'Moderált';
@@ -17034,49 +15444,40 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceP2pJoinConfirm => 'Csatlakozás';
 
   @override
-  String get voiceP2pAlwaysAgreeLabel =>
-      'Ne kérdezzen újra, mindig beleegyezem';
+  String get voiceP2pAlwaysAgreeLabel => 'Ne kérdezzen újra, mindig beleegyezem';
 
   @override
-  String get voiceP2pAlwaysAgreeSettingLabel =>
-      'P2P hívásokhoz való csatlakozás automatikus elfogadása';
+  String get voiceP2pAlwaysAgreeSettingLabel => 'P2P hívásokhoz való csatlakozás automatikus elfogadása';
 
   @override
-  String get voiceP2pAlwaysAgreeSettingDescription =>
-      'Csatlakozás P2P hívásokhoz rákérdezés nélkül. A többi résztvevő láthatja az IP-címedet.';
+  String get voiceP2pAlwaysAgreeSettingDescription => 'Csatlakozás P2P hívásokhoz rákérdezés nélkül. A többi résztvevő láthatja az IP-címedet.';
 
   @override
   String get voiceP2pIndicatorLabel => 'P2P';
 
   @override
-  String get voiceP2pIndicatorDescription =>
-      'Közvetlen kapcsolat. A média titkosítva van a résztvevők között.';
+  String get voiceP2pIndicatorDescription => 'Közvetlen kapcsolat. A média titkosítva van a résztvevők között.';
 
   @override
   String get voiceP2pSwitchToStandard => 'Átváltás normál hívásra';
 
   @override
-  String get voiceP2pSwitchToStandardDescription =>
-      'A hívás minden résztvevője átkerül egy szerveren keresztüli normál hívásba.';
+  String get voiceP2pSwitchToStandardDescription => 'A hívás minden résztvevője átkerül egy szerveren keresztüli normál hívásba.';
 
   @override
-  String get voiceP2pPeerFailedDescription =>
-      'Nem sikerült közvetlen kapcsolatot létrehozni. Lépj ki a hívásból, vagy válts át mindenkit normál hívásra.';
+  String get voiceP2pPeerFailedDescription => 'Nem sikerült közvetlen kapcsolatot létrehozni. Lépj ki a hívásból, vagy válts át mindenkit normál hívásra.';
 
   @override
-  String get voiceP2pUnavailableError =>
-      'A P2P hívások jelenleg nem elérhetők.';
+  String get voiceP2pUnavailableError => 'A P2P hívások jelenleg nem elérhetők.';
 
   @override
-  String get voiceP2pConsentRequiredError =>
-      'Ez egy P2P hívás, a csatlakozáshoz a beleegyezésed szükséges.';
+  String get voiceP2pConsentRequiredError => 'Ez egy P2P hívás, a csatlakozáshoz a beleegyezésed szükséges.';
 
   @override
   String get voiceChannelFullError => 'Ez a hívás megtelt.';
 
   @override
-  String get voiceP2pScreenShareUnavailable =>
-      'Erről az eszközről P2P hívásokban nem érhető el a képernyőmegosztás.';
+  String get voiceP2pScreenShareUnavailable => 'Erről az eszközről P2P hívásokban nem érhető el a képernyőmegosztás.';
 
   @override
   String get channelMenuJoinP2p => 'P2P hívás indítása';
@@ -17098,39 +15499,31 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get favoritesRenameCategory => 'Kategória átnevezése';
 
   @override
-  String get friendAcceptFailedTitle =>
-      'Nem sikerült elfogadni az ismerősjelölést';
+  String get friendAcceptFailedTitle => 'Nem sikerült elfogadni az ismerősjelölést';
 
   @override
-  String get friendAcceptUnavailable =>
-      'Ez az ismerősjelölés már nem érhető el. Frissítsd az oldalt, és próbáld újra.';
+  String get friendAcceptUnavailable => 'Ez az ismerősjelölés már nem érhető el. Frissítsd az oldalt, és próbáld újra.';
 
   @override
-  String get friendAcceptClaimToAccept =>
-      'Fejezd be a regisztrációt az ismerősjelölések elfogadásához.';
+  String get friendAcceptClaimToAccept => 'Fejezd be a regisztrációt az ismerősjelölések elfogadásához.';
 
   @override
-  String get friendAcceptFailedMessage =>
-      'Nem sikerült elfogadni az ismerősjelölést. Próbáld újra.';
+  String get friendAcceptFailedMessage => 'Nem sikerült elfogadni az ismerősjelölést. Próbáld újra.';
 
   @override
-  String get friendCancelFailedTitle =>
-      'Nem sikerült visszavonni az ismerősjelölést';
+  String get friendCancelFailedTitle => 'Nem sikerült visszavonni az ismerősjelölést';
 
   @override
-  String get friendIgnoreFailedTitle =>
-      'Nem sikerült figyelmen kívül hagyni az ismerősjelölést';
+  String get friendIgnoreFailedTitle => 'Nem sikerült figyelmen kívül hagyni az ismerősjelölést';
 
   @override
-  String get friendIgnoreFailedMessage =>
-      'Nem sikerült figyelmen kívül hagyni az ismerősjelölést. Próbáld újra.';
+  String get friendIgnoreFailedMessage => 'Nem sikerült figyelmen kívül hagyni az ismerősjelölést. Próbáld újra.';
 
   @override
   String get friendRemoveFailedTitle => 'Nem sikerült eltávolítani az ismerőst';
 
   @override
-  String get friendRemoveFailedMessage =>
-      'Nem sikerült eltávolítani ezt az ismerőst. Próbáld újra.';
+  String get friendRemoveFailedMessage => 'Nem sikerült eltávolítani ezt az ismerőst. Próbáld újra.';
 
   @override
   String get userBlockFailedTitle => 'Nem sikerült letiltani a felhasználót';
@@ -17139,16 +15532,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get userBlockSystemAccount => 'Ez a fiók nem tiltható le.';
 
   @override
-  String get userBlockFailedMessage =>
-      'Nem sikerült letiltani a felhasználót. Próbáld újra.';
+  String get userBlockFailedMessage => 'Nem sikerült letiltani a felhasználót. Próbáld újra.';
 
   @override
-  String get userUnblockFailedTitle =>
-      'Nem sikerült feloldani a felhasználó letiltását';
+  String get userUnblockFailedTitle => 'Nem sikerült feloldani a felhasználó letiltását';
 
   @override
-  String get userUnblockFailedMessage =>
-      'Nem sikerült feloldani a felhasználó letiltását. Próbáld újra.';
+  String get userUnblockFailedMessage => 'Nem sikerült feloldani a felhasználó letiltását. Próbáld újra.';
 
   @override
   String friendCancelRequestConfirmDescription(String userName) {
@@ -17162,80 +15552,64 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get errorUnexpectedTryAgain => 'Váratlan hiba történt. Próbáld újra.';
 
   @override
-  String get errorTwoFactorRequiredTitle =>
-      'Two-factor authentication required';
+  String get errorTwoFactorRequiredTitle => 'Two-factor authentication required';
 
   @override
-  String get errorTwoFactorRequiredMessage =>
-      'This community requires two-factor authentication for moderation actions. Set up 2FA on your account to continue.';
+  String get errorTwoFactorRequiredMessage => 'This community requires two-factor authentication for moderation actions. Set up 2FA on your account to continue.';
 
   @override
   String get errorTwoFactorRequiredSetUp => 'Set up 2FA';
 
   @override
-  String get memberRolesUpdateFailed =>
-      'Couldn\'t update this member\'s roles. Try again.';
+  String get memberRolesUpdateFailed => 'Couldn\'t update this member\'s roles. Try again.';
 
   @override
   String get errorMessagingPausedTitle => 'Az üzenetküldés szünetel';
 
   @override
-  String get errorMessagingPausedMessage =>
-      'Az üzenetküldés jelenleg szünetel a fiókodban. Nézd meg az e-mailjeidet: egy gyors lépés, és folytathatod.';
+  String get errorMessagingPausedMessage => 'Az üzenetküldés jelenleg szünetel a fiókodban. Nézd meg az e-mailjeidet: egy gyors lépés, és folytathatod.';
 
   @override
   String get errorFeatureDisabledTitle => 'Funkció átmenetileg letiltva';
 
   @override
-  String get errorFeatureDisabledMessage =>
-      'Ez a funkció szünetel. Próbáld újra később.';
+  String get errorFeatureDisabledMessage => 'Ez a funkció szünetel. Próbáld újra később.';
 
   @override
-  String get dmErrorStartConversationTitle =>
-      'Nem sikerült elindítani ezt a beszélgetést';
+  String get dmErrorStartConversationTitle => 'Nem sikerült elindítani ezt a beszélgetést';
 
   @override
-  String get dmErrorCannotMessageMessage =>
-      'Lehet, hogy nem fogad tőled üzeneteket, vagy már nincs közös közösségetek.';
+  String get dmErrorCannotMessageMessage => 'Lehet, hogy nem fogad tőled üzeneteket, vagy már nincs közös közösségetek.';
 
   @override
-  String get dmErrorUnknownUserMessage =>
-      'Ez a felhasználó már nem létezik. Frissítsd az oldalt, és próbáld újra.';
+  String get dmErrorUnknownUserMessage => 'Ez a felhasználó már nem létezik. Frissítsd az oldalt, és próbáld újra.';
 
   @override
-  String get dmErrorClaimMessage =>
-      'Közvetlen beszélgetés indítása előtt be kell fejezned a fiókod regisztrációját.';
+  String get dmErrorClaimMessage => 'Közvetlen beszélgetés indítása előtt be kell fejezned a fiókod regisztrációját.';
 
   @override
-  String get dmErrorVerifyEmailMessage =>
-      'Közvetlen beszélgetés indítása előtt meg kell erősítened az e-mail-címedet.';
+  String get dmErrorVerifyEmailMessage => 'Közvetlen beszélgetés indítása előtt meg kell erősítened az e-mail-címedet.';
 
   @override
-  String get dmErrorTooManyRecipientsTitle =>
-      'Túl sokan vannak ebben a csoportban';
+  String get dmErrorTooManyRecipientsTitle => 'Túl sokan vannak ebben a csoportban';
 
   @override
-  String get dmErrorTooManyRecipientsMessage =>
-      'Több személyt adtál hozzá, mint amennyit egy csoportos beszélgetés engedélyez. Távolíts el néhányat, és próbáld újra.';
+  String get dmErrorTooManyRecipientsMessage => 'Több személyt adtál hozzá, mint amennyit egy csoportos beszélgetés engedélyez. Távolíts el néhányat, és próbáld újra.';
 
   @override
-  String get dmErrorMaxGroupDmsTitle =>
-      'Elérted a csoportos beszélgetések maximális számát';
+  String get dmErrorMaxGroupDmsTitle => 'Elérted a csoportos beszélgetések maximális számát';
 
   @override
-  String get dmErrorMaxGroupDmsMessage =>
-      'Te vagy valamelyik hozzáadandó felhasználó már elérte a nyitott csoportos beszélgetések maximális számát. Lépj ki az egyikből, majd próbáld újra.';
+  String get dmErrorMaxGroupDmsMessage => 'Te vagy valamelyik hozzáadandó felhasználó már elérte a nyitott csoportos beszélgetések maximális számát. Lépj ki az egyikből, majd próbáld újra.';
 
   @override
   String get groupDmAddFailedTitle => 'Nem sikerült hozzáadni a csoporthoz';
 
   @override
-  String get groupDmInviteFailedTitle =>
-      'Nem sikerült meghívólinket létrehozni';
+  String get groupDmInviteFailedTitle => 'Nem sikerült meghívólinket létrehozni';
 
   @override
-  String get dmCloseFailedTitle =>
-      'Nem sikerült bezárni a közvetlen beszélgetést';
+  String get dmCloseFailedTitle => 'Nem sikerült bezárni a közvetlen beszélgetést';
 
   @override
   String get groupDmLeaveFailedTitle => 'Nem sikerült elhagyni a csoportot';
@@ -17244,50 +15618,43 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get inviteJoinFailedTitle => 'Nem sikerült csatlakozni a közösséghez';
 
   @override
-  String get inviteErrorPausedMessage =>
-      'Az adminok szüneteltetik a meghívókat – most nem tudsz csatlakozni.';
+  String get inviteErrorPausedMessage => 'Az adminok szüneteltetik a meghívókat – most nem tudsz csatlakozni.';
 
   @override
   String get inviteErrorAtCapacityTitle => 'Közösség betelt';
 
   @override
-  String get inviteErrorAtCapacityMessage =>
-      'Ez a közösség elérte a maximális taglétszámot, és jelenleg nem fogad új tagokat.';
+  String get inviteErrorAtCapacityMessage => 'Ez a közösség elérte a maximális taglétszámot, és jelenleg nem fogad új tagokat.';
 
   @override
   String get inviteErrorPresenceTitle => 'Átjárókapcsolat szükséges';
 
   @override
-  String get inviteErrorPresenceMessage =>
-      'Az ideiglenes meghívókhoz élő kapcsolatra van szükség. Ellenőrizd a kapcsolatodat, és próbáld újra.';
+  String get inviteErrorPresenceMessage => 'Az ideiglenes meghívókhoz élő kapcsolatra van szükség. Ellenőrizd a kapcsolatodat, és próbáld újra.';
 
   @override
   String get inviteErrorBannedTitle => 'Ki vagy tiltva';
 
   @override
-  String get inviteErrorBannedMessage =>
-      'Ki lettél tiltva ebből a közösségből, és nem csatlakozhatsz.';
+  String get inviteErrorBannedMessage => 'Ki lettél tiltva ebből a közösségből, és nem csatlakozhatsz.';
 
   @override
   String get inviteErrorIpBannedTitle => 'Az IP-címed ki van tiltva';
 
   @override
-  String get inviteErrorIpBannedMessage =>
-      'Az IP-címed ki van tiltva ebből a közösségből, ezért nem csatlakozhatsz.';
+  String get inviteErrorIpBannedMessage => 'Az IP-címed ki van tiltva ebből a közösségből, ezért nem csatlakozhatsz.';
 
   @override
   String get inviteErrorClaimTitle => 'Fiókellenőrzés szükséges';
 
   @override
-  String get inviteErrorClaimMessage =>
-      'Először adj meg egy e-mail-címet és jelszót a fiókodhoz.';
+  String get inviteErrorClaimMessage => 'Először adj meg egy e-mail-címet és jelszót a fiókodhoz.';
 
   @override
   String get leaveCommunityFailedTitle => 'Nem sikerült elhagyni a közösséget';
 
   @override
-  String get leaveCommunityFailedMessage =>
-      'Most nem sikerült kilépni. Próbáld meg újra egy pillanat múlva.';
+  String get leaveCommunityFailedMessage => 'Most nem sikerült kilépni. Próbáld meg újra egy pillanat múlva.';
 
   @override
   String get chatSendFailedTitle => 'Az üzenet küldése sikertelen';
@@ -17299,15 +15666,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatSendTooQuickTitle => 'Túl gyorsan küldesz üzeneteket';
 
   @override
-  String get chatRateLimitedMessage =>
-      'Lassíts – várj egy pillanatot, mielőtt újra megpróbálnád.';
+  String get chatRateLimitedMessage => 'Lassíts – várj egy pillanatot, mielőtt újra megpróbálnád.';
 
   @override
   String get chatMatureContentTitle => 'Felnőtt tartalom nem engedélyezett';
 
   @override
-  String get chatMatureContentGuildMessage =>
-      'Ez a csatorna nincs felnőtt tartalomként megjelölve. Felnőtt tartalom csak a felnőtt tartalomként megjelölt csatornákon küldhető. Ha indokolt, kérj meg egy moderátort, hogy módosítsa ezt a csatornát.';
+  String get chatMatureContentGuildMessage => 'Ez a csatorna nincs felnőtt tartalomként megjelölve. Felnőtt tartalom csak a felnőtt tartalomként megjelölt csatornákon küldhető. Ha indokolt, kérj meg egy moderátort, hogy módosítsa ezt a csatornát.';
 
   @override
   String chatMatureContentDmMessage(String settingsPath) {
@@ -17315,8 +15680,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get chatMatureContentGroupDmMessage =>
-      'Ez a csoport nincs felnőtt tartalomként megjelölve. A csoport tulajdonosa bekapcsolhatja a Felnőtt tartalom opciót a csoportbeállításokban, ha a csoport minden tagja 18 éves vagy idősebb.';
+  String get chatMatureContentGroupDmMessage => 'Ez a csoport nincs felnőtt tartalomként megjelölve. A csoport tulajdonosa bekapcsolhatja a Felnőtt tartalom opciót a csoportbeállításokban, ha a csoport minden tagja 18 éves vagy idősebb.';
 
   @override
   String get chatFileTooLargeTitle => 'Túl nagy fájlméret';
@@ -17330,12 +15694,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatHeavyTitle => 'Hú, ez durva';
 
   @override
-  String get chatReactionsHeavyMessage =>
-      'Ez egy elég „nehéz” üzenet. Előbb el kell távolítanod néhány reakciót, mielőtt újakat adhatnál hozzá.';
+  String get chatReactionsHeavyMessage => 'Ez egy elég „nehéz” üzenet. Előbb el kell távolítanod néhány reakciót, mielőtt újakat adhatnál hozzá.';
 
   @override
-  String get chatReactionTimedOut =>
-      'Az ideiglenes korlátozás alatt nem adhatsz hozzá új reakciókat.';
+  String get chatReactionTimedOut => 'Az ideiglenes korlátozás alatt nem adhatsz hozzá új reakciókat.';
 
   @override
   String chatTooManyAttachmentsMessage(int count) {
@@ -17352,15 +15714,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatEditTooQuickTitle => 'Túl gyorsan szerkeszted az üzeneteket';
 
   @override
-  String get chatEditFailedMessage =>
-      'Próbáld meg újra szerkeszteni az üzenetedet.';
+  String get chatEditFailedMessage => 'Próbáld meg újra szerkeszteni az üzenetedet.';
 
   @override
   String get chatDeleteTooQuickTitle => 'Túl gyorsan törlöd az üzeneteket';
 
   @override
-  String get chatDeleteTooQuickMessage =>
-      'Várj egy pillanatot, mielőtt további üzeneteket törölsz.';
+  String get chatDeleteTooQuickMessage => 'Várj egy pillanatot, mielőtt további üzeneteket törölsz.';
 
   @override
   String get chatDeleteFailedTitle => 'Nem sikerült törölni az üzenetet';
@@ -17369,16 +15729,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatDeleteFailedMessage => 'Próbáld meg újra törölni az üzenetet.';
 
   @override
-  String get chatAttachmentDeleteFailedTitle =>
-      'Nem sikerült törölni a mellékletet';
+  String get chatAttachmentDeleteFailedTitle => 'Nem sikerült törölni a mellékletet';
 
   @override
-  String get chatAttachmentDeleteFailedMessage =>
-      'Próbáld meg újra törölni a mellékletet.';
+  String get chatAttachmentDeleteFailedMessage => 'Próbáld meg újra törölni a mellékletet.';
 
   @override
-  String get chatAltTextFailedTitle =>
-      'Nem sikerült frissíteni az alternatív szöveget';
+  String get chatAltTextFailedTitle => 'Nem sikerült frissíteni az alternatív szöveget';
 
   @override
   String get chatAltTextUnknownMessage => 'Ez az üzenet már nem létezik.';
@@ -17387,26 +15744,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get chatAltTextNoPermission => 'Nem szerkesztheted ezt az üzenetet.';
 
   @override
-  String get chatAltTextUnavailable =>
-      'A szerkesztés átmenetileg nem érhető el. Próbáld újra később.';
+  String get chatAltTextUnavailable => 'A szerkesztés átmenetileg nem érhető el. Próbáld újra később.';
 
   @override
-  String get chatAltTextFailedMessage =>
-      'Nem sikerült frissíteni az alternatív szöveget. Próbáld újra.';
+  String get chatAltTextFailedMessage => 'Nem sikerült frissíteni az alternatív szöveget. Próbáld újra.';
 
   @override
   String get chatPinFailedTitle => 'Az üzenet rögzítése sikertelen';
 
   @override
-  String get chatUnpinFailedTitle =>
-      'Nem sikerült feloldani az üzenet rögzítését';
+  String get chatUnpinFailedTitle => 'Nem sikerült feloldani az üzenet rögzítését';
 
   @override
   String get chatPinFailedMessage => 'Hiba történt. Próbáld újra később.';
 
   @override
-  String get chatPinBlockedMessage =>
-      'Jelenleg nem tudsz kapcsolatba lépni ezzel a felhasználóval.';
+  String get chatPinBlockedMessage => 'Jelenleg nem tudsz kapcsolatba lépni ezzel a felhasználóval.';
 
   @override
   String get bookmarkLimitTitle => 'Elérted a mentett üzenetek korlátját';
@@ -17423,8 +15776,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get savedMediaLimitTitle =>
-      'Elérted a mentett médiatartalmak korlátját';
+  String get savedMediaLimitTitle => 'Elérted a mentett médiatartalmak korlátját';
 
   @override
   String savedMediaLimitMessage(int count) {
@@ -17441,12 +15793,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get errorContentBlockedTitle => 'Tartalom blokkolva';
 
   @override
-  String get errorContentBlockedMessage =>
-      'A műveletet nem sikerült végrehajtani, mert a biztonsági rendszereink megjelölték. Ha úgy gondolod, ez tévedés, vedd fel a kapcsolatot az ügyfélszolgálattal.';
+  String get errorContentBlockedMessage => 'A műveletet nem sikerült végrehajtani, mert a biztonsági rendszereink megjelölték. Ha úgy gondolod, ez tévedés, vedd fel a kapcsolatot az ügyfélszolgálattal.';
 
   @override
-  String get errorContentBlockedSelfHostedMessage =>
-      'A műveletet nem sikerült végrehajtani, mert a biztonsági rendszereink megjelölték. Ha úgy gondolod, ez tévedés, vedd fel a kapcsolatot ennek a példánynak az adminisztrátoraival.';
+  String get errorContentBlockedSelfHostedMessage => 'A műveletet nem sikerült végrehajtani, mert a biztonsági rendszereink megjelölték. Ha úgy gondolod, ez tévedés, vedd fel a kapcsolatot ennek a példánynak az adminisztrátoraival.';
 
   @override
   String get channelDeletedToast => 'Csatorna törölve';
@@ -17458,39 +15808,31 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelDeleteNoPermissionTitle => 'Nem törölheted';
 
   @override
-  String get channelDeleteNoPermissionChannel =>
-      'Nincs jogosultságod törölni ezt a csatornát.';
+  String get channelDeleteNoPermissionChannel => 'Nincs jogosultságod törölni ezt a csatornát.';
 
   @override
-  String get channelDeleteNoPermissionCategory =>
-      'Nincs jogosultságod törölni ezt a kategóriát.';
+  String get channelDeleteNoPermissionCategory => 'Nincs jogosultságod törölni ezt a kategóriát.';
 
   @override
   String get channelDeleteAlreadyDeletedTitle => 'Már törölve';
 
   @override
-  String get channelDeleteAlreadyDeletedChannel =>
-      'Ez a csatorna már nem létezik. Lehet, hogy már törölték.';
+  String get channelDeleteAlreadyDeletedChannel => 'Ez a csatorna már nem létezik. Lehet, hogy már törölték.';
 
   @override
-  String get channelDeleteAlreadyDeletedCategory =>
-      'Ez a kategória már nem létezik. Lehet, hogy már törölték.';
+  String get channelDeleteAlreadyDeletedCategory => 'Ez a kategória már nem létezik. Lehet, hogy már törölték.';
 
   @override
-  String get channelDeleteFailedChannelTitle =>
-      'Nem sikerült törölni ezt a csatornát';
+  String get channelDeleteFailedChannelTitle => 'Nem sikerült törölni ezt a csatornát';
 
   @override
-  String get channelDeleteFailedCategoryTitle =>
-      'Nem sikerült törölni ezt a kategóriát';
+  String get channelDeleteFailedCategoryTitle => 'Nem sikerült törölni ezt a kategóriát';
 
   @override
-  String get channelPermissionsUpdateFailedTitle =>
-      'Nem sikerült frissíteni a csatornajogosultságokat';
+  String get channelPermissionsUpdateFailedTitle => 'Nem sikerült frissíteni a csatornajogosultságokat';
 
   @override
-  String get channelSettingsSaveFailedTitle =>
-      'Nem sikerült menteni a csatorna beállításait';
+  String get channelSettingsSaveFailedTitle => 'Nem sikerült menteni a csatorna beállításait';
 
   @override
   String get emojiSlotsFullTitle => 'Nincs szabad emojihely';
@@ -17499,34 +15841,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get stickerSlotsFullTitle => 'Nincs szabad matricahely';
 
   @override
-  String get emojiSomeFailedMessage =>
-      'Nézd át ezeket a fájlokat, és próbáld újra kisebb vagy egyszerűbb képekkel.';
+  String get emojiSomeFailedMessage => 'Nézd át ezeket a fájlokat, és próbáld újra kisebb vagy egyszerűbb képekkel.';
 
   @override
-  String get emojiNameInvalidCharacters =>
-      'Az emojinevek csak betűket, számokat és aláhúzásjeleket tartalmazhatnak.';
+  String get emojiNameInvalidCharacters => 'Az emojinevek csak betűket, számokat és aláhúzásjeleket tartalmazhatnak.';
 
   @override
   String get emojiErrorGoneTitle => 'Ez az emoji már nem létezik';
 
   @override
-  String get emojiRenameGoneMessage =>
-      'Lehet, hogy törölték. A név visszaállt az eredetire.';
+  String get emojiRenameGoneMessage => 'Lehet, hogy törölték. A név visszaállt az eredetire.';
 
   @override
   String get emojiRenameNoPermissionTitle => 'Nem nevezheted át ezt az emojit';
 
   @override
-  String get emojiRenameNoPermissionMessage =>
-      'Nincs jogosultságod az emoji átnevezéséhez. A név visszaállt az eredetire.';
+  String get emojiRenameNoPermissionMessage => 'Nincs jogosultságod az emoji átnevezéséhez. A név visszaállt az eredetire.';
 
   @override
-  String get emojiRenameRateLimitedMessage =>
-      'Várj egy pillanatot, majd próbáld újra az átnevezést.';
+  String get emojiRenameRateLimitedMessage => 'Várj egy pillanatot, majd próbáld újra az átnevezést.';
 
   @override
-  String get emojiRenameFailedMessage =>
-      'A név visszaállt az előző értékére. Próbáld újra egy kis idő múlva.';
+  String get emojiRenameFailedMessage => 'A név visszaállt az előző értékére. Próbáld újra egy kis idő múlva.';
 
   @override
   String get emojiDeleteGoneMessage => 'Úgy tűnik, már törölték.';
@@ -17535,12 +15871,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get emojiDeleteNoPermissionTitle => 'Nem törölheted ezt az emojit';
 
   @override
-  String get emojiDeleteNoPermissionMessage =>
-      'Nincs jogosultságod törölni ezt az emojit.';
+  String get emojiDeleteNoPermissionMessage => 'Nincs jogosultságod törölni ezt az emojit.';
 
   @override
-  String get emojiDeleteRateLimitedMessage =>
-      'Várj egy pillanatot, majd próbáld újra a törlést.';
+  String get emojiDeleteRateLimitedMessage => 'Várj egy pillanatot, majd próbáld újra a törlést.';
 
   @override
   String get stickerTooLargeTitle => 'A matrica túl nagy';
@@ -17551,32 +15885,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get stickerCreateFailedMessage =>
-      'Hiba történt a matrica előkészítése során. Próbálj meg egy másik fájlt, vagy próbáld újra később.';
+  String get stickerCreateFailedMessage => 'Hiba történt a matrica előkészítése során. Próbálj meg egy másik fájlt, vagy próbáld újra később.';
 
   @override
-  String get stickerUpdateFailedTitle =>
-      'Nem sikerült frissíteni ezt a matricát';
+  String get stickerUpdateFailedTitle => 'Nem sikerült frissíteni ezt a matricát';
 
   @override
-  String get moderationTimeoutFailed =>
-      'Nem sikerült ideiglenes korlátozást alkalmazni a tagra. Próbáld újra.';
+  String get moderationTimeoutFailed => 'Nem sikerült ideiglenes korlátozást alkalmazni a tagra. Próbáld újra.';
 
   @override
-  String get moderationRemoveTimeoutFailed =>
-      'Nem sikerült feloldani az ideiglenes korlátozást. Próbáld újra.';
+  String get moderationRemoveTimeoutFailed => 'Nem sikerült feloldani az ideiglenes korlátozást. Próbáld újra.';
 
   @override
-  String get moderationKickFailed =>
-      'Nem sikerült kirúgni a tagot. Próbáld újra.';
+  String get moderationKickFailed => 'Nem sikerült kirúgni a tagot. Próbáld újra.';
 
   @override
-  String get moderationBanFailed =>
-      'Nem sikerült kitiltani a tagot. Próbáld újra.';
+  String get moderationBanFailed => 'Nem sikerült kitiltani a tagot. Próbáld újra.';
 
   @override
-  String get transferOwnershipFailedTitle =>
-      'Nem sikerült átruházni a tulajdonjogot';
+  String get transferOwnershipFailedTitle => 'Nem sikerült átruházni a tulajdonjogot';
 
   @override
   String transferOwnershipFailedMessage(String username) {
@@ -17590,8 +15917,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceModerationNoPermissionTitle => 'Ezt nem teheted meg';
 
   @override
-  String get voiceModerationNoPermissionMessage =>
-      'Nincs jogosultságod ehhez a művelethez ennél a tagnál.';
+  String get voiceModerationNoPermissionMessage => 'Nincs jogosultságod ehhez a művelethez ennél a tagnál.';
 
   @override
   String get voiceModerationLeftTitle => 'Kilépett a hívásból';
@@ -17603,32 +15929,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceModerationUnknownMemberTitle => 'A tag nem található';
 
   @override
-  String get voiceModerationUnknownMemberMessage =>
-      'Ez a tag már nincs a közösségben. Frissítsd, és próbáld újra.';
+  String get voiceModerationUnknownMemberMessage => 'Ez a tag már nincs a közösségben. Frissítsd, és próbáld újra.';
 
   @override
-  String get voiceJoinTimedOut =>
-      'Az ideiglenes korlátozás alatt nem csatlakozhatsz.';
+  String get voiceJoinTimedOut => 'Az ideiglenes korlátozás alatt nem csatlakozhatsz.';
 
   @override
-  String get voiceJoinClaimAccount =>
-      'Fejezd be a fiókod regisztrációját, hogy csatlakozhass ehhez a hangcsatornához.';
+  String get voiceJoinClaimAccount => 'Fejezd be a fiókod regisztrációját, hogy csatlakozhass ehhez a hangcsatornához.';
 
   @override
-  String get voiceJoinClaimAccountDirectCall =>
-      'Fejezd be a fiókod regisztrációját, hogy kétszemélyes hívásokat indíthass vagy csatlakozhass hozzájuk.';
+  String get voiceJoinClaimAccountDirectCall => 'Fejezd be a fiókod regisztrációját, hogy kétszemélyes hívásokat indíthass vagy csatlakozhass hozzájuk.';
 
   @override
-  String get voiceJoinUserLimit =>
-      'Ez a hangcsatorna elérte a felhasználói korlátját. Próbáld újra később, vagy csatlakozz másik csatornához.';
+  String get voiceJoinUserLimit => 'Ez a hangcsatorna elérte a felhasználói korlátját. Próbáld újra később, vagy csatlakozz másik csatornához.';
 
   @override
-  String get voiceJoinConnectionLimit =>
-      'Elérted ennek a hangcsatornának a kapcsolati korlátját.';
+  String get voiceJoinConnectionLimit => 'Elérted ennek a hangcsatornának a kapcsolati korlátját.';
 
   @override
-  String get voiceJoinChannelUnavailable =>
-      'Ez a hangcsatorna már nem elérhető.';
+  String get voiceJoinChannelUnavailable => 'Ez a hangcsatorna már nem elérhető.';
 
   @override
   String get avatarUploadFailedTitle => 'Nem sikerült feltölteni a profilképet';
@@ -17646,91 +15965,73 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get premiumPaymentsUnavailableTitle => 'A fizetés nem elérhető';
 
   @override
-  String get premiumPaymentsUnavailableMessage =>
-      'A fizetés átmenetileg nem érhető el. Próbáld újra egy kis idő múlva.';
+  String get premiumPaymentsUnavailableMessage => 'A fizetés átmenetileg nem érhető el. Próbáld újra egy kis idő múlva.';
 
   @override
   String get premiumNoSubscriptionTitle => 'Nincs aktív előfizetés';
 
   @override
-  String get premiumNoSubscriptionMessage =>
-      'Nem találtunk aktív előfizetést ezen a fiókon. Frissítsd, majd próbáld újra.';
+  String get premiumNoSubscriptionMessage => 'Nem találtunk aktív előfizetést ezen a fiókon. Frissítsd, majd próbáld újra.';
 
   @override
   String get premiumAlreadyCancelingTitle => 'Már be van állítva a lemondás';
 
   @override
-  String get premiumAlreadyCancelingMessage =>
-      'Az előfizetésed lemondása már a számlázási időszak végére van ütemezve.';
+  String get premiumAlreadyCancelingMessage => 'Az előfizetésed lemondása már a számlázási időszak végére van ütemezve.';
 
   @override
-  String get premiumNotCancelingTitle =>
-      'Az előfizetés lemondása nincs ütemezve';
+  String get premiumNotCancelingTitle => 'Az előfizetés lemondása nincs ütemezve';
 
   @override
-  String get premiumNotCancelingMessage =>
-      'Az előfizetésed nincs lemondásra állítva, így nincs mit újraaktiválni.';
+  String get premiumNotCancelingMessage => 'Az előfizetésed nincs lemondásra állítva, így nincs mit újraaktiválni.';
 
   @override
-  String get premiumCancelFailedTitle =>
-      'Nem sikerült lemondani az előfizetést';
+  String get premiumCancelFailedTitle => 'Nem sikerült lemondani az előfizetést';
 
   @override
-  String get premiumCancelFailedMessage =>
-      'Hiba történt az előfizetésed lemondásakor. Próbáld újra egy kis idő múlva.';
+  String get premiumCancelFailedMessage => 'Hiba történt az előfizetésed lemondásakor. Próbáld újra egy kis idő múlva.';
 
   @override
-  String get premiumReactivateFailedTitle =>
-      'Nem sikerült újraaktiválni az előfizetésedet';
+  String get premiumReactivateFailedTitle => 'Nem sikerült újraaktiválni az előfizetésedet';
 
   @override
-  String get premiumReactivateFailedMessage =>
-      'Hiba történt az előfizetésed újraaktiválásakor. Próbáld újra egy kis idő múlva.';
+  String get premiumReactivateFailedMessage => 'Hiba történt az előfizetésed újraaktiválásakor. Próbáld újra egy kis idő múlva.';
 
   @override
-  String get premiumRefundConfirmTitle =>
-      'Visszatérítést kérsz a legutóbbi vásárlásodra?';
+  String get premiumRefundConfirmTitle => 'Visszatérítést kérsz a legutóbbi vásárlásodra?';
 
   @override
-  String get premiumRefundConfirmBody =>
-      'Ez visszatéríti a legutóbbi számlád összegét, és megszünteti a hozzá kapcsolódó előfizetést. Ezután 30 napig nem kérhetsz újabb önkiszolgáló visszatérítést.';
+  String get premiumRefundConfirmBody => 'Ez visszatéríti a legutóbbi számlád összegét, és megszünteti a hozzá kapcsolódó előfizetést. Ezután 30 napig nem kérhetsz újabb önkiszolgáló visszatérítést.';
 
   @override
   String get premiumRefundConfirm => 'Vásárlás visszatérítése';
 
   @override
-  String get premiumRefundIssuedToast =>
-      'Visszatérítés elindítva. Néhány munkanapba telhet, amíg megjelenik.';
+  String get premiumRefundIssuedToast => 'Visszatérítés elindítva. Néhány munkanapba telhet, amíg megjelenik.';
 
   @override
-  String get premiumRefundOutsideWindowTitle =>
-      'Visszatérítési időszakon kívül';
+  String get premiumRefundOutsideWindowTitle => 'Visszatérítési időszakon kívül';
 
   @override
-  String get premiumRefundOutsideWindowMessage =>
-      'A legutóbbi vásárlásod már kívül esik a visszatérítési időszakon. Számlázási problémák esetén vedd fel a kapcsolatot az ügyfélszolgálattal.';
+  String get premiumRefundOutsideWindowMessage => 'A legutóbbi vásárlásod már kívül esik a visszatérítési időszakon. Számlázási problémák esetén vedd fel a kapcsolatot az ügyfélszolgálattal.';
 
   @override
   String get premiumRefundCooldownTitle => 'Nemrég már kaptál visszatérítést';
 
   @override
-  String get premiumRefundCooldownMessage =>
-      'Nemrég már igénybe vettél önkiszolgáló visszatérítést. A várakozási idő letelte után kérhetsz újra.';
+  String get premiumRefundCooldownMessage => 'Nemrég már igénybe vettél önkiszolgáló visszatérítést. A várakozási idő letelte után kérhetsz újra.';
 
   @override
   String get premiumRefundNothingTitle => 'Nincs visszatéríthető tétel';
 
   @override
-  String get premiumRefundNothingMessage =>
-      'Nem találtunk visszatéríthető vásárlást ezen a fiókon.';
+  String get premiumRefundNothingMessage => 'Nem találtunk visszatéríthető vásárlást ezen a fiókon.';
 
   @override
-  String get premiumRefundFailedTitle =>
-      'Nem sikerült visszatéríteni a vásárlás árát';
+  String get premiumRefundFailedTitle => 'Nem sikerült visszatéríteni a vásárlás árát';
 
   @override
-  String get premiumRefundFailedMessage =>
-      'Valami hiba történt a visszatérítés feldolgozása során. Ha ez továbbra is előfordul, vedd fel a kapcsolatot az ügyfélszolgálattal.';
+  String get premiumRefundFailedMessage => 'Valami hiba történt a visszatérítés feldolgozása során. Ha ez továbbra is előfordul, vedd fel a kapcsolatot az ügyfélszolgálattal.';
 
   @override
   String get premiumVerifyEmailTitle => 'Előbb erősítsd meg az e-mail-címedet';
@@ -17749,8 +16050,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get premiumCheckoutBlockedBodySelfHosted =>
-      'Ennél a fióknál le van tiltva a fizetés.';
+  String get premiumCheckoutBlockedBodySelfHosted => 'Ennél a fióknál le van tiltva a fizetés.';
 
   @override
   String splashGatewayUnreachable(String domain) {
@@ -17823,8 +16123,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get appLockPinMismatch => 'The PINs don\'t match. Try again.';
 
   @override
-  String get appLockTooManyAttemptsShort =>
-      'Too many attempts. Wait before trying again.';
+  String get appLockTooManyAttemptsShort => 'Too many attempts. Wait before trying again.';
 
   @override
   String appLockUnlockTitle(String productName) {
@@ -17851,8 +16150,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get appLockSignOutConfirmTitle => 'Sign out and turn off app lock?';
 
   @override
-  String get appLockSignOutConfirmBody =>
-      'Every account on this device will be signed out and app lock will be turned off.';
+  String get appLockSignOutConfirmBody => 'Every account on this device will be signed out and app lock will be turned off.';
 
   @override
   String appLockBiometricReason(String productName) {
@@ -17933,8 +16231,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceDiagnosticsCopy => 'Copy voice diagnostics';
 
   @override
-  String get voiceDiagnosticsCopyDescription =>
-      'Share with the developers to help fix call issues';
+  String get voiceDiagnosticsCopyDescription => 'Share with the developers to help fix call issues';
 
   @override
   String get voiceDiagnosticsCopied => 'Copied voice diagnostics to clipboard';
@@ -17958,8 +16255,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String desktopDownloadsViewActive(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -17990,8 +16286,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get desktopDownloadsCompleted => 'Completed';
 
   @override
-  String get desktopDownloadsCancelled =>
-      'Cancelled. The partial file was deleted.';
+  String get desktopDownloadsCancelled => 'Cancelled. The partial file was deleted.';
 
   @override
   String get desktopDownloadsFileMissing => 'The file was moved or deleted.';
@@ -18022,8 +16317,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String desktopBadgeUnreadMessages(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     return 'Unread messages: $countString';
@@ -18110,59 +16404,49 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get desktopSettingsStartMinimized => 'Start minimized';
 
   @override
-  String get desktopSettingsStartMinimizedTrayDescription =>
-      'When launched at login, start in the system tray instead of opening the window';
+  String get desktopSettingsStartMinimizedTrayDescription => 'When launched at login, start in the system tray instead of opening the window';
 
   @override
-  String get desktopSettingsStartMinimizedMenuBarDescription =>
-      'When launched at login, start in the menu bar instead of opening the window';
+  String get desktopSettingsStartMinimizedMenuBarDescription => 'When launched at login, start in the menu bar instead of opening the window';
 
   @override
-  String get desktopSettingsRememberWindowState =>
-      'Remember window size and position';
+  String get desktopSettingsRememberWindowState => 'Remember window size and position';
 
   @override
   String get desktopSettingsColoredTrayIcon => 'Use colored tray icon';
 
   @override
-  String get desktopSettingsColoredTrayIconDescription =>
-      'Show the full-color icon instead of a monochrome one that matches your taskbar.';
+  String get desktopSettingsColoredTrayIconDescription => 'Show the full-color icon instead of a monochrome one that matches your taskbar.';
 
   @override
-  String get desktopSettingsUnreadLauncherBadge =>
-      'Badge the app icon for unread messages';
+  String get desktopSettingsUnreadLauncherBadge => 'Badge the app icon for unread messages';
 
   @override
-  String get desktopSettingsUnreadLauncherBadgeDescription =>
-      'Linux taskbars can only show a number, so unread messages without mentions show as 1. Mentions always show their count.';
+  String get desktopSettingsUnreadLauncherBadgeDescription => 'Linux taskbars can only show a number, so unread messages without mentions show as 1. Mentions always show their count.';
 
   @override
   String get desktopSettingsDarkTaskbarBadge => 'Use dark taskbar badge';
 
   @override
-  String get desktopSettingsDarkTaskbarBadgeDescription =>
-      'Draw the unread badge on the taskbar button in dark gray instead of red.';
+  String get desktopSettingsDarkTaskbarBadgeDescription => 'Draw the unread badge on the taskbar button in dark gray instead of red.';
 
   @override
   String get desktopSettingsUseNativeTitleBar => 'Use native title bar';
 
   @override
-  String get desktopSettingsRestartRequiredDescription =>
-      'Takes effect after you restart the app.';
+  String get desktopSettingsRestartRequiredDescription => 'Takes effect after you restart the app.';
 
   @override
   String get desktopSettingsTrayIconColorTitle => 'Tray icon color';
 
   @override
-  String get desktopSettingsTrayIconColorColoredNotice =>
-      'Turn off the colored tray icon to choose a color here.';
+  String get desktopSettingsTrayIconColorColoredNotice => 'Turn off the colored tray icon to choose a color here.';
 
   @override
   String get desktopSettingsTrayIconColorAuto => 'Match the taskbar';
 
   @override
-  String get desktopSettingsTrayIconColorAutoDescription =>
-      'Pick white or black from the color of your taskbar or panel.';
+  String get desktopSettingsTrayIconColorAutoDescription => 'Pick white or black from the color of your taskbar or panel.';
 
   @override
   String get desktopSettingsTrayIconColorWhite => 'White';
@@ -18174,8 +16458,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get desktopBadgeUnreadMessagesNoCount => 'Unread messages';
 
   @override
-  String get notificationsUnreadMessageBadgeLabel =>
-      'Enable unread message badge';
+  String get notificationsUnreadMessageBadgeLabel => 'Enable unread message badge';
 
   @override
   String get keybindActionPushToTalk => 'Push to talk';
@@ -18184,15 +16467,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindActionPushToMute => 'Push to mute';
 
   @override
-  String get keybindActionToggleVoiceActivity =>
-      'Toggle voice activity / push-to-talk';
+  String get keybindActionToggleVoiceActivity => 'Toggle voice activity / push-to-talk';
 
   @override
   String get keybindRecorderSemanticLabel => 'Record keybind';
 
   @override
-  String get keybindRecorderRecording =>
-      'Press a key combination or mouse button…';
+  String get keybindRecorderRecording => 'Press a key combination or mouse button…';
 
   @override
   String get keybindRecorderUnassigned => 'Not assigned';
@@ -18221,8 +16502,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindsCustomSectionTitle => 'Custom keybinds';
 
   @override
-  String get keybindsCustomSectionDescription =>
-      'Add your own keybinds. A custom keybind replaces the built-in shortcut for the same action.';
+  String get keybindsCustomSectionDescription => 'Add your own keybinds. A custom keybind replaces the built-in shortcut for the same action.';
 
   @override
   String get keybindsAddKeybind => 'Add keybind';
@@ -18237,15 +16517,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindsDisableBuiltinLabel => 'Disable built-in shortcuts';
 
   @override
-  String get keybindsDisableBuiltinDescription =>
-      'Only your custom keybinds will work.';
+  String get keybindsDisableBuiltinDescription => 'Only your custom keybinds will work.';
 
   @override
   String get keybindsSyncAcrossDevicesLabel => 'Sync keybinds across devices';
 
   @override
-  String get keybindsSyncAcrossDevicesDescription =>
-      'Use the same custom keybinds and push-to-talk settings on every device signed in to this account.';
+  String get keybindsSyncAcrossDevicesDescription => 'Use the same custom keybinds and push-to-talk settings on every device signed in to this account.';
 
   @override
   String get audioAndVideoInputModeTitle => 'Input mode';
@@ -18254,8 +16532,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get audioAndVideoPushToTalkLabel => 'Push-to-talk';
 
   @override
-  String get audioAndVideoPushToTalkDescription =>
-      'Your microphone only transmits while you hold the push-to-talk key and the app is focused.';
+  String get audioAndVideoPushToTalkDescription => 'Your microphone only transmits while you hold the push-to-talk key and the app is focused.';
 
   @override
   String get audioAndVideoPushToTalkKeybindLabel => 'Push-to-talk keybind';
@@ -18264,8 +16541,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get audioAndVideoReleaseDelayLabel => 'Release delay';
 
   @override
-  String get audioAndVideoReleaseDelayDescription =>
-      'How long your microphone stays on after you let go of the key.';
+  String get audioAndVideoReleaseDelayDescription => 'How long your microphone stays on after you let go of the key.';
 
   @override
   String audioAndVideoReleaseDelayMilliseconds(int milliseconds) {
@@ -18278,64 +16554,52 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get audioAndVideoAutoActivityThresholdLabel =>
-      'Auto-set activity threshold';
+  String get audioAndVideoAutoActivityThresholdLabel => 'Auto-set activity threshold';
 
   @override
-  String get audioAndVideoAutoActivityThresholdDescription =>
-      'Turn off to choose how loud you need to be before your microphone transmits.';
+  String get audioAndVideoAutoActivityThresholdDescription => 'Turn off to choose how loud you need to be before your microphone transmits.';
 
   @override
   String get audioAndVideoActivityThresholdLabel => 'Activity threshold';
 
   @override
-  String get audioAndVideoActivityThresholdDescription =>
-      'Your microphone transmits when your input is above this level. Use the mic test to check your levels.';
+  String get audioAndVideoActivityThresholdDescription => 'Your microphone transmits when your input is above this level. Use the mic test to check your levels.';
 
   @override
   String get audioAndVideoShowConnectionIdsLabel => 'Show connection IDs';
 
   @override
-  String get audioAndVideoShowConnectionIdsDescription =>
-      'Show the connection ID in the voice connection panel, useful when reporting call problems.';
+  String get audioAndVideoShowConnectionIdsDescription => 'Show the connection ID in the voice connection panel, useful when reporting call problems.';
 
   @override
-  String get advancedSettingDisableScreenSharePipLabel =>
-      'Disable picture-in-picture popout for screen shares';
+  String get advancedSettingDisableScreenSharePipLabel => 'Disable picture-in-picture popout for screen shares';
 
   @override
-  String get advancedSettingScreenShareAv1OptInLabel =>
-      'Allow AV1 screen sharing';
+  String get advancedSettingScreenShareAv1OptInLabel => 'Allow AV1 screen sharing';
 
   @override
-  String get advancedSettingScreenShareHevcOptInLabel =>
-      'Allow H.265 (HEVC) screen sharing';
+  String get advancedSettingScreenShareHevcOptInLabel => 'Allow H.265 (HEVC) screen sharing';
 
   @override
-  String get advancedSettingScreenShareOptInDescription =>
-      'Off by default because it may cause compatibility issues for viewers.';
+  String get advancedSettingScreenShareOptInDescription => 'Off by default because it may cause compatibility issues for viewers.';
 
   @override
   String get entranceSoundSectionTitle => 'Entrance sound';
 
   @override
-  String get entranceSoundSectionDescription =>
-      'Play a short sound for everyone when you join a voice channel.';
+  String get entranceSoundSectionDescription => 'Play a short sound for everyone when you join a voice channel.';
 
   @override
-  String get entranceSoundUnavailable =>
-      'Custom entrance sounds aren\'t available on your account.';
+  String get entranceSoundUnavailable => 'Custom entrance sounds aren\'t available on your account.';
 
   @override
   String get entranceSoundLoadFailed => 'Couldn\'t load your entrance sounds.';
 
   @override
-  String get entranceSoundUploadFailed =>
-      'Couldn\'t upload that sound. Use an MP3, OGG, M4A or WAV clip up to 5.2 seconds.';
+  String get entranceSoundUploadFailed => 'Couldn\'t upload that sound. Use an MP3, OGG, M4A or WAV clip up to 5.2 seconds.';
 
   @override
-  String get entranceSoundUpdateFailed =>
-      'Couldn\'t update your entrance sound.';
+  String get entranceSoundUpdateFailed => 'Couldn\'t update your entrance sound.';
 
   @override
   String get entranceSoundTooLarge => 'That file is larger than 1 MB.';
@@ -18347,26 +16611,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get entranceSoundScopeGlobal => 'All communities and DMs';
 
   @override
-  String get entranceSoundScopeGlobalDescription =>
-      'Used by default unless a community or DM sound overrides it.';
+  String get entranceSoundScopeGlobalDescription => 'Used by default unless a community or DM sound overrides it.';
 
   @override
   String get entranceSoundScopeGuilds => 'All communities';
 
   @override
-  String get entranceSoundScopeGuildsDescription =>
-      'Used in communities that do not have their own sound.';
+  String get entranceSoundScopeGuildsDescription => 'Used in communities that do not have their own sound.';
 
   @override
   String get entranceSoundScopeDms => 'Direct messages';
 
   @override
-  String get entranceSoundScopeDmsDescription =>
-      'Used for all direct-message calls.';
+  String get entranceSoundScopeDmsDescription => 'Used for all direct-message calls.';
 
   @override
-  String get entranceSoundScopeGuildDescription =>
-      'Used only in this community.';
+  String get entranceSoundScopeGuildDescription => 'Used only in this community.';
 
   @override
   String get entranceSoundNone => 'No sound';
@@ -18394,33 +16654,28 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get streamerModeSectionTitle => 'Streamer mode';
 
   @override
-  String get streamerModeSectionDescription =>
-      'Hide personal details and quiet the app while you stream or share your screen.';
+  String get streamerModeSectionDescription => 'Hide personal details and quiet the app while you stream or share your screen.';
 
   @override
   String get streamerModeEnableLabel => 'Enable streamer mode';
 
   @override
-  String get streamerModeAutoEnableLabel =>
-      'Automatically enable streamer mode';
+  String get streamerModeAutoEnableLabel => 'Automatically enable streamer mode';
 
   @override
-  String get streamerModeAutoEnableDescription =>
-      'Turns on when OBS or XSplit is running.';
+  String get streamerModeAutoEnableDescription => 'Turns on when OBS or XSplit is running.';
 
   @override
   String get streamerModeHidePersonalLabel => 'Hide personal information';
 
   @override
-  String get streamerModeHidePersonalDescription =>
-      'Hides your email, profile connections and notes.';
+  String get streamerModeHidePersonalDescription => 'Hides your email, profile connections and notes.';
 
   @override
   String get streamerModeHideInviteLinksLabel => 'Hide invite links';
 
   @override
-  String get streamerModeHideInviteLinksDescription =>
-      'Invite links are hidden but can still be copied.';
+  String get streamerModeHideInviteLinksDescription => 'Invite links are hidden but can still be copied.';
 
   @override
   String get streamerModeDisableSoundsLabel => 'Disable all sound effects';
@@ -18429,8 +16684,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get streamerModeDisableNotificationsLabel => 'Disable notifications';
 
   @override
-  String get streamerModeNagbarMessage =>
-      'Streamer mode is on. Personal details are hidden.';
+  String get streamerModeNagbarMessage => 'Streamer mode is on. Personal details are hidden.';
 
   @override
   String get streamerModeNagbarDisable => 'Turn off';
@@ -18439,8 +16693,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get languageAndTimeRegionalFormatTitle => 'Regional format';
 
   @override
-  String get languageAndTimeRegionalFormatDescription =>
-      'Dates, times and numbers follow this format. Prices stay in the currency of your billing country.';
+  String get languageAndTimeRegionalFormatDescription => 'Dates, times and numbers follow this format. Prices stay in the currency of your billing country.';
 
   @override
   String get languageAndTimeRegionalFormatSearch => 'Search formats…';
@@ -18467,39 +16720,31 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get languageAndTimeDateFormatMonthFirst => 'Month first';
 
   @override
-  String get languageAndTimeFormatSyncFailed =>
-      'Couldn\'t save your format. Try again.';
+  String get languageAndTimeFormatSyncFailed => 'Couldn\'t save your format. Try again.';
 
   @override
-  String get advancedSettingSequentialFileSendLabel =>
-      'Send file messages in order';
+  String get advancedSettingSequentialFileSendLabel => 'Send file messages in order';
 
   @override
-  String get advancedSettingSequentialFileSendDescription =>
-      'Wait for earlier uploads to finish so messages with files arrive in the order you sent them.';
+  String get advancedSettingSequentialFileSendDescription => 'Wait for earlier uploads to finish so messages with files arrive in the order you sent them.';
 
   @override
-  String get advancedSettingKeepAttachmentsOnEmptyEditLabel =>
-      'Keep attachments when clearing an edit';
+  String get advancedSettingKeepAttachmentsOnEmptyEditLabel => 'Keep attachments when clearing an edit';
 
   @override
-  String get advancedSettingKeepAttachmentsOnEmptyEditDescription =>
-      'Saving an edit with no text keeps the attachments instead of doing nothing.';
+  String get advancedSettingKeepAttachmentsOnEmptyEditDescription => 'Saving an edit with no text keeps the attachments instead of doing nothing.';
 
   @override
-  String get advancedSettingDoubleClickActionsLabel =>
-      'Double-click a message to edit or reply';
+  String get advancedSettingDoubleClickActionsLabel => 'Double-click a message to edit or reply';
 
   @override
-  String get advancedSettingDoubleClickActionsDescription =>
-      'Double-click your own message to edit it, or someone else\'s to reply.';
+  String get advancedSettingDoubleClickActionsDescription => 'Double-click your own message to edit it, or someone else\'s to reply.';
 
   @override
   String get messagesMediaConvertEmoticonsLabel => 'Convert emoticons to emoji';
 
   @override
-  String get messagesMediaConvertEmoticonsDescription =>
-      'Turns text like :) into 🙂 when you send a message.';
+  String get messagesMediaConvertEmoticonsDescription => 'Turns text like :) into 🙂 when you send a message.';
 
   @override
   String get languageAndTimeSpellcheckTitle => 'Spellcheck';
@@ -18508,49 +16753,40 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get languageAndTimeSpellcheckLabel => 'Enable spellcheck';
 
   @override
-  String get languageAndTimeSpellcheckDescription =>
-      'Underline misspelled words while you type messages.';
+  String get languageAndTimeSpellcheckDescription => 'Underline misspelled words while you type messages.';
 
   @override
-  String get securityPasskeyTwoFactorLabel =>
-      'Require a passkey as your second factor';
+  String get securityPasskeyTwoFactorLabel => 'Require a passkey as your second factor';
 
   @override
-  String get securityPasskeyTwoFactorDescription =>
-      'Ask for a passkey after your password when you sign in.';
+  String get securityPasskeyTwoFactorDescription => 'Ask for a passkey after your password when you sign in.';
 
   @override
-  String get securityPasskeyTwoFactorFailed =>
-      'Couldn\'t update passkey two-factor authentication.';
+  String get securityPasskeyTwoFactorFailed => 'Couldn\'t update passkey two-factor authentication.';
 
   @override
   String get advancedSettingShowHelpButtonLabel => 'Show help center button';
 
   @override
-  String get advancedSettingShowHelpButtonDescription =>
-      'Show the question mark button at the bottom of the community list.';
+  String get advancedSettingShowHelpButtonDescription => 'Show the question mark button at the bottom of the community list.';
 
   @override
   String get advancedSettingsCategoryExperimental => 'Experimental';
 
   @override
-  String get advancedSettingHideBlockedMessagesLabel =>
-      'Hide messages from blocked users';
+  String get advancedSettingHideBlockedMessagesLabel => 'Hide messages from blocked users';
 
   @override
-  String get advancedSettingHideBlockedMessagesDescription =>
-      'Blocked messages are removed from the chat instead of showing a collapsed row.';
+  String get advancedSettingHideBlockedMessagesDescription => 'Blocked messages are removed from the chat instead of showing a collapsed row.';
 
   @override
-  String get accessibilityAnimateGifPickerLabel =>
-      'Play GIFs in the GIF picker';
+  String get accessibilityAnimateGifPickerLabel => 'Play GIFs in the GIF picker';
 
   @override
   String get guildVanityUrlTitle => 'Vanity URL';
 
   @override
-  String get guildVanityUrlDescription =>
-      'Give your community a custom invite link. Leave it empty to remove it.';
+  String get guildVanityUrlDescription => 'Give your community a custom invite link. Leave it empty to remove it.';
 
   @override
   String get guildVanityUrlHint => 'your-community';
@@ -18576,24 +16812,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get guildVanityUrlRemoved => 'Your vanity URL has been removed.';
 
   @override
-  String get guildVanityUrlSaveFailed =>
-      'Couldn\'t save the vanity URL. It may already be taken.';
+  String get guildVanityUrlSaveFailed => 'Couldn\'t save the vanity URL. It may already be taken.';
 
   @override
-  String get guildVanityUrlLoadFailed =>
-      'Failed to load vanity URL. Try again.';
+  String get guildVanityUrlLoadFailed => 'Failed to load vanity URL. Try again.';
 
   @override
-  String get guildVanityUrlTooShort =>
-      'Vanity URL must be at least 2 characters long.';
+  String get guildVanityUrlTooShort => 'Vanity URL must be at least 2 characters long.';
 
   @override
-  String get guildVanityUrlTooLong =>
-      'Vanity URL must be no more than 32 characters long.';
+  String get guildVanityUrlTooLong => 'Vanity URL must be no more than 32 characters long.';
 
   @override
-  String get guildVanityUrlInvalidCharacters =>
-      'Vanity URL can only contain letters, numbers and hyphens between them.';
+  String get guildVanityUrlInvalidCharacters => 'Vanity URL can only contain letters, numbers and hyphens between them.';
 
   @override
   String get operatorPassWallTitle => 'Operators\' wall';
@@ -18602,41 +16833,34 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get operatorPassWallShowMeLabel => 'Show me on the wall';
 
   @override
-  String get operatorPassWallSendChangesLabel =>
-      'Send profile changes to the wall';
+  String get operatorPassWallSendChangesLabel => 'Send profile changes to the wall';
 
   @override
-  String get operatorPassWallReleaseListLabel =>
-      'Add my name to the yearly Operators list';
+  String get operatorPassWallReleaseListLabel => 'Add my name to the yearly Operators list';
 
   @override
-  String get operatorPassWallReleaseListDescription =>
-      'Each yearly list goes into the notes of a Fluxer release and a file in its source code. Earlier versions and copies others made can\'t be recalled.';
+  String get operatorPassWallReleaseListDescription => 'Each yearly list goes into the notes of a Fluxer release and a file in its source code. Earlier versions and copies others made can\'t be recalled.';
 
   @override
   String get operatorPassLabsTitle => 'Fluxer Labs';
 
   @override
-  String get operatorPassLabsDescription =>
-      'Your pass opens #operators in Fluxer Labs, where you can talk about self-hosting, bots and the API.';
+  String get operatorPassLabsDescription => 'Your pass opens #operators in Fluxer Labs, where you can talk about self-hosting, bots and the API.';
 
   @override
   String get operatorPassShowOperatorsLabel => 'Show #operators';
 
   @override
-  String get operatorPassShowOperatorsDescription =>
-      'Turning this off takes away your access to #operators until you turn it on again.';
+  String get operatorPassShowOperatorsDescription => 'Turning this off takes away your access to #operators until you turn it on again.';
 
   @override
   String get operatorPassGreetingLabel => 'Welcome me in #operators';
 
   @override
-  String get operatorPassGreetingDescription =>
-      'We welcome you by name in #operators once, soon after your pass is delivered or you turn this on.';
+  String get operatorPassGreetingDescription => 'We welcome you by name in #operators once, soon after your pass is delivered or you turn this on.';
 
   @override
-  String get operatorPassUpdateFailed =>
-      'Couldn\'t update your Operator Pass settings.';
+  String get operatorPassUpdateFailed => 'Couldn\'t update your Operator Pass settings.';
 
   @override
   String get macPermissionMicrophone => 'Microphone';
@@ -18657,12 +16881,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get macPermissionCameraPurpose => 'Lets people see you on video.';
 
   @override
-  String get macPermissionScreenRecordingPurpose =>
-      'Lets you share your screen or a window.';
+  String get macPermissionScreenRecordingPurpose => 'Lets you share your screen or a window.';
 
   @override
-  String get macPermissionInputMonitoringPurpose =>
-      'Lets push-to-talk and keybinds work in other apps.';
+  String get macPermissionInputMonitoringPurpose => 'Lets push-to-talk and keybinds work in other apps.';
 
   @override
   String get macPermissionAllow => 'Allow';
@@ -18706,27 +16928,21 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String audioAndVideoPushToTalkPermissionLimited(
-    String productName,
-    String permissionName,
-  ) {
+  String audioAndVideoPushToTalkPermissionLimited(String productName, String permissionName) {
     return 'Push-to-talk only works while $productName is focused until $permissionName is enabled.';
   }
 
   @override
-  String get audioAndVideoPushToTalkGlobalDescription =>
-      'Your microphone only transmits while you hold the push-to-talk key.';
+  String get audioAndVideoPushToTalkGlobalDescription => 'Your microphone only transmits while you hold the push-to-talk key.';
 
   @override
-  String get mediaPermissionBlockedMicrophoneTitle =>
-      'Microphone permission required';
+  String get mediaPermissionBlockedMicrophoneTitle => 'Microphone permission required';
 
   @override
   String get mediaPermissionBlockedCameraTitle => 'Camera permission required';
 
   @override
-  String get mediaPermissionBlockedScreenTitle =>
-      'Screen recording permission required';
+  String get mediaPermissionBlockedScreenTitle => 'Screen recording permission required';
 
   @override
   String mediaPermissionBlockedMicrophoneBody(String productName) {
@@ -18867,15 +17083,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get gifImportMore => 'Import more';
 
   @override
-  String get gifImportBackground =>
-      'You can close this modal. The import will continue in the background.';
+  String get gifImportBackground => 'You can close this modal. The import will continue in the background.';
 
   @override
-  String gifImportProgress(
-    int processedCount,
-    int totalCount,
-    int importedCount,
-  ) {
+  String gifImportProgress(int processedCount, int totalCount, int importedCount) {
     return 'Importing… $processedCount / $totalCount processed, $importedCount added.';
   }
 
@@ -18895,10 +17106,8 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       importedCount,
       locale: localeName,
-      other:
-          'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
-      one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
+      other: 'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
+      one: 'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
     );
     return '$_temp0';
   }
@@ -18950,57 +17159,69 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String chatMediaCopy(String kind) {
-    String _temp0 = intl.Intl.selectLogic(kind, {
-      'image': 'Copy image',
-      'gif': 'Copy GIF',
-      'gifv': 'Copy GIF',
-      'video': 'Copy video',
-      'audio': 'Copy audio',
-      'file': 'Copy link',
-      'other': 'Copy media',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'image': 'Copy image',
+        'gif': 'Copy GIF',
+        'gifv': 'Copy GIF',
+        'video': 'Copy video',
+        'audio': 'Copy audio',
+        'file': 'Copy link',
+        'other': 'Copy media',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String chatMediaCopyLink(String kind) {
-    String _temp0 = intl.Intl.selectLogic(kind, {
-      'image': 'Copy image link',
-      'gif': 'Copy GIF link',
-      'gifv': 'Copy GIF link',
-      'video': 'Copy video link',
-      'audio': 'Copy audio link',
-      'file': 'Copy file link',
-      'other': 'Copy link',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'image': 'Copy image link',
+        'gif': 'Copy GIF link',
+        'gifv': 'Copy GIF link',
+        'video': 'Copy video link',
+        'audio': 'Copy audio link',
+        'file': 'Copy file link',
+        'other': 'Copy link',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String chatMediaOpenLink(String kind) {
-    String _temp0 = intl.Intl.selectLogic(kind, {
-      'image': 'Open image link',
-      'gif': 'Open GIF link',
-      'gifv': 'Open GIF link',
-      'video': 'Open video link',
-      'audio': 'Open audio link',
-      'file': 'Open file link',
-      'other': 'Open link',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'image': 'Open image link',
+        'gif': 'Open GIF link',
+        'gifv': 'Open GIF link',
+        'video': 'Open video link',
+        'audio': 'Open audio link',
+        'file': 'Open file link',
+        'other': 'Open link',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String chatMediaDownload(String kind) {
-    String _temp0 = intl.Intl.selectLogic(kind, {
-      'image': 'Download image',
-      'gif': 'Download GIF',
-      'gifv': 'Download GIF',
-      'video': 'Download video',
-      'audio': 'Download audio',
-      'file': 'Download file',
-      'other': 'Download media',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'image': 'Download image',
+        'gif': 'Download GIF',
+        'gifv': 'Download GIF',
+        'video': 'Download video',
+        'audio': 'Download audio',
+        'file': 'Download file',
+        'other': 'Download media',
+      },
+    );
     return '$_temp0';
   }
 
@@ -19019,12 +17240,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get railMenuCollapseInlineDmList => 'Collapse inline DM list';
 
   @override
-  String get railMenuShowUnreadDmCountWhenCollapsed =>
-      'Show unread DM count when collapsed';
+  String get railMenuShowUnreadDmCountWhenCollapsed => 'Show unread DM count when collapsed';
 
   @override
-  String get railMenuShowIncomingFriendRequestCount =>
-      'Show incoming friend request count';
+  String get railMenuShowIncomingFriendRequestCount => 'Show incoming friend request count';
 
   @override
   String get railMenuMarkAllCommunitiesRead => 'Mark all communities as read';
@@ -19054,8 +17273,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get railMenuGroupChatAddsNobody => 'Group chat adds: nobody';
 
   @override
-  String get railMenuGroupChatAddsFriendsOnly =>
-      'Group chat adds: friends only';
+  String get railMenuGroupChatAddsFriendsOnly => 'Group chat adds: friends only';
 
   @override
   String get railMenuGroupChatAddsEveryone => 'Group chat adds: everyone';
@@ -19070,8 +17288,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get channelHeaderHideMembers => 'Hide members';
 
   @override
-  String get channelHeaderMembersUnavailable =>
-      'Member list unavailable at this screen width';
+  String get channelHeaderMembersUnavailable => 'Member list unavailable at this screen width';
 
   @override
   String chatInlineEditEscapeHint(String action) {
@@ -19113,8 +17330,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get composerPlusCustomize => 'Customize';
 
   @override
-  String get composerPlusCannotUploadFiles =>
-      'You can\'t upload files in this channel.';
+  String get composerPlusCannotUploadFiles => 'You can\'t upload files in this channel.';
 
   @override
   String get composerPendingStickerRemove => 'Remove sticker';
@@ -19130,16 +17346,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get uploadDropDescription =>
-      'You can add comments before uploading. Hold Shift to upload directly.';
+  String get uploadDropDescription => 'You can add comments before uploading. Hold Shift to upload directly.';
 
   @override
-  String get uploadDropDirectDescription =>
-      'Files will be sent immediately without preview.';
+  String get uploadDropDirectDescription => 'Files will be sent immediately without preview.';
 
   @override
-  String get uploadDropSlowmodeDescription =>
-      'You can add comments before uploading. Direct upload is disabled during slowmode.';
+  String get uploadDropSlowmodeDescription => 'You can add comments before uploading. Direct upload is disabled during slowmode.';
 
   @override
   String get uploadDropDirectActive => 'Direct upload active';
@@ -19236,8 +17449,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get userProfileEditNoteLabel => 'Edit note';
 
   @override
-  String get userProfileLimitedNotice =>
-      'This user has limited their profile. Some details are hidden from people who aren\'t their friends.';
+  String get userProfileLimitedNotice => 'This user has limited their profile. Some details are hidden from people who aren\'t their friends.';
 
   @override
   String get userProfileVoiceInVoice => 'In voice';
@@ -19350,8 +17562,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindActionSwitchAccountRecent => 'Switch back to last account';
 
   @override
-  String get keybindActionJumpOtherAccountMention =>
-      'Jump to newest mention on another account';
+  String get keybindActionJumpOtherAccountMention => 'Jump to newest mention on another account';
 
   @override
   String get keybindActionSearchOtherAccounts => 'Search other accounts';
@@ -19362,8 +17573,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get keybindsNoOtherAccountMentions =>
-      'No new mentions on your other accounts.';
+  String get keybindsNoOtherAccountMentions => 'No new mentions on your other accounts.';
 
   @override
   String get quickSwitcherSectionOtherAccounts => 'Other accounts';
@@ -19428,8 +17638,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindsResetAllTitle => 'Reset all keybinds?';
 
   @override
-  String get keybindsResetAllDescription =>
-      'This removes every custom keybind and re-enables all built-in keybinds. This cannot be undone.';
+  String get keybindsResetAllDescription => 'This removes every custom keybind and re-enables all built-in keybinds. This cannot be undone.';
 
   @override
   String keybindsConflictsWith(String label) {
@@ -19458,8 +17667,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get keybindsChipUnassigned => 'Unassigned';
 
   @override
-  String get keybindsPausedWhileRecording =>
-      'Keybinds are paused while recording.';
+  String get keybindsPausedWhileRecording => 'Keybinds are paused while recording.';
 
   @override
   String get keybindRecorderClear => 'Clear keybind';
@@ -19474,8 +17682,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get accountSwitcherOpenHint => 'Open this anytime with';
 
   @override
-  String get accountSwitcherManageHint =>
-      'Choose an account to manage it, or drag accounts to reorder them.';
+  String get accountSwitcherManageHint => 'Choose an account to manage it, or drag accounts to reorder them.';
 
   @override
   String get accountSwitcherDone => 'Done';
@@ -19511,8 +17718,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partySettingsNavGaming => 'Gaming';
 
   @override
-  String get partySettingsGamingSearchKeywords =>
-      'game, games, gamer, gaming, play, playing, match, in-game';
+  String get partySettingsGamingSearchKeywords => 'game, games, gamer, gaming, play, playing, match, in-game';
 
   @override
   String get partySettingsResetSectionTitle => 'Reset';
@@ -19529,15 +17735,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partySettingsResetConfirmTitle => 'Reset gaming settings?';
 
   @override
-  String get partySettingsResetConfirmDescription =>
-      'Every Gaming setting goes back to its default on this device. This can\'t be undone.';
+  String get partySettingsResetConfirmDescription => 'Every Gaming setting goes back to its default on this device. This can\'t be undone.';
 
   @override
   String get partySettingsResetConfirmAction => 'Reset';
 
   @override
-  String get partySettingsGamingEmpty =>
-      'There are no gaming settings for this device right now.';
+  String get partySettingsGamingEmpty => 'There are no gaming settings for this device right now.';
 
   @override
   String partyPauseAnimationsWhenUnfocusedLabel(String productName) {
@@ -19595,12 +17799,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyGlobalDefaultKeysLabel =>
-      'Use the default mute and deafen keys in games';
+  String get partyGlobalDefaultKeysLabel => 'Use the default mute and deafen keys in games';
 
   @override
-  String get partyGlobalDefaultKeysDescription =>
-      'Other apps still receive these keys, so a browser shortcut on the same keys runs too.';
+  String get partyGlobalDefaultKeysDescription => 'Other apps still receive these keys, so a browser shortcut on the same keys runs too.';
 
   @override
   String partyGlobalKeysStartFailed(String productName) {
@@ -19620,8 +17822,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partySoundVoiceConnection => 'Voice connection lost and back';
 
   @override
-  String get partyVoiceSelfStateNotSynced =>
-      'Not synced yet: others may still see your old state';
+  String get partyVoiceSelfStateNotSynced => 'Not synced yet: others may still see your old state';
 
   @override
   String partyVoiceReconnectAttempt(int attempt) {
@@ -19635,22 +17836,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyPttBindKeyAction => 'Bind a key';
 
   @override
-  String get partyPttNoKeyWarning =>
-      'Push-to-talk has no key. Your mic stays closed until you bind one.';
+  String get partyPttNoKeyWarning => 'Push-to-talk has no key. Your mic stays closed until you bind one.';
 
   @override
   String get partyGameModeTitle => 'Game mode';
 
   @override
-  String get partyGameModeSwitchDescription =>
-      'Only calls, DMs, mentions and your voice channel\'s chat alert you. Other messages wait in your unread badges. Friends don\'t see this.';
+  String get partyGameModeSwitchDescription => 'Only calls, DMs, mentions and your voice channel\'s chat alert you. Other messages wait in your unread badges. Friends don\'t see this.';
 
   @override
   String get partyGameModeLetThroughLabel => 'What still reaches you';
 
   @override
-  String get partyGameModeLetThroughCallsDmsMentions =>
-      'Calls, DMs and mentions';
+  String get partyGameModeLetThroughCallsDmsMentions => 'Calls, DMs and mentions';
 
   @override
   String get partyGameModeLetThroughCallsOnly => 'Calls only';
@@ -19659,20 +17857,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyGameModeAutoInVoiceLabel => 'Turn on while I\'m in voice';
 
   @override
-  String get partyGameModeStreamerBreakthroughLabel =>
-      'Streamer mode: still alert me for DMs and mentions';
+  String get partyGameModeStreamerBreakthroughLabel => 'Streamer mode: still alert me for DMs and mentions';
 
   @override
-  String get partyGameModeStreamerBreakthroughDescription =>
-      'Shows a notification without the sender or message. No sound if streamer mode mutes sounds.';
+  String get partyGameModeStreamerBreakthroughDescription => 'Shows a notification without the sender or message. No sound if streamer mode mutes sounds.';
 
   @override
-  String get partyGameModeIndicatorTooltip =>
-      'Game mode is on: only calls, DMs and mentions alert you. Click to turn off.';
+  String get partyGameModeIndicatorTooltip => 'Game mode is on: only calls, DMs and mentions alert you. Click to turn off.';
 
   @override
-  String get partyGameModeIndicatorTooltipCallsOnly =>
-      'Game mode is on: only calls alert you. Click to turn off.';
+  String get partyGameModeIndicatorTooltipCallsOnly => 'Game mode is on: only calls alert you. Click to turn off.';
 
   @override
   String get partyGameModeKeybindLabel => 'Toggle Game mode';
@@ -19687,15 +17881,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyTtsDirectAndMentionsName => 'DMs and mentions only';
 
   @override
-  String get partyTtsDirectAndMentionsDescription =>
-      'Narrates direct messages and messages that mention you by name, in any channel.';
+  String get partyTtsDirectAndMentionsDescription => 'Narrates direct messages and messages that mention you by name, in any channel.';
 
   @override
   String get partyReadabilityTitle => 'Readability';
 
   @override
-  String get partyReadabilityDescription =>
-      'Colors and text for long sessions in a dark room.';
+  String get partyReadabilityDescription => 'Colors and text for long sessions in a dark room.';
 
   @override
   String get partyReadabilityContrastLabel => 'Color contrast';
@@ -19704,45 +17896,37 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyReadabilityContrastStandard => 'Standard (recommended)';
 
   @override
-  String get partyReadabilityContrastStandardDescription =>
-      'Lifts text and status colors that are too faint to read.';
+  String get partyReadabilityContrastStandardDescription => 'Lifts text and status colors that are too faint to read.';
 
   @override
   String get partyReadabilityContrastHigh => 'High';
 
   @override
-  String get partyReadabilityContrastHighDescription =>
-      'Stronger text for small, distant or dim screens.';
+  String get partyReadabilityContrastHighDescription => 'Stronger text for small, distant or dim screens.';
 
   @override
   String get partyReadabilityContrastAsDesigned => 'Theme colors as designed';
 
   @override
-  String get partyReadabilityContrastAsDesignedDescription =>
-      'Shows the theme exactly as it was made, even where text is faint.';
+  String get partyReadabilityContrastAsDesignedDescription => 'Shows the theme exactly as it was made, even where text is faint.';
 
   @override
   String get partyReadabilitySofterTextLabel => 'Softer white text';
 
   @override
-  String get partyReadabilitySofterTextDescription =>
-      'Dims the brightest text in dark themes to reduce glare. Text stays well above the readable minimum.';
+  String get partyReadabilitySofterTextDescription => 'Dims the brightest text in dark themes to reduce glare. Text stays well above the readable minimum.';
 
   @override
-  String get partyReadabilityLegibleNamesLabel =>
-      'Make dark name colors readable';
+  String get partyReadabilityLegibleNamesLabel => 'Make dark name colors readable';
 
   @override
-  String get partyReadabilityLegibleNamesDescription =>
-      'Lightens or darkens role colors that are hard to read on your theme. The color keeps its hue.';
+  String get partyReadabilityLegibleNamesDescription => 'Lightens or darkens role colors that are hard to read on your theme. The color keeps its hue.';
 
   @override
-  String get partyReadabilityShapeCuesLabel =>
-      'Show unread, open and mentioned with shapes, not only color';
+  String get partyReadabilityShapeCuesLabel => 'Show unread, open and mentioned with shapes, not only color';
 
   @override
-  String get partyReadabilityShapeCuesDescription =>
-      'Mentions of you get a thicker bar, unread channels are bold and, on desktop, the open channel gets an outline.';
+  String get partyReadabilityShapeCuesDescription => 'Mentions of you get a thicker bar, unread channels are bold and, on desktop, the open channel gets an outline.';
 
   @override
   String partyReadabilityNote(String productName) {
@@ -19750,8 +17934,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyReadabilitySystemHighContrastNote =>
-      'Your system\'s high contrast setting is on, so Standard works like High.';
+  String get partyReadabilitySystemHighContrastNote => 'Your system\'s high contrast setting is on, so Standard works like High.';
 
   @override
   String partyWindowPinTooltipPin(String productName) {
@@ -19772,15 +17955,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyWindowPinSwitchDescription =>
-      'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.';
+  String get partyWindowPinSwitchDescription => 'Useful beside a windowed or borderless game. Exclusive full-screen games still cover it.';
 
   @override
   String get partyReadHoldSectionTitle => 'Unread messages';
 
   @override
-  String get partyReadHoldSwitchLabel =>
-      'Keep messages unread while another window has focus';
+  String get partyReadHoldSwitchLabel => 'Keep messages unread while another window has focus';
 
   @override
   String partyReadHoldSwitchDescription(String productName) {
@@ -19860,8 +18041,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partySelfCueVolumeLabel => 'Mute and push-to-talk sound volume';
 
   @override
-  String get partySelfCueVolumeDescription =>
-      'Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.';
+  String get partySelfCueVolumeDescription => 'Volume of your own mute, deafen and push-to-talk sounds, separate from other sounds.';
 
   @override
   String partySelfCueVolumeValue(int percent) {
@@ -19879,10 +18059,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String partyAudioDeviceHeadsetLost(
-    String microphoneName,
-    String speakerName,
-  ) {
+  String partyAudioDeviceHeadsetLost(String microphoneName, String speakerName) {
     return 'Headset disconnected. Using $microphoneName and $speakerName.';
   }
 
@@ -19892,15 +18069,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyAudioDeviceOutputLostToSpeaker =>
-      'Headset disconnected. Sound is on the speaker.';
+  String get partyAudioDeviceOutputLostToSpeaker => 'Headset disconnected. Sound is on the speaker.';
 
   @override
   String get partyAudioDeviceUseEarpieceAction => 'Use earpiece';
 
   @override
-  String get partyAudioDeviceMicSilenced =>
-      'Android has paused your microphone for another app';
+  String get partyAudioDeviceMicSilenced => 'Android has paused your microphone for another app';
 
   @override
   String get partyAudioDeviceMicBack => 'Microphone is back';
@@ -19931,8 +18106,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyAudioDevicesReturnLabel =>
-      'Switch back to my headset when it is reconnected';
+  String get partyAudioDevicesReturnLabel => 'Switch back to my headset when it is reconnected';
 
   @override
   String get partyAudioDeviceYourBluetoothHeadset => 'your Bluetooth headset';
@@ -19959,8 +18133,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyVoiceJoinPendingLabelNoChannel =>
-      'Joining voice when connected…';
+  String get partyVoiceJoinPendingLabelNoChannel => 'Joining voice when connected…';
 
   @override
   String partyVoiceJoinGatewayNotReady(String channel) {
@@ -19968,8 +18141,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyVoiceJoinGatewayNotReadyNoChannel =>
-      'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.';
+  String get partyVoiceJoinGatewayNotReadyNoChannel => 'Couldn\'t connect to the server in time, so you weren\'t put in the voice channel. Check your connection and try again.';
 
   @override
   String partyVoiceRejoinNeedsAnswer(String channel) {
@@ -20033,8 +18205,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partySideWindowSectionTitle => 'Narrow window';
 
   @override
-  String get partySideWindowSectionDescription =>
-      'Below 720 pixels wide, communities and channels fold into a drawer and the voice controls stay at the bottom.';
+  String get partySideWindowSectionDescription => 'Below 720 pixels wide, communities and channels fold into a drawer and the voice controls stay at the bottom.';
 
   @override
   String get partySideWindowHideLabel => 'Hide the channel list';
@@ -20045,8 +18216,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partySideWindowHideHintNoKey =>
-      'Folds communities and channels into a drawer. The channels button at the bottom left shows them.';
+  String get partySideWindowHideHintNoKey => 'Folds communities and channels into a drawer. The channels button at the bottom left shows them.';
 
   @override
   String get partyHiddenSaverSectionTitle => 'In the background';
@@ -20090,12 +18260,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyVoiceGlanceSectionTitle => 'Taskbar and tray';
 
   @override
-  String get partyVoiceGlanceSwitchLabel =>
-      'Show voice state on the taskbar and tray';
+  String get partyVoiceGlanceSwitchLabel => 'Show voice state on the taskbar and tray';
 
   @override
-  String get partyVoiceGlanceSwitchDescription =>
-      'Marks the taskbar button and tray icon when you are muted, deafened, reconnecting or disconnected, and adds your voice state and Game mode to the window title. Turn off if you show your taskbar or this window\'s title on stream.';
+  String get partyVoiceGlanceSwitchDescription => 'Marks the taskbar button and tray icon when you are muted, deafened, reconnecting or disconnected, and adds your voice state and Game mode to the window title. Turn off if you show your taskbar or this window\'s title on stream.';
 
   @override
   String get partyVoiceGlanceDisconnected => 'Disconnected from voice';
@@ -20104,27 +18272,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partySpeakingRingsSectionTitle => 'Who is talking';
 
   @override
-  String get partySpeakingRingsSwitchLabel =>
-      'Show who is talking in the channel list';
+  String get partySpeakingRingsSwitchLabel => 'Show who is talking in the channel list';
 
   @override
-  String get partySpeakingRingsSwitchDescription =>
-      'A ring around each person talking in your voice channel, visible even in a narrow window. In the wide desktop layout, your own avatar also shows a ring while you are heard, whether this is on or off.';
+  String get partySpeakingRingsSwitchDescription => 'A ring around each person talking in your voice channel, visible even in a narrow window. In the wide desktop layout, your own avatar also shows a ring while you are heard, whether this is on or off.';
 
   @override
-  String get partyGameModeAutoFullScreenLabel =>
-      'Turn on when a full-screen game is running';
+  String get partyGameModeAutoFullScreenLabel => 'Turn on when a full-screen game is running';
 
   @override
-  String get partyGameModeAutoFullScreenDescription =>
-      'Also follows Windows quiet hours and presentation mode.';
+  String get partyGameModeAutoFullScreenDescription => 'Also follows Windows quiet hours and presentation mode.';
 
   @override
   String get partyQuietLabelGameModeAutomatic => 'Game mode · automatic';
 
   @override
-  String get partyQuietLabelGameModePaused =>
-      'Game mode · paused until the game closes';
+  String get partyQuietLabelGameModePaused => 'Game mode · paused until the game closes';
 
   @override
   String partyQuietLabelDndUntil(String status, String time) {
@@ -20135,8 +18298,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyQuietLabelStreamer => 'Streamer mode · alerts hidden';
 
   @override
-  String get partyQuietReasonFullScreen =>
-      'Turned on because a full-screen game is running';
+  String get partyQuietReasonFullScreen => 'Turned on because a full-screen game is running';
 
   @override
   String get partyQuietReasonInVoice => 'Turned on because you\'re in voice';
@@ -20145,12 +18307,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyQuietReasonByYou => 'Turned on by you';
 
   @override
-  String get partyQuietReasonStreamerAuto =>
-      'Streamer mode turned on because OBS or XSplit is running';
+  String get partyQuietReasonStreamerAuto => 'Streamer mode turned on because OBS or XSplit is running';
 
   @override
-  String get partyQuietReasonPaused =>
-      'You turned it off. It turns on again with the next full-screen game.';
+  String get partyQuietReasonPaused => 'You turned it off. It turns on again with the next full-screen game.';
 
   @override
   String get partyQuietActionResume => 'Click to turn Game mode back on.';
@@ -20159,8 +18319,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyQuietActionDnd => 'Click to change your status.';
 
   @override
-  String get partyQuietActionStreamer =>
-      'Click to open streamer mode settings.';
+  String get partyQuietActionStreamer => 'Click to open streamer mode settings.';
 
   @override
   String partyQuietAnnounceGameModeOn(String reason) {
@@ -20218,12 +18377,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyGameModeSummarySwitchLabel => 'Show what waited for me';
 
   @override
-  String get partyGameModeSummarySwitchDescription =>
-      'When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.';
+  String get partyGameModeSummarySwitchDescription => 'When Game mode turns off, one line counts the DMs, mentions and other messages that waited. No sound.';
 
   @override
-  String get partyQuietLabelStreamerSoundsMuted =>
-      'Streamer mode · sounds muted';
+  String get partyQuietLabelStreamerSoundsMuted => 'Streamer mode · sounds muted';
 
   @override
   String get partyVoiceSelfStatusLive => 'Live';
@@ -20259,8 +18416,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyVoiceSelfStatusMicBlocked => 'Mic not working';
 
   @override
-  String get partyVoiceSelfStatusLiveDetail =>
-      'Your mic is on. Others hear you when you speak.';
+  String get partyVoiceSelfStatusLiveDetail => 'Your mic is on. Others hear you when you speak.';
 
   @override
   String get partyVoiceSelfStatusTalkingDetail => 'Others hear you now.';
@@ -20271,28 +18427,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyVoiceSelfStatusPushToTalkDetailNoKeyName =>
-      'Hold your push-to-talk key to talk.';
+  String get partyVoiceSelfStatusPushToTalkDetailNoKeyName => 'Hold your push-to-talk key to talk.';
 
   @override
-  String get partyVoiceSelfStatusNoPttKeyDetail =>
-      'Nobody hears you until you bind a push-to-talk key in Keybinds settings.';
+  String get partyVoiceSelfStatusNoPttKeyDetail => 'Nobody hears you until you bind a push-to-talk key in Keybinds settings.';
 
   @override
-  String get partyVoiceSelfStatusMicBlockedDetail =>
-      'Your mic could not be opened, so nobody hears you. Check the input device and the microphone permission.';
+  String get partyVoiceSelfStatusMicBlockedDetail => 'Your mic could not be opened, so nobody hears you. Check the input device and the microphone permission.';
 
   @override
-  String get partyVoiceSelfStatusServerMutedDetail =>
-      'A moderator muted you. You cannot unmute yourself.';
+  String get partyVoiceSelfStatusServerMutedDetail => 'A moderator muted you. You cannot unmute yourself.';
 
   @override
-  String get partyVoiceSelfStatusDeafenedDetail =>
-      'You hear nobody, and nobody hears you.';
+  String get partyVoiceSelfStatusDeafenedDetail => 'You hear nobody, and nobody hears you.';
 
   @override
-  String get partyVoiceSelfStatusServerDeafenedDetail =>
-      'A moderator deafened you.';
+  String get partyVoiceSelfStatusServerDeafenedDetail => 'A moderator deafened you.';
 
   @override
   String get partyVoiceSelfStatusMutedDetail => 'Nobody hears you.';
@@ -20301,12 +18451,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyVoiceSelfStatusPushToMuteDetail => 'Push to mute is held.';
 
   @override
-  String get partyVoiceSelfStatusReconnectingDetail =>
-      'The call dropped. Nobody hears you until it is back.';
+  String get partyVoiceSelfStatusReconnectingDetail => 'The call dropped. Nobody hears you until it is back.';
 
   @override
-  String get partyVoiceSelfStatusConnectingDetail =>
-      'Joining the call. Nobody hears you yet.';
+  String get partyVoiceSelfStatusConnectingDetail => 'Joining the call. Nobody hears you yet.';
 
   @override
   String get partyVoiceSelfStatusAlsoMuted => 'You are also muted.';
@@ -20315,8 +18463,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyVoiceSelfStatusAlsoDeafened => 'You are also deafened.';
 
   @override
-  String get partyVoiceSelfStatusAlsoServerMuted =>
-      'A moderator has also muted you.';
+  String get partyVoiceSelfStatusAlsoServerMuted => 'A moderator has also muted you.';
 
   @override
   String get partyVoiceSelfStatusPending => 'Waiting for the server to confirm';
@@ -20335,26 +18482,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyDesktopAlertsTitle => 'Calls and notifications';
 
   @override
-  String get partyDesktopAlertsCallToastLabel =>
-      'Show incoming calls as a Windows notification';
+  String get partyDesktopAlertsCallToastLabel => 'Show incoming calls as a Windows notification';
 
   @override
-  String get partyDesktopAlertsFlashLabel =>
-      'Flash the taskbar for incoming calls';
+  String get partyDesktopAlertsFlashLabel => 'Flash the taskbar for incoming calls';
 
   @override
   String get partyDesktopAlertsCollapseLabel => 'One notification per channel';
 
   @override
-  String get partyDesktopAlertsCollapseDescription =>
-      'New messages in the same channel update one notification instead of adding more.';
+  String get partyDesktopAlertsCollapseDescription => 'New messages in the same channel update one notification instead of adding more.';
 
   @override
   String get partyDesktopAlertsRingLabel => 'Ring for calls in streamer mode';
 
   @override
-  String get partyDesktopAlertsRingDescription =>
-      'When off, and streamer mode mutes sounds, a call flashes the taskbar instead of ringing. It still rings when the flash cannot be seen, for example while the app is hidden in the tray.';
+  String get partyDesktopAlertsRingDescription => 'When off, and streamer mode mutes sounds, a call flashes the taskbar instead of ringing. It still rings when the flash cannot be seen, for example while the app is hidden in the tray.';
 
   @override
   String partyDesktopAlertsMoreMessages(int count) {
@@ -20389,8 +18532,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyElevatedKeysOpenSettings => 'Open Gaming settings';
 
   @override
-  String get partyCrashReportingUnavailable =>
-      'Not available in this build. It was made without an error tracker, so no reports are sent.';
+  String get partyCrashReportingUnavailable => 'Not available in this build. It was made without an error tracker, so no reports are sent.';
 
   @override
   String get partyGlobalMouseButtonsLabel => 'Mouse buttons in games';
@@ -20472,12 +18614,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyQuickSwitcherRankingSectionTitle => 'Quick switcher';
 
   @override
-  String get partyQuickSwitcherRankingLabel =>
-      'Put mentions and busy voice channels first';
+  String get partyQuickSwitcherRankingLabel => 'Put mentions and busy voice channels first';
 
   @override
-  String get partyQuickSwitcherRankingDescription =>
-      'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.';
+  String get partyQuickSwitcherRankingDescription => 'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.';
 
   @override
   String get partyQuickSwitcherInVoice => 'you are in this channel';
@@ -20486,8 +18626,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyQuickSwitcherConnectedBadge => 'Connected';
 
   @override
-  String get partyQuickSwitcherJoinFooterHint =>
-      'Ctrl+Enter joins the selected voice channel';
+  String get partyQuickSwitcherJoinFooterHint => 'Ctrl+Enter joins the selected voice channel';
 
   @override
   String partyNotificationChannelDirectMessages(String productName) {
@@ -20533,8 +18672,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyKeybindIssueGameKey =>
-      'Games use this key. Pressing it in a game also runs this bind.';
+  String get partyKeybindIssueGameKey => 'Games use this key. Pressing it in a game also runs this bind.';
 
   @override
   String get partyKeyOwnerWindows => 'Windows';
@@ -20574,8 +18712,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyShortcutsCheatsheetOpen => 'Show all shortcuts';
 
   @override
-  String get partyChatSendWaitingForConnection =>
-      'Waiting for connection. Sends when you\'re back online.';
+  String get partyChatSendWaitingForConnection => 'Waiting for connection. Sends when you\'re back online.';
 
   @override
   String get partyChatSendRetryingSoon => 'Connection dropped. Trying again…';
@@ -20584,8 +18721,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyChatSendBlipSectionTitle => 'Sending messages';
 
   @override
-  String get partyChatSendBlipSwitchLabel =>
-      'Resend messages after a network blip';
+  String get partyChatSendBlipSwitchLabel => 'Resend messages after a network blip';
 
   @override
   String partyChatSendBlipSwitchDescription(String productName) {
@@ -20593,18 +18729,12 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String partyOwnDeviceNoticeGuarded(
-    int count,
-    String channel,
-    String productName,
-  ) {
+  String partyOwnDeviceNoticeGuarded(int count, String channel, String productName) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'You\'re also in $channel on $count other devices. $productName isn\'t playing them here.',
-      one:
-          'You\'re also in $channel on another device. $productName isn\'t playing it here.',
+      other: 'You\'re also in $channel on $count other devices. $productName isn\'t playing them here.',
+      one: 'You\'re also in $channel on another device. $productName isn\'t playing it here.',
     );
     return '$_temp0';
   }
@@ -20614,8 +18744,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'You\'re also in $channel on $count other devices. You may hear yourself.',
+      other: 'You\'re also in $channel on $count other devices. You may hear yourself.',
       one: 'You\'re also in $channel on another device. You may hear yourself.',
     );
     return '$_temp0';
@@ -20631,52 +18760,40 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyOwnDevicesSectionTitle => 'Your other devices';
 
   @override
-  String get partyOwnDevicesMuteSwitchLabel =>
-      'Don\'t play my other devices here';
+  String get partyOwnDevicesMuteSwitchLabel => 'Don\'t play my other devices here';
 
   @override
-  String get partyOwnDevicesMuteSwitchDescription =>
-      'When you\'re in the same voice call on this device and another one, this device doesn\'t play the other one\'s microphone, so you don\'t hear yourself. Others in the call still hear both until you leave on one.';
+  String get partyOwnDevicesMuteSwitchDescription => 'When you\'re in the same voice call on this device and another one, this device doesn\'t play the other one\'s microphone, so you don\'t hear yourself. Others in the call still hear both until you leave on one.';
 
   @override
-  String get partyOwnDevicesSearchKeywords =>
-      'echo, phone, second device, two devices, hear myself, other device';
+  String get partyOwnDevicesSearchKeywords => 'echo, phone, second device, two devices, hear myself, other device';
 
   @override
-  String get partyVoiceErrorNoNetwork =>
-      'You\'re offline. Join voice again once your internet is back.';
+  String get partyVoiceErrorNoNetwork => 'You\'re offline. Join voice again once your internet is back.';
 
   @override
-  String get partyVoiceErrorServerUnreachable =>
-      'Can\'t reach the voice server. Check your connection, or try again in a minute.';
+  String get partyVoiceErrorServerUnreachable => 'Can\'t reach the voice server. Check your connection, or try again in a minute.';
 
   @override
-  String get partyVoiceErrorTls =>
-      'The server\'s security certificate couldn\'t be verified. Check your device\'s date and time; if it keeps happening, tell the server admin.';
+  String get partyVoiceErrorTls => 'The server\'s security certificate couldn\'t be verified. Check your device\'s date and time; if it keeps happening, tell the server admin.';
 
   @override
-  String get partyVoiceErrorMediaBlocked =>
-      'Reached the server, but voice audio couldn\'t get through. A firewall, VPN or router may be blocking it.';
+  String get partyVoiceErrorMediaBlocked => 'Reached the server, but voice audio couldn\'t get through. A firewall, VPN or router may be blocking it.';
 
   @override
-  String get partyVoiceErrorNotAllowed =>
-      'The voice server refused this join. Try again; if it keeps happening, ask an admin to check your voice permissions.';
+  String get partyVoiceErrorNotAllowed => 'The voice server refused this join. Try again; if it keeps happening, ask an admin to check your voice permissions.';
 
   @override
-  String get partyVoiceErrorChatReconnecting =>
-      'Chat is reconnecting. Join voice again once you\'re back online.';
+  String get partyVoiceErrorChatReconnecting => 'Chat is reconnecting. Join voice again once you\'re back online.';
 
   @override
-  String get partyVoiceErrorLostBeforeJoin =>
-      'Lost connection before joining voice. Try again in a moment.';
+  String get partyVoiceErrorLostBeforeJoin => 'Lost connection before joining voice. Try again in a moment.';
 
   @override
-  String get partyVoiceErrorJoinTimedOut =>
-      'Voice took too long to connect. Try again.';
+  String get partyVoiceErrorJoinTimedOut => 'Voice took too long to connect. Try again.';
 
   @override
-  String get partyVoiceErrorNoServerDetails =>
-      'The server didn\'t send voice connection details. Try again in a moment.';
+  String get partyVoiceErrorNoServerDetails => 'The server didn\'t send voice connection details. Try again in a moment.';
 
   @override
   String get partyVoiceCopyErrorDetails => 'Copy details';
@@ -20685,42 +18802,34 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyVoiceErrorDetailsCopied => 'Copied error details';
 
   @override
-  String get partyVoiceErrorNoNetworkShort =>
-      'You\'re offline. Rejoin once you\'re online.';
+  String get partyVoiceErrorNoNetworkShort => 'You\'re offline. Rejoin once you\'re online.';
 
   @override
-  String get partyVoiceErrorServerUnreachableShort =>
-      'Can\'t reach the voice server. Try again.';
+  String get partyVoiceErrorServerUnreachableShort => 'Can\'t reach the voice server. Try again.';
 
   @override
   String get partyVoiceErrorTlsShort => 'Certificate failed. Check your clock.';
 
   @override
-  String get partyVoiceErrorMediaBlockedShort =>
-      'Voice audio blocked. Firewall or VPN?';
+  String get partyVoiceErrorMediaBlockedShort => 'Voice audio blocked. Firewall or VPN?';
 
   @override
-  String get partyVoiceErrorNotAllowedShort =>
-      'Voice server refused the join. Try again.';
+  String get partyVoiceErrorNotAllowedShort => 'Voice server refused the join. Try again.';
 
   @override
-  String get partyVoiceErrorChatReconnectingShort =>
-      'Chat is reconnecting. Rejoin when online.';
+  String get partyVoiceErrorChatReconnectingShort => 'Chat is reconnecting. Rejoin when online.';
 
   @override
-  String get partyVoiceErrorLostBeforeJoinShort =>
-      'Lost connection before joining voice.';
+  String get partyVoiceErrorLostBeforeJoinShort => 'Lost connection before joining voice.';
 
   @override
-  String get partyVoiceErrorNoServerDetailsShort =>
-      'Server sent no voice details. Try again.';
+  String get partyVoiceErrorNoServerDetailsShort => 'Server sent no voice details. Try again.';
 
   @override
   String get partyNarrowVoiceLabel => 'Compact voice page';
 
   @override
-  String get partyNarrowVoiceHint =>
-      'Below 600 pixels wide, people in the call are listed in a column and the call controls stay in view.';
+  String get partyNarrowVoiceHint => 'Below 600 pixels wide, people in the call are listed in a column and the call controls stay in view.';
 
   @override
   String get partyNarrowVoiceParticipantsLabel => 'People in the call';
@@ -20729,20 +18838,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyCalmMotionSectionTitle => 'Calm motion';
 
   @override
-  String get partyCalmMotionDuringGameLabel =>
-      'Calm motion while a full-screen game is running';
+  String get partyCalmMotionDuringGameLabel => 'Calm motion while a full-screen game is running';
 
   @override
-  String get partyCalmMotionDuringGameDescription =>
-      'Until the game closes, transitions are instant instead of sliding or fading. While reduced motion syncs with your system, animated emoji and GIFs also pause and Accessibility shows Reduce motion as on, unless you keep them playing there.';
+  String get partyCalmMotionDuringGameDescription => 'Until the game closes, transitions are instant instead of sliding or fading. While reduced motion syncs with your system, animated emoji and GIFs also pause and Accessibility shows Reduce motion as on, unless you keep them playing there.';
 
   @override
-  String get partyCalmMotionNeedsDetectionHint =>
-      'Needs \"Turn on when a full-screen game is running\" in Game mode.';
+  String get partyCalmMotionNeedsDetectionHint => 'Needs \"Turn on when a full-screen game is running\" in Game mode.';
 
   @override
-  String get partyCalmMotionSearchKeywords =>
-      'motion, animation, calm, reduce, transitions';
+  String get partyCalmMotionSearchKeywords => 'motion, animation, calm, reduce, transitions';
 
   @override
   String get partyFirstRunTitle => 'Join your friends\' community';
@@ -20770,15 +18875,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyInviteIsSignUpLink =>
-      'This is a sign-up link, not an invite. Open it before you sign in to create an account.';
+  String get partyInviteIsSignUpLink => 'This is a sign-up link, not an invite. Open it before you sign in to create an account.';
 
   @override
   String get partyLinkQualitySectionTitle => 'Voice connection quality';
 
   @override
-  String get partyLinkQualitySectionDescription =>
-      'Shows how well your own microphone reaches the voice server, measured during the call, so you can tell whether choppy voice comes from your connection.';
+  String get partyLinkQualitySectionDescription => 'Shows how well your own microphone reaches the voice server, measured during the call, so you can tell whether choppy voice comes from your connection.';
 
   @override
   String get partyLinkQualitySwitchLabel => 'Measure my voice connection';
@@ -20835,8 +18938,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyLinkQualityNotMeasured => 'Not measured';
 
   @override
-  String get partyLinkQualityEstimatedNote =>
-      'Estimated by the voice server; nothing could be measured from your microphone right now.';
+  String get partyLinkQualityEstimatedNote => 'Estimated by the voice server; nothing could be measured from your microphone right now.';
 
   @override
   String get partyLinkQualityServerLabel => 'Voice server rating';
@@ -20866,19 +18968,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyPipNamesSwitchLabel => 'Show names in picture-in-picture';
 
   @override
-  String get partyPipNamesSwitchDescription =>
-      'Show who is on the small floating video, with a lock when a moderator muted or deafened them.';
+  String get partyPipNamesSwitchDescription => 'Show who is on the small floating video, with a lock when a moderator muted or deafened them.';
 
   @override
   String get partyNowPlayingSectionTitle => 'What I\'m playing';
 
   @override
-  String get partyNowPlayingSwitch =>
-      'Show the game I\'m playing as my custom status';
+  String get partyNowPlayingSwitch => 'Show the game I\'m playing as my custom status';
 
   @override
-  String get partyNowPlayingSwitchSubtitle =>
-      'When a game runs full screen for 30 seconds, your status says what you\'re playing. It clears about a minute after the game closes.';
+  String get partyNowPlayingSwitchSubtitle => 'When a game runs full screen for 30 seconds, your status says what you\'re playing. It clears about a minute after the game closes.';
 
   @override
   String partyNowPlayingStatusText(String game) {
@@ -20886,19 +18985,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyNowPlayingExistingLabel =>
-      'If you already have a custom status';
+  String get partyNowPlayingExistingLabel => 'If you already have a custom status';
 
   @override
   String get partyNowPlayingExistingKeepMine => 'Keep mine';
 
   @override
-  String get partyNowPlayingExistingRestore =>
-      'Show the game, then put mine back';
+  String get partyNowPlayingExistingRestore => 'Show the game, then put mine back';
 
   @override
-  String get partyNowPlayingPrivacy =>
-      'Anyone who can see your status sees the game\'s name. It also shows on your other devices.';
+  String get partyNowPlayingPrivacy => 'Anyone who can see your status sees the game\'s name. It also shows on your other devices.';
 
   @override
   String partyNowPlayingSeenTitle(String productName) {
@@ -20932,8 +19028,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyHighlightWordsTitle => 'Highlight words';
 
   @override
-  String get partyHighlightWordsDescription =>
-      'Messages from others with one of these words count as mentions on this device: Game mode, sounds, notifications and speech treat them like an @mention, and the message is highlighted.';
+  String get partyHighlightWordsDescription => 'Messages from others with one of these words count as mentions on this device: Game mode, sounds, notifications and speech treat them like an @mention, and the message is highlighted.';
 
   @override
   String partyHighlightWordsCount(int count, int max) {
@@ -20947,12 +19042,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyHighlightWordsNone =>
-      'No highlight words. Only @mentions count.';
+  String get partyHighlightWordsNone => 'No highlight words. Only @mentions count.';
 
   @override
-  String get partyHighlightWordsAddHint =>
-      'A word or short phrase, like tank or [KRT]';
+  String get partyHighlightWordsAddHint => 'A word or short phrase, like tank or [KRT]';
 
   @override
   String get partyHighlightWordsAdd => 'Add';
@@ -20968,8 +19061,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyHighlightWordsMatchingNote =>
-      'A word counts when it appears whole, in any letter case, in someone else\'s message. Words inside code, links, spoilers and mentions don\'t count. Alerts are checked when a message arrives; editing it later doesn\'t alert again.';
+  String get partyHighlightWordsMatchingNote => 'A word counts when it appears whole, in any letter case, in someone else\'s message. Words inside code, links, spoilers and mentions don\'t count. Alerts are checked when a message arrives; editing it later doesn\'t alert again.';
 
   @override
   String partyHighlightWordsErrorTooShort(int min) {
@@ -20982,8 +19074,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyHighlightWordsErrorDuplicate =>
-      'That word is already in the list.';
+  String get partyHighlightWordsErrorDuplicate => 'That word is already in the list.';
 
   @override
   String partyHighlightWordsErrorFull(int max) {
@@ -20991,8 +19082,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyHighlightWordsErrorUnmatchable =>
-      'Leave out backticks, ||, < and ://. Text inside code, spoilers, mentions and links is never matched.';
+  String get partyHighlightWordsErrorUnmatchable => 'Leave out backticks, ||, < and ://. Text inside code, spoilers, mentions and links is never matched.';
 
   @override
   String get partyHighlightWordsSearchKeyword => 'Keyword';
@@ -21007,12 +19097,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyQuickMessageTitle => 'Quick messages';
 
   @override
-  String get partyQuickMessageDescription =>
-      'Short messages you keep ready. Pick one from the button next to the message box, or put one on a key.';
+  String get partyQuickMessageDescription => 'Short messages you keep ready. Pick one from the button next to the message box, or put one on a key.';
 
   @override
-  String get partyQuickMessageDescriptionPhone =>
-      'Short messages you keep ready. Pick one from the button next to the message box.';
+  String get partyQuickMessageDescriptionPhone => 'Short messages you keep ready. Pick one from the button next to the message box.';
 
   @override
   String partyQuickMessageCount(int count, int max) {
@@ -21026,8 +19114,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyQuickMessageNone =>
-      'No quick messages yet. Add one and a button appears next to the message box.';
+  String get partyQuickMessageNone => 'No quick messages yet. Add one and a button appears next to the message box.';
 
   @override
   String get partyQuickMessageAddHint => 'A short message, like \"back in 5\"';
@@ -21070,8 +19157,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyQuickMessageErrorDuplicate =>
-      'That message is already in the list.';
+  String get partyQuickMessageErrorDuplicate => 'That message is already in the list.';
 
   @override
   String partyQuickMessageErrorFull(int max) {
@@ -21079,12 +19165,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyQuickMessageErrorCommand =>
-      'This would run as a command, not send as a message. Start with something else.';
+  String get partyQuickMessageErrorCommand => 'This would run as a command, not send as a message. Start with something else.';
 
   @override
-  String get partyQuickMessagePingWarning =>
-      'When it is sent from the list or a key, @everyone, @here and role pings are taken out.';
+  String get partyQuickMessagePingWarning => 'When it is sent from the list or a key, @everyone, @here and role pings are taken out.';
 
   @override
   String get partyQuickMessagePickerActionLabel => 'Picking a message';
@@ -21093,15 +19177,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyQuickMessagePickerActionInsert => 'Put it in the message box';
 
   @override
-  String get partyQuickMessagePickerActionInsertDescription =>
-      'You can change it before sending.';
+  String get partyQuickMessagePickerActionInsertDescription => 'You can change it before sending.';
 
   @override
   String get partyQuickMessagePickerActionSend => 'Send it at once';
 
   @override
-  String get partyQuickMessagePickerActionSendDescription =>
-      'Goes to the chat you have open.';
+  String get partyQuickMessagePickerActionSendDescription => 'Goes to the chat you have open.';
 
   @override
   String get partyQuickMessageDestinationLabel => 'Keys send to';
@@ -21110,22 +19192,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyQuickMessageDestinationNone => 'Nowhere';
 
   @override
-  String get partyQuickMessageDestinationNoneDescription =>
-      'Your keys do nothing until you choose a chat.';
+  String get partyQuickMessageDestinationNoneDescription => 'Your keys do nothing until you choose a chat.';
 
   @override
   String get partyQuickMessageDestinationCall => 'Chat of the call I\'m in';
 
   @override
-  String get partyQuickMessageDestinationCallDescription =>
-      'Does nothing while you are not in a call.';
+  String get partyQuickMessageDestinationCallDescription => 'Does nothing while you are not in a call.';
 
   @override
   String get partyQuickMessageDestinationPinned => 'A channel I pick';
 
   @override
-  String get partyQuickMessageDestinationPinnedDescription =>
-      'Always the same one, whatever is open.';
+  String get partyQuickMessageDestinationPinnedDescription => 'Always the same one, whatever is open.';
 
   @override
   String partyQuickMessagePinnedCurrent(String channel) {
@@ -21133,8 +19212,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyQuickMessagePinnedNone =>
-      'No channel picked yet. Open the channel, then come back here.';
+  String get partyQuickMessagePinnedNone => 'No channel picked yet. Open the channel, then come back here.';
 
   @override
   String partyQuickMessagePinnedGone(String channel) {
@@ -21158,8 +19236,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyQuickMessageKeysLabel => 'Keys';
 
   @override
-  String get partyQuickMessageKeysDescription =>
-      'Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. One key press sends one message.';
+  String get partyQuickMessageKeysDescription => 'Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. One key press sends one message.';
 
   @override
   String partyQuickMessageKeyRow(int number) {
@@ -21180,23 +19257,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyQuickMessageKeysNoDestination =>
-      'These keys send nothing until you choose a chat under \"Keys send to\".';
+  String get partyQuickMessageKeysNoDestination => 'These keys send nothing until you choose a chat under \"Keys send to\".';
 
   @override
   String get partyQuickMessageKeysNoMessage => 'Pick a message for this key.';
 
   @override
-  String get partyQuickMessagePrivacy =>
-      'Your messages stay on this device. Keys follow the sync option in Shortcuts, so on another device a key can be set with no message on it.';
+  String get partyQuickMessagePrivacy => 'Your messages stay on this device. Keys follow the sync option in Shortcuts, so on another device a key can be set with no message on it.';
 
   @override
-  String get partyQuickMessagePrivacyPhone =>
-      'Your messages stay on this device.';
+  String get partyQuickMessagePrivacyPhone => 'Your messages stay on this device.';
 
   @override
-  String get partyQuickMessageKeyRefused =>
-      'This key can\'t send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.';
+  String get partyQuickMessageKeyRefused => 'This key can\'t send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.';
 
   @override
   String get partyQuickMessageKeybindOpen => 'Open quick messages';
@@ -21221,48 +19294,37 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyQuickMessageToastNoMessage =>
-      'No message on this key. Set one in Settings > Gaming > Quick messages.';
+  String get partyQuickMessageToastNoMessage => 'No message on this key. Set one in Settings > Gaming > Quick messages.';
 
   @override
-  String get partyQuickMessageToastNotChosen =>
-      'Choose where keys send quick messages in Settings > Gaming > Quick messages.';
+  String get partyQuickMessageToastNotChosen => 'Choose where keys send quick messages in Settings > Gaming > Quick messages.';
 
   @override
-  String get partyQuickMessageToastNotInCall =>
-      'Quick message not sent: you\'re not in a call.';
+  String get partyQuickMessageToastNotInCall => 'Quick message not sent: you\'re not in a call.';
 
   @override
-  String get partyQuickMessageToastOffline =>
-      'Quick message not sent: no connection.';
+  String get partyQuickMessageToastOffline => 'Quick message not sent: no connection.';
 
   @override
-  String get partyQuickMessageToastBusy =>
-      'Quick message not sent: the last one is still sending.';
+  String get partyQuickMessageToastBusy => 'Quick message not sent: the last one is still sending.';
 
   @override
-  String get partyQuickMessageToastCoolingDown =>
-      'Quick message not sent: too soon after the last one.';
+  String get partyQuickMessageToastCoolingDown => 'Quick message not sent: too soon after the last one.';
 
   @override
-  String get partyQuickMessageToastNoPermission =>
-      'Quick message not sent: you can\'t write in that channel.';
+  String get partyQuickMessageToastNoPermission => 'Quick message not sent: you can\'t write in that channel.';
 
   @override
-  String get partyQuickMessageToastSlowmode =>
-      'Quick message not sent: slow mode is on in that channel.';
+  String get partyQuickMessageToastSlowmode => 'Quick message not sent: slow mode is on in that channel.';
 
   @override
-  String get partyQuickMessageToastNotReady =>
-      'Quick message not sent: that channel hasn\'t loaded yet. Try again.';
+  String get partyQuickMessageToastNotReady => 'Quick message not sent: that channel hasn\'t loaded yet. Try again.';
 
   @override
-  String get partyQuickMessageToastChannelGone =>
-      'Quick message not sent: that channel no longer exists.';
+  String get partyQuickMessageToastChannelGone => 'Quick message not sent: that channel no longer exists.';
 
   @override
-  String get partyQuickMessageToastEmpty =>
-      'Quick message not sent: only pings of everyone or a role were in it.';
+  String get partyQuickMessageToastEmpty => 'Quick message not sent: only pings of everyone or a role were in it.';
 
   @override
   String get partyQuickMessageSoundLabel => 'Quick message sent or not sent';
@@ -21283,8 +19345,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyHeaderMoreLabel => 'More channel actions';
 
   @override
-  String get partyHeaderMoreLabelUnread =>
-      'More channel actions, something unread';
+  String get partyHeaderMoreLabelUnread => 'More channel actions, something unread';
 
   @override
   String get partyHeaderCloseSearch => 'Close search';
@@ -21293,23 +19354,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyCompactHeaderSectionTitle => 'Channel header';
 
   @override
-  String get partyCompactHeaderSectionDescription =>
-      'How the channel header fits a narrow window.';
+  String get partyCompactHeaderSectionDescription => 'How the channel header fits a narrow window.';
 
   @override
   String get partyCompactHeaderLabel => 'Fold header buttons into a menu';
 
   @override
-  String get partyCompactHeaderHint =>
-      'When the channel header is too narrow for all its buttons, search becomes a button and the least used buttons move into a More menu.';
+  String get partyCompactHeaderHint => 'When the channel header is too narrow for all its buttons, search becomes a button and the least used buttons move into a More menu.';
 
   @override
-  String get partyCompactUserAreaLabel =>
-      'Compact voice panel in short windows';
+  String get partyCompactUserAreaLabel => 'Compact voice panel in short windows';
 
   @override
-  String get partyCompactUserAreaHint =>
-      'In a call in a short window, the voice panel at the bottom shrinks to one row with mute, deafen and disconnect, so the call gets more room.';
+  String get partyCompactUserAreaHint => 'In a call in a short window, the voice panel at the bottom shrinks to one row with mute, deafen and disconnect, so the call gets more room.';
 
   @override
   String get partyCompactUserAreaExpandTooltip => 'Show the full voice panel';
@@ -21318,15 +19375,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyCompactUserAreaCollapseTooltip => 'Show less';
 
   @override
-  String get partyReadyCheckMessage =>
-      'Ready check: react with ✅ if you are ready, ❌ if not.';
+  String get partyReadyCheckMessage => 'Ready check: react with ✅ if you are ready, ❌ if not.';
 
   @override
   String get partyReadyCheckStartLabel => 'Ready check';
 
   @override
-  String get partyReadyCheckStartDescription =>
-      'Ask everyone in the call if they are ready';
+  String get partyReadyCheckStartDescription => 'Ask everyone in the call if they are ready';
 
   @override
   String partyReadyCheckStartBlocked(String reason) {
@@ -21334,8 +19389,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyReadyCheckKeybindLabel =>
-      'Ready check: start, or answer Ready';
+  String get partyReadyCheckKeybindLabel => 'Ready check: start, or answer Ready';
 
   @override
   String get partyReadyCheckTitle => 'Ready check';
@@ -21452,8 +19506,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyReadyCheckAnnounce =>
-      'Ready check. Answer Ready or Not ready.';
+  String get partyReadyCheckAnnounce => 'Ready check. Answer Ready or Not ready.';
 
   @override
   String partyReadyCheckAnnounceOutcome(String result) {
@@ -21461,16 +19514,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyReadyCheckBlockedNotInCall =>
-      'You are not connected to a call yet.';
+  String get partyReadyCheckBlockedNotInCall => 'You are not connected to a call yet.';
 
   @override
-  String get partyReadyCheckBlockedOffline =>
-      'You are offline. Try again once you are connected.';
+  String get partyReadyCheckBlockedOffline => 'You are offline. Try again once you are connected.';
 
   @override
-  String get partyReadyCheckBlockedAlreadyRunning =>
-      'A ready check is already running.';
+  String get partyReadyCheckBlockedAlreadyRunning => 'A ready check is already running.';
 
   @override
   String get partyReadyCheckBlockedStarting => 'The ready check is starting.';
@@ -21479,26 +19529,21 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyReadyCheckBlockedAlone => 'Nobody else is in the call.';
 
   @override
-  String get partyReadyCheckBlockedPermissionsUnknown =>
-      'Couldn\'t check what you may do in this chat. Try again in a moment.';
+  String get partyReadyCheckBlockedPermissionsUnknown => 'Couldn\'t check what you may do in this chat. Try again in a moment.';
 
   @override
-  String get partyReadyCheckBlockedCannotSend =>
-      'You can\'t send messages in this call\'s chat.';
+  String get partyReadyCheckBlockedCannotSend => 'You can\'t send messages in this call\'s chat.';
 
   @override
-  String get partyReadyCheckBlockedCannotReact =>
-      'You can\'t add reactions in this call\'s chat.';
+  String get partyReadyCheckBlockedCannotReact => 'You can\'t add reactions in this call\'s chat.';
 
   @override
   String partyReadyCheckBlockedSlowMode(int seconds) {
     String _temp0 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
-      other:
-          'Slow mode is on in this call\'s chat. Try again in $seconds seconds.',
-      one:
-          'Slow mode is on in this call\'s chat. Try again in $seconds second.',
+      other: 'Slow mode is on in this call\'s chat. Try again in $seconds seconds.',
+      one: 'Slow mode is on in this call\'s chat. Try again in $seconds second.',
     );
     return '$_temp0';
   }
@@ -21515,46 +19560,37 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyReadyCheckKeyHidden =>
-      'You hid a ready check that may still be running. To start another one, use the Ready check button in the call.';
+  String get partyReadyCheckKeyHidden => 'You hid a ready check that may still be running. To start another one, use the Ready check button in the call.';
 
   @override
-  String get partyReadyCheckErrorSend =>
-      'Couldn\'t start the ready check. Try again.';
+  String get partyReadyCheckErrorSend => 'Couldn\'t start the ready check. Try again.';
 
   @override
-  String get partyReadyCheckErrorReactions =>
-      'Couldn\'t add the ✅ and ❌ reactions, so the ready check was cancelled.';
+  String get partyReadyCheckErrorReactions => 'Couldn\'t add the ✅ and ❌ reactions, so the ready check was cancelled.';
 
   @override
-  String get partyReadyCheckErrorAnswer =>
-      'Couldn\'t send your answer. Try again.';
+  String get partyReadyCheckErrorAnswer => 'Couldn\'t send your answer. Try again.';
 
   @override
-  String get partyReadyCheckErrorCancel =>
-      'Couldn\'t delete the ready check message. You can delete it in the call\'s chat.';
+  String get partyReadyCheckErrorCancel => 'Couldn\'t delete the ready check message. You can delete it in the call\'s chat.';
 
   @override
   String get partyReadyCheckSettingsTitle => 'Ready check';
 
   @override
-  String get partyReadyCheckSettingsLabel =>
-      'Show ready checks from people in my call';
+  String get partyReadyCheckSettingsLabel => 'Show ready checks from people in my call';
 
   @override
-  String get partyReadyCheckSettingsDescription =>
-      'A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call\'s chat, so with this off you can still answer there with a reaction, and you can still start one yourself. The shortcut then always starts a new one and never answers.';
+  String get partyReadyCheckSettingsDescription => 'A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call\'s chat, so with this off you can still answer there with a reaction, and you can still start one yourself. The shortcut then always starts a new one and never answers.';
 
   @override
-  String get partyReadyCheckSearchKeywords =>
-      'ready, not ready, squad, lobby, poll, vote, match start, everyone ready';
+  String get partyReadyCheckSearchKeywords => 'ready, not ready, squad, lobby, poll, vote, match start, everyone ready';
 
   @override
   String get partySettingsBackupTitle => 'Back up and move';
 
   @override
-  String get partySettingsBackupDescription =>
-      'Save your Gaming settings to a file, then load them after a reinstall or on another device.';
+  String get partySettingsBackupDescription => 'Save your Gaming settings to a file, then load them after a reinstall or on another device.';
 
   @override
   String partySettingsBackupContents(String productName) {
@@ -21562,8 +19598,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partySettingsBackupSearchKeywords =>
-      'backup, export, import, transfer, new PC, reinstall';
+  String get partySettingsBackupSearchKeywords => 'backup, export, import, transfer, new PC, reinstall';
 
   @override
   String get partySettingsBackupSave => 'Save to a file';
@@ -21578,8 +19613,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partySettingsBackupStopWaiting => 'Stop waiting';
 
   @override
-  String get partySettingsBackupWaitingHint =>
-      'Waiting for the file window. If it did not open, stop waiting and try again.';
+  String get partySettingsBackupWaitingHint => 'Waiting for the file window. If it did not open, stop waiting and try again.';
 
   @override
   String partySettingsBackupSaveDialogTitle(String productName) {
@@ -21595,8 +19629,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partySettingsBackupSaved => 'Settings saved to a file';
 
   @override
-  String get partySettingsBackupSaveFailed =>
-      'Could not save the file. Check that you can write to that folder, then try again.';
+  String get partySettingsBackupSaveFailed => 'Could not save the file. Check that you can write to that folder, then try again.';
 
   @override
   String partySettingsBackupLoaded(int count) {
@@ -21624,8 +19657,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partySettingsBackupNothingToUndo =>
-      'Nothing left to undo. Those settings have changed since the load.';
+  String get partySettingsBackupNothingToUndo => 'Nothing left to undo. Those settings have changed since the load.';
 
   @override
   String partySettingsBackupNotAFile(String productName) {
@@ -21643,16 +19675,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partySettingsBackupCouldNotRead =>
-      'Could not read that file. Nothing was changed.';
+  String get partySettingsBackupCouldNotRead => 'Could not read that file. Nothing was changed.';
 
   @override
-  String get partySettingsBackupCouldNotApply =>
-      'Could not apply these settings. Everything was put back as it was.';
+  String get partySettingsBackupCouldNotApply => 'Could not apply these settings. Everything was put back as it was.';
 
   @override
-  String get partySettingsBackupUndoFailed =>
-      'Could not undo the load. Your settings were left as they are.';
+  String get partySettingsBackupUndoFailed => 'Could not undo the load. Your settings were left as they are.';
 
   @override
   String partySettingsBackupNotKept(String productName) {
@@ -21663,8 +19692,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partySettingsBackupPreviewTitle => 'Load these settings?';
 
   @override
-  String get partySettingsBackupPreviewIntro =>
-      'Ticked sections change at once. Settings that are not listed stay as they are.';
+  String get partySettingsBackupPreviewIntro => 'Ticked sections change at once. Settings that are not listed stay as they are.';
 
   @override
   String partySettingsBackupPreviewSavedOn(String date) {
@@ -21672,12 +19700,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partySettingsBackupPreviewListNote =>
-      'A ticked list replaces the one you have now.';
+  String get partySettingsBackupPreviewListNote => 'A ticked list replaces the one you have now.';
 
   @override
-  String get partySettingsBackupPreviewMatches =>
-      'Your settings already match this file.';
+  String get partySettingsBackupPreviewMatches => 'Your settings already match this file.';
 
   @override
   String get partySettingsBackupSelectAll => 'Select all';
@@ -21720,8 +19746,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partySettingsBackupSettingUnknown => 'Another setting';
 
   @override
-  String get partySettingsBackupSettingIgnoredApps =>
-      'Apps never shown to friends';
+  String get partySettingsBackupSettingIgnoredApps => 'Apps never shown to friends';
 
   @override
   String get partySettingsBackupSettingRenamedApps => 'Names you gave apps';
@@ -21765,20 +19790,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partySettingsBackupListReordered =>
-      'Same entries, in a different order';
+  String get partySettingsBackupListReordered => 'Same entries, in a different order';
 
   @override
-  String get partySettingsBackupReviewFriends =>
-      'Changes what friends can see about the game you play, so this starts unticked.';
+  String get partySettingsBackupReviewFriends => 'Changes what friends can see about the game you play, so this starts unticked.';
 
   @override
-  String get partySettingsBackupReviewKeys =>
-      'Lets keys or mouse buttons work while another app is in front, so this starts unticked.';
+  String get partySettingsBackupReviewKeys => 'Lets keys or mouse buttons work while another app is in front, so this starts unticked.';
 
   @override
-  String get partySettingsBackupReviewSends =>
-      'Changes where your quick message keys send, so this starts unticked.';
+  String get partySettingsBackupReviewSends => 'Changes where your quick message keys send, so this starts unticked.';
 
   @override
   String partySettingsBackupReviewRejoin(String productName) {
@@ -21812,8 +19833,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count list entries in the file are left out because they are not valid.',
+      other: '$count list entries in the file are left out because they are not valid.',
       one: '1 list entry in the file is left out because it is not valid.',
     );
     return '$_temp0';
@@ -21823,8 +19843,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyMatchCheckTitle => 'Pre-match check';
 
   @override
-  String get partyMatchCheckDescription =>
-      'See in one place whether your friends will hear you and you will hear them: microphone, sound, push-to-talk, mute, connection, Game mode and notifications. The microphone opens only when you start its test, and nothing is saved.';
+  String get partyMatchCheckDescription => 'See in one place whether your friends will hear you and you will hear them: microphone, sound, push-to-talk, mute, connection, Game mode and notifications. The microphone opens only when you start its test, and nothing is saved.';
 
   @override
   String get partyMatchCheckRun => 'Run the check';
@@ -21845,8 +19864,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyMatchCheckStatusUnknown => 'Can\'t tell';
 
   @override
-  String get partyMatchCheckSummaryReady =>
-      'Ready. Your friends can hear you and you can hear them.';
+  String get partyMatchCheckSummaryReady => 'Ready. Your friends can hear you and you can hear them.';
 
   @override
   String partyMatchCheckSummaryAttention(int count) {
@@ -21952,46 +19970,37 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyMatchCheckLevelHeardInCall => 'The call shows you speaking.';
 
   @override
-  String get partyMatchCheckLevelSaySomething =>
-      'Say something. This turns OK when the call shows you speaking.';
+  String get partyMatchCheckLevelSaySomething => 'Say something. This turns OK when the call shows you speaking.';
 
   @override
   String get partyMatchCheckLevelHeard => 'We hear you.';
 
   @override
-  String get partyMatchCheckLevelBelowActivation =>
-      'We hear you, but too quietly for your activation level. Lower the level or move the microphone closer.';
+  String get partyMatchCheckLevelBelowActivation => 'We hear you, but too quietly for your activation level. Lower the level or move the microphone closer.';
 
   @override
-  String get partyMatchCheckLevelSilent =>
-      'Nothing was heard. Speak, then check your headset\'s own mute switch.';
+  String get partyMatchCheckLevelSilent => 'Nothing was heard. Speak, then check your headset\'s own mute switch.';
 
   @override
-  String get partyMatchCheckLevelFailed =>
-      'The microphone couldn\'t be opened. Another app may be using it.';
+  String get partyMatchCheckLevelFailed => 'The microphone couldn\'t be opened. Another app may be using it.';
 
   @override
-  String get partyMatchCheckLevelPermissionDenied =>
-      'The test needs permission to use the microphone.';
+  String get partyMatchCheckLevelPermissionDenied => 'The test needs permission to use the microphone.';
 
   @override
-  String get partyMatchCheckLevelNotRun =>
-      'Not tested yet. Press play and speak. Use headphones, because the test may play your voice.';
+  String get partyMatchCheckLevelNotRun => 'Not tested yet. Press play and speak. Use headphones, because the test may play your voice.';
 
   @override
   String get partyMatchCheckLevelStarting => 'Opening the microphone.';
 
   @override
-  String get partyMatchCheckLevelListening =>
-      'Listening. Speak as you would in a match.';
+  String get partyMatchCheckLevelListening => 'Listening. Speak as you would in a match.';
 
   @override
-  String get partyMatchCheckLevelUnclear =>
-      'Something came in, but it didn\'t stand out as a voice. Speak a little louder.';
+  String get partyMatchCheckLevelUnclear => 'Something came in, but it didn\'t stand out as a voice. Speak a little louder.';
 
   @override
-  String get partyMatchCheckLevelNoSamples =>
-      'The microphone opened, but no level arrived, so this can\'t be told here.';
+  String get partyMatchCheckLevelNoSamples => 'The microphone opened, but no level arrived, so this can\'t be told here.';
 
   @override
   String get partyMatchCheckOutputVolumeZero => 'Your output volume is at 0%.';
@@ -22007,8 +20016,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyMatchCheckOutputNotHeard =>
-      'You didn\'t hear the test sound. Check the output device and the system volume, then press Check again.';
+  String get partyMatchCheckOutputNotHeard => 'You didn\'t hear the test sound. Check the output device and the system volume, then press Check again.';
 
   @override
   String get partyMatchCheckOutputHeard => 'You heard the test sound.';
@@ -22020,12 +20028,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyMatchCheckOutputQuestion => 'Did you hear it?';
 
   @override
-  String get partyMatchCheckModeVoiceActivity =>
-      'Your microphone opens when you speak.';
+  String get partyMatchCheckModeVoiceActivity => 'Your microphone opens when you speak.';
 
   @override
-  String get partyMatchCheckModeNoKey =>
-      'Push-to-talk is on, but it has no key, so nobody can hear you.';
+  String get partyMatchCheckModeNoKey => 'Push-to-talk is on, but it has no key, so nobody can hear you.';
 
   @override
   String partyMatchCheckModeKeyWorks(String key) {
@@ -22058,10 +20064,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String partyMatchCheckModeFocusedOnlyPlatform(
-    String key,
-    String productName,
-  ) {
+  String partyMatchCheckModeFocusedOnlyPlatform(String key, String productName) {
     return '$key works only while $productName has the keyboard. This system has no way to use it in a game.';
   }
 
@@ -22071,23 +20074,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyMatchCheckSelfServerMuted =>
-      'You are muted by the server. Ask a moderator.';
+  String get partyMatchCheckSelfServerMuted => 'You are muted by the server. Ask a moderator.';
 
   @override
-  String get partyMatchCheckSelfServerDeafened =>
-      'You are deafened by the server. Ask a moderator.';
+  String get partyMatchCheckSelfServerDeafened => 'You are deafened by the server. Ask a moderator.';
 
   @override
   String get partyMatchCheckSelfMuted => 'You are muted.';
 
   @override
-  String get partyMatchCheckSelfDeafened =>
-      'You are deafened, so you hear nobody and nobody hears you.';
+  String get partyMatchCheckSelfDeafened => 'You are deafened, so you hear nobody and nobody hears you.';
 
   @override
-  String get partyMatchCheckSelfPending =>
-      'Waiting for the server to confirm your last change.';
+  String get partyMatchCheckSelfPending => 'Waiting for the server to confirm your last change.';
 
   @override
   String get partyMatchCheckSelfClear => 'You aren\'t muted or deafened.';
@@ -22099,8 +20098,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyMatchCheckLinkConnecting => 'Joining voice.';
 
   @override
-  String get partyMatchCheckLinkFailed =>
-      'The voice connection failed. Leave and join again.';
+  String get partyMatchCheckLinkFailed => 'The voice connection failed. Leave and join again.';
 
   @override
   String partyMatchCheckLinkQuality(String level) {
@@ -22116,12 +20114,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyMatchCheckLinkUnknown => 'Voice quality isn\'t measured yet.';
 
   @override
-  String get partyMatchCheckLinkGatewayConnected =>
-      'Connected. Voice quality is measured once you are in a call.';
+  String get partyMatchCheckLinkGatewayConnected => 'Connected. Voice quality is measured once you are in a call.';
 
   @override
-  String get partyMatchCheckLinkOffline =>
-      'This device has no internet connection.';
+  String get partyMatchCheckLinkOffline => 'This device has no internet connection.';
 
   @override
   String partyMatchCheckLinkGatewayConnecting(String productName) {
@@ -22147,24 +20143,19 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyMatchCheckGameModeOn => 'Game mode is on.';
 
   @override
-  String get partyMatchCheckGameModePaused =>
-      'Game mode is paused until the game closes.';
+  String get partyMatchCheckGameModePaused => 'Game mode is paused until the game closes.';
 
   @override
-  String get partyMatchCheckGameModeAutoFullScreen =>
-      'Turns on by itself when a full-screen game is running.';
+  String get partyMatchCheckGameModeAutoFullScreen => 'Turns on by itself when a full-screen game is running.';
 
   @override
-  String get partyMatchCheckGameModeAutoInVoice =>
-      'Turns on by itself while you are in voice.';
+  String get partyMatchCheckGameModeAutoInVoice => 'Turns on by itself while you are in voice.';
 
   @override
-  String get partyMatchCheckGameModeOff =>
-      'Off, and it won\'t turn on by itself.';
+  String get partyMatchCheckGameModeOff => 'Off, and it won\'t turn on by itself.';
 
   @override
-  String get partyMatchCheckGameModeOffNoDetection =>
-      'Off, and it won\'t turn on by itself. Full-screen games can\'t be detected on this system.';
+  String get partyMatchCheckGameModeOffNoDetection => 'Off, and it won\'t turn on by itself. Full-screen games can\'t be detected on this system.';
 
   @override
   String partyMatchCheckNotificationsAppOff(String productName) {
@@ -22172,8 +20163,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyMatchCheckNotificationsStreamer =>
-      'Streamer mode is hiding notifications.';
+  String get partyMatchCheckNotificationsStreamer => 'Streamer mode is hiding notifications.';
 
   @override
   String partyMatchCheckNotificationsBlocked(String productName) {
@@ -22253,11 +20243,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyMatchCheckActionFailed => 'That didn\'t work. Try again.';
 
   @override
-  String partyMatchCheckRowSemantics(
-    String title,
-    String status,
-    String reason,
-  ) {
+  String partyMatchCheckRowSemantics(String title, String status, String reason) {
     return '$title: $status. $reason';
   }
 
@@ -22323,8 +20309,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyPlayTimeEveryoneSees =>
-      'Everyone sees this in their own time zone';
+  String get partyPlayTimeEveryoneSees => 'Everyone sees this in their own time zone';
 
   @override
   String partyPlayTimeShifted(String time) {
@@ -22337,8 +20322,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyPlayTimeErrorAmbiguous =>
-      'Morning or evening? Add am or pm, or type it like 21:30.';
+  String get partyPlayTimeErrorAmbiguous => 'Morning or evening? Add am or pm, or type it like 21:30.';
 
   @override
   String get partyPlayTimeErrorPast => 'That time has already passed.';
@@ -22361,15 +20345,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyPlayTimesTitle => 'Planning a session';
 
   @override
-  String get partyPlayTimesDescription =>
-      'Put a time in a message and everyone sees it in their own time zone. In the message box, press + and choose Insert a time.';
+  String get partyPlayTimesDescription => 'Put a time in a message and everyone sees it in their own time zone. In the message box, press + and choose Insert a time.';
 
   @override
   String get partyPlayTimeSuggestionsLabel => 'Suggest a time when I type one';
 
   @override
-  String get partyPlayTimeSuggestionsDescription =>
-      'Typing \"tonight at 9\" or \"fri 20:30\" shows a line above the message box that can turn it into a time for everyone. Nothing changes unless you press it.';
+  String get partyPlayTimeSuggestionsDescription => 'Typing \"tonight at 9\" or \"fri 20:30\" shows a line above the message box that can turn it into a time for everyone. Nothing changes unless you press it.';
 
   @override
   String partyReminderBefore(int minutes) {
@@ -22426,15 +20408,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'You already have $count reminders. Cancel one in Settings > Gaming first.',
+      other: 'You already have $count reminders. Cancel one in Settings > Gaming first.',
     );
     return '$_temp0';
   }
 
   @override
-  String get partyReminderPassed =>
-      'Too late for a reminder: that time is over or about to start.';
+  String get partyReminderPassed => 'Too late for a reminder: that time is over or about to start.';
 
   @override
   String partyReminderStartsIn(int minutes) {
@@ -22505,15 +20485,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyReminderListEmpty => 'No reminders set.';
 
   @override
-  String get partyReminderListDesktopOnly =>
-      'Reminders for times in messages are in the desktop app.';
+  String get partyReminderListDesktopOnly => 'Reminders for times in messages are in the desktop app.';
 
   @override
   String get partyTeamPickerTitle => 'Teams and random picks';
 
   @override
-  String get partyTeamPickerEntryHint =>
-      'Random teams, turn order, or a map from a list';
+  String get partyTeamPickerEntryHint => 'Random teams, turn order, or a map from a list';
 
   @override
   String get partyTeamPickerModeLabel => 'What to draw';
@@ -22566,8 +20544,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyTeamPickerRetry => 'Retry';
 
   @override
-  String get partyTeamPickerOnlyYou =>
-      'Only you are in this call. Add the others by name.';
+  String get partyTeamPickerOnlyYou => 'Only you are in this call. Add the others by name.';
 
   @override
   String get partyTeamPickerGuestField => 'Add someone who is not in the call';
@@ -22675,8 +20652,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyTeamPickerListField => 'Your list';
 
   @override
-  String get partyTeamPickerListHint =>
-      'One entry per line, or separated by commas';
+  String get partyTeamPickerListHint => 'One entry per line, or separated by commas';
 
   @override
   String get partyTeamPickerRecentLists => 'Recent lists';
@@ -22719,8 +20695,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyTeamPickerBlockedNoPeople => 'Tick someone who is playing.';
 
   @override
-  String get partyTeamPickerBlockedTooFewPeople =>
-      'Tick at least 2 people, or add someone by name.';
+  String get partyTeamPickerBlockedTooFewPeople => 'Tick at least 2 people, or add someone by name.';
 
   @override
   String partyTeamPickerBlockedTooManyPeople(int max) {
@@ -22734,12 +20709,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyTeamPickerRollAgain => 'Roll again';
 
   @override
-  String get partyTeamPickerImpossibleContradiction =>
-      'The rules contradict each other: two people are kept both together and apart.';
+  String get partyTeamPickerImpossibleContradiction => 'The rules contradict each other: two people are kept both together and apart.';
 
   @override
-  String get partyTeamPickerImpossibleTogetherTooLarge =>
-      'Too many people are kept together to fit in one team.';
+  String get partyTeamPickerImpossibleTogetherTooLarge => 'Too many people are kept together to fit in one team.';
 
   @override
   String partyTeamPickerImpossibleNoArrangement(int count) {
@@ -22753,8 +20726,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyTeamPickerRandomFailed =>
-      'Could not get a random number. Nothing was drawn.';
+  String get partyTeamPickerRandomFailed => 'Could not get a random number. Nothing was drawn.';
 
   @override
   String partyTeamPickerRollNumber(int number) {
@@ -22762,8 +20734,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyTeamPickerPrivate =>
-      'Only you can see this until you post it.';
+  String get partyTeamPickerPrivate => 'Only you can see this until you post it.';
 
   @override
   String partyTeamPickerTeamHeading(int number) {
@@ -22830,28 +20801,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyTeamPickerPosted => 'Posted to the call\'s chat.';
 
   @override
-  String get partyTeamPickerPostLeftCall =>
-      'You left this call. You can still copy the text.';
+  String get partyTeamPickerPostLeftCall => 'You left this call. You can still copy the text.';
 
   @override
-  String get partyTeamPickerPostNotAllowed =>
-      'You can\'t send messages in this call\'s chat. You can still copy the text.';
+  String get partyTeamPickerPostNotAllowed => 'You can\'t send messages in this call\'s chat. You can still copy the text.';
 
   @override
-  String get partyTeamPickerPostTooLong =>
-      'Too long to post here. You can still copy the text.';
+  String get partyTeamPickerPostTooLong => 'Too long to post here. You can still copy the text.';
 
   @override
-  String get partyTeamPickerPostNoConnection =>
-      'You are offline. Post when the connection is back.';
+  String get partyTeamPickerPostNoConnection => 'You are offline. Post when the connection is back.';
 
   @override
-  String get partyTeamPickerPostChecking =>
-      'Checking whether you can post here...';
+  String get partyTeamPickerPostChecking => 'Checking whether you can post here...';
 
   @override
-  String get partyTeamPickerPostSlowmode =>
-      'Slowmode is on in this chat. Try again in a moment.';
+  String get partyTeamPickerPostSlowmode => 'Slowmode is on in this chat. Try again in a moment.';
 
   @override
   String partyTeamPickerPostSlowmodeWait(int seconds) {
@@ -22865,32 +20830,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyTeamPickerPostSlowmodeOver =>
-      'Not posted yet: slowmode was on.';
+  String get partyTeamPickerPostSlowmodeOver => 'Not posted yet: slowmode was on.';
 
   @override
-  String get partyTeamPickerPostUnreachable =>
-      'Could not reach the server. Nothing was posted.';
+  String get partyTeamPickerPostUnreachable => 'Could not reach the server. Nothing was posted.';
 
   @override
-  String get partyTeamPickerPostFailed =>
-      'The server turned the message down. Nothing was posted.';
+  String get partyTeamPickerPostFailed => 'The server turned the message down. Nothing was posted.';
 
   @override
-  String get partyTeamPickerPostUnsure =>
-      'Could not confirm that it was posted. Check the chat, or try again: it will not be posted twice.';
+  String get partyTeamPickerPostUnsure => 'Could not confirm that it was posted. Check the chat, or try again: it will not be posted twice.';
 
   @override
-  String get partyTeamPickerPostUnsureExpired =>
-      'Check the chat. If it is not there, copy the text.';
+  String get partyTeamPickerPostUnsureExpired => 'Check the chat. If it is not there, copy the text.';
 
   @override
-  String get partyTeamPickerClosedNotPosted =>
-      'Your random result was not posted to the call\'s chat.';
+  String get partyTeamPickerClosedNotPosted => 'Your random result was not posted to the call\'s chat.';
 
   @override
-  String get partyTeamPickerClosedUnsure =>
-      'Could not confirm that your random result was posted. Check the call\'s chat.';
+  String get partyTeamPickerClosedUnsure => 'Could not confirm that your random result was posted. Check the call\'s chat.';
 
   @override
   String partyTeamPickerPostTeamsTitle(int number) {
@@ -22913,11 +20871,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String partyTeamPickerPostOrderRoleLine(
-    int position,
-    String name,
-    String role,
-  ) {
+  String partyTeamPickerPostOrderRoleLine(int position, String name, String role) {
     return '$position: $name, $role';
   }
 
@@ -22957,8 +20911,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyUploadFitSectionTitle => 'Sharing screenshots';
 
   @override
-  String get partyUploadFitSectionDescription =>
-      'What happens when a picture is over the upload limit.';
+  String get partyUploadFitSectionDescription => 'What happens when a picture is over the upload limit.';
 
   @override
   String get partyUploadFitOfferLabel => 'Offer a smaller copy';
@@ -22969,8 +20922,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyUploadFitSearchTerms =>
-      'screenshot, image size, upload limit, compress';
+  String get partyUploadFitSearchTerms => 'screenshot, image size, upload limit, compress';
 
   @override
   String get partyUploadFitDialogTitle => 'Attach a smaller copy?';
@@ -23008,26 +20960,12 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String partyUploadFitBeforeAfter(
-    int width,
-    int height,
-    String size,
-    int newWidth,
-    int newHeight,
-    String newSize,
-  ) {
+  String partyUploadFitBeforeAfter(int width, int height, String size, int newWidth, int newHeight, String newSize) {
     return '$width × $height, $size → $newWidth × $newHeight, $newSize';
   }
 
   @override
-  String partyUploadFitBeforeAfterSpoken(
-    int width,
-    int height,
-    String size,
-    int newWidth,
-    int newHeight,
-    String newSize,
-  ) {
+  String partyUploadFitBeforeAfterSpoken(int width, int height, String size, int newWidth, int newHeight, String newSize) {
     return 'Original $width by $height pixels, $size. Smaller copy $newWidth by $newHeight pixels, $newSize.';
   }
 
@@ -23043,8 +20981,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyUploadFitOriginalNote =>
-      'The original is not changed. Location and camera details are not in the smaller copy.';
+  String get partyUploadFitOriginalNote => 'The original is not changed. Location and camera details are not in the smaller copy.';
 
   @override
   String get partyUploadFitAttachOne => 'Attach smaller copy';
@@ -23072,32 +21009,25 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyUploadFitAnnounceNone =>
-      'No smaller copy could be made, so nothing will be attached.';
+  String get partyUploadFitAnnounceNone => 'No smaller copy could be made, so nothing will be attached.';
 
   @override
-  String get partyUploadFitReasonAnimated =>
-      'Animated pictures can\'t be made smaller here. This one won\'t be attached.';
+  String get partyUploadFitReasonAnimated => 'Animated pictures can\'t be made smaller here. This one won\'t be attached.';
 
   @override
-  String get partyUploadFitReasonUnsupported =>
-      'This type of file can\'t be made smaller here. It won\'t be attached.';
+  String get partyUploadFitReasonUnsupported => 'This type of file can\'t be made smaller here. It won\'t be attached.';
 
   @override
-  String get partyUploadFitReasonTooLarge =>
-      'This is too large to make smaller here. It won\'t be attached.';
+  String get partyUploadFitReasonTooLarge => 'This is too large to make smaller here. It won\'t be attached.';
 
   @override
-  String get partyUploadFitReasonUnreadable =>
-      'This picture couldn\'t be read. It won\'t be attached.';
+  String get partyUploadFitReasonUnreadable => 'This picture couldn\'t be read. It won\'t be attached.';
 
   @override
-  String get partyUploadFitReasonCannotFit =>
-      'This can\'t be made small enough and still be readable. It won\'t be attached.';
+  String get partyUploadFitReasonCannotFit => 'This can\'t be made small enough and still be readable. It won\'t be attached.';
 
   @override
-  String get partyUploadFitReasonTimedOut =>
-      'Making a smaller copy took too long. This won\'t be attached.';
+  String get partyUploadFitReasonTimedOut => 'Making a smaller copy took too long. This won\'t be attached.';
 
   @override
   String get partyRecentSquadTitle => 'Recent squad';
@@ -23109,19 +21039,16 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyRecentSquadLinkDetail => 'People you were in a call with';
 
   @override
-  String get partyRecentSquadSectionDescription =>
-      'Remember who you played with, so you can find them after the match.';
+  String get partyRecentSquadSectionDescription => 'Remember who you played with, so you can find them after the match.';
 
   @override
   String get partyRecentSquadSwitchLabel => 'Remember people from my calls';
 
   @override
-  String get partyRecentSquadSwitchDescription =>
-      'Lists people you spent at least a minute with in a voice call. Turning this off stops adding people and hides the list. It does not delete people already saved.';
+  String get partyRecentSquadSwitchDescription => 'Lists people you spent at least a minute with in a voice call. Turning this off stops adding people and hides the list. It does not delete people already saved.';
 
   @override
-  String get partyRecentSquadPrivacy =>
-      'The list stays on this device. It keeps up to 100 people for 30 days, leaves out people you blocked, and is deleted when you sign out.';
+  String get partyRecentSquadPrivacy => 'The list stays on this device. It keeps up to 100 people for 30 days, leaves out people you blocked, and is deleted when you sign out.';
 
   @override
   String get partyRecentSquadSearchPlayedWith => 'Played with';
@@ -23142,34 +21069,20 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyRecentSquadClearConfirmTitle => 'Clear Recent squad?';
 
   @override
-  String get partyRecentSquadClearConfirmBody =>
-      'Everyone on the list is removed from this device. This can\'t be undone. Your friends and messages stay as they are.';
+  String get partyRecentSquadClearConfirmBody => 'Everyone on the list is removed from this device. This can\'t be undone. Your friends and messages stay as they are.';
 
   @override
-  String partyRecentSquadDetail(
-    String duration,
-    String channel,
-    String community,
-    String when,
-  ) {
+  String partyRecentSquadDetail(String duration, String channel, String community, String when) {
     return '$when, $duration in #$channel ($community)';
   }
 
   @override
-  String partyRecentSquadDetailNoCommunity(
-    String duration,
-    String channel,
-    String when,
-  ) {
+  String partyRecentSquadDetailNoCommunity(String duration, String channel, String when) {
     return '$when, $duration in #$channel';
   }
 
   @override
-  String partyRecentSquadDetailUnknownChannel(
-    String duration,
-    String community,
-    String when,
-  ) {
+  String partyRecentSquadDetailUnknownChannel(String duration, String community, String when) {
     return '$when, $duration in a voice channel ($community)';
   }
 
@@ -23220,8 +21133,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get partyRecentSquadEmptyTitle => 'Nobody yet';
 
   @override
-  String get partyRecentSquadEmptyBody =>
-      'People you spend at least a minute with in a voice call show up here for 30 days.';
+  String get partyRecentSquadEmptyBody => 'People you spend at least a minute with in a voice call show up here for 30 days.';
 
   @override
   String get partyRecentSquadError => 'Couldn\'t load your recent squad';
@@ -23277,8 +21189,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyRecentSquadInviteNotSent =>
-      'Your call changed, so no invite was sent';
+  String get partyRecentSquadInviteNotSent => 'Your call changed, so no invite was sent';
 
   @override
   String get partyRecentSquadDetailHereNow => 'In your call now';
@@ -23297,16 +21208,121 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   }
 
   @override
-  String get partyStreamSaverNeedsDetectionHint =>
-      'Needs \"Turn on when a full-screen game is running\" in Game mode.';
+  String get partyStreamSaverNeedsDetectionHint => 'Needs \"Turn on when a full-screen game is running\" in Game mode.';
 
   @override
-  String get partyStreamSaverKeywords =>
-      'stream, video, bandwidth, ping, lag, camera';
+  String get partyStreamSaverKeywords => 'stream, video, bandwidth, ping, lag, camera';
 
   @override
   String get partyStreamSaverPausedNote => 'Paused for your game';
 
   @override
   String get partyStreamSaverKeepLabel => 'Keep playing under a game';
+
+  @override
+  String get partyCallTimeShortUnderMinute => '< 1 min';
+
+  @override
+  String partyCallTimeShortMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String partyCallTimeShortHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String partyCallTimeShortHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get partyCallTimeWordsUnderMinute => 'less than a minute';
+
+  @override
+  String partyCallTimeWordsMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyCallTimeWordsHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyCallTimeWordsHoursAndMinutes(String hours, String minutes) {
+    return '$hours $minutes';
+  }
+
+  @override
+  String partyCallTimeSemantics(String time) {
+    return 'In this call for $time';
+  }
+
+  @override
+  String partyCallTimeHoursMinutesSeconds(int hours, int minutes, int seconds) {
+    return '${hours}h ${minutes}m ${seconds}s';
+  }
+
+  @override
+  String get partyCallTimeSectionTitle => 'Call time and breaks';
+
+  @override
+  String get partyCallTimeShownLabel => 'Show how long I\'ve been in the call';
+
+  @override
+  String get partyCallTimeKeywords => 'timer, duration, break, reminder';
+
+  @override
+  String partyBreakSectionDescription(String productName) {
+    return 'Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside $productName, with no sound.';
+  }
+
+  @override
+  String get partyBreakSettingLabel => 'Suggest a break after';
+
+  @override
+  String get partyBreakOptionOff => 'Off';
+
+  @override
+  String get partyBreakOptionOneHour => '1 hour';
+
+  @override
+  String get partyBreakOptionNinetyMinutes => '1.5 hours';
+
+  @override
+  String get partyBreakOptionTwoHours => '2 hours';
+
+  @override
+  String get partyBreakOptionThreeHours => '3 hours';
+
+  @override
+  String partyBreakCardText(String time) {
+    return 'You\'ve been going for about $time. Good moment for a short break, if you want one.';
+  }
+
+  @override
+  String get partyBreakGotIt => 'Got it';
+
+  @override
+  String get partyBreakSnooze => 'In 15 minutes';
+
+  @override
+  String get partyBreakTurnOff => 'Turn off';
+
+  @override
+  String get partyBreakTurnedOffToast => 'Break reminders are off. You can turn them back on in Settings > Gaming.';
 }
