@@ -36997,572 +36997,149 @@ abstract class FluxerLocalizations {
   /// **'Keep playing under a game'**
   String get partyStreamSaverKeepLabel;
 
-  /// Heading of a settings section. The player picks friends and voice channels and gets a notification when they get on voice chat. 'Squad' means the friends you play games with; use the word players use.
+  /// Title of a section of the Gaming settings page. Lobby codes are the short codes that friends type into a game to join the same match; server addresses are the address of a game server.
   ///
   /// In en, this message translates to:
-  /// **'Tell me when my squad is on'**
-  String get partySquadAlertTitle;
+  /// **'Lobby codes and server addresses'**
+  String get partyLobbyCodesSectionTitle;
 
-  /// Line under the settings heading 'Tell me when my squad is on'. 'Quiet' means the notification makes no sound. A server is a community with text and voice channels.
+  /// Switch in the 'Lobby codes and server addresses' section of the Gaming settings page. When on, a chat message with a lobby code or a server address gets a small Copy button under it.
   ///
   /// In en, this message translates to:
-  /// **'Get one quiet notification when friends you picked join a voice channel in a server you share.'**
-  String get partySquadAlertDescription;
+  /// **'Show a copy button for codes and addresses'**
+  String get partyLobbyCodesSwitchLabel;
 
-  /// Label of the main on/off switch of the squad alerts settings section.
+  /// Help text under the partyLobbyCodesSwitchLabel switch. A 'console connect line' is a command that players paste into a game's console to join a server; the command word 'connect' stays unchanged. The placeholder is the app's name.
   ///
   /// In en, this message translates to:
-  /// **'Alert me when my squad is on'**
-  String get partySquadAlertSwitchLabel;
+  /// **'Adds a small Copy button under messages with a lobby code, a server address or a console connect line. {productName} only copies; it never opens or joins anything. Hidden in streamer mode.'**
+  String partyLobbyCodesSwitchDescription(String productName);
 
-  /// Switch in the squad alerts settings. Game mode is this app's quiet mode while the player is in a game. When the switch is off, alerts wait until the match is over.
+  /// Comma-separated search words that find the 'Lobby codes and server addresses' section in settings search. Never shown as a sentence; translate them into terms a player would type, but keep 'connect', the console command.
   ///
   /// In en, this message translates to:
-  /// **'Also during Game mode'**
-  String get partySquadAlertGameModeLabel;
+  /// **'code, server address, connect'**
+  String get partyLobbyCodesKeywords;
 
-  /// Description under the switch 'Also during Game mode'. 'They' are the friends in the voice channel.
+  /// Label of a small button under a chat message. Pressing it copies the lobby code or server address in the message. The placeholder is the code or the server address exactly as posted, for example ABX-291 or 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
   ///
   /// In en, this message translates to:
-  /// **'When off, the alert waits and shows after the match if they are still on.'**
-  String get partySquadAlertGameModeDescription;
+  /// **'Copy {code}'**
+  String partyLobbyCodesCopy(String code);
 
-  /// How many people and voice channels are on the player's alert list, and the limits. The limits are always 25 and 10.
+  /// Screen reader label of the button labelled partyLobbyCodesCopy when it copies a lobby code. Start with the same words as partyLobbyCodesCopy, so voice control finds the button by its visible text. The placeholder is the code, for example ABX-291. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
   ///
   /// In en, this message translates to:
-  /// **'{people} of {peopleMax} people, {channels} of {channelsMax} channels'**
-  String partySquadAlertCounts(
-    int people,
-    int peopleMax,
-    int channels,
-    int channelsMax,
-  );
+  /// **'Copy {code}, lobby code'**
+  String partyLobbyCodesCopyCodeSemantics(String code);
 
-  /// Label of a text field that filters the player's friends; the matching friends are shown under it as buttons that add them to the alert list. It does not send a friend request.
+  /// Screen reader label of the button labelled partyLobbyCodesCopy when it copies a server address. Start with the same words as partyLobbyCodesCopy, so voice control finds the button by its visible text. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
   ///
   /// In en, this message translates to:
-  /// **'Add a friend'**
-  String get partySquadAlertAddFriend;
+  /// **'Copy {address}, server address'**
+  String partyLobbyCodesCopyAddressSemantics(String address);
 
-  /// Placeholder in the 'Add a friend' filter field of the squad alerts settings.
+  /// Label and screen reader label of a small button under a chat message. Pressing it copies the console command 'connect' with a server address, which joins a game server. Keep it short and the address early: the button is narrow. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
   ///
   /// In en, this message translates to:
-  /// **'Type a name'**
-  String get partySquadAlertAddFriendHint;
+  /// **'Copy connect {address}'**
+  String partyLobbyCodesCopyConnect(String address);
 
-  /// Screen reader label of a button that adds one friend to the alert list. The button itself shows only the name.
+  /// Screen reader label of the button when the copied command also holds the server's password. The button shows partyLobbyCodesCopyConnect followed by partyLobbyCodesPasswordMark; use the same words here, so voice control finds the button by its visible text. The password itself is never shown. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
   ///
   /// In en, this message translates to:
-  /// **'Add {name}'**
-  String partySquadAlertAddFriendLabel(String name);
+  /// **'Copy connect {address} + password'**
+  String partyLobbyCodesCopyConnectWithPassword(String address);
 
-  /// Shown in the squad alerts settings in place of the friend buttons while the friend list loads.
+  /// Short confirmation after a lobby code or a server address was copied. The placeholder is the code or the server address exactly as posted, for example ABX-291 or 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
   ///
   /// In en, this message translates to:
-  /// **'Loading your friends…'**
-  String get partySquadAlertFriendsLoading;
+  /// **'Copied {code}'**
+  String partyLobbyCodesCopied(String code);
 
-  /// Shown in the squad alerts settings when the friend list failed to load. A Retry button follows.
+  /// Confirmation after a keyboard shortcut copied the newest lobby code or server address in the open channel. {code} is the code or address exactly as posted. {age} is how long ago the message was posted, a translated phrase such as '3 minutes ago' or 'just now'. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load your friends.'**
-  String get partySquadAlertFriendsError;
+  /// **'Copied {code}, posted {age}'**
+  String partyLobbyCodesCopiedWithAge(String code, String age);
 
-  /// Shown in the squad alerts settings when the player has no friends in the app yet.
+  /// Short confirmation after a console command that joins a game server was copied. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
   ///
   /// In en, this message translates to:
-  /// **'You have no friends to add yet.'**
-  String get partySquadAlertFriendsNone;
+  /// **'Copied the connect command for {address}'**
+  String partyLobbyCodesCopiedConnect(String address);
 
-  /// Shown in the squad alerts settings when the typed text matches no friend who can be added.
+  /// Confirmation after a keyboard shortcut copied the newest console command that joins a game server. {address} is the server address. {age} is how long ago the message was posted, a translated phrase such as '3 minutes ago' or 'just now'. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
   ///
   /// In en, this message translates to:
-  /// **'No friend matches that name.'**
-  String get partySquadAlertFriendsNoMatch;
+  /// **'Copied the connect command for {address}, posted {age}'**
+  String partyLobbyCodesCopiedConnectWithAge(String address, String age);
 
-  /// Shown in the squad alerts settings when every friend is already on the alert list.
+  /// Confirmation after a lobby code, server address or connect command was copied while streamer mode is on. It names nothing, because viewers may see the screen.
   ///
   /// In en, this message translates to:
-  /// **'All your friends are on the list.'**
-  String get partySquadAlertFriendsAllAdded;
+  /// **'Code copied'**
+  String get partyLobbyCodesCopiedHidden;
 
-  /// Line in the squad alerts settings. The quoted text is the menu item partySquadAlertMenuChannel; use the same words.
+  /// Confirmation after a keyboard shortcut copied the newest lobby code, server address or connect command in the open channel while streamer mode is on. It does not name the code, because viewers may see the screen. {age} is how long ago the message was posted, a translated phrase such as '3 minutes ago' or 'just now'.
   ///
   /// In en, this message translates to:
-  /// **'To add a voice channel, right-click it in the channel list and pick \"Alert me when someone joins\".'**
-  String get partySquadAlertChannelHint;
+  /// **'Code copied, posted {age}'**
+  String partyLobbyCodesCopiedHiddenWithAge(String age);
 
-  /// Small heading above the people on the alert list.
+  /// Error after copying a lobby code or server address failed, for example because another app is using the clipboard.
   ///
   /// In en, this message translates to:
-  /// **'People'**
-  String get partySquadAlertPeopleHeading;
+  /// **'Couldn\'t copy. Try again.'**
+  String get partyLobbyCodesCopyFailed;
 
-  /// Small heading above the voice channels on the alert list.
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut while no channel is open.
   ///
   /// In en, this message translates to:
-  /// **'Voice channels'**
-  String get partySquadAlertChannelsHeading;
+  /// **'Open a channel first.'**
+  String get partyLobbyCodesNoChannel;
 
-  /// Note under a person on the alert list who is not a friend any more, so no alert comes for them.
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut before the open channel's messages have loaded. Nothing was copied.
   ///
   /// In en, this message translates to:
-  /// **'No longer a friend'**
-  String get partySquadAlertNoLongerFriend;
+  /// **'Messages are still loading.'**
+  String get partyLobbyCodesStillLoading;
 
-  /// Note under a voice channel on the alert list that was deleted or that the player can no longer see.
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut while reading old messages. Nothing was copied, because a newer code may exist. 'Jump to the present' means scrolling to the newest messages; use the same words as the 'Jump to present' button.
   ///
   /// In en, this message translates to:
-  /// **'Channel not available'**
-  String get partySquadAlertChannelMissing;
+  /// **'Newer messages aren\'t loaded. Jump to the present first.'**
+  String get partyLobbyCodesNewerNotLoaded;
 
-  /// Screen reader label and tooltip of the button that takes a person or a channel off the alert list. The name is a person's name or a channel name with a # sign.
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut and no loaded message in the channel holds a lobby code or server address.
   ///
   /// In en, this message translates to:
-  /// **'Remove {name}'**
-  String partySquadAlertRemoveLabel(String name);
+  /// **'No lobby code in the loaded messages.'**
+  String get partyLobbyCodesNoneLoaded;
 
-  /// Short status after adding a friend to the alert list, also read by screen readers.
+  /// Name of a keyboard shortcut action in the keybinds settings and the shortcuts list: copy the newest lobby code, server address or connect command posted in the open channel.
   ///
   /// In en, this message translates to:
-  /// **'{name} added'**
-  String partySquadAlertListAdded(String name);
+  /// **'Copy the latest lobby code'**
+  String get partyLobbyCodesKeybindAction;
 
-  /// Short status after taking a person or a channel off the alert list, also read by screen readers. Avoid gendered forms if possible.
+  /// Short text at the end of the button labelled partyLobbyCodesCopyConnect, when the copied command also holds the server's password. The password itself is never shown.
   ///
   /// In en, this message translates to:
-  /// **'{name} removed'**
-  String partySquadAlertListRemoved(String name);
+  /// **'+ password'**
+  String get partyLobbyCodesPasswordMark;
 
-  /// Privacy note at the end of the squad alerts settings.
+  /// Tooltip of a button that copies a console command with a server's address and password. The password itself is never shown. The placeholder is the server address, for example 203.0.113.5:27015, which stays unchanged in every language.
   ///
   /// In en, this message translates to:
-  /// **'{productName} keeps this list on this device. Nobody is told they are on it.'**
-  String partySquadAlertPrivacy(String productName);
+  /// **'{address}, with password'**
+  String partyLobbyCodesTooltipWithPassword(String address);
 
-  /// Shown when the player tries to add one person too many to the alert list. The limit is always 25.
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut in a channel whose messages have not been loaded, usually a voice channel whose chat panel is closed. Nothing was copied.
   ///
   /// In en, this message translates to:
-  /// **'Your list is full ({max} people). Remove someone first.'**
-  String partySquadAlertPeopleFull(int max);
-
-  /// Shown when the player tries to add one voice channel too many to the alert list. The limit is always 10.
-  ///
-  /// In en, this message translates to:
-  /// **'Your list is full ({max} channels). Remove one first.'**
-  String partySquadAlertChannelsFull(int max);
-
-  /// Shown when the player adds a person or channel that is on the alert list already.
-  ///
-  /// In en, this message translates to:
-  /// **'Already on your list.'**
-  String get partySquadAlertDuplicate;
-
-  /// Shown when the player tries to put themselves on their own alert list.
-  ///
-  /// In en, this message translates to:
-  /// **'You can\'t add yourself.'**
-  String get partySquadAlertSelf;
-
-  /// Shown when a person or channel cannot be put on the alert list for another reason, such as not being signed in.
-  ///
-  /// In en, this message translates to:
-  /// **'That can\'t be added right now.'**
-  String get partySquadAlertInvalid;
-
-  /// Checkbox item in the right-click menu of a friend. When ticked, the player gets a notification when this friend joins a voice channel. 'They' is this one friend, gender unknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Alert me when they join voice'**
-  String get partySquadAlertMenuPerson;
-
-  /// Checkbox item in the right-click menu of a voice channel. When ticked, the player gets a notification when the empty channel gets its first person.
-  ///
-  /// In en, this message translates to:
-  /// **'Alert me when someone joins'**
-  String get partySquadAlertMenuChannel;
-
-  /// Notice after ticking 'Alert me when they join voice' for a friend.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ll get an alert when {name} joins voice'**
-  String partySquadAlertAddedPerson(String name);
-
-  /// Notice after ticking 'Alert me when they join voice' while the main switch was off: the app turned the switch on.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ll get an alert when {name} joins voice. Squad alerts were off and are now on'**
-  String partySquadAlertAddedPersonSwitchedOn(String name);
-
-  /// Notice after unticking 'Alert me when they join voice' for a person.
-  ///
-  /// In en, this message translates to:
-  /// **'No more alerts for {name}'**
-  String partySquadAlertRemovedPerson(String name);
-
-  /// Notice after ticking 'Alert me when someone joins' for a voice channel.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ll get an alert when someone joins #{channel}'**
-  String partySquadAlertAddedChannel(String channel);
-
-  /// Notice after ticking 'Alert me when someone joins' while the main switch was off: the app turned the switch on.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ll get an alert when someone joins #{channel}. Squad alerts were off and are now on'**
-  String partySquadAlertAddedChannelSwitchedOn(String channel);
-
-  /// Notice after unticking 'Alert me when someone joins' for a voice channel.
-  ///
-  /// In en, this message translates to:
-  /// **'No more alerts for #{channel}'**
-  String partySquadAlertRemovedChannel(String channel);
-
-  /// Notification: one friend is in a voice channel now. Read at a glance during a game, so keep it short.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} is in #{channel}'**
-  String partySquadAlertOne(String name, String channel);
-
-  /// Notification: two friends are in a voice channel now. Read at a glance during a game, so keep it short.
-  ///
-  /// In en, this message translates to:
-  /// **'{first} and {second} are in #{channel}'**
-  String partySquadAlertTwo(String first, String second, String channel);
-
-  /// Notification: two named friends and some more people are in a voice channel now. The count is the people not named, at least 1.
-  ///
-  /// In en, this message translates to:
-  /// **'{first}, {second} and {count, plural, =1{1 other} other{{count} others}} are in #{channel}'**
-  String partySquadAlertMany(
-    String first,
-    String second,
-    int count,
-    String channel,
-  );
-
-  /// Notification: one named person and some people whose names are unknown are in a voice channel now. The count is the people not named, at least 1.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} and {count, plural, =1{1 other} other{{count} others}} are in #{channel}'**
-  String partySquadAlertOneAndOthers(String name, int count, String channel);
-
-  /// Notification text in streamer mode, when names must not show on a stream. 'Follow' means they are on the player's alert list.
-  ///
-  /// In en, this message translates to:
-  /// **'Someone you follow is in voice'**
-  String get partySquadAlertRedacted;
-
-  /// Stands in for a person whose name is unknown, at the start of a sentence such as 'Someone is in #squad'.
-  ///
-  /// In en, this message translates to:
-  /// **'Someone'**
-  String get partySquadAlertUnknownPerson;
-
-  /// Stands in for a voice channel whose name is unknown. It follows a # sign, as in '#voice', so use one lower-case word.
-  ///
-  /// In en, this message translates to:
-  /// **'voice'**
-  String get partySquadAlertUnknownChannel;
-
-  /// Second line of a notification when the server's name is unknown; it normally shows the name of the server the voice channel is in.
-  ///
-  /// In en, this message translates to:
-  /// **'Voice channel'**
-  String get partySquadAlertUnknownServer;
-
-  /// Button on a notification that joins the voice channel it is about. One short word.
-  ///
-  /// In en, this message translates to:
-  /// **'Join'**
-  String get partySquadAlertJoin;
-
-  /// Shown after pressing Join on a squad alert when the voice channel is full, locked or gone.
-  ///
-  /// In en, this message translates to:
-  /// **'Can\'t join #{channel} right now'**
-  String partySquadAlertCannotJoin(String channel);
-
-  /// Like 'Can't join #squad right now', when the channel's name is unknown or must stay hidden on a stream.
-  ///
-  /// In en, this message translates to:
-  /// **'Can\'t join that channel right now'**
-  String get partySquadAlertCannotJoinUnnamed;
-
-  /// Hidden search word that finds the squad alerts settings. The friends you play with.
-  ///
-  /// In en, this message translates to:
-  /// **'Squad'**
-  String get partySquadAlertSearchSquad;
-
-  /// Hidden search words that find the squad alerts settings.
-  ///
-  /// In en, this message translates to:
-  /// **'Friends online'**
-  String get partySquadAlertSearchFriendsOnline;
-
-  /// Hidden search words that find the squad alerts settings.
-  ///
-  /// In en, this message translates to:
-  /// **'Voice alert'**
-  String get partySquadAlertSearchVoiceAlert;
-
-  /// Heading of a section on the Gaming settings page. With its switch on, a computer voice says who joined or left the player's voice call, for example "Ada joined".
-  ///
-  /// In en, this message translates to:
-  /// **'Hear who joins and leaves'**
-  String get partySpokenRosterTitle;
-
-  /// Label of the switch in the partySpokenRosterTitle section. When on, a computer voice says out loud who joined or left the voice call the player is in.
-  ///
-  /// In en, this message translates to:
-  /// **'Say who joins or leaves my call'**
-  String get partySpokenRosterSwitchLabel;
-
-  /// Explanation under the partySpokenRosterSwitchLabel switch. 'Deafened' is the state in which the player hears nobody in the call; use the same words as elsewhere in the app for deafened, Do Not Disturb and streamer mode.
-  ///
-  /// In en, this message translates to:
-  /// **'A computer voice, only for the call you are in. It stays quiet while you are deafened or on Do Not Disturb, and when streamer mode mutes sounds.'**
-  String get partySpokenRosterSwitchDescription;
-
-  /// Label of the slider that sets how loud the computer voice is that says who joined or left the call. It is not the volume of the people in the call, so the label must not read as theirs.
-  ///
-  /// In en, this message translates to:
-  /// **'Computer voice volume'**
-  String get partySpokenRosterVolumeLabel;
-
-  /// Explanation under the partySpokenRosterVolumeLabel slider. The first sentence says that the result is this percentage of the volume set on another settings page; the second says where the computer voice's speaking speed is set. All four placeholders are names already translated elsewhere in the app.
-  ///
-  /// In en, this message translates to:
-  /// **'On top of {masterVolume} in {notifications}. The speed is {speed} in {accessibility}.'**
-  String partySpokenRosterVolumeDescription(
-    String masterVolume,
-    String notifications,
-    String speed,
-    String accessibility,
-  );
-
-  /// Value of the partySpokenRosterVolumeLabel slider, a whole percentage from 0 to 100.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}%'**
-  String partySpokenRosterVolumeValue(int percent);
-
-  /// Comma-separated search words that find the partySpokenRosterTitle section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a voice that says who joined the call.
-  ///
-  /// In en, this message translates to:
-  /// **'voice, speech, announce, join, leave, tts, who, call, speed'**
-  String get partySpokenRosterSearchKeywords;
-
-  /// A short first name used in the sample sentence of the partySpokenRosterTitle section, for example "Ada joined". Spoken aloud, never shown. Pick a common short name that a voice in your language says well.
-  ///
-  /// In en, this message translates to:
-  /// **'Ada'**
-  String get partySpokenRosterSampleName;
-
-  /// The language code of this file's translation of the partySpokenRoster sentences, for example en, de or pt. It picks the computer voice that reads them. Never shown and never spoken. Set it to your own language's code when you translate the sentences.
-  ///
-  /// In en, this message translates to:
-  /// **'en'**
-  String get partySpokenRosterVoiceLanguage;
-
-  /// One person came into the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} joined'**
-  String partySpokenRosterJoinedOne(String name);
-
-  /// Two people came into the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
-  ///
-  /// In en, this message translates to:
-  /// **'{first} and {second} joined'**
-  String partySpokenRosterJoinedTwo(String first, String second);
-
-  /// Several people came into the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{{name} and one other joined} other{{name} and {count} others joined}}'**
-  String partySpokenRosterJoinedMany(String name, int count);
-
-  /// One person whose name is unknown or hidden came into the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
-  ///
-  /// In en, this message translates to:
-  /// **'Someone joined'**
-  String get partySpokenRosterJoinedSomeone;
-
-  /// Several people whose names are unknown or hidden came into the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{One person joined} other{{count} people joined}}'**
-  String partySpokenRosterJoinedPeople(int count);
-
-  /// One person left the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} left'**
-  String partySpokenRosterLeftOne(String name);
-
-  /// Two people left the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
-  ///
-  /// In en, this message translates to:
-  /// **'{first} and {second} left'**
-  String partySpokenRosterLeftTwo(String first, String second);
-
-  /// Several people left the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{{name} and one other left} other{{name} and {count} others left}}'**
-  String partySpokenRosterLeftMany(String name, int count);
-
-  /// One person whose name is unknown or hidden left the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
-  ///
-  /// In en, this message translates to:
-  /// **'Someone left'**
-  String get partySpokenRosterLeftSomeone;
-
-  /// Several people whose names are unknown or hidden left the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{One person left} other{{count} people left}}'**
-  String partySpokenRosterLeftPeople(int count);
-
-  /// Shown in the partySpokenRosterTitle section while its switch is on but a switch on the Notifications settings page silences the computer voice, so nobody is announced. Both placeholders are names already translated elsewhere in the app.
-  ///
-  /// In en, this message translates to:
-  /// **'Quiet now: \"{setting}\" is on in {notifications}.'**
-  String partySpokenRosterQuietSoundsDisabled(
-    String setting,
-    String notifications,
-  );
-
-  /// Shown under the disabled Play sample button of the partySpokenRosterTitle section when the volume on the Notifications settings page is 0. Both placeholders are names already translated elsewhere in the app.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing to hear: {masterVolume} is 0 in {notifications}.'**
-  String partySpokenRosterMasterVolumeZero(
-    String masterVolume,
-    String notifications,
-  );
-
-  /// Shown under the disabled Play sample button of the partySpokenRosterTitle section when the section's own volume slider, just above, is at 0. {volume} is partySpokenRosterVolumeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing to hear: {volume} is 0.'**
-  String partySpokenRosterOwnVolumeZero(String volume);
-
-  /// Checkbox in the right-click or long-press menu of a person in the voice channel. When checked, everyone else gets quieter while this person talks, on this device only. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
-  ///
-  /// In en, this message translates to:
-  /// **'Shot caller'**
-  String get partyShotCallerMenuItem;
-
-  /// Disabled menu item shown instead of partyShotCallerMenuItem when the maximum number of people is marked already. The placeholder is that maximum. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
-  ///
-  /// In en, this message translates to:
-  /// **'Shot caller ({count} at most)'**
-  String partyShotCallerMenuLimit(int count);
-
-  /// Menu action that removes the shot caller mark from everyone in the call. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear all shot callers'**
-  String get partyShotCallerMenuClearAll;
-
-  /// Screen reader label of the small megaphone on a person's avatar in the channel list. Read next to their name. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
-  ///
-  /// In en, this message translates to:
-  /// **'Shot caller'**
-  String get partyShotCallerMarkerLabel;
-
-  /// Heading of a section in the Gaming settings. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
-  ///
-  /// In en, this message translates to:
-  /// **'Shot caller'**
-  String get partyShotCallerSectionTitle;
-
-  /// Explanation under partyShotCallerSectionTitle. 'Shot caller' must match partyShotCallerMenuItem, the menu item it tells the player to tick. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
-  ///
-  /// In en, this message translates to:
-  /// **'Hear your team\'s leader over everyone. Right-click or long-press them in the voice channel and tick Shot caller: while they talk, everyone else gets quieter. Only on this device; nobody else sees or hears it.'**
-  String get partyShotCallerSectionDescription;
-
-  /// Label of a switch. When on, the menu of a person in the voice channel has the item partyShotCallerMenuItem; use the same words here. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
-  ///
-  /// In en, this message translates to:
-  /// **'Offer Shot caller in the voice menu'**
-  String get partyShotCallerSwitchLabel;
-
-  /// Help text under partyShotCallerSwitchLabel. 'Mark' means ticking the shot caller item in a person's menu. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing changes until you mark someone. Up to 5 people, for this call.'**
-  String get partyShotCallerSwitchDescription;
-
-  /// Label of a slider from 5% to 80%: how loud the other people are while a shot caller talks. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
-  ///
-  /// In en, this message translates to:
-  /// **'How loud everyone else stays'**
-  String get partyShotCallerOthersLabel;
-
-  /// Help text under partyShotCallerOthersLabel. The percentage applies on top of each person's own volume, which itself does not change.
-  ///
-  /// In en, this message translates to:
-  /// **'Compared to the volume you set for each person.'**
-  String get partyShotCallerOthersDescription;
-
-  /// Value of the partyShotCallerOthersLabel slider.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}%'**
-  String partyShotCallerPercent(int percent);
-
-  /// Label of a choice of three speeds: how soon the other people return to their normal volume after a shot caller stops talking. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
-  ///
-  /// In en, this message translates to:
-  /// **'How fast others come back'**
-  String get partyShotCallerReturnLabel;
-
-  /// First option of partyShotCallerReturnLabel: the others come back about a third of a second after the last word.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick'**
-  String get partyShotCallerReturnQuick;
-
-  /// Second and default option of partyShotCallerReturnLabel: the others come back about a second after the last word.
-  ///
-  /// In en, this message translates to:
-  /// **'Normal'**
-  String get partyShotCallerReturnNormal;
-
-  /// Third option of partyShotCallerReturnLabel: the others stay quiet for a second and a half after the last word, so short pauses do not bring them back. 'Callers' are shot callers. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
-  ///
-  /// In en, this message translates to:
-  /// **'Slow, for callers who pause'**
-  String get partyShotCallerReturnSlow;
-
-  /// Shown in the settings while people are marked as shot callers, next to the partyShotCallerClear button. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 person marked in this call} other{{count} people marked in this call}}'**
-  String partyShotCallerMarkedCount(int count);
-
-  /// Button next to partyShotCallerMarkedCount. Removes the shot caller mark from everyone.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear'**
-  String get partyShotCallerClear;
-
-  /// Screen reader label of the partyShotCallerClear button. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear all shot callers'**
-  String get partyShotCallerClearLabel;
-
-  /// Comma-separated search words that find the shot caller section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a way to hear their team's leader better.
-  ///
-  /// In en, this message translates to:
-  /// **'shot caller, leader, quieter, volume, ducking'**
-  String get partyShotCallerKeywords;
+  /// **'This channel\'s messages aren\'t loaded. Open its chat and try again.'**
+  String get partyLobbyCodesNotLoaded;
 }
 
 class _FluxerLocalizationsDelegate

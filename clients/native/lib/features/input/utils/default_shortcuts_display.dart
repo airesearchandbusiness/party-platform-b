@@ -75,6 +75,7 @@ const Map<KeybindSection, List<KeybindAction>> kShortcutSectionDisplayOrder =
         KeybindAction.chatJumpToPresent,
         KeybindAction.chatPreviousMention,
         KeybindAction.chatNextMention,
+        KeybindAction.partyCopyLatestCode,
         KeybindAction.chatMarkChannelRead,
         KeybindAction.chatMarkGuildRead,
         KeybindAction.chatMarkInboxRead,

@@ -132,6 +132,8 @@ String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
       return l10n.partyKeybindActionPreviousMention;
     case KeybindAction.chatNextMention:
       return l10n.partyKeybindActionNextMention;
+    case KeybindAction.partyCopyLatestCode:
+      return l10n.partyLobbyCodesKeybindAction;
     case KeybindAction.chatFocusTextarea:
       return l10n.keybindActionFocusComposer;
     case KeybindAction.chatUpload:
