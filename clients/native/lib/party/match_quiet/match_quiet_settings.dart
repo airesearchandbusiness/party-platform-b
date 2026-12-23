@@ -3,6 +3,8 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/match_quiet/match_quiet_list.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_policy.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_provider.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_setting_rows.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
@@ -40,10 +42,19 @@ final Provider<FocusNode> _switchFocusProvider =
 List<Widget> matchQuietSettingsRows(BuildContext context, WidgetRef ref) {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
   final FocusNode switchFocus = ref.watch(_switchFocusProvider);
+  final String howTo = l10n.partyMatchQuietHowTo(l10n.partyMatchQuietTitle);
+  final bool offersGame = ref
+      .watch(matchQuietChoicesProvider)
+      .contains(const MatchQuietChoice.untilGameEnds());
   return <Widget>[
     _LetMentionsSwitch(focusNode: switchFocus),
     Text(
-      l10n.partyMatchQuietHowTo(l10n.partyMatchQuietTitle),
+      offersGame
+          ? l10n.partyMatchQuietTwoSentences(
+              howTo,
+              l10n.partyMatchQuietHowToGame(l10n.partyMatchQuietUntilGameEnds),
+            )
+          : howTo,
       style: context.textStyles.bodySmall.copyWith(
         color: context.colors.textSecondary,
       ),

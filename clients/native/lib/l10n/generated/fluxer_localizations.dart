@@ -37072,7 +37072,7 @@ abstract class FluxerLocalizations {
   /// Says that a place is quiet and that the app has not seen a full-screen game yet. If it sees none before 'time', a clock time such as 21:40, the place alerts again.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for your game (until {time})'**
+  /// **'Waiting for a full-screen game (until {time})'**
   String partyMatchQuietReasonWaiting(String time);
 
   /// Says when a quiet place alerts again; 'time' is a clock time such as 21:40.
@@ -37248,6 +37248,48 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'quiet, mute, silence, game, match, notifications'**
   String get partyMatchQuietKeywords;
+
+  /// Hint under partyMatchQuietUntilGameEnds in the menu. The app cannot see a game that runs in a normal window. 'Borderless' is the common name of the borderless full-screen display mode in game settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a full-screen or borderless game'**
+  String get partyMatchQuietNeedsFullScreen;
+
+  /// Shown instead of partyMatchQuietReasonGame for about 90 seconds after the player's game closed, in case it is only restarting. The place is still quiet until then. Not a countdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your game closed. Alerts again in about a minute.'**
+  String get partyMatchQuietReasonGameClosed;
+
+  /// Added next to partyMatchQuietAlertAgain, below the reason, on a channel that is quiet itself and whose community is quiet too. It warns that the button alone does not bring the channel's alerts back.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays quiet while its community is quiet'**
+  String get partyMatchQuietCommunityAlsoQuiet;
+
+  /// Notice after the quiet of places ended by itself, when they give no alerts yet because their community is quiet too. Followed by partyMatchQuietArrivedMeanwhile or partyMatchQuietWhileQuiet. 'names' starts the sentence and 'count' says how many places they are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} is still quiet on this device.} other{{names} are still quiet on this device.}}'**
+  String partyMatchQuietStillQuiet(int count, String names);
+
+  /// Second sentence after partyMatchQuietHowTo in the settings. 'choiceLabel' is partyMatchQuietUntilGameEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{choiceLabel}\" needs a full-screen or borderless game. For a game in a window, choose a length of time.'**
+  String partyMatchQuietHowToGame(String choiceLabel);
+
+  /// Used instead of partyMatchQuietBarGame until the app has seen the player's game: the place is quiet already, and the app waits for the game to start. 'name' is the place, for example #general. Keep it short: the line is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is quiet, waiting for your game'**
+  String partyMatchQuietBarWaiting(String name);
+
+  /// Used instead of partyMatchQuietBarGame for about 90 seconds after the player's game closed. The place is still quiet until then. Not a countdown. Keep it short: the line is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} alerts again in about a minute'**
+  String partyMatchQuietBarGameClosed(String name);
 }
 
 class _FluxerLocalizationsDelegate

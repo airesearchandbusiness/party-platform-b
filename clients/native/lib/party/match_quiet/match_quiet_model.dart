@@ -301,6 +301,17 @@ class MatchQuietState {
   bool get waitsForGameEnd =>
       quiets.values.any((MatchQuiet q) => q.waitsForGameEnd);
 
+  /// Whether the community that [target] belongs to is quiet itself, so
+  /// [target] gives no alert even without a quiet of its own.
+  bool communityQuiet(MatchQuietTarget target) {
+    final String? guildId = target.guildId;
+    return guildId != null && quiets.containsKey(matchQuietGuildKey(guildId));
+  }
+
+  /// Whether [quiet] is about to end because its game closed.
+  bool gameClosedFor(MatchQuiet quiet) =>
+      goneSince != null && quiet.waitsForGameEnd && quiet.gameSeen;
+
   /// This state with other [quiets]. Forgets the games once no quiet waits
   /// for one, so an old game cannot end or start a later quiet.
   MatchQuietState withQuiets(Map<String, MatchQuiet> quiets) {

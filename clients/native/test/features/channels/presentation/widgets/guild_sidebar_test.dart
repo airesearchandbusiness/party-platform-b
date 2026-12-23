@@ -618,6 +618,11 @@ void main() {
       tester,
     ) async {
       await openQuietMenu(tester);
+      // Between Mute and the notification settings, not beside "Delete".
+      double top(String label) => tester.getTopLeft(find.text(label)).dy;
+      final double entry = top(testL10n.partyMatchQuietTitle);
+      expect(entry, greaterThan(top(testL10n.notificationMuteChannel)));
+      expect(entry, lessThan(top(testL10n.notificationSettings)));
       await tester.tap(find.text(testL10n.partyMatchQuietTitle));
       await _pumpSidebar(tester);
       await tester.tap(find.text(testL10n.dmMuteFor1Hour));
@@ -686,10 +691,7 @@ void main() {
       addTearDown(() => debugPartySettingsPlatformOverride = null);
       await openQuietMenu(tester, database: database);
       expect(find.text(testL10n.partyMatchQuietTitle), findsNothing);
-      expect(
-        find.byType(FluxerMenuDivider).evaluate(),
-        hasLength(withEntry - 1),
-      );
+      expect(find.byType(FluxerMenuDivider).evaluate(), hasLength(withEntry));
       await releaseTestWidgetTree(tester);
     });
 

@@ -494,6 +494,8 @@ List<Widget> channelMenuGroupsToWidgets({
   required void Function(ChannelMenuAction action) onAction,
   ValueChanged<int?>? onMuteFor,
   ValueChanged<FluxerKeyModifiers>? onDuplicateSelect,
+  // Party: shown directly after the mute entry.
+  List<Widget> afterMute = const <Widget>[],
 }) {
   final List<Widget> widgets = <Widget>[];
   for (int groupIndex = 0; groupIndex < groups.length; groupIndex++) {
@@ -504,15 +506,17 @@ List<Widget> channelMenuGroupsToWidgets({
       if (entry.action == ChannelMenuAction.mute &&
           !menuState.isMuted &&
           onMuteFor != null) {
-        widgets.add(
-          muteDurationSubmenuItem(
-            label: entry.label,
-            hint: entry.hint,
-            enabled: entry.enabled,
-            onPressed: () => onAction(entry.action),
-            onMute: onMuteFor,
-          ),
-        );
+        widgets
+          ..add(
+            muteDurationSubmenuItem(
+              label: entry.label,
+              hint: entry.hint,
+              enabled: entry.enabled,
+              onPressed: () => onAction(entry.action),
+              onMute: onMuteFor,
+            ),
+          )
+          ..addAll(afterMute);
         continue;
       }
       if (entry.checked case final bool checked) {
@@ -547,6 +551,9 @@ List<Widget> channelMenuGroupsToWidgets({
               : null,
         ),
       );
+      if (entry.action == ChannelMenuAction.mute) {
+        widgets.addAll(afterMute);
+      }
     }
   }
   return widgets;

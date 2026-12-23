@@ -24,6 +24,7 @@ typedef _BarView = ({
   int count,
   MatchQuietTarget? target,
   MatchQuietTiming? timing,
+  bool gameClosed,
 });
 
 _BarView _barView(MatchQuietState state) {
@@ -34,6 +35,7 @@ _BarView _barView(MatchQuietState state) {
     count: state.quiets.length,
     target: only?.target,
     timing: only?.timing,
+    gameClosed: only != null && state.gameClosedFor(only),
   );
 }
 
@@ -77,6 +79,7 @@ class MatchQuietBar extends ConsumerWidget {
       count: view.count,
       target: view.target,
       timing: view.timing,
+      gameClosed: view.gameClosed,
       hideNames: hideNames,
       clock: clock,
       maxName: maxName,

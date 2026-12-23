@@ -229,7 +229,10 @@ class _MatchQuietBinding {
     final List<EndedMatchQuiet> ended = _waiting.values.toList();
     _waiting.clear();
     try {
-      final MatchQuietEndNotice? notice = matchQuietEndNotice(ended);
+      final MatchQuietEndNotice? notice = matchQuietEndNotice(
+        ended,
+        state: _ref.read(matchQuietProvider),
+      );
       if (notice == null || !_sameAccount) {
         return;
       }

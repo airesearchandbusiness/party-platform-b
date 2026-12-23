@@ -109,7 +109,21 @@ void main() {
       _quiet(c, kGeneral);
       await tester.pump();
       expect(
+        find.text('#general is quiet, waiting for your game'),
+        findsOneWidget,
+      );
+      // The game is seen, then closed.
+      final MatchQuietNotifier quiets = c.read(matchQuietProvider.notifier)
+        ..advance((inFront: (pid: 1, exePath: r'C:\g.exe'), running: <int>{}));
+      await tester.pump();
+      expect(
         find.text('#general is quiet until you stop playing'),
+        findsOneWidget,
+      );
+      quiets.advance((inFront: null, running: <int>{}));
+      await tester.pump();
+      expect(
+        find.text('#general alerts again in about a minute'),
         findsOneWidget,
       );
       final Finder icon = find.byWidgetPredicate(
@@ -185,7 +199,7 @@ void main() {
       await tester.pump();
       expect(
         tester.getSemantics(
-          find.bySemanticsLabel('#$name is quiet until you stop playing'),
+          find.bySemanticsLabel('#$name is quiet, waiting for your game'),
         ),
         isSemantics(isButton: true, hasTapAction: true),
       );
@@ -254,7 +268,7 @@ void main() {
       expect(inList('#general'), findsOneWidget);
       expect(inList(testL10n.partyMatchQuietKindChannel), findsOneWidget);
       expect(
-        inList(RegExp(r'^Waiting for your game \(until 8:30\sPM\)$')),
+        inList(RegExp(r'^Waiting for a full-screen game \(until 8:30\sPM\)$')),
         findsOneWidget,
       );
       expect(inList(RegExp(r'^Until 9:00\sPM$')), findsOneWidget);
@@ -320,6 +334,31 @@ void main() {
       await releaseTestWidgetTree(tester);
     });
 
+    testWidgets('says when the community keeps a channel quiet, and when the '
+        'game closed', (WidgetTester tester) async {
+      final ProviderContainer c = await _pump(
+        tester,
+        const SizedBox(width: 400, child: MatchQuietList()),
+      );
+      final Finder also = find.text(testL10n.partyMatchQuietCommunityAlsoQuiet);
+      _quiet(c, kGeneral);
+      await tester.pump();
+      expect(also, findsNothing);
+      _quiet(c, kGuild, _hour);
+      c.read(matchQuietProvider.notifier)
+        ..advance((inFront: (pid: 1, exePath: r'C:\g.exe'), running: <int>{}))
+        ..advance((inFront: null, running: <int>{}));
+      await tester.pump();
+      // On the channel only, not on the community itself.
+      expect(also, findsOneWidget);
+      expect(
+        find.text(testL10n.partyMatchQuietReasonGameClosed),
+        findsOneWidget,
+      );
+      expect(find.textContaining(RegExp('^Until 9:00')), findsOneWidget);
+      await releaseTestWidgetTree(tester);
+    });
+
     testWidgets('the last one removed: focus goes to the one before', (
       WidgetTester tester,
     ) async {
@@ -372,7 +411,12 @@ void main() {
       );
       expect(find.text(testL10n.partyMatchQuietEmpty), findsOneWidget);
       expect(
-        find.text(testL10n.partyMatchQuietHowTo('Quiet on this device')),
+        find.text(
+          'Right-click a channel, a community or a DM and choose '
+          '"Quiet on this device". "Until I stop playing" needs a full-screen '
+          'or borderless game. For a game in a window, choose a length of '
+          'time.',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text(testL10n.partyMatchQuietLetMentionsLabel));

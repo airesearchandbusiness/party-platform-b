@@ -107,11 +107,8 @@ class _MatchQuietListState extends ConsumerState<MatchQuietList> {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final colors = context.colors;
     final layout = context.layout;
-    final List<MatchQuiet> quiets = ref
-        .watch(matchQuietProvider)
-        .quiets
-        .values
-        .toList();
+    final MatchQuietState state = ref.watch(matchQuietProvider);
+    final List<MatchQuiet> quiets = state.quiets.values.toList();
     if (quiets.isEmpty) {
       return widget.showEmptyState
           ? Text(
@@ -132,8 +129,14 @@ class _MatchQuietListState extends ConsumerState<MatchQuietList> {
           _QuietRow(
             key: ValueKey<String>(quiet.target.key),
             quiet: quiet,
-            clock: clock,
-            now: now,
+            reason: matchQuietReason(
+              l10n,
+              quiet.timing,
+              clock,
+              now: now,
+              gameClosed: state.gameClosedFor(quiet),
+            ),
+            communityQuiet: state.communityQuiet(quiet.target),
             buttonNode: _nodeFor(quiet.target.key),
             onStop: () => _stop(quiet.target.key),
           ),
@@ -157,16 +160,18 @@ class _MatchQuietListState extends ConsumerState<MatchQuietList> {
 class _QuietRow extends StatelessWidget {
   const _QuietRow({
     required this.quiet,
-    required this.clock,
-    required this.now,
+    required this.reason,
+    required this.communityQuiet,
     required this.buttonNode,
     required this.onStop,
     super.key,
   });
 
   final MatchQuiet quiet;
-  final MatchQuietClockStyle clock;
-  final DateTime now;
+  final String reason;
+
+  /// Its community is quiet too: ending this one alone changes nothing yet.
+  final bool communityQuiet;
   final FocusNode buttonNode;
   final VoidCallback onStop;
 
@@ -198,10 +203,9 @@ class _QuietRow extends StatelessWidget {
                 ),
               ),
               Text(matchQuietKindText(l10n, quiet.target.kind), style: small),
-              Text(
-                matchQuietReason(l10n, quiet.timing, clock, now: now),
-                style: small,
-              ),
+              Text(reason, style: small),
+              if (communityQuiet)
+                Text(l10n.partyMatchQuietCommunityAlsoQuiet, style: small),
               if (arrived != null)
                 Text(l10n.partyMatchQuietHeldSoFar(arrived), style: small),
             ],

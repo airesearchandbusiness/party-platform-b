@@ -167,9 +167,9 @@ mode on again in Settings, the tray menu or with your key.
 One busy channel, community or DM can go quiet on this computer until you
 stop playing, while everything else still alerts you. Right-click it and
 choose **Quiet on this device**, then **Until I stop playing**, **For 1
-hour** or **For 3 hours**. The bell at the top of a channel has the same
-entry. You can do it before you start the game: it is quiet at once and
-waits for the game.
+hour** or **For 3 hours**. The entry is next to **Mute**, also in the bell
+at the top of a channel and for the DMs in the left rail. You can do it
+before you start the game: it is quiet at once and waits for the game.
 
 While a chat is quiet:
 
@@ -181,15 +181,20 @@ While a chat is quiet:
 - a quiet channel includes its threads, and a quiet community includes all
   of its channels;
 - a line above your name says what is quiet, for example "#general is quiet
-  until you stop playing". Click it for the list, with the reason, how much
+  until you stop playing". Until Party has seen your game it says "waiting
+  for your game" instead. Click it for the list, with the reason, how much
   was held so far and **Alert me again** for each. The chat's own menu has
-  **Alert me again** too. In streamer mode the line shows no names.
+  **Alert me again** too. In streamer mode the line shows no names;
+- if you quieted a channel and its whole community, **Alert me again** on
+  the channel is not enough: it stays quiet while its community is, and both
+  the menu and the list say so.
 
 When it ends by itself:
 
 - **Until I stop playing** ends about 90 seconds after your game closed, so
-  a game that restarts itself keeps it. Alt-Tab does not end it, and with
-  two games open both must close;
+  a game that restarts itself keeps it. Meanwhile the line above your name,
+  the list and the menu say that it alerts again in about a minute. Alt-Tab
+  does not end it, and with two games open both must close;
 - if no full-screen game is seen within 30 minutes, it ends and says so;
 - it never lasts longer than 6 hours, and says so if it ends for that;
 - if anything arrived meanwhile, the next time you look at Party one line

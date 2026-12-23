@@ -23177,7 +23177,7 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
 
   @override
   String partyMatchQuietReasonWaiting(String time) {
-    return 'Waiting for your game (until $time)';
+    return 'Waiting for a full-screen game (until $time)';
   }
 
   @override
@@ -23362,4 +23362,42 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   @override
   String get partyMatchQuietKeywords =>
       'quiet, mute, silence, game, match, notifications';
+
+  @override
+  String get partyMatchQuietNeedsFullScreen =>
+      'Needs a full-screen or borderless game';
+
+  @override
+  String get partyMatchQuietReasonGameClosed =>
+      'Your game closed. Alerts again in about a minute.';
+
+  @override
+  String get partyMatchQuietCommunityAlsoQuiet =>
+      'Stays quiet while its community is quiet';
+
+  @override
+  String partyMatchQuietStillQuiet(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$names are still quiet on this device.',
+      one: '$names is still quiet on this device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMatchQuietHowToGame(String choiceLabel) {
+    return '\"$choiceLabel\" needs a full-screen or borderless game. For a game in a window, choose a length of time.';
+  }
+
+  @override
+  String partyMatchQuietBarWaiting(String name) {
+    return '$name is quiet, waiting for your game';
+  }
+
+  @override
+  String partyMatchQuietBarGameClosed(String name) {
+    return '$name alerts again in about a minute';
+  }
 }

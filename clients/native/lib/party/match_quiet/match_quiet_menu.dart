@@ -1,7 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/channels/presentation/sheets/mute_duration_sheet.dart';
+import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
+import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
+import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
 import 'package:fluxer_app/features/ui/action_menu/fluxer_action_menu.dart';
@@ -64,6 +68,36 @@ List<Widget> partyMatchQuietMenuItems(
   ];
 }
 
+/// The DM or group DM [channelId], named as its own menu names it.
+MatchQuietTarget partyMatchQuietDmTarget(
+  BuildContext context, {
+  required String channelId,
+  required bool isGroup,
+}) {
+  final ProviderContainer container = ProviderScope.containerOf(
+    context,
+    listen: false,
+  );
+  final DmConversation? dm = container
+      .read(dmViewModelProvider)
+      .conversations
+      .where((DmConversation c) => c.id == channelId)
+      .firstOrNull;
+  return MatchQuietTarget.named(
+    kind: isGroup ? MatchQuietKind.groupDm : MatchQuietKind.dm,
+    id: channelId,
+    name:
+        dm?.displayNameWith(
+          isGroup
+              ? null
+              : container.read(friendNicknameProvider(dm.recipientId)).value,
+          l10n: FluxerLocalizations.of(context),
+          currentUserId: container.read(currentUserIdProvider),
+        ) ??
+        '',
+  );
+}
+
 class _MatchQuietMenuItem extends ConsumerWidget {
   const _MatchQuietMenuItem({
     required this.target,
@@ -83,31 +117,39 @@ class _MatchQuietMenuItem extends ConsumerWidget {
         (MatchQuietState s) => s.quiets[target.key]?.timing,
       ),
     );
+    final bool communityQuiet = ref.watch(
+      matchQuietProvider.select(
+        (MatchQuietState s) => s.communityQuiet(target),
+      ),
+    );
     if (timing != null) {
+      final bool gameClosed = ref.watch(
+        matchQuietProvider.select((MatchQuietState s) {
+          final MatchQuiet? quiet = s.quiets[target.key];
+          return quiet != null && s.gameClosedFor(quiet);
+        }),
+      );
+      final String reason = matchQuietReason(
+        l10n,
+        timing,
+        watchMatchQuietClockStyle(context, ref),
+        now: ref.read(matchQuietClockProvider)(),
+        gameClosed: gameClosed,
+      );
       return _alertAgainItem(
         l10n,
-        hint: matchQuietReason(
-          l10n,
-          timing,
-          watchMatchQuietClockStyle(context, ref),
-          now: ref.read(matchQuietClockProvider)(),
-        ),
+        // Said before the click: with the community quiet as well, the place
+        // stays silent after it.
+        hint: communityQuiet
+            ? '$reason\n${l10n.partyMatchQuietCommunityAlsoQuiet}'
+            : reason,
         onPressed: () {
           ref.read(matchQuietProvider.notifier).stop(target.key);
           onClose();
         },
       );
     }
-    final String? guildId = target.guildId;
-    final bool guildQuiet =
-        guildId != null &&
-        ref.watch(
-          matchQuietProvider.select(
-            (MatchQuietState s) =>
-                s.quiets.containsKey(matchQuietGuildKey(guildId)),
-          ),
-        );
-    final String? hint = guildQuiet
+    final String? hint = communityQuiet
         ? l10n.partyMatchQuietCommunityAlreadyQuiet
         : null;
     final List<MatchQuietChoice> choices = ref.watch(matchQuietChoicesProvider);
@@ -121,6 +163,7 @@ class _MatchQuietMenuItem extends ConsumerWidget {
           for (final MatchQuietChoice choice in choices)
             FluxerMenuItem(
               label: _choiceLabel(l10n, choice),
+              hint: _choiceHint(l10n, choice),
               onPressed: () => choose(choice),
             ),
         ],
@@ -233,6 +276,11 @@ String _choiceLabel(FluxerLocalizations l10n, MatchQuietChoice choice) =>
       final int seconds => muteDurationLabel(seconds, l10n),
     };
 
+/// A game in a window is never seen, so the choice says what it needs before
+/// the player relies on it.
+String? _choiceHint(FluxerLocalizations l10n, MatchQuietChoice choice) =>
+    choice.isUntilGameEnds ? l10n.partyMatchQuietNeedsFullScreen : null;
+
 class _ChoiceList extends StatelessWidget {
   const _ChoiceList({required this.choices, required this.onChosen});
 
@@ -249,6 +297,7 @@ class _ChoiceList extends StatelessWidget {
             for (final MatchQuietChoice choice in choices)
               FluxerBottomSheetMenuItem(
                 label: _choiceLabel(l10n, choice),
+                hint: _choiceHint(l10n, choice),
                 onTap: () => onChosen(choice),
               ),
           ],

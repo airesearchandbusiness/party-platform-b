@@ -3,17 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
+import 'package:fluxer_app/party/bindings/party_shell_bindings.dart';
 import 'package:fluxer_app/party/match_quiet/match_quiet_binding.dart';
 import 'package:fluxer_app/party/match_quiet/match_quiet_game_reader.dart';
 import 'package:fluxer_app/party/match_quiet/match_quiet_model.dart';
 import 'package:fluxer_app/party/match_quiet/match_quiet_policy.dart';
 import 'package:fluxer_app/party/match_quiet/match_quiet_provider.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_triage.dart';
 import 'package:fluxer_app/party/quiet_status/game_mode_summary.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
+import 'package:fluxer_app/party/triage/triage_binding.dart';
 import 'package:fluxer_app/party/triage/triage_stats.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -74,6 +79,60 @@ Future<_Harness> _start({
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('the shell runs it', () {
+    expect(partyShellBindings, contains(matchQuietBindingProvider));
+  });
+
+  test('keeps the threads of a quiet channel known for the triage', () async {
+    final _Harness h = await _start(
+      overrides: <Override>[
+        parentThreadsProvider.overrideWith(
+          (Ref ref, (String, String) args) =>
+              Stream<List<Channel>>.value(<Channel>[
+                if (args.$2 == kGeneral.id)
+                  const Channel(
+                    id: 't1',
+                    guildId: 'g1',
+                    name: 't1',
+                    parentId: 'c1',
+                    type: ChannelType.publicThread,
+                  ),
+              ]),
+        ),
+      ],
+    );
+    h.quiets.quiet(kGeneral, _hour);
+    await pumpEventQueue();
+    // Nothing but the binding has read the thread map until here.
+    expect(
+      h.c
+          .read(partyTriageEngineProvider)
+          .decide(
+            evt: quietMessage('1', channelId: 't1'),
+            uid: kTriageTestUid,
+          ),
+      kMatchQuietHeldDecision,
+    );
+    expect(heldOf(h.c, kGeneral).messages, 1);
+  });
+
+  test(
+    'a channel in a quiet community does not claim to alert again',
+    () async {
+      final _Harness h = await _start(attention: WindowAttention.focused);
+      h.quiets
+        ..quiet(kGeneral, _game)
+        ..quiet(kGuild, _hour);
+      h.hold(kGeneral);
+      h.time.elapse(const Duration(minutes: 31));
+      expect(h.state.quiets.keys, <String>[kGuild.key]);
+      expect(
+        h.shown.single.message,
+        '#general is still quiet on this device. Arrived meanwhile: 1 message',
+      );
+    },
+  );
 
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 

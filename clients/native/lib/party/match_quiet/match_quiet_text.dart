@@ -48,15 +48,21 @@ String matchQuietTime(DateTime time, MatchQuietClockStyle clock) {
   }
 }
 
-/// What ends a quiet, and when at the latest.
+/// What ends a quiet, and when at the latest. [gameClosed] is
+/// [MatchQuietState.gameClosedFor]: the player has stopped, and the place
+/// alerts again after [kMatchQuietGoneDelay].
 String matchQuietReason(
   FluxerLocalizations l10n,
   MatchQuietTiming timing,
   MatchQuietClockStyle clock, {
   required DateTime now,
+  required bool gameClosed,
 }) {
   if (timing.until is UntilTime) {
     return l10n.partyMatchQuietReasonTime(matchQuietTime(timing.endsAt, clock));
+  }
+  if (gameClosed) {
+    return l10n.partyMatchQuietReasonGameClosed;
   }
   final DateTime startBy = timing.startedAt.add(kMatchQuietStartWithin);
   // Party stops waiting at startBy, unless it cannot look for a game just
@@ -81,12 +87,14 @@ String? matchQuietArrived(FluxerLocalizations l10n, MatchQuietHeld held) {
 }
 
 /// The line in the user area. [target] and [timing] are those of the only
-/// quiet place; without them, or while [hideNames] is on, it is a count.
+/// quiet place, and [gameClosed] is [MatchQuietState.gameClosedFor] of it;
+/// without them, or while [hideNames] is on, it is a count.
 String matchQuietBarText(
   FluxerLocalizations l10n, {
   required int count,
   required MatchQuietTarget? target,
   required MatchQuietTiming? timing,
+  required bool gameClosed,
   required bool hideNames,
   required MatchQuietClockStyle clock,
   int? maxName,
@@ -95,9 +103,18 @@ String matchQuietBarText(
     return l10n.partyMatchQuietBarCount(count);
   }
   final String name = matchQuietName(l10n, target, max: maxName);
-  return timing.until is UntilTime
-      ? l10n.partyMatchQuietBarTime(name, matchQuietTime(timing.endsAt, clock))
-      : l10n.partyMatchQuietBarGame(name);
+  if (timing.until is UntilTime) {
+    return l10n.partyMatchQuietBarTime(
+      name,
+      matchQuietTime(timing.endsAt, clock),
+    );
+  }
+  if (gameClosed) {
+    return l10n.partyMatchQuietBarGameClosed(name);
+  }
+  return timing.gameSeen
+      ? l10n.partyMatchQuietBarGame(name)
+      : l10n.partyMatchQuietBarWaiting(name);
 }
 
 /// The line shown right after the player quieted [quiet].
@@ -127,10 +144,18 @@ String matchQuietStartedText(
 /// What to say about quiets that ended by themselves.
 @immutable
 class MatchQuietEndNotice {
-  const MatchQuietEndNotice({required this.spoken, required this.firstPath});
+  const MatchQuietEndNotice({
+    required this.spoken,
+    required this.firstPath,
+    this.stillQuiet = const <EndedMatchQuiet>[],
+  });
 
   /// The quiets worth a word.
   final List<EndedMatchQuiet> spoken;
+
+  /// Those of [spoken] that give no alert yet all the same: the community
+  /// is quiet, or the player quieted the place again.
+  final List<EndedMatchQuiet> stillQuiet;
 
   /// The first held message, to open it; null when more than one place
   /// ended, since one button cannot lead to all of them.
@@ -139,17 +164,28 @@ class MatchQuietEndNotice {
 
 /// Whether [ended] deserves a line. A quiet that ended as the player asked
 /// is mentioned only when it held something. One that gave up waiting for a
-/// game, or reached its limit, always is: the player did not expect that.
-MatchQuietEndNotice? matchQuietEndNotice(List<EndedMatchQuiet> ended) {
+/// game, or reached its limit, is too: the player did not expect that. Not
+/// when the place is quiet all the same in [state], what is quiet by now:
+/// then nothing changed for the player.
+MatchQuietEndNotice? matchQuietEndNotice(
+  List<EndedMatchQuiet> ended, {
+  required MatchQuietState state,
+}) {
+  bool isStillQuiet(EndedMatchQuiet e) =>
+      state.quiets.containsKey(e.quiet.target.key) ||
+      state.communityQuiet(e.quiet.target);
   final List<EndedMatchQuiet> spoken = <EndedMatchQuiet>[
     for (final EndedMatchQuiet e in ended)
-      if (e.quiet.held.messages > 0 || _isUnexpected(e.reason)) e,
+      if (e.quiet.held.messages > 0 ||
+          (_isUnexpected(e.reason) && !isStillQuiet(e)))
+        e,
   ];
   if (spoken.isEmpty) {
     return null;
   }
   return MatchQuietEndNotice(
     spoken: List<EndedMatchQuiet>.unmodifiable(spoken),
+    stillQuiet: List<EndedMatchQuiet>.unmodifiable(spoken.where(isStillQuiet)),
     firstPath: spoken.length == 1 ? spoken.single.quiet.held.firstPath : null,
   );
 }
@@ -186,8 +222,8 @@ String _names(
 }
 
 /// The line for [notice]: why anything ended that the player did not expect,
-/// and what arrived meanwhile. The counts say what arrived, not what is
-/// still unread.
+/// what is quiet all the same, and what arrived meanwhile. The counts say
+/// what arrived, not what is still unread.
 String matchQuietEndText(
   FluxerLocalizations l10n,
   MatchQuietEndNotice notice, {
@@ -195,13 +231,19 @@ String matchQuietEndText(
 }) {
   List<EndedMatchQuiet> of(MatchQuietEndReason reason) => <EndedMatchQuiet>[
     for (final EndedMatchQuiet e in notice.spoken)
-      if (e.reason == reason) e,
+      // "Alerts again" would be wrong for one that is quiet all the same.
+      if (e.reason == reason && !notice.stillQuiet.contains(e)) e,
   ];
   final List<EndedMatchQuiet> noGame = of(MatchQuietEndReason.noGameSeen);
   final List<EndedMatchQuiet> atLimit = of(MatchQuietEndReason.safetyMax);
+  final List<EndedMatchQuiet> still = notice.stillQuiet;
+  final List<EndedMatchQuiet> holders = <EndedMatchQuiet>[
+    for (final EndedMatchQuiet e in notice.spoken)
+      if (e.quiet.held.messages > 0) e,
+  ];
   final String? arrived = matchQuietArrived(
     l10n,
-    notice.spoken.fold(
+    holders.fold(
       MatchQuietHeld.none,
       (MatchQuietHeld sum, EndedMatchQuiet e) => sum.plus(e.quiet.held),
     ),
@@ -218,13 +260,24 @@ String matchQuietEndText(
         _names(l10n, atLimit, hideNames: hideNames, startsSentence: true),
         kMatchQuietSafetyMax.inHours,
       ),
+    if (still.isNotEmpty)
+      l10n.partyMatchQuietStillQuiet(
+        still.length,
+        _names(l10n, still, hideNames: hideNames, startsSentence: true),
+      ),
   ];
   if (arrived != null) {
+    // Without names only when the sentences before are about every place that
+    // held something; else its messages would seem to be from another one.
+    final bool named = holders.every(
+      (EndedMatchQuiet e) =>
+          noGame.contains(e) || atLimit.contains(e) || still.contains(e),
+    );
     sentences.add(
-      sentences.isEmpty
+      !named
           ? l10n.partyMatchQuietWhileQuiet(
-              notice.spoken.length,
-              _names(l10n, notice.spoken, hideNames: hideNames),
+              holders.length,
+              _names(l10n, holders, hideNames: hideNames),
               arrived,
             )
           : l10n.partyMatchQuietArrivedMeanwhile(arrived),
