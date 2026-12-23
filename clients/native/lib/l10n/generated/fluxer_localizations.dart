@@ -36996,6 +36996,270 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Keep playing under a game'**
   String get partyStreamSaverKeepLabel;
+
+  /// Item in the right-click menu of a chat message on desktop. Opens a submenu with times; the app then reminds the player of this message.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get partyMessageReminderMenu;
+
+  /// First choice of the 'Remind me' submenu (Windows, only while a full-screen game is detected). The reminder comes when the full-screen game is no longer in front, so do not write 'after the match'.
+  ///
+  /// In en, this message translates to:
+  /// **'When I stop playing'**
+  String get partyMessageReminderAfterGame;
+
+  /// Choice of the 'Remind me' submenu: a delay from now.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{In {count} minute} other{In {count} minutes}}'**
+  String partyMessageReminderInMinutes(int count);
+
+  /// Choice of the 'Remind me' submenu: a delay from now.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{In {count} hour} other{In {count} hours}}'**
+  String partyMessageReminderInHours(int count);
+
+  /// Choice of the 'Remind me' submenu during the night, and the time of a reminder in the list. {time} is a clock time in the player's format.
+  ///
+  /// In en, this message translates to:
+  /// **'Today at {time}'**
+  String partyMessageReminderToday(String time);
+
+  /// Choice of the 'Remind me' submenu, and the time of a reminder in the list. {time} is a clock time in the player's format.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow at {time}'**
+  String partyMessageReminderTomorrow(String time);
+
+  /// Short confirmation after choosing a delay. 'I' is the app.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll remind you at {time}'**
+  String partyMessageReminderSetAt(String time);
+
+  /// Short confirmation after choosing 'Today at 10:00' during the night. 'I' is the app.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll remind you today at {time}'**
+  String partyMessageReminderSetToday(String time);
+
+  /// Short confirmation after choosing 'Tomorrow at 10:00'. 'I' is the app.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll remind you tomorrow at {time}'**
+  String partyMessageReminderSetTomorrow(String time);
+
+  /// Short confirmation after choosing 'When I stop playing'. 'I' is the app.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll remind you when you stop playing'**
+  String get partyMessageReminderSetAfterGame;
+
+  /// Button beside the confirmation that a message reminder was set or removed. Takes that back.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get partyMessageReminderUndo;
+
+  /// Short confirmation after choosing 'Remove reminder'.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder removed'**
+  String get partyMessageReminderRemoved;
+
+  /// Shown when a message reminder cannot be added because the list is full. {count} is the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{You already have {count} reminder} other{You already have {count} reminders}}'**
+  String partyMessageReminderFull(int count);
+
+  /// First line of the 'Remind me' submenu, not clickable, when this message already has a reminder. {when} is one of partyMessageReminderToday, partyMessageReminderTomorrow, partyMessageReminderAfterGameOrAt or partyMessageReminderDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {when}'**
+  String partyMessageReminderCurrent(String when);
+
+  /// Last item of the 'Remind me' submenu when this message has a reminder, and an item in the menu of a row in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reminder'**
+  String get partyMessageReminderRemove;
+
+  /// State of a message reminder whose time has come.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get partyMessageReminderDue;
+
+  /// State of a 'When I stop playing' reminder. {time} is the clock time after which it comes even if no end of a game was noticed.
+  ///
+  /// In en, this message translates to:
+  /// **'When you stop playing, or after {time}'**
+  String partyMessageReminderAfterGameOrAt(String time);
+
+  /// Title of the system notification for one or more message reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get partyMessageReminderNotificationTitle;
+
+  /// A message reminder is due and its place is unknown or hidden. A line inside the app and the text of a system notification.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked to be reminded of a message'**
+  String get partyMessageReminderDueOne;
+
+  /// A message reminder is due. {place} is a channel with its server, such as '#raid-plans (Night Raiders)'. A line inside the app and the text of a system notification.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked to be reminded of a message in {place}'**
+  String partyMessageReminderDueInChannel(String place);
+
+  /// A message reminder is due. {name} is a person or the name of a group chat. A line inside the app and the text of a system notification.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked to be reminded of a message in your chat with {name}'**
+  String partyMessageReminderDueInChat(String name);
+
+  /// Several message reminders are due at once. A line inside the app and the text of a system notification.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} message reminder is due} other{{count} message reminders are due}}'**
+  String partyMessageReminderDueSeveral(int count);
+
+  /// Where a message is: a channel name that already starts with #, and its server.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} ({server})'**
+  String partyMessageReminderPlace(String channel, String server);
+
+  /// Stands for the channel or chat of a message reminder when this device does not know it.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown chat'**
+  String get partyMessageReminderUnknownPlace;
+
+  /// Button beside the line that a message reminder is due. Opens the chat at that message.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message'**
+  String get partyMessageReminderShowMessage;
+
+  /// Button beside a short notice about message reminders. Opens the list of them.
+  ///
+  /// In en, this message translates to:
+  /// **'Show reminders'**
+  String get partyMessageReminderShowList;
+
+  /// Button in the 'Message reminders' settings section. Opens the list. {count} is how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Show reminders} other{Show reminders ({count})}}'**
+  String partyMessageReminderShowListCount(int count);
+
+  /// Shown when the player opens a message reminder and the message no longer exists. The reminder is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'That message was deleted'**
+  String get partyMessageReminderDeletedNotice;
+
+  /// Heading of the list of message reminders and of its section on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Message reminders'**
+  String get partyMessageReminderSectionTitle;
+
+  /// Under the heading of the list of message reminders: how many there are and how many are possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max}'**
+  String partyMessageReminderCount(int count, int max);
+
+  /// Shown in the list of message reminders when there are none.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders'**
+  String get partyMessageReminderEmptyTitle;
+
+  /// Under partyMessageReminderEmptyTitle. The quoted text must match the translation of partyMessageReminderMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click a message and choose \"Remind me\" to come back to it later.'**
+  String get partyMessageReminderEmptyBody;
+
+  /// Stands for the message in the list of message reminders while it is fetched.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the message'**
+  String get partyMessageReminderRowLoading;
+
+  /// Stands for the message in the list of message reminders when it no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'This message was deleted'**
+  String get partyMessageReminderRowDeleted;
+
+  /// Stands for the message in the list of message reminders when it could not be fetched. Opening it still works.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this message'**
+  String get partyMessageReminderRowFailed;
+
+  /// Button on a row of the list of message reminders. Opens the chat at that message.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get partyMessageReminderOpen;
+
+  /// Spoken label of the 'Open' button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the message in {place}. {when}'**
+  String partyMessageReminderOpenLabel(String place, String when);
+
+  /// Button on a row of the list of message reminders. Removes the reminder, not the message.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get partyMessageReminderRemoveShort;
+
+  /// Spoken label of the 'Remove' button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the reminder for {place}. {when}'**
+  String partyMessageReminderRemoveLabel(String place, String when);
+
+  /// Button above the bookmarks that opens the list of message reminders. {count} is how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Message reminders ({count})}}'**
+  String partyMessageReminderLink(int count);
+
+  /// As partyMessageReminderLink, when some reminders are due. {count} is how many are due.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Message reminders ({count} due)}}'**
+  String partyMessageReminderLinkDue(int count);
+
+  /// Explains message reminders on the Gaming settings page. The quoted text must match partyMessageReminderMenu, and 'Game mode' must match partyGameModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click a message and choose \"Remind me\". A reminder waits while Game mode or Do Not Disturb is on, and comes as one quiet line. It needs {productName} to be running, and is kept on this device only.'**
+  String partyMessageReminderSectionText(String productName);
+
+  /// Shown on the Gaming settings page on Windows while full-screen game detection is off. The first quoted text must match partyMessageReminderAfterGame, the second partyGameModeAutoFullScreenLabel, and 'Game mode' partyGameModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'\"When I stop playing\" needs \"Turn on when a full-screen game is running\" in Game mode.'**
+  String get partyMessageReminderNeedsDetection;
+
+  /// Comma-separated search words that find the 'Message reminders' section in settings search. Never shown as a sentence; translate each word into terms a player would type.
+  ///
+  /// In en, this message translates to:
+  /// **'reminder, remind, later, snooze, message, bookmark, after game'**
+  String get partyMessageReminderKeywords;
 }
 
 class _FluxerLocalizationsDelegate

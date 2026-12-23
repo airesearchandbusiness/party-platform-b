@@ -32,6 +32,7 @@ import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.da
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/message_reminders/message_reminder_menu_item.dart';
 import 'package:fluxer_app/party/play_times/play_time_message_action.dart';
 import 'package:fluxer_app/shared/external_links/external_link_handler.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -508,6 +509,12 @@ class _MessageContextMenuItems extends ConsumerWidget {
             action: MessageAction.markAsUnread,
             keybind: KeybindAction.messageMarkUnread,
           ),
+        // Party (w11-after-match): bring this message back later.
+        PartyMessageReminderMenuItem(
+          message: message,
+          permissions: permissions,
+          onClose: () => Navigator.of(context).pop(),
+        ),
         if (interactive)
           item(
             label: l10n.chatMessageCopyMessageLink,

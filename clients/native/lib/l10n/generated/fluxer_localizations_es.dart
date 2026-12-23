@@ -23368,6 +23368,225 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
 
   @override
   String get partyStreamSaverKeepLabel => 'Keep playing under a game';
+
+  @override
+  String get partyMessageReminderMenu => 'Remind me';
+
+  @override
+  String get partyMessageReminderAfterGame => 'When I stop playing';
+
+  @override
+  String partyMessageReminderInMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count minutes',
+      one: 'In $count minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMessageReminderInHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count hours',
+      one: 'In $count hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMessageReminderToday(String time) {
+    return 'Today at $time';
+  }
+
+  @override
+  String partyMessageReminderTomorrow(String time) {
+    return 'Tomorrow at $time';
+  }
+
+  @override
+  String partyMessageReminderSetAt(String time) {
+    return 'I\'ll remind you at $time';
+  }
+
+  @override
+  String partyMessageReminderSetToday(String time) {
+    return 'I\'ll remind you today at $time';
+  }
+
+  @override
+  String partyMessageReminderSetTomorrow(String time) {
+    return 'I\'ll remind you tomorrow at $time';
+  }
+
+  @override
+  String get partyMessageReminderSetAfterGame =>
+      'I\'ll remind you when you stop playing';
+
+  @override
+  String get partyMessageReminderUndo => 'Undo';
+
+  @override
+  String get partyMessageReminderRemoved => 'Reminder removed';
+
+  @override
+  String partyMessageReminderFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You already have $count reminders',
+      one: 'You already have $count reminder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMessageReminderCurrent(String when) {
+    return 'Reminder: $when';
+  }
+
+  @override
+  String get partyMessageReminderRemove => 'Remove reminder';
+
+  @override
+  String get partyMessageReminderDue => 'Due';
+
+  @override
+  String partyMessageReminderAfterGameOrAt(String time) {
+    return 'When you stop playing, or after $time';
+  }
+
+  @override
+  String get partyMessageReminderNotificationTitle => 'Reminder';
+
+  @override
+  String get partyMessageReminderDueOne =>
+      'You asked to be reminded of a message';
+
+  @override
+  String partyMessageReminderDueInChannel(String place) {
+    return 'You asked to be reminded of a message in $place';
+  }
+
+  @override
+  String partyMessageReminderDueInChat(String name) {
+    return 'You asked to be reminded of a message in your chat with $name';
+  }
+
+  @override
+  String partyMessageReminderDueSeveral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count message reminders are due',
+      one: '$count message reminder is due',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMessageReminderPlace(String channel, String server) {
+    return '$channel ($server)';
+  }
+
+  @override
+  String get partyMessageReminderUnknownPlace => 'Unknown chat';
+
+  @override
+  String get partyMessageReminderShowMessage => 'Show message';
+
+  @override
+  String get partyMessageReminderShowList => 'Show reminders';
+
+  @override
+  String partyMessageReminderShowListCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show reminders ($count)',
+      zero: 'Show reminders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyMessageReminderDeletedNotice => 'That message was deleted';
+
+  @override
+  String get partyMessageReminderSectionTitle => 'Message reminders';
+
+  @override
+  String partyMessageReminderCount(int count, int max) {
+    return '$count of $max';
+  }
+
+  @override
+  String get partyMessageReminderEmptyTitle => 'No reminders';
+
+  @override
+  String get partyMessageReminderEmptyBody =>
+      'Right-click a message and choose \"Remind me\" to come back to it later.';
+
+  @override
+  String get partyMessageReminderRowLoading => 'Loading the message';
+
+  @override
+  String get partyMessageReminderRowDeleted => 'This message was deleted';
+
+  @override
+  String get partyMessageReminderRowFailed => 'Could not load this message';
+
+  @override
+  String get partyMessageReminderOpen => 'Open';
+
+  @override
+  String partyMessageReminderOpenLabel(String place, String when) {
+    return 'Open the message in $place. $when';
+  }
+
+  @override
+  String get partyMessageReminderRemoveShort => 'Remove';
+
+  @override
+  String partyMessageReminderRemoveLabel(String place, String when) {
+    return 'Remove the reminder for $place. $when';
+  }
+
+  @override
+  String partyMessageReminderLink(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Message reminders ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMessageReminderLinkDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Message reminders ($count due)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partyMessageReminderSectionText(String productName) {
+    return 'Right-click a message and choose \"Remind me\". A reminder waits while Game mode or Do Not Disturb is on, and comes as one quiet line. It needs $productName to be running, and is kept on this device only.';
+  }
+
+  @override
+  String get partyMessageReminderNeedsDetection =>
+      '\"When I stop playing\" needs \"Turn on when a full-screen game is running\" in Game mode.';
+
+  @override
+  String get partyMessageReminderKeywords =>
+      'reminder, remind, later, snooze, message, bookmark, after game';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).

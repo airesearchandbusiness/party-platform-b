@@ -28343,5 +28343,323 @@
   "partyStreamSaverKeepLabel": "Keep playing under a game",
   "@partyStreamSaverKeepLabel": {
     "description": "Checkbox in the right-click menu of a screen share the player is watching (Windows only). When checked, this person's stream keeps playing for the rest of the call even while a full-screen game hides the app. 'Under a game' means while the app's window is behind the game."
+  },
+  "partyMessageReminderMenu": "Remind me",
+  "@partyMessageReminderMenu": {
+    "description": "Item in the right-click menu of a chat message on desktop. Opens a submenu with times; the app then reminds the player of this message."
+  },
+  "partyMessageReminderAfterGame": "When I stop playing",
+  "@partyMessageReminderAfterGame": {
+    "description": "First choice of the 'Remind me' submenu (Windows, only while a full-screen game is detected). The reminder comes when the full-screen game is no longer in front, so do not write 'after the match'."
+  },
+  "partyMessageReminderInMinutes": "{count, plural, one{In {count} minute} other{In {count} minutes}}",
+  "@partyMessageReminderInMinutes": {
+    "description": "Choice of the 'Remind me' submenu: a delay from now.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "partyMessageReminderInHours": "{count, plural, one{In {count} hour} other{In {count} hours}}",
+  "@partyMessageReminderInHours": {
+    "description": "Choice of the 'Remind me' submenu: a delay from now.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyMessageReminderToday": "Today at {time}",
+  "@partyMessageReminderToday": {
+    "description": "Choice of the 'Remind me' submenu during the night, and the time of a reminder in the list. {time} is a clock time in the player's format.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "21:40"
+      }
+    }
+  },
+  "partyMessageReminderTomorrow": "Tomorrow at {time}",
+  "@partyMessageReminderTomorrow": {
+    "description": "Choice of the 'Remind me' submenu, and the time of a reminder in the list. {time} is a clock time in the player's format.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "21:40"
+      }
+    }
+  },
+  "partyMessageReminderSetAt": "I'll remind you at {time}",
+  "@partyMessageReminderSetAt": {
+    "description": "Short confirmation after choosing a delay. 'I' is the app.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "21:40"
+      }
+    }
+  },
+  "partyMessageReminderSetToday": "I'll remind you today at {time}",
+  "@partyMessageReminderSetToday": {
+    "description": "Short confirmation after choosing 'Today at 10:00' during the night. 'I' is the app.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "21:40"
+      }
+    }
+  },
+  "partyMessageReminderSetTomorrow": "I'll remind you tomorrow at {time}",
+  "@partyMessageReminderSetTomorrow": {
+    "description": "Short confirmation after choosing 'Tomorrow at 10:00'. 'I' is the app.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "21:40"
+      }
+    }
+  },
+  "partyMessageReminderSetAfterGame": "I'll remind you when you stop playing",
+  "@partyMessageReminderSetAfterGame": {
+    "description": "Short confirmation after choosing 'When I stop playing'. 'I' is the app."
+  },
+  "partyMessageReminderUndo": "Undo",
+  "@partyMessageReminderUndo": {
+    "description": "Button beside the confirmation that a message reminder was set or removed. Takes that back."
+  },
+  "partyMessageReminderRemoved": "Reminder removed",
+  "@partyMessageReminderRemoved": {
+    "description": "Short confirmation after choosing 'Remove reminder'."
+  },
+  "partyMessageReminderFull": "{count, plural, one{You already have {count} reminder} other{You already have {count} reminders}}",
+  "@partyMessageReminderFull": {
+    "description": "Shown when a message reminder cannot be added because the list is full. {count} is the limit.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "25"
+      }
+    }
+  },
+  "partyMessageReminderCurrent": "Reminder: {when}",
+  "@partyMessageReminderCurrent": {
+    "description": "First line of the 'Remind me' submenu, not clickable, when this message already has a reminder. {when} is one of partyMessageReminderToday, partyMessageReminderTomorrow, partyMessageReminderAfterGameOrAt or partyMessageReminderDue.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Today at 21:40"
+      }
+    }
+  },
+  "partyMessageReminderRemove": "Remove reminder",
+  "@partyMessageReminderRemove": {
+    "description": "Last item of the 'Remind me' submenu when this message has a reminder, and an item in the menu of a row in the list."
+  },
+  "partyMessageReminderDue": "Due",
+  "@partyMessageReminderDue": {
+    "description": "State of a message reminder whose time has come."
+  },
+  "partyMessageReminderAfterGameOrAt": "When you stop playing, or after {time}",
+  "@partyMessageReminderAfterGameOrAt": {
+    "description": "State of a 'When I stop playing' reminder. {time} is the clock time after which it comes even if no end of a game was noticed.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "23:10"
+      }
+    }
+  },
+  "partyMessageReminderNotificationTitle": "Reminder",
+  "@partyMessageReminderNotificationTitle": {
+    "description": "Title of the system notification for one or more message reminders."
+  },
+  "partyMessageReminderDueOne": "You asked to be reminded of a message",
+  "@partyMessageReminderDueOne": {
+    "description": "A message reminder is due and its place is unknown or hidden. A line inside the app and the text of a system notification."
+  },
+  "partyMessageReminderDueInChannel": "You asked to be reminded of a message in {place}",
+  "@partyMessageReminderDueInChannel": {
+    "description": "A message reminder is due. {place} is a channel with its server, such as '#raid-plans (Night Raiders)'. A line inside the app and the text of a system notification.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "#raid-plans (Night Raiders)"
+      }
+    }
+  },
+  "partyMessageReminderDueInChat": "You asked to be reminded of a message in your chat with {name}",
+  "@partyMessageReminderDueInChat": {
+    "description": "A message reminder is due. {name} is a person or the name of a group chat. A line inside the app and the text of a system notification.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Mira"
+      }
+    }
+  },
+  "partyMessageReminderDueSeveral": "{count, plural, one{{count} message reminder is due} other{{count} message reminders are due}}",
+  "@partyMessageReminderDueSeveral": {
+    "description": "Several message reminders are due at once. A line inside the app and the text of a system notification.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "partyMessageReminderPlace": "{channel} ({server})",
+  "@partyMessageReminderPlace": {
+    "description": "Where a message is: a channel name that already starts with #, and its server.",
+    "placeholders": {
+      "channel": {
+        "type": "String",
+        "example": "#raid-plans"
+      },
+      "server": {
+        "type": "String",
+        "example": "Night Raiders"
+      }
+    }
+  },
+  "partyMessageReminderUnknownPlace": "Unknown chat",
+  "@partyMessageReminderUnknownPlace": {
+    "description": "Stands for the channel or chat of a message reminder when this device does not know it."
+  },
+  "partyMessageReminderShowMessage": "Show message",
+  "@partyMessageReminderShowMessage": {
+    "description": "Button beside the line that a message reminder is due. Opens the chat at that message."
+  },
+  "partyMessageReminderShowList": "Show reminders",
+  "@partyMessageReminderShowList": {
+    "description": "Button beside a short notice about message reminders. Opens the list of them."
+  },
+  "partyMessageReminderShowListCount": "{count, plural, =0{Show reminders} other{Show reminders ({count})}}",
+  "@partyMessageReminderShowListCount": {
+    "description": "Button in the 'Message reminders' settings section. Opens the list. {count} is how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "partyMessageReminderDeletedNotice": "That message was deleted",
+  "@partyMessageReminderDeletedNotice": {
+    "description": "Shown when the player opens a message reminder and the message no longer exists. The reminder is removed."
+  },
+  "partyMessageReminderSectionTitle": "Message reminders",
+  "@partyMessageReminderSectionTitle": {
+    "description": "Heading of the list of message reminders and of its section on the Gaming settings page."
+  },
+  "partyMessageReminderCount": "{count} of {max}",
+  "@partyMessageReminderCount": {
+    "description": "Under the heading of the list of message reminders: how many there are and how many are possible.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "max": {
+        "type": "int",
+        "example": "25"
+      }
+    }
+  },
+  "partyMessageReminderEmptyTitle": "No reminders",
+  "@partyMessageReminderEmptyTitle": {
+    "description": "Shown in the list of message reminders when there are none."
+  },
+  "partyMessageReminderEmptyBody": "Right-click a message and choose \"Remind me\" to come back to it later.",
+  "@partyMessageReminderEmptyBody": {
+    "description": "Under partyMessageReminderEmptyTitle. The quoted text must match the translation of partyMessageReminderMenu."
+  },
+  "partyMessageReminderRowLoading": "Loading the message",
+  "@partyMessageReminderRowLoading": {
+    "description": "Stands for the message in the list of message reminders while it is fetched."
+  },
+  "partyMessageReminderRowDeleted": "This message was deleted",
+  "@partyMessageReminderRowDeleted": {
+    "description": "Stands for the message in the list of message reminders when it no longer exists."
+  },
+  "partyMessageReminderRowFailed": "Could not load this message",
+  "@partyMessageReminderRowFailed": {
+    "description": "Stands for the message in the list of message reminders when it could not be fetched. Opening it still works."
+  },
+  "partyMessageReminderOpen": "Open",
+  "@partyMessageReminderOpen": {
+    "description": "Button on a row of the list of message reminders. Opens the chat at that message."
+  },
+  "partyMessageReminderOpenLabel": "Open the message in {place}. {when}",
+  "@partyMessageReminderOpenLabel": {
+    "description": "Spoken label of the 'Open' button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "#raid-plans (Night Raiders)"
+      },
+      "when": {
+        "type": "String",
+        "example": "Today at 21:40"
+      }
+    }
+  },
+  "partyMessageReminderRemoveShort": "Remove",
+  "@partyMessageReminderRemoveShort": {
+    "description": "Button on a row of the list of message reminders. Removes the reminder, not the message."
+  },
+  "partyMessageReminderRemoveLabel": "Remove the reminder for {place}. {when}",
+  "@partyMessageReminderRemoveLabel": {
+    "description": "Spoken label of the 'Remove' button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "#raid-plans (Night Raiders)"
+      },
+      "when": {
+        "type": "String",
+        "example": "Today at 21:40"
+      }
+    }
+  },
+  "partyMessageReminderLink": "{count, plural, other{Message reminders ({count})}}",
+  "@partyMessageReminderLink": {
+    "description": "Button above the bookmarks that opens the list of message reminders. {count} is how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "partyMessageReminderLinkDue": "{count, plural, other{Message reminders ({count} due)}}",
+  "@partyMessageReminderLinkDue": {
+    "description": "As partyMessageReminderLink, when some reminders are due. {count} is how many are due.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "partyMessageReminderSectionText": "Right-click a message and choose \"Remind me\". A reminder waits while Game mode or Do Not Disturb is on, and comes as one quiet line. It needs {productName} to be running, and is kept on this device only.",
+  "@partyMessageReminderSectionText": {
+    "description": "Explains message reminders on the Gaming settings page. The quoted text must match partyMessageReminderMenu, and 'Game mode' must match partyGameModeTitle.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyMessageReminderNeedsDetection": "\"When I stop playing\" needs \"Turn on when a full-screen game is running\" in Game mode.",
+  "@partyMessageReminderNeedsDetection": {
+    "description": "Shown on the Gaming settings page on Windows while full-screen game detection is off. The first quoted text must match partyMessageReminderAfterGame, the second partyGameModeAutoFullScreenLabel, and 'Game mode' partyGameModeTitle."
+  },
+  "partyMessageReminderKeywords": "reminder, remind, later, snooze, message, bookmark, after game",
+  "@partyMessageReminderKeywords": {
+    "description": "Comma-separated search words that find the 'Message reminders' section in settings search. Never shown as a sentence; translate each word into terms a player would type."
   }
 }

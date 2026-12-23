@@ -299,6 +299,7 @@ const Map<String, PartyBackupExclusion> kPartyBackupExclusions =
       'party_push_cue.': PartyBackupExclusion.accountData,
       'party_recent_squad': PartyBackupExclusion.accountData,
       'party_play_reminders': PartyBackupExclusion.accountData,
+      'party_message_reminders': PartyBackupExclusion.accountData,
       'party_team_picker_lists': PartyBackupExclusion.accountData,
       'party_quick_message_pinned_channel': PartyBackupExclusion.accountData,
     };
