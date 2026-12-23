@@ -1652,6 +1652,54 @@ line; they [report on their own](#quiet-one-chat-while-you-play).
 Where: **Settings > Gaming > After Game mode > Show what waited for me**.
 Default on. All platforms.
 
+### Remind me about a message
+
+Right-click a message and choose **Remind me** to come back to it later:
+
+- **When I stop playing**, offered while Party detects a full-screen game,
+  or right after you switched from one to Party.
+- **In 30 minutes** or **In 2 hours**.
+- **Tomorrow at 10:00**. Before 04:00 it is the same day's 10:00.
+
+When it is due, one quiet line says so, with **Show message**, which opens
+the chat at that message. If Party is not the window in front, it is a
+silent system notification instead. There is no sound, and no notification
+while Party detects a full-screen game, or in the 30 seconds after, so a
+short Alt-Tab does not bring one up. Game mode, Do Not Disturb, Windows
+quiet hours, notifications you turned off and streamer mode's "Disable
+notifications" also hold it back. A reminder that was held comes as a silent
+notification when that ends, or as a line in Party if you look there first.
+Several due at once share one notice.
+
+**When I stop playing** means that the full-screen game is no longer in
+front, for 30 seconds, so a short Alt-Tab does not count. If you close the
+game and go straight to Party, it can take about a minute and a half. That
+also means that if you play on, then stay in Party for more than about a
+minute and a half, for example to read chat in a queue, the reminder comes
+although the game still runs: Party can no longer see the game then and
+treats it as ended. If Party never sees the game end, the reminder comes
+after 3 hours, but never during a detected game. Party cannot see a match
+end while the game stays open, for example in the lobby.
+
+**Message reminders** above your bookmarks, or **Settings > Gaming >
+Message reminders**, lists them, with **Open** and **Cancel reminder** for
+each, and **Undo** after you cancel one. You can have 25 at a time. One you
+were told about stays in the list for 7 days, until you open or cancel it.
+If the message is deleted, its reminder goes too.
+
+A message with a time in it also offers a reminder before that time, such as
+**Remind me 10 min before**. Those are separate: they are listed under
+**Settings > Gaming > Planning a session** (see
+[Reminders](#reminders-desktop)).
+
+Only message and channel ids and times are stored, on this device, for each
+account, and signing out deletes them. Nothing is sent to the server, so
+Party must be running, in the tray is enough; a reminder that came due while
+it was closed shows at the next start.
+
+Platforms: Desktop. **When I stop playing** is Windows only and needs **Turn
+on when a full-screen game is running**. Phones are not covered.
+
 ### People you played with
 
 **Recent squad** lists the people you were in a voice call with, so you can
@@ -2446,3 +2494,25 @@ game. They need a check before anyone relies on them:
   button in a message and the message after it, and reaching it with Tab in
   a long chat; and the button at 125% and 150% display scaling, with a
   thumb, and with a long press on a phone.
+- **Remind me about a message**: when "When I stop playing" comes with
+  borderless and exclusive full-screen games (closing the game, going
+  straight to Party, long Alt-Tabs to a browser, launchers and loading
+  screens that drop full screen, a game on the second monitor), whether it
+  comes too early for someone who reads Party for a few minutes in a queue
+  or lobby, and whether the 30 seconds and the 3 hours feel right; nothing
+  appearing over a running match, also during an Alt-Tab or a change of
+  resolution; the
+  silent notification on Windows 10 and 11 with Focus Assist or Do Not
+  Disturb, and a click on it opening the message with Party minimised, in
+  the tray, closed (from the Action Center) and signed in to another
+  account; which comes first on Windows, macOS and Linux, the window's focus
+  or the click, and whether 2 seconds between them are enough; a withdrawn
+  or shared notification leaving the Action Center; timed reminders
+  appearing and opening on macOS (which asks for permission) and Linux; the
+  computer sleeping, and the clock or time zone changing; the live server's
+  answers for a deleted message and for a channel you can no longer see; the
+  stored list being gone after signing out or removing an account and
+  restarting; streamer mode with OBS showing no channel, server or person in
+  the notification or the line; Narrator, NVDA and VoiceOver reading the
+  submenu, the list, where the focus goes after a removal, and the line; and
+  the menu and the list at 125% and 150% display scaling with app zoom.

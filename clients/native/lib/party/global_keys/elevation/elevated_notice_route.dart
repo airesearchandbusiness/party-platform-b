@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/message_reminders/message_reminder_tap.dart';
 import 'package:fluxer_app/party/squad_alerts/squad_alert_join.dart';
 
 /// Payload key of a Party notification that opens a Party page on tap.
@@ -55,6 +56,8 @@ bool handlePartyNotificationTap(Ref ref, Map<String, String> payload) {
       return true;
     case kPartyRouteSquadJoin:
       return handleSquadJoinTap(ref, payload);
+    case kPartyRouteMessageReminder:
+      return handleMessageReminderTap(ref, payload);
     default:
       return false;
   }

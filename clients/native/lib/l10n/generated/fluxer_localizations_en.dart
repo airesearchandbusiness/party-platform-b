@@ -23029,271 +23029,220 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   String get partyStreamSaverKeepLabel => 'Keep playing under a game';
 
   @override
-  String get partyMatchQuietTitle => 'Quiet on this device';
+  String get partyMessageReminderMenu => 'Remind me';
 
   @override
-  String get partyMatchQuietUntilGameEnds => 'Until I stop playing';
+  String get partyMessageReminderAfterGame => 'When I stop playing';
 
   @override
-  String get partyMatchQuietAlertAgain => 'Alert me again';
-
-  @override
-  String partyMatchQuietAlertAgainFor(String name) {
-    return 'Alert me again for $name';
-  }
-
-  @override
-  String get partyMatchQuietAlertAllAgain => 'Alert me for all again';
-
-  @override
-  String get partyMatchQuietCommunityAlreadyQuiet =>
-      'Its community is already quiet on this device';
-
-  @override
-  String get partyMatchQuietUnnamed => 'an unnamed chat';
-
-  @override
-  String get partyMatchQuietKindChannel => 'Channel';
-
-  @override
-  String get partyMatchQuietKindCommunity => 'Community';
-
-  @override
-  String get partyMatchQuietKindDm => 'DM';
-
-  @override
-  String get partyMatchQuietKindGroupDm => 'Group DM';
-
-  @override
-  String partyMatchQuietReasonGame(String time) {
-    return 'Until you stop playing (at most until $time)';
-  }
-
-  @override
-  String partyMatchQuietReasonWaiting(String time) {
-    return 'Waiting for a full-screen game (until $time)';
-  }
-
-  @override
-  String partyMatchQuietReasonTime(String time) {
-    return 'Until $time';
-  }
-
-  @override
-  String partyMatchQuietBarGame(String name) {
-    return '$name is quiet until you stop playing';
-  }
-
-  @override
-  String partyMatchQuietBarTime(String name, String time) {
-    return '$name is quiet until $time';
-  }
-
-  @override
-  String partyMatchQuietBarCount(int count) {
-    return '$count quiet on this device';
-  }
-
-  @override
-  String partyMatchQuietStartedGame(String name) {
-    return '$name is quiet until you stop playing.';
-  }
-
-  @override
-  String get partyMatchQuietStartedGameNoName =>
-      'Quiet until you stop playing.';
-
-  @override
-  String partyMatchQuietStartedTime(String name, String time) {
-    return '$name is quiet until $time.';
-  }
-
-  @override
-  String partyMatchQuietStartedTimeNoName(String time) {
-    return 'Quiet until $time.';
-  }
-
-  @override
-  String get partyMatchQuietMentionsThrough =>
-      'Mentions of you still come through.';
-
-  @override
-  String partyMatchQuietTwoSentences(String first, String second) {
-    return '$first $second';
-  }
-
-  @override
-  String partyMatchQuietFull(int max) {
-    return 'You can quiet up to $max at once.';
-  }
-
-  @override
-  String partyMatchQuietMessages(int count) {
+  String partyMessageReminderInMinutes(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count messages',
-      one: '1 message',
+      other: 'In $count minutes',
+      one: 'In $count minute',
     );
     return '$_temp0';
   }
 
   @override
-  String partyMatchQuietMentions(int count) {
+  String partyMessageReminderInHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count mentions',
-      one: '1 mention',
+      other: 'In $count hours',
+      one: 'In $count hour',
     );
     return '$_temp0';
   }
 
   @override
-  String partyMatchQuietArrivedBoth(String messages, String mentions) {
-    return '$messages, $mentions';
+  String partyMessageReminderToday(String time) {
+    return 'Today at $time';
   }
 
   @override
-  String partyMatchQuietNamesTwo(String first, String second) {
-    return '$first and $second';
+  String partyMessageReminderTomorrow(String time) {
+    return 'Tomorrow at $time';
   }
 
   @override
-  String partyMatchQuietNamesMore(String first, String second, int count) {
+  String partyMessageReminderSetAt(String time) {
+    return 'I\'ll remind you at $time';
+  }
+
+  @override
+  String partyMessageReminderSetToday(String time) {
+    return 'I\'ll remind you today at $time';
+  }
+
+  @override
+  String partyMessageReminderSetTomorrow(String time) {
+    return 'I\'ll remind you tomorrow at $time';
+  }
+
+  @override
+  String get partyMessageReminderSetAfterGame =>
+      'I\'ll remind you when you stop playing';
+
+  @override
+  String get partyMessageReminderUndo => 'Undo';
+
+  @override
+  String get partyMessageReminderRemoved => 'Reminder cancelled';
+
+  @override
+  String partyMessageReminderFull(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count others',
-      one: '1 other',
-    );
-    return '$first, $second and $_temp0';
-  }
-
-  @override
-  String partyMatchQuietSomeChats(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count chats',
-      one: 'one chat',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String partyMatchQuietSomeChatsStart(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count chats',
-      one: 'One chat',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String partyMatchQuietWhileQuiet(int count, String names, String arrived) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'While $names were quiet: $arrived',
-      one: 'While $names was quiet: $arrived',
+      other: 'You already have $count reminders',
+      one: 'You already have $count reminder',
     );
     return '$_temp0';
   }
 
   @override
-  String partyMatchQuietArrivedMeanwhile(String arrived) {
-    return 'Arrived meanwhile: $arrived';
+  String partyMessageReminderCurrent(String when) {
+    return 'Reminder: $when';
   }
 
   @override
-  String partyMatchQuietNoGameSeen(int count, String names) {
+  String get partyMessageReminderRemove => 'Cancel reminder';
+
+  @override
+  String get partyMessageReminderDue => 'Due';
+
+  @override
+  String partyMessageReminderAfterGameOrAt(String time) {
+    return 'When you stop playing, or after $time';
+  }
+
+  @override
+  String get partyMessageReminderNotificationTitle => 'Reminder';
+
+  @override
+  String get partyMessageReminderDueOne =>
+      'You asked to be reminded of a message';
+
+  @override
+  String partyMessageReminderDueInChannel(String place) {
+    return 'You asked to be reminded of a message in $place';
+  }
+
+  @override
+  String partyMessageReminderDueInChat(String name) {
+    return 'You asked to be reminded of a message in your chat with $name';
+  }
+
+  @override
+  String partyMessageReminderDueSeveral(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'No full-screen game was seen, so $names alert again.',
-      one: 'No full-screen game was seen, so $names alerts again.',
+      other: '$count message reminders are due',
+      one: '$count message reminder is due',
     );
     return '$_temp0';
   }
 
   @override
-  String partyMatchQuietSafetyMax(int count, String names, int hours) {
+  String partyMessageReminderPlace(String channel, String server) {
+    return '$channel ($server)';
+  }
+
+  @override
+  String get partyMessageReminderUnknownPlace => 'Unknown chat';
+
+  @override
+  String get partyMessageReminderShowMessage => 'Show message';
+
+  @override
+  String get partyMessageReminderShowList => 'Show reminders';
+
+  @override
+  String partyMessageReminderShowListCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$names were quiet for $hours hours, so they alert again.',
-      one: '$names was quiet for $hours hours, so it alerts again.',
+      other: 'Show reminders ($count)',
+      zero: 'Show reminders',
     );
     return '$_temp0';
   }
 
   @override
-  String get partyMatchQuietShowMessage => 'Show message';
+  String get partyMessageReminderDeletedNotice => 'That message was deleted';
 
   @override
-  String partyMatchQuietHeldSoFar(String arrived) {
-    return 'Held so far: $arrived';
+  String get partyMessageReminderSectionTitle => 'Message reminders';
+
+  @override
+  String partyMessageReminderCount(int count, int max) {
+    return '$count of $max';
   }
 
   @override
-  String get partyMatchQuietEmpty => 'Nothing is quiet right now.';
+  String get partyMessageReminderEmptyTitle => 'No reminders';
 
   @override
-  String partyMatchQuietHowTo(String menuLabel) {
-    return 'Right-click a channel, a community or a DM and choose \"$menuLabel\".';
+  String get partyMessageReminderEmptyBody =>
+      'Right-click a message and choose \"Remind me\" to come back to it later. Reminders for a time written in a message are in Settings > Gaming > Planning a session.';
+
+  @override
+  String get partyMessageReminderRowLoading => 'Loading the message';
+
+  @override
+  String get partyMessageReminderRowDeleted => 'This message was deleted';
+
+  @override
+  String get partyMessageReminderRowFailed => 'Could not load this message';
+
+  @override
+  String get partyMessageReminderOpen => 'Open';
+
+  @override
+  String partyMessageReminderOpenLabel(String place, String when) {
+    return 'Open the message in $place. $when';
   }
 
   @override
-  String get partyMatchQuietLetMentionsLabel => 'Let mentions of me through';
+  String partyMessageReminderRemoveLabel(String place, String when) {
+    return 'Cancel the reminder for $place. $when';
+  }
 
   @override
-  String get partyMatchQuietLetMentionsDescription =>
-      'Messages that mention you by name, or have one of your highlight words, still alert you in a channel, community or group DM you made quiet. A quiet DM stays quiet.';
-
-  @override
-  String get partyMatchQuietKeywords =>
-      'quiet, mute, silence, game, match, notifications';
-
-  @override
-  String get partyMatchQuietNeedsFullScreen =>
-      'Needs a full-screen or borderless game';
-
-  @override
-  String get partyMatchQuietReasonGameClosed =>
-      'Your game closed. Alerts again in about a minute.';
-
-  @override
-  String get partyMatchQuietCommunityAlsoQuiet =>
-      'Stays quiet while its community is quiet';
-
-  @override
-  String partyMatchQuietStillQuiet(int count, String names) {
+  String partyMessageReminderLink(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$names are still quiet on this device.',
-      one: '$names is still quiet on this device.',
+      other: 'Message reminders ($count)',
     );
     return '$_temp0';
   }
 
   @override
-  String partyMatchQuietHowToGame(String choiceLabel) {
-    return '\"$choiceLabel\" needs a full-screen or borderless game. For a game in a window, choose a length of time.';
+  String partyMessageReminderLinkDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Message reminders ($count due)',
+    );
+    return '$_temp0';
   }
 
   @override
-  String partyMatchQuietBarWaiting(String name) {
-    return '$name is quiet, waiting for your game';
+  String partyMessageReminderSectionText(String productName) {
+    return 'Right-click a message and choose \"Remind me\". A reminder waits while Game mode or Do Not Disturb is on, and comes as one quiet line. It needs $productName to be running, and is kept on this device only.';
   }
 
   @override
-  String partyMatchQuietBarGameClosed(String name) {
-    return '$name alerts again in about a minute';
-  }
+  String get partyMessageReminderNeedsDetection =>
+      '\"When I stop playing\" needs \"Turn on when a full-screen game is running\" in Game mode.';
+
+  @override
+  String get partyMessageReminderKeywords =>
+      'reminder, remind, later, snooze, message, bookmark, after game';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).

@@ -36997,299 +36997,263 @@ abstract class FluxerLocalizations {
   /// **'Keep playing under a game'**
   String get partyStreamSaverKeepLabel;
 
-  /// Menu entry on a channel, community or DM that opens a short list of lengths of time, and the title of the settings section and of the list of quiet places. The place then shows no notification, plays no sound and is not read aloud on this computer until the player stops playing or a time has passed. This is a local, temporary quiet on this computer only, not the app's synced 'Mute'; use a different word than for 'Mute'.
+  /// Item in the right-click menu of a chat message on desktop. Opens a submenu with times; the app then reminds the player of this message.
   ///
   /// In en, this message translates to:
-  /// **'Quiet on this device'**
-  String get partyMatchQuietTitle;
+  /// **'Remind me'**
+  String get partyMessageReminderMenu;
 
-  /// Choice in the partyMatchQuietTitle menu. The place alerts again about 90 seconds after the player's game closes. Do not say 'until the match ends': the app only sees the game close.
+  /// First choice of the 'Remind me' submenu (Windows, only while a full-screen game is detected). The reminder comes when the full-screen game is no longer in front, so do not write 'after the match'.
   ///
   /// In en, this message translates to:
-  /// **'Until I stop playing'**
-  String get partyMatchQuietUntilGameEnds;
+  /// **'When I stop playing'**
+  String get partyMessageReminderAfterGame;
 
-  /// Menu entry and button that ends the quiet of one place now, so it alerts again. Not the same as 'Unmute': the synced mute is not changed.
+  /// Choice of the 'Remind me' submenu: a delay from now.
   ///
   /// In en, this message translates to:
-  /// **'Alert me again'**
-  String get partyMatchQuietAlertAgain;
+  /// **'{count, plural, one{In {count} minute} other{In {count} minutes}}'**
+  String partyMessageReminderInMinutes(int count);
 
-  /// Screen reader label of a partyMatchQuietAlertAgain button. 'name' is the quiet place, for example #general or a person's name.
+  /// Choice of the 'Remind me' submenu: a delay from now.
   ///
   /// In en, this message translates to:
-  /// **'Alert me again for {name}'**
-  String partyMatchQuietAlertAgainFor(String name);
+  /// **'{count, plural, one{In {count} hour} other{In {count} hours}}'**
+  String partyMessageReminderInHours(int count);
 
-  /// Button under the list of quiet places that ends all of them.
+  /// Choice of the 'Remind me' submenu during the night, and the time of a reminder in the list. {time} is a clock time in the player's format.
   ///
   /// In en, this message translates to:
-  /// **'Alert me for all again'**
-  String get partyMatchQuietAlertAllAgain;
+  /// **'Today at {time}'**
+  String partyMessageReminderToday(String time);
 
-  /// Hint under partyMatchQuietTitle on a channel whose whole community is quiet already.
+  /// Choice of the 'Remind me' submenu, and the time of a reminder in the list. {time} is a clock time in the player's format.
   ///
   /// In en, this message translates to:
-  /// **'Its community is already quiet on this device'**
-  String get partyMatchQuietCommunityAlreadyQuiet;
+  /// **'Tomorrow at {time}'**
+  String partyMessageReminderTomorrow(String time);
 
-  /// Used in place of a name inside a sentence when a quieted channel, community or DM has no readable name.
+  /// Short confirmation after choosing a delay. 'I' is the app.
   ///
   /// In en, this message translates to:
-  /// **'an unnamed chat'**
-  String get partyMatchQuietUnnamed;
+  /// **'I\'ll remind you at {time}'**
+  String partyMessageReminderSetAt(String time);
 
-  /// Kind of a quiet place, shown under its name.
+  /// Short confirmation after choosing 'Today at 10:00' during the night. 'I' is the app.
   ///
   /// In en, this message translates to:
-  /// **'Channel'**
-  String get partyMatchQuietKindChannel;
+  /// **'I\'ll remind you today at {time}'**
+  String partyMessageReminderSetToday(String time);
 
-  /// Kind of a quiet place, shown under its name: a whole community (server).
+  /// Short confirmation after choosing 'Tomorrow at 10:00'. 'I' is the app.
   ///
   /// In en, this message translates to:
-  /// **'Community'**
-  String get partyMatchQuietKindCommunity;
+  /// **'I\'ll remind you tomorrow at {time}'**
+  String partyMessageReminderSetTomorrow(String time);
 
-  /// Kind of a quiet place, shown under its name: a direct message conversation with one person.
+  /// Short confirmation after choosing 'When I stop playing'. 'I' is the app.
   ///
   /// In en, this message translates to:
-  /// **'DM'**
-  String get partyMatchQuietKindDm;
+  /// **'I\'ll remind you when you stop playing'**
+  String get partyMessageReminderSetAfterGame;
 
-  /// Kind of a quiet place, shown under its name: a direct message conversation with several people.
+  /// Button beside the confirmation that a message reminder was set or cancelled. Takes that back.
   ///
   /// In en, this message translates to:
-  /// **'Group DM'**
-  String get partyMatchQuietKindGroupDm;
+  /// **'Undo'**
+  String get partyMessageReminderUndo;
 
-  /// Says when a quiet place alerts again: when the player's game closes, and at the latest at 'time', a clock time such as 23:40.
+  /// Short confirmation after choosing partyMessageReminderRemove.
   ///
   /// In en, this message translates to:
-  /// **'Until you stop playing (at most until {time})'**
-  String partyMatchQuietReasonGame(String time);
+  /// **'Reminder cancelled'**
+  String get partyMessageReminderRemoved;
 
-  /// Says that a place is quiet and that the app has not seen a full-screen game yet. If it sees none before 'time', a clock time such as 21:40, the place alerts again.
+  /// Shown when a message reminder cannot be added because the list is full. {count} is the limit.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for a full-screen game (until {time})'**
-  String partyMatchQuietReasonWaiting(String time);
+  /// **'{count, plural, one{You already have {count} reminder} other{You already have {count} reminders}}'**
+  String partyMessageReminderFull(int count);
 
-  /// Says when a quiet place alerts again; 'time' is a clock time such as 21:40.
+  /// First line of the 'Remind me' submenu, not clickable, when this message already has a reminder. {when} is one of partyMessageReminderToday, partyMessageReminderTomorrow, partyMessageReminderAfterGameOrAt or partyMessageReminderDue.
   ///
   /// In en, this message translates to:
-  /// **'Until {time}'**
-  String partyMatchQuietReasonTime(String time);
+  /// **'Reminder: {when}'**
+  String partyMessageReminderCurrent(String when);
 
-  /// Line above the player's name while one place is quiet. 'name' is the place, for example #general. Keep it short: the line is narrow.
+  /// Last item of the 'Remind me' submenu when this message has a reminder, and a button on a row of the list of message reminders. Cancels the reminder and leaves the message alone. Use the same words as in partyReminderCancel.
   ///
   /// In en, this message translates to:
-  /// **'{name} is quiet until you stop playing'**
-  String partyMatchQuietBarGame(String name);
+  /// **'Cancel reminder'**
+  String get partyMessageReminderRemove;
 
-  /// Line above the player's name while one place is quiet for a length of time. 'time' is a clock time such as 21:40. Keep it short: the line is narrow.
+  /// State of a message reminder whose time has come.
   ///
   /// In en, this message translates to:
-  /// **'{name} is quiet until {time}'**
-  String partyMatchQuietBarTime(String name, String time);
+  /// **'Due'**
+  String get partyMessageReminderDue;
 
-  /// Line above the player's name while several places are quiet, or while names are hidden for a stream. 'count' is the number of quiet channels, communities and DMs. Keep it short.
+  /// State of a 'When I stop playing' reminder. {time} is the clock time after which it comes even if no end of a game was noticed.
   ///
   /// In en, this message translates to:
-  /// **'{count} quiet on this device'**
-  String partyMatchQuietBarCount(int count);
+  /// **'When you stop playing, or after {time}'**
+  String partyMessageReminderAfterGameOrAt(String time);
 
-  /// Notice right after the player quieted a place until their game closes.
+  /// Title of the system notification for one or more message reminders.
   ///
   /// In en, this message translates to:
-  /// **'{name} is quiet until you stop playing.'**
-  String partyMatchQuietStartedGame(String name);
+  /// **'Reminder'**
+  String get partyMessageReminderNotificationTitle;
 
-  /// Like partyMatchQuietStartedGame, without the name, while names are hidden for a stream.
+  /// A message reminder is due and its place is unknown or hidden. A line inside the app and the text of a system notification.
   ///
   /// In en, this message translates to:
-  /// **'Quiet until you stop playing.'**
-  String get partyMatchQuietStartedGameNoName;
+  /// **'You asked to be reminded of a message'**
+  String get partyMessageReminderDueOne;
 
-  /// Notice right after the player quieted a place for a length of time. 'time' is a clock time such as 21:40.
+  /// A message reminder is due. {place} is a channel with its server, such as '#raid-plans (Night Raiders)'. A line inside the app and the text of a system notification.
   ///
   /// In en, this message translates to:
-  /// **'{name} is quiet until {time}.'**
-  String partyMatchQuietStartedTime(String name, String time);
+  /// **'You asked to be reminded of a message in {place}'**
+  String partyMessageReminderDueInChannel(String place);
 
-  /// Like partyMatchQuietStartedTime, without the name, while names are hidden for a stream.
+  /// A message reminder is due. {name} is a person or the name of a group chat. A line inside the app and the text of a system notification.
   ///
   /// In en, this message translates to:
-  /// **'Quiet until {time}.'**
-  String partyMatchQuietStartedTimeNoName(String time);
+  /// **'You asked to be reminded of a message in your chat with {name}'**
+  String partyMessageReminderDueInChat(String name);
 
-  /// Second sentence after partyMatchQuietStartedGame or partyMatchQuietStartedTime: messages that mention the player by name still alert.
+  /// Several message reminders are due at once. A line inside the app and the text of a system notification.
   ///
   /// In en, this message translates to:
-  /// **'Mentions of you still come through.'**
-  String get partyMatchQuietMentionsThrough;
+  /// **'{count, plural, one{{count} message reminder is due} other{{count} message reminders are due}}'**
+  String partyMessageReminderDueSeveral(int count);
 
-  /// Joins two complete sentences of one notice. Change it only if your language does not put a space between sentences.
+  /// Where a message is: a channel name that already starts with #, and its server.
   ///
   /// In en, this message translates to:
-  /// **'{first} {second}'**
-  String partyMatchQuietTwoSentences(String first, String second);
+  /// **'{channel} ({server})'**
+  String partyMessageReminderPlace(String channel, String server);
 
-  /// Notice when the player tries to quiet one more place than allowed.
+  /// Stands for the channel or chat of a message reminder when this device does not know it.
   ///
   /// In en, this message translates to:
-  /// **'You can quiet up to {max} at once.'**
-  String partyMatchQuietFull(int max);
+  /// **'Unknown chat'**
+  String get partyMessageReminderUnknownPlace;
 
-  /// How many messages arrived in a place while it was quiet; part of partyMatchQuietArrivedBoth, partyMatchQuietWhileQuiet, partyMatchQuietArrivedMeanwhile and partyMatchQuietHeldSoFar.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 message} other{{count} messages}}'**
-  String partyMatchQuietMessages(int count);
-
-  /// How many of the messages mentioned the player; second part of partyMatchQuietArrivedBoth.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 mention} other{{count} mentions}}'**
-  String partyMatchQuietMentions(int count);
-
-  /// Joins partyMatchQuietMessages and partyMatchQuietMentions, for example '14 messages, 1 mention'.
-  ///
-  /// In en, this message translates to:
-  /// **'{messages}, {mentions}'**
-  String partyMatchQuietArrivedBoth(String messages, String mentions);
-
-  /// Two quiet places inside a sentence, for example '#general and Alex'.
-  ///
-  /// In en, this message translates to:
-  /// **'{first} and {second}'**
-  String partyMatchQuietNamesTwo(String first, String second);
-
-  /// Three or more quiet places inside a sentence: two names and how many more.
-  ///
-  /// In en, this message translates to:
-  /// **'{first}, {second} and {count, plural, =1{1 other} other{{count} others}}'**
-  String partyMatchQuietNamesMore(String first, String second, int count);
-
-  /// Quiet channels, communities or DMs inside a sentence, without names while names are hidden for a stream.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{one chat} other{{count} chats}}'**
-  String partyMatchQuietSomeChats(int count);
-
-  /// The same as partyMatchQuietSomeChats at the start of a sentence.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{One chat} other{{count} chats}}'**
-  String partyMatchQuietSomeChatsStart(int count);
-
-  /// Notice after places alert again. 'names' names them (partyMatchQuietNamesTwo and similar) and 'count' says how many they are. 'arrived' is what came in meanwhile, for example '14 messages, 1 mention'; it does not mean they are still unread.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{While {names} was quiet: {arrived}} other{While {names} were quiet: {arrived}}}'**
-  String partyMatchQuietWhileQuiet(int count, String names, String arrived);
-
-  /// Added after partyMatchQuietNoGameSeen or partyMatchQuietSafetyMax. 'arrived' is for example '14 messages, 1 mention'.
-  ///
-  /// In en, this message translates to:
-  /// **'Arrived meanwhile: {arrived}'**
-  String partyMatchQuietArrivedMeanwhile(String arrived);
-
-  /// Notice after places that waited for the player's game alert again because no game was seen for 30 minutes. 'names' names them and 'count' says how many they are.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{No full-screen game was seen, so {names} alerts again.} other{No full-screen game was seen, so {names} alert again.}}'**
-  String partyMatchQuietNoGameSeen(int count, String names);
-
-  /// Notice after places alert again because they reached the longest time allowed, although the game may still run. 'names' starts the sentence and 'count' says how many places they are.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{{names} was quiet for {hours} hours, so it alerts again.} other{{names} were quiet for {hours} hours, so they alert again.}}'**
-  String partyMatchQuietSafetyMax(int count, String names, int hours);
-
-  /// Button on the partyMatchQuietWhileQuiet notice; opens the first message that arrived while the place was quiet.
+  /// Button beside the line that a message reminder is due. Opens the chat at that message.
   ///
   /// In en, this message translates to:
   /// **'Show message'**
-  String get partyMatchQuietShowMessage;
+  String get partyMessageReminderShowMessage;
 
-  /// In the list of quiet places: what arrived without an alert since the place became quiet, for example '14 messages, 1 mention'.
+  /// Button beside a short notice about message reminders. Opens the list of them.
   ///
   /// In en, this message translates to:
-  /// **'Held so far: {arrived}'**
-  String partyMatchQuietHeldSoFar(String arrived);
+  /// **'Show reminders'**
+  String get partyMessageReminderShowList;
 
-  /// Shown in the settings instead of the list of quiet places.
+  /// Button in the 'Message reminders' settings section. Opens the list. {count} is how many there are.
   ///
   /// In en, this message translates to:
-  /// **'Nothing is quiet right now.'**
-  String get partyMatchQuietEmpty;
+  /// **'{count, plural, =0{Show reminders} other{Show reminders ({count})}}'**
+  String partyMessageReminderShowListCount(int count);
 
-  /// Tells the player where to find the menu entry. 'menuLabel' is partyMatchQuietTitle.
+  /// Shown when the player opens a message reminder and the message no longer exists. The reminder is removed.
   ///
   /// In en, this message translates to:
-  /// **'Right-click a channel, a community or a DM and choose \"{menuLabel}\".'**
-  String partyMatchQuietHowTo(String menuLabel);
+  /// **'That message was deleted'**
+  String get partyMessageReminderDeletedNotice;
 
-  /// Switch in the partyMatchQuietTitle settings. When on, a message that mentions the player by name still alerts in a quiet channel, community or group DM.
+  /// Heading of the list of message reminders and of its section on the Gaming settings page.
   ///
   /// In en, this message translates to:
-  /// **'Let mentions of me through'**
-  String get partyMatchQuietLetMentionsLabel;
+  /// **'Message reminders'**
+  String get partyMessageReminderSectionTitle;
 
-  /// Help text under partyMatchQuietLetMentionsLabel. 'Highlight words' must match the translation of partyHighlightWordsTitle.
+  /// Under the heading of the list of message reminders: how many there are and how many are possible.
   ///
   /// In en, this message translates to:
-  /// **'Messages that mention you by name, or have one of your highlight words, still alert you in a channel, community or group DM you made quiet. A quiet DM stays quiet.'**
-  String get partyMatchQuietLetMentionsDescription;
+  /// **'{count} of {max}'**
+  String partyMessageReminderCount(int count, int max);
 
-  /// Comma-separated search words that find the partyMatchQuietTitle section in settings search. Never shown as a sentence; use words a player would type to stop one chat from alerting while playing.
+  /// Shown in the list of message reminders when there are none.
   ///
   /// In en, this message translates to:
-  /// **'quiet, mute, silence, game, match, notifications'**
-  String get partyMatchQuietKeywords;
+  /// **'No reminders'**
+  String get partyMessageReminderEmptyTitle;
 
-  /// Hint under partyMatchQuietUntilGameEnds in the menu. The app cannot see a game that runs in a normal window. 'Borderless' is the common name of the borderless full-screen display mode in game settings.
+  /// Under partyMessageReminderEmptyTitle. The quoted text must match the translation of partyMessageReminderMenu, and 'Planning a session' that of partyPlayTimesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Needs a full-screen or borderless game'**
-  String get partyMatchQuietNeedsFullScreen;
+  /// **'Right-click a message and choose \"Remind me\" to come back to it later. Reminders for a time written in a message are in Settings > Gaming > Planning a session.'**
+  String get partyMessageReminderEmptyBody;
 
-  /// Shown instead of partyMatchQuietReasonGame for about 90 seconds after the player's game closed, in case it is only restarting. The place is still quiet until then. Not a countdown.
+  /// Stands for the message in the list of message reminders while it is fetched.
   ///
   /// In en, this message translates to:
-  /// **'Your game closed. Alerts again in about a minute.'**
-  String get partyMatchQuietReasonGameClosed;
+  /// **'Loading the message'**
+  String get partyMessageReminderRowLoading;
 
-  /// Added next to partyMatchQuietAlertAgain, below the reason, on a channel that is quiet itself and whose community is quiet too. It warns that the button alone does not bring the channel's alerts back.
+  /// Stands for the message in the list of message reminders when it no longer exists.
   ///
   /// In en, this message translates to:
-  /// **'Stays quiet while its community is quiet'**
-  String get partyMatchQuietCommunityAlsoQuiet;
+  /// **'This message was deleted'**
+  String get partyMessageReminderRowDeleted;
 
-  /// Notice after the quiet of places ended by itself, when they give no alerts yet because their community is quiet too. Followed by partyMatchQuietArrivedMeanwhile or partyMatchQuietWhileQuiet. 'names' starts the sentence and 'count' says how many places they are.
+  /// Stands for the message in the list of message reminders when it could not be fetched. Opening it still works.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{names} is still quiet on this device.} other{{names} are still quiet on this device.}}'**
-  String partyMatchQuietStillQuiet(int count, String names);
+  /// **'Could not load this message'**
+  String get partyMessageReminderRowFailed;
 
-  /// Second sentence after partyMatchQuietHowTo in the settings. 'choiceLabel' is partyMatchQuietUntilGameEnds.
+  /// Button on a row of the list of message reminders. Opens the chat at that message.
   ///
   /// In en, this message translates to:
-  /// **'\"{choiceLabel}\" needs a full-screen or borderless game. For a game in a window, choose a length of time.'**
-  String partyMatchQuietHowToGame(String choiceLabel);
+  /// **'Open'**
+  String get partyMessageReminderOpen;
 
-  /// Used instead of partyMatchQuietBarGame until the app has seen the player's game: the place is quiet already, and the app waits for the game to start. 'name' is the place, for example #general. Keep it short: the line is narrow.
+  /// Spoken label of the 'Open' button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.
   ///
   /// In en, this message translates to:
-  /// **'{name} is quiet, waiting for your game'**
-  String partyMatchQuietBarWaiting(String name);
+  /// **'Open the message in {place}. {when}'**
+  String partyMessageReminderOpenLabel(String place, String when);
 
-  /// Used instead of partyMatchQuietBarGame for about 90 seconds after the player's game closed. The place is still quiet until then. Not a countdown. Keep it short: the line is narrow.
+  /// Spoken label of the partyMessageReminderRemove button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.
   ///
   /// In en, this message translates to:
-  /// **'{name} alerts again in about a minute'**
-  String partyMatchQuietBarGameClosed(String name);
+  /// **'Cancel the reminder for {place}. {when}'**
+  String partyMessageReminderRemoveLabel(String place, String when);
+
+  /// Button above the bookmarks that opens the list of message reminders. {count} is how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Message reminders ({count})}}'**
+  String partyMessageReminderLink(int count);
+
+  /// As partyMessageReminderLink, when some reminders are due. {count} is how many are due.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Message reminders ({count} due)}}'**
+  String partyMessageReminderLinkDue(int count);
+
+  /// Explains message reminders on the Gaming settings page. The quoted text must match partyMessageReminderMenu, and 'Game mode' must match partyGameModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click a message and choose \"Remind me\". A reminder waits while Game mode or Do Not Disturb is on, and comes as one quiet line. It needs {productName} to be running, and is kept on this device only.'**
+  String partyMessageReminderSectionText(String productName);
+
+  /// Shown on the Gaming settings page on Windows while full-screen game detection is off. The first quoted text must match partyMessageReminderAfterGame, the second partyGameModeAutoFullScreenLabel, and 'Game mode' partyGameModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'\"When I stop playing\" needs \"Turn on when a full-screen game is running\" in Game mode.'**
+  String get partyMessageReminderNeedsDetection;
+
+  /// Comma-separated search words that find the 'Message reminders' section in settings search. Never shown as a sentence; translate each word into terms a player would type.
+  ///
+  /// In en, this message translates to:
+  /// **'reminder, remind, later, snooze, message, bookmark, after game'**
+  String get partyMessageReminderKeywords;
 }
 
 class _FluxerLocalizationsDelegate

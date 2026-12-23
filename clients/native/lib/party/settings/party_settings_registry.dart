@@ -17,6 +17,7 @@ import 'package:fluxer_app/party/link_quality/link_quality_settings.dart';
 import 'package:fluxer_app/party/lobby_codes/party_code_settings.dart';
 import 'package:fluxer_app/party/match_check/match_check_settings_entry.dart';
 import 'package:fluxer_app/party/match_quiet/match_quiet_settings.dart';
+import 'package:fluxer_app/party/message_reminders/message_reminders_settings.dart';
 import 'package:fluxer_app/party/narrow_shell/narrow_shell_section.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_settings.dart';
 import 'package:fluxer_app/party/own_devices/own_device_settings.dart';
@@ -82,5 +83,6 @@ const List<PartySettingsEntry> partyGamingSettingsRegistry =
       kPartyRecentSquadSettingsEntry,
       kPlayTimesSettingsEntry,
       kPartyCodeSettingsEntry,
+      kMessageRemindersSettingsEntry,
       kPartySettingsBackupEntry,
     ];

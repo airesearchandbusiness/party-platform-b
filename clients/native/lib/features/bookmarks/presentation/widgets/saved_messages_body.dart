@@ -22,6 +22,7 @@ import 'package:fluxer_app/features/ui/refresh/fluxer_refresh_scroll_view.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/message_reminders/message_reminder_link.dart';
 
 const double _kLoadMoreScrollThreshold = 0.8;
 
@@ -171,7 +172,11 @@ class _SavedMessagesBodyState extends ConsumerState<SavedMessagesBody> {
       padding: widget.padding,
       child: NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
-        child: _buildContent(list, colors, l10n),
+        // Party (w11-after-match): the way to the message reminders.
+        child: PartyMessageReminderLink(
+          onClose: widget.onClose,
+          child: _buildContent(list, colors, l10n),
+        ),
       ),
     );
   }
