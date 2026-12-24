@@ -123,7 +123,7 @@ jobs:
           mapfile -t files < <(find test/party -name '*_test.dart' | LC_ALL=C sort |
             awk -v n="$SHARDS" -v i="$SHARD" 'NR % n == i % n')
           echo "Shard $SHARD of $SHARDS: ${#files[@]} test files"
-          bash tool/flutter_test_ci.sh --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1 "${files[@]}"
+          bash tool/flutter_test_ci.sh --dart-define=PARTY_BASE_URL=https://65.109.219.246:8443/api/v1 "${files[@]}"
 
   package-tests:
     name: Client package tests

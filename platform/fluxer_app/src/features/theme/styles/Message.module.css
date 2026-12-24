@@ -346,7 +346,7 @@
 .messageContent {
 	grid-area: content;
 	min-width: 0;
-	overflow-wrap: break-word;
+	overflow-wrap: anywhere;
 	align-self: start;
 	display: flex;
 	flex-direction: column;
@@ -671,6 +671,7 @@
 	line-height: var(--message-line-height);
 	white-space: break-spaces;
 	word-break: break-word;
+	overflow-wrap: anywhere;
 	min-inline-size: 0;
 }
 
@@ -937,9 +938,11 @@
 	--markup-restricted-inline-emoji-size: var(--reply-height);
 	--markup-restricted-inline-emoji-baseline-shift: bottom;
 	display: inline;
+	max-inline-size: 100%;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+	overflow-wrap: anywhere;
 }
 
 .repliedTextContent,

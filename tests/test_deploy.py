@@ -245,7 +245,7 @@ class DeploymentConsistencyTest(unittest.TestCase):
         # The client keeps its built-in gateway address only while the compiled-in
         # API address equals its default; any other value starts without a gateway.
         workflow = (ROOT / '.github/workflows/build-apps.yml').read_text()
-        defined = re.findall(r'--dart-define=FLUXER_BASE_URL=(\S+)', workflow)
+        defined = re.findall(r'--dart-define=PARTY_BASE_URL=(\S+)', workflow)
         self.assertEqual(len(defined), 4)
         self.assertEqual(set(defined), {dart_constant('defaultApiBaseUrl')})
 

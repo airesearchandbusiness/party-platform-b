@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
@@ -9,8 +10,23 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'active_instance_provider.g.dart';
 
+// Party's builds define PARTY_BASE_URL; FLUXER_BASE_URL still works for
+// upstream's tooling. The define names the instance the app starts with.
 // ignore: do_not_use_environment -- compile-time override for the API base URL
-const _kFluxerBaseUrl = String.fromEnvironment('FLUXER_BASE_URL');
+const _kPartyBaseUrl = String.fromEnvironment('PARTY_BASE_URL');
+// ignore: do_not_use_environment -- upstream's name for the same override
+const _kLegacyFluxerBaseUrl = String.fromEnvironment('FLUXER_BASE_URL');
+
+/// The API address compiled into this build, or an empty string for none. A
+/// blank [party] value counts as not set.
+@visibleForTesting
+String compiledInBaseUrl({
+  String party = _kPartyBaseUrl,
+  String legacy = _kLegacyFluxerBaseUrl,
+}) {
+  final String partyUrl = party.trim();
+  return partyUrl.isNotEmpty ? partyUrl : legacy.trim();
+}
 
 @Riverpod(keepAlive: true)
 class ActiveInstance extends _$ActiveInstance {
@@ -21,7 +37,7 @@ class ActiveInstance extends _$ActiveInstance {
 
   @override
   InstanceConfigSnapshot build() {
-    final String configuredBaseUrl = _kFluxerBaseUrl.trim();
+    final String configuredBaseUrl = compiledInBaseUrl();
     if (configuredBaseUrl.isNotEmpty &&
         configuredBaseUrl != InstanceConstants.defaultApiBaseUrl) {
       return InstanceConfigSnapshot(

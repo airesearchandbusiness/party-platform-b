@@ -1,15 +1,15 @@
 # Party
 
-An early gamer/community communication platform based on Fluxer, with a self-hosted server and customized Windows/Android clients.
+A community communication platform for gamers and communities, with a self-hosted server and customized Windows/Android clients. Party is an independent product with its own branding, deployment, and roadmap.
 
-**Status: first Windows/Android alpha released.** [Download v0.1.0-alpha.1](https://github.com/amirX01/party-platform/releases/tag/v0.1.0-alpha.1). This is a private-playtest integration, not a claim of Discord feature parity or production readiness.
+**Status: private-playtest alpha.** Download the newest published alpha from [Releases](https://github.com/amirX01/party-platform/releases). This source tree is prepared as v0.1.4-alpha.1. This is a private-playtest integration, not a claim of Discord feature parity or production readiness.
 
-**Known issue in v0.1.0-alpha.1:** the apps sign in and then cannot reach the gateway. Both packages were built with an explicit API address, which left the gateway address empty; the SDK's fallback keeps only the hostname and drops port 8443 and the `/gateway` path. The **Android real APK login smoke** workflow is set up to reproduce this on the released APK. Commit `07de160d` addresses it in this source tree for new and already-saved sessions (`clients/native/test/party/party_gateway_test.dart`); use the next alpha (0.1.1) once it is published.
+**Known issue in v0.1.0-alpha.1, fixed in v0.1.1-alpha.1:** the 0.1.0 apps sign in and then cannot reach the gateway. Both packages were built with an explicit API address, which left the gateway address empty; the SDK's fallback keeps only the hostname and drops port 8443 and the `/gateway` path. The **Android real APK login smoke** workflow is set up to reproduce this on the released APK. Commit `07de160d` fixes it for new and already-saved sessions (`clients/native/test/party/party_gateway_test.dart`); update to 0.1.1 or later.
 
 - Target instance: `https://65.109.219.246:8443`
 - Windows and Android downloads: [Releases](https://github.com/amirX01/party-platform/releases)
-- `platform/`: full pinned Fluxer platform source (server, web, existing Electron client).
-- `clients/native/`: customized Flutter/Oxygen source, retaining other platform targets.
+- `platform/`: pinned server, web, and desktop platform source, with a few declared Party changes to the web app.
+- `clients/native/`: customized Party client source, retaining other platform targets.
 - `deploy/`: bounded initial deployment behind the existing reverse proxy.
 - `upstream.lock.json`: exact upstream provenance and the initial server release.
 
@@ -17,11 +17,11 @@ An early gamer/community communication platform based on Fluxer, with a self-hos
 
 Registration is invitation-only. Open the operator-provided registration link in a browser, create your username/password, then use that account in the apps. The private friend link joins **Party Playtest**, with a `general` text channel and `Lobby` voice channel. Download the ARM64 APK for a modern 64-bit Android phone; the universal APK supports ARM32/x86_64 as well. Android 7.0+ and Windows x64 are the initial package targets.
 
-Release notes: [v0.1.1-alpha.1](docs/RELEASE-v0.1.1-alpha.1.md) (gamer features, gateway fix) and [v0.1.0-alpha.1](docs/RELEASE-v0.1.0-alpha.1.md). See also [validation](docs/VALIDATION.md), [operations](docs/OPERATIONS.md) and [decision records](docs/decisions/).
+Release notes: [v0.1.4-alpha.1](docs/RELEASE-v0.1.4-alpha.1.md) (gamer features), [v0.1.3-alpha.1](docs/RELEASE-v0.1.3-alpha.1.md) (web notifications), [v0.1.2-alpha.1](docs/RELEASE-v0.1.2-alpha.1.md), [v0.1.1-alpha.1](docs/RELEASE-v0.1.1-alpha.1.md) (gateway fix) and [v0.1.0-alpha.1](docs/RELEASE-v0.1.0-alpha.1.md). See also [validation](docs/VALIDATION.md), [operations](docs/OPERATIONS.md), [decision records](docs/decisions/) and the [decisions that wait for the owner](docs/OPEN-DECISIONS.md). The playtest runs under draft [terms](docs/TERMS.md) and a draft [privacy notice](docs/PRIVACY.md).
 
 ## For gamers
 
-The client has features for playing while you talk: Game mode, which lets only calls, DMs and mentions through during a match; mute, deafen and push-to-talk keys that work while a game has focus (Windows); a narrow side-column layout; a quieter app in the tray; voice rejoin after a crash; and catch-up after a match. Most settings are in **Settings > Gaming**. [docs/GAMING.md](docs/GAMING.md) describes each feature, its default, its keys and its platforms. These features are not in the v0.1.0-alpha.1 packages; they first ship in v0.1.1-alpha.1. None of them has been run on a real device with a real game yet; the guide lists what needs a check.
+The client has features for playing while you talk: Game mode, which lets only calls, DMs and mentions through during a match; mute, deafen and push-to-talk keys that work while a game has focus (Windows); a narrow side-column layout; a quieter app in the tray; voice rejoin after a crash; and catch-up after a match. Most settings are in **Settings > Gaming**. [docs/GAMING.md](docs/GAMING.md) describes each feature, its default, its keys and its platforms. These features first ship in v0.1.4-alpha.1; no earlier package has them. None of them has been run on a real device with a real game yet; the guide lists what needs a check.
 
 ## Source checkout
 
@@ -30,13 +30,13 @@ git clone --recurse-submodules https://github.com/amirX01/party-platform.git
 cd party-platform
 ```
 
-The native client requires both pinned submodules. The Flutter build's Fluxer submodule intentionally differs from the platform snapshot because its native build hooks depend on that revision.
+The native client requires both pinned upstream submodules. Their source identity and licenses are preserved; Party-owned branding and deployment configuration are applied around them. The Flutter build's Fluxer submodule intentionally differs from the platform snapshot because its native build hooks depend on that revision.
 
 ## Build and release
 
 The manually triggered **Build Party apps** GitHub workflow builds the Windows app and Android APK. Release publishing is a separate step after build and smoke-test review; the order and what each workflow verifies are in [operations](docs/OPERATIONS.md#releases). The workflows act on the repository they run in, so a fork needs its own signing and QA secrets.
 
-Android release signing uses this repository's private signing secrets; signing keys do not belong in Git. The first Android build uses the upstream OSS/UnifiedPush profile, without Fluxer's Firebase, billing, or telemetry credentials. Reliable push while the app is not running requires a configured UnifiedPush distributor, or a later Firebase integration owned by this project.
+Android release signing uses this repository's private signing secrets; signing keys do not belong in Git. The first Android build uses the upstream OSS/UnifiedPush profile, without third-party Firebase, billing, or telemetry credentials. Reliable push while the app is not running requires a configured UnifiedPush distributor, or a later push integration owned by this project.
 
 Windows binaries initially have no commercial Authenticode signing certificate. They will be distributed with SHA-256 checksums; Windows may show an unknown-publisher prompt. Android packages are signed with a project-specific key.
 
@@ -63,7 +63,7 @@ The example has a 1.5 GiB memory cap and one CPU because the pilot host also run
 
 Every push to `main` and every pull request runs the **Checks** workflow. It does not build the apps. It covers the parts of the release and deployment path that are otherwise only exercised by hand:
 
-- `platform/` still hashes to the upstream tree recorded in `upstream.lock.json`, and the native submodules point at the recorded commits.
+- `platform/` still hashes to the tree recorded in `upstream.lock.json`, and the native submodules point at the recorded commits.
 - Unit tests for the release scripts, and policy tests for the workflows: actions pinned to full commits, no token left in a checkout, no workflow input pasted into a shell.
 - `deploy/party-firewall.sh` against real iptables, in a throwaway network namespace.
 - The Compose file with the example settings, shell lint and workflow syntax.
@@ -80,7 +80,7 @@ sudo bash tests/firewall_test.sh
 
 Party includes code from [Fluxer](https://github.com/fluxerapp/fluxer) and [Fluxer Mobile/Oxygen](https://github.com/fluxerapp/flutter_client). Their license texts, copyright notices and third-party notices remain in their source directories. Read `platform/LICENSE`, `clients/native/LICENSE`, and `clients/native/LICENSE-APPSTORE-EXCEPTION`. Party is an independent deployment and derivative, not the official Fluxer service.
 
-`platform/` is byte-identical to the pinned upstream commit: its Git tree hash is recorded in `upstream.lock.json` and checked on every push. Party's changes to the client live in `clients/native/`. To import a newer platform snapshot, replace `platform/` and record the new commit and tree hash (`git rev-parse HEAD:platform`) in the lock; if `platform/` is ever patched locally, set `"pristine": false` there and record the patched tree (`git rev-parse HEAD:platform`) as `platform.local_tree`, so the difference is declared rather than silent; every further local edit must update `local_tree` again.
+`platform/` is the pinned upstream commit plus a small set of Party changes to the web app: its name, web push registration and message wrapping. `upstream.lock.json` declares this with `"pristine": false`, the upstream tree hash (`platform.tree`) and the hash of the changed tree (`platform.local_tree`), and every push checks it. `git diff $(jq -r .platform.tree upstream.lock.json) HEAD:platform` lists the changes. Every further edit in `platform/` must update `local_tree` (`git rev-parse HEAD:platform`), so no difference is silent. To import a newer platform snapshot, replace `platform/`, record the new commit and tree hash in the lock, then put Party's changes back and record `local_tree` again. The deployed server image does not contain these web changes: it is the upstream release image. Party's changes to the client live in `clients/native/`.
 
 ### Name and marks
 

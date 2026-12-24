@@ -5,6 +5,12 @@ abstract final class InstanceConstants {
   static const String defaultInstanceInputUrl = '65.109.219.246:8443';
   static const String canaryApiBaseUrl = 'https://65.109.219.246:8443/api/v1';
   static const String canaryInstanceInputUrl = '65.109.219.246:8443';
+  // Party's own pages, for Party's instance when its server configuration names
+  // none. Other instances link only the pages they publish.
+  static const String defaultTermsUrl =
+      'https://github.com/amirX01/party-platform/blob/main/docs/TERMS.md';
+  static const String defaultPrivacyUrl =
+      'https://github.com/amirX01/party-platform/blob/main/docs/PRIVACY.md';
   static const String helpCenterUrl =
       'https://github.com/amirX01/party-platform';
   static const String appReleasesUrl =

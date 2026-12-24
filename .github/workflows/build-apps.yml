@@ -5,7 +5,7 @@ on:
     inputs:
       version:
         description: App version
-        default: 0.1.1
+        default: 0.1.4
         required: true
         type: string
 
@@ -108,7 +108,7 @@ jobs:
           flutter pub get
           dart run build_runner build
       - name: Test project defaults
-        run: flutter test test/party --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1
+        run: flutter test test/party --dart-define=PARTY_BASE_URL=https://65.109.219.246:8443/api/v1
       - name: Build unsigned APK
         env:
           PARTY_VERSION: ${{ inputs.version }}
@@ -120,7 +120,7 @@ jobs:
             --build-name "$PARTY_VERSION" --build-number "$GITHUB_RUN_NUMBER" \
             --android-project-arg=fluxer.fdroid=true \
             --dart-define=APP_ENVIRONMENT=stable --dart-define=PUSH_PROVIDER=unifiedpush \
-            --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1
+            --dart-define=PARTY_BASE_URL=https://65.109.219.246:8443/api/v1
           mkdir -p ../../artifacts/android-unsigned
           cp build/app/outputs/flutter-apk/app-stableunifiedpush-release.apk ../../artifacts/android-unsigned/Party-Android-unsigned.apk
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
@@ -213,14 +213,14 @@ jobs:
           bash tool/prefetch_native_rust_toolchains.sh
           dart run build_runner build
       - name: Test project defaults
-        run: flutter test test/party --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1
+        run: flutter test test/party --dart-define=PARTY_BASE_URL=https://65.109.219.246:8443/api/v1
       - name: Build Windows app
         env:
           PARTY_VERSION: ${{ inputs.version }}
         run: |
           flutter build windows --release --build-name "$PARTY_VERSION" --build-number "$GITHUB_RUN_NUMBER" \
             --dart-define=APP_ENVIRONMENT=stable \
-            --dart-define=FLUXER_BASE_URL=https://65.109.219.246:8443/api/v1
+            --dart-define=PARTY_BASE_URL=https://65.109.219.246:8443/api/v1
       - name: Package installer and portable app
         env:
           PARTY_VERSION: ${{ inputs.version }}

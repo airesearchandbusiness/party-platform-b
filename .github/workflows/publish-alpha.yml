@@ -12,12 +12,12 @@ on:
         type: string
       tag:
         description: Prerelease tag
-        default: v0.1.1-alpha.1
+        default: v0.1.4-alpha.1
         required: true
         type: string
       notes_file:
         description: Release notes path in repository; must be docs/RELEASE-<tag>.md
-        default: docs/RELEASE-v0.1.1-alpha.1.md
+        default: docs/RELEASE-v0.1.4-alpha.1.md
         required: true
         type: string
 permissions:
@@ -52,11 +52,15 @@ jobs:
           fail() { echo "::error::$1"; exit 1; }
           [[ $BUILD_RUN =~ ^[0-9]+$ ]] || fail "build_run must be a numeric run ID"
           [[ $BUILD_SHA =~ ^[0-9a-f]{40}$ ]] || fail "build_sha must be a full 40-character commit SHA"
-          [[ $RELEASE_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || fail "tag must look like v0.1.1-alpha.1"
+          [[ $RELEASE_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || fail "tag must look like v0.1.4-alpha.1"
           [[ $NOTES_FILE == "docs/RELEASE-$RELEASE_TAG.md" ]] || fail "notes_file must be docs/RELEASE-$RELEASE_TAG.md for tag $RELEASE_TAG, not $NOTES_FILE"
           [[ -f $NOTES_FILE && -s $NOTES_FILE ]] || fail "Release notes $NOTES_FILE are missing on $GITHUB_REF_NAME; write and merge them first"
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            fail "Release $RELEASE_TAG already exists"
+          # A draft prepared for this tag is filled and published below; a published release is final.
+          if draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft 2>release-error.txt); then
+            [[ $draft == true ]] || fail "Release $RELEASE_TAG already exists and is published"
+          elif ! grep -q 'release not found' release-error.txt; then
+            cat release-error.txt >&2
+            fail "Could not check whether release $RELEASE_TAG exists"
           fi
           # GitHub ignores --target for a tag that already exists, so such a tag must be at build_sha.
           if object=$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq '.object.type + " " + .object.sha' 2>tag-error.txt); then
@@ -218,6 +222,29 @@ jobs:
             echo "::error::Tag $RELEASE_TAG is at ${object#* }, not at $BUILD_SHA"
             exit 1
           fi
-          gh release create "$RELEASE_TAG" release/* --verify-tag \
-            --title "Party $RELEASE_TAG — Windows and Android" \
-            --notes-file "$NOTES_FILE" --prerelease
+          title="Party $RELEASE_TAG — Windows and Android"
+          if draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft 2>release-error.txt); then
+            if [[ $draft != true ]]; then
+              echo "::error::Release $RELEASE_TAG is already published; it is not changed"
+              exit 1
+            fi
+            # Everything attached to the draft becomes public with it, so accept only this build's files.
+            gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' > draft-assets.txt
+            while IFS= read -r name; do
+              if [[ -n $name && ! -f release/$name ]]; then
+                echo "::error::Draft $RELEASE_TAG has a file this build did not make: $name; remove it from the draft first"
+                exit 1
+              fi
+            done < draft-assets.txt
+            # An interrupted run leaves some files behind; replace them.
+            gh release upload "$RELEASE_TAG" release/* --clobber
+            gh release edit "$RELEASE_TAG" --verify-tag --title "$title" \
+              --notes-file "$NOTES_FILE" --prerelease --draft=false
+          elif grep -q 'release not found' release-error.txt; then
+            gh release create "$RELEASE_TAG" release/* --verify-tag --title "$title" \
+              --notes-file "$NOTES_FILE" --prerelease
+          else
+            cat release-error.txt >&2
+            echo "::error::Could not check whether release $RELEASE_TAG exists"
+            exit 1
+          fi
