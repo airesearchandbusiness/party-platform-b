@@ -151,7 +151,7 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 - Controllers cannot be system-wide voice keys. Mouse buttons can only with **Mouse buttons in games** on, and only the middle, Mouse 4 and Mouse 5 buttons.
 - Default output follows Windows' default playback device, not its separate default communication device.
 - **Same call on two devices** only stops playback on a device running Party with the switch on, and does not cover peer-to-peer calls. Everyone else in the call hears both microphones until you leave on one device.
-- Two help messages, about paused messaging and blocked premium features, still name support@fluxer.com as the contact. Party has no support address yet.
+- Three help messages, about paused messaging, a blocked checkout and disabled purchases, still name support@fluxer.com. They are shown only on servers that do not report themselves as self-hosted, so not on Party's. Party has no support address yet.
 - No macOS or Linux packages are published.
 - One Iran-hosted network reset IP-based HTTPS connections to Finland during testing. Unrestricted access from every ISP is not established.
 - The pilot shares a small host with other services and is capped at one CPU and 1.5 GiB of memory. No concurrent-user capacity, latency or battery benchmark is claimed.

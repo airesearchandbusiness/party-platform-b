@@ -66,6 +66,11 @@ const IS_NOW_YOUR_FRIEND_DESCRIPTOR = msg({
 });
 const logger = new Logger('Notification');
 const shouldManagePushSubscriptions = (): boolean => isInstalledPwa();
+// Plain browser tabs register too, so turning notifications back on restores their push.
+const registerPushSubscription = (): void => {
+	if (PushSubscriptionService.isWebPushBlockedForNativeDesktop()) return;
+	void PushSubscriptionService.registerPushSubscription();
+};
 
 export enum TTSNotificationMode {
 	FOR_ALL_CHANNELS = 0,
@@ -394,9 +399,7 @@ class NotificationState {
 
 	handleNotificationPermissionGranted(): void {
 		this.browserNotificationsEnabled = true;
-		if (shouldManagePushSubscriptions()) {
-			void PushSubscriptionService.registerPushSubscription();
-		}
+		registerPushSubscription();
 	}
 
 	handleNotificationPermissionDenied(): void {
@@ -417,9 +420,7 @@ class NotificationState {
 				});
 				return;
 			}
-			if (this.browserNotificationsEnabled && shouldManagePushSubscriptions()) {
-				void PushSubscriptionService.registerPushSubscription();
-			}
+			if (this.browserNotificationsEnabled) registerPushSubscription();
 		} catch (error) {
 			logger.error('Failed to refresh notification permission', error);
 		}

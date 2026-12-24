@@ -1,4 +1,5 @@
 import 'package:fluxer_app/core/instance/instance_constants.dart';
+import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 
 /// Where the client's help, release and legal links lead in Party.
 ///
@@ -37,6 +38,9 @@ abstract final class PartyLinks {
 /// Party's own instance links [partyPage]. Any other instance gets `null` and
 /// its entry is hidden: neither Party's pages nor Fluxer's, which upstream fell
 /// back to, govern somebody else's server.
+///
+/// Instances are compared by origin: accounts from earlier builds have Party's
+/// server stored as `/api`, as it advertises itself, instead of `/api/v1`.
 String? partyInstanceLegalUrl(
   String? configured, {
   required String apiBaseUrl,
@@ -46,5 +50,7 @@ String? partyInstanceLegalUrl(
   if (url.isNotEmpty) {
     return url;
   }
-  return apiBaseUrl == InstanceConstants.defaultApiBaseUrl ? partyPage : null;
+  return const InstanceEndpointNormalizer().isDefaultInstanceInput(apiBaseUrl)
+      ? partyPage
+      : null;
 }

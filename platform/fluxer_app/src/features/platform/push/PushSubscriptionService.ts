@@ -39,6 +39,7 @@ const writeLastEndpoint = (endpoint: string | null): void => {
 
 let registerPromise: Promise<string | null> | null = null;
 let unregisterPromise: Promise<void> | null = null;
+let browserUnregisterPromise: Promise<void> | null = null;
 let nativeDesktopCleanupPromise: Promise<void> | null = null;
 
 export function isWebPushBlockedForNativeDesktop(): boolean {
@@ -214,9 +215,12 @@ export async function registerPushSubscription(): Promise<string | null> {
 		logger.debug('Notification permission is not granted; skipping push subscription');
 		return null;
 	}
-	if (registerPromise) return registerPromise;
+	const pendingUnregister = browserUnregisterPromise;
+	if (registerPromise && !pendingUnregister) return registerPromise;
 	const promise = (async () => {
 		try {
+			// Turned off and on again quickly: do not reuse the subscription being removed.
+			await pendingUnregister;
 			const registration = await getServiceWorkerRegistration();
 			if (!registration) {
 				logger.debug('No active service worker registration');
@@ -286,11 +290,12 @@ export async function registerPushSubscription(): Promise<string | null> {
 		} catch (error) {
 			logger.error('Failed to register push subscription', {error});
 			return null;
-		} finally {
-			registerPromise = null;
 		}
 	})();
 	registerPromise = promise;
+	void promise.finally(() => {
+		if (registerPromise === promise) registerPromise = null;
+	});
 	return promise;
 }
 
@@ -298,7 +303,14 @@ export async function registerPushSubscription(): Promise<string | null> {
 // this browser's subscription and leaves the account's other devices alone.
 export async function unregisterBrowserPushSubscription(): Promise<void> {
 	if (isWebPushBlockedForNativeDesktop() || !isWebPushSupported()) return;
-	await registerPromise;
+	const promise = removeBrowserPushSubscription(registerPromise);
+	browserUnregisterPromise = promise;
+	await promise;
+	if (browserUnregisterPromise === promise) browserUnregisterPromise = null;
+}
+
+async function removeBrowserPushSubscription(pendingRegister: Promise<string | null> | null): Promise<void> {
+	await pendingRegister;
 	try {
 		const registration = await getServiceWorkerRegistration({waitUntilReady: false});
 		const subscription = await registration?.pushManager.getSubscription();

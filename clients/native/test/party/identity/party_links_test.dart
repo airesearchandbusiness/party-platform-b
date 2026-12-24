@@ -66,6 +66,9 @@ void main() {
   group('partyInstanceLegalUrl', () {
     const String other = 'https://chat.example/api/v1';
     const String party = InstanceConstants.defaultApiBaseUrl;
+    // The same server as older builds stored it.
+    const String partyStored = 'https://65.109.219.246:8443/api';
+    const String otherPort = 'https://65.109.219.246:9443/api';
     const String page = 'https://party.example/terms';
     const String own = 'https://chat.example/terms';
     const List<(String, String?, String?)> cases = <(String, String?, String?)>[
@@ -77,6 +80,9 @@ void main() {
       (party, null, page),
       (party, '   ', page),
       (party, ' $own ', own),
+      (partyStored, null, page),
+      (partyStored, own, own),
+      (otherPort, null, null),
     ];
     for (final (String api, String? configured, String? expected) in cases) {
       test('"$configured" on $api gives $expected', () {

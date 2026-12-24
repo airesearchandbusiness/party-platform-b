@@ -14,13 +14,13 @@ Product choices the code cannot make by itself. Each says what the app does toda
 
 ## 2. Premium, donate and Plutonium links
 
-**Today:** upstream's paid tier is still in the client under the name Plutonium. The offers are hidden on a self-hosted server unless it enables premium and Stripe. The donate line (`fluxer.com/donate`) is on the store page, and the "Plutonium" link (`fluxer.app/plutonium`) is in the offer itself, so both are hidden with them.
+**Today:** upstream's paid tier is still in the client under the name Plutonium. The offers are hidden on a self-hosted server unless it enables premium and Stripe. The "Plutonium" link (`fluxer.app/plutonium`) is in the offers themselves, so it is hidden with them. The donate line (`fluxer.com/donate`) on the store page is separate: it is never shown on a self-hosted server, with or without premium.
 
 - A. Leave it hidden. Upstream merges stay easy.
 - B. Remove the code. That touches many upstream files and every later merge.
 - C. Offer a paid tier of Party's own, with its own name, pages and terms.
 
-**Recommended:** A until Party wants to sell something. Decide C before turning on premium on any server, because the links would then lead to Fluxer.
+**Recommended:** A until Party wants to sell something. Decide C before turning on premium on any server, because the offers would then appear under the name Plutonium and their link would lead to Fluxer.
 
 ## 3. How long a full-screen app keeps you present
 
