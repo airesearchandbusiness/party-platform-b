@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/chat/providers/messages/saved_message_provid
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/message_reminders/message_reminder_store.dart';
 import 'package:fluxer_app/party/play_times/play_reminder.dart';
 import 'package:fluxer_app/party/play_times/play_reminder_store.dart';
 import 'package:fluxer_app/party/play_times/play_time_message_action.dart';
@@ -136,6 +137,8 @@ Future<ProviderContainer> _open(
     overrides: <Override>[
       channelByIdProvider('c1').overrideWith((Ref ref) => Stream.value(null)),
       activeChannelIdProvider.overrideWithValue('c1'),
+      // "Remind me" about the message itself is another feature.
+      messageReminderDesktopProvider.overrideWithValue(false),
       contextualGuildIdProvider.overrideWithValue(guildId),
       isMessageSavedProvider(
         'm1',

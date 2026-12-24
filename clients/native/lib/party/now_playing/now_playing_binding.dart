@@ -9,7 +9,7 @@ import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.da
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart'
-    show currentUserIdProvider;
+    show authStateProvider, currentUserIdProvider;
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart'
     show buildCustomStatusPayload;
@@ -73,7 +73,11 @@ typedef NowPlayingAccount = ({
 
 final Provider<NowPlayingAccount> nowPlayingAccountProvider =
     Provider<NowPlayingAccount>((Ref ref) {
-      final String? userId = ref.watch(currentUserIdProvider);
+      // The user id stays set after an expired session or a sign-out from
+      // the app lock, so it means nothing without the signed-in flag.
+      final bool signedIn = ref.watch(authStateProvider);
+      final String? account = ref.watch(currentUserIdProvider);
+      final String? userId = signedIn ? account : null;
       final UserSettingsResponse? settings = ref.watch(
         userSettingsStatusProvider,
       );
@@ -195,7 +199,7 @@ final Provider<NowPlayingTimerFactory> nowPlayingTimerFactoryProvider =
 
 /// Shell binding: shows the full-screen game in front as the custom status
 /// while "What I'm playing" is on (see [decideNowPlaying] for the rules).
-/// Does nothing without a probe (off Windows).
+/// Does nothing without a probe (off Windows) or while nobody is signed in.
 final Provider<void> nowPlayingBindingProvider = Provider<void>((Ref ref) {
   final NowPlayingProbe? probe = ref.watch(nowPlayingProbeProvider);
   if (probe == null) {
@@ -231,17 +235,21 @@ class _NowPlayingController {
 
   bool get _enabled => _ref.read(partySettingProvider(kNowPlayingEnabled));
 
+  bool get _signedIn => _ref.read(nowPlayingAccountProvider).userId != null;
+
   void start() {
     _ref
       ..listen<bool>(
         partySettingProvider(kNowPlayingEnabled),
         (bool? previous, bool next) => unawaited(_onEnabledChanged(next)),
       )
-      ..listen<NowPlayingAccount>(
-        nowPlayingAccountProvider,
-        (NowPlayingAccount? previous, NowPlayingAccount next) =>
-            _evaluate(tick: false),
-      )
+      ..listen<NowPlayingAccount>(nowPlayingAccountProvider, (
+        NowPlayingAccount? previous,
+        NowPlayingAccount next,
+      ) {
+        _evaluate(tick: false);
+        _updateTimer();
+      })
       ..listen<bool>(
         nowPlayingGatewayReadyProvider,
         // The next tick decides, not this change: the settings row that
@@ -293,11 +301,16 @@ class _NowPlayingController {
     if (_disposed) {
       return;
     }
-    final bool want = _enabled || _state.needsTicks;
+    final bool want = _signedIn && (_enabled || _state.needsTicks);
     if (want && _timer == null) {
       _timer = _ref.read(nowPlayingTimerFactoryProvider)(
         kNowPlayingPollInterval,
-        (Timer timer) => _evaluate(tick: _enabled),
+        (Timer timer) {
+          _evaluate(tick: _enabled);
+          // Nothing keeps this up to date while the shell is gone, such as on
+          // the login page, so the tick checks for a sign-out by itself.
+          _updateTimer();
+        },
       );
     } else if (!want && _timer != null) {
       _timer?.cancel();
@@ -393,10 +406,9 @@ class _NowPlayingController {
       _syncAccount();
       final DateTime now = _now();
       final bool enabled = _enabled;
-      final NowPlayingInFront? inFront = tick && enabled
-          ? _readInFront(now)
-          : null;
       final NowPlayingAccount account = _ref.read(nowPlayingAccountProvider);
+      final NowPlayingInFront? inFront =
+          tick && enabled && account.userId != null ? _readInFront(now) : null;
       final String Function(String) template = _ref.read(
         nowPlayingStatusTemplateProvider,
       );

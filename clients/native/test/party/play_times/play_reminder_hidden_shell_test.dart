@@ -71,6 +71,7 @@ void main() {
         pushNotificationsCoordinatorProvider.overrideWithValue(false),
         instanceRuntimeConfigOverride(),
         currentUserIdProvider.overrideWithValue('me'),
+        authStateProvider.overrideWithValue(true),
         windowAttentionProvider.overrideWith(FakeWindowAttention.new),
         playRemindersSupportedProvider.overrideWithValue(true),
         playTimeClockProvider.overrideWithValue(clock.now),

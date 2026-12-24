@@ -58,6 +58,7 @@ Future<ProviderContainer> pumpPlayTimes(
       fluxerDatabaseProvider.overrideWithValue(database ?? openTestDatabase()),
       instanceRuntimeConfigOverride(),
       currentUserIdProvider.overrideWithValue('a'),
+      authStateProvider.overrideWithValue(true),
       inputModalityOverride(touch: touch),
       playTimeClockProvider.overrideWithValue(clock.now),
       playTimeOffsetProvider.overrideWithValue(berlinOffset),

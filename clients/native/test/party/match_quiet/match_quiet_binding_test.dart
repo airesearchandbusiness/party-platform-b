@@ -349,6 +349,21 @@ void main() {
     expect(h.shown, isEmpty);
   });
 
+  test('signing out ends every quiet and the look for the game', () async {
+    final _Harness h = await _start();
+    h.c.read(authStateProvider.notifier).setAuthenticated(value: true);
+    h.quiets.quiet(kGeneral, _game);
+    await pumpEventQueue();
+    expect(h.time.active, 1);
+    // An expired session, or the app lock: the user id stays set.
+    h.c.read(authStateProvider.notifier).setAuthenticated(value: false);
+    await pumpEventQueue();
+    expect(h.state.isEmpty, isTrue);
+    expect(h.time.active, 0);
+    h.c.read(authStateProvider.notifier).setAuthenticated(value: true);
+    expect(h.state.isEmpty, isTrue);
+  });
+
   test('dispose cancels every timer', () async {
     final _Harness h = await _start(attention: WindowAttention.focused);
     h.quiets

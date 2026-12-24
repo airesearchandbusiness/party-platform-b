@@ -6,6 +6,8 @@ import 'package:fluxer_app/core/local_settings/local_setting_codec.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_key.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart'
+    show authStateProvider;
 import 'package:fluxer_app/party/play_times/play_reminder.dart';
 
 /// At most this many reminders per account.
@@ -69,7 +71,11 @@ class PlayRemindersNotifier extends Notifier<List<PlayReminder>> {
 
   @override
   List<PlayReminder> build() {
-    final String? userId = accountUserIdOrNull(ref, watch: true);
+    // The user id stays set after an expired session or a sign-out from the
+    // app lock, so it means nothing without the signed-in flag.
+    final bool signedIn = ref.watch(authStateProvider);
+    final String? account = accountUserIdOrNull(ref, watch: true);
+    final String? userId = signedIn ? account : null;
     _userId = userId;
     if (userId == null) {
       return const <PlayReminder>[];

@@ -1,7 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart'
-    show currentUserIdProvider;
+    show authStateProvider, currentUserIdProvider;
 import 'package:fluxer_app/party/match_quiet/match_quiet_advance.dart';
 import 'package:fluxer_app/party/match_quiet/match_quiet_game_reader.dart';
 import 'package:fluxer_app/party/match_quiet/match_quiet_model.dart';
@@ -46,7 +46,11 @@ enum MatchQuietResult {
 class MatchQuietNotifier extends Notifier<MatchQuietState> {
   @override
   MatchQuietState build() {
-    ref.watch(currentUserIdProvider);
+    // The user id alone stays set after an expired session or a sign-out from
+    // the app lock.
+    ref
+      ..watch(authStateProvider)
+      ..watch(currentUserIdProvider);
     return MatchQuietState.empty;
   }
 

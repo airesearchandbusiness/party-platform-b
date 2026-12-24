@@ -135,6 +135,9 @@ class _Harness {
   final _Presenter presenter;
   final List<_FakeTimer> timers;
 
+  /// What keeps the binding running, as the shell does.
+  late final ProviderSubscription<void> shell;
+
   List<_FakeTimer> get active => <_FakeTimer>[
     for (final _FakeTimer timer in timers)
       if (timer.isActive) timer,
@@ -155,6 +158,11 @@ class _Harness {
   void hide() => fakeAttention(container).set(WindowAttention.hidden);
 
   void signIn(String? id) => _user(container).set(id);
+
+  /// An expired session or a sign-out from the app lock: only the flag goes,
+  /// the user id stays set.
+  void setAuthenticated({required bool value}) =>
+      container.read(authStateProvider.notifier).setAuthenticated(value: value);
 
   /// Moves the clock to [unix] and lets the running timer fire, as the
   /// first tick after a sleep does.
@@ -221,9 +229,10 @@ Future<_Harness> _start(
   );
   addTearDown(container.dispose);
   await container.read(localSettingsStoreProvider).load();
+  container.read(authStateProvider.notifier).setAuthenticated(value: true);
   final _Harness harness = _Harness(container, clock, presenter, timers);
   if (bind) {
-    container.listen(playReminderBindingProvider, (_, _) {});
+    harness.shell = container.listen(playReminderBindingProvider, (_, _) {});
     await settle();
   }
   return harness;
@@ -530,6 +539,34 @@ void main() {
       expect(h.take(), isEmpty, reason: 'not notified a second time');
       expect(h.reminders.single.notified, isTrue);
     });
+  });
+
+  test('signed out with the user id still set, nothing comes', () async {
+    final _Harness h = await _start(database);
+    h.add(reminder);
+    await settle();
+    expect(h.active, hasLength(1));
+    h.setAuthenticated(value: false);
+    await settle();
+    expect(h.reminders, isEmpty);
+    expect(h.active, isEmpty);
+
+    h.setAuthenticated(value: true);
+    await settle();
+    expect(h.reminders, <PlayReminder>[reminder]);
+    expect(h.active, hasLength(1));
+  });
+
+  test('signed out after the shell is gone, the running timer shows '
+      'nothing', () async {
+    final _Harness h = await _start(database);
+    h.add(reminder);
+    await settle();
+    h.shell.close();
+    h.setAuthenticated(value: false);
+    await h.tickAt(fire);
+    expect(h.take(), isEmpty);
+    expect(h.active, isEmpty);
   });
 
   test('set again for the same time after a cancel, it reminds', () async {

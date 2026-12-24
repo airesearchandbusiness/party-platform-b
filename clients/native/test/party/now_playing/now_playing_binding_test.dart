@@ -10,6 +10,8 @@ import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dar
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_binding.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_decision.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_names.dart';
@@ -220,14 +222,19 @@ class _Harness {
       container.read(gatewayReadyProvider.notifier).setReady();
     }
     log.clear();
-    container.listen<void>(nowPlayingBindingProvider, (_, _) {});
+    listen();
   }
+
+  /// Subscribes to the binding, as the shell does.
+  void listen() =>
+      shell = container.listen<void>(nowPlayingBindingProvider, (_, _) {});
 
   final List<String> log = <String>[];
   final List<CustomStatusPayload> payloads = <CustomStatusPayload>[];
   final _FakeProbe fakeProbe = _FakeProbe();
   late final _RecordingStore store;
   late final ProviderContainer container;
+  late ProviderSubscription<void> shell;
 
   /// Make the next sends fail.
   bool fail = false;
@@ -840,6 +847,63 @@ void main() {
       expect(h.log, isEmpty);
       h.dispose();
     });
+  });
+
+  for (final bool shellGone in <bool>[false, true]) {
+    test('signed out, no game is read or listed'
+        '${shellGone ? ', with the shell gone' : ''}', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness();
+        async.flushMicrotasks();
+        _elapse(async, 30);
+        if (shellGone) {
+          h.shell.close();
+        }
+        h.account.update((
+          userId: null,
+          statusKnown: false,
+          invisible: false,
+          customStatus: null,
+        ));
+        h.fakeProbe.start(_eldenPid, _eldenPath, product: 'ELDEN RING');
+        final int polls = h.fakeProbe.foregroundCalls;
+        _elapse(async, 60);
+        expect(h.fakeProbe.foregroundCalls, polls);
+        expect(
+          h.container.read(partySettingProvider(kNowPlayingSeen)),
+          isEmpty,
+        );
+        expect(async.pendingTimers, isEmpty);
+
+        h.account.update((
+          userId: 'u1',
+          statusKnown: true,
+          invisible: false,
+          customStatus: null,
+        ));
+        if (shellGone) {
+          h.listen();
+        }
+        _elapse(async, 60);
+        expect(h.sends, <String>['set:$_eldenText']);
+        h.dispose();
+      });
+    });
+  }
+
+  test('the account is nobody once signed out, although the user id '
+      'stays set', () {
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        currentUserIdProvider.overrideWithValue('u1'),
+        userSettingsStatusProvider.overrideWithValue(null),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(authStateProvider.notifier).setAuthenticated(value: true);
+    expect(container.read(nowPlayingAccountProvider).userId, 'u1');
+    container.read(authStateProvider.notifier).setAuthenticated(value: false);
+    expect(container.read(nowPlayingAccountProvider).userId, isNull);
   });
 
   test('disposing sends nothing', () {

@@ -30,6 +30,7 @@ Future<ProviderContainer> _start(FluxerDatabase database) async {
   );
   addTearDown(container.dispose);
   await container.read(localSettingsStoreProvider).load();
+  container.read(authStateProvider.notifier).setAuthenticated(value: true);
   return container;
 }
 
