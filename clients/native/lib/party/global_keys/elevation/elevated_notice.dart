@@ -10,7 +10,6 @@ import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provi
 import 'package:fluxer_app/core/push/android/local_notifications.dart';
 import 'package:fluxer_app/core/push/notification/ids.dart';
 import 'package:fluxer_app/core/talker.dart';
-import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
@@ -28,6 +27,7 @@ import 'package:fluxer_app/party/global_keys/elevation/elevated_notice_policy.da
 import 'package:fluxer_app/party/global_keys/elevation/elevated_notice_route.dart';
 import 'package:fluxer_app/party/global_keys/elevation/windows_elevation.dart';
 import 'package:fluxer_app/party/global_keys/global_input_support.dart';
+import 'package:fluxer_app/party/global_keys/global_keys_warning_line.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 /// How long the in-app toast stays, when it is used.
@@ -488,34 +488,11 @@ class ElevatedKeysLine extends ConsumerWidget {
     final String productName = ref.watch(
       instanceRuntimeConfigProvider.select((config) => config.productName),
     );
-    final colors = context.colors;
-    return Semantics(
-      liveRegion: true,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: context.layout.s2),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Icon(
-              PhosphorIconsFill.warning,
-              size: 16,
-              color: colors.statusWarning,
-            ),
-            SizedBox(width: context.layout.s2),
-            Expanded(
-              child: Text(
-                elevatedKeysNoticeText(
-                  l10n,
-                  productName: productName,
-                  programName: block.programName,
-                ),
-                style: context.textStyles.smallText.copyWith(
-                  color: colors.textSecondary,
-                ),
-              ),
-            ),
-          ],
-        ),
+    return GlobalKeysWarningLine(
+      elevatedKeysNoticeText(
+        l10n,
+        productName: productName,
+        programName: block.programName,
       ),
     );
   }

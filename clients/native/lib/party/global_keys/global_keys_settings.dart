@@ -16,6 +16,7 @@ import 'package:fluxer_app/party/global_keys/elevation/elevated_notice.dart';
 import 'package:fluxer_app/party/global_keys/global_defaults_consent.dart';
 import 'package:fluxer_app/party/global_keys/global_input_support.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_first_join_prompt.dart';
+import 'package:fluxer_app/party/global_keys/global_keys_warning_line.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_setting_rows.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
@@ -246,33 +247,8 @@ class GlobalKeysStartFailedLine extends ConsumerWidget {
     final String productName = ref.watch(
       instanceRuntimeConfigProvider.select((config) => config.productName),
     );
-    final colors = context.colors;
-    return Semantics(
-      liveRegion: true,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: context.layout.s2),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Icon(
-              PhosphorIconsFill.warning,
-              size: 16,
-              color: colors.statusWarning,
-            ),
-            SizedBox(width: context.layout.s2),
-            Expanded(
-              child: Text(
-                FluxerLocalizations.of(
-                  context,
-                ).partyGlobalKeysStartFailed(productName),
-                style: context.textStyles.smallText.copyWith(
-                  color: colors.textSecondary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    return GlobalKeysWarningLine(
+      FluxerLocalizations.of(context).partyGlobalKeysStartFailed(productName),
     );
   }
 }
@@ -296,33 +272,10 @@ class GlobalMouseButtonsFailedLine extends ConsumerWidget {
     final String productName = ref.watch(
       instanceRuntimeConfigProvider.select((config) => config.productName),
     );
-    final colors = context.colors;
-    return Semantics(
-      liveRegion: true,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: context.layout.s2),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Icon(
-              PhosphorIconsFill.warning,
-              size: 16,
-              color: colors.statusWarning,
-            ),
-            SizedBox(width: context.layout.s2),
-            Expanded(
-              child: Text(
-                FluxerLocalizations.of(
-                  context,
-                ).partyGlobalMouseButtonsFailed(productName),
-                style: context.textStyles.smallText.copyWith(
-                  color: colors.textSecondary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    return GlobalKeysWarningLine(
+      FluxerLocalizations.of(
+        context,
+      ).partyGlobalMouseButtonsFailed(productName),
     );
   }
 }

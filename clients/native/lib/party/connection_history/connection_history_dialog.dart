@@ -558,7 +558,7 @@ class _Timeline extends StatelessWidget {
           spacing: context.layout.s3,
           runSpacing: context.layout.s1,
           children: <Widget>[
-            for (final HistoryState state in _legend)
+            for (final HistoryState state in kHistoryStateOrder)
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
@@ -577,15 +577,6 @@ class _Timeline extends StatelessWidget {
 }
 
 /// Always all of them, so that the legend stays where it is.
-const List<HistoryState> _legend = <HistoryState>[
-  HistoryState.good,
-  HistoryState.ratedFine,
-  HistoryState.fair,
-  HistoryState.poor,
-  HistoryState.dropped,
-  HistoryState.unknown,
-];
-
 class _ValueRow extends StatelessWidget {
   const _ValueRow(this.label, this.value);
 

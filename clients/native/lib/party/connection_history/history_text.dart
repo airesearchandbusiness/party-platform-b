@@ -315,7 +315,7 @@ String historyReconnectsText(FluxerLocalizations l10n, HistoryTotals totals) =>
 /// The share of time in each state that occurred: "Good: 90 %, Poor: 10 %".
 String historySharesText(FluxerLocalizations l10n, HistoryTotals totals) =>
     <String>[
-      for (final HistoryState state in _sharesOrder)
+      for (final HistoryState state in kHistoryStateOrder)
         if (totals.msOf(state) > 0)
           l10n.partyConnectionHistoryShare(
             historyStateText(l10n, state),
@@ -323,8 +323,9 @@ String historySharesText(FluxerLocalizations l10n, HistoryTotals totals) =>
           ),
     ].join(', ');
 
-/// Best first, as a reader expects the usual state before the odd one.
-const List<HistoryState> _sharesOrder = <HistoryState>[
+/// The states as the legend and the shares list them: best first, as a reader
+/// expects the usual state before the odd one.
+const List<HistoryState> kHistoryStateOrder = <HistoryState>[
   HistoryState.good,
   HistoryState.ratedFine,
   HistoryState.fair,

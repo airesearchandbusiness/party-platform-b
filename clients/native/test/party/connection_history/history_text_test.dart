@@ -97,6 +97,8 @@ void main() {
       for (final HistoryState state in HistoryState.values)
         historyStateText(testL10n, state),
     }, hasLength(HistoryState.values.length));
+    // One missing here would show in neither the legend nor the shares.
+    expect(kHistoryStateOrder, unorderedEquals(HistoryState.values));
     expect(<String>{
       for (final HistoryEventKind kind in HistoryEventKind.values)
         historyMomentText(
