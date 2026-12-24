@@ -230,17 +230,6 @@ class MatchCheckRow {
   /// The measured round trip, when there is one.
   final int? roundTripMs;
 
-  MatchCheckRow withAction(MatchCheckAction? action) => MatchCheckRow(
-    id: id,
-    status: status,
-    reason: reason,
-    action: action,
-    detail: detail,
-    keyCombo: keyCombo,
-    issue: issue,
-    roundTripMs: roundTripMs,
-  );
-
   @override
   bool operator ==(Object other) =>
       other is MatchCheckRow &&

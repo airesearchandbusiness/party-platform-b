@@ -244,11 +244,6 @@ void main() {
       expect(_compact, findsNothing);
       expect(find.byType(VoiceConnectionStatus), findsOneWidget);
       final double fullBar = _barHeight(tester, size);
-      // ignore: avoid_print -- the measured heights go in the change notes.
-      print(
-        'bottom bar at 400x420, text $scale: '
-        'compact $compactBar px, full $fullBar px',
-      );
       expect(compactBar, lessThan(fullBar));
       await _release(tester);
     }, variant: _desktop);

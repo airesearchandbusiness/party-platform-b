@@ -93,10 +93,3 @@ messageRemindersDueProvider =
 bool isListedAsDue(MessageReminder reminder, Set<String> dueKeys) =>
     reminder.stage != MessageReminderStage.waiting ||
     dueKeys.contains(reminder.instanceKey);
-
-/// Whether the menu offers "When I stop playing".
-final Provider<bool> messageReminderOfferAfterGameProvider = Provider<bool>(
-  (Ref ref) =>
-      ref.watch(messageReminderGameWatchProvider.select(offerAfterGame)),
-  name: 'messageReminderOfferAfterGame',
-);

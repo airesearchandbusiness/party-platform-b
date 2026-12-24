@@ -29,9 +29,6 @@ import 'package:material_color_utilities/material_color_utilities.dart'
 /// WCAG 2.2 SC 1.4.3 minimum for text below the large-text size.
 const double kWcagMinimumTextContrast = 4.5;
 
-/// WCAG 2.2 SC 1.4.3 minimum for large text (18 pt, or 14 pt bold).
-const double kWcagMinimumLargeTextContrast = 3;
-
 /// WCAG 2.2 SC 1.4.11 minimum for UI components, state indicators, focus
 /// rings and graphics.
 const double kWcagMinimumNonTextContrast = 3;

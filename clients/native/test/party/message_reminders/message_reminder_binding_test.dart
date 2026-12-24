@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder.dart';
+import 'package:fluxer_app/party/message_reminders/message_reminder_decision.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_game_watch.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_presenter.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_store.dart';
@@ -226,7 +227,10 @@ void main() {
       await h.pass(60);
       // The detection times out behind Party.
       await h.quiet();
-      expect(h.container.read(messageReminderOfferAfterGameProvider), isTrue);
+      expect(
+        offerAfterGame(h.container.read(messageReminderGameWatchProvider)),
+        isTrue,
+      );
       await h.pass(600);
       expect(h.shown, none);
       await h.hide();
@@ -252,7 +256,10 @@ void main() {
       final BindingHarness h = await inGame();
       setPartySetting(h.container, kGameModeAutoFullScreen, false);
       await settle();
-      expect(h.container.read(messageReminderOfferAfterGameProvider), isFalse);
+      expect(
+        offerAfterGame(h.container.read(messageReminderGameWatchProvider)),
+        isFalse,
+      );
       await h.pass(3600);
       expect(h.notified, none);
       await h.pass(2 * 3600);
@@ -715,7 +722,10 @@ void main() {
 
   test('macOS and Linux have times, but no "When I stop playing"', () async {
     final BindingHarness h = await start(hasGameDetection: false);
-    expect(h.container.read(messageReminderOfferAfterGameProvider), isFalse);
+    expect(
+      offerAfterGame(h.container.read(messageReminderGameWatchProvider)),
+      isFalse,
+    );
     await h.set(reminderOf('1', dueAtMs: kNow + kMinute));
     await h.pass(60);
     expect(h.notified, once(<String>['1']));

@@ -394,20 +394,3 @@ final NotifierProvider<OsQuietSampler, OsQuietState> osQuietSamplerProvider =
       OsQuietSampler.new,
       name: 'osQuietSampler',
     );
-
-/// Whether Windows quiet hours or presentation mode is on (raw, without the
-/// user's setting; see `partyOsQuietProvider`).
-final Provider<bool> osQuietProvider = Provider.autoDispose<bool>(
-  (Ref ref) =>
-      ref.watch(osQuietSamplerProvider.select((OsQuietState s) => s.osQuiet)),
-  name: 'osQuiet',
-);
-
-/// Whether a full-screen game has focus (raw, without the user's setting;
-/// see `partyOsQuietProvider`).
-final Provider<bool> fullScreenGameProvider = Provider.autoDispose<bool>(
-  (Ref ref) => ref.watch(
-    osQuietSamplerProvider.select((OsQuietState s) => s.fullScreenGame),
-  ),
-  name: 'fullScreenGame',
-);
