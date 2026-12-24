@@ -102,12 +102,18 @@ void main() {
   test('the pause never outlives the shell', () {
     fakeAsync((FakeAsync async) {
       final StreamSaverHarness h = StreamSaverHarness();
-      listenBinding(h);
+      final ProviderSubscription<void> shell = h.container.listen<void>(
+        partyStreamSaverBindingProvider,
+        (_, _) {},
+      );
       h.game(kCovered);
       async.elapse(kStreamSaverPauseDwell);
       h.calls.clear();
-      h.container.dispose();
+      // The container lives on while the login or reconnecting page shows.
+      shell.close();
+      async.elapse(Duration.zero);
       expect(h.calls.single.suspended, isFalse);
+      h.container.dispose();
     });
   });
 

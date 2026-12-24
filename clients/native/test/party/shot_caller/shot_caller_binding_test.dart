@@ -391,6 +391,25 @@ void main() {
     });
   });
 
+  test('the shell going away mid-duck brings everyone back', () {
+    run((ShotCallerHarness h) {
+      final ProviderSubscription<void> shell = h.bindMarked();
+      h.duck();
+      expect(h.gain, 0.3);
+      // The container lives on while the reconnecting page shows.
+      shell.close();
+      h.settle();
+      expect(h.gain, 1);
+      expect(h.applied.last.gain, 1);
+
+      // Back in the shell with the leader still talking: down again.
+      h
+        ..bind()
+        ..wait(200);
+      expect(h.gain, 0.3);
+    });
+  });
+
   test('disposing everything mid-duck throws nothing and leaves no timer', () {
     fakeAsync((FakeAsync async) {
       final ShotCallerHarness h = ShotCallerHarness(async, database: database)

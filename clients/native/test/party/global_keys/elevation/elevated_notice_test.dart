@@ -124,8 +124,12 @@ class _Harness {
           ),
       ],
     );
-    container.listen<void>(elevatedNoticeWatcherProvider, (_, _) {});
+    listen();
   }
+
+  /// Subscribes to the watcher, as the shell does.
+  void listen() =>
+      shell = container.listen<void>(elevatedNoticeWatcherProvider, (_, _) {});
 
   final _FakeProbe probe = _FakeProbe();
   final List<String?> shown = <String?>[];
@@ -134,6 +138,7 @@ class _Harness {
   late final NotifierProvider<_Flag, bool> _listening;
   late final NotifierProvider<_Flag, bool> _inVoice;
   late final ProviderContainer container;
+  late ProviderSubscription<void> shell;
 
   ElevatedKeysBlock? get block => container.read(elevatedKeysBlockProvider);
 
@@ -286,6 +291,32 @@ void main() {
       async.elapse(const Duration(minutes: 1));
       expect(h.probe.reads, 5);
       expect(async.pendingTimers, isEmpty);
+      h.container.dispose();
+    });
+  });
+
+  test('stops by itself once the shell is gone, and starts again', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness(attention: WindowAttention.visibleUnfocused);
+      async.elapse(kElevationCheckInterval);
+      expect(h.block, _gameBlock);
+
+      // Nothing keeps the watcher up to date now; its next check is the last.
+      h.shell.close();
+      h.inVoice(value: false);
+      async.elapse(kElevationCheckInterval);
+      final int reads = h.probe.reads;
+      async.elapse(const Duration(minutes: 1));
+      expect(h.probe.reads, reads);
+      expect(async.pendingTimers, isEmpty);
+      expect(h.block, isNull);
+
+      h
+        ..listen()
+        ..inVoice(value: true);
+      async.elapse(kElevationCheckInterval);
+      expect(h.block, _gameBlock);
+      expect(h.shown, hasLength(1), reason: 'told once per program');
       h.container.dispose();
     });
   });

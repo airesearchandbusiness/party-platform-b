@@ -158,33 +158,36 @@ class PartyStreamSaverPhaseNotifier extends Notifier<StreamSaverPhase> {
 /// Shell binding: pauses call video while [partyStreamSaverPhaseProvider] is
 /// [StreamSaverPhase.paused], except the streams in
 /// [partyKeepStreamProvider]. Voice and stream sound are never touched. When
-/// the shell goes away the pause is lifted, so it can never outlive the
-/// signed-in shell.
-final Provider<void> partyStreamSaverBindingProvider = Provider<void>((
-  Ref ref,
-) {
-  try {
-    if (ref.read(osQuietProbeProvider) == null) {
-      return;
-    }
-    final StreamSaverSuspend suspend = ref.read(streamSaverSuspendProvider);
-    ref.onDispose(() => suspend(suspended: false));
-    bool paused = false;
-    Set<String> keep = const <String>{};
-    void apply() => suspend(suspended: paused, keepStreamsOf: keep);
-    ref
-      ..listen<Set<String>>(partyKeepStreamProvider, (_, Set<String> next) {
-        keep = next;
-        apply();
-      }, fireImmediately: true)
-      ..listen<StreamSaverPhase>(partyStreamSaverPhaseProvider, (
-        _,
-        StreamSaverPhase next,
-      ) {
-        paused = next == StreamSaverPhase.paused;
-        apply();
-      }, fireImmediately: true);
-  } on Object catch (error, stackTrace) {
-    talker.error('[StreamSaver] binding failed to start', error, stackTrace);
-  }
-}, name: 'partyStreamSaverBinding');
+/// the shell goes away this is disposed and the pause is lifted, so it can
+/// never outlive the signed-in shell.
+final Provider<void> partyStreamSaverBindingProvider =
+    Provider.autoDispose<void>((Ref ref) {
+      try {
+        if (ref.read(osQuietProbeProvider) == null) {
+          return;
+        }
+        final StreamSaverSuspend suspend = ref.read(streamSaverSuspendProvider);
+        ref.onDispose(() => suspend(suspended: false));
+        bool paused = false;
+        Set<String> keep = const <String>{};
+        void apply() => suspend(suspended: paused, keepStreamsOf: keep);
+        ref
+          ..listen<Set<String>>(partyKeepStreamProvider, (_, Set<String> next) {
+            keep = next;
+            apply();
+          }, fireImmediately: true)
+          ..listen<StreamSaverPhase>(partyStreamSaverPhaseProvider, (
+            _,
+            StreamSaverPhase next,
+          ) {
+            paused = next == StreamSaverPhase.paused;
+            apply();
+          }, fireImmediately: true);
+      } on Object catch (error, stackTrace) {
+        talker.error(
+          '[StreamSaver] binding failed to start',
+          error,
+          stackTrace,
+        );
+      }
+    }, name: 'partyStreamSaverBinding');

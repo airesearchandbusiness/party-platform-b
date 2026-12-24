@@ -157,7 +157,13 @@ final Provider<Future<void> Function()> partyVoiceDuckApplierProvider =
     );
 
 /// Shell binding: runs the duck while the signed-in shell is on screen.
-final Provider<void> shotCallerBindingProvider = Provider<void>((Ref ref) {
+///
+/// Auto-disposed: without the shell, a provider that is kept alive is not
+/// disposed but no longer kept up to date, and would leave everyone else
+/// quiet.
+final Provider<void> shotCallerBindingProvider = Provider.autoDispose<void>((
+  Ref ref,
+) {
   try {
     final ShotCallerDuckRunner runner = ShotCallerDuckRunner(
       table: ref.watch(partyVoiceDuckTableProvider),
