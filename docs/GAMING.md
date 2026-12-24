@@ -629,17 +629,25 @@ the front while marked away and you are back within about 2 seconds. Quit
 it with the controller and you are marked away within about half a minute;
 close it with the keyboard or mouse and the usual timeout starts again.
 
+After 3 hours without any keyboard or mouse input the game no longer counts
+and you are marked away, so a paused game or a film left open does not keep
+your pings off your phone all night. Press a key or move the mouse and you
+are back within about 2 seconds, with another 3 hours. The limit does not
+apply in voice.
+
 Where: the timeout is **Settings > Notifications > Push notification
 inactive timeout**. Windows only.
 
 Known limits:
 
-- Any full-screen game or app left in front keeps you present, however
-  long you are gone: a paused game, a menu or queue screen, or a
-  full-screen video. Walk away from it and DMs and mentions stay on the
-  PC; your phone does not get them. To hand the pings to your phone, close
+- Any full-screen game or app left in front keeps you present for up to 3
+  hours after your last key press or mouse move: a paused game, a menu or
+  queue screen, or a full-screen video. Until then DMs and mentions stay on
+  the PC; your phone does not get them. To hand them over sooner, close
   the game or lock the PC (Windows key + L): the usual timeout then runs
   from that key press.
+- A controller-only player who touches neither keyboard nor mouse for 3
+  hours is marked away mid-game, and DMs and mentions go to the phone too.
 - A controller-only player in a windowed (not full-screen) game, outside
   voice, can still be marked away.
 

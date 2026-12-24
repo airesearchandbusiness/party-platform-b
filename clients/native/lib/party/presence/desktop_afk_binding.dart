@@ -48,9 +48,11 @@ final Provider<bool Function()> partyDesktopInVoiceProvider =
 /// the user's "push inactive timeout" (default 5 minutes), they are not in
 /// voice and no full-screen game is in front. Windows does not count
 /// controller input, so a controller-only player in a game looks idle; the
-/// game in front keeps them present. The game check runs only once the
-/// timeout has passed (see [partyDesktopFullScreenGameProvider]), and a game
-/// brought to the front while away ends away on the next poll.
+/// game in front keeps them present, for at most
+/// [kPartyFullScreenPresenceLimit] without input. The game check runs only
+/// once the timeout has passed (see [partyDesktopFullScreenGameProvider]),
+/// and a game brought to the front while away, before that limit, ends away
+/// on the next poll.
 ///
 /// Only the `afk` flag changes: the visible status (online, idle, do not
 /// disturb, invisible) is always the one in the user's settings.

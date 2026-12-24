@@ -430,6 +430,27 @@ void main() {
       });
     });
 
+    test('a game left open for three hours without input is away, and any '
+        'input brings the player back', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness()
+          ..idle = const Duration(hours: 2, minutes: 59)
+          ..fullScreenGame = true
+          ..bind();
+        async.elapse(const Duration(seconds: 30));
+        expect(h.afkSent(), isEmpty);
+
+        h.idle = const Duration(hours: 3);
+        async.elapse(kPartyDesktopAfkPollPresent);
+        expect(h.afkSent(), <bool>[true]);
+
+        h.idle = Duration.zero;
+        async.elapse(kPartyDesktopAfkPollAway);
+        expect(h.afkSent(), <bool>[true, false]);
+        h.container.dispose();
+      });
+    });
+
     test('an unknown game reading counts as no game', () {
       fakeAsync((FakeAsync async) {
         final _Harness h = _Harness()
