@@ -67,6 +67,7 @@ import 'package:fluxer_app/features/voice/providers/voice_channel_participants_p
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_binding.dart';
+import 'package:fluxer_app/party/squad_alerts/squad_alert_binding.dart';
 import 'package:fluxer_app/party/squad_alerts/squad_voice_snapshot_sink.dart';
 import 'package:fluxer_app/shared/providers/user_profile.dart';
 import 'package:fluxer_app/shared/services/guild_member_hydration_service.dart';
@@ -91,8 +92,10 @@ void gatewayConnectBinding(Ref ref) {
   bool mayHoldGateway() =>
       ref.read(appUiForegroundProvider) ||
       shouldKeepGatewayConnectedForVoice(ref) ||
-      // Party: "What I'm playing" needs the session behind a game.
-      shouldKeepGatewayConnectedForNowPlaying(ref);
+      // Party: "What I'm playing" and the squad alerts need the session
+      // behind a game.
+      shouldKeepGatewayConnectedForNowPlaying(ref) ||
+      shouldKeepGatewayConnectedForSquadAlerts(ref);
 
   ref.listen<GatewayConnection>(gatewayConnectionProvider, (
     GatewayConnection? previous,

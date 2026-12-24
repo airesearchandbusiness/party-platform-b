@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
@@ -21,6 +22,8 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_binding.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_settings.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/squad_alerts/squad_alert_settings.dart';
+import 'package:fluxer_app/party/squad_alerts/squad_watch_list.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
@@ -142,6 +145,20 @@ final NowPlayingProbe _probe = (
 /// Settings in memory only (never loaded, so nothing reaches a database).
 LocalSettingsStore _memorySettings() =>
     LocalSettingsStore(() => throw StateError('no database in this test'));
+
+/// A squad list that is already chosen.
+class _FixedSquad extends SquadWatchListNotifier {
+  _FixedSquad(this._list);
+
+  final SquadWatchList _list;
+
+  @override
+  SquadWatchList build() => _list;
+}
+
+const SquadWatchList _ada = SquadWatchList(
+  people: <SquadWatchedPerson>[SquadWatchedPerson(userId: 'ada', name: 'Ada')],
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -702,6 +719,50 @@ void main() {
           container.read(appUiForegroundProvider.notifier).setResumed(false);
           async.elapse(kBackgroundGatewayDisconnectGrace);
           expect(connection.suspendCalls, on ? 0 : 1);
+          container.dispose();
+        });
+      });
+    }
+
+    for (final (
+          TargetPlatform platform,
+          bool on,
+          SquadWatchList squad,
+          int suspends,
+        )
+        in <(TargetPlatform, bool, SquadWatchList, int)>[
+          (TargetPlatform.windows, true, _ada, 0),
+          (TargetPlatform.windows, false, _ada, 1),
+          (TargetPlatform.windows, true, SquadWatchList.empty, 1),
+          // Not reported away there, so the phone would lose its pings.
+          (TargetPlatform.macOS, true, _ada, 1),
+          (TargetPlatform.linux, true, _ada, 1),
+        ]) {
+      test('Party: minimised on ${platform.name}, squad alerts '
+          '${on ? 'on' : 'off'}, ${squad.people.length} on the list: '
+          '${suspends == 0 ? 'stays connected' : 'suspends'}', () {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        fakeAsync((FakeAsync async) {
+          final _SuspendTrackingGatewayConnection connection =
+              _SuspendTrackingGatewayConnection()..emit(GatewayState.connected);
+          final ProviderContainer container = ProviderContainer(
+            overrides: <Override>[
+              gatewayConnectionProvider.overrideWithValue(connection),
+              appUiForegroundProvider.overrideWith(AppUiForeground.new),
+              blockedUserIdsProvider.overrideWithValue(const <String>{}),
+              nowPlayingProbeProvider.overrideWithValue(null),
+              localSettingsStoreProvider.overrideWithValue(_memorySettings()),
+              squadWatchListProvider.overrideWith(() => _FixedSquad(squad)),
+            ],
+          )..read(gatewayForegroundListenerProvider);
+          container
+              .read(partySettingProvider(kSquadAlertsEnabled).notifier)
+              .set(on);
+          container.read(appUiForegroundProvider.notifier).setResumed(true);
+          container.read(appUiForegroundProvider.notifier).setResumed(false);
+          async.elapse(kBackgroundGatewayDisconnectGrace);
+          expect(connection.suspendCalls, suspends);
           container.dispose();
         });
       });

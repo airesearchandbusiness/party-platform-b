@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,7 @@ import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.
 import 'package:fluxer_app/party/now_playing/now_playing_binding.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_settings.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/party/squad_alerts/squad_watch_list.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
@@ -50,17 +52,37 @@ final NowPlayingProbe _probe = (
 LocalSettingsStore _memorySettings() =>
     LocalSettingsStore(() => throw StateError('no database in this test'));
 
+/// A squad list that is already chosen.
+class _FixedSquad extends SquadWatchListNotifier {
+  _FixedSquad(this._list);
+
+  final SquadWatchList _list;
+
+  @override
+  SquadWatchList build() => _list;
+}
+
+const SquadWatchList _ada = SquadWatchList(
+  people: <SquadWatchedPerson>[SquadWatchedPerson(userId: 'ada', name: 'Ada')],
+);
+
 ProviderContainer _container(
   _RecordingGatewayConnection connection, {
   required bool foreground,
   bool callKitIncoming = false,
   bool nowPlaying = false,
+  SquadWatchList? squad,
 }) {
   final ProviderContainer container = ProviderContainer(
     overrides: <Override>[
       gatewayConnectionProvider.overrideWithValue(connection),
       blockedUserIdsProvider.overrideWithValue(const <String>{}),
       appUiForegroundProvider.overrideWith(AppUiForeground.new),
+      if (squad != null) ...<Override>[
+        nowPlayingProbeProvider.overrideWithValue(null),
+        localSettingsStoreProvider.overrideWithValue(_memorySettings()),
+        squadWatchListProvider.overrideWith(() => _FixedSquad(squad)),
+      ],
       if (nowPlaying) ...<Override>[
         nowPlayingProbeProvider.overrideWithValue(_probe),
         localSettingsStoreProvider.overrideWithValue(_memorySettings()),
@@ -139,6 +161,23 @@ void main() {
         foreground: false,
         nowPlaying: true,
       );
+      addTearDown(container.dispose);
+
+      container.read(gatewayConnectBindingProvider);
+      connection
+        ..emit(GatewayState.connected)
+        ..emit(GatewayState.reconnecting);
+
+      expect(connection.connectCalls, 1);
+      expect(connection.suspendCalls, 0);
+    });
+
+    test('Party: with a squad to watch for on Windows, connects in '
+        'background and lets a dropped socket reconnect', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final connection = _RecordingGatewayConnection();
+      final container = _container(connection, foreground: false, squad: _ada);
       addTearDown(container.dispose);
 
       container.read(gatewayConnectBindingProvider);
