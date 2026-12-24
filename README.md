@@ -17,7 +17,7 @@ A community communication platform for gamers and communities, with a self-hoste
 
 Registration is invitation-only. Open the operator-provided registration link in a browser, create your username/password, then use that account in the apps. The private friend link joins **Party Playtest**, with a `general` text channel and `Lobby` voice channel. Download the ARM64 APK for a modern 64-bit Android phone; the universal APK supports ARM32/x86_64 as well. Android 7.0+ and Windows x64 are the initial package targets.
 
-Release notes: [v0.1.4-alpha.1](docs/RELEASE-v0.1.4-alpha.1.md) (gamer features), [v0.1.3-alpha.1](docs/RELEASE-v0.1.3-alpha.1.md) (web notifications), [v0.1.2-alpha.1](docs/RELEASE-v0.1.2-alpha.1.md), [v0.1.1-alpha.1](docs/RELEASE-v0.1.1-alpha.1.md) (gateway fix) and [v0.1.0-alpha.1](docs/RELEASE-v0.1.0-alpha.1.md). See also [validation](docs/VALIDATION.md), [operations](docs/OPERATIONS.md), [decision records](docs/decisions/) and the [what still waits for the owner](docs/OPEN-DECISIONS.md). The playtest runs under draft [terms](docs/TERMS.md) and a draft [privacy notice](docs/PRIVACY.md).
+Release notes: [v0.1.4-alpha.1](docs/RELEASE-v0.1.4-alpha.1.md) (gamer features), [v0.1.3-alpha.1](docs/RELEASE-v0.1.3-alpha.1.md) (web notifications), [v0.1.2-alpha.1](docs/RELEASE-v0.1.2-alpha.1.md), [v0.1.1-alpha.1](docs/RELEASE-v0.1.1-alpha.1.md) (gateway fix) and [v0.1.0-alpha.1](docs/RELEASE-v0.1.0-alpha.1.md). See also [validation](docs/VALIDATION.md), [operations](docs/OPERATIONS.md), [decision records](docs/decisions/) and [what still waits for the owner](docs/OPEN-DECISIONS.md). The playtest runs under draft [terms](docs/TERMS.md) and a draft [privacy notice](docs/PRIVACY.md).
 
 ## For gamers
 

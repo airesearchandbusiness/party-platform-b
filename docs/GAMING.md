@@ -1616,6 +1616,8 @@ Limits:
   [stays connected](#party-hidden-in-the-tray) behind your game. On macOS
   and Linux there are no alerts once Party has been hidden for 45 seconds,
   unless you are in voice.
+- When Party starts with the computer, open it once. Until then there are
+  no squad alerts and no taskbar badge, even on Windows.
 - For a big server you have not opened since Party started, an alert can
   come about 30 seconds late, because the server reports voice there only
   now and then.
