@@ -77,6 +77,20 @@ class FakeSelector:
         self.on_set_text(text)
 
 
+READY_LINE = 'I/flutter ( 1234): [info] | 12:00:00 | [Gateway] READY transaction committed successfully in 12ms'
+
+
+def dialog(title, button, package=smoke.PACKAGE, attribute='content-desc'):
+    """A dump with a dialog in front; its button is at the bottom right."""
+    return (
+        f'<hierarchy rotation="0"><node text="" package="{package}" clickable="false">'
+        f'<node class="android.view.View" package="{package}" clickable="false" '
+        f'{attribute}="{escape(title, {chr(34): "&quot;"})}" bounds="[100,900][980,1000]" />'
+        f'<node class="android.widget.Button" package="{package}" clickable="true" '
+        f'{attribute}="{escape(button)}" bounds="[700,1100][900,1200]" /></node></hierarchy>'
+    )
+
+
 class FakeDevice:
     """Enough of uiautomator2 and the app to drive the flow: the login form, then one final screen.
 
@@ -89,6 +103,9 @@ class FakeDevice:
         self.after_login = after_login
         self.accepts = accepts
         self.focus_moves = focus_moves
+        self.after_restart = after_login
+        self.dialogs = []  # dumps shown in front, one after the other, after sign-in
+        self.starts = 0
         self.values = {'username': '', 'password': ''}
         self.focused = None
         self.keyboard = False
@@ -108,6 +125,12 @@ class FakeDevice:
 
     def app_start(self, package, use_monkey=False):
         self.started = package
+        self.starts += 1
+        if self.starts > 1:
+            self.after_login = self.after_restart
+
+    def app_stop(self, package):
+        self.stopped = package
 
     def shell(self, cmd):
         return mock.Mock(output=f'  mInputShown={str(self.keyboard).lower()}\n')
@@ -121,6 +144,11 @@ class FakeDevice:
             self.left_app = True
 
     def click(self, x, y):
+        if self.submitted and self.dialogs:
+            if 700 <= x <= 900 and 1100 <= y <= 1200:
+                self.clicked.append('dialog button')
+                self.dialogs.pop(0)
+            return
         if self.keyboard and y >= KEYBOARD_TOP:
             self.clicked.append('keyboard')
             return
@@ -147,7 +175,7 @@ class FakeDevice:
         if self.left_app:
             return '<hierarchy rotation="0"><node package="com.android.launcher" text="" /></hierarchy>'
         if self.submitted:
-            return self.after_login
+            return self.dialogs[0] if self.dialogs else self.after_login
         return LOGIN_SCREEN.format(
             pkg=smoke.PACKAGE,
             user=self.values['username'],
@@ -236,8 +264,41 @@ class HelperTest(unittest.TestCase):
         self.assertTrue(smoke.is_logged_in('<node text="Party Playtest"/>'))
         self.assertTrue(smoke.is_logged_in('My friends ... Direct messages'))
         self.assertFalse(smoke.is_logged_in('My friends'))
+        self.assertTrue(smoke.is_logged_in(app_screen('Messages', 'Add friends', 'Personal notes')))
+        self.assertFalse(smoke.is_logged_in(app_screen('Messages', 'Add friends')))
         self.assertTrue(smoke.shows_gateway_failure("Can't connect to 65.109.219.246"))
         self.assertFalse(smoke.shows_gateway_failure('Wrong password'))
+
+
+    def test_known_dialogs_are_closed_with_their_own_button(self):
+        for title, button in smoke.BLOCKING_DIALOGS:
+            for attribute in ('text', 'content-desc'):
+                with self.subTest(title=title, attribute=attribute):
+                    found = smoke.blocking_dialog_button(dialog(f'{title} now', button, attribute=attribute))
+                    self.assertEqual(found.get(attribute), button)
+
+    def test_a_dialog_about_party_not_responding_is_left_alone(self):
+        self.assertIsNone(smoke.blocking_dialog_button(
+            dialog("Party isn't responding", 'Close app', package='android', attribute='text')))
+
+    def test_an_ordinary_screen_has_no_dialog_to_close(self):
+        self.assertIsNone(smoke.blocking_dialog_button(app_screen('Party Playtest', 'Close', "Don't ask again")))
+        self.assertIsNone(smoke.blocking_dialog_button('<hierarchy><node'))
+
+    def test_both_permission_controllers_are_recognised(self):
+        for package in ('com.android.permissioncontroller', 'com.google.android.permissioncontroller'):
+            self.assertRegex(package, f'^{smoke.PERMISSION_CONTROLLERS}$')
+        self.assertNotRegex('com.other.android.permissioncontroller', f'^{smoke.PERMISSION_CONTROLLERS}$')
+
+    def test_the_texts_the_script_waits_for_are_in_the_client(self):
+        lib = Path(__file__).resolve().parents[1] / 'clients/native/lib'
+        self.assertIn(smoke.GATEWAY_READY_LINE, (lib / 'core/gateway/gateway_event_handler.dart').read_text())
+        strings = json.loads((lib / 'l10n/fluxer_en.arb').read_text())
+        self.assertIn((strings['observabilityReportingConsentTitle'],
+                       strings['observabilityReportingConsentDecline']), smoke.BLOCKING_DIALOGS)
+        self.assertEqual(strings['logIn'], smoke.LOG_IN)
+        self.assertTrue(smoke.is_logged_in(app_screen(
+            strings['dmListMessagesTitle'], strings['dmAddFriends'], strings['personalNotesTitle'])))
 
 
 class FlowTest(unittest.TestCase):
@@ -249,10 +310,21 @@ class FlowTest(unittest.TestCase):
             patcher = mock.patch(f'android_login_smoke.{target}', value)
             patcher.start()
             self.addCleanup(patcher.stop)
-        smoke.subprocess.run.return_value = mock.Mock(stdout='I/flutter: ready\nI/flutter: password=x\n')
+        # logcat for each start of the app; clearing it moves on to the next one.
+        self.logs = [f'I/flutter: ready\n{READY_LINE}\nI/flutter: password=x\n', f'{READY_LINE}\n']
+        self.cleared = 0
+        smoke.subprocess.run.side_effect = self.adb
 
-    def run_flow(self, after_login, expect_failure, device=None):
+    def adb(self, command, **_):
+        self.assertEqual(command[:2], ['adb', 'logcat'])
+        if command[2] == '-c':
+            self.cleared += 1
+            return mock.Mock(stdout='')
+        return mock.Mock(stdout=self.logs[min(self.cleared, len(self.logs)) - 1])
+
+    def run_flow(self, after_login, expect_failure, device=None, logs=None):
         device = device or FakeDevice(after_login)
+        self.logs = self.logs if logs is None else logs
         flow = smoke.Smoke(device, USER, PASSWORD, out=self.out)
         self.stdout = io.StringIO()
         with contextlib.redirect_stdout(self.stdout):
@@ -267,10 +339,13 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(device.values, {'username': USER, 'password': PASSWORD})
         self.assertEqual(device.clicked, ['username', 'password', 'Log in'])
         self.assertFalse(device.left_app)
-        self.assertEqual(flow.result, {'authenticated_ui': True})
-        self.assertEqual(device.screenshots, ['before-login.png', 'after-login.png'])
+        self.assertEqual(flow.result, {
+            'authenticated_ui': True, 'gateway_ready': True, 'session_restored_after_restart': True})
+        self.assertEqual(device.screenshots, ['before-login.png', 'after-login.png', 'after-restart.png'])
+        self.assertEqual((device.stopped, device.starts, self.cleared), (smoke.PACKAGE, 2, 2))
         self.assertEqual(json.loads((self.out / 'result.json').read_text()), flow.result)
-        self.assertEqual((self.out / 'app-log.txt').read_text(), 'I/flutter: ready')
+        # Both starts of the app, without the sensitive line.
+        self.assertEqual((self.out / 'app-log.txt').read_text(), f'I/flutter: ready\n{READY_LINE}\n{READY_LINE}')
         self.assertIn('Submitted QA credentials', self.stdout.getvalue())
 
     def test_password_never_reaches_another_field(self):
@@ -299,11 +374,56 @@ class FlowTest(unittest.TestCase):
     def test_unexpected_login_failure_is_reported(self):
         with self.assertRaisesRegex(smoke.SmokeFailure, 'did not reach authenticated chat UI'):
             self.run_flow(app_screen('Wrong password'), expect_failure=False)
-        self.assertEqual(json.loads((self.out / 'result.json').read_text()), {'authenticated_ui': False})
+        self.assertEqual(json.loads((self.out / 'result.json').read_text()),
+                         {'authenticated_ui': False, 'gateway_ready': True})
+
+    def test_chat_ui_without_a_ready_gateway_is_not_a_login(self):
+        # The chat list can come from the local cache while the gateway is unreachable.
+        with self.assertRaisesRegex(smoke.SmokeFailure, 'the gateway never became ready'):
+            self.run_flow(app_screen('Party Playtest'), expect_failure=False, logs=['I/flutter: connecting\n'])
+        self.assertEqual(json.loads((self.out / 'result.json').read_text()),
+                         {'authenticated_ui': False, 'gateway_ready': False})
+
+    def test_ready_line_is_remembered_when_logcat_drops_it(self):
+        flow = smoke.Smoke(FakeDevice(None), USER, PASSWORD, out=self.out)
+        flow.clear_log()
+        self.assertTrue(flow.saw_gateway_ready())
+        self.logs = ['I/flutter: later lines only\n']
+        self.assertTrue(flow.saw_gateway_ready())
+        flow.clear_log()
+        self.assertFalse(flow.saw_gateway_ready(), 'a cleared log starts over')
+
+    def test_dialogs_over_the_app_are_closed(self):
+        device = FakeDevice(app_screen('Party Playtest'))
+        device.dialogs = [dialog(title, button) for title, button in smoke.BLOCKING_DIALOGS]
+        self.run_flow(None, expect_failure=False, device=device)
+        self.assertEqual(device.clicked, ['username', 'password', 'Log in'] + ['dialog button'] * 3)
+
+    def test_session_that_does_not_reconnect_after_a_restart_fails(self):
+        device = FakeDevice(app_screen('Party Playtest'))
+        device.after_restart = app_screen('Sign in to Party')
+        with self.assertRaisesRegex(smoke.SmokeFailure, 'Saved Android session did not reconnect'):
+            self.run_flow(None, expect_failure=False, device=device)
+        self.assertIs(json.loads((self.out / 'result.json').read_text())['session_restored_after_restart'], False)
+
+    def test_ready_line_of_the_first_start_does_not_count_after_the_restart(self):
+        with self.assertRaisesRegex(smoke.SmokeFailure, 'did not reconnect; the gateway never became ready'):
+            self.run_flow(app_screen('Party Playtest'), expect_failure=False,
+                          logs=[f'{READY_LINE}\n', 'I/flutter: connecting\n'])
 
     def test_expected_gateway_failure_is_reproduced(self):
-        _, flow = self.run_flow(app_screen('Connection lost'), expect_failure=True)
-        self.assertEqual(flow.result, {'authenticated_ui': False, 'expected_gateway_failure': True})
+        # Also when the old app draws the chat list with the error over it.
+        for screen in (app_screen('Connection lost'), app_screen('Party Playtest', 'Connection lost')):
+            with self.subTest(screen):
+                device, flow = self.run_flow(screen, expect_failure=True, logs=['I/flutter: connecting\n'])
+                self.assertEqual(flow.result, {
+                    'authenticated_ui': False, 'gateway_ready': False, 'expected_gateway_failure': True})
+                self.assertEqual(device.starts, 1)
+                self.cleared = 0
+
+    def test_error_text_with_a_ready_gateway_is_not_the_old_failure(self):
+        with self.assertRaisesRegex(smoke.SmokeFailure, 'Expected the original gateway failure'):
+            self.run_flow(app_screen('Connection lost'), expect_failure=True)
 
     def test_other_failure_does_not_count_as_the_gateway_failure(self):
         with self.assertRaisesRegex(smoke.SmokeFailure, 'Expected the original gateway failure'):
@@ -317,7 +437,7 @@ class FlowTest(unittest.TestCase):
         screen = app_screen('Party Playtest', USER)
         device, flow = self.run_flow(screen, expect_failure=False)
         self.assertEqual(device.screenshots, ['before-login.png'])
-        self.assertEqual(flow.result['screenshots_withheld'], ['after-login'])
+        self.assertEqual(flow.result['screenshots_withheld'], ['after-login', 'after-restart'])
         saved = (self.out / 'after-login.xml').read_text()
         self.assertNotIn(USER, saved)
         self.assertIn('[qa-user]', saved)
@@ -333,7 +453,7 @@ class FlowTest(unittest.TestCase):
 
         device, flow = self.run_flow(None, expect_failure=False, device=ChangingDevice(app_screen('Party Playtest')))
         self.assertEqual(device.screenshots, ['before-login.png'])
-        self.assertEqual(flow.result['screenshots_withheld'], ['after-login'])
+        self.assertEqual(flow.result['screenshots_withheld'], ['after-login', 'after-restart'])
         self.assertNotIn(USER, (self.out / 'after-login.xml').read_text())
 
     def test_screenshot_is_withheld_when_the_dump_is_empty(self):

@@ -403,6 +403,8 @@ class NotificationState {
 		this.browserNotificationsEnabled = false;
 		if (shouldManagePushSubscriptions()) {
 			void PushSubscriptionService.unregisterAllPushSubscriptions();
+		} else {
+			void PushSubscriptionService.unregisterBrowserPushSubscription();
 		}
 	}
 

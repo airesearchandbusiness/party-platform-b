@@ -30,6 +30,7 @@
 		"generate:message-layout": "pnpm tsx scripts/GenerateMessageLayoutCss.ts",
 		"generate:theme-variables": "pnpm tsx scripts/GenerateThemeVariables.ts",
 		"generate:masks": "pnpm tsx scripts/GenerateAvatarMasks.ts",
+		"test": "vitest run",
 		"theming:data-flx:check": "node scripts/add-data-flx-attributes.mjs --check",
 		"theming:data-flx:dry": "node scripts/add-data-flx-attributes.mjs --dry-run",
 		"theming:data-flx:write": "node scripts/add-data-flx-attributes.mjs --write",
@@ -267,7 +268,8 @@
 		"sharp": "catalog:",
 		"tsx": "catalog:",
 		"typed-css-modules": "catalog:",
-		"typescript": "catalog:ts7"
+		"typescript": "catalog:ts7",
+		"vitest": "catalog:"
 	},
 	"packageManager": "pnpm@11.27.0"
 }

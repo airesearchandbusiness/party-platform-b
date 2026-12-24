@@ -1,11 +1,13 @@
-Second private playtest of **Party**, an independently hosted Fluxer derivative. This is still an early alpha, not a Discord replacement. It fixes the 0.1.0 connection problem and adds a set of features for people who play games while they talk. None of the new gamer features has been run on a real device with a real game yet: they have unit and widget tests only. The list at the end says what needs a check, and your reports from the playtest are how it gets done.
+Private-playtest alpha of **Party**, an independently hosted Fluxer derivative. This is still an early alpha, not a Discord replacement. It adds a set of features for people who play games while they talk; no earlier 0.1.x version has them. None of the new gamer features has been run on a real device with a real game yet: they have unit and widget tests only. The list at the end says what needs a check, and your reports from the playtest are how it gets done.
 
-## Update from 0.1.0
+## Update from 0.1.0, 0.1.1, 0.1.2 or 0.1.3
 
-- **The gateway fix comes first.** 0.1.0 signed in and then could not reach the gateway, because the app dropped port 8443 and the `/gateway` path from the gateway address. New sign-ins and sessions you already saved now keep the gateway address the server announces.
-- **Android:** install the new APK over the old one. The release workflow only publishes an APK with a higher version code than 0.1.0, signed with the same key as 0.1.0, so Android can update the installed app in place. Those two rules are enforced by the workflow; it has not been tried on a phone yet.
-- **Windows installer:** `Party-Windows-Setup.exe` is built with the same package ID as 0.1.0, so it is expected to update the existing install. This has not been tried on a PC yet. For the portable zip, unzip `Party-Windows-Portable.zip` into an empty folder.
-- **Windows data:** Party now keeps its own database in `%APPDATA%\Party contributors\Party\database`. Before, it used `Documents\fluxer_app\fluxer.db`, which upstream Fluxer's Windows app also opens. On first start, Party copies the old file once, but only when every saved account in it is on Party's instance. Otherwise you sign in again. The old file is left where it is.
+The steps are the same from each of these versions, and you do not have to install the ones in between.
+
+- **From 0.1.0:** that version signed in and then could not reach the gateway. The fix has been in since 0.1.1 and is in this version too, also for sessions you already saved, so you do not have to sign in again for it.
+- **Android:** install the new APK over the old one; do not uninstall first. The release workflow only publishes an APK with a higher version code than every published Party release and signed with the same key, so Android can update the installed app in place. The workflow enforces those two rules; updating to this version has not been tried on a phone yet.
+- **Windows installer:** `Party-Windows-Setup.exe` is built with the same package ID as the earlier versions, so it is expected to update the existing install. This has not been tried on a PC yet. For the portable zip, unzip `Party-Windows-Portable.zip` into an empty folder.
+- **Windows data:** from this version on, Party keeps its own database in `%APPDATA%\Party contributors\Party\database`. Before, it used `Documents\fluxer_app\fluxer.db`, which upstream Fluxer's Windows app also opens. On first start, Party copies the old file once, but only when every saved account in it is on Party's instance. Otherwise you sign in again. The old file is left where it is.
 
 ## Install and join
 
@@ -126,16 +128,18 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 - **Official Fluxer addresses are refused:** entering an official Fluxer server address as your instance now shows a message, instead of quietly connecting to Party's server and sending your Fluxer password there. All.
 - **Party's releases:** "What's new", and the prompt to update when the server needs a newer app, open [Party's releases](https://github.com/amirX01/party-platform/releases) instead of Fluxer's download page. All.
 - **A warning before Fluxer-owned links:** links to Fluxer's own sites show the usual warning before they open, like any other site you have not trusted. All.
+- **Party's own terms and privacy notice:** on Party's server, the links in sign-up and settings open Party's draft [terms](https://github.com/amirX01/party-platform/blob/main/docs/TERMS.md) and [privacy notice](https://github.com/amirX01/party-platform/blob/main/docs/PRIVACY.md) unless the server names other pages. Other servers show only their own. All.
 - **No passkeys on an IP-only instance:** Party's server is reached by IP address, where passkeys cannot work, so passkey sign-in is not offered and browser sign-in is offered instead. All.
 
 ## For operators
 
+- **Web app source:** this tree contains 0.1.3's web changes: allowing notifications in the browser registers Web Push at once, also in a normal tab, and the page title, description and web app manifest say Party. They take effect only on a server built from this source; the deployed server still runs the upstream image.
 - **The container moved off host networking.** Docker now publishes three ports: the edge on `127.0.0.1:19080` for the host Caddy, and voice on TCP 7881 and UDP 7882. Follow [Moving from host networking](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#moving-from-host-networking) before `docker compose up -d`: take a backup first, check that Docker manages its own iptables rules, and delete `FLUXER_EDGE_BIND`, `FLUXER_LOOPBACK_ADDRESS` and any `FLUXER_EDGE_TRUSTED_PROXIES` line from `deploy/fluxer.env`.
 - **The pinned server image is unchanged:** `2026.1128.174943`. [Upgrade](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#upgrade) describes a later change of version.
 - **Host Caddy reloads keep WebSockets open** for up to 5 minutes (`stream_close_delay 5m` in `deploy/party.Caddyfile`), so a reload no longer drops every voice and gateway connection at once.
 - **IP certificate renewal needs ports 80 and 443** of the public address to reach the host Caddy. See [Certificate renewal](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#certificate-renewal) for the expiry check.
 - **Firewall:** the UDP 7882 rule could sit behind a drop rule, where it never matches. Run `sudo bash /opt/party-platform/deploy/party-firewall.sh --check` once. The unit now follows `netfilter-persistent.service`: install the new `party-firewall.service`, then run `sudo systemctl daemon-reload` and `sudo systemctl reenable party-firewall`. See [Firewall](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#firewall).
-- **Android signing:** the APK is signed in a separate job. Publishing refuses an APK whose signer differs from 0.1.0's, whose version code is not above 0.1.0's, or that is signed with the public debug key. See [Releases](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#releases).
+- **Android signing:** the APK is signed in a separate job. Publishing refuses an APK whose signer differs from the published releases', whose version code is not above theirs, or that is signed with the public debug key. See [Releases](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#releases).
 - **Checking the APK signer:** [Verifying the Android package](https://github.com/amirX01/party-platform/blob/main/README.md#verifying-the-android-package) in the repository README has the `apksigner` and `keytool` commands. Party's signing fingerprint is not published yet, so compare it with an earlier Party APK you already trust.
 
 ## Known limits
@@ -204,9 +208,9 @@ None of these has been run on a real device with a real game. If you try one, te
 - Keybind warnings: whether Windows, Xbox Game Bar and the Steam, Discord, NVIDIA and AMD overlays really keep the listed keys, and the call-screen tooltips at 125% and 150% scaling.
 - Any of the desktop features on macOS and Linux.
 - Screen readers (NVDA, Narrator and TalkBack) on the narrow drawer, the mention keys, the quick switcher and the voice-state announcements, and the redacted call notification replacing the named one while a call rings.
-- `Party-Windows-Setup.exe` installed over a 0.1.0 install.
+- `Party-Windows-Setup.exe` installed over an earlier Party version.
 - The one-time copy of the old Windows database on first start, and signing in again when it is not copied.
-- The Android APK installed over 0.1.0 on a phone.
+- The Android APK installed over an earlier Party version on a phone.
 - Browser sign-in on Android, with and without the Fluxer app installed.
 
 ## Verified

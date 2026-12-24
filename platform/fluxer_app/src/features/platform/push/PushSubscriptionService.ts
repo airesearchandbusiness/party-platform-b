@@ -4,12 +4,12 @@ import {Endpoints} from '@app/features/app/constants/Endpoints';
 import {detectDomainMigrationInstallKind} from '@app/features/app/domain_migration/DomainMigrationBrowser';
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import {isDesktopLocalAppDocument} from '@app/features/platform/DesktopLocalAppRuntime';
+import {shouldAttemptPushRegistration} from '@app/features/platform/push/PushRegistrationPolicy';
 import AppStorage from '@app/features/platform/state/PersistentStorage';
 import {http} from '@app/features/platform/transport/RestTransport';
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import {hasUnavailableElectronNativeContext, isElectron} from '@app/features/ui/utils/NativeUtils';
 import {isInstalledPwa} from '@app/features/ui/utils/PwaUtils';
-import {shouldAttemptPushRegistration} from '@app/features/platform/push/PushRegistrationPolicy';
 
 interface PushSubscriptionListResponse {
 	subscriptions: Array<{
@@ -292,6 +292,24 @@ export async function registerPushSubscription(): Promise<string | null> {
 	})();
 	registerPromise = promise;
 	return promise;
+}
+
+// A plain browser tab registers for push too. Turning notifications off there ends
+// this browser's subscription and leaves the account's other devices alone.
+export async function unregisterBrowserPushSubscription(): Promise<void> {
+	if (isWebPushBlockedForNativeDesktop() || !isWebPushSupported()) return;
+	await registerPromise;
+	try {
+		const registration = await getServiceWorkerRegistration({waitUntilReady: false});
+		const subscription = await registration?.pushManager.getSubscription();
+		if (!subscription) return;
+		await subscription.unsubscribe();
+		writeLastEndpoint(null);
+		const subscriptionId = await createWebPushSubscriptionId(subscription.endpoint);
+		await http.delete(Endpoints.USER_PUSH_SUBSCRIPTION(subscriptionId));
+	} catch (error) {
+		logger.warn('Failed to remove the push subscription of this browser', {error});
+	}
 }
 
 export async function unregisterAllPushSubscriptions(): Promise<void> {

@@ -17,8 +17,9 @@ abstract final class PartyLinks {
   static const String linkPreviewExample = InstanceConstants.helpCenterUrl;
 
   /// The privacy policy of the app itself, shown on self-hosted instances
-  /// next to the instance's own policy. Party publishes none, so the entry
-  /// stays hidden instead of opening upstream's policy for its own app.
+  /// next to the instance's own policy. Party's privacy notice covers Party's
+  /// instance and is linked as that instance's policy; there is none for the
+  /// app alone, so the entry stays hidden instead of opening upstream's.
   static const String? appPrivacyPolicy = null;
 
   /// Where "Give feedback" leads. Party has no documented feedback board
@@ -32,13 +33,18 @@ abstract final class PartyLinks {
 
 /// The terms or privacy page for an instance.
 ///
-/// Only the instance's own published page is used. When it publishes none,
-/// the result is `null` and the entry is hidden; upstream fell back to
-/// Fluxer's pages, which do not govern a Party server.
-String? partyInstanceLegalUrl(String? configured) {
-  final String? url = configured?.trim();
-  if (url == null || url.isEmpty) {
-    return null;
+/// An instance's own published page always wins. When it publishes none,
+/// Party's own instance links [partyPage]. Any other instance gets `null` and
+/// its entry is hidden: neither Party's pages nor Fluxer's, which upstream fell
+/// back to, govern somebody else's server.
+String? partyInstanceLegalUrl(
+  String? configured, {
+  required String apiBaseUrl,
+  required String partyPage,
+}) {
+  final String url = configured?.trim() ?? '';
+  if (url.isNotEmpty) {
+    return url;
   }
-  return url;
+  return apiBaseUrl == InstanceConstants.defaultApiBaseUrl ? partyPage : null;
 }

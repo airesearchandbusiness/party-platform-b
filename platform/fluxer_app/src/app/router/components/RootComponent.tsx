@@ -34,7 +34,6 @@ import {Logger} from '@app/features/platform/utils/AppLogger';
 import {useHolidayClasses} from '@app/features/theme/hooks/useHolidayClasses';
 import Location from '@app/features/ui/state/Location';
 import MobileLayout from '@app/features/ui/state/MobileLayout';
-import {isInstalledPwa} from '@app/features/ui/utils/PwaUtils';
 import * as UserProfileCommands from '@app/features/user/commands/UserProfileCommands';
 import Users from '@app/features/user/state/Users';
 import {observer} from 'mobx-react-lite';

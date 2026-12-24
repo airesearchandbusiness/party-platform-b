@@ -249,6 +249,16 @@ class DeploymentConsistencyTest(unittest.TestCase):
         self.assertEqual(len(defined), 4)
         self.assertEqual(set(defined), {dart_constant('defaultApiBaseUrl')})
 
+    def test_client_checks_test_the_define_release_builds_use(self):
+        # With another name or address the tests would pass without testing the shipped app.
+        client = (ROOT / '.github/workflows/client.yml').read_text()
+        self.assertEqual(re.findall(r'--dart-define=PARTY_BASE_URL=(\S+)', client),
+                         [dart_constant('defaultApiBaseUrl')])
+        for name in ('client.yml', 'build-apps.yml'):
+            self.assertNotIn('FLUXER_BASE_URL', (ROOT / '.github/workflows' / name).read_text(), name)
+        provider = ROOT / 'clients/native/lib/core/providers/instance/active_instance_provider.dart'
+        self.assertIn("String.fromEnvironment('PARTY_BASE_URL')", provider.read_text())
+
     def test_compose_pin_matches_the_documented_image(self):
         version = env_settings((DEPLOY / '.env.example').read_text())['FLUXER_VERSION']
         self.assertRegex(version, r'^\d{4}\.\d{4}\.\d{6}$')

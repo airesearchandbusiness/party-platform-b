@@ -3,6 +3,7 @@
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,26 +64,48 @@ InstanceConfigSnapshot _snapshotWithLegal({
 
 void main() {
   group('partyInstanceLegalUrl', () {
-    const List<(String?, String?)> cases = <(String?, String?)>[
-      (null, null),
-      ('', null),
-      ('   ', null),
-      ('https://chat.example/terms', 'https://chat.example/terms'),
-      (' https://chat.example/terms ', 'https://chat.example/terms'),
+    const String other = 'https://chat.example/api/v1';
+    const String party = InstanceConstants.defaultApiBaseUrl;
+    const String page = 'https://party.example/terms';
+    const String own = 'https://chat.example/terms';
+    const List<(String, String?, String?)> cases = <(String, String?, String?)>[
+      (other, null, null),
+      (other, '', null),
+      (other, '   ', null),
+      (other, own, own),
+      (other, ' $own ', own),
+      (party, null, page),
+      (party, '   ', page),
+      (party, ' $own ', own),
     ];
-    for (final (String? configured, String? expected) in cases) {
-      test('"$configured" gives $expected', () {
-        expect(partyInstanceLegalUrl(configured), expected);
+    for (final (String api, String? configured, String? expected) in cases) {
+      test('"$configured" on $api gives $expected', () {
+        expect(
+          partyInstanceLegalUrl(configured, apiBaseUrl: api, partyPage: page),
+          expected,
+        );
       });
     }
   });
 
   group('instance legal links', () {
-    test('Party default instance links no terms or privacy page', () {
+    test("Party's instance links Party's pages when it names none", () {
       final InstanceConfigSnapshot snapshot =
           InstanceConfigSnapshot.officialDefault();
-      expect(snapshot.termsUrl, isNull);
-      expect(snapshot.privacyUrl, isNull);
+      expect(snapshot.termsUrl, InstanceConstants.defaultTermsUrl);
+      expect(snapshot.privacyUrl, InstanceConstants.defaultPrivacyUrl);
+    });
+
+    test("Party's pages exist in this repository", () {
+      const String prefix = '${InstanceConstants.helpCenterUrl}/blob/main/';
+      for (final String url in <String>[
+        InstanceConstants.defaultTermsUrl,
+        InstanceConstants.defaultPrivacyUrl,
+      ]) {
+        expect(url, startsWith(prefix));
+        final File page = File('../../${url.substring(prefix.length)}');
+        expect(page.existsSync(), isTrue, reason: url);
+      }
     });
 
     for (final bool selfHosted in <bool>[false, true]) {
