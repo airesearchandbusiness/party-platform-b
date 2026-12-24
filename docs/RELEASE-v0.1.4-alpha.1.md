@@ -146,6 +146,7 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 
 - Windows is not Authenticode-signed; an unknown-publisher warning is expected.
 - Android uses the OSS UnifiedPush profile. Background push needs a UnifiedPush distributor; no project Firebase integration is configured.
+- Outside voice, Party disconnects 45 seconds after you minimise it or send it to the tray, and messages and calls do not reach the PC until you open it. On Windows it stays connected while squad alerts have somebody to watch for or "What I'm playing" is on. On macOS and Linux squad alerts stop while Party is hidden outside voice.
 - Any full-screen game or app left in front keeps you present on Windows for up to 3 hours after your last key press or mouse move, so DMs and mentions stay on the PC. Close the game or lock the PC to hand them to your phone sooner. A controller-only player who touches neither for 3 hours is marked away mid-game. Being away does not change your status from Online to Idle.
 - If the Fluxer app is also installed on your phone, Android may ask which app should finish sign-in. Choose Party.
 - Controllers cannot be system-wide voice keys. Mouse buttons can only with **Mouse buttons in games** on, and only the middle, Mouse 4 and Mouse 5 buttons.

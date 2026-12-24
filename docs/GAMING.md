@@ -494,6 +494,10 @@ taskbar does not ring. It still rings when the flash cannot be seen: while
 Party is hidden in the tray, or while a full-screen game covers the
 taskbar.
 
+Calls arrive while Party is connected. Behind a game it is; for a Party you
+minimised or sent to the tray, see
+[Party hidden in the tray](#party-hidden-in-the-tray).
+
 For messages, **One notification per channel** keeps one notification per
 channel and updates its text and count ("+2 more messages") instead of
 adding a new banner for each message. A DM or a mention of you shows the
@@ -769,8 +773,7 @@ Known limits:
   until Party next starts signed in to that account and clears it.
 - While this is on, Party stays connected to the server when it is
   minimised or in the tray, so it can set, renew and clear the status
-  behind your game. Outside voice it otherwise disconnects after 45
-  seconds.
+  behind your game. See [Party hidden in the tray](#party-hidden-in-the-tray).
 - If the server refuses your own status when Party puts it back (for
   example because its emoji was deleted), Party tries it without the emoji,
   and gives it up if that is refused too.
@@ -1608,7 +1611,11 @@ switches and keeps the list.
 
 Limits:
 
-- Party must be running. Minimised or in the tray is fine.
+- Party must be running. On Windows, minimised or in the tray is fine:
+  while the switch is on and somebody is on the list, Party
+  [stays connected](#party-hidden-in-the-tray) behind your game. On macOS
+  and Linux there are no alerts once Party has been hidden for 45 seconds,
+  unless you are in voice.
 - For a big server you have not opened since Party started, an alert can
   come about 30 seconds late, because the server reports voice there only
   now and then.
@@ -1778,10 +1785,20 @@ off and "Reduce motion" on in **Settings > Accessibility**.
 
 ## Party hidden in the tray
 
-Party's background work keeps running while it is hidden: the taskbar
-unread badge, the voice-activity microphone check, the tray and taskbar
-voice marks, the call ring and taskbar flash, and the push-to-talk and
-connection sounds. Only what you cannot see is paused.
+In voice, Party's background work keeps running while it is hidden: the
+taskbar unread badge, the voice-activity microphone check, the tray and
+taskbar voice marks, the call ring and taskbar flash, and the push-to-talk
+and connection sounds. Only what you cannot see is paused.
+
+Outside voice, Party disconnects from the server 45 seconds after you
+minimise it or send it to the tray. From then on new messages, mentions and
+calls do not reach this PC, so there is no ring, flash, badge or
+notification until you open Party again, which catches up. On Windows it
+stays connected, and all of these keep working, while one of these is true:
+
+- [Squad alerts](#tell-me-when-my-squad-is-on) are on and somebody, or a voice channel, is
+  on your list.
+- [What I'm playing](#show-what-youre-playing) is on.
 
 ### Save resources while minimized
 
