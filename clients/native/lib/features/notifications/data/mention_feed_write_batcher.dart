@@ -27,8 +27,10 @@ class MentionFeedWriteBatcher {
   }
 
   Future<void> flush() async {
-    if (_flushing != null) {
-      return await _flushing!;
+    // Party: waits for a running write, then writes what arrived meanwhile.
+    // Joining that write instead left those rows, and the fired timer, behind.
+    while (_flushing != null) {
+      await _flushing;
     }
     _timer?.cancel();
     _timer = null;

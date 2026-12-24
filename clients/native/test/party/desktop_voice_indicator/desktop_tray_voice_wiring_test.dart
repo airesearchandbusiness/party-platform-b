@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray.dart';
 import 'package:fluxer_app/core/desktop/tray/desktop_tray_state.dart';
+import 'package:fluxer_app/core/desktop/window/desktop_main_window.dart';
 import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/desktop_behavior_preferences_provider.dart';
 import 'package:fluxer_app/party/desktop_voice_indicator/desktop_voice_indicator_binding.dart';
@@ -52,12 +53,23 @@ DesktopTrayMenuState _menuState(Ref ref) {
   );
 }
 
+/// The icon is there until [turnOff].
+class _RemovableTrayPreferences extends DesktopBehaviorPreferences {
+  @override
+  DesktopBehaviorPreferencesState build() =>
+      const DesktopBehaviorPreferencesState();
+
+  void turnOff() =>
+      state = const DesktopBehaviorPreferencesState(showTrayIcon: false);
+}
+
 class _TrayHarness {
   _TrayHarness(this.container, this.tray);
 
   final ProviderContainer container;
   final DesktopTray tray;
   final List<MethodCall> trayCalls = <MethodCall>[];
+  final List<String> windowCalls = <String>[];
   final List<DesktopVoiceGlyph> resolved = <DesktopVoiceGlyph>[];
 
   List<String> get tooltips => <String>[
@@ -85,13 +97,16 @@ void _frame() {
     ..handleDrawFrame();
 }
 
-Future<_TrayHarness> _startTray({bool trayHidden = false}) async {
+Future<_TrayHarness> _startTray({
+  bool trayHidden = false,
+  DesktopBehaviorPreferences Function()? preferences,
+}) async {
   final ProviderContainer container = await startIndicatorContainer(
     overrides: <Override>[
       desktopTrayMenuStateProvider.overrideWith(_menuState),
-      if (trayHidden)
+      if (preferences != null || trayHidden)
         desktopBehaviorPreferencesProvider.overrideWith(
-          _HiddenTrayPreferences.new,
+          preferences ?? _HiddenTrayPreferences.new,
         ),
     ],
   );
@@ -115,6 +130,7 @@ Future<_TrayHarness> _startTray({bool trayHidden = false}) async {
           return null;
         })
         ..setMockMethodCallHandler(_windowChannel, (MethodCall call) async {
+          harness.windowCalls.add(call.method);
           return call.method.startsWith('is') ? false : null;
         });
   addTearDown(() {
@@ -123,6 +139,9 @@ Future<_TrayHarness> _startTray({bool trayHidden = false}) async {
       ..setMockMethodCallHandler(_trayChannel, null)
       ..setMockMethodCallHandler(_windowChannel, null);
   });
+  // Reads the mocked window: neither visible nor minimised.
+  await desktopMainWindow.attach();
+  await desktopMainWindow.refresh();
   // The tray attaches after the next frame.
   _frame();
   await _settle(harness);
@@ -201,5 +220,29 @@ void main() {
     expect(tray.resolved, isEmpty);
     expect(tray.icons, isEmpty);
     expect(tray.tooltips, isEmpty);
+  });
+
+  test('a start without a tray icon leaves the window alone', () async {
+    final _TrayHarness tray = await _startTray(trayHidden: true);
+
+    // Started with the computer, Party waits minimised; it must not come up
+    // over a game that is already running.
+    expect(tray.windowCalls, isNot(contains('show')));
+    expect(tray.windowCalls, isNot(contains('restore')));
+    expect(tray.windowCalls, isNot(contains('focus')));
+  });
+
+  test('removing the icon while hidden brings the window back', () async {
+    final _TrayHarness tray = await _startTray(
+      preferences: _RemovableTrayPreferences.new,
+    );
+    expect(tray.windowCalls, isNot(contains('show')));
+
+    (tray.container.read(desktopBehaviorPreferencesProvider.notifier)
+            as _RemovableTrayPreferences)
+        .turnOff();
+    await _settle(tray);
+
+    expect(tray.windowCalls, contains('show'));
   });
 }

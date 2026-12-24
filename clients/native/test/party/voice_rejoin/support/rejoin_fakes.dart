@@ -25,6 +25,9 @@ class FakeVoiceSession extends VoiceSession {
   /// returns, like a connect that takes a while.
   Completer<void>? connectGate;
 
+  /// When set, a join fails with this error, like one to a full channel.
+  String? connectError;
+
   @override
   VoiceSessionState build() => _initial;
 
@@ -47,6 +50,10 @@ class FakeVoiceSession extends VoiceSession {
   }) async {
     joinedChannelIds.add(channelId);
     await connectGate?.future;
+    if (connectError case final String error) {
+      state = VoiceSessionState(errorMessage: error);
+      return false;
+    }
     return true;
   }
 }

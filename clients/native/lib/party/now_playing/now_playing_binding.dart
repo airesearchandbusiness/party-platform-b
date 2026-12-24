@@ -153,14 +153,6 @@ final Provider<bool Function()> _nowPlayingGatewayStaleProvider =
       name: 'nowPlayingGatewayStale',
     );
 
-/// Whether the gateway stays connected while Party is minimised or in the
-/// tray: "What I'm playing" is on, on a system that supports it. That is
-/// when a full-screen game runs, and without a session the account's
-/// current status is unknown and nothing could be set, renewed or cleared.
-bool shouldKeepGatewayConnectedForNowPlaying(Ref ref) =>
-    ref.read(nowPlayingProbeProvider) != null &&
-    ref.read(partySettingProvider(kNowPlayingEnabled));
-
 /// Whether [error] means the server turned the content down, rather than
 /// being unreachable, busy, failing or asking to sign in again.
 bool _isRefusal(Object error) {

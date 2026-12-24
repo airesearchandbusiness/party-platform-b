@@ -1,5 +1,6 @@
 import 'package:flutter/scheduler.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
+import 'package:fluxer_app/party/background/hidden_window.dart';
 
 typedef MessageRealtimeFrameFlushCallback =
     void Function(List<MessageRealtimeEvent> events);
@@ -14,7 +15,13 @@ class MessageRealtimeFrameBatcher {
   void onEvent(MessageRealtimeEvent event) {
     if (event is MessageCreated) {
       _buffer.add(event);
-      _scheduleFrameFlush();
+      // Party: a hidden window draws no frame, maybe for hours, and the
+      // connection stays up behind it. Waiting would pile up every message.
+      if (partyWindowHidden) {
+        _flushNow();
+      } else {
+        _scheduleFrameFlush();
+      }
       return;
     }
     _flushNow();

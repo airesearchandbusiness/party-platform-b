@@ -17,9 +17,9 @@ const Set<KeybindAction> kGlobalKeybindActions = <KeybindAction>{
   KeybindAction.voiceDisconnect,
   KeybindAction.partyVoiceRejoinLast,
   KeybindAction.partyReadyCheck,
-  KeybindAction.systemOpenAccountSwitcher,
   // Party: sending a quick message works while a game has focus; opening
-  // the list does not, because it needs Party's window.
+  // the list does not, because it needs Party's window. Nor does the account
+  // switcher, which would open there unseen, once per press.
   KeybindAction.partyQuickMessage1,
   KeybindAction.partyQuickMessage2,
   KeybindAction.partyQuickMessage3,

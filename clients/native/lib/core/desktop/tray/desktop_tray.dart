@@ -197,13 +197,16 @@ class DesktopTray with TrayListener, WindowListener {
   }
 
   void _disposeTray() {
-    if (_trayVisible) {
-      _trayVisible = false;
-      _iconStyle = null;
-      _visibilityLabelShown = null;
-      _tooltipShown = null;
-      unawaited(_guard('destroy', trayManager.destroy));
+    // Party: with no icon to remove, a window that waits minimised at login
+    // stays there instead of coming up over a game.
+    if (!_trayVisible) {
+      return;
     }
+    _trayVisible = false;
+    _iconStyle = null;
+    _visibilityLabelShown = null;
+    _tooltipShown = null;
+    unawaited(_guard('destroy', trayManager.destroy));
     if (!_quitting && !isDesktopMainWindowShown()) {
       _showWindow();
     }

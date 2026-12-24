@@ -261,6 +261,27 @@ void main() {
       expect(harness.sfx.oneShots, contains(FluxerSfxClip.userJoin));
     });
 
+    test('plays at once when a call connects while Party is hidden', () async {
+      final VoiceSessionHarness harness = VoiceSessionHarness.create(
+        inVoice: true,
+      );
+      final TestWidgetsFlutterBinding binding =
+          TestWidgetsFlutterBinding.instance;
+      addTearDown(
+        () => binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+      );
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+
+      harness.session.debugCompleteTransportConnect(afterRecovery: false);
+      await harness.pumpMicrotasks();
+      expect(harness.sfx.oneShots, <FluxerSfxClip>[FluxerSfxClip.userJoin]);
+
+      // Opening Party later does not play it again.
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await harness.runFrame();
+      expect(harness.sfx.oneShots, <FluxerSfxClip>[FluxerSfxClip.userJoin]);
+    });
+
     test('does not play when a recovery completes', () async {
       final VoiceSessionHarness harness = VoiceSessionHarness.create(
         inVoice: true,

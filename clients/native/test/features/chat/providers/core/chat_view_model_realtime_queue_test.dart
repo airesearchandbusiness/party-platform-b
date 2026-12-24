@@ -297,6 +297,45 @@ void main() {
     );
   });
 
+  for (final bool batched in <bool>[true, false]) {
+    test('Party: away from the newest message, live messages stop at the '
+        'window limit (${batched ? 'batched' : 'one by one'})', () async {
+      final _GatedDatabase database = await seedChannel();
+      final adapter = _MessageApiAdapter(messages: _channelMessages(50));
+      final container = _container(database, adapter);
+      addTearDown(container.dispose);
+      final notifier = container.read(chatViewModelProvider.notifier);
+      await notifier.switchChannel(_channelId);
+      await _flushAsync();
+      final String firstId = container
+          .read(chatViewModelProvider)
+          .messages
+          .first
+          .id;
+      expect(container.read(chatReadViewportProvider).nearLoadedTail, isFalse);
+
+      // An evening in the tray: messages arrive and nothing is laid out.
+      const int created = kMaxLoadedMessagesHard + 50;
+      for (int i = 0; i < created; i++) {
+        _emitCreated(container, id: _snowflakeForIndex(1000 + i));
+        if (!batched) {
+          SchedulerBinding.instance.handleBeginFrame(Duration.zero);
+          SchedulerBinding.instance.handleDrawFrame();
+        }
+      }
+      await _flushAsync();
+
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messages, hasLength(kMaxLoadedMessagesHard));
+      expect(state.messages.first.id, firstId);
+      expect(
+        state.hasMoreNewerMessages,
+        isTrue,
+        reason: 'the rest loads when the player scrolls down',
+      );
+    });
+  }
+
   test('m3: an event parked before the arm survives into the post swap '
       'window', () async {
     final _GatedDatabase database = await seedChannel();

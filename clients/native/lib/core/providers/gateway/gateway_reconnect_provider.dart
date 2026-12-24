@@ -17,8 +17,7 @@ import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
-import 'package:fluxer_app/party/now_playing/now_playing_binding.dart';
-import 'package:fluxer_app/party/squad_alerts/squad_alert_binding.dart';
+import 'package:fluxer_app/party/background/tray_connection.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -454,11 +453,9 @@ void gatewayForegroundListener(Ref ref) {
             if (ref.read(appUiForegroundProvider)) {
               return;
             }
-            // Party: or while "What I'm playing" or the squad alerts need the
-            // session.
-            if (shouldKeepGatewayConnectedForVoice(ref) ||
-                shouldKeepGatewayConnectedForNowPlaying(ref) ||
-                shouldKeepGatewayConnectedForSquadAlerts(ref)) {
+            // Party: on Windows it stays connected in the tray.
+            if (partyStaysConnectedWhileHidden ||
+                shouldKeepGatewayConnectedForVoice(ref)) {
               return;
             }
             final GatewayConnection connection = ref.read(

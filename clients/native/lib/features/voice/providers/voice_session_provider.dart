@@ -91,6 +91,7 @@ import 'package:fluxer_app/party/audio_devices/audio_device_binding.dart';
 import 'package:fluxer_app/party/audio_devices/default_output_binding.dart';
 import 'package:fluxer_app/party/audio_devices/device_change_plan.dart';
 // Party (w5-own-devices): don't play the player's own other devices.
+import 'package:fluxer_app/party/background/hidden_window.dart';
 import 'package:fluxer_app/party/own_devices/own_device_playback_guard.dart';
 // Party (w11-share-presets): live share changes run one at a time.
 import 'package:fluxer_app/party/share_presets/share_settings_queue.dart';
@@ -4497,17 +4498,22 @@ class VoiceSession extends _$VoiceSession {
     }
     // Party: a recovered call is not a new join; the "voice back" cue says it.
     if (!wasRecovery) {
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        unawaited(
-          playFluxerSoundEffect(
-            prefs: ref.read(soundPreferencesProvider),
-            sfx: ref.read(fluxerSfxProvider),
-            clip: FluxerSfxClip.userJoin,
-            // Party: confirms the player's own join; never held back.
-            bypassSuppression: true,
-          ),
-        );
-      });
+      void playJoin() => unawaited(
+        playFluxerSoundEffect(
+          prefs: ref.read(soundPreferencesProvider),
+          sfx: ref.read(fluxerSfxProvider),
+          clip: FluxerSfxClip.userJoin,
+          // Party: confirms the player's own join; never held back.
+          bypassSuppression: true,
+        ),
+      );
+      // Party: a system-wide key can join while the window is hidden, where
+      // the next frame may be hours away.
+      if (partyWindowHidden) {
+        playJoin();
+      } else {
+        SchedulerBinding.instance.addPostFrameCallback((_) => playJoin());
+      }
     }
     if (_pendingRingAfterConnect) {
       unawaited(

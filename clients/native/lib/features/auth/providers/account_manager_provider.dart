@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/api/session_authorization_header.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_controller.dart';
+import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:fluxer_app/core/providers/app/app_startup_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -198,7 +199,13 @@ class AccountManager extends _$AccountManager {
 
     ref.read(fluxerAuthTokenProvider.notifier).setToken(null);
     ref.read(authStateProvider.notifier).setAuthenticated(value: false);
+    _dropCalls(userId);
   }
+
+  /// Party: no event ends a call once the session is gone, so it would ring
+  /// on, with a notification that cannot join it.
+  void _dropCalls(String userId) =>
+      ref.read(activeCallsProvider(userId).notifier).clear();
 
   Future<bool> expireSessionIfInvalid() async {
     final String? token = ref.read(fluxerAuthTokenProvider);
@@ -231,6 +238,9 @@ class AccountManager extends _$AccountManager {
     await loadAccounts();
     ref.read(fluxerAuthTokenProvider.notifier).setToken(null);
     ref.read(authStateProvider.notifier).setAuthenticated(value: false);
+    if (userId != null && userId.isNotEmpty) {
+      _dropCalls(userId);
+    }
   }
 
   Future<void> removeAccount(String userId) async {
