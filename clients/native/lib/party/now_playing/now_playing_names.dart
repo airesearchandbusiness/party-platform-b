@@ -1,5 +1,6 @@
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart'
     show kCustomStatusTextLimit;
+import 'package:fluxer_app/party/text/cut_utf16.dart';
 
 /// Longest name a player may type when renaming an app.
 const int kNowPlayingNameMaxLength = 64;
@@ -109,29 +110,13 @@ String nowPlayingStatusText(
   final int overhead = full.length - game.length;
   int keep = kCustomStatusTextLimit - overhead - 1;
   while (keep > 0) {
-    final String text = template('${_cutUtf16(game, keep).trimRight()}…');
+    final String text = template('${cutUtf16(game, keep).trimRight()}…');
     if (text.length <= kCustomStatusTextLimit) {
       return text;
     }
     keep--;
   }
-  return _cutUtf16(full, kCustomStatusTextLimit);
-}
-
-/// The first [length] UTF-16 units of [value], one fewer when the cut would
-/// split a surrogate pair.
-String _cutUtf16(String value, int length) {
-  if (value.length <= length) {
-    return value;
-  }
-  int end = length;
-  if (end > 0) {
-    final int last = value.codeUnitAt(end - 1);
-    if (last >= 0xD800 && last <= 0xDBFF) {
-      end--;
-    }
-  }
-  return value.substring(0, end);
+  return cutUtf16(full, kCustomStatusTextLimit);
 }
 
 /// Splits "key=value" rows on the first "=". Rows without a key or value

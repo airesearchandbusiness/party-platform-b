@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:fluxer_app/features/chat/utils/messages/message_content_stripper.dart';
+import 'package:fluxer_app/party/text/cut_utf16.dart';
 
 /// The longest name that is read aloud, in characters as a person counts
 /// them (grapheme clusters).
@@ -54,7 +55,7 @@ final RegExp _sayable = RegExp(r'[\p{L}\p{N}]', unicode: true);
 /// links, emoji or invisible characters, no endless repeats, and short.
 /// Null when nothing sayable is left.
 String? speakableRosterName(String raw) {
-  String name = _firstUnits(raw);
+  String name = cutUtf16(raw, _kMaxRawUnits);
   for (final RegExp token in _tokens) {
     name = name.replaceAll(token, '');
   }
@@ -68,16 +69,6 @@ String? speakableRosterName(String raw) {
       .trim();
   name = _shortened(name);
   return _sayable.hasMatch(name) ? name : null;
-}
-
-String _firstUnits(String raw) {
-  if (raw.length <= _kMaxRawUnits) {
-    return raw;
-  }
-  final bool splitsPair =
-      (raw.codeUnitAt(_kMaxRawUnits - 1) & 0xFC00) == 0xD800 &&
-      (raw.codeUnitAt(_kMaxRawUnits) & 0xFC00) == 0xDC00;
-  return raw.substring(0, splitsPair ? _kMaxRawUnits - 1 : _kMaxRawUnits);
 }
 
 String _shortened(String name) {

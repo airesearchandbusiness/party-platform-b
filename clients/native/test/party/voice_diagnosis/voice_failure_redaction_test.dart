@@ -50,6 +50,11 @@ void main() {
     });
   });
 
+  test('a cut never leaves half an emoji', () {
+    expect(redactVoiceErrorText('ab🎮cd', maxLength: 4), 'ab…');
+    expect(redactVoiceErrorText('ab🎮cd', maxLength: 5), 'ab🎮…');
+  });
+
   group('each kind of secret', () {
     final List<(String, String, String)> table = <(String, String, String)>[
       ('IPv4 with port', 'to 10.0.0.5:7881 failed', 'to $_r failed'),

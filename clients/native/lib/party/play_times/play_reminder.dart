@@ -2,6 +2,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_codec.dart';
+import 'package:fluxer_app/party/text/cut_utf16.dart';
 
 /// The longest channel label kept with a reminder, in UTF-16 units.
 const int kPlayReminderLabelMax = 100;
@@ -23,7 +24,7 @@ class PlayReminder {
     this.guildId,
     String channelLabel = '',
     this.notified = false,
-  }) : channelLabel = _capLabel(channelLabel);
+  }) : channelLabel = cutUtf16(channelLabel, kPlayReminderLabelMax);
 
   /// Reads one stored entry; null when any part has the wrong shape.
   static PlayReminder? fromJson(Object? json) {
@@ -135,18 +136,6 @@ class PlayReminder {
 
 String playReminderId(String messageId, int targetUnix) =>
     '$messageId:$targetUnix';
-
-String _capLabel(String label) {
-  if (label.length <= kPlayReminderLabelMax) {
-    return label;
-  }
-  final int last = label.codeUnitAt(kPlayReminderLabelMax - 1);
-  final bool splitsPair = last >= 0xD800 && last <= 0xDBFF;
-  return label.substring(
-    0,
-    splitsPair ? kPlayReminderLabelMax - 1 : kPlayReminderLabelMax,
-  );
-}
 
 /// When a reminder for a session would come. `atStart` is true when the
 /// session is too close for the usual lead.

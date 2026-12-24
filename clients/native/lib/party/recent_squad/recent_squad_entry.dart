@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_codec.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_key.dart';
+import 'package:fluxer_app/party/text/cut_utf16.dart';
 
 /// How many people are kept per account.
 const int kRecentSquadMaxPeople = 100;
@@ -135,14 +136,7 @@ final RegExp _kControlCharacters = RegExp(
 /// without cutting an emoji in half.
 String cleanRecentSquadName(String name) {
   final String line = name.replaceAll(_kControlCharacters, ' ').trim();
-  if (line.length <= kRecentSquadNameMax) {
-    return line;
-  }
-  final bool splitsPair =
-      (line.codeUnitAt(kRecentSquadNameMax - 1) & 0xFC00) == 0xD800;
-  return line
-      .substring(0, splitsPair ? kRecentSquadNameMax - 1 : kRecentSquadNameMax)
-      .trimRight();
+  return cutUtf16(line, kRecentSquadNameMax).trimRight();
 }
 
 /// Whether [json] is a list this version of the app wrote.

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_names.dart'
     show cleanAppName;
+import 'package:fluxer_app/party/text/cut_utf16.dart';
 
 /// At most this many places are quiet at once.
 const int kMatchQuietMaxTargets = 25;
@@ -45,9 +46,7 @@ String cleanMatchQuietName(String raw, {int max = kMatchQuietNameMaxLength}) {
   if (name.length <= max) {
     return name;
   }
-  final int last = name.codeUnitAt(max - 1);
-  final bool splitsPair = last >= 0xD800 && last <= 0xDBFF;
-  return name.substring(0, splitsPair ? max - 1 : max).trimRight();
+  return cutUtf16(name, max).trimRight();
 }
 
 /// One place that can be quiet: a server channel, a whole server, a DM or a

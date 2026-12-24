@@ -149,6 +149,18 @@ void main() {
       expect(text.length, kDesktopTrayTooltipMaxLength);
       expect(text, endsWith('… · Muted · Game mode'));
     });
+
+    test('a shortened channel name never ends in half an emoji', () {
+      for (final String lead in <String>['', 'x']) {
+        final String text = tooltip(
+          DesktopVoiceGlyph.muted,
+          gameMode: true,
+          channel: '$lead${'🎮' * 150}',
+        );
+        expect(text, endsWith('🎮… · Muted · Game mode'));
+        expect(text.length, lessThanOrEqualTo(kDesktopTrayTooltipMaxLength));
+      }
+    });
   });
 
   group('taskbar voice overlay', () {
