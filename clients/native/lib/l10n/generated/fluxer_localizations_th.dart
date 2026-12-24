@@ -19303,6 +19303,10 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
       'Only calls, DMs, mentions and your voice channel\'s chat alert you. Other messages wait in your unread badges. Friends don\'t see this.';
 
   @override
+  String get partyGameModeSwitchDescriptionCallsOnly =>
+      'Only calls and your voice channel\'s chat alert you. DMs, mentions and other messages wait in your unread badges. Friends don\'t see this.';
+
+  @override
   String get partyGameModeLetThroughLabel => 'What still reaches you';
 
   @override
@@ -20134,7 +20138,7 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
 
   @override
   String get partyQuickSwitcherRankingDescription =>
-      'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.';
+      'The quick switcher opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.';
 
   @override
   String get partyQuickSwitcherInVoice => 'you are in this channel';

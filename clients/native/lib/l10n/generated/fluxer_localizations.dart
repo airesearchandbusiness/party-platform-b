@@ -31900,6 +31900,12 @@ abstract class FluxerLocalizations {
   /// **'Only calls, DMs, mentions and your voice channel\'s chat alert you. Other messages wait in your unread badges. Friends don\'t see this.'**
   String get partyGameModeSwitchDescription;
 
+  /// Same as the helper text under the 'Game mode' switch, for when the user chose that only calls get through. 'DMs' means direct messages. 'Unread badges' are the counters on servers and channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Only calls and your voice channel\'s chat alert you. DMs, mentions and other messages wait in your unread badges. Friends don\'t see this.'**
+  String get partyGameModeSwitchDescriptionCallsOnly;
+
   /// Title of a choice in the Game mode settings: which kinds of alerts still get through while Game mode is on.
   ///
   /// In en, this message translates to:
@@ -33106,10 +33112,10 @@ abstract class FluxerLocalizations {
   /// **'Put mentions and busy voice channels first'**
   String get partyQuickSwitcherRankingLabel;
 
-  /// Help text under the quick switcher switch on the Gaming settings page. Ctrl+K is the keyboard shortcut that opens the quick switcher; keep it as written on a keyboard. Explains what the switch changes and that turning it off brings back the usual order.
+  /// Help text under the quick switcher switch on the Gaming settings page, on computers and phones. It names no key, because the key differs between systems and can be changed. Explains what the switch changes and that turning it off brings back the usual order.
   ///
   /// In en, this message translates to:
-  /// **'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.'**
+  /// **'The quick switcher opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.'**
   String get partyQuickSwitcherRankingDescription;
 
   /// Last part of the screen reader label of a voice channel row in the quick switcher, used instead of the join hint when the user is already connected to that voice channel. Lowercase because it follows other parts after a comma.

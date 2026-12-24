@@ -52,7 +52,11 @@ void main() {
           in kPartyQuickSwitcherSettingsEntry.searchTerms)
         term(testL10n, 'Party'),
     ], contains(testL10n.partyQuickSwitcherRankingLabel));
-    expect(testL10n.partyQuickSwitcherRankingDescription, contains('Ctrl+K'));
+    // Shown on phones and Macs too, and the key can be changed.
+    expect(
+      testL10n.partyQuickSwitcherRankingDescription,
+      isNot(contains('Ctrl')),
+    );
   });
 
   testWidgets('the switch turns the ranking off', (WidgetTester tester) async {

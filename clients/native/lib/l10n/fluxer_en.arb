@@ -23419,6 +23419,10 @@
   "@partyGameModeSwitchDescription": {
     "description": "Helper text under the 'Game mode' switch. 'DMs' means direct messages. 'Unread badges' are the counters on servers and channels. 'Friends don't see this' means Game mode does not change the status other people see."
   },
+  "partyGameModeSwitchDescriptionCallsOnly": "Only calls and your voice channel's chat alert you. DMs, mentions and other messages wait in your unread badges. Friends don't see this.",
+  "@partyGameModeSwitchDescriptionCallsOnly": {
+    "description": "Same as the helper text under the 'Game mode' switch, for when the user chose that only calls get through. 'DMs' means direct messages. 'Unread badges' are the counters on servers and channels."
+  },
   "partyGameModeLetThroughLabel": "What still reaches you",
   "@partyGameModeLetThroughLabel": {
     "description": "Title of a choice in the Game mode settings: which kinds of alerts still get through while Game mode is on."
@@ -24504,9 +24508,9 @@
   "@partyQuickSwitcherRankingLabel": {
     "description": "Label of an on/off switch on the Gaming settings page. When on, the quick switcher lists channels that mention the user and voice channels with people in them before other results."
   },
-  "partyQuickSwitcherRankingDescription": "Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.",
+  "partyQuickSwitcherRankingDescription": "The quick switcher opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.",
   "@partyQuickSwitcherRankingDescription": {
-    "description": "Help text under the quick switcher switch on the Gaming settings page. Ctrl+K is the keyboard shortcut that opens the quick switcher; keep it as written on a keyboard. Explains what the switch changes and that turning it off brings back the usual order."
+    "description": "Help text under the quick switcher switch on the Gaming settings page, on computers and phones. It names no key, because the key differs between systems and can be changed. Explains what the switch changes and that turning it off brings back the usual order."
   },
   "partyQuickSwitcherInVoice": "you are in this channel",
   "@partyQuickSwitcherInVoice": {
