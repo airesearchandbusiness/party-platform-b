@@ -220,6 +220,8 @@ Built on it:
   above).
 - `background/hidden_shell_start.dart`: brings the signed-in shell up when
   Party starts hidden with the computer, where Flutter draws no frames.
+- `background/hidden_window.dart`: whether the window is out of view. Work
+  that waits for the next frame must run at once then.
 - `background/tray_connection.dart`: where Party stays connected while
   hidden (Windows).
 

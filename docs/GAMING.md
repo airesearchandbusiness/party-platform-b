@@ -1864,7 +1864,8 @@ peer-to-peer agreement, "channel full", or the choice of device), Party
 does not open it behind the game. It plays the disconnect sound, cancels
 the join and keeps the offer; a notice with **Rejoin** waits in Party's
 window for when you next switch to it. A click in Party always shows every
-prompt.
+prompt. **Switch voice channel** pressed behind a game does the same when the
+channel needs the peer-to-peer agreement.
 
 ## Catching up after a match
 

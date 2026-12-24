@@ -393,6 +393,50 @@ void main() {
       await h.dispose(tester);
     });
 
+    for (final bool unattended in <bool>[true, false]) {
+      testWidgets(
+        unattended
+            ? 'a full channel opens nothing behind a game'
+            : 'a full channel says so after a click',
+        (WidgetTester tester) async {
+          final _Harness h = await _Harness.pump(tester, ready: true);
+          h.session.connectError = kVoiceSessionErrorUserLimit;
+          int asked = 0;
+          final List<VoiceJoinResult> results = <VoiceJoinResult>[];
+          unawaited(
+            joinVoiceChannelWithConfirmation(
+              ref: h.ref,
+              guildId: kTestGuildId,
+              channelId: kTestChannelId,
+              context: h.context(),
+              blockPrompt: unattended
+                  ? () {
+                      asked++;
+                      return true;
+                    }
+                  : null,
+            ).then(results.add),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 300));
+          await tester.pump(const Duration(milliseconds: 300));
+
+          expect(h.session.joinedChannelIds, <String>[kTestChannelId]);
+          expect(asked, unattended ? 1 : 0);
+          expect(
+            find.text(testL10n.voiceJoinFailedTitle),
+            unattended ? findsNothing : findsOneWidget,
+          );
+          if (!unattended) {
+            await tester.tap(find.text(testL10n.uiUnderstood).last);
+            await tester.pumpAndSettle();
+          }
+          expect(results, <VoiceJoinResult>[VoiceJoinResult.failed]);
+          await h.dispose(tester);
+        },
+      );
+    }
+
     testWidgets('keeps the indicator up, without Cancel, until the join '
         'returns', (WidgetTester tester) async {
       final _Harness h = await _Harness.pump(tester);

@@ -244,8 +244,8 @@ Future<bool?> _resolveJoinP2p({
 }
 
 /// Party: [blockPrompt], when given, is asked right before the join would
-/// open the P2P agreement (or "channel full") modal or the other-device
-/// chooser; when it returns true none opens and the join is cancelled. The
+/// open the P2P agreement, the other-device chooser or a "could not join"
+/// message; when it returns true none opens and the join ends. The
 /// global rejoin key uses it so nothing opens unseen behind a game.
 Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
   required String? guildId,
@@ -303,7 +303,7 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
         container
             .read(voiceSessionProvider.notifier)
             .reportJoinError(kVoiceSessionErrorGatewayNotReady);
-        await _showJoinFailureIfNeeded(container, null);
+        await _showJoinFailureIfNeeded(container, null, blockPrompt);
         return VoiceJoinResult.failed;
       },
     );
@@ -361,6 +361,7 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
       initialSelfDeaf: initialSelfDeaf,
       initialSelfVideo: initialSelfVideo,
       p2p: p2p,
+      blockPrompt: blockPrompt,
     );
   }
   final VoiceSessionState session = container.read(voiceSessionProvider);
@@ -405,6 +406,7 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
       initialSelfDeaf: initialSelfDeaf,
       initialSelfVideo: initialSelfVideo,
       p2p: p2p,
+      blockPrompt: blockPrompt,
     );
   }
   if (context == null || !context.mounted) {
@@ -460,7 +462,7 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
       container
           .read(voiceSessionProvider.notifier)
           .reportJoinError(kVoiceSessionErrorMultiDeviceDisconnectFailed);
-      await _showJoinFailureIfNeeded(container, null);
+      await _showJoinFailureIfNeeded(container, null, blockPrompt);
       return VoiceJoinResult.failed;
     }
     await _prepareForVoiceJoinAfterDeviceSwitch(
@@ -481,6 +483,7 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
     initialSelfVideo: initialSelfVideo,
     forceJoin: forceJoin,
     p2p: p2p,
+    blockPrompt: blockPrompt,
   );
 }
 
@@ -497,6 +500,7 @@ Future<VoiceJoinResult> _connectAndResolveJoinResult({
   bool initialSelfVideo = false,
   bool forceJoin = false,
   bool p2p = false,
+  bool Function()? blockPrompt,
 }) async {
   final bool joined = await container
       .read(voiceSessionProvider.notifier)
@@ -527,14 +531,19 @@ Future<VoiceJoinResult> _connectAndResolveJoinResult({
   )) {
     return VoiceJoinResult.gated;
   }
-  await _showJoinFailureIfNeeded(container, null);
+  await _showJoinFailureIfNeeded(container, null, blockPrompt);
   return VoiceJoinResult.failed;
 }
 
 Future<void> _showJoinFailureIfNeeded(
   ProviderContainer container,
   BuildContext? context,
+  bool Function()? blockPrompt,
 ) async {
+  // Party: see joinVoiceChannelWithConfirmation's blockPrompt.
+  if (blockPrompt?.call() ?? false) {
+    return;
+  }
   final String? errorMessage = container
       .read(voiceSessionProvider)
       .errorMessage;
