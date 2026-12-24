@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
+import 'package:fluxer_app/party/accounts/account_data_forget.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_forget.dart';
 import 'package:fluxer_app/party/recent_squad/recent_squad_forget.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -261,6 +262,8 @@ class AccountManager extends _$AccountManager {
     await authRepository.removeStoredAccount(userId);
     // Party (w10-recent-squad): so does removing a stored account.
     await forgetPartyRecentSquad(ref, userId);
+    // Party: and everything else Party keeps about it on this device.
+    await forgetPartyAccountData(ref, userId);
     await loadAccounts();
     if (state.accounts.isEmpty) {
       await _turnOffAppLock();
