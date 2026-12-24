@@ -5,15 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
-import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
-import 'package:fluxer_app/party/now_playing/now_playing_binding.dart';
-import 'package:fluxer_app/party/now_playing/now_playing_settings.dart';
-import 'package:fluxer_app/party/prefs/party_setting.dart';
-import 'package:fluxer_app/party/squad_alerts/squad_watch_list.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
@@ -41,61 +35,22 @@ class _RecordingGatewayConnection extends GatewayConnection {
   }
 }
 
-/// A system where "What I'm playing" works, with nothing in front.
-final NowPlayingProbe _probe = (
-  foreground: () => (fullScreen: false, pid: null),
-  identity: (_) => null,
-  running: (_, _) => false,
-);
-
-/// Settings in memory only (never loaded, so nothing reaches a database).
-LocalSettingsStore _memorySettings() =>
-    LocalSettingsStore(() => throw StateError('no database in this test'));
-
-/// A squad list that is already chosen.
-class _FixedSquad extends SquadWatchListNotifier {
-  _FixedSquad(this._list);
-
-  final SquadWatchList _list;
-
-  @override
-  SquadWatchList build() => _list;
-}
-
-const SquadWatchList _ada = SquadWatchList(
-  people: <SquadWatchedPerson>[SquadWatchedPerson(userId: 'ada', name: 'Ada')],
-);
-
 ProviderContainer _container(
   _RecordingGatewayConnection connection, {
   required bool foreground,
   bool callKitIncoming = false,
-  bool nowPlaying = false,
-  SquadWatchList? squad,
 }) {
   final ProviderContainer container = ProviderContainer(
     overrides: <Override>[
       gatewayConnectionProvider.overrideWithValue(connection),
       blockedUserIdsProvider.overrideWithValue(const <String>{}),
       appUiForegroundProvider.overrideWith(AppUiForeground.new),
-      if (squad != null) ...<Override>[
-        nowPlayingProbeProvider.overrideWithValue(null),
-        localSettingsStoreProvider.overrideWithValue(_memorySettings()),
-        squadWatchListProvider.overrideWith(() => _FixedSquad(squad)),
-      ],
-      if (nowPlaying) ...<Override>[
-        nowPlayingProbeProvider.overrideWithValue(_probe),
-        localSettingsStoreProvider.overrideWithValue(_memorySettings()),
-      ],
     ],
   );
   container.read(appUiForegroundProvider.notifier).setResumed(foreground);
   container
       .read(callKitIncomingHoldProvider.notifier)
       .setActive(value: callKitIncoming);
-  if (nowPlaying) {
-    container.read(partySettingProvider(kNowPlayingEnabled).notifier).set(true);
-  }
   return container;
 }
 
@@ -153,31 +108,12 @@ void main() {
       expect(connection.suspendCalls, 1);
     });
 
-    test('Party: with "What I am playing" on, connects in background and '
-        'lets a dropped socket reconnect', () {
-      final connection = _RecordingGatewayConnection();
-      final container = _container(
-        connection,
-        foreground: false,
-        nowPlaying: true,
-      );
-      addTearDown(container.dispose);
-
-      container.read(gatewayConnectBindingProvider);
-      connection
-        ..emit(GatewayState.connected)
-        ..emit(GatewayState.reconnecting);
-
-      expect(connection.connectCalls, 1);
-      expect(connection.suspendCalls, 0);
-    });
-
-    test('Party: with a squad to watch for on Windows, connects in '
-        'background and lets a dropped socket reconnect', () {
+    test('Party: on Windows, connects in background and lets a dropped '
+        'socket reconnect', () {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       final connection = _RecordingGatewayConnection();
-      final container = _container(connection, foreground: false, squad: _ada);
+      final container = _container(connection, foreground: false);
       addTearDown(container.dispose);
 
       container.read(gatewayConnectBindingProvider);

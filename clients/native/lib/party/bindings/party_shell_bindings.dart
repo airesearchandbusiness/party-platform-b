@@ -7,6 +7,7 @@
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:fluxer_app/party/audio_devices/audio_device_binding.dart';
 import 'package:fluxer_app/party/audio_devices/default_output_binding.dart';
+import 'package:fluxer_app/party/background/hidden_shell_start.dart';
 import 'package:fluxer_app/party/background/hidden_video_suspend_binding.dart';
 import 'package:fluxer_app/party/background/livekit_stats_monitors.dart';
 import 'package:fluxer_app/party/call_time/break_reminder_controller.dart';
@@ -82,4 +83,5 @@ final List<ProviderListenable<Object?>> partyShellBindings =
       partyCallClockProvider,
       breakReminderProvider,
       connectionHistoryBindingProvider,
+      partyShellMountedBindingProvider,
     ];

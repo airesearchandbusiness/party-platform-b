@@ -103,18 +103,6 @@ final Provider<bool> _squadAlertsWantedProvider = Provider<bool>(
   name: 'squadAlertsWanted',
 );
 
-/// Whether the gateway stays connected while Party is minimised or in the
-/// tray: there is somebody to watch for, and without a session nobody's
-/// arrival is seen.
-///
-/// Windows only. There Party reports the player away when they leave the PC
-/// (see `bindPartyDesktopAfk`), so the phone still gets the pings. macOS and
-/// Linux have no such report yet, and a held connection would keep the pings
-/// off the phone.
-bool shouldKeepGatewayConnectedForSquadAlerts(Ref ref) =>
-    defaultTargetPlatform == TargetPlatform.windows &&
-    ref.read(_squadAlertsWantedProvider);
-
 /// Shell binding for the squad alerts. On a phone, with the switch off or
 /// with an empty list it starts nothing.
 final Provider<void> squadAlertBindingProvider = Provider<void>((Ref ref) {

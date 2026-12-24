@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/api/service_unavailable.dart';
@@ -24,12 +25,16 @@ import 'package:fluxer_app/features/shell/presentation/splash_screen.dart';
 import 'package:fluxer_app/features/shell/providers/service_status/service_status_incident_provider.dart';
 import 'package:fluxer_app/features/ui/icons/instance_branding_image.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/window_attention.dart';
+import 'package:fluxer_app/party/background/hidden_shell_start.dart';
+import 'package:fluxer_app/party/background/hidden_ticker_mode.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
 import '../../../helpers/fake_well_known.dart';
 import '../../../helpers/open_test_database.dart';
 import '../../../helpers/pump_fluxer_app.dart';
 import '../../../helpers/test_l10n.dart';
+import '../../../party/background/support/hidden_budget_harness.dart';
 
 class _PendingAppStartup extends AppStartup {
   @override
@@ -267,6 +272,60 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
     expect(container.read(splashExitAllowedProvider), isTrue);
+    await releaseTestWidgetTree(tester);
+  });
+
+  testWidgets('Party: a start hidden on Windows leaves the splash', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      final List<Override> overrides = _splashOverrides(<Override>[
+        fluxerDatabaseProvider.overrideWithValue(_database),
+        appStartupProvider.overrideWith(_ReadyAppStartup.new),
+        authStateProvider.overrideWith(_Authenticated.new),
+        ...HiddenBudgetInputs(attention: WindowAttention.hidden).overrides,
+        appearancePreferencesProvider.overrideWithValue(
+          const AppearancePreferencesState(),
+        ),
+        unreadDmChannelsProvider.overrideWithValue(
+          const UnreadDmState(loaded: true),
+        ),
+      ]);
+      await tester.pumpWidget(
+        pumpFluxerApp(
+          disableAnimations: false,
+          overrides: overrides,
+          child: const PartyHiddenTickerMode(child: SplashScreen()),
+        ),
+      );
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(SplashScreen)),
+      )..read(partyHiddenShellStartProvider);
+      // Minimised right after the first frame, as at login.
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      container.read(guildReadStateReadyProvider.notifier).markReady();
+      await tester.binding.delayed(const Duration(seconds: 3));
+      await tester.pump();
+      expect(container.read(splashExitAllowedProvider), isFalse);
+
+      // The server answers only now, long after the window went away. Time
+      // passes, and a frame is drawn only when one was asked for.
+      container.read(gatewayReadyProvider.notifier).setReady();
+      for (var i = 0; i < 12; i++) {
+        await tester.binding.delayed(const Duration(milliseconds: 250));
+        if (tester.binding.hasScheduledFrame) {
+          await tester.pump();
+        }
+      }
+      expect(container.read(splashExitAllowedProvider), isTrue);
+      expect(container.read(splashRevealCompleteProvider), isTrue);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+      tester.binding.resetInternalState();
+    }
     await releaseTestWidgetTree(tester);
   });
 

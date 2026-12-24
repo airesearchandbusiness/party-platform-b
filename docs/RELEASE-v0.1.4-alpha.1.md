@@ -73,6 +73,7 @@ Details: [Party in a narrow side column](https://github.com/amirX01/party-platfo
 - **Search in a narrow window:** where the results and the chat do not fit side by side, the results cover the chat, with a **Close search** button and Escape to close them. In a call they bring their own search field and keep mute, deafen and disconnect in reach. No setting. Desktop.
 - **Keep on top:** keeps Party above a windowed or borderless game. **Settings > Gaming > Window**. Desktop.
 - **Readability:** faint text and dark role colours are lifted to a readable contrast, with a softer white text option. **Settings > Gaming > Readability**. All.
+- **Always reachable in the tray:** outside voice Party used to disconnect 45 seconds after you minimised it, so calls did not ring until you opened it. On Windows it now stays connected, also when it started with the computer and you have not opened it yet. Windows.
 - **Save resources while minimized:** in the tray or minimized, Party stops animations, pauses video you cannot see and lets the display sleep. Voice keeps working. **Settings > Gaming > In the background**. Desktop.
 - **Voice state on the taskbar, tray and window title:** a mark when you are muted, deafened, reconnecting or disconnected, and your voice state in the window title. **Settings > Gaming > Taskbar and tray**. Desktop; the taskbar button mark is Windows.
 
@@ -146,7 +147,7 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 
 - Windows is not Authenticode-signed; an unknown-publisher warning is expected.
 - Android uses the OSS UnifiedPush profile. Background push needs a UnifiedPush distributor; no project Firebase integration is configured.
-- Outside voice, Party disconnects 45 seconds after you minimise it or send it to the tray, and messages and calls do not reach the PC until you open it. On Windows it stays connected while squad alerts have somebody to watch for or "What I'm playing" is on. On macOS and Linux squad alerts stop while Party is hidden outside voice. When Party starts with the computer, open it once: squad alerts and the taskbar badge begin then.
+- On macOS and Linux, outside voice, Party disconnects 45 seconds after you minimise it or send it to the tray. Messages, calls and squad alerts then do not reach the computer until you open Party; your phone gets the pings. On Windows it stays connected.
 - Any full-screen game or app left in front keeps you present on Windows for up to 3 hours after your last key press or mouse move, so DMs and mentions stay on the PC. Close the game or lock the PC to hand them to your phone sooner. A controller-only player who touches neither for 3 hours is marked away mid-game. Being away does not change your status from Online to Idle.
 - If the Fluxer app is also installed on your phone, Android may ask which app should finish sign-in. Choose Party.
 - Controllers cannot be system-wide voice keys. Mouse buttons can only with **Mouse buttons in games** on, and only the middle, Mouse 4 and Mouse 5 buttons.
@@ -180,6 +181,7 @@ None of these has been run on a real device with a real game. If you try one, te
 - Headset and Bluetooth unplug and replug during a call on Windows, and the Android paused-microphone banner.
 - Default output on Windows 10 and 11: changing the default device during a call, and USB and Bluetooth headsets becoming the default.
 - Phone notification sounds on Android: the Party channels in system settings, the sounds in the foreground and background and in a release build, and existing channel changes being kept.
+- Party minimised and in the tray for an evening outside voice: calls and messages arriving, also after a start with the computer without opening Party; the phone getting the pings after you leave the PC; memory, CPU and battery use; the connection after sleep.
 - Save resources while minimized: display sleep, paused video and memory use over a long session.
 - The narrow window at 400 to 720 pixels with 125% and 150% display scaling and app zoom, including the compact voice page: live camera and screen-share video in the list, resizing across 600 to 640 pixels during a call, and Narrator reading the people list and controls. At 400 by 420, the one-row voice panel and how much of the call it leaves visible.
 - Measured connection quality: whether each platform fills the round trip, jitter and loss Party reads, what they do while muted or with push-to-talk released, whether Good, Fair and Poor match how choppy voice sounds, and the CPU cost of the extra statistics read every 2 seconds with a game running.
