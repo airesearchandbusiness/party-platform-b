@@ -1,16 +1,23 @@
 name: Party Windows build
 
 # Compiles the Windows app, including the runner's C++, on every pull request
-# that can change it. The release build in build-apps.yml only runs by hand,
+# that changes its native code, its build inputs or Party's own Dart code.
+# Changes to the rest of clients/native/lib do not start this long build:
+# Client checks analyzes and tests that code. The release build in build-apps.yml only runs by hand,
 # so without this job a broken windows/runner would first show up there.
 # Debug build only: no secrets, no signing, no upload.
 on:
   pull_request:
     paths:
+      - .gitmodules
+      - clients/native/fluxer
+      - clients/native/hook/**
       - clients/native/windows/**
       - clients/native/lib/party/**
       - clients/native/pubspec.*
       - clients/native/packages/**
+      - clients/native/tool/**
+      - scripts/provide_unzip.sh
       - .github/workflows/party-windows-pr.yml
 
 permissions:
