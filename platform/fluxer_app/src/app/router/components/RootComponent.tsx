@@ -34,7 +34,6 @@ import {Logger} from '@app/features/platform/utils/AppLogger';
 import {useHolidayClasses} from '@app/features/theme/hooks/useHolidayClasses';
 import Location from '@app/features/ui/state/Location';
 import MobileLayout from '@app/features/ui/state/MobileLayout';
-import {isInstalledPwa} from '@app/features/ui/utils/PwaUtils';
 import * as UserProfileCommands from '@app/features/user/commands/UserProfileCommands';
 import Users from '@app/features/user/state/Users';
 import {observer} from 'mobx-react-lite';
@@ -342,7 +341,7 @@ export const RootComponent: React.FC<{children?: React.ReactNode}> = observer(({
 			if (event.data?.type === 'PUSH_SUBSCRIPTION_CHANGE') {
 				if (PushSubscriptionService.isWebPushBlockedForNativeDesktop()) {
 					void PushSubscriptionService.cleanupNativeDesktopWebPushSubscriptions('service-worker-message');
-				} else if (isInstalledPwa()) {
+				} else {
 					void PushSubscriptionService.registerPushSubscription();
 				}
 				return;

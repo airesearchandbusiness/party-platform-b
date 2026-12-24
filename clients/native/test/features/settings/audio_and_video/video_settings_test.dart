@@ -200,7 +200,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(VoiceVideoControlGroup), findsNothing);
-      expect(find.text('Screen share'), findsWidgets);
+      expect(find.text('Sharp text'), findsWidgets);
       expect(find.byType(FluxerPlutoniumUpsell), findsNothing);
 
       await tester.tap(find.text('Frame rate'));

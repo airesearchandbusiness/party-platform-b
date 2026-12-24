@@ -43,6 +43,7 @@ import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/keybinds/held_action_tracker.dart';
 import 'package:fluxer_app/party/keybinds/keybind_action_gate.dart';
+import 'package:fluxer_app/party/search_panel/search_panel_layout.dart';
 import 'package:fluxer_app/party/voice_transmit/ptt_cue_controller.dart';
 import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -64,6 +65,9 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
   final HeldActionTracker _held = HeldActionTracker();
   Timer? _holdWatchdog;
   final Set<KeybindAction> _globallyHeldActions = <KeybindAction>{};
+  // Party: keys down in this window whose hold the system-wide listener
+  // owns; only their repeats are swallowed (see _handleKeyEvent).
+  final Set<PhysicalKeyboardKey> _globalHoldKeys = <PhysicalKeyboardKey>{};
   final GlobalShortcutPressDeduper _pressDeduper = GlobalShortcutPressDeduper();
   final MouseButtonTracker _mouseButtons = MouseButtonTracker();
   late final GlobalShortcuts _globalShortcuts;
@@ -190,16 +194,24 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       return false;
     }
+    return _decideHoldKey(_buildContext(), isVoiceAction: true) ==
+        HoldKeyDecision.startAndPassThrough;
+  }
+
+  // Party: decideHoldKey for the modifiers held now.
+  HoldKeyDecision _decideHoldKey(
+    KeybindDispatchContext context, {
+    required bool isVoiceAction,
+  }) {
     final HardwareKeyboard keyboard = HardwareKeyboard.instance;
     return decideHoldKey(
-          hasCtrlAltMeta:
-              keyboard.isControlPressed ||
-              keyboard.isAltPressed ||
-              keyboard.isMetaPressed,
-          textFieldFocused: _buildContext().editableHasFocus,
-          isVoiceAction: true,
-        ) ==
-        HoldKeyDecision.startAndPassThrough;
+      hasCtrlAltMeta:
+          keyboard.isControlPressed ||
+          keyboard.isAltPressed ||
+          keyboard.isMetaPressed,
+      textFieldFocused: context.editableHasFocus,
+      isVoiceAction: isVoiceAction,
+    );
   }
 
   void _applyKeybindPreferences(KeybindPreferencesState preferences) {
@@ -368,6 +380,9 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     ref.read(keyboardLayoutHintsProvider.notifier).observe(event);
     // Party: key-ups of held actions first, before the recorder and touch
     // early returns, so a hold can never stick; then the watchdog.
+    if (event is! KeyRepeatEvent) {
+      _globalHoldKeys.remove(event.physicalKey);
+    }
     final bool holdReleased = event is KeyUpEvent && _handleHoldRelease(event);
     _releaseMissingHolds();
     if (holdReleased) {
@@ -384,6 +399,10 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     }
     if (event is KeyUpEvent) {
       return false;
+    }
+    if (event is KeyRepeatEvent &&
+        _globalHoldKeys.contains(event.physicalKey)) {
+      return true;
     }
     if (event is KeyRepeatEvent && _held.isNotEmpty) {
       return _held.isKeyHeld(event.physicalKey) ||
@@ -411,12 +430,21 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       return _handleTabKey();
     }
 
+    // Party: Escape on results covering the chat only closes them.
     if (FluxerRovingFocusList.claimsKeyEvent(event) ||
-        FluxerDesktopMenuNavigator.claimsKeyEvent(event)) {
+        FluxerDesktopMenuNavigator.claimsKeyEvent(event) ||
+        PartySearchPanelLayout.claimsKeyEvent(event)) {
       return false;
     }
 
     final KeybindDispatchContext contextState = _buildContext();
+    // Party: the system-wide listener starts and releases this hold; here
+    // the key is only consumed, or typed once into a focused text field.
+    if (_dispatcher.startsGlobalHold(event: event, context: contextState)) {
+      _globalHoldKeys.add(event.physicalKey);
+      return _decideHoldKey(contextState, isVoiceAction: true) ==
+          HoldKeyDecision.consume;
+    }
     final List<DefaultKeybind> entries = _dispatcher.matchEntries(
       event: event,
       context: contextState,
@@ -451,14 +479,9 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     final List<KeybindAction> actions = <KeybindAction>[
       for (final DefaultKeybind entry in entries) entry.action,
     ];
-    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
     final bool passThrough =
-        decideHoldKey(
-          hasCtrlAltMeta:
-              keyboard.isControlPressed ||
-              keyboard.isAltPressed ||
-              keyboard.isMetaPressed,
-          textFieldFocused: contextState.editableHasFocus,
+        _decideHoldKey(
+          contextState,
           isVoiceAction: kPassThroughVoiceActions.contains(actions.first),
         ) ==
         HoldKeyDecision.startAndPassThrough;

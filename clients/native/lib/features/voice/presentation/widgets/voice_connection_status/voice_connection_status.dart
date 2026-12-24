@@ -31,6 +31,7 @@ import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/call_time/call_time_row.dart';
 import 'package:fluxer_app/party/link_quality/link_quality_indicator.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_connection/voice_reconnect_indicator.dart';
@@ -375,7 +376,8 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
           ),
           // Party: what the player's own microphone is doing, always in view.
           SizedBox(height: layout.s2),
-          const VoiceSelfStatusChip(),
+          // Party: with the time in the call beside it.
+          const PartyCallTimeRow(child: VoiceSelfStatusChip()),
           SizedBox(height: layout.s3),
           if (desktop)
             _DesktopChannelSourceLink(

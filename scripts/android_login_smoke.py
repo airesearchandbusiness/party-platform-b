@@ -10,6 +10,10 @@ labelled wrapper EditText (FluxerInput's Semantics(textField: true)), the
 obscured password field, and a "Log in" button whose label is its
 content-desc. The script reads that structure from the UI dump rather than
 relying on positions or on the field labels, which change with the instance.
+
+A sign-in counts only when the chat UI is on screen and the app has logged that
+the gateway is ready: the chat UI alone can be drawn from the local cache. The
+app is then stopped and started once, and its saved session has to reconnect.
 """
 from __future__ import annotations
 
@@ -36,6 +40,23 @@ SESSION_TOKEN = re.compile(r'flx_[A-Za-z0-9]{36}')  # platform/fluxer_api AuthUt
 # Dump attributes that describe the node rather than what it shows.
 STRUCTURAL_ATTRIBUTES = frozenset({'package', 'class', 'bounds'})
 SENSITIVE_LINE = re.compile(r'token|password|authorization|cookie|secret', re.IGNORECASE)
+# Logged by clients/native/lib/core/gateway/gateway_event_handler.dart through
+# talker, which prints; print() reaches logcat in release builds too.
+GATEWAY_READY_LINE = '[Gateway] READY transaction committed successfully'
+# Google's emulator images ship Google's build of the permission controller.
+PERMISSION_CONTROLLERS = r'com\.(google\.)?android\.permissioncontroller'
+# Dialogs that can cover the app: the text that identifies each, and the button
+# that closes it. A node shows its text as text (Android) or content-desc (Flutter).
+BLOCKING_DIALOGS = (
+    # The launcher can stall on a busy emulator. Only the launcher's dialog is
+    # listed: "Party isn't responding" must stay on screen and fail the run.
+    ("Pixel Launcher isn't responding", 'Close app'),
+    # package:unifiedpush_ui's notice when no push distributor is installed.
+    ('You need to install a distributor', 'Close'),
+    # Offered after the app was stopped (fluxer_en.arb
+    # "observabilityReportingConsentTitle" and "...Decline").
+    ('Help fix crashes', "Don't ask again"),
+)
 GATEWAY_FAILURE_TEXTS = ('Connection lost', 'Check your internet connection', "Can't connect to")
 
 
@@ -143,9 +164,30 @@ class LoginForm:
         return cls(plain[-1], passwords[0], submits[0])
 
 
+def shown_text(node: ET.Element) -> tuple[str, str]:
+    return node.get('text', ''), node.get('content-desc', '')
+
+
+def blocking_dialog_button(xml: str) -> ET.Element | None:
+    """The button that closes a known dialog over the app, or None when none is up."""
+    root = parse_dump(xml)
+    if root is None:
+        return None
+    nodes = list(root.iter('node'))
+    for title, label in BLOCKING_DIALOGS:
+        if any(title in text for node in nodes for text in shown_text(node)):
+            for node in nodes:
+                if label in shown_text(node) and node.get('clickable') == 'true':
+                    return node
+    return None
+
+
 def is_logged_in(xml: str) -> bool:
-    return 'Party Playtest' in xml or (
-        'My friends' in xml and ('Add friend' in xml or 'Direct messages' in xml)
+    return (
+        'Party Playtest' in xml
+        or ('My friends' in xml and ('Add friend' in xml or 'Direct messages' in xml))
+        # The conversation list of a phone, which the app opens after sign-in.
+        or all(text in xml for text in ('Messages', 'Add friends', 'Personal notes'))
     )
 
 
@@ -160,6 +202,8 @@ class Smoke:
         self.password = password
         self.out = out
         self.result: dict = {}
+        self.gateway_ready = False
+        self.earlier_log: list[str] = []
 
     def scrub(self, text: str) -> str:
         return scrub(text, self.username, self.password)
@@ -176,11 +220,14 @@ class Smoke:
             return
         picture.save(self.out / f'{name}.png')
 
-    def dismiss_permissions(self) -> None:
+    def dismiss_blockers(self) -> None:
         for label in ('Allow', 'While using the app', 'Only this time'):
-            button = self.d(packageName='com.android.permissioncontroller', text=label)
+            button = self.d(packageNameMatches=PERMISSION_CONTROLLERS, text=label)
             if button.exists:
                 button.click()
+        button = blocking_dialog_button(self.d.dump_hierarchy())
+        if button is not None:
+            self.d.click(*center(button))
 
     def wait_for_form(self, seconds: float, ready=lambda form: True) -> LoginForm | None:
         deadline = time.time() + seconds
@@ -235,7 +282,7 @@ class Smoke:
         self.d.app_start(PACKAGE, use_monkey=True)
         deadline = time.time() + 100
         while time.time() < deadline and LoginForm.find(self.d.dump_hierarchy()) is None:
-            self.dismiss_permissions()
+            self.dismiss_blockers()
             time.sleep(2)
         self.capture('before-login')
         if self.wait_for_form(0) is None:
@@ -253,39 +300,69 @@ class Smoke:
             raise SmokeFailure(f'Login form still shown after pressing "{LOG_IN}"; inspect sanitized UI evidence')
         print('Submitted QA credentials through Android app UI.', flush=True)
 
+    def clear_log(self) -> None:
+        subprocess.run(['adb', 'logcat', '-c'], check=True)
+        self.gateway_ready = False
+
+    def read_log(self) -> str:
+        return subprocess.run(
+            ['adb', 'logcat', '-d', '-v', 'brief'], capture_output=True, text=True, check=False
+        ).stdout
+
+    def saw_gateway_ready(self) -> bool:
+        # Remembered, because logcat's buffer can drop the line later.
+        self.gateway_ready = self.gateway_ready or GATEWAY_READY_LINE in self.read_log()
+        return self.gateway_ready
+
     def wait_for_chat(self, seconds: int = 100) -> bool:
+        """Wait for the chat UI together with a ready gateway since the last clear_log()."""
         deadline = time.time() + seconds
         while time.time() < deadline:
-            self.dismiss_permissions()
-            if is_logged_in(self.d.dump_hierarchy()):
+            self.dismiss_blockers()
+            if self.saw_gateway_ready() and is_logged_in(self.d.dump_hierarchy()):
                 return True
             time.sleep(2)
         return False
 
+    def not_ready_detail(self) -> str:
+        return 'the gateway was ready' if self.gateway_ready else 'the gateway never became ready'
+
+    def restart(self) -> None:
+        """Stop and start the app; its saved session has to reconnect without a sign-in."""
+        self.d.app_stop(PACKAGE)
+        self.earlier_log += app_log_lines(self.read_log())
+        self.clear_log()
+        self.d.app_start(PACKAGE, use_monkey=True)
+        restored = self.wait_for_chat()
+        self.result['session_restored_after_restart'] = restored
+        self.capture('after-restart')
+        if not restored:
+            raise SmokeFailure(f'Saved Android session did not reconnect; {self.not_ready_detail()}')
+        print('PASS: saved Android session reconnected after app restart.', flush=True)
+
     def run(self, expect_connection_failure: bool) -> None:
-        subprocess.run(['adb', 'logcat', '-c'], check=True)
+        self.clear_log()
         self.login()
         self.result['authenticated_ui'] = self.wait_for_chat()
+        self.result['gateway_ready'] = self.gateway_ready
         self.capture('after-login')
         if expect_connection_failure:
-            reproduced = not self.result['authenticated_ui'] and shows_gateway_failure(
-                self.d.dump_hierarchy()
-            )
+            # The original APK never gets a ready gateway, whatever it draws.
+            reproduced = not self.gateway_ready and shows_gateway_failure(self.d.dump_hierarchy())
             self.result['expected_gateway_failure'] = reproduced
             if not reproduced:
                 raise SmokeFailure('Expected the original gateway failure, not another failure')
             print('REPRODUCED: original APK cannot reach gateway after authentication.', flush=True)
         else:
             if not self.result['authenticated_ui']:
-                raise SmokeFailure('Android did not reach authenticated chat UI')
+                raise SmokeFailure(f'Android did not reach authenticated chat UI; {self.not_ready_detail()}')
             print('PASS: Android APK reached authenticated chat UI.', flush=True)
+            self.restart()
 
     def write_evidence(self) -> None:
         (self.out / 'result.json').write_text(json.dumps(self.result, indent=2))
-        raw = subprocess.run(
-            ['adb', 'logcat', '-d', '-v', 'brief'], capture_output=True, text=True, check=False
-        ).stdout
-        (self.out / 'app-log.txt').write_text(self.scrub('\n'.join(app_log_lines(raw))))
+        lines = self.earlier_log + app_log_lines(self.read_log())
+        (self.out / 'app-log.txt').write_text(self.scrub('\n'.join(lines)))
 
 
 def describe_error(error: Exception) -> str:

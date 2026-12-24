@@ -9,7 +9,8 @@ import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart
 const String appProtocolScheme = 'fluxer';
 
 /// Party's OS-registered URL scheme (Android intent filters, Windows
-/// registry); deep links the OS hands to the app arrive with it.
+/// registry, Apple URL types, Linux desktop file); deep links the OS hands to
+/// the app arrive with it.
 const String partyUrlScheme = 'party';
 
 bool isAppProtocolScheme(String scheme) =>

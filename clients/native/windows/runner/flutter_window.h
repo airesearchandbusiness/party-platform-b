@@ -8,6 +8,7 @@
 
 #include "default_audio_output.h"
 #include "global_input.h"
+#include "party_speech.h"
 #include "taskbar_badge.h"
 #include "win32_window.h"
 
@@ -30,6 +31,8 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<GlobalInput> global_input_;
   // Party (w4-default-output): the Windows default playback device.
   std::unique_ptr<DefaultAudioOutput> default_audio_output_;
+  // Party (w10-spoken-roster): the voice that says who joined or left.
+  std::unique_ptr<PartySpeech> party_speech_;
 };
 
 #endif

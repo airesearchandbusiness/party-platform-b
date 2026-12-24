@@ -8,6 +8,7 @@
 import 'dart:math' as math;
 
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/text/cut_utf16.dart';
 import 'package:image/image.dart' as img;
 
 /// The voice state a desktop glance shows.
@@ -142,11 +143,11 @@ String desktopVoiceTrayTooltip({
   if (keep < 1) {
     return _clip(compose(null), kDesktopTrayTooltipMaxLength);
   }
-  return compose('${channel.substring(0, keep)}…');
+  return compose('${cutUtf16(channel, keep)}…');
 }
 
 String _clip(String text, int max) =>
-    text.length <= max ? text : '${text.substring(0, max - 1)}…';
+    text.length <= max ? text : '${cutUtf16(text, max - 1)}…';
 
 /// The main window title, for example "Party (Muted · Game mode)", or just
 /// [productName] when there is nothing to show. It never names the voice

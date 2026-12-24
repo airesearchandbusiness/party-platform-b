@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/shell/presentation/mobile_shell_scaffold.dar
 import 'package:fluxer_app/features/shell/presentation/shell_route_listeners.dart';
 import 'package:fluxer_app/features/shell/presentation/splash_shell_settle.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/call_time/break_reminder_card.dart';
 import 'package:go_router/go_router.dart';
 
 class AppLayout extends ConsumerWidget {
@@ -23,6 +24,8 @@ class AppLayout extends ConsumerWidget {
               child: AppLayoutShell(navigationShell: navigationShell),
             ),
             const ChannelIconPrewarm(),
+            // Party: the break suggestion, over the page.
+            const PartyBreakReminderLayer(),
           ],
         ),
       ),

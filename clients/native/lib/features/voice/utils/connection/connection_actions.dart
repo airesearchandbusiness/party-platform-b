@@ -248,9 +248,10 @@ Future<bool?> _resolveJoinP2p({
 /// chooser; when it returns true none opens and the join is cancelled. The
 /// global rejoin key uses it so nothing opens unseen behind a game.
 Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
-  required WidgetRef ref,
   required String? guildId,
   required String channelId,
+  // Party: optional, since a join from a notification has no widget ref.
+  WidgetRef? ref,
   BuildContext? context,
   Channel? channel,
   bool startOutgoingCall = false,

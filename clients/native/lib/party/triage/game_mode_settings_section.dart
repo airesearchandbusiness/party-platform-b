@@ -29,7 +29,14 @@ List<Widget> gameModeSettingsRows(BuildContext context, WidgetRef ref) {
   return <Widget>[
     GameModeSwitchRow(
       label: l10n.partyGameModeTitle,
-      description: l10n.partyGameModeSwitchDescription,
+      description: switch (ref.watch(
+        partySettingProvider(kGameModeLetThrough),
+      )) {
+        GameModeLetThrough.callsDmsMentions =>
+          l10n.partyGameModeSwitchDescription,
+        GameModeLetThrough.callsOnly =>
+          l10n.partyGameModeSwitchDescriptionCallsOnly,
+      },
     ),
     PartyChoiceSetting<GameModeLetThrough>(
       setting: kGameModeLetThrough,

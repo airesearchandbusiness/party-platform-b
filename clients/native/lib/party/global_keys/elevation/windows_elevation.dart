@@ -476,9 +476,3 @@ WindowsElevationProbe? windowsElevationProbe() {
   }
   return _probe ??= WindowsElevationProbe(loadWindowsElevationWin32);
 }
-
-/// Whether the foreground window runs as administrator while Party does
-/// not; null when unknown, and always null off Windows. False for Party's
-/// own window and when no window has the foreground.
-bool? foregroundIsElevatedAndWeAreNot() =>
-    windowsElevationProbe()?.readForeground()?.blocked;

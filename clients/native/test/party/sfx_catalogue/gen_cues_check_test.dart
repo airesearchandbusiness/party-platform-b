@@ -35,6 +35,8 @@ void main() {
         'party-unmute-pending.mp3',
         'party-voice-lost.mp3',
         'party-voice-back.mp3',
+        'party-quick-sent.mp3',
+        'party-quick-not-sent.mp3',
       ]) {
         expect(out, contains(name));
       }
@@ -97,6 +99,7 @@ void main() {
         for (final (String a, String b) in <(String, String)>[
           ('party-direct-message.mp3', 'party-mention.mp3'),
           ('party-voice-lost.mp3', 'party-voice-back.mp3'),
+          ('party-quick-sent.mp3', 'party-quick-not-sent.mp3'),
         ]) {
           final ProcessResult result = _compare('$_sounds/$a', '$_sounds/$b');
           expect(result.exitCode, 1, reason: '$a vs $b: ${result.stdout}');

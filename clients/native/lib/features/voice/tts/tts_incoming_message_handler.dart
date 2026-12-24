@@ -47,6 +47,7 @@ class TtsIncomingMessageContext {
     required this.l10n,
     required this.deduper,
     this.isDm = false,
+    this.highlighted = false,
   });
 
   final Message message;
@@ -63,6 +64,11 @@ class TtsIncomingMessageContext {
   /// Party: whether the message is in a DM, for the "DMs and mentions only"
   /// mode.
   final bool isDm;
+
+  /// Party: whether the message holds one of the player's highlight words
+  /// (lib/party/highlight_words), which counts as a mention for the "DMs
+  /// and mentions only" mode.
+  final bool highlighted;
 }
 
 bool passesIncomingTtsCheapGate(TtsIncomingMessageContext context) {
@@ -77,7 +83,8 @@ bool passesIncomingTtsCheapGate(TtsIncomingMessageContext context) {
     activeChannelId: context.activeChannelId,
     isUrgent:
         context.isDm ||
-        message.mentionedUserIds.contains(context.currentUserId),
+        message.mentionedUserIds.contains(context.currentUserId) ||
+        context.highlighted,
   )) {
     return false;
   }
@@ -217,6 +224,7 @@ Future<void> handleIncomingTtsMessage({
   if (!passesIncomingTtsCheapGate(context)) {
     return;
   }
+  final int clears = tts.clears;
   if (!await tts.isSupported()) {
     return;
   }
@@ -231,7 +239,7 @@ Future<void> handleIncomingTtsMessage({
     context: context,
     database: database,
   );
-  if (text == null || text.trim().isEmpty) {
+  if (text == null || text.trim().isEmpty || tts.clears != clears) {
     return;
   }
 
@@ -244,6 +252,11 @@ Future<void> handleIncomingTtsMessage({
       messageId: context.message.id,
       channelId: context.message.channelId,
     ),
+    // Party: DMs and mentions wait their turn instead of cutting each other
+    // off.
+    interrupt:
+        context.ttsNotificationMode !=
+        TtsNotificationMode.directMessagesAndMentions,
   );
 }
 

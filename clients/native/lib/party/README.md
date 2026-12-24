@@ -83,6 +83,26 @@ default when missing or unreadable. Numbers are clamped to their range.
 Listeners hear a change only when the value really changes. In code that runs
 very often, keep `partySettingProvider(kSetting)` in a top-level `final`.
 
+Settings of a Gaming section are also saved and loaded by "Back up and
+move" (`settings_backup/`), and `backup_coverage_test.dart` fails until a
+new one is dealt with there:
+
+- on/off, number and enum settings are included automatically;
+- a list or a custom type needs a policy in `backup_list_policies.dart`, or
+  an entry in `kPartyBackupExclusions` (`backup_catalogue.dart`). Exclude
+  anything that holds an account, server, channel, message or device id,
+  or the state of the moment. What is excluded as `accountData` must also be
+  deleted when its account is removed (`accounts/account_data_forget.dart`);
+  `account_data_forget_test.dart` fails until it is;
+- a setting whose row is hidden on some platform while its section shows
+  needs an entry in `kPartyBackupWindowsOnlyNames` or
+  `kPartyBackupDesktopOnlyNames`;
+- every setting that is included needs a label, with a name for each enum
+  value, in `backup_labels.dart`;
+- one with an effect outside Party's window (friends see it, keys work in
+  other apps, voice is joined, messages are sent) belongs in
+  `kPartyBackupReview`.
+
 ## Add a section to the Gaming page
 
 1. In your package, write a top-level builder that returns the rows, using
@@ -130,7 +150,10 @@ others' lines.
 - `party_shell_bindings.dart` (`partyShellBindings`): subscribed with
   `listenManual`, in list order, when the signed-in shell's route listeners
   mount, next to upstream's own. The provider stays alive and active while
-  the shell is mounted, so `Provider.autoDispose` is fine. It keeps running
+  the shell is mounted, so `Provider.autoDispose` is fine, and needed when the
+  binding has something to undo: on the login and reconnecting pages the
+  shell is gone, and a provider that is not auto-disposed is then not
+  disposed: it is no longer kept up to date, and its timers still run. It keeps running
   while Party is hidden: never keep a background provider alive with a
   `ref.watch` in a widget instead, because the hidden-window saver turns
   `TickerMode` off and that pauses every watch below it.
@@ -167,7 +190,9 @@ Party now?" with `windowAttentionProvider`, a `WindowAttention`:
   window, such as a game, has keyboard focus. Read hold also uses where
   a detected full-screen game is (`OsQuietState.gameBesideParty`),
   holding only when the game's monitor overlaps Party's window or that is
-  unknown;
+  unknown. The video saver (`stream_saver/`) pauses call video only when
+  the game's monitor holds the whole window
+  (`OsQuietState.gameCoversParty`), never on a partial or unknown cover;
 - `focused`: the player is looking at Party.
 
 A drop waits `kWindowAttentionPauseHold` (300 ms) and is cancelled if
@@ -194,6 +219,14 @@ Built on it:
   which is why shell bindings are subscribed with `listenManual` (see
   above).
 
+## A line that comes by itself
+
+Party shows one toast at a time and a new one replaces the one on screen.
+A toast that is not the answer to something the player just did (a reminder,
+"what waited", a squad alert) must not do that: many of them want the moment
+after a match. Wait with `PartyNoticeSlot` (`attention/notice_slot.dart`),
+which also lists who goes first.
+
 ## Add a string
 
 Add it to `lib/l10n/fluxer_en.arb` only, with a `party` prefix and an
@@ -204,7 +237,11 @@ brand. Then, from `clients/native`:
 flutter gen-l10n && dart format lib/l10n/generated
 ```
 
-Commit the generated files. Never edit other locales.
+Commit the generated files. Do not add translations to other locales. If you
+reword an upstream string, delete its key from every other locale file and
+add it to `_rewordedKeys` in
+`test/party/identity/party_upstream_identity_scan_test.dart`
+(`docs/decisions/0001-english-fallback-for-reworded-strings.md`).
 
 ## Add a test
 

@@ -364,6 +364,18 @@ class _VoiceParticipantMediaTileState extends State<VoiceParticipantMediaTile> {
                         child: FluxerLoadingSpinner(),
                       ),
                     ),
+                    // Party: the stream's sound plays on while its video is
+                    // paused (lib/party/stream_saver, party/background).
+                    if (audioTrack != null)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: VoiceScreenShareAudio(
+                            streamKey: streamKey,
+                            audioTrack: audioTrack,
+                            enabled: widget.isActiveScreenShare,
+                          ),
+                        ),
+                      ),
                   ],
                 );
               }

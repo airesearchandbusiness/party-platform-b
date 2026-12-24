@@ -539,6 +539,11 @@ class VoiceSettingsApplicator {
     final AudioCaptureOptions options = buildAudioCaptureOptions(settings);
     if (track != null) {
       await track.restartTrack(options);
+      // Party: a new capture track starts enabled; muted during the restart
+      // it must not transmit.
+      if (track.muted) {
+        track.mediaStreamTrack.enabled = false;
+      }
       await applyInputVolumeToMicrophone(
         participant: participant,
         inputVolumePercent: settings.inputVolume,

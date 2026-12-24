@@ -77,6 +77,9 @@ class FluxerMessageNotificationSfxEvaluator {
     required bool foreground,
     required bool viewingChannel,
     required bool hasObscuringOverlay,
+    // Party: the message holds one of the player's highlight words
+    // (lib/party/highlight_words), so it counts as an @mention.
+    bool highlighted = false,
   }) {
     return const FluxerMessageNotificationSfxEvaluator().resolveFromSnapshot(
       message: message,
@@ -88,6 +91,7 @@ class FluxerMessageNotificationSfxEvaluator {
       foreground: foreground,
       viewingChannel: viewingChannel,
       hasObscuringOverlay: hasObscuringOverlay,
+      highlighted: highlighted,
     );
   }
 
@@ -103,6 +107,8 @@ class FluxerMessageNotificationSfxEvaluator {
     required bool foreground,
     required bool viewingChannel,
     required bool hasObscuringOverlay,
+    // Party: see evaluateFromSnapshot.
+    bool highlighted = false,
   }) async {
     if (!isNotifiableMessageAuthor(
       message: message,
@@ -114,11 +120,15 @@ class FluxerMessageNotificationSfxEvaluator {
     if (!foreground) {
       return null;
     }
-    // Party: same rule as mentionsUserDirectly in party/triage. Computed
-    // first so an @me in the open channel still sounds like a mention.
+    // Party: same rule as mentionsUserDirectly in party/triage, plus
+    // highlight words. Computed first so an @me in the open channel still
+    // sounds like a mention.
     final bool mentionsMe =
         !snapshot.isDm &&
-        message.mentions.any((UserPartialResponse u) => u.id == currentUserId);
+        (message.mentions.any(
+              (UserPartialResponse u) => u.id == currentUserId,
+            ) ||
+            highlighted);
     final bool isFocusedViewingChannel = viewingChannel && !hasObscuringOverlay;
     if (isFocusedViewingChannel) {
       if (!deduper.claim(message.id)) {
@@ -137,6 +147,7 @@ class FluxerMessageNotificationSfxEvaluator {
       message: message,
       snapshot: snapshot,
       selfIsDnd: selfIsDnd,
+      highlighted: highlighted,
     )) {
       deduper.release(message.id);
       return null;
@@ -169,6 +180,8 @@ bool passesMessageNotificationRules({
   required MessageResponseSchema message,
   required MessagePersistSnapshot snapshot,
   required bool selfIsDnd,
+  // Party: a highlight word counts as a mention for "Only @mentions".
+  bool highlighted = false,
 }) {
   if (selfIsDnd) {
     return false;
@@ -181,7 +194,7 @@ bool passesMessageNotificationRules({
   }
   return shouldNotifyMessageBasedOnSettings(
     level: snapshot.notificationLevel ?? UserNotificationSettings.allMessages,
-    isMentioned: snapshot.mentionsCurrentUser,
+    isMentioned: snapshot.mentionsCurrentUser || highlighted,
     isPrivateChannel: snapshot.isDm,
     isPrivateChannelMuted: false,
   );

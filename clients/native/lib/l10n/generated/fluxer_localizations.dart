@@ -10809,13 +10809,13 @@ abstract class FluxerLocalizations {
   /// **'Stream settings'**
   String get voiceScreenSharePickerStreamSettings;
 
-  /// Picker footer chip describing the Gaming streaming mode.
+  /// Picker footer chip describing the "Smooth game" streaming mode.
   ///
   /// In en, this message translates to:
   /// **'Smoother video'**
   String get voiceScreenSharePickerSmootherVideo;
 
-  /// Picker footer chip describing the Screen share streaming mode.
+  /// Picker footer chip describing the "Sharp text" streaming mode.
   ///
   /// In en, this message translates to:
   /// **'Clearer text'**
@@ -17802,16 +17802,16 @@ abstract class FluxerLocalizations {
   /// **'Streaming mode'**
   String get audioAndVideoStreamingModeSectionTitle;
 
-  /// Screen share preset that favours smooth motion.
+  /// Name of the screen share choice for showing a game: it favours smooth motion over sharpness. Short tile and menu label; not a verb.
   ///
   /// In en, this message translates to:
-  /// **'Gaming'**
+  /// **'Smooth game'**
   String get audioAndVideoStreamingModeGaming;
 
-  /// Screen share preset that favours sharp text.
+  /// Name of the screen share choice for showing text, such as a document or a browser: it favours sharpness over smooth motion. Short tile and menu label.
   ///
   /// In en, this message translates to:
-  /// **'Screen share'**
+  /// **'Sharp text'**
   String get audioAndVideoStreamingModeScreenShare;
 
   /// Screen share preset where the user picks resolution and frame rate.
@@ -17820,7 +17820,7 @@ abstract class FluxerLocalizations {
   /// **'Custom'**
   String get audioAndVideoStreamingModeCustom;
 
-  /// Description of the Gaming preset. FPS is a technical token.
+  /// Description of the "Smooth game" choice (audioAndVideoStreamingModeGaming). FPS is a technical token.
   ///
   /// In en, this message translates to:
   /// **'Smooth {frameRate} FPS at up to {resolution}'**
@@ -17829,7 +17829,7 @@ abstract class FluxerLocalizations {
     String resolution,
   );
 
-  /// Description of the Screen share preset. FPS is a technical token.
+  /// Description of the "Sharp text" choice (audioAndVideoStreamingModeScreenShare). FPS is a technical token.
   ///
   /// In en, this message translates to:
   /// **'Sharp text at up to {resolution}, {frameRate} FPS'**
@@ -31900,6 +31900,12 @@ abstract class FluxerLocalizations {
   /// **'Only calls, DMs, mentions and your voice channel\'s chat alert you. Other messages wait in your unread badges. Friends don\'t see this.'**
   String get partyGameModeSwitchDescription;
 
+  /// Same as the helper text under the 'Game mode' switch, for when the user chose that only calls get through. 'DMs' means direct messages. 'Unread badges' are the counters on servers and channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Only calls and your voice channel\'s chat alert you. DMs, mentions and other messages wait in your unread badges. Friends don\'t see this.'**
+  String get partyGameModeSwitchDescriptionCallsOnly;
+
   /// Title of a choice in the Game mode settings: which kinds of alerts still get through while Game mode is on.
   ///
   /// In en, this message translates to:
@@ -33106,10 +33112,10 @@ abstract class FluxerLocalizations {
   /// **'Put mentions and busy voice channels first'**
   String get partyQuickSwitcherRankingLabel;
 
-  /// Help text under the quick switcher switch on the Gaming settings page. Ctrl+K is the keyboard shortcut that opens the quick switcher; keep it as written on a keyboard. Explains what the switch changes and that turning it off brings back the usual order.
+  /// Help text under the quick switcher switch on the Gaming settings page, on computers and phones. It names no key, because the key differs between systems and can be changed. Explains what the switch changes and that turning it off brings back the usual order.
   ///
   /// In en, this message translates to:
-  /// **'Ctrl+K opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.'**
+  /// **'The quick switcher opens with your mentions, voice channels with people in them and your recent voice channels, and searches list them first. Turn off for the standard order.'**
   String get partyQuickSwitcherRankingDescription;
 
   /// Last part of the screen reader label of a voice channel row in the quick switcher, used instead of the join hint when the user is already connected to that voice channel. Lowercase because it follows other parts after a comma.
@@ -33721,6 +33727,5304 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Show who is on the small floating video, with a lock when a moderator muted or deafened them.'**
   String get partyPipNamesSwitchDescription;
+
+  /// Title of a section on the Gaming settings page (Windows only). The section lets the player show the name of the game they are playing as their custom status.
+  ///
+  /// In en, this message translates to:
+  /// **'What I\'m playing'**
+  String get partyNowPlayingSectionTitle;
+
+  /// Label of an on/off switch, off by default. When on, the app sets the player's custom status (the short line friends see under their name) to the name of the full-screen game they are playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the game I\'m playing as my custom status'**
+  String get partyNowPlayingSwitch;
+
+  /// Description under the switch partyNowPlayingSwitch. Explains the timing: the status appears after the game has been full screen for 30 seconds and is removed about a minute after the game closes.
+  ///
+  /// In en, this message translates to:
+  /// **'When a game runs full screen for 30 seconds, your status says what you\'re playing. It clears about a minute after the game closes.'**
+  String get partyNowPlayingSwitchSubtitle;
+
+  /// The custom status the app sets for the player while they play a game. Friends and other users see it next to the player's name, so keep it short (the whole status is limited to 128 characters; long game names are shortened). {game} is the game's name as Windows reports it, or a name the player chose. Keep the placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing {game}'**
+  String partyNowPlayingStatusText(String game);
+
+  /// Heading of a choice in the What I'm playing section: what to do when the player has already typed a custom status of their own when a game starts.
+  ///
+  /// In en, this message translates to:
+  /// **'If you already have a custom status'**
+  String get partyNowPlayingExistingLabel;
+
+  /// Option of the choice partyNowPlayingExistingLabel (the default): the player's own custom status stays and the game is not shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get partyNowPlayingExistingKeepMine;
+
+  /// Option of the choice partyNowPlayingExistingLabel: the game replaces the player's own custom status while they play, and their own status (same text, emoji and expiry) comes back after the game closes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the game, then put mine back'**
+  String get partyNowPlayingExistingRestore;
+
+  /// Privacy note in the What I'm playing section. The custom status is account-wide: friends, people in shared communities, and the player's other signed-in devices all see the game's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who can see your status sees the game\'s name. It also shows on your other devices.'**
+  String get partyNowPlayingPrivacy;
+
+  /// Heading of a list in the What I'm playing section: the full-screen apps the app has noticed, so the player can hide or rename them. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps {productName} has seen'**
+  String partyNowPlayingSeenTitle(String productName);
+
+  /// Shown instead of the list partyNowPlayingSeenTitle while it is empty. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Games show up here after {productName} sees them full screen.'**
+  String partyNowPlayingSeenEmpty(String productName);
+
+  /// Label of an on/off switch under one app in the list partyNowPlayingSeenTitle. When on, this app is never shown as the player's custom status.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show this one'**
+  String get partyNowPlayingHide;
+
+  /// Button under one app in the list partyNowPlayingSeenTitle. Opens a dialog to choose the name friends see for this app.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get partyNowPlayingRename;
+
+  /// Title of the dialog opened by partyNowPlayingRename, and the label of its text field: the game name to show in the player's custom status instead of the name Windows reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Name shown to friends'**
+  String get partyNowPlayingRenameTitle;
+
+  /// Button in the rename dialog. Removes the player's chosen name, so the name Windows reports for the app is shown again.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the app\'s name'**
+  String get partyNowPlayingRenameReset;
+
+  /// Button in the rename dialog that saves the name the player typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get partyNowPlayingRenameSave;
+
+  /// Button in the What I'm playing section. Puts the list of apps that are never shown back to the default (browsers and video players), un-hiding any apps the player hid.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset ignored apps'**
+  String get partyNowPlayingResetIgnored;
+
+  /// Title of a section on the Gaming settings page. The player lists words, such as their in-game name, a role like tank, or a clan tag, that make a message from someone else count as a mention of them.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight words'**
+  String get partyHighlightWordsTitle;
+
+  /// Description under the Highlight words section title on the Gaming settings page. Explains that a message containing one of the listed words is treated like a message that mentions the player by name, but only on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from others with one of these words count as mentions on this device: Game mode, sounds, notifications and speech treat them like an @mention, and the message is highlighted.'**
+  String get partyHighlightWordsDescription;
+
+  /// Summary above the list of highlight words on the Gaming settings page: how many words the player has added and the most they can add. {count} is the number of words (at least 1); {max} is the limit (25).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of {max} words} other{{count} of {max} words}}'**
+  String partyHighlightWordsCount(int count, int max);
+
+  /// Summary on the Gaming settings page when the player has not added any highlight words. Says that only real mentions of the player's name count as mentions.
+  ///
+  /// In en, this message translates to:
+  /// **'No highlight words. Only @mentions count.'**
+  String get partyHighlightWordsNone;
+
+  /// Placeholder text in the field where the player types a new highlight word on the Gaming settings page. 'tank' is an example of a game role and '[KRT]' an example of a clan tag; keep them untranslated or replace them with typical local examples.
+  ///
+  /// In en, this message translates to:
+  /// **'A word or short phrase, like tank or [KRT]'**
+  String get partyHighlightWordsAddHint;
+
+  /// Button next to the highlight word field on the Gaming settings page. Adds the typed word to the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get partyHighlightWordsAdd;
+
+  /// Tooltip and screen reader label of the small X button on one highlight word in the list on the Gaming settings page. {word} is the word that the button removes.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {word}'**
+  String partyHighlightWordsRemove(String word);
+
+  /// Footer of the Highlight words section on the Gaming settings page. Explains that the words are saved only on this device and are not sent anywhere, so other devices and push notifications are not affected. {productName} is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'The list stays on this device. The server, phone push notifications and {productName} on your other devices don\'t use it.'**
+  String partyHighlightWordsPrivacy(String productName);
+
+  /// Second footer of the Highlight words section on the Gaming settings page. Explains how words are matched: whole words only (so 'tank' does not match 'tanks'), case does not matter, some parts of a message are ignored, and a message is checked only when it arrives.
+  ///
+  /// In en, this message translates to:
+  /// **'A word counts when it appears whole, in any letter case, in someone else\'s message. Words inside code, links, spoilers and mentions don\'t count. Alerts are checked when a message arrives; editing it later doesn\'t alert again.'**
+  String get partyHighlightWordsMatchingNote;
+
+  /// Error shown under the highlight word field on the Gaming settings page when the typed word is too short. {min} is the minimum number of characters (2).
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {min} characters.'**
+  String partyHighlightWordsErrorTooShort(int min);
+
+  /// Error shown under the highlight word field on the Gaming settings page when the typed word is too long. {max} is the maximum number of characters (32).
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most {max} characters.'**
+  String partyHighlightWordsErrorTooLong(int max);
+
+  /// Error shown under the highlight word field on the Gaming settings page when the typed word is already in the list (letter case is ignored).
+  ///
+  /// In en, this message translates to:
+  /// **'That word is already in the list.'**
+  String get partyHighlightWordsErrorDuplicate;
+
+  /// Error shown under the highlight word field on the Gaming settings page when the player already has the most words allowed. {max} is that limit (25).
+  ///
+  /// In en, this message translates to:
+  /// **'The list is full. Remove a word to add another (up to {max}).'**
+  String partyHighlightWordsErrorFull(int max);
+
+  /// Error shown under the highlight word field on the Gaming settings page when the word contains characters that mark code (backtick), spoilers (two vertical bars), mentions (<) or links (://). Such a word could never match, because those parts of a message are skipped. Keep the symbols as written.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out backticks, ||, < and ://. Text inside code, spoilers, mentions and links is never matched.'**
+  String get partyHighlightWordsErrorUnmatchable;
+
+  /// Extra search word that finds the Highlight words section in settings search. A synonym for a word that triggers an alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyword'**
+  String get partyHighlightWordsSearchKeyword;
+
+  /// Extra search word that finds the Highlight words section in settings search, because players often add their nickname or in-game name as a highlight word.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get partyHighlightWordsSearchNickname;
+
+  /// Extra search word that finds the Highlight words section in settings search. A clan tag is the short team name players put before their name in games, like [KRT].
+  ///
+  /// In en, this message translates to:
+  /// **'Clan tag'**
+  String get partyHighlightWordsSearchClanTag;
+
+  /// Title of the Quick messages section of the Gaming settings page, where the player keeps short messages (for example 'be right back') ready to insert in the message box or send with a key. Also the title of the list that opens from the button next to the message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick messages'**
+  String get partyQuickMessageTitle;
+
+  /// Description under the title of the Quick messages section of the Gaming settings page on a computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Short messages you keep ready. Pick one from the button next to the message box, or put one on a key.'**
+  String get partyQuickMessageDescription;
+
+  /// Description under the title of the Quick messages section of the Gaming settings page on a phone or tablet, where keys are not offered.
+  ///
+  /// In en, this message translates to:
+  /// **'Short messages you keep ready. Pick one from the button next to the message box.'**
+  String get partyQuickMessageDescriptionPhone;
+
+  /// Count above the field that adds a quick message. {count} is how many the player has, {max} the most allowed (20).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of {max} messages} other{{count} of {max} messages}}'**
+  String partyQuickMessageCount(int count, int max);
+
+  /// Shown instead of the count in the Quick messages section of the Gaming settings page while the list is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No quick messages yet. Add one and a button appears next to the message box.'**
+  String get partyQuickMessageNone;
+
+  /// Hint inside the field that adds a quick message. The example is a chat message saying the player returns in five minutes; use one that sounds natural in your language.
+  ///
+  /// In en, this message translates to:
+  /// **'A short message, like \"back in 5\"'**
+  String get partyQuickMessageAddHint;
+
+  /// Button next to the field that adds a quick message to the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get partyQuickMessageAdd;
+
+  /// Tooltip and screen-reader label of the pencil button on a quick message row. {message} is the text of that message.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit \"{message}\"'**
+  String partyQuickMessageEdit(String message);
+
+  /// Screen-reader label of the field that replaces a quick message row while it is edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit quick message'**
+  String get partyQuickMessageEditField;
+
+  /// Tooltip and screen-reader label of the check button that saves an edited quick message.
+  ///
+  /// In en, this message translates to:
+  /// **'Save message'**
+  String get partyQuickMessageEditSave;
+
+  /// Tooltip and screen-reader label of the X button that leaves a quick message unchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel editing'**
+  String get partyQuickMessageEditCancel;
+
+  /// Tooltip and screen-reader label of the arrow button that moves a quick message one place up. {message} is its text.
+  ///
+  /// In en, this message translates to:
+  /// **'Move \"{message}\" up'**
+  String partyQuickMessageMoveUp(String message);
+
+  /// Tooltip and screen-reader label of the arrow button that moves a quick message one place down. {message} is its text.
+  ///
+  /// In en, this message translates to:
+  /// **'Move \"{message}\" down'**
+  String partyQuickMessageMoveDown(String message);
+
+  /// Tooltip and screen-reader label of the button that deletes a quick message. {message} is its text.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{message}\"'**
+  String partyQuickMessageDelete(String message);
+
+  /// Error under the quick message field when the text is too long. {max} is the limit (200).
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most {max} characters.'**
+  String partyQuickMessageErrorTooLong(int max);
+
+  /// Error under the quick message field when the same text exists, ignoring letter case.
+  ///
+  /// In en, this message translates to:
+  /// **'That message is already in the list.'**
+  String get partyQuickMessageErrorDuplicate;
+
+  /// Shown under the disabled quick message field when the player already has the most messages allowed. {max} is that limit (20).
+  ///
+  /// In en, this message translates to:
+  /// **'The list is full. Delete a message to add another (up to {max}).'**
+  String partyQuickMessageErrorFull(int max);
+
+  /// Error under the quick message field when the text is something the message box treats as a command, such as /nick, s/old/new or +:emoji:.
+  ///
+  /// In en, this message translates to:
+  /// **'This would run as a command, not send as a message. Start with something else.'**
+  String get partyQuickMessageErrorCommand;
+
+  /// Warning under the quick message field when the text would ping a whole community or a role. Keep @everyone and @here as written.
+  ///
+  /// In en, this message translates to:
+  /// **'When it is sent from the list or a key, @everyone, @here and role pings are taken out.'**
+  String get partyQuickMessagePingWarning;
+
+  /// Label of a choice in the Quick messages section of the Gaming settings page: what happens when the player picks a message from the list next to the message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Picking a message'**
+  String get partyQuickMessagePickerActionLabel;
+
+  /// Option of 'Picking a message': the text is placed in the message box so the player can change it and send it.
+  ///
+  /// In en, this message translates to:
+  /// **'Put it in the message box'**
+  String get partyQuickMessagePickerActionInsert;
+
+  /// Explains the option 'Put it in the message box'.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it before sending.'**
+  String get partyQuickMessagePickerActionInsertDescription;
+
+  /// Option of 'Picking a message': the message is sent to the open chat immediately.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it at once'**
+  String get partyQuickMessagePickerActionSend;
+
+  /// Explains the option 'Send it at once'.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes to the chat you have open.'**
+  String get partyQuickMessagePickerActionSendDescription;
+
+  /// Label of a choice in the Quick messages section of the Gaming settings page on a computer: which chat receives a quick message sent with a key.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys send to'**
+  String get partyQuickMessageDestinationLabel;
+
+  /// Option of 'Keys send to' and the default: keys do not send anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Nowhere'**
+  String get partyQuickMessageDestinationNone;
+
+  /// Explains the option 'Nowhere'.
+  ///
+  /// In en, this message translates to:
+  /// **'Your keys do nothing until you choose a chat.'**
+  String get partyQuickMessageDestinationNoneDescription;
+
+  /// Option of 'Keys send to': the text chat that belongs to the voice call the player is connected to.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat of the call I\'m in'**
+  String get partyQuickMessageDestinationCall;
+
+  /// Explains the option 'Chat of the call I'm in'.
+  ///
+  /// In en, this message translates to:
+  /// **'Does nothing while you are not in a call.'**
+  String get partyQuickMessageDestinationCallDescription;
+
+  /// Option of 'Keys send to': one text channel or direct message the player picks.
+  ///
+  /// In en, this message translates to:
+  /// **'A channel I pick'**
+  String get partyQuickMessageDestinationPinned;
+
+  /// Explains the option 'A channel I pick'.
+  ///
+  /// In en, this message translates to:
+  /// **'Always the same one, whatever is open.'**
+  String get partyQuickMessageDestinationPinnedDescription;
+
+  /// Shown under 'Keys send to' with the name of the picked channel or direct message.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to {channel}'**
+  String partyQuickMessagePinnedCurrent(String channel);
+
+  /// Shown under 'Keys send to' when 'A channel I pick' is chosen but no channel has been picked.
+  ///
+  /// In en, this message translates to:
+  /// **'No channel picked yet. Open the channel, then come back here.'**
+  String get partyQuickMessagePinnedNone;
+
+  /// Shown under 'Keys send to' when the picked channel was deleted or hidden from the player. {channel} is its last known name.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} no longer exists or you can\'t see it. Pick another channel.'**
+  String partyQuickMessagePinnedGone(String channel);
+
+  /// Button that picks the channel or direct message open behind Settings as the place keys send to. {channel} is its name, for example '#general in Raid Squad'.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {channel}'**
+  String partyQuickMessagePinnedUse(String channel);
+
+  /// A text channel and the community it belongs to, for example '#general in Raid Squad'. Used as {channel} in 'Sending to {channel}', 'Use {channel}' and '{channel} no longer exists or you can't see it', so it must read well there.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} in {guild}'**
+  String partyQuickMessageChannelInGuild(String channel, String guild);
+
+  /// Button that forgets the channel picked for keys.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear picked channel'**
+  String get partyQuickMessagePinnedClear;
+
+  /// Heading above the five rows of the Quick messages section of the Gaming settings page that put a message on a key.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys'**
+  String get partyQuickMessageKeysLabel;
+
+  /// Under the 'Keys' heading: which keys may send a quick message. Keep the key names as they are printed on keyboards in your language.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. One key press sends one message.'**
+  String get partyQuickMessageKeysDescription;
+
+  /// Label of one of the five key rows, numbered 1 to 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Key {number}'**
+  String partyQuickMessageKeyRow(int number);
+
+  /// Option of the message list on a key row: this key sends nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get partyQuickMessageKeyMessageNone;
+
+  /// Tooltip and screen-reader label of the X button that removes the key from a key row.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear key {number}'**
+  String partyQuickMessageKeyClear(int number);
+
+  /// Shown in the 'Keys' part of the Quick messages section of the Gaming settings page when keys cannot work behind a game: on Windows with 'System-wide voice keys' off, and always on Linux. {productName} is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'These keys work only while {productName} is focused.'**
+  String partyQuickMessageKeysFocusedOnly(String productName);
+
+  /// Warning in the 'Keys' part of the Quick messages section of the Gaming settings page: a key and its message are set, but no place to send to is chosen yet. 'Keys send to' is the label of the choice above it (partyQuickMessageDestinationLabel).
+  ///
+  /// In en, this message translates to:
+  /// **'These keys send nothing until you choose a chat under \"Keys send to\".'**
+  String get partyQuickMessageKeysNoDestination;
+
+  /// Shown under a key row that has a key but no message.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a message for this key.'**
+  String get partyQuickMessageKeysNoMessage;
+
+  /// Note at the end of the Quick messages section of the Gaming settings page on a computer. 'Shortcuts' is another settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Your messages stay on this device. Keys follow the sync option in Shortcuts, so on another device a key can be set with no message on it.'**
+  String get partyQuickMessagePrivacy;
+
+  /// Note at the end of the Quick messages section of the Gaming settings page on a phone or tablet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your messages stay on this device.'**
+  String get partyQuickMessagePrivacyPhone;
+
+  /// Shown when the player tries to put a quick message on a letter without a modifier, on only a modifier, or on a mouse or controller button; and as a warning on the Shortcuts page for such a key.
+  ///
+  /// In en, this message translates to:
+  /// **'This key can\'t send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.'**
+  String get partyQuickMessageKeyRefused;
+
+  /// Name of a keyboard shortcut that opens the list of quick messages next to the message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Open quick messages'**
+  String get partyQuickMessageKeybindOpen;
+
+  /// Name of the keyboard shortcuts that send the message on key row 1 to 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Send quick message {number}'**
+  String partyQuickMessageKeybindSend(int number);
+
+  /// Tooltip and screen-reader label of the button next to the message box that opens the list of quick messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick messages'**
+  String get partyQuickMessageButtonLabel;
+
+  /// Last item of the list of quick messages: opens the settings where they are changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit quick messages'**
+  String get partyQuickMessageEditList;
+
+  /// Short notice after a key sent a quick message, shown only while the app's window is visible.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message sent'**
+  String get partyQuickMessageToastSent;
+
+  /// Notice after a quick message could not be delivered right away and the app keeps trying. {productName} is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent yet. {productName} is still trying.'**
+  String partyQuickMessageToastWaiting(String productName);
+
+  /// Notice after pressing a quick message key that has no message.
+  ///
+  /// In en, this message translates to:
+  /// **'No message on this key. Set one in Settings > Gaming > Quick messages.'**
+  String get partyQuickMessageToastNoMessage;
+
+  /// Notice after pressing a quick message key before the player chose a chat for the keys.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where keys send quick messages in Settings > Gaming > Quick messages.'**
+  String get partyQuickMessageToastNotChosen;
+
+  /// Notice after pressing a quick message key that sends to the call's chat while not connected to a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: you\'re not in a call.'**
+  String get partyQuickMessageToastNotInCall;
+
+  /// Notice after pressing a quick message key while disconnected from the server. The message is not kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: no connection.'**
+  String get partyQuickMessageToastOffline;
+
+  /// Notice after pressing a quick message key while the previous message is on its way.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: the last one is still sending.'**
+  String get partyQuickMessageToastBusy;
+
+  /// Notice after pressing quick message keys too quickly or too often.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: too soon after the last one.'**
+  String get partyQuickMessageToastCoolingDown;
+
+  /// Notice after a quick message was refused because the player has no permission to write there.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: you can\'t write in that channel.'**
+  String get partyQuickMessageToastNoPermission;
+
+  /// Notice after a quick message was refused because the channel limits how often each person may write.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: slow mode is on in that channel.'**
+  String get partyQuickMessageToastSlowmode;
+
+  /// Notice after a quick message was refused because the player's permissions in the channel are not known yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: that channel hasn\'t loaded yet. Try again.'**
+  String get partyQuickMessageToastNotReady;
+
+  /// Notice after a quick message was refused because the channel was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: that channel no longer exists.'**
+  String get partyQuickMessageToastChannelGone;
+
+  /// Notice after a quick message was refused because nothing was left after removing @everyone, @here and role pings.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message not sent: only pings of everyone or a role were in it.'**
+  String get partyQuickMessageToastEmpty;
+
+  /// Name of a sound in the notification sound settings. It plays after the player sends a quick message with a key: one sound for sent, another for not sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message sent or not sent'**
+  String get partyQuickMessageSoundLabel;
+
+  /// Extra search word that finds the Quick messages section in settings search. A key that types or sends a prepared text.
+  ///
+  /// In en, this message translates to:
+  /// **'Macro'**
+  String get partyQuickMessageSearchMacro;
+
+  /// Extra search word that finds the Quick messages section in settings search. A prepared message used again and again.
+  ///
+  /// In en, this message translates to:
+  /// **'Canned message'**
+  String get partyQuickMessageSearchCanned;
+
+  /// Extra search word that finds the Quick messages section in settings search. In games, a callout is a short message that tells teammates something.
+  ///
+  /// In en, this message translates to:
+  /// **'Callout'**
+  String get partyQuickMessageSearchCallout;
+
+  /// Button on the 'While in Game mode' notice when the only mentions that waited were messages containing one of the player's highlight words (words they chose to count as mentions). Opens the first such message in its channel, because the server's Mentions inbox does not list them.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message'**
+  String get partyGameModeSummaryShowHighlight;
+
+  /// Tooltip and screen-reader label of a button with three dots at the end of the channel header (the bar at the top of a chat with the channel name and buttons such as pins, members and search). It appears only when the window is too narrow for all the header buttons, and opens a menu with the buttons that did not fit.
+  ///
+  /// In en, this message translates to:
+  /// **'More channel actions'**
+  String get partyHeaderMoreLabel;
+
+  /// Same button as partyHeaderMoreLabel, used when one of the buttons inside its menu has something new (for example unread pinned messages), which a small dot on the button also shows. Read by screen readers and shown as the tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'More channel actions, something unread'**
+  String get partyHeaderMoreLabelUnread;
+
+  /// Tooltip and screen-reader label of an X button next to the message search field in the channel header. In a narrow window the search field takes the whole header while it is open; this button closes it and brings back the channel name and buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get partyHeaderCloseSearch;
+
+  /// Title of a section on the Gaming settings page. The channel header is the bar at the top of a chat with the channel name and buttons such as pins, members and search.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel header'**
+  String get partyCompactHeaderSectionTitle;
+
+  /// One-line description under the partyCompactHeaderSectionTitle heading on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'How the channel header fits a narrow window.'**
+  String get partyCompactHeaderSectionDescription;
+
+  /// Label of an on/off switch in the Channel header section of the Gaming settings page. When on and the window is too narrow, some buttons of the channel header move into a menu behind a More button.
+  ///
+  /// In en, this message translates to:
+  /// **'Fold header buttons into a menu'**
+  String get partyCompactHeaderLabel;
+
+  /// Help text under the partyCompactHeaderLabel switch. 'Search becomes a button' means the message search field is replaced by a magnifying-glass button that opens it. 'More menu' is the menu behind the button with three dots labelled partyHeaderMoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'When the channel header is too narrow for all its buttons, search becomes a button and the least used buttons move into a More menu.'**
+  String get partyCompactHeaderHint;
+
+  /// Label of an on/off switch in the Narrow window section of the Gaming settings page (desktop). When on, the voice panel at the bottom of the window (call status and the mute, deafen and disconnect buttons) shrinks to a single row while the player is in a voice call and the window is short.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact voice panel in short windows'**
+  String get partyCompactUserAreaLabel;
+
+  /// Help text under the partyCompactUserAreaLabel switch. 'Voice panel' is the area at the bottom of the window that shows the voice call status and controls. 'The call gets more room' means the page showing the people in the call gets more height.
+  ///
+  /// In en, this message translates to:
+  /// **'In a call in a short window, the voice panel at the bottom shrinks to one row with mute, deafen and disconnect, so the call gets more room.'**
+  String get partyCompactUserAreaHint;
+
+  /// Tooltip and screen reader label of an arrow button at the end of the single-row voice panel in a short window. Pressing it shows the full voice panel again (camera, screen share, noise suppression, the account and settings) for the rest of the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the full voice panel'**
+  String get partyCompactUserAreaExpandTooltip;
+
+  /// Tooltip and screen reader label of a small arrow button shown above the channels button after the player expanded the voice panel in a short window. Pressing it shrinks the voice panel back to a single row.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get partyCompactUserAreaCollapseTooltip;
+
+  /// Chat message a player posts to ask the people in their voice call whether they are ready for the next match. Everyone in the chat reads it, also in apps without a ready check feature, and answers by adding one of the two emoji as a reaction. Keep both emoji exactly as they are, with their meaning: the check mark is ready, the cross is not ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check: react with ✅ if you are ready, ❌ if not.'**
+  String get partyReadyCheckMessage;
+
+  /// Name of the feature on buttons, a menu item and a list row that start a ready check: asking everyone in the voice call whether they are ready for the next match.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check'**
+  String get partyReadyCheckStartLabel;
+
+  /// Second line of the list row, in the call settings on a phone, that starts a ready check.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask everyone in the call if they are ready'**
+  String get partyReadyCheckStartDescription;
+
+  /// Tooltip and screen reader label of the ready check button while it is disabled. The reason is one of the partyReadyCheckBlocked... sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check: {reason}'**
+  String partyReadyCheckStartBlocked(String reason);
+
+  /// Name of a keyboard shortcut in the shortcut settings. One key does both: with no ready check on screen it starts one; while somebody else's ready check is on screen it answers Ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check: start, or answer Ready'**
+  String get partyReadyCheckKeybindLabel;
+
+  /// Title of the bar over the voice call while a ready check runs, when it cannot say who started it.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check'**
+  String get partyReadyCheckTitle;
+
+  /// Title of the bar over the voice call while a ready check runs that the player started themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ready check'**
+  String get partyReadyCheckTitleOwn;
+
+  /// Title of the bar over the voice call while a ready check runs that somebody else in the call started.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check from {name}'**
+  String partyReadyCheckTitleFrom(String name);
+
+  /// How many people in the voice call answered Ready. Shown in the ready check bar next to other counts, separated by a dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{ready} of {total} ready'**
+  String partyReadyCheckTally(int ready, int total);
+
+  /// How many people in the voice call answered Not ready. Shown in the ready check bar next to other counts, separated by a dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} not ready} other{{count} not ready}}'**
+  String partyReadyCheckNotReadyCount(int count);
+
+  /// How many people in the voice call have not answered the running ready check yet. Shown in the bar next to other counts, separated by a dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} waiting} other{{count} waiting}}'**
+  String partyReadyCheckWaitingCount(int count);
+
+  /// How many people in the voice call never answered the ready check, after its time ran out. Shown in the bar next to other counts, separated by a dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} did not answer} other{{count} did not answer}}'**
+  String partyReadyCheckNoAnswerCount(int count);
+
+  /// Result shown in the ready check bar when every person in the voice call answered Ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is ready'**
+  String get partyReadyCheckEveryoneReady;
+
+  /// Start of the result shown in the ready check bar when the two minutes ran out before everyone answered. Followed by the counts, separated by a dot.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up'**
+  String get partyReadyCheckTimeUp;
+
+  /// Button in the ready check bar: the player says they are ready for the next match.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get partyReadyCheckReadyButton;
+
+  /// Button in the ready check bar: the player says they are not ready for the next match yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready'**
+  String get partyReadyCheckNotReadyButton;
+
+  /// Screen reader label of the Ready or Not ready button while the player's answer is on its way to the server.
+  ///
+  /// In en, this message translates to:
+  /// **'{answer}, sending'**
+  String partyReadyCheckAnswerSending(String answer);
+
+  /// Button in the ready check bar for the person who started the check. It ends the check for everyone and deletes the message from the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ready check'**
+  String get partyReadyCheckCancelButton;
+
+  /// Tooltip and screen reader label of the cross button that closes the ready check bar on this device only. The check goes on for everyone else.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide ready check'**
+  String get partyReadyCheckHideButton;
+
+  /// Tooltip and screen reader label of the cross button on the bar of a running ready check that somebody else started. It closes the bar on this device and also keeps new ready checks from that person away for a while. Shown instead of partyReadyCheckHideButton.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, one{Hide ready checks from {name} for {minutes} minute} other{Hide ready checks from {name} for {minutes} minutes}}'**
+  String partyReadyCheckHideFromButton(String name, int minutes);
+
+  /// Same as partyReadyCheckHideFromButton, used when the person's name is unknown or hidden because the user is streaming.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, one{Hide this person\'s ready checks for {minutes} minute} other{Hide this person\'s ready checks for {minutes} minutes}}'**
+  String partyReadyCheckHidePersonButton(int minutes);
+
+  /// Heading over the names of the people who answered Ready, in the details of the ready check bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get partyReadyCheckHeadingReady;
+
+  /// Heading over the names of the people who answered Not ready, in the details of the ready check bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready'**
+  String get partyReadyCheckHeadingNotReady;
+
+  /// Heading over the names of the people who have not answered yet, in the details of the ready check bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for'**
+  String get partyReadyCheckHeadingWaiting;
+
+  /// Heading over the names of the people who never answered, in the details of the ready check bar after the check ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not answer'**
+  String get partyReadyCheckHeadingNoAnswer;
+
+  /// Stands in for a person's name in the details of the ready check bar while their profile has not loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone in the call'**
+  String get partyReadyCheckUnknownName;
+
+  /// Read out by a screen reader when somebody else in the voice call starts a ready check.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check from {name}. Answer Ready or Not ready.'**
+  String partyReadyCheckAnnounceFrom(String name);
+
+  /// Read out by a screen reader when somebody else in the voice call starts a ready check and the name cannot be said.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check. Answer Ready or Not ready.'**
+  String get partyReadyCheckAnnounce;
+
+  /// Read out by a screen reader when a ready check ends. The result is the same text the bar shows, such as 'Everyone is ready' or '4 of 5 ready · 1 not ready'.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check finished. {result}'**
+  String partyReadyCheckAnnounceOutcome(String result);
+
+  /// Why a ready check cannot start: the player is not in a voice call, or is still connecting to it.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not connected to a call yet.'**
+  String get partyReadyCheckBlockedNotInCall;
+
+  /// Why a ready check cannot start: there is no connection to the server.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Try again once you are connected.'**
+  String get partyReadyCheckBlockedOffline;
+
+  /// Why a ready check cannot start: one is already on screen in this call.
+  ///
+  /// In en, this message translates to:
+  /// **'A ready check is already running.'**
+  String get partyReadyCheckBlockedAlreadyRunning;
+
+  /// Why a ready check cannot start: the player just started one and it is still being posted.
+  ///
+  /// In en, this message translates to:
+  /// **'The ready check is starting.'**
+  String get partyReadyCheckBlockedStarting;
+
+  /// Why a ready check cannot start: there is nobody to ask.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else is in the call.'**
+  String get partyReadyCheckBlockedAlone;
+
+  /// Why a ready check cannot start: the player's permissions in the call's text chat have not loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check what you may do in this chat. Try again in a moment.'**
+  String get partyReadyCheckBlockedPermissionsUnknown;
+
+  /// Why a ready check cannot start: it is posted as a message, and the player is not allowed to write in the text chat of this call.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t send messages in this call\'s chat.'**
+  String get partyReadyCheckBlockedCannotSend;
+
+  /// Why a ready check cannot start: it is answered with emoji reactions, and the player is not allowed to add new ones in the text chat of this call.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t add reactions in this call\'s chat.'**
+  String get partyReadyCheckBlockedCannotReact;
+
+  /// Why a ready check cannot start: the text chat of the call limits how often a person may write.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, one{Slow mode is on in this call\'s chat. Try again in {seconds} second.} other{Slow mode is on in this call\'s chat. Try again in {seconds} seconds.}}'**
+  String partyReadyCheckBlockedSlowMode(int seconds);
+
+  /// Why a ready check cannot start: the player started one a moment ago.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, one{You just started a ready check. Try again in {seconds} second.} other{You just started a ready check. Try again in {seconds} seconds.}}'**
+  String partyReadyCheckBlockedCooldown(int seconds);
+
+  /// Notice after the user pressed the ready check shortcut within two minutes of a ready check whose bar they hid. The shortcut then neither answers nor starts one. The button is the one labelled partyReadyCheckStartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You hid a ready check that may still be running. To start another one, use the Ready check button in the call.'**
+  String get partyReadyCheckKeyHidden;
+
+  /// Error message after pressing the ready check button: the chat message could not be posted.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start the ready check. Try again.'**
+  String get partyReadyCheckErrorSend;
+
+  /// Error message after starting a ready check: the message was posted, but the two emoji people answer with could not be added, so the message was deleted again. Keep both emoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add the ✅ and ❌ reactions, so the ready check was cancelled.'**
+  String get partyReadyCheckErrorReactions;
+
+  /// Error message after pressing Ready or Not ready in the ready check bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send your answer. Try again.'**
+  String get partyReadyCheckErrorAnswer;
+
+  /// Error message after pressing Cancel ready check: the bar is closed, but the chat message is still there.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the ready check message. You can delete it in the call\'s chat.'**
+  String get partyReadyCheckErrorCancel;
+
+  /// Heading of a section on the Gaming settings page. A ready check asks everyone in the voice call whether they are ready for the next match.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready check'**
+  String get partyReadyCheckSettingsTitle;
+
+  /// Label of an on/off switch in the Ready check section of the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Show ready checks from people in my call'**
+  String get partyReadyCheckSettingsLabel;
+
+  /// Help text under the partyReadyCheckSettingsLabel switch.
+  ///
+  /// In en, this message translates to:
+  /// **'A bar in the call shows who is ready and lets you answer. A ready check is a normal message in the call\'s chat, so with this off you can still answer there with a reaction, and you can still start one yourself. The shortcut then always starts a new one and never answers.'**
+  String get partyReadyCheckSettingsDescription;
+
+  /// Hidden search words: when someone types one of these into the settings search, the 'Ready check' section of the Gaming settings page is offered. Never shown on screen. Translate each word into words people would type in your language and keep them separated by commas; you may add or drop words.
+  ///
+  /// In en, this message translates to:
+  /// **'ready, not ready, squad, lobby, poll, vote, match start, everyone ready'**
+  String get partyReadyCheckSearchKeywords;
+
+  /// Heading of a section on the Gaming settings page. The section saves the page's settings to a file and loads them again, for example on a new PC.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up and move'**
+  String get partySettingsBackupTitle;
+
+  /// Text under the partySettingsBackupTitle heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your Gaming settings to a file, then load them after a reinstall or on another device.'**
+  String get partySettingsBackupDescription;
+
+  /// Note in the Back up and move section saying what the saved file does and does not hold. {productName} is the name of the app. 'Highlight words', 'quick messages' and 'game names' are things the player typed, so they may be personal.
+  ///
+  /// In en, this message translates to:
+  /// **'The file holds the settings of the sections shown on this device, as plain text anyone can read. It includes your highlight words, quick messages and game names. It leaves out shortcuts, the keys of your quick messages, audio devices and account settings, so set those up again in {productName}.'**
+  String partySettingsBackupContents(String productName);
+
+  /// Hidden search words: typing one of these into the settings search offers the Back up and move section. Never shown on screen. Translate into words people would type in your language, separated by commas; you may add or drop words.
+  ///
+  /// In en, this message translates to:
+  /// **'backup, export, import, transfer, new PC, reinstall'**
+  String get partySettingsBackupSearchKeywords;
+
+  /// Button in the Back up and move section. Opens the system's save window and writes the Gaming settings to a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to a file'**
+  String get partySettingsBackupSave;
+
+  /// Button in the Back up and move section. Opens the system's file window, then shows what would change before anything is changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Load from a file'**
+  String get partySettingsBackupLoad;
+
+  /// Button in the Back up and move section. Puts back the settings that the last loaded file changed. Shown only while there is something to put back.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last load'**
+  String get partySettingsBackupUndo;
+
+  /// Button shown while the system's file window is open. Pressing it makes the save and load buttons usable again, in case the file window never opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop waiting'**
+  String get partySettingsBackupStopWaiting;
+
+  /// Text shown next to the partySettingsBackupStopWaiting button while the system's file window is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the file window. If it did not open, stop waiting and try again.'**
+  String get partySettingsBackupWaitingHint;
+
+  /// Title of the system's save window. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {productName} settings'**
+  String partySettingsBackupSaveDialogTitle(String productName);
+
+  /// Title of the system's file window for picking a file saved earlier. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a {productName} settings file'**
+  String partySettingsBackupOpenDialogTitle(String productName);
+
+  /// Short notice after the settings were written to the file the player chose.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved to a file'**
+  String get partySettingsBackupSaved;
+
+  /// Error under the buttons when writing the settings file failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the file. Check that you can write to that folder, then try again.'**
+  String get partySettingsBackupSaveFailed;
+
+  /// Short notice after settings from a file were applied. {count} is how many settings changed. Shown with a partySettingsBackupUndoAction button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 setting loaded} other{{count} settings loaded}}'**
+  String partySettingsBackupLoaded(int count);
+
+  /// Button on the notice partySettingsBackupLoaded. Puts back the settings the load changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get partySettingsBackupUndoAction;
+
+  /// Short notice after a load was undone. {count} is how many settings returned to their earlier value.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 setting put back} other{{count} settings put back}}'**
+  String partySettingsBackupUndone(int count);
+
+  /// Short notice when the player presses Undo but every setting from the load was changed again afterwards, or was already put back.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to undo. Those settings have changed since the load.'**
+  String get partySettingsBackupNothingToUndo;
+
+  /// Error under the buttons when the chosen file is not one this feature saved, or is damaged. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a {productName} settings file. Nothing was changed.'**
+  String partySettingsBackupNotAFile(String productName);
+
+  /// Error under the buttons when the chosen file is far larger than any settings file. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is too large to be a {productName} settings file. Nothing was changed.'**
+  String partySettingsBackupTooLarge(String productName);
+
+  /// Error under the buttons when the chosen file uses a newer file format than this version of the app knows. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'That file comes from a newer {productName}. Update {productName}, then load it again. Nothing was changed.'**
+  String partySettingsBackupNewerVersion(String productName);
+
+  /// Error under the buttons when the chosen file could not be opened or read, for example because it was moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read that file. Nothing was changed.'**
+  String get partySettingsBackupCouldNotRead;
+
+  /// Error in the preview dialog when applying the loaded settings failed part way and the earlier values were restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not apply these settings. Everything was put back as it was.'**
+  String get partySettingsBackupCouldNotApply;
+
+  /// Error under the buttons when putting the earlier settings back failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo the load. Your settings were left as they are.'**
+  String get partySettingsBackupUndoFailed;
+
+  /// Warning after loading or undoing when the settings work now but could not be written to this device's storage. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'These settings are active now, but {productName} could not store them. They may be gone after a restart.'**
+  String partySettingsBackupNotKept(String productName);
+
+  /// Title of the dialog that shows what a settings file would change, before anything is changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Load these settings?'**
+  String get partySettingsBackupPreviewTitle;
+
+  /// Text at the top of the preview dialog. Each section of the settings has a tick box.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticked sections change at once. Settings that are not listed stay as they are.'**
+  String get partySettingsBackupPreviewIntro;
+
+  /// Line in the preview dialog saying when the file was saved. {date} is a date such as Dec 22, 2026.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on {date}'**
+  String partySettingsBackupPreviewSavedOn(String date);
+
+  /// Note in the preview dialog under a section that would change a list, such as highlight words. The loaded list is not merged with the current one.
+  ///
+  /// In en, this message translates to:
+  /// **'A ticked list replaces the one you have now.'**
+  String get partySettingsBackupPreviewListNote;
+
+  /// Text of the preview dialog when loading the file would change nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your settings already match this file.'**
+  String get partySettingsBackupPreviewMatches;
+
+  /// Button in the preview dialog that ticks every section.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get partySettingsBackupSelectAll;
+
+  /// Button in the preview dialog that unticks every section.
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get partySettingsBackupSelectNone;
+
+  /// Button in the preview dialog that applies the ticked sections. Disabled while nothing is ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get partySettingsBackupApply;
+
+  /// Label of a tick box in the preview dialog. {section} is the heading of a settings section, such as Readability. {count} is how many of its settings would change.
+  ///
+  /// In en, this message translates to:
+  /// **'{section}, {count, plural, =1{1 change} other{{count} changes}}'**
+  String partySettingsBackupGroupLabel(String section, int count);
+
+  /// Heading in the preview dialog for settings that are not on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get partySettingsBackupGroupOther;
+
+  /// Line under the name of a setting in the preview dialog. {current} is its value now and {next} its value after loading, for example On, Off, 80% or the name of a choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {current}. After loading: {next}.'**
+  String partySettingsBackupChangeValues(String current, String next);
+
+  /// Value of an on/off setting in the line partySettingsBackupChangeValues.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get partySettingsBackupValueOn;
+
+  /// Value of an on/off setting in the line partySettingsBackupChangeValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get partySettingsBackupValueOff;
+
+  /// Stands in for the value of a setting whose choice has no name to show, in the line partySettingsBackupChangeValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Another choice'**
+  String get partySettingsBackupValueUnknown;
+
+  /// Stands in for the name of a setting that has no name to show in the preview dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Another setting'**
+  String get partySettingsBackupSettingUnknown;
+
+  /// Name of a list in the preview dialog: the apps the player chose never to show as the game they are playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps never shown to friends'**
+  String get partySettingsBackupSettingIgnoredApps;
+
+  /// Name of a list in the preview dialog: the names the player typed for apps, shown to friends instead of the app's own name.
+  ///
+  /// In en, this message translates to:
+  /// **'Names you gave apps'**
+  String get partySettingsBackupSettingRenamedApps;
+
+  /// One entry of the list partySettingsBackupSettingRenamedApps. {app} is a program file such as cs2.exe and {name} the name the player gave it.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} shown as {name}'**
+  String partySettingsBackupRenamedApp(String app, String name);
+
+  /// Line in the preview dialog above the entries a loaded list has and the current one does not. {count} is how many. The entries follow, one per line.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Adds 1 entry:} other{Adds {count} entries:}}'**
+  String partySettingsBackupListAdded(int count);
+
+  /// Line in the preview dialog above the entries the current list has and the loaded one does not. {count} is how many. The entries follow, one per line.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Removes 1 entry:} other{Removes {count} entries:}}'**
+  String partySettingsBackupListRemoved(int count);
+
+  /// Last line of a long list of entries in the preview dialog. {count} is how many entries are not shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{and 1 more} other{and {count} more}}'**
+  String partySettingsBackupListMore(int count);
+
+  /// Line in the preview dialog when a loaded list differs from the current one only in its order.
+  ///
+  /// In en, this message translates to:
+  /// **'Same entries, in a different order'**
+  String get partySettingsBackupListReordered;
+
+  /// Why a section in the preview dialog starts unticked: it holds settings of the feature that shows friends which game the player is in. Stays on screen after the player ticks the section, so it must also be true then.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes what friends can see about the game you play, so this starts unticked.'**
+  String get partySettingsBackupReviewFriends;
+
+  /// Why a section in the preview dialog starts unticked: it would let voice shortcuts react while the player is in a game or another program. Stays on screen after the player ticks the section, so it must also be true then.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets keys or mouse buttons work while another app is in front, so this starts unticked.'**
+  String get partySettingsBackupReviewKeys;
+
+  /// Why a section in the preview dialog starts unticked: it would change the chat that the player's quick message keys send to. Stays on screen after the player ticks the section, so it must also be true then.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes where your quick message keys send, so this starts unticked.'**
+  String get partySettingsBackupReviewSends;
+
+  /// Why a section in the preview dialog starts unticked: it would turn on rejoining the last voice channel at launch. Stays on screen after the player ticks the section, so it must also be true then. {productName} is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes {productName} join voice by itself when it opens, so this starts unticked.'**
+  String partySettingsBackupReviewRejoin(String productName);
+
+  /// Line in the preview dialog. {count} is how many settings in the file this device does not have or never loads from a file.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 setting in the file is not used on this device.} other{{count} settings in the file are not used on this device.}}'**
+  String partySettingsBackupLeftOutNotUsed(int count);
+
+  /// Line in the preview dialog. {count} is how many settings in the file have a value that is not valid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 setting in the file could not be read and is left out.} other{{count} settings in the file could not be read and are left out.}}'**
+  String partySettingsBackupLeftOutUnreadable(int count);
+
+  /// Line in the preview dialog. {count} is how many entries of lists in the file, such as highlight words, are invalid, repeated or over the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 list entry in the file is left out because it is not valid.} other{{count} list entries in the file are left out because they are not valid.}}'**
+  String partySettingsBackupLeftOutEntries(int count);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the screen and of its section in the Gaming settings. 'Match' is a game match.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-match check'**
+  String get partyMatchCheckTitle;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Description of the settings section that opens the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'See in one place whether your friends will hear you and you will hear them: microphone, sound, push-to-talk, mute, connection, Game mode and notifications. The microphone opens only when you start its test, and nothing is saved.'**
+  String get partyMatchCheckDescription;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button that opens the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the check'**
+  String get partyMatchCheckRun;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Item in the call bar's 'More options' menu that opens the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-match check'**
+  String get partyMatchCheckMenuItem;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button at the bottom of the screen that reads everything again.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get partyMatchCheckAgain;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Status word of a check that found nothing wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get partyMatchCheckStatusOk;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Status word of a check that found a problem.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get partyMatchCheckStatusAttention;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Status word of a check with no answer either way. Must not sound like OK or like a problem.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t tell'**
+  String get partyMatchCheckStatusUnknown;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Headline when every voice check is OK.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready. Your friends can hear you and you can hear them.'**
+  String get partyMatchCheckSummaryReady;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Headline: how many voice checks found a problem.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing to fix} other{{count} things to fix}}'**
+  String partyMatchCheckSummaryAttention(int count);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Headline when no voice check found a problem but some have no answer yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Nothing wrong found, 1 not checked} other{Nothing wrong found, {count} not checked}}'**
+  String partyMatchCheckSummaryUnknown(int count);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Second line under the headline: how many of the Game mode and notification checks need attention.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 alert setting to look at} other{{count} alert settings to look at}}'**
+  String partyMatchCheckSummaryAlerts(int count);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether a microphone is connected and allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get partyMatchCheckRowMicrophone;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether the microphone picks up a voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone level'**
+  String get partyMatchCheckRowMicLevel;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether the player hears the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get partyMatchCheckRowOutput;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of how the microphone opens and whether the push-to-talk key works in games.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice activity or push-to-talk'**
+  String get partyMatchCheckRowInputMode;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether the player is muted or deafened.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute and deafen'**
+  String get partyMatchCheckRowSelfAudio;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of the connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get partyMatchCheckRowConnection;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of Game mode, which silences less important alerts during a game. Same name as the Game mode settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode'**
+  String get partyMatchCheckRowGameMode;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether notifications can appear.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get partyMatchCheckRowNotifications;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the call runs without a microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} couldn\'t open your microphone for this call.'**
+  String partyMatchCheckMicCallFailed(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the app can still ask the system for permission.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} isn\'t allowed to use the microphone yet.'**
+  String partyMatchCheckMicPermissionNeeded(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: permission was refused and must be changed in the system settings.
+  ///
+  /// In en, this message translates to:
+  /// **'The system doesn\'t let {productName} use the microphone.'**
+  String partyMatchCheckMicPermissionBlocked(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the device list could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} couldn\'t read the list of microphones.'**
+  String partyMatchCheckMicListUnknown(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the system gave no answer about the permission.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} couldn\'t read whether it may use the microphone.'**
+  String partyMatchCheckMicPermissionUnknown(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the chosen microphone is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} isn\'t connected.'**
+  String partyMatchCheckMicNotConnected(String device);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: no microphone is connected.
+  ///
+  /// In en, this message translates to:
+  /// **'No microphone found.'**
+  String get partyMatchCheckMicNoneFound;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the microphone is allowed. {device} may be the word 'Default'.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} is ready to use.'**
+  String partyMatchCheckMicReady(String device);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone check: the microphone is listed, but nothing says whether the app is allowed to use it. Must not say it is allowed. {device} may be the word 'Default'.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} is connected. Start the microphone test to be sure it works.'**
+  String partyMatchCheckMicConnected(String device);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: in a call, the player's voice was picked up.
+  ///
+  /// In en, this message translates to:
+  /// **'The call shows you speaking.'**
+  String get partyMatchCheckLevelHeardInCall;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: in a call, nothing was picked up yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Say something. This turns OK when the call shows you speaking.'**
+  String get partyMatchCheckLevelSaySomething;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: shown during and after the test when a voice was picked up. Shown next to the level meter.
+  ///
+  /// In en, this message translates to:
+  /// **'We hear you.'**
+  String get partyMatchCheckLevelHeard;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the voice is below the level the player set for voice activity.
+  ///
+  /// In en, this message translates to:
+  /// **'We hear you, but too quietly for your activation level. Lower the level or move the microphone closer.'**
+  String get partyMatchCheckLevelBelowActivation;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the meter stayed at zero. An observation; do not say the microphone is broken.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was heard. Speak, then check your headset\'s own mute switch.'**
+  String get partyMatchCheckLevelSilent;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the test could not start.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone couldn\'t be opened. Another app may be using it.'**
+  String get partyMatchCheckLevelFailed;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the system refused the microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'The test needs permission to use the microphone.'**
+  String get partyMatchCheckLevelPermissionDenied;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the test has not been run. 'Play' is the round start button next to the level meter.
+  ///
+  /// In en, this message translates to:
+  /// **'Not tested yet. Press play and speak. Use headphones, because the test may play your voice.'**
+  String get partyMatchCheckLevelNotRun;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the test is starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the microphone.'**
+  String get partyMatchCheckLevelStarting;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the test is running and nothing was heard yet. Shown next to the level meter.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening. Speak as you would in a match.'**
+  String get partyMatchCheckLevelListening;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the level never rose clearly above the room noise.
+  ///
+  /// In en, this message translates to:
+  /// **'Something came in, but it didn\'t stand out as a voice. Speak a little louder.'**
+  String get partyMatchCheckLevelUnclear;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Microphone level check: the system delivered no level readings.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone opened, but no level arrived, so this can\'t be told here.'**
+  String get partyMatchCheckLevelNoSamples;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the app's own output volume is zero.
+  ///
+  /// In en, this message translates to:
+  /// **'Your output volume is at 0%.'**
+  String get partyMatchCheckOutputVolumeZero;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the chosen headphones or speakers are missing.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} isn\'t connected.'**
+  String partyMatchCheckOutputNotConnected(String device);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player chose a device other than the system default.
+  ///
+  /// In en, this message translates to:
+  /// **'The test sound plays on the system default, so {device} can\'t be checked here.'**
+  String partyMatchCheckOutputNamedDevice(String device);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player answered No. "Check again" is the button translated as partyMatchCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'You didn\'t hear the test sound. Check the output device and the system volume, then press Check again.'**
+  String get partyMatchCheckOutputNotHeard;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the player answered Yes.
+  ///
+  /// In en, this message translates to:
+  /// **'You heard the test sound.'**
+  String get partyMatchCheckOutputHeard;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: the test sound has not been played.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a test sound to check.'**
+  String get partyMatchCheckOutputNotTried;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Sound check: question after the test sound, followed by the buttons Yes, No and Play again.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you hear it?'**
+  String get partyMatchCheckOutputQuestion;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the player uses voice activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Your microphone opens when you speak.'**
+  String get partyMatchCheckModeVoiceActivity;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: no push-to-talk key is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-to-talk is on, but it has no key, so nobody can hear you.'**
+  String get partyMatchCheckModeNoKey;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the push-to-talk key reaches the app in games. {key} is a key combination.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} works while a game has the keyboard.'**
+  String partyMatchCheckModeKeyWorks(String key);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: as before, plus what could not be checked outside a call. {key} is a key combination.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} works while a game has the keyboard. A game running as administrator can block it; that is only noticed once you are in voice.'**
+  String partyMatchCheckModeKeyWorksOutsideCall(String key);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the push-to-talk key has a problem. {problem} is a complete sentence shown elsewhere in the keybind settings.
+  ///
+  /// In en, this message translates to:
+  /// **'{key}: {problem}'**
+  String partyMatchCheckModeKeyIssue(String key, String problem);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the push-to-talk key is not a global keybind.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} is set to work only inside {productName}, not in a game.'**
+  String partyMatchCheckModeKeyNotGlobal(String key, String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the system cannot report this key to the app in games.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} can\'t work while a game has the keyboard. Choose another key.'**
+  String partyMatchCheckModeKeyNotReportable(String key);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: the system-wide key listener is off or failed.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} works only while {productName} has the keyboard. Keys in games are off or couldn\'t start.'**
+  String partyMatchCheckModeListenerOff(String key, String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: system-wide keys do not exist on this system.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} works only while {productName} has the keyboard. This system has no way to use it in a game.'**
+  String partyMatchCheckModeFocusedOnlyPlatform(String key, String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Voice activity or push-to-talk check: no answer from the key listener.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} can\'t tell yet whether push-to-talk works in a game.'**
+  String partyMatchCheckModeKeyUnknown(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: only a moderator can undo this.
+  ///
+  /// In en, this message translates to:
+  /// **'You are muted by the server. Ask a moderator.'**
+  String get partyMatchCheckSelfServerMuted;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: only a moderator can undo this.
+  ///
+  /// In en, this message translates to:
+  /// **'You are deafened by the server. Ask a moderator.'**
+  String get partyMatchCheckSelfServerDeafened;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: the player muted themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'You are muted.'**
+  String get partyMatchCheckSelfMuted;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: the player deafened themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'You are deafened, so you hear nobody and nobody hears you.'**
+  String get partyMatchCheckSelfDeafened;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: a mute or deafen change is not confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the server to confirm your last change.'**
+  String get partyMatchCheckSelfPending;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Mute and deafen check: nothing is switched off.
+  ///
+  /// In en, this message translates to:
+  /// **'You aren\'t muted or deafened.'**
+  String get partyMatchCheckSelfClear;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: the call dropped and is coming back.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting to voice.'**
+  String get partyMatchCheckLinkRestoring;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: the call is starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining voice.'**
+  String get partyMatchCheckLinkConnecting;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: the call could not connect.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice connection failed. Leave and join again.'**
+  String get partyMatchCheckLinkFailed;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: the measured quality of the call. {level} is Good, Fair or Poor.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice connection: {level}.'**
+  String partyMatchCheckLinkQuality(String level);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: the measured quality of the call with the time a signal takes there and back. {level} is Good, Fair or Poor.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice connection: {level}, {ms} ms round trip.'**
+  String partyMatchCheckLinkQualityRtt(String level, int ms);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: in a call, no measurement so far.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice quality isn\'t measured yet.'**
+  String get partyMatchCheckLinkUnknown;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, the app is connected to its servers.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected. Voice quality is measured once you are in a call.'**
+  String get partyMatchCheckLinkGatewayConnected;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: the device is offline.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no internet connection.'**
+  String get partyMatchCheckLinkOffline;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, the app is not connected yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} is still connecting.'**
+  String partyMatchCheckLinkGatewayConnecting(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, the app is reconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} lost its connection and is trying again.'**
+  String partyMatchCheckLinkGatewayReconnecting(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, the app has no connection and is not trying.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} isn\'t connected.'**
+  String partyMatchCheckLinkGatewayFailed(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Connection check: outside a call, no reading.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} can\'t read its connection right now.'**
+  String partyMatchCheckLinkGatewayUnknown(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode is active now.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode is on.'**
+  String get partyMatchCheckGameModeOn;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Game mode check: the player paused Game mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Game mode is paused until the game closes.'**
+  String get partyMatchCheckGameModePaused;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode will start automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns on by itself when a full-screen game is running.'**
+  String get partyMatchCheckGameModeAutoFullScreen;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode will start automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns on by itself while you are in voice.'**
+  String get partyMatchCheckGameModeAutoInVoice;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode is off and not automatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Off, and it won\'t turn on by itself.'**
+  String get partyMatchCheckGameModeOff;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Game mode check: Game mode is off; automatic detection does not exist on this system.
+  ///
+  /// In en, this message translates to:
+  /// **'Off, and it won\'t turn on by itself. Full-screen games can\'t be detected on this system.'**
+  String get partyMatchCheckGameModeOffNoDetection;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the app's own switch is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off in {productName}.'**
+  String partyMatchCheckNotificationsAppOff(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Notifications check: Streamer mode hides them.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamer mode is hiding notifications.'**
+  String get partyMatchCheckNotificationsStreamer;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the system permission is missing.
+  ///
+  /// In en, this message translates to:
+  /// **'The system doesn\'t let {productName} show notifications.'**
+  String partyMatchCheckNotificationsBlocked(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the system permission is given.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} may show notifications.'**
+  String partyMatchCheckNotificationsOn(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the system permission could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} couldn\'t read whether it may show notifications.'**
+  String partyMatchCheckNotificationsUnknown(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Notifications check: the app's switch is on; the system's switch cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'On in {productName}. {productName} can\'t read the system\'s own setting.'**
+  String partyMatchCheckNotificationsUnreadable(String productName);
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: asks the system for microphone permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone'**
+  String get partyMatchCheckActionAllowMic;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the operating system's settings page for the microphone or notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get partyMatchCheckActionSystemSettings;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the app's audio settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open audio settings'**
+  String get partyMatchCheckActionAudioSettings;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the voice processing settings, where the level that opens the microphone is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Change activation level'**
+  String get partyMatchCheckActionActivationLevel;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: plays a short sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Play test sound'**
+  String get partyMatchCheckActionPlaySound;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the input mode settings to set a push-to-talk key.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a key'**
+  String get partyMatchCheckActionChooseKey;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the keybind settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open keybinds'**
+  String get partyMatchCheckActionShortcuts;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the 'Voice keys in games' settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Open voice keys'**
+  String get partyMatchCheckActionVoiceKeys;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: turns the player's microphone back on.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get partyMatchCheckActionUnmute;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: turns the player's sound back on.
+  ///
+  /// In en, this message translates to:
+  /// **'Undeafen'**
+  String get partyMatchCheckActionUndeafen;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: reconnects to the servers right away.
+  ///
+  /// In en, this message translates to:
+  /// **'Try now'**
+  String get partyMatchCheckActionRetry;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: ends the pause of Game mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn back on'**
+  String get partyMatchCheckActionResumeGameMode;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the Game mode settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Game mode'**
+  String get partyMatchCheckActionGameMode;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: turns the app's notifications on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications'**
+  String get partyMatchCheckActionNotifications;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button: opens the Streamer mode settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open streamer mode'**
+  String get partyMatchCheckActionStreamerMode;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Answer to 'Did you hear it?' after the test sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get partyMatchCheckYes;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Answer to 'Did you hear it?' after the test sound.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get partyMatchCheckNo;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Button that plays the test sound once more.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get partyMatchCheckPlayAgain;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Line under a check whose button failed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Try again.'**
+  String get partyMatchCheckActionFailed;
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Screen reader text for one check. {title} is its name, {status} is OK, Needs attention or Can't tell, {reason} is a complete sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}: {status}. {reason}'**
+  String partyMatchCheckRowSemantics(
+    String title,
+    String status,
+    String reason,
+  );
+
+  /// Pre-match check screen, a list of checks of the player's voice setup. Shown for a moment after it opens, as the headline and as the reason on a row, while the first readings are still coming in.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking.'**
+  String get partyMatchCheckChecking;
+
+  /// Item in the message box's plus menu, and tooltip of an icon button in the phone's attachment panel. Opens a small window titled partyPlayTimePickerTitle where the player picks a day and a time to put in the message.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert a time'**
+  String get partyPlayTimeInsert;
+
+  /// Title of the small window where the player picks a day and a time for a gaming session. The chosen time is put in the message and every reader sees it in their own time zone.
+  ///
+  /// In en, this message translates to:
+  /// **'When?'**
+  String get partyPlayTimePickerTitle;
+
+  /// Button in the 'When?' window that picks a time this many minutes from now. 'min' is short for minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 min} other{In {count} min}}'**
+  String partyPlayTimeInMinutes(int count);
+
+  /// Button in the 'When?' window that picks a time this many hours from now.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 hour} other{In {count} hours}}'**
+  String partyPlayTimeInHours(int count);
+
+  /// The current day, shown where a day is chosen or named before a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get partyPlayTimeToday;
+
+  /// This evening, on a button in the 'When?' window, followed by a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight'**
+  String get partyPlayTimeTonight;
+
+  /// The next day, shown where a day is chosen or named before a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get partyPlayTimeTomorrow;
+
+  /// A day followed by a clock time, for example 'Tomorrow, 21:00' or 'Friday, 9:00 PM'.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {time}'**
+  String partyPlayTimeDayAndClock(String day, String time);
+
+  /// Label of the list of days in the 'When?' window.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get partyPlayTimeDayLabel;
+
+  /// Label of the field in the 'When?' window where the player types a clock time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get partyPlayTimeClockLabel;
+
+  /// Placeholder of the empty time field in the 'When?' window. {example} is a clock time in the player's own format, '21:30' or '9:30 PM'.
+  ///
+  /// In en, this message translates to:
+  /// **'For example {example}'**
+  String partyPlayTimeClockHint(String example);
+
+  /// Shows the picked time in the 'When?' window. {time} is a full date and time such as 'Friday, December 26, 2026 21:00'; {relative} says how far away it is, such as 'in 3 days'.
+  ///
+  /// In en, this message translates to:
+  /// **'{time}, {relative}'**
+  String partyPlayTimePreview(String time, String relative);
+
+  /// Line under the picked time in the 'When?' window. Each reader of the message sees the time converted to their own time zone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone sees this in their own time zone'**
+  String get partyPlayTimeEveryoneSees;
+
+  /// Note in the 'When?' window when the typed time does not exist because the clocks go forward (start of daylight saving time) on that day. {time} is the clock time used instead.
+  ///
+  /// In en, this message translates to:
+  /// **'That time is skipped by the clock change. Using {time}.'**
+  String partyPlayTimeShifted(String time);
+
+  /// Error under the time field in the 'When?' window when the text is not a clock time. {example} is a clock time in the player's own format.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a time such as {example}.'**
+  String partyPlayTimeErrorInvalid(String example);
+
+  /// Error under the time field in the 'When?' window when a number such as '9' was typed, or '9:30' by a player who uses the 12-hour clock, so it could be morning or evening. Keep 'am' and 'pm' and the digits as they are: the field reads exactly those.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning or evening? Add am or pm, or type it like 21:30.'**
+  String get partyPlayTimeErrorAmbiguous;
+
+  /// Error in the 'When?' window when the picked day and time are over.
+  ///
+  /// In en, this message translates to:
+  /// **'That time has already passed.'**
+  String get partyPlayTimeErrorPast;
+
+  /// Button that closes the 'When?' window and puts the picked time in the message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert'**
+  String get partyPlayTimeInsertButton;
+
+  /// Button on the line above the message box that offers to replace typed words such as 'tonight at 9' with a time every reader sees in their own time zone. Keep it short: it shares one narrow line with the time.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this time'**
+  String get partyPlayTimeUse;
+
+  /// Tooltip and screen reader label of the X button that hides the line partyPlayTimeUse is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss this suggestion'**
+  String get partyPlayTimeDismiss;
+
+  /// Read by screen readers when the line above the message box appears because the player typed words such as 'tonight at 9'. {time} is the full date and time those words mean.
+  ///
+  /// In en, this message translates to:
+  /// **'Time found: {time}. Everyone would see it in their own time zone.'**
+  String partyPlayTimeSuggestionSemantics(String time);
+
+  /// Heading of a section of the Gaming settings page about putting times in messages and about reminders for them.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning a session'**
+  String get partyPlayTimesTitle;
+
+  /// Text under the partyPlayTimesTitle heading. 'Insert a time' is the menu item partyPlayTimeInsert; use the same words.
+  ///
+  /// In en, this message translates to:
+  /// **'Put a time in a message and everyone sees it in their own time zone. In the message box, press + and choose Insert a time.'**
+  String get partyPlayTimesDescription;
+
+  /// Label of an on/off switch in the partyPlayTimesTitle section.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a time when I type one'**
+  String get partyPlayTimeSuggestionsLabel;
+
+  /// Help text under the partyPlayTimeSuggestionsLabel switch. The two examples are recognised in English only; keep them as they are.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing \"tonight at 9\" or \"fri 20:30\" shows a line above the message box that can turn it into a time for everyone. Nothing changes unless you press it.'**
+  String get partyPlayTimeSuggestionsDescription;
+
+  /// Item in the menu of a message that holds a time. Sets a reminder this many minutes before that time.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Remind me 1 min before} other{Remind me {minutes} min before}}'**
+  String partyReminderBefore(int minutes);
+
+  /// Item in the menu of a message that holds a time less than ten minutes away. Sets a reminder for the moment itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me when it starts'**
+  String get partyReminderAtStart;
+
+  /// Item in the menu of a message that holds several times. Opens a window with an on/off switch for each.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me before a time…'**
+  String get partyReminderChoose;
+
+  /// Title of the window with an on/off switch for each time in a message.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me before'**
+  String get partyReminderModalTitle;
+
+  /// Item in the menu of a message, and button in the reminder list in settings: removes the reminder that is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reminder'**
+  String get partyReminderCancel;
+
+  /// Screen reader label of the button that removes one reminder from the list in settings. {time} is the full date and time of the session.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reminder for {time}'**
+  String partyReminderCancelNamed(String time);
+
+  /// Button under the reminder list in settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel all reminders'**
+  String get partyReminderCancelAll;
+
+  /// Button on a reminder that opens the message it was set on.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message'**
+  String get partyReminderShowMessage;
+
+  /// Screen reader label of the button in the reminder list that opens the message a reminder was set on. {time} is the full date and time of the session.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message for {time}'**
+  String partyReminderShowNamed(String time);
+
+  /// Short notice after setting a reminder. {time} is when the reminder comes, such as 'Today, 20:50'.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set for {time}'**
+  String partyReminderSet(String time);
+
+  /// Short notice after removing a reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder cancelled'**
+  String get partyReminderCancelled;
+
+  /// Button on the notices partyReminderSet and partyReminderCancelled that takes the action back.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get partyReminderUndo;
+
+  /// Notice when no further reminder can be set. {count} is the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{You already have {count} reminders. Cancel one in Settings > Gaming first.}}'**
+  String partyReminderFull(int count);
+
+  /// Notice when the player asks for a reminder for a time that passed, or is less than a minute away.
+  ///
+  /// In en, this message translates to:
+  /// **'Too late for a reminder: that time is over or about to start.'**
+  String get partyReminderPassed;
+
+  /// Title of a reminder for a gaming session that starts soon.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Starts in 1 min} other{Starts in {minutes} min}}'**
+  String partyReminderStartsIn(int minutes);
+
+  /// Title of a reminder for a gaming session that starts at this moment.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting now'**
+  String get partyReminderStartingNow;
+
+  /// Title of a reminder for a gaming session that has just started.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Started 1 min ago} other{Started {minutes} min ago}}'**
+  String partyReminderStartedAgo(int minutes);
+
+  /// Title of one reminder that stands for several gaming sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session starts soon} other{{count} sessions start soon}}'**
+  String partyReminderSeveral(int count);
+
+  /// Notice the next time the player looks at the app when reminders came due and could not be shown in time.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You missed 1 reminder} other{You missed {count} reminders}}'**
+  String partyReminderMissed(int count);
+
+  /// Reminder shown inside the app. {due} is partyReminderStartsIn, partyReminderStartingNow or partyReminderStartedAgo; {channel} is a channel such as '#raids' or a person's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{due} · {channel}'**
+  String partyReminderDueInChannel(String due, String channel);
+
+  /// Second line of a system notification for a reminder. {time} is the clock time of the session; {channel} is a channel such as '#raids' or a person's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {channel}'**
+  String partyReminderNotificationBody(String time, String channel);
+
+  /// Heading above the list of reminders in the partyPlayTimesTitle section, in the desktop app.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders on this device'**
+  String get partyReminderListTitle;
+
+  /// Text under partyReminderListTitle. 'Tray' is the notification area of the Windows taskbar.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} must be running and signed in to this account to remind you; in the tray is fine. Set one from the menu of a message with a time in it. Resetting this page does not cancel reminders.'**
+  String partyReminderListNote(String productName);
+
+  /// Shown in place of the reminder list when it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders set.'**
+  String get partyReminderListEmpty;
+
+  /// Line in the partyPlayTimesTitle section on phones, which cannot set reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders for times in messages are in the desktop app.'**
+  String get partyReminderListDesktopOnly;
+
+  /// Title of a dialog opened from a voice call, and the label of the menu item and phone row that open it. It splits the people in the call into random teams, puts them in a random order, or picks one person or one entry of a list.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams and random picks'**
+  String get partyTeamPickerTitle;
+
+  /// One-line description under the partyTeamPickerTitle row in the call panel on phones.
+  ///
+  /// In en, this message translates to:
+  /// **'Random teams, turn order, or a map from a list'**
+  String get partyTeamPickerEntryHint;
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of the choice between partyTeamPickerModeTeams, partyTeamPickerModeOrder, partyTeamPickerModeOnePerson and partyTeamPickerModeFromList.
+  ///
+  /// In en, this message translates to:
+  /// **'What to draw'**
+  String get partyTeamPickerModeLabel;
+
+  /// In the 'Teams and random picks' dialog of a voice call: option that splits people into random teams. Also the heading above such a result.
+  ///
+  /// In en, this message translates to:
+  /// **'Random teams'**
+  String get partyTeamPickerModeTeams;
+
+  /// In the 'Teams and random picks' dialog of a voice call: option that puts people in a random order, for example who picks first. Also the heading above such a result.
+  ///
+  /// In en, this message translates to:
+  /// **'Random order'**
+  String get partyTeamPickerModeOrder;
+
+  /// In the 'Teams and random picks' dialog of a voice call: option that picks one person at random. Also the heading above such a result.
+  ///
+  /// In en, this message translates to:
+  /// **'One person'**
+  String get partyTeamPickerModeOnePerson;
+
+  /// In the 'Teams and random picks' dialog of a voice call: option that picks one entry of a list the player typed, for example a map. Also the heading above such a result.
+  ///
+  /// In en, this message translates to:
+  /// **'One entry from a list'**
+  String get partyTeamPickerModeFromList;
+
+  /// In the 'Teams and random picks' dialog of a voice call: heading above the tick list of people. The number is how many are ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Who is playing: 1 person} other{Who is playing: {count} people}}'**
+  String partyTeamPickerPeopleHeading(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that ticks every person in the list. Bots stay unticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get partyTeamPickerSelectAll;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that unticks every person in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get partyTeamPickerSelectNone;
+
+  /// In the 'Teams and random picks' dialog of a voice call: small label after the name of a bot, such as a music bot, that is in the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot'**
+  String get partyTeamPickerBotLabel;
+
+  /// In the 'Teams and random picks' dialog of a voice call: small label after the name of someone the player added by hand, who is not in the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest'**
+  String get partyTeamPickerGuestLabel;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown in place of a name when the app does not know the person's name yet. The person cannot be ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown player'**
+  String get partyTeamPickerUnknownPerson;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown while names of people in the call are being loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading names...'**
+  String get partyTeamPickerNamesLoading;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when loading the names of people in the call failed. A partyTeamPickerRetry button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Some names could not be loaded.'**
+  String get partyTeamPickerNamesFailed;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button after partyTeamPickerNamesFailed that loads the names again.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get partyTeamPickerRetry;
+
+  /// In the 'Teams and random picks' dialog of a voice call: hint shown when the player is alone in the call. Others can be added in the partyTeamPickerGuestField field.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you are in this call. Add the others by name.'**
+  String get partyTeamPickerOnlyYou;
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of a text field for the name of a person who plays along but is not in the voice call.
+  ///
+  /// In en, this message translates to:
+  /// **'Add someone who is not in the call'**
+  String get partyTeamPickerGuestField;
+
+  /// In the 'Teams and random picks' dialog of a voice call: placeholder inside the partyTeamPickerGuestField text field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get partyTeamPickerGuestHint;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button after the partyTeamPickerGuestField field that adds the typed name to the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get partyTeamPickerGuestAdd;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the player already added the most guests allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to {max} people by name.'**
+  String partyTeamPickerGuestLimit(int max);
+
+  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the button that removes a guest from the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String partyTeamPickerGuestRemove(String name);
+
+  /// In the 'Teams and random picks' dialog of a voice call: the number of teams, shown between a minus and a plus button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 team} other{{count} teams}}'**
+  String partyTeamPickerTeamCount(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the minus button beside the number of teams.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer teams'**
+  String get partyTeamPickerTeamCountFewer;
+
+  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the plus button beside the number of teams.
+  ///
+  /// In en, this message translates to:
+  /// **'More teams'**
+  String get partyTeamPickerTeamCountMore;
+
+  /// In the 'Teams and random picks' dialog of a voice call: title of a section that opens and closes. In it the player says which two people must be, or must not be, in the same team.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep together or apart'**
+  String get partyTeamPickerRulesTitle;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown after partyTeamPickerRulesTitle: how many rules are set.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rule} other{{count} rules}}'**
+  String partyTeamPickerRulesCount(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of the choice of the first of two people for a rule.
+  ///
+  /// In en, this message translates to:
+  /// **'First person'**
+  String get partyTeamPickerRuleFirst;
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of the choice of the second of two people for a rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Second person'**
+  String get partyTeamPickerRuleSecond;
+
+  /// In the 'Teams and random picks' dialog of a voice call: placeholder in partyTeamPickerRuleFirst and partyTeamPickerRuleSecond while nobody is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a person'**
+  String get partyTeamPickerRulePersonHint;
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of the choice between partyTeamPickerRuleTogether and partyTeamPickerRuleApart.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get partyTeamPickerRuleKind;
+
+  /// In the 'Teams and random picks' dialog of a voice call: option: the two people must be in the same team.
+  ///
+  /// In en, this message translates to:
+  /// **'Same team'**
+  String get partyTeamPickerRuleTogether;
+
+  /// In the 'Teams and random picks' dialog of a voice call: option: the two people must not be in the same team.
+  ///
+  /// In en, this message translates to:
+  /// **'Different teams'**
+  String get partyTeamPickerRuleApart;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that adds the chosen rule for two people.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rule'**
+  String get partyTeamPickerRuleAdd;
+
+  /// In the 'Teams and random picks' dialog of a voice call: one rule in the list of rules. The two names are people.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}: same team'**
+  String partyTeamPickerRuleTogetherLine(String first, String second);
+
+  /// In the 'Teams and random picks' dialog of a voice call: one rule in the list of rules. The two names are people.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}: different teams'**
+  String partyTeamPickerRuleApartLine(String first, String second);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under a rule that has no effect because one of its two people is not ticked or left the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used: {name} is not playing'**
+  String partyTeamPickerRuleUnused(String name);
+
+  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the button that removes a rule. The rule is partyTeamPickerRuleTogetherLine or partyTeamPickerRuleApartLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove rule: {rule}'**
+  String partyTeamPickerRuleRemove(String rule);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the player already set the most rules allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can set up to {max} rules.'**
+  String partyTeamPickerRuleLimit(int max);
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of a text field for roles in the game, such as Tank or Healer, that are dealt at random along with the order.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles to hand out (optional)'**
+  String get partyTeamPickerRolesField;
+
+  /// In the 'Teams and random picks' dialog of a voice call: example text in the partyTeamPickerRolesField field: roles separated by commas. 'Damage' appears twice on purpose, because roles can repeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Tank, Healer, Damage, Damage'**
+  String get partyTeamPickerRolesHint;
+
+  /// In the 'Teams and random picks' dialog of a voice call: label of a text field for the list one entry is picked from.
+  ///
+  /// In en, this message translates to:
+  /// **'Your list'**
+  String get partyTeamPickerListField;
+
+  /// In the 'Teams and random picks' dialog of a voice call: placeholder in the partyTeamPickerListField field.
+  ///
+  /// In en, this message translates to:
+  /// **'One entry per line, or separated by commas'**
+  String get partyTeamPickerListHint;
+
+  /// In the 'Teams and random picks' dialog of a voice call: heading above the lists the player used before. Pressing one fills the partyTeamPickerListField field.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent lists'**
+  String get partyTeamPickerRecentLists;
+
+  /// In the 'Teams and random picks' dialog of a voice call: screen reader label of a recent list. The name is made of its first entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Use list: {name}'**
+  String partyTeamPickerRecentUse(String name);
+
+  /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the button that removes a list from the recent lists. The name is made of its first entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget list: {name}'**
+  String partyTeamPickerRecentRemove(String name);
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that removes every list from the recent lists.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear recent lists'**
+  String get partyTeamPickerRecentClear;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the typed list has too few entries to pick from.
+  ///
+  /// In en, this message translates to:
+  /// **'{min, plural, =1{Enter at least 1 entry.} other{Enter at least {min} entries.}}'**
+  String partyTeamPickerInputTooFew(int min);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the typed list or roles have too many entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most {max} entries.'**
+  String partyTeamPickerInputTooMany(int max);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the text pasted into a list or roles field is too long.
+  ///
+  /// In en, this message translates to:
+  /// **'This text is too long. Use at most {max} characters.'**
+  String partyTeamPickerInputTooLong(int max);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerRoll button when nobody is ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick someone who is playing.'**
+  String get partyTeamPickerBlockedNoPeople;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerRoll button when only one person is ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick at least 2 people, or add someone by name.'**
+  String get partyTeamPickerBlockedTooFewPeople;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerRoll button when too many people are ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick at most {max} people.'**
+  String partyTeamPickerBlockedTooManyPeople(int max);
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that makes the random draw. 'Roll' as in rolling dice.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll'**
+  String get partyTeamPickerRoll;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that makes a new random draw after a first one. 'Roll' as in rolling dice.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll again'**
+  String get partyTeamPickerRollAgain;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because the partyTeamPickerRulesTitle rules contradict each other.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules contradict each other: two people are kept both together and apart.'**
+  String get partyTeamPickerImpossibleContradiction;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because a group that must stay together is larger than a team.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many people are kept together to fit in one team.'**
+  String get partyTeamPickerImpossibleTogetherTooLarge;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because no way to split people into this many teams meets all the rules.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{No split into 1 team meets every rule.} other{No split into {count} teams meets every rule.}}'**
+  String partyTeamPickerImpossibleNoArrangement(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the device gave no random number, so no draw was made.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get a random number. Nothing was drawn.'**
+  String get partyTeamPickerRandomFailed;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown beside the heading of a result: how many draws were made so far. 'Roll' as in rolling dice.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll {number}'**
+  String partyTeamPickerRollNumber(int number);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown above a result that has not been posted to the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this until you post it.'**
+  String get partyTeamPickerPrivate;
+
+  /// In the 'Teams and random picks' dialog of a voice call: heading of one team in the result.
+  ///
+  /// In en, this message translates to:
+  /// **'Team {number}'**
+  String partyTeamPickerTeamHeading(int number);
+
+  /// In the 'Teams and random picks' dialog of a voice call: screen reader label of one team in the result.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Team {number}, 1 person} other{Team {number}, {count} people}}'**
+  String partyTeamPickerTeamSemantics(int number, int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under a random order when there were more roles than people.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 role was not handed out.} other{{count} roles were not handed out.}}'**
+  String partyTeamPickerUnusedRoles(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the one person picked at random: how many people could have been picked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Out of 1 person} other{Out of {count} people}}'**
+  String partyTeamPickerOutOfPeople(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the entry picked from a list: how many entries the list had.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Out of 1 entry} other{Out of {count} entries}}'**
+  String partyTeamPickerOutOfItems(int count);
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that sends the result as a message to the text chat of the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Post to chat'**
+  String get partyTeamPickerPost;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button in place of partyTeamPickerPost after sending the message did not work.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get partyTeamPickerPostAgain;
+
+  /// In the 'Teams and random picks' dialog of a voice call: button that copies the text of the result to the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get partyTeamPickerCopy;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown while the message is being sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Posting...'**
+  String get partyTeamPickerPosting;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown after the message was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted to the call\'s chat.'**
+  String get partyTeamPickerPosted;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button after the player left the voice call.
+  ///
+  /// In en, this message translates to:
+  /// **'You left this call. You can still copy the text.'**
+  String get partyTeamPickerPostLeftCall;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the player has no permission to send messages in the chat of the call.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t send messages in this call\'s chat. You can still copy the text.'**
+  String get partyTeamPickerPostNotAllowed;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button when the message is longer than the server allows.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long to post here. You can still copy the text.'**
+  String get partyTeamPickerPostTooLong;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button while the app has no connection to the server.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Post when the connection is back.'**
+  String get partyTeamPickerPostNoConnection;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown under the turned-off partyTeamPickerPost button while the app checks the player's permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking whether you can post here...'**
+  String get partyTeamPickerPostChecking;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the message cannot be sent yet. 'Slowmode' is the chat setting that makes everyone wait between messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Slowmode is on in this chat. Try again in a moment.'**
+  String get partyTeamPickerPostSlowmode;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the message was turned down because of slowmode, the chat setting that makes everyone wait between messages.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{Slowmode is on in this chat. Try again in 1 second.} other{Slowmode is on in this chat. Try again in {seconds} seconds.}}'**
+  String partyTeamPickerPostSlowmodeWait(int seconds);
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown beside the 'Try again' button after a message was turned down because of slowmode and the wait is over. 'Slowmode' is the chat setting that makes everyone wait between messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Not posted yet: slowmode was on.'**
+  String get partyTeamPickerPostSlowmodeOver;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when sending the message failed before it reached the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Nothing was posted.'**
+  String get partyTeamPickerPostUnreachable;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the server refused the message.
+  ///
+  /// In en, this message translates to:
+  /// **'The server turned the message down. Nothing was posted.'**
+  String get partyTeamPickerPostFailed;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown when the connection broke while the message was being sent. The partyTeamPickerPostAgain button is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm that it was posted. Check the chat, or try again: it will not be posted twice.'**
+  String get partyTeamPickerPostUnsure;
+
+  /// In the 'Teams and random picks' dialog of a voice call: shown some minutes after partyTeamPickerPostUnsure, when trying again could post the message twice. The partyTeamPickerPostAgain button is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the chat. If it is not there, copy the text.'**
+  String get partyTeamPickerPostUnsureExpired;
+
+  /// Short notice shown after the player closed the 'Teams and random picks' dialog while its message was being sent, and sending failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your random result was not posted to the call\'s chat.'**
+  String get partyTeamPickerClosedNotPosted;
+
+  /// Short notice shown after the player closed the 'Teams and random picks' dialog while its message was being sent, and the connection broke.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm that your random result was posted. Check the call\'s chat.'**
+  String get partyTeamPickerClosedUnsure;
+
+  /// First line of a message posted to the chat with teams drawn at random. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Random teams (roll {number} of {number})'**
+  String partyTeamPickerPostTeamsTitle(int number);
+
+  /// One line of a message posted to the chat with teams drawn at random: the number of the team and the names of its people, separated by commas. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Team {number}: {names}'**
+  String partyTeamPickerPostTeamLine(int number, String names);
+
+  /// First line of a message posted to the chat with people in a random order. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Random order (roll {number} of {number})'**
+  String partyTeamPickerPostOrderTitle(int number);
+
+  /// One line of a message posted to the chat with people in a random order: the place in the order and the name. Keep the number followed directly by a colon, never a full stop. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'{position}: {name}'**
+  String partyTeamPickerPostOrderLine(int position, String name);
+
+  /// Like partyTeamPickerPostOrderLine, followed by the role in the game the person got. Keep the number followed directly by a colon, never a full stop. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'{position}: {name}, {role}'**
+  String partyTeamPickerPostOrderRoleLine(
+    int position,
+    String name,
+    String role,
+  );
+
+  /// First line of a message posted to the chat with one person picked at random. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'{people, plural, =1{Random pick from 1 person (roll {number} of {number})} other{Random pick from {people} people (roll {number} of {number})}}'**
+  String partyTeamPickerPostPersonTitle(int people, int number);
+
+  /// Second line of a message posted to the chat with one person picked at random. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked: {name}'**
+  String partyTeamPickerPostPersonLine(String name);
+
+  /// First line of a message posted to the chat with one entry picked from a list. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Random pick from a list (roll {number} of {number})'**
+  String partyTeamPickerPostListTitle(int number);
+
+  /// Second line of a message posted to the chat with one entry picked from a list: how many entries the list had, and the entry. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Picked from 1: {item}} other{Picked from {count}: {item}}}'**
+  String partyTeamPickerPostListLine(int count, String item);
+
+  /// Title of a section on the Gaming settings page about pictures that are too large to upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing screenshots'**
+  String get partyUploadFitSectionTitle;
+
+  /// One-line description under the partyUploadFitSectionTitle heading on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens when a picture is over the upload limit.'**
+  String get partyUploadFitSectionDescription;
+
+  /// Label of an on/off switch in the Sharing screenshots section. When on, the app offers to make a smaller copy of a picture that is over the server's upload limit instead of only showing an error.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer a smaller copy'**
+  String get partyUploadFitOfferLabel;
+
+  /// Help text under the partyUploadFitOfferLabel switch. PNG, JPEG and BMP are picture file types. productName is the name of the app.
+  ///
+  /// In en, this message translates to:
+  /// **'When a PNG, JPEG or BMP picture is over the upload limit, {productName} offers a smaller copy that fits. Nothing is attached until you choose, and the original is not changed. Off shows the standard error.'**
+  String partyUploadFitOfferHint(String productName);
+
+  /// Words a player may type in settings search to find the Sharing screenshots section. Never shown. Translate them to the words players use, separated by commas.
+  ///
+  /// In en, this message translates to:
+  /// **'screenshot, image size, upload limit, compress'**
+  String get partyUploadFitSearchTerms;
+
+  /// Title of a dialog that opens when a picture the player pastes, drops or picks is over the server's upload limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a smaller copy?'**
+  String get partyUploadFitDialogTitle;
+
+  /// First line of the dialog titled partyUploadFitDialogTitle, when every file listed is over the limit by itself. count is how many files are listed. limit is a file size such as '25 MB'.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{This is over the {limit} upload limit.} other{These files are each over the {limit} upload limit.}} Nothing is attached until you choose.'**
+  String partyUploadFitDialogBody(int count, String limit);
+
+  /// First line of the dialog titled partyUploadFitDialogTitle, when files that may each be small enough are too large to send in one message. limit is a file size such as '25 MB'.
+  ///
+  /// In en, this message translates to:
+  /// **'Together, these files are over the {limit} upload limit. Nothing is attached until you choose.'**
+  String partyUploadFitDialogBodyTogether(String limit);
+
+  /// Status under a file name in the smaller-copy dialog: this picture is next in line, another one is being worked on.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting…'**
+  String get partyUploadFitWaiting;
+
+  /// Status under a file name in the smaller-copy dialog while the app makes the smaller copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Making a smaller copy…'**
+  String get partyUploadFitWorking;
+
+  /// Size of a picture in the smaller-copy dialog before the smaller copy is ready, for example '3840 × 2160, 31 MB'. width and height are in pixels; size is a file size.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} × {height}, {size}'**
+  String partyUploadFitBefore(int width, int height, String size);
+
+  /// What a screen reader says for partyUploadFitBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} by {height} pixels, {size}'**
+  String partyUploadFitBeforeSpoken(int width, int height, String size);
+
+  /// The picture before and after in the smaller-copy dialog, for example '3840 × 2160, 31 MB → 3840 × 2160, 6.2 MB'. This line is always laid out left to right, so keep the old size first and the arrow pointing right.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} × {height}, {size} → {newWidth} × {newHeight}, {newSize}'**
+  String partyUploadFitBeforeAfter(
+    int width,
+    int height,
+    String size,
+    int newWidth,
+    int newHeight,
+    String newSize,
+  );
+
+  /// What a screen reader says for partyUploadFitBeforeAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Original {width} by {height} pixels, {size}. Smaller copy {newWidth} by {newHeight} pixels, {newSize}.'**
+  String partyUploadFitBeforeAfterSpoken(
+    int width,
+    int height,
+    String size,
+    int newWidth,
+    int newHeight,
+    String newSize,
+  );
+
+  /// Line in the smaller-copy dialog: how many files added at the same time already fit and are attached without changes if the player confirms.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 other file is attached as it is.} other{{count} other files are attached as they are.}}'**
+  String partyUploadFitKeptCount(int count);
+
+  /// Last line of the smaller-copy dialog. Location and camera details are the hidden data a phone or camera stores in a photo.
+  ///
+  /// In en, this message translates to:
+  /// **'The original is not changed. Location and camera details are not in the smaller copy.'**
+  String get partyUploadFitOriginalNote;
+
+  /// Main button of the smaller-copy dialog when exactly one picture will be attached.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach smaller copy'**
+  String get partyUploadFitAttachOne;
+
+  /// Main button of the smaller-copy dialog when several files will be attached: the smaller copies and the files that already fit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Attach {count} file} other{Attach {count} files}}'**
+  String partyUploadFitAttachMany(int count);
+
+  /// Read once by screen readers when the app has finished making the smaller copies.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{The smaller copy is ready to attach.} other{{count} smaller copies are ready to attach.}}'**
+  String partyUploadFitAnnounceReady(int count);
+
+  /// Shown in the smaller-copy dialog, and read once by screen readers, when none of the pictures could be made small enough. The only button left is Close.
+  ///
+  /// In en, this message translates to:
+  /// **'No smaller copy could be made, so nothing will be attached.'**
+  String get partyUploadFitAnnounceNone;
+
+  /// Shown under a file name in the smaller-copy dialog for a GIF or another moving picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Animated pictures can\'t be made smaller here. This one won\'t be attached.'**
+  String get partyUploadFitReasonAnimated;
+
+  /// Shown under a file name in the smaller-copy dialog for a video, a document, or a picture type the app cannot rewrite.
+  ///
+  /// In en, this message translates to:
+  /// **'This type of file can\'t be made smaller here. It won\'t be attached.'**
+  String get partyUploadFitReasonUnsupported;
+
+  /// Shown under a file name in the smaller-copy dialog when the file has too many pixels or bytes for the app to work on.
+  ///
+  /// In en, this message translates to:
+  /// **'This is too large to make smaller here. It won\'t be attached.'**
+  String get partyUploadFitReasonTooLarge;
+
+  /// Shown under a file name in the smaller-copy dialog when the picture is damaged or the file cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture couldn\'t be read. It won\'t be attached.'**
+  String get partyUploadFitReasonUnreadable;
+
+  /// Shown under a file name in the smaller-copy dialog when even the smallest copy worth sending is over the upload limit.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be made small enough and still be readable. It won\'t be attached.'**
+  String get partyUploadFitReasonCannotFit;
+
+  /// Shown under a file name in the smaller-copy dialog when the app gave up after a time limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Making a smaller copy took too long. This won\'t be attached.'**
+  String get partyUploadFitReasonTimedOut;
+
+  /// Name of a list of people the player was in a voice call with in the last 30 days. Title of the list, of the row that opens it and of its section on the Gaming settings page. 'Squad' is the group a gamer plays with.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent squad'**
+  String get partyRecentSquadTitle;
+
+  /// Tooltip and screen reader label of an icon button (a clock with an arrow) at the top of the Friends page. It opens the partyRecentSquadTitle list.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent squad: people from your calls'**
+  String get partyRecentSquadTooltip;
+
+  /// Second line of a row on the Add friend page, under partyRecentSquadTitle. The row opens the list.
+  ///
+  /// In en, this message translates to:
+  /// **'People you were in a call with'**
+  String get partyRecentSquadLinkDetail;
+
+  /// One-line description under the partyRecentSquadTitle heading on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember who you played with, so you can find them after the match.'**
+  String get partyRecentSquadSectionDescription;
+
+  /// Label of an on/off switch in the Recent squad section of the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember people from my calls'**
+  String get partyRecentSquadSwitchLabel;
+
+  /// Help text under the partyRecentSquadSwitchLabel switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists people you spent at least a minute with in a voice call. Turning this off stops adding people and hides the list. It does not delete people already saved.'**
+  String get partyRecentSquadSwitchDescription;
+
+  /// Privacy note in the Recent squad section of the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'The list stays on this device. It keeps up to 100 people for 30 days, leaves out people you blocked, and is deleted when you sign out.'**
+  String get partyRecentSquadPrivacy;
+
+  /// Search term, not shown on screen: words a player may type in settings search to find the Recent squad section.
+  ///
+  /// In en, this message translates to:
+  /// **'Played with'**
+  String get partyRecentSquadSearchPlayedWith;
+
+  /// Search term, not shown on screen: a word a player may type in settings search to find the Recent squad section.
+  ///
+  /// In en, this message translates to:
+  /// **'Teammates'**
+  String get partyRecentSquadSearchTeammates;
+
+  /// Search term, not shown on screen: words a player may type in settings search to find the Recent squad section.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent players'**
+  String get partyRecentSquadSearchRecentPlayers;
+
+  /// Button that empties the Recent squad list, in the list and in settings, and the confirming button of the question partyRecentSquadClearConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear list'**
+  String get partyRecentSquadClear;
+
+  /// Screen reader label of the partyRecentSquadClear button.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the Recent squad list'**
+  String get partyRecentSquadClearLabel;
+
+  /// Title of the question shown before the Recent squad list is emptied.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Recent squad?'**
+  String get partyRecentSquadClearConfirmTitle;
+
+  /// Text of the question shown before the Recent squad list is emptied.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone on the list is removed from this device. This can\'t be undone. Your friends and messages stay as they are.'**
+  String get partyRecentSquadClearConfirmBody;
+
+  /// Second line of a person in the Recent squad list: when the player was last in a voice call with them, for how long, and where. '#' marks a channel name. Keep {when} at or near the start: a long line is cut off at the end.
+  ///
+  /// In en, this message translates to:
+  /// **'{when}, {duration} in #{channel} ({community})'**
+  String partyRecentSquadDetail(
+    String duration,
+    String channel,
+    String community,
+    String when,
+  );
+
+  /// Like partyRecentSquadDetail, when the community's name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'{when}, {duration} in #{channel}'**
+  String partyRecentSquadDetailNoCommunity(
+    String duration,
+    String channel,
+    String when,
+  );
+
+  /// Like partyRecentSquadDetail, when the channel no longer exists or cannot be seen.
+  ///
+  /// In en, this message translates to:
+  /// **'{when}, {duration} in a voice channel ({community})'**
+  String partyRecentSquadDetailUnknownChannel(
+    String duration,
+    String community,
+    String when,
+  );
+
+  /// Like partyRecentSquadDetail, when neither the channel nor the community is known.
+  ///
+  /// In en, this message translates to:
+  /// **'{when}, {duration} in a voice channel'**
+  String partyRecentSquadDetailUnknownPlace(String duration, String when);
+
+  /// Like partyRecentSquadDetail, for a call in a direct message or group conversation instead of a community's voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'{when}, {duration} in a direct call'**
+  String partyRecentSquadDetailDirect(String duration, String when);
+
+  /// The duration part of partyRecentSquadDetail for a very short call. It follows the time, in the middle of the line.
+  ///
+  /// In en, this message translates to:
+  /// **'less than a minute'**
+  String get partyRecentSquadUnderMinute;
+
+  /// Whole minutes spent in a call together; short form. Used alone as the duration in partyRecentSquadDetail or as the minutes in partyRecentSquadHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 min} other{{count} min}}'**
+  String partyRecentSquadMinutes(int count);
+
+  /// Whole hours spent in a call together; short form. Used alone as the duration in partyRecentSquadDetail or as the hours in partyRecentSquadHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hr} other{{count} hr}}'**
+  String partyRecentSquadHours(int count);
+
+  /// Hours and minutes spent in a call together, for example '2 hr 5 min'. Change the order or the separator if your language needs it.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} {minutes}'**
+  String partyRecentSquadHoursMinutes(String hours, String minutes);
+
+  /// Name shown in the Recent squad list for a person whose name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown player'**
+  String get partyRecentSquadUnknownPlayer;
+
+  /// Title of the Recent squad list while it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody yet'**
+  String get partyRecentSquadEmptyTitle;
+
+  /// Text of the Recent squad list while it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'People you spend at least a minute with in a voice call show up here for 30 days.'**
+  String get partyRecentSquadEmptyBody;
+
+  /// Shown instead of the Recent squad list when it could not be loaded. A Retry button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your recent squad'**
+  String get partyRecentSquadError;
+
+  /// Note at the bottom of the Recent squad list.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Only on this device. Kept for 1 day.} other{Only on this device. Kept for {days} days.}}'**
+  String partyRecentSquadFooter(int days);
+
+  /// Screen reader label of the Add friend button of one person in the Recent squad list.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} as a friend'**
+  String partyRecentSquadAddFriendLabel(String name);
+
+  /// Screen reader label of the Accept friend request button of one person in the Recent squad list.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept {name}\'s friend request'**
+  String partyRecentSquadAcceptLabel(String name);
+
+  /// Screen reader label of a disabled button that says a friend request is waiting for an answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request sent to {name}'**
+  String partyRecentSquadRequestSentLabel(String name);
+
+  /// Screen reader label of the Message button of one person in the Recent squad list. 'Message' is a verb.
+  ///
+  /// In en, this message translates to:
+  /// **'Message {name}'**
+  String partyRecentSquadMessageLabel(String name);
+
+  /// Screen reader label of the button with three dots of one person in the Recent squad list.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions for {name}'**
+  String partyRecentSquadMoreLabel(String name);
+
+  /// Menu item for one person in the Recent squad list. Sends them a direct message with a link to the voice channel the player is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite to my call'**
+  String get partyRecentSquadInvite;
+
+  /// Disabled menu item that replaces partyRecentSquadInvite after the invitation was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited to my call'**
+  String get partyRecentSquadInvited;
+
+  /// Menu item that removes one person from the Recent squad list. It does not remove them as a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get partyRecentSquadRemove;
+
+  /// Notice after an invitation to the player's voice channel was sent as a direct message.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited {name} to your call'**
+  String partyRecentSquadInviteSent(String name);
+
+  /// Notice when an invitation was stopped halfway because the player left the voice channel or blocked the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Your call changed, so no invite was sent'**
+  String get partyRecentSquadInviteNotSent;
+
+  /// Second line of a person in the Recent squad list who is in the player's voice call at this moment. Shown instead of partyRecentSquadDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'In your call now'**
+  String get partyRecentSquadDetailHereNow;
+
+  /// Title of a section of the Gaming settings page (Windows only). It is about the cameras and screen shares received in a call while a full-screen game hides the app's window.
+  ///
+  /// In en, this message translates to:
+  /// **'Video under a game'**
+  String get partyStreamSaverSectionTitle;
+
+  /// Switch in the 'Video under a game' section of the Gaming settings page (Windows only). When on, the app stops receiving other people's cameras and screen shares while a full-screen game hides its whole window. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause video while a full-screen game covers {productName}'**
+  String partyStreamSaverSwitchLabel(String productName);
+
+  /// Help text under the partyStreamSaverSwitchLabel switch. 'Streams' are other people's screen shares in a call; 'stream audio' is the sound of a screen share. 'Capture the window' means recording or broadcasting the app's window with a program such as OBS. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Cameras and streams stop downloading while you cannot see them and come back when you switch to {productName}. Voice and stream audio keep playing. Nothing changes when {productName} is on another monitor. Turn it off if you capture the {productName} window for a recording or a stream.'**
+  String partyStreamSaverSwitchDescription(String productName);
+
+  /// Shown under the partyStreamSaverSwitchLabel switch instead of its explanation while the switch is disabled because full-screen game detection is off. The quoted text must match the translation of partyGameModeAutoFullScreenLabel, and 'Game mode' must match partyGameModeTitle, so the player can find that setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs \"Turn on when a full-screen game is running\" in Game mode.'**
+  String get partyStreamSaverNeedsDetectionHint;
+
+  /// Comma-separated search words that find the 'Video under a game' section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a way to use less network during a game.
+  ///
+  /// In en, this message translates to:
+  /// **'stream, video, bandwidth, ping, lag, camera'**
+  String get partyStreamSaverKeywords;
+
+  /// Short note on a camera or screen-share tile in a call. The app stopped receiving that video because a full-screen game hides the window; the video returns by itself. It means the video was paused to help the player's game, not that the game is paused. Keep it very short: it sits on a small label.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused for your game'**
+  String get partyStreamSaverPausedNote;
+
+  /// Checkbox in the right-click menu of a screen share the player is watching (Windows only). When checked, this person's stream keeps playing for the rest of the call even while a full-screen game hides the app. 'Under a game' means while the app's window is behind the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep playing under a game'**
+  String get partyStreamSaverKeepLabel;
+
+  /// Label beside the player's microphone status in the sidebar's voice panel: how long they have been in this voice call, when it is less than a minute. Must stay very short; use the usual abbreviation of minute.
+  ///
+  /// In en, this message translates to:
+  /// **'< 1 min'**
+  String get partyCallTimeShortUnderMinute;
+
+  /// The same label from 1 to 59 minutes, for example '12 min'. Must stay very short; use the usual abbreviation of minute.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String partyCallTimeShortMinutes(int minutes);
+
+  /// The same label for a whole number of hours, for example '2 h'. Must stay very short; use the usual abbreviation of hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String partyCallTimeShortHours(int hours);
+
+  /// The same label with hours and minutes, for example '1 h 12 min'. Must stay very short: there is room for about 12 characters.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String partyCallTimeShortHoursMinutes(int hours, int minutes);
+
+  /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for less than a minute'), so use the form that fits inside that sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'less than a minute'**
+  String get partyCallTimeWordsUnderMinute;
+
+  /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 12 minutes') and in partyBreakCardText ('going for about 55 minutes'), or {minutes} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String partyCallTimeWordsMinutes(int minutes);
+
+  /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 2 hours') and in partyBreakCardText ('going for about 2 hours'), or {hours} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{1 hour} other{{hours} hours}}'**
+  String partyCallTimeWordsHours(int hours);
+
+  /// Joins hours and minutes in words, for example '1 hour 12 minutes'. {hours} is the text of partyCallTimeWordsHours and {minutes} the text of partyCallTimeWordsMinutes. The result replaces {time} in partyCallTimeSemantics and partyBreakCardText.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} {minutes}'**
+  String partyCallTimeWordsHoursAndMinutes(String hours, String minutes);
+
+  /// What a screen reader says for the call time label. {time} is a length of time in words, such as '1 hour 12 minutes' or 'less than a minute'.
+  ///
+  /// In en, this message translates to:
+  /// **'In this call for {time}'**
+  String partyCallTimeSemantics(String time);
+
+  /// Time in the call in the connection details popout, from one hour on. Below one hour voiceConnectionDuration is used; keep the same style.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m {seconds}s'**
+  String partyCallTimeHoursMinutesSeconds(int hours, int minutes, int seconds);
+
+  /// Title of a section of the Gaming settings page: showing how long the player has been in a voice call, and suggesting breaks.
+  ///
+  /// In en, this message translates to:
+  /// **'Call time and breaks'**
+  String get partyCallTimeSectionTitle;
+
+  /// Switch in the 'Call time and breaks' section of the Gaming settings page. When on, a small label such as '1 h 12 min' shows beside the player's own microphone status during a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Show how long I\'ve been in the call'**
+  String get partyCallTimeShownLabel;
+
+  /// Comma-separated search words that find the 'Call time and breaks' section in settings search. Never shown as a sentence; translate each word into terms a player would type.
+  ///
+  /// In en, this message translates to:
+  /// **'timer, duration, break, reminder'**
+  String get partyCallTimeKeywords;
+
+  /// Label of a choice in the 'Call time and breaks' section. The options are Off, 1 hour, 1.5 hours, 2 hours and 3 hours. Neutral tone: an offer, not a rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a break after'**
+  String get partyBreakSettingLabel;
+
+  /// Description under the choice partyBreakSettingLabel ('Suggest a break after'). It explains what the break suggestions count and where they show. 'Starts it again' means the count goes back to zero. The placeholder is the app's name. Neutral tone.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts time in calls and, on Windows, in detected full-screen games. Five minutes away from both starts it again. Shown only inside {productName}, with no sound.'**
+  String partyBreakSettingDescription(String productName);
+
+  /// Option of partyBreakSettingLabel: never suggest a break.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get partyBreakOptionOff;
+
+  /// Option of partyBreakSettingLabel: suggest a break after 1 hour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get partyBreakOptionOneHour;
+
+  /// Option of partyBreakSettingLabel: suggest a break after one and a half hours. Use your language's decimal separator, or its word for one and a half.
+  ///
+  /// In en, this message translates to:
+  /// **'1.5 hours'**
+  String get partyBreakOptionNinetyMinutes;
+
+  /// Option of partyBreakSettingLabel: suggest a break after 2 hours.
+  ///
+  /// In en, this message translates to:
+  /// **'2 hours'**
+  String get partyBreakOptionTwoHours;
+
+  /// Option of partyBreakSettingLabel: suggest a break after 3 hours.
+  ///
+  /// In en, this message translates to:
+  /// **'3 hours'**
+  String get partyBreakOptionThreeHours;
+
+  /// Text of a small card that suggests a break after a long time in calls or games. {time} is a length of time in words, such as '2 hours' or '1 hour 30 minutes'. Keep the tone neutral and friendly. It must not blame or praise the player, warn them, or claim anything about health.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve been going for about {time}. Good moment for a short break, if you want one.'**
+  String partyBreakCardText(String time);
+
+  /// Button on the break suggestion card: closes it. The next suggestion comes after another full stretch. Neutral tone.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get partyBreakGotIt;
+
+  /// Button on the break suggestion card: closes it and suggests a break again in 15 minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'In 15 minutes'**
+  String get partyBreakSnooze;
+
+  /// Button on the break suggestion card: turns off all break suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get partyBreakTurnOff;
+
+  /// Short message after the player pressed partyBreakTurnOff. 'Settings > Gaming' is where the setting is; use the same names as the settings pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Break reminders are off. You can turn them back on in Settings > Gaming.'**
+  String get partyBreakTurnedOffToast;
+
+  /// Item in the right-click menu of a chat message on desktop. Opens a submenu with times; the app then reminds the player of this message.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get partyMessageReminderMenu;
+
+  /// First choice of the 'Remind me' submenu (Windows, only while a full-screen game is detected). The reminder comes when the full-screen game is no longer in front, so do not write 'after the match'.
+  ///
+  /// In en, this message translates to:
+  /// **'When I stop playing'**
+  String get partyMessageReminderAfterGame;
+
+  /// Choice of the 'Remind me' submenu: a delay from now.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{In {count} minute} other{In {count} minutes}}'**
+  String partyMessageReminderInMinutes(int count);
+
+  /// Choice of the 'Remind me' submenu: a delay from now.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{In {count} hour} other{In {count} hours}}'**
+  String partyMessageReminderInHours(int count);
+
+  /// Choice of the 'Remind me' submenu during the night, and the time of a reminder in the list. {time} is a clock time in the player's format.
+  ///
+  /// In en, this message translates to:
+  /// **'Today at {time}'**
+  String partyMessageReminderToday(String time);
+
+  /// Choice of the 'Remind me' submenu, and the time of a reminder in the list. {time} is a clock time in the player's format.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow at {time}'**
+  String partyMessageReminderTomorrow(String time);
+
+  /// Short confirmation after choosing a delay. 'I' is the app.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll remind you at {time}'**
+  String partyMessageReminderSetAt(String time);
+
+  /// Short confirmation after choosing 'Today at 10:00' during the night. 'I' is the app.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll remind you today at {time}'**
+  String partyMessageReminderSetToday(String time);
+
+  /// Short confirmation after choosing 'Tomorrow at 10:00'. 'I' is the app.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll remind you tomorrow at {time}'**
+  String partyMessageReminderSetTomorrow(String time);
+
+  /// Short confirmation after choosing 'When I stop playing'. 'I' is the app.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll remind you when you stop playing'**
+  String get partyMessageReminderSetAfterGame;
+
+  /// Button beside the confirmation that a message reminder was set or cancelled. Takes that back.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get partyMessageReminderUndo;
+
+  /// Short confirmation after choosing partyMessageReminderRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder cancelled'**
+  String get partyMessageReminderRemoved;
+
+  /// Shown when a message reminder cannot be added because the list is full. {count} is the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{You already have {count} reminder} other{You already have {count} reminders}}'**
+  String partyMessageReminderFull(int count);
+
+  /// First line of the 'Remind me' submenu, not clickable, when this message already has a reminder. {when} is one of partyMessageReminderToday, partyMessageReminderTomorrow, partyMessageReminderAfterGameOrAt or partyMessageReminderDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {when}'**
+  String partyMessageReminderCurrent(String when);
+
+  /// Last item of the 'Remind me' submenu when this message has a reminder, and a button on a row of the list of message reminders. Cancels the reminder and leaves the message alone. Use the same words as in partyReminderCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reminder'**
+  String get partyMessageReminderRemove;
+
+  /// State of a message reminder whose time has come.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get partyMessageReminderDue;
+
+  /// State of a 'When I stop playing' reminder. {time} is the clock time after which it comes even if no end of a game was noticed.
+  ///
+  /// In en, this message translates to:
+  /// **'When you stop playing, or after {time}'**
+  String partyMessageReminderAfterGameOrAt(String time);
+
+  /// Title of the system notification for one or more message reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get partyMessageReminderNotificationTitle;
+
+  /// A message reminder is due and its place is unknown or hidden. A line inside the app and the text of a system notification.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked to be reminded of a message'**
+  String get partyMessageReminderDueOne;
+
+  /// A message reminder is due. {place} is a channel with its server, such as '#raid-plans (Night Raiders)'. A line inside the app and the text of a system notification.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked to be reminded of a message in {place}'**
+  String partyMessageReminderDueInChannel(String place);
+
+  /// A message reminder is due. {name} is a person or the name of a group chat. A line inside the app and the text of a system notification.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked to be reminded of a message in your chat with {name}'**
+  String partyMessageReminderDueInChat(String name);
+
+  /// Several message reminders are due at once. A line inside the app and the text of a system notification.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} message reminder is due} other{{count} message reminders are due}}'**
+  String partyMessageReminderDueSeveral(int count);
+
+  /// Where a message is: a channel name that already starts with #, and its server.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} ({server})'**
+  String partyMessageReminderPlace(String channel, String server);
+
+  /// Stands for the channel or chat of a message reminder when this device does not know it.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown chat'**
+  String get partyMessageReminderUnknownPlace;
+
+  /// Button beside the line that a message reminder is due. Opens the chat at that message.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message'**
+  String get partyMessageReminderShowMessage;
+
+  /// Button beside a short notice about message reminders. Opens the list of them.
+  ///
+  /// In en, this message translates to:
+  /// **'Show reminders'**
+  String get partyMessageReminderShowList;
+
+  /// Button in the 'Message reminders' settings section. Opens the list. {count} is how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Show reminders} other{Show reminders ({count})}}'**
+  String partyMessageReminderShowListCount(int count);
+
+  /// Shown when the player opens a message reminder and the message no longer exists. The reminder is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'That message was deleted'**
+  String get partyMessageReminderDeletedNotice;
+
+  /// Heading of the list of message reminders and of its section on the Gaming settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Message reminders'**
+  String get partyMessageReminderSectionTitle;
+
+  /// Under the heading of the list of message reminders: how many there are and how many are possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max}'**
+  String partyMessageReminderCount(int count, int max);
+
+  /// Shown in the list of message reminders when there are none.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders'**
+  String get partyMessageReminderEmptyTitle;
+
+  /// Under partyMessageReminderEmptyTitle. The quoted text must match the translation of partyMessageReminderMenu, and 'Planning a session' that of partyPlayTimesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click a message and choose \"Remind me\" to come back to it later. Reminders for a time written in a message are in Settings > Gaming > Planning a session.'**
+  String get partyMessageReminderEmptyBody;
+
+  /// Stands for the message in the list of message reminders while it is fetched.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the message'**
+  String get partyMessageReminderRowLoading;
+
+  /// Stands for the message in the list of message reminders when it no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'This message was deleted'**
+  String get partyMessageReminderRowDeleted;
+
+  /// Stands for the message in the list of message reminders when it could not be fetched. Opening it still works.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this message'**
+  String get partyMessageReminderRowFailed;
+
+  /// Button on a row of the list of message reminders. Opens the chat at that message.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get partyMessageReminderOpen;
+
+  /// Spoken label of the 'Open' button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the message in {place}. {when}'**
+  String partyMessageReminderOpenLabel(String place, String when);
+
+  /// Spoken label of the partyMessageReminderRemove button for screen readers. {place} is a channel or person, {when} the state of the reminder, such as 'Today at 21:40' or 'Due'.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the reminder for {place}. {when}'**
+  String partyMessageReminderRemoveLabel(String place, String when);
+
+  /// Button above the bookmarks that opens the list of message reminders. {count} is how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Message reminders ({count})}}'**
+  String partyMessageReminderLink(int count);
+
+  /// As partyMessageReminderLink, when some reminders are due. {count} is how many are due.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Message reminders ({count} due)}}'**
+  String partyMessageReminderLinkDue(int count);
+
+  /// Explains message reminders on the Gaming settings page. The quoted text must match partyMessageReminderMenu, and 'Game mode' must match partyGameModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click a message and choose \"Remind me\". A reminder waits while Game mode or Do Not Disturb is on, and comes as one quiet line. It needs {productName} to be running, and is kept on this device only.'**
+  String partyMessageReminderSectionText(String productName);
+
+  /// Shown on the Gaming settings page on Windows while full-screen game detection is off. The first quoted text must match partyMessageReminderAfterGame, the second partyGameModeAutoFullScreenLabel, and 'Game mode' partyGameModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'\"When I stop playing\" needs \"Turn on when a full-screen game is running\" in Game mode.'**
+  String get partyMessageReminderNeedsDetection;
+
+  /// Comma-separated search words that find the 'Message reminders' section in settings search. Never shown as a sentence; translate each word into terms a player would type.
+  ///
+  /// In en, this message translates to:
+  /// **'reminder, remind, later, snooze, message, bookmark, after game'**
+  String get partyMessageReminderKeywords;
+
+  /// Menu entry on a channel, community or DM that opens a short list of lengths of time, and the title of the settings section and of the list of quiet places. The place then shows no notification, plays no sound and is not read aloud on this computer until the player stops playing or a time has passed. This is a local, temporary quiet on this computer only, not the app's synced 'Mute'; use a different word than for 'Mute'.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet on this device'**
+  String get partyMatchQuietTitle;
+
+  /// Choice in the partyMatchQuietTitle menu. The place alerts again about 90 seconds after the player's game closes. Do not say 'until the match ends': the app only sees the game close.
+  ///
+  /// In en, this message translates to:
+  /// **'Until I stop playing'**
+  String get partyMatchQuietUntilGameEnds;
+
+  /// Menu entry and button that ends the quiet of one place now, so it alerts again. Not the same as 'Unmute': the synced mute is not changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me again'**
+  String get partyMatchQuietAlertAgain;
+
+  /// Screen reader label of a partyMatchQuietAlertAgain button. 'name' is the quiet place, for example #general or a person's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me again for {name}'**
+  String partyMatchQuietAlertAgainFor(String name);
+
+  /// Button under the list of quiet places that ends all of them.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me for all again'**
+  String get partyMatchQuietAlertAllAgain;
+
+  /// Hint under partyMatchQuietTitle on a channel whose whole community is quiet already.
+  ///
+  /// In en, this message translates to:
+  /// **'Its community is already quiet on this device'**
+  String get partyMatchQuietCommunityAlreadyQuiet;
+
+  /// Used in place of a name inside a sentence when a quieted channel, community or DM has no readable name.
+  ///
+  /// In en, this message translates to:
+  /// **'an unnamed chat'**
+  String get partyMatchQuietUnnamed;
+
+  /// Kind of a quiet place, shown under its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get partyMatchQuietKindChannel;
+
+  /// Kind of a quiet place, shown under its name: a whole community (server).
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get partyMatchQuietKindCommunity;
+
+  /// Kind of a quiet place, shown under its name: a direct message conversation with one person.
+  ///
+  /// In en, this message translates to:
+  /// **'DM'**
+  String get partyMatchQuietKindDm;
+
+  /// Kind of a quiet place, shown under its name: a direct message conversation with several people.
+  ///
+  /// In en, this message translates to:
+  /// **'Group DM'**
+  String get partyMatchQuietKindGroupDm;
+
+  /// Says when a quiet place alerts again: when the player's game closes, and at the latest at 'time', a clock time such as 23:40.
+  ///
+  /// In en, this message translates to:
+  /// **'Until you stop playing (at most until {time})'**
+  String partyMatchQuietReasonGame(String time);
+
+  /// Says that a place is quiet and that the app has not seen a full-screen game yet. If it sees none before 'time', a clock time such as 21:40, the place alerts again.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a full-screen game (until {time})'**
+  String partyMatchQuietReasonWaiting(String time);
+
+  /// Says when a quiet place alerts again; 'time' is a clock time such as 21:40.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time}'**
+  String partyMatchQuietReasonTime(String time);
+
+  /// Line above the player's name while one place is quiet. 'name' is the place, for example #general. Keep it short: the line is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is quiet until you stop playing'**
+  String partyMatchQuietBarGame(String name);
+
+  /// Line above the player's name while one place is quiet for a length of time. 'time' is a clock time such as 21:40. Keep it short: the line is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is quiet until {time}'**
+  String partyMatchQuietBarTime(String name, String time);
+
+  /// Line above the player's name while several places are quiet, or while names are hidden for a stream. 'count' is the number of quiet channels, communities and DMs. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} quiet on this device'**
+  String partyMatchQuietBarCount(int count);
+
+  /// Notice right after the player quieted a place until their game closes.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is quiet until you stop playing.'**
+  String partyMatchQuietStartedGame(String name);
+
+  /// Like partyMatchQuietStartedGame, without the name, while names are hidden for a stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet until you stop playing.'**
+  String get partyMatchQuietStartedGameNoName;
+
+  /// Notice right after the player quieted a place for a length of time. 'time' is a clock time such as 21:40.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is quiet until {time}.'**
+  String partyMatchQuietStartedTime(String name, String time);
+
+  /// Like partyMatchQuietStartedTime, without the name, while names are hidden for a stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet until {time}.'**
+  String partyMatchQuietStartedTimeNoName(String time);
+
+  /// Second sentence after partyMatchQuietStartedGame or partyMatchQuietStartedTime: messages that mention the player by name still alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentions of you still come through.'**
+  String get partyMatchQuietMentionsThrough;
+
+  /// Joins two complete sentences of one notice. Change it only if your language does not put a space between sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} {second}'**
+  String partyMatchQuietTwoSentences(String first, String second);
+
+  /// Notice when the player tries to quiet one more place than allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can quiet up to {max} at once.'**
+  String partyMatchQuietFull(int max);
+
+  /// How many messages arrived in a place while it was quiet; part of partyMatchQuietArrivedBoth, partyMatchQuietWhileQuiet, partyMatchQuietArrivedMeanwhile and partyMatchQuietHeldSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 message} other{{count} messages}}'**
+  String partyMatchQuietMessages(int count);
+
+  /// How many of the messages mentioned the player; second part of partyMatchQuietArrivedBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mention} other{{count} mentions}}'**
+  String partyMatchQuietMentions(int count);
+
+  /// Joins partyMatchQuietMessages and partyMatchQuietMentions, for example '14 messages, 1 mention'.
+  ///
+  /// In en, this message translates to:
+  /// **'{messages}, {mentions}'**
+  String partyMatchQuietArrivedBoth(String messages, String mentions);
+
+  /// Two quiet places inside a sentence, for example '#general and Alex'.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String partyMatchQuietNamesTwo(String first, String second);
+
+  /// Three or more quiet places inside a sentence: two names and how many more.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {count, plural, =1{1 other} other{{count} others}}'**
+  String partyMatchQuietNamesMore(String first, String second, int count);
+
+  /// Quiet channels, communities or DMs inside a sentence, without names while names are hidden for a stream.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{one chat} other{{count} chats}}'**
+  String partyMatchQuietSomeChats(int count);
+
+  /// The same as partyMatchQuietSomeChats at the start of a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One chat} other{{count} chats}}'**
+  String partyMatchQuietSomeChatsStart(int count);
+
+  /// Notice after places alert again. 'names' names them (partyMatchQuietNamesTwo and similar) and 'count' says how many they are. 'arrived' is what came in meanwhile, for example '14 messages, 1 mention'; it does not mean they are still unread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{While {names} was quiet: {arrived}} other{While {names} were quiet: {arrived}}}'**
+  String partyMatchQuietWhileQuiet(int count, String names, String arrived);
+
+  /// Added after partyMatchQuietNoGameSeen or partyMatchQuietSafetyMax. 'arrived' is for example '14 messages, 1 mention'.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived meanwhile: {arrived}'**
+  String partyMatchQuietArrivedMeanwhile(String arrived);
+
+  /// Notice after places that waited for the player's game alert again because no game was seen for 30 minutes. 'names' names them and 'count' says how many they are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{No full-screen game was seen, so {names} alerts again.} other{No full-screen game was seen, so {names} alert again.}}'**
+  String partyMatchQuietNoGameSeen(int count, String names);
+
+  /// Notice after places alert again because they reached the longest time allowed, although the game may still run. 'names' starts the sentence and 'count' says how many places they are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} was quiet for {hours} hours, so it alerts again.} other{{names} were quiet for {hours} hours, so they alert again.}}'**
+  String partyMatchQuietSafetyMax(int count, String names, int hours);
+
+  /// Button on the partyMatchQuietWhileQuiet notice; opens the first message that arrived while the place was quiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message'**
+  String get partyMatchQuietShowMessage;
+
+  /// In the list of quiet places: what arrived without an alert since the place became quiet, for example '14 messages, 1 mention'.
+  ///
+  /// In en, this message translates to:
+  /// **'Held so far: {arrived}'**
+  String partyMatchQuietHeldSoFar(String arrived);
+
+  /// Shown in the settings instead of the list of quiet places.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is quiet right now.'**
+  String get partyMatchQuietEmpty;
+
+  /// Tells the player where to find the menu entry. 'menuLabel' is partyMatchQuietTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click a channel, a community or a DM and choose \"{menuLabel}\".'**
+  String partyMatchQuietHowTo(String menuLabel);
+
+  /// Switch in the partyMatchQuietTitle settings. When on, a message that mentions the player by name still alerts in a quiet channel, community or group DM.
+  ///
+  /// In en, this message translates to:
+  /// **'Let mentions of me through'**
+  String get partyMatchQuietLetMentionsLabel;
+
+  /// Help text under partyMatchQuietLetMentionsLabel. 'Highlight words' must match the translation of partyHighlightWordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages that mention you by name, or have one of your highlight words, still alert you in a channel, community or group DM you made quiet. A quiet DM stays quiet.'**
+  String get partyMatchQuietLetMentionsDescription;
+
+  /// Comma-separated search words that find the partyMatchQuietTitle section in settings search. Never shown as a sentence; use words a player would type to stop one chat from alerting while playing.
+  ///
+  /// In en, this message translates to:
+  /// **'quiet, mute, silence, game, match, notifications'**
+  String get partyMatchQuietKeywords;
+
+  /// Hint under partyMatchQuietUntilGameEnds in the menu. The app cannot see a game that runs in a normal window. 'Borderless' is the common name of the borderless full-screen display mode in game settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a full-screen or borderless game'**
+  String get partyMatchQuietNeedsFullScreen;
+
+  /// Shown instead of partyMatchQuietReasonGame for about 90 seconds after the player's game closed, in case it is only restarting. The place is still quiet until then. Not a countdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your game closed. Alerts again in about a minute.'**
+  String get partyMatchQuietReasonGameClosed;
+
+  /// Added next to partyMatchQuietAlertAgain, below the reason, on a channel that is quiet itself and whose community is quiet too. It warns that the button alone does not bring the channel's alerts back.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays quiet while its community is quiet'**
+  String get partyMatchQuietCommunityAlsoQuiet;
+
+  /// Notice after the quiet of places ended by itself, when they give no alerts yet because their community is quiet too. Followed by partyMatchQuietArrivedMeanwhile or partyMatchQuietWhileQuiet. 'names' starts the sentence and 'count' says how many places they are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{names} is still quiet on this device.} other{{names} are still quiet on this device.}}'**
+  String partyMatchQuietStillQuiet(int count, String names);
+
+  /// Second sentence after partyMatchQuietHowTo in the settings. 'choiceLabel' is partyMatchQuietUntilGameEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{choiceLabel}\" needs a full-screen or borderless game. For a game in a window, choose a length of time.'**
+  String partyMatchQuietHowToGame(String choiceLabel);
+
+  /// Used instead of partyMatchQuietBarGame until the app has seen the player's game: the place is quiet already, and the app waits for the game to start. 'name' is the place, for example #general. Keep it short: the line is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is quiet, waiting for your game'**
+  String partyMatchQuietBarWaiting(String name);
+
+  /// Used instead of partyMatchQuietBarGame for about 90 seconds after the player's game closed. The place is still quiet until then. Not a countdown. Keep it short: the line is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} alerts again in about a minute'**
+  String partyMatchQuietBarGameClosed(String name);
+
+  /// Title of a section of the Gaming settings page. Lobby codes are the short codes that friends type into a game to join the same match; server addresses are the address of a game server.
+  ///
+  /// In en, this message translates to:
+  /// **'Lobby codes and server addresses'**
+  String get partyLobbyCodesSectionTitle;
+
+  /// Switch in the 'Lobby codes and server addresses' section of the Gaming settings page. When on, a chat message with a lobby code or a server address gets a small Copy button under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a copy button for codes and addresses'**
+  String get partyLobbyCodesSwitchLabel;
+
+  /// Help text under the partyLobbyCodesSwitchLabel switch. A 'console connect line' is a command that players paste into a game's console to join a server; the command word 'connect' stays unchanged. The placeholder is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds a small Copy button under messages with a lobby code, a server address or a console connect line. {productName} only copies; it never opens or joins anything. Hidden in streamer mode.'**
+  String partyLobbyCodesSwitchDescription(String productName);
+
+  /// Comma-separated search words that find the 'Lobby codes and server addresses' section in settings search. Never shown as a sentence; translate them into terms a player would type, but keep 'connect', the console command.
+  ///
+  /// In en, this message translates to:
+  /// **'code, server address, connect'**
+  String get partyLobbyCodesKeywords;
+
+  /// Label of a small button under a chat message. Pressing it copies the lobby code or server address in the message. The placeholder is the code or the server address exactly as posted, for example ABX-291 or 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {code}'**
+  String partyLobbyCodesCopy(String code);
+
+  /// Screen reader label of the button labelled partyLobbyCodesCopy when it copies a lobby code. Start with the same words as partyLobbyCodesCopy, so voice control finds the button by its visible text. The placeholder is the code, for example ABX-291. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {code}, lobby code'**
+  String partyLobbyCodesCopyCodeSemantics(String code);
+
+  /// Screen reader label of the button labelled partyLobbyCodesCopy when it copies a server address. Start with the same words as partyLobbyCodesCopy, so voice control finds the button by its visible text. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {address}, server address'**
+  String partyLobbyCodesCopyAddressSemantics(String address);
+
+  /// Label and screen reader label of a small button under a chat message. Pressing it copies the console command 'connect' with a server address, which joins a game server. Keep it short and the address early: the button is narrow. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy connect {address}'**
+  String partyLobbyCodesCopyConnect(String address);
+
+  /// Screen reader label of the button when the copied command also holds the server's password. The button shows partyLobbyCodesCopyConnect followed by partyLobbyCodesPasswordMark; use the same words here, so voice control finds the button by its visible text. The password itself is never shown. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy connect {address} + password'**
+  String partyLobbyCodesCopyConnectWithPassword(String address);
+
+  /// Short confirmation after a lobby code or a server address was copied. The placeholder is the code or the server address exactly as posted, for example ABX-291 or 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {code}'**
+  String partyLobbyCodesCopied(String code);
+
+  /// Confirmation after a keyboard shortcut copied the newest lobby code or server address in the open channel. {code} is the code or address exactly as posted. {age} is how long ago the message was posted, a translated phrase such as '3 minutes ago' or 'just now'. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {code}, posted {age}'**
+  String partyLobbyCodesCopiedWithAge(String code, String age);
+
+  /// Short confirmation after a console command that joins a game server was copied. The placeholder is the server address, for example 203.0.113.5:27015. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied the connect command for {address}'**
+  String partyLobbyCodesCopiedConnect(String address);
+
+  /// Confirmation after a keyboard shortcut copied the newest console command that joins a game server. {address} is the server address. {age} is how long ago the message was posted, a translated phrase such as '3 minutes ago' or 'just now'. Lobby codes, addresses and the command word 'connect' are typed into a game, so they stay unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied the connect command for {address}, posted {age}'**
+  String partyLobbyCodesCopiedConnectWithAge(String address, String age);
+
+  /// Confirmation after a lobby code, server address or connect command was copied while streamer mode is on. It names nothing, because viewers may see the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get partyLobbyCodesCopiedHidden;
+
+  /// Confirmation after a keyboard shortcut copied the newest lobby code, server address or connect command in the open channel while streamer mode is on. It does not name the code, because viewers may see the screen. {age} is how long ago the message was posted, a translated phrase such as '3 minutes ago' or 'just now'.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied, posted {age}'**
+  String partyLobbyCodesCopiedHiddenWithAge(String age);
+
+  /// Error after copying a lobby code or server address failed, for example because another app is using the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t copy. Try again.'**
+  String get partyLobbyCodesCopyFailed;
+
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut while no channel is open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a channel first.'**
+  String get partyLobbyCodesNoChannel;
+
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut before the open channel's messages have loaded. Nothing was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages are still loading.'**
+  String get partyLobbyCodesStillLoading;
+
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut while reading old messages. Nothing was copied, because a newer code may exist. 'Jump to the present' means scrolling to the newest messages; use the same words as the 'Jump to present' button.
+  ///
+  /// In en, this message translates to:
+  /// **'Newer messages aren\'t loaded. Jump to the present first.'**
+  String get partyLobbyCodesNewerNotLoaded;
+
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut and no loaded message in the channel holds a lobby code or server address.
+  ///
+  /// In en, this message translates to:
+  /// **'No lobby code in the loaded messages.'**
+  String get partyLobbyCodesNoneLoaded;
+
+  /// Name of a keyboard shortcut action in the keybinds settings and the shortcuts list: copy the newest lobby code, server address or connect command posted in the open channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the latest lobby code'**
+  String get partyLobbyCodesKeybindAction;
+
+  /// Short text at the end of the button labelled partyLobbyCodesCopyConnect, when the copied command also holds the server's password. The password itself is never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'+ password'**
+  String get partyLobbyCodesPasswordMark;
+
+  /// Tooltip of a button that copies a console command with a server's address and password. The password itself is never shown. The placeholder is the server address, for example 203.0.113.5:27015, which stays unchanged in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'{address}, with password'**
+  String partyLobbyCodesTooltipWithPassword(String address);
+
+  /// Shown after the player pressed the 'Copy the latest lobby code' shortcut in a channel whose messages have not been loaded, usually a voice channel whose chat panel is closed. Nothing was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'This channel\'s messages aren\'t loaded. Open its chat and try again.'**
+  String get partyLobbyCodesNotLoaded;
+
+  /// Heading of a settings section. The player picks friends and voice channels and gets a notification when they get on voice chat. 'Squad' means the friends you play games with; use the word players use.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me when my squad is on'**
+  String get partySquadAlertTitle;
+
+  /// Line under the settings heading 'Tell me when my squad is on'. 'Quiet' means the notification makes no sound. A server is a community with text and voice channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Get one quiet notification when friends you picked join a voice channel in a server you share.'**
+  String get partySquadAlertDescription;
+
+  /// Label of the main on/off switch of the squad alerts settings section.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me when my squad is on'**
+  String get partySquadAlertSwitchLabel;
+
+  /// Switch in the squad alerts settings. Game mode is this app's quiet mode while the player is in a game. When the switch is off, alerts wait until the match is over.
+  ///
+  /// In en, this message translates to:
+  /// **'Also during Game mode'**
+  String get partySquadAlertGameModeLabel;
+
+  /// Description under the switch 'Also during Game mode'. 'They' are the friends in the voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, the alert waits and shows after the match if they are still on.'**
+  String get partySquadAlertGameModeDescription;
+
+  /// How many people and voice channels are on the player's alert list, and the limits. The limits are always 25 and 10.
+  ///
+  /// In en, this message translates to:
+  /// **'{people} of {peopleMax} people, {channels} of {channelsMax} channels'**
+  String partySquadAlertCounts(
+    int people,
+    int peopleMax,
+    int channels,
+    int channelsMax,
+  );
+
+  /// Label of a text field that filters the player's friends; the matching friends are shown under it as buttons that add them to the alert list. It does not send a friend request.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a friend'**
+  String get partySquadAlertAddFriend;
+
+  /// Placeholder in the 'Add a friend' filter field of the squad alerts settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a name'**
+  String get partySquadAlertAddFriendHint;
+
+  /// Screen reader label of a button that adds one friend to the alert list. The button itself shows only the name.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name}'**
+  String partySquadAlertAddFriendLabel(String name);
+
+  /// Shown in the squad alerts settings in place of the friend buttons while the friend list loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your friends…'**
+  String get partySquadAlertFriendsLoading;
+
+  /// Shown in the squad alerts settings when the friend list failed to load. A Retry button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your friends.'**
+  String get partySquadAlertFriendsError;
+
+  /// Shown in the squad alerts settings when the player has no friends in the app yet.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no friends to add yet.'**
+  String get partySquadAlertFriendsNone;
+
+  /// Shown in the squad alerts settings when the typed text matches no friend who can be added.
+  ///
+  /// In en, this message translates to:
+  /// **'No friend matches that name.'**
+  String get partySquadAlertFriendsNoMatch;
+
+  /// Shown in the squad alerts settings when every friend is already on the alert list.
+  ///
+  /// In en, this message translates to:
+  /// **'All your friends are on the list.'**
+  String get partySquadAlertFriendsAllAdded;
+
+  /// Line in the squad alerts settings. The quoted text is the menu item partySquadAlertMenuChannel; use the same words.
+  ///
+  /// In en, this message translates to:
+  /// **'To add a voice channel, right-click it in the channel list and pick \"Alert me when someone joins\".'**
+  String get partySquadAlertChannelHint;
+
+  /// Small heading above the people on the alert list.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get partySquadAlertPeopleHeading;
+
+  /// Small heading above the voice channels on the alert list.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice channels'**
+  String get partySquadAlertChannelsHeading;
+
+  /// Note under a person on the alert list who is not a friend any more, so no alert comes for them.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer a friend'**
+  String get partySquadAlertNoLongerFriend;
+
+  /// Note under a voice channel on the alert list that was deleted or that the player can no longer see.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel not available'**
+  String get partySquadAlertChannelMissing;
+
+  /// Screen reader label and tooltip of the button that takes a person or a channel off the alert list. The name is a person's name or a channel name with a # sign.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String partySquadAlertRemoveLabel(String name);
+
+  /// Short status after adding a friend to the alert list, also read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String partySquadAlertListAdded(String name);
+
+  /// Short status after taking a person or a channel off the alert list, also read by screen readers. Avoid gendered forms if possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed'**
+  String partySquadAlertListRemoved(String name);
+
+  /// Privacy note at the end of the squad alerts settings.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} keeps this list on this device. Nobody is told they are on it.'**
+  String partySquadAlertPrivacy(String productName);
+
+  /// Shown when the player tries to add one person too many to the alert list. The limit is always 25.
+  ///
+  /// In en, this message translates to:
+  /// **'Your list is full ({max} people). Remove someone first.'**
+  String partySquadAlertPeopleFull(int max);
+
+  /// Shown when the player tries to add one voice channel too many to the alert list. The limit is always 10.
+  ///
+  /// In en, this message translates to:
+  /// **'Your list is full ({max} channels). Remove one first.'**
+  String partySquadAlertChannelsFull(int max);
+
+  /// Shown when the player adds a person or channel that is on the alert list already.
+  ///
+  /// In en, this message translates to:
+  /// **'Already on your list.'**
+  String get partySquadAlertDuplicate;
+
+  /// Shown when the player tries to put themselves on their own alert list.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t add yourself.'**
+  String get partySquadAlertSelf;
+
+  /// Shown when a person or channel cannot be put on the alert list for another reason, such as not being signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'That can\'t be added right now.'**
+  String get partySquadAlertInvalid;
+
+  /// Checkbox item in the right-click menu of a friend. When ticked, the player gets a notification when this friend joins a voice channel. 'They' is this one friend, gender unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me when they join voice'**
+  String get partySquadAlertMenuPerson;
+
+  /// Checkbox item in the right-click menu of a voice channel. When ticked, the player gets a notification when the empty channel gets its first person.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me when someone joins'**
+  String get partySquadAlertMenuChannel;
+
+  /// Notice after ticking 'Alert me when they join voice' for a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll get an alert when {name} joins voice'**
+  String partySquadAlertAddedPerson(String name);
+
+  /// Notice after ticking 'Alert me when they join voice' while the main switch was off: the app turned the switch on.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll get an alert when {name} joins voice. Squad alerts were off and are now on'**
+  String partySquadAlertAddedPersonSwitchedOn(String name);
+
+  /// Notice after unticking 'Alert me when they join voice' for a person.
+  ///
+  /// In en, this message translates to:
+  /// **'No more alerts for {name}'**
+  String partySquadAlertRemovedPerson(String name);
+
+  /// Notice after ticking 'Alert me when someone joins' for a voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll get an alert when someone joins #{channel}'**
+  String partySquadAlertAddedChannel(String channel);
+
+  /// Notice after ticking 'Alert me when someone joins' while the main switch was off: the app turned the switch on.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll get an alert when someone joins #{channel}. Squad alerts were off and are now on'**
+  String partySquadAlertAddedChannelSwitchedOn(String channel);
+
+  /// Notice after unticking 'Alert me when someone joins' for a voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'No more alerts for #{channel}'**
+  String partySquadAlertRemovedChannel(String channel);
+
+  /// Notification: one friend is in a voice channel now. Read at a glance during a game, so keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is in #{channel}'**
+  String partySquadAlertOne(String name, String channel);
+
+  /// Notification: two friends are in a voice channel now. Read at a glance during a game, so keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} are in #{channel}'**
+  String partySquadAlertTwo(String first, String second, String channel);
+
+  /// Notification: two named friends and some more people are in a voice channel now. The count is the people not named, at least 1.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {count, plural, =1{1 other} other{{count} others}} are in #{channel}'**
+  String partySquadAlertMany(
+    String first,
+    String second,
+    int count,
+    String channel,
+  );
+
+  /// Notification: one named person and some people whose names are unknown are in a voice channel now. The count is the people not named, at least 1.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {count, plural, =1{1 other} other{{count} others}} are in #{channel}'**
+  String partySquadAlertOneAndOthers(String name, int count, String channel);
+
+  /// Notification text in streamer mode, when names must not show on a stream. 'Follow' means they are on the player's alert list.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone you follow is in voice'**
+  String get partySquadAlertRedacted;
+
+  /// Stands in for a person whose name is unknown, at the start of a sentence such as 'Someone is in #squad'.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get partySquadAlertUnknownPerson;
+
+  /// Stands in for a voice channel whose name is unknown. It follows a # sign, as in '#voice', so use one lower-case word.
+  ///
+  /// In en, this message translates to:
+  /// **'voice'**
+  String get partySquadAlertUnknownChannel;
+
+  /// Second line of a notification when the server's name is unknown; it normally shows the name of the server the voice channel is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice channel'**
+  String get partySquadAlertUnknownServer;
+
+  /// Button on a notification that joins the voice channel it is about. One short word.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get partySquadAlertJoin;
+
+  /// Shown after pressing Join on a squad alert when the voice channel is full, locked or gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t join #{channel} right now'**
+  String partySquadAlertCannotJoin(String channel);
+
+  /// Like 'Can't join #squad right now', when the channel's name is unknown or must stay hidden on a stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t join that channel right now'**
+  String get partySquadAlertCannotJoinUnnamed;
+
+  /// Hidden search word that finds the squad alerts settings. The friends you play with.
+  ///
+  /// In en, this message translates to:
+  /// **'Squad'**
+  String get partySquadAlertSearchSquad;
+
+  /// Hidden search words that find the squad alerts settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends online'**
+  String get partySquadAlertSearchFriendsOnline;
+
+  /// Hidden search words that find the squad alerts settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice alert'**
+  String get partySquadAlertSearchVoiceAlert;
+
+  /// Heading of a section on the Gaming settings page. With its switch on, a computer voice says who joined or left the player's voice call, for example "Ada joined".
+  ///
+  /// In en, this message translates to:
+  /// **'Hear who joins and leaves'**
+  String get partySpokenRosterTitle;
+
+  /// Label of the switch in the partySpokenRosterTitle section. When on, a computer voice says out loud who joined or left the voice call the player is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Say who joins or leaves my call'**
+  String get partySpokenRosterSwitchLabel;
+
+  /// Explanation under the partySpokenRosterSwitchLabel switch. 'Deafened' is the state in which the player hears nobody in the call; use the same words as elsewhere in the app for deafened, Do Not Disturb and streamer mode.
+  ///
+  /// In en, this message translates to:
+  /// **'A computer voice, only for the call you are in. It stays quiet while you are deafened or on Do Not Disturb, and when streamer mode mutes sounds.'**
+  String get partySpokenRosterSwitchDescription;
+
+  /// Label of the slider that sets how loud the computer voice is that says who joined or left the call. It is not the volume of the people in the call, so the label must not read as theirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer voice volume'**
+  String get partySpokenRosterVolumeLabel;
+
+  /// Explanation under the partySpokenRosterVolumeLabel slider. The first sentence says that the result is this percentage of the volume set on another settings page; the second says where the computer voice's speaking speed is set. All four placeholders are names already translated elsewhere in the app.
+  ///
+  /// In en, this message translates to:
+  /// **'On top of {masterVolume} in {notifications}. The speed is {speed} in {accessibility}.'**
+  String partySpokenRosterVolumeDescription(
+    String masterVolume,
+    String notifications,
+    String speed,
+    String accessibility,
+  );
+
+  /// Value of the partySpokenRosterVolumeLabel slider, a whole percentage from 0 to 100.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String partySpokenRosterVolumeValue(int percent);
+
+  /// Comma-separated search words that find the partySpokenRosterTitle section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a voice that says who joined the call.
+  ///
+  /// In en, this message translates to:
+  /// **'voice, speech, announce, join, leave, tts, who, call, speed'**
+  String get partySpokenRosterSearchKeywords;
+
+  /// A short first name used in the sample sentence of the partySpokenRosterTitle section, for example "Ada joined". Spoken aloud, never shown. Pick a common short name that a voice in your language says well.
+  ///
+  /// In en, this message translates to:
+  /// **'Ada'**
+  String get partySpokenRosterSampleName;
+
+  /// The language code of this file's translation of the partySpokenRoster sentences, for example en, de or pt. It picks the computer voice that reads them. Never shown and never spoken. Set it to your own language's code when you translate the sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'en'**
+  String get partySpokenRosterVoiceLanguage;
+
+  /// One person came into the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined'**
+  String partySpokenRosterJoinedOne(String name);
+
+  /// Two people came into the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} joined'**
+  String partySpokenRosterJoinedTwo(String first, String second);
+
+  /// Several people came into the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{name} and one other joined} other{{name} and {count} others joined}}'**
+  String partySpokenRosterJoinedMany(String name, int count);
+
+  /// One person whose name is unknown or hidden came into the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone joined'**
+  String get partySpokenRosterJoinedSomeone;
+
+  /// Several people whose names are unknown or hidden came into the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One person joined} other{{count} people joined}}'**
+  String partySpokenRosterJoinedPeople(int count);
+
+  /// One person left the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left'**
+  String partySpokenRosterLeftOne(String name);
+
+  /// Two people left the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} left'**
+  String partySpokenRosterLeftTwo(String first, String second);
+
+  /// Several people left the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{name} and one other left} other{{name} and {count} others left}}'**
+  String partySpokenRosterLeftMany(String name, int count);
+
+  /// One person whose name is unknown or hidden left the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone left'**
+  String get partySpokenRosterLeftSomeone;
+
+  /// Several people whose names are unknown or hidden left the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One person left} other{{count} people left}}'**
+  String partySpokenRosterLeftPeople(int count);
+
+  /// Shown in the partySpokenRosterTitle section while its switch is on but a switch on the Notifications settings page silences the computer voice, so nobody is announced. Both placeholders are names already translated elsewhere in the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet now: \"{setting}\" is on in {notifications}.'**
+  String partySpokenRosterQuietSoundsDisabled(
+    String setting,
+    String notifications,
+  );
+
+  /// Shown under the disabled Play sample button of the partySpokenRosterTitle section when the volume on the Notifications settings page is 0. Both placeholders are names already translated elsewhere in the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to hear: {masterVolume} is 0 in {notifications}.'**
+  String partySpokenRosterMasterVolumeZero(
+    String masterVolume,
+    String notifications,
+  );
+
+  /// Shown under the disabled Play sample button of the partySpokenRosterTitle section when the section's own volume slider, just above, is at 0. {volume} is partySpokenRosterVolumeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to hear: {volume} is 0.'**
+  String partySpokenRosterOwnVolumeZero(String volume);
+
+  /// Checkbox in the right-click or long-press menu of a person in the voice channel. When checked, everyone else gets quieter while this person talks, on this device only. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shot caller'**
+  String get partyShotCallerMenuItem;
+
+  /// Disabled menu item shown instead of partyShotCallerMenuItem when the maximum number of people is marked already. The placeholder is that maximum. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shot caller ({count} at most)'**
+  String partyShotCallerMenuLimit(int count);
+
+  /// Menu action that removes the shot caller mark from everyone in the call. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all shot callers'**
+  String get partyShotCallerMenuClearAll;
+
+  /// Screen reader label of the small megaphone on a person's avatar in the channel list. Read next to their name. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shot caller'**
+  String get partyShotCallerMarkerLabel;
+
+  /// Heading of a section in the Gaming settings. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Shot caller'**
+  String get partyShotCallerSectionTitle;
+
+  /// Explanation under partyShotCallerSectionTitle. 'Shot caller' must match partyShotCallerMenuItem, the menu item it tells the player to tick. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear your team\'s leader over everyone. Right-click or long-press them in the voice channel and tick Shot caller: while they talk, everyone else gets quieter. Only on this device; nobody else sees or hears it.'**
+  String get partyShotCallerSectionDescription;
+
+  /// Label of a switch. When on, the menu of a person in the voice channel has the item partyShotCallerMenuItem; use the same words here. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer Shot caller in the voice menu'**
+  String get partyShotCallerSwitchLabel;
+
+  /// Help text under partyShotCallerSwitchLabel. 'Mark' means ticking the shot caller item in a person's menu. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changes until you mark someone. Up to 5 people, for this call.'**
+  String get partyShotCallerSwitchDescription;
+
+  /// Label of a slider from 5% to 80%: how loud the other people are while a shot caller talks. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'How loud everyone else stays'**
+  String get partyShotCallerOthersLabel;
+
+  /// Help text under partyShotCallerOthersLabel. The percentage applies on top of each person's own volume, which itself does not change.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared to the volume you set for each person.'**
+  String get partyShotCallerOthersDescription;
+
+  /// Value of the partyShotCallerOthersLabel slider.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String partyShotCallerPercent(int percent);
+
+  /// Label of a choice of three speeds: how soon the other people return to their normal volume after a shot caller stops talking. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'How fast others come back'**
+  String get partyShotCallerReturnLabel;
+
+  /// First option of partyShotCallerReturnLabel: the others come back about a third of a second after the last word.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick'**
+  String get partyShotCallerReturnQuick;
+
+  /// Second and default option of partyShotCallerReturnLabel: the others come back about a second after the last word.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get partyShotCallerReturnNormal;
+
+  /// Third option of partyShotCallerReturnLabel: the others stay quiet for a second and a half after the last word, so short pauses do not bring them back. 'Callers' are shot callers. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow, for callers who pause'**
+  String get partyShotCallerReturnSlow;
+
+  /// Shown in the settings while people are marked as shot callers, next to the partyShotCallerClear button. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person marked in this call} other{{count} people marked in this call}}'**
+  String partyShotCallerMarkedCount(int count);
+
+  /// Button next to partyShotCallerMarkedCount. Removes the shot caller mark from everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get partyShotCallerClear;
+
+  /// Screen reader label of the partyShotCallerClear button. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all shot callers'**
+  String get partyShotCallerClearLabel;
+
+  /// Comma-separated search words that find the shot caller section in settings search. Never shown as a sentence; translate each word into terms a player would type when looking for a way to hear their team's leader better.
+  ///
+  /// In en, this message translates to:
+  /// **'shot caller, leader, quieter, volume, ducking'**
+  String get partyShotCallerKeywords;
+
+  /// Name of a feature: a look back at how the player's own voice connection did in the current call and up to four earlier ones. Used as the title of a dialog, as a section heading on the Gaming settings page and as the button in the voice connection details that opens the dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection history'**
+  String get partyConnectionHistoryTitle;
+
+  /// Description under the partyConnectionHistoryTitle heading on the Gaming settings page. 'Lag' is the gamer word for a slow or choppy connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Look back at the lag: how your voice connection did in this call and the last few, for when a teammate says you were breaking up.'**
+  String get partyConnectionHistorySectionDescription;
+
+  /// Label of an on/off switch. When on, the app remembers how the player's voice connection did during calls.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a connection history'**
+  String get partyConnectionHistorySwitchLabel;
+
+  /// Description of the partyConnectionHistorySwitchLabel switch. It must keep three facts: what is remembered and for how long, that a small reading runs during the whole call, and that turning the switch off erases what was remembered.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembers this call and up to four earlier ones, only until the app closes. While on, your connection is measured during the whole call, one small reading every 2 seconds, but not while the app is hidden. Turning this off erases the history.'**
+  String get partyConnectionHistorySwitchDescription;
+
+  /// Title of a settings row whose button opens the connection history dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'See your recent calls'**
+  String get partyConnectionHistoryOpenRowTitle;
+
+  /// Description of the partyConnectionHistoryOpenRowTitle settings row.
+  ///
+  /// In en, this message translates to:
+  /// **'A timeline, what probably went wrong, and a report you can paste in chat.'**
+  String get partyConnectionHistoryOpenRowDescription;
+
+  /// Button on the partyConnectionHistoryOpenRowTitle settings row. Opens a dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get partyConnectionHistoryOpen;
+
+  /// Extra search word that finds the Connection history settings section. A single word, as a user would type it into settings search.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get partyConnectionHistorySearchHistory;
+
+  /// Extra search word that finds the Connection history settings section. Gamer word for a slow or choppy connection; keep the common local gaming word.
+  ///
+  /// In en, this message translates to:
+  /// **'Lag'**
+  String get partyConnectionHistorySearchLag;
+
+  /// Extra search words that find the Connection history settings section. What teammates say when somebody's voice cuts in and out.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaking up'**
+  String get partyConnectionHistorySearchBreakingUp;
+
+  /// Shown in the connection history dialog when the setting is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection history is off, so nothing is remembered. You can turn it on in Settings, under Gaming.'**
+  String get partyConnectionHistoryOff;
+
+  /// Shown in the connection history dialog before the player has been in a call. {productName} is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'No calls yet. The history starts by itself when you join a voice channel, and it is gone when {productName} closes.'**
+  String partyConnectionHistoryEmpty(String productName);
+
+  /// Notice in the connection history dialog. {setting} is the label of another switch, partyLinkQualitySwitchLabel, which must be on for the connection to be measured.
+  ///
+  /// In en, this message translates to:
+  /// **'“{setting}” is off, so only the voice server\'s ratings, reconnects and device changes are recorded.'**
+  String partyConnectionHistoryMeasuringOff(String setting);
+
+  /// Header of the running call in the connection history dialog. Pressing it opens the call. {duration} is already formatted, like '40 min'.
+  ///
+  /// In en, this message translates to:
+  /// **'This call, {duration} so far'**
+  String partyConnectionHistoryHeaderCurrent(String duration);
+
+  /// Header of a finished call in the connection history dialog and first line of the copied report. {ago} is partyConnectionHistoryAgo or partyConnectionHistoryJustNow; {duration} is already formatted, like '40 min'.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {ago}, lasted {duration}'**
+  String partyConnectionHistoryHeaderEnded(String ago, String duration);
+
+  /// A length of time in seconds, short form. Used inside other sentences, like 'Poor for 40 s'.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{1 s} other{{seconds} s}}'**
+  String partyConnectionHistoryDurationSeconds(int seconds);
+
+  /// A length of time in minutes, short form. Used inside other sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 min} other{{minutes} min}}'**
+  String partyConnectionHistoryDurationMinutes(int minutes);
+
+  /// A length of time in minutes and seconds, short form. Used inside other sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min {seconds} s'**
+  String partyConnectionHistoryDurationMinutesSeconds(int minutes, int seconds);
+
+  /// A length of time in hours and minutes, short form. Used inside other sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String partyConnectionHistoryDurationHoursMinutes(int hours, int minutes);
+
+  /// How long ago something happened. {duration} is already formatted, like '4 min'. Used at the start of a line (partyConnectionHistoryMoment) and in the middle of one (partyConnectionHistoryHeaderEnded).
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} ago'**
+  String partyConnectionHistoryAgo(String duration);
+
+  /// Less than a second ago. Used where partyConnectionHistoryAgo is used otherwise.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get partyConnectionHistoryJustNow;
+
+  /// Label above two choices in the connection history dialog, partyConnectionHistoryWindowRecent and partyConnectionHistoryWindowWhole: which part of the call to show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get partyConnectionHistoryWindowLabel;
+
+  /// Choice under partyConnectionHistoryWindowLabel. Also a line of the copied report.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 5 minutes'**
+  String get partyConnectionHistoryWindowRecent;
+
+  /// Choice under partyConnectionHistoryWindowLabel. Also a line of the copied report.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole call'**
+  String get partyConnectionHistoryWindowWhole;
+
+  /// The answer to 'was it me?' when the connection was gone for a while. It must not blame either side.
+  ///
+  /// In en, this message translates to:
+  /// **'Your link to the voice server was lost for {duration}. That could be your network or the server.'**
+  String partyConnectionHistoryVerdictDropped(String duration);
+
+  /// Shown instead of an answer for a peer-to-peer call, which does not go through a voice server.
+  ///
+  /// In en, this message translates to:
+  /// **'This was a direct call between players. Its connection is not measured.'**
+  String get partyConnectionHistoryVerdictDirect;
+
+  /// Shown instead of an answer while nothing is known about the connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been measured yet.'**
+  String get partyConnectionHistoryVerdictNotEnough;
+
+  /// The answer to 'was it me?' when most of the others in the call had a poor connection at the same time. Tentative on purpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Several people had trouble at the same time, so it was probably not just you: poor for {duration}.'**
+  String partyConnectionHistoryVerdictShared(String duration);
+
+  /// The answer to 'was it me?' when much of the player's audio was lost on the way. {loss} is the highest packet loss, already formatted like '8 %'. Tentative on purpose; 'up to' must stay, because the loss is a peak.
+  ///
+  /// In en, this message translates to:
+  /// **'It was probably your connection: poor for {duration}, up to {loss} of your voice lost.'**
+  String partyConnectionHistoryVerdictYoursLoss(String duration, String loss);
+
+  /// The answer to 'was it me?' when the player's audio took long to arrive. {roundTrip} is already formatted like '320 ms'. Round trip as in partyLinkQualityRoundTripLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'It was probably your connection: poor for {duration}, with a round trip of up to {roundTrip}.'**
+  String partyConnectionHistoryVerdictYoursRoundTrip(
+    String duration,
+    String roundTrip,
+  );
+
+  /// The answer to 'was it me?' when the player's audio arrived unevenly. {jitter} is already formatted like '60 ms'. Jitter as in partyLinkQualityJitterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'It was probably your connection: poor for {duration}, with jitter of up to {jitter}.'**
+  String partyConnectionHistoryVerdictYoursJitter(
+    String duration,
+    String jitter,
+  );
+
+  /// The answer to 'was it me?' when only the voice server's rating of the player's connection was poor.
+  ///
+  /// In en, this message translates to:
+  /// **'It was probably your connection: the voice server rated it poor for {duration}.'**
+  String partyConnectionHistoryVerdictYoursRated(String duration);
+
+  /// The answer to 'was it me?' when the connection was not bad but not good for a while. 'Fair' is the level partyLinkQualityFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Your connection was a little unsteady: fair for {duration}. Others may have heard small gaps.'**
+  String partyConnectionHistoryVerdictUnsteady(String duration);
+
+  /// The answer to 'was it me?' when another person's connection was poor. It must not suggest that the app knows or says who.
+  ///
+  /// In en, this message translates to:
+  /// **'Your side looked fine. Someone else in the call probably had trouble, for {duration}.'**
+  String partyConnectionHistoryVerdictSomeoneElse(String duration);
+
+  /// The answer to 'was it me?' when little was measured but the voice server rated the player's connection as good.
+  ///
+  /// In en, this message translates to:
+  /// **'Your side looked fine, going by the voice server\'s rating.'**
+  String get partyConnectionHistoryVerdictRatedFine;
+
+  /// The answer to 'was it me?' when most of the time nothing is known about the connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Too little was measured to tell.'**
+  String get partyConnectionHistoryVerdictUnknown;
+
+  /// The answer to 'was it me?' when the player's connection was good.
+  ///
+  /// In en, this message translates to:
+  /// **'Your side looked fine.'**
+  String get partyConnectionHistoryVerdictClean;
+
+  /// Note under the answer in the connection history dialog: only the player's outgoing voice is measured.
+  ///
+  /// In en, this message translates to:
+  /// **'This is about what you send, not what you hear.'**
+  String get partyConnectionHistoryNote;
+
+  /// Screen reader label of the timeline picture. {summary} is a list of partyConnectionHistoryShare entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline from oldest to newest. {summary}'**
+  String partyConnectionHistoryStripLabel(String summary);
+
+  /// Caption at the start of the timeline. {duration} is the length of the timeline, already formatted like '5 min'; the other end is partyConnectionHistoryAxisUpdated or partyConnectionHistoryAxisEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} earlier'**
+  String partyConnectionHistoryAxisStart(String duration);
+
+  /// Caption at the end of the timeline of a running call: the moment the dialog was last brought up to date, by opening it or with partyConnectionHistoryRefresh. Not a software update.
+  ///
+  /// In en, this message translates to:
+  /// **'Last update'**
+  String get partyConnectionHistoryAxisUpdated;
+
+  /// Caption at the end of the timeline of a finished call.
+  ///
+  /// In en, this message translates to:
+  /// **'End of the call'**
+  String get partyConnectionHistoryAxisEnd;
+
+  /// Legend entry of the timeline: nothing was measured, but the voice server rated the player's connection as good.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated fine by the server'**
+  String get partyConnectionHistoryStateRatedFine;
+
+  /// Legend entry of the timeline: there was no link to the voice server.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost'**
+  String get partyConnectionHistoryStateDropped;
+
+  /// Explains the gaps in the timeline. {productName} is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Not measured, for example while {productName} was minimized or your microphone was off.'**
+  String partyConnectionHistoryGapNote(String productName);
+
+  /// Heading above the highest round trip, packet loss and jitter in the chosen part of the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest values'**
+  String get partyConnectionHistoryPeaksTitle;
+
+  /// Label of the row that says how often the link to the voice server was lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnects'**
+  String get partyConnectionHistoryReconnectsLabel;
+
+  /// Value of the partyConnectionHistoryReconnectsLabel row. {duration} is how long the link was lost in all, already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None} =1{1 time, {duration} in total} other{{count} times, {duration} in total}}'**
+  String partyConnectionHistoryReconnectsValue(int count, String duration);
+
+  /// Heading above a list of things that happened to the connection during the call, newest first.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened'**
+  String get partyConnectionHistoryMomentsTitle;
+
+  /// Shown under partyConnectionHistoryMomentsTitle when the list is empty. There may have been a hiccup of a second or so.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing long enough to list.'**
+  String get partyConnectionHistoryMomentsNone;
+
+  /// One line under partyConnectionHistoryMomentsTitle. {ago} is partyConnectionHistoryAgo; {what} is what happened, for example partyConnectionHistoryEventServerMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{ago}: {what}'**
+  String partyConnectionHistoryMoment(String ago, String what);
+
+  /// Last line under partyConnectionHistoryMomentsTitle when the list was cut short.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 older entry is not shown.} other{{count} older entries are not shown.}}'**
+  String partyConnectionHistoryMomentsOmitted(int count);
+
+  /// A stretch of bad connection in the list of what happened. {loss} is the highest packet loss, already formatted like '8 %'.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor for {duration}, up to {loss} lost'**
+  String partyConnectionHistoryTroubleLoss(String duration, String loss);
+
+  /// A stretch of bad connection in the list of what happened. {roundTrip} is already formatted like '320 ms'.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor for {duration}, round trip up to {roundTrip}'**
+  String partyConnectionHistoryTroubleRoundTrip(
+    String duration,
+    String roundTrip,
+  );
+
+  /// A stretch of bad connection in the list of what happened. {jitter} is already formatted like '60 ms'.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor for {duration}, jitter up to {jitter}'**
+  String partyConnectionHistoryTroubleJitter(String duration, String jitter);
+
+  /// A stretch of bad connection in the list of what happened, known only from the voice server's rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated poor by the voice server for {duration}'**
+  String partyConnectionHistoryTroubleRated(String duration);
+
+  /// Entry in the list of what happened: the link to the voice server was lost and came back.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnected after {duration}'**
+  String partyConnectionHistoryEventReconnected(String duration);
+
+  /// Entry in the list of what happened: the server side moved the call to another region.
+  ///
+  /// In en, this message translates to:
+  /// **'The call moved to another voice server'**
+  String get partyConnectionHistoryEventServerMoved;
+
+  /// Entry in the list of what happened: the microphone in use went away.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone disconnected'**
+  String get partyConnectionHistoryEventMicrophoneLost;
+
+  /// Entry in the list of what happened: the sound output in use went away.
+  ///
+  /// In en, this message translates to:
+  /// **'Headphones or speakers disconnected'**
+  String get partyConnectionHistoryEventOutputLost;
+
+  /// Entry in the list of what happened: microphone and sound output went away together.
+  ///
+  /// In en, this message translates to:
+  /// **'Headset disconnected'**
+  String get partyConnectionHistoryEventHeadsetLost;
+
+  /// Entry in the list of what happened: a microphone, headphones or a headset was connected again and is in use.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio device is back'**
+  String get partyConnectionHistoryEventDeviceReturned;
+
+  /// Entry in the list of what happened: another microphone was chosen. The name is left out on purpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone changed'**
+  String get partyConnectionHistoryEventMicrophoneChanged;
+
+  /// Entry in the list of what happened: other headphones or speakers were chosen. The name is left out on purpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Output device changed'**
+  String get partyConnectionHistoryEventOutputChanged;
+
+  /// Entry in the list of what happened: the link to the voice server was lost and did not come back.
+  ///
+  /// In en, this message translates to:
+  /// **'The call ended while reconnecting'**
+  String get partyConnectionHistoryEventEndedReconnecting;
+
+  /// Share of the time in one state, in the screen reader label of the timeline and in the copied report. {state} is for example partyLinkQualityGood; {percent} is a whole number or '<1'. Follow your language's spacing before the percent sign.
+  ///
+  /// In en, this message translates to:
+  /// **'{state}: {percent} %'**
+  String partyConnectionHistoryShare(String state, String percent);
+
+  /// Button in the connection history dialog. Copies a plain-text summary of the open call.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy report'**
+  String get partyConnectionHistoryCopy;
+
+  /// Notice after the report was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Report copied. You can paste it in chat.'**
+  String get partyConnectionHistoryCopied;
+
+  /// Error notice when copying the report failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The report could not be copied. Try again.'**
+  String get partyConnectionHistoryCopyFailed;
+
+  /// Button in the connection history dialog, and the confirming button of the question partyConnectionHistoryClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get partyConnectionHistoryClear;
+
+  /// Title of a confirmation dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the connection history?'**
+  String get partyConnectionHistoryClearTitle;
+
+  /// Text of the partyConnectionHistoryClearTitle confirmation dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the earlier calls and starts the record of the current call over. It cannot be undone.'**
+  String get partyConnectionHistoryClearBody;
+
+  /// First line of the copied report, which a player pastes into a chat. Other people read it: 'my' is the player who posts it.
+  ///
+  /// In en, this message translates to:
+  /// **'My voice connection'**
+  String get partyConnectionHistoryReportHeading;
+
+  /// Line of the copied report. Each value is already formatted, like '42 ms', or is partyLinkQualityNotMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest: round trip {roundTrip}, packet loss {loss}, jitter {jitter}'**
+  String partyConnectionHistoryReportPeaks(
+    String roundTrip,
+    String loss,
+    String jitter,
+  );
+
+  /// A line of the copied report made of a label and its value, for example 'Reconnects: None'.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}'**
+  String partyConnectionHistoryReportLine(String label, String value);
+
+  /// The answer to 'was it me?' when the player's connection was good except for a few seconds. The rest was good. {duration} is how long the player's connection was poor or lost in all, already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your side looked fine apart from {duration} of trouble.'**
+  String partyConnectionHistoryVerdictCleanTrouble(String duration);
+
+  /// Like partyConnectionHistoryVerdictRatedFine, but with a few bad seconds. The rest was good. {duration} is how long the player's connection was poor or lost in all, already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Going by the voice server\'s rating, your side looked fine apart from {duration} of trouble.'**
+  String partyConnectionHistoryVerdictRatedFineTrouble(String duration);
+
+  /// Like partyConnectionHistoryVerdictSomeoneElse, but the player's own connection had a few bad seconds too. The rest was good. {own} is how long the player's connection was poor or lost in all, already formatted. {duration} is how long somebody else had trouble.
+  ///
+  /// In en, this message translates to:
+  /// **'Your side looked fine apart from {own} of trouble. Someone else in the call probably had trouble, for {duration}.'**
+  String partyConnectionHistoryVerdictSomeoneElseTrouble(
+    String own,
+    String duration,
+  );
+
+  /// The same answer as partyConnectionHistoryVerdictDropped, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My link to the voice server was lost for {duration}. That could be my network or the server.'**
+  String partyConnectionHistoryReportDropped(String duration);
+
+  /// The same answer as partyConnectionHistoryVerdictShared, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Several people had trouble at the same time, so it was probably not just me: poor for {duration}.'**
+  String partyConnectionHistoryReportShared(String duration);
+
+  /// The same answer as partyConnectionHistoryVerdictYoursLoss, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably my connection: poor for {duration}, up to {loss} of my voice lost.'**
+  String partyConnectionHistoryReportMineLoss(String duration, String loss);
+
+  /// The same answer as partyConnectionHistoryVerdictYoursRoundTrip, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably my connection: poor for {duration}, with a round trip of up to {roundTrip}.'**
+  String partyConnectionHistoryReportMineRoundTrip(
+    String duration,
+    String roundTrip,
+  );
+
+  /// The same answer as partyConnectionHistoryVerdictYoursJitter, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably my connection: poor for {duration}, with jitter of up to {jitter}.'**
+  String partyConnectionHistoryReportMineJitter(String duration, String jitter);
+
+  /// The same answer as partyConnectionHistoryVerdictYoursRated, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably my connection: the voice server rated it poor for {duration}.'**
+  String partyConnectionHistoryReportMineRated(String duration);
+
+  /// The same answer as partyConnectionHistoryVerdictUnsteady, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My connection was a little unsteady: fair for {duration}. Others may have heard small gaps.'**
+  String partyConnectionHistoryReportUnsteady(String duration);
+
+  /// The same answer as partyConnectionHistoryVerdictSomeoneElse, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My side looked fine. Someone else in the call probably had trouble, for {duration}.'**
+  String partyConnectionHistoryReportSomeoneElse(String duration);
+
+  /// The same answer as partyConnectionHistoryVerdictSomeoneElseTrouble, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My side looked fine apart from {own} of trouble. Someone else in the call probably had trouble, for {duration}.'**
+  String partyConnectionHistoryReportSomeoneElseTrouble(
+    String own,
+    String duration,
+  );
+
+  /// The same answer as partyConnectionHistoryVerdictRatedFine, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My side looked fine, going by the voice server\'s rating.'**
+  String get partyConnectionHistoryReportRatedFine;
+
+  /// The same answer as partyConnectionHistoryVerdictRatedFineTrouble, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Going by the voice server\'s rating, my side looked fine apart from {duration} of trouble.'**
+  String partyConnectionHistoryReportRatedFineTrouble(String duration);
+
+  /// The same answer as partyConnectionHistoryVerdictClean, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My side looked fine.'**
+  String get partyConnectionHistoryReportClean;
+
+  /// The same answer as partyConnectionHistoryVerdictCleanTrouble, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'My side looked fine apart from {duration} of trouble.'**
+  String partyConnectionHistoryReportCleanTrouble(String duration);
+
+  /// The same note as partyConnectionHistoryNote, told by the player. Line of the copied report. The player pastes it in chat, so other people read it: 'my' is the player who posts it, and the line must never address the reader.
+  ///
+  /// In en, this message translates to:
+  /// **'This is about what I send, not what I hear.'**
+  String get partyConnectionHistoryReportNote;
+
+  /// Button in the connection history dialog. Brings what is shown up to date; it does not update by itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get partyConnectionHistoryRefresh;
+
+  /// Name of the screen share choice that asks the least of the player's own computer. Short tile and menu label next to "Smooth game", "Sharp text" and "Custom". 'Light' means not heavy, not bright.
+  ///
+  /// In en, this message translates to:
+  /// **'Light on my PC'**
+  String get partyShareLightLabel;
+
+  /// A few words after the choice partyShareLightLabel in the share picker's summary line. Do not promise a frame rate gain in the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Easier on your PC'**
+  String get partyShareLightHint;
+
+  /// Description of the screen share choice partyShareLightLabel in menus, settings and a tooltip. FPS is a technical token. Do not promise a frame rate gain in the game.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {resolution} at {frameRate} FPS. Less work for your PC and less upload.'**
+  String partyShareLightDescription(String resolution, int frameRate);
+
+  /// Note under the share choices in the share picker while the player is already sharing. 'Blank' is a moment without a picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the frame rate restarts the stream. Viewers may see a short blank.'**
+  String get partyShareNoteBlankOnChange;
+
+  /// Note under the share choices in the share picker, shown in calls that connect the players' computers directly, without a voice server. 'Light on my PC' is the name in partyShareLightLabel; use the same translation.
+  ///
+  /// In en, this message translates to:
+  /// **'In a direct call your PC sends a separate copy to each person watching. Light on my PC helps most here.'**
+  String get partyShareNotePerViewer;
 }
 
 class _FluxerLocalizationsDelegate

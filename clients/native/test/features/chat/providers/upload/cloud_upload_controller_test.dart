@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cross_file/cross_file.dart';
 import 'package:dio/dio.dart';
@@ -17,13 +18,16 @@ import 'package:fluxer_app/features/chat/providers/messages/message_upload_sessi
 import 'package:fluxer_app/features/chat/providers/upload/attachment_upload_client_provider.dart';
 import 'package:fluxer_app/features/chat/providers/upload/cloud_upload_controller.dart';
 import 'package:fluxer_app/features/chat/providers/upload/user_upload_limits_provider.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validation_l10n.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/file_upload_validator.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/uploading_attachment_utils.dart';
 import 'package:fluxer_app/features/chat/utils/composer/composer_upload_file.dart';
 
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
+import 'package:fluxer_app/party/upload_fit/upload_fit_gate.dart';
 import '../../../../helpers/instance_runtime_config_override.dart';
 import '../../../../helpers/open_test_database.dart';
+import '../../../../helpers/test_l10n.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -173,6 +177,168 @@ void main() {
 
     expect(File(stagedPath).existsSync(), isFalse);
   });
+
+  // Party: the offer to attach a smaller copy (lib/party/upload_fit).
+  group('a smaller copy', () {
+    ComposerUploadFile fitted(int size, {String? galleryAssetId}) =>
+        composerUploadFile(
+          XFile.fromData(Uint8List(size), mimeType: 'image/jpeg'),
+          displayFilename: 'shot.jpg',
+          galleryAssetId: galleryAssetId,
+        );
+
+    test('that was accepted is staged under its new name and type', () async {
+      final _FakeGate gate = _FakeGate();
+      final _Fixture f = await _Fixture.create(maxFileBytes: 5, gate: gate);
+      gate.answer = (_) async => <ComposerUploadFile>[
+        fitted(4, galleryAssetId: 'asset-a'),
+      ];
+      final XFile original = f.writeFile('shot.png', 9);
+
+      final FileUploadValidationResult result = await f.controller.addFiles(
+        <ComposerUploadFile>[
+          composerUploadFile(original, galleryAssetId: 'asset-a'),
+        ],
+      );
+
+      expect(result.isValid, isTrue);
+      expect(gate.calls.single.maxFileBytes, 5);
+      expect(gate.calls.single.currentCount, 0);
+      expect(gate.calls.single.directUploads, isTrue);
+      final PendingAttachment added = f.composerItems.single;
+      expect(added.size, 4);
+      expect(added.filename, 'shot.jpg');
+      expect(added.contentType, 'image/jpeg');
+      expect(added.galleryAssetId, 'asset-a');
+      final File staged = File(added.file.path);
+      expect(staged.lengthSync(), 4);
+
+      await f.controller.removeAttachment(added.id);
+      expect(staged.existsSync(), isFalse);
+      expect(File(original.path).lengthSync(), 9);
+    });
+
+    test('that was refused leaves the message box alone, silently', () async {
+      final _FakeGate gate = _FakeGate();
+      final _Fixture f = await _Fixture.create(maxFileBytes: 5, gate: gate);
+      await f.controller.addFiles(
+        composerUploadFiles(<XFile>[f.writeFile('a.png', 1)]),
+      );
+      gate.answer = (_) async => null;
+
+      final FileUploadValidationResult result = await f.controller.addFiles(
+        composerUploadFiles(<XFile>[f.writeFile('shot.png', 9)]),
+      );
+
+      expect(result.isValid, isFalse);
+      expect(
+        fileUploadValidationCopy(
+          testL10n,
+          result,
+          maxAttachments: 10,
+          maxFileBytes: 5,
+        ),
+        isNull,
+      );
+      expect(f.composerItems, hasLength(1));
+      expect(gate.calls.last.currentCount, 1);
+    });
+
+    test('still has to pass the limit of the moment', () async {
+      final _FakeGate gate = _FakeGate();
+      final _Fixture f = await _Fixture.create(maxFileBytes: 5, gate: gate);
+      gate.answer = (_) async {
+        f.setMaxFileBytes(3);
+        return <ComposerUploadFile>[fitted(4)];
+      };
+
+      final FileUploadValidationResult result = await f.controller.addFiles(
+        composerUploadFiles(<XFile>[f.writeFile('shot.png', 9)]),
+      );
+
+      expect(result.error, FileUploadValidationError.fileTooLarge);
+      expect(f.composerItems, isEmpty);
+    });
+
+    test('still has to find room in the message box', () async {
+      final _FakeGate gate = _FakeGate();
+      final _Fixture f = await _Fixture.create(maxFileBytes: 5, gate: gate);
+      gate.answer = (_) async {
+        gate.answer = null;
+        await f.controller.addFiles(
+          composerUploadFiles(<XFile>[
+            for (int i = 0; i < 10; i++) f.writeFile('$i.png', 1),
+          ]),
+        );
+        return <ComposerUploadFile>[fitted(4)];
+      };
+
+      final FileUploadValidationResult result = await f.controller.addFiles(
+        composerUploadFiles(<XFile>[f.writeFile('shot.png', 9)]),
+      );
+
+      expect(result.error, FileUploadValidationError.tooManyAttachments);
+      expect(f.composerItems, hasLength(10));
+    });
+
+    test('is not offered when the caller opts out', () async {
+      final _FakeGate gate = _FakeGate();
+      final _Fixture f = await _Fixture.create(maxFileBytes: 5, gate: gate);
+
+      final FileUploadValidationResult result = await f.controller.addFiles(
+        composerUploadFiles(<XFile>[f.writeFile('shot.png', 9)]),
+        offerToFit: false,
+      );
+
+      expect(result.error, FileUploadValidationError.fileTooLarge);
+      expect(gate.calls, isEmpty);
+    });
+
+    test('is dropped when the composer is gone by then', () async {
+      final _FakeGate gate = _FakeGate();
+      final _Fixture f = await _Fixture.create(maxFileBytes: 5, gate: gate);
+      gate.answer = (_) async {
+        f.container.dispose();
+        return <ComposerUploadFile>[fitted(4)];
+      };
+
+      final FileUploadValidationResult result = await f.controller.addFiles(
+        composerUploadFiles(<XFile>[f.writeFile('shot.png', 9)]),
+      );
+
+      expect(result.error, FileUploadValidationError.noFiles);
+    });
+  });
+}
+
+typedef _GateCall = ({
+  List<ComposerUploadFile> files,
+  int currentCount,
+  int maxFileBytes,
+  bool directUploads,
+});
+
+class _FakeGate implements UploadFitGate {
+  final List<_GateCall> calls = <_GateCall>[];
+  Future<List<ComposerUploadFile>?> Function(_GateCall call)? answer;
+
+  @override
+  Future<List<ComposerUploadFile>?> review({
+    required List<ComposerUploadFile> files,
+    required int currentCount,
+    required int maxFileBytes,
+    required bool directUploads,
+  }) async {
+    final _GateCall call = (
+      files: files,
+      currentCount: currentCount,
+      maxFileBytes: maxFileBytes,
+      directUploads: directUploads,
+    );
+    calls.add(call);
+    final Future<List<ComposerUploadFile>?> Function(_GateCall)? reply = answer;
+    return reply == null ? files : await reply(call);
+  }
 }
 
 class _Fixture {
@@ -207,7 +373,18 @@ class _Fixture {
         : computeMessageUploadSendingProgress(session);
   }
 
-  static Future<_Fixture> create({int maxFileBytes = 25 * 1024 * 1024}) async {
+  int _maxFileBytes = 0;
+
+  void setMaxFileBytes(int bytes) {
+    _maxFileBytes = bytes;
+    container.invalidate(maxAttachmentFileBytesProvider);
+  }
+
+  static Future<_Fixture> create({
+    int maxFileBytes = 25 * 1024 * 1024,
+    UploadFitGate? gate,
+  }) async {
+    late final _Fixture fixture;
     final _FakeUploadClient client = _FakeUploadClient(
       apiDio: Dio(),
       uploadDio: Dio(),
@@ -221,8 +398,11 @@ class _Fixture {
         advancedPreferencesProvider.overrideWithValue(
           const AdvancedPreferencesState(),
         ),
-        maxAttachmentFileBytesProvider.overrideWithValue(maxFileBytes),
+        maxAttachmentFileBytesProvider.overrideWith(
+          (Ref ref) => fixture._maxFileBytes,
+        ),
         attachmentUploadClientProvider.overrideWithValue(client),
+        if (gate != null) uploadFitGateProvider.overrideWithValue(gate),
       ],
     );
     final Directory tempDir = await Directory.systemTemp.createTemp(
@@ -236,7 +416,8 @@ class _Fixture {
       container.dispose();
       unawaited(tempDir.delete(recursive: true));
     });
-    return _Fixture._(container, client, tempDir);
+    return fixture = _Fixture._(container, client, tempDir)
+      .._maxFileBytes = maxFileBytes;
   }
 
   XFile writeFile(String name, int length) {

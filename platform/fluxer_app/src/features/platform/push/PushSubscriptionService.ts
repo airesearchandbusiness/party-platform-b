@@ -4,6 +4,7 @@ import {Endpoints} from '@app/features/app/constants/Endpoints';
 import {detectDomainMigrationInstallKind} from '@app/features/app/domain_migration/DomainMigrationBrowser';
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import {isDesktopLocalAppDocument} from '@app/features/platform/DesktopLocalAppRuntime';
+import {shouldAttemptPushRegistration} from '@app/features/platform/push/PushRegistrationPolicy';
 import AppStorage from '@app/features/platform/state/PersistentStorage';
 import {http} from '@app/features/platform/transport/RestTransport';
 import {Logger} from '@app/features/platform/utils/AppLogger';
@@ -38,6 +39,7 @@ const writeLastEndpoint = (endpoint: string | null): void => {
 
 let registerPromise: Promise<string | null> | null = null;
 let unregisterPromise: Promise<void> | null = null;
+let browserUnregisterPromise: Promise<void> | null = null;
 let nativeDesktopCleanupPromise: Promise<void> | null = null;
 
 export function isWebPushBlockedForNativeDesktop(): boolean {
@@ -209,13 +211,16 @@ export async function registerPushSubscription(): Promise<string | null> {
 		logger.debug('VAPID public key is not configured');
 		return null;
 	}
-	if (Notification.permission !== 'granted') {
+	if (!shouldAttemptPushRegistration(Notification.permission)) {
 		logger.debug('Notification permission is not granted; skipping push subscription');
 		return null;
 	}
-	if (registerPromise) return registerPromise;
+	const pendingUnregister = browserUnregisterPromise;
+	if (registerPromise && !pendingUnregister) return registerPromise;
 	const promise = (async () => {
 		try {
+			// Turned off and on again quickly: do not reuse the subscription being removed.
+			await pendingUnregister;
 			const registration = await getServiceWorkerRegistration();
 			if (!registration) {
 				logger.debug('No active service worker registration');
@@ -285,12 +290,38 @@ export async function registerPushSubscription(): Promise<string | null> {
 		} catch (error) {
 			logger.error('Failed to register push subscription', {error});
 			return null;
-		} finally {
-			registerPromise = null;
 		}
 	})();
 	registerPromise = promise;
+	void promise.finally(() => {
+		if (registerPromise === promise) registerPromise = null;
+	});
 	return promise;
+}
+
+// A plain browser tab registers for push too. Turning notifications off there ends
+// this browser's subscription and leaves the account's other devices alone.
+export async function unregisterBrowserPushSubscription(): Promise<void> {
+	if (isWebPushBlockedForNativeDesktop() || !isWebPushSupported()) return;
+	const promise = removeBrowserPushSubscription(registerPromise);
+	browserUnregisterPromise = promise;
+	await promise;
+	if (browserUnregisterPromise === promise) browserUnregisterPromise = null;
+}
+
+async function removeBrowserPushSubscription(pendingRegister: Promise<string | null> | null): Promise<void> {
+	await pendingRegister;
+	try {
+		const registration = await getServiceWorkerRegistration({waitUntilReady: false});
+		const subscription = await registration?.pushManager.getSubscription();
+		if (!subscription) return;
+		await subscription.unsubscribe();
+		writeLastEndpoint(null);
+		const subscriptionId = await createWebPushSubscriptionId(subscription.endpoint);
+		await http.delete(Endpoints.USER_PUSH_SUBSCRIPTION(subscriptionId));
+	} catch (error) {
+		logger.warn('Failed to remove the push subscription of this browser', {error});
+	}
 }
 
 export async function unregisterAllPushSubscriptions(): Promise<void> {

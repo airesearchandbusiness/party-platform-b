@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/ready_check/ready_check_start.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -100,6 +101,11 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
         ),
       );
     }
+    // Party (w9-ready-check): ask everyone in the call if they are ready.
+    if (controls.isNotEmpty) {
+      controls.add(SizedBox(width: context.layout.s1));
+    }
+    controls.add(const Expanded(child: PartyReadyCheckButton()));
     if (controls.isEmpty) {
       return const SizedBox.shrink();
     }

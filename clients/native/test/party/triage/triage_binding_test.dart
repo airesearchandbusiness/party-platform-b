@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/desktop/notifications/desktop_message_notification_content.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
+import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/settings/domain/tts_notification_mode.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/party/triage/game_mode.dart';
@@ -11,9 +12,11 @@ import 'package:fluxer_app/party/triage/message_urgency.dart';
 import 'package:fluxer_app/party/triage/triage_binding.dart';
 import 'package:fluxer_app/party/triage/triage_policy.dart';
 import 'package:fluxer_app/party/triage/triage_stats.dart';
+import 'package:fluxer_dart/export.dart' show UserSettingsResponse;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/test_l10n.dart';
+import '../quiet_status/quiet_status_test_support.dart';
 import 'support/triage_test_support.dart';
 
 class _ForCurrentChannelTts extends NotificationPreferences {
@@ -38,6 +41,18 @@ class _OpenChannel extends Notifier<String?> {
 
 final NotifierProvider<_OpenChannel, String?> _openChannel =
     NotifierProvider<_OpenChannel, String?>(_OpenChannel.new);
+
+/// The player's Do Not Disturb status, set by the test.
+class _Dnd extends Notifier<UserSettingsResponse?> {
+  @override
+  UserSettingsResponse? build() => null;
+
+  void set({required bool on}) =>
+      state = on ? quietTestSettings(status: 'dnd') : null;
+}
+
+final NotifierProvider<_Dnd, UserSettingsResponse?> _dnd =
+    NotifierProvider<_Dnd, UserSettingsResponse?>(_Dnd.new);
 
 const TriageDecision _held = TriageDecision(
   toast: false,
@@ -209,6 +224,37 @@ void main() {
       decide(c, triageMessage('2', channelId: 'dm1', isDm: true)).sound,
       isTrue,
     );
+  });
+
+  test('a DM silenced by Do Not Disturb waits in the summary and leaves the '
+      'conversation its alert', () async {
+    final ProviderContainer c = await startTriageContainer(
+      overrides: <Override>[
+        userSettingsStatusProvider.overrideWith((Ref ref) => ref.watch(_dnd)),
+      ],
+    );
+    setPartySetting(c, kGameModeManual, true);
+    c.read(_dnd.notifier).set(on: true);
+    decide(c, triageMessage('1', channelId: 'dm1', isDm: true));
+    decide(c, triageMessage('2', channelId: 'g', mentions: <String>['me']));
+    decide(c, triageMessage('3', channelId: 'g'));
+    expect(
+      c.read(heldSinceGameModeOnProvider),
+      const GameModeHeldCounts(
+        dms: 1,
+        mentions: 1,
+        others: 1,
+        firstHeldChannelId: 'dm1',
+      ),
+    );
+
+    c.read(_dnd.notifier).set(on: false);
+    expect(
+      decide(c, triageMessage('4', channelId: 'dm1', isDm: true)),
+      TriageDecision.allowAll,
+      reason: 'neither DM would alert otherwise',
+    );
+    expect(c.read(heldSinceGameModeOnProvider).dms, 1);
   });
 
   test('calls only holds DMs too', () async {

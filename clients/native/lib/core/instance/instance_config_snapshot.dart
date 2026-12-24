@@ -144,12 +144,19 @@ class InstanceConfigSnapshot {
     return config != null && config.enabled && config.enforced;
   }
 
-  // Party: only the instance's own pages; never Fluxer's as a fallback.
-  String? get termsUrl =>
-      partyInstanceLegalUrl(wellKnown?.appPublic.legal.termsUrl);
+  // Party: the instance's own pages, or Party's for Party's instance; never
+  // Fluxer's as a fallback.
+  String? get termsUrl => partyInstanceLegalUrl(
+    wellKnown?.appPublic.legal.termsUrl,
+    apiBaseUrl: apiBaseUrl,
+    partyPage: InstanceConstants.defaultTermsUrl,
+  );
 
-  String? get privacyUrl =>
-      partyInstanceLegalUrl(wellKnown?.appPublic.legal.privacyUrl);
+  String? get privacyUrl => partyInstanceLegalUrl(
+    wellKnown?.appPublic.legal.privacyUrl,
+    apiBaseUrl: apiBaseUrl,
+    partyPage: InstanceConstants.defaultPrivacyUrl,
+  );
 
   String get productName {
     final String? name = wellKnown?.appPublic.branding.productName.trim();

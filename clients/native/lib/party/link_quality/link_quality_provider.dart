@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart'
     show RTCRtpSender, StatsReport;
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/party/background/hidden_budget_provider.dart';
@@ -146,9 +147,83 @@ class LinkQualityView {
       'jitter: $jitterMs, measured: $measured, server: $serverQuality)';
 }
 
+/// One reading of the player's own link, before the hysteresis and the
+/// deduplication of the displayed [LinkQualityView].
+@immutable
+class PartyLinkSample {
+  const PartyLinkSample({
+    required this.level,
+    this.rttMs,
+    this.lossPercent,
+    this.jitterMs,
+    this.serverQuality = ConnectionQuality.unknown,
+    this.sending,
+  });
+
+  /// The level this reading shows on its own.
+  final LinkQualityLevel level;
+  final int? rttMs;
+  final double? lossPercent;
+  final double? jitterMs;
+  final ConnectionQuality serverQuality;
+
+  /// Whether the microphone sent audio since the reading before; null when
+  /// that cannot be told. While it did not, the round trip, loss and jitter
+  /// are left over from the last receiver report.
+  final bool? sending;
+}
+
+/// Hands every reading of [PartyLinkQualityNotifier] to whoever listens.
+/// The displayed state cannot do that: equal states are not announced and
+/// its level lags on purpose. Listening here starts no reading.
+class PartyLinkSampleHub {
+  final List<void Function(PartyLinkSample)> _listeners =
+      <void Function(PartyLinkSample)>[];
+
+  /// Calls [listener] for each reading until the returned callback is run.
+  VoidCallback listen(void Function(PartyLinkSample) listener) {
+    // Wrapped, so that adding the same function twice gives two entries.
+    void entry(PartyLinkSample sample) => listener(sample);
+    _listeners.add(entry);
+    return () => _listeners.remove(entry);
+  }
+
+  void publish(PartyLinkSample sample) {
+    for (final void Function(PartyLinkSample) listener in _listeners.toList(
+      growable: false,
+    )) {
+      try {
+        listener(sample);
+      } on Object catch (error, stackTrace) {
+        // The sampler feeds the signal icon: a listener must not stop it.
+        talker.warning('[Party][LinkQuality] Listener', error, stackTrace);
+      }
+    }
+  }
+}
+
+/// The hub of the one sampler. Kept alive: it holds only its listeners.
+final Provider<PartyLinkSampleHub> partyLinkSampleHubProvider =
+    Provider<PartyLinkSampleHub>(
+      (Ref ref) => PartyLinkSampleHub(),
+      name: 'partyLinkSampleHub',
+    );
+
+/// Whether audio packets left between two readings; null when a count is
+/// missing or went down (a new sender).
+bool? linkIsSending(LinkStatsSnapshot? prev, LinkStatsSnapshot? next) {
+  final int? before = prev?.packetsSent;
+  final int? now = next?.packetsSent;
+  if (before == null || now == null || now < before) {
+    return null;
+  }
+  return now > before;
+}
+
 /// Polls the microphone sender's stats while a LiveKit call is on screen.
 ///
-/// Alive only while a widget watches it. Gates, read in this order: a call
+/// Alive only while something listens to it: a widget that shows it, or the
+/// connection history's shell binding. Gates, read in this order: a call
 /// to measure ([partyLinkRoomViewProvider]), the setting, then the same
 /// visibility gates as the upstream connection stats (foreground, and not
 /// hidden with the resource saver on). Any gate closing stops the timer and
@@ -257,9 +332,10 @@ class PartyLinkQualityNotifier extends Notifier<LinkQualityView> {
     final LinkStatsSnapshot? snapshot = reports == null
         ? null
         : parseLinkStatsReports(reports);
+    final LinkStatsSnapshot? previous = _previous;
     final double? loss = snapshot == null
         ? null
-        : lossPercentBetween(_previous, snapshot);
+        : lossPercentBetween(previous, snapshot);
     _previous = snapshot;
     final int? rtt = snapshot?.rttMs?.round();
     final double? jitter = snapshot?.jitterMs;
@@ -285,6 +361,18 @@ class PartyLinkQualityNotifier extends Notifier<LinkQualityView> {
             measured: rtt != null || loss != null || jitter != null,
             serverQuality: quality,
           );
+    ref
+        .read(partyLinkSampleHubProvider)
+        .publish(
+          PartyLinkSample(
+            level: raw,
+            rttMs: rtt,
+            lossPercent: loss,
+            jitterMs: jitter,
+            serverQuality: quality,
+            sending: linkIsSending(previous, snapshot),
+          ),
+        );
   }
 }
 

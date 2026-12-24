@@ -20,9 +20,17 @@ int partyChannelToastId(String channelId) =>
     pushMessageNotificationId('party_channel_toast:$channelId');
 
 /// Whether [event] is a direct message or names the player [uid]: the
-/// [PartyUrgency.direct] tier, which pops the banner again.
-bool partyToastIsDirect(MessageCreated event, String uid) =>
-    event.snapshot.isDm || mentionsUserDirectly(event.event.message, uid);
+/// [PartyUrgency.direct] tier, which pops the banner again. [highlighted]
+/// is true when the message holds one of the player's highlight words
+/// (lib/party/highlight_words), which counts as naming them.
+bool partyToastIsDirect(
+  MessageCreated event,
+  String uid, {
+  bool highlighted = false,
+}) =>
+    event.snapshot.isDm ||
+    mentionsUserDirectly(event.event.message, uid) ||
+    highlighted;
 
 /// Whether snowflake [a] is at or before snowflake [b].
 bool _snowflakeAtOrBefore(String a, String b) {
@@ -55,8 +63,12 @@ class _LiveChannelToast {
 /// With the collapse setting on (Windows), a channel has at most one notification,
 /// under a stable id. The next ordinary message updates its text and count
 /// in place, without a new banner; a direct message or @mention of the
-/// player shows it again. Otherwise each message has its own notification,
-/// at most [kDesktopNotificationsPerChannel] per channel, as upstream.
+/// player shows it again. An update cannot change the picture, so a server
+/// channel's notification has no avatar: it would stay the first sender's
+/// beside a later sender's name.
+///
+/// Otherwise each message has its own notification, at most
+/// [kDesktopNotificationsPerChannel] per channel, as upstream.
 ///
 /// One shared instance ([channelToastTrackerProvider]) serves the message
 /// binding and the read-state clear ([LocalPushNotifications.cancelForChannel]).
@@ -111,6 +123,8 @@ class ChannelToastTracker {
       );
       return;
     }
+    // Direct messages are always shown again, with the right avatar.
+    final String? avatarPath = content.guildId == null ? iconPath : null;
     final _LiveChannelToast? live = _live[channelId];
     if (live == null) {
       final _LiveChannelToast fresh = _LiveChannelToast(
@@ -127,7 +141,7 @@ class ChannelToastTracker {
         fresh,
         content: content,
         payload: payload,
-        iconPath: iconPath,
+        iconPath: avatarPath,
       );
       if (!shown && identical(_live[channelId], fresh)) {
         _live.remove(channelId);
@@ -158,7 +172,7 @@ class ChannelToastTracker {
       live,
       content: content,
       payload: payload,
-      iconPath: live.redacted ? null : iconPath,
+      iconPath: live.redacted ? null : avatarPath,
     );
   }
 

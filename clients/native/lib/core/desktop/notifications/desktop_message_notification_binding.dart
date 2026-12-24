@@ -25,6 +25,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/notification_
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/party/desktop_toasts/channel_toast_tracker.dart';
+import 'package:fluxer_app/party/highlight_words/highlight_words_provider.dart';
 import 'package:fluxer_app/party/triage/triage_binding.dart';
 import 'package:fluxer_app/party/triage/triage_policy.dart';
 import 'package:fluxer_dart/export.dart';
@@ -42,6 +43,9 @@ bool shouldShowDesktopMessageNotification({
   required bool popupsEnabled,
   required bool windowFocused,
   required String? activeChannelId,
+  // Party: the message holds one of the player's highlight words
+  // (lib/party/highlight_words), so it counts as an @mention.
+  bool highlighted = false,
 }) {
   if (!popupsEnabled) {
     return false;
@@ -64,6 +68,7 @@ bool shouldShowDesktopMessageNotification({
     message: message,
     snapshot: snapshot,
     selfIsDnd: selfIsDnd,
+    highlighted: highlighted,
   );
 }
 
@@ -145,6 +150,8 @@ void desktopMessageNotificationBinding(Ref ref) {
       return;
     }
     final MessageResponseSchema raw = event.event.message;
+    // Party: computed once for the rule check and the banner re-pop.
+    final bool highlighted = partyHighlightMatchesSdk(ref, raw, currentUserId);
     final TriageDecision triage = partyTriageDecide(
       ref,
       evt: event,
@@ -169,6 +176,7 @@ void desktopMessageNotificationBinding(Ref ref) {
       ),
       windowFocused: isDesktopMainWindowFocused(),
       activeChannelId: ref.read(activeChannelIdProvider),
+      highlighted: highlighted,
     )) {
       return;
     }
@@ -204,7 +212,11 @@ void desktopMessageNotificationBinding(Ref ref) {
       messageId: message.id,
       content: content,
       iconPath: iconPath,
-      direct: partyToastIsDirect(event, currentUserId),
+      direct: partyToastIsDirect(
+        event,
+        currentUserId,
+        highlighted: highlighted,
+      ),
       redacted: triage.redactToast,
       payload: buildDesktopNotificationPayload(
         channelId: message.channelId,

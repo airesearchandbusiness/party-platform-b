@@ -8,6 +8,7 @@ These checks keep Fluxer's artwork from coming back with an upstream merge.
 """
 
 import hashlib
+import plistlib
 import re
 import unittest
 from pathlib import Path
@@ -81,6 +82,48 @@ class AndroidResourcesTest(unittest.TestCase):
             if manifest.parent.name == 'main':
                 self.assertGreaterEqual(len(aliases), 9)
             self.assertNotIn('@mipmap/fluxer_icon_', text)
+
+
+class DesktopAndAppleNamesTest(unittest.TestCase):
+    def test_macos_project_uses_the_built_product_name(self):
+        # Xcode builds $(PRODUCT_NAME).app; a stale name in a scheme or TEST_HOST
+        # is not an error until someone launches or tests the app.
+        config = (NATIVE / 'macos/Runner/Configs/AppInfo.xcconfig').read_text()
+        name = re.search(r'^PRODUCT_NAME = (.+)$', config, re.MULTILINE)[1]
+        self.assertEqual(name, 'Party')
+        project = (NATIVE / 'macos/Runner.xcodeproj/project.pbxproj').read_text()
+        hosts = re.findall(r'TEST_HOST = "(.*)";', project)
+        self.assertTrue(hosts)
+        self.assertEqual(set(hosts), {f'$(BUILT_PRODUCTS_DIR)/{name}.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/{name}'})
+        self.assertIn(f'path = {name}.app;', project)
+        for scheme in (NATIVE / 'macos/Runner.xcodeproj').rglob('*.xcscheme'):
+            with self.subTest(scheme.name):
+                apps = set(re.findall(r'BuildableName = "([^"]*\.app)"', scheme.read_text()))
+                self.assertEqual(apps, {f'{name}.app'})
+
+    def test_apps_show_party_as_their_name(self):
+        for project in ('ios', 'macos'):
+            text = (NATIVE / project / 'Runner.xcodeproj/project.pbxproj').read_text()
+            names = set(re.findall(r'INFOPLIST_KEY_CFBundleDisplayName = "?([^";]+)"?;', text))
+            self.assertIn('Party', names)
+            self.assertEqual([name for name in names if 'Party' not in name], [], project)
+        self.assertIn('set(APPLICATION_NAME "Party")', (NATIVE / 'linux/CMakeLists.txt').read_text())
+        desktop = (NATIVE / 'linux/runner/resources/com.fluxer.oxygen.desktop').read_text()
+        self.assertRegex(desktop, r'(?m)^Name=Party$')
+
+    def test_every_platform_opens_party_links(self):
+        for platform in ('ios', 'macos'):
+            info = plistlib.loads((NATIVE / platform / 'Runner/Info.plist').read_bytes())
+            schemes = {scheme for entry in info['CFBundleURLTypes'] for scheme in entry['CFBundleURLSchemes']}
+            # fluxer:// stays: the server's sign-in return addresses use it.
+            self.assertLessEqual({'party', 'fluxer'}, schemes, platform)
+        desktop = (NATIVE / 'linux/runner/resources/com.fluxer.oxygen.desktop').read_text()
+        self.assertRegex(desktop, r'(?m)^MimeType=x-scheme-handler/party;x-scheme-handler/fluxer;$')
+        # The desktop file starts the binary that CMake builds.
+        binary = re.search(r'set\(BINARY_NAME "(.+)"\)', (NATIVE / 'linux/CMakeLists.txt').read_text())[1]
+        self.assertRegex(desktop, rf'(?m)^Exec={binary} %u$')
+        self.assertIn('kUrlScheme[] = L"party"', (NATIVE / 'windows/runner/main.cpp').read_text())
+        self.assertIn('android:scheme="party"', (ANDROID / 'main/AndroidManifest.xml').read_text())
 
 
 class TrayIconsTest(unittest.TestCase):

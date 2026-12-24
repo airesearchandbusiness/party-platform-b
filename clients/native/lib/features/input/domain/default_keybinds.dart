@@ -424,6 +424,13 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       editableFocusBehavior: EditableFocusBehavior.allow,
       section: KeybindSection.chat,
     ),
+    // Party: lib/party/lobby_codes.
+    const DefaultKeybind(
+      action: KeybindAction.partyCopyLatestCode,
+      combo: KeybindCombo(key: 'p', ctrlOrMeta: true, shift: true),
+      editableFocusBehavior: EditableFocusBehavior.allow,
+      section: KeybindSection.chat,
+    ),
     const DefaultKeybind(
       action: KeybindAction.chatFocusTextarea,
       combo: KeybindCombo(key: 'Tab'),
@@ -642,6 +649,12 @@ List<DefaultKeybind> buildDefaultKeybinds() {
       hideFromDefaults: true,
       section: KeybindSection.voiceAndVideo,
     ),
+    const DefaultKeybind(
+      action: KeybindAction.partyReadyCheck,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      section: KeybindSection.voiceAndVideo,
+    ),
     ...buildAccountKeybindDefaults(applePlatform: isMacOsKeybindPlatform),
   ];
 }
@@ -702,6 +715,46 @@ List<DefaultKeybind> buildAccountKeybindDefaults({
         ),
         section: KeybindSection.accounts,
       ),
+    // Party: quick messages have no default keys; a send key posts to other
+    // people, so the player picks it. The send keys allowed by
+    // quick_message_key_policy.dart type nothing, so they also work while a
+    // text field has focus.
+    const DefaultKeybind(
+      action: KeybindAction.partyQuickMessages,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      section: KeybindSection.chat,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.partyQuickMessage1,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      section: KeybindSection.chat,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.partyQuickMessage2,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      section: KeybindSection.chat,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.partyQuickMessage3,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      section: KeybindSection.chat,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.partyQuickMessage4,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      section: KeybindSection.chat,
+    ),
+    const DefaultKeybind(
+      action: KeybindAction.partyQuickMessage5,
+      combo: KeybindCombo(key: ''),
+      hideFromDefaults: true,
+      section: KeybindSection.chat,
+    ),
     const DefaultKeybind(
       action: KeybindAction.partyToggleGameMode,
       combo: KeybindCombo(key: ''),

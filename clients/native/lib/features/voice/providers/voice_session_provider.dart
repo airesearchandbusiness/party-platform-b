@@ -92,6 +92,10 @@ import 'package:fluxer_app/party/audio_devices/default_output_binding.dart';
 import 'package:fluxer_app/party/audio_devices/device_change_plan.dart';
 // Party (w5-own-devices): don't play the player's own other devices.
 import 'package:fluxer_app/party/own_devices/own_device_playback_guard.dart';
+// Party (w11-share-presets): live share changes run one at a time.
+import 'package:fluxer_app/party/share_presets/share_settings_queue.dart';
+// Party (w10-shot-caller): others are quieter while the shot caller talks.
+import 'package:fluxer_app/party/shot_caller/voice_duck_table.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_cue_controller.dart';
 import 'package:fluxer_app/party/voice_connection/voice_connection_phase.dart';
 import 'package:fluxer_app/party/voice_diagnosis/voice_failure_record_provider.dart';
@@ -154,6 +158,17 @@ class VoiceSession extends _$VoiceSession {
   bool _togglingVideo = false;
   bool _togglingScreenShare = false;
   bool _refreshingScreenShare = false;
+  // Party (w11-share-presets): live share changes run one at a time (see
+  // ShareSettingsQueue). The queue belongs to one transport, so a capture
+  // that never finishes cannot block sharing in the next call.
+  ShareSettingsQueue _shareSettingsQueue = ShareSettingsQueue();
+  Object? _shareSettingsQueueMedia;
+  // A change held back while a share starts, stops or changes source; the
+  // value is whether it needs a republish.
+  bool? _heldShareRepublish;
+  ShareSettingsSnapshot? _sentShareSettings;
+  int _shareStopRequests = 0;
+  bool _waitingToStopShare = false;
   bool _reconcilingSelfStream = false;
   bool _selfStreamReconcileDirty = false;
   bool? _lastReportedSelfStream;
@@ -226,6 +241,11 @@ class VoiceSession extends _$VoiceSession {
   @visibleForTesting
   static Stream<List<MediaDevice>> Function()? debugDeviceChangeStream;
 
+  /// Party (w11-share-presets): how long Stop or a new source waits for a
+  /// settings change that is under way.
+  @visibleForTesting
+  Duration debugShareSettingsWait = const Duration(seconds: 10);
+
   @visibleForTesting
   // ignore: use_setters_to_change_properties -- a named debug entry point, not a property
   void debugSeedState(VoiceSessionState seeded) => state = seeded;
@@ -251,6 +271,7 @@ class VoiceSession extends _$VoiceSession {
   void debugCompleteTransportConnect({
     required bool afterRecovery,
     String connectionId = 'debug-connection',
+    Listenable? localParticipant,
   }) {
     if (afterRecovery) {
       _transportRecoveryGeneration = _connectGeneration;
@@ -260,7 +281,19 @@ class VoiceSession extends _$VoiceSession {
       resolvedChannelId: state.channelId ?? '',
       resolvedGuildId: state.guildId,
       connectionId: connectionId,
-      localParticipant: null,
+      localParticipant: localParticipant,
+    );
+  }
+
+  /// Party test seam: restores the local media onto [room], as a region
+  /// change does once its new room is connected.
+  @visibleForTesting
+  Future<bool> debugRestoreLocalMediaAfterRegionHotSwap(Room room) {
+    state = state.copyWith(liveKitRoom: room);
+    return _restoreLocalMediaAfterRegionHotSwap(
+      newRoom: room,
+      resolvedChannelId: state.channelId ?? '',
+      attempt: _connectGeneration,
     );
   }
 
@@ -666,14 +699,21 @@ class VoiceSession extends _$VoiceSession {
         .adoptObserved(mute: selfMute, deaf: selfDeaf, now: clock.now());
   }
 
-  EffectiveAudioState _effectiveAudioStateForSelfConnection() {
-    // Party: while a newer choice has not reached the server (or could not
-    // be sent), the microphone follows the choice, not the stale echo.
-    final SelfAudioState self = resolveSelfAudioInVoice(
-      intent: ref.read(selfAudioIntentProvider),
-      echo: _selfConnectionVoiceState(),
-      now: clock.now(),
-    );
+  /// Party: the player's own mute and deafen, as the controls show them.
+  /// While a newer choice has not reached the server (or could not be sent),
+  /// this is the choice, not the stale echo. Audio and every send that
+  /// repeats the current flags follow this, never the raw echo.
+  SelfAudioState _resolvedSelfAudio({VoiceState? echo}) =>
+      resolveSelfAudioInVoice(
+        intent: ref.read(selfAudioIntentProvider),
+        echo: echo ?? _selfConnectionVoiceState(),
+        now: clock.now(),
+      );
+
+  EffectiveAudioState _effectiveAudioStateForSelfConnection({
+    VoiceState? echo,
+  }) {
+    final SelfAudioState self = _resolvedSelfAudio(echo: echo);
     return computeEffectiveAudioState(
       selfMute: self.muted,
       selfDeaf: self.deafened,
@@ -1583,6 +1623,7 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     final VoiceState? current = _selfConnectionVoiceState();
+    final SelfAudioState own = _resolvedSelfAudio();
     talker.info('[Voice] Switching P2P call to a standard call.');
     ref
         .read(gatewayConnectionProvider)
@@ -1590,8 +1631,8 @@ class VoiceSession extends _$VoiceSession {
           GatewayVoiceStateUpdate(
             guildId: s.guildId,
             channelId: s.channelId,
-            selfMute: current?.selfMute ?? false,
-            selfDeaf: current?.selfDeaf ?? false,
+            selfMute: own.muted,
+            selfDeaf: own.deafened,
             selfVideo: current?.selfVideo ?? false,
             selfStream: current?.selfStream ?? false,
             connectionId: s.activeConnectionId,
@@ -1746,10 +1787,9 @@ class VoiceSession extends _$VoiceSession {
       selfMute: voiceState.selfMute,
       selfDeaf: voiceState.selfDeaf,
     );
-    final EffectiveAudioState audio = effectiveAudioStateFromVoiceState(
-      voiceState: voiceState,
-      fallbackSelfMute: _pendingSelfMute,
-      fallbackSelfDeaf: _pendingSelfDeaf,
+    // Party: an old echo must not move audio away from a newer choice.
+    final EffectiveAudioState audio = _effectiveAudioStateForSelfConnection(
+      echo: voiceState,
     );
     final ({bool micShouldPublish, bool effectiveDeaf}) audioKey = (
       micShouldPublish: audio.micShouldPublish,
@@ -2331,6 +2371,12 @@ class VoiceSession extends _$VoiceSession {
         enabled: true,
         channelBitrate: channelBitrate,
       );
+      if (!ref.mounted) {
+        return false;
+      }
+      // Party: the new track starts open, and the camera and share below take
+      // a while; without this a released push-to-talk key would be heard.
+      _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
     }
     final VoiceState? voiceState = _selfConnectionVoiceState();
     if (voiceState?.selfVideo ?? false) {
@@ -2517,10 +2563,10 @@ class VoiceSession extends _$VoiceSession {
       if (attempt != _connectGeneration) {
         return;
       }
-      final VoiceState? vs = _selfConnectionVoiceState();
+      final SelfAudioState own = _resolvedSelfAudio();
       await _applySelfVoiceState(
-        selfMute: vs?.selfMute ?? false,
-        selfDeaf: vs?.selfDeaf ?? false,
+        selfMute: own.muted,
+        selfDeaf: own.deafened,
         selfVideo: true,
       );
       unawaited(
@@ -3284,9 +3330,11 @@ class VoiceSession extends _$VoiceSession {
         unawaited(_handleCaptureFailure(MediaPermissionBlockedKind.camera, e));
         return;
       }
+      // Party: read after the camera opened; the player may have muted.
+      final SelfAudioState own = _resolvedSelfAudio();
       await _applySelfVoiceState(
-        selfMute: vs?.selfMute ?? false,
-        selfDeaf: vs?.selfDeaf ?? false,
+        selfMute: own.muted,
+        selfDeaf: own.deafened,
         selfVideo: nextVideo,
       );
       unawaited(
@@ -3343,6 +3391,15 @@ class VoiceSession extends _$VoiceSession {
     required String screenShareNotificationText,
     ScreenShareSource? source,
   }) async {
+    // Party (w11-share-presets): a share exists while its settings are being
+    // applied, even in the moment it is not published. This press is Stop.
+    final bool stopsRunningShare =
+        source == null &&
+        !_togglingScreenShare &&
+        _currentShareSettingsQueue().isBusy;
+    if (stopsRunningShare && !await _waitToStopShare()) {
+      return;
+    }
     final VoiceSessionState s = state;
     if (!s.isInVoice || s.channelId == null || !s.isConnected) {
       return;
@@ -3370,9 +3427,9 @@ class VoiceSession extends _$VoiceSession {
       );
       return;
     }
-    final bool nextSelfStream = !_hasPublishedLocalScreenShareVideo(
-      requireTrack: false,
-    );
+    final bool nextSelfStream =
+        !stopsRunningShare &&
+        !_hasPublishedLocalScreenShareVideo(requireTrack: false);
     final Room? room = s.liveKitRoom;
     final LocalParticipant? lp = room?.localParticipant;
     if (mesh == null && (room == null || lp == null)) {
@@ -3413,6 +3470,9 @@ class VoiceSession extends _$VoiceSession {
       try {
         final VoiceSettingsApplicator applicator = _voiceSettingsApplicator();
         final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+        if (nextSelfStream) {
+          _sentShareSettings = shareSettingsSnapshot(settings);
+        }
         if (mesh != null) {
           await mesh.setScreenShare(
             nextSelfStream
@@ -3490,6 +3550,7 @@ class VoiceSession extends _$VoiceSession {
       );
     } finally {
       _togglingScreenShare = false;
+      _releaseHeldShareSettings();
     }
   }
 
@@ -3497,6 +3558,11 @@ class VoiceSession extends _$VoiceSession {
     required String screenShareNotificationText,
     required ScreenShareSource source,
   }) async {
+    // Party (w11-share-presets): let a settings change finish first, or its
+    // gap reads as "not sharing" and the two captures race.
+    if (_currentShareSettingsQueue().isBusy && !await _waitForShareSettings()) {
+      return;
+    }
     if (!_hasPublishedLocalScreenShareVideo(requireTrack: false)) {
       await toggleSelfStream(
         screenShareNotificationText: screenShareNotificationText,
@@ -3519,6 +3585,7 @@ class VoiceSession extends _$VoiceSession {
     try {
       final VoiceSettingsApplicator applicator = _voiceSettingsApplicator();
       final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+      _sentShareSettings = shareSettingsSnapshot(settings);
       if (mesh != null) {
         await mesh.setScreenShare(
           applicator.buildScreenShareCaptureOptions(
@@ -3546,6 +3613,193 @@ class VoiceSession extends _$VoiceSession {
       await _reconcileSelfStreamState(reason: 'change_source_failed');
     } finally {
       _togglingScreenShare = false;
+      _releaseHeldShareSettings();
+    }
+  }
+
+  /// Party (w11-share-presets): the queue of the current transport.
+  ShareSettingsQueue _currentShareSettingsQueue() {
+    final Object? media = state.mesh ?? state.liveKitRoom;
+    if (!identical(media, _shareSettingsQueueMedia)) {
+      _shareSettingsQueueMedia = media;
+      _shareSettingsQueue = ShareSettingsQueue();
+      _refreshingScreenShare = false;
+    }
+    return _shareSettingsQueue;
+  }
+
+  /// Party (w11-share-presets): Stop pressed while settings are applied.
+  /// Returns whether to go on and stop the share.
+  Future<bool> _waitToStopShare() async {
+    _shareStopRequests++;
+    if (_waitingToStopShare) {
+      return false;
+    }
+    final String? channelId = state.channelId;
+    _waitingToStopShare = true;
+    try {
+      final ShareSettingsQueue queue = _currentShareSettingsQueue()
+        ..cancelPending();
+      await queue.whenIdle(debugShareSettingsWait);
+    } finally {
+      _waitingToStopShare = false;
+    }
+    return ref.mounted && state.channelId == channelId;
+  }
+
+  /// Party (w11-share-presets): waits before the source is changed. Returns
+  /// whether to go on: not after a Stop, in another call or after a timeout.
+  Future<bool> _waitForShareSettings() async {
+    final String? channelId = state.channelId;
+    final int stops = _shareStopRequests;
+    bool idle = true;
+    while (idle && ref.mounted && _currentShareSettingsQueue().isBusy) {
+      idle = await _currentShareSettingsQueue().whenIdle(
+        debugShareSettingsWait,
+      );
+    }
+    if (!ref.mounted ||
+        state.channelId != channelId ||
+        _shareStopRequests != stops) {
+      return false;
+    }
+    if (!idle) {
+      state = state.copyWith(errorMessage: kVoiceSessionErrorScreenShareToggle);
+    }
+    return idle;
+  }
+
+  /// Party (w11-share-presets): applies the current share settings to the
+  /// running share, one change at a time. Never throws.
+  Future<void> _applyLiveShareSettings({required bool republish}) async {
+    if (_togglingScreenShare || _waitingToStopShare) {
+      _heldShareRepublish = (_heldShareRepublish ?? false) || republish;
+      return;
+    }
+    final ShareSettingsQueue queue = _currentShareSettingsQueue();
+    final bool startsRun = !queue.isBusy;
+    if (startsRun && !_hasPublishedLocalScreenShareVideo(requireTrack: false)) {
+      return;
+    }
+    final VoiceMeshTransport? mesh = state.mesh;
+    final Room? room = state.liveKitRoom;
+    final int stops = _shareStopRequests;
+    bool sameCall() =>
+        ref.mounted &&
+        state.isConnected &&
+        identical(state.mesh, mesh) &&
+        identical(state.liveKitRoom, room);
+
+    Future<bool> apply({required bool republish}) async {
+      if (!sameCall() ||
+          !_hasPublishedLocalScreenShareVideo(requireTrack: false)) {
+        return false;
+      }
+      final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+      final VoiceSettingsApplicator applicator = _voiceSettingsApplicator();
+      _sentShareSettings = shareSettingsSnapshot(settings);
+      _refreshingScreenShare = true;
+      try {
+        if (mesh != null) {
+          await mesh.applyScreenShareTarget(
+            options: applicator.buildScreenShareCaptureOptions(settings),
+            target: (VideoDimensions? source) =>
+                applicator.screenShareTarget(settings, source: source),
+          );
+        } else if (room != null && republish) {
+          await applicator.refreshScreenShare(room: room, settings: settings);
+        } else if (room != null) {
+          await applicator.applyLiveScreenShareSettings(
+            room: room,
+            settings: settings,
+          );
+        }
+      } on Object {
+        _sentShareSettings = null;
+        rethrow;
+      } finally {
+        // Stop gave up waiting for this pass, which may have put the share
+        // back since.
+        if (_shareStopRequests != stops && !_waitingToStopShare) {
+          await _stopShareAfterLatePass(mesh: mesh, room: room);
+        }
+        if (identical(queue, _shareSettingsQueue)) {
+          _refreshingScreenShare = false;
+        }
+      }
+      return true;
+    }
+
+    Object? failure;
+    try {
+      await queue.request(republish: republish, apply: apply);
+    } on Object catch (error, stackTrace) {
+      failure = error;
+      talker.error(
+        '[Voice] Applying screen share settings failed: $error',
+        error,
+        stackTrace,
+      );
+    }
+    if (!startsRun || !sameCall()) {
+      return;
+    }
+    if (!_togglingScreenShare &&
+        !_hasPublishedLocalScreenShareVideo(requireTrack: false)) {
+      ref.read(activeScreenShareSourceProvider.notifier).set(null);
+    }
+    await _reconcileSelfStreamState(reason: 'share_settings_applied');
+    // After the reconcile, which clears share errors while a stream runs. The
+    // old stream may still run, on the settings from before.
+    if (failure != null && _shareStopRequests == stops && sameCall()) {
+      state = state.copyWith(
+        errorMessage: _classifyScreenShareException(failure),
+      );
+    }
+  }
+
+  /// Party (w11-share-presets): applies what was held back during a start,
+  /// a stop or a source change, unless that already sent it.
+  void _releaseHeldShareSettings() {
+    final bool? held = _heldShareRepublish;
+    _heldShareRepublish = null;
+    if (held == null ||
+        !ref.mounted ||
+        !_hasPublishedLocalScreenShareVideo(requireTrack: false)) {
+      return;
+    }
+    final ShareSettingsSnapshot now = shareSettingsSnapshot(
+      ref.read(voiceSettingsProvider),
+    );
+    final bool republish = held && now.codec != _sentShareSettings?.codec;
+    if (republish || now.quality != _sentShareSettings?.quality) {
+      unawaited(_applyLiveShareSettings(republish: republish));
+    }
+  }
+
+  /// Party (w11-share-presets)
+  Future<void> _stopShareAfterLatePass({
+    required VoiceMeshTransport? mesh,
+    required Room? room,
+  }) async {
+    try {
+      final LocalParticipant? participant = room?.localParticipant;
+      if (mesh != null) {
+        await mesh.setScreenShare(null);
+      } else if (room != null && participant != null) {
+        await _voiceSettingsApplicator().setScreenShareEnabled(
+          participant: participant,
+          room: room,
+          settings: ref.read(voiceSettingsProvider),
+          enabled: false,
+        );
+      }
+    } on Object catch (error, stackTrace) {
+      talker.warning(
+        '[Voice] Stopping a screen share that came back late failed: $error',
+        error,
+        stackTrace,
+      );
     }
   }
 
@@ -3739,18 +3993,13 @@ class VoiceSession extends _$VoiceSession {
           talker.error('[Voice] setMicrophoneEnabled: $e');
         }
       }
-      // Party: a newer press muted while this one was opening the mic.
+      // Party: a newer press muted while this one was opening the mic;
+      // _setSessionMicrophoneEnabled closed it again.
       if (micOn &&
           !micFailed &&
           ref.mounted &&
           ref.read(selfAudioIntentProvider).intentMute) {
         micOpened = false;
-        _applyMicrophoneGate(open: false);
-        try {
-          await _setSessionMicrophoneEnabled(enabled: false);
-        } on Object catch (e) {
-          talker.warning('[Voice] re-closing the microphone failed: $e');
-        }
       }
     }
     if (micFailed && ref.mounted && intents.failUnmute(generation)) {
@@ -3777,12 +4026,13 @@ class VoiceSession extends _$VoiceSession {
       );
       requestSelfAudioCue(ref, FluxerSfxClip.mute);
     }
-    if (_hasTransport() && (state.isConnected || state.isConnecting)) {
+    if (ref.mounted &&
+        _hasTransport() &&
+        (state.isConnected || state.isConnecting)) {
+      // Party: resolved now, not before the microphone opened: the player
+      // may have deafened again in between.
       unawaited(
-        _reconcileRemoteAudioSubscriptions(
-          deaf: audio.effectiveDeaf,
-          reason: 'self_voice_state',
-        ),
+        _reconcileRemoteAudioForSelfConnection(reason: 'self_voice_state'),
       );
     }
     final SelfMicOutcome mic = micFailed
@@ -3804,14 +4054,15 @@ class VoiceSession extends _$VoiceSession {
     if (current?.selfStream == selfStream) {
       return;
     }
+    final SelfAudioState own = _resolvedSelfAudio();
     ref
         .read(gatewayConnectionProvider)
         .updateVoiceState(
           GatewayVoiceStateUpdate(
             guildId: s.guildId,
             channelId: s.channelId,
-            selfMute: current?.selfMute ?? false,
-            selfDeaf: current?.selfDeaf ?? false,
+            selfMute: own.muted,
+            selfDeaf: own.deafened,
             selfVideo: current?.selfVideo ?? false,
             selfStream: selfStream,
             connectionId: s.activeConnectionId,
@@ -3925,6 +4176,12 @@ class VoiceSession extends _$VoiceSession {
   }
 
   void _handleLocalParticipantChanged() {
+    // Party (w11-share-presets): applying share settings can take the stream
+    // down for a moment. Viewers must not see it as ended;
+    // _applyLiveShareSettings reconciles when it is done.
+    if (_currentShareSettingsQueue().isBusy && _refreshingScreenShare) {
+      return;
+    }
     if (_reconcilingSelfStream) {
       final bool published = _hasPublishedLocalScreenShareVideo(
         requireTrack: false,
@@ -4065,8 +4322,8 @@ class VoiceSession extends _$VoiceSession {
   }) async {
     final String? guildId = _normalizeVoiceGuildId(state.guildId);
     final VoiceState? self = _selfConnectionVoiceState();
-    final bool selfMute = self?.selfMute ?? _pendingSelfMute;
-    final bool selfDeaf = self?.selfDeaf ?? _pendingSelfDeaf;
+    // Party: rejoin with the player's choice, which may never have been sent.
+    final SelfAudioState own = _resolvedSelfAudio();
     final int recovery = ++_connectGeneration;
     _transportRecoveryGeneration = recovery;
     logVoiceLifecycle(
@@ -4080,7 +4337,7 @@ class VoiceSession extends _$VoiceSession {
     _cancelLiveKitConnectWatchdog();
     _cancelDeferredServerDisconnect();
     _startWithVideoAfterConnect = self?.selfVideo ?? false;
-    _syncPendingSelfAudioFlags(selfMute: selfMute, selfDeaf: selfDeaf);
+    _syncPendingSelfAudioFlags(selfMute: own.muted, selfDeaf: own.deafened);
     _expectedGuildId = guildId;
     _expectedChannelId = channelId;
     await _resetRecoveryConnectAttempt(reason: 'transport_lost');
@@ -4116,6 +4373,14 @@ class VoiceSession extends _$VoiceSession {
         _completeTransportRecoveryAttempt(success: false);
         continue;
       }
+      // Party: the rejoin carries the choice, so its echo confirms it.
+      ref
+          .read(selfAudioIntentProvider.notifier)
+          .markSent(
+            sent: true,
+            now: clock.now(),
+            onWindowClosed: _onSelfAudioWindowClosed,
+          );
       talker.info(
         '[Voice] Rejoining voice after transport loss '
         '(channelId=$channelId, generation=$recovery).',
@@ -4226,6 +4491,10 @@ class VoiceSession extends _$VoiceSession {
       clearError: true,
     );
     _refreshChannelPermissionsSnapshot();
+    // Party: a toggle that could not be sent before the call connected.
+    if (ref.read(selfAudioIntentProvider).unsynced) {
+      _reassertSelfVoiceStateIfMissing();
+    }
     // Party: a recovered call is not a new join; the "voice back" cue says it.
     if (!wasRecovery) {
       SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -4535,7 +4804,7 @@ class VoiceSession extends _$VoiceSession {
             );
           }
         });
-        _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+        await _finishMicrophoneRestart();
       }
       if (ref.mounted) {
         ref.read(audioDeviceRecoveryHookProvider)(plan);
@@ -4604,7 +4873,7 @@ class VoiceSession extends _$VoiceSession {
       microphoneEnabled: true,
       channelBitrate: next,
     );
-    _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+    await _finishMicrophoneRestart();
   }
 
   void handleChannelDeleted(String channelId) {
@@ -4630,7 +4899,10 @@ class VoiceSession extends _$VoiceSession {
     final VoiceMeshTransport? mesh = state.mesh;
     if (mesh != null) {
       final int? channelBitrate = await _currentChannelBitrate();
-      mesh.setMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+      // Party: a muted microphone keeps its gate closed.
+      if (enabled) {
+        mesh.setMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+      }
       await mesh.setMicrophoneEnabled(
         enabled: enabled,
         options: applicator.buildAudioCaptureOptions(settings),
@@ -4640,6 +4912,9 @@ class VoiceSession extends _$VoiceSession {
           processingMode: settings.voiceProcessingMode,
         )?.encoding?.maxBitrate,
       );
+      if (enabled) {
+        await _closeMicrophoneIfMuted();
+      }
       return;
     }
     final Room? room = state.liveKitRoom;
@@ -4653,29 +4928,63 @@ class VoiceSession extends _$VoiceSession {
       channelBitrate: await _currentChannelBitrate(),
     );
     if (enabled) {
-      _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+      await _finishMicrophoneRestart();
     }
   }
+
+  /// Party: re-applies the transmit gate to a freshly opened microphone,
+  /// unless the player muted while it was opening.
+  Future<void> _finishMicrophoneRestart() async {
+    if (!ref.mounted || await _closeMicrophoneIfMuted() || !ref.mounted) {
+      return;
+    }
+    _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+  }
+
+  /// Party: opening the microphone takes a while and may finish after the
+  /// player or the server muted; the mute wins. Returns whether the
+  /// microphone must stay closed.
+  Future<bool> _closeMicrophoneIfMuted() async {
+    if (!ref.mounted || _shouldPublishMicrophone()) {
+      return false;
+    }
+    _applyMicrophoneGate(open: false);
+    try {
+      await _setSessionMicrophoneEnabled(enabled: false);
+      // LiveKit skips a mute when the track is already marked muted, so
+      // capture that restarted during the mute has to be stopped here. An
+      // unmute restarts it.
+      final LocalTrack? track = _liveKitMicrophoneTrack();
+      if (track != null &&
+          track.muted &&
+          track.isActive &&
+          !_shouldPublishMicrophone()) {
+        await track.stop();
+      }
+    } on Object catch (e) {
+      talker.warning('[Voice] re-closing the microphone failed: $e');
+    }
+    return true;
+  }
+
+  LocalTrack? _liveKitMicrophoneTrack() => state.liveKitRoom?.localParticipant
+      ?.getTrackPublicationBySource(TrackSource.microphone)
+      ?.track;
 
   Future<void> _prepareNoiseFilter() =>
       ref.read(voiceNoiseFilterProvider.notifier).prepareCapture();
 
   void _applyMicrophoneGate({required bool open}) {
     debugOnMicrophoneGateApplied?.call(open);
+    // Party: push-to-talk or voice activity never opens a muted microphone.
+    // Every unmute applies the gate again.
+    final bool transmit = open && _shouldPublishMicrophone();
     final VoiceMeshTransport? mesh = state.mesh;
     if (mesh != null) {
-      mesh.setMicrophoneGate(open: open);
+      mesh.setMicrophoneGate(open: transmit);
       return;
     }
-    final LocalTrackPublication? publication = state
-        .liveKitRoom
-        ?.localParticipant
-        ?.getTrackPublicationBySource(TrackSource.microphone);
-    final LocalTrack? track = publication?.track;
-    if (track == null) {
-      return;
-    }
-    track.mediaStreamTrack.enabled = open;
+    _liveKitMicrophoneTrack()?.mediaStreamTrack.enabled = transmit;
   }
 
   Future<void> _applyVoiceOutputRouting(VoiceSettingsState settings) async {
@@ -4774,16 +5083,20 @@ class VoiceSession extends _$VoiceSession {
       );
     } else if (room != null) {
       if (audioChanged) {
-        final VoiceState? vs = _selfConnectionVoiceState();
-        final bool micEnabled =
-            !(vs?.selfMute ?? false) && !(vs?.selfDeaf ?? false);
-        await applicator.refreshMicrophone(
-          room: room,
-          settings: next,
-          microphoneEnabled: micEnabled,
-          channelBitrate: await _currentChannelBitrate(),
-        );
-        _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+        final int? channelBitrate = await _currentChannelBitrate();
+        if (!ref.mounted) {
+          return;
+        }
+        // Party: the player's choice, not the server's echo, decides.
+        if (_shouldPublishMicrophone()) {
+          await applicator.refreshMicrophone(
+            room: room,
+            settings: next,
+            microphoneEnabled: true,
+            channelBitrate: channelBitrate,
+          );
+          await _finishMicrophoneRestart();
+        }
       } else if (inputVolumeChanged) {
         final LocalParticipant? participant = room.localParticipant;
         if (participant != null) {
@@ -4807,26 +5120,9 @@ class VoiceSession extends _$VoiceSession {
               next.preferredScreenShareCodec ||
           previous.screenShareAv1OptIn != next.screenShareAv1OptIn ||
           previous.screenShareHevcOptIn != next.screenShareHevcOptIn;
-      final bool sharing = _hasPublishedLocalScreenShareVideo(
-        requireTrack: false,
-      );
-      if (screenShareCodecChanged && sharing) {
-        _refreshingScreenShare = true;
-        try {
-          await applicator.refreshScreenShare(room: room, settings: next);
-        } finally {
-          _refreshingScreenShare = false;
-        }
-      } else if (screenShareQualityChanged && sharing) {
-        _refreshingScreenShare = true;
-        try {
-          await applicator.applyLiveScreenShareSettings(
-            room: room,
-            settings: next,
-          );
-        } finally {
-          _refreshingScreenShare = false;
-        }
+      // Party (w11-share-presets): one change at a time, the newest last.
+      if (screenShareCodecChanged || screenShareQualityChanged) {
+        await _applyLiveShareSettings(republish: screenShareCodecChanged);
       }
     }
     final bool participantVolumesChanged =
@@ -4866,11 +5162,8 @@ class VoiceSession extends _$VoiceSession {
       await mesh.applyCameraOptions(applicator.buildCameraCaptureOptions(next));
     }
     if (screenShareQualityChanged) {
-      await mesh.applyScreenShareTarget(
-        options: applicator.buildScreenShareCaptureOptions(next),
-        target: (VideoDimensions? source) =>
-            applicator.screenShareTarget(next, source: source),
-      );
+      // Party (w11-share-presets): one change at a time, the newest last.
+      await _applyLiveShareSettings(republish: false);
     }
   }
 
@@ -4885,6 +5178,7 @@ class VoiceSession extends _$VoiceSession {
       ),
       outputVolumePercent: settings.outputVolume,
       locallyMuted: _effectiveLocalMutes(settings)[userId] ?? false,
+      duckGain: ref.read(partyVoiceDuckTableProvider).gainFor(userId),
     );
   }
 
@@ -4895,6 +5189,7 @@ class VoiceSession extends _$VoiceSession {
       participantVolumes: settings.participantVolumes,
       participantLocalMutes: _effectiveLocalMutes(settings),
       outputVolumePercent: settings.outputVolume,
+      duckGainFor: ref.read(partyVoiceDuckTableProvider).gainFor,
     );
   }
 
@@ -4937,6 +5232,7 @@ class VoiceSession extends _$VoiceSession {
         ),
         outputVolumePercent: settings.outputVolume,
         locallyMuted: _effectiveLocalMutes(settings)[userId] ?? false,
+        duckGain: ref.read(partyVoiceDuckTableProvider).gainFor(userId),
       );
     } on Object catch (error) {
       talker.warning('[Voice] Failed to apply participant volume: $error');
@@ -5153,7 +5449,7 @@ class VoiceSession extends _$VoiceSession {
       if (vs != null && !vs.selfMute) {
         await _applySelfVoiceState(
           selfMute: true,
-          selfDeaf: vs.selfDeaf,
+          selfDeaf: _resolvedSelfAudio().deafened,
           selfVideo: vs.selfVideo,
         );
       }
@@ -5380,6 +5676,17 @@ class VoiceSession extends _$VoiceSession {
           label: 'subscribe remote track',
         );
       })
+      // Party (w10-shot-caller): subscribe() above only sends a request, so
+      // the track, and with it the person's volume, comes with this event.
+      ..on<TrackSubscribedEvent>((TrackSubscribedEvent evt) {
+        if (!_isLatestRoomAttempt(attempt) || _isIntentionalTeardown(room)) {
+          return;
+        }
+        _runVoiceAsync(
+          () => _applyParticipantVolumeForPublication(evt.publication),
+          label: 'apply volume to subscribed track',
+        );
+      })
       ..on<ParticipantConnectedEvent>((ParticipantConnectedEvent evt) {
         if (_isIntentionalTeardown(room)) {
           return;
@@ -5481,14 +5788,15 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     final VoiceState? current = _selfConnectionVoiceState();
+    final SelfAudioState own = _resolvedSelfAudio();
     ref
         .read(gatewayConnectionProvider)
         .updateVoiceState(
           GatewayVoiceStateUpdate(
             guildId: s.guildId,
             channelId: s.channelId,
-            selfMute: current?.selfMute ?? false,
-            selfDeaf: current?.selfDeaf ?? false,
+            selfMute: own.muted,
+            selfDeaf: own.deafened,
             selfVideo: current?.selfVideo ?? false,
             selfStream: current?.selfStream ?? false,
             viewerStreamKeys: viewerStreamKeys,

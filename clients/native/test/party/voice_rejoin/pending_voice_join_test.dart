@@ -175,6 +175,97 @@ void main() {
     });
   });
 
+  group('partyJoinWhenGatewayReady and the account', () {
+    late ProviderContainer container;
+    late List<String?> joinedAs;
+
+    Future<String> start() => partyJoinWhenGatewayReady<String>(
+      container,
+      channelId: kTestChannelId,
+      channelName: kTestChannelName,
+      join: () async {
+        joinedAs.add(container.read(currentUserIdProvider));
+        return 'joined';
+      },
+      onCancelled: 'cancelled',
+      onTimedOut: () async => 'timedOut',
+    );
+
+    void setUser(String? id) {
+      if (id == null) {
+        container.invalidate(currentUserIdProvider);
+      } else {
+        container.read(currentUserIdProvider.notifier).set(id);
+      }
+    }
+
+    setUp(() {
+      joinedAs = <String?>[];
+      container = ProviderContainer(
+        overrides: <Override>[
+          gatewayConnectionProvider.overrideWithValue(FakeConnectingGateway()),
+          gatewayReadyProvider.overrideWith(FakeGatewayReady.new),
+        ],
+      );
+      addTearDown(container.dispose);
+    });
+
+    for (final String? next in <String?>['account-b', null]) {
+      test('a wait started as one account ends when the account becomes '
+          '$next', () {
+        fakeAsync((FakeAsync async) {
+          setUser('account-a');
+          String? result;
+          unawaited(start().then((String r) => result = r));
+          async.elapse(const Duration(seconds: 1));
+
+          setUser(next);
+          async.elapse(const Duration(seconds: 1));
+          expect(result, 'cancelled');
+          expect(container.read(partyPendingVoiceJoinProvider), isNull);
+
+          container.read(gatewayReadyProvider.notifier).setReady();
+          async.elapse(const Duration(seconds: 1));
+          expect(joinedAs, isEmpty);
+        });
+      });
+    }
+
+    test('a switch in the same turn as READY joins nothing', () {
+      fakeAsync((FakeAsync async) {
+        setUser('account-a');
+        String? result;
+        unawaited(start().then((String r) => result = r));
+        async.elapse(const Duration(seconds: 1));
+
+        container.read(gatewayReadyProvider.notifier).setReady();
+        container.read(gatewayReadyProvider);
+        setUser('account-b');
+        async.elapse(const Duration(seconds: 1));
+
+        expect(result, 'cancelled');
+        expect(joinedAs, isEmpty);
+      });
+    });
+
+    test('a wait started before the account is known joins as the first '
+        'account that loads', () {
+      fakeAsync((FakeAsync async) {
+        setUser(null);
+        String? result;
+        unawaited(start().then((String r) => result = r));
+        async.elapse(const Duration(seconds: 1));
+        setUser('account-a');
+        async.elapse(const Duration(seconds: 1));
+        container.read(gatewayReadyProvider.notifier).setReady();
+        async.elapse(const Duration(seconds: 1));
+
+        expect(result, 'joined');
+        expect(joinedAs, <String?>['account-a']);
+      });
+    });
+  });
+
   group('joinVoiceChannelWithConfirmation before READY', () {
     testWidgets('waits, shows the pending join, then joins exactly once', (
       WidgetTester tester,

@@ -62,10 +62,6 @@ mixin AmbientAnimationLifecycle<T extends StatefulWidget> on State<T> {
   Timer? _ambientHold;
   bool _ambientForeground = true;
 
-  /// Whether ambient loops may run now, after the pause hold.
-  @protected
-  bool get ambientAnimationsForeground => _ambientForeground;
-
   @override
   void initState() {
     super.initState();

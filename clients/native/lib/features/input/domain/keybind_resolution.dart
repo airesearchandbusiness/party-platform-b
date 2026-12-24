@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/input/domain/global_shortcut_resolution.dart
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_section.dart';
 import 'package:fluxer_app/party/global_keys/global_input_support.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_key_policy.dart';
 
 const Set<KeybindAction> kHoldKeybindActions = <KeybindAction>{
   KeybindAction.voicePushToTalk,
@@ -47,6 +48,11 @@ List<DefaultKeybind> resolveEffectiveKeybinds({
     if (!custom.isActive) {
       continue;
     }
+    // Party: a stored key that may not send a quick message (a bare letter,
+    // a mouse button) is skipped, so that key keeps its normal job.
+    if (!partyQuickMessageBindAllowed(action, custom.combo)) {
+      continue;
+    }
     overridden.add(action);
     final DefaultKeybind? base = defaultsByAction[action];
     final bool hold = kHoldKeybindActions.contains(action);
@@ -57,7 +63,12 @@ List<DefaultKeybind> resolveEffectiveKeybinds({
         section: base?.section ?? KeybindSection.misc,
         requiresKeyboardMode: base?.requiresKeyboardMode ?? false,
         requiresMessageFocus: base?.requiresMessageFocus ?? false,
-        editableFocusBehavior: hold || _allowsWhileTyping(custom.combo)
+        editableFocusBehavior:
+            hold ||
+                _allowsWhileTyping(custom.combo) ||
+                // Party: F1 to F24 type nothing, so these keys may work
+                // from the message box.
+                partyQuickMessageKeyWorksWhileTyping(action, custom.combo)
             ? EditableFocusBehavior.allow
             : base?.editableFocusBehavior,
         conflictPriority: (base?.conflictPriority ?? 0) + 1,

@@ -7,6 +7,8 @@ import 'package:livekit_client/livekit_client.dart';
 
 class _FakeVideoTrack extends Fake implements VideoTrack {}
 
+class _FakeAudioTrack extends Fake implements AudioTrack {}
+
 class _FakeParticipant extends ChangeNotifier implements VoiceMediaParticipant {
   final List<({TrackSource source, bool wanted, VideoQuality? quality})> video =
       <({TrackSource source, bool wanted, VideoQuality? quality})>[];
@@ -14,6 +16,19 @@ class _FakeParticipant extends ChangeNotifier implements VoiceMediaParticipant {
   VideoTrack? track;
   int listeners = 0;
   bool failNextVideo = false;
+  bool audioPublished = true;
+  AudioTrack? audioTrack;
+  bool failNextAudio = false;
+
+  void clear() {
+    video.clear();
+    screenAudio.clear();
+  }
+
+  List<bool> wantedFor(TrackSource source) => <bool>[
+    for (final call in video)
+      if (call.source == source) call.wanted,
+  ];
 
   @override
   void addListener(VoidCallback listener) {
@@ -48,10 +63,10 @@ class _FakeParticipant extends ChangeNotifier implements VoiceMediaParticipant {
   VideoTrack? get screenShareTrack => track;
 
   @override
-  bool get hasScreenShareAudio => true;
+  bool get hasScreenShareAudio => audioPublished;
 
   @override
-  AudioTrack? get screenShareAudioTrack => null;
+  AudioTrack? get screenShareAudioTrack => audioTrack;
 
   @override
   VideoDimensions? get screenShareDimensions => null;
@@ -78,6 +93,10 @@ class _FakeParticipant extends ChangeNotifier implements VoiceMediaParticipant {
   @override
   Future<void> setScreenShareAudioWanted({required bool wanted}) async {
     screenAudio.add(wanted);
+    if (failNextAudio) {
+      failNextAudio = false;
+      throw StateError('failed');
+    }
   }
 }
 
@@ -364,6 +383,285 @@ void main() {
 
       claim.release();
       await tester.pump(kVoiceVideoUnsubscribeGrace);
+    });
+  });
+
+  group('game suspend', () {
+    tearDown(VoiceVideoClaims.debugResetBackgroundFocus);
+
+    const Set<String> keepHim = <String>{'1'};
+
+    VoiceVideoClaim claimScreen(_FakeParticipant participant) =>
+        VoiceVideoClaims.of(
+          participant,
+        ).claim(TrackSource.screenShareVideo, quality: VideoQuality.HIGH);
+
+    VoiceVideoClaim claimCamera(_FakeParticipant participant) =>
+        VoiceVideoClaims.of(
+          participant,
+        ).claim(TrackSource.camera, quality: VideoQuality.HIGH);
+
+    Future<void> releaseAll(
+      WidgetTester tester,
+      List<VoiceVideoClaim> claims,
+    ) async {
+      for (final VoiceVideoClaim claim in claims) {
+        claim.release();
+      }
+      await tester.pump(kVoiceVideoUnsubscribeGrace);
+    }
+
+    testWidgets('unsubscribes camera and stream video after the grace, keeps '
+        'stream audio, and resubscribes at once when lifted', (
+      WidgetTester tester,
+    ) async {
+      final _FakeParticipant participant = _FakeParticipant();
+      final List<VoiceVideoClaim> claims = <VoiceVideoClaim>[
+        claimCamera(participant),
+        claimScreen(participant),
+      ];
+      await tester.pump();
+      participant.clear();
+
+      VoiceVideoClaims.setGameSuspend(suspended: true);
+      await tester.pump();
+      expect(participant.video, isEmpty, reason: 'waits for the grace');
+      await tester.pump(kVoiceVideoUnsubscribeGrace);
+      expect(participant.wantedFor(TrackSource.camera), <bool>[false]);
+      expect(participant.wantedFor(TrackSource.screenShareVideo), <bool>[
+        false,
+      ]);
+      expect(participant.screenAudio, isEmpty);
+
+      participant.emit();
+      await tester.pump();
+      expect(participant.video, hasLength(2));
+      expect(participant.screenAudio, isEmpty);
+
+      VoiceVideoClaims.setGameSuspend(suspended: false);
+      await tester.pump();
+      expect(participant.wantedFor(TrackSource.camera), <bool>[false, true]);
+      expect(participant.wantedFor(TrackSource.screenShareVideo), <bool>[
+        false,
+        true,
+      ]);
+      expect(participant.screenAudio, isNot(contains(false)));
+      await releaseAll(tester, claims);
+    });
+
+    testWidgets('a kept stream stays while the same person camera pauses, and '
+        'toggling keep while suspended acts on the stream only', (
+      WidgetTester tester,
+    ) async {
+      final _FakeParticipant participant = _FakeParticipant();
+      final List<VoiceVideoClaim> claims = <VoiceVideoClaim>[
+        claimCamera(participant),
+        claimScreen(participant),
+      ];
+      await tester.pump();
+      participant.clear();
+
+      VoiceVideoClaims.setGameSuspend(suspended: true, keepStreamsOf: keepHim);
+      await tester.pump(kVoiceVideoUnsubscribeGrace);
+      expect(participant.wantedFor(TrackSource.camera), <bool>[false]);
+      expect(participant.wantedFor(TrackSource.screenShareVideo), isEmpty);
+
+      VoiceVideoClaims.setGameSuspend(suspended: true);
+      await tester.pump(kVoiceVideoUnsubscribeGrace);
+      expect(participant.wantedFor(TrackSource.screenShareVideo), <bool>[
+        false,
+      ]);
+
+      VoiceVideoClaims.setGameSuspend(suspended: true, keepStreamsOf: keepHim);
+      await tester.pump();
+      expect(participant.wantedFor(TrackSource.screenShareVideo), <bool>[
+        false,
+        true,
+      ]);
+      expect(participant.wantedFor(TrackSource.camera), <bool>[false]);
+      await releaseAll(tester, claims);
+    });
+
+    testWidgets('changing the caller set later does not change the choice', (
+      WidgetTester tester,
+    ) async {
+      final _FakeParticipant participant = _FakeParticipant();
+      final VoiceVideoClaim claim = claimScreen(participant);
+      await tester.pump();
+      participant.clear();
+
+      final Set<String> keep = <String>{'1'};
+      VoiceVideoClaims.setGameSuspend(suspended: true, keepStreamsOf: keep);
+      keep.clear();
+      participant.emit();
+      await tester.pump(kVoiceVideoUnsubscribeGrace);
+      expect(participant.video, isEmpty);
+      await releaseAll(tester, <VoiceVideoClaim>[claim]);
+    });
+
+    testWidgets('hidden and game suspensions overlap in both orders without '
+        'asking for video between them; hidden ignores the kept streams', (
+      WidgetTester tester,
+    ) async {
+      void hidden({required bool on}) =>
+          VoiceVideoClaims.setHiddenSuspend(suspended: on);
+      void game({required bool on}) =>
+          VoiceVideoClaims.setGameSuspend(suspended: on);
+      for (final (
+            void Function({required bool on}) first,
+            void Function({required bool on}) second,
+          )
+          in <
+            (
+              void Function({required bool on}),
+              void Function({required bool on}),
+            )
+          >[(game, hidden), (hidden, game)]) {
+        final _FakeParticipant participant = _FakeParticipant();
+        final VoiceVideoClaim claim = claimScreen(participant);
+        await tester.pump();
+        participant.clear();
+
+        first(on: true);
+        await tester.pump(kVoiceVideoUnsubscribeGrace);
+        second(on: true);
+        await tester.pump(kVoiceVideoUnsubscribeGrace);
+        first(on: false);
+        await tester.pump(kVoiceVideoUnsubscribeGrace);
+        expect(participant.wantedFor(TrackSource.screenShareVideo), <bool>[
+          false,
+        ]);
+        second(on: false);
+        await tester.pump();
+        expect(participant.wantedFor(TrackSource.screenShareVideo), <bool>[
+          false,
+          true,
+        ]);
+        await releaseAll(tester, <VoiceVideoClaim>[claim]);
+      }
+
+      final _FakeParticipant kept = _FakeParticipant();
+      final VoiceVideoClaim claim = claimScreen(kept);
+      await tester.pump();
+      VoiceVideoClaims.setGameSuspend(suspended: true, keepStreamsOf: keepHim);
+      hidden(on: true);
+      await tester.pump(kVoiceVideoUnsubscribeGrace);
+      expect(kept.wantedFor(TrackSource.screenShareVideo).last, isFalse);
+      hidden(on: false);
+      await tester.pump();
+      expect(kept.wantedFor(TrackSource.screenShareVideo).last, isTrue);
+      await releaseAll(tester, <VoiceVideoClaim>[claim]);
+    });
+
+    testWidgets('a stream claimed while suspended gets its audio but no '
+        'video until the pause ends', (WidgetTester tester) async {
+      final _FakeParticipant participant = _FakeParticipant();
+      VoiceVideoClaims.setGameSuspend(suspended: true);
+      final List<VoiceVideoClaim> claims = <VoiceVideoClaim>[
+        claimCamera(participant),
+        claimScreen(participant),
+      ];
+      await tester.pump(kVoiceVideoUnsubscribeGrace);
+      participant.emit();
+      await tester.pump();
+      expect(participant.video, isEmpty);
+      expect(participant.screenAudio, <bool>[true]);
+
+      VoiceVideoClaims.setGameSuspend(suspended: false);
+      await tester.pump();
+      expect(participant.wantedFor(TrackSource.screenShareVideo), <bool>[true]);
+      await releaseAll(tester, claims);
+    });
+
+    testWidgets('audio published again while suspended is asked for once', (
+      WidgetTester tester,
+    ) async {
+      for (final AudioTrack? before in <AudioTrack?>[
+        _FakeAudioTrack(),
+        // The first request never led to a track.
+        null,
+      ]) {
+        final _FakeParticipant participant = _FakeParticipant()
+          ..audioTrack = before;
+        final VoiceVideoClaim claim = claimScreen(participant);
+        await tester.pump();
+        VoiceVideoClaims.setGameSuspend(suspended: true);
+        await tester.pump(kVoiceVideoUnsubscribeGrace);
+        participant
+          ..clear()
+          ..audioPublished = false
+          ..audioTrack = null
+          ..emit();
+        await tester.pump();
+        expect(participant.screenAudio, isEmpty);
+
+        participant
+          ..audioPublished = true
+          ..emit();
+        await tester.pump();
+        participant.emit();
+        await tester.pump();
+        expect(participant.screenAudio, <bool>[true]);
+        expect(participant.video, isEmpty);
+
+        VoiceVideoClaims.setGameSuspend(suspended: false);
+        await releaseAll(tester, <VoiceVideoClaim>[claim]);
+      }
+    });
+
+    testWidgets('a failed audio request is retried on the next notification', (
+      WidgetTester tester,
+    ) async {
+      final _FakeParticipant participant = _FakeParticipant()
+        ..failNextAudio = true;
+      VoiceVideoClaims.setGameSuspend(suspended: true);
+      final VoiceVideoClaim claim = claimScreen(participant);
+      await tester.pump();
+      expect(participant.screenAudio, <bool>[true]);
+      participant.emit();
+      await tester.pump();
+      expect(participant.screenAudio, <bool>[true, true]);
+      participant.emit();
+      await tester.pump();
+      expect(participant.screenAudio, hasLength(2));
+      await releaseAll(tester, <VoiceVideoClaim>[claim]);
+    });
+
+    testWidgets('a failed video request, which skips the audio, still gets '
+        'its audio while suspended', (WidgetTester tester) async {
+      final _FakeParticipant participant = _FakeParticipant()
+        ..failNextVideo = true;
+      final VoiceVideoClaim claim = claimScreen(participant);
+      await tester.pump();
+      expect(participant.screenAudio, isEmpty);
+
+      VoiceVideoClaims.setGameSuspend(suspended: true);
+      await tester.pump();
+      expect(participant.screenAudio, <bool>[true]);
+      expect(participant.video, hasLength(1));
+      await releaseAll(tester, <VoiceVideoClaim>[claim]);
+    });
+
+    testWidgets('releasing a claim while suspended releases the audio, and a '
+        'later claim asks for it again', (WidgetTester tester) async {
+      final _FakeParticipant participant = _FakeParticipant();
+      final VoiceVideoClaim claim = claimScreen(participant);
+      await tester.pump();
+      VoiceVideoClaims.setGameSuspend(suspended: true);
+      await tester.pump(kVoiceVideoUnsubscribeGrace);
+      participant.clear();
+
+      await releaseAll(tester, <VoiceVideoClaim>[claim]);
+      expect(participant.screenAudio, <bool>[false]);
+      expect(participant.listeners, 0);
+
+      final VoiceVideoClaim again = claimScreen(participant);
+      await tester.pump();
+      expect(participant.screenAudio, <bool>[false, true]);
+      expect(participant.wantedFor(TrackSource.screenShareVideo), <bool>[
+        false,
+      ]);
+      await releaseAll(tester, <VoiceVideoClaim>[again]);
     });
   });
 }

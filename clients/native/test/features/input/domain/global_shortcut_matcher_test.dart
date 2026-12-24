@@ -77,6 +77,70 @@ void main() {
     );
   });
 
+  // Party: Alt+F4 must not also send a message kept on F4.
+  test('a quick message key fires only with exactly its modifiers', () {
+    const StoredKeybindCombo f6 = StoredKeybindCombo(key: 'F6', code: 'F6');
+    matcher.setBindings(<GlobalShortcutBinding>[
+      _binding(f6, id: 'send', action: KeybindAction.partyQuickMessage1),
+      _binding(f6, id: 'mute', action: KeybindAction.voiceToggleMute),
+    ]);
+    final List<GlobalShortcutTransition> withAlt = matcher.handleKey(
+      _key('F6', modifiers: const <KeybindModifier>{KeybindModifier.alt}),
+    );
+    expect(_log(withAlt), 'mute:press', reason: 'other keys keep their rule');
+    matcher.handleKey(_key('F6', down: false));
+    expect(
+      matcher
+          .handleKey(_key('F6'))
+          .map((GlobalShortcutTransition t) => t.sourceId),
+      contains(anyOf('send', 'mute')),
+    );
+    matcher
+      ..handleKey(_key('F6', down: false))
+      ..setBindings(<GlobalShortcutBinding>[
+        _binding(f6, id: 'send', action: KeybindAction.partyQuickMessage1),
+      ]);
+    expect(
+      matcher.handleKey(
+        _key('F6', modifiers: const <KeybindModifier>{KeybindModifier.shift}),
+      ),
+      isEmpty,
+    );
+    matcher.handleKey(_key('F6', down: false));
+    expect(_log(matcher.handleKey(_key('F6'))), 'send:press');
+  });
+
+  // Party: a ready check posts to the call's chat, so it follows the same
+  // rule, and never goes out with a message kept on the same key plus Ctrl.
+  test('a ready check key fires only with exactly its modifiers', () {
+    const StoredKeybindCombo f6 = StoredKeybindCombo(key: 'F6', code: 'F6');
+    matcher.setBindings(<GlobalShortcutBinding>[
+      _binding(f6, id: 'check', action: KeybindAction.partyReadyCheck),
+      _binding(
+        const StoredKeybindCombo(key: 'F6', code: 'F6', ctrl: true),
+        id: 'send',
+        action: KeybindAction.partyQuickMessage1,
+      ),
+    ]);
+    expect(
+      _log(
+        matcher.handleKey(
+          _key('F6', modifiers: const <KeybindModifier>{KeybindModifier.ctrl}),
+        ),
+      ),
+      'send:press',
+    );
+    matcher.handleKey(_key('F6', down: false));
+    expect(
+      matcher.handleKey(
+        _key('F6', modifiers: const <KeybindModifier>{KeybindModifier.alt}),
+      ),
+      isEmpty,
+    );
+    matcher.handleKey(_key('F6', down: false));
+    expect(_log(matcher.handleKey(_key('F6'))), 'check:press');
+  });
+
   test('modifier-only bindings accept either side', () {
     matcher.setBindings(<GlobalShortcutBinding>[
       _binding(

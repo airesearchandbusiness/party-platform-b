@@ -2,6 +2,7 @@
 // the "Copy details" line, which a player pastes into a public chat or a bug
 // report: addresses and host names, links (with their access tokens), bearer and JWT
 // tokens, long numeric IDs, email addresses and home folder paths.
+import 'package:fluxer_app/party/text/cut_utf16.dart';
 
 /// The placeholder that replaces each removed part.
 const String kVoiceRedacted = '<redacted>';
@@ -57,5 +58,5 @@ String redactVoiceErrorText(String raw, {int maxLength = 120}) {
   if (maxLength <= 1) {
     return '…';
   }
-  return '${text.substring(0, maxLength - 1).trimRight()}…';
+  return '${cutUtf16(text, maxLength - 1).trimRight()}…';
 }

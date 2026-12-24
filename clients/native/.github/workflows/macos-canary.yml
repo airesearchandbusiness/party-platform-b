@@ -24,7 +24,7 @@ permissions:
 env:
   OXYGEN_CHANNEL: canary
   OXYGEN_PACK_ID: com.fluxer.oxygen.canary
-  OXYGEN_APP_NAME: Fluxer Oxygen
+  OXYGEN_APP_NAME: Party
   OXYGEN_FEED_BASE_URL: https://pkgs.fluxer.com/oxygen/canary/darwin
   VPK_VERSION: 1.2.161
 

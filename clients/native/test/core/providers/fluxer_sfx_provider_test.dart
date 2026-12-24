@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/notification_
 import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
+import 'package:fluxer_app/party/highlight_words/highlight_words.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/settings/party_gaming_settings.dart';
 import 'package:fluxer_app/party/settings/party_settings_entry.dart';
@@ -130,6 +131,7 @@ MessageCreateEvent _createEvent(
   String id, {
   String channelId = 'c1',
   List<String> mentionedUserIds = const <String>[],
+  String content = 'hello',
 }) {
   return MessageCreateEvent(
     message: MessageResponseSchema.fromJson(<String, dynamic>{
@@ -141,7 +143,7 @@ MessageCreateEvent _createEvent(
         'discriminator': '0001',
         'flags': 0,
       },
-      'content': 'hello',
+      'content': content,
       'timestamp': '2020-01-01T00:00:00.000Z',
       'type': 0,
       'flags': 0,
@@ -193,9 +195,26 @@ class _CancelOnceMessage extends MessageResponseSchema {
   }
 }
 
-MessageCreated _cancelOnceCreated(String id) => testMessageCreated(
-  MessageCreateEvent(message: _CancelOnceMessage(_createEvent(id).message)),
+MessageCreated _cancelOnceCreated(
+  String id, {
+  String content = 'hello',
+  MessagePersistSnapshot? snapshot,
+}) => testMessageCreated(
+  MessageCreateEvent(
+    message: _CancelOnceMessage(_createEvent(id, content: content).message),
+  ),
+  snapshot: snapshot,
 );
+
+const MessagePersistSnapshot _onlyMentionsSnapshot = MessagePersistSnapshot(
+  mentionsCurrentUser: false,
+  isDm: false,
+  acknowledgedByGateway: false,
+  notificationLevel: UserNotificationSettings.onlyMentions,
+);
+
+void _highlightWords(ProviderContainer container, List<String> words) =>
+    container.read(partySettingProvider(kHighlightWords).notifier).set(words);
 
 /// Pass `activeChannelId: 'elsewhere'` with these: the binding then compares
 /// the active channel with the message's, which is where
@@ -457,6 +476,63 @@ void main() {
       container.read(messageRealtimeBusProvider).emit(_cancelOnceCreated('23'));
       await _settle();
       expect(sfx.played, isEmpty);
+    });
+  });
+
+  group('highlight words', () {
+    test('in an "Only @mentions" channel a highlight word plays the mention '
+        'sound', () async {
+      final _RecordingSfx sfx = _RecordingSfx();
+      final ProviderContainer container = _container(sfx, foreground: true);
+      _highlightWords(container, <String>['tank']);
+      container
+          .read(messageRealtimeBusProvider)
+          .emit(
+            testMessageCreated(
+              _createEvent('30', content: 'tank?'),
+              snapshot: _onlyMentionsSnapshot,
+            ),
+          );
+      await _settle();
+      expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.mention]);
+    });
+
+    test('without the word the same channel stays silent', () async {
+      final _RecordingSfx sfx = _RecordingSfx();
+      final ProviderContainer container = _container(sfx, foreground: true);
+      _highlightWords(container, <String>['tank']);
+      container
+          .read(messageRealtimeBusProvider)
+          .emit(
+            testMessageCreated(
+              _createEvent('31', content: 'tanks?'),
+              snapshot: _onlyMentionsSnapshot,
+            ),
+          );
+      await _settle();
+      expect(sfx.played, isEmpty);
+    });
+
+    test('the fallback after a cancellation plays the mention sound', () async {
+      final _RecordingSfx sfx = _RecordingSfx();
+      final ProviderContainer container = _container(
+        sfx,
+        foreground: true,
+        activeChannelId: 'elsewhere',
+        extra: _fallbackOverrides(),
+      );
+      _highlightWords(container, <String>['tank']);
+      container
+          .read(messageRealtimeBusProvider)
+          .emit(
+            _cancelOnceCreated(
+              '32',
+              content: 'tank?',
+              snapshot: _onlyMentionsSnapshot,
+            ),
+          );
+      await _settle();
+      expect(sfx.played, <FluxerSfxClip>[FluxerSfxClip.mention]);
     });
   });
 

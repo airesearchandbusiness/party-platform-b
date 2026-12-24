@@ -14,8 +14,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / 'docs'
 PUBLISH = ROOT / '.github' / 'workflows' / 'publish-alpha.yml'
-# Already published; its body cannot change, so it is not held to these rules.
-PUBLISHED_BEFORE_THESE_RULES = {'RELEASE-v0.1.0-alpha.1.md'}
+# Written by the original project before these rules, and kept exactly as written: the
+# first three were published with these texts, the fourth was prepared the same way.
+PUBLISHED_BEFORE_THESE_RULES = {f'RELEASE-v0.1.{patch}-alpha.1.md' for patch in range(4)}
 
 LINK_TARGET = re.compile(r'\]\(([^)\s]*)')
 URL_HOST = re.compile(r'https?://([^/\s)>\]"\'#?:]+)', re.IGNORECASE)
@@ -163,6 +164,9 @@ def publish_defaults():
 
 
 class ReleaseNotesTest(unittest.TestCase):
+    def test_default_release_is_held_to_the_rules(self):
+        self.assertNotIn(Path(publish_defaults()[1]).name, PUBLISHED_BEFORE_THESE_RULES)
+
     def test_default_release_has_publishable_notes(self):
         tag, notes = publish_defaults()
         self.assertEqual(notes, f'docs/RELEASE-{tag}.md', 'publish-alpha.yml: notes_file must default to docs/RELEASE-<tag>.md')

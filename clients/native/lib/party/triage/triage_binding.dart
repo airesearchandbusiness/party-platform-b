@@ -20,6 +20,9 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/highlight_words/highlight_words_provider.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_model.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_triage.dart';
 import 'package:fluxer_app/party/os_quiet/os_quiet_binding.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/triage/conversation_alert_window.dart';
@@ -95,7 +98,13 @@ class PartyTriageEngine {
     final MessageResponseSchema message = evt.event.message;
     final TriageContext ctx = readTriageContext(_ref);
     final bool isDm = evt.snapshot.isDm;
-    final bool mentionsMe = mentionsUserDirectly(message, uid);
+    final bool direct = mentionsUserDirectly(message, uid);
+    // A highlight word counts as a direct mention on this device
+    // (lib/party/highlight_words): it gets through, counts as a mention in
+    // "what waited" and alerts like one.
+    final bool highlighted =
+        !direct && partyHighlightMatchesSdk(_ref, message, uid);
+    final bool mentionsMe = direct || highlighted;
     final String? activeChannelId = _ref.read(activeChannelIdProvider);
     final bool viewing =
         activeChannelId != null &&
@@ -136,19 +145,45 @@ class PartyTriageEngine {
           message: message,
           snapshot: evt.snapshot,
           selfIsDnd: false,
+          highlighted: highlighted,
         );
+    // A chat the player quieted on this device (lib/party/match_quiet).
+    final MatchQuiet? quiet = partyMatchQuietFor(
+      _ref,
+      evt: evt,
+      urgency: urgency,
+      mentionsMe: mentionsMe,
+    );
     AlertWindowVerdict verdict = AlertWindowVerdict.alert;
+    // Nor does a message Do Not Disturb silences: the next one after it ends
+    // is the conversation's first alert. The same for one a quiet holds.
     if (wouldAlert &&
+        quiet == null &&
+        !ctx.selfDnd &&
         ctx.gameMode &&
         urgency == PartyUrgency.direct &&
         ctx.letThrough == GameModeLetThrough.callsDmsMentions) {
       verdict = window.register(message.channelId, isMention: mentionsMe);
     }
-    final TriageDecision decision = decideTriage(urgency, ctx, window: verdict);
+    final TriageDecision decision = quiet != null
+        ? kMatchQuietHeldDecision
+        : decideTriage(urgency, ctx, window: verdict);
     if (wouldAlert) {
-      _ref.read(triageStatsProvider).record(urgency, decision);
-      if (ctx.gameMode &&
-          TriageStats.outcomeOf(decision) == TriageOutcome.held &&
+      if (!ctx.selfDnd) {
+        _ref.read(triageStatsProvider).record(urgency, decision);
+      }
+      // Do Not Disturb silences a message the triage lets through, so it
+      // waited too. What a quiet holds is counted there and nowhere else.
+      if (quiet != null) {
+        partyMatchQuietRecordHeld(
+          _ref,
+          quiet: quiet,
+          evt: evt,
+          mentionsMe: mentionsMe,
+        );
+      } else if (ctx.gameMode &&
+          (ctx.selfDnd ||
+              TriageStats.outcomeOf(decision) == TriageOutcome.held) &&
           urgency != PartyUrgency.ambient) {
         _ref
             .read(heldSinceGameModeOnProvider.notifier)
@@ -156,6 +191,9 @@ class PartyTriageEngine {
               channelId: message.channelId,
               isDm: isDm,
               isMention: mentionsMe,
+              isHighlight: highlighted,
+              guildId: evt.event.guildId,
+              messageId: message.id,
             );
       }
     }

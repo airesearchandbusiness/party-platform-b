@@ -177,7 +177,6 @@ void main() {
 
     test('exposes the WCAG 2.2 AA minimums', () {
       expect(kWcagMinimumTextContrast, 4.5);
-      expect(kWcagMinimumLargeTextContrast, 3);
       expect(kWcagMinimumNonTextContrast, 3);
     });
   });

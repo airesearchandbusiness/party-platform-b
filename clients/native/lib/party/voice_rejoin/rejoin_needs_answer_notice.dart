@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/attention/notice_slot.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 
@@ -43,15 +44,24 @@ final Provider<void Function()> partyRejoinNeedsAnswerCueProvider =
 /// no prompt opens behind the game. A short cue plays at once, and a notice
 /// with Rejoin appears in Party's window, which is never raised or focused
 /// for it: right away if the window is in front, otherwise the next time it
-/// is (unless the player is in voice by then). The rejoin offer stays in the
-/// rejoin slot.
+/// is, after any other line that is up then (unless the player is in voice by
+/// that time). The rejoin offer stays in the rejoin slot.
 class PartyRejoinNeedsAnswerNotice {
   PartyRejoinNeedsAnswerNotice(this._ref);
 
   final Ref _ref;
   ProviderSubscription<WindowAttention>? _waiting;
+  void Function()? _showQueued;
 
-  /// Whether a notice waits for Party's window to be focused.
+  /// The queued notice must not replace another line, such as "what waited".
+  late final PartyNoticeSlot _slot = PartyNoticeSlot(
+    _ref,
+    gap: kRejoinNoticeGap,
+    onFree: _showWhenFree,
+  );
+
+  /// Whether a notice waits for Party's window to be focused, or for another
+  /// line there to go.
   bool get waitingForFocus => _waiting != null;
 
   /// Plays the cue and shows (or queues) the notice for [channelName];
@@ -64,19 +74,29 @@ class PartyRejoinNeedsAnswerNotice {
       _show(channelName, rejoin);
       return;
     }
-    _waiting = _ref.listen<WindowAttention>(rawWindowAttentionProvider, (
-      WindowAttention? _,
-      WindowAttention next,
-    ) {
-      if (next != WindowAttention.focused) {
-        return;
-      }
+    _showQueued = () => _show(channelName, rejoin);
+    _waiting = _ref.listen<WindowAttention>(
+      rawWindowAttentionProvider,
+      (_, _) => _showWhenFree(),
+    );
+  }
+
+  void _showWhenFree() {
+    final void Function()? show = _showQueued;
+    if (show == null ||
+        _ref.read(rawWindowAttentionProvider) != WindowAttention.focused) {
+      return;
+    }
+    if (_ref.read(voiceSessionProvider).isInVoice) {
       _stopWaiting();
-      if (_ref.read(voiceSessionProvider).isInVoice) {
-        return;
-      }
-      _show(channelName, rejoin);
-    });
+      return;
+    }
+    if (!_slot.isFree) {
+      _slot.wait();
+      return;
+    }
+    _stopWaiting();
+    show();
   }
 
   void _show(String channelName, VoidCallback rejoin) {
@@ -99,6 +119,7 @@ class PartyRejoinNeedsAnswerNotice {
   void _stopWaiting() {
     _waiting?.close();
     _waiting = null;
+    _showQueued = null;
   }
 }
 

@@ -31,6 +31,7 @@
 			<string>fluxer</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>party</string>
 				<string>fluxer</string>
 			</array>
 		</dict>
@@ -46,13 +47,13 @@
 	<key>NSMainNibFile</key>
 	<string>MainMenu</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Fluxer uses the microphone for voice channels and calls.</string>
+	<string>Party uses the microphone for voice channels and calls.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Fluxer uses the camera when you take a photo to send or turn on video in a call.</string>
+	<string>Party uses the camera when you take a photo to send or turn on video in a call.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Share photos from your library in a chat.</string>
 	<key>NSScreenCaptureUsageDescription</key>
-	<string>Fluxer captures the screen or window you choose to share.</string>
+	<string>Party captures the screen or window you choose to share.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

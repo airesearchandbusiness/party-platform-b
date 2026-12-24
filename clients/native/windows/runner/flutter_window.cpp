@@ -35,6 +35,9 @@ bool FlutterWindow::OnCreate() {
       std::make_unique<GlobalMouseThread>());
   default_audio_output_ = std::make_unique<DefaultAudioOutput>(
       flutter_controller_->engine()->messenger(), GetHandle());
+  // Party (w10-spoken-roster): starts no voice until something is said.
+  party_speech_ = std::make_unique<PartySpeech>(
+      flutter_controller_->engine()->messenger(), GetHandle());
 
   // When Party runs as administrator, let the link hand-off, tray and taskbar
   // messages from lower-integrity senders through (see uipi_message_filter.h).
@@ -60,6 +63,8 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  // Party (w10-spoken-roster): falls silent while the messenger lives.
+  party_speech_ = nullptr;
   // Party: unregisters the Core Audio callback while the messenger lives.
   default_audio_output_ = nullptr;
   global_input_ = nullptr;
@@ -83,6 +88,10 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
   if (default_audio_output_) {
     default_audio_output_->HandleMessage(message);
+  }
+  // Party (w10-spoken-roster): the end of an announcement.
+  if (party_speech_) {
+    party_speech_->HandleMessage(message);
   }
   if (flutter_controller_) {
     std::optional<LRESULT> result =

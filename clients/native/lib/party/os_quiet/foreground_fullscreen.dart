@@ -301,6 +301,36 @@ ForegroundReading windowsForegroundReading({
 bool windowsForegroundIsFullScreen() =>
     _readForeground(findPartyWindow: null).fullScreen;
 
+/// One reading of the window in front for "what am I playing": whether it
+/// is a full-screen app (see [isForegroundFullScreen]) and, only when it
+/// is, the id of the process that owns that same window.
+typedef ForegroundProcessReading = ({bool fullScreen, int? pid});
+
+/// The process reading when nothing could be read.
+const ForegroundProcessReading kNoForegroundProcessReading = (
+  fullScreen: false,
+  pid: null,
+);
+
+/// Whether the window in front is a full-screen app, and the id of its
+/// process. Both come from one read of one window handle, so the pid can
+/// never belong to a window that came to the front between two reads.
+/// Party's own windows are never full screen, so the pid is never Party's.
+/// The placement is not worked out.
+///
+/// [kNoForegroundProcessReading] off Windows (no library is opened) and
+/// when any Win32 call fails.
+ForegroundProcessReading windowsForegroundFullScreenProcess() {
+  final ({ForegroundReading reading, int? pid}) read = _readForegroundWithPid(
+    findPartyWindow: null,
+  );
+  final int? pid = read.pid;
+  if (!read.reading.fullScreen || pid == null || pid == 0) {
+    return kNoForegroundProcessReading;
+  }
+  return (fullScreen: true, pid: pid);
+}
+
 /// Builds one reading from the full-screen answer. [placement] is called
 /// only when [fullScreen] is true; otherwise, or when it is null, the
 /// placement is [FullScreenPlacement.unknown]. A window in front that is
@@ -320,13 +350,26 @@ ForegroundReading foregroundReadingFor({
 
 /// Reads the foreground window; with [findPartyWindow] null the placement
 /// is skipped and reads as unknown.
-ForegroundReading _readForeground({required int? Function()? findPartyWindow}) {
+ForegroundReading _readForeground({
+  required int? Function()? findPartyWindow,
+}) => _readForegroundWithPid(findPartyWindow: findPartyWindow).reading;
+
+const ({ForegroundReading reading, int? pid}) _kNoReadingWithPid = (
+  reading: kNoForegroundReading,
+  pid: null,
+);
+
+/// [_readForeground] plus the pid of the window it read, given only when
+/// that window is full screen.
+({ForegroundReading reading, int? pid}) _readForegroundWithPid({
+  required int? Function()? findPartyWindow,
+}) {
   if (!Platform.isWindows) {
-    return kNoForegroundReading;
+    return _kNoReadingWithPid;
   }
   final _ForegroundApi? api = _loadApi();
   if (api == null) {
-    return kNoForegroundReading;
+    return _kNoReadingWithPid;
   }
   final Pointer<_Rect> rect = calloc<_Rect>();
   final Pointer<_MonitorInfo> info = calloc<_MonitorInfo>();
@@ -337,15 +380,15 @@ ForegroundReading _readForeground({required int? Function()? findPartyWindow}) {
   try {
     final int hwnd = api.getForegroundWindow();
     if (hwnd == 0 || api.getWindowRect(hwnd, rect) == 0) {
-      return kNoForegroundReading;
+      return _kNoReadingWithPid;
     }
     final int monitor = api.monitorFromWindow(hwnd, _kMonitorDefaultToNull);
     if (monitor == 0) {
-      return kNoForegroundReading;
+      return _kNoReadingWithPid;
     }
     info.ref.cbSize = sizeOf<_MonitorInfo>();
     if (api.getMonitorInfo(monitor, info) == 0) {
-      return kNoForegroundReading;
+      return _kNoReadingWithPid;
     }
     final ScreenRect gameMonitor = _toScreenRect(info.ref.rcMonitor);
     final int classLength = api.getClassName(
@@ -363,15 +406,18 @@ ForegroundReading _readForeground({required int? Function()? findPartyWindow}) {
           (api.getWindowLongPtr(hwnd, _kGwlStyle) & kWsCaption) == kWsCaption,
       maximised: api.isZoomed(hwnd) != 0,
     );
-    return foregroundReadingFor(
-      fullScreen: fullScreen,
-      placement: findPartyWindow == null
-          ? null
-          : () => _partyPlacement(api, gameMonitor, findPartyWindow),
+    return (
+      reading: foregroundReadingFor(
+        fullScreen: fullScreen,
+        placement: findPartyWindow == null
+            ? null
+            : () => _partyPlacement(api, gameMonitor, findPartyWindow),
+      ),
+      pid: fullScreen ? pid.value : null,
     );
   } on Object catch (error) {
     debugPrint('Party: foreground window check failed: $error');
-    return kNoForegroundReading;
+    return _kNoReadingWithPid;
   } finally {
     calloc
       ..free(rect)

@@ -30,6 +30,7 @@ import 'package:fluxer_app/features/ui/input/fluxer_clipboard_scope.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/search_panel/search_panel_sync.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -51,6 +52,10 @@ class ChannelHeaderSearchField extends ConsumerStatefulWidget {
     required this.guildId,
     this.dm,
     this.highContrast = false,
+    this.width,
+    this.autofocus = false,
+    this.initialText = '',
+    this.tapGroup,
     super.key,
   });
 
@@ -58,6 +63,19 @@ class ChannelHeaderSearchField extends ConsumerStatefulWidget {
   final String? guildId;
   final DmConversation? dm;
   final bool highContrast;
+
+  /// Width of the field; [kChannelHeaderSearchFieldWidth] when null.
+  final double? width;
+
+  /// Whether the field takes focus when it first mounts.
+  final bool autofocus;
+
+  /// Party: text the field starts with, for a search already under way.
+  final String initialText;
+
+  /// Party: the [TapRegion] group whose taps neither close the suggestions
+  /// nor get swallowed by them, such as a close button beside the field.
+  final Object? tapGroup;
 
   @override
   ConsumerState<ChannelHeaderSearchField> createState() =>
@@ -112,6 +130,9 @@ class _ChannelHeaderSearchFieldState
       parent: _animationController,
       curve: Curves.easeOut,
     );
+    if (widget.initialText.isNotEmpty) {
+      _partyCarryText(widget.initialText);
+    }
     _controller.addListener(_onQueryChanged);
     _focusNode
       ..addListener(_onFocusChanged)
@@ -120,6 +141,9 @@ class _ChannelHeaderSearchFieldState
       ref
           .read(channelHeaderSearchProvider.notifier)
           .bindChannel(channelId: widget.channelId, guildId: widget.guildId);
+      if (widget.autofocus && mounted) {
+        _focusNode.requestFocus();
+      }
     });
   }
 
@@ -158,6 +182,36 @@ class _ChannelHeaderSearchFieldState
     super.dispose();
   }
 
+  // Party: text of a search under way, taken over from another field. Until
+  // it is edited, focus neither selects it nor opens suggestions over the
+  // results.
+  String _partyCarriedText = '';
+
+  void _partyCarryText(String text) {
+    _partyCarriedText = text;
+    _suppressAutoOpen = true;
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  // Party: catches up with a search typed or closed outside this field.
+  void _partySyncSearch() {
+    final ChannelHeaderSearchState search = ref.read(
+      channelHeaderSearchProvider,
+    );
+    if (search.channelId != widget.channelId) {
+      return;
+    }
+    if (!search.isActive) {
+      _clearSearch();
+    } else if (search.displayText != _controller.text) {
+      _partyCarryText(search.displayText);
+    }
+    _dismissAutocomplete();
+  }
+
   void _onQueryChanged() {
     pruneSearchHintMaps(
       query: _controller.text,
@@ -165,7 +219,10 @@ class _ChannelHeaderSearchFieldState
       channelsByName: _channelIdsByName,
     );
     _publishDisplayText(_controller.text);
-    _suppressAutoOpen = false;
+    if (_partyCarriedText != _controller.text) {
+      _partyCarriedText = '';
+    }
+    _suppressAutoOpen = _partyCarriedText.isNotEmpty;
     _updateAutocompleteMode();
     setState(() => _hasNavigated = false);
     _showOverlayIfNeeded();
@@ -1183,7 +1240,8 @@ class _ChannelHeaderSearchFieldState
       hints: hints,
       context: await _parseContext(),
     );
-    if (!query.hasSearchTerms) {
+    // Party: the field may be gone, closed while this was waiting.
+    if (!mounted || !query.hasSearchTerms) {
       return;
     }
 
@@ -1193,6 +1251,9 @@ class _ChannelHeaderSearchFieldState
     await ref
         .read(channelSearchProvider(widget.channelId, widget.guildId).notifier)
         .search(query: query);
+    if (!mounted) {
+      return;
+    }
 
     final AsyncValue<ChannelSearchHistoryRepository> repoAsync = ref.read(
       channelSearchHistoryRepositoryProvider,
@@ -1217,6 +1278,9 @@ class _ChannelHeaderSearchFieldState
           channelsByName: Map<String, String>.from(_channelIdsByName),
         ),
       );
+      if (!mounted) {
+        return;
+      }
     }
 
     setState(() {
@@ -1475,7 +1539,9 @@ class _ChannelHeaderSearchFieldState
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    ref.watch(channelHeaderSearchProvider);
+    ref
+      ..watch(channelHeaderSearchProvider)
+      ..listen<int>(partySearchSyncProvider, (_, _) => _partySyncSearch());
     final bool touchPrimary = isTouchPrimaryInput(ref);
     final _SearchFieldColors colors = _colors(context);
     final List<ChannelSearchAutocompleteEntry> entries = _buildEntries();
@@ -1504,7 +1570,7 @@ class _ChannelHeaderSearchFieldState
       key: _searchAnchorKey,
       link: _layerLink,
       child: SizedBox(
-        width: kChannelHeaderSearchFieldWidth,
+        width: widget.width ?? kChannelHeaderSearchFieldWidth,
         child: AnimatedContainer(
           duration: context.motion.fast,
           constraints: const BoxConstraints(minHeight: 36),
@@ -1575,7 +1641,7 @@ class _ChannelHeaderSearchFieldState
                   ? Alignment.topRight
                   : Alignment.topLeft,
               child: TapRegion(
-                groupId: this,
+                groupId: widget.tapGroup ?? this,
                 consumeOutsideTaps: true,
                 onTapOutside: (_) => _hideOverlay(),
                 child: TextFieldTapRegion(child: autocomplete),
@@ -1584,7 +1650,7 @@ class _ChannelHeaderSearchFieldState
           ),
         );
       },
-      child: TapRegion(groupId: this, child: searchField),
+      child: TapRegion(groupId: widget.tapGroup ?? this, child: searchField),
     );
   }
 
@@ -1605,6 +1671,7 @@ class _ChannelHeaderSearchFieldState
             return TextField(
               controller: _controller,
               focusNode: focusNode,
+              selectAllOnFocus: _partyCarriedText.isEmpty ? null : false,
               textAlignVertical: TextAlignVertical.center,
               style: context.textStyles.bodySmall.copyWith(
                 color: colors.text,

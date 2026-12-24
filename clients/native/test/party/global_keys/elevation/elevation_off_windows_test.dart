@@ -18,7 +18,6 @@ void main() {
       expect(async.pendingTimers, isEmpty);
       expect(container.read(elevatedKeysBlockProvider), isNull);
 
-      expect(foregroundIsElevatedAndWeAreNot(), isNull);
       expect(windowsElevationProbe(), isNull);
       expect(loadWindowsElevationWin32(), isNull);
       expect(debugElevationLibraryLoadAttempted, isFalse);

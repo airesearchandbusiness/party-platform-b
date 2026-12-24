@@ -7,8 +7,11 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/deskt
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/compact_header/compact_header_settings.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_layout.dart';
 import 'package:fluxer_app/party/narrow_voice/narrow_voice_scope.dart';
+import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
 /// The voice page in a narrow window: the header, the people in the call,
 /// and the call controls in their own row below them.
@@ -203,22 +206,30 @@ class _RenderPartyNarrowVoiceStageBody extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// Narrowest width the page header is laid out at: the width where the
-/// page goes back to upstream's stage. Upstream's header toolbar (call
-/// buttons, search field, pins, members, inbox) takes about 460 px, which
-/// leaves a 400 px page no room for the channel name and overflows. In a
-/// narrower page the header keeps this width and scrolls sideways instead,
-/// so the channel name stays readable at the start and no button is cut
-/// off for good.
+/// Narrowest width the page header is laid out at, with Fold header
+/// buttons into a menu (kPartyCompactHeader) off: the width where the page
+/// goes back to upstream's stage. Upstream's header toolbar (call buttons,
+/// search field, pins, members, inbox) takes about 460 px, which leaves a
+/// 400 px page no room for the channel name and overflows. With the setting
+/// off, a narrower page keeps the header at this width and scrolls it
+/// sideways, so the channel name stays readable at the start and no button
+/// is cut off for good. With it on, the header folds its buttons instead
+/// and is laid out at the page width (desktop pointer UI only).
 const double kPartyNarrowVoiceHeaderMinWidth = kPartyNarrowVoiceWideFromWidth;
 
-class _PartyNarrowVoiceHeader extends StatelessWidget {
+class _PartyNarrowVoiceHeader extends ConsumerWidget {
   const _PartyNarrowVoiceHeader({required this.header});
 
   final Widget header;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The fold works only with the desktop pointer UI; with touch input
+    // the header keeps scrolling sideways.
+    if (ref.watch(partySettingProvider(kPartyCompactHeader)) &&
+        usesDesktopPointerUi(context)) {
+      return header;
+    }
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         if (constraints.maxWidth >= kPartyNarrowVoiceHeaderMinWidth) {

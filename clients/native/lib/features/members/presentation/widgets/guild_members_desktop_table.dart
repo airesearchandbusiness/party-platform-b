@@ -27,6 +27,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/attention/ambient_animation_lifecycle.dart';
+import 'package:fluxer_app/party/names/legible_name_color.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/display_name.dart';
 import 'package:fluxer_app/shared/utils/role_color_utils.dart';
@@ -964,7 +965,7 @@ class _MembersDesktopTableRow extends ConsumerWidget {
                               style: context.textStyles.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: roleColor != null
-                                    ? Color(roleColor)
+                                    ? context.partyNameColor(Color(roleColor))
                                     : context.colors.textPrimary,
                               ),
                               overflow: TextOverflow.ellipsis,

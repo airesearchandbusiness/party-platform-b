@@ -163,6 +163,10 @@ class VoiceVideoQualityRows {
       return l10n.audioAndVideoStreamingModeCustomDescription;
     }
     final String label = screenShareResolutionLabel(l10n, quality.resolution);
+    // Party (w11-share-presets): Light has its own words.
+    if (mode == StreamingMode.light) {
+      return l10n.partyShareLightDescription(label, quality.frameRate);
+    }
     return mode == StreamingMode.gaming
         ? l10n.audioAndVideoStreamingModeGamingDescription(
             quality.frameRate,

@@ -21,7 +21,9 @@ import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/party/desktop_toasts/channel_toast_tracker.dart';
 import 'package:fluxer_app/party/desktop_toasts/incoming_call_policy.dart';
+import 'package:fluxer_app/party/highlight_words/highlight_words.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
+import 'package:fluxer_dart/export.dart' show UserNotificationSettings;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/instance_runtime_config_override.dart';
@@ -120,6 +122,20 @@ const DesktopMessageNotificationContent _redacted =
       guildId: 'g1',
     );
 
+/// [triageMessage] ("hello") in a channel set to "Only @mentions".
+MessageCreated _onlyMentions(String id) {
+  final MessageCreated base = triageMessage(id);
+  return MessageCreated(
+    event: base.event,
+    snapshot: const MessagePersistSnapshot(
+      mentionsCurrentUser: false,
+      isDm: false,
+      acknowledgedByGateway: false,
+      notificationLevel: UserNotificationSettings.onlyMentions,
+    ),
+  );
+}
+
 ChannelToastTracker _tracker({bool collapse = true}) => ChannelToastTracker(
   collapseSetting: () => collapse,
   moreLabel: (int count) => '+$count',
@@ -132,6 +148,7 @@ Future<void> _present(
   bool direct = false,
   bool redacted = false,
   String channelId = 'c1',
+  String? iconPath,
 }) => tracker.present(
   channelId: channelId,
   messageId: messageId,
@@ -139,6 +156,7 @@ Future<void> _present(
   payload: <String, String>{'channel_id': channelId, 'message_id': messageId},
   direct: direct,
   redacted: redacted,
+  iconPath: iconPath,
 );
 
 void main() {
@@ -193,6 +211,50 @@ void main() {
       expect(
         _bindingsOf(_plugin.shown.last)['partyMore'],
         testL10n.partyDesktopAlertsMoreMessages(1),
+      );
+    });
+
+    test('a highlight word shows the banner again', () async {
+      final ProviderContainer c = await _startBinding();
+      await _emit(c, triageMessage('100000000000000001'), shows: 1);
+      // The test messages say "hello".
+      c.read(partySettingProvider(kHighlightWords).notifier).set(<String>[
+        'hello',
+      ]);
+      await _emit(c, triageMessage('100000000000000002'), shows: 2);
+      expect(_plugin.updates, isEmpty);
+      expect(_plugin.shown.last.id, partyChannelToastId('c1'));
+    });
+
+    test(
+      'a highlight word in an "Only @mentions" channel shows a toast',
+      () async {
+        final ProviderContainer c = await _startBinding();
+        c.read(partySettingProvider(kHighlightWords).notifier).set(<String>[
+          'hello',
+        ]);
+        await _emit(c, _onlyMentions('100000000000000001'), shows: 1);
+        expect(_plugin.shown.single.id, partyChannelToastId('c1'));
+      },
+    );
+
+    test('without highlight words that channel stays quiet', () async {
+      final ProviderContainer c = await _startBinding();
+      c
+          .read(messageRealtimeBusProvider)
+          .emit(_onlyMentions('100000000000000001'));
+      for (int i = 0; i < 20; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(_plugin.shown, isEmpty);
+    });
+
+    test('partyToastIsDirect counts highlighted only when told', () {
+      final MessageCreated plain = triageMessage('100000000000000001');
+      expect(partyToastIsDirect(plain, kTriageTestUid), isFalse);
+      expect(
+        partyToastIsDirect(plain, kTriageTestUid, highlighted: true),
+        isTrue,
       );
     });
 
@@ -262,6 +324,39 @@ void main() {
       await _present(tracker, '1');
       await _present(tracker, '2', content: _redacted, redacted: true);
       expect(_plugin.updates.single.bindings['partyBody'], 'New mention');
+    });
+
+    test('a server notification has no avatar, since an update can change '
+        'the sender but not the picture', () async {
+      final ChannelToastTracker tracker = _tracker();
+      await _present(tracker, '1', iconPath: '/alice.png');
+      await _present(tracker, '2', iconPath: '/bob.png', direct: true);
+      expect(_plugin.shown, hasLength(2));
+      for (final FakeShown shown in _plugin.shown) {
+        expect(shown.details?.images, isEmpty);
+      }
+    });
+
+    test('a direct message keeps its avatar', () async {
+      final ChannelToastTracker tracker = _tracker();
+      await _present(
+        tracker,
+        '1',
+        channelId: 'dm1',
+        content: const DesktopMessageNotificationContent(
+          title: 'Alice',
+          body: 'gg',
+          guildId: null,
+        ),
+        direct: true,
+        iconPath: '/alice.png',
+      );
+      expect(_plugin.shown.single.details?.images, hasLength(1));
+    });
+
+    test('per-message notifications keep the avatar', () async {
+      await _present(_tracker(collapse: false), '1', iconPath: '/alice.png');
+      expect(_plugin.shown.single.details?.images, hasLength(1));
     });
 
     test('a dismissed notification is shown again', () async {

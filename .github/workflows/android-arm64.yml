@@ -8,7 +8,7 @@ on:
         type: string
       tag:
         description: Existing prerelease to receive ARM64 package
-        default: v0.1.1-alpha.1
+        default: v0.1.4-alpha.1
         required: true
         type: string
 permissions:

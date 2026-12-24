@@ -404,6 +404,29 @@ void main() {
     },
   );
 
+  test('a full gateway recovery does not announce a known device again', () {
+    fakeAsync((FakeAsync async) {
+      final _Harness h = _Harness(initialStates: <VoiceState>[_vs('phone')]);
+      async.flushMicrotasks();
+      // A fresh READY empties the voice states and then fills them again,
+      // while the call itself stays up.
+      final VoiceState own = h.container.read(
+        voiceStatesMapProvider(_me),
+      )[_local]!;
+      h.container.read(voiceStatesMapProvider(_me).notifier)
+        ..clear()
+        ..updateBulk(<VoiceState>[own, _vs('phone')]);
+      expect(h.toasts.shownToasts, isEmpty);
+
+      // A device that joined while the gateway was away is still announced.
+      h.container.read(voiceStatesMapProvider(_me).notifier)
+        ..clear()
+        ..updateBulk(<VoiceState>[own, _vs('phone'), _vs('tablet')]);
+      expect(h.toasts.visible.single.message, _guarded(1));
+      h.dispose();
+    });
+  });
+
   test('a second newcomer replaces the notice instead of stacking', () {
     fakeAsync((FakeAsync async) {
       final _Harness h = _Harness();

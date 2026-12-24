@@ -31,6 +31,12 @@ final Provider<PartyPushCueSnapshotWriter> partyPushCueWriterProvider =
       (Ref ref) => writePartyPushCueSnapshot,
     );
 
+/// Deletes one account's snapshot. Overridden in tests.
+final Provider<Future<void> Function(String userId)>
+partyPushCueDeleterProvider = Provider<Future<void> Function(String userId)>(
+  (Ref ref) => deletePartyPushCueSnapshot,
+);
+
 /// The signed-in player's nickname per guild id, for guilds where one is
 /// set, from the local member cache.
 final StreamProvider<Map<String, String>> partyPushOwnNicknamesProvider =

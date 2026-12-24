@@ -629,10 +629,11 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     }
     if (existing == null) {
       await _openMicrophone(options: options, inputGain: inputGain);
-    } else {
-      existing.mediaStreamTrack.enabled = _micGateOpen;
     }
     _micMuted = false;
+    // Party: opened only here; a restart while muted never opens the track.
+    _localTracks[VoiceMeshSource.microphone]?.mediaStreamTrack.enabled =
+        _micGateOpen;
     _publishLocalChange();
   }
 
@@ -668,7 +669,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     }
     await track.start();
     await Helper.setVolume(inputGain, track.mediaStreamTrack);
-    track.mediaStreamTrack.enabled = _micGateOpen;
+    track.mediaStreamTrack.enabled = !_micMuted && _micGateOpen;
     await _stopMicVisualizer();
     await _replaceLocalTrack(VoiceMeshSource.microphone, track);
     if (_closed) {

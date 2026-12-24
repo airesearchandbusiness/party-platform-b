@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
+import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinator.dart';
 import 'package:fluxer_app/features/shell/providers/drawer/reveal_side_provider.dart';
 import 'package:fluxer_app/party/narrow_shell/channel_panel_state.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
@@ -208,6 +209,42 @@ void main() {
       drawer.open();
       route.goTo('/channels/@me/dm1');
       expect(c.read(partyChannelDrawerProvider), isFalse);
+    });
+
+    test('closes when the open channel or DM is picked again, and stays '
+        'open while browsing communities', () async {
+      final ProviderContainer c = await start();
+      c.listen(partyChannelDrawerProvider, (_, _) {});
+      final PartyChannelDrawerController drawer = c.read(
+        partyChannelDrawerProvider.notifier,
+      )..reportShellMode(ChannelPanelMode.drawer, owner: Object());
+      final FakeRoute route = c.read(routeStateProvider.notifier) as FakeRoute;
+      drawer.open();
+
+      // Picking another community opens its remembered channel and keeps
+      // the list revealed.
+      DrawerNavigationCoordinator.revealDrawer(c);
+      route.goTo('/channels/g2/c9');
+      await c.pump();
+      expect(c.read(partyChannelDrawerProvider), isTrue);
+
+      for (final String open in const <String>[
+        '/channels/g2/c9',
+        '/channels/@me/dm1',
+      ]) {
+        route.goTo(open);
+        await c.pump();
+        drawer.open();
+        DrawerNavigationCoordinator.revealDrawer(c);
+        await c.pump();
+        expect(c.read(partyChannelDrawerProvider), isTrue, reason: open);
+
+        // Picking it again asks for the same route.
+        DrawerNavigationCoordinator.prepareForNavigation(c, open);
+        route.goTo(open);
+        await c.pump();
+        expect(c.read(partyChannelDrawerProvider), isFalse, reason: open);
+      }
     });
 
     test('Home from a chat keeps the drawer open although the reveal side '

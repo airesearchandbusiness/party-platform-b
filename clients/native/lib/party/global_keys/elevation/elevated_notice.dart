@@ -10,7 +10,6 @@ import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provi
 import 'package:fluxer_app/core/push/android/local_notifications.dart';
 import 'package:fluxer_app/core/push/notification/ids.dart';
 import 'package:fluxer_app/core/talker.dart';
-import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
@@ -21,12 +20,14 @@ import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/attention/notice_slot.dart';
 import 'package:fluxer_app/party/attention/window_attention.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
 import 'package:fluxer_app/party/global_keys/elevation/elevated_notice_policy.dart';
 import 'package:fluxer_app/party/global_keys/elevation/elevated_notice_route.dart';
 import 'package:fluxer_app/party/global_keys/elevation/windows_elevation.dart';
 import 'package:fluxer_app/party/global_keys/global_input_support.dart';
+import 'package:fluxer_app/party/global_keys/global_keys_warning_line.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 /// How long the in-app toast stays, when it is used.
@@ -120,6 +121,21 @@ final Provider<bool> elevatedNoticeInVoiceProvider = Provider<bool>(
   name: 'elevatedNoticeInVoice',
 );
 
+/// The in-app notice, so that the watcher knows its own toast from another
+/// feature's.
+class ElevatedNoticeToast extends FluxerToast {
+  const ElevatedNoticeToast({
+    required this.programName,
+    required super.message,
+    super.variant,
+    super.duration,
+    super.action,
+    super.leading,
+  });
+
+  final String? programName;
+}
+
 /// How the notice reaches the player.
 @immutable
 class ElevatedNoticePresenter {
@@ -179,12 +195,13 @@ final Provider<ElevatedNoticePresenter> elevatedNoticePresenterProvider =
         productName: ref.read(instanceRuntimeConfigProvider).productName,
         programName: programName,
       );
-      void showInApp(String message) {
+      void showInApp(String? programName) {
         ref
             .read(toastProvider.notifier)
             .show(
-              FluxerToast(
-                message: message,
+              ElevatedNoticeToast(
+                programName: programName,
+                message: bodyFor(programName),
                 variant: FluxerToastVariant.warning,
                 duration: kElevatedNoticeToastDuration,
                 leading: const Icon(PhosphorIconsBold.keyboard, size: 20),
@@ -219,9 +236,9 @@ final Provider<ElevatedNoticePresenter> elevatedNoticePresenterProvider =
                     body: body,
                     payload: kElevatedNoticePayload,
                   ),
-              showInApp: showInApp,
+              showInApp: (_) => showInApp(programName),
             ),
-        showInApp: (String? programName) => showInApp(bodyFor(programName)),
+        showInApp: showInApp,
       );
     }, name: 'elevatedNoticePresenter');
 
@@ -235,13 +252,15 @@ final Provider<ElevatedNoticePresenter> elevatedNoticePresenterProvider =
 /// running behind it), unless the program has exited. The first time Party
 /// is focused after a notice, the in-app toast shows it once more if that
 /// program still runs: Windows may have held the notification back, and an
-/// in-app toast is never shown into a hidden window.
+/// in-app toast is never shown into a hidden window. It comes after any other
+/// line that is up then; a notice that is itself still up counts as seen.
 class ElevatedNoticeWatcher extends Notifier<void> {
   Timer? _timer;
   final Set<String> _notified = <String>{};
 
-  /// The last notice, until Party is focused.
+  /// The last notice, until it was shown in Party's focused window.
   ElevatedKeysBlock? _unseen;
+  late PartyNoticeSlot _slot;
 
   @override
   void build() {
@@ -250,6 +269,11 @@ class ElevatedNoticeWatcher extends Notifier<void> {
     if (probe == null) {
       return;
     }
+    _slot = PartyNoticeSlot(
+      ref,
+      gap: kElevatedNoticeGap,
+      onFree: () => _showUnseen((int pid) => probe.isRunning(pid) ?? false),
+    );
     ref
       ..listen<bool>(
         elevatedNoticeKeysListeningProvider,
@@ -267,7 +291,8 @@ class ElevatedNoticeWatcher extends Notifier<void> {
           _onFocused(probe);
         }
         _sync(probe);
-      });
+      })
+      ..listen<List<ToastEntry>>(toastProvider, (_, _) => _markSeen());
     // The first reading runs after build, from a timer, like every other.
     _sync(probe, clear: false);
   }
@@ -371,7 +396,7 @@ class ElevatedNoticeWatcher extends Notifier<void> {
 
   /// On focus, drops the line when its program has exited (or cannot be
   /// found any more), so settings never blame a game that is gone; then
-  /// shows an unseen notice in-app once if its program still runs.
+  /// shows an unseen notice.
   void _onFocused(ElevationProbe probe) {
     final Map<int, bool> running = <int, bool>{};
     bool runs(int pid) =>
@@ -380,11 +405,45 @@ class ElevatedNoticeWatcher extends Notifier<void> {
     if (held != null && !runs(held.pid)) {
       _publish(null);
     }
+    _showUnseen(runs);
+  }
+
+  /// Drops the unseen notice while its own toast is up in Party's focused
+  /// window: shown as the block was found, it must not come a second time.
+  void _markSeen() {
     final ElevatedKeysBlock? unseen = _unseen;
-    _unseen = null;
-    if (unseen == null || !_keysInVoice() || !runs(unseen.pid)) {
+    if (unseen == null ||
+        ref.read(windowAttentionProvider) != WindowAttention.focused) {
       return;
     }
+    for (final ToastEntry entry in ref.read(toastProvider)) {
+      final FluxerToast toast = entry.toast;
+      if (entry.isVisible &&
+          toast is ElevatedNoticeToast &&
+          toast.programName == unseen.programName) {
+        _unseen = null;
+      }
+    }
+  }
+
+  /// Shows an unseen notice in-app once if its program still runs, after any
+  /// other line that is up.
+  void _showUnseen(bool Function(int pid) runs) {
+    _markSeen();
+    final ElevatedKeysBlock? unseen = _unseen;
+    if (unseen == null ||
+        ref.read(windowAttentionProvider) != WindowAttention.focused) {
+      return;
+    }
+    if (!_keysInVoice() || !runs(unseen.pid)) {
+      _unseen = null;
+      return;
+    }
+    if (!_slot.isFree) {
+      _slot.wait();
+      return;
+    }
+    _unseen = null;
     try {
       ref.read(elevatedNoticePresenterProvider).showInApp(unseen.programName);
     } on Object catch (error, stackTrace) {
@@ -429,34 +488,11 @@ class ElevatedKeysLine extends ConsumerWidget {
     final String productName = ref.watch(
       instanceRuntimeConfigProvider.select((config) => config.productName),
     );
-    final colors = context.colors;
-    return Semantics(
-      liveRegion: true,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: context.layout.s2),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Icon(
-              PhosphorIconsFill.warning,
-              size: 16,
-              color: colors.statusWarning,
-            ),
-            SizedBox(width: context.layout.s2),
-            Expanded(
-              child: Text(
-                elevatedKeysNoticeText(
-                  l10n,
-                  productName: productName,
-                  programName: block.programName,
-                ),
-                style: context.textStyles.smallText.copyWith(
-                  color: colors.textSecondary,
-                ),
-              ),
-            ),
-          ],
-        ),
+    return GlobalKeysWarningLine(
+      elevatedKeysNoticeText(
+        l10n,
+        productName: productName,
+        programName: block.programName,
       ),
     );
   }

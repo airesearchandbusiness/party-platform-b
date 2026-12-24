@@ -28,6 +28,7 @@ import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls
 import 'package:fluxer_app/features/voice/utils/callkit/callkit_policy.dart';
 import 'package:fluxer_app/party/cues/sfx_bindings.dart';
 import 'package:fluxer_app/party/desktop_toasts/incoming_call_binding.dart';
+import 'package:fluxer_app/party/highlight_words/highlight_words_provider.dart';
 import 'package:fluxer_app/party/triage/triage_binding.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -135,6 +136,8 @@ Future<void> _playBestEffortMessageSfxAfterCancellation({
           foreground: true,
           viewingChannel: false,
           hasObscuringOverlay: false,
+          // Party: highlight words count as a mention.
+          highlighted: partyHighlightMatchesSdk(ref, evt.event.message, uid),
         );
     if (request == null) {
       return;
@@ -232,6 +235,12 @@ void fluxerMessageSfxBinding(Ref ref) {
                     activeCh == evt.event.message.channelId &&
                     (!isFluxerDesktopOs || isDesktopMainWindowFocused()),
                 hasObscuringOverlay: ref.read(hasObscuringOverlayProvider),
+                // Party: highlight words count as a mention.
+                highlighted: partyHighlightMatchesSdk(
+                  ref,
+                  evt.event.message,
+                  uid,
+                ),
               );
           if (request == null) {
             return;

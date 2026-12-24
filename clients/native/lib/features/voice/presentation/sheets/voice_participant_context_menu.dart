@@ -31,6 +31,8 @@ import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_action
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_capability.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/shot_caller/shot_caller_menu.dart';
+import 'package:fluxer_app/party/stream_saver/stream_saver_menu.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -270,6 +272,16 @@ class VoiceParticipantContextMenu {
               : null,
         );
 
+    // Party: mark this person as a shot caller, next to their volume.
+    final VoiceParticipantMenuGroup? shotCaller = partyShotCallerMenuGroup(
+      ref: ref,
+      target: target,
+      capabilities: capabilities,
+      l10n: l10n,
+    );
+    if (shotCaller != null) {
+      groups.add(shotCaller);
+    }
     if (!capabilities.isScreenShareTile) {
       _addRoleAndModerationGroups(
         groups: groups,
@@ -280,6 +292,17 @@ class VoiceParticipantContextMenu {
         close: close,
         roleMenuState: roleMenuState,
       );
+    } else {
+      // Party: keep one watched stream running under a full-screen game.
+      final VoiceParticipantMenuGroup? keepStream = partyKeepStreamMenuGroup(
+        ref: ref,
+        l10n: l10n,
+        target: target,
+        capabilities: capabilities,
+      );
+      if (keepStream != null) {
+        groups.add(keepStream);
+      }
     }
     if (!capabilities.isCurrentUser) {
       final IarUserContext reportContext = _reportContext(ref, target);

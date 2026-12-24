@@ -328,7 +328,11 @@ NOTES = f'docs/RELEASE-{TAG}.md'
 TAG_JQ = '.object.type + " " + .object.sha'
 TAG_REF = f'repos/{REPO}/git/ref/tags/{TAG}'
 NO_TAG = gh('api', TAG_REF, '--jq', TAG_JQ, exit=1, stderr='gh: Not Found (HTTP 404)\n')
-NO_RELEASE = gh('release', 'view', TAG, exit=1, stderr='release not found\n')
+RELEASE_VIEW = ('release', 'view', TAG, '--json', 'isDraft', '--jq', '.isDraft')
+NO_RELEASE = gh(*RELEASE_VIEW, exit=1, stderr='release not found\n')
+DRAFT_RELEASE = gh(*RELEASE_VIEW, stdout='true\n')
+PUBLISHED_RELEASE = gh(*RELEASE_VIEW, stdout='false\n')
+RELEASE_ERROR = gh(*RELEASE_VIEW, exit=1, stderr='HTTP 502: Bad Gateway\n')
 PUBLISH_ENV = {'GH_REPO': REPO, 'BUILD_RUN': '123', 'BUILD_SHA': SHA, 'RELEASE_TAG': TAG,
                'NOTES_FILE': NOTES, 'GITHUB_REF_NAME': 'main'}
 
@@ -353,7 +357,7 @@ class PublishInputsTest(StepTestCase):
         self.assertPasses(self.check([NO_RELEASE, NO_TAG]))
 
     def test_notes_of_another_release_are_refused(self):
-        # The defaults name v0.1.1-alpha.1 twice; changing only the tag must not publish old notes.
+        # The defaults name one release twice; changing only the tag must not publish old notes.
         run = self.check([NO_RELEASE, NO_TAG], env={'RELEASE_TAG': 'v0.1.2-alpha.1'})
         self.assertFails(run, 'notes_file must be docs/RELEASE-v0.1.2-alpha.1.md')
 
@@ -366,7 +370,20 @@ class PublishInputsTest(StepTestCase):
         self.assertFails(run, f'Release notes {NOTES} are missing')
 
     def test_existing_release_is_refused(self):
-        self.assertFails(self.check([gh('release', 'view', TAG), NO_TAG]), f'Release {TAG} already exists')
+        for tag in ([NO_TAG], tag_at(f'commit {SHA}')):
+            self.assertFails(self.check([PUBLISHED_RELEASE, *tag]), f'Release {TAG} already exists')
+
+    def test_prepared_draft_is_accepted_with_or_without_its_tag(self):
+        # GitHub creates a draft's tag only when the draft is published.
+        self.assertPasses(self.check([DRAFT_RELEASE, NO_TAG]))
+        self.assertPasses(self.check([DRAFT_RELEASE, *tag_at(f'commit {SHA}')]))
+
+    def test_draft_does_not_excuse_a_tag_at_another_commit(self):
+        run = self.check([DRAFT_RELEASE, *tag_at(f'commit {OTHER_SHA}')])
+        self.assertFails(run, f'Tag {TAG} already exists at {OTHER_SHA}, not at {SHA}')
+
+    def test_release_lookup_failure_is_not_taken_as_absence(self):
+        self.assertFails(self.check([RELEASE_ERROR, NO_TAG]), f'Could not check whether release {TAG} exists')
 
     def test_tag_at_another_commit_is_refused(self):
         # GitHub would ignore --target and publish the new binaries at the old tag's commit.
@@ -392,8 +409,11 @@ class PublishReleaseTest(StepTestCase):
     TAG_TAKEN = dict(CREATE_TAG, exit=1, stdout='', stderr='gh: Reference already exists (HTTP 422)\n')
     CREATE_RELEASE = gh('release', 'create', TAG, 'release/Party-Android.apk', prefix=True)
 
-    def publish(self, rules):
-        return self.run_step(self.step, PUBLISH_ENV, rules,
+    UPLOAD = gh('release', 'upload', TAG, 'release/Party-Android.apk', '--clobber')
+    EDIT = gh('release', 'edit', TAG, prefix=True)
+
+    def publish(self, rules, release=NO_RELEASE):
+        return self.run_step(self.step, PUBLISH_ENV, [*rules, release],
                              files={NOTES: 'Notes\n', 'release/Party-Android.apk': 'apk'})
 
     def test_release_is_created_on_a_tag_made_at_the_reviewed_commit(self):
@@ -404,6 +424,48 @@ class PublishReleaseTest(StepTestCase):
         self.assertIn('--verify-tag', create)
         self.assertNotIn('--target', create)
         self.assertEqual(run.calls[0], self.CREATE_TAG['argv'])
+
+    def draft_rules(self, *assets):
+        view = gh('release', 'view', TAG, '--json', 'assets', '--jq', '.assets[].name',
+                  stdout=''.join(f'{name}\n' for name in assets))
+        return [self.CREATE_TAG, *tag_at(f'commit {SHA}'), view, self.UPLOAD, self.EDIT, self.CREATE_RELEASE]
+
+    def test_draft_is_filled_then_published_at_the_reviewed_commit(self):
+        # The second case is a run interrupted between upload and publishing.
+        for assets in ((), ('Party-Android.apk',)):
+            with self.subTest(assets=assets):
+                run = self.publish(self.draft_rules(*assets), release=DRAFT_RELEASE)
+                self.assertPasses(run)
+                # The draft may have had no tag: it must exist, at the reviewed commit, before publishing.
+                self.assertEqual(run.calls[0], self.CREATE_TAG['argv'])
+                self.assertEqual(run.calls[-2], self.UPLOAD['argv'])
+                edit = run.calls[-1]
+                self.assertEqual(edit[:3], ['release', 'edit', TAG])
+                for option in ('--draft=false', '--prerelease', '--verify-tag'):
+                    self.assertIn(option, edit)
+                self.assertEqual(edit[edit.index('--notes-file') + 1], NOTES)
+                self.assertNotIn('create', [call[1] for call in run.calls if call[0] == 'release'])
+
+    def test_draft_with_a_file_of_another_origin_is_not_published(self):
+        run = self.publish(self.draft_rules('Party-Android.apk', 'Other.exe'), release=DRAFT_RELEASE)
+        self.assertFails(run, f'Draft {TAG} has a file this build did not make: Other.exe')
+        self.assertFalse({'upload', 'edit', 'create'} & {call[1] for call in run.calls if call[0] == 'release'})
+
+    def test_failed_upload_leaves_the_draft_unpublished(self):
+        rules = [dict(rule, exit=1) if rule is self.UPLOAD else rule for rule in self.draft_rules()]
+        run = self.publish(rules, release=DRAFT_RELEASE)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertNotIn('edit', [call[1] for call in run.calls if call[0] == 'release'])
+
+    def test_release_published_in_the_meantime_is_not_changed(self):
+        run = self.publish(self.draft_rules(), release=PUBLISHED_RELEASE)
+        self.assertFails(run, f'Release {TAG} is already published')
+        self.assertFalse({'upload', 'edit', 'create'} & {call[1] for call in run.calls if call[0] == 'release'})
+
+    def test_release_lookup_error_publishes_nothing(self):
+        run = self.publish(self.draft_rules(), release=RELEASE_ERROR)
+        self.assertFails(run, f'Could not check whether release {TAG} exists')
+        self.assertFalse({'upload', 'edit', 'create'} & {call[1] for call in run.calls if call[0] == 'release'})
 
     def test_tag_made_elsewhere_in_the_meantime_stops_the_release(self):
         run = self.publish([self.TAG_TAKEN, *tag_at(f'commit {OTHER_SHA}'), self.CREATE_RELEASE])
@@ -556,6 +618,12 @@ FIRST_ALPHA = {'v0.1.0-alpha.1': {'android-package.txt': badging(3, '0.1.0'),
                                   'android-signature.txt': signature(SIGNER_KEY)}}
 
 
+# The original project's later alphas, with version codes from the same build workflow.
+LATER_ALPHAS = {**FIRST_ALPHA, **{f'v0.1.{patch}-alpha.1': {'android-package.txt': badging(code, f'0.1.{patch}'),
+                                                           'android-signature.txt': signature(SIGNER_KEY)}
+                                  for patch, code in ((1, 4), (2, 6))}}
+
+
 class PublishAndroidVersionTest(StepTestCase):
     workflow, job = 'publish-alpha.yml', 'publish'
     step = 'Compare Android version and signer with earlier releases'
@@ -568,6 +636,11 @@ class PublishAndroidVersionTest(StepTestCase):
 
     def test_higher_code_matching_tag_and_same_signer_pass(self):
         self.assertPasses(self.compare())
+
+    def test_next_release_goes_above_the_original_projects_alphas(self):
+        self.assertPasses(self.compare(code=7, name='0.1.4', releases=LATER_ALPHAS, tag='v0.1.4-alpha.1'))
+        run = self.compare(code=6, name='0.1.4', releases=LATER_ALPHAS, tag='v0.1.4-alpha.1')
+        self.assertFails(run, 'versionCode 6 is not above 6 of v0.1.2-alpha.1')
 
     def test_version_name_must_match_the_tag(self):
         self.assertFails(self.compare(name='0.1.0'), f'versionName 0.1.0 does not match {TAG}')
@@ -616,6 +689,24 @@ class BuildVersionPreflightTest(StepTestCase):
 
     def test_build_above_every_release_passes(self):
         self.assertPasses(self.preflight(4))
+
+    def test_default_version_goes_above_the_original_projects_alphas(self):
+        document = load(WORKFLOW_DIR / 'build-apps.yml')
+        # PyYAML reads the bare key `on` as the boolean True.
+        version = document.get('on', document.get(True))['workflow_dispatch']['inputs']['version']['default']
+        self.assertPasses(self.preflight(7, version=version, releases=LATER_ALPHAS))
+        self.assertFails(self.preflight(6, version=version, releases=LATER_ALPHAS),
+                         'build number 6 is not above versionCode 6 of v0.1.2-alpha.1')
+        self.assertFails(self.preflight(7, version='0.1.1', releases=LATER_ALPHAS),
+                         'version 0.1.1 is below 0.1.2 of v0.1.2-alpha.1')
+
+    def test_workflow_defaults_name_one_release(self):
+        def default(workflow, name):
+            document = load(WORKFLOW_DIR / workflow)
+            return document.get('on', document.get(True))['workflow_dispatch']['inputs'][name]['default']
+        tag = default('publish-alpha.yml', 'tag')
+        self.assertEqual(default('android-arm64.yml', 'tag'), tag)
+        self.assertRegex(tag, rf'^v{re.escape(default("build-apps.yml", "version"))}-')
 
     def test_build_number_at_or_below_the_first_alpha_is_refused(self):
         self.assertFails(self.preflight(3), 'build number 3 is not above versionCode 3 of v0.1.0-alpha.1')

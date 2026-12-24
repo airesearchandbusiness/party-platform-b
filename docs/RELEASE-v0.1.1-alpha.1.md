@@ -1,180 +1,20 @@
-Second private playtest of **Party**, an independently hosted Fluxer derivative. This is still an early alpha, not a Discord replacement. It fixes the 0.1.0 connection problem and adds a set of features for people who play games while they talk. None of the new gamer features has been run on a real device with a real game yet: they have unit and widget tests only. The list at the end says what needs a check, and your reports from the playtest are how it gets done.
+Party Android connection hotfix, with matching Windows packages.
 
-## Update from 0.1.0
+## Install
 
-- **The gateway fix comes first.** 0.1.0 signed in and then could not reach the gateway, because the app dropped port 8443 and the `/gateway` path from the gateway address. New sign-ins and sessions you already saved now keep the gateway address the server announces.
-- **Android:** install the new APK over the old one. The release workflow only publishes an APK with a higher version code than 0.1.0, signed with the same key as 0.1.0, so Android can update the installed app in place. Those two rules are enforced by the workflow; it has not been tried on a phone yet.
-- **Windows installer:** `Party-Windows-Setup.exe` is built with the same package ID as 0.1.0, so it is expected to update the existing install. This has not been tried on a PC yet. For the portable zip, unzip `Party-Windows-Portable.zip` into an empty folder.
-- **Windows data:** Party now keeps its own database in `%APPDATA%\Party contributors\Party\database`. Before, it used `Documents\fluxer_app\fluxer.db`, which upstream Fluxer's Windows app also opens. On first start, Party copies the old file once, but only when every saved account in it is on Party's instance. Otherwise you sign in again. The old file is left where it is.
+- **Pixel 8 and other ARM64 phones:** download `Party-Android-arm64.apk` and install it over the previous Party app. The package ID and signing key are unchanged; uninstalling or clearing app data is unnecessary.
+- **Other Android architectures:** use the larger `Party-Android.apk` universal package.
+- **Windows x64:** use `Party-Windows-Setup.exe` or extract `Party-Windows-Portable.zip` before launching Party.
+- Sign in with the same account created on **https://65.109.219.246:8443**. Registration remains invite-only.
 
-## Install and join
+## Fixed
 
-- **Windows x64:** `Party-Windows-Setup.exe`, or unzip `Party-Windows-Portable.zip` into an empty folder before running `Party.exe`.
-- **Android 7.0+:** prefer `Party-Android-arm64.apk` on a 64-bit ARM phone. `Party-Android.apk` is the larger universal fallback for ARM32 and x86_64 as well. Both are signed with the same Party project key. Allow installation from your download source when Android asks.
-- The apps default to **https://65.109.219.246:8443**. No purchased domain is required.
-- Registration is invite-only. Ask the operator for a private registration link, create a username and password in the browser, then sign in with the same account in the apps. The friend invitation joins **Party Playtest**, with `general` and `Lobby` channels.
-- Downloads come with SHA-256 checksums and the Android signature and package listing.
+The first native alpha could authenticate successfully but then show **Connection lost**: the gateway fallback discarded the instance's custom port and path. Party now uses the complete discovered gateway (`wss://65.109.219.246:8443/gateway`) and also repairs the missing gateway configuration of saved alpha sessions. Discovery results are checked against the selected instance before use.
 
-## Voice
+## Build provenance
 
-Details: [In voice](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#in-voice) and [After a crash or a disconnect](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#after-a-crash-or-a-disconnect) in the gamer guide.
+Packages come from [build 47034521156](https://github.com/amirX01/party-platform/actions/runs/47034521156), source `07de160d8206c1180303387bf1205301cb9b466a`. Windows and Android builds and Party endpoint/gateway regression tests passed. Windows passed its process-startup check. APK signature and checksum metadata accompany the downloads. The ARM64 package preserves the universal build's Dart code and resources, removes other architectures' libraries, and is signed with the same project key.
 
-- **Transmit status:** a short status next to your voice controls says what your microphone is doing, such as "Live", "Talking", "Muted" or "Mic not working", in words and an icon, not only colour. No setting. All.
-- **Mute and deafen you can trust:** the buttons show your own choice at once, with a sound, and say "Not synced yet" if the server has not confirmed it after 3 seconds. A moderator's mute shows as "Muted by server" with a small lock, and a microphone that cannot open shows "Mic not working". No setting. All.
-- **Push-to-talk that fails closed:** with no key bound the microphone stays closed, a held key is released when its key-up is lost, and a short sound plays when the microphone opens and closes. Sounds in **Settings > Notifications > Sounds**. All; touch phones use voice activity.
-- **Reconnecting:** every voice surface says "Reconnecting to voice", with one sound when a call stays dropped and one when it comes back. No setting. All.
-- **Your own sounds:** your mute, deafen and push-to-talk sounds have their own volume, separate from other sounds. **Settings > Gaming > Your own sounds**. All.
-- **Who is talking:** a ring around each person talking, in the channel list, also in a narrow window. **Settings > Gaming > Who is talking**. All.
-- **Headset unplugged during a call:** Party keeps you in the call on the default device, says where the sound went, and can switch back when the headset returns. **Settings > Gaming > Audio devices**. The setting is Desktop; the notices show on All.
-- **Default output follows Windows:** with the output device set to Default, Party plays through Windows' default playback device, and a call moves with it when Windows changes it, for example when you plug in a headset. No setting. Windows.
-- **Rejoin your last voice channel:** after a crash, a restart or leaving on purpose, the user area offers "Rejoin #channel" for 7 days. An optional key rejoins it, and Party can rejoin when you open it. **Settings > Gaming > Rejoin voice**. Desktop.
-- **When voice won't connect:** a failed join says in one short sentence what most likely went wrong, such as "You're offline", "Can't reach the voice server", a certificate problem, or "voice audio couldn't get through" (a firewall or VPN blocking UDP 7882 and TCP 7881), instead of one generic message. **Copy details** copies one line for the server admin with no addresses, links, tokens or IDs in it. No setting. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#when-voice-wont-connect).
-- **Same call on two devices:** join a call you are already in on another of your devices and this device stops playing that device's microphone, so you don't hear yourself back. One notice offers **Leave there**, with **Retry** if the other device does not leave. **Settings > Gaming > Your other devices**. Default on. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#same-call-on-two-devices).
-- **Is it my connection?** A signal icon next to your voice status says Good, Fair or Poor, measured from your own microphone's connection (round trip, jitter and loss) together with the voice server's rating. A level changes only after it holds for a few seconds, and the label says it in words, not only colour. Clicking the status line shows the numbers. **Settings > Gaming > Voice connection quality > Measure my voice connection**. Default on; reads the call's statistics every 2 seconds while Party is on screen. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#is-it-my-connection).
-- **Who is muted, deafened or streaming:** other people's mute, deafen, camera and stream show as the same set of icons in the channel list, on call tiles and in picture-in-picture. A moderator's mute or deafen gets a small lock and the tooltip "Muted by server" or "Deafened by server", and screen readers hear the same words. Picture-in-picture shows the person's name. **Settings > Gaming > Picture-in-picture > Show names in picture-in-picture**. Default on. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#who-is-muted-deafened-or-streaming).
+## Remaining limits
 
-## In a match
-
-Details: [In a match, with Party behind the game](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#in-a-match-with-party-behind-the-game) and [What waited](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#what-waited) in the gamer guide.
-
-- **Game mode:** only calls, DMs, mentions of you and your voice channel's chat alert you; other messages wait in your unread badges. Turn it on by hand, while you are in voice, or when a full-screen game is running. **Settings > Gaming > Game mode**. Desktop; the full-screen game switch is Windows only.
-- **After Game mode:** one quiet line says what waited, such as "2 DMs · 1 mention · 14 other messages". **Settings > Gaming > After Game mode**. Desktop.
-- **Voice keys while a game has focus:** mute, deafen, push-to-talk and rejoin keys work while the game has focus. Party offers the default Ctrl+Shift+M and Ctrl+Shift+D in games only after you agree. Voice keys on the middle button, Mouse 4 or Mouse 5 also work in games once you turn on **Mouse buttons in games** (off by default); the game still gets every click. If a game runs as administrator and keeps the keys from Party, Party tells you once per game. **Settings > Gaming > Voice keys in games**. Windows.
-- **Calls behind a game:** a Windows call notification with Accept and Reject, and a taskbar flash, without taking focus from the game. Messages keep one notification per channel. In streamer mode with sounds off, **Ring for calls in streamer mode** decides whether a call you can see flashing still rings. If you turn on "Hide personal information" while a call rings, the notification is replaced with one that hides the caller. **Settings > Gaming > Calls and notifications**. Windows.
-- **Away from the PC, the phone gets the pings:** when Windows has seen no input for your timeout, and you are not in voice or in a full-screen game, DMs and mentions go to your phone. **Settings > Notifications > Push notification inactive timeout**. Windows.
-- **Party keeps the CPU and GPU for the game:** GIFs and animated images hold a still frame while another window has focus. **Settings > Accessibility > Animation**. Desktop.
-- **Party does not take focus:** starting with your computer, pinning the window and a call flash leave the game in front. No setting. Desktop; the start on the taskbar is Windows.
-
-## Narrow column and tray
-
-Details: [Party in a narrow side column](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#party-in-a-narrow-side-column) and [Party hidden in the tray](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#party-hidden-in-the-tray) in the gamer guide.
-
-- **Narrow window:** below 720 pixels wide, channels fold into a drawer and the voice controls stay at the bottom. The window can be as narrow as 400 pixels. `Ctrl+\` shows or hides the channel list. **Settings > Gaming > Narrow window**. Desktop.
-- **Voice page in a narrow window:** below 600 pixels wide, the voice page lists people in a column of compact tiles whose names and talking rings never fade, puts a pinned person or a watched stream full width on top, and gives the control bar its own row that never covers anyone. Voice chat covers the page instead of squeezing the call. From 640 pixels it is the usual voice page again. **Settings > Gaming > Narrow window > Compact voice page**. Default on. Desktop. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#voice-page-in-a-narrow-window).
-- **Keep on top:** keeps Party above a windowed or borderless game. **Settings > Gaming > Window**. Desktop.
-- **Readability:** faint text and dark role colours are lifted to a readable contrast, with a softer white text option. **Settings > Gaming > Readability**. All.
-- **Save resources while minimized:** in the tray or minimized, Party stops animations, pauses video you cannot see and lets the display sleep. Voice keeps working. **Settings > Gaming > In the background**. Desktop.
-- **Voice state on the taskbar, tray and window title:** a mark when you are muted, deafened, reconnecting or disconnected, and your voice state in the window title. **Settings > Gaming > Taskbar and tray**. Desktop; the taskbar button mark is Windows.
-
-## Catching up
-
-Details: [Catching up after a match](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#catching-up-after-a-match) in the gamer guide.
-
-- **What waited:** after Game mode, one line counts the DMs, mentions and other messages that waited, with a **Show mentions** button. **Settings > Gaming > After Game mode**. Desktop.
-- **Messages stay unread:** messages that arrive while Party is minimized or in the tray stay unread until you come back. They also stay unread behind a full-screen game on Party's monitor; with Party wholly on another monitor beside the game, you can see it, so they are read as usual. Optionally, they also stay unread while another window has focus. **Settings > Gaming > Unread messages**. The option is Desktop; the monitor check is Windows.
-- **Jump through mentions:** Alt+PageUp and Alt+PageDown jump to the previous and next mention of you, and say where they jumped for screen readers. Shift+PageDown goes back to the newest messages. The jump-to-bottom button shows the number of unread mentions below you. Keys are Desktop; the count shows on All.
-- **Quick switcher (Ctrl+K):** with nothing typed, it opens on your mentions, voice channels with people in them and your recent voice channels. Searches put busy and recent voice channels and mentions first. **Ctrl+Enter** joins the selected voice channel, and screen readers hear each row. **Settings > Gaming > Quick switcher > Put mentions and busy voice channels first**. All; the keys and screen reader labels are Desktop. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#quick-switcher-ctrlk).
-- **Text-to-speech "DMs and mentions only":** reads direct messages and messages that mention you by name. **Settings > Notifications > Text-to-speech notifications**. All.
-- **Sending through a network blip:** a message sent while the connection drops stays in the chat with a line saying what it waits for, then goes out on its own, up to 3 tries with the same message ID. Text that Party refuses to send goes back into the message box. **Settings > Gaming > Sending messages**. Default on. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#sending-messages-when-the-connection-drops).
-
-## Accessibility
-
-Details: [Party keeps the CPU and GPU for the game](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#party-keeps-the-cpu-and-gpu-for-the-game) and [Readability for long sessions](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#readability-for-long-sessions) in the gamer guide.
-
-- **Pause animations:** GIFs, stickers, animated emoji and avatars hold a still frame while Party is not focused. **Settings > Accessibility > Animation**. Desktop.
-- **Readability colours:** "Standard" lifts colours that are too faint to read, and "High" makes text stronger for small, distant or dim screens. **Settings > Gaming > Readability**. All.
-- **Narrow drawer:** while the channel drawer is open in a narrow window, the chat behind it is hidden from screen readers. No setting. Desktop.
-- **Your own mute and deafen:** each change is announced once to screen readers. No setting. All.
-- **Shapes, not only colour:** a message that mentions you gets a thicker bar, the open channel an outline, and unread channels are bold on desktop too. **Settings > Gaming > Readability > Show unread, open and mentioned with shapes, not only color**. Default on. All; the outline is desktop and web.
-- **Finding your keys:** the cheat sheet (Ctrl+/) lists the voice keys you bound, call-screen tooltips show the key, and **Settings > Shortcuts** warns when a bind clashes with another bind, a Windows or overlay key, or a key games use. Warnings never change a bind. No setting. Desktop. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#finding-your-keys-and-spotting-clashes).
-- **Reduced motion follows Windows:** with "Sync reduced motion setting with system" on (the default), turning off Windows' **Animation effects** now turns on reduced motion in Party, as it already did on other systems. No new setting. Windows. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#calm-motion).
-- **Calm motion while a game is running:** an optional switch makes transitions instant until a full-screen game closes. **Settings > Gaming > Calm motion**. Default off; needs full-screen game detection. Windows. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#calm-motion).
-
-## Getting in
-
-Details: [Getting in for the first time](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#getting-in-for-the-first-time) in the gamer guide.
-
-- **Join your friends' community:** when you are signed in but not in any community yet, the home view offers a field for the invite link with **Join**, **Add a friend**, **Create a community** (where the server allows it) and **Not now**, above the friends list. On a phone it sits at the top of the conversation list. No setting. All.
-- **Paste the invite however you got it:** the invite field, the **Join community** dialog and the sign-in server field accept a full invite link, `party://` and `fluxer://` links, a bare code, or a link copied with brackets, quotes or the rest of a chat line around it. An invite from another server says which server it is for instead of failing with "invalid invite". Pasted into the sign-in server field, an invite link connects to that server and joins its community after you sign in. No setting. All.
-
-## Android
-
-Details: [Headset unplugged during a call](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#headset-unplugged-during-a-call) in the gamer guide.
-
-- **Browser sign-in returns to Party:** sign-in returns from the browser are now handled by Party's own sign-in activity. Not yet tried on a phone. No setting.
-- **Phone notification sounds:** a DM plays Party's DM sound and a message that mentions you plays Party's mention sound, on channels called "Party direct messages" and "Party mentions", so you can tell them apart by ear. A standard channel you turned off, silenced or customised in Android's settings is respected. **Settings > Gaming > Phone notification sounds**. Default on. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#phone-notification-sounds).
-- **Paused microphone:** a banner shows while Android has paused your microphone for another app, and says when it is back. No setting.
-- **Game mode is not offered on phones:** on a phone the game runs in front of Party, so every alert is a push notification, which Game mode cannot hold back. The switch is hidden instead of promising quiet it cannot keep.
-- **No Fluxer App Links:** Android no longer opens Fluxer's web links in Party. Party links open through `party://` links.
-
-## Party, not Fluxer
-
-- **Official Fluxer addresses are refused:** entering an official Fluxer server address as your instance now shows a message, instead of quietly connecting to Party's server and sending your Fluxer password there. All.
-- **Party's releases:** "What's new", and the prompt to update when the server needs a newer app, open [Party's releases](https://github.com/amirX01/party-platform/releases) instead of Fluxer's download page. All.
-- **A warning before Fluxer-owned links:** links to Fluxer's own sites show the usual warning before they open, like any other site you have not trusted. All.
-- **No passkeys on an IP-only instance:** Party's server is reached by IP address, where passkeys cannot work, so passkey sign-in is not offered and browser sign-in is offered instead. All.
-
-## For operators
-
-- **The container moved off host networking.** Docker now publishes three ports: the edge on `127.0.0.1:19080` for the host Caddy, and voice on TCP 7881 and UDP 7882. Follow [Moving from host networking](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#moving-from-host-networking) before `docker compose up -d`: take a backup first, check that Docker manages its own iptables rules, and delete `FLUXER_EDGE_BIND`, `FLUXER_LOOPBACK_ADDRESS` and any `FLUXER_EDGE_TRUSTED_PROXIES` line from `deploy/fluxer.env`.
-- **The pinned server image is unchanged:** `2026.1128.174943`. [Upgrade](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#upgrade) describes a later change of version.
-- **Host Caddy reloads keep WebSockets open** for up to 5 minutes (`stream_close_delay 5m` in `deploy/party.Caddyfile`), so a reload no longer drops every voice and gateway connection at once.
-- **IP certificate renewal needs ports 80 and 443** of the public address to reach the host Caddy. See [Certificate renewal](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#certificate-renewal) for the expiry check.
-- **Firewall:** the UDP 7882 rule could sit behind a drop rule, where it never matches. Run `sudo bash /opt/party-platform/deploy/party-firewall.sh --check` once. The unit now follows `netfilter-persistent.service`: install the new `party-firewall.service`, then run `sudo systemctl daemon-reload` and `sudo systemctl reenable party-firewall`. See [Firewall](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#firewall).
-- **Android signing:** the APK is signed in a separate job. Publishing refuses an APK whose signer differs from 0.1.0's, whose version code is not above 0.1.0's, or that is signed with the public debug key. See [Releases](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#releases).
-- **Checking the APK signer:** [Verifying the Android package](https://github.com/amirX01/party-platform/blob/main/README.md#verifying-the-android-package) in the repository README has the `apksigner` and `keytool` commands. Party's signing fingerprint is not published yet, so compare it with an earlier Party APK you already trust.
-
-## Known limits
-
-- Windows is not Authenticode-signed; an unknown-publisher warning is expected.
-- Android uses the OSS UnifiedPush profile. Background push needs a UnifiedPush distributor; no project Firebase integration is configured.
-- Any full-screen game or app left in front keeps you present on Windows, however long you are gone, so DMs and mentions stay on the PC. Close the game or lock the PC to hand them to your phone. Being away does not change your status from Online to Idle.
-- If the Fluxer app is also installed on your phone, Android may ask which app should finish sign-in. Choose Party.
-- Controllers cannot be system-wide voice keys. Mouse buttons can only with **Mouse buttons in games** on, and only the middle, Mouse 4 and Mouse 5 buttons.
-- Default output follows Windows' default playback device, not its separate default communication device.
-- **Same call on two devices** only stops playback on a device running Party with the switch on, and does not cover peer-to-peer calls. Everyone else in the call hears both microphones until you leave on one device.
-- Two help messages, about paused messaging and blocked premium features, still name support@fluxer.com as the contact. Party has no support address yet.
-- No macOS or Linux packages are published.
-- One Iran-hosted network reset IP-based HTTPS connections to Finland during testing. Unrestricted access from every ISP is not established.
-- The pilot shares a small host with other services and is capped at one CPU and 1.5 GiB of memory. No concurrent-user capacity, latency or battery benchmark is claimed.
-- Updates are manual through [Releases](https://github.com/amirX01/party-platform/releases). The apps do not update themselves.
-
-## Needs a check on real hardware
-
-None of these has been run on a real device with a real game. If you try one, tell us in **Party Playtest** what you tried, on which device, and what happened.
-
-- System-wide voice keys (Windows Raw Input) with real games, including games with anti-cheat, and key presses sent by Stream Deck, AutoHotkey, Steam Input or G Hub.
-- The notice for a game running as administrator, with an elevated game or an elevated Notepad in front while in voice with a push-to-talk key. A game whose anti-cheat refuses to be inspected gives no notice.
-- Party run as administrator: a `party://` link reaching the running Party, and the tray and taskbar icons coming back after File Explorer restarts.
-- Push-to-talk release after lock, sleep, a keyboard unplug and a lost key-up.
-- Mouse buttons in games: the middle and side buttons behind borderless and exclusive full-screen games, 1 kHz and 8 kHz mice, vendor software that remaps side buttons, release after a lost button-up, lock, sleep and a receiver unplug, and games with anti-cheat.
-- Full-screen detection with exclusive and borderless games, multiple monitors, and Windows quiet hours on Windows 10 and 11.
-- Which monitor a full-screen game is on, for unread messages: the game and Party on different monitors, mixed display scaling, and Party straddling two monitors.
-- The Windows call notification while a game runs with Focus Assist on.
-- The taskbar flash, the taskbar button mark and the tray icon marks.
-- Starting with the computer without taking focus, and the first restore opening maximised.
-- Keep Party on top beside windowed and borderless games.
-- Away reporting from Windows idle time, including controller-only play in a borderless and an exclusive full-screen game for longer than the timeout.
-- Headset and Bluetooth unplug and replug during a call on Windows, and the Android paused-microphone banner.
-- Default output on Windows 10 and 11: changing the default device during a call, and USB and Bluetooth headsets becoming the default.
-- Phone notification sounds on Android: the Party channels in system settings, the sounds in the foreground and background and in a release build, and existing channel changes being kept.
-- Save resources while minimized: display sleep, paused video and memory use over a long session.
-- The narrow window at 400 to 720 pixels with 125% and 150% display scaling and app zoom, including the compact voice page: live camera and screen-share video in the list, resizing across 600 to 640 pixels during a call, and Narrator reading the people list and controls. At 400 by 420 the voice page scrolls as a whole; tell us how it feels.
-- Measured connection quality: whether each platform fills the round trip, jitter and loss Party reads, what they do while muted or with push-to-talk released, whether Good, Fair and Poor match how choppy voice sounds, and the CPU cost of the extra statistics read every 2 seconds with a game running.
-- Windows Animation effects being picked up when Party is focused again (Windows 10 and 11, x64 and arm64), and calm motion with a real full-screen game, including one on a second monitor.
-- The name tag in Android's system picture-in-picture window and on small phones, how legible the server lock is, and what TalkBack, VoiceOver and Narrator say for the voice badges.
-- Joining from the first-run panel: pasting an invite from the Android and Windows clipboards, the panel at 400 pixels with 125% and 150% scaling, screen readers reading the invite error, and an invite pasted at sign-in joining after a real registration.
-- Readability colours with Windows High Contrast on.
-- Ctrl+Enter in the quick switcher with real keyboard layouts (AltGr, numpad Enter, IME composition).
-- Voice error wording: a firewall or VPN blocking voice, an invalid server certificate on Windows, Android and macOS, and pulling the network before a join; Copy details on each desktop platform.
-- Same call on two devices: the echo gone with a PC and a phone in one call, and Leave there on Android and iOS.
-- Sending during a network blip: a pulled cable, sleep and resume, Wi-Fi to mobile data, and no message appearing twice on a live server.
-- Keybind warnings: whether Windows, Xbox Game Bar and the Steam, Discord, NVIDIA and AMD overlays really keep the listed keys, and the call-screen tooltips at 125% and 150% scaling.
-- Any of the desktop features on macOS and Linux.
-- Screen readers (NVDA, Narrator and TalkBack) on the narrow drawer, the mention keys, the quick switcher and the voice-state announcements, and the redacted call notification replacing the named one while a call rings.
-- `Party-Windows-Setup.exe` installed over a 0.1.0 install.
-- The one-time copy of the old Windows database on first start, and signing in again when it is not copied.
-- The Android APK installed over 0.1.0 on a phone.
-- Browser sign-in on Android, with and without the Fluxer app installed.
-
-## Verified
-
-These are checks on the source, not on a device.
-
-- The full client test suite at commit `b120ba758465057be5bd365431424fb396d7ecfa`, the merged head of pull request 1: 10,236 tests passed, 33 skipped.
-- `dart analyze --fatal-infos` is clean.
-- The Python release-tooling tests pass.
-- CI is green at that commit, including the Windows build and the four client test shards.
-- Before publishing, the release workflow re-checks every checksum, the Windows startup evidence and the APK signer.
-
-Upstream licenses and attribution are preserved. See [Upstream and licensing](https://github.com/amirX01/party-platform/blob/main/README.md#upstream-and-licensing) in the repository README for source and licensing information.
+This is still an early playtest. No physical Pixel 8 acceptance test, native call-quality test, battery benchmark, or full feature-parity claim is included. Android background push requires a UnifiedPush distributor. Windows binaries are not Authenticode-signed. Updates remain manual through GitHub Releases. Existing server capacity and network-reachability limits in [validation](https://github.com/amirX01/party-platform/blob/main/docs/VALIDATION.md) still apply.

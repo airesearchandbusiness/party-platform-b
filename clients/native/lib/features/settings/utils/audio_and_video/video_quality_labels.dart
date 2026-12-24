@@ -39,6 +39,8 @@ String streamingModeLabel(FluxerLocalizations l10n, StreamingMode mode) {
   return switch (mode) {
     StreamingMode.gaming => l10n.audioAndVideoStreamingModeGaming,
     StreamingMode.screenshare => l10n.audioAndVideoStreamingModeScreenShare,
+    // Party (w11-share-presets)
+    StreamingMode.light => l10n.partyShareLightLabel,
     StreamingMode.custom => l10n.audioAndVideoStreamingModeCustom,
   };
 }

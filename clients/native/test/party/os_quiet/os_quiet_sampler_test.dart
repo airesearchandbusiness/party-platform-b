@@ -241,6 +241,7 @@ void main() {
           <(OsQuietReading, FullScreenPlacement, bool)>[
             (game, FullScreenPlacement.besideParty, true),
             (game, FullScreenPlacement.coversParty, false),
+            (game, FullScreenPlacement.overlapsParty, false),
             (game, FullScreenPlacement.unknown, false),
             (OsQuietReading.none, FullScreenPlacement.besideParty, false),
             (quietOnly, FullScreenPlacement.besideParty, false),
@@ -403,6 +404,197 @@ void main() {
         async.elapse(kOsQuietSampleInterval * 3);
         expect(besideLogs(), hasLength(3));
         expect(besideLogs().last, '[OsQuiet] game beside Party: true');
+        h.container.dispose();
+      });
+    });
+  });
+
+  group('game covering Party', () {
+    test('readingCoversParty needs a likely game and a full cover', () {
+      const OsQuietReading game = OsQuietReading(gameLikely: true);
+      const OsQuietReading quietOnly = OsQuietReading(osQuiet: true);
+      for (final FullScreenPlacement placement in FullScreenPlacement.values) {
+        expect(
+          readingCoversParty(game, placement),
+          placement == FullScreenPlacement.coversParty,
+          reason: '$placement',
+        );
+        expect(readingCoversParty(OsQuietReading.none, placement), isFalse);
+        expect(readingCoversParty(quietOnly, placement), isFalse);
+      }
+    });
+
+    test('settleCoversParty needs the settled game and enough readings', () {
+      for (final (int run, bool game, bool expected) in <(int, bool, bool)>[
+        (0, true, false),
+        (kOsQuietHysteresis - 1, true, false),
+        (kOsQuietHysteresis, true, true),
+        (kOsQuietHysteresis + 5, true, true),
+        (kOsQuietHysteresis, false, false),
+      ]) {
+        expect(
+          settleCoversParty(coverRun: run, fullScreenGame: game),
+          expected,
+          reason: 'run $run, game $game',
+        );
+      }
+    });
+
+    test('the flag is part of the value', () {
+      const OsQuietState covers = OsQuietState(
+        fullScreenGame: true,
+        gameCoversParty: true,
+      );
+      expect(covers, isNot(const OsQuietState(fullScreenGame: true)));
+      expect(
+        covers.hashCode,
+        isNot(const OsQuietState(fullScreenGame: true).hashCode),
+      );
+      expect('$covers', contains('gameCoversParty: true'));
+      expect(OsQuietState.none.gameCoversParty, isFalse);
+    });
+
+    test('two covering readings settle the game and the cover together', () {
+      for (final void Function(FakeProbe) cover in <void Function(FakeProbe)>[
+        (FakeProbe p) => p.gameCovering(),
+        (FakeProbe p) => p.borderlessCovering(),
+      ]) {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness();
+          cover(h.probe);
+          h.attention(WindowAttention.visibleUnfocused);
+          async.elapse(Duration.zero);
+          expect(h.state, OsQuietState.none);
+          async.elapse(kOsQuietSampleInterval);
+          expect(
+            h.state,
+            const OsQuietState(fullScreenGame: true, gameCoversParty: true),
+          );
+          h.container.dispose();
+        });
+      }
+    });
+
+    test('any one other reading clears it at once while the game stays, and '
+        'entering again takes two', () {
+      for (final void Function(FakeProbe) other in <void Function(FakeProbe)>[
+        (FakeProbe p) => p.gameBeside(),
+        (FakeProbe p) => p.gameStraddling(),
+        (FakeProbe p) => p.borderlessUnknown(),
+        (FakeProbe p) => p.game(),
+        (FakeProbe p) => p.normal(),
+        (FakeProbe p) => p.normalCovering(),
+      ]) {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness();
+          h.probe.gameCovering();
+          h.attention(WindowAttention.visibleUnfocused);
+          async.elapse(kOsQuietSampleInterval);
+          expect(h.state.gameCoversParty, isTrue);
+
+          other(h.probe);
+          async.elapse(kOsQuietSampleInterval);
+          expect(h.state, const OsQuietState(fullScreenGame: true));
+
+          h.probe.gameCovering();
+          async.elapse(kOsQuietSampleInterval);
+          expect(h.state.gameCoversParty, isFalse);
+          async.elapse(kOsQuietSampleInterval);
+          expect(h.state.gameCoversParty, isTrue);
+          h.container.dispose();
+        });
+      }
+    });
+
+    test('a partial, unknown or missing game never sets it', () {
+      for (final void Function(FakeProbe) set in <void Function(FakeProbe)>[
+        (FakeProbe p) => p.gameStraddling(),
+        (FakeProbe p) => p.borderlessUnknown(),
+        (FakeProbe p) => p.normalCovering(),
+      ]) {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness();
+          set(h.probe);
+          h.attention(WindowAttention.visibleUnfocused);
+          async.elapse(kOsQuietSampleInterval * 4);
+          expect(h.state.gameCoversParty, isFalse);
+          h.container.dispose();
+        });
+      }
+    });
+
+    test('grace expiry clears it, also with a paused game', () {
+      for (final bool paused in <bool>[false, true]) {
+        fakeAsync((FakeAsync async) {
+          final _Harness h = _Harness(gamePaused: paused);
+          h.probe.gameCovering();
+          h.attention(WindowAttention.visibleUnfocused);
+          async.elapse(kOsQuietSampleInterval);
+          h.attention(WindowAttention.focused);
+          async.elapse(kOsQuietFocusGrace - const Duration(seconds: 1));
+          expect(h.state.gameCoversParty, isTrue);
+          async.elapse(const Duration(seconds: 1));
+          expect(h.state, OsQuietState(fullScreenGame: paused));
+
+          h.attention(WindowAttention.visibleUnfocused);
+          async.elapse(Duration.zero);
+          expect(h.state.gameCoversParty, isFalse);
+          async.elapse(kOsQuietSampleInterval);
+          expect(h.state.gameCoversParty, isTrue);
+          h.container.dispose();
+        });
+      }
+    });
+
+    test('beside and covering are never both set', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness();
+        int seen = 0;
+        h.container.listen<OsQuietState>(osQuietSamplerProvider, (
+          OsQuietState? previous,
+          OsQuietState next,
+        ) {
+          seen++;
+          expect(next.gameBesideParty && next.gameCoversParty, isFalse);
+        });
+        h.attention(WindowAttention.visibleUnfocused);
+        final List<void Function()> steps = <void Function()>[
+          h.probe.gameCovering,
+          h.probe.gameCovering,
+          h.probe.gameBeside,
+          h.probe.gameBeside,
+          h.probe.borderlessCovering,
+          h.probe.borderlessCovering,
+          h.probe.gameStraddling,
+          h.probe.borderlessBeside,
+          h.probe.borderlessBeside,
+          h.probe.normal,
+          h.probe.normal,
+        ];
+        for (final void Function() step in steps) {
+          step();
+          async.elapse(kOsQuietSampleInterval);
+        }
+        expect(seen, greaterThanOrEqualTo(5));
+        h.container.dispose();
+      });
+    });
+
+    test('logs once each time the settled value flips', () {
+      fakeAsync((FakeAsync async) {
+        final _Harness h = _Harness();
+        h.probe.gameCovering();
+        h.attention(WindowAttention.visibleUnfocused);
+        async.elapse(kOsQuietSampleInterval * 4);
+        h.probe.gameBeside();
+        async.elapse(kOsQuietSampleInterval * 4);
+        expect(
+          h.logs.where((String l) => l.contains('game covers Party')).toList(),
+          <String>[
+            '[OsQuiet] game covers Party: true',
+            '[OsQuiet] game covers Party: false',
+          ],
+        );
         h.container.dispose();
       });
     });

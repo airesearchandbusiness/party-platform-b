@@ -10,19 +10,19 @@ import 'package:fluxer_app/party/background/hidden_budget_provider.dart';
 /// unsubscribed after the usual grace; screen-share audio keeps playing. On
 /// show every live claim subscribes again. A tile that goes away while
 /// hidden releases its claim through the normal grace, so nothing is left
-/// disabled. Kept alive by the shell bindings; when the shell goes away the
-/// suspension is lifted, so it can never outlive the signed-in shell.
-final Provider<void> hiddenVideoSuspendBindingProvider = Provider<void>((
-  Ref ref,
-) {
-  ref
-    ..listen<bool>(
-      partyHiddenBudgetProvider.select(
-        (HiddenBudget budget) => budget.suspendRemoteVideo,
-      ),
-      (bool? previous, bool suspend) =>
-          VoiceVideoClaims.setHiddenSuspend(suspended: suspend),
-      fireImmediately: true,
-    )
-    ..onDispose(() => VoiceVideoClaims.setHiddenSuspend(suspended: false));
-}, name: 'partyHiddenVideoSuspendBinding');
+/// disabled. Kept alive by the shell bindings and auto-disposed: when the shell
+/// goes away the suspension is lifted, so it can never outlive the signed-in
+/// shell.
+final Provider<void> hiddenVideoSuspendBindingProvider =
+    Provider.autoDispose<void>((Ref ref) {
+      ref
+        ..listen<bool>(
+          partyHiddenBudgetProvider.select(
+            (HiddenBudget budget) => budget.suspendRemoteVideo,
+          ),
+          (bool? previous, bool suspend) =>
+              VoiceVideoClaims.setHiddenSuspend(suspended: suspend),
+          fireImmediately: true,
+        )
+        ..onDispose(() => VoiceVideoClaims.setHiddenSuspend(suspended: false));
+    }, name: 'partyHiddenVideoSuspendBinding');

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart'
@@ -337,7 +339,11 @@ class PartySliderSetting<T extends num> extends ConsumerWidget {
           disabled: !enabled,
           markerPosition: FluxerSliderMarkerPosition.below,
           markerLabelWidth: 40,
-          markerAreaHeight: 26,
+          // Grows with the text size, or the stop labels do not fit.
+          markerAreaHeight: math.max(
+            26,
+            MediaQuery.textScalerOf(context).scale(26),
+          ),
           shrinkMarkerLabels: false,
           semanticLabel: label,
           semanticValue: (double index) => formatValue(stops[index.round()]),

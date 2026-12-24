@@ -245,9 +245,19 @@ class DeploymentConsistencyTest(unittest.TestCase):
         # The client keeps its built-in gateway address only while the compiled-in
         # API address equals its default; any other value starts without a gateway.
         workflow = (ROOT / '.github/workflows/build-apps.yml').read_text()
-        defined = re.findall(r'--dart-define=FLUXER_BASE_URL=(\S+)', workflow)
+        defined = re.findall(r'--dart-define=PARTY_BASE_URL=(\S+)', workflow)
         self.assertEqual(len(defined), 4)
         self.assertEqual(set(defined), {dart_constant('defaultApiBaseUrl')})
+
+    def test_client_checks_test_the_define_release_builds_use(self):
+        # With another name or address the tests would pass without testing the shipped app.
+        client = (ROOT / '.github/workflows/client.yml').read_text()
+        self.assertEqual(re.findall(r'--dart-define=PARTY_BASE_URL=(\S+)', client),
+                         [dart_constant('defaultApiBaseUrl')])
+        for name in ('client.yml', 'build-apps.yml'):
+            self.assertNotIn('FLUXER_BASE_URL', (ROOT / '.github/workflows' / name).read_text(), name)
+        provider = ROOT / 'clients/native/lib/core/providers/instance/active_instance_provider.dart'
+        self.assertIn("String.fromEnvironment('PARTY_BASE_URL')", provider.read_text())
 
     def test_compose_pin_matches_the_documented_image(self):
         version = env_settings((DEPLOY / '.env.example').read_text())['FLUXER_VERSION']

@@ -259,6 +259,7 @@
 			<string>fluxer</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>party</string>
 				<string>fluxer</string>
 			</array>
 		</dict>

@@ -132,6 +132,12 @@ void main() {
     await tester.tap(find.text(testL10n.partyGameModeLetThroughCallsOnly));
     await tester.pumpAndSettle();
     expect(_value(c, kGameModeLetThrough), GameModeLetThrough.callsOnly);
+    // The switch no longer says that DMs and mentions alert the player.
+    expect(find.text(testL10n.partyGameModeSwitchDescription), findsNothing);
+    expect(
+      find.text(testL10n.partyGameModeSwitchDescriptionCallsOnly),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text(testL10n.partyGameModeAutoInVoiceLabel));
     await tester.pumpAndSettle();

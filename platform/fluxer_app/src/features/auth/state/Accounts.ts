@@ -20,8 +20,10 @@ import GatewaySessions from '@app/features/gateway/transport/GatewaySessionPool'
 import Navigation from '@app/features/navigation/state/Navigation';
 import {abandonUnreachableLastLocation} from '@app/features/navigation/utils/ChannelRouteReachability';
 import * as RouterUtils from '@app/features/navigation/utils/RouterUtils';
-import * as NotificationUtils from '@app/features/notification/utils/NotificationUtils';
-import * as PushSubscriptionService from '@app/features/platform/push/PushSubscriptionService';
+import {
+	endPushForReplacedAccount,
+	registerPushForActivatedAccount,
+} from '@app/features/platform/push/AccountPushSubscription';
 import {
 	AccountScopedWork,
 	type AccountScopedWorkSuspension,
@@ -35,7 +37,6 @@ import SessionManager, {
 } from '@app/features/platform/state/AuthSession';
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import Location from '@app/features/ui/state/Location';
-import {isInstalledPwa} from '@app/features/ui/utils/PwaUtils';
 import Users from '@app/features/user/state/Users';
 import {
 	VoiceAccountExitReason,
@@ -555,9 +556,7 @@ class Accounts {
 		if (this.currentAccountKey === null) {
 			return;
 		}
-		if (this.shouldManagePushSubscriptions()) {
-			await PushSubscriptionService.unregisterAllPushSubscriptions();
-		}
+		await endPushForReplacedAccount();
 		await this.leaveActiveVoiceChannel(VoiceAccountExitReason.ACCOUNT_SWITCH);
 	}
 
@@ -716,22 +715,13 @@ class Accounts {
 		GatewaySessions.recoverForegroundSession(accountKey);
 	}
 
-	private shouldManagePushSubscriptions(): boolean {
-		return isInstalledPwa();
-	}
-
 	private registerPushSubscriptionAfterActivation(): void {
-		if (!this.shouldManagePushSubscriptions()) {
-			return;
-		}
 		void (async () => {
 			try {
 				if (AccountAccess.currentPhase === AccountAccessPhase.ACTION_REQUIRED) {
 					return;
 				}
-				if (await NotificationUtils.isGranted()) {
-					await PushSubscriptionService.registerPushSubscription();
-				}
+				await registerPushForActivatedAccount();
 			} catch (error) {
 				logger.warn('Failed to register the push subscription after account activation', error);
 			}

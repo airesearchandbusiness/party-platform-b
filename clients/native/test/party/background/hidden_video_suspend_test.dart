@@ -231,7 +231,12 @@ void main() {
     final HiddenBudgetInputs inputs = HiddenBudgetInputs();
     final ProviderContainer container = ProviderContainer(
       overrides: inputs.overrides,
-    )..listen<void>(hiddenVideoSuspendBindingProvider, (_, _) {});
+    );
+    addTearDown(container.dispose);
+    final ProviderSubscription<void> shell = container.listen<void>(
+      hiddenVideoSuspendBindingProvider,
+      (_, _) {},
+    );
 
     inputs.hide();
     await tester.pump(kVoiceVideoUnsubscribeGrace);
@@ -247,7 +252,10 @@ void main() {
     await tester.pump(kVoiceVideoUnsubscribeGrace);
     expect(participant.video.last, (source: TrackSource.camera, wanted: false));
 
-    container.dispose();
+    // The container lives on while the login or reconnecting page shows.
+    shell.close();
+    // An unused provider is disposed from a timer of no length.
+    await tester.pump(Duration.zero);
     await tester.pump();
     expect(participant.video.last, (source: TrackSource.camera, wanted: true));
 

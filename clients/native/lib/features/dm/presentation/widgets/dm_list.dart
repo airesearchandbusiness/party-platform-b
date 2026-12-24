@@ -57,6 +57,8 @@ import 'package:fluxer_app/features/voice/utils/callkit/call_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/first_run/first_run_landing.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_menu.dart';
+import 'package:fluxer_app/party/match_quiet/match_quiet_model.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/pages/add_friend_page.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -1510,6 +1512,7 @@ class _DMListState extends ConsumerState<DMList> {
       ),
       builder: (sheetContext, scrollController, _) => _DmBottomSheet(
         convo: convo,
+        displayName: displayName,
         scrollController: scrollController,
         isMuted: isMuted,
         isPinned: isPinned,
@@ -1844,6 +1847,9 @@ enum _DmAction {
 
 class _DmBottomSheet extends ConsumerWidget {
   final DmConversation convo;
+
+  /// Party: the name in the sheet's title, for the quiet entry.
+  final String displayName;
   final ScrollController scrollController;
   final bool isMuted;
   final bool isPinned;
@@ -1855,6 +1861,7 @@ class _DmBottomSheet extends ConsumerWidget {
 
   const _DmBottomSheet({
     required this.convo,
+    required this.displayName,
     required this.scrollController,
     required this.isMuted,
     required this.isPinned,
@@ -2084,6 +2091,18 @@ class _DmBottomSheet extends ConsumerWidget {
                     pop(_dmActionForMuteSelection(selection)),
               ),
             ),
+          // Party: quiet this conversation on this device while playing.
+          ...partyMatchQuietMenuItems(
+            context,
+            target: MatchQuietTarget.named(
+              kind: convo.isGroup ? MatchQuietKind.groupDm : MatchQuietKind.dm,
+              id: convo.id,
+              name: displayName,
+            ),
+            onClose: () => Navigator.of(context).pop(),
+            style: MatchQuietMenuStyle.sheet,
+            upstreamMuted: isMuted,
+          ),
         ],
       ),
     );

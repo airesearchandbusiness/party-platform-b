@@ -39,6 +39,9 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/compact_header/compact_header_fold.dart';
+import 'package:fluxer_app/party/compact_header/compact_header_scope.dart';
+import 'package:fluxer_app/party/compact_header/compact_header_toolbar.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -93,110 +96,152 @@ class ChannelHeaderToolbar extends ConsumerWidget {
     );
     final bool memberListAvailable = ChannelMemberListAvailability.of(context);
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    // Party: the slots and the row let a narrow header fold into a menu.
+    return partyHeaderToolbarRow(
+      context,
+      ref,
+      channel: channel,
       spacing: usesDesktopPointerUi(context) ? 8 : 0,
       children: [
         if (channel != null && !isPersonalNotes && !channel!.isThread)
-          buildChannelNotificationButton(channel: channel!),
+          PartyHeaderSlot(
+            id: PartyHeaderActionId.notifications,
+            child: buildChannelNotificationButton(channel: channel!),
+          ),
         if (channel != null && showsThreadHeaderActions(channel))
-          ThreadHeaderToolbarButtons(channel: channel!),
-        ..._buildCallButtons(context, ref),
+          PartyHeaderSlot(
+            id: PartyHeaderActionId.threads,
+            child: ThreadHeaderToolbarButtons(channel: channel!),
+          ),
+        ...partyWrapCallSlots(_buildCallButtons(context, ref)),
         if (ref.watch(
           guildPermissionsProvider(watchAccountUserId(ref)).select(
             (Map<String, int> permissions) =>
                 canOfferAnnouncementFollow(channel, permissions),
           ),
         ))
-          ChannelHeaderIconButton(
-            icon: PhosphorIconsFill.megaphone,
-            label: l10n.channelHeaderFollow,
-            onPressed: () =>
-                unawaited(ChannelFollowSheet.show(context, channel: channel!)),
+          PartyHeaderSlot(
+            id: PartyHeaderActionId.follow,
+            child: ChannelHeaderIconButton(
+              icon: PhosphorIconsFill.megaphone,
+              label: l10n.channelHeaderFollow,
+              onPressed: () => unawaited(
+                ChannelFollowSheet.show(context, channel: channel!),
+              ),
+            ),
           ),
         if (showPins && targetId != null)
-          buildChannelPinsButton(
-            channelId: targetId,
-            guildId: channel?.guildId,
-            hasUnreadPins: hasUnreadPins,
+          PartyHeaderSlot(
+            id: PartyHeaderActionId.pins,
+            child: buildChannelPinsButton(
+              channelId: targetId,
+              guildId: channel?.guildId,
+              hasUnreadPins: hasUnreadPins,
+            ),
           ),
         if (dm != null &&
             dm!.isGroup &&
             !isPersonalNotes &&
             _shouldShowAddFriends(ref, dm!))
-          ChannelHeaderIconButton(
-            icon: PhosphorIconsFill.userPlus,
-            label: l10n.groupDmWelcomeAddFriends,
-            onPressed: () =>
-                unawaited(AddFriendsToGroupFlow.show(context, ref, dm: dm!)),
+          PartyHeaderSlot(
+            id: PartyHeaderActionId.addFriends,
+            child: ChannelHeaderIconButton(
+              icon: PhosphorIconsFill.userPlus,
+              label: l10n.groupDmWelcomeAddFriends,
+              onPressed: () =>
+                  unawaited(AddFriendsToGroupFlow.show(context, ref, dm: dm!)),
+            ),
           ),
         if (dm != null &&
             !dm!.isGroup &&
             !isPersonalNotes &&
             !dm!.isBot &&
             !dm!.isSystem)
-          ChannelHeaderIconButton(
-            icon: PhosphorIconsFill.userPlus,
-            label: l10n.createGroupDm,
-            onPressed: () => unawaited(
-              CreateDmFlow.show(
-                context,
-                options: CreateDmOptions(
-                  initialSelectedUserIds: dm!.remoteRecipientIds,
-                  duplicateExcludeChannelId: dm!.id,
+          PartyHeaderSlot(
+            id: PartyHeaderActionId.createGroupDm,
+            child: ChannelHeaderIconButton(
+              icon: PhosphorIconsFill.userPlus,
+              label: l10n.createGroupDm,
+              onPressed: () => unawaited(
+                CreateDmFlow.show(
+                  context,
+                  options: CreateDmOptions(
+                    initialSelectedUserIds: dm!.remoteRecipientIds,
+                    duplicateExcludeChannelId: dm!.id,
+                  ),
                 ),
               ),
             ),
           ),
         if (_shouldShowFavorite(ref))
-          _FavoriteStarButton(channel: channel, dm: dm),
+          PartyHeaderSlot(
+            id: PartyHeaderActionId.favorite,
+            child: _FavoriteStarButton(channel: channel, dm: dm),
+          ),
         if (showMembers)
-          ChannelHeaderIconButton(
-            icon: PhosphorIconsFill.users,
-            label: !memberListAvailable
-                ? l10n.channelHeaderMembersUnavailable
-                : isMemberListVisible
-                ? l10n.channelHeaderHideMembers
-                : l10n.channelHeaderShowMembers,
-            enabled: memberListAvailable,
-            isActive: isMemberListVisible && memberListAvailable,
-            keybindAction: KeybindAction.chatToggleMemberList,
-            onPressed: () => ref
-                .read(channelListViewModelProvider.notifier)
-                .toggleMemberList(
-                  channelId: channelId,
-                  channelType: channel?.type,
-                ),
+          PartyHeaderSlot(
+            id: PartyHeaderActionId.members,
+            child: ChannelHeaderIconButton(
+              icon: PhosphorIconsFill.users,
+              label: !memberListAvailable
+                  ? l10n.channelHeaderMembersUnavailable
+                  : isMemberListVisible
+                  ? l10n.channelHeaderHideMembers
+                  : l10n.channelHeaderShowMembers,
+              enabled: memberListAvailable,
+              isActive: isMemberListVisible && memberListAvailable,
+              keybindAction: KeybindAction.chatToggleMemberList,
+              onPressed: () => ref
+                  .read(channelListViewModelProvider.notifier)
+                  .toggleMemberList(
+                    channelId: channelId,
+                    channelType: channel?.type,
+                  ),
+            ),
           ),
         if (showSearch && targetId != null)
-          ChannelHeaderSearchField(
-            channelId: targetId,
-            guildId: channel?.guildId,
-            dm: dm,
-            highContrast: highContrast,
+          PartyHeaderSlot(
+            id: PartyHeaderActionId.search,
+            child: ChannelHeaderSearchField(
+              key: PartyHeaderBarScope.maybeSearchFieldKeyOf(context),
+              channelId: targetId,
+              guildId: channel?.guildId,
+              dm: dm,
+              highContrast: highContrast,
+            ),
           ),
-        OxygenUpdateHeaderButton(highContrast: highContrast),
+        PartyHeaderSlot(
+          id: PartyHeaderActionId.update,
+          child: OxygenUpdateHeaderButton(highContrast: highContrast),
+        ),
         if (isWideLayout(context))
-          InboxPopoutButton(
-            anchorBuilder:
-                (
-                  BuildContext context, {
-                  required bool isOpen,
-                  required VoidCallback toggle,
-                }) => ChannelHeaderIconButton(
-                  icon: PhosphorIconsFill.tray,
-                  label: l10n.channelHeaderInbox,
-                  isActive: isOpen,
-                  keybindAction: KeybindAction.chatToggleInbox,
-                  onPressed: toggle,
-                ),
+          PartyHeaderSlot(
+            id: PartyHeaderActionId.inbox,
+            child: InboxPopoutButton(
+              anchorBuilder:
+                  (
+                    BuildContext context, {
+                    required bool isOpen,
+                    required VoidCallback toggle,
+                  }) => ChannelHeaderIconButton(
+                    icon: PhosphorIconsFill.tray,
+                    label: l10n.channelHeaderInbox,
+                    isActive: isOpen,
+                    keybindAction: KeybindAction.chatToggleInbox,
+                    onPressed: toggle,
+                  ),
+            ),
           )
         else
-          ChannelHeaderIconButton(
-            icon: PhosphorIconsFill.tray,
-            label: l10n.channelHeaderInbox,
-            onPressed: () =>
-                ref.read(fluxerRouterProvider).go(RoutePaths.notificationsPath),
+          PartyHeaderSlot(
+            id: PartyHeaderActionId.inbox,
+            child: ChannelHeaderIconButton(
+              icon: PhosphorIconsFill.tray,
+              label: l10n.channelHeaderInbox,
+              onPressed: () => ref
+                  .read(fluxerRouterProvider)
+                  .go(RoutePaths.notificationsPath),
+            ),
           ),
       ],
     );

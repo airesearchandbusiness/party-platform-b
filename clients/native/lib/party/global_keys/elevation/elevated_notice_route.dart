@@ -9,12 +9,17 @@ import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/message_reminders/message_reminder_tap.dart';
+import 'package:fluxer_app/party/squad_alerts/squad_alert_join.dart';
 
 /// Payload key of a Party notification that opens a Party page on tap.
 const String kPartyNotificationRouteKey = 'party_route';
 
 /// [kPartyNotificationRouteKey] value: the Gaming settings page.
 const String kPartyRouteGamingSettings = 'gaming_settings';
+
+/// [kPartyNotificationRouteKey] value: Join on a squad alert.
+const String kPartyRouteSquadJoin = 'squad_join';
 
 /// The payload of the elevated-keys notification.
 const Map<String, String> kElevatedNoticePayload = <String, String>{
@@ -49,6 +54,10 @@ bool handlePartyNotificationTap(Ref ref, Map<String, String> payload) {
     case kPartyRouteGamingSettings:
       ref.read(partyOpenGamingSettingsProvider)();
       return true;
+    case kPartyRouteSquadJoin:
+      return handleSquadJoinTap(ref, payload);
+    case kPartyRouteMessageReminder:
+      return handleMessageReminderTap(ref, payload);
     default:
       return false;
   }

@@ -131,6 +131,29 @@ void main() {
     );
   });
 
+  test('both quick message cues share one switch of their own', () {
+    for (final FluxerSfxClip clip in <FluxerSfxClip>[
+      FluxerSfxClip.quickMessageSent,
+      FluxerSfxClip.quickMessageNotSent,
+    ]) {
+      expect(soundTypeForFluxerSfxClip(clip), kSoundTypeQuickMessage);
+    }
+    expect(
+      fluxerSfxClipForSoundType(kSoundTypeQuickMessage),
+      FluxerSfxClip.quickMessageSent,
+    );
+    expect(kSoundTypeInheritsFrom, isNot(contains(kSoundTypeQuickMessage)));
+    // Feedback for the player's own key press, not a notification.
+    expect(
+      shouldPlaySoundEffect(
+        notificationsEnabled: false,
+        soundPrefs: const SoundPreferencesState(),
+        soundType: kSoundTypeQuickMessage,
+      ),
+      isTrue,
+    );
+  });
+
   test('mention sounds follow the notifications toggle', () {
     expect(kNotificationGatedSoundTypes, contains(kSoundTypeMention));
     expect(

@@ -22,11 +22,16 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/audio_devices/default_output_binding.dart';
 import 'package:fluxer_app/party/audio_devices/mic_test_output.dart';
+import 'package:fluxer_app/party/match_check/mic_test_monitor.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:livekit_client/livekit_client.dart';
 
 class VoiceMicTestSection extends ConsumerStatefulWidget {
-  const VoiceMicTestSection({super.key});
+  const VoiceMicTestSection({this.monitor, super.key});
+
+  /// Party (w9-match-check): follows the test and can stop it. Null, as on
+  /// the audio settings page, changes nothing.
+  final MicTestMonitor? monitor;
 
   @override
   ConsumerState<VoiceMicTestSection> createState() =>
@@ -43,36 +48,117 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
   final ValueNotifier<double> _levelNotifier = ValueNotifier<double>(0);
   bool _isRunning = false;
 
+  // Party (w9-match-check): the number of the latest start. Stopping or
+  // leaving bumps it, so a start still waiting for the system finds itself
+  // out of date and closes what it opened instead of keeping the microphone.
+  int _run = 0;
+
+  // Party (w9-match-check): whether run [_run] is starting or running.
+  bool _active = false;
+
   static const double _actionGap = 10;
   static const Map<String, dynamic> _loopbackConfiguration = <String, dynamic>{
     'iceServers': <Map<String, dynamic>>[],
     'sdpSemantics': 'unified-plan',
   };
 
+  // Party (w9-match-check): lends the monitor this section's stop.
+  @override
+  void initState() {
+    super.initState();
+    widget.monitor?.attach(_stopTest);
+  }
+
+  @override
+  void didUpdateWidget(VoiceMicTestSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.monitor, widget.monitor)) {
+      oldWidget.monitor?.detach(_stopTest);
+      widget.monitor?.attach(_stopTest);
+    }
+  }
+
   @override
   void dispose() {
+    // Party (w9-match-check): cancel a start in progress too. The report
+    // waits a microtask, because providers must not change while the tree is
+    // being taken down.
+    final MicTestMonitor? monitor = widget.monitor;
+    monitor?.detach(_stopTest);
+    if (_cancelRun() && monitor != null) {
+      scheduleMicrotask(monitor.onStopped);
+    }
     unawaited(_disposeTestResources());
     unawaited(releaseNativeVoiceAudioSession(kVoiceMicTestAudioOwner));
     _levelNotifier.dispose();
     super.dispose();
   }
 
+  // Party (w9-match-check): helpers for the run number.
+  bool _isStale(int run) => !mounted || run != _run;
+
+  /// Makes the current run out of date. True when one was in progress.
+  bool _cancelRun() {
+    _run++;
+    final bool wasActive = _active;
+    _active = false;
+    return wasActive;
+  }
+
+  void _failRun(int run, {required bool permissionDenied}) {
+    if (_isStale(run) || !_active) {
+      return;
+    }
+    _active = false;
+    widget.monitor?.onFailed(permissionDenied: permissionDenied);
+  }
+
+  Future<void> _releaseSessionUnlessActive() async {
+    if (!_active) {
+      await releaseNativeVoiceAudioSession(kVoiceMicTestAudioOwner);
+    }
+  }
+
+  /// Runs one teardown step. A failing step is logged and never skips the
+  /// ones after it, so the microphone is always let go.
+  Future<void> _teardownStep(FutureOr<void> Function() step) async {
+    try {
+      await step();
+    } on Object catch (error, stackTrace) {
+      talker.warning('Mic test teardown step failed', error, stackTrace);
+    }
+  }
+
   Future<void> _startTest() async {
-    if (_isRunning) {
+    if (_isRunning || _active) {
       return;
     }
     if (ref.read(voiceSessionProvider).isConnected) {
       return;
     }
+    // Party (w9-match-check): one numbered run, reported to the monitor.
+    final int run = ++_run;
+    _active = true;
+    widget.monitor?.onStarting();
+    try {
+      await _openTest(run);
+    } on Object catch (error) {
+      _failRun(run, permissionDenied: isMediaPermissionDeniedError(error));
+      rethrow;
+    }
+  }
+
+  Future<void> _openTest(int run) async {
     final bool micOk = await ensureSystemPermission(
       context,
       SystemPermissionKind.microphone,
     );
-    if (!micOk || !mounted) {
+    if (!micOk || _isStale(run)) {
+      _failRun(run, permissionDenied: true);
       return;
     }
     await ref.read(voiceNoiseFilterProvider.notifier).prepareCapture();
-    if (!mounted) {
+    if (_isStale(run)) {
       return;
     }
     final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
@@ -81,17 +167,44 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
     );
     try {
       await acquireNativeVoiceAudioSession(kVoiceMicTestAudioOwner);
+      if (_isStale(run)) {
+        await _releaseSessionUnlessActive();
+        return;
+      }
       await applicator.applySpeakerOutput(settings: settings);
+      if (_isStale(run)) {
+        await _releaseSessionUnlessActive();
+        return;
+      }
       await _configureOutputDevice(settings.outputDeviceId);
+      if (_isStale(run)) {
+        await _releaseSessionUnlessActive();
+        return;
+      }
       final LocalAudioTrack track = await LocalAudioTrack.create(
         applicator.buildAudioCaptureOptions(settings),
       );
+      if (_isStale(run)) {
+        await _teardownStep(track.stop);
+        await _releaseSessionUnlessActive();
+        return;
+      }
       _track = track;
       await track.start();
+      if (_isStale(run)) {
+        // Starting after a stop marks the track live again.
+        await _teardownStep(track.stop);
+        await _releaseSessionUnlessActive();
+        return;
+      }
       await Helper.setVolume(
         inputVoiceVolumePercentToGain(settings.inputVolume),
         track.mediaStreamTrack,
       );
+      if (_isStale(run)) {
+        await _releaseSessionUnlessActive();
+        return;
+      }
       final AudioVisualizer visualizer = createVisualizer(
         track,
         options: const AudioVisualizerOptions(barCount: 8),
@@ -99,21 +212,39 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
       _visualizer = visualizer;
       _visualizerListener = visualizer.createListener()
         ..on<AudioVisualizerEvent>((AudioVisualizerEvent event) {
-          if (!mounted) {
+          if (_isStale(run)) {
             return;
           }
-          _levelNotifier.value = _readVisualizerLevel(event);
+          final double level = _readVisualizerLevel(event);
+          _levelNotifier.value = level;
+          widget.monitor?.onLevel(level);
         });
       await visualizer.start();
-      await _startPlayback(track, settings);
-      if (!mounted) {
-        await _disposeTestResources();
+      if (_isStale(run)) {
+        // A stop before this point found nothing to stop yet.
+        await _teardownStep(visualizer.stop);
+        await _releaseSessionUnlessActive();
+        return;
+      }
+      await _startPlayback(track, settings, run);
+      if (_isStale(run)) {
+        await _releaseSessionUnlessActive();
         return;
       }
       setState(() => _isRunning = true);
+      widget.monitor?.onStarted();
     } on Object catch (error, stackTrace) {
+      if (_isStale(run)) {
+        // Party (w9-match-check): closing under a start makes its next step
+        // fail; that is the stop working, not an error for the player.
+        talker.debug('Cancelled mic test start ended with $error');
+        await _releaseSessionUnlessActive();
+        return;
+      }
       talker.error('Failed to start mic test', error, stackTrace);
-      if (isMediaPermissionDeniedError(error)) {
+      final bool permissionDenied = isMediaPermissionDeniedError(error);
+      _failRun(run, permissionDenied: permissionDenied);
+      if (permissionDenied) {
         unawaited(
           handleMediaPermissionBlocked(MediaPermissionBlockedKind.microphone),
         );
@@ -142,10 +273,22 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
   Future<void> _startPlayback(
     LocalAudioTrack track,
     VoiceSettingsState settings,
+    int run,
   ) async {
     final RTCVideoRenderer renderer = RTCVideoRenderer();
+    try {
+      await renderer.initialize();
+    } on Object {
+      await _teardownStep(renderer.dispose);
+      rethrow;
+    }
+    // Party (w9-match-check): held only once ready. Disposing a renderer
+    // that is still opening would leave its native half behind.
+    if (_isStale(run)) {
+      await _teardownStep(renderer.dispose);
+      return;
+    }
     _playbackRenderer = renderer;
-    await renderer.initialize();
     final double outputVolume = boostedVoiceVolumePercentToTrackVolume(
       settings.outputVolume,
     );
@@ -155,13 +298,23 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
     final RTCPeerConnection localPeerConnection = await createPeerConnection(
       _loopbackConfiguration,
     );
+    if (_isStale(run)) {
+      await _closePeerConnection(localPeerConnection);
+      return;
+    }
     _loopbackLocalPeerConnection = localPeerConnection;
     final RTCPeerConnection remotePeerConnection = await createPeerConnection(
       _loopbackConfiguration,
     );
+    if (_isStale(run)) {
+      await _closePeerConnection(remotePeerConnection);
+      return;
+    }
     _loopbackRemotePeerConnection = remotePeerConnection;
     remotePeerConnection.onTrack = (RTCTrackEvent event) {
-      if (event.track.kind == 'audio' && event.streams.isNotEmpty) {
+      if (!_isStale(run) &&
+          event.track.kind == 'audio' &&
+          event.streams.isNotEmpty) {
         renderer.srcObject = event.streams.first;
       }
     };
@@ -169,15 +322,39 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
       track.mediaStreamTrack,
       track.mediaStream,
     );
+    if (_isStale(run)) {
+      return;
+    }
     final RTCSessionDescription offer = await localPeerConnection.createOffer();
+    if (_isStale(run)) {
+      return;
+    }
     await localPeerConnection.setLocalDescription(offer);
+    if (_isStale(run)) {
+      return;
+    }
     await remotePeerConnection.setRemoteDescription(offer);
+    if (_isStale(run)) {
+      return;
+    }
     final RTCSessionDescription answer = await remotePeerConnection
         .createAnswer();
+    if (_isStale(run)) {
+      return;
+    }
     await remotePeerConnection.setLocalDescription(answer);
+    if (_isStale(run)) {
+      return;
+    }
     await localPeerConnection.setRemoteDescription(answer);
+    if (_isStale(run)) {
+      return;
+    }
     if (outputDeviceId != null) {
       await renderer.audioOutput(outputDeviceId);
+    }
+    if (_isStale(run)) {
+      return;
     }
     await renderer.setVolume(outputVolume);
   }
@@ -203,38 +380,66 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
   }
 
   Future<void> _stopTest() async {
+    // Party (w9-match-check): cancels a start in progress as well.
+    if (_cancelRun()) {
+      widget.monitor?.onStopped();
+    }
+    final int run = _run;
     await _disposeTestResources();
-    await releaseNativeVoiceAudioSession(kVoiceMicTestAudioOwner);
-    if (!mounted) {
+    await _releaseSessionUnlessActive();
+    if (_isStale(run)) {
       return;
     }
     _levelNotifier.value = 0;
     setState(() => _isRunning = false);
   }
 
+  // Party (w9-match-check): the fields are emptied before anything is
+  // awaited, so overlapping calls release each resource once and a newer
+  // run's resources are never cleared by an older call.
   Future<void> _disposeTestResources() async {
-    await _visualizerListener?.dispose();
+    final EventsListener<AudioVisualizerEvent>? listener = _visualizerListener;
+    final AudioVisualizer? visualizer = _visualizer;
+    final LocalAudioTrack? track = _track;
     _visualizerListener = null;
-    await _visualizer?.stop();
-    await _visualizer?.dispose();
     _visualizer = null;
-    await _disposePlayback();
-    await _track?.stop();
     _track = null;
+    final Future<void> playback = _disposePlayback();
+    if (listener != null) {
+      await _teardownStep(listener.dispose);
+    }
+    if (visualizer != null) {
+      await _teardownStep(visualizer.stop);
+      await _teardownStep(visualizer.dispose);
+    }
+    await playback;
+    if (track != null) {
+      await _teardownStep(track.stop);
+    }
   }
 
   Future<void> _disposePlayback() async {
-    await _loopbackLocalPeerConnection?.close();
-    await _loopbackLocalPeerConnection?.dispose();
+    final RTCPeerConnection? local = _loopbackLocalPeerConnection;
+    final RTCPeerConnection? remote = _loopbackRemotePeerConnection;
+    final RTCVideoRenderer? renderer = _playbackRenderer;
     _loopbackLocalPeerConnection = null;
-    await _loopbackRemotePeerConnection?.close();
-    await _loopbackRemotePeerConnection?.dispose();
     _loopbackRemotePeerConnection = null;
-    if (_playbackRenderer != null) {
-      _playbackRenderer!.srcObject = null;
-      await _playbackRenderer!.dispose();
-      _playbackRenderer = null;
+    _playbackRenderer = null;
+    if (local != null) {
+      await _closePeerConnection(local);
     }
+    if (remote != null) {
+      await _closePeerConnection(remote);
+    }
+    if (renderer != null) {
+      await _teardownStep(() => renderer.srcObject = null);
+      await _teardownStep(renderer.dispose);
+    }
+  }
+
+  Future<void> _closePeerConnection(RTCPeerConnection connection) async {
+    await _teardownStep(connection.close);
+    await _teardownStep(connection.dispose);
   }
 
   @override

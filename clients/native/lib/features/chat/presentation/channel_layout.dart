@@ -43,6 +43,7 @@ import 'package:fluxer_app/features/voice/providers/voice_desktop_fullscreen_pro
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/search_panel/search_panel_layout.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 
 class ChannelLayout extends ConsumerStatefulWidget {
@@ -287,6 +288,12 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
                           !isSearchActive &&
                           constraints.maxWidth >=
                               ChannelLayout._minWidthForMemberList;
+                      // Party: the results bring their own search field.
+                      final bool searchCoversHeader =
+                          isSearchActive &&
+                          partySearchPanelCoversChat(constraints.maxWidth);
+                      final bool showsHeaderOverlay =
+                          showsVoiceOverlay && !searchCoversHeader;
                       return Column(
                         children: [
                           if (!fullScreenStream &&
@@ -306,34 +313,52 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
                           Expanded(
                             child: Stack(
                               children: [
-                                Row(
-                                  children: [
-                                    Expanded(child: primaryContent),
-                                    if (isSearchActive)
-                                      ChannelSearchResultsPanel(
-                                        channelId: widget.channelId,
-                                        guildId: widget.guildId,
-                                        onClose: () => ref
-                                            .read(
-                                              channelHeaderSearchProvider
-                                                  .notifier,
-                                            )
-                                            .closeSearch(),
-                                      ),
-                                    if (showMemberList &&
-                                        channel != null &&
-                                        channel.isThread)
-                                      ThreadMembersPanel(
-                                        key: ValueKey<String>(widget.channelId),
-                                        thread: channel,
-                                      )
-                                    else if (showMemberList)
-                                      ChannelMembers(
-                                        key: ValueKey<String>(widget.channelId),
-                                        guildId: widget.guildId,
-                                        channelId: widget.channelId,
-                                      ),
-                                  ],
+                                PartySearchPanelLayout(
+                                  chat: Row(
+                                    children: [
+                                      Expanded(child: primaryContent),
+                                      if (showMemberList &&
+                                          channel != null &&
+                                          channel.isThread)
+                                        ThreadMembersPanel(
+                                          key: ValueKey<String>(
+                                            widget.channelId,
+                                          ),
+                                          thread: channel,
+                                        )
+                                      else if (showMemberList)
+                                        ChannelMembers(
+                                          key: ValueKey<String>(
+                                            widget.channelId,
+                                          ),
+                                          guildId: widget.guildId,
+                                          channelId: widget.channelId,
+                                        ),
+                                    ],
+                                  ),
+                                  callChannel: forceVoiceCallStyle
+                                      ? (
+                                          channelId: widget.channelId,
+                                          guildId: widget.guildId,
+                                        )
+                                      : null,
+                                  searchPanelBuilder: !isSearchActive
+                                      ? null
+                                      : ({
+                                          required bool coversChat,
+                                          required Widget? closeButton,
+                                        }) => ChannelSearchResultsPanel(
+                                          channelId: widget.channelId,
+                                          guildId: widget.guildId,
+                                          coversChat: coversChat,
+                                          closeButton: closeButton,
+                                          onClose: () => ref
+                                              .read(
+                                                channelHeaderSearchProvider
+                                                    .notifier,
+                                              )
+                                              .closeSearch(),
+                                        ),
                                 ),
                                 if (hideableVoiceHeader)
                                   Positioned(
@@ -341,13 +366,16 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
                                     left: 0,
                                     right: 0,
                                     child: IgnorePointer(
-                                      ignoring: !showsVoiceOverlay,
+                                      ignoring: !showsHeaderOverlay,
                                       child: AnimatedOpacity(
                                         duration: const Duration(
                                           milliseconds: 240,
                                         ),
-                                        opacity: showsVoiceOverlay ? 1 : 0,
-                                        child: header,
+                                        opacity: showsHeaderOverlay ? 1 : 0,
+                                        child: PartySearchCovered(
+                                          covered: searchCoversHeader,
+                                          child: header,
+                                        ),
                                       ),
                                     ),
                                   ),

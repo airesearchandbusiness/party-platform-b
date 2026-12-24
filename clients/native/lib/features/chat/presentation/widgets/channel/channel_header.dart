@@ -49,6 +49,7 @@ import 'package:fluxer_app/features/voice/utils/e2ee/e2ee_display.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_platform.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/compact_header/compact_header_scope.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
@@ -230,36 +231,44 @@ class ChannelHeader extends ConsumerWidget {
     );
     final Widget bar = Padding(
       padding: EdgeInsets.symmetric(horizontal: context.layout.s4),
-      child: Row(
-        children: [
-          if (showBackButton)
-            ChatBackButton(
-              unreadCount: backButtonUnreadCount,
-              badgeCutoutColor: highContrast
-                  ? Colors.transparent
-                  : context.colors.backgroundSecondaryLighter,
-              onPressed: () => invokeShellBack(context, ref),
+      // Party: lets the toolbar fold into a More menu in a narrow window.
+      child: PartyHeaderBarScope(
+        showBackButton: showBackButton,
+        searchTargetId: channel?.id ?? dm?.id,
+        guildId: channel?.guildId,
+        dm: dm,
+        highContrast: highContrast,
+        child: Row(
+          children: [
+            if (showBackButton)
+              ChatBackButton(
+                unreadCount: backButtonUnreadCount,
+                badgeCutoutColor: highContrast
+                    ? Colors.transparent
+                    : context.colors.backgroundSecondaryLighter,
+                onPressed: () => invokeShellBack(context, ref),
+              ),
+            Expanded(
+              child: ChannelHeaderLeftSection(
+                channelId: channelId,
+                channel: channel,
+                dm: dm,
+                isPersonalNotes: isPersonalNotes,
+                highContrast: highContrast,
+              ),
             ),
-          Expanded(
-            child: ChannelHeaderLeftSection(
+            if (usesDesktopPointerUi(context)) const SizedBox(width: 16),
+            ChannelHeaderToolbar(
               channelId: channelId,
               channel: channel,
               dm: dm,
               isPersonalNotes: isPersonalNotes,
+              isMemberListVisible: isMemberListVisible,
+              showMessageActions: showMessageActions,
               highContrast: highContrast,
             ),
-          ),
-          if (usesDesktopPointerUi(context)) const SizedBox(width: 16),
-          ChannelHeaderToolbar(
-            channelId: channelId,
-            channel: channel,
-            dm: dm,
-            isPersonalNotes: isPersonalNotes,
-            isMemberListVisible: isMemberListVisible,
-            showMessageActions: showMessageActions,
-            highContrast: highContrast,
-          ),
-        ],
+          ],
+        ),
       ),
     );
     final bool allowWindowDrag =

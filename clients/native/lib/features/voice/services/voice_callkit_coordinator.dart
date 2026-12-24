@@ -38,10 +38,10 @@ import 'package:fluxer_app/features/voice/utils/callkit/callkit_session_store.da
 import 'package:fluxer_app/features/voice/utils/callkit/foreign_account_call_ring.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/incoming_call_actions.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/voice_task_removed_watcher.dart';
-import 'package:fluxer_app/features/voice/utils/connection/connection_voice_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod/riverpod.dart' show ProviderSubscription;
@@ -2139,18 +2139,9 @@ class VoiceCallKitCoordinatorLogic {
     }
   }
 
-  bool _isSelfMuted() {
-    final VoiceSessionState state = _ref.read(voiceSessionProvider);
-    return resolveSelfConnectionVoiceState(
-          voiceStates: _ref.read(
-            voiceStatesMapProvider(readAccountUserId(_ref)),
-          ),
-          activeConnectionId: state.activeConnectionId,
-          userId: _ref.read(currentUserIdProvider),
-          channelId: state.channelId,
-        )?.selfMute ??
-        false;
-  }
+  /// Party: the player's own choice, as the app's controls show it. The
+  /// server's echo can be older than what the microphone does.
+  bool _isSelfMuted() => _ref.read(selfAudioStateProvider).muted;
 
   Future<void> _applyHoldMute({required bool muted}) async {
     _isApplyingCallKitMuteToVoice = true;
@@ -2214,10 +2205,9 @@ class VoiceCallKitCoordinatorLogic {
     if (selfState == null) {
       return;
     }
-    final bool nextMute = selfState.selfMute;
-    if (previous?[connectionId]?.selfMute == nextMute) {
+    if (previous?[connectionId]?.selfMute == selfState.selfMute) {
       return;
     }
-    await _setIosCallMuted(callKitId, muted: nextMute);
+    await _setIosCallMuted(callKitId, muted: _isSelfMuted());
   }
 }

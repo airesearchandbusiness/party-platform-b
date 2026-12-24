@@ -77,6 +77,8 @@ enum ScreenshareResolution {
 enum StreamingMode {
   gaming,
   screenshare,
+  // Party (w11-share-presets): the choice that costs the PC least.
+  light,
   custom;
 
   static StreamingMode? fromJson(String? value) {

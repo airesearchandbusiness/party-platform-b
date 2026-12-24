@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -233,7 +234,8 @@ void _kickReconnect(ProviderContainer container) {
 /// fresh state) and keeps the join pending, marked
 /// [PendingVoiceJoin.connecting], until [join] returns, so the indicator
 /// does not drop back to the offer while the join is still being set up.
-/// A newer join or the player's Cancel ends the wait with [onCancelled];
+/// A newer join, the player's Cancel or a switch to another account ends the
+/// wait with [onCancelled]: the join belongs to the account that asked;
 /// when the connection does not come up in time, [onTimedOut] runs after
 /// the pending state is cleared (its message can name the channel through
 /// [partyGatewayNotReadyMessage]).
@@ -267,7 +269,24 @@ Future<T> partyJoinWhenGatewayReady<T>(
           cancelled.complete();
         }
       });
-  final PartyGatewayWait result;
+  // The account that asked, or the first one to load when the join was made
+  // before that.
+  String? owner = container.read(currentUserIdProvider);
+  bool ownerChanged() {
+    final String? now = container.read(currentUserIdProvider);
+    owner ??= now;
+    return now != owner;
+  }
+
+  final ProviderSubscription<String?> accountSub = container.listen<String?>(
+    currentUserIdProvider,
+    (String? _, String? _) {
+      if (ownerChanged() && !cancelled.isCompleted) {
+        cancelled.complete();
+      }
+    },
+  );
+  PartyGatewayWait result;
   try {
     result = await partyWaitForGatewayReady(
       container,
@@ -275,6 +294,10 @@ Future<T> partyJoinWhenGatewayReady<T>(
     );
   } finally {
     sub.close();
+    accountSub.close();
+  }
+  if (ownerChanged()) {
+    result = PartyGatewayWait.cancelled;
   }
   switch (result) {
     case PartyGatewayWait.ready:

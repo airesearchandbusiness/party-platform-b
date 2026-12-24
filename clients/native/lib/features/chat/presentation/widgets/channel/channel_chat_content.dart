@@ -25,6 +25,7 @@ import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/providers/layout/shell_popup_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/dm_call_e2ee_footer.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/search_panel/search_panel_layout.dart';
 
 void _logChannelChatContentDebug(void Function() log) {
   assert(() {
@@ -303,24 +304,26 @@ class _ChannelChatContentState extends ConsumerState<ChannelChatContent> {
               if (isWideLayout(context))
                 DmEmbeddedVoiceCallPanel(channelId: widget.channelId),
               Expanded(
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: ChannelChatPanel(
-                        displayChannelId: widget.channelId,
-                        targetMessageId: widget.targetMessageId,
-                        showInlineEmojiPicker: widget.showInlineEmojiPicker,
-                      ),
-                    ),
-                    if (showInlineSearchPanel)
-                      ChannelSearchResultsPanel(
-                        channelId: widget.channelId,
-                        guildId: null,
-                        onClose: () => ref
-                            .read(channelHeaderSearchProvider.notifier)
-                            .closeSearch(),
-                      ),
-                  ],
+                child: PartySearchPanelLayout(
+                  chat: ChannelChatPanel(
+                    displayChannelId: widget.channelId,
+                    targetMessageId: widget.targetMessageId,
+                    showInlineEmojiPicker: widget.showInlineEmojiPicker,
+                  ),
+                  searchPanelBuilder: !showInlineSearchPanel
+                      ? null
+                      : ({
+                          required bool coversChat,
+                          required Widget? closeButton,
+                        }) => ChannelSearchResultsPanel(
+                          channelId: widget.channelId,
+                          guildId: null,
+                          coversChat: coversChat,
+                          closeButton: closeButton,
+                          onClose: () => ref
+                              .read(channelHeaderSearchProvider.notifier)
+                              .closeSearch(),
+                        ),
                 ),
               ),
             ],

@@ -21,6 +21,8 @@ String? streamingModeHint(FluxerLocalizations l10n, StreamingMode mode) {
   return switch (mode) {
     StreamingMode.gaming => l10n.voiceScreenSharePickerSmootherVideo,
     StreamingMode.screenshare => l10n.voiceScreenSharePickerClearerText,
+    // Party (w11-share-presets)
+    StreamingMode.light => l10n.partyShareLightHint,
     StreamingMode.custom => null,
   };
 }

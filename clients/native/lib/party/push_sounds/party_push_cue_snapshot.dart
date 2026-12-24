@@ -222,6 +222,11 @@ Future<void> writePartyPushCueSnapshot(
   }
 }
 
+/// Deletes [userId]'s part of the snapshot. The device part names nobody and
+/// stays.
+Future<void> deletePartyPushCueSnapshot(String userId) =>
+    SharedPreferencesAsync().remove(partyPushCueSnapshotKey(userId));
+
 /// Stores a snapshot; [writePartyPushCueSnapshot] in the app.
 typedef PartyPushCueSnapshotWriter =
     Future<void> Function(PartyPushCueSnapshot snapshot);
