@@ -17,6 +17,14 @@ All Gaming settings are stored on this device only. They do not follow your
 account to another computer or phone. You can move them with a file: see
 [Moving to a new PC](#moving-to-a-new-pc).
 
+Some lists belong to the account you are signed in to: squad alerts,
+session reminders, the last and recent voice channels, the channel picked
+for quick messages and the lists of **Teams and random picks**. Signing out
+of the account you are using keeps them on this device, so they are back
+when you sign in again. Signing out of another account in the account list
+removes that account from this device and deletes its lists. Recent squad
+and message reminders are deleted both times.
+
 Platforms used below:
 
 - **Windows**: the Windows desktop app.
@@ -141,15 +149,14 @@ Where: **Settings > Gaming > Game mode**.
 
 | Setting | Default | Platforms |
 |---|---|---|
-| Game mode | Off | All |
-| What still reaches you: "Calls, DMs and mentions" or "Calls only" | Calls, DMs and mentions | All |
+| Game mode | Off | Desktop |
+| What still reaches you: "Calls, DMs and mentions" or "Calls only" | Calls, DMs and mentions | Desktop |
+| Turn on while I'm in voice | Off | Desktop |
+| Turn on when a full-screen game is running | On | Windows |
+| Streamer mode: still alert me for DMs and mentions | On | Desktop |
 
 "Calls only" also holds DMs and mentions of you. Your voice channel's chat
 still keeps its sound and speech.
-
-| Turn on while I'm in voice | Off | All |
-| Turn on when a full-screen game is running | On | Windows |
-| Streamer mode: still alert me for DMs and mentions | On | All |
 
 Key: **Toggle Game mode** has no default key. Bind one in
 **Settings > Shortcuts**.
@@ -507,8 +514,8 @@ With streamer mode on and "Disable notifications" on, DMs and mentions of
 you still show a notification that hides the sender and the message, so a
 friend's DM is not missed. There is no sound if streamer mode mutes
 sounds. Turn this off with **Streamer mode: still alert me for DMs and
-mentions** in **Settings > Gaming > Game mode** (default on, all
-platforms).
+mentions** in **Settings > Gaming > Game mode** (default on,
+Desktop).
 
 "Disable all sound effects" in streamer mode silences other people's
 sounds (messages, mentions, joins and leaves). It never silences your own
@@ -1198,9 +1205,9 @@ seconds while Party is on screen in a call. With
 [Connection history](#connection-history) on (the default) it runs during
 the whole call, also while the signal icon is not in view; there is still
 only one reading, not two. It stops while Party is
-hidden or minimized when **Save resources while minimized** is on (the
-default), and while the app is in the background on phones. If a reading
-has not come back, Party does not start another one until it has.
+hidden or minimized when **Save resources while Party is minimized** is on
+(the default), and while the app is in the background on phones. If a
+reading has not come back, Party does not start another one until it has.
 
 ### Connection history
 
@@ -1253,9 +1260,9 @@ does not move while you read; it is brought up to date when you open it,
 press **Refresh**, or pick another call or time.
 
 **Gaps.** Some time cannot be measured and shows as **Not measured**: while
-Party is minimized with **Save resources while minimized** on, while the
-app is in the background on phones, while your microphone is not sending
-(muted, or push-to-talk released), and in direct calls. Reconnects, and
+Party is minimized with **Save resources while Party is minimized** on,
+while the app is in the background on phones, while your microphone is not
+sending (muted, or push-to-talk released), and in direct calls. Reconnects, and
 ratings the voice server sends, can still show up for the time Party was
 minimized or you were muted.
 
@@ -1436,7 +1443,7 @@ Start one with:
   neither a camera nor screen share;
 - **More options** in the call, then **Ready check**;
 - on a phone, pull up the call controls: **Ready check** is above **Copy
-  diagnostics**;
+  voice diagnostics**;
 - a key: **Settings > Shortcuts > Ready check: start, or answer Ready**.
   It has no key until you choose one. A key you bind works in games like
   the other voice keys, but never from a mouse button in a game, and only
@@ -1853,7 +1860,7 @@ such as this one, a reminder and a squad alert, they come one after the
 other and none replaces another.
 
 Where: **Settings > Gaming > After Game mode > Show what waited for me**.
-Default on. All platforms.
+Default on. Desktop.
 
 ### Remind me about a message
 

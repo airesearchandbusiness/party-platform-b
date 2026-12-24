@@ -91,7 +91,9 @@ new one is dealt with there:
 - a list or a custom type needs a policy in `backup_list_policies.dart`, or
   an entry in `kPartyBackupExclusions` (`backup_catalogue.dart`). Exclude
   anything that holds an account, server, channel, message or device id,
-  or the state of the moment;
+  or the state of the moment. What is excluded as `accountData` must also be
+  deleted when its account is removed (`accounts/account_data_forget.dart`);
+  `account_data_forget_test.dart` fails until it is;
 - a setting whose row is hidden on some platform while its section shows
   needs an entry in `kPartyBackupWindowsOnlyNames` or
   `kPartyBackupDesktopOnlyNames`;
@@ -148,7 +150,10 @@ others' lines.
 - `party_shell_bindings.dart` (`partyShellBindings`): subscribed with
   `listenManual`, in list order, when the signed-in shell's route listeners
   mount, next to upstream's own. The provider stays alive and active while
-  the shell is mounted, so `Provider.autoDispose` is fine. It keeps running
+  the shell is mounted, so `Provider.autoDispose` is fine, and needed when the
+  binding has something to undo: on the login and reconnecting pages the
+  shell is gone, and a provider that is not auto-disposed is then not
+  disposed: it is no longer kept up to date, and its timers still run. It keeps running
   while Party is hidden: never keep a background provider alive with a
   `ref.watch` in a widget instead, because the hidden-window saver turns
   `TickerMode` off and that pauses every watch below it.
@@ -232,7 +237,11 @@ brand. Then, from `clients/native`:
 flutter gen-l10n && dart format lib/l10n/generated
 ```
 
-Commit the generated files. Never edit other locales.
+Commit the generated files. Do not add translations to other locales. If you
+reword an upstream string, delete its key from every other locale file and
+add it to `_rewordedKeys` in
+`test/party/identity/party_upstream_identity_scan_test.dart`
+(`docs/decisions/0001-english-fallback-for-reworded-strings.md`).
 
 ## Add a test
 
