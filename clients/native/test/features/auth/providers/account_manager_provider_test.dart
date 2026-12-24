@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/app_lock/app_lock_controller.dart';
 import 'package:fluxer_app/core/app_lock/app_lock_store.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
+import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -18,6 +19,8 @@ import 'package:fluxer_app/features/auth/domain/auth_session.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
+
+import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
 
 import '../../../helpers/open_test_database.dart';
 
@@ -83,6 +86,9 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> removeStoredAccount(String userId) async {}
+
+  @override
+  Future<void> logout(String userId) async {}
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -220,6 +226,39 @@ void main() {
       expect(session!.isValid, isFalse);
     },
   );
+
+  for (final bool expired in <bool>[true, false]) {
+    test('Party: a ringing call is dropped when the session '
+        '${expired ? 'expires' : 'is signed out'}', () async {
+      // Signing out clears the icon badge, which needs the binding; the
+      // binding would replace the real HTTP client these tests use.
+      final HttpOverrides? http = HttpOverrides.current;
+      TestWidgetsFlutterBinding.ensureInitialized();
+      HttpOverrides.global = http;
+      final server = await _FakeApiServer.start();
+      addTearDown(server.close);
+      server.statusCode = HttpStatus.unauthorized;
+      final (:container, :db) = _harness(baseUrl: server.baseUrl);
+      await _signIn(container, db);
+      container
+          .read(activeCallsProvider(_userId).notifier)
+          .createCall('dm-1', ringing: <String>[_userId]);
+      expect(container.read(pendingIncomingVoiceChannelIdsProvider), <String>[
+        'dm-1',
+      ]);
+
+      final AccountManager manager = container.read(
+        accountManagerProvider.notifier,
+      );
+      if (expired) {
+        await manager.expireSessionIfInvalid();
+      } else {
+        await manager.signOut(_userId);
+      }
+
+      expect(container.read(pendingIncomingVoiceChannelIdsProvider), isEmpty);
+    });
+  }
 
   test('200 on /users/@me leaves the session untouched', () async {
     final server = await _FakeApiServer.start();

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -166,4 +168,39 @@ void main() {
       expect(index.lastMessageIdFor('channel-1'), '200');
     },
   );
+
+  test('Party: a message that arrives during a slow write is written after '
+      'it', () async {
+    final MessageWriteBatcher quick = MessageWriteBatcher(
+      database: db,
+      channelLastMessageIndex: index,
+      window: const Duration(milliseconds: 5),
+      minIntervalBetweenFlushes: const Duration(milliseconds: 10),
+    );
+    addTearDown(quick.dispose);
+    void enqueue(String id) => quick.enqueueMessage(
+      companion: MessagesCompanion.insert(
+        id: id,
+        channelId: 'channel-1',
+        authorId: 'user-1',
+        content: 'hello',
+        timestamp: DateTime.utc(2020),
+      ),
+      channelId: 'channel-1',
+      messageId: id,
+    );
+    // Holds the database, as a slow disk behind a loading game would.
+    final Completer<void> held = Completer<void>();
+    final Future<void> slow = db.transaction(() => held.future);
+
+    enqueue('100');
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    enqueue('200');
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    held.complete();
+    await slow;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(index.lastMessageIdFor('channel-1'), '200');
+  });
 }

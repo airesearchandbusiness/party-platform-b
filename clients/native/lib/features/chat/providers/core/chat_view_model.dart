@@ -1958,6 +1958,18 @@ class ChatViewModel extends _$ChatViewModel {
     }
   }
 
+  /// Party: away from the newest message nothing trims the window, and while
+  /// Party is hidden that can last for hours. A full window stops growing; the
+  /// newer messages load when the player scrolls down to them.
+  bool _partyStopAtFullWindow(List<Message> messages) {
+    if (messages.length < kMaxLoadedMessagesHard ||
+        ref.read(chatReadViewportProvider).nearLoadedTail) {
+      return false;
+    }
+    state = state.copyWith(hasMoreNewerMessages: true);
+    return true;
+  }
+
   List<Message>? _nextMessagesForSync(
     MessageRealtimeEvent ev, {
     required List<Message> messages,
@@ -2000,7 +2012,7 @@ class ChatViewModel extends _$ChatViewModel {
           }
           return null;
         }
-        if (state.hasMoreNewerMessages) {
+        if (state.hasMoreNewerMessages || _partyStopAtFullWindow(messages)) {
           return null;
         }
         _contiguity.extendNewer(state.channelId, msg.id);

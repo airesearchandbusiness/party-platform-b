@@ -31,6 +31,15 @@ MessageCreateEvent _createEvent(String id) {
   );
 }
 
+MessageCreated _created(String id) => testMessageCreated(
+  _createEvent(id),
+  snapshot: const MessagePersistSnapshot(
+    mentionsCurrentUser: false,
+    isDm: false,
+    acknowledgedByGateway: false,
+  ),
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -78,5 +87,43 @@ void main() {
     expect(flushes.first.length, 1);
     expect(flushes.last.single, isA<MessageDeleted>());
     batcher.dispose();
+  });
+
+  testWidgets('Party: hidden, where no frame comes, nothing piles up', (
+    WidgetTester tester,
+  ) async {
+    final List<List<MessageRealtimeEvent>> flushes =
+        <List<MessageRealtimeEvent>>[];
+    final MessageRealtimeFrameBatcher batcher = MessageRealtimeFrameBatcher(
+      onFlush: flushes.add,
+    );
+    addTearDown(batcher.dispose);
+    addTearDown(tester.binding.resetInternalState);
+
+    // One still waits for its frame when the window goes away.
+    batcher.onEvent(_created('1'));
+    expect(flushes, isEmpty);
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    batcher
+      ..onEvent(_created('2'))
+      ..onEvent(_created('3'));
+    expect(flushes.map((List<MessageRealtimeEvent> f) => f.length), <int>[
+      2,
+      1,
+    ]);
+
+    // Back in view, a frame gathers them again, and nothing comes twice.
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    batcher
+      ..onEvent(_created('4'))
+      ..onEvent(_created('5'));
+    expect(flushes, hasLength(2));
+    await tester.pump();
+    expect(flushes, hasLength(3));
+    expect(flushes.last, hasLength(2));
   });
 }

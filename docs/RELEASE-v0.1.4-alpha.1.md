@@ -157,7 +157,7 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 - No macOS or Linux packages are published.
 - One Iran-hosted network reset IP-based HTTPS connections to Finland during testing. Unrestricted access from every ISP is not established.
 - The pilot shares a small host with other services and is capped at one CPU and 1.5 GiB of memory. No concurrent-user capacity, latency or battery benchmark is claimed.
-- **Show what you're playing:** after a crash, a sign-out, an account switch or quitting Party mid-game, the game stays as your custom status for at most 3 hours, or until Party next starts signed in to that account. Windowed games are not detected. A status you typed that reads exactly "Playing <game>" is treated as Party's. While it is on, Party stays connected when minimised or in the tray, so you show as away instead of offline.
+- **Show what you're playing:** after a crash, a sign-out, an account switch or quitting Party mid-game, the game stays as your custom status for at most 3 hours, or until Party next starts signed in to that account. Windowed games are not detected. A status you typed that reads exactly "Playing <game>" is treated as Party's.
 - Updates are manual through [Releases](https://github.com/amirX01/party-platform/releases). The apps do not update themselves.
 
 ## Needs a check on real hardware

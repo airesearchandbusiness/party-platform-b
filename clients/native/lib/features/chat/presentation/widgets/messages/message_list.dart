@@ -113,6 +113,7 @@ import 'package:fluxer_app/features/ui/scroller/fluxer_smooth_scrollbar.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_key_modifiers.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/background/hidden_window.dart';
 import 'package:fluxer_app/shared/gestures/defer_horizontal_drag_while_coasting.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/markdown/message_markdown_settings.dart';
@@ -1923,7 +1924,9 @@ class _MessageListState extends ConsumerState<MessageList> {
   }
 
   bool _shouldAnimateMessageRemoval(MessagesOrigin? origin) {
-    if (!_liveTailFollowAnimated) {
+    // Party: with the window hidden no frame ends the animation, and the
+    // deleted messages would all be back when Party is opened.
+    if (!_liveTailFollowAnimated || partyWindowHidden) {
       return false;
     }
     return origin == MessagesOrigin.localMutation ||
