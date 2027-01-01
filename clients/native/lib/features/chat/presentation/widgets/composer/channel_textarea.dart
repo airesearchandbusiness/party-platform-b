@@ -2645,18 +2645,15 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
           : surrogates,
       customEmojiMarkdown: emojiContext.lookupMarkdown,
     );
-    if (reaction == null) {
+    final ChatViewModel vm = ref.read(chatViewModelProvider.notifier);
+    if (reaction == null || vm.reactionShorthandTarget == null) {
       return false;
     }
-    final bool reacted = await ref
-        .read(chatViewModelProvider.notifier)
-        .reactWithShorthand(reaction);
-    if (!reacted || !mounted) {
-      return reacted;
-    }
+    // Before the request: after it, the text box can hold something new.
     _clearSlashSession();
     _controller.clear();
-    ref.read(chatViewModelProvider.notifier).updateMessageText('');
+    vm.updateMessageText('');
+    await vm.reactWithShorthand(reaction);
     return true;
   }
 

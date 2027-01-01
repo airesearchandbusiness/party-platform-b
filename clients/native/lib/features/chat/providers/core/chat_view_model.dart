@@ -8502,17 +8502,23 @@ class ChatViewModel extends _$ChatViewModel {
     }
   }
 
-  Future<bool> reactWithShorthand(ReactionShorthandEmoji reaction) async {
-    Message? target = state.replyingTo;
-    if (target == null) {
-      for (final Message message in state.messages.reversed) {
-        if (message.deliveryState == MessageDeliveryState.sent &&
-            !message.isClientSystemMessage) {
-          target = message;
-          break;
-        }
+  /// The message a typed reaction goes to: the one being replied to, or else
+  /// the last one.
+  Message? get reactionShorthandTarget {
+    if (state.replyingTo case final Message reply) {
+      return reply;
+    }
+    for (final Message message in state.messages.reversed) {
+      if (message.deliveryState == MessageDeliveryState.sent &&
+          !message.isClientSystemMessage) {
+        return message;
       }
     }
+    return null;
+  }
+
+  Future<bool> reactWithShorthand(ReactionShorthandEmoji reaction) async {
+    final Message? target = reactionShorthandTarget;
     if (target == null) {
       return false;
     }

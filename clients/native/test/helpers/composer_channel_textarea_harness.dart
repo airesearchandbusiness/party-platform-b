@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
@@ -102,6 +104,21 @@ class MutableChatViewModel extends ChatViewModel {
     sentTexts.add(text);
     sentStickerIds.add(stickerIds);
     return sendConsumed;
+  }
+
+  /// The messages reacted to, each held until [holdReactions] completes.
+  final List<String> reactedMessageIds = <String>[];
+  Completer<void>? holdReactions;
+
+  @override
+  Future<void> toggleReaction(
+    String messageId,
+    String emoji, {
+    String? emojiId,
+    bool animated = false,
+  }) async {
+    reactedMessageIds.add(messageId);
+    await holdReactions?.future;
   }
 
   /// GIF links and saved media sent on their own.
