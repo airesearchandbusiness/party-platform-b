@@ -126,7 +126,8 @@ name and your voice channel's chat still alert you. Other messages wait in
 your unread badges. Friends do not see that Game mode is on.
 
 - Your voice channel's chat keeps its sound and speech, but shows no
-  notification over the game.
+  notification over the game. A message there that names you always sounds
+  too, and can also show a notification.
 - Role and @everyone mentions count as ordinary messages and wait.
 - A message with one of your [highlight words](#highlight-words) counts
   as a mention of you and gets through.
@@ -134,7 +135,8 @@ your unread badges. Friends do not see that Game mode is on.
   alerts. Further ones from the same DM or channel stay quiet for 2 minutes.
   A third message in that time, or a mention after plain DMs, alerts once
   more. The 2 minutes start again when you open or write in that
-  conversation, and each time Game mode turns on.
+  conversation, and each time Game mode turns on. In your voice channel's
+  chat only the notification is held for those 2 minutes, not the sound.
 - Messages in the channel you are looking at are not changed.
 - Game mode never holds back a call.
 - A [squad alert](#tell-me-when-my-squad-is-on) waits for the end of the
@@ -156,7 +158,7 @@ Where: **Settings > Gaming > Game mode**.
 | Streamer mode: still alert me for DMs and mentions | On | Desktop |
 
 "Calls only" also holds DMs and mentions of you. Your voice channel's chat
-still keeps its sound and speech.
+still keeps its sound and speech, also for a message that names you.
 
 Key: **Toggle Game mode** has no default key. Bind one in
 **Settings > Shortcuts**.
@@ -1885,7 +1887,9 @@ goes away after 10 seconds. Messages with one of your
 mentions** opens the server's Mentions inbox, which does not list them, so
 when only highlight words waited the button reads **Show message** and
 opens the first of them instead. Chats you made quiet are not in this
-line; they [report on their own](#quiet-one-chat-while-you-play).
+line; they [report on their own](#quiet-one-chat-while-you-play). Nor are
+messages in your voice channel's chat that you could hear, mentions of you
+included: they did not wait.
 
 Party shows one line at a time. When several want the moment after a match,
 such as this one, a reminder and a squad alert, they come one after the
@@ -2098,7 +2102,7 @@ has one of them, Party treats it on this device like a message that
 mentions you by name:
 
 - Game mode treats it like an @mention: it gets through when mentions are
-  let through, and "What waited" counts it as a mention.
+  let through, and "What waited" counts it as a mention when it is held.
 - It alerts in a channel, community or group DM you
   [made quiet](#quiet-one-chat-while-you-play), unless **Let mentions of me
   through** is off. A quiet DM stays quiet.

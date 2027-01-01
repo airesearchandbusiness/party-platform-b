@@ -112,17 +112,16 @@ class PartyTriageEngine {
         (!isFluxerDesktopOs || isDesktopMainWindowFocused());
     // Team only changes anything while Game mode is on; reading voice state
     // otherwise is wasted work.
-    final bool isTeamChannel =
+    final bool inTeamChannel =
         ctx.gameMode &&
         !isDm &&
-        !mentionsMe &&
         !viewing &&
         _isTeamChannel(message.channelId, activeChannelId);
     final PartyUrgency urgency = classifyMessageUrgency(
       isDm: isDm,
       mentionsMeDirectly: mentionsMe,
       viewingChannel: viewing,
-      isTeamChannel: isTeamChannel,
+      isTeamChannel: inTeamChannel,
     );
     // The player wrote here or is looking at it: the next direct message in
     // this conversation is an answer they wait for, not part of an old burst.
@@ -167,7 +166,12 @@ class PartyTriageEngine {
     }
     final TriageDecision decision = quiet != null
         ? kMatchQuietHeldDecision
-        : decideTriage(urgency, ctx, window: verdict);
+        : decideTriage(
+            urgency,
+            ctx,
+            window: verdict,
+            inTeamChannel: inTeamChannel,
+          );
     if (wouldAlert) {
       if (!ctx.selfDnd) {
         _ref.read(triageStatsProvider).record(urgency, decision);

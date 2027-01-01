@@ -275,6 +275,84 @@ void main() {
     expect(decide(c, triageMessage('2', channelId: 'other')), _held);
   });
 
+  const TriageDecision squadChat = TriageDecision(
+    toast: false,
+    sound: true,
+    tts: true,
+  );
+
+  test('calls only: naming me in my voice channel is not quieter than other '
+      'chat there, and does not wait', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    setPartySetting(c, kGameModeLetThrough, GameModeLetThrough.callsOnly);
+    c.read(heldSinceGameModeOnProvider);
+    fakeVoice(c).connect('squad');
+    expect(
+      decide(
+        c,
+        triageMessage('1', channelId: 'squad', mentions: <String>['me']),
+      ),
+      squadChat,
+    );
+    // The player heard it, so "What waited" leaves it out, like the rest of
+    // the squad's chat.
+    expect(c.read(heldSinceGameModeOnProvider), GameModeHeldCounts.empty);
+    expect(
+      c
+          .read(triageStatsProvider)
+          .count(PartyUrgency.direct, TriageOutcome.alerted),
+      1,
+    );
+
+    expect(
+      decide(
+        c,
+        triageMessage('2', channelId: 'other', mentions: <String>['me']),
+      ),
+      _held,
+    );
+    expect(c.read(heldSinceGameModeOnProvider).mentions, 1);
+  });
+
+  test('a second mention in my voice channel keeps its sound and speech, '
+      'without a notification', () async {
+    final ProviderContainer c = await startTriageContainer();
+    setPartySetting(c, kGameModeManual, true);
+    c.read(heldSinceGameModeOnProvider);
+    fakeVoice(c).connect('squad');
+    TriageDecision mention(String id, {String channelId = 'squad'}) => decide(
+      c,
+      triageMessage(id, channelId: channelId, mentions: <String>['me']),
+    );
+    expect(mention('1'), TriageDecision.allowAll);
+    expect(mention('2'), squadChat);
+    expect(c.read(heldSinceGameModeOnProvider), GameModeHeldCounts.empty);
+
+    expect(mention('3', channelId: 'other'), TriageDecision.allowAll);
+    expect(mention('4', channelId: 'other'), _held);
+  });
+
+  test('a mention in my voice channel that Do Not Disturb silences still '
+      'waits', () async {
+    final ProviderContainer c = await startTriageContainer(
+      overrides: <Override>[
+        userSettingsStatusProvider.overrideWith((Ref ref) => ref.watch(_dnd)),
+      ],
+    );
+    setPartySetting(c, kGameModeManual, true);
+    setPartySetting(c, kGameModeLetThrough, GameModeLetThrough.callsOnly);
+    c.read(_dnd.notifier).set(on: true);
+    fakeVoice(c).connect('squad');
+    final TriageDecision decision = decide(
+      c,
+      triageMessage('1', channelId: 'squad', mentions: <String>['me']),
+    );
+    expect(decision.toast, isFalse);
+    expect(decision.tts, isFalse);
+    expect(c.read(heldSinceGameModeOnProvider).mentions, 1);
+  });
+
   test('the channel read aloud keeps its speech under Game mode', () async {
     final ProviderContainer c = await startTriageContainer(
       overrides: <Override>[
