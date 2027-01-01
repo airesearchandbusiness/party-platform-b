@@ -1697,12 +1697,7 @@ class ChatViewModel extends _$ChatViewModel {
       prefetchedRow: prefetchedRow,
     );
     final Set<String> deletedIds = _deletedMessageIdsFor(ev);
-    final bool clearComposerForDelete =
-        deletedIds.isNotEmpty &&
-        ((state.replyingTo != null &&
-                deletedIds.contains(state.replyingTo!.id)) ||
-            (state.editingMessage != null &&
-                deletedIds.contains(state.editingMessage!.id)));
+    final bool clearReply = deletedIds.contains(state.replyingTo?.id);
     if (next != null) {
       var nextMessages = next;
       var droppedOlder = false;
@@ -1730,16 +1725,11 @@ class ChatViewModel extends _$ChatViewModel {
               ? MessagesOrigin.liveCreate
               : MessagesOrigin.realtimeEvent,
         ),
-        editingMessage: clearComposerForDelete ? null : state.editingMessage,
-        messageText: clearComposerForDelete ? '' : state.messageText,
-        replyingTo: clearComposerForDelete ? null : state.replyingTo,
-        replyMentioning: !clearComposerForDelete && state.replyMentioning,
+        replyingTo: clearReply ? null : state.replyingTo,
+        replyMentioning: !clearReply && state.replyMentioning,
         hasMoreMessages: droppedOlder || state.hasMoreMessages,
         pendingAutoAckMessageId: pendingAutoAckMessageId,
       );
-      if (clearComposerForDelete) {
-        unawaited(_flushComposerDraftSave());
-      }
       if (ev is MessageCreated) {
         if (ev.event.message.author.id == ref.read(currentUserIdProvider)) {
           clearStickyUnread();
@@ -1756,14 +1746,24 @@ class ChatViewModel extends _$ChatViewModel {
           unawaited(ackCurrentChannel());
         }
       }
-    } else if (clearComposerForDelete) {
-      state = state.copyWith(
-        editingMessage: null,
-        messageText: '',
-        replyingTo: null,
-        replyMentioning: false,
-      );
+    } else if (clearReply) {
+      state = state.copyWith(replyingTo: null, replyMentioning: false);
+    }
+    _releaseComposerFromDeleted(deletedIds, clearedReply: clearReply);
+  }
+
+  /// Only what pointed at a deleted message goes: the typed text stays, and
+  /// an edit gives back the draft it set aside.
+  void _releaseComposerFromDeleted(
+    Set<String> deletedIds, {
+    required bool clearedReply,
+  }) {
+    if (clearedReply) {
       unawaited(_flushComposerDraftSave());
+    }
+    final Message? editing = state.editingMessage;
+    if (editing != null && deletedIds.contains(editing.id)) {
+      unawaited(_endEditRestoringDraft(editing, deletedIds: deletedIds));
     }
   }
 
@@ -2420,7 +2420,10 @@ class ChatViewModel extends _$ChatViewModel {
     return await _defaultReplyMentionFor(message: reply, channelId: channelId);
   }
 
-  Future<bool> _endEditRestoringDraft(Message editing) async {
+  Future<bool> _endEditRestoringDraft(
+    Message editing, {
+    Set<String> deletedIds = const <String>{},
+  }) async {
     _endingEdit = editing;
     final String channelId = state.channelId;
     if (channelId.isEmpty) {
@@ -2433,16 +2436,21 @@ class ChatViewModel extends _$ChatViewModel {
       storedMentioning: draft.replyMentioning,
       channelId: channelId,
     );
-    if (state.channelId != channelId ||
+    if (!ref.mounted ||
+        state.channelId != channelId ||
         !identical(state.editingMessage, editing)) {
       return false;
     }
+    final bool dropReply = deletedIds.contains(draft.reply?.id);
     state = state.copyWith(
       editingMessage: null,
       messageText: draft.text,
-      replyingTo: draft.reply,
-      replyMentioning: replyMentioning,
+      replyingTo: dropReply ? null : draft.reply,
+      replyMentioning: !dropReply && replyMentioning,
     );
+    if (dropReply) {
+      unawaited(_flushComposerDraftSave());
+    }
     return true;
   }
 
@@ -7187,7 +7195,6 @@ class ChatViewModel extends _$ChatViewModel {
         ? null
         : state.messages[messageIndex];
     final bool clearReply = state.replyingTo?.id == messageId;
-    final bool clearEdit = state.editingMessage?.id == messageId;
     final List<Message>? optimisticallyRemoved = _removeIds(state.messages, {
       messageId,
     });
@@ -7199,12 +7206,10 @@ class ChatViewModel extends _$ChatViewModel {
         ),
         replyingTo: clearReply ? null : state.replyingTo,
         replyMentioning: !clearReply && state.replyMentioning,
-        editingMessage: clearEdit ? null : state.editingMessage,
-        messageText: clearEdit ? '' : state.messageText,
       );
-      if (clearReply || clearEdit) {
-        unawaited(_flushComposerDraftSave());
-      }
+      _releaseComposerFromDeleted(<String>{
+        messageId,
+      }, clearedReply: clearReply);
     }
     final int mutationOrdinal = _recordLocalMutation(
       messageId,

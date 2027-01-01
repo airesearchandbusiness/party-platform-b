@@ -3280,6 +3280,148 @@ void main() {
     });
   });
 
+  group('deleting a message in use by the composer', () {
+    Future<(ProviderContainer, ChatViewModel, Message, Message)>
+    setUpTwo() async {
+      final String theirsId = _snowflakeForUtc(DateTime.utc(2026, 6, 15, 12));
+      final String mineId = _snowflakeForUtc(DateTime.utc(2026, 6, 16, 12));
+      final (container, _, _) = await setUpChannel(
+        adapter: _SendAdapter(
+          serverMessageId: _snowflakeForUtc(DateTime.utc(2026, 6, 17, 12)),
+          latestMessages: <Map<String, Object?>>[
+            _messageJson(
+              id: mineId,
+              channelId: 'channel-1',
+              authorId: 'me',
+              content: 'old text',
+            ),
+            _messageJson(
+              id: theirsId,
+              channelId: 'channel-1',
+              authorId: 'other',
+            ),
+          ],
+        ),
+      );
+      Message byId(String id) => container
+          .read(chatViewModelProvider)
+          .messages
+          .firstWhere((Message m) => m.id == id);
+      return (
+        container,
+        container.read(chatViewModelProvider.notifier),
+        byId(theirsId),
+        byId(mineId),
+      );
+    }
+
+    Future<ComposerDraft?> storedDraft(ProviderContainer container) => container
+        .read(fluxerDatabaseProvider)
+        .composerDraftDao
+        .getDraft('channel-1');
+
+    void emitDeleted(ProviderContainer container, String messageId) => container
+        .read(messageRealtimeBusProvider)
+        .emit(
+          MessageDeleted(
+            MessageDeleteEvent(channelId: 'channel-1', messageId: messageId),
+          ),
+        );
+
+    test('a deleted reply target keeps the typed answer', () async {
+      final (container, notifier, theirs, _) = await setUpTwo();
+      notifier
+        ..updateMessageText('long answer')
+        ..startReply(theirs);
+      await _flushAsync();
+      expect(container.read(chatViewModelProvider).replyingTo?.id, theirs.id);
+
+      emitDeleted(container, theirs.id);
+      await _flushAsync();
+
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messages.any((Message m) => m.id == theirs.id), isFalse);
+      expect(state.replyingTo, isNull);
+      expect(state.replyMentioning, isFalse);
+      expect(state.messageText, 'long answer');
+      final ComposerDraft? draft = await storedDraft(container);
+      expect(draft?.content, 'long answer');
+      expect(draft?.replyToMessageId, isNull);
+    });
+
+    test('a deleted edited message gives the unsent draft back', () async {
+      final (container, notifier, theirs, mine) = await setUpTwo();
+      notifier
+        ..updateMessageText('unsent draft')
+        ..startReply(theirs);
+      await _flushAsync();
+      notifier
+        ..startEdit(mine)
+        ..updateMessageText('new text');
+      await _flushAsync();
+
+      emitDeleted(container, mine.id);
+      await _flushAsync();
+
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messages.any((Message m) => m.id == mine.id), isFalse);
+      expect(state.editingMessage, isNull);
+      expect(state.messageText, 'unsent draft');
+      expect(state.replyingTo?.id, theirs.id);
+      final ComposerDraft? draft = await storedDraft(container);
+      expect(draft?.content, 'unsent draft');
+      expect(draft?.replyToMessageId, theirs.id);
+    });
+
+    test('the draft comes back without a reply deleted along with the edited '
+        'message', () async {
+      final (container, notifier, theirs, mine) = await setUpTwo();
+      notifier
+        ..updateMessageText('unsent draft')
+        ..startReply(theirs);
+      await _flushAsync();
+      notifier.startEdit(mine);
+      await _flushAsync();
+
+      container
+          .read(messageRealtimeBusProvider)
+          .emit(
+            MessagesDeletedBulk(
+              MessageDeleteBulkEvent(
+                channelId: 'channel-1',
+                ids: <String>[mine.id, theirs.id],
+              ),
+            ),
+          );
+      await _flushAsync();
+
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.editingMessage, isNull);
+      expect(state.messageText, 'unsent draft');
+      expect(state.replyingTo, isNull);
+      expect(state.replyMentioning, isFalse);
+      final ComposerDraft? draft = await storedDraft(container);
+      expect(draft?.content, 'unsent draft');
+      expect(draft?.replyToMessageId, isNull);
+    });
+
+    test('deleting the message you are editing keeps the draft', () async {
+      final (container, notifier, _, mine) = await setUpTwo();
+      notifier
+        ..updateMessageText('unsent draft')
+        ..startEdit(mine);
+      await _flushAsync();
+
+      await notifier.deleteMessage(mine.id);
+      await _flushAsync();
+
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.editingMessage, isNull);
+      expect(state.messageText, 'unsent draft');
+      expect((await storedDraft(container))?.content, 'unsent draft');
+    });
+  });
+
   group('forward', () {
     Future<(ProviderContainer, _SendAdapter, ChatViewModel)> setUpForward({
       _SendAdapter? adapter,
