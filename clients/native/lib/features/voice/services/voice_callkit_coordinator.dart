@@ -2148,7 +2148,7 @@ class VoiceCallKitCoordinatorLogic {
     try {
       await _ref
           .read(voiceSessionProvider.notifier)
-          .setSelfMute(isMuted: muted);
+          .setSelfMute(isMuted: muted, remember: false);
     } on Object catch (error) {
       talker.warning('[VoiceCallKit] hold mute failed: $error');
     } finally {

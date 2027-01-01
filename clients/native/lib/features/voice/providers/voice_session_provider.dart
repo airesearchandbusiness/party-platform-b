@@ -198,6 +198,9 @@ class VoiceSession extends _$VoiceSession {
   int? _boundRoomAttemptId;
   bool _pendingSelfMute = false;
   bool _pendingSelfDeaf = false;
+  // Party: the microphone is closed because the phone put the call on hold,
+  // not by the player. Never saved as the player's choice.
+  bool _mutedByHold = false;
   bool _ensuringMicrophone = false;
   StreamSubscription<Object?>? _mediaDeviceChangeSubscription;
   Timer? _audioRouteRecoveryTimer;
@@ -962,6 +965,10 @@ class VoiceSession extends _$VoiceSession {
         handleMediaPermissionBlocked(MediaPermissionBlockedKind.camera),
       );
     }
+    // Party: changing channels while on hold must not open the microphone to
+    // the phone call.
+    _mutedByHold = _mutedByHold && state.isInVoice;
+    resolvedSelfMute = resolvedSelfMute || _mutedByHold;
     _pendingSelfMute = resolvedSelfMute;
     _pendingSelfDeaf = resolvedSelfDeaf;
     ref
@@ -3105,6 +3112,7 @@ class VoiceSession extends _$VoiceSession {
       echo: _selfConnectionVoiceState(),
       now: clock.now(),
     );
+    _mutedByHold = false;
     await _commitSelfAudio(
       nextOnToggleMute(
         mute: current.muted,
@@ -3116,9 +3124,13 @@ class VoiceSession extends _$VoiceSession {
     );
   }
 
+  /// Party: [remember] false is for the phone's hold, which is not the
+  /// player's choice. It is not saved, and ending it only undoes what the
+  /// hold itself muted.
   Future<void> setSelfMute({
     required bool isMuted,
     bool playSound = false,
+    bool remember = true,
   }) async {
     final VoiceSessionState s = state;
     if (!s.isInVoice || s.channelId == null) {
@@ -3131,8 +3143,19 @@ class VoiceSession extends _$VoiceSession {
       now: clock.now(),
     );
     if (current.muted == isMuted) {
+      if (isMuted && remember && _mutedByHold) {
+        _mutedByHold = false;
+        unawaited(
+          ref.read(localVoiceStateProvider.notifier).setSelfMute(muted: true),
+        );
+      }
       return;
     }
+    if (!remember && !isMuted && (!_mutedByHold || current.deafened)) {
+      _mutedByHold = false;
+      return;
+    }
+    _mutedByHold = !remember && isMuted;
     await _commitSelfAudio(
       nextOnToggleMute(
         mute: current.muted,
@@ -3141,6 +3164,7 @@ class VoiceSession extends _$VoiceSession {
       ),
       playSound: playSound,
       checkPermission: false,
+      remember: remember,
     );
   }
 
@@ -3161,14 +3185,32 @@ class VoiceSession extends _$VoiceSession {
       echo: _selfConnectionVoiceState(),
       now: clock.now(),
     );
+    _mutedByHold = _mutedByHold && current.muted;
+    final bool held = _mutedByHold;
+    SelfAudioTransition next = nextOnToggleDeafen(
+      mute: current.muted && !held,
+      deaf: current.deafened,
+      mutedBeforeDeafen: intent.mutedBeforeDeafen,
+    );
+    final bool staysOnHold = held && !next.deaf;
+    if (staysOnHold) {
+      // Saved as the player chose it; the microphone stays closed until the
+      // hold ends.
+      unawaited(
+        ref.read(localVoiceStateProvider.notifier).setSelfDeaf(deafened: false),
+      );
+      next = SelfAudioTransition(
+        mute: true,
+        deaf: false,
+        mutedBeforeDeafen: next.mutedBeforeDeafen,
+        cue: next.cue,
+      );
+    }
     await _commitSelfAudio(
-      nextOnToggleDeafen(
-        mute: current.muted,
-        deaf: current.deafened,
-        mutedBeforeDeafen: intent.mutedBeforeDeafen,
-      ),
+      next,
       playSound: true,
       checkPermission: true,
+      remember: !staysOnHold,
     );
   }
 
@@ -3178,11 +3220,13 @@ class VoiceSession extends _$VoiceSession {
   /// requested before anything is awaited. Opening the microphone plays a
   /// short pending tick at once and the unmute cue only once the microphone
   /// is really live; a newer press in between wins and the late result of
-  /// this one plays nothing.
+  /// this one plays nothing. With [remember] false the saved choice is left
+  /// alone.
   Future<void> _commitSelfAudio(
     SelfAudioTransition next, {
     required bool playSound,
     required bool checkPermission,
+    bool remember = true,
   }) async {
     final SelfAudioIntentNotifier intents = ref.read(
       selfAudioIntentProvider.notifier,
@@ -3190,8 +3234,10 @@ class VoiceSession extends _$VoiceSession {
     final LocalVoiceState local = ref.read(localVoiceStateProvider.notifier);
     final bool opensMic = !next.mute;
     final int generation = intents.commit(next, now: clock.now());
-    unawaited(local.setSelfDeaf(deafened: next.deaf));
-    unawaited(local.setSelfMute(muted: next.mute));
+    if (remember) {
+      unawaited(local.setSelfDeaf(deafened: next.deaf));
+      unawaited(local.setSelfMute(muted: next.mute));
+    }
     if (!opensMic) {
       _applyMicrophoneGate(open: false);
       if (playSound) {
@@ -3237,6 +3283,7 @@ class VoiceSession extends _$VoiceSession {
       selfMute: selfMute,
       selfDeaf: next.deaf,
       selfVideo: _selfConnectionVoiceState()?.selfVideo ?? false,
+      remember: remember,
     );
     if (!ref.mounted || selfMute) {
       return;
@@ -3922,10 +3969,12 @@ class VoiceSession extends _$VoiceSession {
   /// Party: returns whether the gateway took the send and what happened to
   /// the microphone ([SelfMicOutcome]). When opening it failed, the player
   /// is muted again, told so with the mute cue, and the server is told too.
+  /// That mute is saved unless [remember] is false.
   Future<({bool sent, SelfMicOutcome mic})> _applySelfVoiceState({
     required bool selfMute,
     required bool selfDeaf,
     required bool selfVideo,
+    bool remember = true,
   }) async {
     final VoiceSessionState s = state;
     if (!s.isInVoice || s.channelId == null) {
@@ -4029,9 +4078,11 @@ class VoiceSession extends _$VoiceSession {
         now: clock.now(),
         onWindowClosed: _onSelfAudioWindowClosed,
       );
-      unawaited(
-        ref.read(localVoiceStateProvider.notifier).setSelfMute(muted: true),
-      );
+      if (remember) {
+        unawaited(
+          ref.read(localVoiceStateProvider.notifier).setSelfMute(muted: true),
+        );
+      }
       requestSelfAudioCue(ref, FluxerSfxClip.mute);
     }
     if (ref.mounted &&
