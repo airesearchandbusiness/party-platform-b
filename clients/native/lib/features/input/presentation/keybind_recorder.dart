@@ -16,12 +16,17 @@ class KeybindRecorder extends StatefulWidget {
     required this.combo,
     required this.onChanged,
     this.enabled = true,
+    this.refuseKey,
     super.key,
   });
 
   final StoredKeybindCombo combo;
   final ValueChanged<StoredKeybindCombo> onChanged;
   final bool enabled;
+
+  /// Party: asked about a key press before it is taken. True ends the
+  /// recording without a change; the caller says why.
+  final bool Function(KeyEvent event)? refuseKey;
 
   static int _activeRecorders = 0;
 
@@ -204,7 +209,9 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
       return KeyEventResult.handled;
     }
     _sawNonModifier = true;
-    widget.onChanged(widget.combo.withTrigger(combo));
+    if (!(widget.refuseKey?.call(event) ?? false)) {
+      widget.onChanged(widget.combo.withTrigger(combo));
+    }
     _stopRecording();
     return KeyEventResult.handled;
   }

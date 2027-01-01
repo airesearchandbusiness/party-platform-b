@@ -21076,7 +21076,7 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
 
   @override
   String get partyQuickMessageKeyRefused =>
-      'This key can\'t send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.';
+      'This key can\'t send a message, because it types a character or is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. AltGr does not count, and on a Mac neither does Option on a letter, number or symbol.';
 
   @override
   String get partyQuickMessageKeybindOpen => 'Open quick messages';

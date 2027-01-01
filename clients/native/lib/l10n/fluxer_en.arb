@@ -25528,9 +25528,9 @@
   "@partyQuickMessagePrivacyPhone": {
     "description": "Note at the end of the Quick messages section of the Gaming settings page on a phone or tablet."
   },
-  "partyQuickMessageKeyRefused": "This key can't send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.",
+  "partyQuickMessageKeyRefused": "This key can't send a message, because it types a character or is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. AltGr does not count, and on a Mac neither does Option on a letter, number or symbol.",
   "@partyQuickMessageKeyRefused": {
-    "description": "Shown when the player tries to put a quick message on a letter without a modifier, on only a modifier, or on a mouse or controller button; and as a warning on the Shortcuts page for such a key."
+    "description": "Shown when the player tries to put a quick message on a letter without a modifier, on only a modifier, on a key that types a character with AltGr or Option, or on a mouse or controller button; and as a warning on the Shortcuts page for such a key of a quick message or a ready check."
   },
   "partyQuickMessageKeybindOpen": "Open quick messages",
   "@partyQuickMessageKeybindOpen": {

@@ -446,6 +446,36 @@ void main() {
       );
     });
 
+    test('a Mac key that types with Option posts nothing', () {
+      const StoredKeybindCombo optionL = StoredKeybindCombo(
+        key: '@',
+        code: 'KeyL',
+        alt: true,
+      );
+      for (final KeybindPlatform platform in KeybindPlatform.values) {
+        expect(
+          _detect(<CustomKeybindEntry>[
+                _custom('q', KeybindAction.partyQuickMessage1, optionL),
+              ], platform: platform)
+              .forCustom('q')
+              .map((KeybindIssue i) => i.kind)
+              .contains(KeybindIssueKind.quickMessageKey),
+          platform == KeybindPlatform.macos,
+          reason: platform.name,
+        );
+        expect(
+          _detect(<CustomKeybindEntry>[
+                _custom('r', KeybindAction.partyReadyCheck, optionL),
+              ], platform: platform)
+              .forCustom('r')
+              .map((KeybindIssue i) => i.kind)
+              .contains(KeybindIssueKind.quickMessageKey),
+          platform == KeybindPlatform.macos,
+          reason: platform.name,
+        );
+      }
+    });
+
     test('an allowed key has no such line', () {
       expect(
         _detect(<CustomKeybindEntry>[

@@ -34256,10 +34256,10 @@ abstract class FluxerLocalizations {
   /// **'Your messages stay on this device.'**
   String get partyQuickMessagePrivacyPhone;
 
-  /// Shown when the player tries to put a quick message on a letter without a modifier, on only a modifier, or on a mouse or controller button; and as a warning on the Shortcuts page for such a key.
+  /// Shown when the player tries to put a quick message on a letter without a modifier, on only a modifier, on a key that types a character with AltGr or Option, or on a mouse or controller button; and as a warning on the Shortcuts page for such a key of a quick message or a ready check.
   ///
   /// In en, this message translates to:
-  /// **'This key can\'t send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.'**
+  /// **'This key can\'t send a message, because it types a character or is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. AltGr does not count, and on a Mac neither does Option on a letter, number or symbol.'**
   String get partyQuickMessageKeyRefused;
 
   /// Name of a keyboard shortcut that opens the list of quick messages next to the message box.

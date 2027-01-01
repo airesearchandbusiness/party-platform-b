@@ -248,6 +248,19 @@ void main() {
     }
   });
 
+  test('decodes whether the key typed a character', () {
+    for (final Object? sent in <Object?>[true, false, null]) {
+      expect(
+        decodeWindowsGlobalKeyEvent(<String, Object?>{
+          'down': true,
+          'scanCode': 0x10,
+          'typesCharacter': sent,
+        })!.typesCharacter,
+        sent ?? false,
+      );
+    }
+  });
+
   test('ignores malformed key payloads', () {
     expect(decodeWindowsGlobalKeyEvent(null), isNull);
     expect(decodeWindowsGlobalKeyEvent(<String, Object>{'down': true}), isNull);

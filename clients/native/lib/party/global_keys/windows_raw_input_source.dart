@@ -136,7 +136,8 @@ class WindowsRawInputSource implements GlobalInputSource {
 }
 
 /// Decodes the runner's `onKey` payload
-/// `{down, scanCode, ctrl, alt, shift, meta}`; null when it is malformed.
+/// `{down, scanCode, ctrl, alt, shift, meta, typesCharacter}`; null when it is
+/// malformed.
 @visibleForTesting
 GlobalShortcutKeyEvent? decodeWindowsGlobalKeyEvent(Object? arguments) {
   if (arguments is! Map<Object?, Object?>) {
@@ -158,6 +159,7 @@ GlobalShortcutKeyEvent? decodeWindowsGlobalKeyEvent(Object? arguments) {
       if (flag('shift')) KeybindModifier.shift,
       if (flag('meta')) KeybindModifier.meta,
     },
+    typesCharacter: flag('typesCharacter'),
   );
 }
 

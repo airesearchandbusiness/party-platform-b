@@ -48,8 +48,9 @@ List<DefaultKeybind> resolveEffectiveKeybinds({
     if (!custom.isActive) {
       continue;
     }
-    // Party: a stored key that may not send a quick message (a bare letter,
-    // a mouse button) is skipped, so that key keeps its normal job.
+    // Party: a stored key that may not post to others (a bare letter, a
+    // mouse button, Option+L on a Mac) is skipped, so that key keeps its
+    // normal job.
     if (!partyQuickMessageBindAllowed(action, custom.combo)) {
       continue;
     }

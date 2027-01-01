@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
@@ -108,6 +109,72 @@ void main() {
           isTrue,
           reason: 'other actions are not judged',
         );
+      });
+    });
+  });
+
+  group('Option keys type a character on a Mac', () {
+    const Map<String, (StoredKeybindCombo, bool)>
+    cases = <String, (StoredKeybindCombo, bool)>{
+      'Option+L': (
+        StoredKeybindCombo(key: '@', code: 'KeyL', alt: true),
+        false,
+      ),
+      'Option+Shift+7': (
+        StoredKeybindCombo(key: '/', code: 'Digit7', alt: true, shift: true),
+        false,
+      ),
+      'Option+Space': (
+        StoredKeybindCombo(key: ' ', code: 'Space', alt: true),
+        false,
+      ),
+      'Option+ł without a code': (
+        StoredKeybindCombo(key: 'ł', alt: true),
+        false,
+      ),
+      'Option+F5': (StoredKeybindCombo(key: 'F5', code: 'F5', alt: true), true),
+      'Option+Left': (
+        StoredKeybindCombo(key: 'ArrowLeft', code: 'ArrowLeft', alt: true),
+        true,
+      ),
+      'Ctrl+Option+L': (
+        StoredKeybindCombo(key: 'l', code: 'KeyL', ctrl: true, alt: true),
+        true,
+      ),
+      'Cmd+Option+L': (
+        StoredKeybindCombo(key: 'l', code: 'KeyL', ctrlOrMeta: true, alt: true),
+        true,
+      ),
+      'Ctrl+Q': (StoredKeybindCombo(key: 'q', code: 'KeyQ', ctrl: true), true),
+    };
+    cases.forEach((String name, (StoredKeybindCombo, bool) expected) {
+      test('$name: ${expected.$2 ? 'allowed' : 'refused'}', () {
+        for (final (TargetPlatform platform, bool allowed)
+            in <(TargetPlatform, bool)>[
+              (TargetPlatform.macOS, expected.$2),
+              (TargetPlatform.windows, true),
+              (TargetPlatform.linux, true),
+            ]) {
+          debugDefaultTargetPlatformOverride = platform;
+          addTearDown(() => debugDefaultTargetPlatformOverride = null);
+          for (final KeybindAction action in <KeybindAction>[
+            KeybindAction.partyQuickMessage1,
+            KeybindAction.partyReadyCheck,
+          ]) {
+            expect(
+              isGlobalCustomKeybind(_bind(action, expected.$1)),
+              allowed,
+              reason: '${platform.name} ${action.name}',
+            );
+          }
+          expect(
+            isGlobalCustomKeybind(
+              _bind(KeybindAction.voiceToggleMute, expected.$1),
+            ),
+            isTrue,
+            reason: 'other actions are not judged',
+          );
+        }
       });
     });
   });

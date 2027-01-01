@@ -26,12 +26,17 @@ class GlobalShortcutKeyEvent {
     required this.keycode,
     required this.code,
     this.modifiers = const <KeybindModifier>{},
+    this.typesCharacter = false,
   });
 
   final bool down;
   final int keycode;
   final String? code;
   final Set<KeybindModifier> modifiers;
+
+  /// Party, Windows: the press typed a character with AltGr, such as "@" or
+  /// "€", into whatever app has focus.
+  final bool typesCharacter;
 }
 
 class GlobalShortcutMouseEvent {
@@ -140,7 +145,11 @@ class GlobalShortcutMatcher {
             _press(binding, const _ModifierPress(), transitions);
           }
         case KeyShortcutTrigger(:final String code):
-          if (code == event.code && _modifiersMatch(binding, event.modifiers)) {
+          // Party: typing "@" with AltGr must not post to others.
+          if (code == event.code &&
+              _modifiersMatch(binding, event.modifiers) &&
+              !(event.typesCharacter &&
+                  partyKeyPostsToOthers(binding.action))) {
             _press(binding, _KeyPress(event.keycode), transitions);
           }
         case MouseShortcutTrigger():

@@ -506,7 +506,7 @@ void GlobalInput::HandleRawInput(HRAWINPUT handle) {
     }
     down_keys_[scan_code] = HeldKey{virtual_key, raw.header.hDevice};
     missed_reads_[scan_code] = 0;
-    PostKey(scan_code, true);
+    PostKey(scan_code, true, TypesWithAltGr(scan_code, virtual_key));
   } else {
     if (down_keys_.erase(scan_code) == 0) {
       return;
@@ -539,8 +539,44 @@ flutter::EncodableMap GlobalInput::ModifierFlags() const {
   };
 }
 
-void GlobalInput::PostKey(int scan_code, bool down) {
+bool GlobalInput::TypesWithAltGr(int scan_code, UINT virtual_key) const {
+  // Windows turns AltGr into left Ctrl plus right Alt, which looks like a
+  // Ctrl+Alt shortcut. Only the layout says whether the key types then, and
+  // each window has its own.
+  if (modifiers_down_.count(kAltRight) == 0) {
+    return false;
+  }
+  HKL layout = ::GetKeyboardLayout(
+      ::GetWindowThreadProcessId(::GetForegroundWindow(), nullptr));
+  if (layout == nullptr) {
+    layout = ::GetKeyboardLayout(0);
+  }
+  const UINT mapped = ::MapVirtualKeyExW(static_cast<UINT>(scan_code),
+                                         MAPVK_VSC_TO_VK_EX, layout);
+  BYTE state[256] = {};
+  state[VK_CONTROL] = state[VK_LCONTROL] = 0x80;
+  state[VK_MENU] = state[VK_RMENU] = 0x80;
+  if (modifiers_down_.count(kShiftLeft) != 0 ||
+      modifiers_down_.count(kShiftRight) != 0) {
+    state[VK_SHIFT] = 0x80;
+  }
+  wchar_t text[8] = {};
+  // Bit 2 leaves the keyboard state alone, so a dead key the player just
+  // typed is not lost (Windows 10 1607 and later).
+  constexpr UINT kKeepKeyboardState = 1 << 2;
+  const int count =
+      ::ToUnicodeEx(mapped != 0 ? mapped : virtual_key,
+                    static_cast<UINT>(scan_code), state, text,
+                    static_cast<int>(sizeof(text) / sizeof(text[0])),
+                    kKeepKeyboardState, layout);
+  // Negative: a dead key, which starts a character.
+  return count < 0 || (count > 0 && text[0] >= 0x20 && text[0] != 0x7F);
+}
+
+void GlobalInput::PostKey(int scan_code, bool down, bool types_character) {
   flutter::EncodableMap event = ModifierFlags();
+  event[flutter::EncodableValue("typesCharacter")] =
+      flutter::EncodableValue(types_character);
   event[flutter::EncodableValue("down")] = flutter::EncodableValue(down);
   event[flutter::EncodableValue("scanCode")] =
       flutter::EncodableValue(scan_code);

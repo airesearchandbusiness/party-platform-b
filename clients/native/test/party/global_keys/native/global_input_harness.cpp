@@ -27,6 +27,10 @@ WINEVENTPROC g_desktop_switch_proc = nullptr;
 // Whether the runner's watchdog timer (kWatchdogTimerId) is armed, as
 // SetTimer and KillTimer leave it.
 bool g_watchdog_armed = false;
+// What ToUnicodeEx returns for 'Q' with Ctrl and Alt held on the layout of
+// the focused window: 1 types a character, -1 is a dead key, 0 is nothing.
+int g_alt_gr_q = 0;
+wchar_t g_alt_gr_char = L'@';
 
 using Channel = flutter::MethodChannel<flutter::EncodableValue>;
 
@@ -279,6 +283,48 @@ void OtherDeviceRemoved() {
   Check(Count("onKey") == presses + 1 && !Flag(LastOnKey(), "down"),
         "the removed keyboard's held key is released");
   Check(Count("onReleaseAll") == 0, "a device removal never releases all");
+}
+
+// Windows reports AltGr as left Ctrl and right Alt. Only the runner can tell
+// that the key then typed a character into the focused app.
+void AltGrTypesCharacter() {
+  constexpr USHORT kScanQ = 0x10;
+  constexpr USHORT kScanAlt = 0x38;
+  struct Case {
+    const char* what;
+    bool right_alt;
+    bool ctrl;
+    int result;
+    wchar_t character;
+    bool expected;
+  };
+  const Case cases[] = {
+      {"AltGr+Q on a German layout types", true, true, 1, L'@', true},
+      {"AltGr without its left Ctrl types", true, false, 1, L'@', true},
+      {"an AltGr dead key types", true, true, -1, L'~', true},
+      {"right Alt on a US layout does not type", true, true, 0, 0, false},
+      {"a control character is not typing", true, true, 1, 0x11, false},
+      {"left Ctrl+left Alt is not AltGr", false, true, 1, L'@', false},
+  };
+  for (const Case& test : cases) {
+    Channel::Calls().clear();
+    g_async_down.clear();
+    GlobalInput input(nullptr, reinterpret_cast<HWND>(1));
+    StartWithFilter({kScanQ});
+    HANDLE keyboard = Device(1);
+    g_alt_gr_q = test.result;
+    g_alt_gr_char = test.character;
+    if (test.ctrl) {
+      Key(input, keyboard, kScanCtrl, false, VK_LCONTROL, true);
+    }
+    Key(input, keyboard, kScanAlt, test.right_alt,
+        test.right_alt ? VK_RMENU : VK_LMENU, true);
+    Key(input, keyboard, kScanQ, false, 'Q', true);
+    Check(Flag(LastOnKey(), "down") && Flag(LastOnKey(), "alt") &&
+              Flag(LastOnKey(), "typesCharacter") == test.expected,
+          test.what);
+    Key(input, keyboard, kScanQ, false, 'Q', false);
+  }
 }
 
 // ---- Mouse buttons ----
@@ -752,6 +798,18 @@ UINT GetRawInputData(HRAWINPUT handle, UINT, void* data, UINT* size, UINT) {
 UINT MapVirtualKeyW(UINT, UINT) { return 0; }
 UINT MapVirtualKeyExW(UINT, UINT, HKL) { return 0; }
 HKL GetKeyboardLayout(DWORD) { return nullptr; }
+HWND GetForegroundWindow() { return reinterpret_cast<HWND>(2); }
+DWORD GetWindowThreadProcessId(HWND, DWORD*) { return 7; }
+int ToUnicodeEx(UINT virtual_key, UINT, const BYTE* state, wchar_t* buffer,
+                int, UINT flags, HKL) {
+  const bool alt_gr = (state[VK_CONTROL] & 0x80) && (state[VK_MENU] & 0x80);
+  // Bit 2: the keyboard state (a pending dead key) must stay untouched.
+  if (virtual_key != 'Q' || !alt_gr || (flags & 4) == 0) {
+    return 0;
+  }
+  buffer[0] = g_alt_gr_char;
+  return g_alt_gr_q;
+}
 UINT_PTR SetTimer(HWND, UINT_PTR id, UINT, TIMERPROC) {
   if (id == 0x50A7) {
     g_watchdog_armed = true;
@@ -779,6 +837,7 @@ int main() {
   LaggedRealChord();
   LostModifierKeyUpThenLaggedKey();
   OtherDeviceRemoved();
+  AltGrTypesCharacter();
   MouseDecodeTable();
   MouseFilterReplies();
   MouseListenerRefused();
