@@ -3,6 +3,7 @@
 #include <shobjidl.h>
 #include <windows.h>
 
+#include <algorithm>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -10,6 +11,7 @@
 
 #include "app_links/app_links_plugin_c_api.h"
 #include "flutter_window.h"
+#include "relaunch_policy.h"
 #include "url_scheme_policy.h"
 #include "utils.h"
 
@@ -19,6 +21,7 @@ constexpr wchar_t kFallbackAppUserModelId[] = L"io.github.amirx01.party";
 constexpr wchar_t kWindowTitle[] = L"Party";
 constexpr wchar_t kUrlScheme[] = L"party";
 constexpr wchar_t kExecutableName[] = L"Party.exe";
+constexpr DWORD kRelaunchWaitMilliseconds = 10000;
 
 std::wstring ReadRegistryString(HKEY root, const std::wstring& subkey) {
   DWORD size = 0;
@@ -166,6 +169,29 @@ bool HandleVelopackHook() {
   return true;
 }
 
+// Waits for the copy of Party that restarted into this one to exit. Returns
+// false when it is still running.
+bool WaitForRelaunchingInstance() {
+  DWORD process_id = 0;
+  for (const std::string& argument : GetCommandLineArguments()) {
+    if (IsRelaunchArgument(argument)) {
+      process_id = RelaunchProcessId(argument);
+    }
+  }
+  if (process_id == 0) {
+    return true;
+  }
+  HANDLE process = ::OpenProcess(SYNCHRONIZE, FALSE, process_id);
+  if (process == nullptr) {
+    // Already gone.
+    return true;
+  }
+  const DWORD result =
+      ::WaitForSingleObject(process, kRelaunchWaitMilliseconds);
+  ::CloseHandle(process);
+  return result == WAIT_OBJECT_0;
+}
+
 }
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
@@ -174,7 +200,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     return EXIT_SUCCESS;
   }
 
-  if (SendAppLinkToInstance()) {
+  // An old copy that is stuck quitting must not take this launch.
+  if (WaitForRelaunchingInstance() && SendAppLinkToInstance()) {
     return EXIT_SUCCESS;
   }
 
@@ -191,6 +218,10 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   std::vector<std::string> command_line_arguments =
       GetCommandLineArguments();
+  command_line_arguments.erase(
+      std::remove_if(command_line_arguments.begin(),
+                     command_line_arguments.end(), IsRelaunchArgument),
+      command_line_arguments.end());
 
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
