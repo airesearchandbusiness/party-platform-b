@@ -3422,6 +3422,74 @@ void main() {
     });
   });
 
+  group('a picked GIF or saved media', () {
+    Future<(ProviderContainer, _SendAdapter, ChatViewModel)>
+    setUpComposer() async {
+      final (container, adapter, _) = await setUpChannel(
+        overrides: <Override>[
+          maxAttachmentFileBytesProvider.overrideWithValue(25 * 1024 * 1024),
+        ],
+      );
+      return (
+        container,
+        adapter,
+        container.read(chatViewModelProvider.notifier),
+      );
+    }
+
+    test('is a new message while an edit is open', () async {
+      final (container, adapter, notifier) = await setUpComposer();
+      notifier.startEdit(_msg(id: '10', authorId: 'me', content: 'old'));
+
+      await notifier.sendStandaloneMessage('https://gif.example/a');
+      await notifier.sendFavoriteMemeMessage(_favoriteMeme('meme-1'));
+      await _flushAsync();
+
+      expect(adapter.editRequestCount, 0);
+      expect(adapter.postedContents.first, 'https://gif.example/a');
+      expect(adapter.messagePostCount, 2);
+      expect(adapter.lastBody?['favorite_meme_id'], 'meme-1');
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.editingMessage?.id, '10');
+      expect(state.messageText, 'old');
+      expect(container.read(toastProvider), isEmpty);
+    });
+
+    test('leaves the typed text, its draft and the files', () async {
+      final (container, adapter, notifier) = await setUpComposer();
+      final cloudUploads = cloudUploadControllerProvider(
+        readAccountUserId(container),
+        'channel-1',
+      );
+      await container.read(cloudUploads.notifier).addFiles(<ComposerUploadFile>[
+        composerUploadFile(
+          XFile.fromData(Uint8List.fromList(<int>[1, 2, 3]), name: 'a.png'),
+        ),
+      ]);
+      notifier
+        ..updateMessageText('half a sentence')
+        ..startReply(_msg(id: '10', authorId: 'other'));
+      await _flushAsync();
+
+      await notifier.sendFavoriteMemeMessage(_favoriteMeme('meme-1'));
+      await notifier.sendStandaloneMessage('https://gif.example/a');
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 2);
+      expect(adapter.lastBody?['attachments'], anyOf(isNull, isEmpty));
+      expect(container.read(cloudUploads).items, hasLength(1));
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messageText, 'half a sentence');
+      expect(state.replyingTo, isNull, reason: 'the first one answered it');
+      final ComposerDraft? draft = await container
+          .read(fluxerDatabaseProvider)
+          .composerDraftDao
+          .getDraft('channel-1');
+      expect(draft?.content, 'half a sentence');
+      expect(draft?.replyToMessageId, isNull);
+    });
+  });
+
   group('forward', () {
     Future<(ProviderContainer, _SendAdapter, ChatViewModel)> setUpForward({
       _SendAdapter? adapter,

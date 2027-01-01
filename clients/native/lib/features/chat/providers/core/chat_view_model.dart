@@ -5003,23 +5003,22 @@ class ChatViewModel extends _$ChatViewModel {
   }) {
     return _sendContent(
       text ?? state.messageText.trim(),
-      clearMessageText: true,
       tts: tts,
       stickerIds: stickerIds,
     );
   }
 
-  Future<void> sendStickerMessage(StickerEntry sticker) => _sendContent(
-    state.messageText.trim(),
-    clearMessageText: true,
-    stickerIds: [sticker.id],
-  );
+  Future<void> sendStickerMessage(StickerEntry sticker) =>
+      _sendContent(state.messageText.trim(), stickerIds: [sticker.id]);
 
+  /// Like [sendStandaloneMessage], for saved media.
   Future<void> sendFavoriteMemeMessage(FavoriteMeme meme) =>
-      _sendContent('', clearMessageText: true, favoriteMeme: meme);
+      _sendContent('', standalone: true, favoriteMeme: meme);
 
+  /// Sends [content] on its own, as an answer if a reply is open. The typed
+  /// text, its draft, an open edit and the waiting files stay.
   Future<void> sendStandaloneMessage(String content) =>
-      _sendContent(content.trim(), clearMessageText: false);
+      _sendContent(content.trim(), standalone: true);
 
   /// Party: sends one quick message to [channelId], which need not be the
   /// open channel, and reports how it ended (lib/party/quick_messages).
@@ -5559,12 +5558,12 @@ class ChatViewModel extends _$ChatViewModel {
 
   Future<bool> _sendContent(
     String text, {
-    required bool clearMessageText,
+    bool standalone = false,
     List<String> stickerIds = const [],
     FavoriteMeme? favoriteMeme,
     bool tts = false,
   }) async {
-    if (state.editingMessage != null) {
+    if (!standalone && state.editingMessage != null) {
       try {
         await saveEditedMessage(text: text);
       } on Object catch (error, st) {
@@ -5573,7 +5572,7 @@ class ChatViewModel extends _$ChatViewModel {
       }
       return true;
     }
-    final String? claimNonce = _claimComposerFiles();
+    final String? claimNonce = standalone ? null : _claimComposerFiles();
     final String key = <String?>[
       text,
       favoriteMeme?.id,
@@ -5593,7 +5592,7 @@ class ChatViewModel extends _$ChatViewModel {
           consumed = await _sendContentInner(
             text,
             claimNonce: claimNonce,
-            clearMessageText: clearMessageText,
+            clearMessageText: !standalone,
             stickerIds: stickerIds,
             favoriteMeme: favoriteMeme,
             tts: tts,
@@ -6014,6 +6013,8 @@ class ChatViewModel extends _$ChatViewModel {
             .composerDraftDao
             .deleteDraft(channelId),
       );
+    } else if (state.channelId == channelId) {
+      unawaited(_flushComposerDraftSave());
     }
     unawaited(ref.read(readStateRepositoryProvider).clearSticky(channelId));
 
