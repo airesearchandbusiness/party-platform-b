@@ -99,6 +99,18 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get sessionExpiredToast => '세션이 만료되었습니다. 다시 로그인해 주세요.';
 
   @override
+  String get localDataDamagedToast =>
+      'The data Party saved on this device was damaged, so Party started fresh. Please sign in again. The damaged file was kept.';
+
+  @override
+  String get localDataNotBroughtOverToast =>
+      'Party could not bring your accounts and settings over from the earlier version. Restart Party to try again. If you sign in now, they stay behind.';
+
+  @override
+  String get localDataUnreadableToast =>
+      'Party could not read the data saved on this device. Try again, or restart your device if this keeps happening.';
+
+  @override
   String accountDeletionScheduledNotice(String date) {
     return '회원님의 계정은 $date에 삭제됩니다. 그 전에 로그인하면 삭제가 취소됩니다.';
   }

@@ -12,6 +12,7 @@ import 'package:fluxer_app/core/api/retry_interceptor.dart';
 import 'package:fluxer_app/core/api/service_unavailable.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/local_data_notice.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:fluxer_app/core/providers/app/app_startup_provider.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
@@ -31,11 +32,13 @@ import 'package:fluxer_app/features/chat/domain/favorite_gif_entry.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/favorite_gifs_provider.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/recent_channel_visits_provider.dart';
 import 'package:fluxer_app/features/settings/providers/guild/known_guild_bans_provider.dart';
+import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/open_test_database.dart';
 import '../../helpers/recording_asset_channel.dart';
+import '../../helpers/test_l10n.dart';
 
 class _FakeWellKnown extends WellKnown {
   @override
@@ -939,6 +942,81 @@ void main() {
       expect(await draft(), 'unsent');
     });
   });
+
+  group('trouble with the data on this device', () {
+    List<String> toasts(ProviderContainer container) => <String>[
+      for (final ToastEntry entry in container.read(toastProvider))
+        entry.toast.message,
+    ];
+
+    test('tells the player once what was lost', () async {
+      final FluxerDatabase db = openTestDatabase();
+      Future<List<String>> toastsOfStart() async {
+        final ProviderContainer container = _startupContainer(
+          db: db,
+          tokens: MapAuthTokenStorage(),
+          apiBaseUrl: 'https://api.fluxer.app/v1',
+        );
+        addTearDown(container.dispose);
+        await container.read(appStartupProvider.future);
+        await pumpEventQueue();
+        return toasts(container);
+      }
+
+      for (final (LocalDataNotice notice, String message)
+          in <(LocalDataNotice, String)>[
+            (LocalDataNotice.damaged, testL10n.localDataDamagedToast),
+            (
+              LocalDataNotice.notBroughtOver,
+              testL10n.localDataNotBroughtOverToast,
+            ),
+          ]) {
+        await recordLocalDataNotice(notice);
+
+        expect(await toastsOfStart(), <String>[message]);
+        expect(await toastsOfStart(), isEmpty);
+      }
+    });
+
+    test('names the device when the saved sign-in cannot be read', () async {
+      final FluxerDatabase db = openTestDatabase();
+      await db.authSessionDao.saveSessionMetadata(userId: 'user-1');
+      final ProviderContainer container = _startupContainer(
+        db: db,
+        tokens: _UnreadableTokenStorage(),
+        apiBaseUrl: 'https://api.fluxer.app/v1',
+      );
+      addTearDown(container.dispose);
+
+      await expectLater(
+        container.read(appStartupProvider.future),
+        throwsA(isA<AuthTokenStorageException>()),
+      );
+      await pumpEventQueue();
+
+      expect(toasts(container), <String>[testL10n.localDataUnreadableToast]);
+      expect(await db.authSessionDao.getSession('user-1'), isNotNull);
+    });
+
+    test('names the device when the database cannot be read', () async {
+      final FluxerDatabase db = openTestDatabase();
+      await db.customStatement('DROP TABLE auth_sessions');
+      final ProviderContainer container = _startupContainer(
+        db: db,
+        tokens: MapAuthTokenStorage(),
+        apiBaseUrl: 'https://api.fluxer.app/v1',
+      );
+      addTearDown(container.dispose);
+
+      await expectLater(
+        container.read(appStartupProvider.future),
+        throwsA(anything),
+      );
+      await pumpEventQueue();
+
+      expect(toasts(container), <String>[testL10n.localDataUnreadableToast]);
+    });
+  });
 }
 
 Future<void> _seedTrustedCache(FluxerDatabase db) async {
@@ -980,7 +1058,7 @@ Future<void> _saveSession(
 
 ProviderContainer _startupContainer({
   required FluxerDatabase db,
-  required MapAuthTokenStorage tokens,
+  required AuthTokenStorage tokens,
   required String apiBaseUrl,
   int? statusCode,
   HttpClientAdapter? adapter,
@@ -1008,6 +1086,12 @@ final AppRuntimeInfo _testRuntimeInfo = AppRuntimeInfo(
   pushProvider: AppBuildConfig.pushProvider,
   buildTimestamp: '',
 );
+
+class _UnreadableTokenStorage extends MapAuthTokenStorage {
+  @override
+  Future<String?> readTokenOrThrow(String userId) async =>
+      throw AuthTokenStorageException('keystore unavailable');
+}
 
 class _UsersMeAdapter implements HttpClientAdapter {
   const _UsersMeAdapter({this.statusCode});

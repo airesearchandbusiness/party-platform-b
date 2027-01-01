@@ -104,6 +104,18 @@
   "@sessionExpiredToast": {
     "description": "Toast shown when the stored session is rejected by the server and the user is signed out to the login screen."
   },
+  "localDataDamagedToast": "The data Party saved on this device was damaged, so Party started fresh. Please sign in again. The damaged file was kept.",
+  "@localDataDamagedToast": {
+    "description": "Toast at startup after the local database could not be read and was renamed. Saved accounts, drafts and device settings are gone from the app."
+  },
+  "localDataNotBroughtOverToast": "Party could not bring your accounts and settings over from the earlier version. Restart Party to try again. If you sign in now, they stay behind.",
+  "@localDataNotBroughtOverToast": {
+    "description": "Toast at startup when copying the earlier version's data failed. The copy is tried on each start until the player signs in."
+  },
+  "localDataUnreadableToast": "Party could not read the data saved on this device. Try again, or restart your device if this keeps happening.",
+  "@localDataUnreadableToast": {
+    "description": "Toast at startup when the local database or the saved sign-in cannot be read. The screen behind it shows a Retry button."
+  },
   "accountDeletionScheduledNotice": "Your account will be deleted on {date}. Signing in before then cancels the deletion.",
   "@accountDeletionScheduledNotice": {
     "description": "Notice on the sign-in screen after the person scheduled their account for deletion. date is the deletion date.",

@@ -98,6 +98,18 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get sessionExpiredToast => '您的会话已过期。请重新登录。';
 
   @override
+  String get localDataDamagedToast =>
+      'The data Party saved on this device was damaged, so Party started fresh. Please sign in again. The damaged file was kept.';
+
+  @override
+  String get localDataNotBroughtOverToast =>
+      'Party could not bring your accounts and settings over from the earlier version. Restart Party to try again. If you sign in now, they stay behind.';
+
+  @override
+  String get localDataUnreadableToast =>
+      'Party could not read the data saved on this device. Try again, or restart your device if this keeps happening.';
+
+  @override
   String accountDeletionScheduledNotice(String date) {
     return '你的账号将于 $date 被删除。在此之前登录即可取消删除。';
   }

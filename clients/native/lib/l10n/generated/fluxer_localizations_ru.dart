@@ -107,6 +107,18 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
       'Ваша сессия истекла. Пожалуйста, войдите снова.';
 
   @override
+  String get localDataDamagedToast =>
+      'The data Party saved on this device was damaged, so Party started fresh. Please sign in again. The damaged file was kept.';
+
+  @override
+  String get localDataNotBroughtOverToast =>
+      'Party could not bring your accounts and settings over from the earlier version. Restart Party to try again. If you sign in now, they stay behind.';
+
+  @override
+  String get localDataUnreadableToast =>
+      'Party could not read the data saved on this device. Try again, or restart your device if this keeps happening.';
+
+  @override
   String accountDeletionScheduledNotice(String date) {
     return 'Ваш аккаунт будет удалён $date. Если вы войдёте до этой даты, удаление будет отменено.';
   }

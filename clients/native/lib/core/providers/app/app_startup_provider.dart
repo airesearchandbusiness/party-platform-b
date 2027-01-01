@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/api/retry_interceptor.dart';
 import 'package:fluxer_app/core/api/service_unavailable.dart';
 import 'package:fluxer_app/core/build/push_provider_guard.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/local_data_notice.dart';
 import 'package:fluxer_app/core/deep_links/deep_link_handler.dart';
 import 'package:fluxer_app/core/desktop/notifications/desktop_message_notification_binding.dart';
 import 'package:fluxer_app/core/experiments/experiments_provider.dart';
@@ -41,6 +42,7 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preferences_store.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
+import 'package:fluxer_app/features/auth/data/auth_token_storage.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/channels/providers/ack_batcher_gateway_listener_provider.dart';
@@ -76,6 +78,7 @@ import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod/riverpod.dart' show ProviderSubscription;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:sqlite3/common.dart' show SqliteException;
 
 part 'app_startup_provider.g.dart';
 
@@ -148,8 +151,42 @@ class AppStartup extends _$AppStartup {
       await _validateAndRestore();
     } catch (e, st) {
       talker.error('[AppStartup] Startup failed', e, st);
+      if (e is SqliteException || e is AuthTokenStorageException) {
+        _showLocalDataToast(
+          (FluxerLocalizations l10n) => l10n.localDataUnreadableToast,
+        );
+      }
       rethrow;
+    } finally {
+      unawaited(_showLocalDataNotice());
     }
+  }
+
+  Future<void> _showLocalDataNotice() async {
+    final LocalDataNotice? notice = await takeLocalDataNotice();
+    if (notice != null) {
+      _showLocalDataToast(
+        (FluxerLocalizations l10n) => switch (notice) {
+          LocalDataNotice.damaged => l10n.localDataDamagedToast,
+          LocalDataNotice.notBroughtOver => l10n.localDataNotBroughtOverToast,
+        },
+      );
+    }
+  }
+
+  void _showLocalDataToast(String Function(FluxerLocalizations) message) {
+    if (!ref.mounted) {
+      return;
+    }
+    ref
+        .read(toastProvider.notifier)
+        .show(
+          FluxerToast(
+            message: message(ref.read(appLocalizationsProvider)),
+            variant: FluxerToastVariant.warning,
+            duration: const Duration(seconds: 12),
+          ),
+        );
   }
 
   void _invalidateGatewayBindings() {
