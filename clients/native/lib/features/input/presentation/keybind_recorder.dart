@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/input/domain/keybind_combo.dart';
 import 'package:fluxer_app/features/input/domain/keybind_key_names.dart';
 import 'package:fluxer_app/features/input/domain/mouse_button_tracker.dart';
 import 'package:fluxer_app/features/input/utils/custom_keybind_chips.dart';
+import 'package:fluxer_app/features/ui/focus_ring/fluxer_focus_ring.dart';
 import 'package:fluxer_app/features/ui/keybind_hint/fluxer_keybind_hint.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -39,6 +40,10 @@ class KeybindRecorder extends StatefulWidget {
 class _KeybindRecorderState extends State<KeybindRecorder> {
   final FocusNode _focusNode = FocusNode(debugLabel: 'KeybindRecorder');
   bool _recording = false;
+  // Party: a recording started with a key keeps the focus here afterwards,
+  // so Tab goes on from this field.
+  bool _startedByKey = false;
+  bool _focused = false;
   final MouseButtonTracker _mouseButtons = MouseButtonTracker();
   final Set<PhysicalKeyboardKey> _heldModifiers = <PhysicalKeyboardKey>{};
   final Set<String> _seenModifierCodes = <String>{};
@@ -71,11 +76,27 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
     super.dispose();
   }
 
-  void _startRecording() {
+  // Party: the keys that start a recording, as on a button.
+  static final Set<LogicalKeyboardKey> _kStartKeys = <LogicalKeyboardKey>{
+    LogicalKeyboardKey.enter,
+    LogicalKeyboardKey.numpadEnter,
+    LogicalKeyboardKey.space,
+  };
+
+  bool get _noModifiers {
+    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
+    return !keyboard.isControlPressed &&
+        !keyboard.isAltPressed &&
+        !keyboard.isMetaPressed &&
+        !keyboard.isShiftPressed;
+  }
+
+  void _startRecording({bool byKey = false}) {
     if (!widget.enabled || _recording) {
       return;
     }
     KeybindRecorder._activeRecorders++;
+    _startedByKey = byKey;
     _mouseButtons.reset();
     _resetCapture();
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointerEvent);
@@ -93,7 +114,9 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
       _recording = false;
       _resetCapture();
     });
-    _focusNode.unfocus();
+    if (!_startedByKey) {
+      _focusNode.unfocus();
+    }
   }
 
   void _onPointerEvent(PointerEvent event) {
@@ -160,7 +183,17 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
 
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
     if (!_recording) {
-      return KeyEventResult.ignored;
+      if (!widget.enabled ||
+          event is KeyUpEvent ||
+          !_kStartKeys.contains(event.logicalKey) ||
+          !_noModifiers) {
+        return KeyEventResult.ignored;
+      }
+      // Party: a repeat is Enter or Space still held after it was recorded.
+      if (event is KeyDownEvent) {
+        _startRecording(byKey: true);
+      }
+      return KeyEventResult.handled;
     }
     if (event is KeyRepeatEvent) {
       return KeyEventResult.handled;
@@ -178,13 +211,7 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
       }
       return KeyEventResult.handled;
     }
-    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
-    final bool noModifiers =
-        !keyboard.isControlPressed &&
-        !keyboard.isAltPressed &&
-        !keyboard.isMetaPressed &&
-        !keyboard.isShiftPressed;
-    if (event.logicalKey == LogicalKeyboardKey.escape && noModifiers) {
+    if (event.logicalKey == LogicalKeyboardKey.escape && _noModifiers) {
       _stopRecording();
       return KeyEventResult.handled;
     }
@@ -231,7 +258,9 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
     return Focus(
       focusNode: _focusNode,
       onKeyEvent: _onKeyEvent,
+      canRequestFocus: widget.enabled,
       onFocusChange: (bool focused) {
+        setState(() => _focused = focused);
         if (!focused) {
           _stopRecording();
         }
@@ -241,41 +270,45 @@ class _KeybindRecorderState extends State<KeybindRecorder> {
         label: l10n.keybindRecorderSemanticLabel,
         child: FluxerGestureDetector(
           onTap: _recording ? _stopRecording : _startRecording,
-          child: AnimatedContainer(
-            duration: context.motion.fast,
-            constraints: const BoxConstraints(minHeight: 36, minWidth: 140),
-            padding: EdgeInsets.symmetric(
-              horizontal: layout.s3,
-              vertical: layout.s2,
-            ),
-            decoration: BoxDecoration(
-              color: colors.backgroundTertiary,
-              borderRadius: layout.radiusMd,
-              border: Border.all(
-                color: _recording ? colors.brandPrimary : colors.borderColor,
-                width: _recording ? 2 : 1,
+          child: FluxerFocusRing(
+            focused: _focused && widget.enabled,
+            borderRadius: layout.radiusMd,
+            child: AnimatedContainer(
+              duration: context.motion.fast,
+              constraints: const BoxConstraints(minHeight: 36, minWidth: 140),
+              padding: EdgeInsets.symmetric(
+                horizontal: layout.s3,
+                vertical: layout.s2,
               ),
-            ),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              widthFactor: 1,
-              child: _recording && previewChips.isNotEmpty
-                  ? FluxerKeybindHint(keys: previewChips)
-                  : _recording
-                  ? Text(
-                      l10n.keybindRecorderRecording,
-                      style: context.textStyles.label.copyWith(
-                        color: colors.textSecondary,
-                      ),
-                    )
-                  : chips.isEmpty
-                  ? Text(
-                      l10n.keybindRecorderUnassigned,
-                      style: context.textStyles.label.copyWith(
-                        color: colors.textTertiary,
-                      ),
-                    )
-                  : FluxerKeybindHint(keys: chips),
+              decoration: BoxDecoration(
+                color: colors.backgroundTertiary,
+                borderRadius: layout.radiusMd,
+                border: Border.all(
+                  color: _recording ? colors.brandPrimary : colors.borderColor,
+                  width: _recording ? 2 : 1,
+                ),
+              ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                widthFactor: 1,
+                child: _recording && previewChips.isNotEmpty
+                    ? FluxerKeybindHint(keys: previewChips)
+                    : _recording
+                    ? Text(
+                        l10n.keybindRecorderRecording,
+                        style: context.textStyles.label.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      )
+                    : chips.isEmpty
+                    ? Text(
+                        l10n.keybindRecorderUnassigned,
+                        style: context.textStyles.label.copyWith(
+                          color: colors.textTertiary,
+                        ),
+                      )
+                    : FluxerKeybindHint(keys: chips),
+              ),
             ),
           ),
         ),

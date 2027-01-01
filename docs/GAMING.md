@@ -458,10 +458,15 @@ Shortcuts**.
   custom Mute on Ctrl+Shift+S, say) is not shown on the button it no
   longer runs. The **Hide keyboard hints in tooltips** setting removes the
   keys from these tooltips too. Screen readers still hear the plain name.
+- **Setting a key without a mouse.** In Settings, move to a key field with
+  **Tab** and press **Enter** or **Space**, then press the new key.
+  **Esc** cancels. This works for **Push to talk**, quick messages and
+  your own shortcuts, and the field keeps its place so **Tab** goes on.
 - **Warnings in Settings > Shortcuts.** Each of your own binds, and each
   built-in row one of them replaces, can show a warning line with an icon:
   - A key on a quick message that cannot send one, such as a plain letter,
-    and a quick message or **Ready check** on a Mac key that types, says that it does nothing (see **Quick messages** above).
+    and a quick message or **Ready check** on a Mac key that types, says
+    that it does nothing (see **Quick messages** above).
   - "Conflicts with ...": another bind uses the same keys. This now also
     covers your bind taking over a built-in key: a custom **Mute** on
     Ctrl+Shift+S beats **Screen share**, and both rows say so. Hidden
@@ -2075,6 +2080,8 @@ the switcher stays open and that line shows "Can't join ... right now" with
 a warning icon until you move the selection or type; a screen reader also
 announces it. Plain Enter is unchanged and still follows the double-click
 preference. On the voice channel you are already in, Ctrl+Enter opens it.
+If a call rings meanwhile, Ctrl+Enter on a voice row does only this and the
+call keeps ringing; on any other row it answers the call.
 
 A screen reader hears each row as you move with the arrow keys or
 Ctrl+N/Ctrl+P: name, community, kind of channel, mentions or unread, people
