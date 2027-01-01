@@ -2,8 +2,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'pending_invite_code_provider.g.dart';
 
-/// The invite of whoever signs in next. Sign-in only reads it; the startup
-/// that follows takes it and opens it for the new account.
+/// The invite of whoever signs in next. Only registering sends it; otherwise
+/// the startup after the sign-in takes it and opens it for that account.
 @Riverpod(keepAlive: true)
 class PendingInviteCode extends _$PendingInviteCode {
   String? _apiBaseUrl;

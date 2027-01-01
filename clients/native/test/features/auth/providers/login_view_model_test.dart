@@ -57,7 +57,6 @@ class _FakeAuthRepository implements AuthRepository {
   Future<LoginResult> login({
     required String email,
     required String password,
-    String? inviteCode,
     bool usernameSignIn = false,
   }) {
     loginCalls.add((identifier: email, usernameSignIn: usernameSignIn));

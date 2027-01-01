@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +32,7 @@ import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
 import 'package:fluxer_app/features/auth/providers/login_view_model.dart';
 import 'package:fluxer_app/features/auth/providers/pending_invite_code_provider.dart';
+import 'package:fluxer_app/features/guilds/providers/invite_accept_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:go_router/go_router.dart';
@@ -43,6 +46,7 @@ const MethodChannel _linkMessages = MethodChannel(
 );
 const EventChannel _linkEvents = EventChannel('com.llfbandit.app_links/events');
 
+const String _guildId = '900';
 const String _pastedInvite = 'https://65.109.219.246:8443/invite/abc';
 
 /// Delivers [link] the way the plugin does: as the initial link and again on
@@ -87,15 +91,78 @@ class _WellKnown extends WellKnown {
   }
 }
 
-class _ServerErrorAdapter implements HttpClientAdapter {
-  const _ServerErrorAdapter();
+/// Signs players in and registers them as the server does: an invite sent along
+/// is used at once, and the last use deletes it. Everything else fails.
+class _Server implements HttpClientAdapter {
+  final Set<String> oneUseInvites = <String>{'abc'};
+  String entryMode = 'member';
 
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
-  ) async => ResponseBody.fromString('error', 500);
+  ) async {
+    final List<String> path = options.uri.pathSegments;
+    return switch (path.last) {
+      'login' => _signedIn(await _useInvite(requestStream)),
+      'register' => _signedIn(await _useInvite(requestStream)),
+      final String code when path[path.length - 2] == 'invites' =>
+        oneUseInvites.contains(code)
+            ? _json(_invite(code))
+            : _json(<String, Object?>{'code': 'UNKNOWN_INVITE'}, status: 404),
+      _ => ResponseBody.fromString('error', 500),
+    };
+  }
+
+  Future<bool> _useInvite(Stream<Uint8List>? requestStream) async {
+    final String body = await utf8.decodeStream(requestStream!);
+    final Object? code =
+        (jsonDecode(body) as Map<String, Object?>)['invite_code'];
+    if (entryMode == 'visit') {
+      return oneUseInvites.contains(code);
+    }
+    return oneUseInvites.remove(code);
+  }
+
+  ResponseBody _signedIn(bool entered) => _json(<String, Object?>{
+    'token': 'token-user-1',
+    'user_id': 'user-1',
+    'user': <String, Object?>{
+      'id': 'user-1',
+      'username': 'nova',
+      'discriminator': '0001',
+      'flags': 0,
+    },
+    'entry': entered
+        ? <String, Object?>{'guild_id': _guildId, 'mode': entryMode}
+        : null,
+  });
+
+  Map<String, Object?> _invite(String code) => <String, Object?>{
+    'code': code,
+    'type': 0,
+    'temporary': false,
+    'guild': <String, Object?>{
+      'id': _guildId,
+      'name': 'Squad',
+      'splash_card_alignment': 0,
+      'features': <String>[],
+      'badge_ids': <String>[],
+    },
+    'channel': <String, Object?>{'id': '901', 'type': 0},
+    'member_count': 1,
+    'presence_count': 1,
+  };
+
+  ResponseBody _json(Object body, {int status = 200}) =>
+      ResponseBody.fromString(
+        jsonEncode(body),
+        status,
+        headers: <String, List<String>>{
+          Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+        },
+      );
 
   @override
   void close({bool force = false}) {}
@@ -112,10 +179,13 @@ class _Accounts extends AuthRepository {
 
   final FluxerDatabase db;
   final MapAuthTokenStorage tokens;
+
+  /// Asks the [_Server] when empty.
   final List<Object> loginResults = <Object>[];
-  final List<String?> loginInvites = <String?>[];
   final List<String?> registerInvites = <String?>[];
-  RegistrationResult registerResult = const RegistrationPendingApproval(
+
+  /// Asks the [_Server] when null.
+  RegistrationResult? registerResult = const RegistrationPendingApproval(
     'user-new',
   );
 
@@ -135,10 +205,15 @@ class _Accounts extends AuthRepository {
   Future<LoginResult> login({
     required String email,
     required String password,
-    String? inviteCode,
     bool usernameSignIn = false,
   }) async {
-    loginInvites.add(inviteCode);
+    if (loginResults.isEmpty) {
+      return await super.login(
+        email: email,
+        password: password,
+        usernameSignIn: usernameSignIn,
+      );
+    }
     switch (loginResults.removeAt(0)) {
       case final LoginResult result:
         return result;
@@ -163,10 +238,19 @@ class _Accounts extends AuthRepository {
     String? registrationUrlCode,
   }) async {
     registerInvites.add(inviteCode);
-    if (registerResult case RegistrationSuccess(:final session)) {
+    final RegistrationResult? result = registerResult;
+    if (result == null) {
+      return await super.register(
+        email: email,
+        password: password,
+        theme: theme,
+        inviteCode: inviteCode,
+      );
+    }
+    if (result case RegistrationSuccess(:final session)) {
       await save(session.userId);
     }
-    return registerResult;
+    return result;
   }
 }
 
@@ -213,11 +297,12 @@ class _PagelessDelegate extends RouterDelegate<RouteMatchList> {
 }
 
 class _Journey {
-  _Journey(this.tester, this.container, this.visited);
+  _Journey(this.tester, this.container, this.visited, this.server);
 
   final WidgetTester tester;
   final ProviderContainer container;
   final List<String> visited;
+  final _Server server;
 
   LoginViewModel get login => container.read(loginViewModelProvider.notifier);
 
@@ -263,6 +348,27 @@ class _Journey {
     await settle();
   }
 
+  Future<void> register() async {
+    await run(
+      login.submitRegister(
+        email: 'player@example.com',
+        password: 'hunter2hunter2',
+      ),
+    );
+    await settle();
+  }
+
+  Future<void> addGuild() => run(
+    accounts.db.guildDao.upsertServer(
+      ServersCompanion.insert(id: _guildId, name: 'Squad'),
+    ),
+  );
+
+  /// What the invite page finds for the invite.
+  Future<InviteAcceptState> lookUpInvite() => run(
+    container.listen(inviteAcceptProvider('abc').future, (_, _) {}).read(),
+  );
+
   /// READY reaches the app while the splash is still up, then it ends.
   Future<void> openShell() async {
     container.read(splashExitAllowedProvider.notifier).reset();
@@ -283,6 +389,9 @@ Future<_Journey> _start(
   _launchFrom(link);
   final FluxerDatabase db = openTestDatabase();
   final MapAuthTokenStorage tokens = MapAuthTokenStorage();
+  final _Server server = _Server();
+  final Dio dio = Dio(BaseOptions(baseUrl: InstanceConstants.defaultApiBaseUrl))
+    ..httpClientAdapter = server;
   late final ProviderContainer container;
   container = ProviderContainer(
     retry: (int retryCount, Object error) => null,
@@ -303,10 +412,8 @@ Future<_Journey> _start(
           buildTimestamp: '',
         ),
       ),
-      fluxerDioProvider.overrideWithValue(
-        Dio(BaseOptions(baseUrl: InstanceConstants.defaultApiBaseUrl))
-          ..httpClientAdapter = const _ServerErrorAdapter(),
-      ),
+      fluxerDioProvider.overrideWithValue(dio),
+      authFluxerDioProvider.overrideWithValue(dio),
       authenticatedSessionBindingsProvider.overrideWith((Ref ref) {}),
       authInstanceRuntimeConfigProvider.overrideWithValue(
         InstanceRuntimeConfig.defaults,
@@ -346,7 +453,7 @@ Future<_Journey> _start(
       ),
     ),
   );
-  final _Journey journey = _Journey(tester, container, visited);
+  final _Journey journey = _Journey(tester, container, visited, server);
   await journey.run(container.read(appStartupProvider.future));
   await journey.settle();
   return journey;
@@ -360,7 +467,6 @@ void main() {
 
     journey.accounts.loginResults.add('user-1');
     await journey.signIn();
-    expect(journey.accounts.loginInvites, <String?>['abc']);
     await journey.openShell();
 
     expect(journey.location, '/invite/abc');
@@ -414,7 +520,6 @@ void main() {
     await journey.signIn();
     await journey.openShell();
 
-    expect(journey.accounts.loginInvites, <String?>[null]);
     expect(journey.location, startsWith('/channels/@'));
     expect(journey.location, isNot('/channels/@me'));
   });
@@ -424,12 +529,7 @@ void main() {
   ) async {
     final _Journey journey = await _start(tester, link: 'party://invite/abc');
 
-    await journey.run(
-      journey.login.submitRegister(
-        email: 'player@example.com',
-        password: 'hunter2hunter2',
-      ),
-    );
+    await journey.register();
 
     expect(journey.accounts.registerInvites, <String?>['abc']);
 
@@ -438,7 +538,6 @@ void main() {
     journey.accounts.loginResults.add('user-2');
     await journey.signIn();
     await journey.openShell();
-    expect(journey.accounts.loginInvites, <String?>[null]);
     expect(journey.location, '/channels/@me');
     expect(journey.invitesOpened, isEmpty);
   });
@@ -452,16 +551,86 @@ void main() {
       AuthSession(token: 'token-user-1', userId: 'user-1'),
     );
 
-    await journey.run(
-      journey.login.submitRegister(
-        email: 'player@example.com',
-        password: 'hunter2hunter2',
-      ),
-    );
+    await journey.register();
     await journey.openShell();
 
     expect(journey.accounts.registerInvites, <String?>['abc']);
     expect(journey.invitesOpened, <String>['/invite/abc']);
+  });
+
+  testWidgets('signing in leaves a one-use invite for its page to use', (
+    WidgetTester tester,
+  ) async {
+    final _Journey journey = await _start(tester, link: 'party://invite/abc');
+
+    await journey.signIn();
+    await journey.openShell();
+
+    expect(journey.location, '/invite/abc');
+    expect(await journey.lookUpInvite(), isA<InviteAcceptGuild>());
+  });
+
+  testWidgets('registering with a one-use invite opens the community it '
+      'joined', (WidgetTester tester) async {
+    final _Journey journey = await _start(tester, link: 'party://invite/abc');
+    journey.accounts.registerResult = null;
+
+    await journey.register();
+    expect(journey.server.oneUseInvites, isEmpty);
+    await journey.addGuild();
+    await journey.openShell();
+
+    expect(journey.invitesOpened, isEmpty);
+    expect(journey.location, '/channels/$_guildId');
+    expect(journey.container.read(pendingInviteCodeProvider), isNull);
+    expect(journey.container.read(pendingPushNotificationPathProvider), isNull);
+  });
+
+  testWidgets('the community one account joined never opens for another', (
+    WidgetTester tester,
+  ) async {
+    final _Journey journey = await _start(tester, link: 'party://invite/abc');
+    journey.accounts.registerResult = null;
+    await journey.register();
+
+    await journey.run(journey.accounts.save('user-2'));
+    await journey.run(journey.accounts.db.authSessionDao.markInvalid('user-1'));
+    journey.container.invalidate(appStartupProvider);
+    await journey.run(journey.container.read(appStartupProvider.future));
+    await journey.addGuild();
+    await journey.openShell();
+
+    expect(journey.container.read(currentUserIdProvider), 'user-2');
+    expect(journey.location, '/channels/@me');
+    expect(journey.invitesOpened, isEmpty);
+  });
+
+  testWidgets('registering with an expired invite still says so', (
+    WidgetTester tester,
+  ) async {
+    final _Journey journey = await _start(tester, link: 'party://invite/abc');
+    journey.accounts.registerResult = null;
+    journey.server.oneUseInvites.clear();
+
+    await journey.register();
+    await journey.openShell();
+
+    expect(journey.location, '/invite/abc');
+    expect(await journey.lookUpInvite(), isA<InviteAcceptNotFound>());
+  });
+
+  testWidgets('registering as a visitor keeps the invite to join with', (
+    WidgetTester tester,
+  ) async {
+    final _Journey journey = await _start(tester, link: 'party://invite/abc');
+    journey.accounts.registerResult = null;
+    journey.server.entryMode = 'visit';
+
+    await journey.register();
+    await journey.openShell();
+
+    expect(journey.location, '/invite/abc');
+    expect(await journey.lookUpInvite(), isA<InviteAcceptGuild>());
   });
 
   testWidgets('a pasted invite survives a wrong password', (
@@ -479,7 +648,7 @@ void main() {
     await journey.signIn();
     await journey.openShell();
 
-    expect(journey.accounts.loginInvites, <String?>['abc', 'abc', 'abc']);
+    expect(journey.accounts.loginResults, isEmpty);
     expect(journey.invitesOpened, <String>['/invite/abc']);
   });
 

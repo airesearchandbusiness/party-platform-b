@@ -39,20 +39,11 @@ class AuthRepository {
   Future<LoginResult> login({
     required String email,
     required String password,
-    String? inviteCode,
     bool usernameSignIn = false,
   }) async {
     final request = usernameSignIn
-        ? LoginRequest(
-            login: email.trim(),
-            password: password,
-            inviteCode: JsonNullable.of(inviteCode),
-          )
-        : LoginRequest(
-            email: email.trim(),
-            password: password,
-            inviteCode: JsonNullable.of(inviteCode),
-          );
+        ? LoginRequest(login: email.trim(), password: password)
+        : LoginRequest(email: email.trim(), password: password);
 
     try {
       final response = await _client.auth.loginUser(body: request);
@@ -207,7 +198,13 @@ class AuthRepository {
         userId: tokenResponse.userId,
       );
       await _saveSession(session);
-      return RegistrationSuccess(session);
+      final GuildEntryResult? entry = tokenResponse.entry;
+      return RegistrationSuccess(
+        session,
+        joinedGuildId: entry?.mode == GuildEntryResultModeMode.member
+            ? entry?.guildId
+            : null,
+      );
     } on DioException catch (error) {
       throw _failureFromDio(error);
     }

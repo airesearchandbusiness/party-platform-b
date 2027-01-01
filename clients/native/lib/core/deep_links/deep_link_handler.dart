@@ -97,7 +97,7 @@ class DeepLinkHandler extends _$DeepLinkHandler {
 
     final isAuthenticated = ref.read(authStateProvider);
     if (!isAuthenticated) {
-      // An invite waits as a code, which registering and signing in also send.
+      // An invite waits as a code, which registering also sends.
       _pendingDeepLink = _extractInviteCode(normalizedUri)
           ? null
           : normalizedUri;

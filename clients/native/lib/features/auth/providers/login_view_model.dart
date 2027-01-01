@@ -4,7 +4,9 @@ import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/providers/app/app_startup_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/push/account/lifecycle.dart';
+import 'package:fluxer_app/core/push/notification/pending_path_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
 import 'package:fluxer_app/features/auth/data/auth_token_storage.dart';
@@ -439,7 +441,17 @@ class LoginViewModel extends _$LoginViewModel {
             isLoggingIn: false,
           );
           return;
-        case RegistrationSuccess(:final session):
+        case RegistrationSuccess(:final session, :final joinedGuildId):
+          if (inviteCode != null && joinedGuildId != null) {
+            // Joining can use the invite up, so its page would say it is gone.
+            ref.read(pendingInviteCodeProvider.notifier).clear();
+            ref
+                .read(pendingPushNotificationPathProvider.notifier)
+                .store(
+                  RoutePaths.guild(joinedGuildId),
+                  accountUserId: session.userId,
+                );
+          }
           ref.read(fluxerAuthTokenProvider.notifier).setToken(session.token);
       }
       final restored = await _restoreAuthenticatedSession();
@@ -465,7 +477,7 @@ class LoginViewModel extends _$LoginViewModel {
     }
   }
 
-  /// Read, not taken: the startup after any way of signing in opens it.
+  /// Read, not taken: if it joins nothing, the startup opens its page.
   String? _pendingInviteCode() {
     if (ref.read(pendingInviteCodeProvider) == null) {
       return null;
@@ -755,13 +767,13 @@ class LoginViewModel extends _$LoginViewModel {
     );
 
     try {
-      final String? inviteCode = _pendingInviteCode();
+      // The invite is not sent: its page opens after any way of signing in, and
+      // joining here could use it up first.
       final result = await ref
           .read(authRepositoryProvider)
           .login(
             email: state.email,
             password: state.password,
-            inviteCode: inviteCode,
             usernameSignIn: usernameSignIn,
           );
 
