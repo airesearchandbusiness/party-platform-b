@@ -6072,7 +6072,9 @@ class VoiceSession extends _$VoiceSession {
     }
     for (final LocalTrackPublication<LocalVideoTrack> pub
         in lp.videoTrackPublications) {
-      if (pub.isScreenShare) {
+      // Party: a camera that is off stays published, only muted; restarting
+      // it would open it.
+      if (pub.isScreenShare || pub.muted) {
         continue;
       }
       final LocalVideoTrack? track = pub.track;
