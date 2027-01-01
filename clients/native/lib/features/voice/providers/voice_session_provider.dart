@@ -250,6 +250,14 @@ class VoiceSession extends _$VoiceSession {
   @visibleForTesting
   Duration debugShareSettingsWait = const Duration(seconds: 10);
 
+  /// Party test seam: makes the rooms of a join or a region change. Null in
+  /// production.
+  @visibleForTesting
+  Room Function(RoomOptions options)? debugCreateRoom;
+
+  Room _createRoom(RoomOptions options) =>
+      debugCreateRoom?.call(options) ?? Room(roomOptions: options);
+
   @visibleForTesting
   // ignore: use_setters_to_change_properties -- a named debug entry point, not a property
   void debugSeedState(VoiceSessionState seeded) => state = seeded;
@@ -2004,7 +2012,7 @@ class VoiceSession extends _$VoiceSession {
       }
       return;
     }
-    final Room room = Room(roomOptions: roomOptions);
+    final Room room = _createRoom(roomOptions);
     _managedLiveKitRoom = room;
     if (attempt != _connectGeneration) {
       talker.warning(
@@ -2207,7 +2215,7 @@ class VoiceSession extends _$VoiceSession {
       }
       return;
     }
-    final Room newRoom = Room(roomOptions: roomOptions);
+    final Room newRoom = _createRoom(roomOptions);
     _regionHotSwapPendingRoom = newRoom;
     state = state.copyWith(
       isReconnecting: true,
@@ -2876,11 +2884,14 @@ class VoiceSession extends _$VoiceSession {
     String? reason,
     bool releaseLocalCapture = true,
   }) async {
+    // Party: also runs after the session is disposed, when reading the state
+    // would throw and leave the microphone and camera running.
+    final VoiceSessionState? session = ref.mounted ? state : null;
     logVoiceLifecycle(
       'livekit_room_teardown',
       connectGeneration: _connectGeneration,
-      channelId: state.channelId,
-      connectionId: state.activeConnectionId,
+      channelId: session?.channelId,
+      connectionId: session?.activeConnectionId,
       reason: reason,
       connectionState: room.connectionState.name,
     );
