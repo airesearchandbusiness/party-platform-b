@@ -9,6 +9,7 @@ void main() {
   group('ChannelSearchHistoryEntry', () {
     test('round-trips extended fields and legacy entries default safely', () {
       const ChannelSearchHistoryEntry entry = ChannelSearchHistoryEntry(
+        accountId: 'me',
         contextKey: 'guild:g1:channel:c1',
         displayText: 'from:alice has:image',
         authorId: '1',
@@ -62,6 +63,7 @@ void main() {
 
       await repository.addEntry(
         const ChannelSearchHistoryEntry(
+          accountId: 'me',
           contextKey: 'guild:g1:channel:c1',
           displayText: 'cats',
           authorId: '',
@@ -73,10 +75,13 @@ void main() {
       );
 
       expect(
-        repository.readForContext('guild:g1:channel:c1').single.displayText,
+        repository
+            .readForContext('guild:g1:channel:c1', accountId: 'me')
+            .single
+            .displayText,
         'cats',
       );
-      expect(repository.readForContext('dm:c9'), isEmpty);
+      expect(repository.readForContext('dm:c9', accountId: 'me'), isEmpty);
     });
   });
 
@@ -87,7 +92,9 @@ void main() {
     ChannelSearchHistoryEntry entryFor(
       List<ChannelSearchToken> tokens, {
       String text = '',
+      String accountId = 'me',
     }) => ChannelSearchHistoryEntry.fromQuery(
+      accountId: accountId,
       contextKey: context,
       text: text,
       tokens: tokens,
@@ -140,6 +147,7 @@ void main() {
 
     test('reads typed legacy filters through their hints', () {
       const ChannelSearchHistoryEntry legacy = ChannelSearchHistoryEntry(
+        accountId: 'me',
         contextKey: context,
         displayText: 'from:alice in:general has:sound hello link:x.com',
         authorId: '',
@@ -200,7 +208,7 @@ void main() {
         await repository.addEntry(entryFor(const <ChannelSearchToken>[]));
 
         final List<ChannelSearchHistoryEntry> entries = repository
-            .readForContext(context);
+            .readForContext(context, accountId: 'me');
         expect(entries, hasLength(2));
         expect(entries.first.query.tokens.single.label, 'Hampus');
         expect(
@@ -210,11 +218,63 @@ void main() {
 
         await repository.removeEntry(entries.first);
         expect(
-          repository.readForContext(context).single.query.tokens.single.value,
+          repository
+              .readForContext(context, accountId: 'me')
+              .single
+              .query
+              .tokens
+              .single
+              .value,
           'file',
         );
       },
     );
+
+    test('each account has its own recents, room and clear button', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final ChannelSearchHistoryRepository repository =
+          ChannelSearchHistoryRepository(await SharedPreferences.getInstance());
+      await repository.addEntry(
+        entryFor(const <ChannelSearchToken>[], text: 'same'),
+      );
+      for (int i = 0; i < 25; i++) {
+        await repository.addEntry(
+          entryFor(
+            const <ChannelSearchToken>[],
+            text: 'other $i',
+            accountId: 'other',
+          ),
+        );
+      }
+      await repository.addEntry(
+        entryFor(
+          const <ChannelSearchToken>[],
+          text: 'same',
+          accountId: 'other',
+        ),
+      );
+      // An entry without an owner has nobody to be shown to.
+      await repository.addEntry(
+        entryFor(const <ChannelSearchToken>[], text: 'nobody', accountId: ''),
+      );
+
+      expect(
+        repository.readForContext(context, accountId: 'me').single.query.text,
+        'same',
+      );
+      expect(
+        repository.readForContext(context, accountId: 'other'),
+        hasLength(20),
+      );
+      expect(repository.readForContext(context, accountId: ''), isEmpty);
+
+      await repository.clearForContext(context, accountId: 'other');
+      expect(repository.readForContext(context, accountId: 'other'), isEmpty);
+      expect(repository.readForContext(context, accountId: 'me'), hasLength(1));
+
+      await repository.deleteForAccount('me');
+      expect(repository.readForContext(context, accountId: 'me'), isEmpty);
+    });
 
     test(
       'a refinement replaces the entry it narrows and nothing else',
@@ -251,13 +311,17 @@ void main() {
         await repository.addEntry(first);
         await repository.addEntry(refined, replacing: first);
         expect(
-          repository.readForContext(context).map((e) => e.signature),
+          repository
+              .readForContext(context, accountId: 'me')
+              .map((e) => e.signature),
           <String>[refined.signature, older.signature],
         );
 
         await repository.addEntry(unrelated, replacing: refined);
         expect(
-          repository.readForContext(context).map((e) => e.signature),
+          repository
+              .readForContext(context, accountId: 'me')
+              .map((e) => e.signature),
           <String>[unrelated.signature, refined.signature, older.signature],
         );
       },

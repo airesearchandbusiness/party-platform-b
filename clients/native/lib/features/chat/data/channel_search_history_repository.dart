@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/chat/data/message_search_repository.dart';
 import 'package:fluxer_app/features/chat/domain/channel_search_segments.dart';
 import 'package:fluxer_app/features/chat/domain/channel_search_token.dart';
@@ -13,6 +14,7 @@ final RegExp _kSnowflakePattern = RegExp(r'^\d{17,20}$');
 
 class ChannelSearchHistoryEntry {
   const ChannelSearchHistoryEntry({
+    required this.accountId,
     required this.contextKey,
     required this.displayText,
     required this.authorId,
@@ -36,6 +38,7 @@ class ChannelSearchHistoryEntry {
   });
 
   factory ChannelSearchHistoryEntry.fromQuery({
+    required String accountId,
     required String contextKey,
     required String text,
     required List<ChannelSearchToken> tokens,
@@ -45,6 +48,7 @@ class ChannelSearchHistoryEntry {
   }) {
     final String trimmed = text.trim();
     return ChannelSearchHistoryEntry(
+      accountId: accountId,
       contextKey: contextKey,
       displayText: serializeChannelSearchQuery(text: trimmed, tokens: tokens),
       authorId: '',
@@ -66,6 +70,8 @@ class ChannelSearchHistoryEntry {
     );
   }
 
+  /// Whose search it was. Empty in entries from before this was kept.
+  final String accountId;
   final String contextKey;
   final String displayText;
   final String authorId;
@@ -105,8 +111,11 @@ class ChannelSearchHistoryEntry {
     );
   }
 
+  bool _sameContext(ChannelSearchHistoryEntry other) =>
+      accountId == other.accountId && contextKey == other.contextKey;
+
   bool refines(ChannelSearchHistoryEntry other) {
-    if (contextKey != other.contextKey || signature == other.signature) {
+    if (!_sameContext(other) || signature == other.signature) {
       return false;
     }
     final ({String text, List<ChannelSearchToken> tokens}) mine = query;
@@ -294,6 +303,7 @@ class ChannelSearchHistoryEntry {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
+    'accountId': accountId,
     'contextKey': contextKey,
     'displayText': displayText,
     'authorId': authorId,
@@ -321,6 +331,7 @@ class ChannelSearchHistoryEntry {
     final Object? rawText = json['text'];
     final Object? rawTokens = json['tokens'];
     return ChannelSearchHistoryEntry(
+      accountId: json['accountId'] as String? ?? '',
       contextKey: json['contextKey'] as String? ?? '',
       displayText: json['displayText'] as String? ?? '',
       authorId: json['authorId'] as String? ?? '',
@@ -381,11 +392,16 @@ class ChannelSearchHistoryRepository {
 
   final SharedPreferences _prefs;
 
-  List<ChannelSearchHistoryEntry> readForContext(String contextKey) {
+  List<ChannelSearchHistoryEntry> readForContext(
+    String contextKey, {
+    required String accountId,
+  }) {
     return _readAll()
         .where(
           (ChannelSearchHistoryEntry e) =>
-              e.contextKey == contextKey && !e.isEmpty,
+              e.accountId == accountId &&
+              e.contextKey == contextKey &&
+              !e.isEmpty,
         )
         .toList();
   }
@@ -394,7 +410,7 @@ class ChannelSearchHistoryRepository {
     ChannelSearchHistoryEntry entry, {
     ChannelSearchHistoryEntry? replacing,
   }) async {
-    if (entry.isEmpty) {
+    if (entry.isEmpty || entry.accountId.isEmpty) {
       return;
     }
     final Set<String> signatures = <String>{
@@ -404,11 +420,15 @@ class ChannelSearchHistoryRepository {
     final List<ChannelSearchHistoryEntry> all = _readAll()
       ..removeWhere(
         (ChannelSearchHistoryEntry e) =>
-            e.contextKey == entry.contextKey &&
-            signatures.contains(e.signature),
+            e._sameContext(entry) && signatures.contains(e.signature),
       )
       ..insert(0, entry);
-    await _write(all.take(_kMaxHistoryEntries).toList());
+    int ownEntries = 0;
+    all.retainWhere(
+      (ChannelSearchHistoryEntry e) =>
+          e.accountId != entry.accountId || ++ownEntries <= _kMaxHistoryEntries,
+    );
+    await _write(all);
   }
 
   Future<void> removeEntry(ChannelSearchHistoryEntry entry) async {
@@ -416,17 +436,32 @@ class ChannelSearchHistoryRepository {
     final List<ChannelSearchHistoryEntry> all = _readAll()
       ..removeWhere(
         (ChannelSearchHistoryEntry e) =>
-            e.contextKey == entry.contextKey && e.signature == signature,
+            e._sameContext(entry) && e.signature == signature,
       );
     await _write(all);
   }
 
-  Future<void> clearForContext(String contextKey) async {
+  Future<void> clearForContext(
+    String contextKey, {
+    required String accountId,
+  }) async {
     final List<ChannelSearchHistoryEntry> all = _readAll()
       ..removeWhere(
-        (ChannelSearchHistoryEntry e) => e.contextKey == contextKey,
+        (ChannelSearchHistoryEntry e) =>
+            e.accountId == accountId && e.contextKey == contextKey,
       );
     await _write(all);
+  }
+
+  Future<void> deleteForAccount(String accountId) async {
+    if (!_prefs.containsKey(_kHistoryPrefsKey)) {
+      return;
+    }
+    await _write(
+      _readAll()..removeWhere(
+        (ChannelSearchHistoryEntry e) => e.accountId == accountId,
+      ),
+    );
   }
 
   Future<void> _write(List<ChannelSearchHistoryEntry> entries) {
@@ -450,6 +485,8 @@ class ChannelSearchHistoryRepository {
             (dynamic e) =>
                 ChannelSearchHistoryEntry.fromJson(e as Map<String, dynamic>),
           )
+          // Nobody can tell whose searches the older entries are.
+          .where((ChannelSearchHistoryEntry e) => e.accountId.isNotEmpty)
           .toList();
     } on Object {
       return <ChannelSearchHistoryEntry>[];
@@ -462,6 +499,19 @@ final channelSearchHistoryRepositoryProvider =
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       return ChannelSearchHistoryRepository(prefs);
     });
+
+/// Deletes [userId]'s recent searches from this device, for signing out and
+/// removing an account. Never throws: it must not stop a sign-out.
+Future<void> forgetChannelSearchHistory(String userId) async {
+  try {
+    // Not through the provider: it retries a failed load, which would hold up
+    // the sign-out.
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await ChannelSearchHistoryRepository(prefs).deleteForAccount(userId);
+  } on Object catch (error, stackTrace) {
+    talker.error('[ChannelSearch] recents not deleted', error, stackTrace);
+  }
+}
 
 String channelSearchContextKey({required String channelId, String? guildId}) {
   if (guildId != null && guildId.isNotEmpty) {
