@@ -18,6 +18,16 @@ class LocalSettingsDao extends DatabaseAccessor<FluxerDatabase>
     };
   }
 
+  Future<String?> readRaw(LocalSettingId id) async {
+    final LocalSettingRow? row =
+        await (select(localSettingsTable)..where(
+              (LocalSettingsTable table) =>
+                  table.scope.equals(id.scope) & table.key.equals(id.key),
+            ))
+            .getSingleOrNull();
+    return row?.value;
+  }
+
   Future<void> apply(Map<LocalSettingId, String?> changes) {
     final DateTime now = DateTime.now();
     return batch((Batch batch) {

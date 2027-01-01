@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:fluxer_app/core/database/account_data_owner.dart';
 import 'package:fluxer_app/core/database/daos/auth_session_dao.dart';
 import 'package:fluxer_app/core/database/daos/channel_dao.dart';
 import 'package:fluxer_app/core/database/daos/composer_draft_dao.dart';
@@ -68,6 +69,7 @@ import 'package:fluxer_app/core/database/tables/user_notes.dart';
 import 'package:fluxer_app/core/database/tables/user_preferences.dart';
 import 'package:fluxer_app/core/database/tables/user_settings.dart';
 import 'package:fluxer_app/core/database/tables/users.dart';
+import 'package:fluxer_app/core/local_settings/local_setting_id.dart';
 import 'package:fluxer_app/core/synced_preferences/engine/synced_preference_field.dart';
 import 'package:fluxer_app/core/synced_preferences/usage_frecency.dart';
 
@@ -1753,6 +1755,34 @@ class FluxerDatabase extends _$FluxerDatabase {
       await clearAccountData();
       await userPreferencesDao.deletePreferences(userId);
     });
+  }
+
+  /// Whether the cached data belongs to an account other than [userId]. False
+  /// if nothing tells whose it is.
+  Future<bool> holdsDataOfAnotherAccount(String userId) async {
+    final String? owner = await localSettingsDao.readRaw(
+      kAccountDataOwnerSettingId,
+    );
+    if (owner != null) {
+      return owner != userId;
+    }
+    // Earlier versions stored no owner, but the settings name theirs.
+    final List<UserSettingsTableData> settings = await select(
+      userSettingsTable,
+    ).get();
+    return settings.isNotEmpty &&
+        settings.every((UserSettingsTableData row) => row.userId != userId);
+  }
+
+  Future<void> setAccountDataOwner(String userId) async {
+    final String? owner = await localSettingsDao.readRaw(
+      kAccountDataOwnerSettingId,
+    );
+    if (owner != userId) {
+      await localSettingsDao.apply(<LocalSettingId, String?>{
+        kAccountDataOwnerSettingId: userId,
+      });
+    }
   }
 
   Future<void> clearAccountData() async {

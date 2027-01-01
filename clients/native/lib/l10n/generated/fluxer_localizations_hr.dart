@@ -105,6 +105,18 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
       'Sesija vam je istekla. Molimo vas da se ponovno prijavite.';
 
   @override
+  String get localDataDamagedToast =>
+      'The data Party saved on this device was damaged, so Party started fresh. Please sign in again. The damaged file was kept.';
+
+  @override
+  String get localDataNotBroughtOverToast =>
+      'Party could not bring your accounts and settings over from the earlier version. Restart Party to try again. If you sign in now, they stay behind.';
+
+  @override
+  String get localDataUnreadableToast =>
+      'Party could not read the data saved on this device. Try again, or restart your device if this keeps happening.';
+
+  @override
   String accountDeletionScheduledNotice(String date) {
     return 'Vaš će račun biti izbrisan $date. Ako se prijavite prije toga, brisanje se otkazuje.';
   }
