@@ -94,26 +94,88 @@ class CloudUploadController extends _$CloudUploadController {
       // ignore: parameter_assignments
       files = fitted;
     }
+    final bool directUploads = ref
+        .read(instanceRuntimeConfigProvider)
+        .presignedAttachmentUploads;
+    final FileUploadValidationResult validation = await _validateFiles(
+      files,
+      currentCount: state.items.length,
+      directUploads: directUploads,
+    );
+    if (!validation.isValid) {
+      return validation;
+    }
+    final List<PendingAttachment> created = await _createAttachments(files);
+    state = CloudComposerAttachments(<PendingAttachment>[
+      ...state.items,
+      ...created,
+    ]);
+    if (directUploads &&
+        ref.read(advancedPreferencesProvider).preuploadMessageAttachments) {
+      for (final PendingAttachment attachment in created) {
+        unawaited(_startUpload(attachment));
+      }
+    }
+    return const FileUploadValidationResult.success();
+  }
+
+  /// Party: claims [files] for a message of their own, such as a share from
+  /// another app. What waits in the message box is neither counted nor sent.
+  Future<FileUploadValidationResult> claimFiles({
+    required String nonce,
+    required List<ComposerUploadFile> files,
+  }) async {
+    if (files.isEmpty) {
+      return const FileUploadValidationResult.failure(
+        FileUploadValidationError.noFiles,
+      );
+    }
+    final FileUploadValidationResult validation = await _validateFiles(
+      files,
+      currentCount: 0,
+      directUploads: ref
+          .read(instanceRuntimeConfigProvider)
+          .presignedAttachmentUploads,
+    );
+    if (!validation.isValid) {
+      return validation;
+    }
+    final List<PendingAttachment> created = await _createAttachments(files);
+    // Under this controller's own account: another may be in use by now, and
+    // must not find these files to send.
+    ref
+        .read(messageUploadSessionsProvider(accountUserId).notifier)
+        .createSession(
+          nonce: nonce,
+          channelId: _channelId,
+          attachments: created,
+        );
+    return const FileUploadValidationResult.success();
+  }
+
+  Future<FileUploadValidationResult> _validateFiles(
+    List<ComposerUploadFile> files, {
+    required int currentCount,
+    required bool directUploads,
+  }) {
     final int maxFileBytes = ref.read(maxAttachmentFileBytesProvider);
     final FileUploadValidator validator = FileUploadValidator(
       maxAttachments: kMaxAttachmentsPerMessage,
       maxFileBytes: maxFileBytes,
       maxMultipartRequestBytes: maxFileBytes,
     );
-    final bool directUploads = ref
-        .read(instanceRuntimeConfigProvider)
-        .presignedAttachmentUploads;
-    final FileUploadValidationResult validation = await validator
-        .validateAddFiles(
-          currentCount: state.items.length,
-          newFiles: files.map((ComposerUploadFile f) => f.file).toList(),
-          multipartPayloadPreview: directUploads
-              ? null
-              : const <String, dynamic>{'content': ''},
-        );
-    if (!validation.isValid) {
-      return validation;
-    }
+    return validator.validateAddFiles(
+      currentCount: currentCount,
+      newFiles: files.map((ComposerUploadFile f) => f.file).toList(),
+      multipartPayloadPreview: directUploads
+          ? null
+          : const <String, dynamic>{'content': ''},
+    );
+  }
+
+  Future<List<PendingAttachment>> _createAttachments(
+    List<ComposerUploadFile> files,
+  ) async {
     final List<PendingAttachment> created = <PendingAttachment>[];
     for (final ComposerUploadFile uploadFile in files) {
       final XFile resolved = await _ensureResolvableFile(
@@ -140,17 +202,7 @@ class CloudUploadController extends _$CloudUploadController {
         ),
       );
     }
-    state = CloudComposerAttachments(<PendingAttachment>[
-      ...state.items,
-      ...created,
-    ]);
-    if (directUploads &&
-        ref.read(advancedPreferencesProvider).preuploadMessageAttachments) {
-      for (final PendingAttachment attachment in created) {
-        unawaited(_startUpload(attachment));
-      }
-    }
-    return const FileUploadValidationResult.success();
+    return created;
   }
 
   Future<XFile> _ensureResolvableFile(
@@ -295,15 +347,16 @@ class CloudUploadController extends _$CloudUploadController {
     _sendTokens.remove(nonce);
     _sentSendBodies.remove(nonce);
     _sendProgressAtMs.remove(nonce);
+    // Not the account in use, which may have changed under the upload.
     final MessageUploadSession? session = ref.read(
-      messageUploadSessionsProvider(readAccountUserId(ref)),
+      messageUploadSessionsProvider(accountUserId),
     )[nonce];
     if (session == null) {
       return;
     }
     _discardFiles(session.attachments);
     ref
-        .read(messageUploadSessionsProvider(readAccountUserId(ref)).notifier)
+        .read(messageUploadSessionsProvider(accountUserId).notifier)
         .removeSession(nonce);
   }
 
