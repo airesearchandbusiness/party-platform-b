@@ -343,6 +343,17 @@ class CloudUploadController extends _$CloudUploadController {
     removeMessageUpload(nonce);
   }
 
+  /// Party: ends a send whose account is no longer in use. Returns whether
+  /// that stopped it: once the server has the whole request, it goes through.
+  bool endForAccountSwitch(String nonce) {
+    final bool handedOver = _sentSendBodies.contains(nonce);
+    if (!handedOver) {
+      _sendTokens[nonce]?.cancel();
+    }
+    removeMessageUpload(nonce);
+    return !handedOver;
+  }
+
   void removeMessageUpload(String nonce) {
     _sendTokens.remove(nonce);
     _sentSendBodies.remove(nonce);

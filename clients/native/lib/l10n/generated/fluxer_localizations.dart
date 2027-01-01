@@ -878,6 +878,36 @@ abstract class FluxerLocalizations {
   /// **'Manage accounts'**
   String get accountManageTitle;
 
+  /// Title of the confirmation before switching accounts while the current account is still sending files.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch and cancel the upload?'**
+  String get accountSwitchUploadTitle;
+
+  /// Text of the confirmation before switching accounts while the current account is still sending files.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is still sending files. If you switch now, the message with those files is not sent.'**
+  String get accountSwitchUploadDescription;
+
+  /// Button that switches accounts and cancels the files still being sent. The other button is Stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch and cancel'**
+  String get accountSwitchUploadConfirm;
+
+  /// Button that closes the confirmation, keeps the current account and lets its files finish sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get accountSwitchUploadStay;
+
+  /// Notice after an account switch cancelled files that were still being sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload cancelled because you switched accounts. The message was not sent.'**
+  String get accountSwitchUploadCancelled;
+
   /// Error when switching accounts from the account switcher.
   ///
   /// In en, this message translates to:

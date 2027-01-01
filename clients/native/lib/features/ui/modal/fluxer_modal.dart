@@ -341,6 +341,7 @@ class FluxerConfirmModal {
     required String description,
     required VoidCallback onConfirm,
     String? confirmLabel,
+    String? cancelLabel,
     Widget? body,
     bool isDanger = false,
     bool? useRootNavigator,
@@ -387,7 +388,10 @@ class FluxerConfirmModal {
                 ),
         ),
         const SizedBox(height: 8),
-        FluxerButton.secondary(onPressed: () => pop(false), label: l10n.cancel),
+        FluxerButton.secondary(
+          onPressed: () => pop(false),
+          label: cancelLabel ?? l10n.cancel,
+        ),
       ],
     );
   }

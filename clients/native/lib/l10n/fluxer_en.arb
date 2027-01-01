@@ -658,6 +658,26 @@
   "@accountManageTitle": {
     "description": "Title for the in-app account switcher sheet."
   },
+  "accountSwitchUploadTitle": "Switch and cancel the upload?",
+  "@accountSwitchUploadTitle": {
+    "description": "Title of the confirmation before switching accounts while the current account is still sending files."
+  },
+  "accountSwitchUploadDescription": "This account is still sending files. If you switch now, the message with those files is not sent.",
+  "@accountSwitchUploadDescription": {
+    "description": "Text of the confirmation before switching accounts while the current account is still sending files."
+  },
+  "accountSwitchUploadConfirm": "Switch and cancel",
+  "@accountSwitchUploadConfirm": {
+    "description": "Button that switches accounts and cancels the files still being sent. The other button is Stay."
+  },
+  "accountSwitchUploadStay": "Stay",
+  "@accountSwitchUploadStay": {
+    "description": "Button that closes the confirmation, keeps the current account and lets its files finish sending."
+  },
+  "accountSwitchUploadCancelled": "Upload cancelled because you switched accounts. The message was not sent.",
+  "@accountSwitchUploadCancelled": {
+    "description": "Notice after an account switch cancelled files that were still being sent."
+  },
   "accountSwitchFailed": "Couldn't switch accounts. Try again.",
   "@accountSwitchFailed": {
     "description": "Error when switching accounts from the account switcher."

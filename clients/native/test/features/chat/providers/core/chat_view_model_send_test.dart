@@ -32,6 +32,7 @@ import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/guild/guild_composer_access_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/message_upload_sessions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_immunity_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
 import 'package:fluxer_app/features/chat/providers/upload/attachment_upload_client_provider.dart';
@@ -43,6 +44,7 @@ import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_send_failure_messages.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
 import 'package:fluxer_app/features/guilds/services/guild_verification.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/interface_extras_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
@@ -2071,6 +2073,136 @@ void main() {
     });
   });
 
+  group('files still being sent when the account changes', () {
+    Future<(ProviderContainer, _SendAdapter, _HeldUploadClient)> setUpUpload({
+      bool held = true,
+    }) async {
+      final _HeldUploadClient client = _HeldUploadClient();
+      final (container, adapter, _) = await setUpChannel(
+        overrides: <Override>[
+          maxAttachmentFileBytesProvider.overrideWithValue(25 * 1024 * 1024),
+          attachmentUploadClientProvider.overrideWithValue(
+            held
+                ? client
+                : _ImmediateUploadClient(apiDio: Dio(), uploadDio: Dio()),
+          ),
+        ],
+      );
+      addTearDown(adapter.releaseSend);
+      await container
+          .read(cloudUploadControllerProvider('me', 'channel-1').notifier)
+          .addFiles(<ComposerUploadFile>[
+            composerUploadFile(
+              XFile.fromData(Uint8List.fromList(<int>[1, 2, 3]), name: 'a.png'),
+            ),
+          ]);
+      return (container, adapter, client);
+    }
+
+    void switchAccount(ProviderContainer container) =>
+        (container.read(currentUserIdProvider.notifier) as SwitchableUser)
+            .switchTo('someone-else');
+
+    List<String> toasts(ProviderContainer container) => <String>[
+      for (final ToastEntry entry in container.read(toastProvider))
+        entry.toast.message,
+    ];
+
+    test('are cancelled and the player is told', () async {
+      final (container, adapter, client) = await setUpUpload();
+      await container
+          .read(chatViewModelProvider.notifier)
+          .sendMessage(text: 'clip');
+      await pumpEventQueue();
+      expect(client.tokens, hasLength(1));
+      expect(container.read(messageUploadSessionsProvider('me')), hasLength(1));
+
+      switchAccount(container);
+      await pumpEventQueue();
+
+      expect(client.tokens.single.isCancelled, isTrue);
+      expect(container.read(messageUploadSessionsProvider('me')), isEmpty);
+      expect(toasts(container), <String>[
+        container.read(appLocalizationsProvider).accountSwitchUploadCancelled,
+      ]);
+      expect(adapter.messagePostCount, 0);
+      expect(container.read(chatViewModelProvider).messages, isEmpty);
+    });
+
+    test('are not sent after the files ahead of them', () async {
+      final (container, adapter, _) = await setUpUpload(held: false);
+      await container
+          .read(interfaceExtrasPreferencesProvider.notifier)
+          .set(InterfaceExtraFlag.sequentialFileSend, value: true);
+      adapter.holdSend = true;
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+      await notifier.sendMessage(text: 'first');
+      await pumpEventQueue();
+      await container
+          .read(cloudUploadControllerProvider('me', 'channel-1').notifier)
+          .addFiles(<ComposerUploadFile>[
+            composerUploadFile(
+              XFile.fromData(Uint8List.fromList(<int>[4]), name: 'b.png'),
+            ),
+          ]);
+      await notifier.sendMessage(text: 'second');
+      await pumpEventQueue();
+      expect(adapter.messagePostCount, 1);
+
+      switchAccount(container);
+      adapter.releaseSend();
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 1);
+    });
+
+    test('are left alone once the server has all of it', () async {
+      final (container, adapter, _) = await setUpUpload(held: false);
+      adapter.holdSend = true;
+      await container
+          .read(chatViewModelProvider.notifier)
+          .sendMessage(text: 'clip');
+      await pumpEventQueue();
+      expect(adapter.messagePostCount, 1);
+      container
+          .read(cloudUploadControllerProvider('me', 'channel-1').notifier)
+          .reportSendProgress(
+            container.read(messageUploadSessionsProvider('me')).keys.single,
+            10,
+            10,
+            showProgress: true,
+          );
+
+      switchAccount(container);
+      adapter.releaseSend();
+      await _flushAsync();
+
+      expect(adapter.postedContents, <String>['clip']);
+      expect(toasts(container), isEmpty);
+      expect(container.read(messageUploadSessionsProvider('me')), isEmpty);
+    });
+
+    test('say nothing of a message that had already failed', () async {
+      final (container, adapter, _) = await setUpUpload(held: false);
+      adapter.failureCode = '0';
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+      await notifier.sendMessage(text: 'clip');
+      await _flushAsync();
+      expect(container.read(messageUploadSessionsProvider('me')), hasLength(1));
+      expect(notifier.partyUploadsUnderWay(), isEmpty);
+
+      switchAccount(container);
+      await pumpEventQueue();
+
+      expect(toasts(container), isEmpty);
+      expect(container.read(messageUploadSessionsProvider('me')), isEmpty);
+    });
+  });
+
   test('no-op edit warning uses app locale', () async {
     final FluxerLocalizations l10n = lookupFluxerLocalizations(
       const ui.Locale('fr'),
@@ -3597,6 +3729,26 @@ class _StateGatewayConnection extends GatewayConnection {
 
   @override
   bool get isLikelyStale => false;
+}
+
+/// Starts each upload and never finishes it.
+class _HeldUploadClient extends AttachmentUploadClient {
+  _HeldUploadClient() : super(apiDio: Dio(), uploadDio: Dio());
+
+  final List<CancelToken> tokens = <CancelToken>[];
+
+  @override
+  Future<AttachmentUploadPlan> requestAttachmentUploadPlan({
+    required String channelId,
+    required int attachmentId,
+    required String filename,
+    required int fileSize,
+    required String contentType,
+    CancelToken? cancelToken,
+  }) async {
+    tokens.add(cancelToken!);
+    throw await cancelToken.whenCancel;
+  }
 }
 
 class _ImmediateUploadClient extends AttachmentUploadClient {

@@ -815,6 +815,9 @@ class ChatViewModel extends _$ChatViewModel {
       if (previous == next) {
         return;
       }
+      if (previous != null) {
+        _partyEndUploadsOf(previous, tell: next != null);
+      }
       _resetAccountLocalState();
       state = ChatViewState.empty;
       if (next != null) {
@@ -884,6 +887,54 @@ class ChatViewModel extends _$ChatViewModel {
       unawaited(_restoreLocalSends(userId));
     }
     return ChatViewState.empty;
+  }
+
+  /// Party: messages whose files the account in use is still sending. A failed
+  /// one that waits for Retry does not count.
+  List<MessageUploadSession> partyUploadsUnderWay() {
+    final String? userId = ref.read(currentUserIdProvider);
+    return userId == null
+        ? const <MessageUploadSession>[]
+        : _partyUploadsOf(userId);
+  }
+
+  List<MessageUploadSession> _partyUploadsOf(String userId) =>
+      <MessageUploadSession>[
+        for (final MessageUploadSession session
+            in ref.read(messageUploadSessionsProvider(userId)).values)
+          if (!(_inFlightOptimisticMessages[session.nonce]?.hasFailed ?? false))
+            session,
+      ];
+
+  /// Party: uploads need their account to stay in use. Leaving it ends them,
+  /// so that no file, token or session of it stays behind.
+  void _partyEndUploadsOf(String userId, {required bool tell}) {
+    final Set<String> underWay = <String>{
+      for (final MessageUploadSession session in _partyUploadsOf(userId))
+        session.nonce,
+    };
+    bool stopped = false;
+    for (final MessageUploadSession session
+        in ref.read(messageUploadSessionsProvider(userId)).values.toList()) {
+      final bool ended = ref
+          .read(
+            cloudUploadControllerProvider(userId, session.channelId).notifier,
+          )
+          .endForAccountSwitch(session.nonce);
+      stopped = stopped || (ended && underWay.contains(session.nonce));
+    }
+    if (stopped && tell) {
+      ref
+          .read(toastProvider.notifier)
+          .show(
+            FluxerToast(
+              message: ref
+                  .read(appLocalizationsProvider)
+                  .accountSwitchUploadCancelled,
+              variant: FluxerToastVariant.warning,
+            ),
+          );
+    }
   }
 
   // Party: send blips (lib/party/chat_send).
