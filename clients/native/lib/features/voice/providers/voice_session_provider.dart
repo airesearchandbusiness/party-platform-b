@@ -5093,6 +5093,7 @@ class VoiceSession extends _$VoiceSession {
               settings: micSettings,
               channelBitrate: await _currentChannelBitrate(),
             );
+            _onMicrophoneOpened(room);
           }
         });
         await _finishMicrophoneRestart();
@@ -5164,6 +5165,7 @@ class VoiceSession extends _$VoiceSession {
       microphoneEnabled: true,
       channelBitrate: next,
     );
+    _onMicrophoneOpened(room);
     await _finishMicrophoneRestart();
   }
 
@@ -5234,6 +5236,7 @@ class VoiceSession extends _$VoiceSession {
       channelBitrate: await _currentChannelBitrate(),
     );
     if (enabled) {
+      _onMicrophoneOpened(room);
       await _finishMicrophoneRestart();
     }
   }
@@ -5408,6 +5411,7 @@ class VoiceSession extends _$VoiceSession {
               microphoneEnabled: true,
               channelBitrate: channelBitrate,
             );
+            _onMicrophoneOpened(room);
             await _finishMicrophoneRestart();
           } on Object catch (error, stackTrace) {
             _onMicrophoneChangeFailed(room, error, stackTrace);
@@ -5480,6 +5484,13 @@ class VoiceSession extends _$VoiceSession {
     );
     state = state.copyWith(errorMessage: kVoiceSessionErrorMicPublish);
     _scheduleMicPublishFailureRetry();
+  }
+
+  /// Party: the microphone of [room] opened, so an earlier failure is over.
+  void _onMicrophoneOpened(Room room) {
+    if (ref.mounted && identical(state.liveKitRoom, room)) {
+      _clearMicPublishFailure();
+    }
   }
 
   Future<void> _applyMeshSettingsChange(
