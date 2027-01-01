@@ -142,21 +142,14 @@ class ShareMediaSender {
     final CloudUploadController uploadNotifier = ref.read(
       cloudUploadControllerProvider(readAccountUserId(ref), channelId).notifier,
     );
-    String? clientNonce;
+    final String clientNonce = clientNonceGenerator.next();
 
     try {
-      final validation = await uploadNotifier.addFiles(
-        uploadFiles,
-        // Party: runs once per channel, so it would ask once per channel.
-        offerToFit: false,
+      final validation = await uploadNotifier.claimFiles(
+        nonce: clientNonce,
+        files: uploadFiles,
       );
       if (!validation.isValid) {
-        return false;
-      }
-
-      clientNonce = clientNonceGenerator.next();
-      final claimed = uploadNotifier.claimForMessage(clientNonce);
-      if (claimed.isEmpty) {
         return false;
       }
 
@@ -180,9 +173,7 @@ class ShareMediaSender {
       await _recordSendIfNeeded(channelId, sent.timestamp, sendStartedAt);
       return true;
     } on Object catch (error, stackTrace) {
-      if (clientNonce != null) {
-        uploadNotifier.cancelMessageUpload(clientNonce);
-      }
+      uploadNotifier.cancelMessageUpload(clientNonce);
       _handleSendError(channelId, error, stackTrace);
       return false;
     }

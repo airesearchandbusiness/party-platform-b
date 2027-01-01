@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase, UsersCompanion;
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
@@ -34,6 +35,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../helpers/instance_runtime_config_override.dart';
 import '../../../../helpers/noop_guild_member_hydration_service.dart';
 import '../../../../helpers/open_test_database.dart';
+import '../../../../helpers/test_account_user_id.dart';
 import '../../../../helpers/test_l10n.dart';
 
 const String _guildId = 'guild_1';
@@ -219,6 +221,7 @@ Future<void> _finish(WidgetTester tester) async {
 }
 
 Map<String, dynamic> _structuredRecent() => ChannelSearchHistoryEntry.fromQuery(
+  accountId: kTestAccountUserId,
   contextKey: channelSearchContextKey(channelId: _channelId, guildId: _guildId),
   text: 'release',
   tokens: const <ChannelSearchToken>[
@@ -469,6 +472,7 @@ void main() {
             channelSearchHistoryRepositoryProvider.future,
           )).readForContext(
             channelSearchContextKey(channelId: _channelId, guildId: _guildId),
+            accountId: readAccountUserId(container),
           ),
     );
     expect(
@@ -503,6 +507,7 @@ void main() {
             channelSearchHistoryRepositoryProvider.future,
           )).readForContext(
             channelSearchContextKey(channelId: _channelId, guildId: _guildId),
+            accountId: readAccountUserId(container),
           ),
     );
     expect(saved?.single.query.text, 'cats');
@@ -535,6 +540,7 @@ void main() {
             channelSearchHistoryRepositoryProvider.future,
           )).readForContext(
             channelSearchContextKey(channelId: _channelId, guildId: _guildId),
+            accountId: readAccountUserId(container),
           ),
     );
     expect(saved?.single.query.text, 'fixing');

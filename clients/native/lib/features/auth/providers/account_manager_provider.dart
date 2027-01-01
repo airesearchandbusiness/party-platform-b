@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/auth/domain/auth_failure.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
+import 'package:fluxer_app/features/chat/data/channel_search_history_repository.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/party/accounts/account_data_forget.dart';
@@ -188,6 +189,7 @@ class AccountManager extends _$AccountManager {
     await repo.logout(userId);
     // Party (w10-recent-squad): logout keeps account-scoped local settings.
     await forgetPartyRecentSquad(ref, userId);
+    await forgetChannelSearchHistory(userId);
     ref.read(syncedPreferencesStoreProvider).reset();
     ref.read(slowmodeTrackerProvider.notifier).reset();
     // Party (w11-after-match): logout keeps account-scoped local settings.
@@ -294,6 +296,7 @@ class AccountManager extends _$AccountManager {
     await authRepository.removeStoredAccount(userId);
     // Party (w10-recent-squad): so does removing a stored account.
     await forgetPartyRecentSquad(ref, userId);
+    await forgetChannelSearchHistory(userId);
     // Party: and everything else Party keeps about it on this device.
     await forgetPartyAccountData(ref, userId);
     await loadAccounts();

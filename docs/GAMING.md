@@ -22,8 +22,8 @@ session reminders, the last and recent voice channels, the channel picked
 for quick messages and the lists of **Teams and random picks**. Signing out
 of the account you are using keeps them on this device, so they are back
 when you sign in again. Signing out of another account in the account list
-removes that account from this device and deletes its lists. Recent squad
-and message reminders are deleted both times.
+removes that account from this device and deletes its lists. Recent squad,
+message reminders and your recent searches are deleted both times.
 
 Platforms used below:
 

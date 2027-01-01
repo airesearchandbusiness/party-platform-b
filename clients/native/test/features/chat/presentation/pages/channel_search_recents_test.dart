@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../helpers/instance_runtime_config_override.dart';
 import '../../../../helpers/noop_guild_member_hydration_service.dart';
 import '../../../../helpers/open_test_database.dart';
+import '../../../../helpers/test_account_user_id.dart';
 import '../../../../helpers/test_l10n.dart';
 
 const String _guildId = 'guild_1';
@@ -97,6 +98,7 @@ Future<void> _open(WidgetTester tester, ProviderContainer container) async {
 }
 
 Map<String, dynamic> _legacyFilterOnlyEntry() => <String, dynamic>{
+  'accountId': kTestAccountUserId,
   'contextKey': channelSearchContextKey(
     channelId: _channelId,
     guildId: _guildId,
@@ -125,6 +127,20 @@ void main() {
     expect(find.text('from: Hampus'), findsOneWidget);
     expect(find.textContaining(_userId), findsNothing);
     expect(find.textContaining('11306501'), findsNothing);
+  });
+
+  testWidgets('recent searches of another account do not show', (tester) async {
+    final ProviderContainer container = await _container(
+      tester,
+      <Map<String, dynamic>>[
+        <String, dynamic>{..._legacyFilterOnlyEntry(), 'accountId': 'someone'},
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await _open(tester, container);
+
+    expect(find.byType(ChannelSearchRecentRow), findsNothing);
   });
 
   testWidgets('removing a recent search drops its row', (tester) async {

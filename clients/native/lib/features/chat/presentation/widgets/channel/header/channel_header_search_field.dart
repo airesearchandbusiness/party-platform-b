@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
@@ -625,7 +626,10 @@ class _ChannelHeaderSearchFieldState
       channelSearchHistoryRepositoryProvider,
     );
     final List<ChannelSearchHistoryEntry> history =
-        repoAsync.value?.readForContext(contextKey) ??
+        repoAsync.value?.readForContext(
+          contextKey,
+          accountId: accountUserIdOrNull(ref) ?? '',
+        ) ??
         const <ChannelSearchHistoryEntry>[];
     if (history.isNotEmpty) {
       entries.add(
@@ -1073,6 +1077,7 @@ class _ChannelHeaderSearchFieldState
     }
     for (final ChannelSearchHistoryEntry entry in repo.readForContext(
       contextKey,
+      accountId: accountUserIdOrNull(ref) ?? '',
     )) {
       if (entry.displayText == displayText) {
         return entry;
@@ -1226,6 +1231,7 @@ class _ChannelHeaderSearchFieldState
   }
 
   Future<void> _submitSearch() async {
+    final String accountId = accountUserIdOrNull(ref) ?? '';
     final ChannelSearchParseHints hints = buildChannelSearchHintsFromSegments(
       _resolvedSegments(),
       usersByTag: _userIdsByTag,
@@ -1262,6 +1268,7 @@ class _ChannelHeaderSearchFieldState
     if (repo != null) {
       await repo.addEntry(
         ChannelSearchHistoryEntry(
+          accountId: accountId,
           contextKey: channelSearchContextKey(
             channelId: widget.channelId,
             guildId: widget.guildId,
@@ -1303,6 +1310,7 @@ class _ChannelHeaderSearchFieldState
         channelId: widget.channelId,
         guildId: widget.guildId,
       ),
+      accountId: accountUserIdOrNull(ref) ?? '',
     );
     if (!mounted) {
       return;

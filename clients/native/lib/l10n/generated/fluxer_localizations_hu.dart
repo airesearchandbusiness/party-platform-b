@@ -493,6 +493,23 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get accountManageTitle => 'Fiókok kezelése';
 
   @override
+  String get accountSwitchUploadTitle => 'Switch and cancel the upload?';
+
+  @override
+  String get accountSwitchUploadDescription =>
+      'This account is still sending files. If you switch now, the message with those files is not sent.';
+
+  @override
+  String get accountSwitchUploadConfirm => 'Switch and cancel';
+
+  @override
+  String get accountSwitchUploadStay => 'Stay';
+
+  @override
+  String get accountSwitchUploadCancelled =>
+      'Upload cancelled because you switched accounts. The message was not sent.';
+
+  @override
   String get accountSwitchFailed =>
       'Nem sikerült fiókot váltani. Próbáld újra.';
 

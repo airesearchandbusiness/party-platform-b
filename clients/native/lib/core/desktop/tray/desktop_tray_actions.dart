@@ -11,6 +11,7 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/auth/presentation/sheets/account_switcher_sheet.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
+import 'package:fluxer_app/features/auth/utils/account_switch_upload_prompt.dart';
 import 'package:fluxer_app/features/profile/providers/user_status_service.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
@@ -55,6 +56,12 @@ class DesktopTrayActions {
   Future<void> switchAccount(String userId) async {
     showWindow();
     if (userId == _container.read(currentUserIdProvider)) {
+      return;
+    }
+    if (!await confirmAccountSwitchDuringUpload(
+      _container,
+      windowRevealed: true,
+    )) {
       return;
     }
     try {

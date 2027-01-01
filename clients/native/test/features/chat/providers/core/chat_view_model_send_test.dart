@@ -32,6 +32,7 @@ import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/guild/guild_composer_access_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_provider.dart';
+import 'package:fluxer_app/features/chat/providers/messages/message_upload_sessions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_immunity_provider.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
 import 'package:fluxer_app/features/chat/providers/upload/attachment_upload_client_provider.dart';
@@ -43,6 +44,7 @@ import 'package:fluxer_app/features/chat/utils/messages/message_page_sync.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_send_failure_messages.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
 import 'package:fluxer_app/features/guilds/services/guild_verification.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/interface_extras_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
@@ -1808,6 +1810,399 @@ void main() {
     },
   );
 
+  group('a rate limit wait', () {
+    void switchAccount(ProviderContainer container) =>
+        (container.read(currentUserIdProvider.notifier) as SwitchableUser)
+            .switchTo('someone-else');
+
+    test('does not resend the text from the next account', () async {
+      final (container, adapter, _) = await setUpChannel();
+      adapter
+        ..rateLimitedSends = 1
+        ..rateLimitRetryAfterSeconds = 0.2;
+
+      await container
+          .read(chatViewModelProvider.notifier)
+          .sendMessage(text: 'private');
+      await _flushAsync();
+      expect(adapter.messagePostCount, 1);
+
+      switchAccount(container);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 1);
+      expect(container.read(chatViewModelProvider).messages, isEmpty);
+      expect(container.read(toastProvider), isEmpty);
+    });
+
+    test('does not send a forward from the next account', () async {
+      final (container, adapter, _) = await setUpChannel();
+      await container
+          .read(fluxerDatabaseProvider)
+          .messageDao
+          .upsertMessage(
+            MessagesCompanion.insert(
+              id: '10',
+              channelId: 'channel-1',
+              authorId: 'other',
+              content: 'original',
+              timestamp: DateTime.utc(2026, 6, 15, 12),
+            ),
+          );
+      adapter
+        ..rateLimitedSends = 1
+        ..rateLimitRetryAfterSeconds = 0.2;
+      await container
+          .read(chatViewModelProvider.notifier)
+          .forwardMessage(
+            sourceChannelId: 'channel-1',
+            sourceMessageId: '10',
+            destinationChannelIds: <String>['channel-1'],
+            comment: 'look',
+          );
+      await _flushAsync();
+      expect(adapter.messagePostCount, 1);
+
+      switchAccount(container);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 1);
+    });
+
+    test('ends quietly when the chat is gone', () async {
+      final (container, adapter, _) = await setUpChannel();
+      adapter
+        ..rateLimitedSends = 1
+        ..rateLimitRetryAfterSeconds = 0.2;
+      await container
+          .read(chatViewModelProvider.notifier)
+          .sendMessage(text: 'bye');
+      await _flushAsync();
+
+      container.dispose();
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+
+      expect(adapter.messagePostCount, 1);
+    });
+
+    test('does not resend a retried message from the next account', () async {
+      final (container, adapter, _) = await setUpChannel();
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+      adapter.failureCode = '0';
+      await notifier.sendMessage(text: 'private');
+      await _flushAsync();
+      adapter
+        ..failureCode = null
+        ..rateLimitedSends = 1
+        ..rateLimitRetryAfterSeconds = 0.2;
+      unawaited(
+        notifier.retryMessageSend(
+          container.read(chatViewModelProvider).messages.first.id,
+        ),
+      );
+      await _flushAsync();
+      expect(adapter.messagePostCount, 2);
+
+      switchAccount(container);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 2);
+      expect(container.read(chatViewModelProvider).messages, isEmpty);
+    });
+  });
+
+  group('a message left unsent past the duplicate check of the server', () {
+    final DateTime sentAt = DateTime.now().toUtc().subtract(
+      const Duration(minutes: 10),
+    );
+    final String oldNonce = _snowflakeForUtc(sentAt);
+    final Map<String, Object?> delivered = _messageJson(
+      id: _snowflakeForUtc(sentAt.add(const Duration(seconds: 1))),
+      channelId: 'channel-1',
+      authorId: 'me',
+      content: 'offline',
+    );
+
+    /// A failed message from ten minutes ago, as a restart restores it.
+    Future<
+      (ProviderContainer, _SendAdapter, ChatViewModel, _StateGatewayConnection)
+    >
+    setUpOldSend({Map<String, Object?> extra = const {}}) async {
+      final FluxerDatabase db = openTestDatabase();
+      await db.localMessageSendsDao.upsert(
+        clientNonce: oldNonce,
+        channelId: 'channel-1',
+        authorId: 'me',
+        payloadJson: jsonEncode(<String, Object?>{
+          'content': 'offline',
+          'timestamp': sentAt.millisecondsSinceEpoch,
+          'maybe_created': false,
+          ...extra,
+        }),
+      );
+      final _StateGatewayConnection connection = _StateGatewayConnection()
+        ..current = GatewayState.reconnecting;
+      addTearDown(connection.dispose);
+      final (container, adapter, _) = await setUpChannel(
+        database: db,
+        overrides: <Override>[
+          gatewayHasAuthTokenProvider.overrideWithValue(true),
+          gatewayConnectionProvider.overrideWithValue(connection),
+        ],
+      );
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+      expect(
+        container.read(chatViewModelProvider).messages.single.hasFailed,
+        isTrue,
+      );
+      return (container, adapter, notifier, connection);
+    }
+
+    test('is not posted again when the server has it', () async {
+      final (container, adapter, notifier, _) = await setUpOldSend();
+      adapter.latestMessages.add(delivered);
+
+      await notifier.retryMessageSend(oldNonce);
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 0);
+      final Message message = container
+          .read(chatViewModelProvider)
+          .messages
+          .single;
+      expect(message.id, delivered['id']);
+      expect(message.hasFailed, isFalse);
+    });
+
+    test('is not posted again after the connection returns', () async {
+      final (container, adapter, notifier, connection) = await setUpOldSend();
+      adapter.connectionErrorSends = 1;
+      await notifier.retryMessageSend(oldNonce);
+      await _flushAsync();
+      expect(adapter.messagePostCount, 1);
+      expect(
+        container.read(chatViewModelProvider).messages.single.isSending,
+        isTrue,
+      );
+
+      // It had arrived; only the answer was lost.
+      adapter.latestMessages.add(delivered);
+      connection.current = GatewayState.connected;
+      container.read(gatewaySessionRecoveryProvider.notifier).bump();
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 1);
+      expect(
+        container.read(chatViewModelProvider).messages.single.id,
+        delivered['id'],
+      );
+    });
+
+    test('is not posted again when recovery has just saved it', () async {
+      final (container, adapter, notifier, _) = await setUpOldSend();
+      adapter.latestMessages.add(delivered);
+      await container
+          .read(fluxerDatabaseProvider)
+          .messageDao
+          .upsertMessage(
+            MessagesCompanion.insert(
+              id: delivered['id']! as String,
+              channelId: 'channel-1',
+              authorId: 'me',
+              content: 'offline',
+              timestamp: sentAt.add(const Duration(seconds: 1)),
+            ),
+          );
+
+      await notifier.retryMessageSend(oldNonce);
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 0);
+      expect(
+        container.read(chatViewModelProvider).messages.single.id,
+        delivered['id'],
+      );
+    });
+
+    test('is kept, not posted, while the server cannot be asked', () async {
+      final (container, adapter, notifier, connection) = await setUpOldSend();
+      connection.current = GatewayState.connected;
+      adapter.failLatestFetch = true;
+
+      await notifier.retryMessageSend(oldNonce);
+      await _flushAsync();
+      expect(adapter.messagePostCount, 0);
+      expect(
+        container.read(chatViewModelProvider).messages.first.hasFailed,
+        isTrue,
+      );
+
+      adapter.failLatestFetch = false;
+      await notifier.retryMessageSend(oldNonce);
+      await _flushAsync();
+      expect(adapter.messagePostCount, 1);
+      expect(adapter.lastBody?['content'], 'offline');
+    });
+
+    test('a forward goes out without matching another message', () async {
+      final (_, adapter, notifier, _) = await setUpOldSend(
+        extra: <String, Object?>{
+          'content': '',
+          'forward': <String, Object?>{
+            'channel_id': 'channel-1',
+            'message_id': '1',
+          },
+        },
+      );
+      adapter.latestMessages.add(<String, Object?>{
+        ...delivered,
+        'content': '',
+      });
+
+      await notifier.retryMessageSend(oldNonce);
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 1);
+    });
+  });
+
+  group('files still being sent when the account changes', () {
+    Future<(ProviderContainer, _SendAdapter, _HeldUploadClient)> setUpUpload({
+      bool held = true,
+    }) async {
+      final _HeldUploadClient client = _HeldUploadClient();
+      final (container, adapter, _) = await setUpChannel(
+        overrides: <Override>[
+          maxAttachmentFileBytesProvider.overrideWithValue(25 * 1024 * 1024),
+          attachmentUploadClientProvider.overrideWithValue(
+            held
+                ? client
+                : _ImmediateUploadClient(apiDio: Dio(), uploadDio: Dio()),
+          ),
+        ],
+      );
+      addTearDown(adapter.releaseSend);
+      await container
+          .read(cloudUploadControllerProvider('me', 'channel-1').notifier)
+          .addFiles(<ComposerUploadFile>[
+            composerUploadFile(
+              XFile.fromData(Uint8List.fromList(<int>[1, 2, 3]), name: 'a.png'),
+            ),
+          ]);
+      return (container, adapter, client);
+    }
+
+    void switchAccount(ProviderContainer container) =>
+        (container.read(currentUserIdProvider.notifier) as SwitchableUser)
+            .switchTo('someone-else');
+
+    List<String> toasts(ProviderContainer container) => <String>[
+      for (final ToastEntry entry in container.read(toastProvider))
+        entry.toast.message,
+    ];
+
+    test('are cancelled and the player is told', () async {
+      final (container, adapter, client) = await setUpUpload();
+      await container
+          .read(chatViewModelProvider.notifier)
+          .sendMessage(text: 'clip');
+      await pumpEventQueue();
+      expect(client.tokens, hasLength(1));
+      expect(container.read(messageUploadSessionsProvider('me')), hasLength(1));
+
+      switchAccount(container);
+      await pumpEventQueue();
+
+      expect(client.tokens.single.isCancelled, isTrue);
+      expect(container.read(messageUploadSessionsProvider('me')), isEmpty);
+      expect(toasts(container), <String>[
+        container.read(appLocalizationsProvider).accountSwitchUploadCancelled,
+      ]);
+      expect(adapter.messagePostCount, 0);
+      expect(container.read(chatViewModelProvider).messages, isEmpty);
+    });
+
+    test('are not sent after the files ahead of them', () async {
+      final (container, adapter, _) = await setUpUpload(held: false);
+      await container
+          .read(interfaceExtrasPreferencesProvider.notifier)
+          .set(InterfaceExtraFlag.sequentialFileSend, value: true);
+      adapter.holdSend = true;
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+      await notifier.sendMessage(text: 'first');
+      await pumpEventQueue();
+      await container
+          .read(cloudUploadControllerProvider('me', 'channel-1').notifier)
+          .addFiles(<ComposerUploadFile>[
+            composerUploadFile(
+              XFile.fromData(Uint8List.fromList(<int>[4]), name: 'b.png'),
+            ),
+          ]);
+      await notifier.sendMessage(text: 'second');
+      await pumpEventQueue();
+      expect(adapter.messagePostCount, 1);
+
+      switchAccount(container);
+      adapter.releaseSend();
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 1);
+    });
+
+    test('are left alone once the server has all of it', () async {
+      final (container, adapter, _) = await setUpUpload(held: false);
+      adapter.holdSend = true;
+      await container
+          .read(chatViewModelProvider.notifier)
+          .sendMessage(text: 'clip');
+      await pumpEventQueue();
+      expect(adapter.messagePostCount, 1);
+      container
+          .read(cloudUploadControllerProvider('me', 'channel-1').notifier)
+          .reportSendProgress(
+            container.read(messageUploadSessionsProvider('me')).keys.single,
+            10,
+            10,
+            showProgress: true,
+          );
+
+      switchAccount(container);
+      adapter.releaseSend();
+      await _flushAsync();
+
+      expect(adapter.postedContents, <String>['clip']);
+      expect(toasts(container), isEmpty);
+      expect(container.read(messageUploadSessionsProvider('me')), isEmpty);
+    });
+
+    test('say nothing of a message that had already failed', () async {
+      final (container, adapter, _) = await setUpUpload(held: false);
+      adapter.failureCode = '0';
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+      await notifier.sendMessage(text: 'clip');
+      await _flushAsync();
+      expect(container.read(messageUploadSessionsProvider('me')), hasLength(1));
+      expect(notifier.partyUploadsUnderWay(), isEmpty);
+
+      switchAccount(container);
+      await pumpEventQueue();
+
+      expect(toasts(container), isEmpty);
+      expect(container.read(messageUploadSessionsProvider('me')), isEmpty);
+    });
+  });
+
   test('no-op edit warning uses app locale', () async {
     final FluxerLocalizations l10n = lookupFluxerLocalizations(
       const ui.Locale('fr'),
@@ -3080,6 +3475,7 @@ class _SendAdapter implements HttpClientAdapter {
   int editRequestCount = 0;
   bool holdSend = false;
   bool holdLatestFetch = false;
+  bool failLatestFetch = false;
   bool holdEdit = false;
   int? editFailureStatus;
   Completer<void>? _sendCompleter;
@@ -3129,7 +3525,17 @@ class _SendAdapter implements HttpClientAdapter {
         _latestFetchCompleter ??= Completer<void>();
         await _latestFetchCompleter!.future;
       }
+      if (!isAround && failLatestFetch) {
+        return ResponseBody.fromString('', 503);
+      }
       return _json(isAround ? aroundMessages : latestMessages);
+    }
+    if (options.method == 'GET') {
+      for (final Map<String, Object?> row in latestMessages) {
+        if (path.endsWith('/messages/${row['id']}')) {
+          return _json(row);
+        }
+      }
     }
     if (options.method == 'POST' && isMessages) {
       messagePostCount++;
@@ -3323,6 +3729,26 @@ class _StateGatewayConnection extends GatewayConnection {
 
   @override
   bool get isLikelyStale => false;
+}
+
+/// Starts each upload and never finishes it.
+class _HeldUploadClient extends AttachmentUploadClient {
+  _HeldUploadClient() : super(apiDio: Dio(), uploadDio: Dio());
+
+  final List<CancelToken> tokens = <CancelToken>[];
+
+  @override
+  Future<AttachmentUploadPlan> requestAttachmentUploadPlan({
+    required String channelId,
+    required int attachmentId,
+    required String filename,
+    required int fileSize,
+    required String contentType,
+    CancelToken? cancelToken,
+  }) async {
+    tokens.add(cancelToken!);
+    throw await cancelToken.whenCancel;
+  }
 }
 
 class _ImmediateUploadClient extends AttachmentUploadClient {
