@@ -55,11 +55,11 @@ _pumpSession(
   );
 }
 
-class _ComposingChatViewModel extends ChatViewModel {
-  final List<String> composing = <String>[];
+class _TextBoxChatViewModel extends ChatViewModel {
+  final List<String> textBox = <String>[];
 
   @override
-  void noteComposingText(String text) => composing.add(text);
+  void noteTextBox(String text) => textBox.add(text);
 }
 
 void main() {
@@ -77,7 +77,7 @@ void main() {
   testWidgets('tells the chat about a word the keyboard is composing', (
     tester,
   ) async {
-    final setup = await _pumpSession(tester, chat: _ComposingChatViewModel.new);
+    final setup = await _pumpSession(tester, chat: _TextBoxChatViewModel.new);
     setup.controller.value = const TextEditingValue(
       text: 'hel',
       selection: TextSelection.collapsed(offset: 3),
@@ -88,8 +88,44 @@ void main() {
     final ChatViewModel chat = setup.container.read(
       chatViewModelProvider.notifier,
     );
-    expect((chat as _ComposingChatViewModel).composing, <String>['hel']);
+    expect((chat as _TextBoxChatViewModel).textBox, <String>['hel']);
     expect(chat.state.messageText, isEmpty);
+  });
+
+  testWidgets('tells the chat when a composed word is deleted again', (
+    tester,
+  ) async {
+    final setup = await _pumpSession(tester, chat: _TextBoxChatViewModel.new);
+    setup.controller.addListener(setup.session.onControllerChanged);
+    setup.session.resetAfterSend();
+    setup.controller.value = const TextEditingValue(
+      text: 'any',
+      selection: TextSelection.collapsed(offset: 3),
+      composing: TextRange(start: 0, end: 3),
+    );
+    setup.controller.value = TextEditingValue.empty;
+
+    final ChatViewModel chat = setup.container.read(
+      chatViewModelProvider.notifier,
+    );
+    expect((chat as _TextBoxChatViewModel).textBox.last, isEmpty);
+  });
+
+  testWidgets('tells the chat when sending empties the text box', (
+    tester,
+  ) async {
+    final setup = await _pumpSession(tester, chat: _TextBoxChatViewModel.new);
+    setup.controller.addListener(setup.session.onControllerChanged);
+    setup.controller.text = 'second';
+    setup.session.resetAfterSend();
+    await tester.pump();
+
+    final ChatViewModel chat = setup.container.read(
+      chatViewModelProvider.notifier,
+    );
+    expect(chat.state.messageText, 'second', reason: 'kept until it is sent');
+    expect(setup.controller.text, isEmpty);
+    expect((chat as _TextBoxChatViewModel).textBox, <String>['']);
   });
 
   testWidgets('onChannelChanged applies view model text to controller', (
