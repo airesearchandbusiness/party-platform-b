@@ -95,7 +95,12 @@ class _WellKnown extends WellKnown {
 /// is used at once, and the last use deletes it. Everything else fails.
 class _Server implements HttpClientAdapter {
   final Set<String> oneUseInvites = <String>{'abc'};
+  final Set<String> groupInvites = <String>{};
   String entryMode = 'member';
+  bool lookupFails = false;
+
+  /// The community every new account joins, whatever its invite did.
+  String? singleCommunityGuildId;
 
   @override
   Future<ResponseBody> fetch(
@@ -105,10 +110,15 @@ class _Server implements HttpClientAdapter {
   ) async {
     final List<String> path = options.uri.pathSegments;
     return switch (path.last) {
-      'login' => _signedIn(await _useInvite(requestStream)),
-      'register' => _signedIn(await _useInvite(requestStream)),
-      final String code when path[path.length - 2] == 'invites' =>
-        oneUseInvites.contains(code)
+      'login' => _signedIn(await _useInvite(requestStream) ? _guildId : null),
+      'register' => _signedIn(
+        await _useInvite(requestStream) ? _guildId : singleCommunityGuildId,
+      ),
+      final String code
+          when path[path.length - 2] == 'invites' && !lookupFails =>
+        groupInvites.contains(code)
+            ? _json(_groupInvite(code))
+            : oneUseInvites.contains(code)
             ? _json(_invite(code))
             : _json(<String, Object?>{'code': 'UNKNOWN_INVITE'}, status: 404),
       _ => ResponseBody.fromString('error', 500),
@@ -125,7 +135,7 @@ class _Server implements HttpClientAdapter {
     return oneUseInvites.remove(code);
   }
 
-  ResponseBody _signedIn(bool entered) => _json(<String, Object?>{
+  ResponseBody _signedIn(String? guildId) => _json(<String, Object?>{
     'token': 'token-user-1',
     'user_id': 'user-1',
     'user': <String, Object?>{
@@ -134,10 +144,18 @@ class _Server implements HttpClientAdapter {
       'discriminator': '0001',
       'flags': 0,
     },
-    'entry': entered
-        ? <String, Object?>{'guild_id': _guildId, 'mode': entryMode}
-        : null,
+    'entry': guildId == null
+        ? null
+        : <String, Object?>{'guild_id': guildId, 'mode': entryMode},
   });
+
+  Map<String, Object?> _groupInvite(String code) => <String, Object?>{
+    'code': code,
+    'type': 1,
+    'temporary': false,
+    'channel': <String, Object?>{'id': '902', 'type': 3},
+    'member_count': 2,
+  };
 
   Map<String, Object?> _invite(String code) => <String, Object?>{
     'code': code,
@@ -617,6 +635,51 @@ void main() {
 
     expect(journey.location, '/invite/abc');
     expect(await journey.lookUpInvite(), isA<InviteAcceptNotFound>());
+  });
+
+  testWidgets('registering with a group invite opens it, not the community '
+      'every account joins', (WidgetTester tester) async {
+    final _Journey journey = await _start(tester, link: 'party://invite/abc');
+    journey.accounts.registerResult = null;
+    journey.server
+      ..oneUseInvites.clear()
+      ..groupInvites.add('abc')
+      ..singleCommunityGuildId = '800';
+
+    await journey.register();
+    await journey.openShell();
+
+    expect(journey.location, '/invite/abc');
+    expect(await journey.lookUpInvite(), isA<InviteAcceptGroupDm>());
+  });
+
+  testWidgets('an expired invite still says so where every account joins one '
+      'community', (WidgetTester tester) async {
+    final _Journey journey = await _start(tester, link: 'party://invite/abc');
+    journey.accounts.registerResult = null;
+    journey.server
+      ..oneUseInvites.clear()
+      ..singleCommunityGuildId = '800';
+
+    await journey.register();
+    await journey.openShell();
+
+    expect(journey.location, '/invite/abc');
+    expect(await journey.lookUpInvite(), isA<InviteAcceptNotFound>());
+  });
+
+  testWidgets('registering works when the invite cannot be looked up', (
+    WidgetTester tester,
+  ) async {
+    final _Journey journey = await _start(tester, link: 'party://invite/abc');
+    journey.accounts.registerResult = null;
+    journey.server.lookupFails = true;
+
+    await journey.register();
+    await journey.openShell();
+
+    expect(journey.accounts.registerInvites, <String?>['abc']);
+    expect(journey.location, '/invite/abc');
   });
 
   testWidgets('registering as a visitor keeps the invite to join with', (

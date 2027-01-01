@@ -71,10 +71,12 @@ field, or open an invite link before you have signed in. Party keeps the
 invite through a mistyped password, two-step sign-in and signing in with
 the browser. Once you are in, it opens the invite for that account, with
 **Join community**, or **Go to community** if you are already a member. If
-the invite has expired, it says so. Creating an account from an invite joins
-you right away, and Party opens the community itself. An invite pasted for
-one server is dropped if you sign in to another. If the server approves new
-accounts first, the invite goes with your registration.
+the invite has expired, it says so. Creating an account from a community
+invite joins you right away, and Party opens the community itself. If the
+invite is for a group or did not let you in, Party opens the invite instead,
+even on a server where every new account joins one community. An invite
+pasted for one server is dropped if you sign in to another. If the server
+approves new accounts first, the invite goes with your registration.
 
 **Not now** hides the panel until you sign out. Joining stays available
 from **+** in the community list.

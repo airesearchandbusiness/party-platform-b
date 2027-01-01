@@ -7,7 +7,7 @@ sealed class RegistrationResult {
 class RegistrationSuccess extends RegistrationResult {
   final AuthSession session;
 
-  /// The community the server made the new account a member of.
+  /// The community the invite made the new account a member of.
   final String? joinedGuildId;
   const RegistrationSuccess(this.session, {this.joinedGuildId});
 }
