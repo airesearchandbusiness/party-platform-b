@@ -44,6 +44,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/keybinds/held_action_tracker.dart';
 import 'package:fluxer_app/party/keybinds/keybind_action_gate.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_key_policy.dart';
+import 'package:fluxer_app/party/quick_switcher/quick_switcher_hooks.dart';
 import 'package:fluxer_app/party/search_panel/search_panel_layout.dart';
 import 'package:fluxer_app/party/voice_transmit/ptt_cue_controller.dart';
 import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
@@ -446,10 +447,12 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       return _handleTabKey();
     }
 
-    // Party: Escape on results covering the chat only closes them.
+    // Party: Escape on results covering the chat only closes them, and the
+    // quick switcher's own Ctrl+Enter does not also answer a call.
     if (FluxerRovingFocusList.claimsKeyEvent(event) ||
         FluxerDesktopMenuNavigator.claimsKeyEvent(event) ||
-        PartySearchPanelLayout.claimsKeyEvent(event)) {
+        PartySearchPanelLayout.claimsKeyEvent(event) ||
+        partyQuickSwitcherClaimsKeyEvent(ref, event)) {
       return false;
     }
 
