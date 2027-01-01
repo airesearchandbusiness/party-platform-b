@@ -24,8 +24,11 @@ const String _prefix = 'com.hiennv.flutter_callkit_incoming.';
 /// A gateway that is already connecting, so the coordinator's nudge leaves
 /// it alone.
 class _ConnectingGateway extends FakeGatewayConnection {
+  bool connected = false;
+
   @override
-  GatewayState get state => GatewayState.connecting;
+  GatewayState get state =>
+      connected ? GatewayState.connected : GatewayState.connecting;
 }
 
 /// A connected call with [gateway].
@@ -259,6 +262,26 @@ void main() {
 
       expect(_muted(harness), isTrue);
       expect(_saved(harness).selfMute, isTrue);
+    });
+
+    test('changing channels on hold keeps the microphone closed', () async {
+      final _ConnectingGateway gateway = _ConnectingGateway();
+      final VoiceSessionHarness harness = _call(gateway);
+      final _CallScreen screen = await _CallScreen.open(harness);
+      await screen.hold(held: true);
+
+      gateway.connected = true;
+      await harness.session.connectToVoiceChannel(
+        guildId: null,
+        channelId: 'other-voice',
+        skipChannelGate: true,
+      );
+
+      final GatewayVoiceStateUpdate join =
+          gateway.voiceStateUpdates.last.update;
+      expect(join.channelId, 'other-voice');
+      expect(join.selfMute, isTrue);
+      expect(_saved(harness).selfMute, isFalse);
     });
   });
 }
