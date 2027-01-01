@@ -4,10 +4,14 @@ part 'gateway_session_recovery_provider.g.dart';
 
 @Riverpod(keepAlive: true)
 class GatewaySessionRecovery extends _$GatewaySessionRecovery {
+  /// Party: when the session last became ready or resumed.
+  DateTime? lastAt;
+
   @override
   int build() => 0;
 
   void bump() {
+    lastAt = DateTime.now();
     state++;
   }
 }

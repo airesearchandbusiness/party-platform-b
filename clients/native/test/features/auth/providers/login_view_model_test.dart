@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart' hide AuthSession;
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/auth/data/auth_repository.dart';
 import 'package:fluxer_app/features/auth/data/auth_token_storage.dart';
 import 'package:fluxer_app/features/auth/data/sso_auth_service.dart';
 import 'package:fluxer_app/features/auth/domain/auth_failure.dart';
+import 'package:fluxer_app/features/auth/domain/auth_session.dart';
 import 'package:fluxer_app/features/auth/domain/login_error.dart';
 import 'package:fluxer_app/features/auth/domain/login_result.dart';
 import 'package:fluxer_app/features/auth/domain/mfa_challenge.dart';
@@ -152,6 +153,12 @@ class _BindingSsoAuthRepository extends _FakeAuthRepository {
   }
 }
 
+class _UnreadableAuthRepository extends _FakeAuthRepository {
+  @override
+  Future<AuthSession?> getActiveSession() async =>
+      throw AuthTokenStorageException('locked');
+}
+
 class _CallbackSsoAuthService extends SsoAuthService {
   @override
   Future<Uri> authenticate({required String authorizationUrl}) async =>
@@ -215,6 +222,25 @@ ProviderContainer _container() {
 }
 
 void main() {
+  test('a saved sign-in that cannot be read is reported after the two-step '
+      'check', () async {
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(_UnreadableAuthRepository()),
+        authInstanceRuntimeConfigProvider.overrideWithValue(
+          _emailAuthRuntimeConfig(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(loginViewModelProvider.notifier).completeMfa();
+
+    final LoginViewState state = container.read(loginViewModelProvider);
+    expect(state.errorType, LoginError.unableToSignIn);
+    expect(state.isLoggingIn, isFalse);
+  });
+
   test('ensure login screen transitions are mutually exclusive', () {
     final container = _container();
     final notifier = container.read(loginViewModelProvider.notifier);

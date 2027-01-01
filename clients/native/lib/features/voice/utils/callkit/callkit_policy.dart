@@ -430,16 +430,24 @@ bool shouldLeaveVoiceForInterruptedSession({
   return selfInChannelOnServer;
 }
 
+/// Whether this device's [connectionId] is still listed in the channel. The
+/// player may be in the same channel on another device.
 bool selfVoiceStateInChannel({
   required Iterable<VoiceState> voiceStates,
   required String? currentUserId,
   required String channelId,
+  required String? connectionId,
 }) {
-  if (currentUserId == null || currentUserId.isEmpty) {
+  if (currentUserId == null ||
+      currentUserId.isEmpty ||
+      connectionId == null ||
+      connectionId.isEmpty) {
     return false;
   }
   for (final VoiceState state in voiceStates) {
-    if (state.userId == currentUserId && state.channelId == channelId) {
+    if (state.userId == currentUserId &&
+        state.channelId == channelId &&
+        state.connectionId == connectionId) {
       return true;
     }
   }

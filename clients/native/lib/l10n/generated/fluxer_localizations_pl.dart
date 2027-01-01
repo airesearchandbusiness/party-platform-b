@@ -107,6 +107,18 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
       'Twoja sesja wygasła. Proszę zaloguj się ponownie.';
 
   @override
+  String get localDataDamagedToast =>
+      'The data Party saved on this device was damaged, so Party started fresh. Please sign in again. The damaged file was kept.';
+
+  @override
+  String get localDataNotBroughtOverToast =>
+      'Party could not bring your accounts and settings over from the earlier version. Restart Party to try again. If you sign in now, they stay behind.';
+
+  @override
+  String get localDataUnreadableToast =>
+      'Party could not read the data saved on this device. Try again, or restart your device if this keeps happening.';
+
+  @override
   String accountDeletionScheduledNotice(String date) {
     return 'Twoje konto zostanie usunięte $date. Zalogowanie się przed tym dniem anuluje usunięcie.';
   }
@@ -495,6 +507,23 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
 
   @override
   String get accountManageTitle => 'Zarządzaj kontami';
+
+  @override
+  String get accountSwitchUploadTitle => 'Switch and cancel the upload?';
+
+  @override
+  String get accountSwitchUploadDescription =>
+      'This account is still sending files. If you switch now, the message with those files is not sent.';
+
+  @override
+  String get accountSwitchUploadConfirm => 'Switch and cancel';
+
+  @override
+  String get accountSwitchUploadStay => 'Stay';
+
+  @override
+  String get accountSwitchUploadCancelled =>
+      'Upload cancelled because you switched accounts. The message was not sent.';
 
   @override
   String get accountSwitchFailed =>

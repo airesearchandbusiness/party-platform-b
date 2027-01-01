@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/push/account/lifecycle.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
+import 'package:fluxer_app/features/auth/data/auth_token_storage.dart';
 import 'package:fluxer_app/features/auth/data/browser_sign_in_service.dart';
 import 'package:fluxer_app/features/auth/data/passkey_relying_party.dart';
 import 'package:fluxer_app/features/auth/data/sso_auth_service.dart';
@@ -560,11 +561,16 @@ class LoginViewModel extends _$LoginViewModel {
     bool clearMfaChallenge = false,
     bool clearIpAuthChallenge = false,
   }) async {
-    final session = await ref.read(authRepositoryProvider).getActiveSession();
-    if (session != null) {
-      ref.read(fluxerAuthTokenProvider.notifier).setToken(session.token);
+    bool restored;
+    try {
+      final session = await ref.read(authRepositoryProvider).getActiveSession();
+      if (session != null) {
+        ref.read(fluxerAuthTokenProvider.notifier).setToken(session.token);
+      }
+      restored = await _restoreAuthenticatedSession();
+    } on AuthTokenStorageException {
+      restored = false;
     }
-    final restored = await _restoreAuthenticatedSession();
     if (!restored) {
       state = state.copyWith(
         errorType: LoginError.unableToSignIn,

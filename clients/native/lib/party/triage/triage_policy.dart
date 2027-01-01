@@ -135,7 +135,9 @@ class TriageDecision {
 /// Decides which alerts a message of [urgency] may use under [ctx].
 ///
 /// [window] is the conversation pacing verdict; it only matters for direct
-/// messages while Game mode is on.
+/// messages while Game mode is on. [inTeamChannel] says that the message is
+/// in the squad's own channel, where naming the player must never make it
+/// quieter than [PartyUrgency.team].
 ///
 /// With Game mode off, streamer mode off and DND off this allows
 /// everything, which is upstream behaviour. Rings are never decided here.
@@ -143,6 +145,7 @@ TriageDecision decideTriage(
   PartyUrgency urgency,
   TriageContext ctx, {
   AlertWindowVerdict window = AlertWindowVerdict.alert,
+  bool inTeamChannel = false,
 }) {
   if (urgency == PartyUrgency.ring) {
     return TriageDecision.allowAll;
@@ -163,16 +166,13 @@ TriageDecision decideTriage(
         // toast covering the game.
         toast = false;
       case PartyUrgency.direct:
-        if (ctx.letThrough == GameModeLetThrough.callsOnly) {
+        // Speech is the most intrusive output over game audio, so the
+        // pacing covers it too; an escalation still speaks.
+        if (ctx.letThrough == GameModeLetThrough.callsOnly ||
+            window == AlertWindowVerdict.quiet) {
           toast = false;
-          sound = false;
-          tts = false;
-        } else if (window == AlertWindowVerdict.quiet) {
-          // Speech is the most intrusive output over game audio, so the
-          // pacing covers it too; an escalation still speaks.
-          toast = false;
-          sound = false;
-          tts = false;
+          sound = inTeamChannel;
+          tts = inTeamChannel;
         }
       case PartyUrgency.ambient:
       case PartyUrgency.ring:

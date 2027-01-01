@@ -6,8 +6,6 @@ import 'package:dio/dio.dart' show DioException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart'
     show authStateProvider, currentUserIdProvider;
 import 'package:fluxer_app/core/talker.dart';
@@ -16,6 +14,7 @@ import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart'
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_status_service.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
+import 'package:fluxer_app/party/gateway_live/gateway_live_provider.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_decision.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_names.dart';
 import 'package:fluxer_app/party/now_playing/now_playing_record.dart';
@@ -25,7 +24,6 @@ import 'package:fluxer_app/party/os_quiet/foreground_fullscreen.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_dart/export.dart'
     show CustomStatusPayload, CustomStatusResponse, UserSettingsResponse;
-import 'package:fluxer_dart/gateway.dart' show GatewayConnection, GatewayState;
 
 /// The Windows reads the binding needs: the full-screen app in front with
 /// its pid, who a pid is, and whether a pid still runs a given exe.
@@ -89,54 +87,9 @@ final Provider<NowPlayingAccount> nowPlayingAccountProvider =
       );
     }, name: 'nowPlayingAccount');
 
-/// Whether the gateway session is live and its state applied, so the
-/// account's settings row is the server's current one. A status set on
-/// another device while the socket was down is unknown until then.
-final NotifierProvider<_NowPlayingGatewayLive, bool>
-_nowPlayingGatewayLiveProvider = NotifierProvider<_NowPlayingGatewayLive, bool>(
-  _NowPlayingGatewayLive.new,
-  name: 'nowPlayingGatewayLive',
-);
-
-/// Backs [nowPlayingGatewayReadyProvider]. [gatewayReadyProvider] alone is
-/// not enough: it stays true when the socket drops. The connection reads
-/// connected as soon as READY arrives, before its settings are written, so
-/// after a drop only the recovery bump, which follows that write, counts.
-class _NowPlayingGatewayLive extends Notifier<bool> {
-  @override
-  bool build() {
-    if (!ref.watch(gatewayHasAuthTokenProvider)) {
-      return false;
-    }
-    final GatewayConnection connection = ref.watch(gatewayConnectionProvider);
-    bool isLive() =>
-        ref.read(gatewayReadyProvider) &&
-        connection.state == GatewayState.connected;
-    final StreamSubscription<GatewayState> subscription = connection
-        .stateChanges
-        .listen((GatewayState next) {
-          if (next != GatewayState.connected) {
-            state = false;
-          }
-        });
-    ref
-      ..onDispose(() => unawaited(subscription.cancel()))
-      ..listen<bool>(gatewayReadyProvider, (bool? previous, bool next) {
-        if (!next) {
-          state = false;
-        }
-      })
-      ..listen<int>(
-        gatewaySessionRecoveryProvider,
-        (int? previous, int next) => state = isLive(),
-      );
-    return isLive();
-  }
-}
-
 /// Whether the account's status is known to be the server's current one.
 final Provider<bool> nowPlayingGatewayReadyProvider = Provider<bool>(
-  (Ref ref) => ref.watch(_nowPlayingGatewayLiveProvider),
+  (Ref ref) => ref.watch(partyGatewayLiveProvider),
   name: 'nowPlayingGatewayReady',
 );
 

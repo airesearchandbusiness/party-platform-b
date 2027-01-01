@@ -9,10 +9,17 @@ const Duration _kSaveDebounce = Duration(milliseconds: 500);
 
 @immutable
 class DesktopWindowState {
-  const DesktopWindowState({required this.bounds, required this.maximized});
+  const DesktopWindowState({
+    required this.bounds,
+    required this.maximized,
+    this.devicePixelRatio,
+  });
 
   final Rect bounds;
   final bool maximized;
+
+  /// The ratio [bounds] were read at; null when saved by an older version.
+  final double? devicePixelRatio;
 
   Map<String, Object> toJson() => {
     'x': bounds.left,
@@ -20,6 +27,7 @@ class DesktopWindowState {
     'width': bounds.width,
     'height': bounds.height,
     'maximized': maximized,
+    'devicePixelRatio': ?devicePixelRatio,
   };
 
   static DesktopWindowState? fromJson(Object? json) {
@@ -36,6 +44,7 @@ class DesktopWindowState {
     if (width <= 0 || height <= 0) {
       return null;
     }
+    final Object? ratio = json['devicePixelRatio'];
     return DesktopWindowState(
       bounds: Rect.fromLTWH(
         x.toDouble(),
@@ -44,6 +53,7 @@ class DesktopWindowState {
         height.toDouble(),
       ),
       maximized: json['maximized'] == true,
+      devicePixelRatio: ratio is num ? ratio.toDouble() : null,
     );
   }
 }
@@ -54,10 +64,15 @@ DesktopWindowState? readDesktopWindowState(LocalSettingsStore store) =>
     );
 
 class DesktopWindowStateTracker with WindowListener {
-  DesktopWindowStateTracker(this._normalBounds, this._store);
+  DesktopWindowStateTracker(
+    this._normalBounds,
+    this._store, {
+    required double devicePixelRatio,
+  }) : _normalRatio = devicePixelRatio;
 
   final LocalSettingsStore _store;
   Rect _normalBounds;
+  double _normalRatio;
   Timer? _debounce;
 
   @override
@@ -92,14 +107,21 @@ class DesktopWindowStateTracker with WindowListener {
       }
       maximized = await windowManager.isMaximized();
       if (!maximized) {
+        // Read first: getBounds sends the ratio of this moment.
+        final double ratio = windowManager.getDevicePixelRatio();
         _normalBounds = await windowManager.getBounds();
+        _normalRatio = ratio;
       }
     } on Object {
       return;
     }
     _store.write(
       LocalSettingKeys.desktopWindowState,
-      DesktopWindowState(bounds: _normalBounds, maximized: maximized).toJson(),
+      DesktopWindowState(
+        bounds: _normalBounds,
+        maximized: maximized,
+        devicePixelRatio: _normalRatio,
+      ).toJson(),
     );
   }
 }

@@ -17,7 +17,9 @@ import 'package:fluxer_app/features/auth/domain/auth_failure.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
+import 'package:fluxer_app/features/chat/data/channel_search_history_repository.dart';
 import 'package:fluxer_app/features/chat/providers/slowmode/slowmode_tracker.dart';
+import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/party/accounts/account_data_forget.dart';
 import 'package:fluxer_app/party/message_reminders/message_reminder_forget.dart';
 import 'package:fluxer_app/party/recent_squad/recent_squad_forget.dart';
@@ -26,6 +28,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'account_manager_provider.g.dart';
 
 const Duration _kPostSwitchStartupTimeout = Duration(seconds: 20);
+const Duration _kLeaveVoiceTimeout = Duration(seconds: 5);
 
 class AccountManagerState {
   final List<StoredAccount> accounts;
@@ -176,6 +179,9 @@ class AccountManager extends _$AccountManager {
   Future<void> signOut(String userId, {bool keepInstance = false}) async {
     final repo = ref.read(authRepositoryProvider);
 
+    if (userId == ref.read(currentUserIdProvider)) {
+      await _leaveVoice();
+    }
     await PushAccountLifecycle.leaveActiveAccount(
       ref,
       mode: LeavePushAccountMode.signOut,
@@ -183,6 +189,7 @@ class AccountManager extends _$AccountManager {
     await repo.logout(userId);
     // Party (w10-recent-squad): logout keeps account-scoped local settings.
     await forgetPartyRecentSquad(ref, userId);
+    await forgetChannelSearchHistory(userId);
     ref.read(syncedPreferencesStoreProvider).reset();
     ref.read(slowmodeTrackerProvider.notifier).reset();
     // Party (w11-after-match): logout keeps account-scoped local settings.
@@ -200,6 +207,22 @@ class AccountManager extends _$AccountManager {
     ref.read(fluxerAuthTokenProvider.notifier).setToken(null);
     ref.read(authStateProvider.notifier).setAuthenticated(value: false);
     _dropCalls(userId);
+  }
+
+  /// Party: ends the call while the session can still say so. A leave that
+  /// hangs goes on in the background and does not hold up signing out.
+  Future<void> _leaveVoice() async {
+    try {
+      if (ref.read(voiceSessionProvider.exists) &&
+          ref.read(voiceSessionProvider).isInVoice) {
+        await ref
+            .read(voiceSessionProvider.notifier)
+            .leaveVoice(endCall: false)
+            .timeout(_kLeaveVoiceTimeout);
+      }
+    } on Object catch (e) {
+      talker.warning('[AccountManager] Failed to leave voice: $e');
+    }
   }
 
   /// Party: no event ends a call once the session is gone, so it would ring
@@ -230,6 +253,7 @@ class AccountManager extends _$AccountManager {
 
   Future<void> expireCurrentSession() async {
     final String? userId = ref.read(currentUserIdProvider);
+    await _leaveVoice();
     if (userId != null && userId.isNotEmpty) {
       await ref.read(fluxerDatabaseProvider).authSessionDao.markInvalid(userId);
     }
@@ -272,6 +296,7 @@ class AccountManager extends _$AccountManager {
     await authRepository.removeStoredAccount(userId);
     // Party (w10-recent-squad): so does removing a stored account.
     await forgetPartyRecentSquad(ref, userId);
+    await forgetChannelSearchHistory(userId);
     // Party: and everything else Party keeps about it on this device.
     await forgetPartyAccountData(ref, userId);
     await loadAccounts();

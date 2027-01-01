@@ -45,7 +45,17 @@ sudo bash /opt/party-platform/deploy/party-firewall.sh --remove  # delete only P
 
 `--check` exits 0 when both rules are in place, 1 when a rule is missing, sits behind a rule that drops its traffic, or sits ahead of a blocklist rule or of a rule it cannot judge (a plain run moves it behind such rules), and 2 when it cannot tell because of a rule it reports. A plain run that ends in that case also exits 2, so the unit shows as failed: read the reported rules and make sure they let TCP 8443/7881 and UDP 7882 through. Any other status is an iptables error, printed above it. The script waits for the xtables lock as long as it takes. The only real test is from outside the host: a connection from the host itself goes over loopback and skips the public interface's rules.
 
-netfilter-persistent restores its saved ruleset, without Party's rules, whenever it starts or restarts; the unit follows it and runs again. After any other `iptables-restore` run `sudo systemctl restart party-firewall`, then `--check`. On a host set up with an earlier unit file, install the new one, then run `sudo systemctl daemon-reload` and `sudo systemctl reenable party-firewall` once.
+netfilter-persistent restores its saved ruleset, without Party's rules, whenever it starts or restarts; the unit follows it and runs again. After any other `iptables-restore` run `sudo systemctl restart party-firewall`, then `--check`.
+
+Both also replace the rules Docker made for its containers (published ports, forwarding and outbound access), which neither the unit nor `--check` looks at. Voice and the container's own connections can then fail while `--check` reports that all is well. So after netfilter-persistent restarts, or after any `iptables-restore`, run these in order, then try a voice call from outside the host:
+
+```sh
+sudo systemctl restart docker           # puts Docker's rules back; restarts every container on this host unless live-restore is on
+sudo systemctl restart party-firewall
+sudo bash /opt/party-platform/deploy/party-firewall.sh --check
+```
+
+On a host set up with an earlier unit file, install the new one, then run `sudo systemctl daemon-reload` and `sudo systemctl reenable party-firewall` once.
 
 Run `--check` once on the pilot host. Until this version the script looked for the UDP drop rule by protocol name in `iptables -L -n`; current iptables prints the protocol number there, so the UDP 7882 rule could be appended behind the drop rule, where it never matches and media is left with the TCP 7881 fallback. A plain run moves the rule into place.
 
@@ -64,7 +74,7 @@ The initial operator account uses username authentication. Its password, recover
 
 ## Backup
 
-A backup is one `.tar.zst` file with the database, uploads, search index, settings and every password and key the instance made on its first start. Run it in a maintenance window: Fluxer shows a maintenance page and briefly stops and starts its services while it copies the volumes.
+A backup is one `.tar.zst` file with the database, uploads, search index, the settings kept in the instance and every password and key the instance made on its first start. It does not hold `deploy/fluxer.env` or `deploy/.env`: both stay on the host, outside the container and outside Git, so save them too, as below. Run it in a maintenance window: Fluxer shows a maintenance page and briefly stops and starts its services while it copies the volumes.
 
 Take the backup into the data volume, check it, then encrypt it on its way out of the container and copy it to another machine. A backup holds every secret of the instance unencrypted, so never let a plain copy leave the host. The commands use [age](https://age-encryption.org); keep its identity file off this host except while restoring.
 
@@ -73,7 +83,16 @@ cd /opt/party-platform/deploy
 docker compose exec -T party fluxerd backup --dir /var/lib/fluxer/backups   # prints the archive's path
 docker compose exec -T party fluxerd restore --check /var/lib/fluxer/backups/ARCHIVE.tar.zst
 docker compose exec -T party cat /var/lib/fluxer/backups/ARCHIVE.tar.zst | age -r AGE_RECIPIENT > ARCHIVE.tar.zst.age
-scp ARCHIVE.tar.zst.age OFF_HOST_DESTINATION
+tar -C /opt/party-platform/deploy -c fluxer.env .env | age -r AGE_RECIPIENT > party-settings.tar.age
+scp ARCHIVE.tar.zst.age party-settings.tar.age OFF_HOST_DESTINATION
+sha256sum ARCHIVE.tar.zst.age party-settings.tar.age   # compare with the same command on the other machine
+```
+
+Once the sums match, remove this backup from the host. Nothing else does: `FLUXER_BACKUP_KEEP` and the automatic pruning never count a backup made by hand, and a full disk stops the next backup. Name the one file, never a wildcard, because the pre-upgrade backups a [rollback](#rollback) needs are in the same folder.
+
+```sh
+docker compose exec -T party rm /var/lib/fluxer/backups/ARCHIVE.tar.zst
+rm ARCHIVE.tar.zst.age party-settings.tar.age
 ```
 
 `fluxerd restore --check` reads the archive and confirms it fits this instance without changing anything. It is not a restore rehearsal: every few months, restore the newest off-host copy on a spare machine as the upstream guide describes (`backups.mdx`, Test a restore).
@@ -84,9 +103,20 @@ Scheduled backups (`FLUXER_BACKUP_SCHEDULE`, commented out in `deploy/fluxer.env
 
 A restore replaces the database, uploads, search index, passwords and keys with those in the archive; everything posted since is gone. The archive must come from the release in `deploy/.env` or an earlier one. Take a backup of the current state first if you might want it back.
 
+On a new host put `fluxer.env` and `.env` back first, from the settings file saved next to the backup; Compose does not start without them:
+
 ```sh
 cd /opt/party-platform/deploy
-age -d -i key.txt -o party-2026-12-01.tar.zst party-2026-12-01.tar.zst.age   # then remove key.txt from the host
+(umask 077; age -d -i key.txt party-settings.tar.age | tar -x)
+```
+
+Then skip the `restore --check` line below: it needs a running container, and a new host has none yet.
+
+The decrypted archive holds every secret of the instance, so only its owner may read it, and it has to go even when a later step fails. Keep `key.txt` at mode 0600 while it is here.
+
+```sh
+cd /opt/party-platform/deploy
+(umask 077; age -d -i key.txt -o party-2026-12-01.tar.zst party-2026-12-01.tar.zst.age)   # then remove key.txt from the host
 docker compose exec -T party fluxerd restore --check - < party-2026-12-01.tar.zst
 docker compose stop
 docker compose run --rm -T party restore - < party-2026-12-01.tar.zst

@@ -13,6 +13,7 @@ class DesktopMainWindow extends ChangeNotifier with WindowListener {
   bool _minimized = false;
   bool _focused = false;
   bool _maximized = false;
+  bool _maximizeOnFirstShow = false;
 
   bool get isAttached => _attached;
   bool get isVisible => _visible;
@@ -56,6 +57,43 @@ class DesktopMainWindow extends ChangeNotifier with WindowListener {
     }
   }
 
+  /// Makes the first reveal of the still hidden window open it maximised.
+  void maximizeOnFirstShow() => _maximizeOnFirstShow = true;
+
+  /// Spends [maximizeOnFirstShow] for a reveal that is about to show the
+  /// window.
+  Future<void> _maximizeBeforeFirstShow() async {
+    if (!_maximizeOnFirstShow) {
+      return;
+    }
+    _maximizeOnFirstShow = false;
+    await _tryMaximize();
+  }
+
+  /// Spends [maximizeOnFirstShow] when something other than
+  /// [showDesktopMainWindow] brought the window up, such as starting Party
+  /// again. While the window is hidden it does nothing: maximising would show
+  /// it over a game.
+  Future<void> _maximizeIfAlreadyShown() async {
+    try {
+      if (!await windowManager.isVisible() || !_maximizeOnFirstShow) {
+        return;
+      }
+    } on Object {
+      return;
+    }
+    _maximizeOnFirstShow = false;
+    await _tryMaximize();
+  }
+
+  Future<void> _tryMaximize() async {
+    try {
+      await windowManager.maximize();
+    } on Object {
+      return;
+    }
+  }
+
   void _update({
     bool? visible,
     bool? minimized,
@@ -92,7 +130,12 @@ class DesktopMainWindow extends ChangeNotifier with WindowListener {
   }
 
   @override
-  void onWindowFocus() => _updateAndRefresh(visible: true, focused: true);
+  void onWindowFocus() {
+    _updateAndRefresh(visible: true, focused: true);
+    if (_maximizeOnFirstShow) {
+      unawaited(_maximizeIfAlreadyShown());
+    }
+  }
 
   @override
   void onWindowBlur() => _updateAndRefresh(focused: false);
@@ -101,13 +144,22 @@ class DesktopMainWindow extends ChangeNotifier with WindowListener {
   void onWindowMinimize() => _updateAndRefresh(minimized: true, focused: false);
 
   @override
-  void onWindowRestore() => _updateAndRefresh(minimized: false);
+  void onWindowRestore() {
+    _maximizeOnFirstShow = false;
+    _updateAndRefresh(minimized: false);
+  }
 
   @override
-  void onWindowMaximize() => _updateAndRefresh(maximized: true);
+  void onWindowMaximize() {
+    _maximizeOnFirstShow = false;
+    _updateAndRefresh(maximized: true);
+  }
 
   @override
-  void onWindowUnmaximize() => _updateAndRefresh(maximized: false);
+  void onWindowUnmaximize() {
+    _maximizeOnFirstShow = false;
+    _updateAndRefresh(maximized: false);
+  }
 
   @override
   void onWindowEnterFullScreen() => unawaited(refresh());
@@ -140,6 +192,7 @@ Future<void> _showDesktopMainWindow() async {
     if (await windowManager.isMinimized()) {
       await windowManager.restore();
     }
+    await desktopMainWindow._maximizeBeforeFirstShow();
     await windowManager.show();
     await windowManager.focus();
   } on Object {

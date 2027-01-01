@@ -137,38 +137,6 @@ const _kJumpHighlightDuration = Duration(milliseconds: 2000);
 const int _kMaxAutomaticSendRetries = 2;
 const int _kMaxAutomaticSendRetryDelayMs = 30000;
 
-Future<Message> _sendWithRateLimitRetry(
-  Future<Message> Function() send, {
-  bool Function()? isStillSending,
-}) async {
-  int retries = 0;
-  while (true) {
-    try {
-      return await send();
-    } on DioException catch (error) {
-      final Response<dynamic>? response = error.response;
-      if (response?.statusCode != 429 ||
-          isSlowmodeRateLimitedError(error) ||
-          retryAfterMsFromDioException(error) == null) {
-        rethrow;
-      }
-      final int delayMs = transportRateLimitDelayMs(
-        headers: response?.headers,
-        data: response?.data,
-      );
-      if (delayMs > _kMaxAutomaticSendRetryDelayMs ||
-          retries >= _kMaxAutomaticSendRetries) {
-        rethrow;
-      }
-      retries++;
-      await Future<void>.delayed(Duration(milliseconds: delayMs));
-      if (isStillSending != null && !isStillSending()) {
-        throw const MessageUploadSendCancelledException();
-      }
-    }
-  }
-}
-
 enum _SendBlockReason {
   empty,
   noPermission,
@@ -455,12 +423,16 @@ class _RetrySendOptions {
   const _RetrySendOptions({
     required this.replyMention,
     this.favoriteMemeId,
+    this.favoriteMemeFilename,
     this.tts = false,
     this.forward,
   });
 
   final bool replyMention;
   final String? favoriteMemeId;
+
+  /// The server sends saved media back as an attachment with this name.
+  final String? favoriteMemeFilename;
   final bool tts;
   final _ForwardSource? forward;
 }
@@ -528,6 +500,7 @@ String _encodeLocalSend(
     if (options != null) ...<String, Object?>{
       'reply_mention': options.replyMention,
       'favorite_meme_id': options.favoriteMemeId,
+      'favorite_meme_filename': options.favoriteMemeFilename,
       'tts': options.tts,
     },
     if (forward != null)
@@ -591,6 +564,7 @@ _StoredLocalSend? _decodeLocalSend(
         ? _RetrySendOptions(
             replyMention: json['reply_mention'] as bool? ?? true,
             favoriteMemeId: json['favorite_meme_id'] as String?,
+            favoriteMemeFilename: json['favorite_meme_filename'] as String?,
             tts: json['tts'] as bool? ?? false,
             forward: forward == null
                 ? null
@@ -786,6 +760,11 @@ class ChatViewModel extends _$ChatViewModel {
   final Map<String, Message> _inFlightOptimisticMessages = <String, Message>{};
   final Map<String, int> _sendsAwaitingReconnect = <String, int>{};
   final Map<String, List<String>> _maybeCreatedSends = <String, List<String>>{};
+
+  /// Those in [_maybeCreatedSends] only while the server is asked about them.
+  /// Nothing says that it has them, and discarding any other one deletes a
+  /// message like it from the channel.
+  final Set<String> _askedAboutSends = <String>{};
   final Map<String, Future<_MaybeCreatedLookup>> _maybeCreatedLookups =
       <String, Future<_MaybeCreatedLookup>>{};
   final Set<String> _maybeCreatedResolvers = <String>{};
@@ -821,6 +800,7 @@ class ChatViewModel extends _$ChatViewModel {
     // Party: send blips (lib/party/chat_send).
     _partyBlips.forgetAll();
     _maybeCreatedSends.clear();
+    _askedAboutSends.clear();
     _maybeCreatedLookups.clear();
     _maybeCreatedResolvers.clear();
     _pendingDeleteFutures.clear();
@@ -846,6 +826,9 @@ class ChatViewModel extends _$ChatViewModel {
     ) {
       if (previous == next) {
         return;
+      }
+      if (previous != null) {
+        _partyEndUploadsOf(previous, tell: next != null);
       }
       _resetAccountLocalState();
       state = ChatViewState.empty;
@@ -916,6 +899,61 @@ class ChatViewModel extends _$ChatViewModel {
       unawaited(_restoreLocalSends(userId));
     }
     return ChatViewState.empty;
+  }
+
+  /// Party: messages whose files the account in use is still sending. A failed
+  /// one that waits for Retry does not count.
+  List<MessageUploadSession> partyUploadsUnderWay() {
+    final String? userId = ref.read(currentUserIdProvider);
+    return userId == null
+        ? const <MessageUploadSession>[]
+        : _partyUploadsOf(userId);
+  }
+
+  List<MessageUploadSession> _partyUploadsOf(String userId) =>
+      <MessageUploadSession>[
+        for (final MessageUploadSession session
+            in ref.read(messageUploadSessionsProvider(userId)).values)
+          if (!(_inFlightOptimisticMessages[session.nonce]?.hasFailed ?? false))
+            session,
+      ];
+
+  /// Party: uploads need their account to stay in use. Leaving it ends them,
+  /// so that no file, token or session of it stays behind.
+  void partyEndUploads() {
+    final String? userId = ref.read(currentUserIdProvider);
+    if (userId != null) {
+      _partyEndUploadsOf(userId, tell: false);
+    }
+  }
+
+  void _partyEndUploadsOf(String userId, {required bool tell}) {
+    final Set<String> underWay = <String>{
+      for (final MessageUploadSession session in _partyUploadsOf(userId))
+        session.nonce,
+    };
+    bool stopped = false;
+    for (final MessageUploadSession session
+        in ref.read(messageUploadSessionsProvider(userId)).values.toList()) {
+      final bool ended = ref
+          .read(
+            cloudUploadControllerProvider(userId, session.channelId).notifier,
+          )
+          .endForAccountSwitch(session.nonce);
+      stopped = stopped || (ended && underWay.contains(session.nonce));
+    }
+    if (stopped && tell) {
+      ref
+          .read(toastProvider.notifier)
+          .show(
+            FluxerToast(
+              message: ref
+                  .read(appLocalizationsProvider)
+                  .accountSwitchUploadCancelled,
+              variant: FluxerToastVariant.warning,
+            ),
+          );
+    }
   }
 
   // Party: send blips (lib/party/chat_send).
@@ -1418,7 +1456,10 @@ class ChatViewModel extends _$ChatViewModel {
         _retrySendOptions[message.id] = options;
       }
       if (stored.maybeCreated) {
-        _maybeCreatedSends[message.id] = const <String>[];
+        _maybeCreatedSends[message.id] = _withSavedMedia(
+          message.id,
+          const <String>[],
+        );
         maybeCreated.add(message.id);
       }
       restoredHere = restoredHere || message.channelId == state.channelId;
@@ -4967,7 +5008,7 @@ class ChatViewModel extends _$ChatViewModel {
   );
 
   Future<void> sendFavoriteMemeMessage(FavoriteMeme meme) =>
-      _sendContent('', clearMessageText: true, favoriteMemeId: meme.id);
+      _sendContent('', clearMessageText: true, favoriteMeme: meme);
 
   Future<void> sendStandaloneMessage(String content) =>
       _sendContent(content.trim(), clearMessageText: false);
@@ -5285,6 +5326,45 @@ class ChatViewModel extends _$ChatViewModel {
     return row == null ? null : Message.fromRow(row);
   }
 
+  Future<Message> _sendWithRateLimitRetry(
+    Future<Message> Function() send, {
+    bool Function()? isStillSending,
+    void Function()? onRateLimited,
+  }) async {
+    final String? userId = ref.read(currentUserIdProvider);
+    int retries = 0;
+    while (true) {
+      try {
+        return await send();
+      } on DioException catch (error) {
+        final Response<dynamic>? response = error.response;
+        if (response?.statusCode != 429 ||
+            isSlowmodeRateLimitedError(error) ||
+            retryAfterMsFromDioException(error) == null) {
+          rethrow;
+        }
+        final int delayMs = transportRateLimitDelayMs(
+          headers: response?.headers,
+          data: response?.data,
+        );
+        if (delayMs > _kMaxAutomaticSendRetryDelayMs ||
+            retries >= _kMaxAutomaticSendRetries) {
+          rethrow;
+        }
+        retries++;
+        onRateLimited?.call();
+        await Future<void>.delayed(Duration(milliseconds: delayMs));
+        // The account may have changed in the wait, and the resend would go
+        // out from the new one.
+        if (!ref.mounted ||
+            ref.read(currentUserIdProvider) != userId ||
+            (isStillSending != null && !isStillSending())) {
+          throw const MessageUploadSendCancelledException();
+        }
+      }
+    }
+  }
+
   Future<Message> _sendForward(Message forward, _ForwardSource source) {
     return _sendWithRateLimitRetry(
       () => ref
@@ -5318,6 +5398,8 @@ class ChatViewModel extends _$ChatViewModel {
       unawaited(
         _recordSlowmodeSendOnSuccess(channelId, sent.timestamp, sendStartedAt),
       );
+    } on MessageUploadSendCancelledException {
+      return;
     } on Object catch (error, st) {
       talker.error(
         '[ChatViewModel] forward api_error channelId=$channelId',
@@ -5351,6 +5433,8 @@ class ChatViewModel extends _$ChatViewModel {
         return;
       }
       _settleLocalSend(comment, sent);
+    } on MessageUploadSendCancelledException {
+      return;
     } on Object catch (error, st) {
       talker.error(
         '[ChatViewModel] forward comment api_error channelId=$channelId',
@@ -5469,7 +5553,7 @@ class ChatViewModel extends _$ChatViewModel {
     String text, {
     required bool clearMessageText,
     List<String> stickerIds = const [],
-    String? favoriteMemeId,
+    FavoriteMeme? favoriteMeme,
     bool tts = false,
   }) async {
     if (state.editingMessage != null) {
@@ -5484,7 +5568,7 @@ class ChatViewModel extends _$ChatViewModel {
     final String? claimNonce = _claimComposerFiles();
     final String key = <String?>[
       text,
-      favoriteMemeId,
+      favoriteMeme?.id,
       ...stickerIds,
     ].join('\u0000');
     if (claimNonce == null && _preparingSendKeys.contains(key)) {
@@ -5503,7 +5587,7 @@ class ChatViewModel extends _$ChatViewModel {
             claimNonce: claimNonce,
             clearMessageText: clearMessageText,
             stickerIds: stickerIds,
-            favoriteMemeId: favoriteMemeId,
+            favoriteMeme: favoriteMeme,
             tts: tts,
           );
           sendConsumed = consumed;
@@ -5733,9 +5817,10 @@ class ChatViewModel extends _$ChatViewModel {
     required String? claimNonce,
     required bool clearMessageText,
     List<String> stickerIds = const [],
-    String? favoriteMemeId,
+    FavoriteMeme? favoriteMeme,
     bool tts = false,
   }) async {
+    final String? favoriteMemeId = favoriteMeme?.id;
     final String channelId = state.channelId;
     if (channelId.isEmpty) {
       talker.debug('[ChatViewModel] send blocked: channel_not_ready');
@@ -5893,6 +5978,7 @@ class ChatViewModel extends _$ChatViewModel {
     _retrySendOptions[optimisticMessage.id] = _RetrySendOptions(
       replyMention: replyMention,
       favoriteMemeId: favoriteMemeId,
+      favoriteMemeFilename: favoriteMeme?.filename,
       tts: tts,
     );
 
@@ -5999,6 +6085,9 @@ class ChatViewModel extends _$ChatViewModel {
         optimisticMessageId: optimisticMessageId,
         sent: sent,
       );
+    } on MessageUploadSendCancelledException {
+      // The account changed or the chat is gone: nothing to show here.
+      return;
     } on Object catch (error, st) {
       talker.error(
         '[ChatViewModel] send api_error channelId=$channelId',
@@ -6097,6 +6186,11 @@ class ChatViewModel extends _$ChatViewModel {
           attachment.filename,
       ];
       await orderedSlot.ready;
+      // Cancelled, or the account changed, while the files ahead went out.
+      if (!_isMessageUploadSessionActive(clientNonce)) {
+        _dropLocalSend(optimisticMessageId, clientNonce);
+        return;
+      }
       final DateTime sendStartedAt = DateTime.now();
       final Message sent = await _sendWithRateLimitRetry(
         () => ref
@@ -6123,6 +6217,7 @@ class ChatViewModel extends _$ChatViewModel {
                   ),
             ),
         isStillSending: () => _isMessageUploadSessionActive(clientNonce),
+        onRateLimited: () => uploadNotifier.noteSendRejected(clientNonce),
       );
       final AbandonedMessageSends abandoned = ref.read(
         abandonedMessageSendsProvider.notifier,
@@ -6146,8 +6241,19 @@ class ChatViewModel extends _$ChatViewModel {
         sent: sent,
       );
     } on MessageUploadSendCancelledException {
-      _dropLocalSend(optimisticMessageId, clientNonce);
+      if (ref.mounted) {
+        _dropLocalSend(optimisticMessageId, clientNonce);
+      }
     } on Object catch (error, st) {
+      if (error is DioException &&
+          error.type == DioExceptionType.cancel &&
+          (!ref.mounted || !_isMessageUploadSessionActive(clientNonce))) {
+        // Cancelled by the player, or ended with its account.
+        if (ref.mounted) {
+          _dropLocalSend(optimisticMessageId, clientNonce);
+        }
+        return;
+      }
       talker.error(
         '[ChatViewModel] send api_error channelId=$channelId',
         error,
@@ -6614,7 +6720,8 @@ class ChatViewModel extends _$ChatViewModel {
     final List<String>? maybeCreatedFilenames = _maybeCreatedSends.remove(
       message.id,
     );
-    if (nonce != null && maybeCreatedFilenames != null) {
+    final bool onlyAsked = _askedAboutSends.remove(message.id);
+    if (nonce != null && maybeCreatedFilenames != null && !onlyAsked) {
       unawaited(
         ref
             .read(abandonedMessageSendsProvider.notifier)
@@ -6709,7 +6816,10 @@ class ChatViewModel extends _$ChatViewModel {
     if (!sendMaybeCreated(error)) {
       return false;
     }
-    _maybeCreatedSends[optimisticMessageId] = attachmentFilenames;
+    _maybeCreatedSends[optimisticMessageId] = _withSavedMedia(
+      optimisticMessageId,
+      attachmentFilenames,
+    );
     return await _resolveMaybeCreatedSend(optimisticMessageId);
   }
 
@@ -6808,6 +6918,7 @@ class ChatViewModel extends _$ChatViewModel {
           _maybeCreatedSends.remove(optimisticMessageId) == null) {
         return absent;
       }
+      _askedAboutSends.remove(optimisticMessageId);
       _retrySendOptions.remove(optimisticMessageId);
       _sendsAwaitingReconnect.remove(optimisticMessageId);
       ref
@@ -6838,9 +6949,82 @@ class ChatViewModel extends _$ChatViewModel {
             _kSendNonceDedupeWindow.inMilliseconds;
   }
 
+  /// The server adds saved media after the uploaded files.
+  List<String> _withSavedMedia(String messageId, List<String> filenames) =>
+      <String>[
+        ...filenames,
+        ?_retrySendOptions[messageId]?.favoriteMemeFilename,
+      ];
+
+  List<String> _uploadFilenames(Message message) => <String>[
+    for (final PendingAttachment file
+        in ref
+                .read(
+                  messageUploadSessionsProvider(readAccountUserId(ref)),
+                )[message.clientNonce]
+                ?.attachments ??
+            const <PendingAttachment>[])
+      file.filename,
+  ];
+
+  /// The server lookup skips messages this device already has, and catching up
+  /// after an outage may have saved the delivered copy in the meantime.
+  /// Only for plain text: two files or stickers sent in a row look alike here.
+  Future<bool> _adoptSavedMatch(Message message) async {
+    if (message.content.isEmpty || message.attachments.isNotEmpty) {
+      return false;
+    }
+    final List<db.Message> rows = await ref
+        .read(fluxerDatabaseProvider)
+        .messageDao
+        .getMessagesInSnowflakeRange(
+          message.channelId,
+          snowflakeFromDateTime(
+            message.timestamp.subtract(const Duration(minutes: 1)),
+          ),
+          snowflakeFromDateTime(
+            message.timestamp.add(const Duration(minutes: 1)),
+          ),
+        );
+    if (!ref.mounted || !_maybeCreatedSends.containsKey(message.id)) {
+      return false;
+    }
+    final Message? saved = deliveredMatchForLocalSend(
+      rows.map(Message.fromRow).toList(),
+      message,
+    );
+    if (saved == null) {
+      return false;
+    }
+    _retrySendOptions.remove(message.id);
+    _commitDeliveredOptimisticSend(
+      channelId: message.channelId,
+      optimisticMessageId: message.id,
+      sent: saved,
+    );
+    return true;
+  }
+
+  void _stopAskingAbout(String messageId) {
+    if (_askedAboutSends.remove(messageId)) {
+      _maybeCreatedSends.remove(messageId);
+    }
+  }
+
   Future<void> _resendLocalMessage(Message message) async {
-    if (_maybeCreatedSends.containsKey(message.id) &&
-        !_insideSendNonceDedupeWindow(message)) {
+    final bool pastDedupeWindow = !_insideSendNonceDedupeWindow(message);
+    if (pastDedupeWindow &&
+        _retrySendOptions[message.id]?.forward == null &&
+        message.clientNonce != null) {
+      // The server no longer knows the nonce, and a lost connection may have
+      // hidden that it has the message. So ask before posting again. Not for
+      // a forward: without text, it could be taken for another message.
+      _maybeCreatedSends.putIfAbsent(message.id, () {
+        _askedAboutSends.add(message.id);
+        return _withSavedMedia(message.id, _uploadFilenames(message));
+      });
+    }
+    if (pastDedupeWindow && _maybeCreatedSends.containsKey(message.id)) {
       final _MaybeCreatedLookup lookup = await _lookupMaybeCreatedSend(
         message.id,
       );
@@ -6851,9 +7035,16 @@ class ChatViewModel extends _$ChatViewModel {
       }
       final Object? error = lookup.error;
       if (error != null) {
+        _stopAskingAbout(message.id);
         _failResend(message, error);
         return;
       }
+      if (await _adoptSavedMatch(message) ||
+          !ref.mounted ||
+          !_maybeCreatedSends.containsKey(message.id)) {
+        return;
+      }
+      _stopAskingAbout(message.id);
     }
     final _RetrySendOptions? options = _retrySendOptions[message.id];
     final String? uploadNonce = message.clientNonce;
@@ -6934,6 +7125,8 @@ class ChatViewModel extends _$ChatViewModel {
           sendStartedAt,
         ),
       );
+    } on MessageUploadSendCancelledException {
+      return;
     } on Object catch (e) {
       debugPrint('[ChatViewModel] Retry failed: $e');
       if (!ref.mounted) {

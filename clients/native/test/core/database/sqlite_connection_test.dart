@@ -1,9 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/database/account_data_owner.dart';
 import 'package:fluxer_app/core/database/sqlite_connection.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {
@@ -109,6 +111,32 @@ void main() {
       }
     }
 
+    test('starts without Documents and copies once it is back', () async {
+      openShared(<String?>[snapshotOn(partyApi)]).close();
+      final Directory support = databaseDirectory.parent;
+      Future<File> resolve(Future<Directory> Function() findDocuments) =>
+          resolvePartyWindowsDatabase(
+            support: support,
+            findDocuments: findDocuments,
+          );
+
+      final File target = await resolve(
+        () async => throw MissingPlatformDirectoryException('no Documents'),
+      );
+      expect(target.existsSync(), isFalse);
+      expect(File('${target.path}.copy-pending').existsSync(), isTrue);
+
+      await resolve(() async => Directory(p.join(root.path, 'Documents')));
+      expect(userIds(target), <String>['user-0']);
+      expect(File('${target.path}.copy-pending').existsSync(), isFalse);
+
+      // Nothing is left to copy, so the folder is no longer needed.
+      expect(
+        (await resolve(() async => fail('asked for Documents'))).path,
+        target.path,
+      );
+    });
+
     test(
       'copies a database whose accounts are all on Party, keeping the original',
       () async {
@@ -162,6 +190,123 @@ void main() {
 
       expect(target.path, existing.path);
       expect(target.readAsBytesSync(), <int>[9, 9]);
+    });
+
+    void blockCopy() => Directory(
+      p.join(databaseDirectory.path, 'fluxer.db.copying'),
+    ).createSync(recursive: true);
+
+    void unblockCopy() => Directory(
+      p.join(databaseDirectory.path, 'fluxer.db.copying'),
+    ).deleteSync();
+
+    Database openOwn(File file) => sqlite3.open(file.path)
+      ..execute('PRAGMA journal_mode=WAL;')
+      ..execute(
+        'CREATE TABLE IF NOT EXISTS auth_sessions '
+        '(user_id TEXT PRIMARY KEY, instance_snapshot_json TEXT)',
+      )
+      ..execute(
+        'CREATE TABLE IF NOT EXISTS local_settings '
+        '(scope TEXT, key TEXT, value TEXT, PRIMARY KEY (scope, key))',
+      );
+
+    test('a copy that failed is made on a later start', () async {
+      openShared(<String?>[snapshotOn(partyApi)]).close();
+      blockCopy();
+
+      final File first = await copy();
+      openOwn(first).close();
+      expect(userIds(first), isEmpty);
+      unblockCopy();
+
+      final File second = await copy();
+
+      expect(userIds(second), <String>['user-0']);
+      expect(userIds(shared), <String>['user-0']);
+      expect(
+        databaseDirectory.listSync().map((e) => p.basename(e.path)),
+        <String>['fluxer.db'],
+      );
+    });
+
+    test('a later copy never replaces a database with an account', () async {
+      openShared(<String?>[snapshotOn(partyApi)]).close();
+      blockCopy();
+      final File first = await copy();
+      openOwn(first)
+        ..execute("INSERT INTO auth_sessions VALUES ('new-user', NULL)")
+        ..close();
+      unblockCopy();
+
+      expect(userIds(await copy()), <String>['new-user']);
+
+      // Signed out again: the decision to start over stands.
+      openOwn(first)
+        ..execute('DELETE FROM auth_sessions')
+        ..close();
+      expect(userIds(await copy()), isEmpty);
+    });
+
+    test(
+      'a later copy never replaces a database of a player who signed in and out',
+      () async {
+        openShared(<String?>[snapshotOn(partyApi)]).close();
+        blockCopy();
+        final File first = await copy();
+        openOwn(first)
+          ..execute('INSERT INTO local_settings VALUES (?, ?, ?)', <Object?>[
+            kAccountDataOwnerSettingId.scope,
+            kAccountDataOwnerSettingId.key,
+            'new-user',
+          ])
+          ..close();
+        unblockCopy();
+
+        expect(userIds(await copy()), isEmpty);
+      },
+    );
+
+    test('a shared database that cannot be read is tried again', () async {
+      shared.writeAsBytesSync(List<int>.filled(8192, 7));
+      final File first = await copy();
+      openOwn(first).close();
+      shared.deleteSync();
+      openShared(<String?>[snapshotOn(partyApi)]).close();
+
+      expect(userIds(await copy()), <String>['user-0']);
+    });
+
+    test('documents that cannot be reached are tried again', () async {
+      final Directory documents = shared.parent.parent
+        ..deleteSync(recursive: true);
+      final File first = await copy();
+      databaseDirectory.createSync(recursive: true);
+      openOwn(first).close();
+      Directory(
+        p.join(documents.path, 'fluxer_app'),
+      ).createSync(recursive: true);
+      openShared(<String?>[snapshotOn(partyApi)]).close();
+
+      expect(userIds(await copy()), <String>['user-0']);
+    });
+
+    test('stops trying once the shared database is not for Party', () async {
+      openShared(<String?>[snapshotOn(partyApi)]).close();
+      blockCopy();
+      final File first = await copy();
+      openOwn(first).close();
+      unblockCopy();
+      shared.deleteSync();
+      openShared(<String?>[snapshotOn(officialApi)]).close();
+
+      await copy();
+
+      expect(
+        databaseDirectory.listSync().map((e) => p.basename(e.path)),
+        <String>['fluxer.db'],
+      );
+      expect(userIds(first), isEmpty);
     });
 
     test('starts fresh when there is no shared database', () async {

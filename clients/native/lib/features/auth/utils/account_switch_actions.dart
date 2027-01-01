@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart
 import 'package:fluxer_app/features/auth/providers/account_switcher_order_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/utils/account_management_actions.dart';
+import 'package:fluxer_app/features/auth/utils/account_switch_upload_prompt.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
@@ -82,6 +83,9 @@ class AccountSwitchActions {
     }
     if (!account.isValid) {
       await openAddAccountScreen(expiredAccount: account);
+      return true;
+    }
+    if (!await confirmAccountSwitchDuringUpload(_container)) {
       return true;
     }
     final FluxerLocalizations l10n = _container.read(appLocalizationsProvider);

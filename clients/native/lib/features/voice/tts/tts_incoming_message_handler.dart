@@ -88,6 +88,13 @@ bool passesIncomingTtsCheapGate(TtsIncomingMessageContext context) {
   )) {
     return false;
   }
+  // Party: a message sent silently (such as a ready check) is not read by
+  // the modes that alert. "Current channel" reads the open chat in full.
+  if ((message.flags & messageFlagSuppressNotifications) != 0 &&
+      context.ttsNotificationMode != TtsNotificationMode.forCurrentChannel &&
+      !(message.tts && context.enableTtsCommand)) {
+    return false;
+  }
   if (context.deduper.contains(message.id)) {
     return false;
   }

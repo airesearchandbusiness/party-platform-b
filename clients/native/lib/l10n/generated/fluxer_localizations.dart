@@ -281,6 +281,24 @@ abstract class FluxerLocalizations {
   /// **'Your session has expired. Please sign in again.'**
   String get sessionExpiredToast;
 
+  /// Toast at startup after the local database could not be read and was renamed. Saved accounts, drafts and device settings are gone from the app.
+  ///
+  /// In en, this message translates to:
+  /// **'The data Party saved on this device was damaged, so Party started fresh. Please sign in again. The damaged file was kept.'**
+  String get localDataDamagedToast;
+
+  /// Toast at startup when copying the earlier version's data failed. The copy is tried on each start until the player signs in.
+  ///
+  /// In en, this message translates to:
+  /// **'Party could not bring your accounts and settings over from the earlier version. Restart Party to try again. If you sign in now, they stay behind.'**
+  String get localDataNotBroughtOverToast;
+
+  /// Toast at startup when the local database or the saved sign-in cannot be read. The screen behind it shows a Retry button.
+  ///
+  /// In en, this message translates to:
+  /// **'Party could not read the data saved on this device. Try again, or restart your device if this keeps happening.'**
+  String get localDataUnreadableToast;
+
   /// Notice on the sign-in screen after the person scheduled their account for deletion. date is the deletion date.
   ///
   /// In en, this message translates to:
@@ -877,6 +895,36 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Manage accounts'**
   String get accountManageTitle;
+
+  /// Title of the confirmation before switching accounts while the current account is still sending files.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch and cancel the upload?'**
+  String get accountSwitchUploadTitle;
+
+  /// Text of the confirmation before switching accounts while the current account is still sending files.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is still sending files. If you switch now, the message with those files is not sent.'**
+  String get accountSwitchUploadDescription;
+
+  /// Button that switches accounts and cancels the files still being sent. The other button is Stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch and cancel'**
+  String get accountSwitchUploadConfirm;
+
+  /// Button that closes the confirmation, keeps the current account and lets its files finish sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get accountSwitchUploadStay;
+
+  /// Notice after an account switch cancelled files that were still being sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload cancelled because you switched accounts. The message was not sent.'**
+  String get accountSwitchUploadCancelled;
 
   /// Error when switching accounts from the account switcher.
   ///

@@ -110,6 +110,8 @@ class _ChannelSearchPageState extends ConsumerState<ChannelSearchPage> {
     guildId: widget.guildId,
   );
 
+  String get _accountId => accountUserIdOrNull(ref) ?? '';
+
   @override
   void initState() {
     super.initState();
@@ -152,7 +154,12 @@ class _ChannelSearchPageState extends ConsumerState<ChannelSearchPage> {
     if (!mounted) {
       return;
     }
-    setState(() => _recents = repository.readForContext(_contextKey));
+    setState(
+      () => _recents = repository.readForContext(
+        _contextKey,
+        accountId: _accountId,
+      ),
+    );
   }
 
   void _onScroll() {
@@ -289,6 +296,7 @@ class _ChannelSearchPageState extends ConsumerState<ChannelSearchPage> {
       return;
     }
     final ChannelSearchHistoryEntry entry = ChannelSearchHistoryEntry.fromQuery(
+      accountId: _accountId,
       contextKey: _contextKey,
       text: _committedText,
       tokens: _tokens,
@@ -468,10 +476,11 @@ class _ChannelSearchPageState extends ConsumerState<ChannelSearchPage> {
   }
 
   Future<void> _clearRecents() async {
+    final String accountId = _accountId;
     final ChannelSearchHistoryRepository repository = await ref.read(
       channelSearchHistoryRepositoryProvider.future,
     );
-    await repository.clearForContext(_contextKey);
+    await repository.clearForContext(_contextKey, accountId: accountId);
     await _loadRecents();
   }
 

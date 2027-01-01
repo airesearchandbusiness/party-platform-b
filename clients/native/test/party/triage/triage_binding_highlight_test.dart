@@ -94,6 +94,17 @@ void main() {
     );
   });
 
+  test('with calls only it still sounds in my voice channel', () async {
+    final ProviderContainer c = await start(words: <String>['tank']);
+    setPartySetting(c, kGameModeLetThrough, GameModeLetThrough.callsOnly);
+    fakeVoice(c).connect('squad');
+    expect(
+      decide(c, _says('1', 'tank!', channelId: 'squad')),
+      const TriageDecision(toast: false, sound: true, tts: true),
+    );
+    expect(c.read(heldSinceGameModeOnProvider), GameModeHeldCounts.empty);
+  });
+
   test('a real mention with the word is not counted as a highlight', () async {
     final ProviderContainer c = await start(words: <String>['tank']);
     setPartySetting(c, kGameModeLetThrough, GameModeLetThrough.callsOnly);

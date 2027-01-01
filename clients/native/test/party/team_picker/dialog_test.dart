@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
@@ -14,6 +15,7 @@ import 'package:fluxer_app/party/team_picker/team_picker_post_actions.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_poster.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_result_view.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_widgets.dart';
+import 'package:fluxer_dart/gateway.dart' show GatewayState;
 
 import '../../helpers/test_l10n.dart';
 import 'support/team_picker_dialog_support.dart';
@@ -181,6 +183,49 @@ void main() {
         harness,
         testL10n.partyTeamPickerPostNoConnection,
       );
+    });
+
+    testWidgets('the connection drops and comes back', (
+      WidgetTester tester,
+    ) async {
+      final PickerHarness harness = PickerHarness(tester);
+      await harness.open();
+      await harness.roll();
+      expect(_enabled(tester, _post), isTrue);
+
+      harness.link.move(GatewayState.reconnecting);
+      await tester.pumpAndSettle();
+      expect(find.text(testL10n.partyTeamPickerPostNoConnection), findsOne);
+      expect(_enabled(tester, _post), isFalse);
+
+      harness.link.move(GatewayState.connected);
+      harness.container.read(gatewaySessionRecoveryProvider.notifier).bump();
+      await tester.pumpAndSettle();
+      expect(find.text(testL10n.partyTeamPickerPostNoConnection), findsNothing);
+      expect(_enabled(tester, _post), isTrue);
+      await harness.close();
+    });
+
+    testWidgets('a drop that ended while the dialog was closed is forgotten', (
+      WidgetTester tester,
+    ) async {
+      final PickerHarness harness = PickerHarness(tester);
+      await harness.open();
+      harness.link.move(GatewayState.reconnecting);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.byType(TeamPickerBody))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(TeamPickerBody), findsNothing);
+
+      harness.link.move(GatewayState.connected);
+      harness.container.read(gatewaySessionRecoveryProvider.notifier).bump();
+      await tester.pumpAndSettle();
+      showPartyTeamPicker(harness.pageContext, call: kPickerCall).ignore();
+      await tester.pumpAndSettle();
+      await harness.roll();
+      expect(tester.takeException(), isNull);
+      expect(_enabled(tester, _post), isTrue);
+      await harness.close();
     });
 
     testWidgets('no permission', (WidgetTester tester) async {

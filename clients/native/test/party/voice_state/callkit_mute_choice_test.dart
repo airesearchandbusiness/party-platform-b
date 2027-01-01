@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
+import 'package:fluxer_app/features/voice/domain/local_voice_state_data.dart';
+import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/services/voice_callkit_coordinator.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/callkit_policy.dart';
 import 'package:fluxer_app/party/voice_state/self_audio_intent_provider.dart';
@@ -22,8 +24,11 @@ const String _prefix = 'com.hiennv.flutter_callkit_incoming.';
 /// A gateway that is already connecting, so the coordinator's nudge leaves
 /// it alone.
 class _ConnectingGateway extends FakeGatewayConnection {
+  bool connected = false;
+
   @override
-  GatewayState get state => GatewayState.connecting;
+  GatewayState get state =>
+      connected ? GatewayState.connected : GatewayState.connecting;
 }
 
 /// A connected call with [gateway].
@@ -99,6 +104,9 @@ class _CallScreen {
 bool _muted(VoiceSessionHarness harness) =>
     harness.container.read(selfAudioStateProvider).muted;
 
+LocalVoiceStateData _saved(VoiceSessionHarness harness) =>
+    harness.container.read(localVoiceStateProvider);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -157,5 +165,123 @@ void main() {
     expect(_muted(harness), isTrue);
     await screen.hold(held: false);
     expect(_muted(harness), isFalse);
+  });
+
+  group('a hold is not the saved choice', () {
+    test('a call that ends on hold leaves the next one unmuted', () async {
+      final VoiceSessionHarness harness = _call(_ConnectingGateway());
+      final _CallScreen screen = await _CallScreen.open(harness);
+
+      await screen.hold(held: true);
+      expect(_muted(harness), isTrue);
+      expect(_saved(harness).selfMute, isFalse);
+
+      await harness.session.leaveVoice(endCall: false);
+      await harness.pumpMicrotasks();
+      expect(_saved(harness).selfMute, isFalse);
+      expect(_muted(harness), isFalse);
+    });
+
+    test('a mute on the call screen is still saved', () async {
+      final VoiceSessionHarness harness = _call(_ConnectingGateway());
+      final _CallScreen screen = await _CallScreen.open(harness);
+
+      await screen.mute(muted: true);
+
+      expect(_saved(harness).selfMute, isTrue);
+    });
+
+    test('a microphone that does not open after the hold is not saved as '
+        'muted', () async {
+      final VoiceSessionHarness harness = _call(_ConnectingGateway());
+      final _CallScreen screen = await _CallScreen.open(harness);
+      await screen.hold(held: true);
+      harness.applicator.microphoneFailure = Exception('busy');
+
+      await screen.hold(held: false);
+      for (int i = 0; i < 100 && !_muted(harness); i++) {
+        await harness.pumpMicrotasks();
+      }
+
+      expect(_muted(harness), isTrue);
+      expect(_saved(harness).selfMute, isFalse);
+    });
+
+    test('deafening on hold lasts past the hold and undeafening then opens '
+        'the microphone', () async {
+      final VoiceSessionHarness harness = _call(_ConnectingGateway());
+      final _CallScreen screen = await _CallScreen.open(harness);
+      await screen.hold(held: true);
+
+      await harness.session.toggleSelfDeafen();
+      await screen.hold(held: false);
+      expect(harness.container.read(selfAudioStateProvider).deafened, isTrue);
+
+      await harness.session.toggleSelfDeafen();
+      expect(_muted(harness), isFalse);
+      expect(_saved(harness).selfMute, isFalse);
+    });
+
+    test('undeafening on hold keeps the microphone closed until the hold '
+        'ends', () async {
+      final VoiceSessionHarness harness = _call(_ConnectingGateway());
+      final _CallScreen screen = await _CallScreen.open(harness);
+      await screen.hold(held: true);
+
+      await harness.session.toggleSelfDeafen();
+      await harness.session.toggleSelfDeafen();
+      expect(harness.container.read(selfAudioStateProvider).deafened, isFalse);
+      expect(_muted(harness), isTrue);
+      expect(_saved(harness).selfMute, isFalse);
+      expect(_saved(harness).selfDeaf, isFalse);
+
+      await screen.hold(held: false);
+      expect(_muted(harness), isFalse);
+    });
+
+    test('a mute chosen on hold stays after the hold', () async {
+      final VoiceSessionHarness harness = _call(_ConnectingGateway());
+      final _CallScreen screen = await _CallScreen.open(harness);
+      await screen.hold(held: true);
+
+      await harness.session.toggleSelfMute();
+      await harness.session.toggleSelfMute();
+      await screen.hold(held: false);
+
+      expect(_muted(harness), isTrue);
+      expect(_saved(harness).selfMute, isTrue);
+    });
+
+    test('asking to be muted on hold counts as a choice', () async {
+      final VoiceSessionHarness harness = _call(_ConnectingGateway());
+      final _CallScreen screen = await _CallScreen.open(harness);
+      await screen.hold(held: true);
+
+      await harness.session.setSelfMute(isMuted: true);
+      await screen.hold(held: false);
+
+      expect(_muted(harness), isTrue);
+      expect(_saved(harness).selfMute, isTrue);
+    });
+
+    test('changing channels on hold keeps the microphone closed', () async {
+      final _ConnectingGateway gateway = _ConnectingGateway();
+      final VoiceSessionHarness harness = _call(gateway);
+      final _CallScreen screen = await _CallScreen.open(harness);
+      await screen.hold(held: true);
+
+      gateway.connected = true;
+      await harness.session.connectToVoiceChannel(
+        guildId: null,
+        channelId: 'other-voice',
+        skipChannelGate: true,
+      );
+
+      final GatewayVoiceStateUpdate join =
+          gateway.voiceStateUpdates.last.update;
+      expect(join.channelId, 'other-voice');
+      expect(join.selfMute, isTrue);
+      expect(_saved(harness).selfMute, isFalse);
+    });
   });
 }

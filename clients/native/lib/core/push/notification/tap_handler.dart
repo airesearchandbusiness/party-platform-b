@@ -16,6 +16,7 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
+import 'package:fluxer_app/features/auth/utils/account_switch_upload_prompt.dart';
 import 'package:fluxer_app/party/global_keys/elevation/elevated_notice_route.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -88,6 +89,13 @@ class PushNotificationTapHandler extends _$PushNotificationTapHandler {
         talker.warning(
           '[PushNotificationTap] target account is not on this device',
         );
+        return;
+      }
+      if (!await confirmAccountSwitchDuringUpload(
+            ref.container,
+            windowRevealed: true,
+          ) ||
+          !ref.mounted) {
         return;
       }
       ref

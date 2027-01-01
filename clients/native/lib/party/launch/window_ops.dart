@@ -45,6 +45,9 @@ abstract interface class PartyWindowOps {
   /// Runs [action] once, the first time the player restores the window from
   /// the taskbar.
   void runOnFirstRestore(VoidCallback action);
+
+  /// Makes the first reveal of the still hidden window open it maximised.
+  void maximizeOnFirstShow();
 }
 
 /// Presents the main window for [presentation].
@@ -55,7 +58,8 @@ abstract interface class PartyWindowOps {
 /// [PartyWindowOps.maximize] during the launch; when [savedMaximized] is
 /// set, the first restore opens it maximised: natively where the platform
 /// can, otherwise by maximising on the player's first restore.
-/// When the window cannot be shown without focus, it stays hidden.
+/// When the window cannot be shown without focus, it stays hidden. A window
+/// left hidden opens maximised on its first reveal when [savedMaximized].
 Future<void> presentDesktopLaunch({
   required LaunchPresentation presentation,
   required bool savedMaximized,
@@ -63,13 +67,22 @@ Future<void> presentDesktopLaunch({
 }) async {
   switch (presentation) {
     case LaunchPresentation.hidden:
-      break;
+      if (savedMaximized) {
+        ops.maximizeOnFirstShow();
+      }
     case LaunchPresentation.showMinimizedNoActivate:
       final MinimizedShow shown = await ops.showMinimizedNoActivate(
         restoreMaximized: savedMaximized,
       );
-      if (shown == MinimizedShow.shown && savedMaximized) {
-        ops.runOnFirstRestore(() => unawaited(ops.maximize()));
+      if (savedMaximized) {
+        switch (shown) {
+          case MinimizedShow.notShown:
+            ops.maximizeOnFirstShow();
+          case MinimizedShow.shown:
+            ops.runOnFirstRestore(() => unawaited(ops.maximize()));
+          case MinimizedShow.shownRestoresMaximized:
+            break;
+        }
       }
     case LaunchPresentation.showAndFocus:
       await ops.show();
@@ -138,6 +151,9 @@ final class DesktopPartyWindowOps implements PartyWindowOps {
   void runOnFirstRestore(VoidCallback action) {
     windowManager.addListener(_FirstRestoreListener(action));
   }
+
+  @override
+  void maximizeOnFirstShow() => desktopMainWindow.maximizeOnFirstShow();
 }
 
 final class _FirstRestoreListener with WindowListener {

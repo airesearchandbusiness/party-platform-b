@@ -20,6 +20,11 @@ Future<void> signOutCurrentAccount(
   try {
     final String userId = container.read(currentUserIdProvider) ?? '';
 
+    // Party: the chat cannot end its uploads once it is invalidated.
+    if (container.read(chatViewModelProvider.exists)) {
+      container.read(chatViewModelProvider.notifier).partyEndUploads();
+    }
+
     await container.read(gatewayConnectionProvider).disconnect();
     container.read(gatewayReadyProvider.notifier).reset();
 

@@ -3,13 +3,16 @@
 #include <shobjidl.h>
 #include <windows.h>
 
+#include <algorithm>
 #include <fstream>
 #include <sstream>
 #include <string>
 #include <vector>
 
 #include "app_links/app_links_plugin_c_api.h"
+#include "autostart_policy.h"
 #include "flutter_window.h"
+#include "relaunch_policy.h"
 #include "url_scheme_policy.h"
 #include "utils.h"
 
@@ -19,16 +22,24 @@ constexpr wchar_t kFallbackAppUserModelId[] = L"io.github.amirx01.party";
 constexpr wchar_t kWindowTitle[] = L"Party";
 constexpr wchar_t kUrlScheme[] = L"party";
 constexpr wchar_t kExecutableName[] = L"Party.exe";
+constexpr wchar_t kRunKey[] =
+    L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+// Where Task Manager keeps whether the user turned a Run entry off.
+constexpr wchar_t kStartupApprovedRunKey[] =
+    L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\"
+    L"StartupApproved\\Run";
+constexpr DWORD kRelaunchWaitMilliseconds = 10000;
 
-std::wstring ReadRegistryString(HKEY root, const std::wstring& subkey) {
+std::wstring ReadRegistryString(HKEY root, const std::wstring& subkey,
+                                const wchar_t* name = nullptr) {
   DWORD size = 0;
-  if (::RegGetValueW(root, subkey.c_str(), nullptr, RRF_RT_REG_SZ, nullptr,
+  if (::RegGetValueW(root, subkey.c_str(), name, RRF_RT_REG_SZ, nullptr,
                      nullptr, &size) != ERROR_SUCCESS ||
       size == 0) {
     return std::wstring();
   }
   std::wstring value(size / sizeof(wchar_t), L'\0');
-  if (::RegGetValueW(root, subkey.c_str(), nullptr, RRF_RT_REG_SZ, nullptr,
+  if (::RegGetValueW(root, subkey.c_str(), name, RRF_RT_REG_SZ, nullptr,
                      value.data(), &size) != ERROR_SUCCESS) {
     return std::wstring();
   }
@@ -154,6 +165,17 @@ void UnregisterNotificationIdentity(const std::wstring& aumid) {
           .c_str());
 }
 
+void UnregisterOwnAutostart(const std::wstring& aumid) {
+  const std::wstring command =
+      ReadRegistryString(HKEY_CURRENT_USER, kRunKey, aumid.c_str());
+  if (!IsOwnAutostartCommand(command, ExecutablePath())) {
+    return;
+  }
+  ::RegDeleteKeyValueW(HKEY_CURRENT_USER, kRunKey, aumid.c_str());
+  ::RegDeleteKeyValueW(HKEY_CURRENT_USER, kStartupApprovedRunKey,
+                       aumid.c_str());
+}
+
 bool HandleVelopackHook() {
   const std::vector<std::string> arguments = GetCommandLineArguments();
   if (arguments.empty() || arguments.front().rfind("--veloapp-", 0) != 0) {
@@ -161,9 +183,34 @@ bool HandleVelopackHook() {
   }
   if (arguments.front() == "--veloapp-uninstall") {
     UnregisterOwnedUrlScheme();
-    UnregisterNotificationIdentity(ResolveAppUserModelId());
+    const std::wstring aumid = ResolveAppUserModelId();
+    UnregisterNotificationIdentity(aumid);
+    UnregisterOwnAutostart(aumid);
   }
   return true;
+}
+
+// Waits for the copy of Party that restarted into this one to exit. Returns
+// false when it is still running.
+bool WaitForRelaunchingInstance() {
+  DWORD process_id = 0;
+  for (const std::string& argument : GetCommandLineArguments()) {
+    if (IsRelaunchArgument(argument)) {
+      process_id = RelaunchProcessId(argument);
+    }
+  }
+  if (process_id == 0) {
+    return true;
+  }
+  HANDLE process = ::OpenProcess(SYNCHRONIZE, FALSE, process_id);
+  if (process == nullptr) {
+    // Already gone.
+    return true;
+  }
+  const DWORD result =
+      ::WaitForSingleObject(process, kRelaunchWaitMilliseconds);
+  ::CloseHandle(process);
+  return result == WAIT_OBJECT_0;
 }
 
 }
@@ -174,7 +221,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     return EXIT_SUCCESS;
   }
 
-  if (SendAppLinkToInstance()) {
+  // An old copy that is stuck quitting must not take this launch.
+  if (WaitForRelaunchingInstance() && SendAppLinkToInstance()) {
     return EXIT_SUCCESS;
   }
 
@@ -191,6 +239,10 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   std::vector<std::string> command_line_arguments =
       GetCommandLineArguments();
+  command_line_arguments.erase(
+      std::remove_if(command_line_arguments.begin(),
+                     command_line_arguments.end(), IsRelaunchArgument),
+      command_line_arguments.end());
 
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 

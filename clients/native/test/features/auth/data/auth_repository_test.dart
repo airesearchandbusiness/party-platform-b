@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
@@ -361,6 +362,38 @@ void main() {
       expect(await db.authSessionDao.getSession('orphan-user'), isNull);
       expect(await db.authSessionDao.getSession('valid-user'), isNotNull);
     });
+
+    test(
+      'a failed token read keeps the account and is reported, not skipped',
+      () async {
+        final _FakeSecureStorage storage = _FakeSecureStorage();
+        final AuthRepository secureRepository = AuthRepository(
+          FluxerClient(Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))),
+          db,
+          SecureAuthTokenStorage(storage: storage),
+          readInstanceSnapshot: InstanceConfigSnapshot.officialDefault,
+        );
+        await db.authSessionDao.saveSessionMetadata(userId: 'user-1');
+        storage.values['auth_token_user-1'] = 'token-1';
+
+        storage.failReads = true;
+        await secureRepository.pruneTokenlessSessions();
+        expect(await db.authSessionDao.getSession('user-1'), isNotNull);
+        await expectLater(
+          secureRepository.getActiveSession(),
+          throwsA(isA<AuthTokenStorageException>()),
+        );
+        expect(await db.authSessionDao.getSession('user-1'), isNotNull);
+        expect(await secureRepository.getSession('user-1'), isNull);
+
+        storage.failReads = false;
+        expect((await secureRepository.getActiveSession())?.token, 'token-1');
+
+        storage.values.clear();
+        await secureRepository.pruneTokenlessSessions();
+        expect(await db.authSessionDao.getSession('user-1'), isNull);
+      },
+    );
 
     test('getStoredAccounts excludes sessions without a token', () async {
       await repository.migrateLegacyTokens();
@@ -1206,4 +1239,25 @@ class _GetResponseAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+class _FakeSecureStorage extends Fake implements FlutterSecureStorage {
+  final Map<String, String> values = <String, String>{};
+  bool failReads = false;
+
+  @override
+  Future<String?> read({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    if (failReads) {
+      throw PlatformException(code: 'read failed');
+    }
+    return values[key];
+  }
 }

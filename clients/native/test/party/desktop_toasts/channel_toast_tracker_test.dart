@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
 import 'package:fluxer_app/core/desktop/notifications/desktop_message_notification_binding.dart';
 import 'package:fluxer_app/core/desktop/notifications/desktop_message_notification_content.dart';
+import 'package:fluxer_app/core/gateway/gateway_event_handler.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -23,10 +24,13 @@ import 'package:fluxer_app/party/desktop_toasts/channel_toast_tracker.dart';
 import 'package:fluxer_app/party/desktop_toasts/incoming_call_policy.dart';
 import 'package:fluxer_app/party/highlight_words/highlight_words.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
-import 'package:fluxer_dart/export.dart' show UserNotificationSettings;
+import 'package:fluxer_dart/export.dart'
+    show UserNotificationSettings, UserPrivateResponse;
+import 'package:fluxer_dart/gateway.dart' show GatewayReadState, ReadyEvent;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/instance_runtime_config_override.dart';
+import '../../helpers/ready_guilds.dart';
 import '../../helpers/test_l10n.dart';
 import '../triage/support/triage_test_support.dart';
 import 'support/fake_windows_notifications.dart';
@@ -135,6 +139,104 @@ MessageCreated _onlyMentions(String id) {
     ),
   );
 }
+
+/// READY with channel c1 of guild g1 read up to [readUpTo].
+ReadyEvent _ready(String readUpTo) => ReadyEvent(
+  sessionId: 'session',
+  user: UserPrivateResponse.fromJson({
+    'id': kTriageTestUid,
+    'username': 'tester',
+    'discriminator': '0001',
+    'global_name': null,
+    'avatar': null,
+    'avatar_color': null,
+    'bot': false,
+    'system': false,
+    'flags': 0,
+    'is_staff': false,
+    'acls': <String>[],
+    'traits': <String>[],
+    'email': null,
+    'phone': null,
+    'bio': null,
+    'pronouns': null,
+    'accent_color': null,
+    'banner': null,
+    'banner_color': null,
+    'mfa_enabled': false,
+    'verified': true,
+    'has_verified_phone': false,
+    'premium_type': null,
+    'premium_since': null,
+    'premium_until': null,
+    'premium_will_cancel': false,
+    'premium_billing_cycle': null,
+    'premium_lifetime_sequence': null,
+    'premium_badge_hidden': false,
+    'premium_badge_masked': false,
+    'premium_badge_timestamp_hidden': false,
+    'premium_badge_sequence_hidden': false,
+    'premium_purchase_disabled': false,
+    'premium_enabled_override': false,
+    'premium_discriminator': false,
+    'premium_perks_disabled': false,
+    'password_last_changed_at': null,
+    'required_actions': <String>[],
+    'nsfw_allowed': true,
+    'has_dismissed_premium_onboarding': false,
+    'has_ever_purchased': false,
+    'has_unread_gift_inventory': false,
+    'unread_gift_inventory_count': 0,
+    'used_mobile_client': true,
+    'pending_bulk_message_deletion': null,
+  }),
+  guilds: readyGuilds(<Map<String, dynamic>>[
+    <String, dynamic>{
+      'id': 'g1',
+      'properties': <String, dynamic>{
+        'id': 'g1',
+        'name': 'Server',
+        'splash_card_alignment': 0,
+        'owner_id': '100',
+        'system_channel_flags': 0,
+        'afk_timeout': 300,
+        'features': <String>[],
+        'verification_level': 0,
+        'mfa_level': 0,
+        'nsfw_level': 0,
+        'nsfw': false,
+        'content_warning_level': 0,
+        'explicit_content_filter': 0,
+        'default_message_notifications': 0,
+        'disabled_operations': 0,
+      },
+      'channels': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'c1',
+          'guild_id': 'g1',
+          'name': 'general',
+          'type': 0,
+          'position': 0,
+        },
+      ],
+      'members': <Map<String, Object?>>[],
+      'roles': <Map<String, Object?>>[],
+      'member_count': 1,
+      'online_count': 1,
+      'presences': <Map<String, Object?>>[],
+      'voice_states': <Map<String, Object?>>[],
+      'joined_at': '2026-01-01T00:00:00.000Z',
+      'emojis': <Map<String, Object?>>[],
+      'stickers': <Map<String, Object?>>[],
+    },
+  ]),
+  privateChannels: const [],
+  relationships: const [],
+  readStates: <GatewayReadState>[
+    GatewayReadState(id: 'c1', lastMessageId: readUpTo),
+  ],
+  presences: const [],
+);
 
 ChannelToastTracker _tracker({bool collapse = true}) => ChannelToastTracker(
   collapseSetting: () => collapse,
@@ -305,6 +407,26 @@ void main() {
       );
       expect(_plugin.cancelled, <int>[partyChannelToastId('c1')]);
       expect(c.read(channelToastTrackerProvider).takeChannel('c1'), isEmpty);
+    });
+
+    test('a channel read elsewhere during a long disconnect clears its '
+        'notification, and the next message shows a banner', () async {
+      final ProviderContainer c = await _startBinding();
+      final GatewayEventHandler handler = GatewayEventHandler(
+        database: c.read(fluxerDatabaseProvider),
+        currentUserId: kTriageTestUid,
+      );
+      await handler.handle(_ready('100000000000000001'));
+      await _emit(c, triageMessage('100000000000000005'), shows: 1);
+
+      // The session could not be resumed: a full READY instead of the acks.
+      await handler.handle(_ready('100000000000000005'));
+      await _settle();
+      expect(_plugin.cancelled, <int>[partyChannelToastId('c1')]);
+
+      await _emit(c, triageMessage('100000000000000006'), shows: 2);
+      expect(_plugin.updates, isEmpty);
+      expect(_bindingsOf(_plugin.shown.last)['partyMore'], '');
     });
   });
 

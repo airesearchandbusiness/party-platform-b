@@ -888,6 +888,9 @@ class GatewayEventHandler {
     };
     final Map<String, List<String>> prunedGuilds = <String, List<String>>{};
     final List<String> prunedChannelIds = <String>[];
+    // Party: channels read further elsewhere since the last READY, with the
+    // message they are read up to.
+    final Map<String, String> readElsewhere = <String, String>{};
 
     readStateWriteBatcher?.clearAll();
 
@@ -1176,6 +1179,13 @@ class GatewayEventHandler {
           if (!readStateCompanionMatchesPersisted(existing, companion)) {
             changedReadStates.add(companion);
           }
+          // Not on a fresh start, where every channel would count.
+          if (isSameUserReconnect &&
+              !keepManual &&
+              lastMessageId != null &&
+              compareSnowflakeIds(lastMessageId, existing?.lastMessageId) > 0) {
+            readElsewhere[rs.id] = lastMessageId;
+          }
           readStateWriteBatcher?.adoptPersisted(
             channelId: rs.id,
             lastMessageId: lastMessageId,
@@ -1302,6 +1312,16 @@ class GatewayEventHandler {
             ),
       );
     }
+
+    // Party: the acks missed meanwhile would have cleared these.
+    readElsewhere.forEach((String channelId, String messageId) {
+      unawaited(
+        PushNotificationClear.cancelForChannel(
+          channelId,
+          upToMessageId: messageId,
+        ),
+      );
+    });
 
     final Stopwatch postPhase = Stopwatch()..start();
     _lastReadyUserId = event.user.id;

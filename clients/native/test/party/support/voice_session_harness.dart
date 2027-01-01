@@ -149,6 +149,8 @@ class VoiceSessionHarness {
         fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
         blockedUserIdsProvider.overrideWithValue(const <String>{}),
         gatewayConnectionProvider.overrideWithValue(gateway),
+        // The fake gateway stands for a signed-in player.
+        gatewayHasAuthTokenProvider.overrideWithValue(true),
         voiceSettingsApplicatorProvider.overrideWithValue(applicator),
         fluxerSfxProvider.overrideWithValue(sfx),
         ...overrides,
