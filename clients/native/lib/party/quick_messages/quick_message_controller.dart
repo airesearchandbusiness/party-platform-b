@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
-import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
@@ -16,6 +15,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/party/attention/window_attention_provider.dart';
+import 'package:fluxer_app/party/gateway_live/gateway_live_provider.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_destination.dart';
@@ -175,7 +175,7 @@ class QuickMessageController {
           boundAt != null && now - boundAt < kQuickMessageJustBoundWindow,
       hasMessage: message != null,
       destination: destination,
-      online: _ref.read(gatewayReadyProvider),
+      online: _ref.read(partyGatewayOnlineProvider)(),
     );
     if (refusal != null ||
         message == null ||

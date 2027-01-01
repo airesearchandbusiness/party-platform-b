@@ -85,6 +85,11 @@ Future<FluxerDatabase> _dmDb({
 TtsIncomingMessageContext _ttsContext({
   required bool highlighted,
   Set<String> blocked = const <String>{},
+  TtsNotificationMode mode = TtsNotificationMode.directMessagesAndMentions,
+  bool isDm = false,
+  int flags = 0,
+  bool explicitTts = false,
+  bool enableTtsCommand = true,
 }) => TtsIncomingMessageContext(
   message: Message(
     id: '1',
@@ -93,17 +98,22 @@ TtsIncomingMessageContext _ttsContext({
     authorName: 'Other',
     content: 'tank?',
     timestamp: DateTime.utc(2026),
+    flags: flags,
+    tts: explicitTts,
   ),
   currentUserId: 'me',
   blockedUserIds: blocked,
-  activeChannelId: 'channel-2',
-  enableTtsCommand: true,
+  activeChannelId: mode == TtsNotificationMode.forCurrentChannel
+      ? 'channel-1'
+      : 'channel-2',
+  enableTtsCommand: enableTtsCommand,
   ttsRate: 1,
-  ttsNotificationMode: TtsNotificationMode.directMessagesAndMentions,
+  ttsNotificationMode: mode,
   locale: null,
   l10n: testL10n,
   deduper: TtsRecentMessageDeduper(),
   highlighted: highlighted,
+  isDm: isDm,
 );
 
 void main() {
@@ -128,6 +138,53 @@ void main() {
       expect(
         passesIncomingTtsCheapGate(
           _ttsContext(highlighted: true, blocked: const <String>{'other'}),
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  // Party: a ready check is such a message.
+  group('passesIncomingTtsCheapGate with a silent message', () {
+    bool speaks(
+      TtsNotificationMode mode, {
+      bool explicitTts = false,
+      bool enableTtsCommand = true,
+      int flags = messageFlagSuppressNotifications,
+    }) => passesIncomingTtsCheapGate(
+      _ttsContext(
+        highlighted: false,
+        mode: mode,
+        isDm: true,
+        flags: flags,
+        explicitTts: explicitTts,
+        enableTtsCommand: enableTtsCommand,
+      ),
+    );
+
+    test('it is not read by the modes that alert', () {
+      for (final TtsNotificationMode mode in <TtsNotificationMode>[
+        TtsNotificationMode.directMessagesAndMentions,
+        TtsNotificationMode.forAllChannels,
+      ]) {
+        expect(speaks(mode, flags: 0), isTrue, reason: '$mode, ordinary');
+        expect(speaks(mode), isFalse, reason: '$mode, silent');
+      }
+    });
+
+    test('the open chat is still read in full when the player chose that', () {
+      expect(speaks(TtsNotificationMode.forCurrentChannel), isTrue);
+    });
+
+    test('a /tts message is still spoken unless /tts is off', () {
+      for (final TtsNotificationMode mode in TtsNotificationMode.values) {
+        expect(speaks(mode, explicitTts: true), isTrue, reason: '$mode');
+      }
+      expect(
+        speaks(
+          TtsNotificationMode.forAllChannels,
+          explicitTts: true,
+          enableTtsCommand: false,
         ),
         isFalse,
       );

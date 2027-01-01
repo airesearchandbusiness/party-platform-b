@@ -24,6 +24,7 @@ import 'package:fluxer_app/party/team_picker/team_picker_roster.dart';
 import '../../../helpers/open_test_database.dart';
 import '../../../helpers/test_account_user_id.dart';
 import '../../../helpers/test_l10n.dart';
+import '../../gateway_live/support/fake_gateway_link.dart';
 import '../../voice_status_chip/support/chip_test_support.dart';
 import 'team_picker_test_support.dart';
 
@@ -53,6 +54,7 @@ class PickerHarness {
 
   final WidgetTester tester;
   final FakePoster poster = FakePoster();
+  final FakeGatewayLink link = FakeGatewayLink();
   final FakeNames names = FakeNames();
   final ChipTestSession session = ChipTestSession(kChipConnected);
   final List<String> announced = <String>[];
@@ -72,6 +74,7 @@ class PickerHarness {
     fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
     dmViewModelProvider.overrideWith(_NoDms.new),
     gatewayReadyProvider.overrideWith(() => _Online(online)),
+    ...link.overrides,
     maxMessageLengthProvider.overrideWithValue(maxLength),
     channelMessagePermissionsProvider(
       kPickerChannelId,

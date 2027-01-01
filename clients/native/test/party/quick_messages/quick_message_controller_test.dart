@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
@@ -21,10 +22,12 @@ import 'package:fluxer_app/party/quick_messages/quick_message_controller.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_destination.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_feedback.dart';
 import 'package:fluxer_app/party/quick_messages/quick_message_outcome.dart';
+import 'package:fluxer_dart/gateway.dart' show GatewayState;
 
 import '../../helpers/instance_runtime_config_override.dart';
 import '../../helpers/open_test_database.dart';
 import '../../helpers/test_l10n.dart';
+import '../gateway_live/support/fake_gateway_link.dart';
 import '../voice_rejoin/support/rejoin_fakes.dart' show FakeGatewayReady;
 import 'support/quick_message_fakes.dart';
 
@@ -43,13 +46,18 @@ const QuickMessage _push = QuickMessage(id: 'b', text: 'push', keySlot: 2);
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late QuickMessageRig rig;
+  late FakeGatewayLink link;
 
-  setUp(() => rig = QuickMessageRig());
+  setUp(() {
+    rig = QuickMessageRig();
+    link = FakeGatewayLink();
+  });
 
   Future<ProviderContainer> start({
     VoiceSessionState call = _guildCall,
     QuickMessageDestinationMode mode = QuickMessageDestinationMode.currentCall,
     bool online = true,
+    bool signedIn = true,
     WindowAttention attention = WindowAttention.focused,
     List<CustomKeybindEntry> binds = const <CustomKeybindEntry>[],
   }) async {
@@ -62,6 +70,10 @@ void main() {
         gatewayReadyProvider.overrideWith(
           () => FakeGatewayReady(initial: online),
         ),
+        if (signedIn)
+          ...link.overrides
+        else
+          gatewayHasAuthTokenProvider.overrideWithValue(false),
         windowAttentionProvider.overrideWith(
           () => FixedWindowAttention(attention),
         ),
@@ -188,6 +200,51 @@ void main() {
     await controller(c).sendFromKey(1);
     expect(rig.sent, isEmpty);
     expect(rig.cues, <FluxerSfxClip>[_notSentCue]);
+    expect(toasts(c), <String>[testL10n.partyQuickMessageToastOffline]);
+  });
+
+  for (final (String, void Function(FakeGatewayLink)) drop
+      in <(String, void Function(FakeGatewayLink))>[
+        (
+          'the connection dropped',
+          (FakeGatewayLink l) => l.move(GatewayState.reconnecting),
+        ),
+        (
+          'the connection went silent, as on wake',
+          (FakeGatewayLink l) => l.stale = true,
+        ),
+      ]) {
+    test('a press after ${drop.$1} is dropped, and the next one after it '
+        'is back goes out', () async {
+      final ProviderContainer c = await start();
+      drop.$2(link);
+      await controller(c).sendFromKey(1);
+      expect(rig.sent, isEmpty);
+      expect(rig.cues, <FluxerSfxClip>[_notSentCue]);
+      expect(toasts(c), <String>[testL10n.partyQuickMessageToastOffline]);
+
+      link
+        ..stale = false
+        ..move(GatewayState.connected);
+      await controller(c).sendFromKey(2);
+      expect(rig.texts, <String>['push']);
+    });
+  }
+
+  test('a key still sends while Party rests its connection, hidden outside '
+      'voice', () async {
+    final ProviderContainer c = await start();
+    link
+      ..suspended = true
+      ..move(GatewayState.disconnected);
+    await controller(c).sendFromKey(1);
+    expect(rig.texts, <String>['brb']);
+  });
+
+  test('a key pressed while signed out is refused, not an error', () async {
+    final ProviderContainer c = await start(signedIn: false);
+    await controller(c).sendFromKey(1);
+    expect(rig.sent, isEmpty);
     expect(toasts(c), <String>[testL10n.partyQuickMessageToastOffline]);
   });
 
