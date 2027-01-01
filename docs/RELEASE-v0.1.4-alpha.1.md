@@ -7,7 +7,7 @@ The steps are the same from each of these versions, and you do not have to insta
 - **From 0.1.0:** that version signed in and then could not reach the gateway. The fix has been in since 0.1.1 and is in this version too, also for sessions you already saved, so you do not have to sign in again for it.
 - **Android:** install the new APK over the old one; do not uninstall first. The release workflow only publishes an APK with a higher version code than every published Party release and signed with the same key, so Android can update the installed app in place. The workflow enforces those two rules; updating to this version has not been tried on a phone yet.
 - **Windows installer:** `Party-Windows-Setup.exe` is built with the same package ID as the earlier versions, so it is expected to update the existing install. This has not been tried on a PC yet. For the portable zip, unzip `Party-Windows-Portable.zip` into an empty folder.
-- **Windows data:** from this version on, Party keeps its own database in `%APPDATA%\Party contributors\Party\database`. Before, it used `Documents\fluxer_app\fluxer.db`, which upstream Fluxer's Windows app also opens. On first start, Party copies the old file once, but only when every saved account in it is on Party's instance. Otherwise you sign in again. The old file is left where it is.
+- **Windows data:** from this version on, Party keeps its own database in `%APPDATA%\Party contributors\Party\database`. Before, it used `Documents\fluxer_app\fluxer.db`, which upstream Fluxer's Windows app also opens. On first start, Party copies the old file once, but only when every saved account in it is on Party's instance. Otherwise you sign in again. The old file is left where it is. If the copy fails, Party says so, starts without the old data and tries again on each start until you sign in.
 
 ## Install and join
 
@@ -71,6 +71,8 @@ Details: [Party in a narrow side column](https://github.com/amirX01/party-platfo
 - **Short window in a call:** with the channel list folded and the window shorter than about 520 pixels (sooner with larger text), the voice panel at the bottom becomes one row: channels, link quality, the transmit status, mute, deafen, disconnect and Expand. The call gets the height back. Expand shows the full panel for the rest of the call. **Settings > Gaming > Narrow window > Compact voice panel in short windows**. Default on. Desktop. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#short-window).
 - **Channel header that fits:** when the buttons at the top of a chat would not fit, the search field becomes a Search button and the least used buttons move into a **More channel actions** menu, with the same names, shortcuts and unread dot. A header with room for everything is unchanged. **Settings > Gaming > Channel header > Fold header buttons into a menu**. Default on. Desktop. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#channel-header-in-a-narrow-window).
 - **Search in a narrow window:** where the results and the chat do not fit side by side, the results cover the chat, with a **Close search** button and Escape to close them. In a call they bring their own search field and keep mute, deafen and disconnect in reach. No setting. Desktop.
+- **Window position:** with monitors of different scaling, Party opens where you left it. A position saved by an earlier version on such a setup is not used; the window opens centred until you move it. Windows.
+- **Restart Party** in the tray starts Party again on Windows; it could just quit. Uninstalling also removes the entry that starts Party with the computer.
 - **Keep on top:** keeps Party above a windowed or borderless game. **Settings > Gaming > Window**. Desktop.
 - **Readability:** faint text and dark role colours are lifted to a readable contrast, with a softer white text option. **Settings > Gaming > Readability**. All.
 - **Always reachable in the tray:** outside voice Party used to disconnect 45 seconds after you minimised it, so calls did not ring until you opened it. On Windows it now stays connected, also when it started with the computer and you have not opened it yet. Windows.
@@ -93,6 +95,13 @@ Details: [Catching up after a match](https://github.com/amirX01/party-platform/b
 - **Smaller copies of screenshots:** when a PNG, JPEG or BMP picture is over the server's upload limit, Party offers a smaller copy and shows both sizes. Nothing is attached until you confirm, and the original is never changed. **Settings > Gaming > Sharing screenshots**. Default on. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#sharing-screenshots).
 - **Plan a session across time zones:** type "tonight at 9" or choose **Insert a time**, and everyone reads the time in their own time zone. On desktop, a message with a time can remind you 10 minutes before. **Settings > Gaming > Planning a session**. Default on. All; reminders are Desktop. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#plan-a-session-across-time-zones).
 - **Moving to a new PC:** save your Gaming settings, highlight words and quick messages to a readable file and load them elsewhere, with a preview and **Undo**. It holds no sign-in data, shortcuts, reminders, accounts, servers or channels. **Settings > Gaming > Back up and move**. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#moving-to-a-new-pc).
+
+## Several accounts
+
+- **Nothing crosses over:** a message that waits out a rate limit is not sent from the account you switched to, drafts of an account whose sign-in ended do not show up in the next one, and recent searches belong to the account that made them. Searches from before this version are cleared once, because their account is unknown.
+- **Switching during an upload:** Party asks first, and says so when it had to cancel an upload without asking.
+- **Signing out during a call** leaves the call first.
+- **When saved data cannot be read:** a damaged database is set aside, never deleted, and Party starts with a new one and tells you. An account is no longer forgotten because the device could not read its saved sign-in once.
 
 ## Accessibility
 
@@ -120,6 +129,9 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 
 - **Browser sign-in returns to Party:** sign-in returns from the browser are now handled by Party's own sign-in activity. Not yet tried on a phone. No setting.
 - **Phone notification sounds:** a DM plays Party's DM sound and a message that mentions you plays Party's mention sound, on channels called "Party direct messages" and "Party mentions", so you can tell them apart by ear. A standard channel you turned off, silenced or customised in Android's settings is respected. **Settings > Gaming > Phone notification sounds**. Default on. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#phone-notification-sounds).
+- **Opening Party after it was closed in a call** ends only the phone's own lost call, not the same call on your PC.
+- **A phone call during a Party call** no longer leaves you muted in later calls.
+- **Sharing into a channel** sends only what you share, not files waiting in that channel's message box.
 - **Paused microphone:** a banner shows while Android has paused your microphone for another app, and says when it is back. No setting.
 - **Game mode is not offered on phones:** on a phone the game runs in front of Party, so every alert is a push notification, which Game mode cannot hold back. The switch is hidden instead of promising quiet it cannot keep.
 - **No Fluxer App Links:** Android no longer opens Fluxer's web links in Party. Party links open through `party://` links.
@@ -139,7 +151,8 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 - **The pinned server image is unchanged:** `2026.1128.174943`. [Upgrade](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#upgrade) describes a later change of version.
 - **Host Caddy reloads keep WebSockets open** for up to 5 minutes (`stream_close_delay 5m` in `deploy/party.Caddyfile`), so a reload no longer drops every voice and gateway connection at once.
 - **IP certificate renewal needs ports 80 and 443** of the public address to reach the host Caddy. See [Certificate renewal](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#certificate-renewal) for the expiry check.
-- **Firewall:** the UDP 7882 rule could sit behind a drop rule, where it never matches. Run `sudo bash /opt/party-platform/deploy/party-firewall.sh --check` once. The unit now follows `netfilter-persistent.service`: install the new `party-firewall.service`, then run `sudo systemctl daemon-reload` and `sudo systemctl reenable party-firewall`. See [Firewall](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#firewall).
+- **Firewall:** the UDP 7882 rule could sit behind a drop rule, where it never matches. Run `sudo bash /opt/party-platform/deploy/party-firewall.sh --check` once. The unit now follows `netfilter-persistent.service`: install the new `party-firewall.service`, then run `sudo systemctl daemon-reload` and `sudo systemctl reenable party-firewall`. After a restart of netfilter-persistent, Docker's own rules have to be put back too. See [Firewall](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#firewall).
+- **Backup:** the archive does not hold `deploy/fluxer.env` or `deploy/.env`. Save both next to it, or a restore on a new host cannot start. See [Backup](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#backup).
 - **Android signing:** the APK is signed in a separate job. Publishing refuses an APK whose signer differs from the published releases', whose version code is not above theirs, or that is signed with the public debug key. See [Releases](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#releases).
 - **Checking the APK signer:** [Verifying the Android package](https://github.com/amirX01/party-platform/blob/main/README.md#verifying-the-android-package) in the repository README has the `apksigner` and `keytool` commands. Party's signing fingerprint is not published yet, so compare it with an earlier Party APK you already trust.
 
@@ -213,6 +226,8 @@ None of these has been run on a real device with a real game. If you try one, te
 - Screen readers (NVDA, Narrator and TalkBack) on the narrow drawer, the mention keys, the quick switcher and the voice-state announcements, and the redacted call notification replacing the named one while a call rings.
 - `Party-Windows-Setup.exe` installed over an earlier Party version.
 - The one-time copy of the old Windows database on first start, and signing in again when it is not copied.
+- Window position on two monitors with different scaling, also starting in the tray; **Restart Party** in the tray; and no leftover entry under Windows' startup apps after uninstalling.
+- On a phone: closing Party during a call and opening it again while the PC is in the same call, and a phone call during a Party call.
 - The Android APK installed over an earlier Party version on a phone.
 - Browser sign-in on Android, with and without the Fluxer app installed.
 
