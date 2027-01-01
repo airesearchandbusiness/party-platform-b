@@ -32,7 +32,8 @@ void main() {
   ).readAsStringSync().replaceAll('\r\n', '\n');
 
   test(
-    'the runner reads the relaunch argument',
+    'the runner reads the relaunch argument and owns only its own startup '
+    'entry',
     () async {
       final Directory out = await Directory.systemTemp.createTemp('launch');
       addTearDown(() => out.delete(recursive: true));
@@ -75,5 +76,22 @@ void main() {
     expect(handOff, greaterThan(wait));
     expect(strip, greaterThan(handOff));
     expect(dart, greaterThan(strip));
+  });
+
+  test('only an uninstall removes the startup entry, and only its own '
+      'value', () {
+    final String hook = _between(
+      main,
+      'bool HandleVelopackHook()',
+      'int APIENTRY wWinMain(',
+    );
+    final String uninstall = _between(hook, '"--veloapp-uninstall"', '\n  }');
+    expect(uninstall, contains('UnregisterOwnAutostart('));
+    expect('UnregisterOwnAutostart('.allMatches(hook), hasLength(1));
+
+    final String body = _between(main, 'void UnregisterOwnAutostart(', '\n}\n');
+    expect(body, contains('IsOwnAutostartCommand('));
+    expect(body, contains('RegDeleteKeyValueW('));
+    expect(body, isNot(contains('RegDeleteTreeW(')));
   });
 }
