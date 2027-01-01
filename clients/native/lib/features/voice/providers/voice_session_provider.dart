@@ -2968,11 +2968,15 @@ class VoiceSession extends _$VoiceSession {
     }
   }
 
+  // Party: without a session there is no gateway to read. Skipping the send
+  // lets a late leave still close the room and end the call here.
   void _sendVoiceDisconnectState({
     required String? guildId,
     required String? connectionId,
   }) {
-    if (guildId == null || connectionId == null) {
+    if (guildId == null ||
+        connectionId == null ||
+        !ref.read(gatewayHasAuthTokenProvider)) {
       return;
     }
     ref
@@ -2991,6 +2995,9 @@ class VoiceSession extends _$VoiceSession {
   }
 
   void _sendVoiceLeaveChannelState({required String? guildId}) {
+    if (!ref.read(gatewayHasAuthTokenProvider)) {
+      return;
+    }
     ref
         .read(gatewayConnectionProvider)
         .updateVoiceState(
