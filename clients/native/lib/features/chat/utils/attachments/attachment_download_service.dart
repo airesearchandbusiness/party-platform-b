@@ -13,7 +13,9 @@ import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/system_permissions/system_permission_kind.dart';
 import 'package:fluxer_app/core/system_permissions/system_permission_settings.dart';
+import 'package:fluxer_app/core/utils/uri_decode.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/attachment_filename_utils.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -137,18 +139,42 @@ Future<void> _downloadToGallery({
       url: url,
       filename: filename,
     );
-    final Directory tempDir = await getTemporaryDirectory();
-    final String filePath = p.join(tempDir.path, resolvedFilename);
-    await _attachmentDownloadDio.download(url, filePath);
-    await _putLocalFileInGallery(
-      filePath: filePath,
+    await withTemporaryDownloadFile(
+      parent: await getTemporaryDirectory(),
       filename: resolvedFilename,
+      action: (String filePath) async {
+        await _attachmentDownloadDio.download(url, filePath);
+        await _putLocalFileInGallery(
+          filePath: filePath,
+          filename: resolvedFilename,
+        );
+      },
     );
     _showSuccessToast(toast, l10n.chatAttachmentDownloadedToast);
   } on GalException {
     _showFailureToast(toast, l10n.chatAttachmentDownloadFailedToast);
   } on Object {
     _showFailureToast(toast, l10n.chatAttachmentDownloadFailedToast);
+  }
+}
+
+/// Runs [action] with a path named [filename] in a fresh folder under
+/// [parent], which is deleted afterwards, also when [action] fails.
+@visibleForTesting
+Future<void> withTemporaryDownloadFile({
+  required Directory parent,
+  required String filename,
+  required Future<void> Function(String filePath) action,
+}) async {
+  final Directory folder = await parent.createTemp('download');
+  try {
+    await action(p.join(folder.path, filename));
+  } finally {
+    try {
+      await folder.delete(recursive: true);
+    } on FileSystemException {
+      // The system clears the temporary folder.
+    }
   }
 }
 
@@ -208,16 +234,16 @@ String resolveAttachmentDownloadFilename({
   required String url,
   String? filename,
 }) {
-  final String trimmedFilename = filename?.trim() ?? '';
-  if (trimmedFilename.isNotEmpty) {
-    return trimmedFilename;
+  final String given = safeDownloadFilename(filename ?? '');
+  if (given.isNotEmpty) {
+    return given;
   }
   final Uri? uri = Uri.tryParse(url);
   if (uri != null) {
-    final String fromPath = uri.pathSegments.isNotEmpty
-        ? uri.pathSegments.last
-        : '';
-    if (fromPath.isNotEmpty && fromPath.contains('.')) {
+    final String fromPath = safeDownloadFilename(
+      decodePathSegments(uri)?.lastOrNull ?? '',
+    );
+    if (fromPath.contains('.')) {
       return fromPath;
     }
   }

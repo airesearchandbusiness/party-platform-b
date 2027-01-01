@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fluxer_app/core/utils/uri_decode.dart';
 import 'package:fluxer_app/features/chat/domain/chat_fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/forward_message_sheet.dart';
@@ -113,7 +114,9 @@ String resolveEmbedMediaViewerFilename({required String url, String? title}) {
     return title;
   }
   final Uri? uri = Uri.tryParse(url);
-  final List<String> segments = uri?.pathSegments ?? const <String>[];
+  final List<String> segments = uri == null
+      ? const <String>[]
+      : decodePathSegments(uri) ?? const <String>[];
   if (segments.isNotEmpty) {
     return segments.last;
   }
