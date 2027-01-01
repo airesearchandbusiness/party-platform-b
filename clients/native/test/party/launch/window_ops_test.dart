@@ -15,6 +15,7 @@ final class _FakeWindowOps implements PartyWindowOps {
   final List<String> calls = <String>[];
   final List<bool> restoreMaximizedRequests = <bool>[];
   final List<VoidCallback> restoreActions = <VoidCallback>[];
+  int firstShowMaximizes = 0;
 
   @override
   Future<void> show() async => calls.add('show');
@@ -47,6 +48,9 @@ final class _FakeWindowOps implements PartyWindowOps {
     calls.add('runOnFirstRestore');
     restoreActions.add(action);
   }
+
+  @override
+  void maximizeOnFirstShow() => firstShowMaximizes++;
 }
 
 const MethodChannel _channel = MethodChannel('window_manager');
@@ -185,6 +189,40 @@ void main() {
       );
 
       expect(ops.calls, <String>['refresh']);
+    });
+
+    for (final bool maximized in <bool>[false, true]) {
+      for (final LaunchPresentation presentation in <LaunchPresentation>[
+        LaunchPresentation.hidden,
+        LaunchPresentation.showMinimizedNoActivate,
+      ]) {
+        test('a window left hidden by $presentation (maximized: $maximized) '
+            'keeps the saved state for its first reveal', () async {
+          final _FakeWindowOps ops = _FakeWindowOps(canShowWithoutFocus: false);
+
+          await presentDesktopLaunch(
+            presentation: presentation,
+            savedMaximized: maximized,
+            ops: ops,
+          );
+
+          expect(ops.firstShowMaximizes, maximized ? 1 : 0);
+          expect(ops.calls, isNot(contains('maximize')));
+        });
+      }
+    }
+
+    test('a window shown minimised leaves the maximise to its restore, not '
+        'to the first reveal', () async {
+      final _FakeWindowOps ops = _FakeWindowOps();
+
+      await presentDesktopLaunch(
+        presentation: LaunchPresentation.showMinimizedNoActivate,
+        savedMaximized: true,
+        ops: ops,
+      );
+
+      expect(ops.firstShowMaximizes, 0);
     });
 
     test('a normal launch shows, then focuses', () async {
