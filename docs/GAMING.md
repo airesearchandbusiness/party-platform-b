@@ -1100,7 +1100,8 @@ shows again when you focus Party.
 A microphone you pick during a call is used at once, and so are noise
 suppression, echo cancellation and Studio mode. If you pick it while muted,
 it is used when you unmute. If the chosen microphone is gone by then, the
-default one is used. If the new one does not open, Party says so.
+default one is used. If the new one does not open, Party says so until a
+microphone opens or you mute.
 
 On Android, Party also shows a banner while Android has paused your
 microphone for another app, and says when it is back.

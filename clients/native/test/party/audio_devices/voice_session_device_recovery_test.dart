@@ -1,5 +1,10 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
@@ -68,6 +73,9 @@ class _RecordingApplicator extends FakeVoiceSettingsApplicator {
   /// The microphone asked for by each unmute and settings change.
   final List<String> opened = <String>[];
 
+  /// When set, a changed microphone opens only once this completes.
+  Completer<void>? opening;
+
   @override
   Future<void> setMicrophoneEnabled({
     required Room room,
@@ -88,6 +96,7 @@ class _RecordingApplicator extends FakeVoiceSettingsApplicator {
     int? channelBitrate,
   }) async {
     opened.add(settings.inputDeviceId);
+    await opening?.future;
     final Exception? failure = microphoneFailure;
     if (failure != null) {
       throw failure;
@@ -109,6 +118,10 @@ class _RecordingApplicator extends FakeVoiceSettingsApplicator {
       settings: settings,
       channelBitrate: channelBitrate,
     );
+    final Exception? failure = microphoneFailure;
+    if (failure != null) {
+      throw failure;
+    }
   }
 }
 
@@ -276,6 +289,95 @@ void main() {
     await rig.join();
     rig.applicator.microphoneFailure = Exception('busy');
     await rig.settings.setInputDeviceId('usb-mic');
+    await rig.harness.pumpMicrotasks();
+    expect(rig.harness.state.errorMessage, kVoiceSessionErrorMicPublish);
+  });
+
+  group('after a picked microphone did not open, the error goes when', () {
+    Future<_Rig> withFailedPick() async {
+      final _Rig rig = _Rig();
+      await rig.join();
+      rig.applicator.microphoneFailure = Exception('busy');
+      await rig.settings.setInputDeviceId('usb-mic');
+      await rig.harness.pumpMicrotasks();
+      expect(rig.harness.state.errorMessage, kVoiceSessionErrorMicPublish);
+      return rig;
+    }
+
+    test('another one that is picked opens', () async {
+      final _Rig rig = await withFailedPick();
+      await rig.settings.setInputDeviceId('no-better');
+      await rig.harness.pumpMicrotasks();
+      expect(rig.harness.state.errorMessage, kVoiceSessionErrorMicPublish);
+
+      rig.applicator.microphoneFailure = null;
+      await rig.settings.setInputDeviceId('webcam-mic');
+      await rig.harness.pumpMicrotasks();
+      expect(rig.applicator.opened.last, 'webcam-mic');
+      expect(rig.harness.state.errorMessage, isNull);
+    });
+
+    test('a device change brings one up', () async {
+      final _Rig rig = await withFailedPick();
+      // Still nothing opens: the error stays.
+      await rig.devices(<MediaDevice>[_webcamMic, _usbHeadset, _speakers]);
+      expect(rig.applicator.refreshes, hasLength(1));
+      expect(rig.harness.state.errorMessage, kVoiceSessionErrorMicPublish);
+
+      rig.applicator.microphoneFailure = null;
+      await rig.devices(_all);
+      expect(rig.applicator.refreshes, hasLength(2));
+      expect(rig.harness.state.errorMessage, isNull);
+    });
+
+    test('an unmute opens it, before the server answers', () async {
+      final _Rig rig = await withFailedPick();
+      rig.applicator.microphoneFailure = null;
+      await rig.harness.session.setSelfMute(isMuted: true);
+      await rig.harness.session.setSelfMute(isMuted: false);
+      expect(rig.applicator.opened.last, 'usb-mic');
+      expect(rig.harness.state.errorMessage, isNull);
+    });
+
+    test('a new channel bitrate restarts it', () async {
+      final _Rig rig = await withFailedPick();
+      rig.applicator.microphoneFailure = null;
+      await rig.harness.container
+          .read(fluxerDatabaseProvider)
+          .channelDao
+          .upsertChannel(
+            ChannelsCompanion.insert(
+              id: 'harness-voice',
+              guildId: 'harness-guild',
+              name: 'Voice',
+              type: const Value<int>(2),
+              bitrate: const Value<int?>(96000),
+            ),
+          );
+      await rig.harness.session.handleChannelUpdated('harness-voice');
+      expect(rig.applicator.opened, <String>['usb-mic', 'usb-mic']);
+      expect(rig.harness.state.errorMessage, isNull);
+    });
+  });
+
+  test('a microphone that opens in a call left behind does not hide the '
+      'error of the next call', () async {
+    final _Rig rig = _Rig();
+    await rig.join();
+    final Completer<void> opening = rig.applicator.opening = Completer<void>();
+    await rig.settings.setInputDeviceId('usb-mic');
+    await rig.harness.pumpMicrotasks();
+    expect(rig.applicator.opened, <String>['usb-mic']);
+
+    final Room next = Room();
+    addTearDown(next.dispose);
+    rig.harness.session.debugSeedState(
+      rig.harness.state.copyWith(
+        liveKitRoom: next,
+        errorMessage: kVoiceSessionErrorMicPublish,
+      ),
+    );
+    opening.complete();
     await rig.harness.pumpMicrotasks();
     expect(rig.harness.state.errorMessage, kVoiceSessionErrorMicPublish);
   });
