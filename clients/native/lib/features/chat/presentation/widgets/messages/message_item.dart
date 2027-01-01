@@ -83,6 +83,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/appearance_pr
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/interface_extras_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/message_ui_preferences_providers.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
@@ -306,6 +307,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
   FluxerLocalizations? _semanticLabelL10n;
   bool _semanticLabelSending = false;
   bool _semanticLabelFailed = false;
+  bool _semanticLabelHidesInvites = false;
   String? _semanticLabel;
 
   FluxerSpoilerSyncController get _spoilerSyncController =>
@@ -1228,6 +1230,9 @@ class _MessageItemState extends ConsumerState<MessageItem> {
       ),
     );
     final onReply = widget.onReply;
+    final bool hideInviteLinks = ref.watch(
+      streamerModeProvider.select((s) => s.shouldHideInviteLinks),
+    );
     final Widget semanticBody = _MessageSemantics(
       message: msg,
       guildId: guildId,
@@ -1238,6 +1243,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         author: author,
         isSending: isSending,
         isFailed: isFailed,
+        hideInviteLinks: hideInviteLinks,
       ),
       child: body,
     );
@@ -1326,6 +1332,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     required String author,
     required bool isSending,
     required bool isFailed,
+    required bool hideInviteLinks,
   }) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final String? cached = _semanticLabel;
@@ -1334,10 +1341,15 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         author == _semanticLabelAuthor &&
         identical(l10n, _semanticLabelL10n) &&
         isSending == _semanticLabelSending &&
-        isFailed == _semanticLabelFailed) {
+        isFailed == _semanticLabelFailed &&
+        hideInviteLinks == _semanticLabelHidesInvites) {
       return cached;
     }
-    final String summary = messageAccessibilitySummary(msg, l10n);
+    final String summary = messageAccessibilitySummary(
+      msg,
+      l10n,
+      hiddenInviteLabel: hideInviteLinks ? l10n.inviteLinkHidden : null,
+    );
     final StringBuffer label = StringBuffer(
       l10n.messageAccessibilityLabel(author, summary),
     );
@@ -1351,6 +1363,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     _semanticLabelL10n = l10n;
     _semanticLabelSending = isSending;
     _semanticLabelFailed = isFailed;
+    _semanticLabelHidesInvites = hideInviteLinks;
     return _semanticLabel = label.toString();
   }
 

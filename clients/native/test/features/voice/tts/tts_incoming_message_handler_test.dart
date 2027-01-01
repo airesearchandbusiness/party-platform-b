@@ -90,13 +90,15 @@ TtsIncomingMessageContext _ttsContext({
   int flags = 0,
   bool explicitTts = false,
   bool enableTtsCommand = true,
+  String content = 'tank?',
+  String? hiddenInviteLabel,
 }) => TtsIncomingMessageContext(
   message: Message(
     id: '1',
     channelId: 'channel-1',
     authorId: 'other',
     authorName: 'Other',
-    content: 'tank?',
+    content: content,
     timestamp: DateTime.utc(2026),
     flags: flags,
     tts: explicitTts,
@@ -113,6 +115,7 @@ TtsIncomingMessageContext _ttsContext({
   l10n: testL10n,
   deduper: TtsRecentMessageDeduper(),
   highlighted: highlighted,
+  hiddenInviteLabel: hiddenInviteLabel,
   isDm: isDm,
 );
 
@@ -234,5 +237,21 @@ void main() {
         isTrue,
       );
     });
+  });
+
+  test('an invite link is not read out in streamer mode', () async {
+    final FluxerDatabase db = await _guildDb();
+    Future<String?> spoken(String? hiddenInviteLabel) => buildIncomingTtsText(
+      context: _ttsContext(
+        highlighted: false,
+        content: 'join https://fluxer.gg/sEcReT42',
+        hiddenInviteLabel: hiddenInviteLabel,
+      ),
+      database: db,
+    );
+    expect(await spoken(null), contains('sEcReT42'));
+    final String? hidden = await spoken('Invite link hidden');
+    expect(hidden, isNot(contains('sEcReT42')));
+    expect(hidden, contains('Invite link hidden'));
   });
 }

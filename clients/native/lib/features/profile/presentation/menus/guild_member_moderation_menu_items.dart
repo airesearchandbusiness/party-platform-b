@@ -94,9 +94,6 @@ void appendGuildMemberModerationMenuItems({
                   guildId: guildId,
                   userId: userId,
                   body: GuildMemberUpdateRequest(
-                    nick: currentNick == null
-                        ? const JsonNullable.undefined()
-                        : JsonNullable.of(currentNick),
                     communicationDisabledUntil: JsonNullable.of(
                       DateTime.now().toUtc().add(Duration(seconds: seconds)),
                     ),

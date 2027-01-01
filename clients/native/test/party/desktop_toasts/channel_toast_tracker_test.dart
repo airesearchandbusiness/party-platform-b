@@ -316,6 +316,25 @@ void main() {
       );
     });
 
+    test('an invite link in a message is hidden in streamer mode', () async {
+      final ProviderContainer c = await _startBinding(streamer: true);
+      await c
+          .read(streamerModeProvider.notifier)
+          .setDisableNotifications(value: false);
+      await _emit(
+        c,
+        triageMessage(
+          '100000000000000001',
+          content: 'join https://fluxer.gg/sEcReT42 now',
+        ),
+        shows: 1,
+      );
+      expect(
+        _bindingsOf(_plugin.shown.single)['partyBody'],
+        'join Invite link hidden now',
+      );
+    });
+
     test('a highlight word shows the banner again', () async {
       final ProviderContainer c = await _startBinding();
       await _emit(c, triageMessage('100000000000000001'), shows: 1);

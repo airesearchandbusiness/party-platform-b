@@ -1037,6 +1037,15 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
       'Pokušajte zatražiti novu pozivnicu.';
 
   @override
+  String get embedInviteHiddenTitle => 'Invite hidden';
+
+  @override
+  String get embedInviteHiddenSubtitle => 'Streamer mode hides invites.';
+
+  @override
+  String get inviteLinkHidden => 'Invite link hidden';
+
+  @override
   String get embedInviteUnavailable => 'Pozivnica nedostupna';
 
   @override

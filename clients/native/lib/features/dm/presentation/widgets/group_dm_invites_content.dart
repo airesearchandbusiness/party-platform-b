@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/domain/group_dm_utils.dart';
 import 'package:fluxer_app/features/dm/providers/group_dm_invites_provider.dart';
+import 'package:fluxer_app/features/guilds/presentation/widgets/invite_text.dart';
 import 'package:fluxer_app/features/settings/domain/guild/guild_invite_entry.dart';
 import 'package:fluxer_app/features/settings/domain/guild/guild_invites_state.dart';
 import 'package:fluxer_app/features/settings/utils/guild/guild_invites_utils.dart';
@@ -260,7 +261,7 @@ class _GroupDmInviteRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
+          InviteText(
             inviteUrl,
             style: context.textStyles.bodySmall.copyWith(
               color: context.colors.textPrimary,

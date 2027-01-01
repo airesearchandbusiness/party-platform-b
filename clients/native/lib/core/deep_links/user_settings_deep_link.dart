@@ -1,6 +1,7 @@
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/deep_links/deep_link_path_policy.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
+import 'package:fluxer_app/core/utils/uri_decode.dart';
 import 'package:fluxer_app/features/settings/domain/user_settings_section.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_deep_link_scope.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_field_registry.dart';
@@ -52,7 +53,9 @@ UserSettingsDeepLinkTarget? parseUserSettingsDeepLink(Uri uri) {
   if (!isUserSettingsDeepLinkPath(uri)) {
     return null;
   }
-  final String? tab = uri.queryParameters['tab'];
+  final Map<String, String> query =
+      decodeQueryParameters(uri) ?? const <String, String>{};
+  final String? tab = query['tab'];
   if (tab == null || !_isUserSettingsTabType(tab)) {
     return const UserSettingsDeepLinkTarget();
   }
@@ -65,7 +68,7 @@ UserSettingsDeepLinkTarget? parseUserSettingsDeepLink(Uri uri) {
   if (nestedTabSection != null) {
     return UserSettingsDeepLinkTarget(section: nestedTabSection, tab: tab);
   }
-  final String? sectionParam = uri.queryParameters['section'];
+  final String? sectionParam = query['section'];
   final String? rawSection =
       sectionParam != null && sectionParam.trim().isNotEmpty
       ? sectionParam

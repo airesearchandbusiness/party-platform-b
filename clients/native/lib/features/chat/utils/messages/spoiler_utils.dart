@@ -1,3 +1,4 @@
+import 'package:fluxer_app/core/utils/uri_decode.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/attachment_url_signature.dart';
@@ -58,25 +59,27 @@ String _canonicalHost(Uri uri) {
 
 String? _youtubeVideoId(Uri uri) {
   final host = _canonicalHost(uri);
+  final List<String> segments = decodePathSegments(uri) ?? const <String>[];
+  final String? video = decodeQueryParameters(uri)?['v'];
   if (host == 'youtu.be') {
-    if (uri.pathSegments.isEmpty) {
+    if (segments.isEmpty) {
       return null;
     }
-    final id = uri.pathSegments.first;
+    final id = segments.first;
     return id.isEmpty ? null : id;
   }
   if (host == 'youtube.com' ||
       host == 'm.youtube.com' ||
       host == 'music.youtube.com') {
-    if (uri.pathSegments.isEmpty) {
-      return uri.queryParameters['v'];
+    if (segments.isEmpty) {
+      return video;
     }
-    final String first = uri.pathSegments.first;
+    final String first = segments.first;
     if (first == 'watch') {
-      return uri.queryParameters['v'];
+      return video;
     }
     if (first == 'embed' || first == 'shorts' || first == 'v') {
-      return uri.pathSegments.length > 1 ? uri.pathSegments[1] : null;
+      return segments.length > 1 ? segments[1] : null;
     }
   }
   return null;

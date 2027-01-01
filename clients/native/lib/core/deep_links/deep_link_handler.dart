@@ -67,6 +67,14 @@ class DeepLinkHandler extends _$DeepLinkHandler {
   }
 
   void _handleDeepLink(Uri uri) {
+    try {
+      _routeDeepLink(uri);
+    } on FormatException {
+      talker.warning('[DeepLink] Ignored a link that cannot be decoded');
+    }
+  }
+
+  void _routeDeepLink(Uri uri) {
     final Uri normalizedUri = normalizeIncomingDeepLinkUri(uri);
     talker.info('[DeepLink] Received: ${sanitizeDeepLinkForLog(uri)}');
 

@@ -379,7 +379,6 @@ class VoiceParticipantContextMenu {
             userId: userId,
             username: username,
             capabilities: roleMenuState.capabilities,
-            currentNick: roleMenuState.currentNick,
             close: close,
           );
       if (moderationEntries.isNotEmpty) {

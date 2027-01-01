@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/chat/utils/messages/spoiler_utils.dart';
 import 'package:fluxer_app/features/emoji/presentation/sheets/emoji_info_bottom_sheet.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_code_utils.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_link_navigator.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/open_user_settings_deep_link.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
@@ -33,8 +34,8 @@ import 'package:go_router/go_router.dart';
 
 String _fluxerAppLinkToHttps(String href) {
   if (href.startsWith('fluxer://')) {
-    final Uri uri = Uri.parse(href);
-    return 'https://fluxer.app${uri.path}';
+    final Uri? uri = Uri.tryParse(href);
+    return uri == null ? href : 'https://fluxer.app${uri.path}';
   }
   if (href.startsWith('fluxer:/')) {
     return 'https://fluxer.app/${href.substring('fluxer:/'.length)}';
@@ -138,6 +139,15 @@ Widget? _fluxerLinkWidgetBuilder(
   String href,
   TextStyle style,
 ) {
+  try {
+    return _buildLinkWidget(context, href, style);
+  } on FormatException {
+    // Anyone can post a malformed link. It must not take the message down.
+    return null;
+  }
+}
+
+Widget? _buildLinkWidget(BuildContext context, String href, TextStyle style) {
   final UserSettingsDeepLinkTarget? settingsTarget = _parseSettingsDeepLinkHref(
     href,
   );
@@ -293,6 +303,7 @@ FluxerMarkdownConfig createFluxerMarkdownConfig({
   bool alwaysUnderlineLinks = false,
   bool dimStrikethroughText = true,
   bool animateCustomEmoji = true,
+  String? hiddenInviteLabel,
 }) {
   return FluxerMarkdownConfig(
     unicodeEmojiUrlBuilder: getTwemojiUrl,
@@ -325,6 +336,8 @@ FluxerMarkdownConfig createFluxerMarkdownConfig({
     onTapLink: _fluxerOnTapLink,
     onMiddleClickLink: _fluxerOnMiddleClickLink,
     onMaskedLinkHover: handleMaskedLinkHover,
+    hiddenLinkLabel: hiddenInviteLabel,
+    hideLinks: replaceInviteLinks,
     spoilersInitiallyRevealed: revealSpoilers,
     spoilerSyncController: spoilerSyncController,
     spoilerSyncKeyNormalizer: normalizeSpoilerUrl,

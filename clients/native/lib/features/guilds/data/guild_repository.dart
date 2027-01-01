@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:fluxer_app/core/database/bulk_upsert.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
+import 'package:fluxer_app/core/push/notification/clear.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart'
     as app_channel;
 import 'package:fluxer_app/features/guilds/data/guild_local_cleanup.dart';
@@ -47,6 +49,7 @@ class GuildRepository {
           unavailable: unavailableIds.contains(guild.id),
         );
       }).toList();
+      Map<String, List<String>> removed = const <String, List<String>>{};
       await _db.transaction(() async {
         if ((await _db.authSessionDao.getActiveSession())?.userId != userId) {
           return;
@@ -69,7 +72,7 @@ class GuildRepository {
           ...stored.keys,
           ...apiIds,
         };
-        await removeGuildsNotInLocalDb(
+        removed = await removeGuildsNotInLocalDb(
           _db,
           guildIdsKeptAfterMembershipSync(
             apiGuildIds: apiIds,
@@ -78,13 +81,21 @@ class GuildRepository {
           ),
         );
       });
+      _clearNotifications(removed.values.expand((List<String> ids) => ids));
     } on DioException catch (e) {
       throw Exception(e.response?.statusMessage ?? 'Failed to fetch servers');
     }
   }
 
   Future<void> removeGuildLocally(String guildId) async {
-    await removeGuildFromLocalDb(_db, guildId);
+    _clearNotifications(await removeGuildFromLocalDb(_db, guildId));
+  }
+
+  // The gateway finds no channels left when it reports the same removal.
+  void _clearNotifications(Iterable<String> channelIds) {
+    for (final String channelId in channelIds) {
+      unawaited(PushNotificationClear.cancelForChannel(channelId));
+    }
   }
 
   Future<void> stageGuildJoinFromInvite(

@@ -1,3 +1,5 @@
+import 'package:fluxer_app/core/utils/uri_decode.dart';
+
 const Set<String> _sensitiveDeepLinkQueryKeys = <String>{
   'token',
   'code',
@@ -13,7 +15,12 @@ const Set<String> _sensitiveDeepLinkQueryKeys = <String>{
 const Set<String> _redactedPathSegmentRoots = <String>{'invite', 'gift'};
 
 String sanitizeDeepLinkForLog(Uri uri) {
-  final List<String> segments = List<String>.from(uri.pathSegments);
+  final List<String>? decodedSegments = decodePathSegments(uri);
+  final Map<String, String>? decodedQuery = decodeQueryParameters(uri);
+  if (decodedSegments == null || decodedQuery == null) {
+    return '<unreadable link>';
+  }
+  final List<String> segments = List<String>.from(decodedSegments);
   final String hostRoot = uri.host.toLowerCase();
   if (_redactedPathSegmentRoots.contains(hostRoot) && segments.isNotEmpty) {
     segments[0] = '<redacted>';
@@ -30,7 +37,7 @@ String sanitizeDeepLinkForLog(Uri uri) {
       : '/${segments.join('/')}';
 
   final Map<String, String> query = <String, String>{};
-  for (final MapEntry<String, String> entry in uri.queryParameters.entries) {
+  for (final MapEntry<String, String> entry in decodedQuery.entries) {
     query[entry.key] = _isSensitiveDeepLinkQueryKey(entry.key)
         ? '<redacted>'
         : entry.value;

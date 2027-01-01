@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/media/chat_network
 import 'package:fluxer_app/features/chat/presentation/widgets/media/media_load_error_placeholder.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_display_utils.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_download_service.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/attachment_filename_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/favorite_media_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/gif_preview_media_policy.dart';
 import 'package:fluxer_app/features/chat/utils/media/hdr_aware_image_url.dart';
@@ -375,7 +376,14 @@ class _AttachmentMediaViewerShellState
         context: context,
         ref: ref,
         url: url,
-        filename: item.filename,
+        // An embed is named after its title, which has no extension.
+        filename: item.attachmentId == null
+            ? withMediaExtension(
+                item.filename,
+                url: url,
+                contentType: item.contentType,
+              )
+            : item.filename,
       ),
     );
   }

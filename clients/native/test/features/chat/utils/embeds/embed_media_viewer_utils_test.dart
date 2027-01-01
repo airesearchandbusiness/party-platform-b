@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/utils/embeds/embed_gallery_utils.dart';
 import 'package:fluxer_app/features/chat/utils/embeds/embed_media_viewer_utils.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_media_viewer.dart';
 
@@ -122,6 +123,39 @@ void main() {
       expect(
         resolveEmbedMediaViewerFilename(url: 'https://fluxerusercontent.com/'),
         'image',
+      );
+    });
+
+    test('falls back to image when the URL cannot be decoded', () {
+      expect(
+        resolveEmbedMediaViewerFilename(
+          url: 'https://fluxerusercontent.com/%ff',
+        ),
+        'image',
+      );
+    });
+  });
+
+  group('embedAudioAttachmentFilename', () {
+    const EmbedMedia audio = EmbedMedia(url: 'https://example.com/a/song.mp3');
+
+    test('a dot in the title is not an extension', () {
+      expect(
+        embedAudioAttachmentFilename(
+          embed: const Embed(type: EmbedType.link, title: 'Patch 1.2'),
+          audio: audio,
+        ),
+        'Patch 1.2.mp3',
+      );
+    });
+
+    test('a title that names the file keeps its extension', () {
+      expect(
+        embedAudioAttachmentFilename(
+          embed: const Embed(type: EmbedType.link, title: 'song.ogg'),
+          audio: audio,
+        ),
+        'song.ogg',
       );
     });
   });

@@ -549,6 +549,12 @@ sounds. Turn this off with **Streamer mode: still alert me for DMs and
 mentions** in **Settings > Gaming > Game mode** (default on,
 Desktop).
 
+With "Hide invite links" on, an invite reads "Invite link hidden" in
+messages, desktop notifications, text-to-speech and the invite and member
+lists, and an invite card in chat does not name the community. Copying an
+invite or opening one from chat still works. Invites inside a multi-line
+code block are not hidden.
+
 "Disable all sound effects" in streamer mode silences other people's
 sounds (messages, mentions, joins and leaves). It never silences your own
 mute, deafen and push-to-talk sounds, the voice lost and back sounds, or

@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:cross_file/cross_file.dart';
+import 'package:fluxer_app/core/utils/uri_decode.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/attachment_mime_utils.dart';
 import 'package:path/path.dart' as path_lib;
 
@@ -74,6 +77,96 @@ String stripUnsafeFilenameCharacters(String name) {
   }
   return replaced;
 }
+
+/// Bytes, as most file systems allow 255 for a whole name.
+const int _kMaxDownloadFilenameBytes = 200;
+
+final RegExp _whitespaceRun = RegExp(r'\s+');
+// C1 controls, and the zero-width and direction characters that can make
+// "exe.png" read as another name.
+final RegExp _invisibleFilenameCharacters = RegExp(
+  '[\u0080-\u009f\u00ad\u061c\u200b-\u200f\u202a-\u202e'
+  '\u2060-\u206f\ufeff]',
+);
+final RegExp _trailingDotsAndSpaces = RegExp(r'[. ]+$');
+final RegExp _windowsReservedName = RegExp(
+  r'^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[0-9\u00b9\u00b2\u00b3]) *(?:\.|$)',
+  caseSensitive: false,
+);
+final RegExp _filenameExtension = RegExp(r'\.[A-Za-z0-9]{1,10}$');
+
+/// [name] as a file name every system accepts, empty when nothing is left.
+String safeDownloadFilename(String name) {
+  final String cleaned = stripUnsafeFilenameCharacters(
+    name
+        .replaceAll(_invisibleFilenameCharacters, '')
+        .replaceAll(_whitespaceRun, ' '),
+  ).replaceFirst(_trailingDotsAndSpaces, '');
+  final String allowed = _windowsReservedName.hasMatch(cleaned)
+      ? '_$cleaned'
+      : cleaned;
+  return _shortenFilename(allowed);
+}
+
+String _shortenFilename(String name) {
+  if (utf8.encode(name).length <= _kMaxDownloadFilenameBytes) {
+    return name;
+  }
+  final String extension = _filenameExtension.stringMatch(name) ?? '';
+  final StringBuffer stem = StringBuffer();
+  int room = _kMaxDownloadFilenameBytes - extension.length;
+  for (final int rune
+      in name.substring(0, name.length - extension.length).runes) {
+    final String character = String.fromCharCode(rune);
+    room -= utf8.encode(character).length;
+    if (room < 0) {
+      break;
+    }
+    stem.write(character);
+  }
+  return '${stem.toString().replaceFirst(_trailingDotsAndSpaces, '')}$extension';
+}
+
+const Set<String> _mediaExtensions = <String>{
+  'jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif', 'avif', 'bmp', 'jxl', //
+  'mp4', 'webm', 'mov', 'm4v', 'mkv', //
+  'mp3', 'wav', 'ogg', 'oga', 'opus', 'm4a', 'flac', 'aac',
+};
+
+/// [name] with the extension of the media at [url], unless it has one. A dot
+/// alone is no extension: an embed title can be "Patch 1.2".
+String withMediaExtension(
+  String name, {
+  required String url,
+  String? contentType,
+}) {
+  if (_isMediaExtension(_filenameExtension.stringMatch(name.trim()))) {
+    return name;
+  }
+  final Uri? uri = Uri.tryParse(url);
+  // A proxy can convert the image, whatever its original type was.
+  final String? format = uri == null
+      ? null
+      : decodeQueryParameters(uri)?['format'];
+  final String fromType = attachmentExtensionForMime(
+    contentType?.split(';').first.trim(),
+  );
+  for (final String? extension in <String?>[
+    if (format != null) '.$format',
+    fromType,
+    _filenameExtension.stringMatch(uri?.path ?? ''),
+  ]) {
+    if (_isMediaExtension(extension)) {
+      return '$name${extension!.toLowerCase()}';
+    }
+  }
+  return name;
+}
+
+bool _isMediaExtension(String? dotted) =>
+    dotted != null &&
+    dotted.isNotEmpty &&
+    _mediaExtensions.contains(dotted.substring(1).toLowerCase());
 
 String sanitizeAttachmentFilename(String name, {String? mimeType}) {
   final String trimmed = stripUnsafeFilenameCharacters(name);

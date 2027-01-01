@@ -1349,6 +1349,18 @@
   "@embedInviteUnknownSubtitle": {
     "description": "Subtitle when an invite is expired or invalid."
   },
+  "embedInviteHiddenTitle": "Invite hidden",
+  "@embedInviteHiddenTitle": {
+    "description": "Title of an invite card in chat while streamer mode hides invites."
+  },
+  "embedInviteHiddenSubtitle": "Streamer mode hides invites.",
+  "@embedInviteHiddenSubtitle": {
+    "description": "Subtitle of an invite card in chat while streamer mode hides invites."
+  },
+  "inviteLinkHidden": "Invite link hidden",
+  "@inviteLinkHidden": {
+    "description": "Shown in place of an invite link or code while streamer mode hides invites."
+  },
   "embedInviteUnavailable": "Invite unavailable",
   "@embedInviteUnavailable": {
     "description": "Disabled button label when an invite is unavailable."

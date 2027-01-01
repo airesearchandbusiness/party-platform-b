@@ -190,6 +190,10 @@ void desktopMessageNotificationBinding(Ref ref) {
           message: message,
           l10n: ref.read(appLocalizationsProvider),
           useSubtitle: Platform.isMacOS,
+          hiddenInviteLabel:
+              ref.read(streamerModeProvider).shouldHideInviteLinks
+              ? ref.read(appLocalizationsProvider).inviteLinkHidden
+              : null,
         );
     if (content == null || !ref.mounted) {
       return;

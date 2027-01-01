@@ -75,6 +75,39 @@ List<String> findMessageInviteCodes(String content) {
   return result;
 }
 
+String? _cachedInviteLinkPatternKey;
+RegExp? _cachedInviteLinkPattern;
+
+/// Any invite link in a text, with what follows its code: an address on a
+/// known invite host, `<any host>/invite/CODE` and the app's own links.
+RegExp _inviteLinkPattern() {
+  final List<String> bases = <String>[
+    ...kOfficialInviteUrlBases,
+    ..._officialMessageInviteUrlBases,
+    InstanceEndpoints.invite,
+    '${InstanceEndpoints.webApp}/invite',
+  ];
+  final String key = bases.join('|');
+  if (_cachedInviteLinkPatternKey != key || _cachedInviteLinkPattern == null) {
+    _cachedInviteLinkPatternKey = key;
+    final String known = <String>{
+      for (final String base in bases) ?normalizeGiftUrlBase(base),
+    }.map(RegExp.escape).join('|');
+    _cachedInviteLinkPattern = RegExp(
+      r'(?<![a-zA-Z0-9.\-])'
+      '(?:(?:https?://)?(?:(?:www\\.)?(?:$known)|[^/\\s<>()\\[\\]]+/invite)/'
+      '|(?:fluxer|party):/{0,2}invite/)'
+      r'[a-zA-Z0-9\-]{2,32}(?![a-zA-Z0-9\-])[^\s<>()\[\]]*',
+      caseSensitive: false,
+    );
+  }
+  return _cachedInviteLinkPattern!;
+}
+
+/// [text] with [replacement] in place of each invite link.
+String replaceInviteLinks(String text, String replacement) =>
+    text.replaceAll(_inviteLinkPattern(), replacement);
+
 final RegExp _bareInviteCodePattern = RegExp(r'^[a-zA-Z0-9\-]{2,32}$');
 final RegExp _genericInvitePathPattern = RegExp(
   r'(?:https?:\/\/)?[^/\s]+/invite/([a-zA-Z0-9\-]{2,32})',

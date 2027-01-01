@@ -1033,6 +1033,15 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get embedInviteUnknownSubtitle => 'Próbálj meg új meghívót kérni.';
 
   @override
+  String get embedInviteHiddenTitle => 'Invite hidden';
+
+  @override
+  String get embedInviteHiddenSubtitle => 'Streamer mode hides invites.';
+
+  @override
+  String get inviteLinkHidden => 'Invite link hidden';
+
+  @override
   String get embedInviteUnavailable => 'Meghívó nem elérhető';
 
   @override
