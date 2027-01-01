@@ -110,6 +110,8 @@ cd /opt/party-platform/deploy
 (umask 077; age -d -i key.txt party-settings.tar.age | tar -x)
 ```
 
+Then skip the `restore --check` line below: it needs a running container, and a new host has none yet.
+
 The decrypted archive holds every secret of the instance, so only its owner may read it, and it has to go even when a later step fails. Keep `key.txt` at mode 0600 while it is here.
 
 ```sh

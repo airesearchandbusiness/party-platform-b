@@ -760,6 +760,11 @@ class ChatViewModel extends _$ChatViewModel {
   final Map<String, Message> _inFlightOptimisticMessages = <String, Message>{};
   final Map<String, int> _sendsAwaitingReconnect = <String, int>{};
   final Map<String, List<String>> _maybeCreatedSends = <String, List<String>>{};
+
+  /// Those in [_maybeCreatedSends] only while the server is asked about them.
+  /// Nothing says that it has them, and discarding any other one deletes a
+  /// message like it from the channel.
+  final Set<String> _askedAboutSends = <String>{};
   final Map<String, Future<_MaybeCreatedLookup>> _maybeCreatedLookups =
       <String, Future<_MaybeCreatedLookup>>{};
   final Set<String> _maybeCreatedResolvers = <String>{};
@@ -795,6 +800,7 @@ class ChatViewModel extends _$ChatViewModel {
     // Party: send blips (lib/party/chat_send).
     _partyBlips.forgetAll();
     _maybeCreatedSends.clear();
+    _askedAboutSends.clear();
     _maybeCreatedLookups.clear();
     _maybeCreatedResolvers.clear();
     _pendingDeleteFutures.clear();
@@ -6239,6 +6245,15 @@ class ChatViewModel extends _$ChatViewModel {
         _dropLocalSend(optimisticMessageId, clientNonce);
       }
     } on Object catch (error, st) {
+      if (error is DioException &&
+          error.type == DioExceptionType.cancel &&
+          (!ref.mounted || !_isMessageUploadSessionActive(clientNonce))) {
+        // Cancelled by the player, or ended with its account.
+        if (ref.mounted) {
+          _dropLocalSend(optimisticMessageId, clientNonce);
+        }
+        return;
+      }
       talker.error(
         '[ChatViewModel] send api_error channelId=$channelId',
         error,
@@ -6705,7 +6720,8 @@ class ChatViewModel extends _$ChatViewModel {
     final List<String>? maybeCreatedFilenames = _maybeCreatedSends.remove(
       message.id,
     );
-    if (nonce != null && maybeCreatedFilenames != null) {
+    final bool onlyAsked = _askedAboutSends.remove(message.id);
+    if (nonce != null && maybeCreatedFilenames != null && !onlyAsked) {
       unawaited(
         ref
             .read(abandonedMessageSendsProvider.notifier)
@@ -6902,6 +6918,7 @@ class ChatViewModel extends _$ChatViewModel {
           _maybeCreatedSends.remove(optimisticMessageId) == null) {
         return absent;
       }
+      _askedAboutSends.remove(optimisticMessageId);
       _retrySendOptions.remove(optimisticMessageId);
       _sendsAwaitingReconnect.remove(optimisticMessageId);
       ref
@@ -6988,9 +7005,14 @@ class ChatViewModel extends _$ChatViewModel {
     return true;
   }
 
+  void _stopAskingAbout(String messageId) {
+    if (_askedAboutSends.remove(messageId)) {
+      _maybeCreatedSends.remove(messageId);
+    }
+  }
+
   Future<void> _resendLocalMessage(Message message) async {
     final bool pastDedupeWindow = !_insideSendNonceDedupeWindow(message);
-    bool onlyToAsk = false;
     if (pastDedupeWindow &&
         _retrySendOptions[message.id]?.forward == null &&
         message.clientNonce != null) {
@@ -6998,7 +7020,7 @@ class ChatViewModel extends _$ChatViewModel {
       // hidden that it has the message. So ask before posting again. Not for
       // a forward: without text, it could be taken for another message.
       _maybeCreatedSends.putIfAbsent(message.id, () {
-        onlyToAsk = true;
+        _askedAboutSends.add(message.id);
         return _withSavedMedia(message.id, _uploadFilenames(message));
       });
     }
@@ -7013,9 +7035,7 @@ class ChatViewModel extends _$ChatViewModel {
       }
       final Object? error = lookup.error;
       if (error != null) {
-        if (onlyToAsk) {
-          _maybeCreatedSends.remove(message.id);
-        }
+        _stopAskingAbout(message.id);
         _failResend(message, error);
         return;
       }
@@ -7024,11 +7044,7 @@ class ChatViewModel extends _$ChatViewModel {
           !_maybeCreatedSends.containsKey(message.id)) {
         return;
       }
-      if (onlyToAsk) {
-        // Nothing says that the server has it. Discarding a message in the
-        // map deletes one like it from the channel.
-        _maybeCreatedSends.remove(message.id);
-      }
+      _stopAskingAbout(message.id);
     }
     final _RetrySendOptions? options = _retrySendOptions[message.id];
     final String? uploadNonce = message.clientNonce;

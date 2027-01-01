@@ -2074,6 +2074,27 @@ void main() {
       });
     }
 
+    test('can be discarded during the lookup without deleting a message like '
+        'it', () async {
+      final (container, adapter, notifier, connection) = await setUpOldSend();
+      connection.current = GatewayState.connected;
+      adapter
+        ..holdLatestFetch = true
+        ..latestMessages.add(delivered);
+      final Future<void> retry = notifier.retryMessageSend(oldNonce);
+      await pumpEventQueue();
+
+      notifier.cancelSendingMessage(
+        container.read(chatViewModelProvider).messages.first.id,
+      );
+      adapter.releaseLatestFetch();
+      await retry;
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 0);
+      expect(adapter.deletedPaths, isEmpty);
+    });
+
     test('is not posted again when it is saved media the server has', () async {
       final (container, adapter, notifier, _) = await setUpOldSend(
         extra: <String, Object?>{
@@ -2318,6 +2339,24 @@ void main() {
 
       expect(client.tokens.single.isCancelled, isTrue);
       expect(container.read(messageUploadSessionsProvider('me')), isEmpty);
+      expect(toasts(container), isEmpty);
+    });
+
+    test('end without an error while signing out takes its time', () async {
+      final (container, adapter, _) = await setUpUpload(held: false);
+      adapter.holdSend = true;
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+      await notifier.sendMessage(text: 'clip');
+      await pumpEventQueue();
+      expect(adapter.messagePostCount, 1);
+
+      // Signing out then waits for the connection to close.
+      notifier.partyEndUploads();
+      await _flushAsync();
+
+      expect(container.read(chatViewModelProvider).messages, isEmpty);
       expect(toasts(container), isEmpty);
     });
 
