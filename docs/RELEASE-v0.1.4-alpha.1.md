@@ -43,6 +43,9 @@ Details: [In voice](https://github.com/amirX01/party-platform/blob/main/docs/GAM
 - **Is it my connection?** A signal icon next to your voice status says Good, Fair or Poor, measured from your own microphone's connection (round trip, jitter and loss) together with the voice server's rating. A level changes only after it holds for a few seconds, and the label says it in words, not only colour. Clicking the status line shows the numbers. **Settings > Gaming > Voice connection quality > Measure my voice connection**. Default on; reads the call's statistics every 2 seconds while Party is on screen. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#is-it-my-connection).
 - **Connection history:** for when a teammate says "you were breaking up" and the signal icon is already green again. It looks back at the last 5 minutes or the whole call, and at up to four earlier calls, and says in one sentence whether it was probably you, with a timeline, the highest values, the reconnects and device changes, and a report to paste in chat that names nobody. It is kept in memory only and is gone when Party closes. Click the voice status line, then **Connection history**, or **Settings > Gaming > Connection history**. Default on; the reading every 2 seconds then runs during the whole call, but not while Party is minimized with **Save resources while Party is minimized** on. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#connection-history).
 - **Who is muted, deafened or streaming:** other people's mute, deafen, camera and stream show as the same set of icons in the channel list, on call tiles and in picture-in-picture. A moderator's mute or deafen gets a small lock and the tooltip "Muted by server" or "Deafened by server", and screen readers hear the same words. Picture-in-picture shows the person's name. **Settings > Gaming > Picture-in-picture > Show names in picture-in-picture**. Default on. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#who-is-muted-deafened-or-streaming).
+- **Changing the microphone in a call:** the microphone you pick is used at once, or when you unmute. Before, the old one kept sending until you left the call. Noise suppression, echo cancellation and Studio mode also change at once. If the new microphone does not open, Party says so. All.
+- **Camera and share never run unseen:** changing voice channel ends your screen share for everyone, and the next share shows as on and can always be stopped. Turning a phone no longer opens a camera you turned off. If a moderator moves you, your camera goes off and Party says so; it never comes on by itself. All.
+- **Changing voice region:** you hear the others again even when your camera or share cannot restart, and Party says which one was turned off. On Android 14 and later a screen share ends at that moment and you start it again. All.
 
 ## In a match
 
@@ -61,6 +64,7 @@ Details: [In a match, with Party behind the game](https://github.com/amirX01/par
 - **Party does not take focus:** starting with your computer, pinning the window and a call flash leave the game in front. No setting. Desktop; the start on the taskbar is Windows.
 - **Show what you're playing:** when a game has been full screen in front for 30 seconds, your custom status becomes "Playing <game>", and it clears about a minute after the game closes. A status you typed yourself is kept, or with **Show the game, then put mine back** it comes back afterwards. Editing the status by hand on any device makes Party leave it alone until the next game. Apps can be hidden or renamed, and hiding the game that is showing takes it down at once; browsers and video players are hidden by default. Friends, people in shared communities and your other devices see the game's name. **Settings > Gaming > What I'm playing**. Default off. Windows. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#show-what-youre-playing).
 - **Video under a full-screen game:** while a full-screen game covers Party's whole window, Party stops downloading the cameras and streams in your call; voice and stream sound go on, and the picture comes back when you switch to Party. **Settings > Gaming > Video under a game**. Default on; needs full-screen game detection. Windows. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#video-under-a-full-screen-game).
+- **Typing @, € or ę never sends a quick message:** a character typed with AltGr no longer sends a quick message or starts a ready check, in Party or in another app. Ctrl with the left Alt key still works. On a Mac, Option with a letter, number or symbol no longer does either; add Ctrl or Cmd to such a key. Desktop.
 
 ## Narrow column and tray
 
@@ -95,6 +99,9 @@ Details: [Catching up after a match](https://github.com/amirX01/party-platform/b
 - **Smaller copies of screenshots:** when a PNG, JPEG or BMP picture is over the server's upload limit, Party offers a smaller copy and shows both sizes. Nothing is attached until you confirm, and the original is never changed. **Settings > Gaming > Sharing screenshots**. Default on. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#sharing-screenshots).
 - **Plan a session across time zones:** type "tonight at 9" or choose **Insert a time**, and everyone reads the time in their own time zone. On desktop, a message with a time can remind you 10 minutes before. **Settings > Gaming > Planning a session**. Default on. All; reminders are Desktop. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#plan-a-session-across-time-zones).
 - **Moving to a new PC:** save your Gaming settings, highlight words and quick messages to a readable file and load them elsewhere, with a preview and **Undo**. It holds no sign-in data, shortcuts, reminders, accounts, servers or channels. **Settings > Gaming > Back up and move**. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#moving-to-a-new-pc).
+- **What you type stays:** your text is kept when the message you answer is deleted, when you pick a GIF, and when you type on right after Enter. A GIF picked while you edit a message goes into the edit as a link. All.
+- **Messages go where you sent them:** a message or a voice message goes to the channel where you pressed send, with the reply you had open there, even when you switch channel at once. All.
+- **Muted channels stay muted:** a short server outage no longer makes Party forget a community's muted channels. All.
 
 ## Several accounts
 
@@ -115,13 +122,17 @@ Details: [Party keeps the CPU and GPU for the game](https://github.com/amirX01/p
 - **Finding your keys:** the cheat sheet (Ctrl+/) lists the voice keys you bound, call-screen tooltips show the key, and **Settings > Shortcuts** warns when a bind clashes with another bind, a Windows or overlay key, or a key games use. Warnings never change a bind. No setting. Desktop. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#finding-your-keys-and-spotting-clashes).
 - **Reduced motion follows Windows:** with "Sync reduced motion setting with system" on (the default), turning off Windows' **Animation effects** now turns on reduced motion in Party, as it already did on other systems. No new setting. Windows. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#readability-for-long-sessions).
 - **Calm motion while a game is running:** an optional switch makes transitions instant until a full-screen game closes. **Settings > Gaming > Calm motion**. Default off; needs full-screen game detection. Windows. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#calm-motion).
+- **Shortcuts without a mouse:** move to a key field with Tab, press Enter or Space, then press the key. This also sets push-to-talk. Desktop.
+- **Right numbers in every language:** in Russian, Ukrainian and other languages Party showed 21 as 1, and in Filipino 2, 3 and 5 as 1.
 
 ## Getting in
 
 Details: [Getting in for the first time](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#getting-in-for-the-first-time) in the gamer guide.
 
 - **Join your friends' community:** when you are signed in but not in any community yet, the home view offers a field for the invite link with **Join**, **Add a friend**, **Create a community** (where the server allows it) and **Not now**, above the friends list. On a phone it sits at the top of the conversation list. No setting. All.
-- **Paste the invite however you got it:** the invite field, the **Join community** dialog and the sign-in server field accept a full invite link, `party://` and `fluxer://` links, a bare code, or a link copied with brackets, quotes or the rest of a chat line around it. An invite from another server says which server it is for instead of failing with "invalid invite". Pasted into the sign-in server field, an invite link connects to that server and joins its community after you sign in. No setting. All.
+- **Paste the invite however you got it:** the invite field, the **Join community** dialog and the sign-in server field accept a full invite link, `party://` and `fluxer://` links, a bare code, or a link copied with brackets, quotes or the rest of a chat line around it. An invite from another server says which server it is for instead of failing with "invalid invite". Pasted into the sign-in server field, an invite link connects to that server and opens the invite after you sign in. No setting. All.
+- **An invite waits for you:** an invite link opened before you signed in is kept and opens once you are signed in. One pasted at sign-in survives a wrong password, two-step sign-in and signing in with the browser. All.
+- **Hide invite links hides them everywhere they usually show:** in streamer mode, chat, invite cards and lists, member lists, forum posts, desktop notifications and read-aloud text no longer show an invite. Copying still works. An invite inside a multi-line code block stays visible. All.
 
 ## Android
 
@@ -202,7 +213,7 @@ None of these has been run on a real device with a real game. If you try one, te
 - Windows Animation effects being picked up when Party is focused again (Windows 10 and 11, x64 and arm64), and calm motion with a real full-screen game, including one on a second monitor.
 - Show what you're playing: the names reported for Steam, Game Pass and Windows Store, anti-cheat-protected and exclusive full-screen games; set and clear timing seen from a friend's client; restoring a status with an emoji; and the server's content check with an unusual game name.
 - The name tag in Android's system picture-in-picture window and on small phones, how legible the server lock is, and what TalkBack, VoiceOver and Narrator say for the voice badges.
-- Joining from the first-run panel: pasting an invite from the Android and Windows clipboards, the panel at 400 pixels with 125% and 150% scaling, screen readers reading the invite error, and an invite pasted at sign-in joining after a real registration.
+- Joining from the first-run panel: pasting an invite from the Android and Windows clipboards, the panel at 400 pixels with 125% and 150% scaling, screen readers reading the invite error, and an invite pasted at sign-in opening after a real registration.
 - The channel header's More menu at 400 to 720 pixels with 125% and 150% scaling, what Narrator and NVDA say for it and its unread dot, and pins and notification settings opening from it.
 - Highlight words with real chat: clan tags with brackets, names in other scripts, and whether the mention sound and text-to-speech feel right during a match.
 - Readability colours with Windows High Contrast on.
@@ -230,6 +241,10 @@ None of these has been run on a real device with a real game. If you try one, te
 - On a phone: closing Party during a call and opening it again while the PC is in the same call, and a phone call during a Party call.
 - The Android APK installed over an earlier Party version on a phone.
 - Browser sign-in on Android, with and without the Fluxer app installed.
+- Changing the microphone during a call, also by unplugging it; a screen share across a channel change and a region change on Windows and on Android 14 or later; turning a phone with the camera on and off.
+- AltGr characters on German and Polish keyboards, in Party, in a browser and over a game, with quick message keys set.
+- An invite link that starts Party on a new phone and a new PC, through registration, two-step and browser sign-in.
+- Saving a picture from a link preview on a phone, an Android tablet and Windows.
 
 ## Verified
 
