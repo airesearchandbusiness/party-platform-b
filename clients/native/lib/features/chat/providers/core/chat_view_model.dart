@@ -5552,17 +5552,31 @@ class ChatViewModel extends _$ChatViewModel {
     sendError: ref.read(appLocalizationsProvider).chatMessageFailedToSend,
   );
 
+  /// [from] is what [takeComposerSend] gave when the player pressed send;
+  /// without it, that is now.
   Future<void> sendVoiceMessage({
     required String filePath,
     required int duration,
     required String waveform,
-  }) => _afterPreparingSends(
-    () => _sendVoiceMessageInner(
-      filePath: filePath,
-      duration: duration,
-      waveform: waveform,
-    ),
-  );
+    ComposerSend? from,
+  }) {
+    final ComposerSend send = from ?? takeComposerSend();
+    return _afterPreparingSends(() async {
+      bool consumed = false;
+      try {
+        consumed = await _sendVoiceMessageInner(
+          send: send,
+          filePath: filePath,
+          duration: duration,
+          waveform: waveform,
+        );
+      } finally {
+        if (!consumed) {
+          returnComposerSend(send);
+        }
+      }
+    });
+  }
 
   String _maybeSanitizeOutgoing(String text) {
     if (text.isEmpty) {
@@ -5790,30 +5804,40 @@ class ChatViewModel extends _$ChatViewModel {
         .returnClaim(nonce);
   }
 
-  Future<void> _sendVoiceMessageInner({
+  Future<bool> _sendVoiceMessageInner({
+    required ComposerSend send,
     required String filePath,
     required int duration,
     required String waveform,
   }) async {
-    final String channelId = state.channelId;
+    final String channelId = send.channelId;
+    if (!_isStillSender(send)) {
+      return false;
+    }
     if (channelId.isEmpty) {
       _notifySendBlocked(_SendBlockReason.channelNotReady);
-      return;
+      return false;
     }
-    if (state.editingMessage != null) {
-      return;
+    if (send.editing) {
+      return false;
     }
     final GuildComposerAccess? guildBlock = await _resolveGuildComposerBlock(
       channelId,
     );
+    if (!_isStillSender(send)) {
+      return false;
+    }
     if (guildBlock != null) {
       _notifySendBlocked(_SendBlockReason.guildAccess, guildBlock: guildBlock);
-      return;
+      return false;
     }
     final db.Channel? channelRow = await ref
         .read(fluxerDatabaseProvider)
         .channelDao
         .getChannelById(channelId);
+    if (!_isStillSender(send)) {
+      return false;
+    }
     final String guildId = channelRow?.guildId ?? '';
     ChannelPermissionBitsOutcome? permissionOutcome;
     if (guildId.isNotEmpty) {
@@ -5822,6 +5846,9 @@ class ChatViewModel extends _$ChatViewModel {
             ref: ref,
             channelId: channelId,
           );
+      if (!_isStillSender(send)) {
+        return false;
+      }
     }
     final int rateLimit = channelRow?.rateLimitPerUser ?? 0;
     final Duration? slowmodeRemaining = _activeSlowmodeRemaining(
@@ -5834,7 +5861,7 @@ class ChatViewModel extends _$ChatViewModel {
         _SendBlockReason.slowmode,
         remaining: slowmodeRemaining,
       );
-      return;
+      return false;
     }
     final String? currentUserId = ref.read(currentUserIdProvider);
     final db.User? currentUser = currentUserId == null
@@ -5843,6 +5870,9 @@ class ChatViewModel extends _$ChatViewModel {
               .read(fluxerDatabaseProvider)
               .userDao
               .getUserById(currentUserId);
+    if (!_isStillSender(send)) {
+      return false;
+    }
     final bool hasGlobalName =
         currentUser?.globalName?.trim().isNotEmpty ?? false;
     final String authorName = hasGlobalName
@@ -5859,12 +5889,15 @@ class ChatViewModel extends _$ChatViewModel {
           duration: duration,
           waveform: waveform,
         );
+    if (!_isStillSender(send)) {
+      return false;
+    }
     if (!validation.isValid) {
       _showUnexpectedSendError();
-      return;
+      return false;
     }
-    final String? replyToId = state.replyingTo?.id;
-    final bool replyMention = state.replyMentioning;
+    final String? replyToId = send.reply?.id;
+    final bool replyMention = send.replyMentioning;
     final List<PendingAttachment> claimed =
         ref
             .read(
@@ -5873,7 +5906,7 @@ class ChatViewModel extends _$ChatViewModel {
             ?.attachments ??
         const <PendingAttachment>[];
     if (claimed.isEmpty) {
-      return;
+      return false;
     }
     final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
     final List<Attachment> optimisticAttachments =
@@ -5894,26 +5927,27 @@ class ChatViewModel extends _$ChatViewModel {
       authorIsSystem: currentUser?.system ?? false,
       clientNonce: clientNonce,
       attachments: optimisticAttachments,
-      mentionedUserIds: replyMention && state.replyingTo != null
-          ? <String>[state.replyingTo!.authorId]
-          : const <String>[],
+      mentionedUserIds: send.mentionedUserIds,
       flags: kMessageFlagVoiceMessage,
     );
     _retrySendOptions[optimisticMessage.id] = _RetrySendOptions(
       replyMention: replyMention,
     );
-    state = state.copyWith(
-      replyingTo: null,
-      replyMentioning: false,
-      write: (
-        messages: [...state.messages, optimisticMessage],
-        origin: MessagesOrigin.ownSend,
-      ),
-      errorMessage: null,
-      scrollToBottomSignal: _scrollToBottomSignalAfterSend(),
-      stickyUnreadMessageId: null,
-      pendingAutoAckMessageId: _pendingAutoAckCovering(optimisticMessage.id),
-    );
+    if (state.channelId == channelId) {
+      state = state.copyWith(
+        write: (
+          messages: [...state.messages, optimisticMessage],
+          origin: MessagesOrigin.ownSend,
+        ),
+        errorMessage: null,
+        scrollToBottomSignal: _scrollToBottomSignalAfterSend(),
+        stickyUnreadMessageId: null,
+        pendingAutoAckMessageId: _pendingAutoAckCovering(optimisticMessage.id),
+      );
+    }
+    if (_composerShows(channelId)) {
+      unawaited(_flushComposerDraftSave());
+    }
     unawaited(ref.read(readStateRepositoryProvider).clearSticky(channelId));
     _registerInFlightOptimisticSend(optimisticMessage);
     unawaited(
@@ -5930,6 +5964,7 @@ class ChatViewModel extends _$ChatViewModel {
         messageFlags: kMessageFlagVoiceMessage,
       ),
     );
+    return true;
   }
 
   Future<bool> _sendContentInner(
