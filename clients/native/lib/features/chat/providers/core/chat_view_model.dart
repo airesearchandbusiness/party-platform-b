@@ -6857,9 +6857,69 @@ class ChatViewModel extends _$ChatViewModel {
             _kSendNonceDedupeWindow.inMilliseconds;
   }
 
+  List<String> _uploadFilenames(Message message) => <String>[
+    for (final PendingAttachment file
+        in ref
+                .read(
+                  messageUploadSessionsProvider(readAccountUserId(ref)),
+                )[message.clientNonce]
+                ?.attachments ??
+            const <PendingAttachment>[])
+      file.filename,
+  ];
+
+  /// The server lookup skips messages this device already has, and catching up
+  /// after an outage may have saved the delivered copy in the meantime.
+  /// Only for plain text: two files or stickers sent in a row look alike here.
+  Future<bool> _adoptSavedMatch(Message message) async {
+    if (message.content.isEmpty || message.attachments.isNotEmpty) {
+      return false;
+    }
+    final List<db.Message> rows = await ref
+        .read(fluxerDatabaseProvider)
+        .messageDao
+        .getMessagesInSnowflakeRange(
+          message.channelId,
+          snowflakeFromDateTime(
+            message.timestamp.subtract(const Duration(minutes: 1)),
+          ),
+          snowflakeFromDateTime(
+            message.timestamp.add(const Duration(minutes: 1)),
+          ),
+        );
+    if (!ref.mounted || !_maybeCreatedSends.containsKey(message.id)) {
+      return false;
+    }
+    final Message? saved = deliveredMatchForLocalSend(
+      rows.map(Message.fromRow).toList(),
+      message,
+    );
+    if (saved == null) {
+      return false;
+    }
+    _retrySendOptions.remove(message.id);
+    _commitDeliveredOptimisticSend(
+      channelId: message.channelId,
+      optimisticMessageId: message.id,
+      sent: saved,
+    );
+    return true;
+  }
+
   Future<void> _resendLocalMessage(Message message) async {
-    if (_maybeCreatedSends.containsKey(message.id) &&
-        !_insideSendNonceDedupeWindow(message)) {
+    final bool pastDedupeWindow = !_insideSendNonceDedupeWindow(message);
+    if (pastDedupeWindow &&
+        _retrySendOptions[message.id]?.forward == null &&
+        message.clientNonce != null) {
+      // The server no longer knows the nonce, and a lost connection may have
+      // hidden that it has the message. So ask before posting again. Not for
+      // a forward: without text, it could be taken for another message.
+      _maybeCreatedSends.putIfAbsent(
+        message.id,
+        () => _uploadFilenames(message),
+      );
+    }
+    if (pastDedupeWindow && _maybeCreatedSends.containsKey(message.id)) {
       final _MaybeCreatedLookup lookup = await _lookupMaybeCreatedSend(
         message.id,
       );
@@ -6871,6 +6931,11 @@ class ChatViewModel extends _$ChatViewModel {
       final Object? error = lookup.error;
       if (error != null) {
         _failResend(message, error);
+        return;
+      }
+      if (await _adoptSavedMatch(message) ||
+          !ref.mounted ||
+          !_maybeCreatedSends.containsKey(message.id)) {
         return;
       }
     }

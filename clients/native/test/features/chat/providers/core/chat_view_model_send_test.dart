@@ -1914,6 +1914,163 @@ void main() {
     });
   });
 
+  group('a message left unsent past the duplicate check of the server', () {
+    final DateTime sentAt = DateTime.now().toUtc().subtract(
+      const Duration(minutes: 10),
+    );
+    final String oldNonce = _snowflakeForUtc(sentAt);
+    final Map<String, Object?> delivered = _messageJson(
+      id: _snowflakeForUtc(sentAt.add(const Duration(seconds: 1))),
+      channelId: 'channel-1',
+      authorId: 'me',
+      content: 'offline',
+    );
+
+    /// A failed message from ten minutes ago, as a restart restores it.
+    Future<
+      (ProviderContainer, _SendAdapter, ChatViewModel, _StateGatewayConnection)
+    >
+    setUpOldSend({Map<String, Object?> extra = const {}}) async {
+      final FluxerDatabase db = openTestDatabase();
+      await db.localMessageSendsDao.upsert(
+        clientNonce: oldNonce,
+        channelId: 'channel-1',
+        authorId: 'me',
+        payloadJson: jsonEncode(<String, Object?>{
+          'content': 'offline',
+          'timestamp': sentAt.millisecondsSinceEpoch,
+          'maybe_created': false,
+          ...extra,
+        }),
+      );
+      final _StateGatewayConnection connection = _StateGatewayConnection()
+        ..current = GatewayState.reconnecting;
+      addTearDown(connection.dispose);
+      final (container, adapter, _) = await setUpChannel(
+        database: db,
+        overrides: <Override>[
+          gatewayHasAuthTokenProvider.overrideWithValue(true),
+          gatewayConnectionProvider.overrideWithValue(connection),
+        ],
+      );
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+      expect(
+        container.read(chatViewModelProvider).messages.single.hasFailed,
+        isTrue,
+      );
+      return (container, adapter, notifier, connection);
+    }
+
+    test('is not posted again when the server has it', () async {
+      final (container, adapter, notifier, _) = await setUpOldSend();
+      adapter.latestMessages.add(delivered);
+
+      await notifier.retryMessageSend(oldNonce);
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 0);
+      final Message message = container
+          .read(chatViewModelProvider)
+          .messages
+          .single;
+      expect(message.id, delivered['id']);
+      expect(message.hasFailed, isFalse);
+    });
+
+    test('is not posted again after the connection returns', () async {
+      final (container, adapter, notifier, connection) = await setUpOldSend();
+      adapter.connectionErrorSends = 1;
+      await notifier.retryMessageSend(oldNonce);
+      await _flushAsync();
+      expect(adapter.messagePostCount, 1);
+      expect(
+        container.read(chatViewModelProvider).messages.single.isSending,
+        isTrue,
+      );
+
+      // It had arrived; only the answer was lost.
+      adapter.latestMessages.add(delivered);
+      connection.current = GatewayState.connected;
+      container.read(gatewaySessionRecoveryProvider.notifier).bump();
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 1);
+      expect(
+        container.read(chatViewModelProvider).messages.single.id,
+        delivered['id'],
+      );
+    });
+
+    test('is not posted again when recovery has just saved it', () async {
+      final (container, adapter, notifier, _) = await setUpOldSend();
+      adapter.latestMessages.add(delivered);
+      await container
+          .read(fluxerDatabaseProvider)
+          .messageDao
+          .upsertMessage(
+            MessagesCompanion.insert(
+              id: delivered['id']! as String,
+              channelId: 'channel-1',
+              authorId: 'me',
+              content: 'offline',
+              timestamp: sentAt.add(const Duration(seconds: 1)),
+            ),
+          );
+
+      await notifier.retryMessageSend(oldNonce);
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 0);
+      expect(
+        container.read(chatViewModelProvider).messages.single.id,
+        delivered['id'],
+      );
+    });
+
+    test('is kept, not posted, while the server cannot be asked', () async {
+      final (container, adapter, notifier, connection) = await setUpOldSend();
+      connection.current = GatewayState.connected;
+      adapter.failLatestFetch = true;
+
+      await notifier.retryMessageSend(oldNonce);
+      await _flushAsync();
+      expect(adapter.messagePostCount, 0);
+      expect(
+        container.read(chatViewModelProvider).messages.first.hasFailed,
+        isTrue,
+      );
+
+      adapter.failLatestFetch = false;
+      await notifier.retryMessageSend(oldNonce);
+      await _flushAsync();
+      expect(adapter.messagePostCount, 1);
+      expect(adapter.lastBody?['content'], 'offline');
+    });
+
+    test('a forward goes out without matching another message', () async {
+      final (_, adapter, notifier, _) = await setUpOldSend(
+        extra: <String, Object?>{
+          'content': '',
+          'forward': <String, Object?>{
+            'channel_id': 'channel-1',
+            'message_id': '1',
+          },
+        },
+      );
+      adapter.latestMessages.add(<String, Object?>{
+        ...delivered,
+        'content': '',
+      });
+
+      await notifier.retryMessageSend(oldNonce);
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 1);
+    });
+  });
+
   test('no-op edit warning uses app locale', () async {
     final FluxerLocalizations l10n = lookupFluxerLocalizations(
       const ui.Locale('fr'),
@@ -3186,6 +3343,7 @@ class _SendAdapter implements HttpClientAdapter {
   int editRequestCount = 0;
   bool holdSend = false;
   bool holdLatestFetch = false;
+  bool failLatestFetch = false;
   bool holdEdit = false;
   int? editFailureStatus;
   Completer<void>? _sendCompleter;
@@ -3235,7 +3393,17 @@ class _SendAdapter implements HttpClientAdapter {
         _latestFetchCompleter ??= Completer<void>();
         await _latestFetchCompleter!.future;
       }
+      if (!isAround && failLatestFetch) {
+        return ResponseBody.fromString('', 503);
+      }
       return _json(isAround ? aroundMessages : latestMessages);
+    }
+    if (options.method == 'GET') {
+      for (final Map<String, Object?> row in latestMessages) {
+        if (path.endsWith('/messages/${row['id']}')) {
+          return _json(row);
+        }
+      }
     }
     if (options.method == 'POST' && isMessages) {
       messagePostCount++;
