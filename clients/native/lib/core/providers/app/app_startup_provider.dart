@@ -148,6 +148,11 @@ class AppStartup extends _$AppStartup {
   Future<void> _restoreOrThrow() async {
     try {
       await _validateAndRestore();
+      if (ref.mounted) {
+        // Signed out too: registering sends the invite of a link that started
+        // the app, and a password reset link needs no account.
+        ref.read(deepLinkHandlerProvider);
+      }
     } catch (e, st) {
       talker.error('[AppStartup] Startup failed', e, st);
       if (isLocalDatabaseError(e) || e is AuthTokenStorageException) {

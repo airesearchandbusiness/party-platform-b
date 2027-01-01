@@ -67,8 +67,13 @@ stays off. A sign-up link (one with `registration_url`) is named as a
 sign-up link, not an invite.
 
 At sign-in, you can paste a friend's invite link into the server address
-field. Party connects to that link's server and joins the community after
-you sign in or create your account.
+field, or open an invite link before you have signed in. Party keeps the
+invite through a mistyped password, two-step sign-in and signing in with
+the browser. Once you are in, it opens the invite for that account, with
+**Join community**, or **Go to community** if signing in already joined
+you. If the invite has expired, it says so. An invite pasted for one server
+is dropped if you sign in to another. If the server approves new accounts
+first, the invite goes with your registration.
 
 **Not now** hides the panel until you sign out. Joining stays available
 from **+** in the community list.

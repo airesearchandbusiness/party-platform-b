@@ -83,7 +83,6 @@ class InstanceSelectorState {
 @Riverpod(keepAlive: true)
 class InstanceSelector extends _$InstanceSelector {
   int _connectSeq = 0;
-  String? _pastedInviteCode;
   static const InstanceEndpointNormalizer _normalizer =
       InstanceEndpointNormalizer();
 
@@ -318,13 +317,13 @@ class InstanceSelector extends _$InstanceSelector {
     final PendingInviteCode pending = ref.read(
       pendingInviteCodeProvider.notifier,
     );
-    if (invite != null) {
-      pending.store(invite.code);
-      _pastedInviteCode = invite.code;
-    } else if (_pastedInviteCode != null &&
-        ref.read(pendingInviteCodeProvider) == _pastedInviteCode) {
-      pending.consume();
-      _pastedInviteCode = null;
+    if (invite == null) {
+      pending.dropPasted();
+    } else {
+      final InstanceConfigSnapshot server =
+          state.asData?.value.pendingSnapshot ??
+          ref.read(activeInstanceProvider);
+      pending.store(invite.code, apiBaseUrl: server.apiBaseUrl);
     }
     return true;
   }

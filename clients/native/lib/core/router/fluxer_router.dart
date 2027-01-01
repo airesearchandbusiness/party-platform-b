@@ -12,6 +12,7 @@ import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_reconnect_provider.dart';
 import 'package:fluxer_app/core/push/notification/pending_path_provider.dart';
 import 'package:fluxer_app/core/push/notification/pending_route.dart';
+import 'package:fluxer_app/core/router/app_location_persistence.dart';
 import 'package:fluxer_app/core/router/channel_persistence_observer.dart';
 import 'package:fluxer_app/core/router/guild_root_redirect.dart';
 import 'package:fluxer_app/core/router/pre_reconnecting_location_provider.dart';
@@ -211,7 +212,7 @@ GoRouter fluxerRouter(Ref ref) {
         rootShellPopupRouteObserver,
       ]);
 
-  return GoRouter(
+  final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: '/login',
     errorBuilder: (BuildContext context, GoRouterState state) {
@@ -971,4 +972,41 @@ GoRouter fluxerRouter(Ref ref) {
       ),
     ],
   );
+  final GoRouterDelegate delegate = router.routerDelegate;
+  final void Function() openQueuedLink = _queuedLinkOpener(ref, delegate);
+  delegate.addListener(openQueuedLink);
+  ref.onDispose(() => delegate.removeListener(openQueuedLink));
+  return router;
+}
+
+/// Opens a queued link the redirect cannot restore, such as an invite, once
+/// the router has left the splash, sign-in or reconnecting page.
+void Function() _queuedLinkOpener(Ref ref, GoRouterDelegate delegate) {
+  bool inShell() =>
+      isRestorableAppLocation(delegate.currentConfiguration.uri.path);
+  bool wasInShell = false;
+
+  return () {
+    final bool entered = inShell() && !wasInShell;
+    wasInShell = inShell();
+    if (!entered) {
+      return;
+    }
+    // After the frame that builds the shell: a sheet opened over the page
+    // being replaced would go away with it.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!ref.mounted || !inShell()) {
+          return;
+        }
+        final String? path = currentAccountPendingNavigationPath(
+          pending: ref.read(pendingPushNotificationPathProvider),
+          currentUserId: ref.read(currentUserIdProvider),
+        );
+        if (path != null && !isNavigableAppLocation(path)) {
+          ref.read(pendingPushNotificationPathProvider.notifier).flushIfReady();
+        }
+      })
+      ..ensureVisualUpdate();
+  };
 }
