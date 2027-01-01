@@ -1,4 +1,5 @@
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
+import 'package:fluxer_app/core/utils/uri_decode.dart';
 
 class ChannelJumpLink {
   const ChannelJumpLink({required this.scope, required this.channelId});
@@ -111,8 +112,8 @@ ChannelJumpLink? parseChannelJumpLink(
     return null;
   }
 
-  final parts = uri.pathSegments;
-  if (parts.length < 3 || parts[0] != 'channels') {
+  final List<String>? parts = decodePathSegments(uri);
+  if (parts == null || parts.length < 3 || parts[0] != 'channels') {
     return null;
   }
 

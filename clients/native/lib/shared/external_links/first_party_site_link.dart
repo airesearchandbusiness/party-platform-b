@@ -1,3 +1,5 @@
+import 'package:fluxer_app/core/utils/uri_decode.dart';
+
 const Set<String> _kFirstPartySiteHosts = <String>{
   'fluxer.com',
   'canary.fluxer.com',
@@ -44,12 +46,14 @@ bool isFirstPartySiteLinkWithoutAppView(Uri uri) {
 }
 
 Uri withFirstPartySiteAppView(Uri uri) {
-  if (!_isFirstPartySiteHost(uri) ||
-      !_hasAppView(uri) ||
-      uri.queryParameters['view'] == 'app') {
+  if (!_isFirstPartySiteHost(uri) || !_hasAppView(uri)) {
+    return uri;
+  }
+  final Map<String, String>? query = decodeQueryParameters(uri);
+  if (query == null || query['view'] == 'app') {
     return uri;
   }
   return uri.replace(
-    queryParameters: <String, String>{...uri.queryParameters, 'view': 'app'},
+    queryParameters: <String, String>{...query, 'view': 'app'},
   );
 }

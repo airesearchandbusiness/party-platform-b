@@ -143,4 +143,31 @@ void main() {
     expect(_renderedTexts(tester), contains('16:05'));
     await releaseTestWidgetTree(tester);
   });
+
+  for (final String url in <String>[
+    'https://fluxer.com/%ff',
+    'fluxer://a:b/',
+    'fluxer://settings/user?tab=%ff',
+  ]) {
+    testWidgets('a message with $url is still drawn', (
+      WidgetTester tester,
+    ) async {
+      final FluxerDatabase database = openTestDatabase();
+      await tester.pumpWidget(
+        _app(
+          locale: const Locale('en'),
+          database: database,
+          child: MessageMarkdown(
+            data: 'hello $url',
+            baseStyle: const TextStyle(),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(_renderedTexts(tester).join(), contains('hello $url'));
+      await releaseTestWidgetTree(tester);
+    });
+  }
 }

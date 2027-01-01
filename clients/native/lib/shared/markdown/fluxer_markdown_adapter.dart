@@ -33,8 +33,8 @@ import 'package:go_router/go_router.dart';
 
 String _fluxerAppLinkToHttps(String href) {
   if (href.startsWith('fluxer://')) {
-    final Uri uri = Uri.parse(href);
-    return 'https://fluxer.app${uri.path}';
+    final Uri? uri = Uri.tryParse(href);
+    return uri == null ? href : 'https://fluxer.app${uri.path}';
   }
   if (href.startsWith('fluxer:/')) {
     return 'https://fluxer.app/${href.substring('fluxer:/'.length)}';
@@ -138,6 +138,15 @@ Widget? _fluxerLinkWidgetBuilder(
   String href,
   TextStyle style,
 ) {
+  try {
+    return _buildLinkWidget(context, href, style);
+  } on FormatException {
+    // Anyone can post a malformed link. It must not take the message down.
+    return null;
+  }
+}
+
+Widget? _buildLinkWidget(BuildContext context, String href, TextStyle style) {
   final UserSettingsDeepLinkTarget? settingsTarget = _parseSettingsDeepLinkHref(
     href,
   );
