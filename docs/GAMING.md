@@ -1502,8 +1502,9 @@ reactions in the call's chat. If the reactions cannot be added, Party
 deletes the message again and tells you.
 
 It is quiet on purpose. The message is sent as a silent one, so it asks for
-no push, sound or desktop notification, and the bar plays nothing, does
-not flash and does not take the focus. A
+no push, sound or desktop notification, text-to-speech leaves it out, and
+the bar plays nothing, does not flash and does not take the focus. Only
+text-to-speech set to read the channel you have open reads it there. A
 screen reader hears once that a check began and once how it ended, never
 every answer. With **Do Not Disturb** on, or while streamer mode turns
 notifications off, checks from others are not read out. Game mode changes
@@ -2089,7 +2090,8 @@ message narration** has the option "DMs and mentions only": it reads
 direct messages and messages that mention you by name, in any channel.
 Messages with one of your [highlight words](#highlight-words) are read too.
 They are read one after the other; when many arrive at once, only the three
-newest wait behind the one being read.
+newest wait behind the one being read. Messages sent silently, such as a
+[ready check](#ready-check), are not read, here or with "Every channel".
 Do Not Disturb turns text-to-speech off, and streamer mode's "Disable all
 sound effects" blocks it. Messages are not read aloud on Windows or Linux:
 the speech engine Party uses for them does not exist there.
