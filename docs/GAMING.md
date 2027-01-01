@@ -378,7 +378,11 @@ a click or a key. With no messages saved, nothing in Party changes.
 - **One press, one message.** Party waits at least 3 seconds between two
   messages from keys and sends at most five a minute. A press that comes
   too soon is dropped, not kept. A press while you are offline is dropped
-  too: a callout that arrives a minute late is worse than none.
+  too: a callout that arrives a minute late is worse than none. Party
+  cannot tell on a Mac where it has been hidden for 45 seconds outside
+  voice (see [Party hidden in the tray](#party-hidden-in-the-tray)). A
+  press then is sent at once if the internet works; if not, it counts as a
+  message that failed or waits for the connection.
 - **A failed message waits where it was going.** If a key's message fails
   in a channel you do not have open, you find it there with **Retry** the
   next time you open that channel.

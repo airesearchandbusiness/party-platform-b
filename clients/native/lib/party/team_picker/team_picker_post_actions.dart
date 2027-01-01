@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderFamily;
-import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_length_limits_provider.dart';
@@ -13,6 +12,7 @@ import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart'
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/party/gateway_live/gateway_live_provider.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_controller.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_labels.dart';
 import 'package:fluxer_app/party/team_picker/team_picker_message.dart';
@@ -195,7 +195,7 @@ class _TeamPickerPostActionsState extends ConsumerState<TeamPickerPostActions> {
     return postBlocker(
       posted: post.posted,
       inCall: ref.watch(teamPickerInCallProvider(call)),
-      online: ref.watch(gatewayReadyProvider),
+      online: ref.watch(partyGatewayLiveProvider),
       permissionResolved: permissions.isResolved || hasTextChat == false,
       canSend: permissions.canSendMessages && (hasTextChat ?? true),
       tooLong: isTeamPickerMessageTooLong(

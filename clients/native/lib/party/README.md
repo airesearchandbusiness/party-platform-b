@@ -12,6 +12,9 @@ Shared foundations:
   the session.
 - `attention/` — how much of the player's attention the window has, and
   the pause rules built on it.
+- `gateway_live/` — whether the server connection is up: one answer to
+  watch and one to ask at the moment of a key press. `gatewayReadyProvider`
+  stays true after a drop.
 - `win32/` — the few user32 and kernel32 calls Party makes itself.
 - `README-theme-contrast.md` — the contrast rules and how they are tested.
 

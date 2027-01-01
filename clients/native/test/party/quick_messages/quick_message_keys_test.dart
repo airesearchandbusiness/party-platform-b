@@ -27,6 +27,7 @@ import 'package:fluxer_app/party/quick_messages/quick_message_key_policy.dart';
 
 import '../../helpers/open_test_database.dart';
 import '../../helpers/pump_fluxer_app.dart';
+import '../gateway_live/support/fake_gateway_link.dart';
 import '../global_keys/support/fake_global_input_source.dart';
 import '../support/recording_fluxer_sfx.dart';
 import '../voice_rejoin/support/rejoin_fakes.dart' show FakeGatewayReady;
@@ -134,6 +135,7 @@ Future<_Rig> _pump(
         gatewayReadyProvider.overrideWith(
           () => FakeGatewayReady(initial: true),
         ),
+        ...FakeGatewayLink().overrides,
         windowAttentionProvider.overrideWith(FixedWindowAttention.new),
         fluxerSfxProvider.overrideWithValue(RecordingFluxerSfx()),
         ...quick.overrides,
