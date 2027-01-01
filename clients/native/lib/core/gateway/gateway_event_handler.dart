@@ -2906,6 +2906,7 @@ class GatewayEventHandler {
   void _forgetGuildChannels(String guildId, List<String> channelIds) {
     for (final String channelId in channelIds) {
       readStateWriteBatcher?.discard(channelId);
+      unawaited(PushNotificationClear.cancelForChannel(channelId));
     }
     _forgetGuildMentionContext(guildId, channelIds);
   }
