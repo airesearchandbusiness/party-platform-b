@@ -416,7 +416,7 @@ final class LocalPushNotifications {
     required Map<String, String> payload,
     required bool alert,
   }) async {
-    final String? conversationTag = resolvePushGroupTag(payload);
+    final String? conversationTag = resolvePushConversationTag(payload);
     if (conversationTag == null || conversationTag.isEmpty) {
       return;
     }
@@ -462,6 +462,7 @@ final class LocalPushNotifications {
       if (PushNotificationClear.isAckedOnAndroid(
         resolvePushChannelId(payload),
         payload['message_id'],
+        userId: payload['target_user_id'],
       )) {
         return;
       }
@@ -477,6 +478,7 @@ final class LocalPushNotifications {
               <String, String>{...payload, 'title': title},
               name: context.identity.name,
               iconPath: media[2],
+              accountName: context.accountName,
             ),
           );
       await _publishAndroidConversationNotification(
@@ -645,8 +647,11 @@ final class LocalPushNotifications {
     );
   }
 
+  /// Clears what the account [userId] has read of a channel. On Android that
+  /// leaves the notifications of the other accounts on this phone alone.
   Future<void> cancelForChannel(
     String channelId, {
+    required String? userId,
     String? upToMessageId,
   }) async {
     if (channelId.isEmpty) {
@@ -658,8 +663,6 @@ final class LocalPushNotifications {
         return;
       }
     }
-    final String channelTag = buildChannelTag(channelId);
-    final int conversationId = pushGroupSummaryNotificationId(channelTag);
     if (defaultTargetPlatform != TargetPlatform.android) {
       final List<int>? desktopIds = desktopChannelToastIds?.call(
         channelId,
@@ -670,18 +673,26 @@ final class LocalPushNotifications {
       }
       return;
     }
+    // Earlier versions showed every account under the channel's own tag.
+    final Set<String> tags = <String>{
+      buildAccountChannelTag(channelId, userId),
+      buildChannelTag(channelId),
+    };
     await _serializedPublish(() async {
-      await _refreshConversation(
-        channelTag: channelTag,
-        conversationId: conversationId,
-        remaining: await AndroidPushConversationHistoryStore.trimAck(
-          conversationTag: channelTag,
-          upToMessageId: upToMessageId,
-        ),
-      );
+      for (final String tag in tags) {
+        await _refreshConversation(
+          conversationTag: tag,
+          remaining: await AndroidPushConversationHistoryStore.trimAck(
+            conversationTag: tag,
+            upToMessageId: upToMessageId,
+          ),
+        );
+      }
     });
   }
 
+  /// Takes deleted messages out of a channel's notifications, for every
+  /// account on this phone.
   Future<void> removeMessagesForChannel(
     String channelId,
     Set<String> messageIds,
@@ -691,32 +702,39 @@ final class LocalPushNotifications {
         defaultTargetPlatform != TargetPlatform.android) {
       return;
     }
-    final String channelTag = buildChannelTag(channelId);
     await _serializedPublish(() async {
-      final ({bool changed, PushConversationState? remaining}) result =
-          await AndroidPushConversationHistoryStore.removeLines(
-            conversationTag: channelTag,
-            messageIds: messageIds,
-          );
-      if (!result.changed || !(_initialized || await ensureInitialized())) {
-        return;
+      final List<String> tags =
+          await AndroidPushConversationHistoryStore.tagsOfChannel(channelId);
+      for (final String tag in tags) {
+        final ({bool changed, PushConversationState? remaining}) result =
+            await AndroidPushConversationHistoryStore.removeLines(
+              conversationTag: tag,
+              messageIds: messageIds,
+            );
+        if (!result.changed) {
+          continue;
+        }
+        if (!(_initialized || await ensureInitialized())) {
+          return;
+        }
+        await _refreshConversation(
+          conversationTag: tag,
+          remaining: result.remaining,
+        );
       }
-      await _refreshConversation(
-        channelTag: channelTag,
-        conversationId: pushGroupSummaryNotificationId(channelTag),
-        remaining: result.remaining,
-      );
     });
   }
 
   Future<void> _refreshConversation({
-    required String channelTag,
-    required int conversationId,
+    required String conversationTag,
     required PushConversationState? remaining,
   }) async {
     if (remaining == null) {
       try {
-        await _plugin.cancel(id: conversationId, tag: channelTag);
+        await _plugin.cancel(
+          id: pushGroupSummaryNotificationId(conversationTag),
+          tag: conversationTag,
+        );
       } on Object catch (e, st) {
         if (kDebugMode) {
           debugPrint(
@@ -727,12 +745,12 @@ final class LocalPushNotifications {
       return;
     }
     final Set<String>? active = await _activeConversationTags();
-    if (active != null && !active.contains(channelTag)) {
+    if (active != null && !active.contains(conversationTag)) {
       await AndroidPushConversationHistoryStore.retainConversations(active);
       return;
     }
     await _publishAndroidConversationNotification(
-      conversationTag: channelTag,
+      conversationTag: conversationTag,
       payload: enrichPushPayload(remaining.payload),
       lines: remaining.lines,
       title: remaining.payload['title'] ?? remaining.lines.last.senderName,

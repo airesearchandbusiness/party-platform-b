@@ -4,31 +4,40 @@ import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 const int kPushTrayRegistryMaxEntries = 64;
 const int kPushTrayDrainBatchSize = 8;
 
-final class PushTrayRegistry {
-  final Map<String, String> _readThroughByChannel = <String, String>{};
-  final List<String> _insertionOrder = <String>[];
+/// A channel, and the account on this device that read it.
+typedef PushTrayChannel = ({String channelId, String? userId});
 
-  void markChannelRead(String channelId, String upToMessageId) {
+final class PushTrayRegistry {
+  final Map<PushTrayChannel, String> _readThroughByChannel =
+      <PushTrayChannel, String>{};
+  final List<PushTrayChannel> _insertionOrder = <PushTrayChannel>[];
+
+  void markChannelRead(
+    String channelId,
+    String upToMessageId, {
+    required String? userId,
+  }) {
     if (channelId.isEmpty || upToMessageId.isEmpty) {
       return;
     }
-    final String? existing = _readThroughByChannel[channelId];
+    final PushTrayChannel channel = (channelId: channelId, userId: userId);
+    final String? existing = _readThroughByChannel[channel];
     if (existing != null) {
       if (compareSnowflakeIds(upToMessageId, existing) > 0) {
-        _readThroughByChannel[channelId] = upToMessageId;
+        _readThroughByChannel[channel] = upToMessageId;
       }
       return;
     }
     while (_readThroughByChannel.length >= kPushTrayRegistryMaxEntries &&
         _insertionOrder.isNotEmpty) {
-      final String evicted = _insertionOrder.removeAt(0);
+      final PushTrayChannel evicted = _insertionOrder.removeAt(0);
       _readThroughByChannel.remove(evicted);
     }
     if (_readThroughByChannel.length >= kPushTrayRegistryMaxEntries) {
       return;
     }
-    _insertionOrder.add(channelId);
-    _readThroughByChannel[channelId] = upToMessageId;
+    _insertionOrder.add(channel);
+    _readThroughByChannel[channel] = upToMessageId;
   }
 
   void markForegroundPushSuppressed(Map<String, String> payload) {
@@ -37,15 +46,15 @@ final class PushTrayRegistry {
     if (channelId == null || messageId == null || messageId.isEmpty) {
       return;
     }
-    markChannelRead(channelId, messageId);
+    markChannelRead(channelId, messageId, userId: payload['target_user_id']);
   }
 
-  List<MapEntry<String, String>> drain() {
+  List<MapEntry<PushTrayChannel, String>> drain() {
     if (_readThroughByChannel.isEmpty) {
-      return const <MapEntry<String, String>>[];
+      return const <MapEntry<PushTrayChannel, String>>[];
     }
-    final List<MapEntry<String, String>> entries = _readThroughByChannel.entries
-        .toList(growable: false);
+    final List<MapEntry<PushTrayChannel, String>> entries =
+        _readThroughByChannel.entries.toList(growable: false);
     _readThroughByChannel.clear();
     _insertionOrder.clear();
     return entries;

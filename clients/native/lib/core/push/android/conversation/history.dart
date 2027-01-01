@@ -212,6 +212,15 @@ final class AndroidPushConversationHistoryStore {
     });
   }
 
+  /// The stored conversations of [channelId], one per account.
+  static Future<List<String>> tagsOfChannel(String channelId) {
+    return _serial(
+      () async => (await _readStore()).keys
+          .where((String tag) => isConversationTagOfChannel(tag, channelId))
+          .toList(growable: false),
+    );
+  }
+
   static Future<void> retainConversations(Set<String> activeTags) {
     return _serial(() async {
       final Map<String, PushConversationState> store = await _readStore();

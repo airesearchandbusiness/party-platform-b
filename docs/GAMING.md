@@ -958,6 +958,10 @@ same sounds the desktop app plays.
   channels stay listed in Android's settings, unused.
 - Streamer mode and this setting apply to every account signed in on the
   phone.
+- With more than one account on the phone, each account has its own
+  notification for a channel, with the account's name on it. A reply or
+  **Mark as read** there uses that account, and reading the channel on one
+  account leaves the other's notification in place.
 
 Where: **Settings > Gaming > Phone notification sounds > Party sounds for
 DMs and mentions**. Default on. Android only.
@@ -2638,6 +2642,9 @@ game. They need a check before anyone relies on them:
   carried over (a standard channel you turned off, lowered, silenced or
   gave another sound keeps DMs or mentions there), Do Not Disturb and
   vibration, and mentions recognised in real notification text.
+- Two accounts in one channel on an Android phone: a notification for each
+  with the account's name, a reply and **Mark as read** from each, and
+  notifications left by an earlier version going away once read.
 - Quick switcher announcements and row labels with NVDA and Narrator.
 - **Hear who joined or left** on Windows 10 and 11: whether the Windows
   voice speaks at all, which installed voice it picks and how it reads names

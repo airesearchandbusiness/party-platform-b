@@ -515,7 +515,12 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     }),
     onChannelDelete: (channelId) => ifMounted(() {
       // Its read state is gone, so no later ack would withdraw these.
-      unawaited(PushNotificationClear.cancelForChannel(channelId));
+      unawaited(
+        PushNotificationClear.cancelForChannel(
+          channelId,
+          userId: accountUserIdOrNull(ref),
+        ),
+      );
       ref
           .read(channelPermissionCacheProvider(readAccountUserId(ref)).notifier)
           .evictChannel(channelId);

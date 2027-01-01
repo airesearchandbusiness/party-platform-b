@@ -7,6 +7,24 @@ const String kPushNotificationClearAction = 'clear_channel';
 
 String buildChannelTag(String channelId) => 'channel:$channelId';
 
+const String _kAccountTagMarker = ':user:';
+
+/// The Android notification tag of one channel for one account on this phone.
+/// Without an account it is the channel's own tag, which earlier versions used
+/// for every account. The marker keeps the account apart from the message id
+/// in a server tag like `channel:<id>:<message>`.
+String buildAccountChannelTag(String channelId, String? userId) =>
+    _withAccount(buildChannelTag(channelId), userId);
+
+/// Whether [tag] is the notification of [channelId] for any account.
+bool isConversationTagOfChannel(String tag, String channelId) {
+  final String channelTag = buildChannelTag(channelId);
+  return tag == channelTag || tag.startsWith('$channelTag$_kAccountTagMarker');
+}
+
+String _withAccount(String tag, String? userId) =>
+    userId == null || userId.isEmpty ? tag : '$tag$_kAccountTagMarker$userId';
+
 bool pushMessageIsCoveredByAck(String? messageId, String? upToMessageId) {
   if (upToMessageId == null || upToMessageId.isEmpty) {
     return true;
@@ -109,6 +127,7 @@ String? resolvePushNotificationTag(Map<String, String> payload) {
 const String kPushGroupDmTitleSuffix = ' (Group DM)';
 const String kPushConversationNameKey = 'conversation_name';
 const String kPushConversationIconPathKey = 'conversation_icon_path';
+const String kPushAccountNameKey = 'account_name';
 
 final RegExp _guildTitlePattern = RegExp(r' \(#([^,]+), (.+)\)$');
 final RegExp _threadParentPrefix = RegExp('^#[^,]+, ');
@@ -120,12 +139,16 @@ Map<String, String> withPushConversationIdentity(
   Map<String, String> payload, {
   String? name,
   String? iconPath,
+  String? accountName,
 }) {
   return <String, String>{
     for (final MapEntry<String, String> entry in payload.entries)
-      if (entry.key != kPushConversationIconPathKey) entry.key: entry.value,
+      if (entry.key != kPushConversationIconPathKey &&
+          entry.key != kPushAccountNameKey)
+        entry.key: entry.value,
     kPushConversationNameKey: ?name,
     kPushConversationIconPathKey: ?iconPath,
+    kPushAccountNameKey: ?accountName,
   };
 }
 
@@ -207,6 +230,12 @@ String? resolvePushGroupTag(Map<String, String> payload) {
     return buildChannelTag(parts[1]);
   }
   return messageTag;
+}
+
+/// The tag a push is shown under on Android: its group, per account.
+String? resolvePushConversationTag(Map<String, String> payload) {
+  final String? group = _nonEmpty(resolvePushGroupTag(payload));
+  return group == null ? null : _withAccount(group, payload['target_user_id']);
 }
 
 String? resolvePushMessageTag(Map<String, String> payload) {

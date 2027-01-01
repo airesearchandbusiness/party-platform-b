@@ -200,6 +200,7 @@ AndroidNotificationDetails buildAndroidConversationNotificationDetails({
       title: title,
       imageUris: imageUris,
     ),
+    subText: _nonEmpty(payload[kPushAccountNameKey]),
     number: badgeCount,
     tag: conversationTag,
     sound: androidSound,

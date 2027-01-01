@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/push/android/media/instance_urls.dart';
 import 'package:fluxer_app/core/push/notification/localization.dart';
 import 'package:fluxer_app/core/push/notification/payload.dart';
+import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/dm/data/dm_conversation_mapper.dart';
 import 'package:fluxer_app/features/dm/domain/dm_channel_types.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
@@ -22,10 +23,14 @@ final class PushConversationContext {
   const PushConversationContext({
     required this.endpoints,
     required this.identity,
+    this.accountName,
   });
 
   final PushMediaInstanceUrls endpoints;
   final PushConversationIdentity identity;
+
+  /// The account the push is for, when this phone holds more than one.
+  final String? accountName;
 }
 
 Future<PushConversationContext> loadPushConversationContext(
@@ -40,9 +45,50 @@ Future<PushConversationContext> loadPushConversationContext(
         payload['target_user_id'],
       ),
       identity: await _loadIdentity(database, payload, title: title),
+      accountName: await readPushAccountName(
+        database,
+        payload['target_user_id'],
+      ),
     );
   } finally {
     await database.close();
+  }
+}
+
+@visibleForTesting
+Future<String?> readPushAccountName(
+  FluxerDatabase database,
+  String? userId,
+) async {
+  if (userId == null || userId.isEmpty) {
+    return null;
+  }
+  try {
+    final List<StoredAccount> accounts = <StoredAccount>[
+      for (final AuthSession row
+          in await database.authSessionDao.getAllSessions())
+        StoredAccount(
+          userId: row.userId,
+          isValid: row.isValid,
+          mediaBaseUrl: '',
+          username: row.username,
+          globalName: row.globalName,
+          discriminator: row.discriminator,
+        ),
+    ];
+    final StoredAccount? target = accounts
+        .where((StoredAccount account) => account.userId == userId)
+        .firstOrNull;
+    if (target == null || accounts.length < 2) {
+      return null;
+    }
+    final bool nameIsShared = accounts.any(
+      (StoredAccount account) =>
+          account.userId != userId && account.displayName == target.displayName,
+    );
+    return nameIsShared ? target.identifier : target.displayName;
+  } on Object {
+    return null;
   }
 }
 

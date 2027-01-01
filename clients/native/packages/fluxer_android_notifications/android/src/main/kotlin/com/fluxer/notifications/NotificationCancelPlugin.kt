@@ -53,7 +53,8 @@ class NotificationCancelPlugin : FlutterPlugin, MethodChannel.MethodCallHandler 
                     return
                 }
                 val messageId = call.argument<String>(ARG_MESSAGE_ID)
-                result.success(cancelForChannel(appContext, channelId, messageId))
+                val userId = call.argument<String>(ARG_USER_ID)
+                result.success(cancelForChannel(appContext, channelId, messageId, userId))
             }
             METHOD_CANCEL_MESSAGES -> {
                 val channelId = call.argument<String>(ARG_CHANNEL_ID)
@@ -108,6 +109,7 @@ class NotificationCancelPlugin : FlutterPlugin, MethodChannel.MethodCallHandler 
         private const val ARG_CHANNEL_ID = "channelId"
         private const val ARG_MESSAGE_ID = "messageId"
         private const val ARG_MESSAGE_IDS = "messageIds"
+        private const val ARG_USER_ID = "userId"
         private const val ARG_PATH = "path"
         private const val ARG_ID = "id"
         private const val ARG_LABEL = "label"
@@ -116,6 +118,7 @@ class NotificationCancelPlugin : FlutterPlugin, MethodChannel.MethodCallHandler 
         private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
         private const val CONVERSATION_CATEGORY = "android.shortcut.conversation"
         private const val CONVERSATION_SHORTCUT_PREFIX = "channel:"
+        private const val ACCOUNT_TAG_PREFIX = "user:"
         private const val EXTRA_CHANNEL_ID = "channel_id"
         private const val EXTRA_TAG = "tag"
         private const val EXTRA_NOTIFICATION_TAG = "notification_tag"
@@ -123,10 +126,15 @@ class NotificationCancelPlugin : FlutterPlugin, MethodChannel.MethodCallHandler 
         private const val EXTRA_NAVIGATE = "navigate"
         private const val EXTRA_DATA = "data"
 
+        /**
+         * Notifications of other accounts than [userId] stay. One whose tag names no account, as
+         * earlier versions posted them, is cleared for any account.
+         */
         fun cancelForChannel(
             context: Context,
             channelId: String,
             upToMessageId: String?,
+            userId: String?,
         ): Int {
             val manager =
                 context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager?
@@ -137,6 +145,10 @@ class NotificationCancelPlugin : FlutterPlugin, MethodChannel.MethodCallHandler 
             var unreadRemain = false
             for (status in manager.activeNotifications) {
                 if (!notificationMatchesChannel(status, channelId, channelTag, channelPrefix)) {
+                    continue
+                }
+                val tagUserId = userIdFromTag(status.tag, channelPrefix)
+                if (tagUserId != null && tagUserId != userId) {
                     continue
                 }
                 matched.add(status)
@@ -189,7 +201,15 @@ class NotificationCancelPlugin : FlutterPlugin, MethodChannel.MethodCallHandler 
             if (tag == null || !tag.startsWith(channelPrefix) || tag.length == channelPrefix.length) {
                 return null
             }
-            return tag.substring(channelPrefix.length)
+            return tag.substring(channelPrefix.length).takeIf { !it.startsWith(ACCOUNT_TAG_PREFIX) }
+        }
+
+        private fun userIdFromTag(tag: String?, channelPrefix: String): String? {
+            val accountPrefix = channelPrefix + ACCOUNT_TAG_PREFIX
+            if (tag == null || !tag.startsWith(accountPrefix)) {
+                return null
+            }
+            return tag.substring(accountPrefix.length)
         }
 
         private fun messageCoveredByAck(messageId: String?, upToMessageId: String?): Boolean {
