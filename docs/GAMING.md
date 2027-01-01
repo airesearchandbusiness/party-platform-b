@@ -1065,6 +1065,11 @@ sent, also when you switch quickly, and Stop always stops. With the same frame
 rate the stream is not restarted. On Windows and macOS a different frame rate
 restarts it, and viewers may see a short blank.
 
+**Changing channel while you share**: the share ends, for your viewers too,
+also when a moderator moves you. Start it again in the new channel. Stop is
+offered whenever something is shared from this device, and it never starts a
+share.
+
 **Limits**:
 
 - The server's limits always win.

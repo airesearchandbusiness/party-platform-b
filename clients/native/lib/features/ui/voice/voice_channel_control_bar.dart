@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/ui/button/fluxer_button_variant.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/voice_channel_chat_sheet.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/voice_chat_unread_badge.dart';
+import 'package:fluxer_app/features/voice/providers/self_screen_sharing_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_text_chat_provider.dart';
@@ -202,7 +203,7 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
     final bool isMuted = selfAudio.muted;
     final bool isDeafened = selfAudio.deafened;
     final bool isVideoOn = selfVs?.selfVideo ?? false;
-    final bool isScreenSharing = selfVs?.selfStream ?? false;
+    final bool isScreenSharing = ref.watch(selfScreenSharingProvider);
     final bool canScreenShare =
         this.canScreenShare ??
         ref

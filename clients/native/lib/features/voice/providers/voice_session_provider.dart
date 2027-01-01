@@ -83,6 +83,7 @@ import 'package:fluxer_app/features/voice/utils/lifecycle/lifecycle_log.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_platform.dart';
 import 'package:fluxer_app/features/voice/utils/media/track_renderer_cache.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/android_screen_share_background.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/published_screen_share.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_audio_session.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
@@ -608,6 +609,7 @@ class VoiceSession extends _$VoiceSession {
     final Room? roomToDisconnect = _managedLiveKitRoom ?? state.liveKitRoom;
     _managedLiveKitRoom = null;
     if (roomToDisconnect != null) {
+      _forgetScreenShare();
       _sendVoiceDisconnectState(guildId: guildId, connectionId: connectionId);
       await _prepareVoiceMediaTeardownBeforeRoomDisconnect();
       await _disconnectAndDisposeRoom(roomToDisconnect, reason: reason);
@@ -1213,9 +1215,7 @@ class VoiceSession extends _$VoiceSession {
           _selfConnectionVoiceState()?.selfVideo ?? false;
       _connectGeneration++;
       _detachLocalParticipantListener();
-      if (mesh.hasScreenShare) {
-        unawaited(disableAndroidScreenShareBackground());
-      }
+      _forgetScreenShare();
       unawaited(_closeMesh(mesh));
       unawaited(_reconcileSelfStreamState(reason: 'p2p_conversion'));
     }
@@ -1650,7 +1650,7 @@ class VoiceSession extends _$VoiceSession {
             selfMute: own.muted,
             selfDeaf: own.deafened,
             selfVideo: current?.selfVideo ?? false,
-            selfStream: current?.selfStream ?? false,
+            selfStream: _selfStreamOn(),
             connectionId: s.activeConnectionId,
             isMobile: isFluxerNativeMobileOs,
             p2p: false,
@@ -2942,6 +2942,15 @@ class VoiceSession extends _$VoiceSession {
     await acquireNativeVoiceAudioSession(kVoiceCallAudioOwner);
   }
 
+  /// Party: a share ends with the room or call it ran in. Nothing of it may
+  /// make the next one look as if it was already reported.
+  void _forgetScreenShare() {
+    _lastReportedSelfStream = null;
+    _selfStreamReconcileDirty = false;
+    ref.read(activeScreenShareSourceProvider.notifier).set(null);
+    unawaited(disableAndroidScreenShareBackground());
+  }
+
   Future<void> _disconnectRoomOnly({
     String? guildId,
     String? connectionId,
@@ -2965,6 +2974,7 @@ class VoiceSession extends _$VoiceSession {
       }
       return;
     }
+    _forgetScreenShare();
     if (roomToDisconnect != null && !_intentionalLiveKitTeardown) {
       final LocalParticipant? localParticipant =
           roomToDisconnect.localParticipant;
@@ -3464,6 +3474,7 @@ class VoiceSession extends _$VoiceSession {
   Future<void> toggleSelfStream({
     required String screenShareNotificationText,
     ScreenShareSource? source,
+    bool stopOnly = false,
   }) async {
     // Party (w11-share-presets): a share exists while its settings are being
     // applied, even in the moment it is not published. This press is Stop.
@@ -3504,6 +3515,12 @@ class VoiceSession extends _$VoiceSession {
     final bool nextSelfStream =
         !stopsRunningShare &&
         !_hasPublishedLocalScreenShareVideo(requireTrack: false);
+    // Party: shown as sharing while nothing runs. Stop must not start one.
+    if (stopOnly && nextSelfStream) {
+      _forgetScreenShare();
+      await _reconcileSelfStreamState(reason: 'stop_without_share');
+      return;
+    }
     final Room? room = s.liveKitRoom;
     final LocalParticipant? lp = room?.localParticipant;
     if (mesh == null && (room == null || lp == null)) {
@@ -4020,7 +4037,7 @@ class VoiceSession extends _$VoiceSession {
     }
     final int generation = intents.state.unmuteGeneration;
     _syncPendingSelfAudioFlags(selfMute: mute, selfDeaf: deaf);
-    final bool selfStream = current?.selfStream ?? false;
+    final bool selfStream = _selfStreamOn();
     final GatewayConnection gateway = ref.read(gatewayConnectionProvider);
     final bool sent = gateway.updateVoiceState(
       GatewayVoiceStateUpdate(
@@ -4123,15 +4140,18 @@ class VoiceSession extends _$VoiceSession {
     return (sent: sent, mic: mic);
   }
 
+  /// Party: what this device said last; the server's answer may be on its way.
+  bool _selfStreamOn() =>
+      _lastReportedSelfStream ??
+      _selfConnectionVoiceState()?.selfStream ??
+      false;
+
   Future<void> _applySelfStreamState({required bool selfStream}) async {
     final VoiceSessionState s = state;
     if (!s.isInVoice || s.channelId == null) {
       return;
     }
     final VoiceState? current = _selfConnectionVoiceState();
-    if (current?.selfStream == selfStream) {
-      return;
-    }
     final SelfAudioState own = _resolvedSelfAudio();
     ref
         .read(gatewayConnectionProvider)
@@ -4154,21 +4174,10 @@ class VoiceSession extends _$VoiceSession {
     if (mesh != null) {
       return mesh.hasScreenShare;
     }
-    final LocalParticipant? lp = state.liveKitRoom?.localParticipant;
-    if (lp == null) {
-      return false;
-    }
-    for (final LocalTrackPublication<LocalVideoTrack> publication
-        in lp.videoTrackPublications) {
-      if (!publication.isScreenShare || publication.muted) {
-        continue;
-      }
-      if (requireTrack && publication.track == null) {
-        continue;
-      }
-      return true;
-    }
-    return false;
+    return hasPublishedScreenShare(
+      state.liveKitRoom?.localParticipant,
+      requireTrack: requireTrack,
+    );
   }
 
   Future<void> _waitForScreenSharePublication() async {
@@ -4220,16 +4229,13 @@ class VoiceSession extends _$VoiceSession {
       final bool actualSelfStream = _hasPublishedLocalScreenShareVideo(
         requireTrack: false,
       );
-      final bool currentSelfStream =
-          _selfConnectionVoiceState()?.selfStream ?? false;
+      // Party: a second change before the first is answered is sent too.
+      final bool currentSelfStream = _selfStreamOn();
       if (actualSelfStream &&
           _hasPublishedLocalScreenShareVideo(requireTrack: true)) {
         _clearScreenShareError();
       }
       if (actualSelfStream == currentSelfStream) {
-        return;
-      }
-      if (_lastReportedSelfStream == actualSelfStream) {
         return;
       }
       talker.debug(
@@ -4387,6 +4393,7 @@ class VoiceSession extends _$VoiceSession {
     );
     _completeTransportRecoveryAttempt(success: false);
     if (room != null) {
+      _forgetScreenShare();
       await waitForVoiceMediaWidgetsToRelease();
       await drainVoiceMediaHandoffs(ref);
       await _disconnectAndDisposeRoom(room, reason: reason);
@@ -4569,6 +4576,8 @@ class VoiceSession extends _$VoiceSession {
       clearError: true,
     );
     _refreshChannelPermissionsSnapshot();
+    // Party: after a move the server may still say that the player shares.
+    unawaited(_reconcileSelfStreamState(reason: 'transport_connected'));
     // Party: a toggle that could not be sent before the call connected.
     if (ref.read(selfAudioIntentProvider).unsynced) {
       _reassertSelfVoiceStateIfMissing();
@@ -5934,7 +5943,7 @@ class VoiceSession extends _$VoiceSession {
             selfMute: own.muted,
             selfDeaf: own.deafened,
             selfVideo: current?.selfVideo ?? false,
-            selfStream: current?.selfStream ?? false,
+            selfStream: _selfStreamOn(),
             viewerStreamKeys: viewerStreamKeys,
             connectionId: s.activeConnectionId,
             isMobile: isFluxerNativeMobileOs,

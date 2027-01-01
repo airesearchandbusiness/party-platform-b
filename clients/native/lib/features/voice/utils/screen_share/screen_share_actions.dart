@@ -5,22 +5,23 @@ import 'package:fluxer_app/features/voice/domain/screen_share_picker.dart';
 import 'package:fluxer_app/features/voice/domain/screen_share_source.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/screen_share_picker/picker_modal.dart';
 import 'package:fluxer_app/features/voice/providers/active_screen_share_source_provider.dart';
-import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/self_screen_sharing_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_capability.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 Future<void> startOrStopScreenShare(BuildContext context, WidgetRef ref) {
-  if (!_isSelfStreaming(ref) && usesScreenShareSourcePicker) {
+  final bool sharing = ref.read(selfScreenSharingProvider);
+  if (!sharing && usesScreenShareSourcePicker) {
     return showVoiceScreenSharePicker(context);
   }
-  return _toggleSelfStream(context, ref);
+  return _toggleSelfStream(context, ref, stopOnly: sharing);
 }
 
 Future<void> stopScreenShare(BuildContext context, WidgetRef ref) async {
-  if (_isSelfStreaming(ref)) {
-    await _toggleSelfStream(context, ref);
+  if (ref.read(selfScreenSharingProvider)) {
+    await _toggleSelfStream(context, ref, stopOnly: true);
   }
 }
 
@@ -35,15 +36,17 @@ Future<void> changeScreenShareSource(BuildContext context, WidgetRef ref) {
   );
 }
 
-bool _isSelfStreaming(WidgetRef ref) =>
-    ref.read(activeSelfVoiceStateProvider)?.selfStream ?? false;
-
-Future<void> _toggleSelfStream(BuildContext context, WidgetRef ref) {
+Future<void> _toggleSelfStream(
+  BuildContext context,
+  WidgetRef ref, {
+  required bool stopOnly,
+}) {
   return ref
       .read(voiceSessionProvider.notifier)
       .toggleSelfStream(
         screenShareNotificationText: FluxerLocalizations.of(
           context,
         ).voiceScreenShareNotificationText,
+        stopOnly: stopOnly,
       );
 }

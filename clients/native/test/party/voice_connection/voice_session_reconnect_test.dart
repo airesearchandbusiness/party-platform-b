@@ -39,6 +39,9 @@ class _RosterMesh extends FakeVoiceMeshTransport {
   String get channelId => 'harness-voice';
 
   @override
+  bool get hasScreenShare => false;
+
+  @override
   ({int added, int removed}) syncRoster(Iterable<VoiceState> states) {
     syncs++;
     return (added: 1, removed: 0);

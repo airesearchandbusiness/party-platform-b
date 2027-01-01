@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/active_share_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_menu.dart';
+import 'package:fluxer_app/features/voice/providers/self_screen_sharing_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
@@ -33,7 +34,7 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
         : ref.watch(voiceStateForConnectionProvider(connectionId));
     final bool isConnected = voice.isConnected;
     final bool isCameraOn = selfVs?.selfVideo ?? false;
-    final bool isScreenSharing = selfVs?.selfStream ?? false;
+    final bool isScreenSharing = ref.watch(selfScreenSharingProvider);
     final bool canScreenShare = ref
         .watch(screenShareCapabilityProvider)
         .maybeWhen(data: (bool value) => value, orElse: () => false);

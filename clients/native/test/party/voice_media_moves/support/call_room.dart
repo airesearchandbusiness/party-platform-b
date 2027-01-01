@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
@@ -6,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
-import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/features/voice/domain/screen_share_source.dart';
+import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/services/voice_settings_applicator.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -52,7 +51,6 @@ class CallParticipant implements LocalParticipant {
       _listeners.removeListener(listener);
 
   @override
-  // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member -- stands in for the participant's own notifier
   void notifyListeners() => _listeners.notifyListeners();
 
   bool cameraOn = false;
@@ -125,6 +123,7 @@ class CallParticipant implements LocalParticipant {
 }
 
 /// Someone else, already in the room with an open microphone.
+// ignore: avoid_implementing_value_types -- a stand-in, never compared
 class _Teammate extends Fake implements RemoteParticipant {
   _Teammate(Call call) : audioTrackPublications = [_RemoteMic(call)];
 
@@ -358,6 +357,10 @@ class Call {
     expect(harness.state.isConnected, isTrue);
     expect(harness.state.channelId, channelId);
   }
+
+  /// The server says something this device never reported.
+  void claim({required bool selfStream}) =>
+      _tell(channelId: harness.state.channelId, selfStream: selfStream);
 
   Future<void> changeRegion() async {
     _serve(harness.state.channelId!, endpoint: 'voice-${rooms.length + 1}');
