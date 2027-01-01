@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/auth/providers/add_account_instance_guard_pr
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
 import 'package:fluxer_app/features/auth/providers/login_view_model.dart';
+import 'package:fluxer_app/features/auth/providers/pending_invite_code_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -73,6 +74,8 @@ class _AddAccountScreenState extends ConsumerState<AddAccountScreen> {
           .read(addAccountInstanceGuardProvider.notifier)
           .restoreActiveInstance();
       ref.invalidate(instanceSelectorProvider);
+      // Nobody signed in with it, and the next account must not get it.
+      ref.read(pendingInviteCodeProvider.notifier).dropPasted();
     }
     ref.read(addAccountInstanceGuardProvider.notifier).disarm();
   }

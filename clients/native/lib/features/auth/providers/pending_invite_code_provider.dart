@@ -2,21 +2,34 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'pending_invite_code_provider.g.dart';
 
+/// The invite of whoever signs in next. Sign-in only reads it; the startup
+/// that follows takes it and opens it for the new account.
 @Riverpod(keepAlive: true)
 class PendingInviteCode extends _$PendingInviteCode {
+  String? _apiBaseUrl;
+
   @override
   String? build() => null;
 
-  void store(String code) {
-    if (state == code) {
-      return;
-    }
+  /// [apiBaseUrl] names the server the invite was pasted for. A link does not
+  /// say which server it is for.
+  void store(String code, {String? apiBaseUrl}) {
+    _apiBaseUrl = apiBaseUrl;
     state = code;
   }
 
-  String? consume() {
-    final code = state;
+  /// The code, unless it was pasted for a server other than [apiBaseUrl].
+  String? codeFor(String apiBaseUrl) =>
+      _apiBaseUrl == null || _apiBaseUrl == apiBaseUrl ? state : null;
+
+  void dropPasted() {
+    if (_apiBaseUrl != null) {
+      clear();
+    }
+  }
+
+  void clear() {
+    _apiBaseUrl = null;
     state = null;
-    return code;
   }
 }

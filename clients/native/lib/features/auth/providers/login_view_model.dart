@@ -410,7 +410,7 @@ class LoginViewModel extends _$LoginViewModel {
     );
 
     try {
-      final String? inviteCode = ref.read(pendingInviteCodeProvider);
+      final String? inviteCode = _pendingInviteCode();
       final String? registrationUrlCode = ref.read(
         pendingRegistrationUrlCodeProvider,
       );
@@ -427,12 +427,13 @@ class LoginViewModel extends _$LoginViewModel {
             registrationUrlCode: registrationUrlCode,
           );
 
-      ref.read(pendingInviteCodeProvider.notifier).consume();
       ref.read(pendingRegistrationUrlCodeProvider.notifier).consume();
       ref.read(registrationDraftProvider.notifier).clear();
 
       switch (result) {
         case RegistrationPendingApproval(:final userId):
+          // The server keeps the code for the account it approves.
+          ref.read(pendingInviteCodeProvider.notifier).clear();
           state = state.copyWith(
             pendingApprovalUserId: userId,
             isLoggingIn: false,
@@ -462,6 +463,16 @@ class LoginViewModel extends _$LoginViewModel {
         isLoggingIn: false,
       );
     }
+  }
+
+  /// Read, not taken: the startup after any way of signing in opens it.
+  String? _pendingInviteCode() {
+    if (ref.read(pendingInviteCodeProvider) == null) {
+      return null;
+    }
+    return ref
+        .read(pendingInviteCodeProvider.notifier)
+        .codeFor(ref.read(authInstanceSnapshotProvider).apiBaseUrl);
   }
 
   Future<void> _offerRecoveryKitAfterSignUp(String password) async {
@@ -744,7 +755,7 @@ class LoginViewModel extends _$LoginViewModel {
     );
 
     try {
-      final inviteCode = ref.read(pendingInviteCodeProvider.notifier).consume();
+      final String? inviteCode = _pendingInviteCode();
       final result = await ref
           .read(authRepositoryProvider)
           .login(
