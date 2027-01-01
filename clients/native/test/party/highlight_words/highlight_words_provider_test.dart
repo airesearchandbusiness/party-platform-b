@@ -126,6 +126,8 @@ void main() {
   });
 }
 
+// The pattern is the only place a search can be counted from outside.
+// ignore: deprecated_implement
 class _CountingRegExp implements RegExp {
   _CountingRegExp(String source, this._onSearch)
     : _inner = RegExp(source, unicode: true, caseSensitive: false);

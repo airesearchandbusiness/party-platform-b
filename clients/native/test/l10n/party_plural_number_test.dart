@@ -54,9 +54,10 @@ void main() {
       final Map<String, Object?> arb =
           jsonDecode(File(file.path).readAsStringSync())
               as Map<String, Object?>;
-      arb.forEach((String key, Object? value) {
+      for (final MapEntry<String, Object?>(:String key, :Object? value)
+          in arb.entries) {
         if (!key.startsWith('party') || value is! String) {
-          return;
+          continue;
         }
         for (final (String variable, Map<String, String> branches) in _plurals(
           value,
@@ -73,7 +74,7 @@ void main() {
             }
           }
         }
-      });
+      }
     }
     expect(checked, greaterThan(50));
     expect(
