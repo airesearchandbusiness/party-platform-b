@@ -397,8 +397,11 @@ class Call {
   void claim({required bool selfStream}) =>
       _tell(channelId: harness.state.channelId, selfStream: selfStream);
 
+  void startRegionChange() =>
+      _serve(harness.state.channelId!, endpoint: 'voice-${rooms.length + 1}');
+
   Future<void> changeRegion() async {
-    _serve(harness.state.channelId!, endpoint: 'voice-${rooms.length + 1}');
+    startRegionChange();
     await settle();
     expect(harness.state.isReconnecting, isFalse);
   }

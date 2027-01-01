@@ -308,7 +308,7 @@ class VoiceSession extends _$VoiceSession {
   /// Party test seam: restores the local media onto [room], as a region
   /// change does once its new room is connected.
   @visibleForTesting
-  Future<bool> debugRestoreLocalMediaAfterRegionHotSwap(Room room) {
+  Future<String?> debugRestoreLocalMediaAfterRegionHotSwap(Room room) {
     state = state.copyWith(liveKitRoom: room);
     return _restoreLocalMediaAfterRegionHotSwap(
       newRoom: room,
@@ -2317,7 +2317,10 @@ class VoiceSession extends _$VoiceSession {
         () => _applyVoiceOutputRouting(ref.read(voiceSettingsProvider)),
         label: 'reapply output route after region change',
       );
-      final bool shareDropped = await _restoreLocalMediaAfterRegionHotSwap(
+      // Party: first the others. A camera or share that does not come back
+      // must not leave the player in silence.
+      _hearOthersAfterRegionChange();
+      final String? shareError = await _restoreLocalMediaAfterRegionHotSwap(
         newRoom: newRoom,
         resolvedChannelId: resolvedChannelId,
         attempt: attempt,
@@ -2328,23 +2331,18 @@ class VoiceSession extends _$VoiceSession {
       }
       state = state.copyWith(isReconnecting: false);
       _attachLocalParticipantListener(newRoom.localParticipant);
-      _runVoiceAsync(
-        () => _reconcileRemoteAudioForSelfConnection(
-          reason: 'region_endpoint_change',
-        ),
-        label: 'reconcile remote audio after region change',
-      );
-      unawaited(applyAllParticipantVolumes());
       unawaited(
         _reconcileLocalAudioPublish(
           reason: 'region_endpoint_change',
           attempt: attempt,
         ),
       );
-      if (shareDropped) {
-        unawaited(
-          _reconcileSelfStreamState(reason: 'region_share_not_restored'),
-        );
+      if (shareError != null) {
+        _forgetScreenShare();
+      }
+      unawaited(_reconcileSelfStreamState(reason: 'region_endpoint_change'));
+      if (shareError != null) {
+        state = state.copyWith(errorMessage: shareError);
       }
       talker.info(
         '[Voice] LiveKit region change complete (endpoint=${event.endpoint}).',
@@ -2356,11 +2354,15 @@ class VoiceSession extends _$VoiceSession {
             identical(state.liveKitRoom, newRoom)) {
           state = state.copyWith(isReconnecting: false);
           _attachLocalParticipantListener(newRoom.localParticipant);
+          _hearOthersAfterRegionChange();
           unawaited(
             _reconcileLocalAudioPublish(
               reason: 'region_change_recovered',
               attempt: attempt,
             ),
+          );
+          unawaited(
+            _reconcileSelfStreamState(reason: 'region_change_recovered'),
           );
         }
         return;
@@ -2378,67 +2380,170 @@ class VoiceSession extends _$VoiceSession {
     }
   }
 
-  Future<bool> _restoreLocalMediaAfterRegionHotSwap({
+  void _hearOthersAfterRegionChange() {
+    _runVoiceAsync(
+      () => _reconcileRemoteAudioForSelfConnection(
+        reason: 'region_endpoint_change',
+      ),
+      label: 'reconcile remote audio after region change',
+    );
+    unawaited(applyAllParticipantVolumes());
+  }
+
+  /// Brings the microphone, camera and share back, each on its own. Returns
+  /// the error to show when a share could not go on, else null.
+  Future<String?> _restoreLocalMediaAfterRegionHotSwap({
     required Room newRoom,
     required String resolvedChannelId,
     required int attempt,
   }) async {
     if (attempt != _connectGeneration) {
-      return false;
+      return null;
     }
     final LocalParticipant? participant = newRoom.localParticipant;
     if (participant == null) {
-      return false;
+      return null;
     }
+    // Party: nothing is opened for a call the player has left meanwhile.
+    bool isCurrent() =>
+        ref.mounted &&
+        attempt == _connectGeneration &&
+        identical(state.liveKitRoom, newRoom);
     final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
     final VoiceSettingsApplicator applicator = _voiceSettingsApplicator(
       channelId: resolvedChannelId,
     );
-    final int? channelBitrate = await _bitrateForChannel(resolvedChannelId);
-    final EffectiveAudioState audio = _effectiveAudioStateForSelfConnection();
-    if (audio.micShouldPublish) {
-      await applicator.setMicrophoneEnabled(
-        room: newRoom,
-        settings: settings,
-        enabled: true,
-        channelBitrate: channelBitrate,
-      );
-      if (!ref.mounted) {
-        return false;
+    try {
+      final int? channelBitrate = await _bitrateForChannel(resolvedChannelId);
+      if (isCurrent() &&
+          _effectiveAudioStateForSelfConnection().micShouldPublish) {
+        await applicator.setMicrophoneEnabled(
+          room: newRoom,
+          settings: _withConnectedMicrophone(settings),
+          enabled: true,
+          channelBitrate: channelBitrate,
+        );
+        if (isCurrent()) {
+          // Party: the new track starts open, and the camera and share below
+          // take a while; without this a released push-to-talk key would be
+          // heard.
+          _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+        }
       }
-      // Party: the new track starts open, and the camera and share below take
-      // a while; without this a released push-to-talk key would be heard.
-      _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+    } on Object catch (e, st) {
+      // The caller tries again and says so if it keeps failing.
+      talker.warning('[Voice] Microphone after region change: $e', e, st);
     }
-    final VoiceState? voiceState = _selfConnectionVoiceState();
-    if (_selfVideoOn()) {
+    if (isCurrent() && _selfVideoOn()) {
+      await _restoreCameraAfterRegionHotSwap(participant, isCurrent);
+    }
+    if (!isCurrent() || !_selfStreamOn()) {
+      return null;
+    }
+    return await _restoreShareAfterRegionHotSwap(
+      room: newRoom,
+      participant: participant,
+      applicator: applicator,
+      settings: settings,
+      isCurrent: isCurrent,
+    );
+  }
+
+  Future<void> _restoreCameraAfterRegionHotSwap(
+    LocalParticipant participant,
+    bool Function() isCurrent,
+  ) async {
+    Object? failure;
+    try {
       await participant.setCameraEnabled(
         true,
         cameraCaptureOptions: _cameraCaptureOptions(),
       );
-    }
-    var shareDropped = false;
-    if (voiceState?.selfStream ?? false) {
-      final bool hasBackground = await isAndroidScreenShareBackgroundRunning();
-      if (!hasBackground) {
-        shareDropped = true;
-        talker.warning(
-          '[Voice] Screen-share background service stopped during region '
-          'change; dropping the share instead of restarting it without '
-          'capture consent.',
-        );
-      } else {
-        await applicator.setScreenShareEnabled(
-          participant: participant,
-          room: newRoom,
-          settings: settings,
-          enabled: true,
-          captureScreenAudio: screenShareCapturesSystemAudio,
-          sourceId: ref.read(activeScreenShareSourceProvider)?.id,
-        );
+      if (isCurrent() && _selfVideoOn()) {
+        return;
       }
+    } on Object catch (e, st) {
+      failure = e;
+      talker.warning('[Voice] Camera after region change: $e', e, st);
     }
-    return shareDropped;
+    // Failed, or turned off or left while it opened: nothing may stay on.
+    try {
+      await participant.setCameraEnabled(false);
+    } on Object catch (e) {
+      talker.warning('[Voice] Closing the camera failed: $e');
+    }
+    if (failure == null || !isCurrent()) {
+      return;
+    }
+    _cameraOff = true;
+    _reportCameraOff();
+    // Not awaited: it may ask the player, and the share is still to come back.
+    unawaited(_sayCameraNotRestored(failure, isCurrent));
+  }
+
+  Future<void> _sayCameraNotRestored(
+    Object failure,
+    bool Function() isCurrent,
+  ) async {
+    final bool said = await _handleCaptureFailure(
+      MediaPermissionBlockedKind.camera,
+      failure,
+    );
+    if (!said && isCurrent()) {
+      ref.read(voiceCameraNoticeProvider)(
+        (l10n) => l10n.partyCameraOffAfterRegionChange,
+      );
+    }
+  }
+
+  Future<String?> _restoreShareAfterRegionHotSwap({
+    required Room room,
+    required LocalParticipant participant,
+    required VoiceSettingsApplicator applicator,
+    required VoiceSettingsState settings,
+    required bool Function() isCurrent,
+  }) async {
+    String? error;
+    try {
+      final bool canGoOn =
+          await isAndroidScreenShareBackgroundRunning() &&
+          await ref.read(screenCaptureConsentReusableProvider.future);
+      if (!isCurrent() || !_selfStreamOn()) {
+        return null;
+      }
+      if (!canGoOn) {
+        talker.warning(
+          '[Voice] The share ends with the region change: capturing again '
+          'would need a new consent.',
+        );
+        return kVoiceSessionErrorScreenShareToggle;
+      }
+      await applicator.setScreenShareEnabled(
+        participant: participant,
+        room: room,
+        settings: settings,
+        enabled: true,
+        captureScreenAudio: screenShareCapturesSystemAudio,
+        sourceId: ref.read(activeScreenShareSourceProvider)?.id,
+      );
+      if (isCurrent() && _selfStreamOn()) {
+        return null;
+      }
+    } on Object catch (e, st) {
+      talker.warning('[Voice] Share after region change: $e', e, st);
+      error = _classifyScreenShareException(e);
+    }
+    try {
+      await applicator.setScreenShareEnabled(
+        participant: participant,
+        room: room,
+        settings: settings,
+        enabled: false,
+      );
+    } on Object catch (e) {
+      talker.warning('[Voice] Closing the share failed: $e');
+    }
+    return error;
   }
 
   String? _e2eeKeyForRegionHotSwap(String? incomingKey) {

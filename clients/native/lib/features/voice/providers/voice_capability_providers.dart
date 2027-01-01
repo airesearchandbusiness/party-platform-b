@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/voice/utils/media/video_camera_capability.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_capability.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -13,3 +14,7 @@ Future<bool> screenShareCapability(Ref ref) {
 Future<bool> videoCameraCapability(Ref ref) {
   return isVideoCameraAvailableOnDevice();
 }
+
+/// Whether a screen capture that stopped may start again without asking.
+final FutureProvider<bool> screenCaptureConsentReusableProvider =
+    FutureProvider<bool>((Ref ref) => isScreenCaptureConsentReusable());

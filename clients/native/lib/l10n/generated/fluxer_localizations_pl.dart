@@ -19963,6 +19963,10 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
       'You were moved to another voice channel, so your camera was turned off.';
 
   @override
+  String get partyCameraOffAfterRegionChange =>
+      'Your camera could not be restarted, so it was turned off.';
+
+  @override
   String get partyAudioDeviceUseEarpieceAction => 'Use earpiece';
 
   @override
