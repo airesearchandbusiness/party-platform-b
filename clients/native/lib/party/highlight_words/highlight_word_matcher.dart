@@ -7,28 +7,102 @@ import 'package:fluxer_app/party/highlight_words/highlight_words.dart';
 final RegExp _fencedCode = RegExp(r'```[\s\S]*?```');
 final RegExp _inlineCode = RegExp(r'(`+)[\s\S]*?\1');
 final RegExp _spoiler = RegExp(r'\|\|[\s\S]*?\|\|');
-// <@id>, <@!id>, <@&id>, <#id>, <:name:id>, <a:name:id>, <t:...>.
-final RegExp _angleToken = RegExp(r'<(?:@[!&]?|#|a?:[^:\s>]+:|t:)[^>\s]+>');
-// The (url) of [text](url); the visible text stays matchable.
-final RegExp _linkTarget = RegExp(r'(?<=\])\([^)\s]*\)');
-final RegExp _bareUrl = RegExp(
-  r'(?:[a-z][a-z0-9+.\-]*://|www\.)\S+',
-  caseSensitive: false,
-);
+// <@id>, <@!id>, <@&id>, <#id>, <:name:id>, <a:name:id>, <t:...>. No "<"
+// inside, so repeated "<@" does not search the rest of the text each time.
+final RegExp _angleToken = RegExp(r'<(?:@[!&]?|#|a?:[^:\s<>]+:|t:)[^<>\s]+>');
+final RegExp _linkEnd = RegExp(r'[)\s]');
+final RegExp _unbrokenRun = RegExp(r'\S+');
+final RegExp _schemeEnd = RegExp(r'://\S');
+final RegExp _www = RegExp(r'www\.\S', caseSensitive: false);
+
+/// Cuts the `(url)` of `[text](url)`: what `(?<=\])\([^)\s]*\)` matches. The
+/// visible text stays matchable. That pattern takes quadratic time on
+/// repeated "](", so this searches each stretch once.
+String _stripLinkTargets(String content) {
+  final StringBuffer kept = StringBuffer();
+  int from = 0;
+  int at = content.indexOf('](');
+  while (at != -1) {
+    final int end = content.indexOf(_linkEnd, at + 2);
+    if (end == -1) {
+      break;
+    }
+    if (content[end] == ')') {
+      kept
+        ..write(content.substring(from, at + 1))
+        ..write(' ');
+      from = end + 1;
+    }
+    at = content.indexOf('](', end + 1);
+  }
+  return from == 0
+      ? content
+      : (kept..write(content.substring(from))).toString();
+}
+
+/// Cuts bare URLs, from a scheme or "www." to the next space: what
+/// `(?:[a-z][a-z0-9+.\-]*://|www\.)\S+` matches, ignoring case. That pattern
+/// takes quadratic time on any long word, so this looks for "://" first and
+/// then back for the scheme.
+String _stripBareUrls(String content) {
+  if (!content.contains('://') && !content.contains(_www)) {
+    return content;
+  }
+  return content.replaceAllMapped(_unbrokenRun, (Match match) {
+    final String run = match[0]!;
+    final int start = _urlStart(run);
+    return start == -1 ? run : '${run.substring(0, start)} ';
+  });
+}
+
+/// Where the first URL in [run], a text without spaces, starts; -1 when it
+/// has none.
+int _urlStart(String run) {
+  final int www = run.indexOf(_www);
+  int searched = 0;
+  for (final Match end in _schemeEnd.allMatches(run)) {
+    int? start;
+    for (int i = end.start - 1; i >= searched; i--) {
+      final int unit = run.codeUnitAt(i);
+      final int lower = unit | 0x20;
+      if (lower >= 0x61 && lower <= 0x7a) {
+        start = i;
+      } else if (!_isSchemeSymbol(unit)) {
+        break;
+      }
+    }
+    if (start != null) {
+      return www == -1 || start < www ? start : www;
+    }
+    searched = end.start;
+  }
+  return www;
+}
+
+/// A digit, "+", "." or "-".
+bool _isSchemeSymbol(int unit) =>
+    (unit >= 0x30 && unit <= 0x39) ||
+    unit == 0x2b ||
+    unit == 0x2e ||
+    unit == 0x2d;
 
 /// [content] with code blocks, inline code, spoilers, mention, channel,
 /// emoji and timestamp tokens, link targets and bare URLs replaced by a
 /// space each, and underscore emphasis (`_tank_`, `__tank__`) turned into
 /// spaces ([highlightEdgeUnderscores]) so the word inside it counts. Quotes
 /// are left alone: a word in a quote counts.
-String stripUnmatchableSpans(String content) => content
-    .replaceAll(_fencedCode, ' ')
-    .replaceAll(_inlineCode, ' ')
-    .replaceAll(_spoiler, ' ')
-    .replaceAll(_angleToken, ' ')
-    .replaceAll(_linkTarget, ' ')
-    .replaceAll(_bareUrl, ' ')
-    .replaceAll(highlightEdgeUnderscores, ' ');
+///
+/// Takes time in proportion to the length of [content]: anyone can send a
+/// message of thousands of characters without a space.
+String stripUnmatchableSpans(String content) => _stripBareUrls(
+  _stripLinkTargets(
+    content
+        .replaceAll(_fencedCode, ' ')
+        .replaceAll(_inlineCode, ' ')
+        .replaceAll(_spoiler, ' ')
+        .replaceAll(_angleToken, ' '),
+  ),
+).replaceAll(highlightEdgeUnderscores, ' ');
 
 /// A letter, a combining mark, a digit or an underscore: what a highlight
 /// word may not touch on a side that is itself such a character.
@@ -121,18 +195,45 @@ final class HighlightWordMatcher {
   }
 }
 
+/// How many answers each matcher remembers.
+const int _kMaxAnswers = 256;
+
+/// The latest answers of each matcher, by message id, content length and
+/// content hash: no message text is kept, and an edit asks again. Goes away
+/// with its matcher.
+final Expando<Map<(String, int, int), bool>> _answers =
+    Expando<Map<(String, int, int), bool>>('highlightWordAnswers');
+
 /// Whether a message by [authorId] with [content] counts as a highlight for
 /// the signed-in user [currentUserId]: the list is not empty, someone else
 /// wrote it, and a word appears outside code, spoilers, links and mention
 /// tokens.
+///
+/// The triage, toast, sound and speech paths and each rebuild of the row ask
+/// about the same message; with its [messageId] the text is searched once.
 bool highlightWordsMatch({
   required HighlightWordMatcher matcher,
   required String content,
   required String authorId,
   required String? currentUserId,
+  String? messageId,
 }) {
   if (matcher.isEmpty || currentUserId == null || authorId == currentUserId) {
     return false;
   }
-  return matcher.matches(stripUnmatchableSpans(content));
+  bool search() => matcher.matches(stripUnmatchableSpans(content));
+  if (messageId == null) {
+    return search();
+  }
+  final Map<(String, int, int), bool> answers = _answers[matcher] ??=
+      <(String, int, int), bool>{};
+  final (String, int, int) key = (messageId, content.length, content.hashCode);
+  final bool? known = answers[key];
+  if (known != null) {
+    return known;
+  }
+  if (answers.length >= _kMaxAnswers) {
+    answers.remove(answers.keys.first);
+  }
+  return answers[key] = search();
 }

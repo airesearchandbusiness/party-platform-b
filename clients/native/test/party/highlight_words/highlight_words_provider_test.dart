@@ -11,14 +11,15 @@ import 'package:fluxer_app/party/highlight_words/highlight_words_provider.dart';
 import 'package:fluxer_app/party/prefs/party_setting.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Message _message(String content, {String author = 'other'}) => Message(
-  id: '1',
-  channelId: 'c1',
-  authorId: author,
-  authorName: author,
-  content: content,
-  timestamp: DateTime.utc(2026),
-);
+Message _message(String content, {String author = 'other', String id = '1'}) =>
+    Message(
+      id: id,
+      channelId: 'c1',
+      authorId: author,
+      authorName: author,
+      content: content,
+      timestamp: DateTime.utc(2026),
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -91,4 +92,53 @@ void main() {
     expect(words.first, 'tank');
     expect(c.read(highlightWordMatcherProvider).words, words);
   });
+
+  test('one message is searched once, however many places ask', () {
+    int searches = 0;
+    HighlightWordMatcher compile(String word) => HighlightWordMatcher.compile(
+      <String>[word],
+      buildRegExp: (String source) => _CountingRegExp(source, () => searches++),
+    );
+    final HighlightWordMatcher tank = compile('tank');
+    bool ask(HighlightWordMatcher matcher, String id, String content) =>
+        partyHighlightMatchesMessage(matcher, _message(content, id: id), 'me');
+
+    for (int i = 0; i < 3; i++) {
+      expect(ask(tank, '1', 'need a tank'), isTrue);
+    }
+    expect(searches, 1);
+
+    // An edit, another message and another word list are searched anew.
+    expect(ask(tank, '1', 'need a healer'), isFalse);
+    expect(ask(tank, '2', 'need a tank'), isTrue);
+    expect(ask(compile('healer'), '1', 'need a tank'), isFalse);
+    expect(searches, 4);
+
+    // Old answers are dropped, so a long session does not collect them.
+    for (int i = 0; i < 1000; i++) {
+      ask(tank, 'm$i', 'x');
+    }
+    searches = 0;
+    ask(tank, 'm999', 'x');
+    expect(searches, 0);
+    ask(tank, '1', 'need a tank');
+    expect(searches, 1);
+  });
+}
+
+class _CountingRegExp implements RegExp {
+  _CountingRegExp(String source, this._onSearch)
+    : _inner = RegExp(source, unicode: true, caseSensitive: false);
+
+  final RegExp _inner;
+  final void Function() _onSearch;
+
+  @override
+  bool hasMatch(String input) {
+    _onSearch();
+    return _inner.hasMatch(input);
+  }
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
