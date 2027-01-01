@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_m
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_style.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_settings_menu.dart';
 import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/self_screen_sharing_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_media_devices_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
@@ -46,7 +47,7 @@ class VoiceDesktopControlBar extends ConsumerWidget {
     final bool isMuted = selfAudio.muted;
     final bool isDeafened = selfAudio.deafened;
     final bool isVideoOn = selfState?.selfVideo ?? false;
-    final bool isScreenSharing = selfState?.selfStream ?? false;
+    final bool isScreenSharing = ref.watch(selfScreenSharingProvider);
     final bool canScreenShare = ref
         .watch(screenShareCapabilityProvider)
         .maybeWhen(data: (bool value) => value, orElse: () => false);

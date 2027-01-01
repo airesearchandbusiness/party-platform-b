@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_media_devices_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart';
 import 'package:fluxer_app/features/voice/services/voice_settings_applicator.dart';
+import 'package:fluxer_app/features/voice/voice_session_errors.dart';
 import 'package:fluxer_app/party/audio_devices/audio_device_binding.dart';
 import 'package:fluxer_app/party/audio_devices/audio_device_notices.dart';
 import 'package:fluxer_app/party/audio_devices/audio_devices_settings_entry.dart';
@@ -63,6 +64,35 @@ class _RecordingApplicator extends FakeVoiceSettingsApplicator {
 
   final List<bool> Function() gateCalls;
   final List<_Refresh> refreshes = <_Refresh>[];
+
+  /// The microphone asked for by each unmute and settings change.
+  final List<String> opened = <String>[];
+
+  @override
+  Future<void> setMicrophoneEnabled({
+    required Room room,
+    required VoiceSettingsState settings,
+    required bool enabled,
+    int? channelBitrate,
+  }) async {
+    if (enabled) {
+      opened.add(settings.inputDeviceId);
+    }
+  }
+
+  @override
+  Future<void> refreshMicrophone({
+    required Room room,
+    required VoiceSettingsState settings,
+    required bool microphoneEnabled,
+    int? channelBitrate,
+  }) async {
+    opened.add(settings.inputDeviceId);
+    final Exception? failure = microphoneFailure;
+    if (failure != null) {
+      throw failure;
+    }
+  }
 
   @override
   Future<void> refreshMicrophoneAfterRouteChange({
@@ -219,6 +249,35 @@ void main() {
 
     expect(rig.applicator.refreshes, isEmpty);
     expect(rig.notice, isNull);
+  });
+
+  test('a microphone unplugged while muted is not asked for', () async {
+    final _Rig rig = _Rig();
+    await rig.settings.setInputDeviceId('usb-mic');
+    await rig.join();
+    await rig.harness.session.setSelfMute(isMuted: true);
+    await rig.devices(<MediaDevice>[_webcamMic, _usbHeadset, _speakers]);
+    rig.applicator.opened.clear();
+
+    await rig.harness.session.setSelfMute(isMuted: false);
+    expect(rig.applicator.opened, <String>[kDefaultVoiceDeviceId]);
+
+    // Another setting does not ask for it either; a new pick is used as is.
+    await rig.settings.setVoiceProcessingMode(VoiceProcessingMode.studio);
+    await rig.harness.pumpMicrotasks();
+    expect(rig.applicator.opened.last, kDefaultVoiceDeviceId);
+    await rig.settings.setInputDeviceId('just-plugged-in');
+    await rig.harness.pumpMicrotasks();
+    expect(rig.applicator.opened.last, 'just-plugged-in');
+  });
+
+  test('a picked microphone that does not open is said', () async {
+    final _Rig rig = _Rig();
+    await rig.join();
+    rig.applicator.microphoneFailure = Exception('busy');
+    await rig.settings.setInputDeviceId('usb-mic');
+    await rig.harness.pumpMicrotasks();
+    expect(rig.harness.state.errorMessage, kVoiceSessionErrorMicPublish);
   });
 
   test('the microphone coming back is captured again and announced', () async {

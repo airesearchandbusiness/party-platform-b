@@ -32308,6 +32308,18 @@ abstract class FluxerLocalizations {
   /// **'Headset disconnected. Sound is on the speaker.'**
   String get partyAudioDeviceOutputLostToSpeaker;
 
+  /// Notice shown when a moderator moved the player to another voice channel while their camera was on. The camera stays off until the player turns it on again.
+  ///
+  /// In en, this message translates to:
+  /// **'You were moved to another voice channel, so your camera was turned off.'**
+  String get partyCameraOffAfterMove;
+
+  /// Notice shown when the voice call was moved to another voice server and the camera, which was on, could not be started again. The call goes on with the camera off.
+  ///
+  /// In en, this message translates to:
+  /// **'Your camera could not be restarted, so it was turned off.'**
+  String get partyCameraOffAfterRegionChange;
+
   /// Button on the 'sound is on the speaker' notice. Moves call sound to the phone's earpiece (the small speaker held to the ear) so it is no longer played out loud.
   ///
   /// In en, this message translates to:

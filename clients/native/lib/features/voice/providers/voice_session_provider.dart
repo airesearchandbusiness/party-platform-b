@@ -46,6 +46,7 @@ import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.d
 import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_callkit_engine_gate_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_camera_notice_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_permissions_provider.dart';
@@ -83,6 +84,7 @@ import 'package:fluxer_app/features/voice/utils/lifecycle/lifecycle_log.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_platform.dart';
 import 'package:fluxer_app/features/voice/utils/media/track_renderer_cache.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/android_screen_share_background.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/published_screen_share.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_audio_session.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
@@ -173,6 +175,12 @@ class VoiceSession extends _$VoiceSession {
   bool _reconcilingSelfStream = false;
   bool _selfStreamReconcileDirty = false;
   bool? _lastReportedSelfStream;
+
+  /// Party: the camera is off here, whatever the server still says.
+  bool _cameraOff = false;
+
+  /// Party: the connect attempt of a server move that ended the camera.
+  int? _cameraMoveAttempt;
   int? _handledRoomConnectedAttempt;
   bool _startWithVideoAfterConnect = false;
   DateTime? _lastCameraOrientationRefresh;
@@ -250,6 +258,14 @@ class VoiceSession extends _$VoiceSession {
   @visibleForTesting
   Duration debugShareSettingsWait = const Duration(seconds: 10);
 
+  /// Party test seam: makes the rooms of a join or a region change. Null in
+  /// production.
+  @visibleForTesting
+  Room Function(RoomOptions options)? debugCreateRoom;
+
+  Room _createRoom(RoomOptions options) =>
+      debugCreateRoom?.call(options) ?? Room(roomOptions: options);
+
   @visibleForTesting
   // ignore: use_setters_to_change_properties -- a named debug entry point, not a property
   void debugSeedState(VoiceSessionState seeded) => state = seeded;
@@ -292,7 +308,7 @@ class VoiceSession extends _$VoiceSession {
   /// Party test seam: restores the local media onto [room], as a region
   /// change does once its new room is connected.
   @visibleForTesting
-  Future<bool> debugRestoreLocalMediaAfterRegionHotSwap(Room room) {
+  Future<String?> debugRestoreLocalMediaAfterRegionHotSwap(Room room) {
     state = state.copyWith(liveKitRoom: room);
     return _restoreLocalMediaAfterRegionHotSwap(
       newRoom: room,
@@ -600,6 +616,7 @@ class VoiceSession extends _$VoiceSession {
     final Room? roomToDisconnect = _managedLiveKitRoom ?? state.liveKitRoom;
     _managedLiveKitRoom = null;
     if (roomToDisconnect != null) {
+      _forgetScreenShare();
       _sendVoiceDisconnectState(guildId: guildId, connectionId: connectionId);
       await _prepareVoiceMediaTeardownBeforeRoomDisconnect();
       await _disconnectAndDisposeRoom(roomToDisconnect, reason: reason);
@@ -1133,6 +1150,12 @@ class VoiceSession extends _$VoiceSession {
       '(from=${state.channelId}, to=$channelId).',
     );
     _connectGeneration++;
+    // Party: a move never turns the camera on by itself. Once connected, the
+    // others and the player are told that it is off.
+    if (_selfVideoOn()) {
+      _cameraOff = true;
+      _cameraMoveAttempt = _connectGeneration;
+    }
     _voiceMovePreviousChannelId = state.channelId;
     _expectedChannelId = channelId;
     state = voiceSessionStateAfterServerMove(
@@ -1201,13 +1224,10 @@ class VoiceSession extends _$VoiceSession {
         '[Voice] VOICE_SERVER_UPDATE: P2P call switched to a standard call '
         '(channelId=$resolvedChannelId).',
       );
-      _startWithVideoAfterConnect =
-          _selfConnectionVoiceState()?.selfVideo ?? false;
+      _startWithVideoAfterConnect = _selfVideoOn();
       _connectGeneration++;
       _detachLocalParticipantListener();
-      if (mesh.hasScreenShare) {
-        unawaited(disableAndroidScreenShareBackground());
-      }
+      _forgetScreenShare();
       unawaited(_closeMesh(mesh));
       unawaited(_reconcileSelfStreamState(reason: 'p2p_conversion'));
     }
@@ -1537,7 +1557,8 @@ class VoiceSession extends _$VoiceSession {
   void handleGatewayResumed() {
     state.mesh?.handleGatewayResumed();
     // Party: a toggle made while the gateway was down was never sent.
-    if (ref.read(selfAudioIntentProvider).unsynced && state.isConnected) {
+    if ((ref.read(selfAudioIntentProvider).unsynced || _cameraOff) &&
+        state.isConnected) {
       _reassertSelfVoiceStateIfMissing();
     }
   }
@@ -1578,7 +1599,8 @@ class VoiceSession extends _$VoiceSession {
     final bool echoMatches =
         echo != null &&
         echo.selfMute == intent.intentMute &&
-        echo.selfDeaf == intent.intentDeaf;
+        echo.selfDeaf == intent.intentDeaf &&
+        !(_cameraOff && echo.selfVideo);
     if (voiceStatesContainConnection(
       voiceStates: ref.read(voiceStatesMapProvider(readAccountUserId(ref))),
       connectionId: connectionId,
@@ -1630,7 +1652,6 @@ class VoiceSession extends _$VoiceSession {
     if (s.mesh == null || !s.isConnected || s.channelId == null) {
       return;
     }
-    final VoiceState? current = _selfConnectionVoiceState();
     final SelfAudioState own = _resolvedSelfAudio();
     talker.info('[Voice] Switching P2P call to a standard call.');
     ref
@@ -1641,8 +1662,8 @@ class VoiceSession extends _$VoiceSession {
             channelId: s.channelId,
             selfMute: own.muted,
             selfDeaf: own.deafened,
-            selfVideo: current?.selfVideo ?? false,
-            selfStream: current?.selfStream ?? false,
+            selfVideo: _selfVideoOn(),
+            selfStream: _selfStreamOn(),
             connectionId: s.activeConnectionId,
             isMobile: isFluxerNativeMobileOs,
             p2p: false,
@@ -1791,6 +1812,9 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     _cancelDeferredServerDisconnect();
+    if (!voiceState.selfVideo) {
+      _cameraOff = false;
+    }
     final bool adoptedEcho = _syncPendingSelfAudioFlags(
       selfMute: voiceState.selfMute,
       selfDeaf: voiceState.selfDeaf,
@@ -2004,7 +2028,7 @@ class VoiceSession extends _$VoiceSession {
       }
       return;
     }
-    final Room room = Room(roomOptions: roomOptions);
+    final Room room = _createRoom(roomOptions);
     _managedLiveKitRoom = room;
     if (attempt != _connectGeneration) {
       talker.warning(
@@ -2207,7 +2231,7 @@ class VoiceSession extends _$VoiceSession {
       }
       return;
     }
-    final Room newRoom = Room(roomOptions: roomOptions);
+    final Room newRoom = _createRoom(roomOptions);
     _regionHotSwapPendingRoom = newRoom;
     state = state.copyWith(
       isReconnecting: true,
@@ -2293,7 +2317,10 @@ class VoiceSession extends _$VoiceSession {
         () => _applyVoiceOutputRouting(ref.read(voiceSettingsProvider)),
         label: 'reapply output route after region change',
       );
-      final bool shareDropped = await _restoreLocalMediaAfterRegionHotSwap(
+      // Party: first the others. A camera or share that does not come back
+      // must not leave the player in silence.
+      _hearOthersAfterRegionChange();
+      final String? shareError = await _restoreLocalMediaAfterRegionHotSwap(
         newRoom: newRoom,
         resolvedChannelId: resolvedChannelId,
         attempt: attempt,
@@ -2304,23 +2331,18 @@ class VoiceSession extends _$VoiceSession {
       }
       state = state.copyWith(isReconnecting: false);
       _attachLocalParticipantListener(newRoom.localParticipant);
-      _runVoiceAsync(
-        () => _reconcileRemoteAudioForSelfConnection(
-          reason: 'region_endpoint_change',
-        ),
-        label: 'reconcile remote audio after region change',
-      );
-      unawaited(applyAllParticipantVolumes());
       unawaited(
         _reconcileLocalAudioPublish(
           reason: 'region_endpoint_change',
           attempt: attempt,
         ),
       );
-      if (shareDropped) {
-        unawaited(
-          _reconcileSelfStreamState(reason: 'region_share_not_restored'),
-        );
+      if (shareError != null) {
+        _forgetScreenShare();
+      }
+      unawaited(_reconcileSelfStreamState(reason: 'region_endpoint_change'));
+      if (shareError != null) {
+        state = state.copyWith(errorMessage: shareError);
       }
       talker.info(
         '[Voice] LiveKit region change complete (endpoint=${event.endpoint}).',
@@ -2332,11 +2354,15 @@ class VoiceSession extends _$VoiceSession {
             identical(state.liveKitRoom, newRoom)) {
           state = state.copyWith(isReconnecting: false);
           _attachLocalParticipantListener(newRoom.localParticipant);
+          _hearOthersAfterRegionChange();
           unawaited(
             _reconcileLocalAudioPublish(
               reason: 'region_change_recovered',
               attempt: attempt,
             ),
+          );
+          unawaited(
+            _reconcileSelfStreamState(reason: 'region_change_recovered'),
           );
         }
         return;
@@ -2354,67 +2380,170 @@ class VoiceSession extends _$VoiceSession {
     }
   }
 
-  Future<bool> _restoreLocalMediaAfterRegionHotSwap({
+  void _hearOthersAfterRegionChange() {
+    _runVoiceAsync(
+      () => _reconcileRemoteAudioForSelfConnection(
+        reason: 'region_endpoint_change',
+      ),
+      label: 'reconcile remote audio after region change',
+    );
+    unawaited(applyAllParticipantVolumes());
+  }
+
+  /// Brings the microphone, camera and share back, each on its own. Returns
+  /// the error to show when a share could not go on, else null.
+  Future<String?> _restoreLocalMediaAfterRegionHotSwap({
     required Room newRoom,
     required String resolvedChannelId,
     required int attempt,
   }) async {
     if (attempt != _connectGeneration) {
-      return false;
+      return null;
     }
     final LocalParticipant? participant = newRoom.localParticipant;
     if (participant == null) {
-      return false;
+      return null;
     }
+    // Party: nothing is opened for a call the player has left meanwhile.
+    bool isCurrent() =>
+        ref.mounted &&
+        attempt == _connectGeneration &&
+        identical(state.liveKitRoom, newRoom);
     final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
     final VoiceSettingsApplicator applicator = _voiceSettingsApplicator(
       channelId: resolvedChannelId,
     );
-    final int? channelBitrate = await _bitrateForChannel(resolvedChannelId);
-    final EffectiveAudioState audio = _effectiveAudioStateForSelfConnection();
-    if (audio.micShouldPublish) {
-      await applicator.setMicrophoneEnabled(
-        room: newRoom,
-        settings: settings,
-        enabled: true,
-        channelBitrate: channelBitrate,
-      );
-      if (!ref.mounted) {
-        return false;
+    try {
+      final int? channelBitrate = await _bitrateForChannel(resolvedChannelId);
+      if (isCurrent() &&
+          _effectiveAudioStateForSelfConnection().micShouldPublish) {
+        await applicator.setMicrophoneEnabled(
+          room: newRoom,
+          settings: _withConnectedMicrophone(settings),
+          enabled: true,
+          channelBitrate: channelBitrate,
+        );
+        if (isCurrent()) {
+          // Party: the new track starts open, and the camera and share below
+          // take a while; without this a released push-to-talk key would be
+          // heard.
+          _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+        }
       }
-      // Party: the new track starts open, and the camera and share below take
-      // a while; without this a released push-to-talk key would be heard.
-      _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+    } on Object catch (e, st) {
+      // The caller tries again and says so if it keeps failing.
+      talker.warning('[Voice] Microphone after region change: $e', e, st);
     }
-    final VoiceState? voiceState = _selfConnectionVoiceState();
-    if (voiceState?.selfVideo ?? false) {
+    if (isCurrent() && _selfVideoOn()) {
+      await _restoreCameraAfterRegionHotSwap(participant, isCurrent);
+    }
+    if (!isCurrent() || !_selfStreamOn()) {
+      return null;
+    }
+    return await _restoreShareAfterRegionHotSwap(
+      room: newRoom,
+      participant: participant,
+      applicator: applicator,
+      settings: settings,
+      isCurrent: isCurrent,
+    );
+  }
+
+  Future<void> _restoreCameraAfterRegionHotSwap(
+    LocalParticipant participant,
+    bool Function() isCurrent,
+  ) async {
+    Object? failure;
+    try {
       await participant.setCameraEnabled(
         true,
         cameraCaptureOptions: _cameraCaptureOptions(),
       );
-    }
-    var shareDropped = false;
-    if (voiceState?.selfStream ?? false) {
-      final bool hasBackground = await isAndroidScreenShareBackgroundRunning();
-      if (!hasBackground) {
-        shareDropped = true;
-        talker.warning(
-          '[Voice] Screen-share background service stopped during region '
-          'change; dropping the share instead of restarting it without '
-          'capture consent.',
-        );
-      } else {
-        await applicator.setScreenShareEnabled(
-          participant: participant,
-          room: newRoom,
-          settings: settings,
-          enabled: true,
-          captureScreenAudio: screenShareCapturesSystemAudio,
-          sourceId: ref.read(activeScreenShareSourceProvider)?.id,
-        );
+      if (isCurrent() && _selfVideoOn()) {
+        return;
       }
+    } on Object catch (e, st) {
+      failure = e;
+      talker.warning('[Voice] Camera after region change: $e', e, st);
     }
-    return shareDropped;
+    // Failed, or turned off or left while it opened: nothing may stay on.
+    try {
+      await participant.setCameraEnabled(false);
+    } on Object catch (e) {
+      talker.warning('[Voice] Closing the camera failed: $e');
+    }
+    if (failure == null || !isCurrent()) {
+      return;
+    }
+    _cameraOff = true;
+    _reportCameraOff();
+    // Not awaited: it may ask the player, and the share is still to come back.
+    unawaited(_sayCameraNotRestored(failure, isCurrent));
+  }
+
+  Future<void> _sayCameraNotRestored(
+    Object failure,
+    bool Function() isCurrent,
+  ) async {
+    final bool said = await _handleCaptureFailure(
+      MediaPermissionBlockedKind.camera,
+      failure,
+    );
+    if (!said && isCurrent()) {
+      ref.read(voiceCameraNoticeProvider)(
+        (l10n) => l10n.partyCameraOffAfterRegionChange,
+      );
+    }
+  }
+
+  Future<String?> _restoreShareAfterRegionHotSwap({
+    required Room room,
+    required LocalParticipant participant,
+    required VoiceSettingsApplicator applicator,
+    required VoiceSettingsState settings,
+    required bool Function() isCurrent,
+  }) async {
+    String? error;
+    try {
+      final bool canGoOn =
+          await isAndroidScreenShareBackgroundRunning() &&
+          await ref.read(screenCaptureConsentReusableProvider.future);
+      if (!isCurrent() || !_selfStreamOn()) {
+        return null;
+      }
+      if (!canGoOn) {
+        talker.warning(
+          '[Voice] The share ends with the region change: capturing again '
+          'would need a new consent.',
+        );
+        return kVoiceSessionErrorScreenShareToggle;
+      }
+      await applicator.setScreenShareEnabled(
+        participant: participant,
+        room: room,
+        settings: settings,
+        enabled: true,
+        captureScreenAudio: screenShareCapturesSystemAudio,
+        sourceId: ref.read(activeScreenShareSourceProvider)?.id,
+      );
+      if (isCurrent() && _selfStreamOn()) {
+        return null;
+      }
+    } on Object catch (e, st) {
+      talker.warning('[Voice] Share after region change: $e', e, st);
+      error = _classifyScreenShareException(e);
+    }
+    try {
+      await applicator.setScreenShareEnabled(
+        participant: participant,
+        room: room,
+        settings: settings,
+        enabled: false,
+      );
+    } on Object catch (e) {
+      talker.warning('[Voice] Closing the share failed: $e');
+    }
+    return error;
   }
 
   String? _e2eeKeyForRegionHotSwap(String? incomingKey) {
@@ -2560,6 +2689,8 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     _togglingVideo = true;
+    final VoiceSessionState call = state;
+    final LocalParticipant? participant = call.liveKitRoom?.localParticipant;
     try {
       try {
         await _setSessionCameraEnabled(enabled: true);
@@ -2568,7 +2699,8 @@ class VoiceSession extends _$VoiceSession {
         unawaited(_handleCaptureFailure(MediaPermissionBlockedKind.camera, e));
         return;
       }
-      if (attempt != _connectGeneration) {
+      if (attempt != _connectGeneration || !_isCurrentTransportOf(call)) {
+        await _closeCameraOf(call.mesh, participant);
         return;
       }
       final SelfAudioState own = _resolvedSelfAudio();
@@ -2876,11 +3008,14 @@ class VoiceSession extends _$VoiceSession {
     String? reason,
     bool releaseLocalCapture = true,
   }) async {
+    // Party: also runs after the session is disposed, when reading the state
+    // would throw and leave the microphone and camera running.
+    final VoiceSessionState? session = ref.mounted ? state : null;
     logVoiceLifecycle(
       'livekit_room_teardown',
       connectGeneration: _connectGeneration,
-      channelId: state.channelId,
-      connectionId: state.activeConnectionId,
+      channelId: session?.channelId,
+      connectionId: session?.activeConnectionId,
       reason: reason,
       connectionState: room.connectionState.name,
     );
@@ -2931,6 +3066,15 @@ class VoiceSession extends _$VoiceSession {
     await acquireNativeVoiceAudioSession(kVoiceCallAudioOwner);
   }
 
+  /// Party: a share ends with the room or call it ran in. Nothing of it may
+  /// make the next one look as if it was already reported.
+  void _forgetScreenShare() {
+    _lastReportedSelfStream = null;
+    _selfStreamReconcileDirty = false;
+    ref.read(activeScreenShareSourceProvider.notifier).set(null);
+    unawaited(disableAndroidScreenShareBackground());
+  }
+
   Future<void> _disconnectRoomOnly({
     String? guildId,
     String? connectionId,
@@ -2954,6 +3098,7 @@ class VoiceSession extends _$VoiceSession {
       }
       return;
     }
+    _forgetScreenShare();
     if (roomToDisconnect != null && !_intentionalLiveKitTeardown) {
       final LocalParticipant? localParticipant =
           roomToDisconnect.localParticipant;
@@ -3290,7 +3435,7 @@ class VoiceSession extends _$VoiceSession {
     final ({bool sent, SelfMicOutcome mic}) result = await _applySelfVoiceState(
       selfMute: selfMute,
       selfDeaf: next.deaf,
-      selfVideo: _selfConnectionVoiceState()?.selfVideo ?? false,
+      selfVideo: _selfVideoOn(),
       remember: remember,
     );
     if (!ref.mounted || selfMute) {
@@ -3386,9 +3531,30 @@ class VoiceSession extends _$VoiceSession {
     }
     _togglingVideo = true;
     try {
+      // Party: a room that replaces this one meanwhile must not open it.
+      final bool wasOff = _cameraOff;
+      final LocalParticipant? participant = s.liveKitRoom?.localParticipant;
+      if (!nextVideo) {
+        _cameraOff = true;
+      }
       try {
         await _setSessionCameraEnabled(enabled: nextVideo);
+        if (!ref.mounted) {
+          return;
+        }
+        if (!_isCurrentTransportOf(s)) {
+          if (nextVideo) {
+            await _closeCameraOf(s.mesh, participant);
+            return;
+          }
+          if (!state.isConnected) {
+            // Connecting reports it.
+            return;
+          }
+          await _setSessionCameraEnabled(enabled: false);
+        }
       } on Object catch (e) {
+        _cameraOff = wasOff;
         talker.error('[Voice] setCameraEnabled: $e');
         unawaited(_handleCaptureFailure(MediaPermissionBlockedKind.camera, e));
         return;
@@ -3412,6 +3578,24 @@ class VoiceSession extends _$VoiceSession {
     }
   }
 
+  bool _isCurrentTransportOf(VoiceSessionState call) =>
+      identical(state.mesh, call.mesh) &&
+      identical(state.liveKitRoom, call.liveKitRoom);
+
+  /// Party: closes a camera that opened in a call that is no longer this one.
+  /// [participant] is read before, as a closed room has none.
+  Future<void> _closeCameraOf(
+    VoiceMeshTransport? mesh,
+    LocalParticipant? participant,
+  ) async {
+    try {
+      await mesh?.setCamera(null);
+      await participant?.setCameraEnabled(false);
+    } on Object catch (e) {
+      talker.warning('[Voice] Closing the camera of the last call failed: $e');
+    }
+  }
+
   Future<void> flipCamera() async {
     if (!isMobileVoiceCameraPlatform()) {
       return;
@@ -3420,8 +3604,7 @@ class VoiceSession extends _$VoiceSession {
     if (!s.isInVoice || s.channelId == null || !s.isConnected) {
       return;
     }
-    final VoiceState? vs = _selfConnectionVoiceState();
-    if (!(vs?.selfVideo ?? false)) {
+    if (!_selfVideoOn()) {
       return;
     }
     if (_togglingVideo) {
@@ -3453,6 +3636,7 @@ class VoiceSession extends _$VoiceSession {
   Future<void> toggleSelfStream({
     required String screenShareNotificationText,
     ScreenShareSource? source,
+    bool stopOnly = false,
   }) async {
     // Party (w11-share-presets): a share exists while its settings are being
     // applied, even in the moment it is not published. This press is Stop.
@@ -3493,6 +3677,12 @@ class VoiceSession extends _$VoiceSession {
     final bool nextSelfStream =
         !stopsRunningShare &&
         !_hasPublishedLocalScreenShareVideo(requireTrack: false);
+    // Party: shown as sharing while nothing runs. Stop must not start one.
+    if (stopOnly && nextSelfStream) {
+      _forgetScreenShare();
+      await _reconcileSelfStreamState(reason: 'stop_without_share');
+      return;
+    }
     final Room? room = s.liveKitRoom;
     final LocalParticipant? lp = room?.localParticipant;
     if (mesh == null && (room == null || lp == null)) {
@@ -4008,8 +4198,11 @@ class VoiceSession extends _$VoiceSession {
       deaf = truth.deafened;
     }
     final int generation = intents.state.unmuteGeneration;
+    if (selfVideo) {
+      _cameraOff = false;
+    }
     _syncPendingSelfAudioFlags(selfMute: mute, selfDeaf: deaf);
-    final bool selfStream = current?.selfStream ?? false;
+    final bool selfStream = _selfStreamOn();
     final GatewayConnection gateway = ref.read(gatewayConnectionProvider);
     final bool sent = gateway.updateVoiceState(
       GatewayVoiceStateUpdate(
@@ -4112,13 +4305,43 @@ class VoiceSession extends _$VoiceSession {
     return (sent: sent, mic: mic);
   }
 
+  /// Party: what this device said last; the server's answer may be on its way.
+  bool _selfStreamOn() =>
+      _lastReportedSelfStream ??
+      _selfConnectionVoiceState()?.selfStream ??
+      false;
+
+  /// Party: what the server says, unless the camera is known to be off here.
+  bool _selfVideoOn() =>
+      !_cameraOff && (_selfConnectionVoiceState()?.selfVideo ?? false);
+
+  /// Party: tells the server that the camera is off when it still says on.
+  void _reportCameraOff() {
+    if (!(_selfConnectionVoiceState()?.selfVideo ?? false)) {
+      _cameraOff = false;
+      return;
+    }
+    final VoiceSessionState s = state;
+    final SelfAudioState own = _resolvedSelfAudio();
+    ref
+        .read(gatewayConnectionProvider)
+        .updateVoiceState(
+          GatewayVoiceStateUpdate(
+            guildId: s.guildId,
+            channelId: s.channelId,
+            selfMute: own.muted,
+            selfDeaf: own.deafened,
+            selfVideo: false,
+            selfStream: _selfStreamOn(),
+            connectionId: s.activeConnectionId,
+            isMobile: isFluxerNativeMobileOs,
+          ),
+        );
+  }
+
   Future<void> _applySelfStreamState({required bool selfStream}) async {
     final VoiceSessionState s = state;
     if (!s.isInVoice || s.channelId == null) {
-      return;
-    }
-    final VoiceState? current = _selfConnectionVoiceState();
-    if (current?.selfStream == selfStream) {
       return;
     }
     final SelfAudioState own = _resolvedSelfAudio();
@@ -4130,7 +4353,7 @@ class VoiceSession extends _$VoiceSession {
             channelId: s.channelId,
             selfMute: own.muted,
             selfDeaf: own.deafened,
-            selfVideo: current?.selfVideo ?? false,
+            selfVideo: _selfVideoOn(),
             selfStream: selfStream,
             connectionId: s.activeConnectionId,
             isMobile: isFluxerNativeMobileOs,
@@ -4143,21 +4366,10 @@ class VoiceSession extends _$VoiceSession {
     if (mesh != null) {
       return mesh.hasScreenShare;
     }
-    final LocalParticipant? lp = state.liveKitRoom?.localParticipant;
-    if (lp == null) {
-      return false;
-    }
-    for (final LocalTrackPublication<LocalVideoTrack> publication
-        in lp.videoTrackPublications) {
-      if (!publication.isScreenShare || publication.muted) {
-        continue;
-      }
-      if (requireTrack && publication.track == null) {
-        continue;
-      }
-      return true;
-    }
-    return false;
+    return hasPublishedScreenShare(
+      state.liveKitRoom?.localParticipant,
+      requireTrack: requireTrack,
+    );
   }
 
   Future<void> _waitForScreenSharePublication() async {
@@ -4209,16 +4421,13 @@ class VoiceSession extends _$VoiceSession {
       final bool actualSelfStream = _hasPublishedLocalScreenShareVideo(
         requireTrack: false,
       );
-      final bool currentSelfStream =
-          _selfConnectionVoiceState()?.selfStream ?? false;
+      // Party: a second change before the first is answered is sent too.
+      final bool currentSelfStream = _selfStreamOn();
       if (actualSelfStream &&
           _hasPublishedLocalScreenShareVideo(requireTrack: true)) {
         _clearScreenShareError();
       }
       if (actualSelfStream == currentSelfStream) {
-        return;
-      }
-      if (_lastReportedSelfStream == actualSelfStream) {
         return;
       }
       talker.debug(
@@ -4376,6 +4585,7 @@ class VoiceSession extends _$VoiceSession {
     );
     _completeTransportRecoveryAttempt(success: false);
     if (room != null) {
+      _forgetScreenShare();
       await waitForVoiceMediaWidgetsToRelease();
       await drainVoiceMediaHandoffs(ref);
       await _disconnectAndDisposeRoom(room, reason: reason);
@@ -4388,7 +4598,6 @@ class VoiceSession extends _$VoiceSession {
     DisconnectReason? reason,
   }) async {
     final String? guildId = _normalizeVoiceGuildId(state.guildId);
-    final VoiceState? self = _selfConnectionVoiceState();
     // Party: rejoin with the player's choice, which may never have been sent.
     final SelfAudioState own = _resolvedSelfAudio();
     final int recovery = ++_connectGeneration;
@@ -4403,7 +4612,7 @@ class VoiceSession extends _$VoiceSession {
     _cancelConnectWatchdog();
     _cancelLiveKitConnectWatchdog();
     _cancelDeferredServerDisconnect();
-    _startWithVideoAfterConnect = self?.selfVideo ?? false;
+    _startWithVideoAfterConnect = _selfVideoOn();
     _syncPendingSelfAudioFlags(selfMute: own.muted, selfDeaf: own.deafened);
     _expectedGuildId = guildId;
     _expectedChannelId = channelId;
@@ -4558,6 +4767,16 @@ class VoiceSession extends _$VoiceSession {
       clearError: true,
     );
     _refreshChannelPermissionsSnapshot();
+    // Party: after a move the server may still say that the player shares.
+    unawaited(_reconcileSelfStreamState(reason: 'transport_connected'));
+    if (_cameraOff) {
+      _reportCameraOff();
+      if (_cameraMoveAttempt == attempt) {
+        ref.read(voiceCameraNoticeProvider)(
+          (l10n) => l10n.partyCameraOffAfterMove,
+        );
+      }
+    }
     // Party: a toggle that could not be sent before the call connected.
     if (ref.read(selfAudioIntentProvider).unsynced) {
       _reassertSelfVoiceStateIfMissing();
@@ -4941,7 +5160,7 @@ class VoiceSession extends _$VoiceSession {
     }
     await _voiceSettingsApplicator().refreshMicrophone(
       room: room,
-      settings: ref.read(voiceSettingsProvider),
+      settings: _withConnectedMicrophone(ref.read(voiceSettingsProvider)),
       microphoneEnabled: true,
       channelBitrate: next,
     );
@@ -4956,6 +5175,19 @@ class VoiceSession extends _$VoiceSession {
     unawaited(leaveVoice(endCall: false));
   }
 
+  /// Party: [settings] with the default microphone in place of a chosen one
+  /// that is not connected now, as when it was unplugged while muted.
+  VoiceSettingsState _withConnectedMicrophone(VoiceSettingsState settings) {
+    final Set<String>? connected = _lastKnownInputDeviceIds;
+    if (connected == null ||
+        connected.isEmpty ||
+        !isExplicitVoiceDeviceId(settings.inputDeviceId) ||
+        connected.contains(settings.inputDeviceId)) {
+      return settings;
+    }
+    return settings.copyWith(inputDeviceId: kDefaultVoiceDeviceId);
+  }
+
   Future<void> _setSessionMicrophoneEnabled({required bool enabled}) async {
     if (_shouldDeferWebRtcMediaWork('microphone_publish')) {
       return;
@@ -4966,7 +5198,9 @@ class VoiceSession extends _$VoiceSession {
         return;
       }
     }
-    final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+    final VoiceSettingsState settings = _withConnectedMicrophone(
+      ref.read(voiceSettingsProvider),
+    );
     final VoiceSettingsApplicator applicator = _voiceSettingsApplicator();
     final VoiceMeshTransport? mesh = state.mesh;
     if (mesh != null) {
@@ -5131,6 +5365,11 @@ class VoiceSession extends _$VoiceSession {
           nextSettings: next,
           next: applicator.resolveProcessing(next),
         );
+    // Party: a microphone picked just now may be too new for the list.
+    final VoiceSettingsState micSettings =
+        previous?.inputDeviceId == next.inputDeviceId
+        ? _withConnectedMicrophone(next)
+        : next;
     final bool inputVolumeChanged =
         previous == null || previous.inputVolume != next.inputVolume;
     final bool cameraChanged =
@@ -5148,6 +5387,7 @@ class VoiceSession extends _$VoiceSession {
       await _applyMeshSettingsChange(
         mesh,
         next,
+        micSettings: micSettings,
         audioChanged: audioChanged,
         inputVolumeChanged: inputVolumeChanged,
         cameraChanged: cameraChanged,
@@ -5161,13 +5401,20 @@ class VoiceSession extends _$VoiceSession {
         }
         // Party: the player's choice, not the server's echo, decides.
         if (_shouldPublishMicrophone()) {
-          await applicator.refreshMicrophone(
-            room: room,
-            settings: next,
-            microphoneEnabled: true,
-            channelBitrate: channelBitrate,
-          );
-          await _finishMicrophoneRestart();
+          try {
+            await applicator.refreshMicrophone(
+              room: room,
+              settings: micSettings,
+              microphoneEnabled: true,
+              channelBitrate: channelBitrate,
+            );
+            await _finishMicrophoneRestart();
+          } on Object catch (error, stackTrace) {
+            _onMicrophoneChangeFailed(room, error, stackTrace);
+          }
+          if (!ref.mounted) {
+            return;
+          }
         }
       } else if (inputVolumeChanged) {
         final LocalParticipant? participant = room.localParticipant;
@@ -5179,11 +5426,10 @@ class VoiceSession extends _$VoiceSession {
         }
       }
       if (cameraChanged) {
-        final VoiceState? vs = _selfConnectionVoiceState();
         await applicator.refreshCamera(
           room: room,
           settings: next,
-          cameraEnabled: vs?.selfVideo ?? false,
+          cameraEnabled: _selfVideoOn(),
         );
       }
       final bool screenShareCodecChanged =
@@ -5212,9 +5458,34 @@ class VoiceSession extends _$VoiceSession {
     }
   }
 
+  /// Party: the old microphone is closed by now, so the player is silent
+  /// while the controls say otherwise.
+  void _onMicrophoneChangeFailed(
+    Room room,
+    Object error,
+    StackTrace stackTrace,
+  ) {
+    talker.warning(
+      '[Voice] Changing the microphone failed: $error',
+      error,
+      stackTrace,
+    );
+    if (!ref.mounted ||
+        !identical(state.liveKitRoom, room) ||
+        !_shouldPublishMicrophone()) {
+      return;
+    }
+    unawaited(
+      _handleCaptureFailure(MediaPermissionBlockedKind.microphone, error),
+    );
+    state = state.copyWith(errorMessage: kVoiceSessionErrorMicPublish);
+    _scheduleMicPublishFailureRetry();
+  }
+
   Future<void> _applyMeshSettingsChange(
     VoiceMeshTransport mesh,
     VoiceSettingsState next, {
+    required VoiceSettingsState micSettings,
     required bool audioChanged,
     required bool inputVolumeChanged,
     required bool cameraChanged,
@@ -5224,7 +5495,7 @@ class VoiceSession extends _$VoiceSession {
     final double inputGain = inputVoiceVolumePercentToGain(next.inputVolume);
     if (audioChanged) {
       await mesh.refreshMicrophone(
-        options: applicator.buildAudioCaptureOptions(next),
+        options: applicator.buildAudioCaptureOptions(micSettings),
         inputGain: inputGain,
       );
     } else if (inputVolumeChanged) {
@@ -5522,7 +5793,7 @@ class VoiceSession extends _$VoiceSession {
         await _applySelfVoiceState(
           selfMute: true,
           selfDeaf: _resolvedSelfAudio().deafened,
-          selfVideo: vs.selfVideo,
+          selfVideo: _selfVideoOn(),
         );
       }
       return;
@@ -5859,7 +6130,6 @@ class VoiceSession extends _$VoiceSession {
     if (!s.isInVoice || s.channelId == null) {
       return;
     }
-    final VoiceState? current = _selfConnectionVoiceState();
     final SelfAudioState own = _resolvedSelfAudio();
     ref
         .read(gatewayConnectionProvider)
@@ -5869,8 +6139,8 @@ class VoiceSession extends _$VoiceSession {
             channelId: s.channelId,
             selfMute: own.muted,
             selfDeaf: own.deafened,
-            selfVideo: current?.selfVideo ?? false,
-            selfStream: current?.selfStream ?? false,
+            selfVideo: _selfVideoOn(),
+            selfStream: _selfStreamOn(),
             viewerStreamKeys: viewerStreamKeys,
             connectionId: s.activeConnectionId,
             isMobile: isFluxerNativeMobileOs,
@@ -5907,7 +6177,9 @@ class VoiceSession extends _$VoiceSession {
     }
     for (final LocalTrackPublication<LocalVideoTrack> pub
         in lp.videoTrackPublications) {
-      if (pub.isScreenShare) {
+      // Party: a camera that is off stays published, only muted; restarting
+      // it would open it.
+      if (pub.isScreenShare || pub.muted) {
         continue;
       }
       final LocalVideoTrack? track = pub.track;

@@ -261,6 +261,7 @@ class VoiceParticipantContextMenu {
                   .toggleSelfStream(
                     screenShareNotificationText:
                         l10n.voiceScreenShareNotificationText,
+                    stopOnly: true,
                   ),
             );
           },

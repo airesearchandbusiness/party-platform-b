@@ -1065,6 +1065,11 @@ sent, also when you switch quickly, and Stop always stops. With the same frame
 rate the stream is not restarted. On Windows and macOS a different frame rate
 restarts it, and viewers may see a short blank.
 
+**Changing channel while you share**: the share ends, for your viewers too,
+also when a moderator moves you. Start it again in the new channel. Stop is
+offered whenever something is shared from this device, and it never starts a
+share.
+
 **Limits**:
 
 - The server's limits always win.
@@ -1092,6 +1097,11 @@ moment apart gives one notice. If Party is hidden, the notice waits and
 shows when you open Party. If Party is behind a game, the notice also
 shows again when you focus Party.
 
+A microphone you pick during a call is used at once, and so are noise
+suppression, echo cancellation and Studio mode. If you pick it while muted,
+it is used when you unmute. If the chosen microphone is gone by then, the
+default one is used. If the new one does not open, Party says so.
+
 On Android, Party also shows a banner while Android has paused your
 microphone for another app, and says when it is back.
 
@@ -1115,6 +1125,20 @@ one sound when it comes back. A shorter blip makes no sound.
 
 No setting; the sound is **Voice connection lost and back** in
 **Settings > Notifications > Sounds**. All platforms.
+
+When the server moves the call to another voice region, you hear the others
+again first. Then your microphone, camera and screen share come back, each
+on its own. If the camera does not start again, Party says that it was
+turned off; if the share does not, Party says that too. On Android 14 and
+later a share always ends here, because Android asks for your consent again
+for every capture.
+
+### When a moderator moves you
+
+You stay in the call, in the new channel, with your microphone as it was.
+Your camera and your screen share do not come along: both end, the others
+see that they are off, and Party says so for the camera. It never turns the
+camera on by itself; turn it on again when you want to.
 
 ### How long you've been in the call
 
