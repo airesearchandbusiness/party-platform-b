@@ -284,6 +284,29 @@ void main() {
     expect(rig.applicator.opened.last, 'just-plugged-in');
   });
 
+  test('a mute during the recovery leaves the microphone closed', () async {
+    final _Rig rig = _Rig();
+    await rig.settings.setInputDeviceId('usb-mic');
+    await rig.join();
+
+    // The recovery waits for the channel's bitrate while the player mutes.
+    final Completer<void> reading = Completer<void>();
+    final Future<void> held = rig.harness.container
+        .read(fluxerDatabaseProvider)
+        .transaction(() => reading.future);
+    await rig.devices(<MediaDevice>[_webcamMic, _usbHeadset, _speakers]);
+    final Future<void> mute = rig.harness.session.setSelfMute(isMuted: true);
+    await rig.harness.pumpMicrotasks();
+    expect(rig.applicator.refreshes, isEmpty);
+
+    reading.complete();
+    await Future.wait(<Future<void>>[held, mute]);
+    await rig.harness.settleDeviceRecovery();
+
+    expect(rig.applicator.refreshes, isEmpty);
+    expect(rig.harness.gateCalls.last, isFalse);
+  });
+
   test('a picked microphone that does not open is said', () async {
     final _Rig rig = _Rig();
     await rig.join();

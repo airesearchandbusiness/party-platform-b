@@ -586,7 +586,9 @@ class VoiceSettingsApplicator {
     }
     final LocalAudioTrack? track = _microphoneTrack(participant);
     final AudioCaptureOptions options = buildAudioCaptureOptions(settings);
-    if (track != null) {
+    // Party: a microphone that failed to open is still muted in LiveKit, and
+    // only an unmute makes it heard again.
+    if (track != null && !track.muted) {
       await track.restartTrack(options);
       // Party: a new capture track starts enabled; muted during the restart
       // it must not transmit.

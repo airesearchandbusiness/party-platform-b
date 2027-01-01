@@ -84,9 +84,11 @@ void main() {
 
   final List<Map<Object?, Object?>> captures = <Map<Object?, Object?>>[];
   Completer<void>? captureGate;
+  bool busy = false;
 
   setUp(() {
     captures.clear();
+    busy = false;
     captureGate = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_webrtc, (MethodCall call) async {
@@ -100,6 +102,9 @@ void main() {
           captures.add(constraints['audio']! as Map<Object?, Object?>);
           final String id = '${captures.length}';
           await captureGate?.future;
+          if (busy) {
+            throw PlatformException(code: 'getUserMedia', message: 'busy');
+          }
           return <String, Object?>{
             'streamId': 'stream$id',
             'audioTracks': <Object?>[
@@ -201,6 +206,25 @@ void main() {
 
     expect(captures.map(source), <String>['webcam', 'headset']);
     expect(track.muted, isFalse);
+  });
+
+  test('a device change after a pick that did not open is heard', () async {
+    final (_Room room, LocalAudioTrack track) = await talkingOn(webcam);
+    busy = true;
+    await expectLater(change(room, headset), throwsA(anything));
+    expect(track.muted, isTrue);
+
+    Future<void> deviceChange() => _applicator
+        .refreshMicrophoneAfterRouteChange(room: room, settings: webcam);
+    await expectLater(deviceChange(), throwsA(anything));
+    expect(track.muted, isTrue);
+
+    busy = false;
+    await deviceChange();
+
+    expect(source(captures.last), 'webcam');
+    expect(track.mediaStreamTrack.enabled, isTrue);
+    expect(track.muted, isFalse, reason: 'the others hear the player');
   });
 
   test('two quick picks end on the last one', () async {

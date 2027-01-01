@@ -5088,10 +5088,15 @@ class VoiceSession extends _$VoiceSession {
               inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
             );
           } else if (room != null) {
+            final int? channelBitrate = await _currentChannelBitrate();
+            // Party: the player may have muted meanwhile.
+            if (!ref.mounted || !_shouldPublishMicrophone()) {
+              return;
+            }
             await applicator.refreshMicrophoneAfterRouteChange(
               room: room,
               settings: micSettings,
-              channelBitrate: await _currentChannelBitrate(),
+              channelBitrate: channelBitrate,
             );
             _onMicrophoneOpened(room);
           }
