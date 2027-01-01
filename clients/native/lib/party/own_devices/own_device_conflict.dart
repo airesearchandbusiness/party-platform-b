@@ -135,6 +135,13 @@ String partyOwnDeviceNoticeText(
   required int count,
   required bool guardOn,
   required String productName,
-}) => guardOn
-    ? l10n.partyOwnDeviceNoticeGuarded(count, channelLabel, productName)
-    : l10n.partyOwnDeviceNoticeUnguarded(count, channelLabel);
+}) => switch ((guardOn, count)) {
+  (true, 1) => l10n.partyOwnDeviceNoticeGuardedOne(channelLabel, productName),
+  (true, _) => l10n.partyOwnDeviceNoticeGuarded(
+    count,
+    channelLabel,
+    productName,
+  ),
+  (false, 1) => l10n.partyOwnDeviceNoticeUnguardedOne(channelLabel),
+  (false, _) => l10n.partyOwnDeviceNoticeUnguarded(count, channelLabel),
+};

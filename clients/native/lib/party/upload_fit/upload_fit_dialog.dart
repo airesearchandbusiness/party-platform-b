@@ -180,6 +180,8 @@ class _UploadFitBodyState extends State<_UploadFitBody> {
 
   String _outcome(FluxerLocalizations l10n) => _state.nothingToAttach
       ? l10n.partyUploadFitAnnounceNone
+      : _state.readyCount == 1
+      ? l10n.partyUploadFitAnnounceReadyOne
       : l10n.partyUploadFitAnnounceReady(_state.readyCount);
 
   /// Why the dialog opened. When a file listed here is small enough by
