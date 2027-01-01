@@ -247,19 +247,31 @@ class _GuildRolesSettingsWidgetState
                 rolesById: rolesById,
                 currentUserId: currentUserId,
               );
-        return FluxerSettingsSheet(
-          hasUnsavedChanges: _hasUnsavedChanges,
-          isSaving: _isSaving,
-          onReset: _reset,
-          onSave: () => _save(
-            l10n: l10n,
-            canManageRoles: canManageRoles,
-            isRoleLocked: (String roleId) {
-              final MemberRole? role = rolesById[roleId];
-              return role == null || isRoleLocked(role);
-            },
+        final bool showsMobileEditor =
+            isMobileLayout(context) &&
+            _mobileShowEditor &&
+            selectedRoleWithUpdates != null;
+        return PopScope<Object?>(
+          canPop: !showsMobileEditor,
+          onPopInvokedWithResult: (bool didPop, Object? result) {
+            if (!didPop && showsMobileEditor) {
+              setState(() => _mobileShowEditor = false);
+            }
+          },
+          child: FluxerSettingsSheet(
+            hasUnsavedChanges: _hasUnsavedChanges,
+            isSaving: _isSaving,
+            onReset: _reset,
+            onSave: () => _save(
+              l10n: l10n,
+              canManageRoles: canManageRoles,
+              isRoleLocked: (String roleId) {
+                final MemberRole? role = rolesById[roleId];
+                return role == null || isRoleLocked(role);
+              },
+            ),
+            child: body,
           ),
-          child: body,
         );
       },
     );
