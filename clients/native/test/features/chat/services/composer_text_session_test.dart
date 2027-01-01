@@ -94,4 +94,30 @@ void main() {
 
     expect(setup.container.read(chatViewModelProvider).messageText, '');
   });
+
+  testWidgets('typing on cancels an emptying that no longer applies', (
+    tester,
+  ) async {
+    final setup = await _pumpSession(tester);
+    final ChatViewModel viewModel = setup.container.read(
+      chatViewModelProvider.notifier,
+    );
+    setup.controller.addListener(setup.session.onControllerChanged);
+    setup.container.listen(
+      chatViewModelProvider.select((ChatViewState s) => s.messageText),
+      (_, _) => setup.session.syncFromViewModelIfNeeded(),
+    );
+    setup.focusNode.requestFocus();
+    await tester.pump();
+    setup.controller.text = 'a';
+    await tester.pump();
+
+    viewModel.updateMessageText('');
+    await tester.pump(const Duration(milliseconds: 50));
+    setup.controller.text = 'ab';
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(setup.controller.text, 'ab');
+    expect(setup.container.read(chatViewModelProvider).messageText, 'ab');
+  });
 }

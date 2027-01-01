@@ -2024,12 +2024,16 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       panelScrollController: widget.autocompletePanelScrollController,
       slashSession: _slashSession,
       onSelectGif: (GifPickerGif gif) {
-        _handleGifSelection(FluxerSelectedGif(url: gif.url, autoSend: true));
+        _handleGifSelection(
+          FluxerSelectedGif(url: gif.url, autoSend: true),
+          typedQuery: true,
+        );
       },
       onSelectSticker: _handleStickerSelection,
       onSelectMeme: (FavoriteMeme meme) {
         _handleFavoriteMemeSelection(
           FavoriteMemeSelection(meme: meme, autoSend: true),
+          typedQuery: true,
         );
       },
       // Party: offers to turn a typed "tonight at 9" into a time everyone sees
@@ -2260,11 +2264,17 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     );
   }
 
-  void _handleGifSelection(FluxerSelectedGif selection) {
-    if (selection.autoSend) {
-      _clearSlashSession();
-      _controller.clear();
-      ref.read(chatViewModelProvider.notifier).updateMessageText('');
+  /// [typedQuery]: picked from the list under a typed command, so the field
+  /// holds the search and not a message.
+  void _handleGifSelection(
+    FluxerSelectedGif selection, {
+    bool typedQuery = false,
+  }) {
+    final bool send = selection.autoSend && !_isEditing;
+    if (typedQuery) {
+      _clearTypedQuery();
+    }
+    if (send) {
       unawaited(
         ref
             .read(chatViewModelProvider.notifier)
@@ -2275,6 +2285,14 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
 
     _insertGifUrl(selection.url);
     _focusNode.requestFocus();
+  }
+
+  bool get _isEditing => ref.read(chatViewModelProvider).editingMessage != null;
+
+  void _clearTypedQuery() {
+    _clearSlashSession();
+    _controller.clear();
+    ref.read(chatViewModelProvider.notifier).updateMessageText('');
   }
 
   void _handleStickerSelection(StickerEntry sticker) {
@@ -2302,36 +2320,40 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     _focusNode.requestFocus();
   }
 
-  void _handleFavoriteMemeSelection(FavoriteMemeSelection selection) {
-    unawaited(_processFavoriteMemeSelection(selection));
+  void _handleFavoriteMemeSelection(
+    FavoriteMemeSelection selection, {
+    bool typedQuery = false,
+  }) {
+    unawaited(_processFavoriteMemeSelection(selection, typedQuery: typedQuery));
   }
 
   Future<void> _processFavoriteMemeSelection(
-    FavoriteMemeSelection selection,
-  ) async {
+    FavoriteMemeSelection selection, {
+    required bool typedQuery,
+  }) async {
     final meme = selection.meme;
-    if (selection.autoSend) {
-      _clearSlashSession();
-      _controller.clear();
-      ref.read(chatViewModelProvider.notifier).updateMessageText('');
+    if (typedQuery) {
+      _clearTypedQuery();
     }
-    if (!selection.autoSend) {
+    if (!selection.autoSend || _isEditing) {
       _insertGifUrl(meme.shareUrl);
       _focusNode.requestFocus();
       return;
     }
 
-    final perms = await _currentPermissions();
+    final String channelId = ref.read(chatViewModelProvider).channelId;
+    final ChannelMessagePermissions perms =
+        readChannelMessagePermissionsForComposer(ref, channelId);
+    final ChatViewModel vm = ref.read(chatViewModelProvider.notifier);
     if (_hasProviderShareUrl(meme)) {
-      await ref
-          .read(chatViewModelProvider.notifier)
-          .sendStandaloneMessage(meme.shareUrl);
+      await vm.sendStandaloneMessage(meme.shareUrl);
     } else if (perms.canShowAttachControls && perms.canShowEmbedControls) {
-      await ref
-          .read(chatViewModelProvider.notifier)
-          .sendFavoriteMemeMessage(meme);
+      await vm.sendFavoriteMemeMessage(meme);
     } else {
       _insertGifUrl(meme.url);
+    }
+    if (!mounted) {
+      return;
     }
 
     ref.read(expressionPanelProvider.notifier).close();
@@ -2341,13 +2363,6 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
   bool _hasProviderShareUrl(FavoriteMeme meme) =>
       (meme.klipySlug?.trim().isNotEmpty ?? false) ||
       (meme.tenorSlugId?.trim().isNotEmpty ?? false);
-
-  Future<ChannelMessagePermissions> _currentPermissions() async {
-    final channelId = ref.read(
-      chatViewModelProvider.select((state) => state.channelId),
-    );
-    return readChannelMessagePermissionsForComposer(ref, channelId);
-  }
 
   void _insertGifUrl(String url) {
     final text = _controller.text;
@@ -2565,7 +2580,10 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     }
     FluxerHaptics.send();
     final bool proceed = await _confirmMentionsIfNeeded(channelId, baseContent);
-    if (!proceed) {
+    // Another channel was opened meanwhile: this one keeps its draft.
+    if (!proceed ||
+        !mounted ||
+        ref.read(chatViewModelProvider).channelId != channelId) {
       return;
     }
 
@@ -2599,6 +2617,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
               unawaited(
                 _textSession.applyWireTextFromState(wireText, force: true),
               );
+              vm.updateMessageText(wireText);
             }
           }),
     );

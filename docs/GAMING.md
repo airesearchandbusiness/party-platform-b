@@ -2335,8 +2335,9 @@ platforms.
 Typed text is not lost when Party refuses to send it. If a message is not
 sent because the channel or your permissions are still loading (often
 just after a reconnect), slowmode is active, or you cannot post there, the
-text goes back into the message box, unless you have already typed
-something new or switched channel. A sticker you picked is not put back.
+text goes back into the message box with the reply you had open, unless
+you have already typed something new. If you have switched channel, both
+wait there as your draft. A sticker you picked is not put back.
 This is not behind the switch.
 
 Messages with attachments keep their own upload retry and are not resent

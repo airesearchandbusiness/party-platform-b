@@ -691,6 +691,33 @@ class _ParkedChannelWindow {
   final _ResyncGenerations? verifiedAt;
 }
 
+/// What the composer held when the player pressed send. The steps that follow
+/// use this, because another channel can be open by then.
+class ComposerSend {
+  ComposerSend._({
+    required this.channelId,
+    required this.userId,
+    required this.reply,
+    required this.replyMentioning,
+    required this.editing,
+    required this._composerEdits,
+  });
+
+  final String channelId;
+  final String? userId;
+  final Message? reply;
+  final bool replyMentioning;
+  final bool editing;
+
+  /// [ChatViewModel._composerEdits] of the channel, to tell what was typed
+  /// after the press.
+  int _composerEdits;
+
+  List<String> get mentionedUserIds => <String>[
+    if (replyMentioning && reply != null) reply!.authorId,
+  ];
+}
+
 @Riverpod(keepAlive: true)
 class ChatViewModel extends _$ChatViewModel {
   StreamSubscription<MessageRealtimeEvent>? _eventsSub;
@@ -726,7 +753,10 @@ class ChatViewModel extends _$ChatViewModel {
       <String, int>{};
   Future<void> _sendPreparation = Future<void>.value();
   final UploadKeepAlive _uploadKeepAlive = UploadKeepAlive();
-  final Set<String> _preparingSendKeys = <String>{};
+  final Map<String, ComposerSend> _preparingSends = <String, ComposerSend>{};
+
+  /// How often the unsent text of each channel has changed.
+  final Map<String, int> _composerEdits = <String, int>{};
   int _channelSwitchGeneration = 0;
   ({String channelId, String? targetMessageId, bool loadMessages})?
   _switchInFlightRequest;
@@ -783,6 +813,7 @@ class ChatViewModel extends _$ChatViewModel {
     _windowGeneration++;
     _parkedWindows.clear();
     _draftMemo.clear();
+    _composerEdits.clear();
     _boundDraft = null;
     _restoredScrollAnchor = null;
     _forgottenLiveChannelId = null;
@@ -1697,12 +1728,7 @@ class ChatViewModel extends _$ChatViewModel {
       prefetchedRow: prefetchedRow,
     );
     final Set<String> deletedIds = _deletedMessageIdsFor(ev);
-    final bool clearComposerForDelete =
-        deletedIds.isNotEmpty &&
-        ((state.replyingTo != null &&
-                deletedIds.contains(state.replyingTo!.id)) ||
-            (state.editingMessage != null &&
-                deletedIds.contains(state.editingMessage!.id)));
+    final bool clearReply = deletedIds.contains(state.replyingTo?.id);
     if (next != null) {
       var nextMessages = next;
       var droppedOlder = false;
@@ -1730,16 +1756,11 @@ class ChatViewModel extends _$ChatViewModel {
               ? MessagesOrigin.liveCreate
               : MessagesOrigin.realtimeEvent,
         ),
-        editingMessage: clearComposerForDelete ? null : state.editingMessage,
-        messageText: clearComposerForDelete ? '' : state.messageText,
-        replyingTo: clearComposerForDelete ? null : state.replyingTo,
-        replyMentioning: !clearComposerForDelete && state.replyMentioning,
+        replyingTo: clearReply ? null : state.replyingTo,
+        replyMentioning: !clearReply && state.replyMentioning,
         hasMoreMessages: droppedOlder || state.hasMoreMessages,
         pendingAutoAckMessageId: pendingAutoAckMessageId,
       );
-      if (clearComposerForDelete) {
-        unawaited(_flushComposerDraftSave());
-      }
       if (ev is MessageCreated) {
         if (ev.event.message.author.id == ref.read(currentUserIdProvider)) {
           clearStickyUnread();
@@ -1756,14 +1777,24 @@ class ChatViewModel extends _$ChatViewModel {
           unawaited(ackCurrentChannel());
         }
       }
-    } else if (clearComposerForDelete) {
-      state = state.copyWith(
-        editingMessage: null,
-        messageText: '',
-        replyingTo: null,
-        replyMentioning: false,
-      );
+    } else if (clearReply) {
+      state = state.copyWith(replyingTo: null, replyMentioning: false);
+    }
+    _releaseComposerFromDeleted(deletedIds, clearedReply: clearReply);
+  }
+
+  /// Only what pointed at a deleted message goes: the typed text stays, and
+  /// an edit gives back the draft it set aside.
+  void _releaseComposerFromDeleted(
+    Set<String> deletedIds, {
+    required bool clearedReply,
+  }) {
+    if (clearedReply) {
       unawaited(_flushComposerDraftSave());
+    }
+    final Message? editing = state.editingMessage;
+    if (editing != null && deletedIds.contains(editing.id)) {
+      unawaited(_endEditRestoringDraft(editing, deletedIds: deletedIds));
     }
   }
 
@@ -2420,7 +2451,10 @@ class ChatViewModel extends _$ChatViewModel {
     return await _defaultReplyMentionFor(message: reply, channelId: channelId);
   }
 
-  Future<bool> _endEditRestoringDraft(Message editing) async {
+  Future<bool> _endEditRestoringDraft(
+    Message editing, {
+    Set<String> deletedIds = const <String>{},
+  }) async {
     _endingEdit = editing;
     final String channelId = state.channelId;
     if (channelId.isEmpty) {
@@ -2433,16 +2467,21 @@ class ChatViewModel extends _$ChatViewModel {
       storedMentioning: draft.replyMentioning,
       channelId: channelId,
     );
-    if (state.channelId != channelId ||
+    if (!ref.mounted ||
+        state.channelId != channelId ||
         !identical(state.editingMessage, editing)) {
       return false;
     }
+    final bool dropReply = deletedIds.contains(draft.reply?.id);
     state = state.copyWith(
       editingMessage: null,
       messageText: draft.text,
-      replyingTo: draft.reply,
-      replyMentioning: replyMentioning,
+      replyingTo: dropReply ? null : draft.reply,
+      replyMentioning: !dropReply && replyMentioning,
     );
+    if (dropReply) {
+      unawaited(_flushComposerDraftSave());
+    }
     return true;
   }
 
@@ -4995,23 +5034,22 @@ class ChatViewModel extends _$ChatViewModel {
   }) {
     return _sendContent(
       text ?? state.messageText.trim(),
-      clearMessageText: true,
       tts: tts,
       stickerIds: stickerIds,
     );
   }
 
-  Future<void> sendStickerMessage(StickerEntry sticker) => _sendContent(
-    state.messageText.trim(),
-    clearMessageText: true,
-    stickerIds: [sticker.id],
-  );
+  Future<void> sendStickerMessage(StickerEntry sticker) =>
+      _sendContent(state.messageText.trim(), stickerIds: [sticker.id]);
 
+  /// Like [sendStandaloneMessage], for saved media.
   Future<void> sendFavoriteMemeMessage(FavoriteMeme meme) =>
-      _sendContent('', clearMessageText: true, favoriteMeme: meme);
+      _sendContent('', standalone: true, favoriteMeme: meme);
 
+  /// Sends [content] on its own, as an answer if a reply is open. The typed
+  /// text, its draft, an open edit and the waiting files stay.
   Future<void> sendStandaloneMessage(String content) =>
-      _sendContent(content.trim(), clearMessageText: false);
+      _sendContent(content.trim(), standalone: true);
 
   /// Party: sends one quick message to [channelId], which need not be the
   /// open channel, and reports how it ended (lib/party/quick_messages).
@@ -5514,17 +5552,31 @@ class ChatViewModel extends _$ChatViewModel {
     sendError: ref.read(appLocalizationsProvider).chatMessageFailedToSend,
   );
 
+  /// [from] is what [takeComposerSend] gave when the player pressed send;
+  /// without it, that is now.
   Future<void> sendVoiceMessage({
     required String filePath,
     required int duration,
     required String waveform,
-  }) => _afterPreparingSends(
-    () => _sendVoiceMessageInner(
-      filePath: filePath,
-      duration: duration,
-      waveform: waveform,
-    ),
-  );
+    ComposerSend? from,
+  }) {
+    final ComposerSend send = from ?? takeComposerSend();
+    return _afterPreparingSends(() async {
+      bool consumed = false;
+      try {
+        consumed = await _sendVoiceMessageInner(
+          send: send,
+          filePath: filePath,
+          duration: duration,
+          waveform: waveform,
+        );
+      } finally {
+        if (!consumed) {
+          returnComposerSend(send);
+        }
+      }
+    });
+  }
 
   String _maybeSanitizeOutgoing(String text) {
     if (text.isEmpty) {
@@ -5551,12 +5603,12 @@ class ChatViewModel extends _$ChatViewModel {
 
   Future<bool> _sendContent(
     String text, {
-    required bool clearMessageText,
+    bool standalone = false,
     List<String> stickerIds = const [],
     FavoriteMeme? favoriteMeme,
     bool tts = false,
   }) async {
-    if (state.editingMessage != null) {
+    if (!standalone && state.editingMessage != null) {
       try {
         await saveEditedMessage(text: text);
       } on Object catch (error, st) {
@@ -5565,16 +5617,21 @@ class ChatViewModel extends _$ChatViewModel {
       }
       return true;
     }
-    final String? claimNonce = _claimComposerFiles();
+    final String? claimNonce = standalone ? null : _claimComposerFiles();
     final String key = <String?>[
+      state.channelId,
       text,
       favoriteMeme?.id,
       ...stickerIds,
     ].join('\u0000');
-    if (claimNonce == null && _preparingSendKeys.contains(key)) {
+    final ComposerSend? sameSend = _preparingSends[key];
+    if (claimNonce == null && sameSend != null) {
+      // Pressed again: the send under way accounts for this text too.
+      sameSend._composerEdits = _composerEdits[state.channelId] ?? 0;
       return true;
     }
-    _preparingSendKeys.add(key);
+    final ComposerSend send = takeComposerSend();
+    _preparingSends[key] = send;
     // Party: send blips (lib/party/chat_send). Stays false when preparing
     // threw; that path already showed a toast.
     bool sendConsumed = false;
@@ -5584,8 +5641,9 @@ class ChatViewModel extends _$ChatViewModel {
         try {
           consumed = await _sendContentInner(
             text,
+            send: send,
             claimNonce: claimNonce,
-            clearMessageText: clearMessageText,
+            clearMessageText: !standalone,
             stickerIds: stickerIds,
             favoriteMeme: favoriteMeme,
             tts: tts,
@@ -5595,13 +5653,18 @@ class ChatViewModel extends _$ChatViewModel {
             unawaited(_askForPushPermissionAfterSend());
           }
         } finally {
-          if (!consumed && claimNonce != null) {
-            _returnClaim(claimNonce);
+          if (!consumed && _isStillSender(send)) {
+            if (claimNonce != null) {
+              _returnClaim(claimNonce);
+            }
+            returnComposerSend(send);
           }
         }
       });
     } finally {
-      _preparingSendKeys.remove(key);
+      if (identical(_preparingSends[key], send)) {
+        _preparingSends.remove(key);
+      }
     }
     return sendConsumed;
   }
@@ -5625,6 +5688,77 @@ class ChatViewModel extends _$ChatViewModel {
       ..invalidate(pushNotificationPermissionGrantedProvider)
       ..invalidate(pushNotificationRequiresSystemSettingsProvider);
     unawaited(ref.read(apnsMobileDeviceRegistrationProvider.notifier).sync());
+  }
+
+  /// Captures what is being sent and takes its reply, so that only one
+  /// message answers it. Give it back with [returnComposerSend] when nothing
+  /// is sent.
+  ComposerSend takeComposerSend({String? channelId}) {
+    final String target = channelId ?? state.channelId;
+    final bool open = target == state.channelId;
+    final Message? reply = open ? state.replyingTo : null;
+    final ComposerSend send = ComposerSend._(
+      channelId: target,
+      userId: ref.read(currentUserIdProvider),
+      reply: reply,
+      replyMentioning: reply != null && state.replyMentioning,
+      editing: open && state.editingMessage != null,
+      composerEdits: _composerEdits[target] ?? 0,
+    );
+    if (reply != null) {
+      state = state.copyWith(replyingTo: null, replyMentioning: false);
+    }
+    return send;
+  }
+
+  /// Puts the reply of a send that did not happen back, unless the player has
+  /// picked another one.
+  void returnComposerSend(ComposerSend send) {
+    final Message? reply = send.reply;
+    if (reply == null || !_isStillSender(send)) {
+      return;
+    }
+    if (_composerShows(send.channelId)) {
+      if (state.replyingTo == null) {
+        state = state.copyWith(
+          replyingTo: reply,
+          replyMentioning: send.replyMentioning,
+        );
+        unawaited(_flushComposerDraftSave());
+      }
+      return;
+    }
+    final _ComposerDraftMemo? draft = _draftMemo[send.channelId];
+    if (draft != null && draft.reply == null) {
+      _storeHiddenDraft(send.channelId, (
+        text: draft.text,
+        reply: reply,
+        replyMentioning: send.replyMentioning,
+      ));
+    }
+  }
+
+  bool _isStillSender(ComposerSend send) =>
+      ref.mounted && ref.read(currentUserIdProvider) == send.userId;
+
+  /// Whether the text box holds the unsent text of [channelId], and not
+  /// another channel or an edit.
+  bool _composerShows(String channelId) =>
+      state.channelId == channelId && state.editingMessage == null;
+
+  bool _typedSince(ComposerSend send) =>
+      (_composerEdits[send.channelId] ?? 0) != send._composerEdits;
+
+  void _storeHiddenDraft(String channelId, _ComposerDraftMemo draft) {
+    _draftMemo[channelId] = draft;
+    unawaited(
+      _persistComposerDraftForChannel(
+        channelId: channelId,
+        content: draft.text,
+        reply: draft.reply,
+        replyMentioning: draft.replyMentioning,
+      ),
+    );
   }
 
   Future<void> _afterPreparingSends(Future<void> Function() prepare) {
@@ -5670,30 +5804,40 @@ class ChatViewModel extends _$ChatViewModel {
         .returnClaim(nonce);
   }
 
-  Future<void> _sendVoiceMessageInner({
+  Future<bool> _sendVoiceMessageInner({
+    required ComposerSend send,
     required String filePath,
     required int duration,
     required String waveform,
   }) async {
-    final String channelId = state.channelId;
+    final String channelId = send.channelId;
+    if (!_isStillSender(send)) {
+      return false;
+    }
     if (channelId.isEmpty) {
       _notifySendBlocked(_SendBlockReason.channelNotReady);
-      return;
+      return false;
     }
-    if (state.editingMessage != null) {
-      return;
+    if (send.editing) {
+      return false;
     }
     final GuildComposerAccess? guildBlock = await _resolveGuildComposerBlock(
       channelId,
     );
+    if (!_isStillSender(send)) {
+      return false;
+    }
     if (guildBlock != null) {
       _notifySendBlocked(_SendBlockReason.guildAccess, guildBlock: guildBlock);
-      return;
+      return false;
     }
     final db.Channel? channelRow = await ref
         .read(fluxerDatabaseProvider)
         .channelDao
         .getChannelById(channelId);
+    if (!_isStillSender(send)) {
+      return false;
+    }
     final String guildId = channelRow?.guildId ?? '';
     ChannelPermissionBitsOutcome? permissionOutcome;
     if (guildId.isNotEmpty) {
@@ -5702,6 +5846,9 @@ class ChatViewModel extends _$ChatViewModel {
             ref: ref,
             channelId: channelId,
           );
+      if (!_isStillSender(send)) {
+        return false;
+      }
     }
     final int rateLimit = channelRow?.rateLimitPerUser ?? 0;
     final Duration? slowmodeRemaining = _activeSlowmodeRemaining(
@@ -5714,7 +5861,7 @@ class ChatViewModel extends _$ChatViewModel {
         _SendBlockReason.slowmode,
         remaining: slowmodeRemaining,
       );
-      return;
+      return false;
     }
     final String? currentUserId = ref.read(currentUserIdProvider);
     final db.User? currentUser = currentUserId == null
@@ -5723,6 +5870,9 @@ class ChatViewModel extends _$ChatViewModel {
               .read(fluxerDatabaseProvider)
               .userDao
               .getUserById(currentUserId);
+    if (!_isStillSender(send)) {
+      return false;
+    }
     final bool hasGlobalName =
         currentUser?.globalName?.trim().isNotEmpty ?? false;
     final String authorName = hasGlobalName
@@ -5739,12 +5889,15 @@ class ChatViewModel extends _$ChatViewModel {
           duration: duration,
           waveform: waveform,
         );
+    if (!_isStillSender(send)) {
+      return false;
+    }
     if (!validation.isValid) {
       _showUnexpectedSendError();
-      return;
+      return false;
     }
-    final String? replyToId = state.replyingTo?.id;
-    final bool replyMention = state.replyMentioning;
+    final String? replyToId = send.reply?.id;
+    final bool replyMention = send.replyMentioning;
     final List<PendingAttachment> claimed =
         ref
             .read(
@@ -5753,7 +5906,7 @@ class ChatViewModel extends _$ChatViewModel {
             ?.attachments ??
         const <PendingAttachment>[];
     if (claimed.isEmpty) {
-      return;
+      return false;
     }
     final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
     final List<Attachment> optimisticAttachments =
@@ -5774,26 +5927,27 @@ class ChatViewModel extends _$ChatViewModel {
       authorIsSystem: currentUser?.system ?? false,
       clientNonce: clientNonce,
       attachments: optimisticAttachments,
-      mentionedUserIds: replyMention && state.replyingTo != null
-          ? <String>[state.replyingTo!.authorId]
-          : const <String>[],
+      mentionedUserIds: send.mentionedUserIds,
       flags: kMessageFlagVoiceMessage,
     );
     _retrySendOptions[optimisticMessage.id] = _RetrySendOptions(
       replyMention: replyMention,
     );
-    state = state.copyWith(
-      replyingTo: null,
-      replyMentioning: false,
-      write: (
-        messages: [...state.messages, optimisticMessage],
-        origin: MessagesOrigin.ownSend,
-      ),
-      errorMessage: null,
-      scrollToBottomSignal: _scrollToBottomSignalAfterSend(),
-      stickyUnreadMessageId: null,
-      pendingAutoAckMessageId: _pendingAutoAckCovering(optimisticMessage.id),
-    );
+    if (state.channelId == channelId) {
+      state = state.copyWith(
+        write: (
+          messages: [...state.messages, optimisticMessage],
+          origin: MessagesOrigin.ownSend,
+        ),
+        errorMessage: null,
+        scrollToBottomSignal: _scrollToBottomSignalAfterSend(),
+        stickyUnreadMessageId: null,
+        pendingAutoAckMessageId: _pendingAutoAckCovering(optimisticMessage.id),
+      );
+    }
+    if (_composerShows(channelId)) {
+      unawaited(_flushComposerDraftSave());
+    }
     unawaited(ref.read(readStateRepositoryProvider).clearSticky(channelId));
     _registerInFlightOptimisticSend(optimisticMessage);
     unawaited(
@@ -5810,10 +5964,12 @@ class ChatViewModel extends _$ChatViewModel {
         messageFlags: kMessageFlagVoiceMessage,
       ),
     );
+    return true;
   }
 
   Future<bool> _sendContentInner(
     String text, {
+    required ComposerSend send,
     required String? claimNonce,
     required bool clearMessageText,
     List<String> stickerIds = const [],
@@ -5821,7 +5977,10 @@ class ChatViewModel extends _$ChatViewModel {
     bool tts = false,
   }) async {
     final String? favoriteMemeId = favoriteMeme?.id;
-    final String channelId = state.channelId;
+    final String channelId = send.channelId;
+    if (!_isStillSender(send)) {
+      return false;
+    }
     if (channelId.isEmpty) {
       talker.debug('[ChatViewModel] send blocked: channel_not_ready');
       _notifySendBlocked(_SendBlockReason.channelNotReady);
@@ -5839,6 +5998,9 @@ class ChatViewModel extends _$ChatViewModel {
     final GuildComposerAccess? guildBlock = await _resolveGuildComposerBlock(
       channelId,
     );
+    if (!_isStillSender(send)) {
+      return false;
+    }
     if (guildBlock != null) {
       talker.debug(
         '[ChatViewModel] send blocked: guild_access channelId=$channelId',
@@ -5870,6 +6032,9 @@ class ChatViewModel extends _$ChatViewModel {
         .read(fluxerDatabaseProvider)
         .channelDao
         .getChannelById(channelId);
+    if (!_isStillSender(send)) {
+      return false;
+    }
     final guildId = channelRow?.guildId ?? '';
     ChannelPermissionBitsOutcome? permissionOutcome;
     if (guildId.isNotEmpty) {
@@ -5878,6 +6043,9 @@ class ChatViewModel extends _$ChatViewModel {
             ref: ref,
             channelId: channelId,
           );
+      if (!_isStillSender(send)) {
+        return false;
+      }
       if (permissionOutcome.shouldCache) {
         ref
             .read(
@@ -5932,14 +6100,17 @@ class ChatViewModel extends _$ChatViewModel {
       return false;
     }
 
-    final replyToId = state.replyingTo?.id;
-    final bool replyMention = state.replyMentioning;
+    final String? replyToId = send.reply?.id;
+    final bool replyMention = send.replyMentioning;
     final db.User? currentUser = currentUserId == null
         ? null
         : await ref
               .read(fluxerDatabaseProvider)
               .userDao
               .getUserById(currentUserId);
+    if (!_isStillSender(send)) {
+      return false;
+    }
     final bool hasGlobalName =
         currentUser?.globalName?.trim().isNotEmpty ?? false;
     final String authorName = hasGlobalName
@@ -5970,9 +6141,7 @@ class ChatViewModel extends _$ChatViewModel {
       authorIsSystem: currentUser?.system ?? false,
       clientNonce: clientNonce,
       attachments: optimisticAttachments,
-      mentionedUserIds: replyMention && state.replyingTo != null
-          ? <String>[state.replyingTo!.authorId]
-          : const <String>[],
+      mentionedUserIds: send.mentionedUserIds,
       flags: messageFlags,
     );
     _retrySendOptions[optimisticMessage.id] = _RetrySendOptions(
@@ -5983,11 +6152,11 @@ class ChatViewModel extends _$ChatViewModel {
     );
 
     talker.debug('[ChatViewModel] send optimistic channelId=$channelId');
+    final bool clearText = clearMessageText && !_typedSince(send);
+    final bool composerShown = _composerShows(channelId);
     if (state.channelId == channelId) {
       state = state.copyWith(
-        replyingTo: null,
-        replyMentioning: false,
-        messageText: clearMessageText ? '' : state.messageText,
+        messageText: clearText && composerShown ? '' : state.messageText,
         write: (
           messages: [...state.messages, optimisticMessage],
           origin: MessagesOrigin.ownSend,
@@ -5998,14 +6167,16 @@ class ChatViewModel extends _$ChatViewModel {
         pendingAutoAckMessageId: _pendingAutoAckCovering(optimisticMessage.id),
       );
     }
-    if (clearMessageText) {
-      _draftMemo.remove(channelId);
-      unawaited(
-        ref
-            .read(fluxerDatabaseProvider)
-            .composerDraftDao
-            .deleteDraft(channelId),
-      );
+    if (composerShown) {
+      unawaited(_flushComposerDraftSave());
+    } else if (clearText) {
+      final _ComposerDraftMemo draft =
+          _draftMemo[channelId] ?? _kEmptyComposerDraft;
+      _storeHiddenDraft(channelId, (
+        text: '',
+        reply: draft.reply,
+        replyMentioning: draft.replyMentioning,
+      ));
     }
     unawaited(ref.read(readStateRepositoryProvider).clearSticky(channelId));
 
@@ -7187,7 +7358,6 @@ class ChatViewModel extends _$ChatViewModel {
         ? null
         : state.messages[messageIndex];
     final bool clearReply = state.replyingTo?.id == messageId;
-    final bool clearEdit = state.editingMessage?.id == messageId;
     final List<Message>? optimisticallyRemoved = _removeIds(state.messages, {
       messageId,
     });
@@ -7199,12 +7369,10 @@ class ChatViewModel extends _$ChatViewModel {
         ),
         replyingTo: clearReply ? null : state.replyingTo,
         replyMentioning: !clearReply && state.replyMentioning,
-        editingMessage: clearEdit ? null : state.editingMessage,
-        messageText: clearEdit ? '' : state.messageText,
       );
-      if (clearReply || clearEdit) {
-        unawaited(_flushComposerDraftSave());
-      }
+      _releaseComposerFromDeleted(<String>{
+        messageId,
+      }, clearedReply: clearReply);
     }
     final int mutationOrdinal = _recordLocalMutation(
       messageId,
@@ -7810,6 +7978,11 @@ class ChatViewModel extends _$ChatViewModel {
     final previous = state.messageText;
     state = state.copyWith(messageText: text);
     if (state.editingMessage == null && state.channelId.isNotEmpty) {
+      _composerEdits.update(
+        state.channelId,
+        (int edits) => edits + 1,
+        ifAbsent: () => 1,
+      );
       if (text != previous) {
         _scheduleComposerDraftSave();
       }
@@ -7875,6 +8048,13 @@ class ChatViewModel extends _$ChatViewModel {
       return;
     }
     _endingEdit = null;
+    if (state.editingMessage == null && state.channelId.isNotEmpty) {
+      _draftMemo[state.channelId] = (
+        text: state.messageText,
+        reply: state.replyingTo,
+        replyMentioning: state.replyMentioning,
+      );
+    }
     unawaited(_flushComposerDraftSave());
     state = state.copyWith(
       editingMessage: message,

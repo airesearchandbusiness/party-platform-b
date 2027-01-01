@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/system_permissions/system_permission_kind.dart';
 import 'package:fluxer_app/core/system_permissions/system_permission_service.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/providers/messages/voice_message_max_duration_provider.dart';
 import 'package:fluxer_app/features/chat/services/voice_message_recording_service.dart';
 import 'package:fluxer_app/features/chat/services/voice_message_send.dart';
@@ -14,6 +15,7 @@ import 'package:fluxer_app/features/shell/providers/layout/shell_manual_gesture_
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
+import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
@@ -45,6 +47,7 @@ class VoiceMessageRecordingController extends ChangeNotifier {
   Offset? _pointerStart;
   Offset? _lastPointerPosition;
   PointerRoute? _pointerRoute;
+  Future<VoiceMessagePreparedRecording?>? _finishing;
   int _previewSyncAttempts = 0;
   String _channelId = '';
   bool _isActive = false;
@@ -321,6 +324,16 @@ class VoiceMessageRecordingController extends ChangeNotifier {
     _stopMeters();
     await _maxDurationSubscription?.cancel();
     _maxDurationSubscription = null;
+    if (_isSending) {
+      // On its way to its own channel: only what is on screen goes.
+      _pointerId = null;
+      _pointerStart = null;
+      _lastPointerPosition = null;
+      _setShellGesturesBlocked(false);
+      _isActive = false;
+      _emit();
+      return;
+    }
     if (_recordingService.isRecording) {
       await _recordingService.discard();
     }
@@ -336,10 +349,10 @@ class VoiceMessageRecordingController extends ChangeNotifier {
       return;
     }
     _stopMeters();
-    await _maxDurationSubscription?.cancel();
-    _maxDurationSubscription = null;
     final int capturedMs = durationMs.value;
     if (!send || capturedMs < kVoiceMessageMinSendDurationMs) {
+      await _maxDurationSubscription?.cancel();
+      _maxDurationSubscription = null;
       await _recordingService.discard();
       _detachPointerRoute();
       _pointerId = null;
@@ -347,30 +360,51 @@ class VoiceMessageRecordingController extends ChangeNotifier {
       _resetUi();
       return;
     }
+    // Taken now: the recording takes a while to finish, and by then another
+    // channel can be open or this composer gone.
+    final ChatViewModel chat = _ref.read(chatViewModelProvider.notifier);
+    final ComposerSend from = chat.takeComposerSend(channelId: _channelId);
     _isSending = true;
     _emit();
-    final VoiceMessagePreparedRecording? prepared = await _recordingService
-        .stop();
-    if (prepared == null) {
-      talker.error(
-        '[VoiceMessageRecorder] stop() returned no recording (channel=$_channelId, durationMs=$capturedMs)',
-      );
-      _showSendOrRecordFailed(recording: true);
-      _detachPointerRoute();
-      _pointerId = null;
-      _pointerStart = null;
-      _resetUi();
-      return;
-    }
+    unawaited(_maxDurationSubscription?.cancel());
+    _maxDurationSubscription = null;
+    VoiceMessagePreparedRecording? prepared;
     try {
-      await sendPreparedVoiceMessage(ref: _ref, prepared: prepared);
+      prepared = await (_finishing = _recordingService.stop());
+      if (prepared == null) {
+        talker.error(
+          '[VoiceMessageRecorder] stop() returned no recording (channel=$_channelId, durationMs=$capturedMs)',
+        );
+      }
     } on Object catch (error, stackTrace) {
       talker.error(
-        '[VoiceMessageRecorder] Failed to send voice message (channel=$_channelId)',
+        '[VoiceMessageRecorder] Failed to finish recording (channel=$_channelId)',
         error,
         stackTrace,
       );
-      _showSendOrRecordFailed(recording: false);
+    }
+    _finishing = null;
+    if (prepared == null) {
+      chat.returnComposerSend(from);
+      _showSendOrRecordFailed(recording: true);
+    } else {
+      try {
+        await sendPreparedVoiceMessage(
+          chat: chat,
+          from: from,
+          prepared: prepared,
+        );
+      } on Object catch (error, stackTrace) {
+        talker.error(
+          '[VoiceMessageRecorder] Failed to send voice message (channel=$_channelId)',
+          error,
+          stackTrace,
+        );
+        _showSendOrRecordFailed(recording: false);
+      }
+    }
+    if (_disposed) {
+      return;
     }
     _detachPointerRoute();
     _pointerId = null;
@@ -379,11 +413,10 @@ class VoiceMessageRecordingController extends ChangeNotifier {
   }
 
   void _showSendOrRecordFailed({required bool recording}) {
-    final BuildContext? context = trashKey.currentContext;
-    if (context == null || !context.mounted) {
+    if (_disposed) {
       return;
     }
-    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final FluxerLocalizations l10n = _ref.read(appLocalizationsProvider);
     _ref
         .read(toastProvider.notifier)
         .show(
@@ -541,6 +574,18 @@ class VoiceMessageRecordingController extends ChangeNotifier {
     }
   }
 
+  /// Disposing discards the recording, so one being sent is finished first.
+  Future<void> _disposeService(
+    Future<VoiceMessagePreparedRecording?>? finishing,
+  ) async {
+    try {
+      await finishing;
+    } on Object {
+      // stop() has reported it.
+    }
+    await _recordingService.dispose();
+  }
+
   @override
   void dispose() {
     _disposed = true;
@@ -552,7 +597,7 @@ class VoiceMessageRecordingController extends ChangeNotifier {
     unawaited(_maxDurationSubscription?.cancel());
     _maxDurationSubscription = null;
     scheduleMicrotask(() => _shellGestureBlock.setBlocked(value: false));
-    unawaited(_recordingService.dispose());
+    unawaited(_disposeService(_finishing));
     rmsLevel.dispose();
     durationMs.dispose();
     super.dispose();

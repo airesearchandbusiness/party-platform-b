@@ -10,6 +10,7 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/channel_textarea.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_message_permissions_provider.dart';
@@ -102,6 +103,19 @@ class MutableChatViewModel extends ChatViewModel {
     sentStickerIds.add(stickerIds);
     return sendConsumed;
   }
+
+  /// GIF links and saved media sent on their own.
+  final List<String> sentOnTheirOwn = <String>[];
+
+  @override
+  Future<void> sendStandaloneMessage(String content) async {
+    sentOnTheirOwn.add(content);
+  }
+
+  @override
+  Future<void> sendFavoriteMemeMessage(FavoriteMeme meme) async {
+    sentOnTheirOwn.add('meme:${meme.id}');
+  }
 }
 
 class _HarnessDmViewModel extends DmViewModel {
@@ -141,15 +155,20 @@ class _GuildChannelDmViewModel extends DmViewModel {
   );
 }
 
-class _EmptyGuildListViewModel extends GuildListViewModel {
+class _FixedGuildListViewModel extends GuildListViewModel {
+  _FixedGuildListViewModel(this._guilds);
+
+  final List<Guild> _guilds;
+
   @override
-  GuildListViewState build() => const GuildListViewState(guilds: <Guild>[]);
+  GuildListViewState build() => GuildListViewState(guilds: _guilds);
 }
 
 List<Override> composerChannelTextareaOverrides({
   required FluxerDatabase database,
   ChannelMessagePermissions? guildChannelPermissions,
   ChannelMessagePermissions Function(Ref ref)? guildChannelPermissionsOf,
+  List<Guild> guilds = const <Guild>[],
 }) {
   final bool isGuildChannel =
       guildChannelPermissions != null || guildChannelPermissionsOf != null;
@@ -158,7 +177,9 @@ List<Override> composerChannelTextareaOverrides({
     dmViewModelProvider.overrideWith(
       isGuildChannel ? _GuildChannelDmViewModel.new : _HarnessDmViewModel.new,
     ),
-    guildListViewModelProvider.overrideWith(_EmptyGuildListViewModel.new),
+    guildListViewModelProvider.overrideWith(
+      () => _FixedGuildListViewModel(guilds),
+    ),
     blockedUserIdsProvider.overrideWithValue(<String>{}),
     currentUserIdProvider.overrideWithValue(kComposerHarnessUserId),
     fluxerDatabaseProvider.overrideWithValue(database),
@@ -183,6 +204,7 @@ Future<ProviderContainer> pumpComposerChannelTextareaHarness(
   FluxerDatabase? database,
   ChannelMessagePermissions? guildChannelPermissions,
   ChannelMessagePermissions Function(Ref ref)? guildChannelPermissionsOf,
+  List<Guild> guilds = const <Guild>[],
   Widget home = const Scaffold(body: ChannelTextarea()),
   Size windowSize = const Size(400, 900),
 }) async {
@@ -194,6 +216,7 @@ Future<ProviderContainer> pumpComposerChannelTextareaHarness(
         database: db,
         guildChannelPermissions: guildChannelPermissions,
         guildChannelPermissionsOf: guildChannelPermissionsOf,
+        guilds: guilds,
       ),
       ...extraOverrides,
     ],

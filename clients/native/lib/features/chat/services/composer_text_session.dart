@@ -68,6 +68,9 @@ class ComposerTextSession {
     final String wire = stripPrivateUseCharacters(
       _ref.read(chatViewModelProvider).messageText,
     );
+    // Whatever was waiting to be written is older than this text.
+    _wireSyncDebounceTimer?.cancel();
+    _wireSyncPendingWire = null;
     if (_controller.toWireText() == wire) {
       _lastWireTextPushedToState = wire;
       return;
@@ -75,8 +78,6 @@ class ComposerTextSession {
     if (_awaitingInitialChannelSync &&
         stripPrivateUseCharacters(_controller.toWireText()).isEmpty) {
       _awaitingInitialChannelSync = false;
-      _wireSyncDebounceTimer?.cancel();
-      _wireSyncPendingWire = null;
       unawaited(applyWireTextFromState(wire, force: true));
       return;
     }
@@ -84,7 +85,6 @@ class ComposerTextSession {
       return;
     }
 
-    _wireSyncDebounceTimer?.cancel();
     _wireSyncPendingWire = wire;
     _wireSyncDebounceTimer = Timer(const Duration(milliseconds: 150), () {
       final String? pendingWire = _wireSyncPendingWire;

@@ -1,18 +1,17 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/services/voice_message_recording_service.dart';
 
 Future<void> sendPreparedVoiceMessage({
-  required WidgetRef ref,
+  required ChatViewModel chat,
+  required ComposerSend from,
   required VoiceMessagePreparedRecording prepared,
 }) async {
-  await ref
-      .read(chatViewModelProvider.notifier)
-      .sendVoiceMessage(
-        filePath: prepared.filePath,
-        duration: prepared.duration,
-        waveform: prepared.waveform,
-      );
+  await chat.sendVoiceMessage(
+    filePath: prepared.filePath,
+    duration: prepared.duration,
+    waveform: prepared.waveform,
+    from: from,
+  );
 }
 
 String formatVoiceDurationMs(int durationMs) {
