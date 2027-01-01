@@ -23777,6 +23777,10 @@
   "@partyAudioDeviceOutputLostToSpeaker": {
     "description": "Notice shown on a phone during a voice call when headphones are unplugged and the call sound now plays out loud through the phone's loudspeaker."
   },
+  "partyCameraOffAfterMove": "You were moved to another voice channel, so your camera was turned off.",
+  "@partyCameraOffAfterMove": {
+    "description": "Notice shown when a moderator moved the player to another voice channel while their camera was on. The camera stays off until the player turns it on again."
+  },
   "partyAudioDeviceUseEarpieceAction": "Use earpiece",
   "@partyAudioDeviceUseEarpieceAction": {
     "description": "Button on the 'sound is on the speaker' notice. Moves call sound to the phone's earpiece (the small speaker held to the ear) so it is no longer played out loud."

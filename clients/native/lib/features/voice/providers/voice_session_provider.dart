@@ -46,6 +46,7 @@ import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.d
 import 'package:fluxer_app/features/voice/providers/voice_call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_callkit_engine_gate_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_camera_notice_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_channel_permissions_provider.dart';
@@ -174,6 +175,12 @@ class VoiceSession extends _$VoiceSession {
   bool _reconcilingSelfStream = false;
   bool _selfStreamReconcileDirty = false;
   bool? _lastReportedSelfStream;
+
+  /// Party: the camera is off here, whatever the server still says.
+  bool _cameraOff = false;
+
+  /// Party: the connect attempt of a server move that ended the camera.
+  int? _cameraMoveAttempt;
   int? _handledRoomConnectedAttempt;
   bool _startWithVideoAfterConnect = false;
   DateTime? _lastCameraOrientationRefresh;
@@ -1143,6 +1150,12 @@ class VoiceSession extends _$VoiceSession {
       '(from=${state.channelId}, to=$channelId).',
     );
     _connectGeneration++;
+    // Party: a move never turns the camera on by itself. Once connected, the
+    // others and the player are told that it is off.
+    if (_selfVideoOn()) {
+      _cameraOff = true;
+      _cameraMoveAttempt = _connectGeneration;
+    }
     _voiceMovePreviousChannelId = state.channelId;
     _expectedChannelId = channelId;
     state = voiceSessionStateAfterServerMove(
@@ -1211,8 +1224,7 @@ class VoiceSession extends _$VoiceSession {
         '[Voice] VOICE_SERVER_UPDATE: P2P call switched to a standard call '
         '(channelId=$resolvedChannelId).',
       );
-      _startWithVideoAfterConnect =
-          _selfConnectionVoiceState()?.selfVideo ?? false;
+      _startWithVideoAfterConnect = _selfVideoOn();
       _connectGeneration++;
       _detachLocalParticipantListener();
       _forgetScreenShare();
@@ -1545,7 +1557,8 @@ class VoiceSession extends _$VoiceSession {
   void handleGatewayResumed() {
     state.mesh?.handleGatewayResumed();
     // Party: a toggle made while the gateway was down was never sent.
-    if (ref.read(selfAudioIntentProvider).unsynced && state.isConnected) {
+    if ((ref.read(selfAudioIntentProvider).unsynced || _cameraOff) &&
+        state.isConnected) {
       _reassertSelfVoiceStateIfMissing();
     }
   }
@@ -1586,7 +1599,8 @@ class VoiceSession extends _$VoiceSession {
     final bool echoMatches =
         echo != null &&
         echo.selfMute == intent.intentMute &&
-        echo.selfDeaf == intent.intentDeaf;
+        echo.selfDeaf == intent.intentDeaf &&
+        !(_cameraOff && echo.selfVideo);
     if (voiceStatesContainConnection(
       voiceStates: ref.read(voiceStatesMapProvider(readAccountUserId(ref))),
       connectionId: connectionId,
@@ -1638,7 +1652,6 @@ class VoiceSession extends _$VoiceSession {
     if (s.mesh == null || !s.isConnected || s.channelId == null) {
       return;
     }
-    final VoiceState? current = _selfConnectionVoiceState();
     final SelfAudioState own = _resolvedSelfAudio();
     talker.info('[Voice] Switching P2P call to a standard call.');
     ref
@@ -1649,7 +1662,7 @@ class VoiceSession extends _$VoiceSession {
             channelId: s.channelId,
             selfMute: own.muted,
             selfDeaf: own.deafened,
-            selfVideo: current?.selfVideo ?? false,
+            selfVideo: _selfVideoOn(),
             selfStream: _selfStreamOn(),
             connectionId: s.activeConnectionId,
             isMobile: isFluxerNativeMobileOs,
@@ -1799,6 +1812,9 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     _cancelDeferredServerDisconnect();
+    if (!voiceState.selfVideo) {
+      _cameraOff = false;
+    }
     final bool adoptedEcho = _syncPendingSelfAudioFlags(
       selfMute: voiceState.selfMute,
       selfDeaf: voiceState.selfDeaf,
@@ -2395,7 +2411,7 @@ class VoiceSession extends _$VoiceSession {
       _applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
     }
     final VoiceState? voiceState = _selfConnectionVoiceState();
-    if (voiceState?.selfVideo ?? false) {
+    if (_selfVideoOn()) {
       await participant.setCameraEnabled(
         true,
         cameraCaptureOptions: _cameraCaptureOptions(),
@@ -2568,6 +2584,8 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     _togglingVideo = true;
+    final VoiceSessionState call = state;
+    final LocalParticipant? participant = call.liveKitRoom?.localParticipant;
     try {
       try {
         await _setSessionCameraEnabled(enabled: true);
@@ -2576,7 +2594,8 @@ class VoiceSession extends _$VoiceSession {
         unawaited(_handleCaptureFailure(MediaPermissionBlockedKind.camera, e));
         return;
       }
-      if (attempt != _connectGeneration) {
+      if (attempt != _connectGeneration || !_isCurrentTransportOf(call)) {
+        await _closeCameraOf(call.mesh, participant);
         return;
       }
       final SelfAudioState own = _resolvedSelfAudio();
@@ -3311,7 +3330,7 @@ class VoiceSession extends _$VoiceSession {
     final ({bool sent, SelfMicOutcome mic}) result = await _applySelfVoiceState(
       selfMute: selfMute,
       selfDeaf: next.deaf,
-      selfVideo: _selfConnectionVoiceState()?.selfVideo ?? false,
+      selfVideo: _selfVideoOn(),
       remember: remember,
     );
     if (!ref.mounted || selfMute) {
@@ -3407,9 +3426,30 @@ class VoiceSession extends _$VoiceSession {
     }
     _togglingVideo = true;
     try {
+      // Party: a room that replaces this one meanwhile must not open it.
+      final bool wasOff = _cameraOff;
+      final LocalParticipant? participant = s.liveKitRoom?.localParticipant;
+      if (!nextVideo) {
+        _cameraOff = true;
+      }
       try {
         await _setSessionCameraEnabled(enabled: nextVideo);
+        if (!ref.mounted) {
+          return;
+        }
+        if (!_isCurrentTransportOf(s)) {
+          if (nextVideo) {
+            await _closeCameraOf(s.mesh, participant);
+            return;
+          }
+          if (!state.isConnected) {
+            // Connecting reports it.
+            return;
+          }
+          await _setSessionCameraEnabled(enabled: false);
+        }
       } on Object catch (e) {
+        _cameraOff = wasOff;
         talker.error('[Voice] setCameraEnabled: $e');
         unawaited(_handleCaptureFailure(MediaPermissionBlockedKind.camera, e));
         return;
@@ -3433,6 +3473,24 @@ class VoiceSession extends _$VoiceSession {
     }
   }
 
+  bool _isCurrentTransportOf(VoiceSessionState call) =>
+      identical(state.mesh, call.mesh) &&
+      identical(state.liveKitRoom, call.liveKitRoom);
+
+  /// Party: closes a camera that opened in a call that is no longer this one.
+  /// [participant] is read before, as a closed room has none.
+  Future<void> _closeCameraOf(
+    VoiceMeshTransport? mesh,
+    LocalParticipant? participant,
+  ) async {
+    try {
+      await mesh?.setCamera(null);
+      await participant?.setCameraEnabled(false);
+    } on Object catch (e) {
+      talker.warning('[Voice] Closing the camera of the last call failed: $e');
+    }
+  }
+
   Future<void> flipCamera() async {
     if (!isMobileVoiceCameraPlatform()) {
       return;
@@ -3441,8 +3499,7 @@ class VoiceSession extends _$VoiceSession {
     if (!s.isInVoice || s.channelId == null || !s.isConnected) {
       return;
     }
-    final VoiceState? vs = _selfConnectionVoiceState();
-    if (!(vs?.selfVideo ?? false)) {
+    if (!_selfVideoOn()) {
       return;
     }
     if (_togglingVideo) {
@@ -4036,6 +4093,9 @@ class VoiceSession extends _$VoiceSession {
       deaf = truth.deafened;
     }
     final int generation = intents.state.unmuteGeneration;
+    if (selfVideo) {
+      _cameraOff = false;
+    }
     _syncPendingSelfAudioFlags(selfMute: mute, selfDeaf: deaf);
     final bool selfStream = _selfStreamOn();
     final GatewayConnection gateway = ref.read(gatewayConnectionProvider);
@@ -4146,12 +4206,17 @@ class VoiceSession extends _$VoiceSession {
       _selfConnectionVoiceState()?.selfStream ??
       false;
 
-  Future<void> _applySelfStreamState({required bool selfStream}) async {
-    final VoiceSessionState s = state;
-    if (!s.isInVoice || s.channelId == null) {
+  /// Party: what the server says, unless the camera is known to be off here.
+  bool _selfVideoOn() =>
+      !_cameraOff && (_selfConnectionVoiceState()?.selfVideo ?? false);
+
+  /// Party: tells the server that the camera is off when it still says on.
+  void _reportCameraOff() {
+    if (!(_selfConnectionVoiceState()?.selfVideo ?? false)) {
+      _cameraOff = false;
       return;
     }
-    final VoiceState? current = _selfConnectionVoiceState();
+    final VoiceSessionState s = state;
     final SelfAudioState own = _resolvedSelfAudio();
     ref
         .read(gatewayConnectionProvider)
@@ -4161,7 +4226,29 @@ class VoiceSession extends _$VoiceSession {
             channelId: s.channelId,
             selfMute: own.muted,
             selfDeaf: own.deafened,
-            selfVideo: current?.selfVideo ?? false,
+            selfVideo: false,
+            selfStream: _selfStreamOn(),
+            connectionId: s.activeConnectionId,
+            isMobile: isFluxerNativeMobileOs,
+          ),
+        );
+  }
+
+  Future<void> _applySelfStreamState({required bool selfStream}) async {
+    final VoiceSessionState s = state;
+    if (!s.isInVoice || s.channelId == null) {
+      return;
+    }
+    final SelfAudioState own = _resolvedSelfAudio();
+    ref
+        .read(gatewayConnectionProvider)
+        .updateVoiceState(
+          GatewayVoiceStateUpdate(
+            guildId: s.guildId,
+            channelId: s.channelId,
+            selfMute: own.muted,
+            selfDeaf: own.deafened,
+            selfVideo: _selfVideoOn(),
             selfStream: selfStream,
             connectionId: s.activeConnectionId,
             isMobile: isFluxerNativeMobileOs,
@@ -4406,7 +4493,6 @@ class VoiceSession extends _$VoiceSession {
     DisconnectReason? reason,
   }) async {
     final String? guildId = _normalizeVoiceGuildId(state.guildId);
-    final VoiceState? self = _selfConnectionVoiceState();
     // Party: rejoin with the player's choice, which may never have been sent.
     final SelfAudioState own = _resolvedSelfAudio();
     final int recovery = ++_connectGeneration;
@@ -4421,7 +4507,7 @@ class VoiceSession extends _$VoiceSession {
     _cancelConnectWatchdog();
     _cancelLiveKitConnectWatchdog();
     _cancelDeferredServerDisconnect();
-    _startWithVideoAfterConnect = self?.selfVideo ?? false;
+    _startWithVideoAfterConnect = _selfVideoOn();
     _syncPendingSelfAudioFlags(selfMute: own.muted, selfDeaf: own.deafened);
     _expectedGuildId = guildId;
     _expectedChannelId = channelId;
@@ -4578,6 +4664,14 @@ class VoiceSession extends _$VoiceSession {
     _refreshChannelPermissionsSnapshot();
     // Party: after a move the server may still say that the player shares.
     unawaited(_reconcileSelfStreamState(reason: 'transport_connected'));
+    if (_cameraOff) {
+      _reportCameraOff();
+      if (_cameraMoveAttempt == attempt) {
+        ref.read(voiceCameraNoticeProvider)(
+          (l10n) => l10n.partyCameraOffAfterMove,
+        );
+      }
+    }
     // Party: a toggle that could not be sent before the call connected.
     if (ref.read(selfAudioIntentProvider).unsynced) {
       _reassertSelfVoiceStateIfMissing();
@@ -5227,11 +5321,10 @@ class VoiceSession extends _$VoiceSession {
         }
       }
       if (cameraChanged) {
-        final VoiceState? vs = _selfConnectionVoiceState();
         await applicator.refreshCamera(
           room: room,
           settings: next,
-          cameraEnabled: vs?.selfVideo ?? false,
+          cameraEnabled: _selfVideoOn(),
         );
       }
       final bool screenShareCodecChanged =
@@ -5595,7 +5688,7 @@ class VoiceSession extends _$VoiceSession {
         await _applySelfVoiceState(
           selfMute: true,
           selfDeaf: _resolvedSelfAudio().deafened,
-          selfVideo: vs.selfVideo,
+          selfVideo: _selfVideoOn(),
         );
       }
       return;
@@ -5932,7 +6025,6 @@ class VoiceSession extends _$VoiceSession {
     if (!s.isInVoice || s.channelId == null) {
       return;
     }
-    final VoiceState? current = _selfConnectionVoiceState();
     final SelfAudioState own = _resolvedSelfAudio();
     ref
         .read(gatewayConnectionProvider)
@@ -5942,7 +6034,7 @@ class VoiceSession extends _$VoiceSession {
             channelId: s.channelId,
             selfMute: own.muted,
             selfDeaf: own.deafened,
-            selfVideo: current?.selfVideo ?? false,
+            selfVideo: _selfVideoOn(),
             selfStream: _selfStreamOn(),
             viewerStreamKeys: viewerStreamKeys,
             connectionId: s.activeConnectionId,

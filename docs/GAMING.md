@@ -1126,6 +1126,13 @@ one sound when it comes back. A shorter blip makes no sound.
 No setting; the sound is **Voice connection lost and back** in
 **Settings > Notifications > Sounds**. All platforms.
 
+### When a moderator moves you
+
+You stay in the call, in the new channel, with your microphone as it was.
+Your camera and your screen share do not come along: both end, the others
+see that they are off, and Party says so for the camera. It never turns the
+camera on by itself; turn it on again when you want to.
+
 ### How long you've been in the call
 
 A small time such as "1 h 12 min" sits beside your microphone status in the

@@ -10,10 +10,12 @@ import 'package:fluxer_app/features/voice/domain/screen_share_source.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/services/voice_settings_applicator.dart';
+import 'package:fluxer_app/party/audio_devices/audio_device_notices.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
 
 import '../../../helpers/test_account_user_id.dart';
+import '../../audio_devices/support/audio_device_test_support.dart';
 import '../../support/voice_session_harness.dart';
 
 const String kGuild = 'guild';
@@ -31,6 +33,33 @@ class _SharePublication implements LocalTrackPublication<LocalVideoTrack> {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A camera that was on in this room, as livekit_client keeps it: the track
+/// stays published, and closed while [muted].
+// ignore: avoid_implementing_value_types -- a stand-in, never compared
+class CameraPublication implements LocalTrackPublication<LocalVideoTrack> {
+  @override
+  bool get isScreenShare => false;
+
+  @override
+  bool muted = false;
+
+  @override
+  final CameraTrack track = CameraTrack();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class CameraTrack extends Fake implements LocalVideoTrack {
+  int restarts = 0;
+
+  @override
+  Future<void> restartTrack([
+    LocalTrackOptions? options,
+    bool stopProcessor = true,
+  ]) async => restarts++;
 }
 
 class _ShareTrack extends Fake implements LocalVideoTrack {}
@@ -55,6 +84,7 @@ class CallParticipant implements LocalParticipant {
 
   bool cameraOn = false;
   bool sharing = false;
+  CameraPublication? camera;
 
   @override
   String get identity => 'user_$kTestAccountUserId';
@@ -62,6 +92,7 @@ class CallParticipant implements LocalParticipant {
   @override
   List<LocalTrackPublication<LocalVideoTrack>> get videoTrackPublications =>
       <LocalTrackPublication<LocalVideoTrack>>[
+        ?camera,
         if (sharing) _SharePublication(),
       ];
 
@@ -240,6 +271,8 @@ class Call {
   Call({List<Override> overrides = const <Override>[]}) {
     harness = VoiceSessionHarness.create(
       overrides: <Override>[
+        audioDevicesWindowShownProvider.overrideWithValue(true),
+        audioDevicesWindowFocusedProvider.overrideWithValue(true),
         gatewayConnectionProvider.overrideWithValue(gateway),
         voiceSettingsApplicatorProvider.overrideWithValue(
           _CallApplicator(this),
@@ -254,6 +287,7 @@ class Call {
       screenShareCapabilityProvider,
       (AsyncValue<bool>? _, AsyncValue<bool> _) {},
     );
+    toasts = recordToasts(harness.container);
     gateway.onVoiceStateUpdate = _answer;
     harness.session.debugCreateRoom = (RoomOptions _) {
       final CallRoom room = CallRoom(this);
@@ -264,6 +298,7 @@ class Call {
   }
 
   late final VoiceSessionHarness harness;
+  late final List<String> toasts;
   final FakeGatewayConnection gateway = _OnlineGateway();
   final List<CallRoom> rooms = <CallRoom>[];
 

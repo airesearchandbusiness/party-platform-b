@@ -19804,6 +19804,10 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       'Headset disconnected. Sound is on the speaker.';
 
   @override
+  String get partyCameraOffAfterMove =>
+      'You were moved to another voice channel, so your camera was turned off.';
+
+  @override
   String get partyAudioDeviceUseEarpieceAction => 'Use earpiece';
 
   @override
