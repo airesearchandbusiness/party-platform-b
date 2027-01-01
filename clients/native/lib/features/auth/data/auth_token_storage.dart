@@ -9,7 +9,12 @@ const String _kAuthApiBaseKeyPrefix = 'auth_api_base_';
 abstract interface class AuthTokenStorage {
   Future<void> saveToken({required String userId, required String token});
 
+  /// Null if there is no token or it cannot be read.
   Future<String?> readToken(String userId);
+
+  /// Null only if there is no token. Throws [AuthTokenStorageException] if the
+  /// storage cannot be read, which says nothing about the token.
+  Future<String?> readTokenOrThrow(String userId);
 
   Future<void> saveApiBaseUrl({
     required String userId,
@@ -50,6 +55,11 @@ class SecureAuthTokenStorage implements AuthTokenStorage {
   @override
   Future<String?> readToken(String userId) {
     return _read(_keyFor(userId));
+  }
+
+  @override
+  Future<String?> readTokenOrThrow(String userId) {
+    return _readOrThrow(_keyFor(userId));
   }
 
   @override
@@ -107,12 +117,20 @@ class SecureAuthTokenStorage implements AuthTokenStorage {
 
   Future<String?> _read(String key) async {
     try {
+      return await _readOrThrow(key);
+    } on AuthTokenStorageException {
+      return null;
+    }
+  }
+
+  Future<String?> _readOrThrow(String key) async {
+    try {
       return await runFluxerSecureStorage<String?>(
         () => _storage.read(key: key),
       );
     } on PlatformException catch (error, stackTrace) {
       talker.warning('[SecureAuthTokenStorage] read failed', error, stackTrace);
-      return null;
+      throw AuthTokenStorageException(error);
     }
   }
 
@@ -158,6 +176,11 @@ class MapAuthTokenStorage implements AuthTokenStorage {
 
   @override
   Future<String?> readToken(String userId) async {
+    return tokens[userId];
+  }
+
+  @override
+  Future<String?> readTokenOrThrow(String userId) async {
     return tokens[userId];
   }
 

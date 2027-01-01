@@ -213,15 +213,17 @@ class AuthRepository {
     }
   }
 
+  /// Throws [AuthTokenStorageException] if the newest account's token cannot be
+  /// read: signing the player out or opening another account would be wrong.
   Future<AuthSession?> getActiveSession() async {
     while (true) {
       final row = await _db.authSessionDao.getActiveSession();
       if (row == null) {
         return null;
       }
-      final AuthSession? session = await _resolveSessionForUserId(row.userId);
-      if (session != null) {
-        return session;
+      final String? token = await _tokenStorage.readTokenOrThrow(row.userId);
+      if (token != null && token.isNotEmpty) {
+        return AuthSession(token: token, userId: row.userId);
       }
       await _db.authSessionDao.removeSession(row.userId);
     }
@@ -333,7 +335,12 @@ class AuthRepository {
   Future<void> pruneTokenlessSessions() async {
     final sessions = await _db.authSessionDao.getAllSessions();
     for (final session in sessions) {
-      final String? token = await _tokenStorage.readToken(session.userId);
+      final String? token;
+      try {
+        token = await _tokenStorage.readTokenOrThrow(session.userId);
+      } on AuthTokenStorageException {
+        continue;
+      }
       if (token == null || token.isEmpty) {
         await _db.authSessionDao.removeSession(session.userId);
       }
