@@ -1808,6 +1808,112 @@ void main() {
     },
   );
 
+  group('a rate limit wait', () {
+    void switchAccount(ProviderContainer container) =>
+        (container.read(currentUserIdProvider.notifier) as SwitchableUser)
+            .switchTo('someone-else');
+
+    test('does not resend the text from the next account', () async {
+      final (container, adapter, _) = await setUpChannel();
+      adapter
+        ..rateLimitedSends = 1
+        ..rateLimitRetryAfterSeconds = 0.2;
+
+      await container
+          .read(chatViewModelProvider.notifier)
+          .sendMessage(text: 'private');
+      await _flushAsync();
+      expect(adapter.messagePostCount, 1);
+
+      switchAccount(container);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 1);
+      expect(container.read(chatViewModelProvider).messages, isEmpty);
+      expect(container.read(toastProvider), isEmpty);
+    });
+
+    test('does not send a forward from the next account', () async {
+      final (container, adapter, _) = await setUpChannel();
+      await container
+          .read(fluxerDatabaseProvider)
+          .messageDao
+          .upsertMessage(
+            MessagesCompanion.insert(
+              id: '10',
+              channelId: 'channel-1',
+              authorId: 'other',
+              content: 'original',
+              timestamp: DateTime.utc(2026, 6, 15, 12),
+            ),
+          );
+      adapter
+        ..rateLimitedSends = 1
+        ..rateLimitRetryAfterSeconds = 0.2;
+      await container
+          .read(chatViewModelProvider.notifier)
+          .forwardMessage(
+            sourceChannelId: 'channel-1',
+            sourceMessageId: '10',
+            destinationChannelIds: <String>['channel-1'],
+            comment: 'look',
+          );
+      await _flushAsync();
+      expect(adapter.messagePostCount, 1);
+
+      switchAccount(container);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 1);
+    });
+
+    test('ends quietly when the chat is gone', () async {
+      final (container, adapter, _) = await setUpChannel();
+      adapter
+        ..rateLimitedSends = 1
+        ..rateLimitRetryAfterSeconds = 0.2;
+      await container
+          .read(chatViewModelProvider.notifier)
+          .sendMessage(text: 'bye');
+      await _flushAsync();
+
+      container.dispose();
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+
+      expect(adapter.messagePostCount, 1);
+    });
+
+    test('does not resend a retried message from the next account', () async {
+      final (container, adapter, _) = await setUpChannel();
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+      adapter.failureCode = '0';
+      await notifier.sendMessage(text: 'private');
+      await _flushAsync();
+      adapter
+        ..failureCode = null
+        ..rateLimitedSends = 1
+        ..rateLimitRetryAfterSeconds = 0.2;
+      unawaited(
+        notifier.retryMessageSend(
+          container.read(chatViewModelProvider).messages.first.id,
+        ),
+      );
+      await _flushAsync();
+      expect(adapter.messagePostCount, 2);
+
+      switchAccount(container);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 2);
+      expect(container.read(chatViewModelProvider).messages, isEmpty);
+    });
+  });
+
   test('no-op edit warning uses app locale', () async {
     final FluxerLocalizations l10n = lookupFluxerLocalizations(
       const ui.Locale('fr'),

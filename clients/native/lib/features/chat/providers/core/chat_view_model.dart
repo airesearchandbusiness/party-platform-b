@@ -137,38 +137,6 @@ const _kJumpHighlightDuration = Duration(milliseconds: 2000);
 const int _kMaxAutomaticSendRetries = 2;
 const int _kMaxAutomaticSendRetryDelayMs = 30000;
 
-Future<Message> _sendWithRateLimitRetry(
-  Future<Message> Function() send, {
-  bool Function()? isStillSending,
-}) async {
-  int retries = 0;
-  while (true) {
-    try {
-      return await send();
-    } on DioException catch (error) {
-      final Response<dynamic>? response = error.response;
-      if (response?.statusCode != 429 ||
-          isSlowmodeRateLimitedError(error) ||
-          retryAfterMsFromDioException(error) == null) {
-        rethrow;
-      }
-      final int delayMs = transportRateLimitDelayMs(
-        headers: response?.headers,
-        data: response?.data,
-      );
-      if (delayMs > _kMaxAutomaticSendRetryDelayMs ||
-          retries >= _kMaxAutomaticSendRetries) {
-        rethrow;
-      }
-      retries++;
-      await Future<void>.delayed(Duration(milliseconds: delayMs));
-      if (isStillSending != null && !isStillSending()) {
-        throw const MessageUploadSendCancelledException();
-      }
-    }
-  }
-}
-
 enum _SendBlockReason {
   empty,
   noPermission,
@@ -5285,6 +5253,43 @@ class ChatViewModel extends _$ChatViewModel {
     return row == null ? null : Message.fromRow(row);
   }
 
+  Future<Message> _sendWithRateLimitRetry(
+    Future<Message> Function() send, {
+    bool Function()? isStillSending,
+  }) async {
+    final String? userId = ref.read(currentUserIdProvider);
+    int retries = 0;
+    while (true) {
+      try {
+        return await send();
+      } on DioException catch (error) {
+        final Response<dynamic>? response = error.response;
+        if (response?.statusCode != 429 ||
+            isSlowmodeRateLimitedError(error) ||
+            retryAfterMsFromDioException(error) == null) {
+          rethrow;
+        }
+        final int delayMs = transportRateLimitDelayMs(
+          headers: response?.headers,
+          data: response?.data,
+        );
+        if (delayMs > _kMaxAutomaticSendRetryDelayMs ||
+            retries >= _kMaxAutomaticSendRetries) {
+          rethrow;
+        }
+        retries++;
+        await Future<void>.delayed(Duration(milliseconds: delayMs));
+        // The account may have changed in the wait, and the resend would go
+        // out from the new one.
+        if (!ref.mounted ||
+            ref.read(currentUserIdProvider) != userId ||
+            (isStillSending != null && !isStillSending())) {
+          throw const MessageUploadSendCancelledException();
+        }
+      }
+    }
+  }
+
   Future<Message> _sendForward(Message forward, _ForwardSource source) {
     return _sendWithRateLimitRetry(
       () => ref
@@ -5318,6 +5323,8 @@ class ChatViewModel extends _$ChatViewModel {
       unawaited(
         _recordSlowmodeSendOnSuccess(channelId, sent.timestamp, sendStartedAt),
       );
+    } on MessageUploadSendCancelledException {
+      return;
     } on Object catch (error, st) {
       talker.error(
         '[ChatViewModel] forward api_error channelId=$channelId',
@@ -5351,6 +5358,8 @@ class ChatViewModel extends _$ChatViewModel {
         return;
       }
       _settleLocalSend(comment, sent);
+    } on MessageUploadSendCancelledException {
+      return;
     } on Object catch (error, st) {
       talker.error(
         '[ChatViewModel] forward comment api_error channelId=$channelId',
@@ -5999,6 +6008,9 @@ class ChatViewModel extends _$ChatViewModel {
         optimisticMessageId: optimisticMessageId,
         sent: sent,
       );
+    } on MessageUploadSendCancelledException {
+      // The account changed or the chat is gone: nothing to show here.
+      return;
     } on Object catch (error, st) {
       talker.error(
         '[ChatViewModel] send api_error channelId=$channelId',
@@ -6097,6 +6109,11 @@ class ChatViewModel extends _$ChatViewModel {
           attachment.filename,
       ];
       await orderedSlot.ready;
+      // Cancelled, or the account changed, while the files ahead went out.
+      if (!_isMessageUploadSessionActive(clientNonce)) {
+        _dropLocalSend(optimisticMessageId, clientNonce);
+        return;
+      }
       final DateTime sendStartedAt = DateTime.now();
       final Message sent = await _sendWithRateLimitRetry(
         () => ref
@@ -6146,7 +6163,9 @@ class ChatViewModel extends _$ChatViewModel {
         sent: sent,
       );
     } on MessageUploadSendCancelledException {
-      _dropLocalSend(optimisticMessageId, clientNonce);
+      if (ref.mounted) {
+        _dropLocalSend(optimisticMessageId, clientNonce);
+      }
     } on Object catch (error, st) {
       talker.error(
         '[ChatViewModel] send api_error channelId=$channelId',
@@ -6934,6 +6953,8 @@ class ChatViewModel extends _$ChatViewModel {
           sendStartedAt,
         ),
       );
+    } on MessageUploadSendCancelledException {
+      return;
     } on Object catch (e) {
       debugPrint('[ChatViewModel] Retry failed: $e');
       if (!ref.mounted) {
