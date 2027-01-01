@@ -325,21 +325,32 @@ class GuildUserSettingsRepository {
   Future<Map<String, ChannelOverrides>> _loadChannelOverridesFromCache(
     String guildId,
   ) async {
+    final UserGuildSettingsResponse? settings = await _readLocalSettings(
+      guildId,
+    );
+    return Map<String, ChannelOverrides>.from(
+      settings?.channelOverrides ?? const {},
+    );
+  }
+
+  /// The stored settings, null without any. A negative version means the
+  /// server never confirmed them, so what is missing there is not known.
+  Future<UserGuildSettingsResponse?> _readLocalSettings(String guildId) async {
     final FluxerDatabase db = _ref.read(fluxerDatabaseProvider);
     final existing = await db.userGuildSettingsDao.getByGuildId(guildId);
     if (existing == null) {
-      return <String, ChannelOverrides>{};
+      return null;
     }
+    final UserGuildSettingsResponse defaults = _defaultUserGuildSettings(
+      guildId,
+    );
     try {
-      final UserGuildSettingsResponse settings =
-          UserGuildSettingsResponse.fromJson(
-            jsonDecode(existing.data) as Map<String, dynamic>,
-          );
-      return Map<String, ChannelOverrides>.from(
-        settings.channelOverrides ?? const {},
-      );
+      return UserGuildSettingsResponse.fromJson(<String, dynamic>{
+        ...jsonDecode(jsonEncode(defaults)) as Map<String, dynamic>,
+        ...jsonDecode(existing.data) as Map<String, dynamic>,
+      });
     } on Object {
-      return <String, ChannelOverrides>{};
+      return defaults;
     }
   }
 
@@ -350,7 +361,7 @@ class GuildUserSettingsRepository {
     final FluxerDatabase db = _ref.read(fluxerDatabaseProvider);
     final existing = await db.userGuildSettingsDao.getByGuildId(guildId);
     final Map<String, dynamic> data = existing == null
-        ? _defaultUserGuildSettingsData(guildId)
+        ? _defaultUserGuildSettings(guildId).toJson()
         : jsonDecode(existing.data) as Map<String, dynamic>;
     data['channel_overrides'] = channelOverrides.isEmpty
         ? null
@@ -375,21 +386,57 @@ class GuildUserSettingsRepository {
     try {
       final FluxerClient client = _ref.read(fluxerClientProvider);
       final FluxerDatabase db = _ref.read(fluxerDatabaseProvider);
-      final UserGuildSettingsUpdateRequest body =
-          UserGuildSettingsUpdateRequest(
-            channelOverrides: JsonNullable.of(
-              channelOverrides.isEmpty ? null : channelOverrides,
+      final UserGuildSettingsResponse? local = await _readLocalSettings(
+        guildId,
+      );
+      if (local == null) {
+        _patchRetryAttempts.remove(guildId);
+        return;
+      }
+      Map<String, ChannelOverrides> overrides = channelOverrides;
+      if (local.version < 0) {
+        // The overrides are sent whole, so sending only the ones known here
+        // would erase the rest. An empty update returns what is stored.
+        final UserGuildSettingsResponse stored = await _patchSettings(
+          client,
+          guildId,
+          UserGuildSettingsUpdateRequest(),
+        );
+        if (!_ref.mounted ||
+            _ref.read(fluxerAuthTokenProvider) != sessionToken ||
+            await _readLocalSettings(guildId) == null) {
+          _patchRetryAttempts.remove(guildId);
+          return;
+        }
+        overrides = _mergeUnconfirmedOverrides(
+          stored: stored.channelOverrides ?? const <String, ChannelOverrides>{},
+          local: channelOverrides,
+        );
+        await db.userGuildSettingsDao.upsert(
+          UserGuildSettingsTableCompanion(
+            guildId: Value(guildId),
+            data: Value(
+              jsonEncode(<String, dynamic>{
+                ...stored.toJson(),
+                'channel_overrides': <String, dynamic>{
+                  for (final MapEntry<String, ChannelOverrides> entry
+                      in overrides.entries)
+                    entry.key: entry.value.toJson(),
+                },
+              }),
             ),
-          );
-      final UserGuildSettingsResponse response;
-      if (guildId == '@me') {
-        response = await client.users.updateDmNotificationSettings(body: body);
-      } else {
-        response = await client.users.updateGuildSettingsForUser(
-          guildId: guildId,
-          body: body,
+          ),
         );
       }
+      final UserGuildSettingsResponse response = await _patchSettings(
+        client,
+        guildId,
+        UserGuildSettingsUpdateRequest(
+          channelOverrides: JsonNullable.of(
+            overrides.isEmpty ? null : overrides,
+          ),
+        ),
+      );
       await db.userGuildSettingsDao.upsert(
         UserGuildSettingsTableCompanion(
           guildId: Value(_storageGuildId(response.guildId, guildId)),
@@ -414,11 +461,21 @@ class GuildUserSettingsRepository {
       if (rethrowOnFailure) {
         rethrow;
       }
-      if (transient && _ref.read(fluxerAuthTokenProvider) == sessionToken) {
+      if (transient &&
+          _ref.mounted &&
+          _ref.read(fluxerAuthTokenProvider) == sessionToken) {
         _scheduleChannelOverridesPatchRetry(guildId);
       }
     }
   }
+
+  Future<UserGuildSettingsResponse> _patchSettings(
+    FluxerClient client,
+    String guildId,
+    UserGuildSettingsUpdateRequest body,
+  ) => guildId == '@me'
+      ? client.users.updateDmNotificationSettings(body: body)
+      : client.users.updateGuildSettingsForUser(guildId: guildId, body: body);
 
   void _scheduleChannelOverridesPatchRetry(String guildId) {
     final int attempt = (_patchRetryAttempts[guildId] ?? 0) + 1;
@@ -441,7 +498,7 @@ class GuildUserSettingsRepository {
     return responseGuildId ?? requestGuildId;
   }
 
-  Map<String, dynamic> _defaultUserGuildSettingsData(String guildId) {
+  UserGuildSettingsResponse _defaultUserGuildSettings(String guildId) {
     return UserGuildSettingsResponse(
       guildId: guildId == '@me' ? null : guildId,
       messageNotifications: guildId == '@me'
@@ -455,9 +512,36 @@ class GuildUserSettingsRepository {
       hideMutedChannels: false,
       channelOverrides: null,
       version: -1,
-    ).toJson();
+    );
   }
 }
+
+/// [stored] with the changes made in [local] before it was known. A default
+/// value in [local] is not a change.
+Map<String, ChannelOverrides> _mergeUnconfirmedOverrides({
+  required Map<String, ChannelOverrides> stored,
+  required Map<String, ChannelOverrides> local,
+}) => <String, ChannelOverrides>{
+  ...stored,
+  for (final MapEntry<String, ChannelOverrides> entry in local.entries)
+    entry.key: switch (stored[entry.key]) {
+      null => entry.value,
+      final ChannelOverrides known => ChannelOverrides(
+        collapsed: entry.value.collapsed || known.collapsed,
+        messageNotifications:
+            entry.value.messageNotifications ==
+                UserNotificationSettingsInput.inherit
+            ? known.messageNotifications
+            : entry.value.messageNotifications,
+        muted: entry.value.muted || known.muted,
+        muteConfig: entry.value.muted
+            ? entry.value.muteConfig
+            : known.muteConfig,
+        unreadBadges: entry.value.unreadBadges ?? known.unreadBadges,
+        flags: entry.value.flags ?? known.flags,
+      ),
+    },
+};
 
 ChannelOverrides _mergeChannelOverride({
   required ChannelOverrides? previous,
