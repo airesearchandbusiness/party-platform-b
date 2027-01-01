@@ -1,5 +1,6 @@
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:ui' show Rect;
 
 import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
@@ -16,9 +17,10 @@ const int kSwShowMinNoActive = 7;
 const int kHwndTopmost = -1;
 const int kHwndNoTopmost = -2;
 
-/// `SetWindowPos` flags: keep size and position, and never activate.
+/// `SetWindowPos` flags: keep size, position and Z order, and never activate.
 const int kSwpNoSize = 0x0001;
 const int kSwpNoMove = 0x0002;
+const int kSwpNoZOrder = 0x0004;
 const int kSwpNoActivate = 0x0010;
 
 /// Size of `WINDOWPLACEMENT` in 32-bit words: length, flags, showCmd,
@@ -228,6 +230,48 @@ bool setPartyMainWindowTopmost({
         0;
   } on Object catch (error) {
     debugPrint('Party: changing the topmost state failed: $error');
+    return false;
+  }
+}
+
+/// Moves and sizes the main window to [physicalBounds], in the physical
+/// pixels all monitors share, without activating it. `window_manager` only
+/// takes logical pixels of the monitor the window is on now.
+///
+/// Returns false when the window or user32 is unavailable (always off
+/// Windows). [findWindow] and [setWindowPos] are for tests.
+bool movePartyMainWindow(
+  Rect physicalBounds, {
+  @visibleForTesting int? Function() findWindow = findPartyMainWindow,
+  @visibleForTesting
+  int Function(int, int, int, int, int, int, int)? setWindowPos,
+}) {
+  final int Function(int, int, int, int, int, int, int)? place =
+      setWindowPos ?? partyUser32()?.setWindowPos;
+  if (place == null) {
+    return false;
+  }
+  final int? hwnd = findWindow();
+  if (hwnd == null) {
+    return false;
+  }
+  bool move() =>
+      place(
+        hwnd,
+        0,
+        physicalBounds.left.round(),
+        physicalBounds.top.round(),
+        physicalBounds.width.round(),
+        physicalBounds.height.round(),
+        kSwpNoZOrder | kSwpNoActivate,
+      ) !=
+      0;
+  try {
+    // Twice: crossing to a monitor of another scale rescales the window
+    // during the first call (WM_DPICHANGED).
+    return move() && move();
+  } on Object catch (error) {
+    debugPrint('Party: moving the main window failed: $error');
     return false;
   }
 }
