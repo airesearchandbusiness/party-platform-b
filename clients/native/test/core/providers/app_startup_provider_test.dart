@@ -852,6 +852,93 @@ void main() {
       expect(container.read(authStateProvider), isTrue);
     });
   });
+
+  group('data of an account that is no longer signed in', () {
+    late FluxerDatabase db;
+    late MapAuthTokenStorage tokens;
+
+    setUp(() {
+      db = openTestDatabase();
+      tokens = MapAuthTokenStorage();
+    });
+
+    Future<void> start({bool signedOut = false}) async {
+      final ProviderContainer container = _startupContainer(
+        db: db,
+        tokens: tokens,
+        apiBaseUrl: 'https://api.fluxer.app/v1',
+        statusCode: 503,
+      );
+      await expectLater(
+        container.read(appStartupProvider.future),
+        signedOut ? completes : throwsA(isA<ServiceUnavailableException>()),
+      );
+      container.dispose();
+    }
+
+    Future<void> signIn(String userId) async {
+      await db.authSessionDao.saveSessionMetadata(userId: userId);
+      await tokens.saveToken(userId: userId, token: 'token-$userId');
+    }
+
+    Future<String?> draft() async =>
+        (await db.composerDraftDao.getDraft('c'))?.content;
+
+    Future<void> writeDraft() => db
+        .into(db.composerDrafts)
+        .insert(
+          ComposerDraftsCompanion.insert(
+            channelId: 'c',
+            content: const Value('unsent'),
+          ),
+        );
+
+    test('does not reach the next account after a restart', () async {
+      await signIn('a');
+      await start();
+      await writeDraft();
+      await db.authSessionDao.markInvalid('a');
+      await signIn('b');
+
+      await start();
+
+      expect(await draft(), isNull);
+    });
+
+    test('is recognised when an earlier version stored it', () async {
+      await signIn('b');
+      await db.userSettingsDao.upsertSettings(
+        UserSettingsTableCompanion.insert(userId: 'a', data: '{}'),
+      );
+      await writeDraft();
+
+      await start();
+
+      expect(await draft(), isNull);
+    });
+
+    test('is kept when the same account signs in again', () async {
+      await signIn('a');
+      await start();
+      await writeDraft();
+      await db.authSessionDao.markInvalid('a');
+      await start(signedOut: true);
+      await signIn('a');
+
+      await start();
+
+      expect(await draft(), 'unsent');
+    });
+
+    test('is kept when nothing says whose it is', () async {
+      await signIn('a');
+      await writeDraft();
+
+      await start();
+
+      expect(await draft(), 'unsent');
+    });
+  });
 }
 
 Future<void> _seedTrustedCache(FluxerDatabase db) async {

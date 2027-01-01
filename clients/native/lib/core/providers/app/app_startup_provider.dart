@@ -438,12 +438,24 @@ class AppStartup extends _$AppStartup {
         return;
       }
       final String? boundUserId = ref.read(currentUserIdProvider);
-      if (boundUserId != null && boundUserId != session.userId) {
+      // After a restart no account is bound, but the cached data still has an
+      // owner, whose drafts must not turn up in this account.
+      final bool leavesAnotherAccount = boundUserId == null
+          ? await database.holdsDataOfAnotherAccount(session.userId)
+          : boundUserId != session.userId;
+      if (!ref.mounted) {
+        return;
+      }
+      if (leavesAnotherAccount) {
         await restoreIdentifyGuildId;
         await _leaveBoundAccount(database);
         if (!ref.mounted) {
           return;
         }
+      }
+      await database.setAccountDataOwner(session.userId);
+      if (!ref.mounted) {
+        return;
       }
       ref.read(fluxerAuthTokenProvider.notifier).setToken(session.token);
       ref.read(currentUserIdProvider.notifier).set(session.userId);
