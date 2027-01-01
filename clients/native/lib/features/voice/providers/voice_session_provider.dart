@@ -2621,11 +2621,17 @@ class VoiceSession extends _$VoiceSession {
     }
   }
 
-  Future<bool> leaveInterruptedGatewayVoice(String channelId) async {
-    if (channelId.isEmpty) {
+  /// Party: ends only [connectionId], which this device had when the app
+  /// died. Any other connection to [channelId] is a live call, on another
+  /// device or joined since.
+  Future<bool> leaveInterruptedGatewayVoice(
+    String channelId, {
+    required String? connectionId,
+  }) async {
+    if (channelId.isEmpty || connectionId == null || connectionId.isEmpty) {
       return false;
     }
-    if (state.isInVoice && state.channelId == channelId) {
+    if (state.isInVoice && state.activeConnectionId == connectionId) {
       await leaveVoice(endCall: false);
       return true;
     }
@@ -2636,7 +2642,9 @@ class VoiceSession extends _$VoiceSession {
     VoiceState? selfOnServer;
     for (final VoiceState voiceState
         in ref.read(voiceStatesMapProvider(readAccountUserId(ref))).values) {
-      if (voiceState.userId == userId && voiceState.channelId == channelId) {
+      if (voiceState.userId == userId &&
+          voiceState.channelId == channelId &&
+          voiceState.connectionId == connectionId) {
         selfOnServer = voiceState;
         break;
       }
@@ -2644,11 +2652,11 @@ class VoiceSession extends _$VoiceSession {
     if (selfOnServer == null) {
       return false;
     }
-    final String? connectionId = selfOnServer.connectionId;
     final String? guildId = selfOnServer.guildId;
-    if (connectionId != null && guildId != null) {
+    if (guildId != null) {
       _sendVoiceDisconnectState(guildId: guildId, connectionId: connectionId);
-    } else {
+    } else if (!state.isInVoice) {
+      // Names no connection, so it would also end a call joined since.
       _sendVoiceLeaveChannelState(guildId: guildId);
     }
     return true;

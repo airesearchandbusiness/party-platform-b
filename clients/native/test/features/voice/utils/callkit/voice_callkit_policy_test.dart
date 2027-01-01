@@ -909,23 +909,41 @@ void main() {
       expect(
         selfVoiceStateInChannel(
           voiceStates: const <VoiceState>[
-            VoiceState(userId: 'u1', channelId: 'c1'),
+            VoiceState(userId: 'u1', channelId: 'c1', connectionId: 'phone'),
           ],
           currentUserId: 'u1',
           channelId: 'c1',
+          connectionId: 'phone',
         ),
         isTrue,
       );
       expect(
         selfVoiceStateInChannel(
           voiceStates: const <VoiceState>[
-            VoiceState(userId: 'u1', channelId: 'c1'),
+            VoiceState(userId: 'u1', channelId: 'c1', connectionId: 'phone'),
           ],
           currentUserId: 'u2',
           channelId: 'c1',
+          connectionId: 'phone',
         ),
         isFalse,
       );
+    });
+
+    test('another device in the same channel does not match', () {
+      for (final String? connectionId in <String?>['phone', null]) {
+        expect(
+          selfVoiceStateInChannel(
+            voiceStates: const <VoiceState>[
+              VoiceState(userId: 'u1', channelId: 'c1', connectionId: 'pc'),
+            ],
+            currentUserId: 'u1',
+            channelId: 'c1',
+            connectionId: connectionId,
+          ),
+          isFalse,
+        );
+      }
     });
   });
 

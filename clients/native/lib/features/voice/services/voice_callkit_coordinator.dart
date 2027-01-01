@@ -105,7 +105,9 @@ class VoiceCallKitCoordinatorLogic {
   final Set<String> _handledEndIds = <String>{};
   Timer? _audioSessionRecoveryTimer;
   final List<Timer> _speakerReapplyTimers = <Timer>[];
-  String? _interruptedChannelIdPendingLeave;
+  final VoiceCallInProgressRecorder _callInProgress =
+      VoiceCallInProgressRecorder();
+  InterruptedVoiceCall? _interruptedCallPendingLeave;
 
   void init() {
     if (Platform.isAndroid) {
@@ -170,7 +172,7 @@ class VoiceCallKitCoordinatorLogic {
           return;
         }
         if (Platform.isAndroid) {
-          _recordVoiceCallInProgress(previousSnapshot, nextSnapshot);
+          unawaited(_callInProgress.record(previousSnapshot, nextSnapshot));
         }
         _scheduleSync(() => _syncVoiceSession(previousSnapshot, nextSnapshot));
       })
@@ -202,7 +204,7 @@ class VoiceCallKitCoordinatorLogic {
       ..listen<Map<String, VoiceState>>(
         voiceStatesMapProvider(readAccountUserId(_ref)),
         (Map<String, VoiceState>? previous, Map<String, VoiceState> next) {
-          if (_interruptedChannelIdPendingLeave != null) {
+          if (_interruptedCallPendingLeave != null) {
             _scheduleSync(_leaveInterruptedVoiceSessionIfNeeded);
           }
           if (_sessions.isEmpty) {
@@ -601,21 +603,6 @@ class VoiceCallKitCoordinatorLogic {
     }
   }
 
-  void _recordVoiceCallInProgress(
-    VoiceCallKitVoiceSnapshot? previous,
-    VoiceCallKitVoiceSnapshot next,
-  ) {
-    if (!next.isInVoice) {
-      if (previous?.isInVoice ?? false) {
-        unawaited(clearVoiceCallInProgress());
-      }
-      return;
-    }
-    if (didJoinVoiceCall(previous: previous, next: next)) {
-      unawaited(markVoiceCallInProgress(next.channelId!));
-    }
-  }
-
   Future<void> _syncVoiceSession(
     VoiceCallKitVoiceSnapshot? previous,
     VoiceCallKitVoiceSnapshot next,
@@ -726,12 +713,12 @@ class VoiceCallKitCoordinatorLogic {
         talker.warning('[VoiceCallKit] listening failed: $error');
       }
     }
-    final String? interruptedChannelId = Platform.isAndroid
-        ? await takeInterruptedVoiceCallChannelId()
+    final InterruptedVoiceCall? interrupted = Platform.isAndroid
+        ? await _callInProgress.take()
         : null;
-    _interruptedChannelIdPendingLeave = interruptedChannelId;
-    await _adoptNativeCalls(interruptedChannelId: interruptedChannelId);
-    if (interruptedChannelId != null && _ref.read(gatewayReadyProvider)) {
+    _interruptedCallPendingLeave = interrupted;
+    await _adoptNativeCalls(interruptedChannelId: interrupted?.channelId);
+    if (interrupted != null && _ref.read(gatewayReadyProvider)) {
       _scheduleSync(_leaveInterruptedVoiceSessionIfNeeded);
     }
   }
@@ -1413,7 +1400,7 @@ class VoiceCallKitCoordinatorLogic {
           talker.warning('[VoiceCallKit] leaveVoice on task removed: $error');
         }
       }
-      await clearVoiceCallInProgress();
+      await _callInProgress.clear();
       try {
         if (!Platform.isIOS) {
           await FlutterCallkitIncoming.endAllCalls();
@@ -1428,44 +1415,44 @@ class VoiceCallKitCoordinatorLogic {
   }
 
   Future<void> _leaveInterruptedVoiceSessionIfNeeded() async {
-    final String? interruptedChannelId = _interruptedChannelIdPendingLeave;
-    if (interruptedChannelId == null) {
+    final InterruptedVoiceCall? interrupted = _interruptedCallPendingLeave;
+    if (interrupted == null) {
       return;
     }
     if (!_ref.read(gatewayReadyProvider)) {
       return;
     }
-    final VoiceCallKitVoiceSnapshot voice = _voiceCallKitVoiceSnapshot(
-      _ref.read(voiceSessionProvider),
-    );
-    final bool selfInChannelOnServer = selfVoiceStateInChannel(
-      voiceStates: _ref
-          .read(voiceStatesMapProvider(readAccountUserId(_ref)))
-          .values,
-      currentUserId: _ref.read(currentUserIdProvider),
-      channelId: interruptedChannelId,
-    );
+    // Decided once: a connection the server no longer lists is gone, and one
+    // that was never recorded cannot be told from another device's.
+    _interruptedCallPendingLeave = null;
     if (!shouldLeaveVoiceForInterruptedSession(
-      interruptedChannelId: interruptedChannelId,
-      voice: voice,
-      selfInChannelOnServer: selfInChannelOnServer,
+      interruptedChannelId: interrupted.channelId,
+      voice: _voiceCallKitVoiceSnapshot(_ref.read(voiceSessionProvider)),
+      selfInChannelOnServer: selfVoiceStateInChannel(
+        voiceStates: _ref
+            .read(voiceStatesMapProvider(readAccountUserId(_ref)))
+            .values,
+        currentUserId: _ref.read(currentUserIdProvider),
+        channelId: interrupted.channelId,
+        connectionId: interrupted.connectionId,
+      ),
     )) {
-      if (!voice.isInVoice && !selfInChannelOnServer) {
-        _interruptedChannelIdPendingLeave = null;
-      }
       return;
     }
     talker.info(
       '[VoiceCallKit] leaving interrupted voice session '
-      '(channelId=$interruptedChannelId)',
+      '(channelId=${interrupted.channelId})',
     );
     final bool left = await _ref
         .read(voiceSessionProvider.notifier)
-        .leaveInterruptedGatewayVoice(interruptedChannelId);
-    if (!left) {
+        .leaveInterruptedGatewayVoice(
+          interrupted.channelId,
+          connectionId: interrupted.connectionId,
+        );
+    // A call joined since the restart keeps its native call.
+    if (!left || _ref.read(voiceSessionProvider).isInVoice) {
       return;
     }
-    _interruptedChannelIdPendingLeave = null;
     try {
       await _endAllCallKitSessions();
     } on Object catch (error) {
