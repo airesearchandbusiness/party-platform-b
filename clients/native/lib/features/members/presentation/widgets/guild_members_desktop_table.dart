@@ -443,6 +443,9 @@ class _GuildMembersDesktopTableState
       context,
       position: position,
       builder: (BuildContext menuContext, VoidCallback close) {
+        final bool hideInvites = ref
+            .read(streamerModeProvider)
+            .shouldHideInviteLinks;
         final List<Widget> items = <Widget>[
           FluxerMenuRadioItem(
             label: l10n.guildMembersFilterAll,
@@ -454,7 +457,9 @@ class _GuildMembersDesktopTableState
           ),
           for (final String code in inviteCodes)
             FluxerMenuRadioItem(
-              label: l10n.guildMembersJoinSourceInviteCode(code),
+              label: hideInvites
+                  ? l10n.inviteLinkHidden
+                  : l10n.guildMembersJoinSourceInviteCode(code),
               isSelected:
                   filter.inviteCodes.length == 1 &&
                   filter.inviteCodes.first == code,

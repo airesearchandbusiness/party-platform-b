@@ -24,6 +24,14 @@ import '../../../../helpers/open_test_database.dart';
 import '../../../../helpers/test_l10n.dart';
 
 class _Search extends GuildMembersSearch {
+  _Search([this.onJoinMethodFilter]);
+
+  final void Function(GuildMembersJoinMethodFilter filter)? onJoinMethodFilter;
+
+  @override
+  void setJoinMethodFilter(GuildMembersJoinMethodFilter filter) =>
+      onJoinMethodFilter?.call(filter);
+
   @override
   GuildMembersSearchState build(String guildId) =>
       GuildMembersSearchState.initial().copyWith(
@@ -60,6 +68,8 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     const int navy = 0xFF1F2A6B;
+    final List<GuildMembersJoinMethodFilter> filters =
+        <GuildMembersJoinMethodFilter>[];
     final FluxerColorTheme coal = buildCoalColorTheme();
     expect(
       contrastRatio(const Color(navy), coal.chatBackground),
@@ -70,7 +80,9 @@ void main() {
       ProviderScope(
         overrides: mergeProviderOverrides([
           fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
-          guildMembersSearchProvider('g1').overrideWith(_Search.new),
+          guildMembersSearchProvider(
+            'g1',
+          ).overrideWith(() => _Search(filters.add)),
           guildByIdProvider('g1').overrideWith(
             (Ref ref) =>
                 Future<Guild?>.value(const Guild(id: 'g1', name: 'Guild')),
@@ -124,5 +136,16 @@ void main() {
     await tester.pump();
     expect(find.text(joinedWith), findsNothing);
     expect(find.text(testL10n.guildMembersJoinSourceInvite), findsOneWidget);
+
+    // The join method menu lists the same invites and still filters by them.
+    await tester.tap(
+      find.bySemanticsLabel(testL10n.guildMembersFilterJoinMethod),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(testL10n.guildMembersFilterAll), findsOneWidget);
+    expect(find.textContaining('sEcReT42'), findsNothing);
+    await tester.tap(find.text(testL10n.inviteLinkHidden));
+    await tester.pumpAndSettle();
+    expect(filters.single.inviteCodes, <String>['sEcReT42']);
   });
 }
