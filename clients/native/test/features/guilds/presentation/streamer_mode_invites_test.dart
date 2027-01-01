@@ -1,7 +1,12 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
@@ -11,14 +16,28 @@ import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_invit
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_markdown.dart';
 import 'package:fluxer_app/features/chat/providers/messages/invite_embed_provider.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
+import 'package:fluxer_app/features/dm/presentation/widgets/add_friends_to_group_body.dart';
 import 'package:fluxer_app/features/dm/presentation/widgets/group_dm_invites_content.dart';
+import 'package:fluxer_app/features/dm/providers/add_friends_to_group_controller.dart';
 import 'package:fluxer_app/features/dm/providers/group_dm_invites_provider.dart';
+import 'package:fluxer_app/features/friends/domain/friend.dart';
+import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
+import 'package:fluxer_app/features/guilds/domain/guild.dart';
+import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
+import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
+import 'package:fluxer_app/features/settings/domain/guild/guild_audit_log_entry.dart';
 import 'package:fluxer_app/features/settings/domain/guild/guild_invite_entry.dart';
 import 'package:fluxer_app/features/settings/domain/guild/guild_invites_state.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/guild/audit_log/guild_audit_log_entry_card.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/invites/guild_invites_list_item.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/guild/vanity_url/vanity_url_section.dart';
+import 'package:fluxer_app/features/settings/providers/guild/guild_settings_tab_providers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
+import 'package:fluxer_app/shared/widgets/custom_status_display.dart';
+import 'package:fluxer_dart/export.dart'
+    show AuditLogActionType, FluxerClient, GuildVanityUrlResponse, GuildsApi;
 
 import '../../../helpers/pump_fluxer_app.dart';
 import '../../../helpers/rendered_text_test_helpers.dart';
@@ -58,6 +77,23 @@ class _GroupDmInvites extends GroupDmInvites {
   Future<GuildInvitesState> build(String channelId) async => _invites;
 }
 
+class _VanityClient extends FluxerClient {
+  _VanityClient() : super(Dio());
+
+  @override
+  GuildsApi get guilds => _VanityGuildsApi();
+}
+
+class _VanityGuildsApi implements GuildsApi {
+  @override
+  Future<GuildVanityUrlResponse> getGuildVanityUrl({
+    required String guildId,
+  }) async => const GuildVanityUrlResponse(code: _code, uses: 3);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _Modality extends InputModalityNotifier {
   _Modality({required this.touch});
 
@@ -87,7 +123,7 @@ Widget _app(
   child: Scaffold(body: child),
 );
 
-/// Everything a viewer could read: drawn text, tooltips and the words a
+/// Everything a viewer could read: drawn text, fields, tooltips and the words a
 /// screen reader speaks.
 String _visible(WidgetTester tester) => <String>[
   ...renderedTextContents(tester),
@@ -95,6 +131,10 @@ String _visible(WidgetTester tester) => <String>[
     find.byType(Tooltip, skipOffstage: false),
   ))
     tooltip.message ?? '',
+  for (final EditableText field in tester.widgetList<EditableText>(
+    find.byType(EditableText),
+  ))
+    if (!field.obscureText) field.controller.text,
   tester.binding.rootPipelineOwner.semanticsOwner?.rootSemanticsNode
           ?.toStringDeep() ??
       '',
@@ -327,5 +367,173 @@ void main() {
     expect(asked, 0);
     expect(find.text(testL10n.embedInviteUnknownTitle), findsNothing);
     expect(find.text('Invite hidden'), findsOneWidget);
+  });
+
+  testWidgets('the add friends window hides the link and still copies it', (
+    WidgetTester tester,
+  ) async {
+    final List<String> copied = await _recordCopies(tester);
+    final ScrollController scrollController = ScrollController();
+    addTearDown(scrollController.dispose);
+    for (final bool streaming in <bool>[false, true]) {
+      final ProviderContainer container = ProviderContainer();
+      addTearDown(container.dispose);
+      final AddFriendsToGroupController controller =
+          AddFriendsToGroupController(
+            container: container,
+            channelId: 'dm1',
+            dm: DmConversation(
+              id: 'dm1',
+              type: 3,
+              recipientId: '',
+              recipientName: 'Squad',
+              lastMessage: '',
+              lastMessageTime: DateTime(2026),
+            ),
+          )..inviteLink = 'https://fluxer.gg/$_code';
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        _app(
+          AddFriendsToGroupBody(
+            controller: controller,
+            scrollController: scrollController,
+          ),
+          streaming: streaming,
+          overrides: <Override>[
+            friendsListProvider.overrideWith(
+              (_) => Stream<List<Friend>>.value(const <Friend>[]),
+            ),
+          ],
+        ),
+      );
+      await pumpFluxerFrames(tester);
+      expect(_visible(tester).contains(_code), !streaming);
+    }
+
+    await tester.tap(find.text(testL10n.channelDetailsCopyLink));
+    await pumpFluxerFrames(tester);
+    expect(copied, <String>['https://fluxer.gg/$_code']);
+  });
+
+  testWidgets('the custom invite link is hidden in the settings', (
+    WidgetTester tester,
+  ) async {
+    for (final bool streaming in <bool>[false, true]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        _app(
+          const GuildVanityUrlSection(guildId: 'g1'),
+          streaming: streaming,
+          overrides: <Override>[
+            fluxerClientProvider.overrideWithValue(_VanityClient()),
+            guildSettingsPermissionsProvider(
+              'g1',
+            ).overrideWithValue(Permission.manageGuild.value),
+            guildByIdProvider('g1').overrideWith(
+              (_) => Future<Guild?>.value(
+                const Guild(
+                  id: 'g1',
+                  name: 'Guild',
+                  features: <String>[GuildFeatures.vanityUrl],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+      await pumpFluxerFrames(tester);
+      final String visible = _visible(tester);
+      expect(visible, contains(testL10n.guildVanityUrlUses(3)));
+      expect(visible.contains(_code), !streaming);
+    }
+  });
+
+  testWidgets('the activity log hides invites', (WidgetTester tester) async {
+    for (final GuildAuditLogEntry entry in const <GuildAuditLogEntry>[
+      GuildAuditLogEntry(
+        id: 'created',
+        actionType: AuditLogActionType.inviteCreate,
+        userId: 'u1',
+        changes: <GuildAuditLogChange>[
+          GuildAuditLogChange(key: 'code', newValue: _code),
+        ],
+      ),
+      GuildAuditLogEntry(
+        id: 'deleted',
+        actionType: AuditLogActionType.inviteDelete,
+        userId: 'u1',
+        targetId: _code,
+        reason: 'leaked https://fluxer.gg/$_code',
+      ),
+      GuildAuditLogEntry(
+        id: 'updated',
+        actionType: AuditLogActionType.guildUpdate,
+        userId: 'u1',
+        changes: <GuildAuditLogChange>[
+          GuildAuditLogChange(key: 'vanity_url_code', newValue: _code),
+        ],
+      ),
+      GuildAuditLogEntry(
+        id: 'topic',
+        actionType: AuditLogActionType.channelUpdate,
+        userId: 'u1',
+        changes: <GuildAuditLogChange>[
+          GuildAuditLogChange(
+            key: 'topic',
+            newValue: 'join https://fluxer.gg/$_code',
+          ),
+        ],
+      ),
+    ]) {
+      for (final bool streaming in <bool>[false, true]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(
+          _app(
+            SingleChildScrollView(
+              child: GuildAuditLogEntryCard(
+                entry: entry,
+                actorName: 'Ana',
+                actorAvatarUrl: null,
+                isExpanded: true,
+                onToggle: () {},
+                l10n: testL10n,
+                locale: 'en',
+                use12Hour: false,
+                channelNames: const <String, String>{},
+                channelsById: const <String, Channel>{},
+                roleNames: const <String, String>{},
+                userNames: const <String, String>{'u1': 'Ana'},
+              ),
+            ),
+            streaming: streaming,
+          ),
+        );
+        await tester.pump();
+        final String visible = _visible(tester);
+        expect(visible, contains('Ana'), reason: entry.id);
+        expect(visible.contains(_code), !streaming, reason: entry.id);
+      }
+    }
+  });
+
+  testWidgets('a custom status hides its invite', (WidgetTester tester) async {
+    for (final bool streaming in <bool>[false, true]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        _app(
+          CustomStatusDisplay(
+            stored: jsonEncode(<String, Object?>{
+              'text': 'join https://fluxer.gg/$_code',
+            }),
+          ),
+          streaming: streaming,
+        ),
+      );
+      await tester.pump();
+      final String visible = _visible(tester);
+      expect(visible, contains('join '));
+      expect(visible.contains(_code), !streaming);
+    }
   });
 }

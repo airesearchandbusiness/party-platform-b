@@ -1,5 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_image_cache.dart';
 import 'package:fluxer_app/shared/widgets/unicode_emoji_widget.dart';
@@ -7,7 +11,7 @@ import 'package:fluxer_dart/export.dart';
 
 const int kCustomStatusEmojiRequestSize = 32;
 
-class CustomStatusDisplay extends StatelessWidget {
+class CustomStatusDisplay extends ConsumerWidget {
   const CustomStatusDisplay({
     required this.stored,
     this.maxLines = 2,
@@ -24,7 +28,7 @@ class CustomStatusDisplay extends StatelessWidget {
   final bool trailing;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final CustomStatusResponse? status = parseStoredCustomStatus(stored);
     if (status == null) {
       return const SizedBox.shrink();
@@ -35,10 +39,18 @@ class CustomStatusDisplay extends StatelessWidget {
     if (emoji == null && !hasText) {
       return const SizedBox.shrink();
     }
+    final bool hideInvites = ref.watch(
+      streamerModeProvider.select((s) => s.shouldHideInviteLinks),
+    );
     final bool clamp = maxLines != null;
     final Widget? label = hasText
         ? Text(
-            text,
+            hideInvites
+                ? replaceInviteLinks(
+                    text,
+                    FluxerLocalizations.of(context).inviteLinkHidden,
+                  )
+                : text,
             style:
                 textStyle ??
                 context.textStyles.bodySmall.copyWith(
