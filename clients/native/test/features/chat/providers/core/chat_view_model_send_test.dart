@@ -3771,6 +3771,97 @@ void main() {
       expect(container.read(chatViewModelProvider).replyingTo?.id, '11');
     });
 
+    test('does not hang its reply on what is typed after it', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      notifier.updateMessageText('anyone up for a match');
+
+      expect(await sending, isFalse);
+      await _flushAsync();
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messageText, 'anyone up for a match');
+      expect(state.replyingTo, isNull);
+      expect(state.replyMentioning, isFalse);
+      // Typed text is saved after a short pause.
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      final ComposerDraft? draft = await container
+          .read(fluxerDatabaseProvider)
+          .composerDraftDao
+          .getDraft('channel-1');
+      expect(draft?.content, 'anyone up for a match');
+      expect(draft?.replyToMessageId, isNull);
+    });
+
+    test('nor on a word the keyboard is still composing', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      notifier.noteComposingText('anyone');
+
+      expect(await sending, isFalse);
+      expect(container.read(chatViewModelProvider).replyingTo, isNull);
+    });
+
+    test('gets its reply back when its own word was still composing', () async {
+      final (container, _, notifier) = await setUpRefused();
+      notifier.noteComposingText('answer');
+
+      expect(await notifier.sendMessage(text: 'answer'), isFalse);
+      expect(container.read(chatViewModelProvider).replyingTo?.id, '10');
+    });
+
+    test('gets its reply back when a half-typed word was left behind in '
+        'another channel', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      unawaited(notifier.switchChannel('channel-2'));
+      notifier.noteComposingText('any');
+      unawaited(notifier.switchChannel('channel-1'));
+
+      expect(await sending, isFalse);
+      expect(container.read(chatViewModelProvider).replyingTo?.id, '10');
+    });
+
+    test('gets its reply back when what was typed is gone again', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      notifier
+        ..noteComposingText('any')
+        ..updateMessageText('any')
+        ..updateMessageText('');
+
+      expect(await sending, isFalse);
+      expect(container.read(chatViewModelProvider).replyingTo?.id, '10');
+    });
+
+    test('does not hang its reply on a draft typed before leaving', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      notifier.updateMessageText('anyone up for a match');
+      await notifier.switchChannel('channel-2');
+
+      expect(await sending, isFalse);
+      await _flushAsync();
+      await notifier.switchChannel('channel-1');
+      await _flushAsync();
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messageText, 'anyone up for a match');
+      expect(state.replyingTo, isNull);
+    });
+
+    test('a refused GIF gives the typed text its reply back', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<void> sending = notifier.sendStandaloneMessage(
+        'https://gif.example/a',
+      );
+      notifier.updateMessageText('answer, longer');
+
+      await sending;
+      await _flushAsync();
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messageText, 'answer, longer');
+      expect(state.replyingTo?.id, '10');
+    });
+
     test('is a draft with its reply after leaving the channel', () async {
       final (container, _, notifier) = await setUpRefused();
       final Future<bool> sending = notifier.sendMessage(text: 'answer');

@@ -757,6 +757,10 @@ class ChatViewModel extends _$ChatViewModel {
 
   /// How often the unsent text of each channel has changed.
   final Map<String, int> _composerEdits = <String, int>{};
+
+  /// What a phone keyboard is still composing in the text box. It reaches the
+  /// unsent text only when the word is finished.
+  String _composingText = '';
   int _channelSwitchGeneration = 0;
   ({String channelId, String? targetMessageId, bool loadMessages})?
   _switchInFlightRequest;
@@ -814,6 +818,7 @@ class ChatViewModel extends _$ChatViewModel {
     _parkedWindows.clear();
     _draftMemo.clear();
     _composerEdits.clear();
+    _composingText = '';
     _boundDraft = null;
     _restoredScrollAnchor = null;
     _forgottenLiveChannelId = null;
@@ -2578,6 +2583,7 @@ class ChatViewModel extends _$ChatViewModel {
         : _draftMemo[channelId] ?? _kEmptyComposerDraft;
     if (!keepLiveDraft) {
       _boundDraft = (channelId: channelId, draft: draft);
+      _composingText = '';
     }
     state = _switchedChannelState(
       channelId: channelId,
@@ -5657,7 +5663,7 @@ class ChatViewModel extends _$ChatViewModel {
             if (claimNonce != null) {
               _returnClaim(claimNonce);
             }
-            returnComposerSend(send);
+            returnComposerSend(send, tookTypedText: !standalone);
           }
         }
       });
@@ -5705,6 +5711,7 @@ class ChatViewModel extends _$ChatViewModel {
       editing: open && state.editingMessage != null,
       composerEdits: _composerEdits[target] ?? 0,
     );
+    _composingText = '';
     if (reply != null) {
       state = state.copyWith(replyingTo: null, replyMentioning: false);
     }
@@ -5712,10 +5719,14 @@ class ChatViewModel extends _$ChatViewModel {
   }
 
   /// Puts the reply of a send that did not happen back, unless the player has
-  /// picked another one.
-  void returnComposerSend(ComposerSend send) {
+  /// picked another one. With [tookTypedText] the reply belongs to the text
+  /// that was sent, so it does not go to something else typed since.
+  void returnComposerSend(ComposerSend send, {bool tookTypedText = false}) {
     final Message? reply = send.reply;
     if (reply == null || !_isStillSender(send)) {
+      return;
+    }
+    if (tookTypedText && _holdsNewText(send)) {
       return;
     }
     if (_composerShows(send.channelId)) {
@@ -5748,6 +5759,15 @@ class ChatViewModel extends _$ChatViewModel {
 
   bool _typedSince(ComposerSend send) =>
       (_composerEdits[send.channelId] ?? 0) != send._composerEdits;
+
+  bool _holdsNewText(ComposerSend send) {
+    if (!_composerShows(send.channelId)) {
+      return _typedSince(send) &&
+          hasVisibleContent(_draftMemo[send.channelId]?.text ?? '');
+    }
+    return hasVisibleContent(_composingText) ||
+        (_typedSince(send) && hasVisibleContent(state.messageText));
+  }
 
   void _storeHiddenDraft(String channelId, _ComposerDraftMemo draft) {
     _draftMemo[channelId] = draft;
@@ -7974,8 +7994,14 @@ class ChatViewModel extends _$ChatViewModel {
     );
   }
 
+  /// The text box holds [text], with a word the keyboard is still composing.
+  void noteComposingText(String text) {
+    _composingText = state.editingMessage == null ? text : '';
+  }
+
   void updateMessageText(String text) {
     final previous = state.messageText;
+    _composingText = '';
     state = state.copyWith(messageText: text);
     if (state.editingMessage == null && state.channelId.isNotEmpty) {
       _composerEdits.update(
@@ -8048,6 +8074,7 @@ class ChatViewModel extends _$ChatViewModel {
       return;
     }
     _endingEdit = null;
+    _composingText = '';
     if (state.editingMessage == null && state.channelId.isNotEmpty) {
       _draftMemo[state.channelId] = (
         text: state.messageText,
@@ -8475,17 +8502,23 @@ class ChatViewModel extends _$ChatViewModel {
     }
   }
 
-  Future<bool> reactWithShorthand(ReactionShorthandEmoji reaction) async {
-    Message? target = state.replyingTo;
-    if (target == null) {
-      for (final Message message in state.messages.reversed) {
-        if (message.deliveryState == MessageDeliveryState.sent &&
-            !message.isClientSystemMessage) {
-          target = message;
-          break;
-        }
+  /// The message a typed reaction goes to: the one being replied to, or else
+  /// the last one.
+  Message? get reactionShorthandTarget {
+    if (state.replyingTo case final Message reply) {
+      return reply;
+    }
+    for (final Message message in state.messages.reversed) {
+      if (message.deliveryState == MessageDeliveryState.sent &&
+          !message.isClientSystemMessage) {
+        return message;
       }
     }
+    return null;
+  }
+
+  Future<bool> reactWithShorthand(ReactionShorthandEmoji reaction) async {
+    final Message? target = reactionShorthandTarget;
     if (target == null) {
       return false;
     }

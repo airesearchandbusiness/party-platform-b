@@ -13,7 +13,10 @@ Future<
     FocusNode focusNode,
   })
 >
-_pumpSession(WidgetTester tester) async {
+_pumpSession(
+  WidgetTester tester, {
+  ChatViewModel Function() chat = ChatViewModel.new,
+}) async {
   late ProviderContainer container;
   ComposerMentionController? controller;
   ComposerTextSession? session;
@@ -23,7 +26,7 @@ _pumpSession(WidgetTester tester) async {
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container = ProviderContainer(
-        overrides: [chatViewModelProvider.overrideWith(ChatViewModel.new)],
+        overrides: [chatViewModelProvider.overrideWith(chat)],
       ),
       child: MaterialApp(
         home: Scaffold(
@@ -52,6 +55,13 @@ _pumpSession(WidgetTester tester) async {
   );
 }
 
+class _ComposingChatViewModel extends ChatViewModel {
+  final List<String> composing = <String>[];
+
+  @override
+  void noteComposingText(String text) => composing.add(text);
+}
+
 void main() {
   testWidgets('pushes controller wire text into chat view model', (
     tester,
@@ -62,6 +72,24 @@ void main() {
     await tester.pump();
 
     expect(setup.container.read(chatViewModelProvider).messageText, 'hello');
+  });
+
+  testWidgets('tells the chat about a word the keyboard is composing', (
+    tester,
+  ) async {
+    final setup = await _pumpSession(tester, chat: _ComposingChatViewModel.new);
+    setup.controller.value = const TextEditingValue(
+      text: 'hel',
+      selection: TextSelection.collapsed(offset: 3),
+      composing: TextRange(start: 0, end: 3),
+    );
+    setup.session.onControllerChanged();
+
+    final ChatViewModel chat = setup.container.read(
+      chatViewModelProvider.notifier,
+    );
+    expect((chat as _ComposingChatViewModel).composing, <String>['hel']);
+    expect(chat.state.messageText, isEmpty);
   });
 
   testWidgets('onChannelChanged applies view model text to controller', (

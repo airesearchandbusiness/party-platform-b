@@ -43,10 +43,13 @@ class ComposerTextSession {
     if (_suppressControllerToStateSync) {
       return;
     }
-    if (_controller.value.composing.isValid) {
+    if (_isApplyingWireText) {
       return;
     }
-    if (_isApplyingWireText) {
+    if (_controller.value.composing.isValid) {
+      _ref
+          .read(chatViewModelProvider.notifier)
+          .noteComposingText(_controller.toWireText());
       return;
     }
     final String wire = stripPrivateUseCharacters(_controller.toWireText());
