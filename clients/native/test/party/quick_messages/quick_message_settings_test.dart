@@ -583,6 +583,38 @@ void main() {
       expect(find.text(testL10n.partyQuickMessageKeyRefused), findsNothing);
     });
 
+    testWidgets('a key recorded with AltGr is refused; Ctrl+Alt is kept', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer c = await _pump(tester);
+      Future<void> chord(LogicalKeyboardKey alt, String character) async {
+        await tester.tap(find.byType(KeybindRecorder).first);
+        await tester.pump();
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyDownEvent(alt);
+        await tester.sendKeyDownEvent(
+          LogicalKeyboardKey.keyE,
+          character: character,
+        );
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.keyE);
+        await tester.sendKeyUpEvent(alt);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pumpAndSettle();
+      }
+
+      await chord(LogicalKeyboardKey.altRight, '€');
+      expect(c.read(keybindPreferencesProvider).customKeybinds, isEmpty);
+      expect(find.text(testL10n.partyQuickMessageKeyRefused), findsOneWidget);
+      expect(KeybindRecorder.isRecording, isFalse);
+
+      await chord(LogicalKeyboardKey.altLeft, '');
+      expect(find.text(testL10n.partyQuickMessageKeyRefused), findsNothing);
+      expect(
+        c.read(keybindPreferencesProvider).customKeybinds.single.combo.code,
+        'KeyE',
+      );
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
     testWidgets('a message is put on a key with the list', (
       WidgetTester tester,
     ) async {

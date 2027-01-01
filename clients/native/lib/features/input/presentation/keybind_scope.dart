@@ -43,6 +43,8 @@ import 'package:fluxer_app/features/voice/providers/voice_transmit_provider.dart
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/keybinds/held_action_tracker.dart';
 import 'package:fluxer_app/party/keybinds/keybind_action_gate.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_key_policy.dart';
+import 'package:fluxer_app/party/quick_switcher/quick_switcher_hooks.dart';
 import 'package:fluxer_app/party/search_panel/search_panel_layout.dart';
 import 'package:fluxer_app/party/voice_transmit/ptt_cue_controller.dart';
 import 'package:fluxer_app/party/voice_transmit/transmit_decision.dart';
@@ -166,6 +168,11 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
         if (!keybindActionAllowed(action, _buildContext())) {
           return;
         }
+        // Party: only the window sees whether Ctrl+Alt typed a character
+        // into its own text field, so there it decides (_handleKeyEvent).
+        if (partyKeyPostsToOthers(action) && _ctrlAltInOwnTextField()) {
+          return;
+        }
         if (hold) {
           _globallyHeldActions.add(action);
           // Party: a hook press whose key also typed into a focused text
@@ -196,6 +203,16 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
     }
     return _decideHoldKey(_buildContext(), isVoiceAction: true) ==
         HoldKeyDecision.startAndPassThrough;
+  }
+
+  // Party: whether Ctrl+Alt is held while this window types into a field.
+  bool _ctrlAltInOwnTextField() {
+    final HardwareKeyboard keyboard = HardwareKeyboard.instance;
+    return defaultTargetPlatform == TargetPlatform.windows &&
+        keyboard.isControlPressed &&
+        keyboard.isAltPressed &&
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+        _isTextInputFocused();
   }
 
   // Party: decideHoldKey for the modifiers held now.
@@ -430,10 +447,12 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       return _handleTabKey();
     }
 
-    // Party: Escape on results covering the chat only closes them.
+    // Party: Escape on results covering the chat only closes them, and the
+    // quick switcher's own Ctrl+Enter does not also answer a call.
     if (FluxerRovingFocusList.claimsKeyEvent(event) ||
         FluxerDesktopMenuNavigator.claimsKeyEvent(event) ||
-        PartySearchPanelLayout.claimsKeyEvent(event)) {
+        PartySearchPanelLayout.claimsKeyEvent(event) ||
+        partyQuickSwitcherClaimsKeyEvent(ref, event)) {
       return false;
     }
 
@@ -445,10 +464,17 @@ class _KeybindScopeState extends ConsumerState<KeybindScope>
       return _decideHoldKey(contextState, isVoiceAction: true) ==
           HoldKeyDecision.consume;
     }
-    final List<DefaultKeybind> entries = _dispatcher.matchEntries(
-      event: event,
-      context: contextState,
-    );
+    // Party: a press that types a character into a text field, such as "@"
+    // with AltGr, never posts to others.
+    final bool typesIntoField =
+        contextState.editableHasFocus && partyKeyTypesWithCtrlAlt(event);
+    final List<DefaultKeybind> entries = <DefaultKeybind>[
+      for (final DefaultKeybind entry in _dispatcher.matchEntries(
+        event: event,
+        context: contextState,
+      ))
+        if (!typesIntoField || !partyKeyPostsToOthers(entry.action)) entry,
+    ];
     if (entries.isEmpty) {
       if (_handleArrowUpToComposer(event)) {
         return true;

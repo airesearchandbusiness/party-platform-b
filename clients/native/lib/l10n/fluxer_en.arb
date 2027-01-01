@@ -23641,7 +23641,7 @@
       }
     }
   },
-  "partyMentionChipSemantics": "{count, plural, =1{1 mention, jump to it} other{{count} mentions, jump to the first}}",
+  "partyMentionChipSemantics": "{count, plural, =1{{count} mention, jump to it} other{{count} mentions, jump to the first}}",
   "@partyMentionChipSemantics": {
     "description": "Screen reader label of the mention chip on the new-messages bar. Activating it scrolls the chat to the oldest unread message that mentions the user.",
     "placeholders": {
@@ -23650,7 +23650,7 @@
       }
     }
   },
-  "partyMentionChipCountOnlySemantics": "{count, plural, =1{1 unread mention} other{{count} unread mentions}}",
+  "partyMentionChipCountOnlySemantics": "{count, plural, =1{{count} unread mention} other{{count} unread mentions}}",
   "@partyMentionChipCountOnlySemantics": {
     "description": "Screen reader label of the mention chip on the new-messages bar when the mentioned messages are not loaded yet, so the chip only reports the number and cannot jump.",
     "placeholders": {
@@ -23659,7 +23659,7 @@
       }
     }
   },
-  "partyMentionBadgeSemantics": "{count, plural, =1{Jump to bottom, 1 unread mention} other{Jump to bottom, {count} unread mentions}}",
+  "partyMentionBadgeSemantics": "{count, plural, =1{Jump to bottom, {count} unread mention} other{Jump to bottom, {count} unread mentions}}",
   "@partyMentionBadgeSemantics": {
     "description": "Screen reader label of the jump-to-bottom button in a chat while the channel has unread messages that mention the user. The button itself scrolls to the newest message. Do not say where the mentions are: they may be above or below the part of the chat on screen.",
     "placeholders": {
@@ -23962,7 +23962,7 @@
   "@partyChannelPanelHideTooltip": {
     "description": "Tooltip and screen reader label of the same button while the drawer of communities and channels is open; it closes the drawer. Also read by screen readers for the dimmed area beside the open drawer, which closes it too."
   },
-  "partyChannelPanelMentionsLabel": "{count, plural, =1{1 mention or unread message} other{{count} mentions or unread messages}}",
+  "partyChannelPanelMentionsLabel": "{count, plural, =1{{count} mention or unread message} other{{count} mentions or unread messages}}",
   "@partyChannelPanelMentionsLabel": {
     "description": "Screen reader text for the badge on the 'Show channels' button. The badge shows '@' and the same number as the app icon badge: mentions, unread direct messages and friend requests.",
     "placeholders": {
@@ -24181,7 +24181,7 @@
       }
     }
   },
-  "partyGameModeSummaryDms": "{count, plural, =1{1 DM} other{{count} DMs}}",
+  "partyGameModeSummaryDms": "{count, plural, =1{{count} DM} other{{count} DMs}}",
   "@partyGameModeSummaryDms": {
     "description": "Part of the 'While in Game mode' list: how many direct messages (DMs) arrived without alerting.",
     "placeholders": {
@@ -24190,7 +24190,7 @@
       }
     }
   },
-  "partyGameModeSummaryMentions": "{count, plural, =1{1 mention} other{{count} mentions}}",
+  "partyGameModeSummaryMentions": "{count, plural, =1{{count} mention} other{{count} mentions}}",
   "@partyGameModeSummaryMentions": {
     "description": "Part of the 'While in Game mode' list: how many messages mentioning the user arrived without alerting.",
     "placeholders": {
@@ -24199,7 +24199,7 @@
       }
     }
   },
-  "partyGameModeSummaryOthers": "{count, plural, =1{1 other message} other{{count} other messages}}",
+  "partyGameModeSummaryOthers": "{count, plural, =1{{count} other message} other{{count} other messages}}",
   "@partyGameModeSummaryOthers": {
     "description": "Part of the 'While in Game mode' list: how many other messages arrived without alerting.",
     "placeholders": {
@@ -24395,7 +24395,7 @@
   "@partyDesktopAlertsRingDescription": {
     "description": "Help text under the 'Ring for calls in streamer mode' switch. The ring is only skipped when the app's button on the Windows taskbar actually flashed for the call, so a call is never both silent and invisible. 'The tray' is the notification area at the end of the Windows taskbar, where a hidden app keeps a small icon instead of a taskbar button."
   },
-  "partyDesktopAlertsMoreMessages": "{count, plural, =1{+1 more message} other{+{count} more messages}}",
+  "partyDesktopAlertsMoreMessages": "{count, plural, =1{+{count} more message} other{+{count} more messages}}",
   "@partyDesktopAlertsMoreMessages": {
     "description": "Third line of a Windows message notification that collects several messages from one channel: how many earlier messages it also stands for. The first two lines show the newest message.",
     "placeholders": {
@@ -24488,7 +24488,7 @@
   "@partyQuickSwitcherSectionRecent": {
     "description": "Section header in the quick switcher (Ctrl+K) when nothing is typed yet, above the remaining recently visited and unread channels. Shown only when sections such as Mentions appear above it."
   },
-  "partyQuickSwitcherVoicePeople": "{count, plural, =1{1 person in voice} other{{count} people in voice}}",
+  "partyQuickSwitcherVoicePeople": "{count, plural, =1{{count} person in voice} other{{count} people in voice}}",
   "@partyQuickSwitcherVoicePeople": {
     "description": "Part of the screen reader label of a voice channel row in the quick switcher. Says how many people are connected to that voice channel, including the user if they are in it. Parts of the label are joined with commas.",
     "placeholders": {
@@ -24497,7 +24497,7 @@
       }
     }
   },
-  "partyQuickSwitcherMentions": "{count, plural, =1{1 mention} other{{count} mentions}}",
+  "partyQuickSwitcherMentions": "{count, plural, =1{{count} mention} other{{count} mentions}}",
   "@partyQuickSwitcherMentions": {
     "description": "Part of the screen reader label of a row in the quick switcher. Says how many unread messages in that channel or conversation mention the user. Lower case because it follows other parts after a comma.",
     "placeholders": {
@@ -24522,7 +24522,7 @@
   "@partyQuickSwitcherJoinHint": {
     "description": "Last part of the screen reader label of a voice channel row in the quick switcher. Tells the user that pressing Control and Enter joins the voice channel. Keep the key names as they appear on a keyboard."
   },
-  "partyQuickSwitcherResultsCount": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "partyQuickSwitcherResultsCount": "{count, plural, =0{No results} =1{{count} result} other{{count} results}}",
   "@partyQuickSwitcherResultsCount": {
     "description": "Spoken by screen readers in the quick switcher shortly after the user stops typing a search. Says how many results the search found; section headers are not counted.",
     "placeholders": {
@@ -24742,7 +24742,7 @@
       }
     }
   },
-  "partyOwnDeviceNoticeGuarded": "{count, plural, =1{You're also in {channel} on another device. {productName} isn't playing it here.} other{You're also in {channel} on {count} other devices. {productName} isn't playing them here.}}",
+  "partyOwnDeviceNoticeGuarded": "{count, plural, other{You're also in {channel} on {count} other devices. {productName} isn't playing them here.}}",
   "@partyOwnDeviceNoticeGuarded": {
     "description": "Notice shown for 10 seconds at the bottom of the app while the user is in a voice call, when the same user account joins the same call from another device (for example their phone while they are on their PC). This device does not play the other device's microphone, so the user does not hear themselves. 'channel' is the voice channel name with a leading # (for example '#squad') or the phrase 'this call'. 'count' is how many other devices joined. 'productName' is the app's name. The notice has a 'Leave there' button.",
     "placeholders": {
@@ -24760,7 +24760,21 @@
       }
     }
   },
-  "partyOwnDeviceNoticeUnguarded": "{count, plural, =1{You're also in {channel} on another device. You may hear yourself.} other{You're also in {channel} on {count} other devices. You may hear yourself.}}",
+  "partyOwnDeviceNoticeGuardedOne": "You're also in {channel} on another device. {productName} isn't playing it here.",
+  "@partyOwnDeviceNoticeGuardedOne": {
+    "description": "The same as partyOwnDeviceNoticeGuarded for exactly one other device.",
+    "placeholders": {
+      "channel": {
+        "type": "String",
+        "example": "#squad"
+      },
+      "productName": {
+        "type": "String",
+        "example": "Party"
+      }
+    }
+  },
+  "partyOwnDeviceNoticeUnguarded": "{count, plural, other{You're also in {channel} on {count} other devices. You may hear yourself.}}",
   "@partyOwnDeviceNoticeUnguarded": {
     "description": "Same notice as partyOwnDeviceNoticeGuarded, used when the user turned off the setting that stops this device playing their other devices: this device plays the other device's microphone, so the user may hear their own voice with a delay. 'channel' is the voice channel name with a leading # (for example '#squad') or the phrase 'this call'. 'count' is how many other devices joined.",
     "placeholders": {
@@ -24768,6 +24782,16 @@
         "type": "int",
         "example": "1"
       },
+      "channel": {
+        "type": "String",
+        "example": "#squad"
+      }
+    }
+  },
+  "partyOwnDeviceNoticeUnguardedOne": "You're also in {channel} on another device. You may hear yourself.",
+  "@partyOwnDeviceNoticeUnguardedOne": {
+    "description": "The same as partyOwnDeviceNoticeUnguarded for exactly one other device.",
+    "placeholders": {
       "channel": {
         "type": "String",
         "example": "#squad"
@@ -25179,7 +25203,7 @@
   "@partyHighlightWordsDescription": {
     "description": "Description under the Highlight words section title on the Gaming settings page. Explains that a message containing one of the listed words is treated like a message that mentions the player by name, but only on this device."
   },
-  "partyHighlightWordsCount": "{count, plural, =1{1 of {max} words} other{{count} of {max} words}}",
+  "partyHighlightWordsCount": "{count, plural, =1{{count} of {max} words} other{{count} of {max} words}}",
   "@partyHighlightWordsCount": {
     "description": "Summary above the list of highlight words on the Gaming settings page: how many words the player has added and the most they can add. {count} is the number of words (at least 1); {max} is the limit (25).",
     "placeholders": {
@@ -25284,7 +25308,7 @@
   "@partyQuickMessageDescriptionPhone": {
     "description": "Description under the title of the Quick messages section of the Gaming settings page on a phone or tablet, where keys are not offered."
   },
-  "partyQuickMessageCount": "{count, plural, =1{1 of {max} messages} other{{count} of {max} messages}}",
+  "partyQuickMessageCount": "{count, plural, =1{{count} of {max} messages} other{{count} of {max} messages}}",
   "@partyQuickMessageCount": {
     "description": "Count above the field that adds a quick message. {count} is how many the player has, {max} the most allowed (20).",
     "placeholders": {
@@ -25536,9 +25560,9 @@
   "@partyQuickMessagePrivacyPhone": {
     "description": "Note at the end of the Quick messages section of the Gaming settings page on a phone or tablet."
   },
-  "partyQuickMessageKeyRefused": "This key can't send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.",
+  "partyQuickMessageKeyRefused": "This key can't send a message, because it types a character or is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. AltGr does not count, and on a Mac neither does Option on a letter, number or symbol.",
   "@partyQuickMessageKeyRefused": {
-    "description": "Shown when the player tries to put a quick message on a letter without a modifier, on only a modifier, or on a mouse or controller button; and as a warning on the Shortcuts page for such a key."
+    "description": "Shown when the player tries to put a quick message on a letter without a modifier, on only a modifier, on a key that types a character with AltGr or Option, or on a mouse or controller button; and as a warning on the Shortcuts page for such a key of a quick message or a ready check."
   },
   "partyQuickMessageKeybindOpen": "Open quick messages",
   "@partyQuickMessageKeybindOpen": {
@@ -26027,7 +26051,7 @@
   "@partySettingsBackupSaveFailed": {
     "description": "Error under the buttons when writing the settings file failed."
   },
-  "partySettingsBackupLoaded": "{count, plural, =1{1 setting loaded} other{{count} settings loaded}}",
+  "partySettingsBackupLoaded": "{count, plural, =1{{count} setting loaded} other{{count} settings loaded}}",
   "@partySettingsBackupLoaded": {
     "description": "Short notice after settings from a file were applied. {count} is how many settings changed. Shown with a partySettingsBackupUndoAction button.",
     "placeholders": {
@@ -26040,7 +26064,7 @@
   "@partySettingsBackupUndoAction": {
     "description": "Button on the notice partySettingsBackupLoaded. Puts back the settings the load changed."
   },
-  "partySettingsBackupUndone": "{count, plural, =1{1 setting put back} other{{count} settings put back}}",
+  "partySettingsBackupUndone": "{count, plural, =1{{count} setting put back} other{{count} settings put back}}",
   "@partySettingsBackupUndone": {
     "description": "Short notice after a load was undone. {count} is how many settings returned to their earlier value.",
     "placeholders": {
@@ -26138,7 +26162,7 @@
   "@partySettingsBackupApply": {
     "description": "Button in the preview dialog that applies the ticked sections. Disabled while nothing is ticked."
   },
-  "partySettingsBackupGroupLabel": "{section}, {count, plural, =1{1 change} other{{count} changes}}",
+  "partySettingsBackupGroupLabel": "{section}, {count, plural, =1{{count} change} other{{count} changes}}",
   "@partySettingsBackupGroupLabel": {
     "description": "Label of a tick box in the preview dialog. {section} is the heading of a settings section, such as Readability. {count} is how many of its settings would change.",
     "placeholders": {
@@ -26202,7 +26226,7 @@
       }
     }
   },
-  "partySettingsBackupListAdded": "{count, plural, =1{Adds 1 entry:} other{Adds {count} entries:}}",
+  "partySettingsBackupListAdded": "{count, plural, =1{Adds {count} entry:} other{Adds {count} entries:}}",
   "@partySettingsBackupListAdded": {
     "description": "Line in the preview dialog above the entries a loaded list has and the current one does not. {count} is how many. The entries follow, one per line.",
     "placeholders": {
@@ -26211,7 +26235,7 @@
       }
     }
   },
-  "partySettingsBackupListRemoved": "{count, plural, =1{Removes 1 entry:} other{Removes {count} entries:}}",
+  "partySettingsBackupListRemoved": "{count, plural, =1{Removes {count} entry:} other{Removes {count} entries:}}",
   "@partySettingsBackupListRemoved": {
     "description": "Line in the preview dialog above the entries the current list has and the loaded one does not. {count} is how many. The entries follow, one per line.",
     "placeholders": {
@@ -26220,7 +26244,7 @@
       }
     }
   },
-  "partySettingsBackupListMore": "{count, plural, =1{and 1 more} other{and {count} more}}",
+  "partySettingsBackupListMore": "{count, plural, =1{and {count} more} other{and {count} more}}",
   "@partySettingsBackupListMore": {
     "description": "Last line of a long list of entries in the preview dialog. {count} is how many entries are not shown.",
     "placeholders": {
@@ -26254,7 +26278,7 @@
       }
     }
   },
-  "partySettingsBackupLeftOutNotUsed": "{count, plural, =1{1 setting in the file is not used on this device.} other{{count} settings in the file are not used on this device.}}",
+  "partySettingsBackupLeftOutNotUsed": "{count, plural, =1{{count} setting in the file is not used on this device.} other{{count} settings in the file are not used on this device.}}",
   "@partySettingsBackupLeftOutNotUsed": {
     "description": "Line in the preview dialog. {count} is how many settings in the file this device does not have or never loads from a file.",
     "placeholders": {
@@ -26263,7 +26287,7 @@
       }
     }
   },
-  "partySettingsBackupLeftOutUnreadable": "{count, plural, =1{1 setting in the file could not be read and is left out.} other{{count} settings in the file could not be read and are left out.}}",
+  "partySettingsBackupLeftOutUnreadable": "{count, plural, =1{{count} setting in the file could not be read and is left out.} other{{count} settings in the file could not be read and are left out.}}",
   "@partySettingsBackupLeftOutUnreadable": {
     "description": "Line in the preview dialog. {count} is how many settings in the file have a value that is not valid.",
     "placeholders": {
@@ -26272,7 +26296,7 @@
       }
     }
   },
-  "partySettingsBackupLeftOutEntries": "{count, plural, =1{1 list entry in the file is left out because it is not valid.} other{{count} list entries in the file are left out because they are not valid.}}",
+  "partySettingsBackupLeftOutEntries": "{count, plural, =1{{count} list entry in the file is left out because it is not valid.} other{{count} list entries in the file are left out because they are not valid.}}",
   "@partySettingsBackupLeftOutEntries": {
     "description": "Line in the preview dialog. {count} is how many entries of lists in the file, such as highlight words, are invalid, repeated or over the limit.",
     "placeholders": {
@@ -26317,7 +26341,7 @@
   "@partyMatchCheckSummaryReady": {
     "description": "Pre-match check screen, a list of checks of the player's voice setup. Headline when every voice check is OK."
   },
-  "partyMatchCheckSummaryAttention": "{count, plural, =1{1 thing to fix} other{{count} things to fix}}",
+  "partyMatchCheckSummaryAttention": "{count, plural, =1{{count} thing to fix} other{{count} things to fix}}",
   "@partyMatchCheckSummaryAttention": {
     "description": "Pre-match check screen, a list of checks of the player's voice setup. Headline: how many voice checks found a problem.",
     "placeholders": {
@@ -26327,7 +26351,7 @@
       }
     }
   },
-  "partyMatchCheckSummaryUnknown": "{count, plural, =1{Nothing wrong found, 1 not checked} other{Nothing wrong found, {count} not checked}}",
+  "partyMatchCheckSummaryUnknown": "{count, plural, =1{Nothing wrong found, {count} not checked} other{Nothing wrong found, {count} not checked}}",
   "@partyMatchCheckSummaryUnknown": {
     "description": "Pre-match check screen, a list of checks of the player's voice setup. Headline when no voice check found a problem but some have no answer yet.",
     "placeholders": {
@@ -26337,7 +26361,7 @@
       }
     }
   },
-  "partyMatchCheckSummaryAlerts": "{count, plural, =1{1 alert setting to look at} other{{count} alert settings to look at}}",
+  "partyMatchCheckSummaryAlerts": "{count, plural, =1{{count} alert setting to look at} other{{count} alert settings to look at}}",
   "@partyMatchCheckSummaryAlerts": {
     "description": "Pre-match check screen, a list of checks of the player's voice setup. Second line under the headline: how many of the Game mode and notification checks need attention.",
     "placeholders": {
@@ -26951,7 +26975,7 @@
   "@partyPlayTimePickerTitle": {
     "description": "Title of the small window where the player picks a day and a time for a gaming session. The chosen time is put in the message and every reader sees it in their own time zone."
   },
-  "partyPlayTimeInMinutes": "{count, plural, =1{In 1 min} other{In {count} min}}",
+  "partyPlayTimeInMinutes": "{count, plural, =1{In {count} min} other{In {count} min}}",
   "@partyPlayTimeInMinutes": {
     "description": "Button in the 'When?' window that picks a time this many minutes from now. 'min' is short for minutes.",
     "placeholders": {
@@ -26960,7 +26984,7 @@
       }
     }
   },
-  "partyPlayTimeInHours": "{count, plural, =1{In 1 hour} other{In {count} hours}}",
+  "partyPlayTimeInHours": "{count, plural, =1{In {count} hour} other{In {count} hours}}",
   "@partyPlayTimeInHours": {
     "description": "Button in the 'When?' window that picks a time this many hours from now.",
     "placeholders": {
@@ -27089,7 +27113,7 @@
   "@partyPlayTimeSuggestionsDescription": {
     "description": "Help text under the partyPlayTimeSuggestionsLabel switch. The two examples are recognised in English only; keep them as they are."
   },
-  "partyReminderBefore": "{minutes, plural, =1{Remind me 1 min before} other{Remind me {minutes} min before}}",
+  "partyReminderBefore": "{minutes, plural, =1{Remind me {minutes} min before} other{Remind me {minutes} min before}}",
   "@partyReminderBefore": {
     "description": "Item in the menu of a message that holds a time. Sets a reminder this many minutes before that time.",
     "placeholders": {
@@ -27170,7 +27194,7 @@
   "@partyReminderPassed": {
     "description": "Notice when the player asks for a reminder for a time that passed, or is less than a minute away."
   },
-  "partyReminderStartsIn": "{minutes, plural, =1{Starts in 1 min} other{Starts in {minutes} min}}",
+  "partyReminderStartsIn": "{minutes, plural, =1{Starts in {minutes} min} other{Starts in {minutes} min}}",
   "@partyReminderStartsIn": {
     "description": "Title of a reminder for a gaming session that starts soon.",
     "placeholders": {
@@ -27183,7 +27207,7 @@
   "@partyReminderStartingNow": {
     "description": "Title of a reminder for a gaming session that starts at this moment."
   },
-  "partyReminderStartedAgo": "{minutes, plural, =1{Started 1 min ago} other{Started {minutes} min ago}}",
+  "partyReminderStartedAgo": "{minutes, plural, =1{Started {minutes} min ago} other{Started {minutes} min ago}}",
   "@partyReminderStartedAgo": {
     "description": "Title of a reminder for a gaming session that has just started.",
     "placeholders": {
@@ -27192,7 +27216,7 @@
       }
     }
   },
-  "partyReminderSeveral": "{count, plural, =1{1 session starts soon} other{{count} sessions start soon}}",
+  "partyReminderSeveral": "{count, plural, =1{{count} session starts soon} other{{count} sessions start soon}}",
   "@partyReminderSeveral": {
     "description": "Title of one reminder that stands for several gaming sessions.",
     "placeholders": {
@@ -27201,7 +27225,7 @@
       }
     }
   },
-  "partyReminderMissed": "{count, plural, =1{You missed 1 reminder} other{You missed {count} reminders}}",
+  "partyReminderMissed": "{count, plural, =1{You missed {count} reminder} other{You missed {count} reminders}}",
   "@partyReminderMissed": {
     "description": "Notice the next time the player looks at the app when reminders came due and could not be shown in time.",
     "placeholders": {
@@ -27283,7 +27307,7 @@
   "@partyTeamPickerModeFromList": {
     "description": "In the 'Teams and random picks' dialog of a voice call: option that picks one entry of a list the player typed, for example a map. Also the heading above such a result."
   },
-  "partyTeamPickerPeopleHeading": "{count, plural, =1{Who is playing: 1 person} other{Who is playing: {count} people}}",
+  "partyTeamPickerPeopleHeading": "{count, plural, =1{Who is playing: {count} person} other{Who is playing: {count} people}}",
   "@partyTeamPickerPeopleHeading": {
     "description": "In the 'Teams and random picks' dialog of a voice call: heading above the tick list of people. The number is how many are ticked.",
     "placeholders": {
@@ -27361,7 +27385,7 @@
       }
     }
   },
-  "partyTeamPickerTeamCount": "{count, plural, =1{1 team} other{{count} teams}}",
+  "partyTeamPickerTeamCount": "{count, plural, =1{{count} team} other{{count} teams}}",
   "@partyTeamPickerTeamCount": {
     "description": "In the 'Teams and random picks' dialog of a voice call: the number of teams, shown between a minus and a plus button.",
     "placeholders": {
@@ -27383,7 +27407,7 @@
   "@partyTeamPickerRulesTitle": {
     "description": "In the 'Teams and random picks' dialog of a voice call: title of a section that opens and closes. In it the player says which two people must be, or must not be, in the same team."
   },
-  "partyTeamPickerRulesCount": "{count, plural, =1{1 rule} other{{count} rules}}",
+  "partyTeamPickerRulesCount": "{count, plural, =1{{count} rule} other{{count} rules}}",
   "@partyTeamPickerRulesCount": {
     "description": "In the 'Teams and random picks' dialog of a voice call: shown after partyTeamPickerRulesTitle: how many rules are set.",
     "placeholders": {
@@ -27523,7 +27547,7 @@
   "@partyTeamPickerRecentClear": {
     "description": "In the 'Teams and random picks' dialog of a voice call: button that removes every list from the recent lists."
   },
-  "partyTeamPickerInputTooFew": "{min, plural, =1{Enter at least 1 entry.} other{Enter at least {min} entries.}}",
+  "partyTeamPickerInputTooFew": "{min, plural, =1{Enter at least {min} entry.} other{Enter at least {min} entries.}}",
   "@partyTeamPickerInputTooFew": {
     "description": "In the 'Teams and random picks' dialog of a voice call: shown when the typed list has too few entries to pick from.",
     "placeholders": {
@@ -27587,7 +27611,7 @@
   "@partyTeamPickerImpossibleTogetherTooLarge": {
     "description": "In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because a group that must stay together is larger than a team."
   },
-  "partyTeamPickerImpossibleNoArrangement": "{count, plural, =1{No split into 1 team meets every rule.} other{No split into {count} teams meets every rule.}}",
+  "partyTeamPickerImpossibleNoArrangement": "{count, plural, =1{No split into {count} team meets every rule.} other{No split into {count} teams meets every rule.}}",
   "@partyTeamPickerImpossibleNoArrangement": {
     "description": "In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because no way to split people into this many teams meets all the rules.",
     "placeholders": {
@@ -27625,7 +27649,7 @@
       }
     }
   },
-  "partyTeamPickerTeamSemantics": "{count, plural, =1{Team {number}, 1 person} other{Team {number}, {count} people}}",
+  "partyTeamPickerTeamSemantics": "{count, plural, =1{Team {number}, {count} person} other{Team {number}, {count} people}}",
   "@partyTeamPickerTeamSemantics": {
     "description": "In the 'Teams and random picks' dialog of a voice call: screen reader label of one team in the result.",
     "placeholders": {
@@ -27639,7 +27663,7 @@
       }
     }
   },
-  "partyTeamPickerUnusedRoles": "{count, plural, =1{1 role was not handed out.} other{{count} roles were not handed out.}}",
+  "partyTeamPickerUnusedRoles": "{count, plural, =1{{count} role was not handed out.} other{{count} roles were not handed out.}}",
   "@partyTeamPickerUnusedRoles": {
     "description": "In the 'Teams and random picks' dialog of a voice call: shown under a random order when there were more roles than people.",
     "placeholders": {
@@ -27649,7 +27673,7 @@
       }
     }
   },
-  "partyTeamPickerOutOfPeople": "{count, plural, =1{Out of 1 person} other{Out of {count} people}}",
+  "partyTeamPickerOutOfPeople": "{count, plural, =1{Out of {count} person} other{Out of {count} people}}",
   "@partyTeamPickerOutOfPeople": {
     "description": "In the 'Teams and random picks' dialog of a voice call: shown under the one person picked at random: how many people could have been picked.",
     "placeholders": {
@@ -27659,7 +27683,7 @@
       }
     }
   },
-  "partyTeamPickerOutOfItems": "{count, plural, =1{Out of 1 entry} other{Out of {count} entries}}",
+  "partyTeamPickerOutOfItems": "{count, plural, =1{Out of {count} entry} other{Out of {count} entries}}",
   "@partyTeamPickerOutOfItems": {
     "description": "In the 'Teams and random picks' dialog of a voice call: shown under the entry picked from a list: how many entries the list had.",
     "placeholders": {
@@ -27713,7 +27737,7 @@
   "@partyTeamPickerPostSlowmode": {
     "description": "In the 'Teams and random picks' dialog of a voice call: shown when the message cannot be sent yet. 'Slowmode' is the chat setting that makes everyone wait between messages."
   },
-  "partyTeamPickerPostSlowmodeWait": "{seconds, plural, =1{Slowmode is on in this chat. Try again in 1 second.} other{Slowmode is on in this chat. Try again in {seconds} seconds.}}",
+  "partyTeamPickerPostSlowmodeWait": "{seconds, plural, =1{Slowmode is on in this chat. Try again in {seconds} second.} other{Slowmode is on in this chat. Try again in {seconds} seconds.}}",
   "@partyTeamPickerPostSlowmodeWait": {
     "description": "In the 'Teams and random picks' dialog of a voice call: shown when the message was turned down because of slowmode, the chat setting that makes everyone wait between messages.",
     "placeholders": {
@@ -27817,7 +27841,7 @@
       }
     }
   },
-  "partyTeamPickerPostPersonTitle": "{people, plural, =1{Random pick from 1 person (roll {number} of {number})} other{Random pick from {people} people (roll {number} of {number})}}",
+  "partyTeamPickerPostPersonTitle": "{people, plural, =1{Random pick from {people} person (roll {number} of {number})} other{Random pick from {people} people (roll {number} of {number})}}",
   "@partyTeamPickerPostPersonTitle": {
     "description": "First line of a message posted to the chat with one person picked at random. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.",
     "placeholders": {
@@ -27851,7 +27875,7 @@
       }
     }
   },
-  "partyTeamPickerPostListLine": "{count, plural, =1{Picked from 1: {item}} other{Picked from {count}: {item}}}",
+  "partyTeamPickerPostListLine": "{count, plural, =1{Picked from {count}: {item}} other{Picked from {count}: {item}}}",
   "@partyTeamPickerPostListLine": {
     "description": "Second line of a message posted to the chat with one entry picked from a list: how many entries the list had, and the entry. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.",
     "placeholders": {
@@ -28001,7 +28025,7 @@
       }
     }
   },
-  "partyUploadFitKeptCount": "{count, plural, one{1 other file is attached as it is.} other{{count} other files are attached as they are.}}",
+  "partyUploadFitKeptCount": "{count, plural, one{{count} other file is attached as it is.} other{{count} other files are attached as they are.}}",
   "@partyUploadFitKeptCount": {
     "description": "Line in the smaller-copy dialog: how many files added at the same time already fit and are attached without changes if the player confirms.",
     "placeholders": {
@@ -28027,7 +28051,7 @@
       }
     }
   },
-  "partyUploadFitAnnounceReady": "{count, plural, one{The smaller copy is ready to attach.} other{{count} smaller copies are ready to attach.}}",
+  "partyUploadFitAnnounceReady": "{count, plural, other{{count} smaller copies are ready to attach.}}",
   "@partyUploadFitAnnounceReady": {
     "description": "Read once by screen readers when the app has finished making the smaller copies.",
     "placeholders": {
@@ -28035,6 +28059,10 @@
         "type": "int"
       }
     }
+  },
+  "partyUploadFitAnnounceReadyOne": "The smaller copy is ready to attach.",
+  "@partyUploadFitAnnounceReadyOne": {
+    "description": "The same as partyUploadFitAnnounceReady for exactly one copy."
   },
   "partyUploadFitAnnounceNone": "No smaller copy could be made, so nothing will be attached.",
   "@partyUploadFitAnnounceNone": {
@@ -28210,7 +28238,7 @@
   "@partyRecentSquadUnderMinute": {
     "description": "The duration part of partyRecentSquadDetail for a very short call. It follows the time, in the middle of the line."
   },
-  "partyRecentSquadMinutes": "{count, plural, =1{1 min} other{{count} min}}",
+  "partyRecentSquadMinutes": "{count, plural, =1{{count} min} other{{count} min}}",
   "@partyRecentSquadMinutes": {
     "description": "Whole minutes spent in a call together; short form. Used alone as the duration in partyRecentSquadDetail or as the minutes in partyRecentSquadHoursMinutes.",
     "placeholders": {
@@ -28220,7 +28248,7 @@
       }
     }
   },
-  "partyRecentSquadHours": "{count, plural, =1{1 hr} other{{count} hr}}",
+  "partyRecentSquadHours": "{count, plural, =1{{count} hr} other{{count} hr}}",
   "@partyRecentSquadHours": {
     "description": "Whole hours spent in a call together; short form. Used alone as the duration in partyRecentSquadDetail or as the hours in partyRecentSquadHoursMinutes.",
     "placeholders": {
@@ -28260,7 +28288,7 @@
   "@partyRecentSquadError": {
     "description": "Shown instead of the Recent squad list when it could not be loaded. A Retry button follows."
   },
-  "partyRecentSquadFooter": "{days, plural, =1{Only on this device. Kept for 1 day.} other{Only on this device. Kept for {days} days.}}",
+  "partyRecentSquadFooter": "{days, plural, =1{Only on this device. Kept for {days} day.} other{Only on this device. Kept for {days} days.}}",
   "@partyRecentSquadFooter": {
     "description": "Note at the bottom of the Recent squad list.",
     "placeholders": {
@@ -28426,7 +28454,7 @@
   "@partyCallTimeWordsUnderMinute": {
     "description": "A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for less than a minute'), so use the form that fits inside that sentence."
   },
-  "partyCallTimeWordsMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "partyCallTimeWordsMinutes": "{minutes, plural, =1{{minutes} minute} other{{minutes} minutes}}",
   "@partyCallTimeWordsMinutes": {
     "description": "A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 12 minutes') and in partyBreakCardText ('going for about 55 minutes'), or {minutes} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.",
     "placeholders": {
@@ -28435,7 +28463,7 @@
       }
     }
   },
-  "partyCallTimeWordsHours": "{hours, plural, =1{1 hour} other{{hours} hours}}",
+  "partyCallTimeWordsHours": "{hours, plural, =1{{hours} hour} other{{hours} hours}}",
   "@partyCallTimeWordsHours": {
     "description": "A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 2 hours') and in partyBreakCardText ('going for about 2 hours'), or {hours} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.",
     "placeholders": {
@@ -29029,7 +29057,7 @@
       }
     }
   },
-  "partyMatchQuietMessages": "{count, plural, =1{1 message} other{{count} messages}}",
+  "partyMatchQuietMessages": "{count, plural, =1{{count} message} other{{count} messages}}",
   "@partyMatchQuietMessages": {
     "description": "How many messages arrived in a place while it was quiet; part of partyMatchQuietArrivedBoth, partyMatchQuietWhileQuiet, partyMatchQuietArrivedMeanwhile and partyMatchQuietHeldSoFar.",
     "placeholders": {
@@ -29038,7 +29066,7 @@
       }
     }
   },
-  "partyMatchQuietMentions": "{count, plural, =1{1 mention} other{{count} mentions}}",
+  "partyMatchQuietMentions": "{count, plural, =1{{count} mention} other{{count} mentions}}",
   "@partyMatchQuietMentions": {
     "description": "How many of the messages mentioned the player; second part of partyMatchQuietArrivedBoth.",
     "placeholders": {
@@ -29071,7 +29099,7 @@
       }
     }
   },
-  "partyMatchQuietNamesMore": "{first}, {second} and {count, plural, =1{1 other} other{{count} others}}",
+  "partyMatchQuietNamesMore": "{first}, {second} and {count, plural, =1{{count} other} other{{count} others}}",
   "@partyMatchQuietNamesMore": {
     "description": "Three or more quiet places inside a sentence: two names and how many more.",
     "placeholders": {
@@ -29086,7 +29114,7 @@
       }
     }
   },
-  "partyMatchQuietSomeChats": "{count, plural, =1{one chat} other{{count} chats}}",
+  "partyMatchQuietSomeChats": "{count, plural, other{{count} chats}}",
   "@partyMatchQuietSomeChats": {
     "description": "Quiet channels, communities or DMs inside a sentence, without names while names are hidden for a stream.",
     "placeholders": {
@@ -29095,7 +29123,11 @@
       }
     }
   },
-  "partyMatchQuietSomeChatsStart": "{count, plural, =1{One chat} other{{count} chats}}",
+  "partyMatchQuietOneChat": "one chat",
+  "@partyMatchQuietOneChat": {
+    "description": "The same as partyMatchQuietSomeChats for exactly one."
+  },
+  "partyMatchQuietSomeChatsStart": "{count, plural, other{{count} chats}}",
   "@partyMatchQuietSomeChatsStart": {
     "description": "The same as partyMatchQuietSomeChats at the start of a sentence.",
     "placeholders": {
@@ -29103,6 +29135,10 @@
         "type": "int"
       }
     }
+  },
+  "partyMatchQuietOneChatStart": "One chat",
+  "@partyMatchQuietOneChatStart": {
+    "description": "The same as partyMatchQuietSomeChatsStart for exactly one."
   },
   "partyMatchQuietWhileQuiet": "{count, plural, =1{While {names} was quiet: {arrived}} other{While {names} were quiet: {arrived}}}",
   "@partyMatchQuietWhileQuiet": {
@@ -29656,7 +29692,7 @@
       }
     }
   },
-  "partySquadAlertMany": "{first}, {second} and {count, plural, =1{1 other} other{{count} others}} are in #{channel}",
+  "partySquadAlertMany": "{first}, {second} and {count, plural, =1{{count} other} other{{count} others}} are in #{channel}",
   "@partySquadAlertMany": {
     "description": "Notification: two named friends and some more people are in a voice channel now. The count is the people not named, at least 1.",
     "placeholders": {
@@ -29674,7 +29710,7 @@
       }
     }
   },
-  "partySquadAlertOneAndOthers": "{name} and {count, plural, =1{1 other} other{{count} others}} are in #{channel}",
+  "partySquadAlertOneAndOthers": "{name} and {count, plural, =1{{count} other} other{{count} others}} are in #{channel}",
   "@partySquadAlertOneAndOthers": {
     "description": "Notification: one named person and some people whose names are unknown are in a voice channel now. The count is the people not named, at least 1.",
     "placeholders": {
@@ -29818,7 +29854,7 @@
       }
     }
   },
-  "partySpokenRosterJoinedMany": "{count, plural, one{{name} and one other joined} other{{name} and {count} others joined}}",
+  "partySpokenRosterJoinedMany": "{count, plural, other{{name} and {count} others joined}}",
   "@partySpokenRosterJoinedMany": {
     "description": "Several people came into the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.",
     "placeholders": {
@@ -29832,11 +29868,21 @@
       }
     }
   },
+  "partySpokenRosterJoinedOneMore": "{name} and one other joined",
+  "@partySpokenRosterJoinedOneMore": {
+    "description": "The same as partySpokenRosterJoinedMany when exactly one person besides {name} came in.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ada"
+      }
+    }
+  },
   "partySpokenRosterJoinedSomeone": "Someone joined",
   "@partySpokenRosterJoinedSomeone": {
     "description": "One person whose name is unknown or hidden came into the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible."
   },
-  "partySpokenRosterJoinedPeople": "{count, plural, one{One person joined} other{{count} people joined}}",
+  "partySpokenRosterJoinedPeople": "{count, plural, other{{count} people joined}}",
   "@partySpokenRosterJoinedPeople": {
     "description": "Several people whose names are unknown or hidden came into the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.",
     "placeholders": {
@@ -29870,7 +29916,7 @@
       }
     }
   },
-  "partySpokenRosterLeftMany": "{count, plural, one{{name} and one other left} other{{name} and {count} others left}}",
+  "partySpokenRosterLeftMany": "{count, plural, other{{name} and {count} others left}}",
   "@partySpokenRosterLeftMany": {
     "description": "Several people left the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.",
     "placeholders": {
@@ -29884,11 +29930,21 @@
       }
     }
   },
+  "partySpokenRosterLeftOneMore": "{name} and one other left",
+  "@partySpokenRosterLeftOneMore": {
+    "description": "The same as partySpokenRosterLeftMany when exactly one person besides {name} left.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ada"
+      }
+    }
+  },
   "partySpokenRosterLeftSomeone": "Someone left",
   "@partySpokenRosterLeftSomeone": {
     "description": "One person whose name is unknown or hidden left the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible."
   },
-  "partySpokenRosterLeftPeople": "{count, plural, one{One person left} other{{count} people left}}",
+  "partySpokenRosterLeftPeople": "{count, plural, other{{count} people left}}",
   "@partySpokenRosterLeftPeople": {
     "description": "Several people whose names are unknown or hidden left the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.",
     "placeholders": {
@@ -30006,7 +30062,7 @@
   "@partyShotCallerReturnSlow": {
     "description": "Third option of partyShotCallerReturnLabel: the others stay quiet for a second and a half after the last word, so short pauses do not bring them back. 'Callers' are shot callers. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'."
   },
-  "partyShotCallerMarkedCount": "{count, plural, =1{1 person marked in this call} other{{count} people marked in this call}}",
+  "partyShotCallerMarkedCount": "{count, plural, =1{{count} person marked in this call} other{{count} people marked in this call}}",
   "@partyShotCallerMarkedCount": {
     "description": "Shown in the settings while people are marked as shot callers, next to the partyShotCallerClear button. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.",
     "placeholders": {
@@ -30115,7 +30171,7 @@
       }
     }
   },
-  "partyConnectionHistoryDurationSeconds": "{seconds, plural, =1{1 s} other{{seconds} s}}",
+  "partyConnectionHistoryDurationSeconds": "{seconds, plural, =1{{seconds} s} other{{seconds} s}}",
   "@partyConnectionHistoryDurationSeconds": {
     "description": "A length of time in seconds, short form. Used inside other sentences, like 'Poor for 40 s'.",
     "placeholders": {
@@ -30124,7 +30180,7 @@
       }
     }
   },
-  "partyConnectionHistoryDurationMinutes": "{minutes, plural, =1{1 min} other{{minutes} min}}",
+  "partyConnectionHistoryDurationMinutes": "{minutes, plural, =1{{minutes} min} other{{minutes} min}}",
   "@partyConnectionHistoryDurationMinutes": {
     "description": "A length of time in minutes, short form. Used inside other sentences.",
     "placeholders": {
@@ -30353,7 +30409,7 @@
   "@partyConnectionHistoryReconnectsLabel": {
     "description": "Label of the row that says how often the link to the voice server was lost."
   },
-  "partyConnectionHistoryReconnectsValue": "{count, plural, =0{None} =1{1 time, {duration} in total} other{{count} times, {duration} in total}}",
+  "partyConnectionHistoryReconnectsValue": "{count, plural, =0{None} =1{{count} time, {duration} in total} other{{count} times, {duration} in total}}",
   "@partyConnectionHistoryReconnectsValue": {
     "description": "Value of the partyConnectionHistoryReconnectsLabel row. {duration} is how long the link was lost in all, already formatted.",
     "placeholders": {
@@ -30388,7 +30444,7 @@
       }
     }
   },
-  "partyConnectionHistoryMomentsOmitted": "{count, plural, =1{1 older entry is not shown.} other{{count} older entries are not shown.}}",
+  "partyConnectionHistoryMomentsOmitted": "{count, plural, =1{{count} older entry is not shown.} other{{count} older entries are not shown.}}",
   "@partyConnectionHistoryMomentsOmitted": {
     "description": "Last line under partyConnectionHistoryMomentsTitle when the list was cut short.",
     "placeholders": {

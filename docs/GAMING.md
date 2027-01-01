@@ -404,6 +404,15 @@ a click or a key. With no messages saved, nothing in Party changes.
   playing. The modifiers must match exactly: Alt+F4 does not send the
   message on F4. A key you have just recorded sends nothing for the first
   2 seconds.
+- **AltGr and Option.** On many keyboards AltGr types characters such as
+  @, € and ę. Windows treats AltGr as Ctrl+Alt, so Party checks: a press
+  that types a character with AltGr sends nothing, in Party or in another
+  app, and a key you record with AltGr is turned down. Ctrl and the left
+  Alt key work, except while you type in Party on a keyboard where they
+  type a character too. On a Mac, Option with a letter, number or symbol
+  types a character, so add Ctrl or Cmd to it. The same goes for a
+  **Ready check** key, except that recording it with AltGr gives no
+  warning.
 
 Where: **Settings > Gaming > Quick messages**. You can also open the list
 itself with a key: bind **Open quick messages** in **Settings >
@@ -454,10 +463,15 @@ Shortcuts**.
   custom Mute on Ctrl+Shift+S, say) is not shown on the button it no
   longer runs. The **Hide keyboard hints in tooltips** setting removes the
   keys from these tooltips too. Screen readers still hear the plain name.
+- **Setting a key without a mouse.** In Settings, move to a key field with
+  **Tab** and press **Enter** or **Space**, then press the new key.
+  **Esc** cancels. This works for **Push to talk**, quick messages and
+  your own shortcuts, and the field keeps its place so **Tab** goes on.
 - **Warnings in Settings > Shortcuts.** Each of your own binds, and each
   built-in row one of them replaces, can show a warning line with an icon:
   - A key on a quick message that cannot send one, such as a plain letter,
-    says that it does nothing (see **Quick messages** above).
+    and a quick message or **Ready check** on a Mac key that types, says
+    that it does nothing (see **Quick messages** above).
   - "Conflicts with ...": another bind uses the same keys. This now also
     covers your bind taking over a built-in key: a custom **Mute** on
     Ctrl+Shift+S beats **Screen share**, and both rows say so. Hidden
@@ -2095,6 +2109,8 @@ the switcher stays open and that line shows "Can't join ... right now" with
 a warning icon until you move the selection or type; a screen reader also
 announces it. Plain Enter is unchanged and still follows the double-click
 preference. On the voice channel you are already in, Ctrl+Enter opens it.
+If a call rings meanwhile, Ctrl+Enter on a voice row does only this and the
+call keeps ringing; on any other row it answers the call.
 
 A screen reader hears each row as you move with the arrow keys or
 Ctrl+N/Ctrl+P: name, community, kind of channel, mentions or unread, people
@@ -2529,7 +2545,9 @@ game. They need a check before anyone relies on them:
   anti-cheat, and the macOS listener; that recording a key and holding it
   sends nothing; that a send, its sound and its line never take focus or
   minimise an exclusive full-screen game; whether the two sounds are heard
-  and told apart over a game; Ctrl+Alt keys on layouts with AltGr; keys
+  and told apart over a game; that typing @, € or ę with AltGr on a real
+  German or Polish layout sends nothing, in Party and in a browser, and
+  that Ctrl and the left Alt key still send; keys
   sent by Stream Deck, G Hub or AutoHotkey; Narrator, NVDA and TalkBack on
   the list and the settings; the button beside a real phone keyboard; and,
   against a live server, that a neutralised ping notifies nobody, that a

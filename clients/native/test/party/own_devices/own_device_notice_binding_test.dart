@@ -213,12 +213,16 @@ VoiceState _vs(
   sessionId: sessionId,
 );
 
-String _guarded(int count, [String channel = '#squad']) =>
-    testL10n.partyOwnDeviceNoticeGuarded(
-      count,
-      channel,
-      InstanceRuntimeConfig.defaults.productName,
-    );
+String _guarded(int count, [String channel = '#squad']) => count == 1
+    ? testL10n.partyOwnDeviceNoticeGuardedOne(
+        channel,
+        InstanceRuntimeConfig.defaults.productName,
+      )
+    : testL10n.partyOwnDeviceNoticeGuarded(
+        count,
+        channel,
+        InstanceRuntimeConfig.defaults.productName,
+      );
 
 void main() {
   test('is a shell binding', () {
@@ -269,7 +273,7 @@ void main() {
       h.join('phone');
       expect(
         h.toasts.visible.single.message,
-        testL10n.partyOwnDeviceNoticeUnguarded(1, '#squad'),
+        testL10n.partyOwnDeviceNoticeUnguardedOne('#squad'),
       );
       h.dispose();
     });

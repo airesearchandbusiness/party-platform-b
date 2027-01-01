@@ -36,6 +36,7 @@ bool partyHighlightMatchesSdk(
   content: message.content,
   authorId: message.author.id,
   currentUserId: uid,
+  messageId: message.id,
 );
 
 /// Whether the stored [message] counts as a highlight for [currentUserId],
@@ -50,4 +51,5 @@ bool partyHighlightMatchesMessage(
   content: message.content,
   authorId: message.authorId,
   currentUserId: currentUserId,
+  messageId: message.id,
 );

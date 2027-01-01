@@ -26,7 +26,8 @@ enum KeybindIssueKind {
   /// A key games use (movement, jump, menu) on a bind that works in games.
   gameKey,
 
-  /// A key that may not send a quick message, so the bind does nothing.
+  /// A key that may not send a quick message or a ready check, so the bind
+  /// does nothing.
   quickMessageKey,
 }
 
@@ -181,13 +182,17 @@ KeybindIssueReport detectKeybindIssues({
     }
   }
 
-  // A quick message on a key that may not send one is skipped everywhere, so
+  // A bind on a key that may not post to others is skipped everywhere, so
   // nothing else about it can go wrong and it clashes with nothing.
   bool refused(CustomKeybindEntry entry) {
     final KeybindAction? action = entry.resolvedAction;
     return entry.isActive &&
         action != null &&
-        !partyQuickMessageBindAllowed(action, entry.combo);
+        !partyQuickMessageBindAllowed(
+          action,
+          entry.combo,
+          isMacOS: platform == KeybindPlatform.macos,
+        );
   }
 
   final List<CustomKeybindEntry> listed = <CustomKeybindEntry>[];
