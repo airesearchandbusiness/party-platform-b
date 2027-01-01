@@ -2580,7 +2580,10 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
     }
     FluxerHaptics.send();
     final bool proceed = await _confirmMentionsIfNeeded(channelId, baseContent);
-    if (!proceed) {
+    // Another channel was opened meanwhile: this one keeps its draft.
+    if (!proceed ||
+        !mounted ||
+        ref.read(chatViewModelProvider).channelId != channelId) {
       return;
     }
 
@@ -2614,6 +2617,7 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
               unawaited(
                 _textSession.applyWireTextFromState(wireText, force: true),
               );
+              vm.updateMessageText(wireText);
             }
           }),
     );
