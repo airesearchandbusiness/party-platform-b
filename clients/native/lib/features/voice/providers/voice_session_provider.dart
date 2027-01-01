@@ -4952,7 +4952,7 @@ class VoiceSession extends _$VoiceSession {
     }
     await _voiceSettingsApplicator().refreshMicrophone(
       room: room,
-      settings: ref.read(voiceSettingsProvider),
+      settings: _withConnectedMicrophone(ref.read(voiceSettingsProvider)),
       microphoneEnabled: true,
       channelBitrate: next,
     );
@@ -4967,6 +4967,19 @@ class VoiceSession extends _$VoiceSession {
     unawaited(leaveVoice(endCall: false));
   }
 
+  /// Party: [settings] with the default microphone in place of a chosen one
+  /// that is not connected now, as when it was unplugged while muted.
+  VoiceSettingsState _withConnectedMicrophone(VoiceSettingsState settings) {
+    final Set<String>? connected = _lastKnownInputDeviceIds;
+    if (connected == null ||
+        connected.isEmpty ||
+        !isExplicitVoiceDeviceId(settings.inputDeviceId) ||
+        connected.contains(settings.inputDeviceId)) {
+      return settings;
+    }
+    return settings.copyWith(inputDeviceId: kDefaultVoiceDeviceId);
+  }
+
   Future<void> _setSessionMicrophoneEnabled({required bool enabled}) async {
     if (_shouldDeferWebRtcMediaWork('microphone_publish')) {
       return;
@@ -4977,7 +4990,9 @@ class VoiceSession extends _$VoiceSession {
         return;
       }
     }
-    final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+    final VoiceSettingsState settings = _withConnectedMicrophone(
+      ref.read(voiceSettingsProvider),
+    );
     final VoiceSettingsApplicator applicator = _voiceSettingsApplicator();
     final VoiceMeshTransport? mesh = state.mesh;
     if (mesh != null) {
@@ -5142,6 +5157,11 @@ class VoiceSession extends _$VoiceSession {
           nextSettings: next,
           next: applicator.resolveProcessing(next),
         );
+    // Party: a microphone picked just now may be too new for the list.
+    final VoiceSettingsState micSettings =
+        previous?.inputDeviceId == next.inputDeviceId
+        ? _withConnectedMicrophone(next)
+        : next;
     final bool inputVolumeChanged =
         previous == null || previous.inputVolume != next.inputVolume;
     final bool cameraChanged =
@@ -5159,6 +5179,7 @@ class VoiceSession extends _$VoiceSession {
       await _applyMeshSettingsChange(
         mesh,
         next,
+        micSettings: micSettings,
         audioChanged: audioChanged,
         inputVolumeChanged: inputVolumeChanged,
         cameraChanged: cameraChanged,
@@ -5172,13 +5193,20 @@ class VoiceSession extends _$VoiceSession {
         }
         // Party: the player's choice, not the server's echo, decides.
         if (_shouldPublishMicrophone()) {
-          await applicator.refreshMicrophone(
-            room: room,
-            settings: next,
-            microphoneEnabled: true,
-            channelBitrate: channelBitrate,
-          );
-          await _finishMicrophoneRestart();
+          try {
+            await applicator.refreshMicrophone(
+              room: room,
+              settings: micSettings,
+              microphoneEnabled: true,
+              channelBitrate: channelBitrate,
+            );
+            await _finishMicrophoneRestart();
+          } on Object catch (error, stackTrace) {
+            _onMicrophoneChangeFailed(room, error, stackTrace);
+          }
+          if (!ref.mounted) {
+            return;
+          }
         }
       } else if (inputVolumeChanged) {
         final LocalParticipant? participant = room.localParticipant;
@@ -5223,9 +5251,34 @@ class VoiceSession extends _$VoiceSession {
     }
   }
 
+  /// Party: the old microphone is closed by now, so the player is silent
+  /// while the controls say otherwise.
+  void _onMicrophoneChangeFailed(
+    Room room,
+    Object error,
+    StackTrace stackTrace,
+  ) {
+    talker.warning(
+      '[Voice] Changing the microphone failed: $error',
+      error,
+      stackTrace,
+    );
+    if (!ref.mounted ||
+        !identical(state.liveKitRoom, room) ||
+        !_shouldPublishMicrophone()) {
+      return;
+    }
+    unawaited(
+      _handleCaptureFailure(MediaPermissionBlockedKind.microphone, error),
+    );
+    state = state.copyWith(errorMessage: kVoiceSessionErrorMicPublish);
+    _scheduleMicPublishFailureRetry();
+  }
+
   Future<void> _applyMeshSettingsChange(
     VoiceMeshTransport mesh,
     VoiceSettingsState next, {
+    required VoiceSettingsState micSettings,
     required bool audioChanged,
     required bool inputVolumeChanged,
     required bool cameraChanged,
@@ -5235,7 +5288,7 @@ class VoiceSession extends _$VoiceSession {
     final double inputGain = inputVoiceVolumePercentToGain(next.inputVolume);
     if (audioChanged) {
       await mesh.refreshMicrophone(
-        options: applicator.buildAudioCaptureOptions(next),
+        options: applicator.buildAudioCaptureOptions(micSettings),
         inputGain: inputGain,
       );
     } else if (inputVolumeChanged) {
