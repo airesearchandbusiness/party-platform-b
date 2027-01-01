@@ -1,5 +1,21 @@
+import 'dart:io';
+
+import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:fluxer_app/core/talker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/common.dart' show SqliteException;
+
+/// Whether [error] comes from opening or reading the local database. Drift
+/// wraps what SQLite reports, since the database is in another isolate.
+bool isLocalDatabaseError(Object error) {
+  final Object cause = error is DriftRemoteException
+      ? error.remoteCause
+      : error;
+  return cause is SqliteException ||
+      cause is FileSystemException ||
+      cause is MissingPlatformDirectoryException;
+}
 
 /// What the player has to be told about the database that was opened.
 enum LocalDataNotice { damaged, notBroughtOver }

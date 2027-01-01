@@ -55,13 +55,9 @@ Future<File> _resolveDatabaseFile() async {
     // The support directory is Party's own (named from Runner.rc), next to
     // its token store.
     final Directory support = await getApplicationSupportDirectory();
-    final Directory documents = await getApplicationDocumentsDirectory();
-    return await copyPartyDatabaseFromSharedLocation(
-      sharedDatabase: File(
-        p.join(documents.path, 'fluxer_app', _desktopDatabaseFileName),
-      ),
-      databaseDirectory: Directory(p.join(support.path, 'database')),
-      partyApiBaseUrl: InstanceConstants.defaultApiBaseUrl,
+    return await resolvePartyWindowsDatabase(
+      support: support,
+      findDocuments: getApplicationDocumentsDirectory,
     );
   }
   if (isFluxerDesktopOs) {
@@ -78,6 +74,33 @@ Future<File> _resolveDatabaseFile() async {
   }
   final Directory dir = await getApplicationDocumentsDirectory();
   return File(p.join(dir.path, 'fluxer.sqlite'));
+}
+
+/// Asks for Documents only while there may be something to copy: Windows
+/// reports an error when that folder is on a share or drive that is away.
+@visibleForTesting
+Future<File> resolvePartyWindowsDatabase({
+  required Directory support,
+  required Future<Directory> Function() findDocuments,
+}) async {
+  final Directory directory = Directory(p.join(support.path, 'database'));
+  final File target = File(p.join(directory.path, _desktopDatabaseFileName));
+  if (target.existsSync() && !_pendingCopyMarker(target).existsSync()) {
+    return target;
+  }
+  Directory? documents;
+  try {
+    documents = await findDocuments();
+  } on Object catch (error) {
+    talker.warning('[Database] Documents not found: ${_describe(error)}');
+  }
+  return await copyPartyDatabaseFromSharedLocation(
+    sharedDatabase: documents == null
+        ? null
+        : File(p.join(documents.path, 'fluxer_app', _desktopDatabaseFileName)),
+    databaseDirectory: directory,
+    partyApiBaseUrl: InstanceConstants.defaultApiBaseUrl,
+  );
 }
 
 @visibleForTesting
@@ -117,11 +140,12 @@ File _pendingCopyMarker(File database) => File('${database.path}.copy-pending');
 /// instance. The shared file is only read, never moved or deleted, since it
 /// may belong to the upstream app. Without a copy Party starts signed out.
 ///
-/// A copy that fails is made on a later start, unless the player has signed in
+/// A [sharedDatabase] of null means that its folder cannot be reached. A copy
+/// that fails is made on a later start, unless the player has signed in
 /// to the new database meanwhile.
 @visibleForTesting
 Future<File> copyPartyDatabaseFromSharedLocation({
-  required File sharedDatabase,
+  required File? sharedDatabase,
   required Directory databaseDirectory,
   required String partyApiBaseUrl,
 }) async {
@@ -147,17 +171,19 @@ Future<File> copyPartyDatabaseFromSharedLocation({
   }
   final File partial = File('${target.path}.copying');
   try {
-    if (!sharedDatabase.existsSync()) {
-      // A Documents folder on a network share or in the cloud can be away.
-      if (!sharedDatabase.parent.parent.existsSync()) {
-        throw const FileSystemException('Documents cannot be reached');
-      }
-    } else if (await _copySharedDatabase(
-      sharedDatabase: sharedDatabase,
-      partial: partial,
-      target: target,
-      partyApi: Uri.parse(partyApiBaseUrl),
-    )) {
+    // A Documents folder on a network share or in the cloud can be away.
+    if (sharedDatabase == null ||
+        (!sharedDatabase.existsSync() &&
+            !sharedDatabase.parent.parent.existsSync())) {
+      throw const FileSystemException('Documents cannot be reached');
+    }
+    if (sharedDatabase.existsSync() &&
+        await _copySharedDatabase(
+          sharedDatabase: sharedDatabase,
+          partial: partial,
+          target: target,
+          partyApi: Uri.parse(partyApiBaseUrl),
+        )) {
       talker.info('[Database] Copied Party data out of the shared database');
     }
     if (pending.existsSync()) {

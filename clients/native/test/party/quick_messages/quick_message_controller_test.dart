@@ -7,6 +7,7 @@ import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dar
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
@@ -230,6 +231,20 @@ void main() {
       expect(rig.texts, <String>['push']);
     });
   }
+
+  test('a key sends right after the connection is back, before the first '
+      'answer on it', () async {
+    final ProviderContainer c = await start();
+    link.stale = true;
+    c.read(gatewaySessionRecoveryProvider.notifier).bump();
+    await controller(c).sendFromKey(1);
+    expect(rig.texts, <String>['brb']);
+
+    c.read(gatewaySessionRecoveryProvider.notifier).lastAt = DateTime.now()
+        .subtract(const Duration(minutes: 2));
+    await controller(c).sendFromKey(2);
+    expect(rig.texts, <String>['brb']);
+  });
 
   test('a key still sends while Party rests its connection, hidden outside '
       'voice', () async {

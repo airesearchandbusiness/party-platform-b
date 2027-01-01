@@ -332,6 +332,9 @@ class CloudUploadController extends _$CloudUploadController {
         .updateSendingProgress(nonce, progress * 100);
   }
 
+  /// The server turned the request down and it will be sent again.
+  void noteSendRejected(String nonce) => _sentSendBodies.remove(nonce);
+
   void cancelMessageUpload(String nonce) {
     final CancelToken? sendToken = _sendTokens.remove(nonce);
     if (sendToken != null) {

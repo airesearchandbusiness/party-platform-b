@@ -68,6 +68,21 @@ void main() {
   List<File> damagedFiles() =>
       files().where((File file) => file.path.contains('.damaged')).toList();
 
+  test('an error from the database is known as one', () async {
+    final FluxerDatabase database = FluxerDatabase();
+    await database.customStatement('DROP TABLE auth_sessions');
+    Object? error;
+    try {
+      await database.authSessionDao.getAllSessions();
+    } on Object catch (e) {
+      error = e;
+    }
+    await database.close();
+
+    expect(isLocalDatabaseError(error!), isTrue);
+    expect(isLocalDatabaseError(StateError('network')), isFalse);
+  });
+
   test('a healthy database is left as it is', () async {
     await createDatabase();
 

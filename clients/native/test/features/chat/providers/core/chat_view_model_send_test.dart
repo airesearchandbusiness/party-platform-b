@@ -2051,6 +2051,101 @@ void main() {
       expect(adapter.lastBody?['content'], 'offline');
     });
 
+    for (final bool lookupFails in <bool>[true, false]) {
+      test('can be discarded without deleting a message like it, after a '
+          'lookup that ${lookupFails ? 'failed' : 'found nothing'}', () async {
+        final (container, adapter, notifier, connection) = await setUpOldSend();
+        connection.current = GatewayState.connected;
+        adapter
+          ..failLatestFetch = lookupFails
+          ..failureCode = '0';
+        await notifier.retryMessageSend(oldNonce);
+        await _flushAsync();
+        adapter.failLatestFetch = false;
+
+        // The player sends the same words from the phone instead.
+        adapter.latestMessages.add(delivered);
+        notifier.deleteFailedMessage(
+          container.read(chatViewModelProvider).messages.first.id,
+        );
+        await _flushAsync();
+
+        expect(adapter.deletedPaths, isEmpty);
+      });
+    }
+
+    test('is not posted again when it is saved media the server has', () async {
+      final (container, adapter, notifier, _) = await setUpOldSend(
+        extra: <String, Object?>{
+          'content': '',
+          'reply_mention': true,
+          'favorite_meme_id': '77',
+          'favorite_meme_filename': 'meme.png',
+        },
+      );
+      adapter.latestMessages.add(<String, Object?>{
+        ...delivered,
+        'content': '',
+        'attachments': <Object?>[
+          <String, Object?>{
+            'id': '5',
+            'filename': 'meme.png',
+            'size': 1,
+            'flags': 0,
+          },
+        ],
+      });
+
+      await notifier.retryMessageSend(oldNonce);
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 0);
+      expect(
+        container.read(chatViewModelProvider).messages.single.id,
+        delivered['id'],
+      );
+    });
+
+    test('saved media keeps its filename for a later start', () async {
+      final (container, adapter, _) = await setUpChannel();
+      adapter.holdSend = true;
+      addTearDown(adapter.releaseSend);
+      await container
+          .read(chatViewModelProvider.notifier)
+          .sendFavoriteMemeMessage(
+            const FavoriteMeme(
+              id: '77',
+              userId: 'me',
+              name: 'meme',
+              altText: null,
+              tags: <String>[],
+              attachmentId: '5',
+              filename: 'meme.png',
+              contentType: 'image/png',
+              contentHash: null,
+              size: 1,
+              width: null,
+              height: null,
+              duration: null,
+              isGifv: false,
+              url: 'https://media.example/meme.png',
+              klipySlug: null,
+              tenorSlugId: null,
+            ),
+          );
+      await _flushAsync();
+
+      final rows = await container
+          .read(fluxerDatabaseProvider)
+          .localMessageSendsDao
+          .getForAuthor('me');
+      expect(
+        (jsonDecode(rows.single.payloadJson)
+            as Map<String, dynamic>)['favorite_meme_filename'],
+        'meme.png',
+      );
+    });
+
     test('a forward goes out without matching another message', () async {
       final (_, adapter, notifier, _) = await setUpOldSend(
         extra: <String, Object?>{
@@ -2182,6 +2277,48 @@ void main() {
       expect(adapter.postedContents, <String>['clip']);
       expect(toasts(container), isEmpty);
       expect(container.read(messageUploadSessionsProvider('me')), isEmpty);
+    });
+
+    test('are reported when they were waiting out a rate limit', () async {
+      final (container, adapter, _) = await setUpUpload(held: false);
+      adapter
+        ..rateLimitedSends = 1
+        ..rateLimitRetryAfterSeconds = 0.2;
+      await container
+          .read(chatViewModelProvider.notifier)
+          .sendMessage(text: 'clip');
+      await pumpEventQueue();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(adapter.messagePostCount, 1);
+
+      switchAccount(container);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 1);
+      expect(toasts(container), <String>[
+        container.read(appLocalizationsProvider).accountSwitchUploadCancelled,
+      ]);
+    });
+
+    test('end without a word when signing out', () async {
+      final (container, _, client) = await setUpUpload();
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+      await notifier.sendMessage(text: 'clip');
+      await pumpEventQueue();
+
+      // As signOutCurrentAccount does.
+      notifier.partyEndUploads();
+      container
+        ..invalidate(currentUserIdProvider)
+        ..invalidate(chatViewModelProvider);
+      await pumpEventQueue();
+
+      expect(client.tokens.single.isCancelled, isTrue);
+      expect(container.read(messageUploadSessionsProvider('me')), isEmpty);
+      expect(toasts(container), isEmpty);
     });
 
     test('say nothing of a message that had already failed', () async {
@@ -3471,6 +3608,7 @@ class _SendAdapter implements HttpClientAdapter {
   /// The text of each message posted, in order.
   final List<String?> postedContents = <String?>[];
   final List<String> reactionPuts = <String>[];
+  final List<String> deletedPaths = <String>[];
   String? lastEditContent;
   int editRequestCount = 0;
   bool holdSend = false;
@@ -3529,6 +3667,9 @@ class _SendAdapter implements HttpClientAdapter {
         return ResponseBody.fromString('', 503);
       }
       return _json(isAround ? aroundMessages : latestMessages);
+    }
+    if (options.method == 'DELETE') {
+      deletedPaths.add(path);
     }
     if (options.method == 'GET') {
       for (final Map<String, Object?> row in latestMessages) {

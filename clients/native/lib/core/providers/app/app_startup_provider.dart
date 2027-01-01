@@ -78,7 +78,6 @@ import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod/riverpod.dart' show ProviderSubscription;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:sqlite3/common.dart' show SqliteException;
 
 part 'app_startup_provider.g.dart';
 
@@ -151,7 +150,7 @@ class AppStartup extends _$AppStartup {
       await _validateAndRestore();
     } catch (e, st) {
       talker.error('[AppStartup] Startup failed', e, st);
-      if (e is SqliteException || e is AuthTokenStorageException) {
+      if (isLocalDatabaseError(e) || e is AuthTokenStorageException) {
         _showLocalDataToast(
           (FluxerLocalizations l10n) => l10n.localDataUnreadableToast,
         );

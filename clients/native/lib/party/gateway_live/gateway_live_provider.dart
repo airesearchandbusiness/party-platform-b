@@ -61,6 +61,10 @@ class PartyGatewayLive extends Notifier<bool> {
 /// True while Party itself put the connection to rest (hidden outside voice
 /// on macOS and Linux): the network is not known to be down, and requests
 /// do not need the socket.
+///
+/// After a resume the last answer the connection knows of is still from the
+/// old socket, and the first new one takes most of a heartbeat, so a session
+/// that came back a moment ago counts as answered.
 final Provider<bool Function()> partyGatewayOnlineProvider =
     Provider<bool Function()>(
       (Ref ref) => () {
@@ -73,7 +77,15 @@ final Provider<bool Function()> partyGatewayOnlineProvider =
         );
         return connection.isReconnectSuspended ||
             (connection.state == GatewayState.connected &&
-                !connection.isLikelyStale);
+                (!connection.isLikelyStale || _recoveredJustNow(ref)));
       },
       name: 'partyGatewayOnline',
     );
+
+/// Long enough for the first heartbeat on a new socket and its answer.
+const Duration _kFirstAnswerWait = Duration(seconds: 50);
+
+bool _recoveredJustNow(Ref ref) {
+  final DateTime? at = ref.read(gatewaySessionRecoveryProvider.notifier).lastAt;
+  return at != null && DateTime.now().difference(at) < _kFirstAnswerWait;
+}

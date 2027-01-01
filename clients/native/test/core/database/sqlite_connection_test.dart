@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/database/account_data_owner.dart';
 import 'package:fluxer_app/core/database/sqlite_connection.dart';
 import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {
@@ -109,6 +110,32 @@ void main() {
         db.close();
       }
     }
+
+    test('starts without Documents and copies once it is back', () async {
+      openShared(<String?>[snapshotOn(partyApi)]).close();
+      final Directory support = databaseDirectory.parent;
+      Future<File> resolve(Future<Directory> Function() findDocuments) =>
+          resolvePartyWindowsDatabase(
+            support: support,
+            findDocuments: findDocuments,
+          );
+
+      final File target = await resolve(
+        () async => throw MissingPlatformDirectoryException('no Documents'),
+      );
+      expect(target.existsSync(), isFalse);
+      expect(File('${target.path}.copy-pending').existsSync(), isTrue);
+
+      await resolve(() async => Directory(p.join(root.path, 'Documents')));
+      expect(userIds(target), <String>['user-0']);
+      expect(File('${target.path}.copy-pending').existsSync(), isFalse);
+
+      // Nothing is left to copy, so the folder is no longer needed.
+      expect(
+        (await resolve(() async => fail('asked for Documents'))).path,
+        target.path,
+      );
+    });
 
     test(
       'copies a database whose accounts are all on Party, keeping the original',
