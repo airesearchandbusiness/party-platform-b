@@ -9,9 +9,11 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_realtime_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 import 'package:fluxer_app/features/settings/domain/tts_notification_mode.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts.dart';
 import 'package:fluxer_app/features/voice/tts/tts_incoming_message_handler.dart';
 import 'package:fluxer_app/features/voice/tts/tts_locale_utils.dart';
@@ -84,7 +86,12 @@ class FluxerTtsService extends _$FluxerTtsService {
     return _engine.speakMessage(
       messageId: message.id,
       channelId: message.channelId,
-      content: message.speakableContent,
+      content: ref.read(streamerModeProvider).shouldHideInviteLinks
+          ? replaceInviteLinks(
+              message.speakableContent,
+              ref.read(appLocalizationsProvider).inviteLinkHidden,
+            )
+          : message.speakableContent,
       rate: rate,
       locale: locale,
     );
@@ -191,6 +198,9 @@ Future<void> _handleMessageCreated({
       ttsNotificationMode: notificationPrefs.ttsNotificationMode,
       locale: formatTtsLocaleTag(ref.read(effectiveAppLocaleProvider)),
       l10n: ref.read(appLocalizationsProvider),
+      hiddenInviteLabel: ref.read(streamerModeProvider).shouldHideInviteLinks
+          ? ref.read(appLocalizationsProvider).inviteLinkHidden
+          : null,
       deduper: deduper,
       isDm: event.snapshot.isDm,
       // Party: highlight words count as a mention.

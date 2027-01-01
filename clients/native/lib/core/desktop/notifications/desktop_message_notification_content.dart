@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_content_stripper.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_name_resolvers.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 
@@ -114,7 +115,13 @@ String buildDesktopNotificationBody({
   Map<String, String> userNames = const <String, String>{},
   Map<String, String> roleNames = const <String, String>{},
   Map<String, String> channelNames = const <String, String>{},
+  String? hiddenInviteLabel,
 }) {
+  String shown(String text) => _truncate(
+    hiddenInviteLabel == null
+        ? text
+        : replaceInviteLinks(text, hiddenInviteLabel),
+  );
   final String content = message.content.trim();
   if (content.isNotEmpty) {
     final String rendered = renderDesktopNotificationText(
@@ -123,7 +130,7 @@ String buildDesktopNotificationBody({
       roleNames: roleNames,
       channelNames: channelNames,
     );
-    return _truncate(rendered);
+    return shown(rendered);
   }
   if (message.stickers.isNotEmpty) {
     return l10n.notificationStickerPreview(
@@ -139,13 +146,13 @@ String buildDesktopNotificationBody({
     final String title = embed.title?.trim() ?? '';
     final String description = embed.description?.trim() ?? '';
     if (title.isNotEmpty && description.isNotEmpty) {
-      return _truncate('$title: $description');
+      return shown('$title: $description');
     }
     if (description.isNotEmpty) {
-      return _truncate(description);
+      return shown(description);
     }
     if (title.isNotEmpty) {
-      return _truncate(title);
+      return shown(title);
     }
   }
   return l10n.notificationNewMessageFallback;
@@ -234,6 +241,7 @@ Future<DesktopMessageNotificationContent?> buildDesktopMessageNotification({
   required Message message,
   required FluxerLocalizations l10n,
   required bool useSubtitle,
+  String? hiddenInviteLabel,
 }) async {
   final DesktopNotificationChannelContext? channel =
       await resolveDesktopNotificationChannel(
@@ -274,6 +282,7 @@ Future<DesktopMessageNotificationContent?> buildDesktopMessageNotification({
       database: database,
       content: content,
     ),
+    hiddenInviteLabel: hiddenInviteLabel,
   );
   return DesktopMessageNotificationContent(
     title: title.title,

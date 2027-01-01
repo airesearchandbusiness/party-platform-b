@@ -63,6 +63,7 @@ typedef FluxerMaskedLinkHoverHandler =
       PointerEvent event, {
       required bool entered,
     });
+typedef FluxerLinkHider = String Function(String text, String label);
 typedef FluxerAlertBuilder =
     Widget Function(
       BuildContext context,
@@ -153,6 +154,8 @@ class FluxerMarkdownConfig {
     this.onTapLink,
     this.onMiddleClickLink,
     this.onMaskedLinkHover,
+    this.hiddenLinkLabel,
+    this.hideLinks,
     this.alertBuilder,
     this.spoilersInitiallyRevealed = false,
     this.spoilerSyncController,
@@ -194,6 +197,11 @@ class FluxerMarkdownConfig {
   final FluxerLinkTapHandler? onTapLink;
   final FluxerLinkTapHandler? onMiddleClickLink;
   final FluxerMaskedLinkHoverHandler? onMaskedLinkHover;
+
+  /// Drawn in place of each link that [hideLinks] takes out of a text. Null
+  /// hides nothing.
+  final String? hiddenLinkLabel;
+  final FluxerLinkHider? hideLinks;
   final FluxerAlertBuilder? alertBuilder;
   final bool spoilersInitiallyRevealed;
   final FluxerSpoilerSyncController? spoilerSyncController;
@@ -205,6 +213,12 @@ class FluxerMarkdownConfig {
   final bool alwaysUnderlineLinks;
   final bool dimStrikethroughText;
   final AnsiPalette? ansiPalette;
+
+  /// [text] without the links that [hideLinks] takes out.
+  String withoutHiddenLinks(String text) {
+    final String? label = hiddenLinkLabel;
+    return label == null ? text : hideLinks?.call(text, label) ?? text;
+  }
 
   Object get layoutCacheKey => (
     animateCustomEmoji,
@@ -229,5 +243,6 @@ class FluxerMarkdownConfig {
     unicodeEmojiMatcher,
     internalLinkPattern,
     selectionContextMenuBuilder,
+    hiddenLinkLabel,
   );
 }

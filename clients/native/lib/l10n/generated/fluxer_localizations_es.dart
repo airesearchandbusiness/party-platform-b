@@ -1041,6 +1041,15 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
       'Prueba a pedir una invitación nueva.';
 
   @override
+  String get embedInviteHiddenTitle => 'Invite hidden';
+
+  @override
+  String get embedInviteHiddenSubtitle => 'Streamer mode hides invites.';
+
+  @override
+  String get inviteLinkHidden => 'Invite link hidden';
+
+  @override
   String get embedInviteUnavailable => 'Invitación no disponible';
 
   @override

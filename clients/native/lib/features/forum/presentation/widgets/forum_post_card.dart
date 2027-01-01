@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/chat/utils/media/media_dimension_utils.dart'
 import 'package:fluxer_app/features/chat/utils/media/media_proxy_url.dart';
 import 'package:fluxer_app/features/forum/domain/forum_channel.dart';
 import 'package:fluxer_app/features/forum/presentation/widgets/forum_tag_chip.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -57,6 +58,7 @@ class ForumPostCardData {
     this.unreadCount = 0,
     this.hasUnread = false,
     this.authorBlocked = false,
+    this.hideInviteLinks = false,
   });
 
   final Channel forum;
@@ -68,6 +70,7 @@ class ForumPostCardData {
   final int unreadCount;
   final bool hasUnread;
   final bool authorBlocked;
+  final bool hideInviteLinks;
 }
 
 const FluxerMediaDimensions _previewDimensions = FluxerMediaDimensions(
@@ -478,7 +481,10 @@ class _ForumPostSnippet extends StatelessWidget {
         ),
       );
     }
-    final String snippet = _snippet(message);
+    final String content = _snippet(message);
+    final String snippet = data.hideInviteLinks
+        ? replaceInviteLinks(content, l10n.inviteLinkHidden)
+        : content;
     final TextStyle style = context.textStyles.bodySmall.copyWith(
       color: colors.textSecondary,
     );

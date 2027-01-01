@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/members/domain/guild_members_search_models.dart';
 import 'package:fluxer_app/features/members/presentation/menus/guild_member_context_menu.dart';
 import 'package:fluxer_app/features/members/utils/guild_members_formatting.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -54,6 +55,9 @@ class GuildMemberSearchRow extends ConsumerWidget {
     final String joinMethod = formatGuildMemberJoinMethodPillLabel(
       l10n,
       member,
+      hideInviteCode: ref.watch(
+        streamerModeProvider.select((s) => s.shouldHideInviteLinks),
+      ),
     );
     final String joinedLabel = formatGuildMemberTimestampRelative(
       context,

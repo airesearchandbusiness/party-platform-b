@@ -90,6 +90,7 @@ MessageCreated triageMessage(
   bool isDm = false,
   List<String> mentions = const <String>[],
   int type = 0,
+  String content = 'hello',
 }) => MessageCreated(
   event: MessageCreateEvent(
     message: MessageResponseSchema.fromJson(<String, Object?>{
@@ -101,7 +102,7 @@ MessageCreated triageMessage(
         'discriminator': '0001',
         'flags': 0,
       },
-      'content': 'hello',
+      'content': content,
       'timestamp': '2020-01-01T00:00:00.000Z',
       'type': type,
       'flags': 0,

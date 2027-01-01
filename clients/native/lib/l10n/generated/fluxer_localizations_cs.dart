@@ -1036,6 +1036,15 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
   String get embedInviteUnknownSubtitle => 'Zkuste požádat o novou pozvánku.';
 
   @override
+  String get embedInviteHiddenTitle => 'Invite hidden';
+
+  @override
+  String get embedInviteHiddenSubtitle => 'Streamer mode hides invites.';
+
+  @override
+  String get inviteLinkHidden => 'Invite link hidden';
+
+  @override
   String get embedInviteUnavailable => 'Pozvánka není k dispozici';
 
   @override

@@ -2,6 +2,7 @@ import 'package:fluxer_app/core/media/fluxer_media_url.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
+import 'package:fluxer_app/features/guilds/presentation/widgets/invite_text.dart';
 import 'package:fluxer_app/features/settings/domain/guild/guild_invite_entry.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/guild_desktop_hover_card.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/invites/guild_invite_countdown_text.dart';
@@ -266,7 +267,7 @@ class GuildInvitesListItem extends StatelessWidget {
     final Widget codeCell = Row(
       children: <Widget>[
         Flexible(
-          child: Text(
+          child: InviteText(
             entry.code,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -325,7 +326,7 @@ class GuildInvitesListItem extends StatelessWidget {
   }
 
   Widget _buildInviteCodeText(BuildContext context) {
-    return Text(
+    return InviteText(
       entry.code,
       style: _inviteMonospaceStyle(context),
       maxLines: 1,

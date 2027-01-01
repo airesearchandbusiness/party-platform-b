@@ -1032,6 +1032,15 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
   String get embedInviteUnknownSubtitle => 'Pyydä uutta kutsua.';
 
   @override
+  String get embedInviteHiddenTitle => 'Invite hidden';
+
+  @override
+  String get embedInviteHiddenSubtitle => 'Streamer mode hides invites.';
+
+  @override
+  String get inviteLinkHidden => 'Invite link hidden';
+
+  @override
   String get embedInviteUnavailable => 'Kutsu ei ole käytettävissä';
 
   @override

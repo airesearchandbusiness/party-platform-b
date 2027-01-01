@@ -1035,6 +1035,15 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   String get embedInviteUnknownSubtitle => 'Опитай да поискаш нова покана.';
 
   @override
+  String get embedInviteHiddenTitle => 'Invite hidden';
+
+  @override
+  String get embedInviteHiddenSubtitle => 'Streamer mode hides invites.';
+
+  @override
+  String get inviteLinkHidden => 'Invite link hidden';
+
+  @override
   String get embedInviteUnavailable => 'Поканата е недостъпна';
 
   @override

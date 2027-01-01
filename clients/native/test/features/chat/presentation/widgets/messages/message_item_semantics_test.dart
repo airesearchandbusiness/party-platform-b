@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_reactions_bar.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
@@ -112,6 +113,31 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('hello world')), findsNothing);
     },
   );
+
+  messageItemTestWidgets('streamer mode takes an invite link out at once', (
+    tester,
+  ) async {
+    await _pumpApp(
+      tester,
+      MessageItem(
+        message: _message(content: 'join https://fluxer.gg/sEcReT42 now'),
+        renderSettings: _settings,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp('sEcReT42')), findsWidgets);
+
+    await ProviderScope.containerOf(
+      tester.element(find.byType(MessageItem)),
+    ).read(streamerModeProvider.notifier).setManualEnabled(value: true);
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel(RegExp('sEcReT42')), findsNothing);
+    expect(
+      find.bySemanticsLabel(RegExp('Webhook.*join Invite link hidden now')),
+      findsOneWidget,
+    );
+  });
 
   messageItemTestWidgets('reaction chips expose emoji and count labels', (
     tester,

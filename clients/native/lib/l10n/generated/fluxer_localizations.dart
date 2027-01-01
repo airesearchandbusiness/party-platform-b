@@ -1784,6 +1784,24 @@ abstract class FluxerLocalizations {
   /// **'Try asking for a new invite.'**
   String get embedInviteUnknownSubtitle;
 
+  /// Title of an invite card in chat while streamer mode hides invites.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite hidden'**
+  String get embedInviteHiddenTitle;
+
+  /// Subtitle of an invite card in chat while streamer mode hides invites.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamer mode hides invites.'**
+  String get embedInviteHiddenSubtitle;
+
+  /// Shown in place of an invite link or code while streamer mode hides invites.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite link hidden'**
+  String get inviteLinkHidden;
+
   /// Disabled button label when an invite is unavailable.
   ///
   /// In en, this message translates to:

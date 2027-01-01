@@ -43,7 +43,12 @@ const Channel _forum = Channel(
   defaultReactionEmojiJson: '{"emoji_id":null,"emoji_name":"👍"}',
 );
 
-ForumPostCardData _data({int unreadCount = 4, bool thumbnail = false}) {
+ForumPostCardData _data({
+  int unreadCount = 4,
+  bool thumbnail = false,
+  String? content,
+  bool hideInviteLinks = false,
+}) {
   final DateTime twoDaysAgo = DateTime.now().subtract(
     const Duration(days: 2, hours: 1),
   );
@@ -68,8 +73,9 @@ ForumPostCardData _data({int unreadCount = 4, bool thumbnail = false}) {
       authorId: '200',
       authorName: 'Robin',
       content:
+          content ??
           'We could run a build night, a quiz or a long playtest. Reply '
-          'with the one you would join and when you are free.',
+              'with the one you would join and when you are free.',
       timestamp: twoDaysAgo,
       reactions: const <Reaction>[Reaction(emoji: '👍', count: 17)],
       attachments: thumbnail
@@ -88,6 +94,7 @@ ForumPostCardData _data({int unreadCount = 4, bool thumbnail = false}) {
     ),
     unreadCount: unreadCount,
     hasUnread: unreadCount > 0,
+    hideInviteLinks: hideInviteLinks,
   );
 }
 
@@ -449,5 +456,27 @@ void main() {
       }
     }
     expect(heights[false]! - heights[true]!, inInclusiveRange(4, 16));
+  });
+
+  testWidgets('a post hides an invite link in streamer mode', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        ForumPostCard(
+          data: _data(
+            content: 'join https://fluxer.gg/sEcReT42',
+            hideInviteLinks: true,
+          ),
+          onTap: () {},
+        ),
+        width: 800,
+      ),
+    );
+    expect(find.textContaining('sEcReT42', findRichText: true), findsNothing);
+    expect(
+      find.textContaining('Invite link hidden', findRichText: true),
+      findsOneWidget,
+    );
   });
 }

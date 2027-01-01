@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/chat/utils/messages/spoiler_utils.dart';
 import 'package:fluxer_app/features/emoji/presentation/sheets/emoji_info_bottom_sheet.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_code_utils.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_link_navigator.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
 import 'package:fluxer_app/features/settings/utils/user_settings/open_user_settings_deep_link.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
@@ -302,6 +303,7 @@ FluxerMarkdownConfig createFluxerMarkdownConfig({
   bool alwaysUnderlineLinks = false,
   bool dimStrikethroughText = true,
   bool animateCustomEmoji = true,
+  String? hiddenInviteLabel,
 }) {
   return FluxerMarkdownConfig(
     unicodeEmojiUrlBuilder: getTwemojiUrl,
@@ -334,6 +336,8 @@ FluxerMarkdownConfig createFluxerMarkdownConfig({
     onTapLink: _fluxerOnTapLink,
     onMiddleClickLink: _fluxerOnMiddleClickLink,
     onMaskedLinkHover: handleMaskedLinkHover,
+    hiddenLinkLabel: hiddenInviteLabel,
+    hideLinks: replaceInviteLinks,
     spoilersInitiallyRevealed: revealSpoilers,
     spoilerSyncController: spoilerSyncController,
     spoilerSyncKeyNormalizer: normalizeSpoilerUrl,

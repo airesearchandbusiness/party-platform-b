@@ -14,8 +14,10 @@ import 'package:fluxer_app/features/members/domain/guild_members_search_models.d
 import 'package:fluxer_app/features/members/presentation/widgets/guild_members_desktop_table.dart';
 import 'package:fluxer_app/features/members/providers/guild_members_search_provider.dart';
 import 'package:fluxer_app/features/members/providers/guild_roles_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/theme/contrast.dart';
+import 'package:fluxer_dart/export.dart' show JoinSourceType;
 
 import '../../../../helpers/core_test_provider_overrides.dart';
 import '../../../../helpers/open_test_database.dart';
@@ -39,8 +41,8 @@ class _Search extends GuildMembersSearch {
             roleIds: const <String>['r1'],
             joinedAt: DateTime(2026),
             isBot: false,
-            joinSourceType: null,
-            sourceInviteCode: null,
+            joinSourceType: JoinSourceType.instantInvite,
+            sourceInviteCode: 'sEcReT42',
             inviterId: null,
             userCreatedAt: null,
             communicationDisabledUntil: null,
@@ -110,5 +112,17 @@ void main() {
       contrastRatio(name.style!.color!, coal.chatBackground),
       greaterThanOrEqualTo(4.5),
     );
+
+    // Streamer mode hides the invite the member joined with.
+    final String joinedWith = testL10n.guildMembersJoinSourceInviteCode(
+      'sEcReT42',
+    );
+    expect(find.text(joinedWith), findsOneWidget);
+    await ProviderScope.containerOf(
+      tester.element(find.byType(GuildMembersDesktopTable)),
+    ).read(streamerModeProvider.notifier).setManualEnabled(value: true);
+    await tester.pump();
+    expect(find.text(joinedWith), findsNothing);
+    expect(find.text(testL10n.guildMembersJoinSourceInvite), findsOneWidget);
   });
 }

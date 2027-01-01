@@ -1029,6 +1029,15 @@ class FluxerLocalizationsNb extends FluxerLocalizations {
   String get embedInviteUnknownSubtitle => 'Prøv å be om en ny invitasjon.';
 
   @override
+  String get embedInviteHiddenTitle => 'Invite hidden';
+
+  @override
+  String get embedInviteHiddenSubtitle => 'Streamer mode hides invites.';
+
+  @override
+  String get inviteLinkHidden => 'Invite link hidden';
+
+  @override
   String get embedInviteUnavailable => 'Invitasjon utilgjengelig';
 
   @override

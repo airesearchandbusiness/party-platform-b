@@ -987,6 +987,15 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get embedInviteUnknownSubtitle => '새로운 초대 링크를 요청해 보세요.';
 
   @override
+  String get embedInviteHiddenTitle => 'Invite hidden';
+
+  @override
+  String get embedInviteHiddenSubtitle => 'Streamer mode hides invites.';
+
+  @override
+  String get inviteLinkHidden => 'Invite link hidden';
+
+  @override
   String get embedInviteUnavailable => '초대를 사용할 수 없음';
 
   @override

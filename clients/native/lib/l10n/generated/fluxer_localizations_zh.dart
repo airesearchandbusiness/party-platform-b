@@ -969,6 +969,15 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get embedInviteUnknownSubtitle => '可以请对方重新发送邀请。';
 
   @override
+  String get embedInviteHiddenTitle => 'Invite hidden';
+
+  @override
+  String get embedInviteHiddenSubtitle => 'Streamer mode hides invites.';
+
+  @override
+  String get inviteLinkHidden => 'Invite link hidden';
+
+  @override
   String get embedInviteUnavailable => '邀请不可用';
 
   @override

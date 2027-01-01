@@ -43,8 +43,9 @@ String formatGuildMemberTimestampAbsolute(DateTime date) {
 
 String formatGuildMemberJoinMethodPillLabel(
   FluxerLocalizations l10n,
-  GuildMemberDisplayData member,
-) {
+  GuildMemberDisplayData member, {
+  required bool hideInviteCode,
+}) {
   final JoinSourceType? source = member.joinSourceType;
   if (source == null) {
     return l10n.guildMembersJoinSourceInvite;
@@ -52,7 +53,7 @@ String formatGuildMemberJoinMethodPillLabel(
   return switch (source) {
     JoinSourceType.creator => l10n.guildMembersJoinSourceCreator,
     JoinSourceType.instantInvite =>
-      member.sourceInviteCode != null
+      member.sourceInviteCode != null && !hideInviteCode
           ? l10n.guildMembersJoinSourceInviteCode(member.sourceInviteCode!)
           : l10n.guildMembersJoinSourceInvite,
     JoinSourceType.vanityUrl => l10n.guildMembersJoinSourceVanityUrl,
