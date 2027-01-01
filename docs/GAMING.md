@@ -506,7 +506,9 @@ unless you are in voice; see
 For messages, **One notification per channel** keeps one notification per
 channel and updates its text and count ("+2 more messages") instead of
 adding a new banner for each message. A DM or a mention of you shows the
-banner again.
+banner again. Reading the channel on another device takes the notification
+away, so the next message shows a banner; if this computer was asleep or
+offline meanwhile, that happens when it connects again.
 
 Where: **Settings > Gaming > Calls and notifications**.
 

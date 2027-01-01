@@ -4,10 +4,14 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+    hide Message;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/gateway/channel_last_message_index.dart';
 import 'package:fluxer_app/core/gateway/gateway_event_handler.dart';
+import 'package:fluxer_app/core/push/android/local_notifications.dart';
 import 'package:fluxer_app/features/channels/data/ack_batcher.dart';
 import 'package:fluxer_app/features/channels/data/read_state_repository.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
@@ -18,6 +22,7 @@ import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 import '../../helpers/open_test_database.dart';
+import '../../party/desktop_toasts/support/fake_windows_notifications.dart';
 
 class _ReadStateAckAdapter implements HttpClientAdapter {
   final List<Map<String, Object?>> ackedReadStates = <Map<String, Object?>>[];
@@ -2013,6 +2018,98 @@ void main() {
       );
     },
   );
+
+  // Party: what was read elsewhere while the session could not be resumed.
+  group('a full READY clears notifications', () {
+    final List<(String, String?)> cleared = <(String, String?)>[];
+
+    setUp(() {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      FlutterLocalNotificationsPlatform.instance = FakeWindowsNotifications();
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      cleared.clear();
+      LocalPushNotifications().desktopChannelToastIds =
+          (String channelId, {String? upToMessageId}) {
+            cleared.add((channelId, upToMessageId));
+            return const <int>[];
+          };
+    });
+    tearDown(() {
+      LocalPushNotifications().desktopChannelToastIds = null;
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    test('only for channels read further since the last one', () async {
+      final db = openTestDatabase();
+      final handler = GatewayEventHandler(database: db, currentUserId: 'me');
+      await handler.handle(
+        _readyEvent(
+          readStates: const <GatewayReadState>[
+            GatewayReadState(id: 'read-on-phone', lastMessageId: '10'),
+            GatewayReadState(id: 'untouched', lastMessageId: '10'),
+            GatewayReadState(id: 'never-read'),
+          ],
+        ),
+      );
+      await pumpEventQueue();
+      expect(cleared, isEmpty, reason: 'nothing can be up on a fresh start');
+
+      await handler.handle(
+        _readyEvent(
+          readStates: const <GatewayReadState>[
+            GatewayReadState(id: 'read-on-phone', lastMessageId: '20'),
+            GatewayReadState(id: 'untouched', lastMessageId: '10'),
+            GatewayReadState(id: 'never-read'),
+            GatewayReadState(id: 'new-dm', lastMessageId: '30'),
+            GatewayReadState(id: 'new-unread'),
+          ],
+        ),
+      );
+      await pumpEventQueue();
+      expect(cleared, <(String, String?)>[
+        ('read-on-phone', '20'),
+        ('new-dm', '30'),
+      ]);
+    });
+
+    test('not for a channel the player marked unread', () async {
+      final db = openTestDatabase();
+      final handler = GatewayEventHandler(database: db, currentUserId: 'me');
+      await handler.handle(_readyEvent());
+      await db.readStateDao.upsertReadStates(<ReadStatesCompanion>[
+        const ReadStatesCompanion(
+          channelId: Value('marked'),
+          lastMessageId: Value('10'),
+          manual: Value(true),
+        ),
+      ]);
+      await handler.handle(
+        _readyEvent(
+          readStates: const <GatewayReadState>[
+            GatewayReadState(id: 'marked', lastMessageId: '10'),
+          ],
+        ),
+      );
+      await pumpEventQueue();
+      expect(cleared, isEmpty);
+    });
+
+    test('not when another account signs in', () async {
+      final db = openTestDatabase();
+      final handler = GatewayEventHandler(database: db);
+      await handler.handle(_readyEvent());
+      await handler.handle(
+        _readyEvent(
+          userId: 'someone-else',
+          readStates: const <GatewayReadState>[
+            GatewayReadState(id: 'channel-1', lastMessageId: '20'),
+          ],
+        ),
+      );
+      await pumpEventQueue();
+      expect(cleared, isEmpty);
+    });
+  });
 }
 
 class _ReadStateSqlCounter extends QueryInterceptor {
