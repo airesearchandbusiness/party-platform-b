@@ -221,7 +221,10 @@ class DeepLinkHandler extends _$DeepLinkHandler {
     if (path.isEmpty || !path.startsWith('/')) {
       return;
     }
-    final Uri uri = Uri(path: path);
+    final Uri? uri = Uri.tryParse(path);
+    if (uri == null) {
+      return;
+    }
     talker.info('[DeepLink] Push path: $path');
     _handleDeepLink(uri);
   }

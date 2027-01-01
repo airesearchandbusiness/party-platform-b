@@ -98,6 +98,25 @@ void main() {
       '/channels/@me/123',
     );
   });
+
+  test('a queued settings link keeps its section', () {
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        deepLinkHandlerProvider.overrideWith(_InertDeepLinkHandler.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(authStateProvider.notifier).setAuthenticated(value: true);
+
+    container
+        .read(deepLinkHandlerProvider.notifier)
+        .handlePath('/settings/user?section=voice');
+
+    expect(
+      container.read(pendingPushNotificationPathProvider)?.path,
+      '/settings/user?section=voice',
+    );
+  });
 }
 
 final class _RecordingDeepLinkHandler extends DeepLinkHandler {
