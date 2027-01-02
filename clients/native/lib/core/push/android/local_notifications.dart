@@ -398,7 +398,7 @@ final class LocalPushNotifications {
       await _plugin.show(
         id: id,
         title: title,
-        body: body,
+        body: await _bodyForServer(body),
         notificationDetails: details,
         payload: payloadJson,
       );
@@ -825,6 +825,33 @@ final class LocalPushNotifications {
     }
   }
 
+  /// [body] as the desktop has to receive it to show it as written. Many
+  /// Linux desktops read the body, though never the title, as markup.
+  /// Asked each time, since the notification server can be replaced.
+  Future<String> _bodyForServer(String body) async {
+    final LinuxFlutterLocalNotificationsPlugin? linux = _plugin
+        .resolvePlatformSpecificImplementation<
+          LinuxFlutterLocalNotificationsPlugin
+        >();
+    if (linux == null) {
+      return body;
+    }
+    try {
+      if (!(await linux.getCapabilities()).bodyMarkup) {
+        return body;
+      }
+    } on Object catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('[LocalPushNotifications] capabilities: $e\n$st');
+      }
+      return body;
+    }
+    return body
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;');
+  }
+
   Future<bool> showDesktopMessage({
     required int id,
     required String title,
@@ -885,7 +912,7 @@ final class LocalPushNotifications {
       await _plugin.show(
         id: id,
         title: title,
-        body: body,
+        body: await _bodyForServer(body),
         notificationDetails: details,
         payload: jsonEncode(payload),
       );
