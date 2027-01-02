@@ -23340,6 +23340,18 @@ abstract class FluxerLocalizations {
   /// **'Moderation actions and community changes will appear here.'**
   String get guildSettingsAuditLogEmptyDescription;
 
+  /// Shown under the activity log filters when the entries for a newly chosen filter could not be loaded and the earlier list is still shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load that filter. Choose it again to retry.'**
+  String get guildSettingsAuditLogFilterFailed;
+
+  /// Shown above a retry button at the end of the activity log when older entries could not be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load older entries.'**
+  String get guildSettingsAuditLogLoadMoreFailed;
+
   /// Default option in the activity log filter by user dropdown.
   ///
   /// In en, this message translates to:

@@ -14220,6 +14220,14 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
       'Ovdje će se prikazivati radnje moderiranja i promjene zajednice.';
 
   @override
+  String get guildSettingsAuditLogFilterFailed =>
+      'Couldn\'t load that filter. Choose it again to retry.';
+
+  @override
+  String get guildSettingsAuditLogLoadMoreFailed =>
+      'Couldn\'t load older entries.';
+
+  @override
   String get guildSettingsAuditLogFilterAllUsers => 'Svi korisnici';
 
   @override

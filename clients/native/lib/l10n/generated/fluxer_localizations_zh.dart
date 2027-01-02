@@ -13310,6 +13310,14 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get guildSettingsAuditLogEmptyDescription => '管理操作和社区变更将在此处显示。';
 
   @override
+  String get guildSettingsAuditLogFilterFailed =>
+      'Couldn\'t load that filter. Choose it again to retry.';
+
+  @override
+  String get guildSettingsAuditLogLoadMoreFailed =>
+      'Couldn\'t load older entries.';
+
+  @override
   String get guildSettingsAuditLogFilterAllUsers => '所有用户';
 
   @override

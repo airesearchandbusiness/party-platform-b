@@ -14225,6 +14225,14 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
       'Akce moderování a změny komunity se zobrazí zde.';
 
   @override
+  String get guildSettingsAuditLogFilterFailed =>
+      'Couldn\'t load that filter. Choose it again to retry.';
+
+  @override
+  String get guildSettingsAuditLogLoadMoreFailed =>
+      'Couldn\'t load older entries.';
+
+  @override
   String get guildSettingsAuditLogFilterAllUsers => 'Všichni uživatelé';
 
   @override

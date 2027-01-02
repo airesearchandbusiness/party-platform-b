@@ -14299,6 +14299,14 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
       'Тут відображатимуться дії модерації та зміни спільноти.';
 
   @override
+  String get guildSettingsAuditLogFilterFailed =>
+      'Couldn\'t load that filter. Choose it again to retry.';
+
+  @override
+  String get guildSettingsAuditLogLoadMoreFailed =>
+      'Couldn\'t load older entries.';
+
+  @override
   String get guildSettingsAuditLogFilterAllUsers => 'Усі користувачі';
 
   @override

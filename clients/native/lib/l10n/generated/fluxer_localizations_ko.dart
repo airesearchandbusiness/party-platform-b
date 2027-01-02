@@ -13582,6 +13582,14 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
       '모더레이션 작업 및 커뮤니티 변경 내역이 여기에 표시됩니다.';
 
   @override
+  String get guildSettingsAuditLogFilterFailed =>
+      'Couldn\'t load that filter. Choose it again to retry.';
+
+  @override
+  String get guildSettingsAuditLogLoadMoreFailed =>
+      'Couldn\'t load older entries.';
+
+  @override
   String get guildSettingsAuditLogFilterAllUsers => '모든 사용자';
 
   @override

@@ -14298,6 +14298,14 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
       'Čia bus rodomi moderavimo veiksmai ir bendruomenės pakeitimai.';
 
   @override
+  String get guildSettingsAuditLogFilterFailed =>
+      'Couldn\'t load that filter. Choose it again to retry.';
+
+  @override
+  String get guildSettingsAuditLogLoadMoreFailed =>
+      'Couldn\'t load older entries.';
+
+  @override
   String get guildSettingsAuditLogFilterAllUsers => 'Visi naudotojai';
 
   @override

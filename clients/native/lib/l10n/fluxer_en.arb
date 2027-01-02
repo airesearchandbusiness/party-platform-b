@@ -17054,6 +17054,14 @@
   "@guildSettingsAuditLogEmptyDescription": {
     "description": "Empty-state body in the activity log tab when there are no log entries to show."
   },
+  "guildSettingsAuditLogFilterFailed": "Couldn't load that filter. Choose it again to retry.",
+  "@guildSettingsAuditLogFilterFailed": {
+    "description": "Shown under the activity log filters when the entries for a newly chosen filter could not be loaded and the earlier list is still shown."
+  },
+  "guildSettingsAuditLogLoadMoreFailed": "Couldn't load older entries.",
+  "@guildSettingsAuditLogLoadMoreFailed": {
+    "description": "Shown above a retry button at the end of the activity log when older entries could not be loaded."
+  },
   "guildSettingsAuditLogFilterAllUsers": "All users",
   "@guildSettingsAuditLogFilterAllUsers": {
     "description": "Default option in the activity log filter by user dropdown."
