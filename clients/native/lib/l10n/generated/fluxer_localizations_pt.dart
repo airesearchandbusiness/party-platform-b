@@ -19915,6 +19915,10 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'Your screen share ended when the call moved to another voice region. You can start it again.';
 
   @override
+  String get partyMicrophoneNotChanged =>
+      'Your microphone could not be changed. The one you had is still in use.';
+
+  @override
   String get partyAudioDeviceUseEarpieceAction => 'Use earpiece';
 
   @override

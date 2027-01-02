@@ -5522,10 +5522,16 @@ class VoiceSession extends _$VoiceSession {
     final VoiceSettingsApplicator applicator = _voiceSettingsApplicator();
     final double inputGain = inputVoiceVolumePercentToGain(next.inputVolume);
     if (audioChanged) {
-      await mesh.refreshMicrophone(
-        options: applicator.buildAudioCaptureOptions(micSettings),
-        inputGain: inputGain,
-      );
+      try {
+        await mesh.refreshMicrophone(
+          options: applicator.buildAudioCaptureOptions(micSettings),
+          inputGain: inputGain,
+        );
+      } on Object catch (e, st) {
+        talker.warning('[Voice] Changing the microphone failed: $e', e, st);
+        // Not awaited: it may ask the player, and the rest is still to change.
+        unawaited(_sayMicrophoneNotChanged(mesh, e));
+      }
     } else if (inputVolumeChanged) {
       await mesh.applyInputGain(inputGain);
     }
@@ -5535,6 +5541,27 @@ class VoiceSession extends _$VoiceSession {
     if (screenShareQualityChanged) {
       // Party (w11-share-presets): one change at a time, the newest last.
       await _applyLiveShareSettings(republish: false);
+    }
+  }
+
+  /// Party: in a direct call the microphone of before goes on, so this is a
+  /// notice, not the error that shows the microphone as not working.
+  Future<void> _sayMicrophoneNotChanged(
+    VoiceMeshTransport mesh,
+    Object failure,
+  ) async {
+    bool isCurrent() => ref.mounted && identical(state.mesh, mesh);
+    if (!isCurrent()) {
+      return;
+    }
+    final bool said = await _handleCaptureFailure(
+      MediaPermissionBlockedKind.microphone,
+      failure,
+    );
+    if (!said && isCurrent()) {
+      ref.read(voiceMicrophoneNoticeProvider)(
+        (l10n) => l10n.partyMicrophoneNotChanged,
+      );
     }
   }
 
