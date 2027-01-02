@@ -66,6 +66,16 @@ void main() {
       expect(shownError(call), contains('screen share ended'));
     });
 
+    test('ends a share that only asks the player again', () async {
+      final Call call = await sharingWithCamera();
+      call.shareAsksFirst = true;
+      await call.changeRegion();
+      expect(call.log, <String>['hear', 'camera', 'ask']);
+      expect(call.me.sharing, isFalse);
+      expect(call.server?.selfStream, isFalse);
+      expect(shownError(call), contains('screen share ended'));
+    });
+
     test('left while the camera opens leaves nothing running', () async {
       final Call call = await sharingWithCamera();
       final Completer<void> left = Completer<void>();

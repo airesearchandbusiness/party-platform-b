@@ -255,6 +255,10 @@ class _CallApplicator extends FakeVoiceSettingsApplicator {
     String? sourceId,
     void Function(Object? error)? onBroadcastSettled,
   }) async {
+    if (enabled && _call.shareAsksFirst) {
+      _call.log.add('ask');
+      return true;
+    }
     await participant.setScreenShareEnabled(enabled);
     return false;
   }
@@ -307,6 +311,9 @@ class Call {
   bool cameraFails = false;
   bool shareFails = false;
   bool microphoneFails = false;
+
+  /// As on an iPhone: a start only asks the player, and nothing runs yet.
+  bool shareAsksFirst = false;
   Future<void> Function()? beforeCamera;
 
   /// While false the server's answers are held back.

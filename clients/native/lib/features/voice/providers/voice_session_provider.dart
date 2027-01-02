@@ -2531,7 +2531,9 @@ class VoiceSession extends _$VoiceSession {
         );
         return kVoiceSessionErrorScreenShareEnded;
       }
-      await applicator.setScreenShareEnabled(
+      // True means that the player is being asked: nothing runs yet, and a
+      // share they did not just ask for must not wait for an answer.
+      final bool asksPlayer = await applicator.setScreenShareEnabled(
         participant: participant,
         room: room,
         settings: settings,
@@ -2539,7 +2541,7 @@ class VoiceSession extends _$VoiceSession {
         captureScreenAudio: screenShareCapturesSystemAudio,
         sourceId: ref.read(activeScreenShareSourceProvider)?.id,
       );
-      started = true;
+      started = !asksPlayer;
     } on Object catch (e, st) {
       talker.warning('[Voice] Share after region change: $e', e, st);
     }
