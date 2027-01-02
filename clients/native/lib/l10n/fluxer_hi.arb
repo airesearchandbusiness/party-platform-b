@@ -1107,7 +1107,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 दिन {productName} का} other{{count} दिन {productName} के}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} दिन {productName} का} other{{count} दिन {productName} के}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -1120,7 +1120,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 हफ़्ता {productName}} other{{count} हफ़्ते {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} हफ़्ता {productName}} other{{count} हफ़्ते {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -1133,7 +1133,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 महीना {productName}} other{{count} महीने {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} महीना {productName}} other{{count} महीने {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -1146,7 +1146,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 साल का {productName}} other{{count} साल का {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} साल का {productName}} other{{count} साल का {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

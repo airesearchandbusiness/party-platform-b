@@ -1973,25 +1973,25 @@ abstract class FluxerLocalizations {
   /// Gift duration title in days.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day of {productName}} other{{count} days of {productName}}}'**
+  /// **'{count, plural, =1{{count} day of {productName}} other{{count} days of {productName}}}'**
   String embedGiftDurationDays(int count, String productName);
 
   /// Gift duration title in weeks.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 week of {productName}} other{{count} weeks of {productName}}}'**
+  /// **'{count, plural, =1{{count} week of {productName}} other{{count} weeks of {productName}}}'**
   String embedGiftDurationWeeks(int count, String productName);
 
   /// Gift duration title in months.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 month of {productName}} other{{count} months of {productName}}}'**
+  /// **'{count, plural, =1{{count} month of {productName}} other{{count} months of {productName}}}'**
   String embedGiftDurationMonths(int count, String productName);
 
   /// Gift duration title in years.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 year of {productName}} other{{count} years of {productName}}}'**
+  /// **'{count, plural, =1{{count} year of {productName}} other{{count} years of {productName}}}'**
   String embedGiftDurationYears(int count, String productName);
 
   /// Sender label on a gift code embed.
@@ -30775,7 +30775,7 @@ abstract class FluxerLocalizations {
   /// Completion text in the favorite GIF import modal when some URLs were skipped.
   ///
   /// In en, this message translates to:
-  /// **'{importedCount, plural, =1{Import complete. Added 1 GIF, skipped {skippedCount} (duplicates or over the limit).} other{Import complete. Added {importedCount} GIFs, skipped {skippedCount} (duplicates or over the limit).}}'**
+  /// **'{importedCount, plural, =1{Import complete. Added {importedCount} GIF, skipped {skippedCount} (duplicates or over the limit).} other{Import complete. Added {importedCount} GIFs, skipped {skippedCount} (duplicates or over the limit).}}'**
   String gifImportCompleteWithSkipped(int importedCount, int skippedCount);
 
   /// Tooltip on the media download button in the media viewer and on inline media.

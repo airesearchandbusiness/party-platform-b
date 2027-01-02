@@ -1129,7 +1129,7 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count วันของ $productName',
-      one: '1 วันของ $productName',
+      one: '$count วันของ $productName',
     );
     return '$_temp0';
   }
@@ -1140,7 +1140,7 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count สัปดาห์ของ $productName',
-      one: '1 สัปดาห์ของ $productName',
+      one: '$count สัปดาห์ของ $productName',
     );
     return '$_temp0';
   }
@@ -1151,7 +1151,7 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count เดือนสำหรับ $productName',
-      one: '1 เดือนสำหรับ $productName',
+      one: '$count เดือนสำหรับ $productName',
     );
     return '$_temp0';
   }
@@ -1162,7 +1162,7 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count ปีของ $productName',
-      one: '1 ปีของ $productName',
+      one: '$count ปีของ $productName',
     );
     return '$_temp0';
   }
@@ -18601,7 +18601,7 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
       other:
           'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
       one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
+          'Import complete. Added $importedCount GIF, skipped $skippedCount (duplicates or over the limit).',
     );
     return '$_temp0';
   }

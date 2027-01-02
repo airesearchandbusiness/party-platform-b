@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1日間 {productName}} other{{count}日間 {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count}日間 {productName}} other{{count}日間 {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1週間 {productName}} other{{count}週間 {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count}週間 {productName}} other{{count}週間 {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1か月間 {productName}} other{{count}か月間 {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count}か月間 {productName}} other{{count}か月間 {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1年間の{productName}} other{{count}年間の{productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count}年間の{productName}} other{{count}年間の{productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

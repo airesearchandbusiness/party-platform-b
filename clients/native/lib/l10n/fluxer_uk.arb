@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 день {productName}} other{{count} днів {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} день {productName}} other{{count} днів {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 тиждень {productName}} other{{count} тижнів {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} тиждень {productName}} other{{count} тижнів {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 місяць {productName}} other{{count} місяців {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} місяць {productName}} other{{count} місяців {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 рік {productName}} other{{count} років {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} рік {productName}} other{{count} років {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

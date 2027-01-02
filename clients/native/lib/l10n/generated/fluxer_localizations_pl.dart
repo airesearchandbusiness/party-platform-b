@@ -1158,7 +1158,7 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count dni $productName',
-      one: '1 dzień $productName',
+      one: '$count dzień $productName',
     );
     return '$_temp0';
   }
@@ -18974,7 +18974,7 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
       other:
           'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
       one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
+          'Import complete. Added $importedCount GIF, skipped $skippedCount (duplicates or over the limit).',
     );
     return '$_temp0';
   }

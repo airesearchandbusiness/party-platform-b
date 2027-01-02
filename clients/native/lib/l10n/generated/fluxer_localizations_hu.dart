@@ -1144,7 +1144,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count nap $productName előfizetésből',
-      one: '1 nap $productName előfizetésből',
+      one: '$count nap $productName előfizetésből',
     );
     return '$_temp0';
   }
@@ -1155,7 +1155,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count hét $productName',
-      one: '1 hét $productName',
+      one: '$count hét $productName',
     );
     return '$_temp0';
   }
@@ -1166,7 +1166,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count hónap $productName',
-      one: '1 hónap $productName',
+      one: '$count hónap $productName',
     );
     return '$_temp0';
   }
@@ -1177,7 +1177,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count év $productName',
-      one: '1 év $productName',
+      one: '$count év $productName',
     );
     return '$_temp0';
   }
@@ -18944,7 +18944,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       other:
           'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
       one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
+          'Import complete. Added $importedCount GIF, skipped $skippedCount (duplicates or over the limit).',
     );
     return '$_temp0';
   }

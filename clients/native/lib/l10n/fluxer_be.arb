@@ -1400,7 +1400,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 дзень {productName}} one{{count} дзень {productName}} few{{count} дні {productName}} many{{count} дзён {productName}} other{{count} дня {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} дзень {productName}} one{{count} дзень {productName}} few{{count} дні {productName}} many{{count} дзён {productName}} other{{count} дня {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -1413,7 +1413,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 тыдзень {productName}} one{{count} тыдзень {productName}} few{{count} тыдні {productName}} many{{count} тыдняў {productName}} other{{count} тыдня {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} тыдзень {productName}} one{{count} тыдзень {productName}} few{{count} тыдні {productName}} many{{count} тыдняў {productName}} other{{count} тыдня {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -1426,7 +1426,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 месяц {productName}} one{{count} месяц {productName}} few{{count} месяцы {productName}} many{{count} месяцаў {productName}} other{{count} месяца {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} месяц {productName}} one{{count} месяц {productName}} few{{count} месяцы {productName}} many{{count} месяцаў {productName}} other{{count} месяца {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -1439,7 +1439,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 год {productName}} one{{count} год {productName}} few{{count} гады {productName}} many{{count} гадоў {productName}} other{{count} года {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} год {productName}} one{{count} год {productName}} few{{count} гады {productName}} many{{count} гадоў {productName}} other{{count} года {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

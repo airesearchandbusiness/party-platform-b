@@ -1076,7 +1076,7 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count 天 $productName',
-      one: '1 天 $productName',
+      one: '$count 天 $productName',
     );
     return '$_temp0';
   }
@@ -1087,7 +1087,7 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count 周 $productName',
-      one: '1 周 $productName',
+      one: '$count 周 $productName',
     );
     return '$_temp0';
   }
@@ -1098,7 +1098,7 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count 个月 $productName',
-      one: '1 个月 $productName',
+      one: '$count 个月 $productName',
     );
     return '$_temp0';
   }
@@ -1109,7 +1109,7 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count 年 $productName',
-      one: '1 年 $productName',
+      one: '$count 年 $productName',
     );
     return '$_temp0';
   }
@@ -17671,7 +17671,7 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
       other:
           'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
       one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
+          'Import complete. Added $importedCount GIF, skipped $skippedCount (duplicates or over the limit).',
     );
     return '$_temp0';
   }
@@ -24697,7 +24697,7 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
       count,
       locale: localeName,
       other: '$count 天的 $productName',
-      one: '1 天的 $productName',
+      one: '$count 天的 $productName',
     );
     return '$_temp0';
   }
@@ -24708,7 +24708,7 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
       count,
       locale: localeName,
       other: '$count 週的 $productName',
-      one: '1 週的 $productName',
+      one: '$count 週的 $productName',
     );
     return '$_temp0';
   }
@@ -24719,7 +24719,7 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
       count,
       locale: localeName,
       other: '$count 個月的 $productName',
-      one: '1 個月的 $productName',
+      one: '$count 個月的 $productName',
     );
     return '$_temp0';
   }
@@ -24730,7 +24730,7 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
       count,
       locale: localeName,
       other: '$count 年的 $productName',
-      one: '1 年的 $productName',
+      one: '$count 年的 $productName',
     );
     return '$_temp0';
   }

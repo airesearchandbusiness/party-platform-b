@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 nap {productName} előfizetésből} other{{count} nap {productName} előfizetésből}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} nap {productName} előfizetésből} other{{count} nap {productName} előfizetésből}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 hét {productName}} other{{count} hét {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} hét {productName}} other{{count} hét {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 hónap {productName}} other{{count} hónap {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} hónap {productName}} other{{count} hónap {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 év {productName}} other{{count} év {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} év {productName}} other{{count} év {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

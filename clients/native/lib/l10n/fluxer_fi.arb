@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 päivä {productName} -käyttöaikaa} other{{count} päivää {productName} -käyttöaikaa}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} päivä {productName} -käyttöaikaa} other{{count} päivää {productName} -käyttöaikaa}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 viikko palvelua {productName}} other{{count} viikkoa palvelua {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} viikko palvelua {productName}} other{{count} viikkoa palvelua {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 kuukausi {productName}} other{{count} kuukautta {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} kuukausi {productName}} other{{count} kuukautta {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 vuosi {productName}} other{{count} vuotta {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} vuosi {productName}} other{{count} vuotta {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

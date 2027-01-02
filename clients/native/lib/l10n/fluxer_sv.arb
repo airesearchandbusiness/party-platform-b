@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 dag med {productName}} other{{count} dagar med {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} dag med {productName}} other{{count} dagar med {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 vecka av {productName}} other{{count} veckor av {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} vecka av {productName}} other{{count} veckor av {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 månad av {productName}} other{{count} månader av {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} månad av {productName}} other{{count} månader av {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 år av {productName}} other{{count} år av {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} år av {productName}} other{{count} år av {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

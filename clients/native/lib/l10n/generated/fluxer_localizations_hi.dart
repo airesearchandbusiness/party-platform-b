@@ -1134,7 +1134,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count दिन $productName के',
-      one: '1 दिन $productName का',
+      one: '$count दिन $productName का',
     );
     return '$_temp0';
   }
@@ -1145,7 +1145,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count हफ़्ते $productName',
-      one: '1 हफ़्ता $productName',
+      one: '$count हफ़्ता $productName',
     );
     return '$_temp0';
   }
@@ -1156,7 +1156,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count महीने $productName',
-      one: '1 महीना $productName',
+      one: '$count महीना $productName',
     );
     return '$_temp0';
   }
@@ -1167,7 +1167,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count साल का $productName',
-      one: '1 साल का $productName',
+      one: '$count साल का $productName',
     );
     return '$_temp0';
   }
@@ -18736,7 +18736,7 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
       other:
           'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
       one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
+          'Import complete. Added $importedCount GIF, skipped $skippedCount (duplicates or over the limit).',
     );
     return '$_temp0';
   }

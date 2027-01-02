@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 dzień {productName}} other{{count} dni {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} dzień {productName}} other{{count} dni {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {

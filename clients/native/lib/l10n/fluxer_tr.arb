@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{{productName} için 1 gün} other{{productName} için {count} gün}}",
+    "embedGiftDurationDays": "{count, plural, =1{{productName} için {count} gün} other{{productName} için {count} gün}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 hafta {productName}} other{{count} hafta {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} hafta {productName}} other{{count} hafta {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 ay {productName}} other{{count} ay {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} ay {productName}} other{{count} ay {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 yıl {productName}} other{{count} yıl {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} yıl {productName}} other{{count} yıl {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 ημέρα {productName}} other{{count} ημέρες {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} ημέρα {productName}} other{{count} ημέρες {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 εβδομάδα {productName}} other{{count} εβδομάδες {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} εβδομάδα {productName}} other{{count} εβδομάδες {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 μήνας {productName}} other{{count} μήνες {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} μήνας {productName}} other{{count} μήνες {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 έτος {productName}} other{{count} έτη {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} έτος {productName}} other{{count} έτη {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

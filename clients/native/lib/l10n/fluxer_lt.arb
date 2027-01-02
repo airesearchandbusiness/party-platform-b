@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 diena {productName}} other{{count} dienų {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} diena {productName}} other{{count} dienų {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 savaitė {productName}} other{{count} savaitės {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} savaitė {productName}} other{{count} savaitės {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 mėnuo {productName}} other{{count} mėnesių {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} mėnuo {productName}} other{{count} mėnesių {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 metai {productName}} other{{count} metai {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} metai {productName}} other{{count} metai {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 Tag {productName}} other{{count} Tage {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} Tag {productName}} other{{count} Tage {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 Woche {productName}} other{{count} Wochen {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} Woche {productName}} other{{count} Wochen {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 Monat {productName}} other{{count} Monate {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} Monat {productName}} other{{count} Monate {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 Jahr {productName}} other{{count} Jahre {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} Jahr {productName}} other{{count} Jahre {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

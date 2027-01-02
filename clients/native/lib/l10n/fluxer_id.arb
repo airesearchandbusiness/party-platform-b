@@ -1107,7 +1107,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 hari {productName}} other{{count} hari {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} hari {productName}} other{{count} hari {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -1120,7 +1120,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 minggu {productName}} other{{count} minggu {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} minggu {productName}} other{{count} minggu {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -1133,7 +1133,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 bulan {productName}} other{{count} bulan {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} bulan {productName}} other{{count} bulan {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -1146,7 +1146,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 tahun {productName}} other{{count} tahun {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} tahun {productName}} other{{count} tahun {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

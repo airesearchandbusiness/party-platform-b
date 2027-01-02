@@ -1152,7 +1152,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count ημέρες $productName',
-      one: '1 ημέρα $productName',
+      one: '$count ημέρα $productName',
     );
     return '$_temp0';
   }
@@ -1163,7 +1163,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count εβδομάδες $productName',
-      one: '1 εβδομάδα $productName',
+      one: '$count εβδομάδα $productName',
     );
     return '$_temp0';
   }
@@ -1174,7 +1174,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count μήνες $productName',
-      one: '1 μήνας $productName',
+      one: '$count μήνας $productName',
     );
     return '$_temp0';
   }
@@ -1185,7 +1185,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count έτη $productName',
-      one: '1 έτος $productName',
+      one: '$count έτος $productName',
     );
     return '$_temp0';
   }
@@ -19052,7 +19052,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       other:
           'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
       one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
+          'Import complete. Added $importedCount GIF, skipped $skippedCount (duplicates or over the limit).',
     );
     return '$_temp0';
   }

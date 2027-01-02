@@ -1147,7 +1147,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count dias de $productName',
-      one: '1 dia de $productName',
+      one: '$count dia de $productName',
     );
     return '$_temp0';
   }
@@ -1158,7 +1158,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count semanas de $productName',
-      one: '1 semana de $productName',
+      one: '$count semana de $productName',
     );
     return '$_temp0';
   }
@@ -1169,7 +1169,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count meses de $productName',
-      one: '1 mês de $productName',
+      one: '$count mês de $productName',
     );
     return '$_temp0';
   }
@@ -1180,7 +1180,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count anos de $productName',
-      one: '1 ano de $productName',
+      one: '$count ano de $productName',
     );
     return '$_temp0';
   }
@@ -18909,7 +18909,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       other:
           'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
       one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
+          'Import complete. Added $importedCount GIF, skipped $skippedCount (duplicates or over the limit).',
     );
     return '$_temp0';
   }
@@ -26008,7 +26008,7 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
       count,
       locale: localeName,
       other: '$count dias de $productName',
-      one: '1 dia de $productName',
+      one: '$count dia de $productName',
     );
     return '$_temp0';
   }
@@ -26019,7 +26019,7 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
       count,
       locale: localeName,
       other: '$count semanas de $productName',
-      one: '1 semana de $productName',
+      one: '$count semana de $productName',
     );
     return '$_temp0';
   }
@@ -26030,7 +26030,7 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
       count,
       locale: localeName,
       other: '$count meses de $productName',
-      one: '1 mês de $productName',
+      one: '$count mês de $productName',
     );
     return '$_temp0';
   }
@@ -26041,7 +26041,7 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
       count,
       locale: localeName,
       other: '$count anos de $productName',
-      one: '1 ano de $productName',
+      one: '$count ano de $productName',
     );
     return '$_temp0';
   }

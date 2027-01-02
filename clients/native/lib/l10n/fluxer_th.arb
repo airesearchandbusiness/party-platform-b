@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 วันของ {productName}} other{{count} วันของ {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} วันของ {productName}} other{{count} วันของ {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 สัปดาห์ของ {productName}} other{{count} สัปดาห์ของ {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} สัปดาห์ของ {productName}} other{{count} สัปดาห์ของ {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 เดือนสำหรับ {productName}} other{{count} เดือนสำหรับ {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} เดือนสำหรับ {productName}} other{{count} เดือนสำหรับ {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 ปีของ {productName}} other{{count} ปีของ {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} ปีของ {productName}} other{{count} ปีของ {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

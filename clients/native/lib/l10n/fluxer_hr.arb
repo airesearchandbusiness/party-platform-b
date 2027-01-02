@@ -1107,7 +1107,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 dan {productName}} other{{count} dana {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} dan {productName}} other{{count} dana {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -1120,7 +1120,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 tjedan {productName}} other{{count} tjedana {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} tjedan {productName}} other{{count} tjedana {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -1133,7 +1133,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 mjesec {productName}} other{{count} mjeseci {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} mjesec {productName}} other{{count} mjeseci {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -1146,7 +1146,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 godina {productName}} other{{count} godina {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} godina {productName}} other{{count} godina {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {

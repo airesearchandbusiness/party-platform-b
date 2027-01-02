@@ -1095,7 +1095,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$productName $count일',
-      one: '$productName 1일',
+      one: '$productName $count일',
     );
     return '$_temp0';
   }
@@ -1106,7 +1106,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$productName $count주',
-      one: '$productName 1주',
+      one: '$productName $count주',
     );
     return '$_temp0';
   }
@@ -1117,7 +1117,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$productName $count개월',
-      one: '$productName 1개월',
+      one: '$productName $count개월',
     );
     return '$_temp0';
   }
@@ -1128,7 +1128,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$productName $count년',
-      one: '$productName 1년',
+      one: '$productName $count년',
     );
     return '$_temp0';
   }
@@ -18020,7 +18020,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
       other:
           'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
       one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
+          'Import complete. Added $importedCount GIF, skipped $skippedCount (duplicates or over the limit).',
     );
     return '$_temp0';
   }

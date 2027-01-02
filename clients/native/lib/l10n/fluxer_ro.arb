@@ -1107,7 +1107,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 zi de {productName}} other{{count} zile de {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} zi de {productName}} other{{count} zile de {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -1120,7 +1120,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 săptămână de {productName}} other{{count} săptămâni de {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} săptămână de {productName}} other{{count} săptămâni de {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -1133,7 +1133,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 lună de {productName}} other{{count} luni de {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} lună de {productName}} other{{count} luni de {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -1146,7 +1146,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 an de {productName}} other{{count} ani de {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} an de {productName}} other{{count} ani de {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {
