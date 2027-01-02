@@ -758,9 +758,10 @@ class ChatViewModel extends _$ChatViewModel {
   /// How often the unsent text of each channel has changed.
   final Map<String, int> _composerEdits = <String, int>{};
 
-  /// What a phone keyboard is still composing in the text box. It reaches the
-  /// unsent text only when the word is finished.
-  String _composingText = '';
+  /// What the text box holds while that is not the unsent text: a word the
+  /// keyboard is still composing, or nothing once Enter emptied the box for a
+  /// send that is not accepted yet.
+  String? _textBoxOverride;
   int _channelSwitchGeneration = 0;
   ({String channelId, String? targetMessageId, bool loadMessages})?
   _switchInFlightRequest;
@@ -818,7 +819,7 @@ class ChatViewModel extends _$ChatViewModel {
     _parkedWindows.clear();
     _draftMemo.clear();
     _composerEdits.clear();
-    _composingText = '';
+    _textBoxOverride = null;
     _boundDraft = null;
     _restoredScrollAnchor = null;
     _forgottenLiveChannelId = null;
@@ -2583,7 +2584,7 @@ class ChatViewModel extends _$ChatViewModel {
         : _draftMemo[channelId] ?? _kEmptyComposerDraft;
     if (!keepLiveDraft) {
       _boundDraft = (channelId: channelId, draft: draft);
-      _composingText = '';
+      _textBoxOverride = null;
     }
     state = _switchedChannelState(
       channelId: channelId,
@@ -5711,7 +5712,6 @@ class ChatViewModel extends _$ChatViewModel {
       editing: open && state.editingMessage != null,
       composerEdits: _composerEdits[target] ?? 0,
     );
-    _composingText = '';
     if (reply != null) {
       state = state.copyWith(replyingTo: null, replyMentioning: false);
     }
@@ -5765,8 +5765,10 @@ class ChatViewModel extends _$ChatViewModel {
       return _typedSince(send) &&
           hasVisibleContent(_draftMemo[send.channelId]?.text ?? '');
     }
-    return hasVisibleContent(_composingText) ||
-        (_typedSince(send) && hasVisibleContent(state.messageText));
+    final String? override = _textBoxOverride;
+    return override != null
+        ? hasVisibleContent(override)
+        : _typedSince(send) && hasVisibleContent(state.messageText);
   }
 
   void _storeHiddenDraft(String channelId, _ComposerDraftMemo draft) {
@@ -7994,14 +7996,16 @@ class ChatViewModel extends _$ChatViewModel {
     );
   }
 
-  /// The text box holds [text], with a word the keyboard is still composing.
-  void noteComposingText(String text) {
-    _composingText = state.editingMessage == null ? text : '';
+  /// The text box now holds [text], which may not be the unsent text (yet).
+  void noteTextBox(String text) {
+    _textBoxOverride = state.editingMessage != null || text == state.messageText
+        ? null
+        : text;
   }
 
   void updateMessageText(String text) {
     final previous = state.messageText;
-    _composingText = '';
+    _textBoxOverride = null;
     state = state.copyWith(messageText: text);
     if (state.editingMessage == null && state.channelId.isNotEmpty) {
       _composerEdits.update(
@@ -8074,7 +8078,7 @@ class ChatViewModel extends _$ChatViewModel {
       return;
     }
     _endingEdit = null;
-    _composingText = '';
+    _textBoxOverride = null;
     if (state.editingMessage == null && state.channelId.isNotEmpty) {
       _draftMemo[state.channelId] = (
         text: state.messageText,

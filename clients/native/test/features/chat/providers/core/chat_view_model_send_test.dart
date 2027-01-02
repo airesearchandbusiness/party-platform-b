@@ -3795,7 +3795,7 @@ void main() {
     test('nor on a word the keyboard is still composing', () async {
       final (container, _, notifier) = await setUpRefused();
       final Future<bool> sending = notifier.sendMessage(text: 'answer');
-      notifier.noteComposingText('anyone');
+      notifier.noteTextBox('anyone');
 
       expect(await sending, isFalse);
       expect(container.read(chatViewModelProvider).replyingTo, isNull);
@@ -3803,7 +3803,7 @@ void main() {
 
     test('gets its reply back when its own word was still composing', () async {
       final (container, _, notifier) = await setUpRefused();
-      notifier.noteComposingText('answer');
+      notifier.noteTextBox('answer');
 
       expect(await notifier.sendMessage(text: 'answer'), isFalse);
       expect(container.read(chatViewModelProvider).replyingTo?.id, '10');
@@ -3814,7 +3814,7 @@ void main() {
       final (container, _, notifier) = await setUpRefused();
       final Future<bool> sending = notifier.sendMessage(text: 'answer');
       unawaited(notifier.switchChannel('channel-2'));
-      notifier.noteComposingText('any');
+      notifier.noteTextBox('any');
       unawaited(notifier.switchChannel('channel-1'));
 
       expect(await sending, isFalse);
@@ -3825,13 +3825,64 @@ void main() {
       final (container, _, notifier) = await setUpRefused();
       final Future<bool> sending = notifier.sendMessage(text: 'answer');
       notifier
-        ..noteComposingText('any')
+        ..noteTextBox('any')
         ..updateMessageText('any')
         ..updateMessageText('');
 
       expect(await sending, isFalse);
       expect(container.read(chatViewModelProvider).replyingTo?.id, '10');
     });
+
+    test('gets its reply back when the text after it was sent too', () async {
+      final (container, adapter, notifier) = await setUpRefused();
+      final Future<bool> first = notifier.sendMessage(text: 'answer');
+      notifier
+        ..updateMessageText('second')
+        // Enter empties the text box at once.
+        ..noteTextBox('');
+      final Future<bool> second = notifier.sendMessage(text: 'second');
+
+      expect(await first, isFalse);
+      expect(container.read(chatViewModelProvider).replyingTo?.id, '10');
+      expect(await second, isFalse);
+      expect(container.read(chatViewModelProvider).replyingTo?.id, '10');
+      expect(adapter.messagePostCount, 0);
+    });
+
+    test('does not hang its reply on a second text sent before leaving and '
+        'shown again', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      notifier
+        ..updateMessageText('second')
+        ..noteTextBox('');
+      final Future<bool> second = notifier.sendMessage(text: 'second');
+      unawaited(notifier.switchChannel('channel-2'));
+      unawaited(notifier.switchChannel('channel-1'));
+
+      expect(await sending, isFalse);
+      expect(await second, isFalse);
+      await _flushAsync();
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messageText, 'second');
+      expect(state.replyingTo, isNull);
+    });
+
+    test(
+      'a GIF picked meanwhile does not hide a word still composing',
+      () async {
+        final (container, _, notifier) = await setUpRefused();
+        final Future<bool> sending = notifier.sendMessage(text: 'answer');
+        notifier.noteTextBox('any');
+        final Future<void> gif = notifier.sendStandaloneMessage(
+          'https://gif.example/a',
+        );
+
+        expect(await sending, isFalse);
+        await gif;
+        expect(container.read(chatViewModelProvider).replyingTo, isNull);
+      },
+    );
 
     test('does not hang its reply on a draft typed before leaving', () async {
       final (container, _, notifier) = await setUpRefused();

@@ -46,14 +46,10 @@ class ComposerTextSession {
     if (_isApplyingWireText) {
       return;
     }
-    if (_controller.value.composing.isValid) {
-      _ref
-          .read(chatViewModelProvider.notifier)
-          .noteComposingText(_controller.toWireText());
-      return;
-    }
     final String wire = stripPrivateUseCharacters(_controller.toWireText());
-    if (wire == _lastWireTextPushedToState) {
+    if (_controller.value.composing.isValid ||
+        wire == _lastWireTextPushedToState) {
+      _ref.read(chatViewModelProvider.notifier).noteTextBox(wire);
       return;
     }
     _awaitingInitialChannelSync = false;
@@ -163,6 +159,7 @@ class ComposerTextSession {
     }
     final int generation = ++_wireApplyGeneration;
     _isApplyingWireText = true;
+    _ref.read(chatViewModelProvider.notifier).noteTextBox(wire);
     try {
       await _controller
           .applyWireText(wire, force: force)
