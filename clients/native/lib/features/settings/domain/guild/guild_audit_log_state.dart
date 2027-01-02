@@ -13,6 +13,8 @@ class GuildAuditLogState {
     required this.hasMore,
     this.threads = const <String, Channel>{},
     this.isLoadingMore = false,
+    this.loadMoreFailed = false,
+    this.filterFailed = false,
     this.selectedUserId,
     this.selectedActionType,
     this.hasSuccessfulEmptyLoad = false,
@@ -26,6 +28,11 @@ class GuildAuditLogState {
   final bool hasMore;
   final Map<String, Channel> threads;
   final bool isLoadingMore;
+  final bool loadMoreFailed;
+
+  /// The last chosen filter could not be loaded, so this is the page from
+  /// before it, with the filters that page was loaded with.
+  final bool filterFailed;
   final String? selectedUserId;
   final AuditLogActionType? selectedActionType;
   final bool hasSuccessfulEmptyLoad;
@@ -106,6 +113,8 @@ class GuildAuditLogState {
     bool? hasMore,
     Map<String, Channel>? threads,
     bool? isLoadingMore,
+    bool? loadMoreFailed,
+    bool? filterFailed,
     String? selectedUserId,
     AuditLogActionType? selectedActionType,
     bool? hasSuccessfulEmptyLoad,
@@ -121,6 +130,8 @@ class GuildAuditLogState {
       hasMore: hasMore ?? this.hasMore,
       threads: threads ?? this.threads,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
+      filterFailed: filterFailed ?? this.filterFailed,
       selectedUserId: clearSelectedUserId
           ? null
           : (selectedUserId ?? this.selectedUserId),

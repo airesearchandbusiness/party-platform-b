@@ -14304,6 +14304,14 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
       'Tutaj pojawią się działania moderacyjne i zmiany w społeczności.';
 
   @override
+  String get guildSettingsAuditLogFilterFailed =>
+      'Couldn\'t load that filter. Choose it again to retry.';
+
+  @override
+  String get guildSettingsAuditLogLoadMoreFailed =>
+      'Couldn\'t load older entries.';
+
+  @override
   String get guildSettingsAuditLogFilterAllUsers => 'Wszyscy użytkownicy';
 
   @override

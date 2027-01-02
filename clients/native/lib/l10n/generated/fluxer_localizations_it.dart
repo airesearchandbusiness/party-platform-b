@@ -14268,6 +14268,14 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       'Qui verranno visualizzate le azioni di moderazione e le modifiche della community.';
 
   @override
+  String get guildSettingsAuditLogFilterFailed =>
+      'Couldn\'t load that filter. Choose it again to retry.';
+
+  @override
+  String get guildSettingsAuditLogLoadMoreFailed =>
+      'Couldn\'t load older entries.';
+
+  @override
   String get guildSettingsAuditLogFilterAllUsers => 'Tutti gli utenti';
 
   @override

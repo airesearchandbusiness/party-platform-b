@@ -14087,6 +14087,14 @@ class FluxerLocalizationsSk extends FluxerLocalizations {
       'Moderation actions and community changes will appear here.';
 
   @override
+  String get guildSettingsAuditLogFilterFailed =>
+      'Couldn\'t load that filter. Choose it again to retry.';
+
+  @override
+  String get guildSettingsAuditLogLoadMoreFailed =>
+      'Couldn\'t load older entries.';
+
+  @override
   String get guildSettingsAuditLogFilterAllUsers => 'All users';
 
   @override

@@ -14199,6 +14199,14 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
       'Moderatoråtgärder och ändringar i communityn visas här.';
 
   @override
+  String get guildSettingsAuditLogFilterFailed =>
+      'Couldn\'t load that filter. Choose it again to retry.';
+
+  @override
+  String get guildSettingsAuditLogLoadMoreFailed =>
+      'Couldn\'t load older entries.';
+
+  @override
   String get guildSettingsAuditLogFilterAllUsers => 'Alla användare';
 
   @override

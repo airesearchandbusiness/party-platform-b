@@ -14168,6 +14168,14 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
       'Các hành động kiểm duyệt và thay đổi cộng đồng sẽ hiển thị ở đây.';
 
   @override
+  String get guildSettingsAuditLogFilterFailed =>
+      'Couldn\'t load that filter. Choose it again to retry.';
+
+  @override
+  String get guildSettingsAuditLogLoadMoreFailed =>
+      'Couldn\'t load older entries.';
+
+  @override
   String get guildSettingsAuditLogFilterAllUsers => 'Tất cả người dùng';
 
   @override

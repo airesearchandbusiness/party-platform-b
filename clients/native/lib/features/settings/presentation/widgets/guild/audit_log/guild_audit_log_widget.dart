@@ -54,16 +54,22 @@ class _GuildAuditLogWidgetState extends ConsumerState<GuildAuditLogWidget> {
   }
 
   void _handleScroll() {
-    if (!_scrollController.hasClients || widget.state.isLoadingMore) {
+    if (!_scrollController.hasClients ||
+        widget.state.isLoadingMore ||
+        widget.state.loadMoreFailed) {
       return;
     }
     const double threshold = 200;
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - threshold) {
-      unawaited(
-        ref.read(guildAuditLogProvider(widget.guildId).notifier).loadMore(),
-      );
+      _loadMore();
     }
+  }
+
+  void _loadMore() {
+    unawaited(
+      ref.read(guildAuditLogProvider(widget.guildId).notifier).loadMore(),
+    );
   }
 
   int _itemCount() {
@@ -75,7 +81,7 @@ class _GuildAuditLogWidgetState extends ConsumerState<GuildAuditLogWidget> {
     }
     return _headerItemCount +
         widget.state.entries.length +
-        (widget.state.isLoadingMore ? 1 : 0);
+        (widget.state.isLoadingMore || widget.state.loadMoreFailed ? 1 : 0);
   }
 
   @override
@@ -121,6 +127,15 @@ class _GuildAuditLogWidgetState extends ConsumerState<GuildAuditLogWidget> {
                 state: widget.state,
                 l10n: l10n,
               ),
+              if (widget.state.filterFailed) ...<Widget>[
+                SizedBox(height: context.layout.s2),
+                Text(
+                  l10n.guildSettingsAuditLogFilterFailed,
+                  style: context.textStyles.bodySmall.copyWith(
+                    color: context.colors.statusDanger,
+                  ),
+                ),
+              ],
               SizedBox(height: context.layout.s4),
             ],
           );
@@ -138,6 +153,26 @@ class _GuildAuditLogWidgetState extends ConsumerState<GuildAuditLogWidget> {
           return const SizedBox.shrink();
         }
         if (entryIndex >= widget.state.entries.length) {
+          if (widget.state.loadMoreFailed) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                children: <Widget>[
+                  Text(
+                    l10n.guildSettingsAuditLogLoadMoreFailed,
+                    style: context.textStyles.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: context.layout.s2),
+                  FluxerButton.secondary(
+                    onPressed: _loadMore,
+                    label: l10n.retry,
+                    fitContent: true,
+                  ),
+                ],
+              ),
+            );
+          }
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Center(child: FluxerLoadingSpinner()),
