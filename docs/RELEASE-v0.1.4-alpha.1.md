@@ -45,7 +45,7 @@ Details: [In voice](https://github.com/amirX01/party-platform/blob/main/docs/GAM
 - **Who is muted, deafened or streaming:** other people's mute, deafen, camera and stream show as the same set of icons in the channel list, on call tiles and in picture-in-picture. A moderator's mute or deafen gets a small lock and the tooltip "Muted by server" or "Deafened by server", and screen readers hear the same words. Picture-in-picture shows the person's name. **Settings > Gaming > Picture-in-picture > Show names in picture-in-picture**. Default on. All. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#who-is-muted-deafened-or-streaming).
 - **Changing the microphone in a call:** the microphone you pick is used at once, or when you unmute. Before, the old one kept sending until you left the call. Noise suppression, echo cancellation and Studio mode also change at once. If the new microphone does not open, Party says so. All.
 - **Camera and share never run unseen:** changing voice channel ends your screen share for everyone, and the next share shows as on and can always be stopped. Turning a phone no longer opens a camera you turned off. If a moderator moves you, your camera goes off and Party says so; it never comes on by itself. All.
-- **Changing voice region:** you hear the others again even when your camera or share cannot restart, and Party says which one was turned off. On Android 14 and later a screen share ends at that moment and you start it again. All.
+- **Changing voice region:** you hear the others again even when your camera or share cannot restart, and Party says which one was turned off. On iPhone, iPad, and Android 14 and later a screen share ends at that moment and you start it again. All.
 
 ## In a match
 

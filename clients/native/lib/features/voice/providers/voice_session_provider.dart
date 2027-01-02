@@ -1557,10 +1557,19 @@ class VoiceSession extends _$VoiceSession {
   void handleGatewayResumed() {
     state.mesh?.handleGatewayResumed();
     // Party: a toggle made while the gateway was down was never sent.
-    if ((ref.read(selfAudioIntentProvider).unsynced || _cameraOff) &&
+    if ((ref.read(selfAudioIntentProvider).unsynced ||
+            _cameraOff ||
+            !_serverKnowsSelfStream()) &&
         state.isConnected) {
       _reassertSelfVoiceStateIfMissing();
     }
+  }
+
+  /// Party: false when what was last said about the share never arrived.
+  bool _serverKnowsSelfStream() {
+    final bool? reported = _lastReportedSelfStream;
+    return reported == null ||
+        reported == (_selfConnectionVoiceState()?.selfStream ?? false);
   }
 
   void _schedulePostReadyVoiceReassert() {
@@ -1590,7 +1599,8 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     // Party: also re-send when the server's echo disagrees with the
-    // player's choice (a toggle made while the gateway was down).
+    // player's choice (a toggle made while the gateway was down) or with the
+    // share that runs here.
     final SelfAudioIntentNotifier intents = ref.read(
       selfAudioIntentProvider.notifier,
     );
@@ -1600,7 +1610,8 @@ class VoiceSession extends _$VoiceSession {
         echo != null &&
         echo.selfMute == intent.intentMute &&
         echo.selfDeaf == intent.intentDeaf &&
-        !(_cameraOff && echo.selfVideo);
+        !(_cameraOff && echo.selfVideo) &&
+        _serverKnowsSelfStream();
     if (voiceStatesContainConnection(
       voiceStates: ref.read(voiceStatesMapProvider(readAccountUserId(ref))),
       connectionId: connectionId,
@@ -1634,7 +1645,9 @@ class VoiceSession extends _$VoiceSession {
             selfMute: intent.intentMute,
             selfDeaf: intent.intentDeaf,
             selfVideo: selfVideo,
-            selfStream: _lastReportedSelfStream ?? false,
+            selfStream:
+                _lastReportedSelfStream ??
+                _hasPublishedLocalScreenShareVideo(requireTrack: false),
             connectionId: connectionId,
             isMobile: isFluxerNativeMobileOs,
             p2p: s.mesh != null ? true : null,
@@ -2503,7 +2516,7 @@ class VoiceSession extends _$VoiceSession {
     required VoiceSettingsState settings,
     required bool Function() isCurrent,
   }) async {
-    String? error;
+    bool started = false;
     try {
       final bool canGoOn =
           await isAndroidScreenShareBackgroundRunning() &&
@@ -2516,9 +2529,11 @@ class VoiceSession extends _$VoiceSession {
           '[Voice] The share ends with the region change: capturing again '
           'would need a new consent.',
         );
-        return kVoiceSessionErrorScreenShareToggle;
+        return kVoiceSessionErrorScreenShareEnded;
       }
-      await applicator.setScreenShareEnabled(
+      // True means that the player is being asked: nothing runs yet, and a
+      // share they did not just ask for must not wait for an answer.
+      final bool asksPlayer = await applicator.setScreenShareEnabled(
         participant: participant,
         room: room,
         settings: settings,
@@ -2526,12 +2541,13 @@ class VoiceSession extends _$VoiceSession {
         captureScreenAudio: screenShareCapturesSystemAudio,
         sourceId: ref.read(activeScreenShareSourceProvider)?.id,
       );
-      if (isCurrent() && _selfStreamOn()) {
-        return null;
-      }
+      started = !asksPlayer;
     } on Object catch (e, st) {
       talker.warning('[Voice] Share after region change: $e', e, st);
-      error = _classifyScreenShareException(e);
+    }
+    final bool wanted = isCurrent() && _selfStreamOn();
+    if (started && wanted) {
+      return null;
     }
     try {
       await applicator.setScreenShareEnabled(
@@ -2543,7 +2559,7 @@ class VoiceSession extends _$VoiceSession {
     } on Object catch (e) {
       talker.warning('[Voice] Closing the share failed: $e');
     }
-    return error;
+    return wanted ? kVoiceSessionErrorScreenShareEnded : null;
   }
 
   String? _e2eeKeyForRegionHotSwap(String? incomingKey) {
@@ -4069,6 +4085,7 @@ class VoiceSession extends _$VoiceSession {
   void _clearScreenShareError() {
     final String? error = state.errorMessage;
     if (error == kVoiceSessionErrorScreenShareToggle ||
+        error == kVoiceSessionErrorScreenShareEnded ||
         error == kVoiceSessionErrorScreenSharePermissionDenied ||
         error == kVoiceSessionErrorScreenShareUnsupported ||
         error == kVoiceSessionErrorP2pScreenShareUnavailable) {
@@ -5510,10 +5527,16 @@ class VoiceSession extends _$VoiceSession {
     final VoiceSettingsApplicator applicator = _voiceSettingsApplicator();
     final double inputGain = inputVoiceVolumePercentToGain(next.inputVolume);
     if (audioChanged) {
-      await mesh.refreshMicrophone(
-        options: applicator.buildAudioCaptureOptions(micSettings),
-        inputGain: inputGain,
-      );
+      try {
+        await mesh.refreshMicrophone(
+          options: applicator.buildAudioCaptureOptions(micSettings),
+          inputGain: inputGain,
+        );
+      } on Object catch (e, st) {
+        talker.warning('[Voice] Changing the microphone failed: $e', e, st);
+        // Not awaited: it may ask the player, and the rest is still to change.
+        unawaited(_sayMicrophoneNotChanged(mesh, e));
+      }
     } else if (inputVolumeChanged) {
       await mesh.applyInputGain(inputGain);
     }
@@ -5523,6 +5546,27 @@ class VoiceSession extends _$VoiceSession {
     if (screenShareQualityChanged) {
       // Party (w11-share-presets): one change at a time, the newest last.
       await _applyLiveShareSettings(republish: false);
+    }
+  }
+
+  /// Party: in a direct call the microphone of before goes on, so this is a
+  /// notice, not the error that shows the microphone as not working.
+  Future<void> _sayMicrophoneNotChanged(
+    VoiceMeshTransport mesh,
+    Object failure,
+  ) async {
+    bool isCurrent() => ref.mounted && identical(state.mesh, mesh);
+    if (!isCurrent()) {
+      return;
+    }
+    final bool said = await _handleCaptureFailure(
+      MediaPermissionBlockedKind.microphone,
+      failure,
+    );
+    if (!said && isCurrent()) {
+      ref.read(voiceMicrophoneNoticeProvider)(
+        (l10n) => l10n.partyMicrophoneNotChanged,
+      );
     }
   }
 

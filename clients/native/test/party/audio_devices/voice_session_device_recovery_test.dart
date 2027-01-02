@@ -125,6 +125,27 @@ class _RecordingApplicator extends FakeVoiceSettingsApplicator {
   }
 }
 
+/// A direct call without a voice server whose microphone does not open again.
+class _BusyMicrophoneMesh extends FakeVoiceMeshTransport {
+  int cameraChanges = 0;
+
+  /// What happens while the microphone is opening.
+  Future<void> Function()? opening;
+
+  @override
+  Future<void> refreshMicrophone({
+    required AudioCaptureOptions options,
+    required double inputGain,
+  }) async {
+    await opening?.call();
+    throw Exception('busy');
+  }
+
+  @override
+  Future<void> applyCameraOptions(CameraCaptureOptions options) async =>
+      cameraChanges++;
+}
+
 class _PushToTalk extends KeybindPreferences {
   @override
   KeybindPreferencesState build() => KeybindPreferencesState(
@@ -314,6 +335,53 @@ void main() {
     await rig.settings.setInputDeviceId('usb-mic');
     await rig.harness.pumpMicrotasks();
     expect(rig.harness.state.errorMessage, kVoiceSessionErrorMicPublish);
+  });
+
+  group('a picked microphone that does not open in a direct call', () {
+    Future<(_Rig, _BusyMicrophoneMesh)> directCall() async {
+      final _Rig rig = _Rig();
+      rig.harness.seedConnected(transport: HarnessTransport.mesh);
+      final _BusyMicrophoneMesh mesh = _BusyMicrophoneMesh();
+      rig.harness.session.debugSeedState(
+        rig.harness.state.copyWith(mesh: mesh),
+      );
+      await rig.harness.pumpMicrotasks();
+      return (rig, mesh);
+    }
+
+    for (final bool muted in <bool>[false, true]) {
+      test('is said, as the old one goes on (muted: $muted)', () async {
+        final (_Rig rig, _) = await directCall();
+        if (muted) {
+          await rig.harness.session.setSelfMute(isMuted: true);
+        }
+        await rig.settings.setInputDeviceId('usb-mic');
+        await rig.harness.pumpMicrotasks();
+        expect(rig.toasts.single, contains('is still in use'));
+        // That error would show the microphone as off while it is heard.
+        expect(rig.harness.state.errorMessage, isNull);
+      });
+    }
+
+    test('does not hold back a camera changed with it', () async {
+      final (_Rig rig, _BusyMicrophoneMesh mesh) = await directCall();
+      await rig.harness.session.debugOnVoiceSettingsChanged(
+        rig.current,
+        rig.current.copyWith(
+          inputDeviceId: 'usb-mic',
+          videoDeviceId: 'other-camera',
+        ),
+      );
+      expect(mesh.cameraChanges, 1);
+    });
+
+    test('is not said once the player has left', () async {
+      final (_Rig rig, _BusyMicrophoneMesh mesh) = await directCall();
+      mesh.opening = () => rig.harness.session.leaveVoice();
+      await rig.settings.setInputDeviceId('usb-mic');
+      await rig.harness.pumpMicrotasks();
+      expect(rig.toasts, isEmpty);
+    });
   });
 
   group('after a picked microphone did not open, the error goes when', () {
