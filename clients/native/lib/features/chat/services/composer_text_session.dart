@@ -78,6 +78,11 @@ class ComposerTextSession {
       _lastWireTextPushedToState = wire;
       return;
     }
+    if (_ref.read(chatViewModelProvider.notifier).takeReturnedText(wire)) {
+      _awaitingInitialChannelSync = false;
+      unawaited(applyWireTextFromState(wire, force: true));
+      return;
+    }
     if (_awaitingInitialChannelSync &&
         stripPrivateUseCharacters(_controller.toWireText()).isEmpty) {
       _awaitingInitialChannelSync = false;

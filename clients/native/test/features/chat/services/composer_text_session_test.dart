@@ -62,6 +62,24 @@ class _ComposingChatViewModel extends ChatViewModel {
   void noteComposingText(String text) => composing.add(text);
 }
 
+class _ReturningChatViewModel extends ChatViewModel {
+  String? _returned;
+
+  void giveBack(String text) {
+    _returned = text;
+    state = state.copyWith(messageText: text);
+  }
+
+  @override
+  bool takeReturnedText(String text) {
+    if (_returned != text) {
+      return false;
+    }
+    _returned = null;
+    return true;
+  }
+}
+
 void main() {
   testWidgets('pushes controller wire text into chat view model', (
     tester,
@@ -147,5 +165,31 @@ void main() {
 
     expect(setup.controller.text, 'ab');
     expect(setup.container.read(chatViewModelProvider).messageText, 'ab');
+  });
+
+  testWidgets('shows a text that is put back into an emptied focused box', (
+    tester,
+  ) async {
+    final setup = await _pumpSession(tester, chat: _ReturningChatViewModel.new);
+    final _ReturningChatViewModel viewModel =
+        setup.container.read(chatViewModelProvider.notifier)
+            as _ReturningChatViewModel;
+    setup.controller.addListener(setup.session.onControllerChanged);
+    setup.container.listen(
+      chatViewModelProvider.select((ChatViewState s) => s.messageText),
+      (_, _) => setup.session.syncFromViewModelIfNeeded(),
+    );
+    setup.focusNode.requestFocus();
+    await tester.pump();
+    setup.controller.text = 'a';
+    setup.controller.text = '';
+    await tester.pump();
+
+    viewModel.giveBack('the raid plan');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(setup.controller.toWireText(), 'the raid plan');
+    expect(viewModel.takeReturnedText('the raid plan'), isFalse);
   });
 }

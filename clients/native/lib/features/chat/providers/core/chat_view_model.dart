@@ -766,6 +766,10 @@ class ChatViewModel extends _$ChatViewModel {
   /// unsent text only when the word is finished.
   String _composingText = '';
   int _channelSwitchGeneration = 0;
+
+  /// The text [returnUnsentText] put into [ChatViewState.messageText], until
+  /// the text box takes it.
+  String? _returnedText;
   ({String channelId, String? targetMessageId, bool loadMessages})?
   _switchInFlightRequest;
   Future<void>? _switchInFlightFuture;
@@ -823,6 +827,7 @@ class ChatViewModel extends _$ChatViewModel {
     _draftMemo.clear();
     _composerEdits.clear();
     _composingText = '';
+    _returnedText = null;
     _boundDraft = null;
     _restoredScrollAnchor = null;
     _forgottenLiveChannelId = null;
@@ -2588,6 +2593,7 @@ class ChatViewModel extends _$ChatViewModel {
     if (!keepLiveDraft) {
       _boundDraft = (channelId: channelId, draft: draft);
       _composingText = '';
+      _returnedText = null;
     }
     state = _switchedChannelState(
       channelId: channelId,
@@ -5785,6 +5791,67 @@ class ChatViewModel extends _$ChatViewModel {
     );
   }
 
+  /// Makes [text], which [userId] wrote for [channelId] outside its text box
+  /// and could not send, the unsent text of that channel. Text that is there
+  /// already stays instead.
+  Future<void> returnUnsentText({
+    required String channelId,
+    required String text,
+    required String? userId,
+  }) async {
+    final String returned = stripPrivateUseCharacters(text);
+    if (!hasVisibleContent(returned) ||
+        !ref.mounted ||
+        ref.read(currentUserIdProvider) != userId) {
+      return;
+    }
+    final _ComposerDraftMemo stored = await _readComposerDraft(channelId);
+    if (!ref.mounted || ref.read(currentUserIdProvider) != userId) {
+      return;
+    }
+    if (!_composerShows(channelId)) {
+      final _ComposerDraftMemo? hidden = state.channelId == channelId
+          ? null
+          : _draftMemo[channelId];
+      if (hasVisibleContent(stored.text) ||
+          hasVisibleContent(hidden?.text ?? '')) {
+        return;
+      }
+      final _ComposerDraftMemo draft = hidden ?? stored;
+      _storeHiddenDraft(channelId, (
+        text: returned,
+        reply: draft.reply,
+        replyMentioning: draft.replyMentioning,
+      ));
+      return;
+    }
+    // The stored text may still be on its way into the text box.
+    final bool storedIsNext = _boundDraft?.channelId == channelId;
+    if (hasVisibleContent(state.messageText) ||
+        hasVisibleContent(_composingText) ||
+        (storedIsNext && hasVisibleContent(stored.text))) {
+      return;
+    }
+    _returnedText = returned;
+    _composerEdits.update(
+      channelId,
+      (int edits) => edits + 1,
+      ifAbsent: () => 1,
+    );
+    state = state.copyWith(messageText: returned);
+    await _flushComposerDraftSave();
+  }
+
+  /// Whether [text] is what [returnUnsentText] put back and the text box has
+  /// yet to show it. Answers so once.
+  bool takeReturnedText(String text) {
+    if (_returnedText != text) {
+      return false;
+    }
+    _returnedText = null;
+    return true;
+  }
+
   Future<void> _afterPreparingSends(Future<void> Function() prepare) {
     final Future<void> previous = _sendPreparation;
     final Future<void> next = previous.then((_) async {
@@ -8006,6 +8073,7 @@ class ChatViewModel extends _$ChatViewModel {
   void updateMessageText(String text) {
     final previous = state.messageText;
     _composingText = '';
+    _returnedText = null;
     state = state.copyWith(messageText: text);
     if (state.editingMessage == null && state.channelId.isNotEmpty) {
       _composerEdits.update(
@@ -8558,7 +8626,6 @@ class ChatViewModel extends _$ChatViewModel {
     }
 
     final msg = state.messages[msgIndex];
-    final previousReactions = msg.reactions;
     final existingIdx = msg.reactions.indexWhere(
       (r) => r.emoji == emoji && r.emojiId == emojiId,
     );
@@ -8611,6 +8678,15 @@ class ChatViewModel extends _$ChatViewModel {
       id: emojiId,
       animated: animated,
     );
+    batcher.enqueue(
+      messageId: messageId,
+      channelId: msg.channelId,
+      emoji: changedEmoji,
+      isAdd: !hasReacted,
+      isCurrentUser: true,
+      notify: false,
+    );
+    unawaited(batcher.flush(msg.channelId, messageId));
 
     final reaction = Reaction(
       emoji: emoji,
@@ -8719,21 +8795,16 @@ class ChatViewModel extends _$ChatViewModel {
   Future<void> removeAllReactionsOnMessage(String messageId) async {
     final msgIndex = state.messages.indexWhere((m) => m.id == messageId);
     if (msgIndex == -1) {
-    batcher.enqueue(
-      messageId: messageId,
-      channelId: msg.channelId,
-      emoji: changedEmoji,
-      isAdd: !hasReacted,
-      isCurrentUser: true,
-      notify: false,
-    );
-    unawaited(batcher.flush(msg.channelId, messageId));
       return;
     }
     final msg = state.messages[msgIndex];
     if (msg.reactions.isEmpty) {
       return;
     }
+    final previousReactions = msg.reactions;
+    final String? userId = ref.read(currentUserIdProvider);
+    final ReactionWriteBatcher batcher = ref.read(reactionWriteBatcherProvider);
+    final MessageDao messageDao = ref.read(fluxerDatabaseProvider).messageDao;
     final updatedMessages = List<Message>.from(state.messages);
     updatedMessages[msgIndex] = msg.copyWith(reactions: const <Reaction>[]);
     state = state.copyWith(
@@ -8755,6 +8826,13 @@ class ChatViewModel extends _$ChatViewModel {
       if (!ref.mounted || ref.read(currentUserIdProvider) != userId) {
         return;
       }
+      _correctReactions(
+        channelId: msg.channelId,
+        messageId: messageId,
+        change: (_) => stored == null
+            ? previousReactions
+            : Message.reactionsFromStorageJson(stored),
+      );
     }
   }
 
@@ -8802,9 +8880,6 @@ class ChatViewModel extends _$ChatViewModel {
   }
 
   List<Message> _replaceOptimisticWithDelivered({
-    final String? userId = ref.read(currentUserIdProvider);
-    final ReactionWriteBatcher batcher = ref.read(reactionWriteBatcherProvider);
-    final MessageDao messageDao = ref.read(fluxerDatabaseProvider).messageDao;
     required List<Message> messages,
     required String? optimisticId,
     required Message delivered,
@@ -8826,13 +8901,6 @@ class ChatViewModel extends _$ChatViewModel {
       );
       return updated;
     }
-      _correctReactions(
-        channelId: msg.channelId,
-        messageId: messageId,
-        change: (_) => stored == null
-            ? previousReactions
-            : Message.reactionsFromStorageJson(stored),
-      );
     final Message? previous = optimisticIndex == -1
         ? null
         : updated[optimisticIndex];
