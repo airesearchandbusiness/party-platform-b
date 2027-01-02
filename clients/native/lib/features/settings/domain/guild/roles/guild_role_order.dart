@@ -47,49 +47,78 @@ bool isValidGuildRoleHierarchyOrder({
   return everyoneIndex == orderedRoleIds.length - 1;
 }
 
-List<String> createSubmittableGuildRoleOrderIds({
+/// Fits a pending order to the roles that exist now: drops roles that are gone
+/// and puts new ones after the role they follow in [currentRoleIds]. New roles
+/// at the bottom stay at the bottom, and the everyone role stays last.
+List<String> reconcileGuildRoleOrderIds({
   required String guildId,
-  required List<String> orderedRoleIds,
-  required bool Function(String roleId) isRoleLocked,
+  required List<String> pendingRoleIds,
+  required List<String> currentRoleIds,
 }) {
-  return normalizeGuildRoleOrderIds(
+  final List<String> current = normalizeGuildRoleOrderIds(
     guildId: guildId,
-    orderedRoleIds: orderedRoleIds,
-  ).where((String roleId) => !isRoleLocked(roleId)).toList();
+    orderedRoleIds: currentRoleIds,
+  );
+  final Set<String> currentIds = current.toSet();
+  final List<String> order = normalizeGuildRoleOrderIds(
+    guildId: guildId,
+    orderedRoleIds: pendingRoleIds,
+  )..retainWhere(currentIds.contains);
+  final Set<String> placed = order.toSet();
+  final int firstBottomIndex = current.lastIndexWhere(placed.contains) + 1;
+  for (final (int index, String roleId) in current.indexed) {
+    if (!placed.add(roleId)) {
+      continue;
+    }
+    if (index >= firstBottomIndex) {
+      order.add(roleId);
+    } else if (index == 0) {
+      order.insert(0, roleId);
+    } else {
+      order.insert(order.indexOf(current[index - 1]) + 1, roleId);
+    }
+  }
+  return <String>[...order, if (currentRoleIds.contains(guildId)) guildId];
 }
 
+/// Leaves out locked roles. The server refuses the whole request when it names
+/// a role above the member with a number other than its stored one.
 List<GuildRolePositionPayloadItem> createGuildRoleOrderPayload({
   required String guildId,
   required List<String> orderedRoleIds,
+  required bool Function(String roleId) isRoleLocked,
 }) {
   final List<String> orderedIds = normalizeGuildRoleOrderIds(
     guildId: guildId,
     orderedRoleIds: orderedRoleIds,
   );
-  return List<GuildRolePositionPayloadItem>.generate(
-    orderedIds.length,
-    (int index) => GuildRolePositionPayloadItem(
-      id: orderedIds[index],
-      position: orderedIds.length - index,
-    ),
-  );
+  return <GuildRolePositionPayloadItem>[
+    for (final (int index, String roleId) in orderedIds.indexed)
+      if (!isRoleLocked(roleId))
+        GuildRolePositionPayloadItem(
+          id: roleId,
+          position: orderedIds.length - index,
+        ),
+  ];
 }
 
 List<GuildRoleHoistPositionPayloadItem> createGuildRoleHoistOrderPayload({
   required String guildId,
   required List<String> orderedRoleIds,
+  required bool Function(String roleId) isRoleLocked,
 }) {
   final List<String> orderedIds = normalizeGuildRoleOrderIds(
     guildId: guildId,
     orderedRoleIds: orderedRoleIds,
   );
-  return List<GuildRoleHoistPositionPayloadItem>.generate(
-    orderedIds.length,
-    (int index) => GuildRoleHoistPositionPayloadItem(
-      id: orderedIds[index],
-      hoistPosition: orderedIds.length - index,
-    ),
-  );
+  return <GuildRoleHoistPositionPayloadItem>[
+    for (final (int index, String roleId) in orderedIds.indexed)
+      if (!isRoleLocked(roleId))
+        GuildRoleHoistPositionPayloadItem(
+          id: roleId,
+          hoistPosition: orderedIds.length - index,
+        ),
+  ];
 }
 
 List<MemberRole> resolveHoistedRoles({
@@ -117,13 +146,15 @@ List<MemberRole> resolveHoistedRoles({
   final Map<String, MemberRole> hoistedById = <String, MemberRole>{
     for (final MemberRole role in hoisted) role.id: role,
   };
-  return pendingHoistOrder
-      .map((String id) => hoistedById[id])
-      .whereType<MemberRole>()
-      .toList();
+  return reconcileGuildRoleOrderIds(
+    guildId: guildId,
+    pendingRoleIds: pendingHoistOrder,
+    currentRoleIds: hoistedById.keys.toList(),
+  ).map((String id) => hoistedById[id]!).toList();
 }
 
 List<MemberRole> resolveDisplayRoles({
+  required String guildId,
   required List<MemberRole> roles,
   required List<String>? pendingRoleOrder,
 }) {
@@ -134,10 +165,11 @@ List<MemberRole> resolveDisplayRoles({
   final Map<String, MemberRole> rolesById = <String, MemberRole>{
     for (final MemberRole role in sorted) role.id: role,
   };
-  return pendingRoleOrder
-      .map((String id) => rolesById[id])
-      .whereType<MemberRole>()
-      .toList();
+  return reconcileGuildRoleOrderIds(
+    guildId: guildId,
+    pendingRoleIds: pendingRoleOrder,
+    currentRoleIds: rolesById.keys.toList(),
+  ).map((String id) => rolesById[id]!).toList();
 }
 
 bool guildHasCustomHoistOrder(List<MemberRole> roles) {

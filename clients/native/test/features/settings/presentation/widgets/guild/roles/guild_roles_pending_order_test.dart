@@ -170,7 +170,7 @@ void main() {
       roleRow('2000', name: 'Guest', position: 1),
       _everyone,
     ]);
-    await page.move(3, 2);
+    await page.move(4, 2);
     await page.emit(<db.Role>[
       roleRow('2004', name: 'Tank', position: 9),
       _healer,
@@ -181,8 +181,7 @@ void main() {
 
     await page.save();
 
-    expect(page.savedOrder, hasLength(2));
-    expect(page.savedOrder, unorderedEquals(<String>['2001', '2000']));
+    expect(page.savedOrder, <String>['2001', '2000']);
     expect(page.saveBar.visible, isFalse);
   });
 

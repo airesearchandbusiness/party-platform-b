@@ -67,8 +67,9 @@ class _GuildRolesSettingsWidgetState
   List<String>? _pendingHoistOrder;
   RoleMenuActionsBuilder? _roleMenuActions;
 
-  bool get _hasUnsavedChanges =>
-      _roleUpdates.isNotEmpty ||
+  // Edits of a role that was deleted meanwhile cannot be saved any more.
+  bool _hasUnsavedChanges(Map<String, MemberRole> rolesById) =>
+      _roleUpdates.keys.any(rolesById.containsKey) ||
       _pendingRoleOrder != null ||
       _pendingHoistOrder != null;
 
@@ -124,6 +125,7 @@ class _GuildRolesSettingsWidgetState
             row.id: MemberRole.fromRow(row),
         };
         final List<MemberRole> roles = resolveDisplayRoles(
+          guildId: widget.guildId,
           roles: rolesById.values.toList(),
           pendingRoleOrder: _pendingRoleOrder,
         );
@@ -259,7 +261,7 @@ class _GuildRolesSettingsWidgetState
             }
           },
           child: FluxerSettingsSheet(
-            hasUnsavedChanges: _hasUnsavedChanges,
+            hasUnsavedChanges: _hasUnsavedChanges(rolesById),
             isSaving: _isSaving,
             onReset: _reset,
             onSave: () => _save(
@@ -791,6 +793,15 @@ class _GuildRolesSettingsWidgetState
     });
   }
 
+  Map<String, MemberRole> _latestRoles() {
+    final Map<String, db.Role> rows =
+        ref.read(guildRolesByIdProvider(widget.guildId)).value ??
+        const <String, db.Role>{};
+    return <String, MemberRole>{
+      for (final db.Role row in rows.values) row.id: MemberRole.fromRow(row),
+    };
+  }
+
   Future<void> _save({
     required FluxerLocalizations l10n,
     required bool canManageRoles,
@@ -799,8 +810,11 @@ class _GuildRolesSettingsWidgetState
     if (!canManageRoles || _isSaving) {
       return;
     }
+    final Map<String, MemberRole> savedRoles = _latestRoles();
     for (final GuildRoleUpdate update in _roleUpdates.values) {
-      if (update.name != null && update.name!.trim().isEmpty) {
+      if (savedRoles.containsKey(update.id) &&
+          update.name != null &&
+          update.name!.trim().isEmpty) {
         await _showErrorModal(
           title: l10n.guildSettingsRolesNameRequiredTitle,
           message: l10n.guildSettingsRolesNameRequiredBody,
@@ -811,40 +825,36 @@ class _GuildRolesSettingsWidgetState
     setState(() => _isSaving = true);
     try {
       if (_pendingRoleOrder != null) {
-        final List<String> submittable = createSubmittableGuildRoleOrderIds(
+        await _repository.updateRolePositions(
           guildId: widget.guildId,
-          orderedRoleIds: _pendingRoleOrder!,
-          isRoleLocked: isRoleLocked,
-        );
-        if (submittable.isNotEmpty) {
-          await _repository.updateRolePositions(
+          items: createGuildRoleOrderPayload(
             guildId: widget.guildId,
-            items: createGuildRoleOrderPayload(
+            orderedRoleIds: resolveDisplayRoles(
               guildId: widget.guildId,
-              orderedRoleIds: _pendingRoleOrder!,
-            ),
-          );
-        }
+              roles: _latestRoles().values.toList(),
+              pendingRoleOrder: _pendingRoleOrder,
+            ).map((MemberRole role) => role.id).toList(),
+            isRoleLocked: isRoleLocked,
+          ),
+        );
       }
       if (_pendingHoistOrder != null) {
-        final List<String> submittable = createSubmittableGuildRoleOrderIds(
+        await _repository.updateRoleHoistPositions(
           guildId: widget.guildId,
-          orderedRoleIds: _pendingHoistOrder!,
-          isRoleLocked: isRoleLocked,
-        );
-        if (submittable.isNotEmpty) {
-          await _repository.updateRoleHoistPositions(
+          items: createGuildRoleHoistOrderPayload(
             guildId: widget.guildId,
-            items: createGuildRoleHoistOrderPayload(
+            orderedRoleIds: resolveHoistedRoles(
               guildId: widget.guildId,
-              orderedRoleIds: _pendingHoistOrder!,
-            ),
-          );
-        }
+              roles: _latestRoles().values.toList(),
+              pendingHoistOrder: _pendingHoistOrder,
+            ).map((MemberRole role) => role.id).toList(),
+            isRoleLocked: isRoleLocked,
+          ),
+        );
       }
       for (final MapEntry<String, GuildRoleUpdate> entry
           in _roleUpdates.entries) {
-        if (isRoleLocked(entry.key)) {
+        if (isRoleLocked(entry.key) || !_latestRoles().containsKey(entry.key)) {
           continue;
         }
         final GuildRoleUpdate update = entry.value;
@@ -950,29 +960,23 @@ class _GuildRolesSettingsWidgetState
       final Map<String, MemberRole> byId = <String, MemberRole>{
         for (final MemberRole role in roles) role.id: role,
       };
-      final List<String> submittable = createSubmittableGuildRoleOrderIds(
-        guildId: widget.guildId,
-        orderedRoleIds: order,
-        isRoleLocked: (String roleId) {
-          if (roleId == created.id) {
-            return false;
-          }
-          final MemberRole? role = byId[roleId];
-          return role == null || isRoleLocked(role);
-        },
-      );
-      if (submittable.isNotEmpty) {
-        try {
-          await _repository.updateRolePositions(
+      try {
+        await _repository.updateRolePositions(
+          guildId: widget.guildId,
+          items: createGuildRoleOrderPayload(
             guildId: widget.guildId,
-            items: createGuildRoleOrderPayload(
-              guildId: widget.guildId,
-              orderedRoleIds: order,
-            ),
-          );
-        } on Object catch (error) {
-          talker.warning('[GuildRoles] duplicate position failed: $error');
-        }
+            orderedRoleIds: order,
+            isRoleLocked: (String roleId) {
+              if (roleId == created.id) {
+                return false;
+              }
+              final MemberRole? role = byId[roleId];
+              return role == null || isRoleLocked(role);
+            },
+          ),
+        );
+      } on Object catch (error) {
+        talker.warning('[GuildRoles] duplicate position failed: $error');
       }
       if (!mounted) {
         return;
@@ -1049,6 +1053,8 @@ class _GuildRolesSettingsWidgetState
       setState(() {
         _selectedRoleId = nextRoleId;
         _roleUpdates.remove(role.id);
+        _pendingRoleOrder?.remove(role.id);
+        _pendingHoistOrder?.remove(role.id);
         _mobileShowEditor = false;
       });
       _showSuccessToast(l10n.guildSettingsRolesDeletedSuccess);
