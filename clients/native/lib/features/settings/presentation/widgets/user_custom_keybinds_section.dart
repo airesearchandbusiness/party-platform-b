@@ -16,6 +16,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/global_keys/global_keys_settings.dart';
 import 'package:fluxer_app/party/keybinds/keybind_issue_lines.dart';
 import 'package:fluxer_app/party/keybinds/keybind_issues.dart';
+import 'package:fluxer_app/party/quick_messages/quick_message_key_policy.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 const Set<KeybindAction> _kUnassignableActions = <KeybindAction>{
@@ -108,7 +109,11 @@ class UserCustomKeybindsSection extends ConsumerWidget {
             child: Text(l10n.keybindsNoCustomMatch, style: emptyStyle),
           ),
         for (final CustomKeybindEntry entry in entries) ...[
-          _CustomKeybindRow(entry: entry, issues: issues.forCustom(entry.id)),
+          _CustomKeybindRow(
+            key: ValueKey<String>(entry.id),
+            entry: entry,
+            issues: issues.forCustom(entry.id),
+          ),
           SizedBox(height: layout.s3),
         ],
         Wrap(
@@ -151,14 +156,45 @@ class UserCustomKeybindsSection extends ConsumerWidget {
   }
 }
 
-class _CustomKeybindRow extends ConsumerWidget {
-  const _CustomKeybindRow({required this.entry, required this.issues});
+class _CustomKeybindRow extends ConsumerStatefulWidget {
+  const _CustomKeybindRow({
+    required this.entry,
+    required this.issues,
+    super.key,
+  });
 
   final CustomKeybindEntry entry;
   final List<KeybindIssue> issues;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_CustomKeybindRow> createState() => _CustomKeybindRowState();
+}
+
+class _CustomKeybindRowState extends ConsumerState<_CustomKeybindRow> {
+  /// Party: the last key tried typed a character with AltGr and was refused.
+  bool _refused = false;
+
+  void _setRefused(bool value) {
+    if (_refused != value) {
+      setState(() => _refused = value);
+    }
+  }
+
+  // Party: such a press never sends, so the key would seem dead.
+  bool _refuseTyping(KeyEvent event) {
+    final KeybindAction? action = widget.entry.resolvedAction;
+    final bool refused =
+        action != null &&
+        partyKeyPostsToOthers(action) &&
+        partyKeyTypesWithAltGr(event);
+    _setRefused(refused);
+    return refused;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final CustomKeybindEntry entry = widget.entry;
+    final List<KeybindIssue> issues = widget.issues;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final KeybindPreferences notifier = ref.read(
       keybindPreferencesProvider.notifier,
@@ -199,15 +235,19 @@ class _CustomKeybindRow extends ConsumerWidget {
                           label: keybindActionLabel(l10n, option),
                         ),
                     ],
-                    onChanged: (KeybindAction value) => unawaited(
-                      notifier.updateCustomKeybind(
-                        entry.copyWith(action: keybindActionId(value)),
-                      ),
-                    ),
+                    onChanged: (KeybindAction value) {
+                      _setRefused(false);
+                      unawaited(
+                        notifier.updateCustomKeybind(
+                          entry.copyWith(action: keybindActionId(value)),
+                        ),
+                      );
+                    },
                   ),
                 ),
                 KeybindRecorder(
                   combo: entry.combo,
+                  refuseKey: _refuseTyping,
                   onChanged: (StoredKeybindCombo combo) => unawaited(
                     notifier.updateCustomKeybind(entry.copyWith(combo: combo)),
                   ),
@@ -247,6 +287,18 @@ class _CustomKeybindRow extends ConsumerWidget {
               SizedBox(height: layout.s2),
               Text(l10n.keybindsChooseActionHint, style: hintStyle),
             ],
+            Semantics(
+              liveRegion: true,
+              child: _refused
+                  ? Padding(
+                      padding: EdgeInsets.only(top: layout.s2),
+                      child: Text(
+                        l10n.partyQuickMessageKeyRefused,
+                        style: hintStyle.copyWith(color: colors.textDanger),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
             CustomKeybindGlobalStatus(entry: entry),
             // Party: warnings, each an icon and a line of text.
             if (issues.isNotEmpty) ...<Widget>[

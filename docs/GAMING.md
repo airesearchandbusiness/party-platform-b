@@ -412,8 +412,8 @@ a click or a key. With no messages saved, nothing in Party changes.
   Alt key work, except while you type in Party on a keyboard where they
   type a character too. On a Mac, Option with a letter, number or symbol
   types a character, so add Ctrl or Cmd to it. The same goes for a
-  **Ready check** key, except that recording it with AltGr gives no
-  warning.
+  **Ready check** key. In **Settings > Shortcuts**, choose the action before
+  you record its key, so that Party can check the key.
 
 Where: **Settings > Gaming > Quick messages**. You can also open the list
 itself with a key: bind **Open quick messages** in **Settings >

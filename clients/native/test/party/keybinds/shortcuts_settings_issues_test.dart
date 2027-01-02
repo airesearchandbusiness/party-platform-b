@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -7,6 +8,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
+import 'package:fluxer_app/features/input/presentation/keybind_recorder.dart';
 import 'package:fluxer_app/features/input/presentation/keyboard_shortcuts_cheatsheet_modal.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_shortcuts.dart';
@@ -24,6 +26,11 @@ class _Keybinds extends KeybindPreferences {
 
   @override
   KeybindPreferencesState build() => _initial;
+
+  @override
+  Future<void> updateCustomKeybind(CustomKeybindEntry entry) async {
+    state = state.copyWith(customKeybinds: <CustomKeybindEntry>[entry]);
+  }
 }
 
 CustomKeybindEntry _custom(
@@ -162,6 +169,49 @@ void main() {
     expect(find.text(testL10n.keybindsConflictsWith('Deafen')), findsOneWidget);
     expect(find.text(testL10n.keybindsConflictsWith('Mute')), findsOneWidget);
   });
+
+  for (final (KeybindAction action, bool refused) in <(KeybindAction, bool)>[
+    (KeybindAction.partyQuickMessage1, true),
+    (KeybindAction.partyReadyCheck, true),
+    (KeybindAction.voiceToggleMute, false),
+  ]) {
+    testWidgets('a key recorded with AltGr for ${action.name} is '
+        '${refused ? 'refused' : 'kept'}', (WidgetTester tester) async {
+      await _pump(
+        tester,
+        keybinds: KeybindPreferencesState(
+          customKeybinds: <CustomKeybindEntry>[
+            _custom('k', action, const StoredKeybindCombo()),
+          ],
+        ),
+      );
+      await tester.tap(find.byType(KeybindRecorder));
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altRight);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyQ, character: '@');
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyQ);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altRight);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(UserShortcuts)),
+      );
+      expect(
+        container
+            .read(keybindPreferencesProvider)
+            .customKeybinds
+            .single
+            .combo
+            .hasTriggerInput,
+        !refused,
+      );
+      expect(
+        find.text(testL10n.partyQuickMessageKeyRefused),
+        refused ? findsOneWidget : findsNothing,
+      );
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+  }
 
   group('cheat sheet hint', () {
     final String hint = testL10n.partyShortcutsCheatsheetHint('Ctrl+/');
