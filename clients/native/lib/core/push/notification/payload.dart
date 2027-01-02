@@ -22,6 +22,10 @@ bool isConversationTagOfChannel(String tag, String channelId) {
   return tag == channelTag || tag.startsWith('$channelTag$_kAccountTagMarker');
 }
 
+/// Whether [tag] belongs to the account [userId].
+bool isConversationTagOfAccount(String tag, String userId) =>
+    tag.endsWith('$_kAccountTagMarker$userId');
+
 String _withAccount(String tag, String? userId) =>
     userId == null || userId.isEmpty ? tag : '$tag$_kAccountTagMarker$userId';
 

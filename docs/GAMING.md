@@ -22,7 +22,8 @@ session reminders, the last and recent voice channels, the channel picked
 for quick messages and the lists of **Teams and random picks**. Signing out
 of the account you are using keeps them on this device, so they are back
 when you sign in again. Signing out of another account in the account list
-removes that account from this device and deletes its lists. Recent squad,
+removes that account from this device and deletes its lists, and on an
+Android phone its message notifications. Recent squad,
 message reminders and your recent searches are deleted both times.
 
 Platforms used below:
@@ -2651,6 +2652,8 @@ game. They need a check before anyone relies on them:
 - A reply from an Android or iOS notification without a connection: the
   notice with your text, what the lock screen shows of it, and a tap on it
   opening the right channel and account, also with Party closed.
+- Removing a second account on an Android phone: its notifications and
+  conversation shortcuts going, and those of the other account staying.
 - Quick switcher announcements and row labels with NVDA and Narrator.
 - **Hear who joined or left** on Windows 10 and 11: whether the Windows
   voice speaks at all, which installed voice it picks and how it reads names

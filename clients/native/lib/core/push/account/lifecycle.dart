@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/push/notification/pending_path_provider.dart';
 import 'package:fluxer_app/core/push/unified_push/unified_push_mobile_device_registration.dart';
 import 'package:fluxer_app/core/quick_actions/pending_home_quick_action_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/talker.dart';
 
 enum LeavePushAccountMode { switchAccount, signOut }
 
@@ -53,7 +54,19 @@ final class PushAccountLifecycle {
   }
 
   static Future<void> forgetStoredAccount(Ref ref, String userId) async {
-    if (!PushProviderGuard.isUnifiedPush || userId.isEmpty) {
+    if (userId.isEmpty) {
+      return;
+    }
+    try {
+      await PushNotificationClear.forgetAccount(userId);
+    } on Object catch (e, st) {
+      talker.warning(
+        '[Push] Could not clear the notifications of a removed account',
+        e,
+        st,
+      );
+    }
+    if (!PushProviderGuard.isUnifiedPush) {
       return;
     }
     await ref

@@ -26,8 +26,8 @@ class FakeAndroidPhone {
   final List<Map<Object?, Object?>> replies = <Map<Object?, Object?>>[];
   final List<MethodCall> nativeCalls = <MethodCall>[];
 
-  /// Runs, when set, before a notification is posted.
-  Future<void> Function()? beforeShow;
+  /// When true, taking a notification away fails.
+  bool failCancels = false;
 
   static const MethodChannel _plugin = MethodChannel(
     'dexterous.com/flutter/local_notifications',
@@ -108,7 +108,6 @@ class FakeAndroidPhone {
       case 'initialize':
         return true;
       case 'show':
-        await beforeShow?.call();
         final Map<Object?, Object?> arguments =
             call.arguments as Map<Object?, Object?>;
         final Map<Object?, Object?> details =
@@ -130,6 +129,9 @@ class FakeAndroidPhone {
           subText: details['subText'] as String?,
         ));
       case 'cancel':
+        if (failCancels) {
+          throw PlatformException(code: 'cancel');
+        }
         final Map<Object?, Object?> arguments =
             call.arguments as Map<Object?, Object?>;
         _remove(arguments['id']! as int, arguments['tag'] as String? ?? '');

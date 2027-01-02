@@ -150,6 +150,14 @@ final class PushNotificationClear {
         pushMessageIsCoveredByAck(messageId, cleared);
   }
 
+  /// Takes the notifications of a removed account off an Android phone.
+  static Future<void> forgetAccount(String userId) async {
+    _androidClearedThrough.removeWhere(
+      (String tag, _) => isConversationTagOfAccount(tag, userId),
+    );
+    await LocalPushNotifications().forgetAccount(userId);
+  }
+
   static Future<void> clearAllDelivered() async {
     _androidClearedThrough.clear();
     await LocalPushNotifications().cancelAll();
