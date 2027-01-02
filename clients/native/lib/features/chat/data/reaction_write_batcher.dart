@@ -26,12 +26,15 @@ class ReactionWriteBatcher {
       <MessageKey, _PendingReactionBatch>{};
   final Map<MessageKey, Future<void>> _flushing = <MessageKey, Future<void>>{};
 
+  /// [onFlush] is not called for a change with [notify] false, unless it goes
+  /// along with others.
   void enqueue({
     required String messageId,
     required String channelId,
     required ReactionEmoji emoji,
     required bool isAdd,
     required bool isCurrentUser,
+    bool notify = true,
   }) {
     final _PendingReactionBatch batch = _pending.putIfAbsent(
       (channelId: channelId, id: messageId),
@@ -42,7 +45,12 @@ class ReactionWriteBatcher {
       ),
     );
     batch.deltas.add(
-      _ReactionDelta(emoji: emoji, isAdd: isAdd, isCurrentUser: isCurrentUser),
+      _ReactionDelta(
+        emoji: emoji,
+        isAdd: isAdd,
+        isCurrentUser: isCurrentUser,
+        notify: notify,
+      ),
     );
   }
 
@@ -97,6 +105,7 @@ class ReactionWriteBatcher {
         reactionsJson,
       );
       var changed = false;
+      var notify = false;
       for (final _ReactionDelta delta in batch.deltas) {
         final bool applied = applyMessageReactionDelta(
           reactions,
@@ -105,6 +114,7 @@ class ReactionWriteBatcher {
           isCurrentUser: delta.isCurrentUser,
         );
         changed = changed || applied;
+        notify = notify || (applied && delta.notify);
       }
       if (!changed) {
         return;
@@ -115,7 +125,9 @@ class ReactionWriteBatcher {
         messageId,
         encoded,
       );
-      onFlush?.call(key.channelId, messageId, encoded);
+      if (notify) {
+        onFlush?.call(key.channelId, messageId, encoded);
+      }
     } on Object catch (e, st) {
       talker.error('[ReactionWriteBatcher] flush failed for $messageId', e, st);
     }
@@ -134,9 +146,11 @@ class _ReactionDelta {
     required this.emoji,
     required this.isAdd,
     required this.isCurrentUser,
+    required this.notify,
   });
 
   final ReactionEmoji emoji;
   final bool isAdd;
   final bool isCurrentUser;
+  final bool notify;
 }

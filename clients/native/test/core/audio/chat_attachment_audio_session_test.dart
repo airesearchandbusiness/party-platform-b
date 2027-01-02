@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/chat_attachment/chat_attachment_audio_handler.dart';
@@ -295,64 +297,129 @@ void main() {
     );
   });
 
-  test('clearForVoiceCall stops playback and blocks new claims', () async {
-    var stopped = false;
+  test(
+    'clearForVoiceCall stops playback and keeps the media controls',
+    () async {
+      var stopped = false;
 
-    await session.claim(
+      await session.claim(
+        hostId: 'a',
+        mediaItem: itemA,
+        callbacks: callbacksFor(
+          onPause: () {},
+          onResume: () {},
+          onSeek: (_) {},
+          onStop: () => stopped = true,
+        ),
+        playing: true,
+        position: Duration.zero,
+        bufferedPosition: const Duration(seconds: 10),
+        speed: 1,
+      );
+
+      await session.clearForVoiceCall();
+
+      expect(stopped, isTrue);
+      expect(session.isActiveHost('a'), isFalse);
+
+      await session.claim(
+        hostId: 'b',
+        mediaItem: itemB,
+        callbacks: callbacksFor(
+          onPause: () {},
+          onResume: () {},
+          onSeek: (_) {},
+          onStop: () {},
+        ),
+        playing: true,
+        position: Duration.zero,
+        bufferedPosition: const Duration(seconds: 10),
+        speed: 1,
+      );
+
+      // Known, so that leaving the channel stops it, but without controls.
+      expect(session.isActiveHost('b'), isTrue);
+      expect(handler.mediaItem.value, isNull);
+      void updateB({required bool playing}) => session.update(
+        hostId: 'b',
+        mediaItem: itemB,
+        playing: playing,
+        position: Duration.zero,
+        bufferedPosition: const Duration(seconds: 10),
+        speed: 1,
+      );
+      updateB(playing: true);
+      await pumpEventQueue();
+      expect(handler.mediaItem.value, isNull);
+
+      session.restoreAfterVoiceCall();
+      updateB(playing: false);
+      await pumpEventQueue();
+      expect(handler.mediaItem.value, isNull);
+      updateB(playing: true);
+      await pumpEventQueue();
+      expect(handler.mediaItem.value, itemB);
+
+      expect(session.isActiveHost('b'), isTrue);
+    },
+  );
+
+  test('another clip that starts while one stops stays active', () async {
+    final Completer<void> stopping = Completer<void>();
+    Future<void> claim(String hostId, Future<void> Function() onStop) =>
+        session.claim(
+          hostId: hostId,
+          mediaItem: hostId == 'a' ? itemA : itemB,
+          callbacks: ChatAttachmentAudioHostCallbacks(
+            onPauseRequested: () async {},
+            onResumeRequested: () async {},
+            onSeekRequested: (_) async {},
+            onStopRequested: onStop,
+          ),
+          playing: true,
+          position: Duration.zero,
+          bufferedPosition: Duration.zero,
+          speed: 1,
+        );
+    await claim('a', () => stopping.future);
+
+    final Future<void> cleared = session.clearActivePlayback();
+    await claim('b', () async {});
+    stopping.complete();
+    await cleared;
+
+    expect(session.isActiveHost('b'), isTrue);
+    expect(handler.mediaItem.value, itemB);
+  });
+
+  test('an update during a claim is not undone by it', () async {
+    final Future<void> claimed = session.claim(
       hostId: 'a',
       mediaItem: itemA,
       callbacks: callbacksFor(
         onPause: () {},
         onResume: () {},
         onSeek: (_) {},
-        onStop: () => stopped = true,
-      ),
-      playing: true,
-      position: Duration.zero,
-      bufferedPosition: const Duration(seconds: 10),
-      speed: 1,
-    );
-
-    await session.clearForVoiceCall();
-
-    expect(stopped, isTrue);
-    expect(session.isActiveHost('a'), isFalse);
-
-    await session.claim(
-      hostId: 'b',
-      mediaItem: itemB,
-      callbacks: callbacksFor(
-        onPause: () {},
-        onResume: () {},
-        onSeek: (_) {},
         onStop: () {},
       ),
+      playing: false,
+      position: Duration.zero,
+      bufferedPosition: Duration.zero,
+      speed: 1,
+      loading: true,
+    );
+    session.update(
+      hostId: 'a',
+      mediaItem: itemA,
       playing: true,
       position: Duration.zero,
-      bufferedPosition: const Duration(seconds: 10),
+      bufferedPosition: Duration.zero,
       speed: 1,
     );
+    await claimed;
+    await pumpEventQueue();
 
-    expect(session.isActiveHost('b'), isFalse);
-
-    session.restoreAfterVoiceCall();
-
-    await session.claim(
-      hostId: 'b',
-      mediaItem: itemB,
-      callbacks: callbacksFor(
-        onPause: () {},
-        onResume: () {},
-        onSeek: (_) {},
-        onStop: () {},
-      ),
-      playing: true,
-      position: Duration.zero,
-      bufferedPosition: const Duration(seconds: 10),
-      speed: 1,
-    );
-
-    expect(session.isActiveHost('b'), isTrue);
+    expect(handler.playbackState.value.playing, isTrue);
   });
 
   test(

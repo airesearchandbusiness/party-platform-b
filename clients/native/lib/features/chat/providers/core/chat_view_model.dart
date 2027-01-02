@@ -11,6 +11,7 @@ import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/api/retry_after.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
+import 'package:fluxer_app/core/database/daos/message_dao.dart' show MessageDao;
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/permissions/channel_effective_permissions.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
@@ -20,6 +21,7 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
@@ -38,6 +40,8 @@ import 'package:fluxer_app/features/channels/providers/ack_batcher_provider.dart
 import 'package:fluxer_app/features/channels/providers/read_state_repository_provider.dart';
 import 'package:fluxer_app/features/channels/providers/read_state_write_batcher_provider.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
+import 'package:fluxer_app/features/chat/data/reaction_delta_utils.dart';
+import 'package:fluxer_app/features/chat/data/reaction_write_batcher.dart';
 import 'package:fluxer_app/features/chat/domain/api_attachment_metadata.dart';
 import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/inline_message_edit.dart';
@@ -763,6 +767,10 @@ class ChatViewModel extends _$ChatViewModel {
   /// send that is not accepted yet.
   String? _textBoxOverride;
   int _channelSwitchGeneration = 0;
+
+  /// The text [returnUnsentText] put into [ChatViewState.messageText], until
+  /// the text box takes it.
+  String? _returnedText;
   ({String channelId, String? targetMessageId, bool loadMessages})?
   _switchInFlightRequest;
   Future<void>? _switchInFlightFuture;
@@ -820,6 +828,7 @@ class ChatViewModel extends _$ChatViewModel {
     _draftMemo.clear();
     _composerEdits.clear();
     _textBoxOverride = null;
+    _returnedText = null;
     _boundDraft = null;
     _restoredScrollAnchor = null;
     _forgottenLiveChannelId = null;
@@ -2585,6 +2594,7 @@ class ChatViewModel extends _$ChatViewModel {
     if (!keepLiveDraft) {
       _boundDraft = (channelId: channelId, draft: draft);
       _textBoxOverride = null;
+      _returnedText = null;
     }
     state = _switchedChannelState(
       channelId: channelId,
@@ -5783,6 +5793,68 @@ class ChatViewModel extends _$ChatViewModel {
     );
   }
 
+  /// Makes [text], which [userId] wrote for [channelId] outside its text box
+  /// and could not send, the unsent text of that channel. Text that is there
+  /// already stays instead.
+  Future<void> returnUnsentText({
+    required String channelId,
+    required String text,
+    required String? userId,
+  }) async {
+    final String returned = stripPrivateUseCharacters(text);
+    if (!hasVisibleContent(returned) ||
+        !ref.mounted ||
+        ref.read(currentUserIdProvider) != userId) {
+      return;
+    }
+    final _ComposerDraftMemo stored = await _readComposerDraft(channelId);
+    if (!ref.mounted || ref.read(currentUserIdProvider) != userId) {
+      return;
+    }
+    if (!_composerShows(channelId)) {
+      final _ComposerDraftMemo? hidden = state.channelId == channelId
+          ? null
+          : _draftMemo[channelId];
+      if (hasVisibleContent(stored.text) ||
+          hasVisibleContent(hidden?.text ?? '')) {
+        return;
+      }
+      final _ComposerDraftMemo draft = hidden ?? stored;
+      _storeHiddenDraft(channelId, (
+        text: returned,
+        reply: draft.reply,
+        replyMentioning: draft.replyMentioning,
+      ));
+      return;
+    }
+    // The stored text may still be on its way into the text box.
+    final bool storedIsNext = _boundDraft?.channelId == channelId;
+    if (hasVisibleContent(state.messageText) ||
+        hasVisibleContent(_textBoxOverride ?? '') ||
+        (storedIsNext && hasVisibleContent(stored.text))) {
+      return;
+    }
+    _returnedText = returned;
+    _textBoxOverride = null;
+    _composerEdits.update(
+      channelId,
+      (int edits) => edits + 1,
+      ifAbsent: () => 1,
+    );
+    state = state.copyWith(messageText: returned);
+    await _flushComposerDraftSave();
+  }
+
+  /// Whether [text] is what [returnUnsentText] put back and the text box has
+  /// yet to show it. Answers so once.
+  bool takeReturnedText(String text) {
+    if (_returnedText != text) {
+      return false;
+    }
+    _returnedText = null;
+    return true;
+  }
+
   Future<void> _afterPreparingSends(Future<void> Function() prepare) {
     final Future<void> previous = _sendPreparation;
     final Future<void> next = previous.then((_) async {
@@ -8006,6 +8078,7 @@ class ChatViewModel extends _$ChatViewModel {
   void updateMessageText(String text) {
     final previous = state.messageText;
     _textBoxOverride = null;
+    _returnedText = null;
     state = state.copyWith(messageText: text);
     if (state.editingMessage == null && state.channelId.isNotEmpty) {
       _composerEdits.update(
@@ -8558,7 +8631,6 @@ class ChatViewModel extends _$ChatViewModel {
     }
 
     final msg = state.messages[msgIndex];
-    final previousReactions = msg.reactions;
     final existingIdx = msg.reactions.indexWhere(
       (r) => r.emoji == emoji && r.emojiId == emojiId,
     );
@@ -8604,16 +8676,22 @@ class ChatViewModel extends _$ChatViewModel {
     state = state.copyWith(
       write: (messages: updatedMessages, origin: MessagesOrigin.localMutation),
     );
-    unawaited(
-      ref
-          .read(fluxerDatabaseProvider)
-          .messageDao
-          .updateReactions(
-            msg.channelId,
-            messageId,
-            jsonEncode(updatedReactions.map((r) => r.toJson()).toList()),
-          ),
+    final String? userId = ref.read(currentUserIdProvider);
+    final ReactionWriteBatcher batcher = ref.read(reactionWriteBatcherProvider);
+    final ReactionEmoji changedEmoji = ReactionEmoji(
+      name: emoji,
+      id: emojiId,
+      animated: animated,
     );
+    batcher.enqueue(
+      messageId: messageId,
+      channelId: msg.channelId,
+      emoji: changedEmoji,
+      isAdd: !hasReacted,
+      isCurrentUser: true,
+      notify: false,
+    );
+    unawaited(batcher.flush(msg.channelId, messageId));
 
     final reaction = Reaction(
       emoji: emoji,
@@ -8639,7 +8717,34 @@ class ChatViewModel extends _$ChatViewModel {
       }
     } on Exception catch (e) {
       talker.error('[ChatViewModel] Reaction failed', e);
-      _restoreMessageReactions(messageId, previousReactions);
+      if (!ref.mounted || ref.read(currentUserIdProvider) != userId) {
+        return;
+      }
+      // Only this change goes back: others may have reacted meanwhile.
+      _correctReactions(
+        channelId: msg.channelId,
+        messageId: messageId,
+        change: (List<Reaction> reactions) {
+          final List<Map<String, dynamic>> next = <Map<String, dynamic>>[
+            for (final Reaction reaction in reactions) reaction.toJson(),
+          ];
+          final bool changed = applyMessageReactionDelta(
+            next,
+            changedEmoji,
+            isAdd: hasReacted,
+            isCurrentUser: true,
+          );
+          return changed ? next.map(Reaction.fromJson).toList() : null;
+        },
+      );
+      batcher.enqueue(
+        messageId: messageId,
+        channelId: msg.channelId,
+        emoji: changedEmoji,
+        isAdd: hasReacted,
+        isCurrentUser: true,
+      );
+      unawaited(batcher.flush(msg.channelId, messageId));
       unawaited(
         showApiErrorFromRoot(
           hasReacted
@@ -8651,31 +8756,45 @@ class ChatViewModel extends _$ChatViewModel {
     }
   }
 
-  void _restoreMessageReactions(String messageId, List<Reaction> reactions) {
-    final int rollbackIndex = state.messages.indexWhere(
-      (Message m) => m.id == messageId,
-    );
-    if (rollbackIndex == -1) {
+  /// Puts right the reactions of a message after the server refused a change,
+  /// in the open window or the parked one of a channel left since. [change]
+  /// returns null to leave them.
+  void _correctReactions({
+    required String channelId,
+    required String messageId,
+    required List<Reaction>? Function(List<Reaction> reactions) change,
+  }) {
+    List<Message>? correct(List<Message> messages) {
+      final int index = messages.indexWhere((Message m) => m.id == messageId);
+      final List<Reaction>? reactions = index == -1
+          ? null
+          : change(messages[index].reactions);
+      return reactions == null
+          ? null
+          : _replaceById(
+              messages,
+              messages[index].copyWith(reactions: reactions),
+            );
+    }
+
+    if (correct(state.messages) case final List<Message> messages) {
+      state = state.copyWith(
+        write: (messages: messages, origin: MessagesOrigin.localMutation),
+      );
+    }
+    final _ParkedChannelWindow? parked = _parkedWindows[channelId];
+    if (parked == null) {
       return;
     }
-    final List<Message> rollback = List<Message>.from(state.messages);
-    final String channelId = rollback[rollbackIndex].channelId;
-    rollback[rollbackIndex] = rollback[rollbackIndex].copyWith(
-      reactions: reactions,
-    );
-    state = state.copyWith(
-      write: (messages: rollback, origin: MessagesOrigin.localMutation),
-    );
-    unawaited(
-      ref
-          .read(fluxerDatabaseProvider)
-          .messageDao
-          .updateReactions(
-            channelId,
-            messageId,
-            jsonEncode(reactions.map((Reaction r) => r.toJson()).toList()),
-          ),
-    );
+    if (correct(parked.messages) case final List<Message> messages) {
+      _parkedWindows[channelId] = _ParkedChannelWindow(
+        messages: List<Message>.unmodifiable(messages),
+        hasMoreMessages: parked.hasMoreMessages,
+        hasMoreNewerMessages: parked.hasMoreNewerMessages,
+        scrollAnchor: parked.scrollAnchor,
+        verifiedAt: parked.verifiedAt,
+      );
+    }
   }
 
   Future<void> removeAllReactionsOnMessage(String messageId) async {
@@ -8688,6 +8807,9 @@ class ChatViewModel extends _$ChatViewModel {
       return;
     }
     final previousReactions = msg.reactions;
+    final String? userId = ref.read(currentUserIdProvider);
+    final ReactionWriteBatcher batcher = ref.read(reactionWriteBatcherProvider);
+    final MessageDao messageDao = ref.read(fluxerDatabaseProvider).messageDao;
     final updatedMessages = List<Message>.from(state.messages);
     updatedMessages[msgIndex] = msg.copyWith(reactions: const <Reaction>[]);
     state = state.copyWith(
@@ -8699,16 +8821,23 @@ class ChatViewModel extends _$ChatViewModel {
           .removeAllReactions(channelId: state.channelId, messageId: messageId);
     } on Exception catch (e, st) {
       talker.error('[ChatViewModel] removeAllReactions failed', e, st);
-      final rollbackIndex = state.messages.indexWhere((m) => m.id == messageId);
-      if (rollbackIndex != -1) {
-        final rollback = List<Message>.from(state.messages);
-        rollback[rollbackIndex] = rollback[rollbackIndex].copyWith(
-          reactions: previousReactions,
-        );
-        state = state.copyWith(
-          write: (messages: rollback, origin: MessagesOrigin.localMutation),
-        );
+      // The stored reactions were never emptied, and they include what was
+      // added meanwhile.
+      await batcher.flush(msg.channelId, messageId);
+      final String? stored = await messageDao.getReactionsJson(
+        msg.channelId,
+        messageId,
+      );
+      if (!ref.mounted || ref.read(currentUserIdProvider) != userId) {
+        return;
       }
+      _correctReactions(
+        channelId: msg.channelId,
+        messageId: messageId,
+        change: (_) => stored == null
+            ? previousReactions
+            : Message.reactionsFromStorageJson(stored),
+      );
     }
   }
 
