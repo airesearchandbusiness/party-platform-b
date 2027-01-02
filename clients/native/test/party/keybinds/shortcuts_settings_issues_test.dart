@@ -210,6 +210,8 @@ void main() {
         find.text(testL10n.partyQuickMessageKeyRefused),
         refused ? findsOneWidget : findsNothing,
       );
+      // The page looks up the server once; let that finish.
+      await tester.pump(const Duration(seconds: 5));
     }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
   }
 
