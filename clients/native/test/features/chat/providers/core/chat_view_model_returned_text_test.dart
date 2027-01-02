@@ -125,7 +125,7 @@ void main() {
 
   test('does not replace a word the keyboard is composing', () async {
     await open(_thread);
-    chat.noteComposingText('some');
+    chat.noteTextBox('some');
     await giveBack();
 
     expect(typed(), isEmpty);

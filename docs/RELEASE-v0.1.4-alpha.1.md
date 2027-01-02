@@ -46,6 +46,7 @@ Details: [In voice](https://github.com/amirX01/party-platform/blob/main/docs/GAM
 - **Changing the microphone in a call:** the microphone you pick is used at once, or when you unmute. Before, the old one kept sending until you left the call. Noise suppression, echo cancellation and Studio mode also change at once. If the new microphone does not open, Party says so. All.
 - **Camera and share never run unseen:** changing voice channel ends your screen share for everyone, and the next share shows as on and can always be stopped. Turning a phone no longer opens a camera you turned off. If a moderator moves you, your camera goes off and Party says so; it never comes on by itself. All.
 - **Changing voice region:** you hear the others again even when your camera or share cannot restart, and Party says which one was turned off. On iPhone, iPad, and Android 14 and later a screen share ends at that moment and you start it again. All.
+- **A lost microphone is said:** when your microphone is unplugged and no other one opens, Party says so and tries again. All.
 
 ## In a match
 
@@ -102,6 +103,8 @@ Details: [Catching up after a match](https://github.com/amirX01/party-platform/b
 - **What you type stays:** your text is kept when the message you answer is deleted, when you pick a GIF, and when you type on right after Enter. A GIF picked while you edit a message goes into the edit as a link. All.
 - **Messages go where you sent them:** a message or a voice message goes to the channel where you pressed send, with the reply you had open there, even when you switch channel at once. All.
 - **Muted channels stay muted:** a short server outage no longer makes Party forget a community's muted channels. All.
+- **Voice messages and audio stop when you leave:** on a computer they stop when you leave the channel or join a call, and starting another one pauses the first. Desktop.
+- **New threads, reactions and pins:** the first message of a new thread comes back to its message box when it cannot be sent. A failed reaction no longer removes other people's, and opening a pinned message no longer makes its reactions disappear. All.
 
 ## Several accounts
 
@@ -109,6 +112,7 @@ Details: [Catching up after a match](https://github.com/amirX01/party-platform/b
 - **Switching during an upload:** Party asks first, and says so when it had to cancel an upload without asking.
 - **Signing out during a call** leaves the call first.
 - **When saved data cannot be read:** a damaged database is set aside, never deleted, and Party starts with a new one and tells you. An account is no longer forgotten because the device could not read its saved sign-in once.
+- **One notification per account on Android:** two accounts in the same channel each get their own notification with the account's name. Replies and **Mark as read** go out from that account. Removing an account also removes its message notifications. Not yet tried on a phone.
 
 ## Accessibility
 
@@ -123,7 +127,7 @@ Details: [Party keeps the CPU and GPU for the game](https://github.com/amirX01/p
 - **Reduced motion follows Windows:** with "Sync reduced motion setting with system" on (the default), turning off Windows' **Animation effects** now turns on reduced motion in Party, as it already did on other systems. No new setting. Windows. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#readability-for-long-sessions).
 - **Calm motion while a game is running:** an optional switch makes transitions instant until a full-screen game closes. **Settings > Gaming > Calm motion**. Default off; needs full-screen game detection. Windows. [Details](https://github.com/amirX01/party-platform/blob/main/docs/GAMING.md#calm-motion).
 - **Shortcuts without a mouse:** move to a key field with Tab, press Enter or Space, then press the key. This also sets push-to-talk. Desktop.
-- **Right numbers in every language:** in Russian, Ukrainian and other languages Party showed 21 as 1, and in Filipino 2, 3 and 5 as 1.
+- **Right numbers in every language:** in Russian, Ukrainian and other languages "21 minutes ago" and other counts showed 21 as 1, and in Filipino 2, 3 and 5 as 1.
 
 ## Getting in
 
@@ -146,6 +150,8 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 - **Paused microphone:** a banner shows while Android has paused your microphone for another app, and says when it is back. No setting.
 - **Game mode is not offered on phones:** on a phone the game runs in front of Party, so every alert is a push notification, which Game mode cannot hold back. The switch is hidden instead of promising quiet it cannot keep.
 - **No Fluxer App Links:** Android no longer opens Fluxer's web links in Party. Party links open through `party://` links.
+- **A reply that cannot be sent is shown:** the notice holds the text you typed in the notification, and a tap opens the channel. Not yet tried on a phone.
+- **Community settings on a phone:** going back no longer throws away unsaved changes.
 
 ## Party, not Fluxer
 
@@ -166,6 +172,7 @@ Details: [Headset unplugged during a call](https://github.com/amirX01/party-plat
 - **Backup:** the archive does not hold `deploy/fluxer.env` or `deploy/.env`. Save both next to it, or a restore on a new host cannot start. See [Backup](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#backup).
 - **Android signing:** the APK is signed in a separate job. Publishing refuses an APK whose signer differs from the published releases', whose version code is not above theirs, or that is signed with the public debug key. See [Releases](https://github.com/amirX01/party-platform/blob/main/docs/OPERATIONS.md#releases).
 - **Checking the APK signer:** [Verifying the Android package](https://github.com/amirX01/party-platform/blob/main/README.md#verifying-the-android-package) in the repository README has the `apksigner` and `keytool` commands. Party's signing fingerprint is not published yet, so compare it with an earlier Party APK you already trust.
+- **Community settings:** saving one setting no longer undoes what another moderator changed meanwhile, role changes save after a role was created or deleted, and the activity log recovers when a request fails.
 
 ## Known limits
 
@@ -245,6 +252,7 @@ None of these has been run on a real device with a real game. If you try one, te
 - AltGr characters on German and Polish keyboards, in Party, in a browser and over a game, with quick message keys set.
 - An invite link that starts Party on a new phone and a new PC, through registration, two-step and browser sign-in.
 - Saving a picture from a link preview on a phone, an Android tablet and Windows.
+- On an Android phone with two accounts in one channel: a message to both, a reply and **Mark as read** from each, a reply sent without a connection, and removing one account; also once with notifications left over from the version before.
 
 ## Verified
 
