@@ -19040,6 +19040,10 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
       'Your camera could not be restarted, so it was turned off.';
 
   @override
+  String get partyShareEndedAfterRegionChange =>
+      'Your screen share ended when the call moved to another voice region. You can start it again.';
+
+  @override
   String get partyAudioDeviceUseEarpieceAction => 'Use earpiece';
 
   @override

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/voice/providers/active_screen_share_source_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_capability_providers.dart';
 import 'package:fluxer_app/features/voice/voice_session_errors.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
 import 'support/call_room.dart';
 
@@ -28,6 +30,11 @@ void main() {
       call.log.clear();
       return call;
     }
+
+    String shownError(Call call) => resolveVoiceSessionErrorMessage(
+      call.harness.state.errorMessage ?? 'no error',
+      lookupFluxerLocalizations(const Locale('en')),
+    );
 
     test('lets the player hear the others before the camera opens', () async {
       final Call call = await sharingWithCamera();
@@ -56,10 +63,7 @@ void main() {
       await call.changeRegion();
       expect(call.log, <String>['hear', 'camera']);
       expect(call.server?.selfStream, isFalse);
-      expect(
-        call.harness.state.errorMessage,
-        kVoiceSessionErrorScreenShareToggle,
-      );
+      expect(shownError(call), contains('screen share ended'));
     });
 
     test('left while the camera opens leaves nothing running', () async {
@@ -105,10 +109,7 @@ void main() {
         call.harness.container.read(activeScreenShareSourceProvider),
         isNull,
       );
-      expect(
-        call.harness.state.errorMessage,
-        kVoiceSessionErrorScreenShareToggle,
-      );
+      expect(shownError(call), contains('screen share ended'));
 
       call.shareFails = false;
       await call.share();

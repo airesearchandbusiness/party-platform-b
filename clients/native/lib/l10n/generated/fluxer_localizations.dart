@@ -32338,6 +32338,12 @@ abstract class FluxerLocalizations {
   /// **'Your camera could not be restarted, so it was turned off.'**
   String get partyCameraOffAfterRegionChange;
 
+  /// Message in the call bar, also read by a screen reader, shown when the voice call was moved to another voice server and the player's running screen share could not go on. The call goes on without the share until the player starts it again.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share ended when the call moved to another voice region. You can start it again.'**
+  String get partyShareEndedAfterRegionChange;
+
   /// Button on the 'sound is on the speaker' notice. Moves call sound to the phone's earpiece (the small speaker held to the ear) so it is no longer played out loud.
   ///
   /// In en, this message translates to:

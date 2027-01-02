@@ -23797,6 +23797,10 @@
   "@partyCameraOffAfterRegionChange": {
     "description": "Notice shown when the voice call was moved to another voice server and the camera, which was on, could not be started again. The call goes on with the camera off."
   },
+  "partyShareEndedAfterRegionChange": "Your screen share ended when the call moved to another voice region. You can start it again.",
+  "@partyShareEndedAfterRegionChange": {
+    "description": "Message in the call bar, also read by a screen reader, shown when the voice call was moved to another voice server and the player's running screen share could not go on. The call goes on without the share until the player starts it again."
+  },
   "partyAudioDeviceUseEarpieceAction": "Use earpiece",
   "@partyAudioDeviceUseEarpieceAction": {
     "description": "Button on the 'sound is on the speaker' notice. Moves call sound to the phone's earpiece (the small speaker held to the ear) so it is no longer played out loud."

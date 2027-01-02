@@ -2516,7 +2516,7 @@ class VoiceSession extends _$VoiceSession {
     required VoiceSettingsState settings,
     required bool Function() isCurrent,
   }) async {
-    String? error;
+    bool started = false;
     try {
       final bool canGoOn =
           await isAndroidScreenShareBackgroundRunning() &&
@@ -2529,7 +2529,7 @@ class VoiceSession extends _$VoiceSession {
           '[Voice] The share ends with the region change: capturing again '
           'would need a new consent.',
         );
-        return kVoiceSessionErrorScreenShareToggle;
+        return kVoiceSessionErrorScreenShareEnded;
       }
       await applicator.setScreenShareEnabled(
         participant: participant,
@@ -2539,12 +2539,13 @@ class VoiceSession extends _$VoiceSession {
         captureScreenAudio: screenShareCapturesSystemAudio,
         sourceId: ref.read(activeScreenShareSourceProvider)?.id,
       );
-      if (isCurrent() && _selfStreamOn()) {
-        return null;
-      }
+      started = true;
     } on Object catch (e, st) {
       talker.warning('[Voice] Share after region change: $e', e, st);
-      error = _classifyScreenShareException(e);
+    }
+    final bool wanted = isCurrent() && _selfStreamOn();
+    if (started && wanted) {
+      return null;
     }
     try {
       await applicator.setScreenShareEnabled(
@@ -2556,7 +2557,7 @@ class VoiceSession extends _$VoiceSession {
     } on Object catch (e) {
       talker.warning('[Voice] Closing the share failed: $e');
     }
-    return error;
+    return wanted ? kVoiceSessionErrorScreenShareEnded : null;
   }
 
   String? _e2eeKeyForRegionHotSwap(String? incomingKey) {
@@ -4082,6 +4083,7 @@ class VoiceSession extends _$VoiceSession {
   void _clearScreenShareError() {
     final String? error = state.errorMessage;
     if (error == kVoiceSessionErrorScreenShareToggle ||
+        error == kVoiceSessionErrorScreenShareEnded ||
         error == kVoiceSessionErrorScreenSharePermissionDenied ||
         error == kVoiceSessionErrorScreenShareUnsupported ||
         error == kVoiceSessionErrorP2pScreenShareUnavailable) {

@@ -1156,7 +1156,7 @@ No setting; the sound is **Voice connection lost and back** in
 When the server moves the call to another voice region, you hear the others
 again first. Then your microphone, camera and screen share come back, each
 on its own. If the camera does not start again, Party says that it was
-turned off; if the share does not, Party says that too. On Android 14 and
+turned off; if the share does not, Party says that it ended. On Android 14 and
 later a share always ends here, because Android asks for your consent again
 for every capture.
 
