@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -158,7 +159,10 @@ class _ChannelPinsContentState extends ConsumerState<ChannelPinsContent> {
   Future<void> _jumpToMessage(Message message) async {
     final ProviderContainer container = ref.container;
     final database = container.read(fluxerDatabaseProvider);
-    await database.messageDao.upsertMessage(message.toCompanion());
+    // The list of pins comes without reactions: keep the stored ones.
+    await database.messageDao.upsertMessage(
+      message.toCompanion().copyWith(reactionsJson: const Value.absent()),
+    );
     final String? resolvedGuildId =
         widget.guildId ??
         (await database.channelDao.getChannelById(message.channelId))?.guildId;

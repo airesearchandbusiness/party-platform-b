@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show ChannelsCompanion, FluxerDatabase;
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -18,10 +20,14 @@ import 'package:fluxer_app/features/chat/data/channel_pins_repository.dart';
 import 'package:fluxer_app/features/chat/data/message_search_repository.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/channel_details_sheet.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/channel_pins_content.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/channel_search_result_message_card.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/channel/search/channel_search_results_panel.dart';
 import 'package:fluxer_app/features/chat/providers/channel/channel_details_providers.dart';
 import 'package:fluxer_app/features/members/providers/member_list_subscription_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/export.dart' show FluxerClient;
 import 'package:go_router/go_router.dart';
 
 import '../../../../helpers/instance_runtime_config_override.dart';
@@ -37,6 +43,11 @@ const Channel _channel = Channel(
   guildId: _guildId,
   name: 'general',
 );
+
+const List<Reaction> _signUps = <Reaction>[
+  Reaction(emoji: '✅', count: 12),
+  Reaction(emoji: '❌', count: 3),
+];
 
 class _FakeAppearance extends AppearancePreferences {
   @override
@@ -131,6 +142,7 @@ void main() {
       overrides: [
         instanceRuntimeConfigOverride(),
         fluxerDatabaseProvider.overrideWithValue(database),
+        fluxerClientProvider.overrideWithValue(FluxerClient(Dio())),
         fluxerRouterProvider.overrideWithValue(router),
         activeChannelIdProvider.overrideWithValue(null),
         appearancePreferencesProvider.overrideWith(_FakeAppearance.new),
@@ -187,6 +199,126 @@ void main() {
     await tester.pumpAndSettle();
     return nested;
   }
+
+  Future<void> storeReactions() => database.messageDao.upsertMessage(
+    Message(
+      id: _messageId,
+      channelId: _channelId,
+      authorId: '1000000000000000009',
+      authorName: 'Author',
+      content: 'sign up here',
+      timestamp: DateTime.utc(2024),
+      reactions: _signUps,
+    ).toCompanion(),
+  );
+
+  Future<List<Reaction>> storedReactions() async =>
+      Message.reactionsFromStorageJson(
+        (await database.messageDao.getReactionsJson(_channelId, _messageId))!,
+      );
+
+  Future<void> pumpPanel(
+    WidgetTester tester,
+    ProviderContainer container,
+    Widget panel,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: kTestLocale,
+          localizationsDelegates: fluxerLocalizationsDelegates,
+          supportedLocales: FluxerLocalizations.supportedLocales,
+          theme: buildFluxerTheme(
+            colorTheme: buildDarkColorTheme(),
+            textTheme: FluxerTextTheme.fromColors(buildDarkColorTheme()),
+            layoutTheme: FluxerLayoutTheme.scaled(),
+          ),
+          home: Scaffold(body: panel),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('jumping from the pins popout keeps the stored reactions', (
+    tester,
+  ) async {
+    await storeReactions();
+    await pumpPanel(
+      tester,
+      buildContainer(),
+      ChannelPinsContent(
+        channelId: _channelId,
+        guildId: _guildId,
+        onClose: () {},
+      ),
+    );
+
+    await tester.tap(find.byType(MessagePreviewTile));
+    await tester.pumpAndSettle();
+
+    expect(router.routeInformationProvider.value.uri.path, _targetPath);
+    expect(await storedReactions(), _signUps);
+  });
+
+  testWidgets('jumping from the search panel keeps the stored reactions', (
+    tester,
+  ) async {
+    await storeReactions();
+    await pumpPanel(
+      tester,
+      buildContainer(),
+      ChannelSearchResultsPanel(
+        channelId: _channelId,
+        guildId: _guildId,
+        onClose: () {},
+      ),
+    );
+
+    tester
+        .widget<ChannelSearchResultMessageCard>(
+          find.byType(ChannelSearchResultMessageCard),
+        )
+        .onJump();
+    await tester.pumpAndSettle();
+
+    expect(router.routeInformationProvider.value.uri.path, _targetPath);
+    expect(await storedReactions(), _signUps);
+  });
+
+  testWidgets('jumping from the details sheet keeps the stored reactions', (
+    tester,
+  ) async {
+    await storeReactions();
+    final ProviderContainer container = buildContainer();
+    await pumpNestedHost(tester, container);
+
+    unawaited(
+      executeChannelDetailsJumpRequest(
+        container: container,
+        request: ChannelDetailsJumpRequest(
+          message: Message(
+            id: _messageId,
+            channelId: _channelId,
+            authorId: '1000000000000000009',
+            authorName: 'Author',
+            content: 'sign up here',
+            timestamp: DateTime.utc(2024),
+          ),
+          guildId: _guildId,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(router.routeInformationProvider.value.uri.path, _targetPath);
+    expect(await storedReactions(), _signUps);
+  });
 
   testWidgets('tapping a search result dismisses both sheets and jumps', (
     tester,
