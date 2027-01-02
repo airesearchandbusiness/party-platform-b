@@ -81,20 +81,33 @@ class GuildRepository {
           ),
         );
       });
-      _clearNotifications(removed.values.expand((List<String> ids) => ids));
+      _clearNotifications(
+        removed.values.expand((List<String> ids) => ids),
+        userId: userId,
+      );
     } on DioException catch (e) {
       throw Exception(e.response?.statusMessage ?? 'Failed to fetch servers');
     }
   }
 
   Future<void> removeGuildLocally(String guildId) async {
-    _clearNotifications(await removeGuildFromLocalDb(_db, guildId));
+    final String? userId =
+        (await _db.authSessionDao.getActiveSession())?.userId;
+    _clearNotifications(
+      await removeGuildFromLocalDb(_db, guildId),
+      userId: userId,
+    );
   }
 
   // The gateway finds no channels left when it reports the same removal.
-  void _clearNotifications(Iterable<String> channelIds) {
+  void _clearNotifications(
+    Iterable<String> channelIds, {
+    required String? userId,
+  }) {
     for (final String channelId in channelIds) {
-      unawaited(PushNotificationClear.cancelForChannel(channelId));
+      unawaited(
+        PushNotificationClear.cancelForChannel(channelId, userId: userId),
+      );
     }
   }
 

@@ -17,6 +17,24 @@ Future<String?> androidPushImageContentUri(String path) async {
   }
 }
 
+/// Removes the conversation shortcuts of the account [userId], and those of
+/// earlier versions, which name no account, unless they are in [keepIds].
+Future<void> removeAndroidAccountShortcuts({
+  required String userId,
+  required Iterable<String> keepIds,
+}) async {
+  try {
+    await _kAndroidNotificationsChannel.invokeMethod<void>(
+      'removeAccountShortcuts',
+      <String, Object>{'userId': userId, 'keepIds': keepIds.toList()},
+    );
+  } on MissingPluginException {
+    return;
+  } on PlatformException {
+    return;
+  }
+}
+
 Future<bool> publishAndroidConversationShortcut({
   required String id,
   required String label,

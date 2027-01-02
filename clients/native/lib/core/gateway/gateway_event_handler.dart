@@ -1318,6 +1318,7 @@ class GatewayEventHandler {
       unawaited(
         PushNotificationClear.cancelForChannel(
           channelId,
+          userId: event.user.id,
           upToMessageId: messageId,
         ),
       );
@@ -2906,7 +2907,9 @@ class GatewayEventHandler {
   void _forgetGuildChannels(String guildId, List<String> channelIds) {
     for (final String channelId in channelIds) {
       readStateWriteBatcher?.discard(channelId);
-      unawaited(PushNotificationClear.cancelForChannel(channelId));
+      unawaited(
+        PushNotificationClear.cancelForChannel(channelId, userId: _selfUserId),
+      );
     }
     _forgetGuildMentionContext(guildId, channelIds);
   }
@@ -3204,6 +3207,7 @@ class GatewayEventHandler {
       unawaited(
         PushNotificationClear.cancelForChannel(
           event.channelId,
+          userId: _selfUserId,
           upToMessageId: event.messageId,
         ),
       );

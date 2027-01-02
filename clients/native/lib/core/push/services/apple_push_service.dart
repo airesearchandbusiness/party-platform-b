@@ -114,12 +114,16 @@ class ApplePushService implements PushService {
     final Map<String, String> payload = _actionPayload(arguments);
     switch (call.method) {
       case 'sendNotificationReply':
+        final String text = arguments['text']?.toString() ?? '';
         final PushReplyResult result = await sendPushNotificationReply(
           payload: payload,
-          text: arguments['text']?.toString(),
+          text: text,
         );
         if (result == PushReplyResult.failed) {
-          await LocalPushNotifications().showReplyFailed();
+          await LocalPushNotifications().showReplyFailed(
+            payload: payload,
+            text: text,
+          );
         }
       case 'markNotificationRead':
         final PushMarkReadResult result = await sendPushNotificationMarkRead(

@@ -38,7 +38,6 @@ import 'package:fluxer_app/party/push_sounds/party_push_cue_policy.dart';
 export 'package:fluxer_app/core/push/android/channels.dart'
     show androidPushChannelId;
 
-const int _kReplyFailedNotificationId = 900001;
 const String _kReplyFailedNotificationTag = 'fluxer_reply_failed';
 const int _kMarkReadFailedNotificationId = 900002;
 const String _kMarkReadFailedNotificationTag = 'fluxer_mark_read_failed';
@@ -60,6 +59,10 @@ final class LocalPushNotifications {
   bool _launchDispatched = false;
   Future<bool>? _initializing;
   Future<void> _publishTail = Future<void>.value();
+
+  /// How often each account was removed while Party ran, so a push that was
+  /// still loading then is not shown afterwards.
+  final Map<String, int> _accountRemovals = <String, int>{};
   void Function(String? payloadJson)? _onNotificationTap;
 
   /// Party: receives Answer, Decline and clicks on a desktop call
@@ -268,6 +271,7 @@ final class LocalPushNotifications {
       channelId: target.channelId,
       messageId: target.messageId,
       userId: target.userId,
+      payload: jsonEncode(payload),
       title: pushReplyActionTitle(),
       hint: pushReplyHint(),
       failureTitle: pushNotificationLocalizations().notificationChannelMessages,
@@ -278,10 +282,18 @@ final class LocalPushNotifications {
     );
   }
 
-  Future<void> showReplyFailed() => _showActionFailed(
-    id: _kReplyFailedNotificationId,
+  /// Shows the [text] that could not be sent, so it is not lost, and opens
+  /// the channel of [payload] when tapped. Each text has its own notice.
+  Future<void> showReplyFailed({
+    required Map<String, String> payload,
+    required String text,
+  }) => _showActionFailed(
+    id: pushMessageNotificationId(
+      'reply_failed:${resolvePushConversationTag(payload)}:$text',
+    ),
     tag: _kReplyFailedNotificationTag,
-    body: pushReplyFailedBody(),
+    body: '${pushReplyFailedBody()}\n$text',
+    payload: payload,
   );
 
   Future<void> showMarkReadFailed() => _showActionFailed(
@@ -294,6 +306,7 @@ final class LocalPushNotifications {
     required int id,
     required String tag,
     required String body,
+    Map<String, String>? payload,
   }) async {
     if (!_initialized) {
       final bool ready = await ensureInitialized();
@@ -307,6 +320,7 @@ final class LocalPushNotifications {
         id: id,
         title: l10n.notificationChannelMessages,
         body: body,
+        payload: payload == null ? null : jsonEncode(payload),
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             kAndroidPushMessageChannelId,
@@ -353,6 +367,8 @@ final class LocalPushNotifications {
   }
 
   Future<void> showPushMessage(PushMessage message) async {
+    final int? accountRemovals =
+        _accountRemovals[message.payload['target_user_id']];
     if (!_initialized) {
       final bool ready = await ensureInitialized();
       if (!ready) {
@@ -378,6 +394,7 @@ final class LocalPushNotifications {
         body: body,
         payload: enrichedPayload,
         alert: true,
+        accountRemovals: accountRemovals,
       );
       return;
     }
@@ -398,7 +415,7 @@ final class LocalPushNotifications {
       await _plugin.show(
         id: id,
         title: title,
-        body: body,
+        body: await _bodyForServer(body),
         notificationDetails: details,
         payload: payloadJson,
       );
@@ -415,11 +432,13 @@ final class LocalPushNotifications {
     required String body,
     required Map<String, String> payload,
     required bool alert,
+    required int? accountRemovals,
   }) async {
-    final String? conversationTag = resolvePushGroupTag(payload);
+    final String? conversationTag = resolvePushConversationTag(payload);
     if (conversationTag == null || conversationTag.isEmpty) {
       return;
     }
+    final String? userId = payload['target_user_id'];
     final int? badgeCount = parsePushBadgeCount(payload);
     final int? whenMillis = resolvePushNotificationWhenMillis(
       Map<String, String>.from(payload)
@@ -459,9 +478,13 @@ final class LocalPushNotifications {
       imagePath: media[1],
     );
     await _serializedPublish(() async {
+      if (_accountRemovals[userId] != accountRemovals) {
+        return;
+      }
       if (PushNotificationClear.isAckedOnAndroid(
         resolvePushChannelId(payload),
         payload['message_id'],
+        userId: userId,
       )) {
         return;
       }
@@ -477,6 +500,7 @@ final class LocalPushNotifications {
               <String, String>{...payload, 'title': title},
               name: context.identity.name,
               iconPath: media[2],
+              accountName: context.accountName,
             ),
           );
       await _publishAndroidConversationNotification(
@@ -497,7 +521,12 @@ final class LocalPushNotifications {
     return run;
   }
 
-  Future<Set<String>?> _activeConversationTags() async {
+  Future<Set<String>?> _activeConversationTags() async =>
+      (await _activeTaggedNotifications())
+          ?.map((({int id, String tag}) posted) => posted.tag)
+          .toSet();
+
+  Future<List<({int id, String tag})>?> _activeTaggedNotifications() async {
     final AndroidFlutterLocalNotificationsPlugin? android = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -508,10 +537,14 @@ final class LocalPushNotifications {
     try {
       final List<ActiveNotification> notifications = await android
           .getActiveNotifications();
-      return <String>{
+      return <({int id, String tag})>[
         for (final ActiveNotification notification in notifications)
-          ?notification.tag,
-      };
+          if ((notification.id, notification.tag) case (
+            final int id,
+            final String tag,
+          ))
+            (id: id, tag: tag),
+      ];
     } on Object {
       return null;
     }
@@ -645,8 +678,11 @@ final class LocalPushNotifications {
     );
   }
 
+  /// Clears what the account [userId] has read of a channel. On Android that
+  /// leaves the notifications of the other accounts on this phone alone.
   Future<void> cancelForChannel(
     String channelId, {
+    required String? userId,
     String? upToMessageId,
   }) async {
     if (channelId.isEmpty) {
@@ -658,8 +694,6 @@ final class LocalPushNotifications {
         return;
       }
     }
-    final String channelTag = buildChannelTag(channelId);
-    final int conversationId = pushGroupSummaryNotificationId(channelTag);
     if (defaultTargetPlatform != TargetPlatform.android) {
       final List<int>? desktopIds = desktopChannelToastIds?.call(
         channelId,
@@ -670,18 +704,26 @@ final class LocalPushNotifications {
       }
       return;
     }
+    // Earlier versions showed every account under the channel's own tag.
+    final Set<String> tags = <String>{
+      buildAccountChannelTag(channelId, userId),
+      buildChannelTag(channelId),
+    };
     await _serializedPublish(() async {
-      await _refreshConversation(
-        channelTag: channelTag,
-        conversationId: conversationId,
-        remaining: await AndroidPushConversationHistoryStore.trimAck(
-          conversationTag: channelTag,
-          upToMessageId: upToMessageId,
-        ),
-      );
+      for (final String tag in tags) {
+        await _refreshConversation(
+          conversationTag: tag,
+          remaining: await AndroidPushConversationHistoryStore.trimAck(
+            conversationTag: tag,
+            upToMessageId: upToMessageId,
+          ),
+        );
+      }
     });
   }
 
+  /// Takes deleted messages out of a channel's notifications, for every
+  /// account on this phone.
   Future<void> removeMessagesForChannel(
     String channelId,
     Set<String> messageIds,
@@ -691,53 +733,101 @@ final class LocalPushNotifications {
         defaultTargetPlatform != TargetPlatform.android) {
       return;
     }
-    final String channelTag = buildChannelTag(channelId);
     await _serializedPublish(() async {
-      final ({bool changed, PushConversationState? remaining}) result =
-          await AndroidPushConversationHistoryStore.removeLines(
-            conversationTag: channelTag,
-            messageIds: messageIds,
-          );
-      if (!result.changed || !(_initialized || await ensureInitialized())) {
-        return;
+      final List<String> tags =
+          await AndroidPushConversationHistoryStore.tagsOfChannel(channelId);
+      for (final String tag in tags) {
+        final ({bool changed, PushConversationState? remaining}) result =
+            await AndroidPushConversationHistoryStore.removeLines(
+              conversationTag: tag,
+              messageIds: messageIds,
+            );
+        if (!result.changed) {
+          continue;
+        }
+        if (!(_initialized || await ensureInitialized())) {
+          return;
+        }
+        await _refreshConversation(
+          conversationTag: tag,
+          remaining: result.remaining,
+        );
       }
-      await _refreshConversation(
-        channelTag: channelTag,
-        conversationId: pushGroupSummaryNotificationId(channelTag),
-        remaining: result.remaining,
-      );
     });
   }
 
   Future<void> _refreshConversation({
-    required String channelTag,
-    required int conversationId,
+    required String conversationTag,
     required PushConversationState? remaining,
   }) async {
     if (remaining == null) {
-      try {
-        await _plugin.cancel(id: conversationId, tag: channelTag);
-      } on Object catch (e, st) {
-        if (kDebugMode) {
-          debugPrint(
-            '[LocalPushNotifications] cancel conversation failed: $e\n$st',
-          );
-        }
-      }
+      await _cancelTagged(
+        id: pushGroupSummaryNotificationId(conversationTag),
+        tag: conversationTag,
+      );
       return;
     }
     final Set<String>? active = await _activeConversationTags();
-    if (active != null && !active.contains(channelTag)) {
+    if (active != null && !active.contains(conversationTag)) {
       await AndroidPushConversationHistoryStore.retainConversations(active);
       return;
     }
     await _publishAndroidConversationNotification(
-      conversationTag: channelTag,
+      conversationTag: conversationTag,
       payload: enrichPushPayload(remaining.payload),
       lines: remaining.lines,
       title: remaining.payload['title'] ?? remaining.lines.last.senderName,
       alert: false,
     );
+  }
+
+  Future<void> _cancelTagged({required int id, required String tag}) async {
+    try {
+      await _plugin.cancel(id: id, tag: tag);
+    } on Object catch (e, st) {
+      if (kDebugMode) {
+        debugPrint(
+          '[LocalPushNotifications] cancel conversation failed: $e\n$st',
+        );
+      }
+    }
+  }
+
+  /// Takes everything of an account that leaves this Android phone away: its
+  /// notifications, the message text kept for them and its shortcuts.
+  Future<void> forgetAccount(String userId) async {
+    if (userId.isEmpty || defaultTargetPlatform != TargetPlatform.android) {
+      return;
+    }
+    _accountRemovals[userId] = (_accountRemovals[userId] ?? 0) + 1;
+    await _serializedPublish(() async {
+      final ({Set<String> removed, Set<String> kept}) history =
+          await AndroidPushConversationHistoryStore.removeAccount(userId);
+      if (!(_initialized || await ensureInitialized())) {
+        return;
+      }
+      final Set<String> keepShortcuts = history.kept;
+      final Set<({int id, String tag})> gone = <({int id, String tag})>{
+        for (final String tag in history.removed)
+          (id: pushGroupSummaryNotificationId(tag), tag: tag),
+      };
+      for (final ({int id, String tag}) posted
+          in await _activeTaggedNotifications() ??
+              const <({int id, String tag})>[]) {
+        if (isConversationTagOfAccount(posted.tag, userId)) {
+          gone.add(posted);
+        } else if (!history.removed.contains(posted.tag)) {
+          keepShortcuts.add(posted.tag);
+        }
+      }
+      for (final ({int id, String tag}) posted in gone) {
+        await _cancelTagged(id: posted.id, tag: posted.tag);
+      }
+      await removeAndroidAccountShortcuts(
+        userId: userId,
+        keepIds: keepShortcuts,
+      );
+    });
   }
 
   Future<void> cancelAll() async {
@@ -807,6 +897,33 @@ final class LocalPushNotifications {
     }
   }
 
+  /// [body] as the desktop has to receive it to show it as written. Many
+  /// Linux desktops read the body, though never the title, as markup.
+  /// Asked each time, since the notification server can be replaced.
+  Future<String> _bodyForServer(String body) async {
+    final LinuxFlutterLocalNotificationsPlugin? linux = _plugin
+        .resolvePlatformSpecificImplementation<
+          LinuxFlutterLocalNotificationsPlugin
+        >();
+    if (linux == null) {
+      return body;
+    }
+    try {
+      if (!(await linux.getCapabilities()).bodyMarkup) {
+        return body;
+      }
+    } on Object catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('[LocalPushNotifications] capabilities: $e\n$st');
+      }
+      return body;
+    }
+    return body
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;');
+  }
+
   Future<bool> showDesktopMessage({
     required int id,
     required String title,
@@ -867,7 +984,7 @@ final class LocalPushNotifications {
       await _plugin.show(
         id: id,
         title: title,
-        body: body,
+        body: await _bodyForServer(body),
         notificationDetails: details,
         payload: jsonEncode(payload),
       );

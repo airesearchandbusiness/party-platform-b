@@ -415,6 +415,7 @@ void main() {
       // Read on another device, but only up to an older message.
       await PushNotificationClear.cancelForChannel(
         'c1',
+        userId: kTriageTestUid,
         upToMessageId: '100000000000000004',
       );
       expect(_plugin.cancelled, isEmpty);
@@ -422,6 +423,7 @@ void main() {
       // The gateway's message ack (MESSAGE_ACK) up to the newest message.
       await PushNotificationClear.cancelForChannel(
         'c1',
+        userId: kTriageTestUid,
         upToMessageId: '100000000000000005',
       );
       expect(_plugin.cancelled, <int>[partyChannelToastId('c1')]);

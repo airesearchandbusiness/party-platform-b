@@ -56,7 +56,12 @@ internal class AndroidNotificationMarkReadUi(
             input.tag,
             input.messageId,
         )
-        NotificationCancelPlugin.cancelForChannel(context, input.channelId, input.messageId)
+        NotificationCancelPlugin.cancelForChannel(
+            context,
+            input.channelId,
+            input.messageId,
+            input.userId,
+        )
     }
 
     override fun showFailure() {
