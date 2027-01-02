@@ -1012,6 +1012,223 @@ void main() {
 
         expect(usersApi.patchCount, 0);
       });
+
+      group('a change the server has not accepted yet', () {
+        /// The settings event the server sends for every update, the empty
+        /// one included.
+        Future<void> settingsEvent(Map<String, ChannelOverrides>? overrides) =>
+            database.userGuildSettingsDao.upsert(
+              db.UserGuildSettingsTableCompanion(
+                guildId: const Value(guildId),
+                data: Value(
+                  jsonEncode(
+                    _serverSettings(
+                      guildId,
+                      channelOverrides: overrides,
+                    ).toJson(),
+                  ),
+                ),
+              ),
+            );
+
+        DioException connectionLost() => DioException.connectionError(
+          requestOptions: RequestOptions(path: '/users/@me/guilds'),
+          reason: 'Connection reset by peer',
+        );
+
+        Future<ChannelOverrides?> shown(String channelId) async {
+          final row = await database.userGuildSettingsDao.getByGuildId(guildId);
+          return UserGuildSettingsResponse.fromJson(
+            jsonDecode(row!.data) as Map<String, dynamic>,
+          ).channelOverrides?[channelId];
+        }
+
+        Future<void> untilPatched(int count) async {
+          for (var i = 0; i < 60 && usersApi.patchCount < count; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 50));
+          }
+          await pumpEventQueue();
+        }
+
+        test('is sent again after the settings event undid it', () async {
+          var failures = 1;
+          final GuildUserSettingsRepository repo = repositoryWith(
+            _FakeUsersApi(
+              onRead: () => _serverSettings(guildId, channelOverrides: stored),
+              onPatch:
+                  (String guildId, UserGuildSettingsUpdateRequest body) async {
+                    await settingsEvent(stored);
+                    if (failures-- > 0) {
+                      throw connectionLost();
+                    }
+                    return _serverSettings(
+                      guildId,
+                      channelOverrides: body.channelOverrides.value,
+                    );
+                  },
+            ),
+            patchRetryBaseDelay: const Duration(milliseconds: 300),
+          );
+
+          await repo.updateChannelOverride(
+            guildId: guildId,
+            channelId: 'loud',
+            muted: true,
+          );
+          await repo.flushPendingPatches(guildId: guildId);
+          expect(usersApi.patchCount, 1);
+          // The player keeps seeing the mute while it waits.
+          expect((await shown('loud'))?.muted, isTrue);
+
+          await untilPatched(2);
+          final Map<String, ChannelOverrides>? sent =
+              usersApi.lastRequest?.channelOverrides.value;
+          expect(sent?['loud']?.muted, isTrue);
+          expect(sent?['quiet']?.muted, isTrue);
+          expect((await shown('loud'))?.muted, isTrue);
+        });
+
+        test('is sent after the answer with the settings was lost', () async {
+          final GuildUserSettingsRepository repo = repositoryWith(
+            _FakeUsersApi(
+              onRead: () async {
+                await settingsEvent(stored);
+                throw connectionLost();
+              },
+            ),
+            patchRetryBaseDelay: const Duration(milliseconds: 20),
+          );
+
+          await repo.updateChannelOverride(
+            guildId: guildId,
+            channelId: 'loud',
+            muted: true,
+          );
+          // The player turns this mute off; the event does not know that yet.
+          await repo.updateChannelOverride(
+            guildId: guildId,
+            channelId: 'quiet',
+            muted: false,
+          );
+          await repo.flushPendingPatches(guildId: guildId);
+
+          await untilPatched(1);
+          final Map<String, ChannelOverrides>? sent =
+              usersApi.lastRequest?.channelOverrides.value;
+          expect(sent?['loud']?.muted, isTrue);
+          expect(sent?['quiet']?.muted, isFalse);
+          expect(
+            sent?['quiet']?.messageNotifications,
+            UserNotificationSettingsInput.onlyMentions,
+          );
+        });
+
+        test('survives a new connection that replaced the settings', () async {
+          await database.guildDao.upsertServer(
+            db.ServersCompanion.insert(id: guildId, name: 'Guild'),
+          );
+          final GuildUserSettingsRepository repo = repositoryWith(
+            _FakeUsersApi(
+              onRead: () => _serverSettings(guildId, channelOverrides: stored),
+            ),
+          );
+          await repo.updateChannelOverride(
+            guildId: guildId,
+            channelId: 'loud',
+            muted: true,
+          );
+          // READY only lists communities with stored settings.
+          await database.userGuildSettingsDao.clearAll();
+
+          await repo.flushPendingPatches(guildId: guildId);
+
+          expect(
+            usersApi.lastRequest?.channelOverrides.value?.keys,
+            unorderedEquals(<String>['loud', 'quiet']),
+          );
+        });
+
+        test('is kept when made while an older one is sent', () async {
+          late final GuildUserSettingsRepository repo;
+          Future<void>? second;
+          repo = repositoryWith(
+            _FakeUsersApi(
+              onRead: () => _serverSettings(guildId, channelOverrides: stored),
+              onPatch: (String guildId, UserGuildSettingsUpdateRequest body) {
+                second ??= repo.updateChannelOverride(
+                  guildId: guildId,
+                  channelId: 'later',
+                  muted: true,
+                );
+                return _serverSettings(
+                  guildId,
+                  channelOverrides: body.channelOverrides.value,
+                );
+              },
+            ),
+          );
+
+          await repo.updateChannelOverride(
+            guildId: guildId,
+            channelId: 'loud',
+            muted: true,
+          );
+          await repo.flushPendingPatches(guildId: guildId);
+          await second;
+          await settingsEvent(stored);
+          await repo.flushPendingPatches(guildId: guildId);
+          expect(
+            usersApi.lastRequest?.channelOverrides.value?.keys,
+            unorderedEquals(<String>['later', 'quiet']),
+          );
+        });
+
+        test('is not carried over to another account', () async {
+          final GuildUserSettingsRepository repo = repositoryWith(
+            _FakeUsersApi(
+              onPatch: (String guildId, UserGuildSettingsUpdateRequest body) {
+                if (body.channelOverrides.value!.containsKey('loud')) {
+                  throw connectionLost();
+                }
+                return _serverSettings(
+                  guildId,
+                  channelOverrides: body.channelOverrides.value,
+                );
+              },
+            ),
+          );
+          final FluxerAuthToken token = container.read(
+            fluxerAuthTokenProvider.notifier,
+          )..setToken('account-a');
+          await repo.updateChannelOverride(
+            guildId: guildId,
+            channelId: 'loud',
+            muted: true,
+          );
+          await repo.flushPendingPatches(guildId: guildId);
+          // Made just before the switch, so not stored yet.
+          final Future<void> last = repo.updateChannelOverride(
+            guildId: guildId,
+            channelId: 'loud',
+            muted: true,
+          );
+          token.setToken('account-b');
+          await last;
+          expect(usersApi.patchCount, 1);
+
+          await settingsEvent(stored);
+          await repo.updateChannelOverride(
+            guildId: guildId,
+            channelId: 'other',
+            muted: true,
+            options: _immediateSync,
+          );
+          expect(
+            usersApi.lastRequest?.channelOverrides.value?.keys,
+            unorderedEquals(<String>['other', 'quiet']),
+          );
+        });
+      });
     });
   });
 }

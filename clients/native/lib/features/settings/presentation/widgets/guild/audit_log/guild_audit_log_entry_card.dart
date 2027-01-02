@@ -1,11 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 import 'package:fluxer_app/features/settings/domain/guild/guild_audit_log_constants.dart';
 import 'package:fluxer_app/features/settings/domain/guild/guild_audit_log_entry.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/audit_log/guild_audit_log_change_formatters.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/audit_log/guild_audit_log_summary_builder.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/settings/utils/guild/guild_audit_log_utils.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -13,7 +16,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/export.dart' hide ChannelType;
 
-class GuildAuditLogEntryCard extends StatelessWidget {
+class GuildAuditLogEntryCard extends ConsumerWidget {
   const GuildAuditLogEntryCard({
     required this.entry,
     required this.actorName,
@@ -48,7 +51,13 @@ class GuildAuditLogEntryCard extends StatelessWidget {
   final Map<String, String> userNames;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool hideInvites = ref.watch(
+      streamerModeProvider.select((s) => s.shouldHideInviteLinks),
+    );
+    final GuildAuditLogEntry entry = hideInvites
+        ? _withoutInvites(this.entry, l10n.inviteLinkHidden)
+        : this.entry;
     final AuditLogActionKind actionKind = GuildAuditLogConstants.getActionKind(
       entry.actionType,
     );
@@ -74,11 +83,16 @@ class GuildAuditLogEntryCard extends StatelessWidget {
             locale,
             use12Hour: use12Hour,
           );
-    final List<String> changeLines = _buildChangeLines();
-    final List<String> optionLines = _buildOptionLines(changeLines);
+    final List<String> changeLines = _buildChangeLines(entry);
+    final List<String> optionLines = _buildOptionLines(entry);
     final String? rawReason = entry.reason?.trim();
     final String reasonText = rawReason == null || rawReason.isEmpty
         ? l10n.guildSettingsAuditLogNoReason
+        : hideInvites
+        ? replaceInviteLinks(
+            GuildAuditLogUtils.maybeUrlDecodeReason(rawReason),
+            l10n.inviteLinkHidden,
+          )
         : GuildAuditLogUtils.maybeUrlDecodeReason(rawReason);
     final bool hasReason = rawReason != null && rawReason.isNotEmpty;
     final bool isExpandable =
@@ -246,7 +260,7 @@ class GuildAuditLogEntryCard extends StatelessWidget {
     };
   }
 
-  List<String> _buildChangeLines() {
+  List<String> _buildChangeLines(GuildAuditLogEntry entry) {
     final List<String> lines = <String>[];
     for (final GuildAuditLogChange change in entry.changes) {
       if (change.key.isEmpty) {
@@ -266,7 +280,7 @@ class GuildAuditLogEntryCard extends StatelessWidget {
     return lines;
   }
 
-  List<String> _buildOptionLines(List<String> changeLines) {
+  List<String> _buildOptionLines(GuildAuditLogEntry entry) {
     final GuildAuditLogEntryOptions? options = entry.options;
     if (options == null) {
       return const <String>[];
@@ -306,6 +320,38 @@ class GuildAuditLogEntryCard extends StatelessWidget {
     addOption('uses', options.uses);
     return lines;
   }
+}
+
+/// [entry] with [replacement] for each invite code and link in it.
+GuildAuditLogEntry _withoutInvites(
+  GuildAuditLogEntry entry,
+  String replacement,
+) {
+  Object? hide(String key, Object? value) => switch (value) {
+    String() when key == 'code' || key == 'vanity_url_code' => replacement,
+    String() => replaceInviteLinks(value, replacement),
+    _ => value,
+  };
+  final bool isInvite =
+      GuildAuditLogConstants.getTargetType(entry.actionType) ==
+      AuditLogTargetType.invite;
+  return GuildAuditLogEntry(
+    id: entry.id,
+    actionType: entry.actionType,
+    userId: entry.userId,
+    targetId: isInvite && entry.targetId != null ? replacement : entry.targetId,
+    reason: entry.reason,
+    options: entry.options,
+    changes: <GuildAuditLogChange>[
+      for (final GuildAuditLogChange change in entry.changes)
+        GuildAuditLogChange(
+          key: change.key,
+          oldValue: hide(change.key, change.oldValue),
+          newValue: hide(change.key, change.newValue),
+        ),
+    ],
+    createdAt: entry.createdAt,
+  );
 }
 
 class _AuditLogIconStyle {

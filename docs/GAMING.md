@@ -553,10 +553,13 @@ mentions** in **Settings > Gaming > Game mode** (default on,
 Desktop).
 
 With "Hide invite links" on, an invite reads "Invite link hidden" in
-messages, desktop notifications, text-to-speech and the invite and member
-lists, and an invite card in chat does not name the community. Copying an
-invite or opening one from chat still works. Invites inside a multi-line
-code block are not hidden.
+messages, custom statuses, desktop notifications, text-to-speech, the
+community's activity log and the invite and member lists, including the
+member list's join method filter. Fields that show an invite to copy, and the
+field for a community's custom link, show dots instead. An invite card in
+chat does not name the community. Copying an invite or opening one from chat
+still works. Invites inside a multi-line code block, and an invite you type or
+paste to join a community, are not hidden.
 
 "Disable all sound effects" in streamer mode silences other people's
 sounds (messages, mentions, joins and leaves). It never silences your own
