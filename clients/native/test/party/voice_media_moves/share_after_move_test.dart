@@ -87,6 +87,62 @@ void main() {
       expect(shown(), isFalse);
     });
 
+    test('stopped while the gateway is down is reported on resume', () async {
+      final Call call = Call();
+      await call.join('a', connection: 'c1');
+      await call.share();
+      await call.settle();
+      call.loseGateway();
+      await call.harness.session.toggleSelfStream(
+        screenShareNotificationText: 'sharing',
+        stopOnly: true,
+      );
+      await call.settle();
+      expect(call.me.sharing, isFalse);
+      expect(call.server?.selfStream, isTrue);
+
+      final int before = call.sent.length;
+      await call.resumeGateway();
+      expect(call.sent.skip(before).single.selfStream, isFalse);
+      expect(call.server?.selfStream, isFalse);
+      expect(call.me.sharing, isFalse);
+
+      await call.resumeGateway();
+      expect(call.sent, hasLength(before + 1));
+    });
+
+    test('started while the gateway is down is reported on resume', () async {
+      final Call call = Call();
+      await call.join('a', connection: 'c1');
+      call.loseGateway();
+      await call.share();
+      await call.settle();
+      expect(call.me.sharing, isTrue);
+      expect(call.server?.selfStream, isFalse);
+
+      call.log.clear();
+      final int before = call.sent.length;
+      await call.resumeGateway();
+      expect(call.sent.skip(before).single.selfStream, isTrue);
+      expect(call.server?.selfStream, isTrue);
+      expect(call.log, isNot(contains('share')));
+    });
+
+    test('the server already showed stays on in a resent mute', () async {
+      final Call call = Call();
+      await call.join('a', connection: 'c1');
+      call.claim(selfStream: true);
+      await call.share();
+      await call.settle();
+      call.loseGateway();
+      await call.harness.session.setSelfMute(isMuted: true);
+      final int before = call.sent.length;
+      await call.resumeGateway();
+      expect(call.sent.skip(before), isNotEmpty);
+      expect(call.sent.last.selfStream, isTrue);
+      expect(call.server?.selfStream, isTrue);
+    });
+
     test('is off in what is sent before the server says so', () async {
       final Call call = Call();
       await call.join('a', connection: 'c1');

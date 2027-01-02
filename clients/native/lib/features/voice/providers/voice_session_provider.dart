@@ -1557,10 +1557,19 @@ class VoiceSession extends _$VoiceSession {
   void handleGatewayResumed() {
     state.mesh?.handleGatewayResumed();
     // Party: a toggle made while the gateway was down was never sent.
-    if ((ref.read(selfAudioIntentProvider).unsynced || _cameraOff) &&
+    if ((ref.read(selfAudioIntentProvider).unsynced ||
+            _cameraOff ||
+            !_serverKnowsSelfStream()) &&
         state.isConnected) {
       _reassertSelfVoiceStateIfMissing();
     }
+  }
+
+  /// Party: false when what was last said about the share never arrived.
+  bool _serverKnowsSelfStream() {
+    final bool? reported = _lastReportedSelfStream;
+    return reported == null ||
+        reported == (_selfConnectionVoiceState()?.selfStream ?? false);
   }
 
   void _schedulePostReadyVoiceReassert() {
@@ -1590,7 +1599,8 @@ class VoiceSession extends _$VoiceSession {
       return;
     }
     // Party: also re-send when the server's echo disagrees with the
-    // player's choice (a toggle made while the gateway was down).
+    // player's choice (a toggle made while the gateway was down) or with the
+    // share that runs here.
     final SelfAudioIntentNotifier intents = ref.read(
       selfAudioIntentProvider.notifier,
     );
@@ -1600,7 +1610,8 @@ class VoiceSession extends _$VoiceSession {
         echo != null &&
         echo.selfMute == intent.intentMute &&
         echo.selfDeaf == intent.intentDeaf &&
-        !(_cameraOff && echo.selfVideo);
+        !(_cameraOff && echo.selfVideo) &&
+        _serverKnowsSelfStream();
     if (voiceStatesContainConnection(
       voiceStates: ref.read(voiceStatesMapProvider(readAccountUserId(ref))),
       connectionId: connectionId,
@@ -1634,7 +1645,9 @@ class VoiceSession extends _$VoiceSession {
             selfMute: intent.intentMute,
             selfDeaf: intent.intentDeaf,
             selfVideo: selfVideo,
-            selfStream: _lastReportedSelfStream ?? false,
+            selfStream:
+                _lastReportedSelfStream ??
+                _hasPublishedLocalScreenShareVideo(requireTrack: false),
             connectionId: connectionId,
             isMobile: isFluxerNativeMobileOs,
             p2p: s.mesh != null ? true : null,

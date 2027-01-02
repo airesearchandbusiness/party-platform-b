@@ -393,6 +393,19 @@ class Call {
     expect(harness.state.channelId, channelId);
   }
 
+  /// The connection to the server is down while the call itself goes on.
+  void loseGateway() {
+    gateway.updateVoiceStateResult = false;
+    answers = false;
+  }
+
+  Future<void> resumeGateway() async {
+    gateway.updateVoiceStateResult = true;
+    answers = true;
+    harness.session.handleGatewayResumed();
+    await settle();
+  }
+
   /// The server says something this device never reported.
   void claim({required bool selfStream}) =>
       _tell(channelId: harness.state.channelId, selfStream: selfStream);

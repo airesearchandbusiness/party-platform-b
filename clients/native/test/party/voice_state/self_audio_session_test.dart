@@ -243,7 +243,7 @@ class _NoCameraMeshLocal extends ChangeNotifier
 }
 
 /// The shared fake mesh plus a local participant, so the re-send after a
-/// lost echo (which reads mesh.local.hasCamera) can run on the mesh.
+/// lost echo (which reads the camera and the share) can run on the mesh.
 class _MeshWithLocal extends FakeVoiceMeshTransport {
   _MeshWithLocal({super.sequence});
 
@@ -251,6 +251,9 @@ class _MeshWithLocal extends FakeVoiceMeshTransport {
 
   @override
   VoiceMeshLocalParticipant get local => _local;
+
+  @override
+  bool get hasScreenShare => false;
 }
 
 /// Seeds a connected mesh call whose transport has a local participant.
