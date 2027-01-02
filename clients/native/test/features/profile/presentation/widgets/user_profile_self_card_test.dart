@@ -234,8 +234,7 @@ class _Streamer extends StreamerMode {
   final bool streaming;
 
   @override
-  StreamerModeState build() =>
-      StreamerModeState(manualEnabled: streaming, hideInviteLinks: true);
+  StreamerModeState build() => StreamerModeState(manualEnabled: streaming);
 }
 
 Finder _rowOf(Finder label) =>
