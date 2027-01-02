@@ -20060,7 +20060,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
 
   @override
   String get partyMicrophoneNotChanged =>
-      'Your microphone could not be changed. The one you had is still in use.';
+      'Your microphone could not be changed. The one you had stays on while it is plugged in.';
 
   @override
   String get partyAudioDeviceUseEarpieceAction => 'Use earpiece';

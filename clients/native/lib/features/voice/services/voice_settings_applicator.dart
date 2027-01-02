@@ -589,7 +589,14 @@ class VoiceSettingsApplicator {
     // Party: a microphone that failed to open is still muted in LiveKit, and
     // only an unmute makes it heard again.
     if (track != null && !track.muted) {
-      await track.restartTrack(options);
+      try {
+        await track.restartTrack(options);
+      } on Object {
+        // Party: the old capture is gone. Only a muted track can be opened
+        // again by an unmute, which is how the next attempt does it.
+        await track.mute();
+        rethrow;
+      }
       // Party: a new capture track starts enabled; muted during the restart
       // it must not transmit.
       if (track.muted) {

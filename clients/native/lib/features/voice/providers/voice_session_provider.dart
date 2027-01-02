@@ -5110,12 +5110,16 @@ class VoiceSession extends _$VoiceSession {
             if (!ref.mounted || !_shouldPublishMicrophone()) {
               return;
             }
-            await applicator.refreshMicrophoneAfterRouteChange(
-              room: room,
-              settings: micSettings,
-              channelBitrate: channelBitrate,
-            );
-            _onMicrophoneOpened(room);
+            try {
+              await applicator.refreshMicrophoneAfterRouteChange(
+                room: room,
+                settings: micSettings,
+                channelBitrate: channelBitrate,
+              );
+              _onMicrophoneOpened(room);
+            } on Object catch (error, stackTrace) {
+              _onMicrophoneChangeFailed(room, error, stackTrace);
+            }
           }
         });
         await _finishMicrophoneRestart();

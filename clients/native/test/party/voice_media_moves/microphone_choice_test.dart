@@ -227,6 +227,25 @@ void main() {
     expect(track.muted, isFalse, reason: 'the others hear the player');
   });
 
+  test('a microphone lost while talking is heard once one opens', () async {
+    final (_Room room, LocalAudioTrack track) = await talkingOn(headset);
+    busy = true;
+    await expectLater(
+      _applicator.refreshMicrophoneAfterRouteChange(
+        room: room,
+        settings: webcam,
+      ),
+      throwsA(anything),
+    );
+    expect(track.muted, isTrue, reason: 'nothing captures');
+
+    busy = false;
+    await set(room, webcam, enabled: true);
+
+    expect(source(captures.last), 'webcam');
+    expect(track.muted, isFalse);
+  });
+
   test('two quick picks end on the last one', () async {
     final (_Room room, LocalAudioTrack track) = await talkingOn(webcam);
     final Completer<void> gate = captureGate = Completer<void>();

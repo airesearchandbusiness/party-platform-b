@@ -32347,7 +32347,7 @@ abstract class FluxerLocalizations {
   /// Notice shown during a direct (peer-to-peer) call when the microphone the player picked, or a changed microphone setting such as noise suppression, could not be started. The call goes on with the microphone that was in use before.
   ///
   /// In en, this message translates to:
-  /// **'Your microphone could not be changed. The one you had is still in use.'**
+  /// **'Your microphone could not be changed. The one you had stays on while it is plugged in.'**
   String get partyMicrophoneNotChanged;
 
   /// Button on the 'sound is on the speaker' notice. Moves call sound to the phone's earpiece (the small speaker held to the ear) so it is no longer played out loud.

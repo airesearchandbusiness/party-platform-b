@@ -357,7 +357,7 @@ void main() {
         }
         await rig.settings.setInputDeviceId('usb-mic');
         await rig.harness.pumpMicrotasks();
-        expect(rig.toasts.single, contains('is still in use'));
+        expect(rig.toasts.single, contains('could not be changed'));
         // That error would show the microphone as off while it is heard.
         expect(rig.harness.state.errorMessage, isNull);
       });
@@ -382,6 +382,16 @@ void main() {
       await rig.harness.pumpMicrotasks();
       expect(rig.toasts, isEmpty);
     });
+  });
+
+  test('a lost microphone with nothing to take over is said', () async {
+    final _Rig rig = _Rig();
+    await rig.settings.setInputDeviceId('usb-mic');
+    await rig.join();
+    rig.applicator.microphoneFailure = Exception('busy');
+    await rig.devices(<MediaDevice>[_webcamMic, _usbHeadset, _speakers]);
+    expect(rig.applicator.refreshes, hasLength(1));
+    expect(rig.harness.state.errorMessage, kVoiceSessionErrorMicPublish);
   });
 
   group('after a picked microphone did not open, the error goes when', () {

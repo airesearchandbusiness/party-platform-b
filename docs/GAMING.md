@@ -558,8 +558,9 @@ community's activity log and the invite and member lists, including the
 member list's join method filter. Fields that show an invite to copy, and the
 field for a community's custom link, show dots instead. An invite card in
 chat does not name the community. Copying an invite or opening one from chat
-still works. Invites inside a multi-line code block, and an invite you type or
-paste to join a community, are not hidden.
+still works. Invites inside a multi-line code block, an invite you type or
+paste to join a community, and your own status while you edit it are not
+hidden.
 
 "Disable all sound effects" in streamer mode silences other people's
 sounds (messages, mentions, joins and leaves). It never silences your own
@@ -1133,7 +1134,8 @@ suppression, echo cancellation and Studio mode. If you pick it while muted,
 it is used when you unmute. If the chosen microphone is gone by then, the
 default one is used. If the new one does not open, Party says so until a
 microphone opens or you mute. In a direct call without a voice server the
-microphone you had stays in use instead, and a short notice says so.
+microphone you had stays on while it is plugged in, and a short notice says
+so.
 
 On Android, Party also shows a banner while Android has paused your
 microphone for another app, and says when it is back.

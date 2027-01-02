@@ -23801,7 +23801,7 @@
   "@partyShareEndedAfterRegionChange": {
     "description": "Message in the call bar, also read by a screen reader, shown when the voice call was moved to another voice server and the player's running screen share could not go on. The call goes on without the share until the player starts it again."
   },
-  "partyMicrophoneNotChanged": "Your microphone could not be changed. The one you had is still in use.",
+  "partyMicrophoneNotChanged": "Your microphone could not be changed. The one you had stays on while it is plugged in.",
   "@partyMicrophoneNotChanged": {
     "description": "Notice shown during a direct (peer-to-peer) call when the microphone the player picked, or a changed microphone setting such as noise suppression, could not be started. The call goes on with the microphone that was in use before."
   },
