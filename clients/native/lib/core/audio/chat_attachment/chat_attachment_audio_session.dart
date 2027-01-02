@@ -28,6 +28,8 @@ class ChatAttachmentAudioHostCallbacks {
   final ChatAttachmentAudioAction onStopRequested;
 }
 
+/// Keeps track of the one clip that plays, on every platform. Only the system
+/// media controls need a [ChatAttachmentAudioPublisher].
 class ChatAttachmentAudioSession {
   ChatAttachmentAudioSession._();
 
@@ -37,9 +39,13 @@ class ChatAttachmentAudioSession {
   ChatAttachmentAudioPublisher? _handler;
   String? _activeHostId;
   ChatAttachmentAudioHostCallbacks? _activeCallbacks;
+
+  /// Null while the clip was started during a call, which has the audio
+  /// session and the media controls.
   MediaItem? _activeMediaItem;
   bool _voiceCallActive = false;
   int _publishGeneration = 0;
+  int _reports = 0;
 
   bool get isAvailable => _handler != null;
 
@@ -50,7 +56,7 @@ class ChatAttachmentAudioSession {
   bool isActiveHost(String hostId) => _activeHostId == hostId;
 
   Future<void> reactivateAudioSessionIfActive() async {
-    if (!hasActivePlayback) {
+    if (!hasActivePlayback || _voiceCallActive) {
       return;
     }
     await activateChatAttachmentAudioSession();
@@ -72,22 +78,27 @@ class ChatAttachmentAudioSession {
     required double speed,
     bool loading = false,
   }) async {
-    if (_voiceCallActive) {
-      return;
-    }
     final String? previousHostId = _activeHostId;
     final ChatAttachmentAudioHostCallbacks? previousCallbacks =
         _activeCallbacks;
+    // Before waiting for anything, so that what ends playback ends this too.
+    _activeHostId = hostId;
+    _activeCallbacks = callbacks;
+    _activeMediaItem = _voiceCallActive ? null : mediaItem;
+    final int report = ++_reports;
     if (previousHostId != null &&
         previousHostId != hostId &&
         previousCallbacks != null) {
       await previousCallbacks.onPauseRequested();
     }
-    _activeHostId = hostId;
-    _activeCallbacks = callbacks;
-    _activeMediaItem = mediaItem;
+    if (_activeHostId != hostId || _activeMediaItem == null) {
+      return;
+    }
     await configureChatAttachmentAudioSession();
     await activateChatAttachmentAudioSession();
+    if (report != _reports) {
+      return;
+    }
     await _publish(
       hostId: hostId,
       mediaItem: mediaItem,
@@ -108,9 +119,16 @@ class ChatAttachmentAudioSession {
     required double speed,
     bool loading = false,
   }) {
-    if (_activeHostId != hostId) {
+    if (_activeHostId != hostId || _voiceCallActive) {
       return;
     }
+    if (_activeMediaItem == null) {
+      if (!playing && !loading) {
+        return;
+      }
+      unawaited(activateChatAttachmentAudioSession());
+    }
+    _reports++;
     _activeMediaItem = mediaItem;
     unawaited(
       _publish(
@@ -180,6 +198,7 @@ class ChatAttachmentAudioSession {
     _activeMediaItem = null;
     _voiceCallActive = false;
     _publishGeneration = 0;
+    _reports = 0;
   }
 
   Future<void> handleSystemPlay() => _withActiveCallbacks(
@@ -226,10 +245,11 @@ class ChatAttachmentAudioSession {
     if (callbacks == null) {
       return;
     }
-    await callbacks.onStopRequested();
+    // First, because another clip can start while this one stops.
     _clearActiveHost();
     _invalidatePendingPublishes();
     _publishIdle();
+    await callbacks.onStopRequested();
     await restoreMixableSfxAudioSession();
   }
 

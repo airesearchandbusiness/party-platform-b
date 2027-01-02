@@ -15,9 +15,6 @@ void syncChatAttachmentAudioSession({
   bool loading = false,
   bool completed = false,
 }) {
-  if (!binding.isAvailable) {
-    return;
-  }
   final Duration bufferedPosition = totalDuration > Duration.zero
       ? totalDuration
       : position;
@@ -68,7 +65,7 @@ void syncChatAttachmentAudioSessionPosition({
   required Duration totalDuration,
   required double playbackRate,
 }) {
-  if (!binding.isAvailable || !binding.isActive) {
+  if (!binding.isActive) {
     return;
   }
   final Duration bufferedPosition = totalDuration > Duration.zero
