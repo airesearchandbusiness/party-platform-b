@@ -7,6 +7,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/selection/message_selection_content.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
 import 'package:fluxer_app/features/chat/utils/messages/markdown_timestamp_format.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/markdown/fluxer_markdown_adapter.dart';
@@ -55,6 +56,9 @@ class MessageMarkdown extends ConsumerWidget {
         MessageMarkdownSettingsScope.maybeOf(context) ??
         MessageMarkdownSettings.watch(ref, context);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool hideInviteLinks = ref.watch(
+      streamerModeProvider.select((s) => s.shouldHideInviteLinks),
+    );
     final Widget markdown = FluxerMarkdown(
       data: data,
       parseCacheKey: messageId,
@@ -65,6 +69,7 @@ class MessageMarkdown extends ConsumerWidget {
         alwaysUnderlineLinks: settings.alwaysUnderlineLinks,
         dimStrikethroughText: settings.dimStrikethroughText,
         animateCustomEmoji: settings.animateCustomEmoji,
+        hiddenInviteLabel: hideInviteLinks ? l10n.inviteLinkHidden : null,
         timestampFormatter: (DateTime localDateTime, String style) {
           return formatMarkdownTimestamp(
             localDateTime,

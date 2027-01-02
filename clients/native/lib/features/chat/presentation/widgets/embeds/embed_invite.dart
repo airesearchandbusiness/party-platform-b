@@ -18,6 +18,7 @@ import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/guilds/services/join_community_service.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/guild_invite_action_state.dart';
 import 'package:fluxer_app/features/moderation/domain/iar_context.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_guild_acronym.dart';
 import 'package:fluxer_app/features/ui/badge/fluxer_guild_badge.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
@@ -36,6 +37,17 @@ class EmbedInvite extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = FluxerLocalizations.of(context);
+    if (ref.watch(
+      streamerModeProvider.select((s) => s.shouldHideInviteLinks),
+    )) {
+      return ChatSurfaceTheme(
+        builder: (BuildContext context) => _InviteNotice(
+          title: l10n.embedInviteHiddenTitle,
+          titleColor: context.colors.textPrimary,
+          subtitle: l10n.embedInviteHiddenSubtitle,
+        ),
+      );
+    }
     final async = ref.watch(inviteEmbedProvider(code));
 
     return ChatSurfaceTheme(
@@ -423,6 +435,28 @@ class _InviteNotFound extends StatelessWidget {
   final FluxerLocalizations l10n;
 
   @override
+  Widget build(BuildContext context) => _InviteNotice(
+    title: l10n.embedInviteUnknownTitle,
+    titleColor: context.colors.statusDanger,
+    subtitle: l10n.embedInviteUnknownSubtitle,
+    footer: FluxerButton.primary(label: l10n.embedInviteUnavailable),
+  );
+}
+
+class _InviteNotice extends StatelessWidget {
+  const _InviteNotice({
+    required this.title,
+    required this.titleColor,
+    required this.subtitle,
+    this.footer,
+  });
+
+  final String title;
+  final Color titleColor;
+  final String subtitle;
+  final Widget? footer;
+
+  @override
   Widget build(BuildContext context) => _InviteCard(
     icon: Container(
       width: 44,
@@ -440,21 +474,21 @@ class _InviteNotFound extends StatelessWidget {
       ),
     ),
     title: Text(
-      l10n.embedInviteUnknownTitle,
+      title,
       style: context.textStyles.channelName.copyWith(
-        color: context.colors.statusDanger,
+        color: titleColor,
         fontSize: 15,
       ),
       overflow: TextOverflow.ellipsis,
       maxLines: 1,
     ),
     stats: Text(
-      l10n.embedInviteUnknownSubtitle,
+      subtitle,
       style: context.textStyles.embedFooter.copyWith(
         color: context.colors.textTertiaryMuted,
       ),
     ),
-    footer: FluxerButton.primary(label: l10n.embedInviteUnavailable),
+    footer: footer,
   );
 }
 
@@ -471,7 +505,7 @@ class _InviteCard extends StatelessWidget {
   final Widget icon;
   final Widget title;
   final Widget stats;
-  final Widget footer;
+  final Widget? footer;
   final String? splashUrl;
 
   final double? splashAspectRatio;
@@ -526,8 +560,10 @@ class _InviteCard extends StatelessWidget {
             ],
           ),
         ),
-        Divider(height: 1, thickness: 1, color: context.colors.borderColor),
-        Padding(padding: const EdgeInsets.all(12), child: footer),
+        if (footer != null) ...[
+          Divider(height: 1, thickness: 1, color: context.colors.borderColor),
+          Padding(padding: const EdgeInsets.all(12), child: footer),
+        ],
       ],
     ),
   );

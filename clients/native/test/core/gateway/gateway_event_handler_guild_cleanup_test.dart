@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/gateway/gateway_event_handler.dart';
+import 'package:fluxer_app/features/channels/data/read_state_write_batcher.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_dart/gateway_client/event_parser.dart';
@@ -491,6 +492,65 @@ void _resyncTests() {
         );
       },
     );
+
+    test('an outage keeps mutes, unread state and the last channel', () async {
+      final database = openTestDatabase();
+      final batcher = ReadStateWriteBatcher(database: database);
+      addTearDown(batcher.dispose);
+      final handler = GatewayEventHandler(
+        database: database,
+        currentUserId: '100',
+        readStateWriteBatcher: batcher,
+      );
+      final GuildCreateEvent create = GuildCreateEvent(
+        guild: GuildCreateData.fromJson({
+          ..._guildRaw(id: 'g1'),
+          'channels': <Map<String, Object?>>[_channelRaw('c1', 'g1')],
+        }),
+      );
+      await handler.handle(create);
+      const String settings =
+          '{"muted":true,"channel_overrides":{"c1":{"muted":true},"c2":{}}}';
+      await database.userGuildSettingsDao.upsert(
+        UserGuildSettingsTableCompanion.insert(guildId: 'g1', data: settings),
+      );
+      await database.readStateDao.upsertReadState(
+        ReadStatesCompanion.insert(
+          channelId: 'c1',
+          lastMessageId: const Value('900000000000000001'),
+          mentionCount: const Value(2),
+        ),
+      );
+      await database.guildLastChannelDao.setLastChannel('g1', 'c1');
+      batcher.enqueueAck(
+        channelId: 'c1',
+        messageId: '900000000000000005',
+        clearSticky: false,
+      );
+
+      await handler.handle(
+        const GuildDeleteEvent(guildId: 'g1', unavailable: true),
+      );
+      await handler.handle(create);
+      await batcher.flushAll();
+
+      expect(
+        (await database.userGuildSettingsDao.getByGuildId('g1'))?.data,
+        settings,
+      );
+      expect(
+        (await database.readStateDao.getReadState('c1'))?.lastMessageId,
+        '900000000000000005',
+      );
+      expect(await database.guildLastChannelDao.getLastChannel('g1'), 'c1');
+
+      await handler.handle(const GuildDeleteEvent(guildId: 'g1'));
+      await batcher.flushAll();
+
+      expect(await database.userGuildSettingsDao.getByGuildId('g1'), isNull);
+      expect(await database.readStateDao.getReadState('c1'), isNull);
+      expect(await database.guildLastChannelDao.getLastChannel('g1'), isNull);
+    });
 
     test('an outage keeps drafts and a removal drops them', () async {
       final database = openTestDatabase();

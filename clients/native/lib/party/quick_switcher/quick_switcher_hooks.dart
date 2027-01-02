@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_result_unread_state.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
+import 'package:fluxer_app/features/quick_switcher/presentation/widgets/quick_switcher_desktop_body.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
@@ -45,6 +46,41 @@ bool _isInVoiceChannel(WidgetRef ref, QuickSwitcherVoiceChannelResult row) {
       session.channelId == row.channelId;
 }
 
+PartySwitcherKeyAction _keyAction(
+  WidgetRef ref,
+  KeyEvent event,
+  QuickSwitcherResult? selected,
+) {
+  final HardwareKeyboard keyboard = HardwareKeyboard.instance;
+  return partySwitcherKeyAction(
+    key: event.logicalKey,
+    isRepeat: event is KeyRepeatEvent,
+    ctrl: keyboard.isControlPressed,
+    shift: keyboard.isShiftPressed,
+    alt: keyboard.isAltPressed,
+    meta: keyboard.isMetaPressed,
+    selected: selected,
+    inThatVoiceChannel:
+        selected is QuickSwitcherVoiceChannelResult &&
+        _isInVoiceChannel(ref, selected),
+  );
+}
+
+/// Whether [event] is one of Party's keys in the desktop switcher's search
+/// field, so that no app shortcut runs on it as well: Ctrl+Enter also
+/// answers a ringing call.
+bool partyQuickSwitcherClaimsKeyEvent(WidgetRef ref, KeyEvent event) {
+  final BuildContext? focused = FocusManager.instance.primaryFocus?.context;
+  if (focused == null ||
+      focused.findAncestorWidgetOfExactType<EditableText>() == null ||
+      focused.findAncestorWidgetOfExactType<QuickSwitcherDesktopBody>() ==
+          null) {
+    return false;
+  }
+  return _keyAction(ref, event, _selected(ref.read(quickSwitcherProvider))) !=
+      PartySwitcherKeyAction.none;
+}
+
 /// Party keys of the desktop switcher's search field, checked before
 /// upstream's. Returns null for any key that is not Party's, so upstream
 /// handles it as before (plain Enter included).
@@ -61,23 +97,7 @@ KeyEventResult? partyQuickSwitcherHandleKey({
   final QuickSwitcherResult? selected = _selected(
     ref.read(quickSwitcherProvider),
   );
-  final HardwareKeyboard keyboard = HardwareKeyboard.instance;
-  PartySwitcherKeyAction action = partySwitcherKeyAction(
-    key: event.logicalKey,
-    isRepeat: event is KeyRepeatEvent,
-    ctrl: keyboard.isControlPressed,
-    shift: keyboard.isShiftPressed,
-    alt: keyboard.isAltPressed,
-    meta: keyboard.isMetaPressed,
-    selected: selected,
-    inThatVoiceChannel: false,
-  );
-  if (action == PartySwitcherKeyAction.joinVoice &&
-      selected is QuickSwitcherVoiceChannelResult &&
-      _isInVoiceChannel(ref, selected)) {
-    action = PartySwitcherKeyAction.openOnly;
-  }
-  switch (action) {
+  switch (_keyAction(ref, event, selected)) {
     case PartySwitcherKeyAction.none:
       return null;
     case PartySwitcherKeyAction.swallow:

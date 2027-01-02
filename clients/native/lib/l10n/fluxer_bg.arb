@@ -1107,7 +1107,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 ден {productName}} other{{count} дни {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} ден {productName}} other{{count} дни {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -1120,7 +1120,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 седмица {productName}} other{{count} седмици {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} седмица {productName}} other{{count} седмици {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -1133,7 +1133,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 месец {productName}} other{{count} месеца {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} месец {productName}} other{{count} месеца {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -1146,7 +1146,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 година {productName}} other{{count} години {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} година {productName}} other{{count} години {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {
@@ -2011,7 +2011,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 персонализирано емоджи} other{{count} персонализирани емоджита}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} персонализирано емоджи} other{{count} персонализирани емоджита}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -2020,7 +2020,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 общност} other{{count} общности}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} общност} other{{count} общности}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -3029,7 +3029,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{преди 1 година} other{преди {count} години}}",
+    "relativeTimeYears": "{count, plural, =1{преди {count} година} other{преди {count} години}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -3038,7 +3038,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{преди 1 месец} other{преди {count} месеца}}",
+    "relativeTimeMonths": "{count, plural, =1{преди {count} месец} other{преди {count} месеца}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -3047,7 +3047,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{преди 1 ден} other{преди {count} дни}}",
+    "relativeTimeDays": "{count, plural, =1{преди {count} ден} other{преди {count} дни}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -3056,7 +3056,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{преди 1 час} other{преди {count} часа}}",
+    "relativeTimeHours": "{count, plural, =1{преди {count} час} other{преди {count} часа}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -3065,7 +3065,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{преди 1 минута} other{преди {count} минути}}",
+    "relativeTimeMinutes": "{count, plural, =1{преди {count} минута} other{преди {count} минути}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3074,7 +3074,7 @@
             }
         }
     },
-    "relativeTimeWeeks": "{count, plural, =1{преди 1 седмица} other{преди {count} седмици}}",
+    "relativeTimeWeeks": "{count, plural, =1{преди {count} седмица} other{преди {count} седмици}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -3083,7 +3083,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{след 1 минута} other{след {count} минути}}",
+    "relativeTimeInMinutes": "{count, plural, =1{след {count} минута} other{след {count} минути}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -3092,7 +3092,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{след 1 час} other{след {count} часа}}",
+    "relativeTimeInHours": "{count, plural, =1{след {count} час} other{след {count} часа}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -3101,7 +3101,7 @@
             }
         }
     },
-    "relativeTimeInDays": "{count, plural, =1{след 1 ден} other{след {count} дни}}",
+    "relativeTimeInDays": "{count, plural, =1{след {count} ден} other{след {count} дни}}",
     "@relativeTimeInDays": {
         "description": "Relative time in future days.",
         "placeholders": {
@@ -3110,7 +3110,7 @@
             }
         }
     },
-    "relativeTimeInWeeks": "{count, plural, =1{след 1 седмица} other{след {count} седмици}}",
+    "relativeTimeInWeeks": "{count, plural, =1{след {count} седмица} other{след {count} седмици}}",
     "@relativeTimeInWeeks": {
         "description": "Relative time in future weeks.",
         "placeholders": {
@@ -3119,7 +3119,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "{count, plural, =1{след 1 месец} other{след {count} месеца}}",
+    "relativeTimeInMonths": "{count, plural, =1{след {count} месец} other{след {count} месеца}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -3128,7 +3128,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{след 1 година} other{след {count} години}}",
+    "relativeTimeInYears": "{count, plural, =1{след {count} година} other{след {count} години}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -3614,7 +3614,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 час} other{{hours} часа}} {minutes, plural, =1{1 минута} other{{minutes} минути}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} час} other{{hours} часа}} {minutes, plural, =1{{minutes} минута} other{{minutes} минути}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -3626,7 +3626,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 час} other{{hours} часа}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours} час} other{{hours} часа}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -3635,7 +3635,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1 минута} other{{minutes} минути}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes} минута} other{{minutes} минути}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -4186,7 +4186,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1 мин.} other{{count} мин.}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count} мин.} other{{count} мин.}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -4195,7 +4195,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1 ч.} other{{count} ч.}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count} ч.} other{{count} ч.}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -4204,7 +4204,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1д} other{{count}д}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count}д} other{{count}д}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -4213,7 +4213,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1 мес.} other{{count} мес.}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count} мес.} other{{count} мес.}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -4222,7 +4222,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1 г.} other{{count} г.}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count} г.} other{{count} г.}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -4271,7 +4271,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{Изход от 1 устройство} other{Изход от {count} устройства}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{Изход от {count} устройство} other{Изход от {count} устройства}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -4280,7 +4280,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Изход от 1 устройство} other{Изход от {count} устройства}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Изход от {count} устройство} other{Изход от {count} устройства}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -4859,7 +4859,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "Качване на {count, plural, =1{1 файл} other{{count} файла}}",
+    "chatUploadingAttachmentsSummary": "Качване на {count, plural, =1{{count} файл} other{{count} файла}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -5337,7 +5337,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1 общност временно не е достъпна поради неизправност на флукс кондензатора.} other{{count} общности временно не са достъпни поради неизправност на флукс кондензатора.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count} общност временно не е достъпна поради неизправност на флукс кондензатора.} other{{count} общности временно не са достъпни поради неизправност на флукс кондензатора.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -6480,7 +6480,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{Вече сте свързани към този гласов канал от 1 друго устройство. Какво искате да направите?} other{Вече сте свързани към този гласов канал от {count} други устройства. Какво искате да направите?}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{Вече сте свързани към този гласов канал от {count} друго устройство. Какво искате да направите?} other{Вече сте свързани към този гласов канал от {count} други устройства. Какво искате да направите?}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -6586,7 +6586,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 участник} other{{count} участници}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{{count} участник} other{{count} участници}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -8178,7 +8178,7 @@
     "@chatReplyAttachedMedia": {
         "description": "Label in the channel and chat reply preview."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 блокирано съобщение} other{{count} блокирани съобщения}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{{count} блокирано съобщение} other{{count} блокирани съобщения}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -8187,7 +8187,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 потенциално спам съобщение} other{{count} потенциални спам съобщения}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{{count} потенциално спам съобщение} other{{count} потенциални спам съобщения}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -9068,7 +9068,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Без ограничение} =1 {1 участник} other {{count} участници}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Без ограничение} =1 {{count} участник} other {{count} участници}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -9085,7 +9085,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 връзка} other {{count} връзки}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count} връзка} other {{count} връзки}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -9801,7 +9801,7 @@
     "@channelHeaderSearchFilterDescOrder": {
         "description": "Description for the order: search filter."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 резултат} other{{count} резултата}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count} резултат} other{{count} резултата}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -11683,7 +11683,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 лиценз} other{{count} лиценза}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count} лиценз} other{{count} лиценза}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -12092,7 +12092,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{1 член} other{{count} членове}}",
+    "discoveryMemberCount": "{count, plural, one{{count} член} other{{count} членове}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -12191,7 +12191,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 споменаване} other{{count} споменавания}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{{count} споменаване} other{{count} споменавания}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -14773,7 +14773,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {преди 1 минута} other {преди {count} минути}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {преди {count} минута} other {преди {count} минути}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -14782,7 +14782,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {преди 1 час} other {преди {count} часа}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {преди {count} час} other {преди {count} часа}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -16152,7 +16152,7 @@
     "channelSettingsAnnouncementChannel": "Канал за обявления",
     "channelSettingsAnnouncementChannelDescription": "Позволява на други общности да следват този канал и да получават копия на това, което публикувате.",
     "channelSettingsStopAnnouncementTitle": "Да спре ли да бъде канал за обявления?",
-    "channelSettingsStopAnnouncementBody": "{count, plural, =1{1 канал следва този канал. Ако го преобразувате в текстов канал, това следване ще бъде премахнато.} other{{count} канала следват този канал. Ако го преобразувате в текстов канал, тези следвания ще бъдат премахнати.}}",
+    "channelSettingsStopAnnouncementBody": "{count, plural, =1{{count} канал следва този канал. Ако го преобразувате в текстов канал, това следване ще бъде премахнато.} other{{count} канала следват този канал. Ако го преобразувате в текстов канал, тези следвания ще бъдат премахнати.}}",
     "@channelSettingsStopAnnouncementBody": {
         "placeholders": {
             "count": {
@@ -16294,7 +16294,7 @@
             }
         }
     },
-    "durationMinutes": "{count, plural, =1{1 минута} other{{count} минути}}",
+    "durationMinutes": "{count, plural, =1{{count} минута} other{{count} минути}}",
     "@durationMinutes": {
         "placeholders": {
             "count": {
@@ -16302,7 +16302,7 @@
             }
         }
     },
-    "durationSeconds": "{count, plural, =1{1 секунда} other{{count} секунди}}",
+    "durationSeconds": "{count, plural, =1{{count} секунда} other{{count} секунди}}",
     "@durationSeconds": {
         "placeholders": {
             "count": {
@@ -18190,7 +18190,7 @@
     "@threadStarterMessage": {
         "description": "Label of the optional first message input in the new thread form."
     },
-    "threadCreateCooldown": "{seconds, plural, =1{Можеш да започнеш нова нишка след 1 секунда.} other{Можеш да започнеш нова нишка след {seconds} секунди.}}",
+    "threadCreateCooldown": "{seconds, plural, =1{Можеш да започнеш нова нишка след {seconds} секунда.} other{Можеш да започнеш нова нишка след {seconds} секунди.}}",
     "@threadCreateCooldown": {
         "description": "Cooldown notice in the new thread form when the parent channel has slowmode.",
         "placeholders": {
@@ -18215,7 +18215,7 @@
     "@threadBrowserArchivedEmpty": {
         "description": "Empty state of the closed threads list."
     },
-    "threadMessageCount": "{count, plural, =1{1 съобщение} other{{count} съобщения}}",
+    "threadMessageCount": "{count, plural, =1{{count} съобщение} other{{count} съобщения}}",
     "@threadMessageCount": {
         "description": "Message count on a thread chip and in the thread browser.",
         "placeholders": {
@@ -18228,7 +18228,7 @@
     "@threadFailedToMentionSomeRoles": {
         "description": "Note under a thread message when some mentioned roles had too many members to add to the thread."
     },
-    "threadMembersCount": "{count, plural, =1{1 член} other{{count} членове}}",
+    "threadMembersCount": "{count, plural, =1{{count} член} other{{count} членове}}",
     "@threadMembersCount": {
         "description": "Header above the thread member list.",
         "placeholders": {
@@ -18471,7 +18471,7 @@
     "@forumSaveTags": {
         "description": "Forum and media channel UI."
     },
-    "forumTagsLimitHint": "{count, plural, =1{Избери до 1 етикет.} other{Избери до {count} етикета.}}",
+    "forumTagsLimitHint": "{count, plural, =1{Избери до {count} етикет.} other{Избери до {count} етикета.}}",
     "@forumTagsLimitHint": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18621,7 +18621,7 @@
     "@forumTagModeratedBadge": {
         "description": "Forum and media channel UI."
     },
-    "forumPostCooldown": "{seconds, plural, =1{Можеш да публикуваш отново след 1 секунда.} other{Можеш да публикуваш отново след {seconds} секунди.}}",
+    "forumPostCooldown": "{seconds, plural, =1{Можеш да публикуваш отново след {seconds} секунда.} other{Можеш да публикуваш отново след {seconds} секунди.}}",
     "@forumPostCooldown": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18993,7 +18993,7 @@
             }
         }
     },
-    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{1 стикер} other{{count} стикера}}",
+    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{{count} стикер} other{{count} стикера}}",
     "@stickerPlutoniumUpsellStickerCount": {
         "description": "Sticker count label in the sticker picker upsell banner.",
         "placeholders": {

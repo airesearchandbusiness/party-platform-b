@@ -9,9 +9,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/gateway/providers/gateway_event_providers.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/features/input/domain/keybind_action.dart';
+import 'package:fluxer_app/features/input/presentation/keybind_scope.dart';
+import 'package:fluxer_app/features/input/providers/keybind_handler_registry.dart';
 import 'package:fluxer_app/features/quick_switcher/domain/quick_switcher_types.dart';
 import 'package:fluxer_app/features/quick_switcher/presentation/widgets/quick_switcher_desktop_body.dart';
 import 'package:fluxer_app/features/quick_switcher/providers/quick_switcher_provider.dart';
+import 'package:fluxer_app/features/voice/providers/pending_incoming_voice_calls_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_session_state.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -62,7 +66,14 @@ class _Seeded extends QuickSwitcher {
 }
 
 class _Harness {
-  _Harness({this.session = const VoiceSessionState(), this.refuseWith});
+  _Harness({
+    this.session = const VoiceSessionState(),
+    this.refuseWith,
+    this.ringing = false,
+  });
+
+  /// Puts the app's shortcuts around the switcher, with a call ringing.
+  final bool ringing;
 
   final VoiceSessionState session;
 
@@ -79,12 +90,19 @@ class _Harness {
           as _Seeded;
 
   Future<void> pump(WidgetTester tester) async {
+    final Widget body = Scaffold(
+      body: QuickSwitcherDesktopBody(onClose: () => closes++),
+    );
     await tester.pumpWidget(
       pumpFluxerApp(
         overrides: [
           fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
           quickSwitcherProvider.overrideWith(_Seeded.new),
           voiceSessionProvider.overrideWith(() => FakeVoiceSession(session)),
+          if (ringing)
+            pendingIncomingVoiceChannelIdsProvider.overrideWithValue(
+              const <String>['friend'],
+            ),
           guildChannelVoiceParticipantCountProvider(
             'g',
             'vc',
@@ -116,9 +134,7 @@ class _Harness {
             joins.add(result.channelId);
           }),
         ],
-        child: Scaffold(
-          body: QuickSwitcherDesktopBody(onClose: () => closes++),
-        ),
+        child: ringing ? KeybindScope(child: body) : body,
       ),
     );
     await tester.pump();
@@ -217,6 +233,51 @@ void main() {
     expect(h.joins, <String>['vc']);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets('Ctrl+Enter while a call rings does one thing', (
+    WidgetTester tester,
+  ) async {
+    final _Harness h = _Harness(ringing: true);
+    await h.pump(tester);
+    final ProviderContainer c = ProviderScope.containerOf(
+      tester.element(find.byType(QuickSwitcherDesktopBody)),
+    );
+    int answered = 0;
+    c.read(keybindHandlerRegistryProvider).register(
+      KeybindAction.voiceAnswerCall,
+      () async {
+        answered++;
+        return true;
+      },
+    );
+    Future<void> ctrlEnter() async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+    }
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    await ctrlEnter();
+    expect(h.joins, <String>['vc']);
+    expect(answered, 0, reason: 'the call keeps ringing');
+
+    // No voice row selected: the key answers.
+    c.read(quickSwitcherProvider.notifier).setSelectedIndex(3);
+    await ctrlEnter();
+    expect(h.joins, <String>['vc']);
+    expect(answered, 1);
+
+    // A voice row, but the keyboard is elsewhere: the key answers.
+    c.read(quickSwitcherProvider.notifier).setSelectedIndex(1);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+    await ctrlEnter();
+    expect(h.joins, <String>['vc']);
+    expect(answered, 2);
+    await tester.pumpWidget(const SizedBox.shrink());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('a held Ctrl+Enter is swallowed', (WidgetTester tester) async {
     final _Harness h = _Harness();

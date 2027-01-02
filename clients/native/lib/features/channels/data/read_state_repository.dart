@@ -89,6 +89,7 @@ class ReadStateRepository {
   }
 
   Future<String?> applyLocalAckLatest(String channelId) async {
+    final String? userId = await _activeUserId();
     final messageId = await latestAckableMessageId(channelId);
     if (messageId == null || messageId.isEmpty) {
       return null;
@@ -98,7 +99,12 @@ class ReadStateRepository {
     if (current?.lastMessageId == messageId &&
         current?.mentionCount == 0 &&
         current?.manual != true) {
-      _syncPushTray(channelId, messageId, manual: current?.manual);
+      _syncPushTray(
+        channelId,
+        messageId,
+        userId: userId,
+        manual: current?.manual,
+      );
       return null;
     }
 
@@ -107,11 +113,12 @@ class ReadStateRepository {
       messageId: messageId,
       mentionCount: 0,
     );
-    _syncPushTray(channelId, messageId);
+    _syncPushTray(channelId, messageId, userId: userId);
     return messageId;
   }
 
   Future<String?> applyLocalAckUpTo(String channelId, String messageId) async {
+    final String? userId = await _activeUserId();
     final current = await _db.readStateDao.getReadState(channelId);
     final String? currentAck = current?.lastMessageId;
     final int? comparison = currentAck == null
@@ -121,7 +128,12 @@ class ReadStateRepository {
         comparison >= 0 &&
         current?.mentionCount == 0 &&
         current?.manual != true) {
-      _syncPushTray(channelId, currentAck, manual: current?.manual);
+      _syncPushTray(
+        channelId,
+        currentAck,
+        userId: userId,
+        manual: current?.manual,
+      );
       return null;
     }
     final String ackId = comparison != null && comparison > 0
@@ -132,7 +144,7 @@ class ReadStateRepository {
       messageId: ackId,
       mentionCount: 0,
     );
-    _syncPushTray(channelId, ackId, manual: current?.manual);
+    _syncPushTray(channelId, ackId, userId: userId, manual: current?.manual);
     return ackId;
   }
 
@@ -148,6 +160,7 @@ class ReadStateRepository {
     if (ids.isEmpty) {
       return;
     }
+    final String? userId = await _activeUserId();
     final List<DmChannel> dms = await _db.dmChannelDao.getDmChannelsByIds(ids);
     final Map<String, String?> channelPointers = <String, String?>{
       for (final DmChannel dm in dms) dm.id: dm.lastMessageId,
@@ -183,7 +196,12 @@ class ReadStateRepository {
       if (current?.lastMessageId == messageId &&
           current?.mentionCount == 0 &&
           current?.manual != true) {
-        _syncPushTray(channelId, messageId, manual: current?.manual);
+        _syncPushTray(
+          channelId,
+          messageId,
+          userId: userId,
+          manual: current?.manual,
+        );
         continue;
       }
       entries.add(
@@ -215,7 +233,7 @@ class ReadStateRepository {
       ]);
     });
     for (final entry in entries) {
-      _syncPushTray(entry.channelId, entry.messageId);
+      _syncPushTray(entry.channelId, entry.messageId, userId: userId);
     }
 
     await _client.readStates.ackBulkMessages(
@@ -520,7 +538,16 @@ class ReadStateRepository {
     );
   }
 
-  void _syncPushTray(String channelId, String? upToMessageId, {bool? manual}) {
+  /// The account the cached channels belong to.
+  Future<String?> _activeUserId() async =>
+      (await _db.authSessionDao.getActiveSession())?.userId;
+
+  void _syncPushTray(
+    String channelId,
+    String? upToMessageId, {
+    required String? userId,
+    bool? manual,
+  }) {
     if (upToMessageId == null || upToMessageId.isEmpty) {
       return;
     }
@@ -530,10 +557,11 @@ class ReadStateRepository {
     unawaited(
       PushNotificationClear.cancelForChannel(
         channelId,
+        userId: userId,
         upToMessageId: upToMessageId,
       ),
     );
-    _trayRegistry?.markChannelRead(channelId, upToMessageId);
+    _trayRegistry?.markChannelRead(channelId, upToMessageId, userId: userId);
   }
 
   Future<bool> _isDmMuted(String channelId) async {

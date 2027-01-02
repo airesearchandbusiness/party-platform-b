@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
 import 'package:fluxer_app/features/settings/providers/guild/guild_settings_tab_providers.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/settings/utils/guild/guild_invites_utils.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -158,6 +159,15 @@ class _GuildVanityUrlSectionState extends ConsumerState<GuildVanityUrlSection> {
       unawaited(_load());
     }
     final String inviteBase = ref.watch(instanceInviteBaseUrlProvider);
+    final bool hideInvites = ref.watch(
+      streamerModeProvider.select((s) => s.shouldHideInviteLinks),
+    );
+    final String savedLink = hideInvites
+        ? l10n.inviteLinkHidden
+        : GuildInvitesUtils.buildInviteUrl(
+            inviteBaseUrl: inviteBase,
+            code: _savedCode,
+          );
     final layout = context.layout;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: layout.s3),
@@ -178,12 +188,13 @@ class _GuildVanityUrlSectionState extends ConsumerState<GuildVanityUrlSection> {
           ],
           FluxerInput(
             controller: _controller,
+            obscureText: hideInvites,
             hint: l10n.guildVanityUrlHint,
             errorText: _error,
             maxLength: _kVanityMaxLength,
             helperText: _savedCode.isEmpty
                 ? null
-                : '${GuildInvitesUtils.buildInviteUrl(inviteBaseUrl: inviteBase, code: _savedCode)} · ${l10n.guildVanityUrlUses(_uses)}',
+                : '$savedLink · ${l10n.guildVanityUrlUses(_uses)}',
             trailing: Padding(
               padding: EdgeInsets.all(layout.s1),
               child: FluxerButton.primary(

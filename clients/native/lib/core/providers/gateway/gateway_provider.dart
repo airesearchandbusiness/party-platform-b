@@ -19,6 +19,7 @@ import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_reconnect_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
+import 'package:fluxer_app/core/push/notification/clear.dart';
 import 'package:fluxer_app/core/push/notification/pending_path_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
@@ -513,6 +514,13 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
         ..invalidate(channelLocalGuildChannelPermissionBitsProvider(channelId));
     }),
     onChannelDelete: (channelId) => ifMounted(() {
+      // Its read state is gone, so no later ack would withdraw these.
+      unawaited(
+        PushNotificationClear.cancelForChannel(
+          channelId,
+          userId: accountUserIdOrNull(ref),
+        ),
+      );
       ref
           .read(channelPermissionCacheProvider(readAccountUserId(ref)).notifier)
           .evictChannel(channelId);

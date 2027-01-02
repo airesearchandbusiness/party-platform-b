@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -8,8 +9,10 @@ import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/core/theme/themes/light.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
+import 'package:fluxer_app/features/profile/presentation/sheets/status_change_sheet.dart';
 import 'package:fluxer_app/features/profile/presentation/widgets/user_profile_self_card.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/status_indicator/fluxer_status_indicator.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -171,6 +174,67 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('streamer mode hides an invite in the own status', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1206, 2622);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    final FluxerDatabase database = openTestDatabase();
+    for (final bool streaming in <bool>[false, true]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        pumpFluxerApp(
+          overrides: [
+            fluxerDatabaseProvider.overrideWithValue(database),
+            accountManagerProvider.overrideWith(_FakeAccountManager.new),
+            streamerModeProvider.overrideWith(() => _Streamer(streaming)),
+            userSettingsStatusStreamProvider.overrideWith(
+              (ref) => Stream<UserSettingsResponse?>.value(
+                _settings(
+                  status: 'online',
+                  customStatus: 'join https://fluxer.gg/sEcReT42',
+                ),
+              ),
+            ),
+          ],
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: <Widget>[
+                  const UserProfileSelfCard(),
+                  StatusChangeSheetBody(onClose: () {}),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Once on the card and once in the sheet.
+      expect(find.textContaining('join '), findsNWidgets(2));
+      expect(
+        find.textContaining('sEcReT42'),
+        streaming ? findsNothing : findsNWidgets(2),
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('sEcReT42')),
+        streaming ? findsNothing : findsWidgets,
+      );
+    }
+    semantics.dispose();
+  });
+}
+
+class _Streamer extends StreamerMode {
+  _Streamer(this.streaming);
+
+  final bool streaming;
+
+  @override
+  StreamerModeState build() => StreamerModeState(manualEnabled: streaming);
 }
 
 Finder _rowOf(Finder label) =>

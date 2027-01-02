@@ -1784,6 +1784,24 @@ abstract class FluxerLocalizations {
   /// **'Try asking for a new invite.'**
   String get embedInviteUnknownSubtitle;
 
+  /// Title of an invite card in chat while streamer mode hides invites.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite hidden'**
+  String get embedInviteHiddenTitle;
+
+  /// Subtitle of an invite card in chat while streamer mode hides invites.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamer mode hides invites.'**
+  String get embedInviteHiddenSubtitle;
+
+  /// Shown in place of an invite link or code while streamer mode hides invites.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite link hidden'**
+  String get inviteLinkHidden;
+
   /// Disabled button label when an invite is unavailable.
   ///
   /// In en, this message translates to:
@@ -1955,25 +1973,25 @@ abstract class FluxerLocalizations {
   /// Gift duration title in days.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day of {productName}} other{{count} days of {productName}}}'**
+  /// **'{count, plural, =1{{count} day of {productName}} other{{count} days of {productName}}}'**
   String embedGiftDurationDays(int count, String productName);
 
   /// Gift duration title in weeks.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 week of {productName}} other{{count} weeks of {productName}}}'**
+  /// **'{count, plural, =1{{count} week of {productName}} other{{count} weeks of {productName}}}'**
   String embedGiftDurationWeeks(int count, String productName);
 
   /// Gift duration title in months.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 month of {productName}} other{{count} months of {productName}}}'**
+  /// **'{count, plural, =1{{count} month of {productName}} other{{count} months of {productName}}}'**
   String embedGiftDurationMonths(int count, String productName);
 
   /// Gift duration title in years.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 year of {productName}} other{{count} years of {productName}}}'**
+  /// **'{count, plural, =1{{count} year of {productName}} other{{count} years of {productName}}}'**
   String embedGiftDurationYears(int count, String productName);
 
   /// Sender label on a gift code embed.
@@ -2501,7 +2519,7 @@ abstract class FluxerLocalizations {
   /// Member count label for group DMs.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 Member} other{{count} Members}}'**
+  /// **'{count, plural, =1{{count} Member} other{{count} Members}}'**
   String dmGroupMemberCount(int count);
 
   /// Mute duration option: 15 minutes.
@@ -3179,13 +3197,13 @@ abstract class FluxerLocalizations {
   /// Emoji count label in upsell banner.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 custom emoji} other{{count} custom emojis}}'**
+  /// **'{count, plural, =1{{count} custom emoji} other{{count} custom emojis}}'**
   String emojiPlutoniumUpsellCustomEmoji(int count);
 
   /// Community count label in upsell banner.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 community} other{{count} communities}}'**
+  /// **'{count, plural, =1{{count} community} other{{count} communities}}'**
   String emojiPlutoniumUpsellCommunity(int count);
 
   /// Placeholder of the search field in the sticker picker.
@@ -3239,7 +3257,7 @@ abstract class FluxerLocalizations {
   /// Sticker count label in the sticker picker upsell banner.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 sticker} other{{count} stickers}}'**
+  /// **'{count, plural, =1{{count} sticker} other{{count} stickers}}'**
   String stickerPlutoniumUpsellStickerCount(int count);
 
   /// Title of the external link warning modal.
@@ -4841,73 +4859,73 @@ abstract class FluxerLocalizations {
   /// Relative time in years.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 year ago} other{{count} years ago}}'**
+  /// **'{count, plural, =1{{count} year ago} other{{count} years ago}}'**
   String relativeTimeYears(int count);
 
   /// Relative time in months.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 month ago} other{{count} months ago}}'**
+  /// **'{count, plural, =1{{count} month ago} other{{count} months ago}}'**
   String relativeTimeMonths(int count);
 
   /// Relative time in days.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  /// **'{count, plural, =1{{count} day ago} other{{count} days ago}}'**
   String relativeTimeDays(int count);
 
   /// Relative time in hours.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 hour ago} other{{count} hours ago}}'**
+  /// **'{count, plural, =1{{count} hour ago} other{{count} hours ago}}'**
   String relativeTimeHours(int count);
 
   /// Relative time in minutes.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 minute ago} other{{count} minutes ago}}'**
+  /// **'{count, plural, =1{{count} minute ago} other{{count} minutes ago}}'**
   String relativeTimeMinutes(int count);
 
   /// Relative time in weeks.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 week ago} other{{count} weeks ago}}'**
+  /// **'{count, plural, =1{{count} week ago} other{{count} weeks ago}}'**
   String relativeTimeWeeks(int count);
 
   /// Relative time in future minutes.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{in 1 minute} other{in {count} minutes}}'**
+  /// **'{count, plural, =1{in {count} minute} other{in {count} minutes}}'**
   String relativeTimeInMinutes(int count);
 
   /// Relative time in future hours.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{in 1 hour} other{in {count} hours}}'**
+  /// **'{count, plural, =1{in {count} hour} other{in {count} hours}}'**
   String relativeTimeInHours(int count);
 
   /// Relative time in future days.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{in 1 day} other{in {count} days}}'**
+  /// **'{count, plural, =1{in {count} day} other{in {count} days}}'**
   String relativeTimeInDays(int count);
 
   /// Relative time in future weeks.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{in 1 week} other{in {count} weeks}}'**
+  /// **'{count, plural, =1{in {count} week} other{in {count} weeks}}'**
   String relativeTimeInWeeks(int count);
 
   /// Relative time in future months.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{in 1 month} other{in {count} months}}'**
+  /// **'{count, plural, =1{in {count} month} other{in {count} months}}'**
   String relativeTimeInMonths(int count);
 
   /// Relative time in future years.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{in 1 year} other{in {count} years}}'**
+  /// **'{count, plural, =1{in {count} year} other{in {count} years}}'**
   String relativeTimeInYears(int count);
 
   /// Relative time for very recent events.
@@ -5933,19 +5951,19 @@ abstract class FluxerLocalizations {
   /// Duration phrase in the profile timezone section.
   ///
   /// In en, this message translates to:
-  /// **'{hours, plural, =1{1 hour} other{{hours} hours}} {minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  /// **'{hours, plural, =1{{hours} hour} other{{hours} hours}} {minutes, plural, =1{{minutes} minute} other{{minutes} minutes}}'**
   String userProfileTimezoneDurationHoursMinutes(int hours, int minutes);
 
   /// Hours-only duration phrase in the profile timezone section.
   ///
   /// In en, this message translates to:
-  /// **'{hours, plural, =1{1 hour} other{{hours} hours}}'**
+  /// **'{hours, plural, =1{{hours} hour} other{{hours} hours}}'**
   String userProfileTimezoneDurationHours(int hours);
 
   /// Minutes-only duration phrase in the profile timezone section.
   ///
   /// In en, this message translates to:
-  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  /// **'{minutes, plural, =1{{minutes} minute} other{{minutes} minutes}}'**
   String userProfileTimezoneDurationMinutes(int minutes);
 
   /// Three-dot menu item: copy username#discriminator to clipboard.
@@ -6491,31 +6509,31 @@ abstract class FluxerLocalizations {
   /// Short-form relative time in minutes (e.g. '5m').
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1m} other{{count}m}}'**
+  /// **'{count, plural, =1{{count}m} other{{count}m}}'**
   String relativeTimeShortMinutes(int count);
 
   /// Short-form relative time in hours (e.g. '2h').
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1h} other{{count}h}}'**
+  /// **'{count, plural, =1{{count}h} other{{count}h}}'**
   String relativeTimeShortHours(int count);
 
   /// Short-form relative time in days (e.g. '3d').
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1d} other{{count}d}}'**
+  /// **'{count, plural, =1{{count}d} other{{count}d}}'**
   String relativeTimeShortDays(int count);
 
   /// Short-form relative time in months (e.g. '2mo').
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1mo} other{{count}mo}}'**
+  /// **'{count, plural, =1{{count}mo} other{{count}mo}}'**
   String relativeTimeShortMonths(int count);
 
   /// Short-form relative time in years (e.g. '2y').
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1y} other{{count}y}}'**
+  /// **'{count, plural, =1{{count}y} other{{count}y}}'**
   String relativeTimeShortYears(int count);
 
   /// Heading for the Linked Devices settings page.
@@ -6581,13 +6599,13 @@ abstract class FluxerLocalizations {
   /// Label for the bulk action button when devices are selected.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Sign out 1 device} other{Sign out {count} devices}}'**
+  /// **'{count, plural, =1{Sign out {count} device} other{Sign out {count} devices}}'**
   String linkedDevicesSignOutN(int count);
 
   /// Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Sign out 1 device} other{Sign out {count} devices}}'**
+  /// **'{count, plural, =1{Sign out {count} device} other{Sign out {count} devices}}'**
   String linkedDevicesSignOutSheetTitle(int count);
 
   /// Title of the confirmation bottom sheet when revoking all other devices.
@@ -7463,7 +7481,7 @@ abstract class FluxerLocalizations {
   /// Filename-like progress label for a temporary message attachment while multiple selected files are uploading.
   ///
   /// In en, this message translates to:
-  /// **'Uploading {count, plural, =1{1 file} other{{count} files}}'**
+  /// **'Uploading {count, plural, =1{{count} file} other{{count} files}}'**
   String chatUploadingAttachmentsSummary(int count);
 
   /// Footnote when attachment(s) share one expiry date. {date} is already formatted for the locale.
@@ -8405,7 +8423,7 @@ abstract class FluxerLocalizations {
   /// Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 community is temporarily unavailable due to a flux capacitor malfunction.} other{{count} communities are temporarily unavailable due to a flux capacitor malfunction.}}'**
+  /// **'{count, plural, =1{{count} community is temporarily unavailable due to a flux capacitor malfunction.} other{{count} communities are temporarily unavailable due to a flux capacitor malfunction.}}'**
   String guildUnavailableOutageTooltip(int count);
 
   /// Title shown when a community is temporarily offline.
@@ -9942,7 +9960,7 @@ abstract class FluxerLocalizations {
   /// Body of the multi-device voice join confirmation; count is the number of other device connections.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{You\'re already connected to this voice channel from 1 other device. What would you like to do?} other{You\'re already connected to this voice channel from {count} other devices. What would you like to do?}}'**
+  /// **'{count, plural, =1{You\'re already connected to this voice channel from {count} other device. What would you like to do?} other{You\'re already connected to this voice channel from {count} other devices. What would you like to do?}}'**
   String voiceConnectionConfirmDescription(int count);
 
   /// Primary action: disconnect other devices and use this one.
@@ -10086,7 +10104,7 @@ abstract class FluxerLocalizations {
   /// Participant count label in the guild voice channel in-call view.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 participant} other{{count} participants}}'**
+  /// **'{count, plural, =1{{count} participant} other{{count} participants}}'**
   String voiceChannelParticipantCount(int count);
 
   /// Button to leave the voice call from the in-page voice view.
@@ -10242,7 +10260,7 @@ abstract class FluxerLocalizations {
   /// Screen reader label for the chip on a participant tile that reveals that participant's other connected devices.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Show 1 more device} other{Show {count} more devices}}'**
+  /// **'{count, plural, =1{Show {count} more device} other{Show {count} more devices}}'**
   String voiceParticipantOtherDevicesLabel(int count);
 
   /// Accessible label for the menu button on a voice participant tile.
@@ -10296,13 +10314,13 @@ abstract class FluxerLocalizations {
   /// Screen reader announcement when several people join the voice call at once.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 person joined} other{{count} people joined}}'**
+  /// **'{count, plural, =1{{count} person joined} other{{count} people joined}}'**
   String voiceAnnounceUsersJoined(int count);
 
   /// Screen reader announcement when several people leave the voice call at once.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 person left} other{{count} people left}}'**
+  /// **'{count, plural, =1{{count} person left} other{{count} people left}}'**
   String voiceAnnounceUsersLeft(int count);
 
   /// Fallback name in voice call announcements when the participant's name is not loaded yet.
@@ -13000,13 +13018,13 @@ abstract class FluxerLocalizations {
   /// Collapsed summary label for consecutive messages from blocked users.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 blocked message} other{{count} blocked messages}}'**
+  /// **'{count, plural, =1{{count} blocked message} other{{count} blocked messages}}'**
   String chatBlockedMessagesCollapsed(int count);
 
   /// Collapsed summary label for consecutive messages from spammer-flagged users.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 potential spammer message} other{{count} potential spammer messages}}'**
+  /// **'{count, plural, =1{{count} potential spammer message} other{{count} potential spammer messages}}'**
   String chatSpammerMessagesCollapsed(int count);
 
   /// Reply preview placeholder when the referenced author is blocked.
@@ -14214,7 +14232,7 @@ abstract class FluxerLocalizations {
   /// Displayed value for voice channel participant limit slider.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0 {∞ No limit} =1 {1 participant} other {{count} participants}}'**
+  /// **'{count, plural, =0 {∞ No limit} =1 {{count} participant} other {{count} participants}}'**
   String channelSettingsParticipantLimitValue(int count);
 
   /// Voice channel setting label for connection limit.
@@ -14232,7 +14250,7 @@ abstract class FluxerLocalizations {
   /// Displayed value for voice channel connection limit slider.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1 {1 connection} other {{count} connections}}'**
+  /// **'{count, plural, =1 {{count} connection} other {{count} connections}}'**
   String channelSettingsConnectionLimitValue(int count);
 
   /// Label for voice region picker.
@@ -15396,7 +15414,7 @@ abstract class FluxerLocalizations {
   /// Result count label in channel message search.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 result} other{{count} results}}'**
+  /// **'{count, plural, =1{{count} result} other{{count} results}}'**
   String channelDetailsSearchResultCount(int count);
 
   /// Title for the author filter sheet in channel message search.
@@ -19862,7 +19880,7 @@ abstract class FluxerLocalizations {
   /// Subtitle on an app licenses list row showing how many license entries apply to a package.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 license} other{{count} licenses}}'**
+  /// **'{count, plural, =1{{count} license} other{{count} licenses}}'**
   String userSettingsAppLicensesPackageCount(int count);
 
   /// User settings navigation item to sign out of the account.
@@ -20635,7 +20653,7 @@ abstract class FluxerLocalizations {
   /// Member count on a community card in Explore.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 member} other{{count} members}}'**
+  /// **'{count, plural, one{{count} member} other{{count} members}}'**
   String discoveryMemberCount(num count);
 
   /// Fallback text when a community in Explore has no description.
@@ -20767,7 +20785,7 @@ abstract class FluxerLocalizations {
   /// Screen reader suffix when a guild navbar item has mention notifications.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 mention} other{{count} mentions}}'**
+  /// **'{count, plural, =1{{count} mention} other{{count} mentions}}'**
   String guildNavbarGuildMentions(int count);
 
   /// Screen reader suffix when a channel, DM, or favorites item is muted.
@@ -22811,7 +22829,7 @@ abstract class FluxerLocalizations {
   /// Cooldown notice in the new thread form when the parent channel has slowmode.
   ///
   /// In en, this message translates to:
-  /// **'{seconds, plural, =1{You can start another thread in 1 second.} other{You can start another thread in {seconds} seconds.}}'**
+  /// **'{seconds, plural, =1{You can start another thread in {seconds} second.} other{You can start another thread in {seconds} seconds.}}'**
   String threadCreateCooldown(int seconds);
 
   /// Toast when creating a thread failed. {detail} is the server error message.
@@ -22913,7 +22931,7 @@ abstract class FluxerLocalizations {
   /// Message count on a thread chip and in the thread browser.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 message} other{{count} messages}}'**
+  /// **'{count, plural, =1{{count} message} other{{count} messages}}'**
   String threadMessageCount(int count);
 
   /// Note under a thread message when some mentioned roles had too many members to add to the thread.
@@ -22931,7 +22949,7 @@ abstract class FluxerLocalizations {
   /// Header above the thread member list.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  /// **'{count, plural, =1{{count} member} other{{count} members}}'**
   String threadMembersCount(int count);
 
   /// Empty state of the thread member list.
@@ -23321,6 +23339,18 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Moderation actions and community changes will appear here.'**
   String get guildSettingsAuditLogEmptyDescription;
+
+  /// Shown under the activity log filters when the entries for a newly chosen filter could not be loaded and the earlier list is still shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load that filter. Choose it again to retry.'**
+  String get guildSettingsAuditLogFilterFailed;
+
+  /// Shown above a retry button at the end of the activity log when older entries could not be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load older entries.'**
+  String get guildSettingsAuditLogLoadMoreFailed;
 
   /// Default option in the activity log filter by user dropdown.
   ///
@@ -24786,13 +24816,13 @@ abstract class FluxerLocalizations {
   /// Relative join time on the community members page.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one {1 minute ago} other {{count} minutes ago}}'**
+  /// **'{count, plural, one {{count} minute ago} other {{count} minutes ago}}'**
   String guildMembersJoinedMinutesAgo(int count);
 
   /// Relative join time on the community members page.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one {1 hour ago} other {{count} hours ago}}'**
+  /// **'{count, plural, one {{count} hour ago} other {{count} hours ago}}'**
   String guildMembersJoinedHoursAgo(int count);
 
   /// Label for the Members item at the top of the guild channel list.
@@ -26772,7 +26802,7 @@ abstract class FluxerLocalizations {
   /// No description provided for @channelSettingsStopAnnouncementBody.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 channel follows this channel. Converting it to a text channel removes that follow.} other{{count} channels follow this channel. Converting it to a text channel removes those follows.}}'**
+  /// **'{count, plural, =1{{count} channel follows this channel. Converting it to a text channel removes that follow.} other{{count} channels follow this channel. Converting it to a text channel removes those follows.}}'**
   String channelSettingsStopAnnouncementBody(int count);
 
   /// No description provided for @channelSettingsStopAnnouncementUnknown.
@@ -27132,13 +27162,13 @@ abstract class FluxerLocalizations {
   /// No description provided for @durationMinutes.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  /// **'{count, plural, =1{{count} minute} other{{count} minutes}}'**
   String durationMinutes(int count);
 
   /// No description provided for @durationSeconds.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 second} other{{count} seconds}}'**
+  /// **'{count, plural, =1{{count} second} other{{count} seconds}}'**
   String durationSeconds(int count);
 
   /// No description provided for @channelUnsupportedTitle.
@@ -27318,7 +27348,7 @@ abstract class FluxerLocalizations {
   /// Short label in the footer of a forum post card, meaning a number of new messages. Keep it as short as possible, it shares one line with the message count and the time.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 new} other{{count} new}}'**
+  /// **'{count, plural, =1{{count} new} other{{count} new}}'**
   String forumPostNewMessagesShort(int count);
 
   /// Short label in the footer of a forum post card when it has new messages but the number is unknown. Keep it as short as possible.
@@ -27360,7 +27390,7 @@ abstract class FluxerLocalizations {
   /// Forum and media channel UI.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Pick up to 1 tag.} other{Pick up to {count} tags.}}'**
+  /// **'{count, plural, =1{Pick up to {count} tag.} other{Pick up to {count} tags.}}'**
   String forumTagsLimitHint(int count);
 
   /// Forum and media channel UI.
@@ -27708,7 +27738,7 @@ abstract class FluxerLocalizations {
   /// Forum and media channel UI.
   ///
   /// In en, this message translates to:
-  /// **'{seconds, plural, =1{You can post again in 1 second.} other{You can post again in {seconds} seconds.}}'**
+  /// **'{seconds, plural, =1{You can post again in {seconds} second.} other{You can post again in {seconds} seconds.}}'**
   String forumPostCooldown(int seconds);
 
   /// Title of the sheet offering to start a call in P2P mode.
@@ -30228,7 +30258,7 @@ abstract class FluxerLocalizations {
   /// How many times the vanity URL has been used.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 use} other{{count} uses}}'**
+  /// **'{count, plural, =1{{count} use} other{{count} uses}}'**
   String guildVanityUrlUses(int count);
 
   /// Toast shown after saving a vanity URL.
@@ -30531,7 +30561,7 @@ abstract class FluxerLocalizations {
   /// Count of additional reactors appended to the reaction tooltip list.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 other} other{{count} others}}'**
+  /// **'{count, plural, =1{{count} other} other{{count} others}}'**
   String reactionTooltipOthers(int count);
 
   /// Joins two reactor names in the reaction tooltip.
@@ -30739,13 +30769,13 @@ abstract class FluxerLocalizations {
   /// Completion text in the favorite GIF import modal.
   ///
   /// In en, this message translates to:
-  /// **'{importedCount, plural, =1{Import complete. Added 1 GIF.} other{Import complete. Added {importedCount} GIFs.}}'**
+  /// **'{importedCount, plural, =1{Import complete. Added {importedCount} GIF.} other{Import complete. Added {importedCount} GIFs.}}'**
   String gifImportComplete(int importedCount);
 
   /// Completion text in the favorite GIF import modal when some URLs were skipped.
   ///
   /// In en, this message translates to:
-  /// **'{importedCount, plural, =1{Import complete. Added 1 GIF, skipped {skippedCount} (duplicates or over the limit).} other{Import complete. Added {importedCount} GIFs, skipped {skippedCount} (duplicates or over the limit).}}'**
+  /// **'{importedCount, plural, =1{Import complete. Added {importedCount} GIF, skipped {skippedCount} (duplicates or over the limit).} other{Import complete. Added {importedCount} GIFs, skipped {skippedCount} (duplicates or over the limit).}}'**
   String gifImportCompleteWithSkipped(int importedCount, int skippedCount);
 
   /// Tooltip on the media download button in the media viewer and on inline media.
@@ -31315,7 +31345,7 @@ abstract class FluxerLocalizations {
   /// Line under the profile voice activity card when the user is in more calls.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{And 1 other call} other{And {count} other calls}}'**
+  /// **'{count, plural, =1{And {count} other call} other{And {count} other calls}}'**
   String userProfileVoiceOtherCalls(int count);
 
   /// Context menu item on a profile avatar.
@@ -31375,7 +31405,7 @@ abstract class FluxerLocalizations {
   /// Subtitle under a mutual group DM in the full profile modal.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  /// **'{count, plural, =1{{count} member} other{{count} members}}'**
   String userProfileGroupMemberCount(int count);
 
   /// Shown in the stream preview on the profile voice activity card before a preview image is available.
@@ -32191,19 +32221,19 @@ abstract class FluxerLocalizations {
   /// Screen reader label of the mention chip on the new-messages bar. Activating it scrolls the chat to the oldest unread message that mentions the user.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 mention, jump to it} other{{count} mentions, jump to the first}}'**
+  /// **'{count, plural, =1{{count} mention, jump to it} other{{count} mentions, jump to the first}}'**
   String partyMentionChipSemantics(int count);
 
   /// Screen reader label of the mention chip on the new-messages bar when the mentioned messages are not loaded yet, so the chip only reports the number and cannot jump.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 unread mention} other{{count} unread mentions}}'**
+  /// **'{count, plural, =1{{count} unread mention} other{{count} unread mentions}}'**
   String partyMentionChipCountOnlySemantics(int count);
 
   /// Screen reader label of the jump-to-bottom button in a chat while the channel has unread messages that mention the user. The button itself scrolls to the newest message. Do not say where the mentions are: they may be above or below the part of the chat on screen.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Jump to bottom, 1 unread mention} other{Jump to bottom, {count} unread mentions}}'**
+  /// **'{count, plural, =1{Jump to bottom, {count} unread mention} other{Jump to bottom, {count} unread mentions}}'**
   String partyMentionBadgeSemantics(int count);
 
   /// Name of a keyboard shortcut action in the keybinds settings: scroll the open chat to its newest message.
@@ -32307,6 +32337,30 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Headset disconnected. Sound is on the speaker.'**
   String get partyAudioDeviceOutputLostToSpeaker;
+
+  /// Notice shown when a moderator moved the player to another voice channel while their camera was on. The camera stays off until the player turns it on again.
+  ///
+  /// In en, this message translates to:
+  /// **'You were moved to another voice channel, so your camera was turned off.'**
+  String get partyCameraOffAfterMove;
+
+  /// Notice shown when the voice call was moved to another voice server and the camera, which was on, could not be started again. The call goes on with the camera off.
+  ///
+  /// In en, this message translates to:
+  /// **'Your camera could not be restarted, so it was turned off.'**
+  String get partyCameraOffAfterRegionChange;
+
+  /// Message in the call bar, also read by a screen reader, shown when the voice call was moved to another voice server and the player's running screen share could not go on. The call goes on without the share until the player starts it again.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share ended when the call moved to another voice region. You can start it again.'**
+  String get partyShareEndedAfterRegionChange;
+
+  /// Notice shown during a direct (peer-to-peer) call when the microphone the player picked, or a changed microphone setting such as noise suppression, could not be started. The call goes on with the microphone that was in use before.
+  ///
+  /// In en, this message translates to:
+  /// **'Your microphone could not be changed. The one you had stays on while it is plugged in.'**
+  String get partyMicrophoneNotChanged;
 
   /// Button on the 'sound is on the speaker' notice. Moves call sound to the phone's earpiece (the small speaker held to the ear) so it is no longer played out loud.
   ///
@@ -32497,7 +32551,7 @@ abstract class FluxerLocalizations {
   /// Screen reader text for the badge on the 'Show channels' button. The badge shows '@' and the same number as the app icon badge: mentions, unread direct messages and friend requests.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 mention or unread message} other{{count} mentions or unread messages}}'**
+  /// **'{count, plural, =1{{count} mention or unread message} other{{count} mentions or unread messages}}'**
   String partyChannelPanelMentionsLabel(int count);
 
   /// Screen reader name of the drawer that slides in from the side of a narrow desktop window with the list of communities and channels.
@@ -32743,19 +32797,19 @@ abstract class FluxerLocalizations {
   /// Part of the 'While in Game mode' list: how many direct messages (DMs) arrived without alerting.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 DM} other{{count} DMs}}'**
+  /// **'{count, plural, =1{{count} DM} other{{count} DMs}}'**
   String partyGameModeSummaryDms(int count);
 
   /// Part of the 'While in Game mode' list: how many messages mentioning the user arrived without alerting.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 mention} other{{count} mentions}}'**
+  /// **'{count, plural, =1{{count} mention} other{{count} mentions}}'**
   String partyGameModeSummaryMentions(int count);
 
   /// Part of the 'While in Game mode' list: how many other messages arrived without alerting.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 other message} other{{count} other messages}}'**
+  /// **'{count, plural, =1{{count} other message} other{{count} other messages}}'**
   String partyGameModeSummaryOthers(int count);
 
   /// Separator between the parts of the 'While in Game mode' list, including the spaces around it.
@@ -33019,7 +33073,7 @@ abstract class FluxerLocalizations {
   /// Third line of a Windows message notification that collects several messages from one channel: how many earlier messages it also stands for. The first two lines show the newest message.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{+1 more message} other{+{count} more messages}}'**
+  /// **'{count, plural, =1{+{count} more message} other{+{count} more messages}}'**
   String partyDesktopAlertsMoreMessages(int count);
 
   /// Title of a Windows notification shown once when a game or other program running as administrator has focus. Windows then stops the app from receiving the player's mute, deafen and push-to-talk keys. Keep it short: it is read at a glance during a game.
@@ -33103,13 +33157,13 @@ abstract class FluxerLocalizations {
   /// Part of the screen reader label of a voice channel row in the quick switcher. Says how many people are connected to that voice channel, including the user if they are in it. Parts of the label are joined with commas.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 person in voice} other{{count} people in voice}}'**
+  /// **'{count, plural, =1{{count} person in voice} other{{count} people in voice}}'**
   String partyQuickSwitcherVoicePeople(int count);
 
   /// Part of the screen reader label of a row in the quick switcher. Says how many unread messages in that channel or conversation mention the user. Lower case because it follows other parts after a comma.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 mention} other{{count} mentions}}'**
+  /// **'{count, plural, =1{{count} mention} other{{count} mentions}}'**
   String partyQuickSwitcherMentions(int count);
 
   /// Part of the screen reader label of a row in the quick switcher, for a channel that has unread messages but no mentions. Lower case because it follows other parts after a comma.
@@ -33139,7 +33193,7 @@ abstract class FluxerLocalizations {
   /// Spoken by screen readers in the quick switcher shortly after the user stops typing a search. Says how many results the search found; section headers are not counted.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
+  /// **'{count, plural, =0{No results} =1{{count} result} other{{count} results}}'**
   String partyQuickSwitcherResultsCount(int count);
 
   /// Shown at the bottom of the quick switcher, and spoken by screen readers, when the user presses Control and Enter on a voice channel but cannot join it, for example without permission or when it is full. The switcher stays open. {channel} is the voice channel's name.
@@ -33343,18 +33397,30 @@ abstract class FluxerLocalizations {
   /// Notice shown for 10 seconds at the bottom of the app while the user is in a voice call, when the same user account joins the same call from another device (for example their phone while they are on their PC). This device does not play the other device's microphone, so the user does not hear themselves. 'channel' is the voice channel name with a leading # (for example '#squad') or the phrase 'this call'. 'count' is how many other devices joined. 'productName' is the app's name. The notice has a 'Leave there' button.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{You\'re also in {channel} on another device. {productName} isn\'t playing it here.} other{You\'re also in {channel} on {count} other devices. {productName} isn\'t playing them here.}}'**
+  /// **'{count, plural, other{You\'re also in {channel} on {count} other devices. {productName} isn\'t playing them here.}}'**
   String partyOwnDeviceNoticeGuarded(
     int count,
     String channel,
     String productName,
   );
 
+  /// The same as partyOwnDeviceNoticeGuarded for exactly one other device.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re also in {channel} on another device. {productName} isn\'t playing it here.'**
+  String partyOwnDeviceNoticeGuardedOne(String channel, String productName);
+
   /// Same notice as partyOwnDeviceNoticeGuarded, used when the user turned off the setting that stops this device playing their other devices: this device plays the other device's microphone, so the user may hear their own voice with a delay. 'channel' is the voice channel name with a leading # (for example '#squad') or the phrase 'this call'. 'count' is how many other devices joined.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{You\'re also in {channel} on another device. You may hear yourself.} other{You\'re also in {channel} on {count} other devices. You may hear yourself.}}'**
+  /// **'{count, plural, other{You\'re also in {channel} on {count} other devices. You may hear yourself.}}'**
   String partyOwnDeviceNoticeUnguarded(int count, String channel);
+
+  /// The same as partyOwnDeviceNoticeUnguarded for exactly one other device.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re also in {channel} on another device. You may hear yourself.'**
+  String partyOwnDeviceNoticeUnguardedOne(String channel);
 
   /// Used in place of a channel name inside the 'You're also in {channel} on another device' notice when the call has no channel name, such as a direct message call, or the name is not loaded yet. Lower case because it appears in the middle of a sentence.
   ///
@@ -33887,7 +33953,7 @@ abstract class FluxerLocalizations {
   /// Summary above the list of highlight words on the Gaming settings page: how many words the player has added and the most they can add. {count} is the number of words (at least 1); {max} is the limit (25).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 of {max} words} other{{count} of {max} words}}'**
+  /// **'{count, plural, =1{{count} of {max} words} other{{count} of {max} words}}'**
   String partyHighlightWordsCount(int count, int max);
 
   /// Summary on the Gaming settings page when the player has not added any highlight words. Says that only real mentions of the player's name count as mentions.
@@ -33995,7 +34061,7 @@ abstract class FluxerLocalizations {
   /// Count above the field that adds a quick message. {count} is how many the player has, {max} the most allowed (20).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 of {max} messages} other{{count} of {max} messages}}'**
+  /// **'{count, plural, =1{{count} of {max} messages} other{{count} of {max} messages}}'**
   String partyQuickMessageCount(int count, int max);
 
   /// Shown instead of the count in the Quick messages section of the Gaming settings page while the list is empty.
@@ -34256,10 +34322,10 @@ abstract class FluxerLocalizations {
   /// **'Your messages stay on this device.'**
   String get partyQuickMessagePrivacyPhone;
 
-  /// Shown when the player tries to put a quick message on a letter without a modifier, on only a modifier, or on a mouse or controller button; and as a warning on the Shortcuts page for such a key.
+  /// Shown when the player tries to put a quick message on a letter without a modifier, on only a modifier, on a key that types a character with AltGr or Option, or on a mouse or controller button; and as a warning on the Shortcuts page for such a key of a quick message or a ready check.
   ///
   /// In en, this message translates to:
-  /// **'This key can\'t send a quick message, because it is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24.'**
+  /// **'This key can\'t send a message, because it types a character or is easy to press by accident. Use a key with Ctrl, Alt, ⌘ or the Windows key, or F1 to F24. AltGr does not count, and on a Mac neither does Option on a letter, number or symbol.'**
   String get partyQuickMessageKeyRefused;
 
   /// Name of a keyboard shortcut that opens the list of quick messages next to the message box.
@@ -34829,7 +34895,7 @@ abstract class FluxerLocalizations {
   /// Short notice after settings from a file were applied. {count} is how many settings changed. Shown with a partySettingsBackupUndoAction button.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 setting loaded} other{{count} settings loaded}}'**
+  /// **'{count, plural, =1{{count} setting loaded} other{{count} settings loaded}}'**
   String partySettingsBackupLoaded(int count);
 
   /// Button on the notice partySettingsBackupLoaded. Puts back the settings the load changed.
@@ -34841,7 +34907,7 @@ abstract class FluxerLocalizations {
   /// Short notice after a load was undone. {count} is how many settings returned to their earlier value.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 setting put back} other{{count} settings put back}}'**
+  /// **'{count, plural, =1{{count} setting put back} other{{count} settings put back}}'**
   String partySettingsBackupUndone(int count);
 
   /// Short notice when the player presses Undo but every setting from the load was changed again afterwards, or was already put back.
@@ -34943,7 +35009,7 @@ abstract class FluxerLocalizations {
   /// Label of a tick box in the preview dialog. {section} is the heading of a settings section, such as Readability. {count} is how many of its settings would change.
   ///
   /// In en, this message translates to:
-  /// **'{section}, {count, plural, =1{1 change} other{{count} changes}}'**
+  /// **'{section}, {count, plural, =1{{count} change} other{{count} changes}}'**
   String partySettingsBackupGroupLabel(String section, int count);
 
   /// Heading in the preview dialog for settings that are not on the Gaming settings page.
@@ -35003,19 +35069,19 @@ abstract class FluxerLocalizations {
   /// Line in the preview dialog above the entries a loaded list has and the current one does not. {count} is how many. The entries follow, one per line.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Adds 1 entry:} other{Adds {count} entries:}}'**
+  /// **'{count, plural, =1{Adds {count} entry:} other{Adds {count} entries:}}'**
   String partySettingsBackupListAdded(int count);
 
   /// Line in the preview dialog above the entries the current list has and the loaded one does not. {count} is how many. The entries follow, one per line.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Removes 1 entry:} other{Removes {count} entries:}}'**
+  /// **'{count, plural, =1{Removes {count} entry:} other{Removes {count} entries:}}'**
   String partySettingsBackupListRemoved(int count);
 
   /// Last line of a long list of entries in the preview dialog. {count} is how many entries are not shown.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{and 1 more} other{and {count} more}}'**
+  /// **'{count, plural, =1{and {count} more} other{and {count} more}}'**
   String partySettingsBackupListMore(int count);
 
   /// Line in the preview dialog when a loaded list differs from the current one only in its order.
@@ -35051,19 +35117,19 @@ abstract class FluxerLocalizations {
   /// Line in the preview dialog. {count} is how many settings in the file this device does not have or never loads from a file.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 setting in the file is not used on this device.} other{{count} settings in the file are not used on this device.}}'**
+  /// **'{count, plural, =1{{count} setting in the file is not used on this device.} other{{count} settings in the file are not used on this device.}}'**
   String partySettingsBackupLeftOutNotUsed(int count);
 
   /// Line in the preview dialog. {count} is how many settings in the file have a value that is not valid.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 setting in the file could not be read and is left out.} other{{count} settings in the file could not be read and are left out.}}'**
+  /// **'{count, plural, =1{{count} setting in the file could not be read and is left out.} other{{count} settings in the file could not be read and are left out.}}'**
   String partySettingsBackupLeftOutUnreadable(int count);
 
   /// Line in the preview dialog. {count} is how many entries of lists in the file, such as highlight words, are invalid, repeated or over the limit.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 list entry in the file is left out because it is not valid.} other{{count} list entries in the file are left out because they are not valid.}}'**
+  /// **'{count, plural, =1{{count} list entry in the file is left out because it is not valid.} other{{count} list entries in the file are left out because they are not valid.}}'**
   String partySettingsBackupLeftOutEntries(int count);
 
   /// Pre-match check screen, a list of checks of the player's voice setup. Title of the screen and of its section in the Gaming settings. 'Match' is a game match.
@@ -35123,19 +35189,19 @@ abstract class FluxerLocalizations {
   /// Pre-match check screen, a list of checks of the player's voice setup. Headline: how many voice checks found a problem.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 thing to fix} other{{count} things to fix}}'**
+  /// **'{count, plural, =1{{count} thing to fix} other{{count} things to fix}}'**
   String partyMatchCheckSummaryAttention(int count);
 
   /// Pre-match check screen, a list of checks of the player's voice setup. Headline when no voice check found a problem but some have no answer yet.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Nothing wrong found, 1 not checked} other{Nothing wrong found, {count} not checked}}'**
+  /// **'{count, plural, =1{Nothing wrong found, {count} not checked} other{Nothing wrong found, {count} not checked}}'**
   String partyMatchCheckSummaryUnknown(int count);
 
   /// Pre-match check screen, a list of checks of the player's voice setup. Second line under the headline: how many of the Game mode and notification checks need attention.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 alert setting to look at} other{{count} alert settings to look at}}'**
+  /// **'{count, plural, =1{{count} alert setting to look at} other{{count} alert settings to look at}}'**
   String partyMatchCheckSummaryAlerts(int count);
 
   /// Pre-match check screen, a list of checks of the player's voice setup. Title of the check of whether a microphone is connected and allowed.
@@ -35739,13 +35805,13 @@ abstract class FluxerLocalizations {
   /// Button in the 'When?' window that picks a time this many minutes from now. 'min' is short for minutes.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{In 1 min} other{In {count} min}}'**
+  /// **'{count, plural, =1{In {count} min} other{In {count} min}}'**
   String partyPlayTimeInMinutes(int count);
 
   /// Button in the 'When?' window that picks a time this many hours from now.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{In 1 hour} other{In {count} hours}}'**
+  /// **'{count, plural, =1{In {count} hour} other{In {count} hours}}'**
   String partyPlayTimeInHours(int count);
 
   /// The current day, shown where a day is chosen or named before a time.
@@ -35877,7 +35943,7 @@ abstract class FluxerLocalizations {
   /// Item in the menu of a message that holds a time. Sets a reminder this many minutes before that time.
   ///
   /// In en, this message translates to:
-  /// **'{minutes, plural, =1{Remind me 1 min before} other{Remind me {minutes} min before}}'**
+  /// **'{minutes, plural, =1{Remind me {minutes} min before} other{Remind me {minutes} min before}}'**
   String partyReminderBefore(int minutes);
 
   /// Item in the menu of a message that holds a time less than ten minutes away. Sets a reminder for the moment itself.
@@ -35961,7 +36027,7 @@ abstract class FluxerLocalizations {
   /// Title of a reminder for a gaming session that starts soon.
   ///
   /// In en, this message translates to:
-  /// **'{minutes, plural, =1{Starts in 1 min} other{Starts in {minutes} min}}'**
+  /// **'{minutes, plural, =1{Starts in {minutes} min} other{Starts in {minutes} min}}'**
   String partyReminderStartsIn(int minutes);
 
   /// Title of a reminder for a gaming session that starts at this moment.
@@ -35973,19 +36039,19 @@ abstract class FluxerLocalizations {
   /// Title of a reminder for a gaming session that has just started.
   ///
   /// In en, this message translates to:
-  /// **'{minutes, plural, =1{Started 1 min ago} other{Started {minutes} min ago}}'**
+  /// **'{minutes, plural, =1{Started {minutes} min ago} other{Started {minutes} min ago}}'**
   String partyReminderStartedAgo(int minutes);
 
   /// Title of one reminder that stands for several gaming sessions.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 session starts soon} other{{count} sessions start soon}}'**
+  /// **'{count, plural, =1{{count} session starts soon} other{{count} sessions start soon}}'**
   String partyReminderSeveral(int count);
 
   /// Notice the next time the player looks at the app when reminders came due and could not be shown in time.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{You missed 1 reminder} other{You missed {count} reminders}}'**
+  /// **'{count, plural, =1{You missed {count} reminder} other{You missed {count} reminders}}'**
   String partyReminderMissed(int count);
 
   /// Reminder shown inside the app. {due} is partyReminderStartsIn, partyReminderStartingNow or partyReminderStartedAgo; {channel} is a channel such as '#raids' or a person's name.
@@ -36069,7 +36135,7 @@ abstract class FluxerLocalizations {
   /// In the 'Teams and random picks' dialog of a voice call: heading above the tick list of people. The number is how many are ticked.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Who is playing: 1 person} other{Who is playing: {count} people}}'**
+  /// **'{count, plural, =1{Who is playing: {count} person} other{Who is playing: {count} people}}'**
   String partyTeamPickerPeopleHeading(int count);
 
   /// In the 'Teams and random picks' dialog of a voice call: button that ticks every person in the list. Bots stay unticked.
@@ -36159,7 +36225,7 @@ abstract class FluxerLocalizations {
   /// In the 'Teams and random picks' dialog of a voice call: the number of teams, shown between a minus and a plus button.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 team} other{{count} teams}}'**
+  /// **'{count, plural, =1{{count} team} other{{count} teams}}'**
   String partyTeamPickerTeamCount(int count);
 
   /// In the 'Teams and random picks' dialog of a voice call: tooltip and screen reader label of the minus button beside the number of teams.
@@ -36183,7 +36249,7 @@ abstract class FluxerLocalizations {
   /// In the 'Teams and random picks' dialog of a voice call: shown after partyTeamPickerRulesTitle: how many rules are set.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 rule} other{{count} rules}}'**
+  /// **'{count, plural, =1{{count} rule} other{{count} rules}}'**
   String partyTeamPickerRulesCount(int count);
 
   /// In the 'Teams and random picks' dialog of a voice call: label of the choice of the first of two people for a rule.
@@ -36309,7 +36375,7 @@ abstract class FluxerLocalizations {
   /// In the 'Teams and random picks' dialog of a voice call: shown when the typed list has too few entries to pick from.
   ///
   /// In en, this message translates to:
-  /// **'{min, plural, =1{Enter at least 1 entry.} other{Enter at least {min} entries.}}'**
+  /// **'{min, plural, =1{Enter at least {min} entry.} other{Enter at least {min} entries.}}'**
   String partyTeamPickerInputTooFew(int min);
 
   /// In the 'Teams and random picks' dialog of a voice call: shown when the typed list or roles have too many entries.
@@ -36369,7 +36435,7 @@ abstract class FluxerLocalizations {
   /// In the 'Teams and random picks' dialog of a voice call: shown when no teams can be made because no way to split people into this many teams meets all the rules.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{No split into 1 team meets every rule.} other{No split into {count} teams meets every rule.}}'**
+  /// **'{count, plural, =1{No split into {count} team meets every rule.} other{No split into {count} teams meets every rule.}}'**
   String partyTeamPickerImpossibleNoArrangement(int count);
 
   /// In the 'Teams and random picks' dialog of a voice call: shown when the device gave no random number, so no draw was made.
@@ -36399,25 +36465,25 @@ abstract class FluxerLocalizations {
   /// In the 'Teams and random picks' dialog of a voice call: screen reader label of one team in the result.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Team {number}, 1 person} other{Team {number}, {count} people}}'**
+  /// **'{count, plural, =1{Team {number}, {count} person} other{Team {number}, {count} people}}'**
   String partyTeamPickerTeamSemantics(int number, int count);
 
   /// In the 'Teams and random picks' dialog of a voice call: shown under a random order when there were more roles than people.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 role was not handed out.} other{{count} roles were not handed out.}}'**
+  /// **'{count, plural, =1{{count} role was not handed out.} other{{count} roles were not handed out.}}'**
   String partyTeamPickerUnusedRoles(int count);
 
   /// In the 'Teams and random picks' dialog of a voice call: shown under the one person picked at random: how many people could have been picked.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Out of 1 person} other{Out of {count} people}}'**
+  /// **'{count, plural, =1{Out of {count} person} other{Out of {count} people}}'**
   String partyTeamPickerOutOfPeople(int count);
 
   /// In the 'Teams and random picks' dialog of a voice call: shown under the entry picked from a list: how many entries the list had.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Out of 1 entry} other{Out of {count} entries}}'**
+  /// **'{count, plural, =1{Out of {count} entry} other{Out of {count} entries}}'**
   String partyTeamPickerOutOfItems(int count);
 
   /// In the 'Teams and random picks' dialog of a voice call: button that sends the result as a message to the text chat of the call.
@@ -36489,7 +36555,7 @@ abstract class FluxerLocalizations {
   /// In the 'Teams and random picks' dialog of a voice call: shown when the message was turned down because of slowmode, the chat setting that makes everyone wait between messages.
   ///
   /// In en, this message translates to:
-  /// **'{seconds, plural, =1{Slowmode is on in this chat. Try again in 1 second.} other{Slowmode is on in this chat. Try again in {seconds} seconds.}}'**
+  /// **'{seconds, plural, =1{Slowmode is on in this chat. Try again in {seconds} second.} other{Slowmode is on in this chat. Try again in {seconds} seconds.}}'**
   String partyTeamPickerPostSlowmodeWait(int seconds);
 
   /// In the 'Teams and random picks' dialog of a voice call: shown beside the 'Try again' button after a message was turned down because of slowmode and the wait is over. 'Slowmode' is the chat setting that makes everyone wait between messages.
@@ -36571,7 +36637,7 @@ abstract class FluxerLocalizations {
   /// First line of a message posted to the chat with one person picked at random. 'Roll 2 of 2' says that two draws were made and this is the second and last one. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
   ///
   /// In en, this message translates to:
-  /// **'{people, plural, =1{Random pick from 1 person (roll {number} of {number})} other{Random pick from {people} people (roll {number} of {number})}}'**
+  /// **'{people, plural, =1{Random pick from {people} person (roll {number} of {number})} other{Random pick from {people} people (roll {number} of {number})}}'**
   String partyTeamPickerPostPersonTitle(int people, int number);
 
   /// Second line of a message posted to the chat with one person picked at random. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
@@ -36589,7 +36655,7 @@ abstract class FluxerLocalizations {
   /// Second line of a message posted to the chat with one entry picked from a list: how many entries the list had, and the entry. This text is part of a chat message: use no markdown and do not start it with #, >, -, * or a number followed by a full stop.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Picked from 1: {item}} other{Picked from {count}: {item}}}'**
+  /// **'{count, plural, =1{Picked from {count}: {item}} other{Picked from {count}: {item}}}'**
   String partyTeamPickerPostListLine(int count, String item);
 
   /// Title of a section on the Gaming settings page about pictures that are too large to upload.
@@ -36693,7 +36759,7 @@ abstract class FluxerLocalizations {
   /// Line in the smaller-copy dialog: how many files added at the same time already fit and are attached without changes if the player confirms.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 other file is attached as it is.} other{{count} other files are attached as they are.}}'**
+  /// **'{count, plural, one{{count} other file is attached as it is.} other{{count} other files are attached as they are.}}'**
   String partyUploadFitKeptCount(int count);
 
   /// Last line of the smaller-copy dialog. Location and camera details are the hidden data a phone or camera stores in a photo.
@@ -36717,8 +36783,14 @@ abstract class FluxerLocalizations {
   /// Read once by screen readers when the app has finished making the smaller copies.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{The smaller copy is ready to attach.} other{{count} smaller copies are ready to attach.}}'**
+  /// **'{count, plural, other{{count} smaller copies are ready to attach.}}'**
   String partyUploadFitAnnounceReady(int count);
+
+  /// The same as partyUploadFitAnnounceReady for exactly one copy.
+  ///
+  /// In en, this message translates to:
+  /// **'The smaller copy is ready to attach.'**
+  String get partyUploadFitAnnounceReadyOne;
 
   /// Shown in the smaller-copy dialog, and read once by screen readers, when none of the pictures could be made small enough. The only button left is Close.
   ///
@@ -36898,13 +36970,13 @@ abstract class FluxerLocalizations {
   /// Whole minutes spent in a call together; short form. Used alone as the duration in partyRecentSquadDetail or as the minutes in partyRecentSquadHoursMinutes.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 min} other{{count} min}}'**
+  /// **'{count, plural, =1{{count} min} other{{count} min}}'**
   String partyRecentSquadMinutes(int count);
 
   /// Whole hours spent in a call together; short form. Used alone as the duration in partyRecentSquadDetail or as the hours in partyRecentSquadHoursMinutes.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 hr} other{{count} hr}}'**
+  /// **'{count, plural, =1{{count} hr} other{{count} hr}}'**
   String partyRecentSquadHours(int count);
 
   /// Hours and minutes spent in a call together, for example '2 hr 5 min'. Change the order or the separator if your language needs it.
@@ -36940,7 +37012,7 @@ abstract class FluxerLocalizations {
   /// Note at the bottom of the Recent squad list.
   ///
   /// In en, this message translates to:
-  /// **'{days, plural, =1{Only on this device. Kept for 1 day.} other{Only on this device. Kept for {days} days.}}'**
+  /// **'{days, plural, =1{Only on this device. Kept for {days} day.} other{Only on this device. Kept for {days} days.}}'**
   String partyRecentSquadFooter(int days);
 
   /// Screen reader label of the Add friend button of one person in the Recent squad list.
@@ -37084,13 +37156,13 @@ abstract class FluxerLocalizations {
   /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 12 minutes') and in partyBreakCardText ('going for about 55 minutes'), or {minutes} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.
   ///
   /// In en, this message translates to:
-  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  /// **'{minutes, plural, =1{{minutes} minute} other{{minutes} minutes}}'**
   String partyCallTimeWordsMinutes(int minutes);
 
   /// A length of time in words. It replaces {time} in partyCallTimeSemantics ('In this call for 2 hours') and in partyBreakCardText ('going for about 2 hours'), or {hours} in partyCallTimeWordsHoursAndMinutes. Use the form that fits inside those sentences.
   ///
   /// In en, this message translates to:
-  /// **'{hours, plural, =1{1 hour} other{{hours} hours}}'**
+  /// **'{hours, plural, =1{{hours} hour} other{{hours} hours}}'**
   String partyCallTimeWordsHours(int hours);
 
   /// Joins hours and minutes in words, for example '1 hour 12 minutes'. {hours} is the text of partyCallTimeWordsHours and {minutes} the text of partyCallTimeWordsMinutes. The result replaces {time} in partyCallTimeSemantics and partyBreakCardText.
@@ -37606,13 +37678,13 @@ abstract class FluxerLocalizations {
   /// How many messages arrived in a place while it was quiet; part of partyMatchQuietArrivedBoth, partyMatchQuietWhileQuiet, partyMatchQuietArrivedMeanwhile and partyMatchQuietHeldSoFar.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 message} other{{count} messages}}'**
+  /// **'{count, plural, =1{{count} message} other{{count} messages}}'**
   String partyMatchQuietMessages(int count);
 
   /// How many of the messages mentioned the player; second part of partyMatchQuietArrivedBoth.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 mention} other{{count} mentions}}'**
+  /// **'{count, plural, =1{{count} mention} other{{count} mentions}}'**
   String partyMatchQuietMentions(int count);
 
   /// Joins partyMatchQuietMessages and partyMatchQuietMentions, for example '14 messages, 1 mention'.
@@ -37630,20 +37702,32 @@ abstract class FluxerLocalizations {
   /// Three or more quiet places inside a sentence: two names and how many more.
   ///
   /// In en, this message translates to:
-  /// **'{first}, {second} and {count, plural, =1{1 other} other{{count} others}}'**
+  /// **'{first}, {second} and {count, plural, =1{{count} other} other{{count} others}}'**
   String partyMatchQuietNamesMore(String first, String second, int count);
 
   /// Quiet channels, communities or DMs inside a sentence, without names while names are hidden for a stream.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{one chat} other{{count} chats}}'**
+  /// **'{count, plural, other{{count} chats}}'**
   String partyMatchQuietSomeChats(int count);
+
+  /// The same as partyMatchQuietSomeChats for exactly one.
+  ///
+  /// In en, this message translates to:
+  /// **'one chat'**
+  String get partyMatchQuietOneChat;
 
   /// The same as partyMatchQuietSomeChats at the start of a sentence.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{One chat} other{{count} chats}}'**
+  /// **'{count, plural, other{{count} chats}}'**
   String partyMatchQuietSomeChatsStart(int count);
+
+  /// The same as partyMatchQuietSomeChatsStart for exactly one.
+  ///
+  /// In en, this message translates to:
+  /// **'One chat'**
+  String get partyMatchQuietOneChatStart;
 
   /// Notice after places alert again. 'names' names them (partyMatchQuietNamesTwo and similar) and 'count' says how many they are. 'arrived' is what came in meanwhile, for example '14 messages, 1 mention'; it does not mean they are still unread.
   ///
@@ -38133,7 +38217,7 @@ abstract class FluxerLocalizations {
   /// Notification: two named friends and some more people are in a voice channel now. The count is the people not named, at least 1.
   ///
   /// In en, this message translates to:
-  /// **'{first}, {second} and {count, plural, =1{1 other} other{{count} others}} are in #{channel}'**
+  /// **'{first}, {second} and {count, plural, =1{{count} other} other{{count} others}} are in #{channel}'**
   String partySquadAlertMany(
     String first,
     String second,
@@ -38144,7 +38228,7 @@ abstract class FluxerLocalizations {
   /// Notification: one named person and some people whose names are unknown are in a voice channel now. The count is the people not named, at least 1.
   ///
   /// In en, this message translates to:
-  /// **'{name} and {count, plural, =1{1 other} other{{count} others}} are in #{channel}'**
+  /// **'{name} and {count, plural, =1{{count} other} other{{count} others}} are in #{channel}'**
   String partySquadAlertOneAndOthers(String name, int count, String channel);
 
   /// Notification text in streamer mode, when names must not show on a stream. 'Follow' means they are on the player's alert list.
@@ -38281,8 +38365,14 @@ abstract class FluxerLocalizations {
   /// Several people came into the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{{name} and one other joined} other{{name} and {count} others joined}}'**
+  /// **'{count, plural, other{{name} and {count} others joined}}'**
   String partySpokenRosterJoinedMany(String name, int count);
+
+  /// The same as partySpokenRosterJoinedMany when exactly one person besides {name} came in.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and one other joined'**
+  String partySpokenRosterJoinedOneMore(String name);
 
   /// One person whose name is unknown or hidden came into the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
@@ -38293,7 +38383,7 @@ abstract class FluxerLocalizations {
   /// Several people whose names are unknown or hidden came into the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{One person joined} other{{count} people joined}}'**
+  /// **'{count, plural, other{{count} people joined}}'**
   String partySpokenRosterJoinedPeople(int count);
 
   /// One person left the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
@@ -38311,8 +38401,14 @@ abstract class FluxerLocalizations {
   /// Several people left the voice call the player is in, at about the same time. {name} is one of them and {count} is how many more, not counting {name}. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{{name} and one other left} other{{name} and {count} others left}}'**
+  /// **'{count, plural, other{{name} and {count} others left}}'**
   String partySpokenRosterLeftMany(String name, int count);
+
+  /// The same as partySpokenRosterLeftMany when exactly one person besides {name} left.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and one other left'**
+  String partySpokenRosterLeftOneMore(String name);
 
   /// One person whose name is unknown or hidden left the voice call the player is in. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
@@ -38323,7 +38419,7 @@ abstract class FluxerLocalizations {
   /// Several people whose names are unknown or hidden left the voice call the player is in, at about the same time. Spoken aloud by a computer voice, never shown, so write it as it should sound; keep it as short as possible.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{One person left} other{{count} people left}}'**
+  /// **'{count, plural, other{{count} people left}}'**
   String partySpokenRosterLeftPeople(int count);
 
   /// Shown in the partySpokenRosterTitle section while its switch is on but a switch on the Notifications settings page silences the computer voice, so nobody is announced. Both placeholders are names already translated elsewhere in the app.
@@ -38443,7 +38539,7 @@ abstract class FluxerLocalizations {
   /// Shown in the settings while people are marked as shot callers, next to the partyShotCallerClear button. A shot caller is the team member giving orders in a match. Not related to the server permission 'Priority speaker'.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 person marked in this call} other{{count} people marked in this call}}'**
+  /// **'{count, plural, =1{{count} person marked in this call} other{{count} people marked in this call}}'**
   String partyShotCallerMarkedCount(int count);
 
   /// Button next to partyShotCallerMarkedCount. Removes the shot caller mark from everyone.
@@ -38557,13 +38653,13 @@ abstract class FluxerLocalizations {
   /// A length of time in seconds, short form. Used inside other sentences, like 'Poor for 40 s'.
   ///
   /// In en, this message translates to:
-  /// **'{seconds, plural, =1{1 s} other{{seconds} s}}'**
+  /// **'{seconds, plural, =1{{seconds} s} other{{seconds} s}}'**
   String partyConnectionHistoryDurationSeconds(int seconds);
 
   /// A length of time in minutes, short form. Used inside other sentences.
   ///
   /// In en, this message translates to:
-  /// **'{minutes, plural, =1{1 min} other{{minutes} min}}'**
+  /// **'{minutes, plural, =1{{minutes} min} other{{minutes} min}}'**
   String partyConnectionHistoryDurationMinutes(int minutes);
 
   /// A length of time in minutes and seconds, short form. Used inside other sentences.
@@ -38755,7 +38851,7 @@ abstract class FluxerLocalizations {
   /// Value of the partyConnectionHistoryReconnectsLabel row. {duration} is how long the link was lost in all, already formatted.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{None} =1{1 time, {duration} in total} other{{count} times, {duration} in total}}'**
+  /// **'{count, plural, =0{None} =1{{count} time, {duration} in total} other{{count} times, {duration} in total}}'**
   String partyConnectionHistoryReconnectsValue(int count, String duration);
 
   /// Heading above a list of things that happened to the connection during the call, newest first.
@@ -38779,7 +38875,7 @@ abstract class FluxerLocalizations {
   /// Last line under partyConnectionHistoryMomentsTitle when the list was cut short.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 older entry is not shown.} other{{count} older entries are not shown.}}'**
+  /// **'{count, plural, =1{{count} older entry is not shown.} other{{count} older entries are not shown.}}'**
   String partyConnectionHistoryMomentsOmitted(int count);
 
   /// A stretch of bad connection in the list of what happened. {loss} is the highest packet loss, already formatted like '8 %'.

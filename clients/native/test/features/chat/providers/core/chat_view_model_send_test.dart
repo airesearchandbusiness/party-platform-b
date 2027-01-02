@@ -3280,6 +3280,656 @@ void main() {
     });
   });
 
+  group('deleting a message in use by the composer', () {
+    Future<(ProviderContainer, ChatViewModel, Message, Message)>
+    setUpTwo() async {
+      final String theirsId = _snowflakeForUtc(DateTime.utc(2026, 6, 15, 12));
+      final String mineId = _snowflakeForUtc(DateTime.utc(2026, 6, 16, 12));
+      final (container, _, _) = await setUpChannel(
+        adapter: _SendAdapter(
+          serverMessageId: _snowflakeForUtc(DateTime.utc(2026, 6, 17, 12)),
+          latestMessages: <Map<String, Object?>>[
+            _messageJson(
+              id: mineId,
+              channelId: 'channel-1',
+              authorId: 'me',
+              content: 'old text',
+            ),
+            _messageJson(
+              id: theirsId,
+              channelId: 'channel-1',
+              authorId: 'other',
+            ),
+          ],
+        ),
+      );
+      Message byId(String id) => container
+          .read(chatViewModelProvider)
+          .messages
+          .firstWhere((Message m) => m.id == id);
+      return (
+        container,
+        container.read(chatViewModelProvider.notifier),
+        byId(theirsId),
+        byId(mineId),
+      );
+    }
+
+    Future<ComposerDraft?> storedDraft(ProviderContainer container) => container
+        .read(fluxerDatabaseProvider)
+        .composerDraftDao
+        .getDraft('channel-1');
+
+    void emitDeleted(ProviderContainer container, String messageId) => container
+        .read(messageRealtimeBusProvider)
+        .emit(
+          MessageDeleted(
+            MessageDeleteEvent(channelId: 'channel-1', messageId: messageId),
+          ),
+        );
+
+    test('a deleted reply target keeps the typed answer', () async {
+      final (container, notifier, theirs, _) = await setUpTwo();
+      notifier
+        ..updateMessageText('long answer')
+        ..startReply(theirs);
+      await _flushAsync();
+      expect(container.read(chatViewModelProvider).replyingTo?.id, theirs.id);
+
+      emitDeleted(container, theirs.id);
+      await _flushAsync();
+
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messages.any((Message m) => m.id == theirs.id), isFalse);
+      expect(state.replyingTo, isNull);
+      expect(state.replyMentioning, isFalse);
+      expect(state.messageText, 'long answer');
+      final ComposerDraft? draft = await storedDraft(container);
+      expect(draft?.content, 'long answer');
+      expect(draft?.replyToMessageId, isNull);
+    });
+
+    test('a deleted edited message gives the unsent draft back', () async {
+      final (container, notifier, theirs, mine) = await setUpTwo();
+      notifier
+        ..updateMessageText('unsent draft')
+        ..startReply(theirs);
+      await _flushAsync();
+      notifier
+        ..startEdit(mine)
+        ..updateMessageText('new text');
+      await _flushAsync();
+
+      emitDeleted(container, mine.id);
+      await _flushAsync();
+
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messages.any((Message m) => m.id == mine.id), isFalse);
+      expect(state.editingMessage, isNull);
+      expect(state.messageText, 'unsent draft');
+      expect(state.replyingTo?.id, theirs.id);
+      final ComposerDraft? draft = await storedDraft(container);
+      expect(draft?.content, 'unsent draft');
+      expect(draft?.replyToMessageId, theirs.id);
+    });
+
+    test('the draft comes back without a reply deleted along with the edited '
+        'message', () async {
+      final (container, notifier, theirs, mine) = await setUpTwo();
+      notifier
+        ..updateMessageText('unsent draft')
+        ..startReply(theirs);
+      await _flushAsync();
+      notifier.startEdit(mine);
+      await _flushAsync();
+
+      container
+          .read(messageRealtimeBusProvider)
+          .emit(
+            MessagesDeletedBulk(
+              MessageDeleteBulkEvent(
+                channelId: 'channel-1',
+                ids: <String>[mine.id, theirs.id],
+              ),
+            ),
+          );
+      await _flushAsync();
+
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.editingMessage, isNull);
+      expect(state.messageText, 'unsent draft');
+      expect(state.replyingTo, isNull);
+      expect(state.replyMentioning, isFalse);
+      final ComposerDraft? draft = await storedDraft(container);
+      expect(draft?.content, 'unsent draft');
+      expect(draft?.replyToMessageId, isNull);
+    });
+
+    test('deleting the message you are editing keeps the draft', () async {
+      final (container, notifier, _, mine) = await setUpTwo();
+      notifier
+        ..updateMessageText('unsent draft')
+        ..startEdit(mine);
+      await _flushAsync();
+
+      await notifier.deleteMessage(mine.id);
+      await _flushAsync();
+
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.editingMessage, isNull);
+      expect(state.messageText, 'unsent draft');
+      expect((await storedDraft(container))?.content, 'unsent draft');
+    });
+  });
+
+  group('a picked GIF or saved media', () {
+    Future<(ProviderContainer, _SendAdapter, ChatViewModel)>
+    setUpComposer() async {
+      final (container, adapter, _) = await setUpChannel(
+        overrides: <Override>[
+          maxAttachmentFileBytesProvider.overrideWithValue(25 * 1024 * 1024),
+        ],
+      );
+      return (
+        container,
+        adapter,
+        container.read(chatViewModelProvider.notifier),
+      );
+    }
+
+    test('is a new message while an edit is open', () async {
+      final (container, adapter, notifier) = await setUpComposer();
+      notifier.startEdit(_msg(id: '10', authorId: 'me', content: 'old'));
+
+      await notifier.sendStandaloneMessage('https://gif.example/a');
+      await notifier.sendFavoriteMemeMessage(_favoriteMeme('meme-1'));
+      await _flushAsync();
+
+      expect(adapter.editRequestCount, 0);
+      expect(adapter.postedContents.first, 'https://gif.example/a');
+      expect(adapter.messagePostCount, 2);
+      expect(adapter.lastBody?['favorite_meme_id'], 'meme-1');
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.editingMessage?.id, '10');
+      expect(state.messageText, 'old');
+      expect(container.read(toastProvider), isEmpty);
+    });
+
+    test('leaves the typed text, its draft and the files', () async {
+      final (container, adapter, notifier) = await setUpComposer();
+      final cloudUploads = cloudUploadControllerProvider(
+        readAccountUserId(container),
+        'channel-1',
+      );
+      await container.read(cloudUploads.notifier).addFiles(<ComposerUploadFile>[
+        composerUploadFile(
+          XFile.fromData(Uint8List.fromList(<int>[1, 2, 3]), name: 'a.png'),
+        ),
+      ]);
+      notifier
+        ..updateMessageText('half a sentence')
+        ..startReply(_msg(id: '10', authorId: 'other'));
+      await _flushAsync();
+
+      await notifier.sendFavoriteMemeMessage(_favoriteMeme('meme-1'));
+      await notifier.sendStandaloneMessage('https://gif.example/a');
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 2);
+      expect(adapter.lastBody?['attachments'], anyOf(isNull, isEmpty));
+      expect(container.read(cloudUploads).items, hasLength(1));
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messageText, 'half a sentence');
+      expect(state.replyingTo, isNull, reason: 'the first one answered it');
+      final ComposerDraft? draft = await container
+          .read(fluxerDatabaseProvider)
+          .composerDraftDao
+          .getDraft('channel-1');
+      expect(draft?.content, 'half a sentence');
+      expect(draft?.replyToMessageId, isNull);
+    });
+  });
+
+  group('a send that is still being prepared', () {
+    /// Two open chats, with the first preparation held at its first read.
+    Future<(ProviderContainer, _SendAdapter, ChatViewModel, _HeldSelect)>
+    setUpHeld({Message? reply}) async {
+      final _HeldSelect held = _HeldSelect();
+      final FluxerDatabase database = FluxerDatabase.forTesting(
+        NativeDatabase.memory().interceptWith(held),
+      );
+      addTearDown(database.close);
+      await database.channelDao.upsertChannel(
+        ChannelsCompanion.insert(id: 'channel-2', guildId: '', name: 'dm2'),
+      );
+      final (container, adapter, _) = await setUpChannel(database: database);
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+      if (reply != null) {
+        // Picking a reply reads the channel too, so before the hold.
+        notifier.startReply(reply);
+        await _flushAsync();
+      }
+      held.arm('channels', nth: 1);
+      return (container, adapter, notifier, held);
+    }
+
+    Future<void> reached(_HeldSelect held) =>
+        held.reached.timeout(const Duration(seconds: 2));
+
+    Future<ComposerDraft?> storedDraft(
+      ProviderContainer container,
+      String channelId,
+    ) => container
+        .read(fluxerDatabaseProvider)
+        .composerDraftDao
+        .getDraft(channelId);
+
+    test('goes to the channel it was typed in, queued or not', () async {
+      final (container, adapter, notifier, held) = await setUpHeld();
+      unawaited(notifier.sendMessage(text: 'first'));
+      await reached(held);
+      notifier
+        ..startReply(_msg(id: '10', authorId: 'other'))
+        ..updateMessageText('for A');
+      await _flushAsync();
+      unawaited(notifier.sendMessage(text: 'for A'));
+
+      await notifier.switchChannel('channel-2');
+      await _flushAsync();
+      notifier.startReply(_msg(id: '20', authorId: 'someone'));
+      await _flushAsync();
+      held.release();
+      await _flushAsync();
+
+      expect(adapter.postedContents, <String>['first', 'for A']);
+      expect(adapter.postedChannelIds, <String>['channel-1', 'channel-1']);
+      expect(adapter.postedReplies.last, '10');
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.channelId, 'channel-2');
+      expect(state.replyingTo?.id, '20');
+      expect(
+        state.messages.where((Message m) => m.channelId == 'channel-1'),
+        isEmpty,
+      );
+      expect(await storedDraft(container, 'channel-1'), isNull);
+
+      await notifier.switchChannel('channel-1');
+      await _flushAsync();
+      expect(container.read(chatViewModelProvider).messageText, isEmpty);
+      expect(container.read(chatViewModelProvider).replyingTo, isNull);
+    });
+
+    test('does not swallow the same text in the next channel', () async {
+      final (_, adapter, notifier, held) = await setUpHeld();
+      unawaited(notifier.sendMessage(text: 'gg'));
+      await reached(held);
+      await notifier.switchChannel('channel-2');
+      unawaited(notifier.sendMessage(text: 'gg'));
+      held.release();
+      await _flushAsync();
+
+      expect(adapter.postedChannelIds, <String>['channel-1', 'channel-2']);
+    });
+
+    test('takes its reply along, so the next one does not reply too', () async {
+      final (container, adapter, notifier, held) = await setUpHeld(
+        reply: _msg(id: '10', authorId: 'other'),
+      );
+      final Future<void> first = notifier.sendMessage(text: 'one');
+      await reached(held);
+      final Future<void> second = notifier.sendMessage(text: 'two');
+      held.release();
+      await Future.wait(<Future<void>>[first, second]);
+      await _flushAsync();
+
+      expect(adapter.postedContents, <String>['one', 'two']);
+      expect(adapter.postedReplies, <String?>['10', null]);
+      expect(await storedDraft(container, 'channel-1'), isNull);
+    });
+
+    test('keeps a reply picked after it', () async {
+      final (container, adapter, notifier, held) = await setUpHeld(
+        reply: _msg(id: '10', authorId: 'other'),
+      );
+      notifier.updateMessageText('one');
+      unawaited(notifier.sendMessage(text: 'one'));
+      await reached(held);
+      notifier.startReply(_msg(id: '11', authorId: 'other'));
+      await _flushAsync();
+      held.release();
+      await _flushAsync();
+
+      expect(adapter.postedReplies.last, '10');
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.replyingTo?.id, '11');
+      expect(state.messageText, isEmpty);
+      final ComposerDraft? draft = await storedDraft(container, 'channel-1');
+      expect(draft?.replyToMessageId, '11');
+      expect(draft?.content, isEmpty);
+    });
+
+    test('is not posted by the next account', () async {
+      final (container, adapter, notifier, held) = await setUpHeld();
+      unawaited(notifier.sendMessage(text: 'first'));
+      await reached(held);
+      unawaited(notifier.sendMessage(text: 'second'));
+      (container.read(currentUserIdProvider.notifier) as SwitchableUser)
+          .switchTo('someone-else');
+      await _flushAsync();
+      held.release();
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 0);
+      expect(container.read(chatViewModelProvider).messages, isEmpty);
+      expect(container.read(toastProvider), isEmpty);
+    });
+
+    test('keeps what is typed after it, and its draft', () async {
+      final (container, adapter, notifier, held) = await setUpHeld();
+      notifier.updateMessageText('hi');
+      unawaited(notifier.sendMessage(text: 'hi'));
+      await reached(held);
+      notifier.updateMessageText('next');
+      held.release();
+      await _flushAsync();
+
+      expect(adapter.postedContents, <String>['hi']);
+      expect(container.read(chatViewModelProvider).messageText, 'next');
+      expect((await storedDraft(container, 'channel-1'))?.content, 'next');
+    });
+
+    test('keeps the same text typed again', () async {
+      final (container, _, notifier, held) = await setUpHeld();
+      notifier.updateMessageText('hi');
+      unawaited(notifier.sendMessage(text: 'hi'));
+      await reached(held);
+      notifier.updateMessageText('hi');
+      held.release();
+      await _flushAsync();
+
+      expect(container.read(chatViewModelProvider).messageText, 'hi');
+      expect((await storedDraft(container, 'channel-1'))?.content, 'hi');
+    });
+
+    test('clears the text when the same send was pressed twice', () async {
+      final (container, adapter, notifier, held) = await setUpHeld();
+      notifier.updateMessageText('hi');
+      unawaited(notifier.sendMessage(text: 'hi'));
+      await reached(held);
+      notifier.updateMessageText('hi');
+      unawaited(notifier.sendMessage(text: 'hi'));
+      held.release();
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 1);
+      expect(container.read(chatViewModelProvider).messageText, isEmpty);
+      expect(await storedDraft(container, 'channel-1'), isNull);
+    });
+
+    test('leaves an edit opened after it alone', () async {
+      final (container, adapter, notifier, held) = await setUpHeld();
+      notifier.updateMessageText('hi');
+      unawaited(notifier.sendMessage(text: 'hi'));
+      await reached(held);
+      notifier.startEdit(_msg(id: '10', authorId: 'me', content: 'old'));
+      held.release();
+      await _flushAsync();
+
+      expect(adapter.postedContents, <String>['hi']);
+      expect(container.read(chatViewModelProvider).messageText, 'old');
+      notifier.cancelEdit();
+      await _flushAsync();
+      expect(container.read(chatViewModelProvider).messageText, isEmpty);
+    });
+
+    test('keeps the text typed after it when the channel changes', () async {
+      final (container, adapter, notifier, held) = await setUpHeld();
+      notifier.updateMessageText('hi');
+      unawaited(notifier.sendMessage(text: 'hi'));
+      await reached(held);
+      notifier.updateMessageText('next');
+      await notifier.switchChannel('channel-2');
+      await _flushAsync();
+      held.release();
+      await _flushAsync();
+
+      expect(adapter.postedChannelIds, <String>['channel-1']);
+      expect((await storedDraft(container, 'channel-1'))?.content, 'next');
+      await notifier.switchChannel('channel-1');
+      await _flushAsync();
+      expect(container.read(chatViewModelProvider).messageText, 'next');
+    });
+  });
+
+  group('a refused send', () {
+    /// guild-1's permissions stay unresolved, so a send there is refused.
+    Future<(ProviderContainer, _SendAdapter, ChatViewModel)>
+    setUpRefused() async {
+      final FluxerDatabase db = openTestDatabase();
+      await db.guildDao.upsertServer(
+        ServersCompanion.insert(id: 'guild-1', name: 'Guild'),
+      );
+      for (final (String id, String guildId) in <(String, String)>[
+        ('channel-1', 'guild-1'),
+        ('channel-2', ''),
+      ]) {
+        await db.channelDao.upsertChannel(
+          ChannelsCompanion.insert(id: id, guildId: guildId, name: id),
+        );
+      }
+      final _SendAdapter adapter = _SendAdapter(
+        serverMessageId: _snowflakeForUtc(DateTime.utc(2026, 6, 16, 12)),
+        latestMessages: <Map<String, Object?>>[
+          _messageJson(id: '10', channelId: 'channel-1', authorId: 'other'),
+        ],
+      );
+      final ProviderContainer container = _container(db, adapter);
+      addTearDown(container.dispose);
+      final ChatViewModel notifier = container.read(
+        chatViewModelProvider.notifier,
+      );
+      await notifier.switchChannel('channel-1');
+      await _flushAsync();
+      notifier
+        ..updateMessageText('answer')
+        ..startReply(_msg(id: '10', authorId: 'other'));
+      await _flushAsync();
+      return (container, adapter, notifier);
+    }
+
+    test('gets its text and reply back', () async {
+      final (container, adapter, notifier) = await setUpRefused();
+      final bool mentioned = container
+          .read(chatViewModelProvider)
+          .replyMentioning;
+
+      expect(await notifier.sendMessage(text: 'answer'), isFalse);
+      await _flushAsync();
+
+      expect(adapter.messagePostCount, 0);
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messageText, 'answer');
+      expect(state.replyingTo?.id, '10');
+      expect(state.replyMentioning, mentioned);
+      final ComposerDraft? draft = await container
+          .read(fluxerDatabaseProvider)
+          .composerDraftDao
+          .getDraft('channel-1');
+      expect(draft?.content, 'answer');
+      expect(draft?.replyToMessageId, '10');
+    });
+
+    test('does not replace a reply picked meanwhile', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      notifier.startReply(_msg(id: '11', authorId: 'other'));
+
+      expect(await sending, isFalse);
+      await _flushAsync();
+      expect(container.read(chatViewModelProvider).replyingTo?.id, '11');
+    });
+
+    test('does not hang its reply on what is typed after it', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      notifier.updateMessageText('anyone up for a match');
+
+      expect(await sending, isFalse);
+      await _flushAsync();
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messageText, 'anyone up for a match');
+      expect(state.replyingTo, isNull);
+      expect(state.replyMentioning, isFalse);
+      // Typed text is saved after a short pause.
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      final ComposerDraft? draft = await container
+          .read(fluxerDatabaseProvider)
+          .composerDraftDao
+          .getDraft('channel-1');
+      expect(draft?.content, 'anyone up for a match');
+      expect(draft?.replyToMessageId, isNull);
+    });
+
+    test('nor on a word the keyboard is still composing', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      notifier.noteTextBox('anyone');
+
+      expect(await sending, isFalse);
+      expect(container.read(chatViewModelProvider).replyingTo, isNull);
+    });
+
+    test('gets its reply back when its own word was still composing', () async {
+      final (container, _, notifier) = await setUpRefused();
+      notifier.noteTextBox('answer');
+
+      expect(await notifier.sendMessage(text: 'answer'), isFalse);
+      expect(container.read(chatViewModelProvider).replyingTo?.id, '10');
+    });
+
+    test('gets its reply back when a half-typed word was left behind in '
+        'another channel', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      unawaited(notifier.switchChannel('channel-2'));
+      notifier.noteTextBox('any');
+      unawaited(notifier.switchChannel('channel-1'));
+
+      expect(await sending, isFalse);
+      expect(container.read(chatViewModelProvider).replyingTo?.id, '10');
+    });
+
+    test('gets its reply back when what was typed is gone again', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      notifier
+        ..noteTextBox('any')
+        ..updateMessageText('any')
+        ..updateMessageText('');
+
+      expect(await sending, isFalse);
+      expect(container.read(chatViewModelProvider).replyingTo?.id, '10');
+    });
+
+    test('gets its reply back when the text after it was sent too', () async {
+      final (container, adapter, notifier) = await setUpRefused();
+      final Future<bool> first = notifier.sendMessage(text: 'answer');
+      notifier
+        ..updateMessageText('second')
+        // Enter empties the text box at once.
+        ..noteTextBox('');
+      final Future<bool> second = notifier.sendMessage(text: 'second');
+
+      expect(await first, isFalse);
+      expect(container.read(chatViewModelProvider).replyingTo?.id, '10');
+      expect(await second, isFalse);
+      expect(container.read(chatViewModelProvider).replyingTo?.id, '10');
+      expect(adapter.messagePostCount, 0);
+    });
+
+    test('does not hang its reply on a second text sent before leaving and '
+        'shown again', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      notifier
+        ..updateMessageText('second')
+        ..noteTextBox('');
+      final Future<bool> second = notifier.sendMessage(text: 'second');
+      unawaited(notifier.switchChannel('channel-2'));
+      unawaited(notifier.switchChannel('channel-1'));
+
+      expect(await sending, isFalse);
+      expect(await second, isFalse);
+      await _flushAsync();
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messageText, 'second');
+      expect(state.replyingTo, isNull);
+    });
+
+    test(
+      'a GIF picked meanwhile does not hide a word still composing',
+      () async {
+        final (container, _, notifier) = await setUpRefused();
+        final Future<bool> sending = notifier.sendMessage(text: 'answer');
+        notifier.noteTextBox('any');
+        final Future<void> gif = notifier.sendStandaloneMessage(
+          'https://gif.example/a',
+        );
+
+        expect(await sending, isFalse);
+        await gif;
+        expect(container.read(chatViewModelProvider).replyingTo, isNull);
+      },
+    );
+
+    test('does not hang its reply on a draft typed before leaving', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      notifier.updateMessageText('anyone up for a match');
+      await notifier.switchChannel('channel-2');
+
+      expect(await sending, isFalse);
+      await _flushAsync();
+      await notifier.switchChannel('channel-1');
+      await _flushAsync();
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messageText, 'anyone up for a match');
+      expect(state.replyingTo, isNull);
+    });
+
+    test('a refused GIF gives the typed text its reply back', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<void> sending = notifier.sendStandaloneMessage(
+        'https://gif.example/a',
+      );
+      notifier.updateMessageText('answer, longer');
+
+      await sending;
+      await _flushAsync();
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messageText, 'answer, longer');
+      expect(state.replyingTo?.id, '10');
+    });
+
+    test('is a draft with its reply after leaving the channel', () async {
+      final (container, _, notifier) = await setUpRefused();
+      final Future<bool> sending = notifier.sendMessage(text: 'answer');
+      await notifier.switchChannel('channel-2');
+
+      expect(await sending, isFalse);
+      await _flushAsync();
+      expect(container.read(chatViewModelProvider).replyingTo, isNull);
+
+      await notifier.switchChannel('channel-1');
+      await _flushAsync();
+      final ChatViewState state = container.read(chatViewModelProvider);
+      expect(state.messageText, 'answer');
+      expect(state.replyingTo?.id, '10');
+    });
+  });
+
   group('forward', () {
     Future<(ProviderContainer, _SendAdapter, ChatViewModel)> setUpForward({
       _SendAdapter? adapter,
@@ -3646,6 +4296,9 @@ class _SendAdapter implements HttpClientAdapter {
 
   /// The text of each message posted, in order.
   final List<String?> postedContents = <String?>[];
+
+  /// The message each one posted answers, in order.
+  final List<String?> postedReplies = <String?>[];
   final List<String> reactionPuts = <String>[];
   final List<String> deletedPaths = <String>[];
   String? lastEditContent;
@@ -3731,6 +4384,10 @@ class _SendAdapter implements HttpClientAdapter {
       lastSentNonce = body['nonce'] as String?;
       lastBody = body;
       postedContents.add(body['content'] as String?);
+      postedReplies.add(
+        (body['message_reference'] as Map<String, dynamic>?)?['message_id']
+            as String?,
+      );
       if (connectionErrorSends > 0) {
         connectionErrorSends--;
         throw DioException.connectionError(

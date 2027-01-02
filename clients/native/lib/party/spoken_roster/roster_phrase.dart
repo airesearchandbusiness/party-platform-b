@@ -43,6 +43,11 @@ String? rosterPhrase(
         ? l10n.partySpokenRosterJoinedTwo(first, known[1])
         : l10n.partySpokenRosterLeftTwo(first, known[1]);
   }
+  if (people == 2) {
+    return joined
+        ? l10n.partySpokenRosterJoinedOneMore(first)
+        : l10n.partySpokenRosterLeftOneMore(first);
+  }
   return joined
       ? l10n.partySpokenRosterJoinedMany(first, people - 1)
       : l10n.partySpokenRosterLeftMany(first, people - 1);

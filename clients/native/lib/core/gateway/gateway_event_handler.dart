@@ -1318,6 +1318,7 @@ class GatewayEventHandler {
       unawaited(
         PushNotificationClear.cancelForChannel(
           channelId,
+          userId: event.user.id,
           upToMessageId: messageId,
         ),
       );
@@ -2901,9 +2902,20 @@ class GatewayEventHandler {
     }
   }
 
+  /// For a community the player is no longer in. An outage only forgets the
+  /// mention context.
   void _forgetGuildChannels(String guildId, List<String> channelIds) {
     for (final String channelId in channelIds) {
       readStateWriteBatcher?.discard(channelId);
+      unawaited(
+        PushNotificationClear.cancelForChannel(channelId, userId: _selfUserId),
+      );
+    }
+    _forgetGuildMentionContext(guildId, channelIds);
+  }
+
+  void _forgetGuildMentionContext(String guildId, List<String> channelIds) {
+    for (final String channelId in channelIds) {
       messageMentionContextCache?.invalidateChannel(channelId);
     }
     messageMentionContextCache?.invalidateGuild(guildId);
@@ -2973,7 +2985,7 @@ class GatewayEventHandler {
       database,
       guildId,
     );
-    _forgetGuildChannels(guildId, channelIds);
+    _forgetGuildMentionContext(guildId, channelIds);
     _emit(() => onGuildPermissionsEvict?.call(guildId, channelIds));
   }
 
@@ -3195,6 +3207,7 @@ class GatewayEventHandler {
       unawaited(
         PushNotificationClear.cancelForChannel(
           event.channelId,
+          userId: _selfUserId,
           upToMessageId: event.messageId,
         ),
       );

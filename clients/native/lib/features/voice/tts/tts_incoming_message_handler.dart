@@ -3,6 +3,7 @@ import 'package:fluxer_app/features/channels/data/unread_settings_resolver.dart'
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_name_resolvers.dart';
 import 'package:fluxer_app/features/chat/utils/messages/system_message_text.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 import 'package:fluxer_app/features/settings/domain/tts_notification_mode.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts.dart';
 import 'package:fluxer_app/features/voice/tts/tts_should_speak.dart';
@@ -48,6 +49,7 @@ class TtsIncomingMessageContext {
     required this.deduper,
     this.isDm = false,
     this.highlighted = false,
+    this.hiddenInviteLabel,
   });
 
   final Message message;
@@ -64,6 +66,9 @@ class TtsIncomingMessageContext {
   /// Party: whether the message is in a DM, for the "DMs and mentions only"
   /// mode.
   final bool isDm;
+
+  /// Said in place of an invite link, null to read it out.
+  final String? hiddenInviteLabel;
 
   /// Party: whether the message holds one of the player's highlight words
   /// (lib/party/highlight_words), which counts as a mention for the "DMs
@@ -171,7 +176,10 @@ Future<String?> buildIncomingTtsText({
     guildId: guildId,
     fallbackDisplayName: message.authorName,
   );
-  final String content = message.speakableContent;
+  final String? hiddenInviteLabel = context.hiddenInviteLabel;
+  final String content = hiddenInviteLabel == null
+      ? message.speakableContent
+      : replaceInviteLinks(message.speakableContent, hiddenInviteLabel);
   if (content.trim().isEmpty) {
     final String? description = _describeNonTextContent(message, l10n);
     if (description == null) {

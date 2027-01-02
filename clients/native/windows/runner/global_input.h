@@ -54,7 +54,9 @@ class MouseButtonListener {
 //   start() -> 'ok' | 'failed'   (the keyboard listener only)
 //   stop()
 // Calls into Dart:
-//   onKey({down, scanCode, ctrl, alt, shift, meta})
+//   onKey({down, scanCode, ctrl, alt, shift, meta, typesCharacter})
+//     typesCharacter: this key-down typed a character with AltGr on the
+//     layout of the focused window, such as '@'.
 //   onMouse({down, button, ctrl, alt, shift, meta})
 //   onReleaseAll()
 //
@@ -79,7 +81,8 @@ class GlobalInput {
   void HandleRawInput(HRAWINPUT handle);
   void TrackModifier(int scan_code, bool down);
   bool IsReported(int scan_code) const;
-  void PostKey(int scan_code, bool down);
+  void PostKey(int scan_code, bool down, bool types_character = false);
+  bool TypesWithAltGr(int scan_code, UINT virtual_key) const;
   void PostMouse(int button, bool down);
   flutter::EncodableMap ModifierFlags() const;
   void HandleMouseButtons(USHORT flags, HANDLE device);

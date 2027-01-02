@@ -1107,7 +1107,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 ngày {productName}} other{{count} ngày {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} ngày {productName}} other{{count} ngày {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -1120,7 +1120,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 tuần {productName}} other{{count} tuần {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} tuần {productName}} other{{count} tuần {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -1133,7 +1133,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 tháng {productName}} other{{count} tháng {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} tháng {productName}} other{{count} tháng {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -1146,7 +1146,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 năm {productName}} other{{count} năm {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} năm {productName}} other{{count} năm {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {
@@ -2011,7 +2011,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 biểu tượng cảm xúc tùy chỉnh} other{{count} biểu tượng cảm xúc tùy chỉnh}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} biểu tượng cảm xúc tùy chỉnh} other{{count} biểu tượng cảm xúc tùy chỉnh}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -2020,7 +2020,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 cộng đồng} other{{count} cộng đồng}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} cộng đồng} other{{count} cộng đồng}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -3029,7 +3029,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{1 năm trước} other{{count} năm trước}}",
+    "relativeTimeYears": "{count, plural, =1{{count} năm trước} other{{count} năm trước}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -3038,7 +3038,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{1 tháng trước} other{{count} tháng trước}}",
+    "relativeTimeMonths": "{count, plural, =1{{count} tháng trước} other{{count} tháng trước}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -3047,7 +3047,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{1 ngày trước} other{{count} ngày trước}}",
+    "relativeTimeDays": "{count, plural, =1{{count} ngày trước} other{{count} ngày trước}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -3056,7 +3056,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{1 giờ trước} other{{count} giờ trước}}",
+    "relativeTimeHours": "{count, plural, =1{{count} giờ trước} other{{count} giờ trước}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -3065,7 +3065,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{1 phút trước} other{{count} phút trước}}",
+    "relativeTimeMinutes": "{count, plural, =1{{count} phút trước} other{{count} phút trước}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3074,7 +3074,7 @@
             }
         }
     },
-    "relativeTimeWeeks": "{count, plural, =1{1 tuần trước} other{{count} tuần trước}}",
+    "relativeTimeWeeks": "{count, plural, =1{{count} tuần trước} other{{count} tuần trước}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -3083,7 +3083,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{trong 1 phút} other{trong {count} phút}}",
+    "relativeTimeInMinutes": "{count, plural, =1{trong {count} phút} other{trong {count} phút}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -3092,7 +3092,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{trong 1 giờ} other{trong {count} giờ}}",
+    "relativeTimeInHours": "{count, plural, =1{trong {count} giờ} other{trong {count} giờ}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -3101,7 +3101,7 @@
             }
         }
     },
-    "relativeTimeInDays": "{count, plural, =1{trong 1 ngày} other{trong {count} ngày}}",
+    "relativeTimeInDays": "{count, plural, =1{trong {count} ngày} other{trong {count} ngày}}",
     "@relativeTimeInDays": {
         "description": "Relative time in future days.",
         "placeholders": {
@@ -3110,7 +3110,7 @@
             }
         }
     },
-    "relativeTimeInWeeks": "trong {count, plural, =1{1 tuần} other{{count} tuần}}",
+    "relativeTimeInWeeks": "trong {count, plural, =1{{count} tuần} other{{count} tuần}}",
     "@relativeTimeInWeeks": {
         "description": "Relative time in future weeks.",
         "placeholders": {
@@ -3119,7 +3119,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "trong {count, plural, =1{1 tháng} other{{count} tháng}}",
+    "relativeTimeInMonths": "trong {count, plural, =1{{count} tháng} other{{count} tháng}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -3128,7 +3128,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{trong 1 năm} other{trong {count} năm}}",
+    "relativeTimeInYears": "{count, plural, =1{trong {count} năm} other{trong {count} năm}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -3614,7 +3614,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 giờ} other{{hours} giờ}} {minutes, plural, =1{1 phút} other{{minutes} phút}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} giờ} other{{hours} giờ}} {minutes, plural, =1{{minutes} phút} other{{minutes} phút}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -3626,7 +3626,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 giờ} other{{hours} giờ}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours} giờ} other{{hours} giờ}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -3635,7 +3635,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1 phút} other{{minutes} phút}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes} phút} other{{minutes} phút}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -4186,7 +4186,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1 phút} other{{count} phút}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count} phút} other{{count} phút}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -4195,7 +4195,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1 giờ} other{{count} giờ}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count} giờ} other{{count} giờ}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -4204,7 +4204,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1 ngày} other{{count} ngày}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count} ngày} other{{count} ngày}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -4213,7 +4213,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1 th} other{{count} th}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count} th} other{{count} th}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -4222,7 +4222,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1 năm} other{{count} năm}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count} năm} other{{count} năm}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -4271,7 +4271,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{Đăng xuất 1 thiết bị} other{Đăng xuất {count} thiết bị}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{Đăng xuất {count} thiết bị} other{Đăng xuất {count} thiết bị}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -4280,7 +4280,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Đăng xuất khỏi 1 thiết bị} other{Đăng xuất khỏi {count} thiết bị}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Đăng xuất khỏi {count} thiết bị} other{Đăng xuất khỏi {count} thiết bị}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -4859,7 +4859,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "Đang tải lên {count, plural, =1{1 tệp} other{{count} tệp}}",
+    "chatUploadingAttachmentsSummary": "Đang tải lên {count, plural, =1{{count} tệp} other{{count} tệp}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -5337,7 +5337,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1 cộng đồng hiện không khả dụng do trục trặc bộ tụ flux.} other{{count} cộng đồng hiện không khả dụng do trục trặc bộ tụ flux.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count} cộng đồng hiện không khả dụng do trục trặc bộ tụ flux.} other{{count} cộng đồng hiện không khả dụng do trục trặc bộ tụ flux.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -6480,7 +6480,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{Bạn đã kết nối với kênh thoại này từ 1 thiết bị khác. Bạn muốn làm gì?} other{Bạn đã kết nối với kênh thoại này từ {count} thiết bị khác. Bạn muốn làm gì?}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{Bạn đã kết nối với kênh thoại này từ {count} thiết bị khác. Bạn muốn làm gì?} other{Bạn đã kết nối với kênh thoại này từ {count} thiết bị khác. Bạn muốn làm gì?}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -6586,7 +6586,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 người tham gia} other{{count} người tham gia}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{{count} người tham gia} other{{count} người tham gia}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -8178,7 +8178,7 @@
     "@chatReplyAttachedMedia": {
         "description": "Label in the channel and chat reply preview."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 tin nhắn bị chặn} other{{count} tin nhắn bị chặn}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{{count} tin nhắn bị chặn} other{{count} tin nhắn bị chặn}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -8187,7 +8187,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 tin nhắn có thể là spam} other{{count} tin nhắn có thể là spam}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{{count} tin nhắn có thể là spam} other{{count} tin nhắn có thể là spam}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -9068,7 +9068,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {Vô hạn} =1 {1 người tham gia} other {{count} người tham gia}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {Vô hạn} =1 {{count} người tham gia} other {{count} người tham gia}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -9085,7 +9085,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 kết nối} other {{count} kết nối}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count} kết nối} other {{count} kết nối}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -9801,7 +9801,7 @@
     "@channelHeaderSearchFilterDescOrder": {
         "description": "Description for the order: search filter."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 kết quả} other{{count} kết quả}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count} kết quả} other{{count} kết quả}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -11683,7 +11683,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 giấy phép} other{{count} giấy phép}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count} giấy phép} other{{count} giấy phép}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -12092,7 +12092,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{1 thành viên} other{{count} thành viên}}",
+    "discoveryMemberCount": "{count, plural, one{{count} thành viên} other{{count} thành viên}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -12191,7 +12191,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 thông báo} other{{count} thông báo}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{{count} thông báo} other{{count} thông báo}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -14773,7 +14773,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {1 phút trước} other {{count} phút trước}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {{count} phút trước} other {{count} phút trước}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -14782,7 +14782,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {1 giờ trước} other {{count} giờ trước}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {{count} giờ trước} other {{count} giờ trước}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -16152,7 +16152,7 @@
     "channelSettingsAnnouncementChannel": "Kênh thông báo",
     "channelSettingsAnnouncementChannelDescription": "Cho phép các cộng đồng khác theo dõi kênh này và nhận bản sao những gì bạn đăng.",
     "channelSettingsStopAnnouncementTitle": "Dừng làm kênh thông báo?",
-    "channelSettingsStopAnnouncementBody": "{count, plural, =1{1 kênh đang theo dõi kênh này. Việc chuyển đổi kênh này thành kênh văn bản sẽ xóa lượt theo dõi đó.} other{{count} kênh đang theo dõi kênh này. Việc chuyển đổi kênh này thành kênh văn bản sẽ xóa các lượt theo dõi đó.}}",
+    "channelSettingsStopAnnouncementBody": "{count, plural, =1{{count} kênh đang theo dõi kênh này. Việc chuyển đổi kênh này thành kênh văn bản sẽ xóa lượt theo dõi đó.} other{{count} kênh đang theo dõi kênh này. Việc chuyển đổi kênh này thành kênh văn bản sẽ xóa các lượt theo dõi đó.}}",
     "@channelSettingsStopAnnouncementBody": {
         "placeholders": {
             "count": {
@@ -16294,7 +16294,7 @@
             }
         }
     },
-    "durationMinutes": "{count, plural, =1{1 phút} other{{count} phút}}",
+    "durationMinutes": "{count, plural, =1{{count} phút} other{{count} phút}}",
     "@durationMinutes": {
         "placeholders": {
             "count": {
@@ -16302,7 +16302,7 @@
             }
         }
     },
-    "durationSeconds": "{count, plural, =1{1 giây} other{{count} giây}}",
+    "durationSeconds": "{count, plural, =1{{count} giây} other{{count} giây}}",
     "@durationSeconds": {
         "placeholders": {
             "count": {
@@ -18993,7 +18993,7 @@
             }
         }
     },
-    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{1 nhãn dán} other{{count} nhãn dán}}",
+    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{{count} nhãn dán} other{{count} nhãn dán}}",
     "@stickerPlutoniumUpsellStickerCount": {
         "description": "Sticker count label in the sticker picker upsell banner.",
         "placeholders": {

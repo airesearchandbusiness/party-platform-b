@@ -197,7 +197,35 @@ class VoiceSettingsApplicator {
     }
   }
 
+  // Party: one microphone change at a time per room. Options set while an
+  // earlier unmute is still capturing would be ignored.
+  static final Expando<Future<void>> _microphoneWork = Expando<Future<void>>(
+    'voiceMicrophoneWork',
+  );
+
+  Future<void> _afterMicrophoneWork(Room room, Future<void> Function() action) {
+    final Future<void> run =
+        _microphoneWork[room]?.then((_) => action()) ?? action();
+    _microphoneWork[room] = run.then((_) {}, onError: (Object _) {});
+    return run;
+  }
+
   Future<void> setMicrophoneEnabled({
+    required Room room,
+    required VoiceSettingsState settings,
+    required bool enabled,
+    int? channelBitrate,
+  }) => _afterMicrophoneWork(
+    room,
+    () => _setMicrophoneEnabledNow(
+      room: room,
+      settings: settings,
+      enabled: enabled,
+      channelBitrate: channelBitrate,
+    ),
+  );
+
+  Future<void> _setMicrophoneEnabledNow({
     required Room room,
     required VoiceSettingsState settings,
     required bool enabled,
@@ -216,6 +244,14 @@ class VoiceSettingsApplicator {
             processingMode: settings.voiceProcessingMode,
           )
         : null;
+    // Party: LiveKit unmutes with the options the track was made with, and
+    // ignores the ones passed below.
+    final LocalAudioTrack? muted = enabled
+        ? _microphoneTrack(participant)
+        : null;
+    if (muted != null && muted.muted) {
+      muted.currentOptions = captureOptions;
+    }
     await _withAudioPublishOptions(
       room: room,
       publishOptions: publishOptions,
@@ -530,6 +566,19 @@ class VoiceSettingsApplicator {
     required Room room,
     required VoiceSettingsState settings,
     int? channelBitrate,
+  }) => _afterMicrophoneWork(
+    room,
+    () => _refreshMicrophoneAfterRouteChangeNow(
+      room: room,
+      settings: settings,
+      channelBitrate: channelBitrate,
+    ),
+  );
+
+  Future<void> _refreshMicrophoneAfterRouteChangeNow({
+    required Room room,
+    required VoiceSettingsState settings,
+    int? channelBitrate,
   }) async {
     final LocalParticipant? participant = room.localParticipant;
     if (participant == null) {
@@ -537,8 +586,17 @@ class VoiceSettingsApplicator {
     }
     final LocalAudioTrack? track = _microphoneTrack(participant);
     final AudioCaptureOptions options = buildAudioCaptureOptions(settings);
-    if (track != null) {
-      await track.restartTrack(options);
+    // Party: a microphone that failed to open is still muted in LiveKit, and
+    // only an unmute makes it heard again.
+    if (track != null && !track.muted) {
+      try {
+        await track.restartTrack(options);
+      } on Object {
+        // Party: the old capture is gone. Only a muted track can be opened
+        // again by an unmute, which is how the next attempt does it.
+        await track.mute();
+        rethrow;
+      }
       // Party: a new capture track starts enabled; muted during the restart
       // it must not transmit.
       if (track.muted) {
@@ -555,10 +613,9 @@ class VoiceSettingsApplicator {
       );
       return;
     }
-    await refreshMicrophone(
+    await _refreshMicrophoneNow(
       room: room,
       settings: settings,
-      microphoneEnabled: true,
       channelBitrate: channelBitrate,
     );
   }
@@ -569,20 +626,31 @@ class VoiceSettingsApplicator {
     required bool microphoneEnabled,
     int? channelBitrate,
   }) async {
-    final LocalParticipant? participant = room.localParticipant;
-    if (participant == null) {
+    if (room.localParticipant == null || !microphoneEnabled) {
       return;
     }
-    if (!microphoneEnabled) {
-      return;
-    }
-    await setMicrophoneEnabled(
+    await _afterMicrophoneWork(
+      room,
+      () => _refreshMicrophoneNow(
+        room: room,
+        settings: settings,
+        channelBitrate: channelBitrate,
+      ),
+    );
+  }
+
+  Future<void> _refreshMicrophoneNow({
+    required Room room,
+    required VoiceSettingsState settings,
+    int? channelBitrate,
+  }) async {
+    await _setMicrophoneEnabledNow(
       room: room,
       settings: settings,
       enabled: false,
       channelBitrate: channelBitrate,
     );
-    await setMicrophoneEnabled(
+    await _setMicrophoneEnabledNow(
       room: room,
       settings: settings,
       enabled: true,

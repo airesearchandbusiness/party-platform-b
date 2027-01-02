@@ -11,11 +11,11 @@ internal const val EXTRA_MESSAGE_ID = "message_id"
 internal const val EXTRA_USER_ID = "target_user_id"
 internal const val EXTRA_FEATURES = "fluxer_features"
 internal const val EXTRA_REPLY_MENTION = "fluxer_reply_mention"
+internal const val EXTRA_TAP_PAYLOAD = "fluxer_tap_payload"
 internal const val EXTRA_FAILURE_TITLE = "fluxer_failure_title"
 internal const val EXTRA_FAILURE_BODY = "fluxer_failure_body"
 internal const val FEATURES_HEADER = "X-Fluxer-Features"
 
-internal const val FAILED_REPLY_NOTIFICATION_ID = 900001
 internal const val FAILED_REPLY_NOTIFICATION_TAG = "fluxer_reply_failed"
 internal const val MESSAGE_NOTIFICATION_CHANNEL_ID = "fluxer_messages"
 internal const val PUSH_ACCENT_COLOR = 0xFF4641D9.toInt()
@@ -45,6 +45,7 @@ internal data class NotificationReplyInput(
     val tag: String?,
     val replyMention: Boolean,
     val features: String? = null,
+    val tapPayload: String? = null,
 )
 
 internal enum class NotificationReplyOutcome {
@@ -62,7 +63,12 @@ internal interface NotificationReplyUi {
 
     fun clearSending(id: Int, tag: String?)
 
-    fun showFailure()
+    fun showFailure(input: NotificationReplyInput)
+}
+
+/** Each conversation has its own failure notice, so one does not replace the text in another. */
+internal fun failedReplyTag(input: NotificationReplyInput): String {
+    return "$FAILED_REPLY_NOTIFICATION_TAG:channel:${input.channelId}:user:${input.userId}"
 }
 
 internal fun replyAuthorizationHeader(token: String): String {
@@ -159,7 +165,7 @@ internal class NotificationReplyDispatcher(
 
     private fun fail(input: NotificationReplyInput): NotificationReplyOutcome {
         ui.clearSending(input.notificationId, input.tag)
-        ui.showFailure()
+        ui.showFailure(input)
         return NotificationReplyOutcome.Failed
     }
 }

@@ -1,6 +1,7 @@
 import 'package:fluxer_app/core/instance/instance_endpoints.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/core/utils/channel_jump_link.dart';
+import 'package:fluxer_app/core/utils/uri_decode.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 
 /// Scheme of in-app links in Fluxer content: the platform's markdown parser
@@ -36,16 +37,28 @@ String normalizeDeepLinkPath(String path) {
   return trimmed.isEmpty ? '/' : trimmed;
 }
 
+/// The in-app path of a `fluxer:` link, null for any other link and for one
+/// that cannot be decoded.
 Uri? parseFluxerAppLinkUri(String href) {
   if (!href.startsWith('fluxer:')) {
     return null;
   }
+  try {
+    final Uri? uri = _fluxerAppLinkUri(href);
+    return uri == null || decodePathSegments(uri) == null ? null : uri;
+  } on FormatException {
+    return null;
+  }
+}
+
+Uri? _fluxerAppLinkUri(String href) {
   if (href.startsWith('fluxer://') || href.startsWith('fluxer:/')) {
     final String normalized =
         href.startsWith('fluxer:/') && !href.startsWith('fluxer://')
         ? 'fluxer://${href.substring('fluxer:/'.length)}'
         : href;
-    return normalizeAppProtocolDeepLinkUri(Uri.parse(normalized));
+    final Uri? uri = Uri.tryParse(normalized);
+    return uri == null ? null : normalizeAppProtocolDeepLinkUri(uri);
   }
   final String path = href.substring('fluxer:'.length);
   return Uri(path: path.startsWith('/') ? path : '/$path');
@@ -74,7 +87,8 @@ Uri normalizeInviteDeepLinkUri(Uri uri) {
   }
   final String host = protocolNormalized.host.toLowerCase();
   if (kInviteShortLinkHosts.contains(host)) {
-    final List<String> segments = protocolNormalized.pathSegments;
+    final List<String> segments =
+        decodePathSegments(protocolNormalized) ?? const <String>[];
     if (segments.length == 1 &&
         _inviteShortLinkCodePattern.hasMatch(segments.first)) {
       return Uri(path: RoutePaths.inviteLink(segments.first));

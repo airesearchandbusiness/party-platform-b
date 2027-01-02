@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
@@ -16,6 +17,7 @@ import 'package:fluxer_app/features/channels/utils/navigation/navigate_to_channe
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_providers.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
+import 'package:fluxer_app/features/chat/providers/messages/message_length_limits_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/message_references_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/mature_content_agreements_provider.dart';
 import 'package:fluxer_app/features/threads/data/threads_repository.dart';
@@ -301,19 +303,29 @@ class _CreateThreadBodyState extends ConsumerState<_CreateThreadBody> {
         .read(threadCreateCooldownsProvider.notifier)
         .start(parent.id, parent.rateLimitPerUser);
     if (content.isNotEmpty) {
+      // The sheet is gone by the time the send fails.
       final Toast toasts = ref.read(toastProvider.notifier);
+      final ChatViewModel chat = ref.read(chatViewModelProvider.notifier);
+      final String? userId = ref.read(currentUserIdProvider);
       unawaited(
         ref
             .read(messageRepositoryProvider)
             .sendMessage(channelId: created.id, content: content)
             .then<void>(
               (_) {},
-              onError: (Object error) => toasts.show(
-                FluxerToast(
-                  message: threadErrorText(l10n, error),
-                  variant: FluxerToastVariant.danger,
-                ),
-              ),
+              onError: (Object error) {
+                toasts.show(
+                  FluxerToast(
+                    message: threadErrorText(l10n, error),
+                    variant: FluxerToastVariant.danger,
+                  ),
+                );
+                return chat.returnUnsentText(
+                  channelId: created.id,
+                  text: content,
+                  userId: userId,
+                );
+              },
             ),
       );
     }
@@ -451,6 +463,8 @@ class _CreateThreadBodyState extends ConsumerState<_CreateThreadBody> {
             hint: l10n.threadStarterMessagePlaceholder,
             maxLines: 4,
             minLines: 1,
+            maxLength: ref.watch(maxMessageLengthProvider),
+            showCounter: true,
           ),
           if (cooldown > 0) ...<Widget>[
             SizedBox(height: context.layout.s2),

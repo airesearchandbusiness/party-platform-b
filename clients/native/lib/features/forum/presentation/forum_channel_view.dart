@@ -24,6 +24,7 @@ import 'package:fluxer_app/features/forum/providers/forum_first_messages_provide
 import 'package:fluxer_app/features/forum/providers/forum_post_unreads_provider.dart';
 import 'package:fluxer_app/features/forum/providers/forum_posts_provider.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
@@ -458,6 +459,9 @@ class _ForumPostItem extends ConsumerWidget {
       ),
       unreadCount: unreadCount,
       hasUnread: hasUnread,
+      hideInviteLinks: ref.watch(
+        streamerModeProvider.select((s) => s.shouldHideInviteLinks),
+      ),
       authorBlocked:
           post.ownerId != null &&
           ref.watch(blockedUserIdsProvider).contains(post.ownerId),

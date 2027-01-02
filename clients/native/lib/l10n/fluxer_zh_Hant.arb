@@ -1489,7 +1489,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 個自訂表情符號} other{{count} 個自訂表情符號}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} 個自訂表情符號} other{{count} 個自訂表情符號}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -1498,7 +1498,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 個社群} other{{count} 個社群}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} 個社群} other{{count} 個社群}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -2305,7 +2305,7 @@
     "@securityPasskeysNone": {
         "description": "Shown when no passkeys are registered."
     },
-    "securityPasskeysCount": "{count, plural, =1{已註冊 1 個通行金鑰} other{已註冊 {count} 個通行金鑰}} (最多 10 個)",
+    "securityPasskeysCount": "{count, plural, =1{已註冊 {count} 個通行金鑰} other{已註冊 {count} 個通行金鑰}} (最多 10 個)",
     "@securityPasskeysCount": {
         "description": "Shows passkey count.",
         "placeholders": {
@@ -2497,7 +2497,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{1年前} other{{count}年前}}",
+    "relativeTimeYears": "{count, plural, =1{{count}年前} other{{count}年前}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -2506,7 +2506,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{1個月前} other{{count}個月前}}",
+    "relativeTimeMonths": "{count, plural, =1{{count}個月前} other{{count}個月前}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -2515,7 +2515,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{1天前} other{{count}天前}}",
+    "relativeTimeDays": "{count, plural, =1{{count}天前} other{{count}天前}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -2524,7 +2524,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{1小時前} other{{count}小時前}}",
+    "relativeTimeHours": "{count, plural, =1{{count}小時前} other{{count}小時前}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -2533,7 +2533,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{1分鐘前} other{{count}分鐘前}}",
+    "relativeTimeMinutes": "{count, plural, =1{{count}分鐘前} other{{count}分鐘前}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3402,7 +3402,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1分} other{{count}分}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count}分} other{{count}分}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -3411,7 +3411,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1小時} other{{count}小時}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count}小時} other{{count}小時}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -3420,7 +3420,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1天} other{{count}天}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count}天} other{{count}天}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -3429,7 +3429,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1個月} other{{count}個月}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count}個月} other{{count}個月}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -3438,7 +3438,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1年} other{{count}年}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count}年} other{{count}年}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -3487,7 +3487,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{登出 1 個裝置} other{登出 {count} 個裝置}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{登出 {count} 個裝置} other{登出 {count} 個裝置}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -3496,7 +3496,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{登出 1 個裝置} other{登出 {count} 個裝置}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{登出 {count} 個裝置} other{登出 {count} 個裝置}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -3903,7 +3903,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "正在上傳 {count, plural, =1{1 個檔案} other{{count} 個檔案}}",
+    "chatUploadingAttachmentsSummary": "正在上傳 {count, plural, =1{{count} 個檔案} other{{count} 個檔案}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -4296,7 +4296,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{由於 flux capacitor 故障，有 1 個社群暫時無法使用。}other{由於 flux capacitor 故障，有 {count} 個社群暫時無法使用。}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{由於 flux capacitor 故障，有 {count} 個社群暫時無法使用。}other{由於 flux capacitor 故障，有 {count} 個社群暫時無法使用。}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -4834,7 +4834,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{您已從 1 個其他裝置連線到此語音頻道。您想怎麼做？} other{您已從 {count} 個其他裝置連線到此語音頻道。您想怎麼做？}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{您已從 {count} 個其他裝置連線到此語音頻道。您想怎麼做？} other{您已從 {count} 個其他裝置連線到此語音頻道。您想怎麼做？}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -4928,7 +4928,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 位參與者} other{{count} 位參與者}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{{count} 位參與者} other{{count} 位參與者}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -6423,7 +6423,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{1 位成員} other{{count} 位成員}}",
+    "discoveryMemberCount": "{count, plural, one{{count} 位成員} other{{count} 位成員}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -9517,7 +9517,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 個連線} other {{count} 個連線}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count} 個連線} other {{count} 個連線}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -10621,7 +10621,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ 無上限} =1 {1 位成員} other {{count} 位成員}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ 無上限} =1 {{count} 位成員} other {{count} 位成員}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -10929,7 +10929,7 @@
     "@shareMediaFailedToast": {
         "description": "Toast shown when sharing media to all destinations fails."
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 小時} other{{hours} 小時}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours} 小時} other{{hours} 小時}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -10938,7 +10938,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1 分鐘} other{{minutes} 分鐘}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes} 分鐘} other{{minutes} 分鐘}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -11102,7 +11102,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 小時} other{{hours} 小時}} {minutes, plural, =1{1 分鐘} other{{minutes} 分鐘}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} 小時} other{{hours} 小時}} {minutes, plural, =1{{minutes} 分鐘} other{{minutes} 分鐘}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -11310,7 +11310,7 @@
     "@channelDetailsSearchFilterSort": {
         "description": "Sort filter chip label in channel message search."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 個結果} other{{count} 個結果}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count} 個結果} other{{count} 個結果}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -11376,7 +11376,7 @@
     "@addGuildCreateVerifyDescription": {
         "description": "Gate description when the user must verify email before creating a community."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 封鎖訊息} other{{count} 則封鎖訊息}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{{count} 封鎖訊息} other{{count} 則封鎖訊息}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -11385,7 +11385,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 則潛在的垃圾訊息} other{{count} 則潛在的垃圾訊息}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{{count} 則潛在的垃圾訊息} other{{count} 則潛在的垃圾訊息}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 天的 {productName}} other{{count} 天的 {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} 天的 {productName}} other{{count} 天的 {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 週的 {productName}} other{{count} 週的 {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} 週的 {productName}} other{{count} 週的 {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 個月的 {productName}} other{{count} 個月的 {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} 個月的 {productName}} other{{count} 個月的 {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 年的 {productName}} other{{count} 年的 {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} 年的 {productName}} other{{count} 年的 {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {
@@ -11995,7 +11995,7 @@
     "@networkErrorMessage": {
         "description": "Generic message shown when a network request fails."
     },
-    "relativeTimeWeeks": "{count, plural, =1{1 週前} other{{count} 週前}}",
+    "relativeTimeWeeks": "{count, plural, =1{{count} 週前} other{{count} 週前}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -12004,7 +12004,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{1 分鐘後} other{{count} 分鐘後}}",
+    "relativeTimeInMinutes": "{count, plural, =1{{count} 分鐘後} other{{count} 分鐘後}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -12013,7 +12013,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{1 小時後} other{ {count} 小時後}}",
+    "relativeTimeInHours": "{count, plural, =1{{count} 小時後} other{ {count} 小時後}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -12022,7 +12022,7 @@
             }
         }
     },
-    "relativeTimeInDays": "{count, plural, =1{1 天後} other{{count} 天後}}",
+    "relativeTimeInDays": "{count, plural, =1{{count} 天後} other{{count} 天後}}",
     "@relativeTimeInDays": {
         "description": "Relative time in future days.",
         "placeholders": {
@@ -12040,7 +12040,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "{count, plural, =1{1 個月後} other{ {count} 個月後}}",
+    "relativeTimeInMonths": "{count, plural, =1{{count} 個月後} other{ {count} 個月後}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -14807,7 +14807,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 個授權} other{{count} 個授權}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count} 個授權} other{{count} 個授權}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -14852,7 +14852,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 則提及} other{{count} 則提及}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{{count} 則提及} other{{count} 則提及}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -15429,7 +15429,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {1 分鐘前} other {{count} 分鐘前}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {{count} 分鐘前} other {{count} 分鐘前}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -15438,7 +15438,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {1 小時前} other {{count} 小時前}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {{count} 小時前} other {{count} 小時前}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -16135,7 +16135,7 @@
     "channelSettingsAnnouncementChannel": "公告頻道",
     "channelSettingsAnnouncementChannelDescription": "讓其他社群追蹤此頻道，並取得您發布內容的副本。",
     "channelSettingsStopAnnouncementTitle": "停止作為公告頻道？",
-    "channelSettingsStopAnnouncementBody": "{count, plural, =1{有 1 個頻道正在追蹤此頻道。將其轉換為文字頻道會移除該追蹤。} other{有 {count} 個頻道正在追蹤此頻道。將其轉換為文字頻道會移除這些追蹤。}}",
+    "channelSettingsStopAnnouncementBody": "{count, plural, =1{有 {count} 個頻道正在追蹤此頻道。將其轉換為文字頻道會移除該追蹤。} other{有 {count} 個頻道正在追蹤此頻道。將其轉換為文字頻道會移除這些追蹤。}}",
     "@channelSettingsStopAnnouncementBody": {
         "placeholders": {
             "count": {
@@ -16277,7 +16277,7 @@
             }
         }
     },
-    "durationMinutes": "{count, plural, =1{1 分鐘} other{{count} 分鐘}}",
+    "durationMinutes": "{count, plural, =1{{count} 分鐘} other{{count} 分鐘}}",
     "@durationMinutes": {
         "placeholders": {
             "count": {
@@ -16285,7 +16285,7 @@
             }
         }
     },
-    "durationSeconds": "{count, plural, =1{1 秒} other{{count} 秒}}",
+    "durationSeconds": "{count, plural, =1{{count} 秒} other{{count} 秒}}",
     "@durationSeconds": {
         "placeholders": {
             "count": {
@@ -18458,7 +18458,7 @@
     "@forumSaveTags": {
         "description": "Forum and media channel UI."
     },
-    "forumTagsLimitHint": "{count, plural, =1{最多可選擇 1 個標籤。} other{最多可選擇 {count} 個標籤。}}",
+    "forumTagsLimitHint": "{count, plural, =1{最多可選擇 {count} 個標籤。} other{最多可選擇 {count} 個標籤。}}",
     "@forumTagsLimitHint": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18604,7 +18604,7 @@
     "@forumTagModeratedBadge": {
         "description": "Forum and media channel UI."
     },
-    "forumPostCooldown": "{seconds, plural, =1{您可以在 1 秒後再次發文。} other{您可以在 {seconds} 秒後再次發文。}}",
+    "forumPostCooldown": "{seconds, plural, =1{您可以在 {seconds} 秒後再次發文。} other{您可以在 {seconds} 秒後再次發文。}}",
     "@forumPostCooldown": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18976,7 +18976,7 @@
             }
         }
     },
-    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{1 張貼圖} other{{count} 張貼圖}}",
+    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{{count} 張貼圖} other{{count} 張貼圖}}",
     "@stickerPlutoniumUpsellStickerCount": {
         "description": "Sticker count label in the sticker picker upsell banner.",
         "placeholders": {

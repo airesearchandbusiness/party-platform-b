@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -29,6 +31,27 @@ class _TouchPrimaryModality extends InputModalityNotifier {
 class _MousePrimaryModality extends InputModalityNotifier {
   @override
   bool build() => false;
+}
+
+/// Keeps the file name the save dialog was opened with, and cancels it.
+class _FakePicker extends FilePickerPlatform {
+  String? fileName;
+
+  @override
+  Future<Uri?> saveFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+    String? dialogTitle,
+    String? initialDirectory,
+    void Function(FilePickerStatus)? onFileSaving,
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    this.fileName = fileName;
+    return null;
+  }
 }
 
 const String _testAttachmentImageUrl =
@@ -234,6 +257,47 @@ void main() {
       expect(find.byTooltip('Close media viewer'), findsOneWidget);
       expect(find.byType(TouchMediaViewerPage), findsNothing);
     });
+
+    for (final (String, String?, String) c in <(String, String?, String)>[
+      ('Patch 1.2: is it out?', null, 'Patch 1.2_ is it out_.png'),
+      ('../../app.sqlite', null, '.._.._app.sqlite.png'),
+      ('Sunset.jpg', null, 'Sunset.jpg'),
+      // A file someone uploaded keeps its own name.
+      ('notes.v2', 'attachment', 'notes.v2'),
+    ]) {
+      testWidgets('"${c.$1}" is offered for saving as "${c.$3}"', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(1400, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        final FilePickerPlatform real = FilePickerPlatform.instance;
+        final _FakePicker picker = _FakePicker();
+        FilePickerPlatform.instance = picker;
+        addTearDown(() => FilePickerPlatform.instance = real);
+
+        await tester.pumpWidget(
+          _mouseApp(
+            AttachmentMediaViewerShell(
+              items: [
+                AttachmentMediaViewerItem(
+                  url: _testAttachmentImageUrl,
+                  filename: c.$1,
+                  attachmentId: c.$2,
+                  contentType: 'image/png',
+                ),
+              ],
+              initialIndex: 0,
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.tap(find.byTooltip(testL10n.mediaViewerDownload));
+        await tester.pump();
+
+        expect(picker.fileName, c.$3);
+      });
+    }
 
     testWidgets('shows attachment description in the desktop info pill', (
       tester,

@@ -316,6 +316,25 @@ void main() {
       );
     });
 
+    test('an invite link in a message is hidden in streamer mode', () async {
+      final ProviderContainer c = await _startBinding(streamer: true);
+      await c
+          .read(streamerModeProvider.notifier)
+          .setDisableNotifications(value: false);
+      await _emit(
+        c,
+        triageMessage(
+          '100000000000000001',
+          content: 'join https://fluxer.gg/sEcReT42 now',
+        ),
+        shows: 1,
+      );
+      expect(
+        _bindingsOf(_plugin.shown.single)['partyBody'],
+        'join Invite link hidden now',
+      );
+    });
+
     test('a highlight word shows the banner again', () async {
       final ProviderContainer c = await _startBinding();
       await _emit(c, triageMessage('100000000000000001'), shows: 1);
@@ -396,6 +415,7 @@ void main() {
       // Read on another device, but only up to an older message.
       await PushNotificationClear.cancelForChannel(
         'c1',
+        userId: kTriageTestUid,
         upToMessageId: '100000000000000004',
       );
       expect(_plugin.cancelled, isEmpty);
@@ -403,6 +423,7 @@ void main() {
       // The gateway's message ack (MESSAGE_ACK) up to the newest message.
       await PushNotificationClear.cancelForChannel(
         'c1',
+        userId: kTriageTestUid,
         upToMessageId: '100000000000000005',
       );
       expect(_plugin.cancelled, <int>[partyChannelToastId('c1')]);

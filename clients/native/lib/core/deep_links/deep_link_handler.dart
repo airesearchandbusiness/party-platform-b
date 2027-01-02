@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
 import 'package:fluxer_app/core/providers/app/splash_exit_allowed_provider.dart';
 import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_reconnect_provider.dart';
+import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/core/providers/instance/well_known_provider.dart';
 import 'package:fluxer_app/core/push/notification/pending_path_provider.dart';
@@ -66,6 +67,14 @@ class DeepLinkHandler extends _$DeepLinkHandler {
   }
 
   void _handleDeepLink(Uri uri) {
+    try {
+      _routeDeepLink(uri);
+    } on FormatException {
+      talker.warning('[DeepLink] Ignored a link that cannot be decoded');
+    }
+  }
+
+  void _routeDeepLink(Uri uri) {
     final Uri normalizedUri = normalizeIncomingDeepLinkUri(uri);
     talker.info('[DeepLink] Received: ${sanitizeDeepLinkForLog(uri)}');
 
@@ -96,8 +105,10 @@ class DeepLinkHandler extends _$DeepLinkHandler {
 
     final isAuthenticated = ref.read(authStateProvider);
     if (!isAuthenticated) {
-      _pendingDeepLink = normalizedUri;
-      _extractInviteCode(normalizedUri);
+      // An invite waits as a code, which registering also sends.
+      _pendingDeepLink = _extractInviteCode(normalizedUri)
+          ? null
+          : normalizedUri;
       talker.info('[DeepLink] Queued for after auth');
       return;
     }
@@ -137,7 +148,10 @@ class DeepLinkHandler extends _$DeepLinkHandler {
     return true;
   }
 
-  void _extractInviteCode(Uri uri) {
+  bool _extractInviteCode(Uri uri) {
+    if (uri.pathSegments.firstOrNull != 'invite') {
+      return false;
+    }
     final String inviteBase = ref.read(instanceInviteBaseUrlProvider);
     final String? code = parseInviteCode(
       uri.toString(),
@@ -146,13 +160,15 @@ class DeepLinkHandler extends _$DeepLinkHandler {
     if (code != null) {
       ref.read(pendingInviteCodeProvider.notifier).store(code);
       talker.info('[DeepLink] Stored invite code for auth flow');
-      return;
+      return true;
     }
     if (uri.pathSegments.length >= 2 && uri.pathSegments.first == 'invite') {
       final String codeFromPath = uri.pathSegments[1];
       ref.read(pendingInviteCodeProvider.notifier).store(codeFromPath);
       talker.info('[DeepLink] Stored invite code for auth flow');
+      return true;
     }
+    return false;
   }
 
   void _extractRegistrationUrlCode(Uri uri) {
@@ -189,9 +205,15 @@ class DeepLinkHandler extends _$DeepLinkHandler {
   }
 
   bool _tryHandleRecoverLink(Uri uri) {
-    if (uri.pathSegments.firstOrNull != 'recover' ||
-        !ref.read(instanceRuntimeConfigProvider).usernameSignIn) {
+    if (uri.pathSegments.firstOrNull != 'recover') {
       return false;
+    }
+    if (!ref.read(instanceRuntimeConfigProvider).usernameSignIn) {
+      if (!ref.read(wellKnownProvider).isLoading) {
+        return false;
+      }
+      unawaited(_recoverOnceServerIsKnown(uri));
+      return true;
     }
     if (ref.read(authStateProvider)) {
       return true;
@@ -209,9 +231,35 @@ class DeepLinkHandler extends _$DeepLinkHandler {
     return true;
   }
 
+  /// A link that starts the app arrives before the server has said whether
+  /// it uses recovery keys.
+  Future<void> _recoverOnceServerIsKnown(Uri uri) async {
+    try {
+      await ref.read(wellKnownProvider.future);
+    } on Object catch (e) {
+      talker.warning('[DeepLink] Recovery link dropped, server unknown: $e');
+      return;
+    }
+    if (ref.mounted) {
+      _tryHandleRecoverLink(uri);
+    }
+  }
+
+  /// Opens what waited for a sign-in, for the account that just signed in. An
+  /// invite comes before another link, and is used only this once.
   void processPendingDeepLink() {
-    final pending = _pendingDeepLink;
+    final Uri? link = _pendingDeepLink;
     _pendingDeepLink = null;
+    final PendingInviteCode invite = ref.read(
+      pendingInviteCodeProvider.notifier,
+    );
+    final String? code = invite.codeFor(
+      ref.read(activeInstanceProvider).apiBaseUrl,
+    );
+    invite.clear();
+    final Uri? pending = code == null
+        ? link
+        : Uri(path: RoutePaths.inviteLink(code));
     if (pending != null) {
       _processDeepLink(pending);
     }
@@ -221,7 +269,10 @@ class DeepLinkHandler extends _$DeepLinkHandler {
     if (path.isEmpty || !path.startsWith('/')) {
       return;
     }
-    final Uri uri = Uri(path: path);
+    final Uri? uri = Uri.tryParse(path);
+    if (uri == null) {
+      return;
+    }
     talker.info('[DeepLink] Push path: $path');
     _handleDeepLink(uri);
   }

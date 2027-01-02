@@ -3,6 +3,7 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/picker_search_input.dart';
 import 'package:fluxer_app/features/dm/providers/add_friends_to_group_controller.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -127,6 +128,9 @@ class _AddFriendsToGroupBodyState extends ConsumerState<AddFriendsToGroupBody> {
             SizedBox(height: context.layout.s2),
             FluxerInput(
               readOnly: true,
+              obscureText: ref.watch(
+                streamerModeProvider.select((s) => s.shouldHideInviteLinks),
+              ),
               hint: l10n.groupDmGenerateInviteLink,
               controller: _inviteController,
               trailing: Padding(

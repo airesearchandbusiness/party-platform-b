@@ -101,4 +101,26 @@ void main() {
         });
     expect(identity.iconUrl, isNull);
   });
+
+  test('accounts with the same display name are told apart', () async {
+    final FluxerDatabase db = database;
+    for (final String name in <String>['neo', 'smurf']) {
+      await db.authSessionDao.saveSessionMetadata(
+        userId: 'id-$name',
+        username: name,
+      );
+      await db.authSessionDao.updateUserData(
+        userId: 'id-$name',
+        username: name,
+        discriminator: null,
+        avatar: null,
+        email: null,
+        globalName: 'Neo',
+      );
+    }
+    expect(await readPushAccountName(db, 'id-neo'), 'neo');
+    expect(await readPushAccountName(db, 'id-smurf'), 'smurf');
+    expect(await readPushAccountName(db, 'gone'), isNull);
+    expect(await readPushAccountName(db, null), isNull);
+  });
 }

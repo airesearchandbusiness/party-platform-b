@@ -1489,7 +1489,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 власний емоджі} other{{count} власних емоджі}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} власний емоджі} other{{count} власних емоджі}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -1498,7 +1498,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 спільнота} other{{count} спільноти}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} спільнота} other{{count} спільноти}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -2497,7 +2497,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{1 рік тому} other{{count} років тому}}",
+    "relativeTimeYears": "{count, plural, =1{{count} рік тому} other{{count} років тому}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -2506,7 +2506,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{1 місяць тому} other{{count} місяців тому}}",
+    "relativeTimeMonths": "{count, plural, =1{{count} місяць тому} other{{count} місяців тому}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -2515,7 +2515,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{1 день тому} other{{count} днів тому}}",
+    "relativeTimeDays": "{count, plural, =1{{count} день тому} other{{count} днів тому}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -2524,7 +2524,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{1 годину тому} other{{count} годин тому}}",
+    "relativeTimeHours": "{count, plural, =1{{count} годину тому} other{{count} годин тому}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -2533,7 +2533,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{1 хвилину тому} other{{count} хвилин тому}}",
+    "relativeTimeMinutes": "{count, plural, =1{{count} хвилину тому} other{{count} хвилин тому}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3402,7 +3402,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1 хв} other{{count} хв}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count} хв} other{{count} хв}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -3411,7 +3411,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1 год} other{{count} год}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count} год} other{{count} год}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -3420,7 +3420,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1 д} other{{count} д}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count} д} other{{count} д}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -3429,7 +3429,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1 міс} other{{count} міс}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count} міс} other{{count} міс}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -3438,7 +3438,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1 р} other{{count} р}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count} р} other{{count} р}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -3487,7 +3487,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{Вийти з 1 пристрою} other{Вийти з {count} пристроїв}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{Вийти з {count} пристрою} other{Вийти з {count} пристроїв}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -3496,7 +3496,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Вийти з 1 пристрою} other{Вийти з {count} пристроїв}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Вийти з {count} пристрою} other{Вийти з {count} пристроїв}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -3903,7 +3903,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "Завантаження {count, plural, =1{1 файлу} other{{count} файлів}}",
+    "chatUploadingAttachmentsSummary": "Завантаження {count, plural, =1{{count} файлу} other{{count} файлів}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -4296,7 +4296,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1 спільнота тимчасово недоступна через несправність конденсатора потоку.} other{{count} спільнот тимчасово недоступні через несправність конденсатора потоку.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count} спільнота тимчасово недоступна через несправність конденсатора потоку.} other{{count} спільнот тимчасово недоступні через несправність конденсатора потоку.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -4834,7 +4834,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{Ви вже підключені до цього голосового каналу з 1 іншого пристрою. Що ви хочете зробити?} other{Ви вже підключені до цього голосового каналу з {count} інших пристроїв. Що ви хочете зробити?}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{Ви вже підключені до цього голосового каналу з {count} іншого пристрою. Що ви хочете зробити?} other{Ви вже підключені до цього голосового каналу з {count} інших пристроїв. Що ви хочете зробити?}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -4928,7 +4928,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 учасник} other{{count} учасників}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{{count} учасник} other{{count} учасників}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -6423,7 +6423,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{1 учасник} other{{count} учасників}}",
+    "discoveryMemberCount": "{count, plural, one{{count} учасник} other{{count} учасників}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -10153,7 +10153,7 @@
     "@profileLocalTimePrivacyCommunityMembersDesc": {
         "description": "Profile timezone privacy option description for Community members."
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 година} other{{hours} годин}} {minutes, plural, =1{1 хвилина} other{{minutes} хвилин}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} година} other{{hours} годин}} {minutes, plural, =1{{minutes} хвилина} other{{minutes} хвилин}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -10531,7 +10531,7 @@
     "@channelDetailsSearchFilterSort": {
         "description": "Sort filter chip label in channel message search."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 результат} other{{count} результатів}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count} результат} other{{count} результатів}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -10678,7 +10678,7 @@
     "@channelDetailsActionMore": {
         "description": "More action button label in channel details."
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 година} other{{hours} годин}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours} година} other{{hours} годин}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -10687,7 +10687,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1 хвилина} other{{minutes} хвилин}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes} хвилина} other{{minutes} хвилин}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -11036,7 +11036,7 @@
     "@nagbarEnableNotifications": {
         "description": "Push notification permission nagbar CTA."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 заблоковане повідомлення} other{{count} заблокованих повідомлень}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{{count} заблоковане повідомлення} other{{count} заблокованих повідомлень}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -11045,7 +11045,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 потенційний спам-повідомлення} other{{count} потенційних спам-повідомлень}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{{count} потенційний спам-повідомлення} other{{count} потенційних спам-повідомлень}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -11350,7 +11350,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Без обмежень} =1 {1 учасник} other {{count} учасників}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Без обмежень} =1 {{count} учасник} other {{count} учасників}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -11367,7 +11367,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 з'єднання} other {{count} з'єднань}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count} з'єднання} other {{count} з'єднань}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 день {productName}} other{{count} днів {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} день {productName}} other{{count} днів {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 тиждень {productName}} other{{count} тижнів {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} тиждень {productName}} other{{count} тижнів {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 місяць {productName}} other{{count} місяців {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} місяць {productName}} other{{count} місяців {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 рік {productName}} other{{count} років {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} рік {productName}} other{{count} років {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {
@@ -11995,7 +11995,7 @@
     "@networkErrorMessage": {
         "description": "Generic message shown when a network request fails."
     },
-    "relativeTimeWeeks": "{count, plural, =1{1 тиждень тому} other{{count} тижнів тому}}",
+    "relativeTimeWeeks": "{count, plural, =1{{count} тиждень тому} other{{count} тижнів тому}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -12013,7 +12013,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{за 1 годину} other{за {count} години}}",
+    "relativeTimeInHours": "{count, plural, =1{за {count} годину} other{за {count} години}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -12022,7 +12022,7 @@
             }
         }
     },
-    "relativeTimeInDays": "{count, plural, =1{за 1 день} other{за {count} днів}}",
+    "relativeTimeInDays": "{count, plural, =1{за {count} день} other{за {count} днів}}",
     "@relativeTimeInDays": {
         "description": "Relative time in future days.",
         "placeholders": {
@@ -12031,7 +12031,7 @@
             }
         }
     },
-    "relativeTimeInWeeks": "{count, plural, =1{за 1 тиждень} other{за {count} тижні}}",
+    "relativeTimeInWeeks": "{count, plural, =1{за {count} тиждень} other{за {count} тижні}}",
     "@relativeTimeInWeeks": {
         "description": "Relative time in future weeks.",
         "placeholders": {
@@ -12040,7 +12040,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "{count, plural, =1{через 1 місяць} other{через {count} місяців}}",
+    "relativeTimeInMonths": "{count, plural, =1{через {count} місяць} other{через {count} місяців}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -12049,7 +12049,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{через 1 рік} other{через {count} роки}}",
+    "relativeTimeInYears": "{count, plural, =1{через {count} рік} other{через {count} роки}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -14815,7 +14815,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 ліцензія} other{{count} ліцензій}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count} ліцензія} other{{count} ліцензій}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -14860,7 +14860,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 згадка} other{{count} згадок}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{{count} згадка} other{{count} згадок}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -15437,7 +15437,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {1 хвилину тому} other {{count} хвилин тому}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {{count} хвилину тому} other {{count} хвилин тому}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -15446,7 +15446,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {1 годину тому} other {{count} годин тому}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {{count} годину тому} other {{count} годин тому}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {

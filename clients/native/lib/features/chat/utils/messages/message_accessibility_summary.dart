@@ -2,6 +2,7 @@ import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/attachments/voice_message_attachment.dart';
 import 'package:fluxer_app/features/chat/utils/messages/message_content_stripper.dart';
 import 'package:fluxer_app/features/chat/utils/messages/system_message_text.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
 const int kMessageAccessibilitySummaryMaxLength = 120;
@@ -39,6 +40,7 @@ String messageAccessibilitySummary(
   FluxerLocalizations l10n, {
   String? mentionedUserName,
   String? currentUserId,
+  String? hiddenInviteLabel,
 }) {
   final String? summary = _resolveAccessibilitySummary(
     message,
@@ -46,8 +48,11 @@ String messageAccessibilitySummary(
     mentionedUserName: mentionedUserName,
     currentUserId: currentUserId,
   );
+  final String text = summary ?? l10n.messageAccessibilityEmptySummary;
   return truncateAccessibilitySummary(
-    summary ?? l10n.messageAccessibilityEmptySummary,
+    hiddenInviteLabel == null
+        ? text
+        : replaceInviteLinks(text, hiddenInviteLabel),
   );
 }
 

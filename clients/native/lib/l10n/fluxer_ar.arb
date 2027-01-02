@@ -1489,7 +1489,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 رمز تعبيري مخصص} other{{count} رموز تعبيرية مخصصة}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} رمز تعبيري مخصص} other{{count} رموز تعبيرية مخصصة}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -1498,7 +1498,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 مجتمع} other{{count} مجتمعات}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} مجتمع} other{{count} مجتمعات}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -3402,7 +3402,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1د} other{{count}د}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count}د} other{{count}د}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -3411,7 +3411,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1س} other{{count}س}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count}س} other{{count}س}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -3420,7 +3420,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1ي} other{{count}ي}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count}ي} other{{count}ي}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -3429,7 +3429,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1ش} other{{count}ش}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count}ش} other{{count}ش}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -3438,7 +3438,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1س} other{{count}س}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count}س} other{{count}س}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {

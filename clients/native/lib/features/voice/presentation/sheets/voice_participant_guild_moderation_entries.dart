@@ -23,7 +23,6 @@ List<VoiceParticipantMenuEntry> buildVoiceParticipantGuildModerationEntries({
   required String userId,
   required String username,
   required ProfileMenuCapabilities capabilities,
-  required String? currentNick,
   required VoidCallback close,
 }) {
   final List<VoiceParticipantMenuEntry> entries = <VoiceParticipantMenuEntry>[];
@@ -57,9 +56,6 @@ List<VoiceParticipantMenuEntry> buildVoiceParticipantGuildModerationEntries({
                     guildId: guildId,
                     userId: userId,
                     body: GuildMemberUpdateRequest(
-                      nick: currentNick == null
-                          ? const JsonNullable.undefined()
-                          : JsonNullable.of(currentNick),
                       communicationDisabledUntil: JsonNullable.of(
                         DateTime.now().toUtc().add(Duration(seconds: seconds)),
                       ),

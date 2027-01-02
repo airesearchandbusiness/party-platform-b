@@ -8,10 +8,12 @@ import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/presentation/add_account_screen.dart';
 import 'package:fluxer_app/features/auth/presentation/sheets/account_switcher_sheet.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart';
 import 'package:fluxer_app/features/profile/domain/presence_status_labels.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/status_change_sheet.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/status_indicator/fluxer_status_indicator.dart';
@@ -75,7 +77,11 @@ class _UserProfileSelfCardState extends ConsumerState<UserProfileSelfCard> {
       settings?.customStatus,
     );
     final String? customStatus = serializeCustomStatus(normalizedCustomStatus);
-    final String customStatusText = normalizedCustomStatus?.text?.trim() ?? '';
+    final String rawStatusText = normalizedCustomStatus?.text?.trim() ?? '';
+    final String customStatusText =
+        ref.watch(streamerModeProvider.select((s) => s.shouldHideInviteLinks))
+        ? replaceInviteLinks(rawStatusText, l10n.inviteLinkHidden)
+        : rawStatusText;
     final bool hasCustomStatus = hasVisibleCustomStatus(customStatus);
     final Color statusColor = resolveStatusColor(context, status);
     final TextStyle valueStyle = context.textStyles.bodySmall.copyWith(

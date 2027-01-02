@@ -43,14 +43,13 @@ class ComposerTextSession {
     if (_suppressControllerToStateSync) {
       return;
     }
-    if (_controller.value.composing.isValid) {
-      return;
-    }
     if (_isApplyingWireText) {
       return;
     }
     final String wire = stripPrivateUseCharacters(_controller.toWireText());
-    if (wire == _lastWireTextPushedToState) {
+    if (_controller.value.composing.isValid ||
+        wire == _lastWireTextPushedToState) {
+      _ref.read(chatViewModelProvider.notifier).noteTextBox(wire);
       return;
     }
     _awaitingInitialChannelSync = false;
@@ -68,15 +67,21 @@ class ComposerTextSession {
     final String wire = stripPrivateUseCharacters(
       _ref.read(chatViewModelProvider).messageText,
     );
+    // Whatever was waiting to be written is older than this text.
+    _wireSyncDebounceTimer?.cancel();
+    _wireSyncPendingWire = null;
     if (_controller.toWireText() == wire) {
       _lastWireTextPushedToState = wire;
+      return;
+    }
+    if (_ref.read(chatViewModelProvider.notifier).takeReturnedText(wire)) {
+      _awaitingInitialChannelSync = false;
+      unawaited(applyWireTextFromState(wire, force: true));
       return;
     }
     if (_awaitingInitialChannelSync &&
         stripPrivateUseCharacters(_controller.toWireText()).isEmpty) {
       _awaitingInitialChannelSync = false;
-      _wireSyncDebounceTimer?.cancel();
-      _wireSyncPendingWire = null;
       unawaited(applyWireTextFromState(wire, force: true));
       return;
     }
@@ -84,7 +89,6 @@ class ComposerTextSession {
       return;
     }
 
-    _wireSyncDebounceTimer?.cancel();
     _wireSyncPendingWire = wire;
     _wireSyncDebounceTimer = Timer(const Duration(milliseconds: 150), () {
       final String? pendingWire = _wireSyncPendingWire;
@@ -160,6 +164,7 @@ class ComposerTextSession {
     }
     final int generation = ++_wireApplyGeneration;
     _isApplyingWireText = true;
+    _ref.read(chatViewModelProvider.notifier).noteTextBox(wire);
     try {
       await _controller
           .applyWireText(wire, force: force)

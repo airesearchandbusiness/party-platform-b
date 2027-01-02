@@ -95,6 +95,10 @@ class ChatAttachmentAudioController extends ChangeNotifier {
   bool _hasStarted = false;
   bool _playbackFinished = false;
   bool _disposed = false;
+
+  /// Goes up with each start, pause and stop, so that a start that waited for
+  /// its file does not play after a later pause or stop.
+  int _command = 0;
   Timer? _orphanReleaseTimer;
   Duration _duration = Duration.zero;
   double _volume = 1;
@@ -143,14 +147,15 @@ class ChatAttachmentAudioController extends ChangeNotifier {
       return true;
     }
     _orphanReleaseTimer?.cancel();
+    final int command = ++_command;
     _hasStarted = true;
     _isLoading = true;
     _notify();
     try {
       final AudioPlayer player = _ensurePlayer();
       if (_playbackFinished || _isAtEndOfTrack) {
-        await _replayFromStart(player);
-        _sessionReporter.sync(playing: true);
+        await _prepareFromStart(player);
+        await _resumeFor(command, player);
         return true;
       }
       if (!_hasPreparedSource) {
@@ -159,15 +164,27 @@ class ChatAttachmentAudioController extends ChangeNotifier {
       } else {
         await _renewExpiredSource(player);
       }
-      await player.resume();
-      _sessionReporter.sync(playing: true);
+      await _resumeFor(command, player);
       return true;
     } on Object {
       scheduleMicrotask(_releaseIfOrphaned);
-      return _hasPreparedSource;
+      return _hasPreparedSource || command != _command;
     } finally {
       _isLoading = false;
       _notify();
+      if (command != _command) {
+        scheduleMicrotask(_releaseIfOrphaned);
+      }
+    }
+  }
+
+  Future<void> _resumeFor(int command, AudioPlayer player) async {
+    if (_disposed || command != _command) {
+      return;
+    }
+    await player.resume();
+    if (!_disposed && command == _command) {
+      _sessionReporter.sync(playing: true);
     }
   }
 
@@ -175,6 +192,7 @@ class ChatAttachmentAudioController extends ChangeNotifier {
     if (_disposed) {
       return;
     }
+    _command++;
     _isPlaying = false;
     _sessionReporter.sync(playing: false);
     _notify();
@@ -190,9 +208,11 @@ class ChatAttachmentAudioController extends ChangeNotifier {
       return;
     }
     _orphanReleaseTimer?.cancel();
+    final int command = ++_command;
     final AudioPlayer player = _ensurePlayer();
     if (_playbackFinished || _isAtEndOfTrack) {
-      await _replayFromStart(player);
+      await _prepareFromStart(player);
+      await _resumeFor(command, player);
       return;
     }
     if (!_hasPreparedSource) {
@@ -200,10 +220,11 @@ class ChatAttachmentAudioController extends ChangeNotifier {
     } else {
       await _renewExpiredSource(player);
     }
-    await player.resume();
+    await _resumeFor(command, player);
   }
 
   Future<void> stop() async {
+    _command++;
     await _player?.stop();
     if (_disposed) {
       return;
@@ -326,15 +347,11 @@ class ChatAttachmentAudioController extends ChangeNotifier {
       return;
     }
     final bool wasPlaying = _isPlaying;
+    final int command = _command;
     await _renewExpiredSource(player);
-    if (wasPlaying && !_disposed) {
-      await player.resume();
+    if (wasPlaying) {
+      await _resumeFor(command, player);
     }
-  }
-
-  Future<void> _replayFromStart(AudioPlayer player) async {
-    await _prepareFromStart(player);
-    await player.resume();
   }
 
   Future<bool> _safeSeek(AudioPlayer player, Duration target) async {

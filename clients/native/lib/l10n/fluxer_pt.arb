@@ -1489,7 +1489,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 emoji personalizado} other{{count} emojis personalizados}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} emoji personalizado} other{{count} emojis personalizados}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -1498,7 +1498,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 comunidade} other{{count} comunidades}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} comunidade} other{{count} comunidades}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -2497,7 +2497,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{há 1 ano} other{há {count} anos}}",
+    "relativeTimeYears": "{count, plural, =1{há {count} ano} other{há {count} anos}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -2506,7 +2506,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{há 1 mês} other{há {count} meses}}",
+    "relativeTimeMonths": "{count, plural, =1{há {count} mês} other{há {count} meses}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -2515,7 +2515,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{há 1 dia} other{há {count} dias}}",
+    "relativeTimeDays": "{count, plural, =1{há {count} dia} other{há {count} dias}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -2524,7 +2524,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{há 1 hora} other{há {count} horas}}",
+    "relativeTimeHours": "{count, plural, =1{há {count} hora} other{há {count} horas}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -2533,7 +2533,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{há 1 minuto} other{há {count} minutos}}",
+    "relativeTimeMinutes": "{count, plural, =1{há {count} minuto} other{há {count} minutos}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3402,7 +3402,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1min} other{{count}min}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count}min} other{{count}min}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -3411,7 +3411,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1h} other{{count}h}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count}h} other{{count}h}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -3420,7 +3420,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1d} other{{count}d}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count}d} other{{count}d}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -3429,7 +3429,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1mês} other{{count}m}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count}mês} other{{count}m}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -3438,7 +3438,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1a} other{{count}a}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count}a} other{{count}a}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -3487,7 +3487,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{Sair de 1 dispositivo} other{Sair de {count} dispositivos}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{Sair de {count} dispositivo} other{Sair de {count} dispositivos}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -3496,7 +3496,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Sair de 1 dispositivo} other{Sair de {count} dispositivos}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Sair de {count} dispositivo} other{Sair de {count} dispositivos}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -3903,7 +3903,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "Enviando {count, plural, =1{1 arquivo} other{{count} arquivos}}",
+    "chatUploadingAttachmentsSummary": "Enviando {count, plural, =1{{count} arquivo} other{{count} arquivos}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -4296,7 +4296,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1 comunidade está temporariamente indisponível devido a um mau funcionamento do capacitor de fluxo.} other{{count} comunidades estão temporariamente indisponíveis devido a um mau funcionamento do capacitor de fluxo.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count} comunidade está temporariamente indisponível devido a um mau funcionamento do capacitor de fluxo.} other{{count} comunidades estão temporariamente indisponíveis devido a um mau funcionamento do capacitor de fluxo.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -4834,7 +4834,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{Você já está conectado a este canal de voz de 1 outro dispositivo. O que você gostaria de fazer?} other{Você já está conectado a este canal de voz de {count} outros dispositivos. O que você gostaria de fazer?}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{Você já está conectado a este canal de voz de {count} outro dispositivo. O que você gostaria de fazer?} other{Você já está conectado a este canal de voz de {count} outros dispositivos. O que você gostaria de fazer?}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -4928,7 +4928,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 participante} other{{count} participantes}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{{count} participante} other{{count} participantes}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -6461,7 +6461,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{1 membro} other{{count} membros}}",
+    "discoveryMemberCount": "{count, plural, one{{count} membro} other{{count} membros}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -8931,7 +8931,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 dia de {productName}} other{{count} dias de {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} dia de {productName}} other{{count} dias de {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -8944,7 +8944,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 semana de {productName}} other{{count} semanas de {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} semana de {productName}} other{{count} semanas de {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -8957,7 +8957,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 mês de {productName}} other{{count} meses de {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} mês de {productName}} other{{count} meses de {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -8970,7 +8970,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 ano de {productName}} other{{count} anos de {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} ano de {productName}} other{{count} anos de {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {
@@ -9179,7 +9179,7 @@
     "@networkErrorMessage": {
         "description": "Generic message shown when a network request fails."
     },
-    "relativeTimeWeeks": "{count, plural, =1{há 1 semana} other{há {count} semanas}}",
+    "relativeTimeWeeks": "{count, plural, =1{há {count} semana} other{há {count} semanas}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -9188,7 +9188,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{em 1 minuto} other{em {count} minutos}}",
+    "relativeTimeInMinutes": "{count, plural, =1{em {count} minuto} other{em {count} minutos}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -9197,7 +9197,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{em 1 hora} other{em {count} horas}}",
+    "relativeTimeInHours": "{count, plural, =1{em {count} hora} other{em {count} horas}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -9206,7 +9206,7 @@
             }
         }
     },
-    "relativeTimeInDays": "{count, plural, =1{em 1 dia} other{em {count} dias}}",
+    "relativeTimeInDays": "{count, plural, =1{em {count} dia} other{em {count} dias}}",
     "@relativeTimeInDays": {
         "description": "Relative time in future days.",
         "placeholders": {
@@ -9215,7 +9215,7 @@
             }
         }
     },
-    "relativeTimeInWeeks": "{count, plural, =1{em 1 semana} other{em {count} semanas}}",
+    "relativeTimeInWeeks": "{count, plural, =1{em {count} semana} other{em {count} semanas}}",
     "@relativeTimeInWeeks": {
         "description": "Relative time in future weeks.",
         "placeholders": {
@@ -9224,7 +9224,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "{count, plural, =1{em 1 mês} other{em {count} meses}}",
+    "relativeTimeInMonths": "{count, plural, =1{em {count} mês} other{em {count} meses}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -9233,7 +9233,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{em 1 ano} other{em {count} anos}}",
+    "relativeTimeInYears": "{count, plural, =1{em {count} ano} other{em {count} anos}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -9723,7 +9723,7 @@
     "@profileLocalTimePrivacyCommunityMembersDesc": {
         "description": "Profile timezone privacy option description for Community members."
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 hora} other{{hours} horas}} {minutes, plural, =1{1 minuto} other{{minutes} minutos}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} hora} other{{hours} horas}} {minutes, plural, =1{{minutes} minuto} other{{minutes} minutos}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -9735,7 +9735,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 hora} other{{hours} horas}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours} hora} other{{hours} horas}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -9744,7 +9744,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1 minuto} other{{minutes} minutos}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes} minuto} other{{minutes} minutos}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -11846,7 +11846,7 @@
     "@chatMessageEditAttachmentAltText": {
         "description": "Action label for editing the alt text of a message attachment."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 mensagem bloqueada} other{{count} mensagens bloqueadas}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{{count} mensagem bloqueada} other{{count} mensagens bloqueadas}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -11855,7 +11855,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 mensagem de possível spammer} other{{count} mensagens de possível spammer}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{{count} mensagem de possível spammer} other{{count} mensagens de possível spammer}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -12446,7 +12446,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Sem limite} =1 {1 participante} other {{count} participantes}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Sem limite} =1 {{count} participante} other {{count} participantes}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -12463,7 +12463,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 conexão} other {{count} conexões}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count} conexão} other {{count} conexões}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -13299,7 +13299,7 @@
     "@channelHeaderSearchFilterDescOrder": {
         "description": "Description for the order: search filter."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 resultado} other{{count} resultados}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count} resultado} other{{count} resultados}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -15094,7 +15094,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 licença} other{{count} licenças}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count} licença} other{{count} licenças}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -15232,7 +15232,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 menção} other{{count} menções}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{{count} menção} other{{count} menções}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -16066,7 +16066,7 @@
     "@threadStarterMessagePlaceholder": {
         "description": "Placeholder of the first message input in the new thread form."
     },
-    "threadCreateCooldown": "{seconds, plural, =1{Você poderá iniciar outro tópico em 1 segundo.} other{Você poderá iniciar outro tópico em {seconds} segundos.}}",
+    "threadCreateCooldown": "{seconds, plural, =1{Você poderá iniciar outro tópico em {seconds} segundo.} other{Você poderá iniciar outro tópico em {seconds} segundos.}}",
     "@threadCreateCooldown": {
         "description": "Cooldown notice in the new thread form when the parent channel has slowmode.",
         "placeholders": {
@@ -16144,7 +16144,7 @@
     "@threadBrowserSearchIndexing": {
         "description": "Shown in the thread browser while the search index is being built."
     },
-    "threadMessageCount": "{count, plural, =1{1 mensagem} other{{count} mensagens}}",
+    "threadMessageCount": "{count, plural, =1{{count} mensagem} other{{count} mensagens}}",
     "@threadMessageCount": {
         "description": "Message count on a thread chip and in the thread browser.",
         "placeholders": {
@@ -16161,7 +16161,7 @@
     "@threadMembers": {
         "description": "Title of the thread member list."
     },
-    "threadMembersCount": "{count, plural, =1{1 membro} other{{count} membros}}",
+    "threadMembersCount": "{count, plural, =1{{count} membro} other{{count} membros}}",
     "@threadMembersCount": {
         "description": "Header above the thread member list.",
         "placeholders": {
@@ -16845,7 +16845,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {há 1 minuto} other {há {count} minutos}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {há {count} minuto} other {há {count} minutos}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -16854,7 +16854,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {há 1 hora} other {há {count} horas}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {há {count} hora} other {há {count} horas}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -17344,7 +17344,7 @@
     "channelSettingsAnnouncementChannel": "Canal de anúncios",
     "channelSettingsAnnouncementChannelDescription": "Permite que outras comunidades sigam este canal e recebam cópias do que você publicar.",
     "channelSettingsStopAnnouncementTitle": "Deixar de ser um canal de anúncios?",
-    "channelSettingsStopAnnouncementBody": "{count, plural, =1{1 canal segue este canal. Convertê-lo em canal de texto remove esse seguimento.} other{{count} canais seguem este canal. Convertê-lo em canal de texto remove esses seguimentos.}}",
+    "channelSettingsStopAnnouncementBody": "{count, plural, =1{{count} canal segue este canal. Convertê-lo em canal de texto remove esse seguimento.} other{{count} canais seguem este canal. Convertê-lo em canal de texto remove esses seguimentos.}}",
     "@channelSettingsStopAnnouncementBody": {
         "placeholders": {
             "count": {
@@ -17486,7 +17486,7 @@
             }
         }
     },
-    "durationMinutes": "{count, plural, =1{1 minuto} other{{count} minutos}}",
+    "durationMinutes": "{count, plural, =1{{count} minuto} other{{count} minutos}}",
     "@durationMinutes": {
         "placeholders": {
             "count": {
@@ -17494,7 +17494,7 @@
             }
         }
     },
-    "durationSeconds": "{count, plural, =1{1 segundo} other{{count} segundos}}",
+    "durationSeconds": "{count, plural, =1{{count} segundo} other{{count} segundos}}",
     "@durationSeconds": {
         "placeholders": {
             "count": {
@@ -17630,7 +17630,7 @@
     "@forumSaveTags": {
         "description": "Forum and media channel UI."
     },
-    "forumTagsLimitHint": "{count, plural, =1{Escolha até 1 tag.} other{Escolha até {count} tags.}}",
+    "forumTagsLimitHint": "{count, plural, =1{Escolha até {count} tag.} other{Escolha até {count} tags.}}",
     "@forumTagsLimitHint": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -17876,7 +17876,7 @@
     "@forumTagModeratedBadge": {
         "description": "Forum and media channel UI."
     },
-    "forumPostCooldown": "{seconds, plural, =1{Você poderá publicar novamente em 1 segundo.} other{Você poderá publicar novamente em {seconds} segundos.}}",
+    "forumPostCooldown": "{seconds, plural, =1{Você poderá publicar novamente em {seconds} segundo.} other{Você poderá publicar novamente em {seconds} segundos.}}",
     "@forumPostCooldown": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18958,7 +18958,7 @@
             }
         }
     },
-    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{1 figurinha} other{{count} figurinhas}}",
+    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{{count} figurinha} other{{count} figurinhas}}",
     "@stickerPlutoniumUpsellStickerCount": {
         "description": "Sticker count label in the sticker picker upsell banner.",
         "placeholders": {

@@ -494,7 +494,9 @@ class _MarkdownBlockRenderer {
 
   List<InlineSpan> _collectRestrictedInlinePreviewSpans(md.Node node) {
     if (node is md.Text) {
-      final text = collapseRestrictedInlineText(node.text);
+      final text = config.withoutHiddenLinks(
+        collapseRestrictedInlineText(node.text),
+      );
       if (text.isEmpty) {
         return const <InlineSpan>[];
       }
@@ -533,7 +535,9 @@ class _MarkdownBlockRenderer {
         if (codeElement == null) {
           return const <InlineSpan>[];
         }
-        final text = collapseRestrictedInlineText(codeElement.textContent);
+        final text = config.withoutHiddenLinks(
+          collapseRestrictedInlineText(codeElement.textContent),
+        );
         if (text.isEmpty) {
           return const <InlineSpan>[];
         }
@@ -1240,7 +1244,11 @@ class _MarkdownInlineRenderer {
       if (text.isEmpty) {
         return null;
       }
-      return TextSpan(text: text, style: effectiveStyle);
+      // A link that is not drawn as one keeps its address in plain text.
+      return TextSpan(
+        text: config.withoutHiddenLinks(text),
+        style: effectiveStyle,
+      );
     }
 
     if (node is! md.Element) {
@@ -1299,7 +1307,7 @@ class _MarkdownInlineRenderer {
           backgroundColor: config.inlineCodeBackgroundColor,
         );
         return TextSpan(
-          text: node.textContent,
+          text: config.withoutHiddenLinks(node.textContent),
           style: _linkDepth > 0
               ? codeStyle.copyWith(
                   decoration: effectiveStyle.decoration,
@@ -1417,7 +1425,14 @@ class _MarkdownInlineRenderer {
   InlineSpan _buildLink(md.Element element, TextStyle style) {
     final href = element.attributes['href'] ?? element.textContent;
     final text = element.textContent;
-    final bool applyMaskedGuards = !isAutolinkDisplayText(text, href);
+    // The label can name the invite as well as the address.
+    final String? hiddenLabel =
+        config.withoutHiddenLinks(href) == href &&
+            config.withoutHiddenLinks(text) == text
+        ? null
+        : config.hiddenLinkLabel;
+    final bool applyMaskedGuards =
+        hiddenLabel == null && !isAutolinkDisplayText(text, href);
     if (applyMaskedGuards &&
         (!hasVisibleMaskedLinkLabel(text) ||
             _hasApostropheInLinkAuthority(href) ||
@@ -1427,7 +1442,7 @@ class _MarkdownInlineRenderer {
             !isValidMaskedLinkUrl(href))) {
       return TextSpan(text: '[$text]($href)', style: style);
     }
-    if (isAutolinkDisplayText(text, href)) {
+    if (hiddenLabel == null && !applyMaskedGuards) {
       final widget = config.linkWidgetBuilder?.call(context, href, style);
       if (widget != null) {
         return WidgetSpan(
@@ -1448,7 +1463,12 @@ class _MarkdownInlineRenderer {
     _linkDepth++;
     final List<InlineSpan> labelSpans;
     try {
-      labelSpans = build(element.children ?? [md.Text(text)], style: linkStyle);
+      labelSpans = build(
+        hiddenLabel == null
+            ? element.children ?? [md.Text(text)]
+            : [md.Text(hiddenLabel)],
+        style: linkStyle,
+      );
     } finally {
       _linkDepth--;
     }

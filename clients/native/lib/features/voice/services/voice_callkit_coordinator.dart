@@ -68,6 +68,22 @@ VoiceCallKitVoiceSnapshot _voiceCallKitVoiceSnapshot(VoiceSessionState state) {
 @Riverpod(keepAlive: true)
 void voiceCallKitCoordinator(Ref ref) {
   if (!(Platform.isIOS || Platform.isAndroid)) {
+    // No CallKit, but a call still ends the chat audio that plays.
+    ref.listen<VoiceSessionState>(voiceSessionProvider, (
+      VoiceSessionState? previous,
+      VoiceSessionState next,
+    ) {
+      if ((previous?.isInVoice ?? false) == next.isInVoice) {
+        return;
+      }
+      final ChatAttachmentAudioSession audio =
+          ChatAttachmentAudioSession.instance;
+      if (next.isInVoice) {
+        unawaited(audio.clearForVoiceCall());
+      } else {
+        audio.restoreAfterVoiceCall();
+      }
+    });
     return;
   }
   final VoiceCallKitCoordinatorLogic logic = VoiceCallKitCoordinatorLogic(ref)

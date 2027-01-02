@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart' hide RichText, Text;
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
@@ -140,7 +141,11 @@ Future<void> executeChannelDetailsJumpRequest({
   required ChannelDetailsJumpRequest request,
 }) async {
   final db.FluxerDatabase database = container.read(fluxerDatabaseProvider);
-  await database.messageDao.upsertMessage(request.message.toCompanion());
+  // A pin comes without reactions and a search result may hold old ones: keep
+  // those stored.
+  await database.messageDao.upsertMessage(
+    request.message.toCompanion().copyWith(reactionsJson: const Value.absent()),
+  );
   final String? resolvedGuildId =
       request.guildId ??
       (await database.channelDao.getChannelById(

@@ -204,6 +204,11 @@ String _names(
   bool startsSentence = false,
 }) {
   if (hideNames) {
+    if (ended.length == 1) {
+      return startsSentence
+          ? l10n.partyMatchQuietOneChatStart
+          : l10n.partyMatchQuietOneChat;
+    }
     return startsSentence
         ? l10n.partyMatchQuietSomeChatsStart(ended.length)
         : l10n.partyMatchQuietSomeChats(ended.length);

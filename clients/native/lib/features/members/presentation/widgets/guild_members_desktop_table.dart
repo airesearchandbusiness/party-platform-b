@@ -21,6 +21,7 @@ import 'package:fluxer_app/features/members/providers/guild_roles_provider.dart'
 import 'package:fluxer_app/features/members/utils/guild_members_formatting.dart';
 import 'package:fluxer_app/features/members/utils/guild_members_search_request_builder.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/input/fluxer_clipboard_scope.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -442,6 +443,9 @@ class _GuildMembersDesktopTableState
       context,
       position: position,
       builder: (BuildContext menuContext, VoidCallback close) {
+        final bool hideInvites = ref
+            .read(streamerModeProvider)
+            .shouldHideInviteLinks;
         final List<Widget> items = <Widget>[
           FluxerMenuRadioItem(
             label: l10n.guildMembersFilterAll,
@@ -453,7 +457,9 @@ class _GuildMembersDesktopTableState
           ),
           for (final String code in inviteCodes)
             FluxerMenuRadioItem(
-              label: l10n.guildMembersJoinSourceInviteCode(code),
+              label: hideInvites
+                  ? l10n.inviteLinkHidden
+                  : l10n.guildMembersJoinSourceInviteCode(code),
               isSelected:
                   filter.inviteCodes.length == 1 &&
                   filter.inviteCodes.first == code,
@@ -921,6 +927,9 @@ class _MembersDesktopTableRow extends ConsumerWidget {
     final String joinMethodLabel = formatGuildMemberJoinMethodPillLabel(
       l10n,
       member,
+      hideInviteCode: ref.watch(
+        streamerModeProvider.select((s) => s.shouldHideInviteLinks),
+      ),
     );
     final String? joinMethodTooltip = formatGuildMemberJoinMethodTooltip(
       l10n,

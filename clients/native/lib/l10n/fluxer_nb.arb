@@ -1489,7 +1489,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 egendefinert emoji} other{{count} egendefinerte emojier}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} egendefinert emoji} other{{count} egendefinerte emojier}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -1498,7 +1498,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 fellesskap} other{{count} fellesskap}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} fellesskap} other{{count} fellesskap}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -2497,7 +2497,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{1 år siden} other{{count} år siden}}",
+    "relativeTimeYears": "{count, plural, =1{{count} år siden} other{{count} år siden}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -2506,7 +2506,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{1 måned siden} other{{count} måneder siden}}",
+    "relativeTimeMonths": "{count, plural, =1{{count} måned siden} other{{count} måneder siden}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -2515,7 +2515,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{1 dag siden} other{{count} dager siden}}",
+    "relativeTimeDays": "{count, plural, =1{{count} dag siden} other{{count} dager siden}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -2524,7 +2524,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{1 time siden} other{{count} timer siden}}",
+    "relativeTimeHours": "{count, plural, =1{{count} time siden} other{{count} timer siden}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -2533,7 +2533,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{1 minutt siden} other{{count} minutter siden}}",
+    "relativeTimeMinutes": "{count, plural, =1{{count} minutt siden} other{{count} minutter siden}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3402,7 +3402,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1m} other{{count}m}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count}m} other{{count}m}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -3411,7 +3411,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1t} other{{count}t}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count}t} other{{count}t}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -3420,7 +3420,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1d} other{{count}d}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count}d} other{{count}d}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -3429,7 +3429,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1mnd} other{{count}mnd}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count}mnd} other{{count}mnd}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -3438,7 +3438,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1å} other{{count}å}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count}å} other{{count}å}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -3487,7 +3487,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{Logg ut 1 enhet} other{Logg ut {count} enheter}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{Logg ut {count} enhet} other{Logg ut {count} enheter}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -3496,7 +3496,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Logg ut 1 enhet} other{Logg ut {count} enheter}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Logg ut {count} enhet} other{Logg ut {count} enheter}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -3903,7 +3903,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "Laster opp {count, plural, =1{1 fil} other{{count} filer}}",
+    "chatUploadingAttachmentsSummary": "Laster opp {count, plural, =1{{count} fil} other{{count} filer}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -4296,7 +4296,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1 fellesskap er midlertidig utilgjengelig på grunn av en feil med fluxkondensatoren.} other{{count} fellesskap er midlertidig utilgjengelige på grunn av en feil med fluxkondensatoren.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count} fellesskap er midlertidig utilgjengelig på grunn av en feil med fluxkondensatoren.} other{{count} fellesskap er midlertidig utilgjengelige på grunn av en feil med fluxkondensatoren.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -4928,7 +4928,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 deltaker} other{{count} deltakere}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{{count} deltaker} other{{count} deltakere}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -6423,7 +6423,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{1 medlem} other{{count} medlemmer}}",
+    "discoveryMemberCount": "{count, plural, one{{count} medlem} other{{count} medlemmer}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -10153,7 +10153,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 time} other{{hours} timer}} {minutes, plural, =1{1 minutt} other{{minutes} minutter}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} time} other{{hours} timer}} {minutes, plural, =1{{minutes} minutt} other{{minutes} minutter}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -10165,7 +10165,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 time} other{{hours} timer}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours} time} other{{hours} timer}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -10352,7 +10352,7 @@
     "@addGuildCreateChangeIcon": {
         "description": "Button label to replace the selected community icon."
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1 minutt} other{{minutes} minutter}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes} minutt} other{{minutes} minutter}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -10866,7 +10866,7 @@
     "@channelDetailsSearchFilterHas": {
         "description": "Content filter chip label in channel message search."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 resultat} other{{count} resultater}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count} resultat} other{{count} resultater}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -11053,7 +11053,7 @@
     "@languageAndTimeLanguageSectionDescription": {
         "description": "Settings section description for interface language preference."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 blokkert melding} other{{count} blokkerte meldinger}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{{count} blokkert melding} other{{count} blokkerte meldinger}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -11062,7 +11062,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 potensiell spam-melding} other{{count} potensielle spam-meldinger}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{{count} potensiell spam-melding} other{{count} potensielle spam-meldinger}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -11514,7 +11514,7 @@
     "@channelSettingsTopic": {
         "description": "Label for channel topic field."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Ingen grense} =1 {1 deltaker} other {{count} deltakere}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Ingen grense} =1 {{count} deltaker} other {{count} deltakere}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -11531,7 +11531,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 tilkobling} other {{count} tilkoblinger}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count} tilkobling} other {{count} tilkoblinger}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1 dag med {productName}} other{{count} dager med {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count} dag med {productName}} other{{count} dager med {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1 uke med {productName}} other{{count} uker med {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count} uke med {productName}} other{{count} uker med {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1 måned med {productName}} other{{count} måneder med {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count} måned med {productName}} other{{count} måneder med {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1 år med {productName}} other{{count} år med {productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count} år med {productName}} other{{count} år med {productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {
@@ -11995,7 +11995,7 @@
     "@networkErrorMessage": {
         "description": "Generic message shown when a network request fails."
     },
-    "relativeTimeWeeks": "{count, plural, =1{1 uke siden} other{{count} uker siden}}",
+    "relativeTimeWeeks": "{count, plural, =1{{count} uke siden} other{{count} uker siden}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -12004,7 +12004,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{om 1 minutt} other{om {count} minutter}}",
+    "relativeTimeInMinutes": "{count, plural, =1{om {count} minutt} other{om {count} minutter}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -12013,7 +12013,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{om 1 time} other{om {count} timer}}",
+    "relativeTimeInHours": "{count, plural, =1{om {count} time} other{om {count} timer}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -12022,7 +12022,7 @@
             }
         }
     },
-    "relativeTimeInDays": "{count, plural, =1{om 1 dag} other{om {count} dager}}",
+    "relativeTimeInDays": "{count, plural, =1{om {count} dag} other{om {count} dager}}",
     "@relativeTimeInDays": {
         "description": "Relative time in future days.",
         "placeholders": {
@@ -12031,7 +12031,7 @@
             }
         }
     },
-    "relativeTimeInWeeks": "{count, plural, =1{om 1 uke} other{om {count} uker}}",
+    "relativeTimeInWeeks": "{count, plural, =1{om {count} uke} other{om {count} uker}}",
     "@relativeTimeInWeeks": {
         "description": "Relative time in future weeks.",
         "placeholders": {
@@ -12040,7 +12040,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "{count, plural, =1{om 1 måned} other{om {count} måneder}}",
+    "relativeTimeInMonths": "{count, plural, =1{om {count} måned} other{om {count} måneder}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -12049,7 +12049,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{om 1 år} other{om {count} år}}",
+    "relativeTimeInYears": "{count, plural, =1{om {count} år} other{om {count} år}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -14807,7 +14807,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 lisens} other{{count} lisenser}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count} lisens} other{{count} lisenser}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -14852,7 +14852,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 varsel} other{{count} varsler}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{{count} varsel} other{{count} varsler}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -15429,7 +15429,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {1 minutt siden} other {{count} minutter siden}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {{count} minutt siden} other {{count} minutter siden}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -15438,7 +15438,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {1 time siden} other {{count} ganger siden}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {{count} time siden} other {{count} ganger siden}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -16135,7 +16135,7 @@
     "channelSettingsAnnouncementChannel": "Kunngjøringskanal",
     "channelSettingsAnnouncementChannelDescription": "Lar andre fellesskap følge denne kanalen og få kopier av det du publiserer.",
     "channelSettingsStopAnnouncementTitle": "Slutte å være en kunngjøringskanal?",
-    "channelSettingsStopAnnouncementBody": "{count, plural, =1{1 kanal følger denne kanalen. Hvis du konverterer den til en tekstkanal, slutter den kanalen å følge den.} other{{count} kanaler følger denne kanalen. Hvis du konverterer den til en tekstkanal, slutter de kanalene å følge den.}}",
+    "channelSettingsStopAnnouncementBody": "{count, plural, =1{{count} kanal følger denne kanalen. Hvis du konverterer den til en tekstkanal, slutter den kanalen å følge den.} other{{count} kanaler følger denne kanalen. Hvis du konverterer den til en tekstkanal, slutter de kanalene å følge den.}}",
     "@channelSettingsStopAnnouncementBody": {
         "placeholders": {
             "count": {
@@ -16277,7 +16277,7 @@
             }
         }
     },
-    "durationMinutes": "{count, plural, =1{1 minutt} other{{count} minutter}}",
+    "durationMinutes": "{count, plural, =1{{count} minutt} other{{count} minutter}}",
     "@durationMinutes": {
         "placeholders": {
             "count": {
@@ -16285,7 +16285,7 @@
             }
         }
     },
-    "durationSeconds": "{count, plural, =1{1 sekund} other{{count} sekunder}}",
+    "durationSeconds": "{count, plural, =1{{count} sekund} other{{count} sekunder}}",
     "@durationSeconds": {
         "placeholders": {
             "count": {
@@ -18178,7 +18178,7 @@
     "@threadStarterMessage": {
         "description": "Label of the optional first message input in the new thread form."
     },
-    "threadCreateCooldown": "{seconds, plural, =1{Du kan starte en ny tråd om 1 sekund.} other{Du kan starte en ny tråd om {seconds} sekunder.}}",
+    "threadCreateCooldown": "{seconds, plural, =1{Du kan starte en ny tråd om {seconds} sekund.} other{Du kan starte en ny tråd om {seconds} sekunder.}}",
     "@threadCreateCooldown": {
         "description": "Cooldown notice in the new thread form when the parent channel has slowmode.",
         "placeholders": {
@@ -18203,7 +18203,7 @@
     "@threadBrowserArchivedEmpty": {
         "description": "Empty state of the closed threads list."
     },
-    "threadMessageCount": "{count, plural, =1{1 melding} other{{count} meldinger}}",
+    "threadMessageCount": "{count, plural, =1{{count} melding} other{{count} meldinger}}",
     "@threadMessageCount": {
         "description": "Message count on a thread chip and in the thread browser.",
         "placeholders": {
@@ -18216,7 +18216,7 @@
     "@threadFailedToMentionSomeRoles": {
         "description": "Note under a thread message when some mentioned roles had too many members to add to the thread."
     },
-    "threadMembersCount": "{count, plural, =1{1 medlem} other{{count} medlemmer}}",
+    "threadMembersCount": "{count, plural, =1{{count} medlem} other{{count} medlemmer}}",
     "@threadMembersCount": {
         "description": "Header above the thread member list.",
         "placeholders": {
@@ -18454,7 +18454,7 @@
     "@forumSaveTags": {
         "description": "Forum and media channel UI."
     },
-    "forumTagsLimitHint": "{count, plural, =1{Velg opptil 1 tagg.} other{Velg opptil {count} tagger.}}",
+    "forumTagsLimitHint": "{count, plural, =1{Velg opptil {count} tagg.} other{Velg opptil {count} tagger.}}",
     "@forumTagsLimitHint": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18604,7 +18604,7 @@
     "@forumTagModeratedBadge": {
         "description": "Forum and media channel UI."
     },
-    "forumPostCooldown": "{seconds, plural, =1{Du kan legge ut igjen om 1 sekund.} other{Du kan legge ut igjen om {seconds} sekunder.}}",
+    "forumPostCooldown": "{seconds, plural, =1{Du kan legge ut igjen om {seconds} sekund.} other{Du kan legge ut igjen om {seconds} sekunder.}}",
     "@forumPostCooldown": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18976,7 +18976,7 @@
             }
         }
     },
-    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{1 klistremerke} other{{count} klistremerker}}",
+    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{{count} klistremerke} other{{count} klistremerker}}",
     "@stickerPlutoniumUpsellStickerCount": {
         "description": "Sticker count label in the sticker picker upsell banner.",
         "placeholders": {

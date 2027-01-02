@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/invite_link_parser.dart';
 import 'package:fluxer_app/features/profile/domain/custom_status_utils.dart';
 import 'package:fluxer_app/features/profile/domain/presence_status_labels.dart';
 import 'package:fluxer_app/features/profile/domain/time_window_presets.dart';
 import 'package:fluxer_app/features/profile/presentation/sheets/custom_status_sheet.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_status_service.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
@@ -155,7 +157,11 @@ class _StatusChangeSheetBodyState extends ConsumerState<StatusChangeSheetBody> {
       );
     }
     final String? text = customStatus.text?.trim();
-    final String displayText = text != null && text.isNotEmpty ? text : '';
+    final String displayText = text == null
+        ? ''
+        : ref.watch(streamerModeProvider.select((s) => s.shouldHideInviteLinks))
+        ? replaceInviteLinks(text, l10n.inviteLinkHidden)
+        : text;
     final Widget? emojiLeading = _customStatusMenuLeading(customStatus);
     return FluxerMenuGroup(
       children: [

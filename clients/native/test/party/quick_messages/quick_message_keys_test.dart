@@ -62,6 +62,15 @@ const StoredKeybindCombo _bareJ = StoredKeybindCombo(
   global: true,
 );
 
+// As recorded on a German layout, where AltGr+Q types "@".
+const StoredKeybindCombo _altGrQ = StoredKeybindCombo(
+  key: '@',
+  code: 'KeyQ',
+  ctrl: true,
+  alt: true,
+  global: true,
+);
+
 const Set<KeybindModifier> _ctrl = <KeybindModifier>{KeybindModifier.ctrl};
 const Set<KeybindModifier> _alt = <KeybindModifier>{KeybindModifier.alt};
 
@@ -296,6 +305,96 @@ void main() {
     expect(rig.quick.sent, hasLength(2));
     await _end(tester);
   }, variant: _windows);
+
+  group('a key that types a character', () {
+    // Windows reports AltGr as left Ctrl and right Alt.
+    Future<bool> altKey(
+      WidgetTester tester, {
+      required LogicalKeyboardKey alt,
+      required String character,
+    }) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(alt);
+      final bool handled = await tester.sendKeyDownEvent(
+        LogicalKeyboardKey.keyQ,
+        character: character,
+      );
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyQ);
+      await tester.sendKeyUpEvent(alt);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+      return handled;
+    }
+
+    for (final KeybindAction action in <KeybindAction>[
+      KeybindAction.partyQuickMessage1,
+      KeybindAction.partyReadyCheck,
+    ]) {
+      testWidgets('${action.name}: AltGr in a text field only types', (
+        WidgetTester tester,
+      ) async {
+        final _Rig rig = await _pump(tester, <CustomKeybindEntry>[
+          quickBind('a', action, _altGrQ),
+        ], child: const TextField(autofocus: true));
+        int ran = 0;
+        rig.container.read(keybindHandlerRegistryProvider).register(
+          action,
+          () async {
+            ran++;
+            return true;
+          },
+        );
+        expect(
+          await altKey(
+            tester,
+            alt: LogicalKeyboardKey.altRight,
+            character: '@',
+          ),
+          isFalse,
+          reason: 'the character still reaches the field',
+        );
+        expect(ran, 0);
+
+        // The same keys on a layout where they type nothing.
+        expect(
+          await altKey(tester, alt: LogicalKeyboardKey.altLeft, character: ''),
+          isTrue,
+        );
+        expect(ran, 1);
+        await _end(tester);
+      }, variant: _windows);
+    }
+
+    testWidgets('the listener leaves it to the window while typing there', (
+      WidgetTester tester,
+    ) async {
+      final _Rig rig = await _pump(tester, <CustomKeybindEntry>[
+        quickBind('a', KeybindAction.partyQuickMessage1, _altGrQ),
+      ], child: const TextField(autofocus: true));
+      const Set<KeybindModifier> ctrlAlt = <KeybindModifier>{
+        KeybindModifier.ctrl,
+        KeybindModifier.alt,
+      };
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      // Left Ctrl and left Alt type "@" too, as AltGr does.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      rig.source.key('KeyQ', down: true, modifiers: ctrlAlt);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyQ, character: '@');
+      rig.source.key('KeyQ', down: false, modifiers: ctrlAlt);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyQ);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+      expect(rig.quick.sent, isEmpty);
+
+      rig.source.key('KeyQ', down: true, modifiers: ctrlAlt);
+      rig.source.key('KeyQ', down: false, modifiers: ctrlAlt);
+      await tester.pump();
+      expect(rig.quick.texts, <String>['one'], reason: 'in a game');
+      await _end(tester);
+    }, variant: _windows);
+  });
 
   testWidgets('a phone has no send keys', (WidgetTester tester) async {
     final KeybindHandlerRegistry registry = KeybindHandlerRegistry();

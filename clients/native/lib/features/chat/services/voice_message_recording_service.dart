@@ -135,7 +135,9 @@ class VoiceMessageRecordingService {
     if (pcmFile.existsSync()) {
       pcmFile.deleteSync();
     }
-    _pcmSink = pcmFile.openWrite();
+    _pcmSink = pcmFile.openWrite()
+      // A failed write is reported when the file is closed.
+      ..done.ignore();
     final Stream<Uint8List> stream = await _recorder.startStream(
       const RecordConfig(encoder: AudioEncoder.pcm16bits, numChannels: 1),
     );
@@ -206,33 +208,43 @@ class VoiceMessageRecordingService {
     });
   }
 
+  /// Ends the recording. Unless it is returned, nothing of it is left, also
+  /// when this throws.
   Future<VoiceMessagePreparedRecording?> stop() async {
     if (!isRecording) {
       return null;
     }
+    VoiceMessagePreparedRecording? prepared;
+    try {
+      prepared = await _finishRecording();
+    } finally {
+      if (prepared != null) {
+        _wavOutputPath = null;
+      }
+      await discard();
+    }
+    return prepared;
+  }
+
+  Future<VoiceMessagePreparedRecording?> _finishRecording() async {
     _maxDurationTimer?.cancel();
     _maxDurationTimer = null;
     await _pcmSubscription?.cancel();
     _pcmSubscription = null;
     await _amplitudeSubscription?.cancel();
     _amplitudeSubscription = null;
-    await _pcmSink?.flush();
-    await _pcmSink?.close();
-    _pcmSink = null;
+    await _closePcmSink();
     final String? wavPath = await _recorder.stop();
     _startedAt = null;
     final String? outputPath = _wavOutputPath;
     if (outputPath == null || outputPath.isEmpty) {
       talker.error('[VoiceMessageRecording] stop() with no output path');
-      await _deleteTempFiles();
       return null;
     }
     final String? sourcePath = _resolveSourcePathAfterStop(
       wavPath: wavPath ?? outputPath,
     );
-    _wavOutputPath = null;
     if (sourcePath == null) {
-      await _deleteTempFiles();
       return null;
     }
     final VoiceWaveformResult? waveform = await _processRecordingInBackground(
@@ -240,7 +252,6 @@ class VoiceMessageRecordingService {
       outputPath: outputPath,
       isPcmStream: _captureMode == VoiceMessageCaptureMode.pcmStream,
     );
-    await _deleteTempFiles();
     if (waveform == null) {
       return null;
     }
@@ -315,30 +326,52 @@ class VoiceMessageRecordingService {
     return computeVoiceWaveformFromPcm(pcm);
   }
 
+  /// Throws the recording away and closes the microphone. Never fails: each
+  /// step runs even when the one before it did not work.
   Future<void> discard() async {
     _maxDurationTimer?.cancel();
     _maxDurationTimer = null;
-    await _pcmSubscription?.cancel();
+    await _attempt(() async => await _pcmSubscription?.cancel());
     _pcmSubscription = null;
-    await _amplitudeSubscription?.cancel();
+    await _attempt(() async => await _amplitudeSubscription?.cancel());
     _amplitudeSubscription = null;
-    await _pcmSink?.flush();
-    await _pcmSink?.close();
-    _pcmSink = null;
+    await _attempt(_closePcmSink);
     if (isRecording) {
-      await _recorder.stop();
+      await _attempt(_recorder.stop);
     }
     _startedAt = null;
     final String? wavPath = _wavOutputPath;
     _wavOutputPath = null;
-    await _deleteTempFiles();
+    await _attempt(_deleteTempFiles);
     if (wavPath != null && wavPath.isNotEmpty) {
-      final File file = File(wavPath);
-      if (file.existsSync()) {
-        await file.delete();
-      }
+      await _attempt(() async {
+        final File file = File(wavPath);
+        if (file.existsSync()) {
+          await file.delete();
+        }
+      });
     }
     _resetCaptureState();
+  }
+
+  Future<void> _attempt(Future<void> Function() step) async {
+    try {
+      await step();
+    } on Object catch (error, stackTrace) {
+      talker.warning(
+        '[VoiceMessageRecording] Discarding failed in part',
+        error,
+        stackTrace,
+      );
+    }
+  }
+
+  /// Writes what is left and closes the file. Without a flush first: once a
+  /// write has failed, as on a full disk, a flush never ends.
+  Future<void> _closePcmSink() async {
+    final IOSink? sink = _pcmSink;
+    _pcmSink = null;
+    await sink?.close();
   }
 
   Future<void> dispose() async {
@@ -352,8 +385,7 @@ class VoiceMessageRecordingService {
     _pcmSubscription = null;
     await _amplitudeSubscription?.cancel();
     _amplitudeSubscription = null;
-    await _pcmSink?.close();
-    _pcmSink = null;
+    await _closePcmSink();
     if (await _recorder.isRecording()) {
       await _recorder.stop();
     }

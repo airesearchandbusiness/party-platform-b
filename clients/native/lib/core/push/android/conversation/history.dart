@@ -212,6 +212,38 @@ final class AndroidPushConversationHistoryStore {
     });
   }
 
+  /// The stored conversations of [channelId], one per account.
+  static Future<List<String>> tagsOfChannel(String channelId) {
+    return _serial(
+      () async => (await _readStore()).keys
+          .where((String tag) => isConversationTagOfChannel(tag, channelId))
+          .toList(growable: false),
+    );
+  }
+
+  /// Drops the conversations of the account [userId], also those an earlier
+  /// version stored under the channel's own tag. Returns the tags dropped and
+  /// the tags kept.
+  static Future<({Set<String> removed, Set<String> kept})> removeAccount(
+    String userId,
+  ) {
+    return _serial(() async {
+      final Map<String, PushConversationState> store = await _readStore();
+      final Set<String> removed = <String>{
+        for (final MapEntry<String, PushConversationState> entry
+            in store.entries)
+          if (isConversationTagOfAccount(entry.key, userId) ||
+              entry.value.payload['target_user_id'] == userId)
+            entry.key,
+      };
+      if (removed.isNotEmpty) {
+        store.removeWhere((String tag, _) => removed.contains(tag));
+        await _writeStore(store);
+      }
+      return (removed: removed, kept: store.keys.toSet());
+    });
+  }
+
   static Future<void> retainConversations(Set<String> activeTags) {
     return _serial(() async {
       final Map<String, PushConversationState> store = await _readStore();

@@ -301,4 +301,42 @@ void main() {
       );
     });
   });
+
+  test('a press that typed a character posts nothing to others', () {
+    const StoredKeybindCombo ctrlAltQ = StoredKeybindCombo(
+      key: '@',
+      code: 'KeyQ',
+      ctrl: true,
+      alt: true,
+    );
+    GlobalShortcutKeyEvent press({required bool types, bool down = true}) =>
+        GlobalShortcutKeyEvent(
+          down: down,
+          keycode: 0x10,
+          code: 'KeyQ',
+          modifiers: const <KeybindModifier>{
+            KeybindModifier.ctrl,
+            KeybindModifier.alt,
+          },
+          typesCharacter: types,
+        );
+    matcher.setBindings(<GlobalShortcutBinding>[
+      _binding(
+        ctrlAltQ,
+        id: 'message',
+        action: KeybindAction.partyQuickMessage1,
+      ),
+      _binding(ctrlAltQ, id: 'ready', action: KeybindAction.partyReadyCheck),
+      _binding(ctrlAltQ, id: 'mute', action: KeybindAction.voiceToggleMute),
+    ]);
+    expect(_log(matcher.handleKey(press(types: true))), 'mute:press');
+    expect(
+      _log(matcher.handleKey(press(types: false, down: false))),
+      'mute:release',
+    );
+    expect(
+      _log(matcher.handleKey(press(types: false))),
+      'message:press,ready:press,mute:press',
+    );
+  });
 }

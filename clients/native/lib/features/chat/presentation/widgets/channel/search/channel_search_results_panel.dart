@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/providers/database_provider.dart';
@@ -149,7 +150,10 @@ class ChannelSearchResultsPanel extends ConsumerWidget {
   }) async {
     final ProviderContainer container = ref.container;
     final db.FluxerDatabase database = container.read(fluxerDatabaseProvider);
-    await database.messageDao.upsertMessage(message.toCompanion());
+    // The reactions may have changed since the search: keep the stored ones.
+    await database.messageDao.upsertMessage(
+      message.toCompanion().copyWith(reactionsJson: const Value.absent()),
+    );
     final String? resolvedGuildId =
         guildId ??
         (await database.channelDao.getChannelById(message.channelId))?.guildId;

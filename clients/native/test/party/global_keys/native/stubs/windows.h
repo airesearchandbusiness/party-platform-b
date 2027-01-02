@@ -73,6 +73,9 @@ constexpr int VK_MBUTTON = 0x04;
 constexpr int VK_XBUTTON1 = 0x05;
 constexpr int VK_XBUTTON2 = 0x06;
 constexpr int VK_CLEAR = 0x0C;
+constexpr int VK_SHIFT = 0x10;
+constexpr int VK_CONTROL = 0x11;
+constexpr int VK_MENU = 0x12;
 constexpr int VK_PAUSE = 0x13;
 constexpr int VK_PRIOR = 0x21;
 constexpr int VK_NEXT = 0x22;
@@ -145,6 +148,10 @@ UINT GetRawInputData(HRAWINPUT handle, UINT command, void* data, UINT* size,
 UINT MapVirtualKeyW(UINT code, UINT map_type);
 UINT MapVirtualKeyExW(UINT code, UINT map_type, HKL layout);
 HKL GetKeyboardLayout(DWORD thread);
+HWND GetForegroundWindow();
+DWORD GetWindowThreadProcessId(HWND window, DWORD* process);
+int ToUnicodeEx(UINT virtual_key, UINT scan_code, const BYTE* state,
+                wchar_t* buffer, int size, UINT flags, HKL layout);
 UINT_PTR SetTimer(HWND window, UINT_PTR id, UINT elapse, TIMERPROC proc);
 BOOL KillTimer(HWND window, UINT_PTR id);
 HWINEVENTHOOK SetWinEventHook(DWORD event_min, DWORD event_max, void* module,

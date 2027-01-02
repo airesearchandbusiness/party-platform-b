@@ -878,6 +878,16 @@ class _KeyRowState extends ConsumerState<_KeyRow> {
     }
   }
 
+  /// A key pressed with AltGr types a character, so it would be refused at
+  /// every press; say so now.
+  bool _refuseTyping(KeyEvent event) {
+    final bool refused = partyKeyTypesWithAltGr(event);
+    if (refused) {
+      setState(() => _refused = true);
+    }
+    return refused;
+  }
+
   void _clear() {
     setState(() => _refused = false);
     unawaited(
@@ -961,6 +971,7 @@ class _KeyRowState extends ConsumerState<_KeyRow> {
                       entry?.combo ??
                       const StoredKeybindCombo(enabled: true, global: true),
                   onChanged: _record,
+                  refuseKey: _refuseTyping,
                 ),
                 if (hasKey)
                   FluxerButton.ghost(

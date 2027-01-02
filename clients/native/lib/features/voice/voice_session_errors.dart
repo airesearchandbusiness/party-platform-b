@@ -7,6 +7,11 @@ const String kVoiceSessionErrorCameraPermission = 'VOICE_ERR_CAMERA_PERM';
 const String kVoiceSessionErrorScreenShareToggle =
     'VOICE_ERR_SCREEN_SHARE_TOGGLE';
 
+/// Party: a running share did not survive a change of voice region. Nothing
+/// the player pressed failed.
+const String kVoiceSessionErrorScreenShareEnded =
+    'VOICE_ERR_PARTY_SCREEN_SHARE_ENDED';
+
 const String kVoiceSessionErrorScreenSharePermissionDenied =
     'VOICE_ERR_SCREEN_SHARE_PERM';
 
@@ -81,6 +86,8 @@ String resolveVoiceSessionErrorMessage(
       return l10n.voiceCameraPermissionRequired;
     case kVoiceSessionErrorScreenShareToggle:
       return l10n.voiceErrorScreenShareToggle;
+    case kVoiceSessionErrorScreenShareEnded:
+      return l10n.partyShareEndedAfterRegionChange;
     case kVoiceSessionErrorScreenSharePermissionDenied:
       return l10n.voiceErrorScreenSharePermissionDenied;
     case kVoiceSessionErrorScreenShareUnsupported:

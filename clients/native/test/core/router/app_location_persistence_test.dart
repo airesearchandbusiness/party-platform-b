@@ -426,6 +426,66 @@ void main() {
       expect(location, RoutePaths.me);
       expect(stillPending, isNull);
     });
+
+    for (final String path in <String>[
+      '/invite/abc',
+      '/gift/abc',
+      '/users/123',
+      '/settings/user?section=voice',
+    ]) {
+      test('keeps $path, which is not a place to restore', () async {
+        final PendingAppLocation pending = PendingAppLocation(
+          store: _PendingStore(),
+        );
+        addTearDown(pending.dispose);
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        container.read(gatewayReadyProvider.notifier).setReady();
+        container
+            .read(pendingPushNotificationPathProvider.notifier)
+            .store(path);
+
+        final String location = await container
+            .read(preReconnectingLocationProvider.notifier)
+            .takeOrRestore(
+              db,
+              currentUserId: null,
+              pending: pending,
+              preferredPath: path,
+            );
+
+        expect(location, RoutePaths.me);
+        expect(container.read(pendingPushNotificationPathProvider)?.path, path);
+      });
+    }
+
+    test('keeps a path queued while the location was being restored', () async {
+      final PendingAppLocation pending = PendingAppLocation(
+        store: _PendingStore(),
+      );
+      addTearDown(pending.dispose);
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final PendingPushNotificationPath queue = container.read(
+        pendingPushNotificationPathProvider.notifier,
+      )..store(RoutePaths.youPath);
+
+      final Future<String> restoring = container
+          .read(preReconnectingLocationProvider.notifier)
+          .takeOrRestore(
+            db,
+            currentUserId: null,
+            pending: pending,
+            preferredPath: RoutePaths.youPath,
+          );
+      queue.store('/invite/abc');
+
+      expect(await restoring, RoutePaths.youPath);
+      expect(
+        container.read(pendingPushNotificationPathProvider)?.path,
+        '/invite/abc',
+      );
+    });
   });
 
   group('clearPersistedLocation', () {

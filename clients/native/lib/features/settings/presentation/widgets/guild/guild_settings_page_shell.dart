@@ -7,11 +7,12 @@ import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_
 import 'package:fluxer_app/features/shell/hosted_ui/hosted_ui_background_bleed.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/iphone_duo_hosted_ui.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/ui/settings/fluxer_unsaved_changes_controller.dart';
+import 'package:fluxer_app/features/ui/settings/fluxer_unsaved_changes_guard.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
-import 'package:go_router/go_router.dart';
 
 Color guildSettingsPageBackgroundColor(BuildContext context) {
   if (isMobileLayout(context)) {
@@ -20,7 +21,7 @@ Color guildSettingsPageBackgroundColor(BuildContext context) {
   return context.colors.backgroundPrimary;
 }
 
-class GuildSettingsPageShell extends StatelessWidget {
+class GuildSettingsPageShell extends StatefulWidget {
   const GuildSettingsPageShell({
     required this.guildId,
     required this.tab,
@@ -35,6 +36,20 @@ class GuildSettingsPageShell extends StatelessWidget {
   final List<Widget> actions;
 
   @override
+  State<GuildSettingsPageShell> createState() => _GuildSettingsPageShellState();
+}
+
+class _GuildSettingsPageShellState extends State<GuildSettingsPageShell> {
+  final FluxerUnsavedChangesController _unsavedChanges =
+      FluxerUnsavedChangesController();
+
+  @override
+  void dispose() {
+    _unsavedChanges.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool isMobile = isMobileLayout(context);
@@ -44,25 +59,33 @@ class GuildSettingsPageShell extends StatelessWidget {
         : context.colors.backgroundSecondary;
     return HostedUiBackgroundBleed(
       color: backgroundColor,
-      child: Scaffold(
-        backgroundColor: backgroundColor,
-        appBar: AppBar(
-          backgroundColor: appBarColor,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          surfaceTintColor: Colors.transparent,
-          automaticallyImplyLeading: false,
-          leading: showsInAppShellBackButton(context)
-              ? IconButton(
-                  tooltip: l10n.back,
-                  icon: const PhosphorIcon(PhosphorIconsBold.arrowLeft),
-                  onPressed: () => context.pop(),
-                )
-              : null,
-          title: Text(guildSettingsTabTitle(l10n, tab)),
-          actions: <Widget>[...actions],
+      child: FluxerUnsavedChangesGuard(
+        controller: _unsavedChanges,
+        showsHeaderBanner: false,
+        child: Scaffold(
+          backgroundColor: backgroundColor,
+          appBar: AppBar(
+            backgroundColor: appBarColor,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            surfaceTintColor: Colors.transparent,
+            automaticallyImplyLeading: false,
+            leading: showsInAppShellBackButton(context)
+                ? IconButton(
+                    tooltip: l10n.back,
+                    icon: const PhosphorIcon(PhosphorIconsBold.arrowLeft),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  )
+                : null,
+            title: Text(guildSettingsTabTitle(l10n, widget.tab)),
+            actions: <Widget>[...widget.actions],
+          ),
+          body: GuildSettingsAccessGate(
+            guildId: widget.guildId,
+            tab: widget.tab,
+            child: widget.body,
+          ),
         ),
-        body: GuildSettingsAccessGate(guildId: guildId, tab: tab, child: body),
       ),
     );
   }

@@ -51,6 +51,7 @@ class FluxerNotificationReplyReceiver : BroadcastReceiver() {
                 tag = tag?.takeIf { it.isNotEmpty() },
                 replyMention = intent.getBooleanExtra(EXTRA_REPLY_MENTION, true),
                 features = intent.getStringExtra(EXTRA_FEATURES),
+                tapPayload = intent.getStringExtra(EXTRA_TAP_PAYLOAD),
             )
         }
     }
@@ -69,13 +70,17 @@ internal class AndroidNotificationReplyUi(
         NotificationReplyBridge.clearSending(context, id, tag)
     }
 
-    override fun showFailure() {
+    override fun showFailure(input: NotificationReplyInput) {
+        val tag = failedReplyTag(input)
+        val text = input.text.trim()
         showNotificationActionFailure(
             context = context,
-            id = FAILED_REPLY_NOTIFICATION_ID,
-            tag = FAILED_REPLY_NOTIFICATION_TAG,
+            id = text.hashCode(),
+            tag = tag,
             title = failureTitle ?: DEFAULT_FAILURE_TITLE,
             body = failureBody ?: DEFAULT_FAILURE_BODY,
+            unsentText = text,
+            contentIntent = notificationTapIntent(context, tag.hashCode(), input.tapPayload),
         )
     }
 

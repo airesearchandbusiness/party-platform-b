@@ -148,4 +148,32 @@ void main() {
       expect(flushes, isNotEmpty);
     },
   );
+
+  test(
+    'a change the chat already shows is announced only with others',
+    () async {
+      await seed();
+      final ReactionWriteBatcher batcher = createBatcher();
+      addTearDown(batcher.dispose);
+      void enqueue(ReactionEmoji emoji, {required bool notify}) =>
+          batcher.enqueue(
+            messageId: messageId,
+            channelId: channelId,
+            emoji: emoji,
+            isAdd: true,
+            isCurrentUser: !notify,
+            notify: notify,
+          );
+
+      enqueue(thumbsUp, notify: false);
+      await batcher.flush(channelId, messageId);
+      expect(flushes, isEmpty);
+      expect(await reactionCounts(), <String?, int?>{'👍': 1});
+
+      enqueue(heart, notify: true);
+      await batcher.flush(channelId, messageId);
+      expect(flushes, hasLength(1));
+      expect(await reactionCounts(), <String?, int?>{'👍': 1, '❤️': 1});
+    },
+  );
 }

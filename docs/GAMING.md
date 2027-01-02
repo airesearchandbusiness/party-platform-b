@@ -22,7 +22,8 @@ session reminders, the last and recent voice channels, the channel picked
 for quick messages and the lists of **Teams and random picks**. Signing out
 of the account you are using keeps them on this device, so they are back
 when you sign in again. Signing out of another account in the account list
-removes that account from this device and deletes its lists. Recent squad,
+removes that account from this device and deletes its lists, and on an
+Android phone its message notifications. Recent squad,
 message reminders and your recent searches are deleted both times.
 
 Platforms used below:
@@ -67,8 +68,16 @@ stays off. A sign-up link (one with `registration_url`) is named as a
 sign-up link, not an invite.
 
 At sign-in, you can paste a friend's invite link into the server address
-field. Party connects to that link's server and joins the community after
-you sign in or create your account.
+field, or open an invite link before you have signed in. Party keeps the
+invite through a mistyped password, two-step sign-in and signing in with
+the browser. Once you are in, it opens the invite for that account, with
+**Join community**, or **Go to community** if you are already a member. If
+the invite has expired, it says so. Creating an account from a community
+invite joins you right away, and Party opens the community itself. If the
+invite is for a group or did not let you in, Party opens the invite instead,
+even on a server where every new account joins one community. An invite
+pasted for one server is dropped if you sign in to another. If the server
+approves new accounts first, the invite goes with your registration.
 
 **Not now** hides the panel until you sign out. Joining stays available
 from **+** in the community list.
@@ -399,6 +408,15 @@ a click or a key. With no messages saved, nothing in Party changes.
   playing. The modifiers must match exactly: Alt+F4 does not send the
   message on F4. A key you have just recorded sends nothing for the first
   2 seconds.
+- **AltGr and Option.** On many keyboards AltGr types characters such as
+  @, € and ę. Windows treats AltGr as Ctrl+Alt, so Party checks: a press
+  that types a character with AltGr sends nothing, in Party or in another
+  app, and a key you record with AltGr is turned down. Ctrl and the left
+  Alt key work, except while you type in Party on a keyboard where they
+  type a character too. On a Mac, Option with a letter, number or symbol
+  types a character, so add Ctrl or Cmd to it. The same goes for a
+  **Ready check** key. In **Settings > Shortcuts**, choose the action before
+  you record its key, so that Party can check the key.
 
 Where: **Settings > Gaming > Quick messages**. You can also open the list
 itself with a key: bind **Open quick messages** in **Settings >
@@ -449,10 +467,15 @@ Shortcuts**.
   custom Mute on Ctrl+Shift+S, say) is not shown on the button it no
   longer runs. The **Hide keyboard hints in tooltips** setting removes the
   keys from these tooltips too. Screen readers still hear the plain name.
+- **Setting a key without a mouse.** In Settings, move to a key field with
+  **Tab** and press **Enter** or **Space**, then press the new key.
+  **Esc** cancels. This works for **Push to talk**, quick messages and
+  your own shortcuts, and the field keeps its place so **Tab** goes on.
 - **Warnings in Settings > Shortcuts.** Each of your own binds, and each
   built-in row one of them replaces, can show a warning line with an icon:
   - A key on a quick message that cannot send one, such as a plain letter,
-    says that it does nothing (see **Quick messages** above).
+    and a quick message or **Ready check** on a Mac key that types, says
+    that it does nothing (see **Quick messages** above).
   - "Conflicts with ...": another bind uses the same keys. This now also
     covers your bind taking over a built-in key: a custom **Mute** on
     Ctrl+Shift+S beats **Screen share**, and both rows say so. Hidden
@@ -529,6 +552,16 @@ friend's DM is not missed. There is no sound if streamer mode mutes
 sounds. Turn this off with **Streamer mode: still alert me for DMs and
 mentions** in **Settings > Gaming > Game mode** (default on,
 Desktop).
+
+With "Hide invite links" on, an invite reads "Invite link hidden" in
+messages, custom statuses, desktop notifications, text-to-speech, the
+community's activity log and the invite and member lists, including the
+member list's join method filter. Fields that show an invite to copy, and the
+field for a community's custom link, show dots instead. An invite card in
+chat does not name the community. Copying an invite or opening one from chat
+still works. Invites inside a multi-line code block, an invite you type or
+paste to join a community, and your own status while you edit it are not
+hidden.
 
 "Disable all sound effects" in streamer mode silences other people's
 sounds (messages, mentions, joins and leaves). It never silences your own
@@ -932,6 +965,13 @@ same sounds the desktop app plays.
   channels stay listed in Android's settings, unused.
 - Streamer mode and this setting apply to every account signed in on the
   phone.
+- With more than one account on the phone, each account has its own
+  notification for a channel, with the account's name on it. A reply or
+  **Mark as read** there uses that account, and reading the channel on one
+  account leaves the other's notification in place.
+- A reply you type in a notification that cannot be sent is not lost: the
+  "Couldn't send reply" notice shows your text, and tapping it opens the
+  channel.
 
 Where: **Settings > Gaming > Phone notification sounds > Party sounds for
 DMs and mentions**. Default on. Android only.
@@ -1065,6 +1105,11 @@ sent, also when you switch quickly, and Stop always stops. With the same frame
 rate the stream is not restarted. On Windows and macOS a different frame rate
 restarts it, and viewers may see a short blank.
 
+**Changing channel while you share**: the share ends, for your viewers too,
+also when a moderator moves you. Start it again in the new channel. Stop is
+offered whenever something is shared from this device, and it never starts a
+share.
+
 **Limits**:
 
 - The server's limits always win.
@@ -1092,6 +1137,14 @@ moment apart gives one notice. If Party is hidden, the notice waits and
 shows when you open Party. If Party is behind a game, the notice also
 shows again when you focus Party.
 
+A microphone you pick during a call is used at once, and so are noise
+suppression, echo cancellation and Studio mode. If you pick it while muted,
+it is used when you unmute. If the chosen microphone is gone by then, the
+default one is used. If the new one does not open, Party says so until a
+microphone opens or you mute. In a direct call without a voice server the
+microphone you had stays on while it is plugged in, and a short notice says
+so.
+
 On Android, Party also shows a banner while Android has paused your
 microphone for another app, and says when it is back.
 
@@ -1115,6 +1168,20 @@ one sound when it comes back. A shorter blip makes no sound.
 
 No setting; the sound is **Voice connection lost and back** in
 **Settings > Notifications > Sounds**. All platforms.
+
+When the server moves the call to another voice region, you hear the others
+again first. Then your microphone, camera and screen share come back, each
+on its own. If the camera does not start again, Party says that it was
+turned off; if the share does not, Party says that it ended. On iPhone,
+iPad, and Android 14 and later a share always ends here, because the system
+asks for your consent again for every capture.
+
+### When a moderator moves you
+
+You stay in the call, in the new channel, with your microphone as it was.
+Your camera and your screen share do not come along: both end, the others
+see that they are off, and Party says so for the camera. It never turns the
+camera on by itself; turn it on again when you want to.
 
 ### How long you've been in the call
 
@@ -2066,6 +2133,8 @@ the switcher stays open and that line shows "Can't join ... right now" with
 a warning icon until you move the selection or type; a screen reader also
 announces it. Plain Enter is unchanged and still follows the double-click
 preference. On the voice channel you are already in, Ctrl+Enter opens it.
+If a call rings meanwhile, Ctrl+Enter on a voice row does only this and the
+call keeps ringing; on any other row it answers the call.
 
 A screen reader hears each row as you move with the arrow keys or
 Ctrl+N/Ctrl+P: name, community, kind of channel, mentions or unread, people
@@ -2311,8 +2380,9 @@ platforms.
 Typed text is not lost when Party refuses to send it. If a message is not
 sent because the channel or your permissions are still loading (often
 just after a reconnect), slowmode is active, or you cannot post there, the
-text goes back into the message box, unless you have already typed
-something new or switched channel. A sticker you picked is not put back.
+text goes back into the message box with the reply you had open, unless
+you have already typed something new. If you have switched channel, both
+wait there as your draft. A sticker you picked is not put back.
 This is not behind the switch.
 
 Messages with attachments keep their own upload retry and are not resent
@@ -2499,7 +2569,9 @@ game. They need a check before anyone relies on them:
   anti-cheat, and the macOS listener; that recording a key and holding it
   sends nothing; that a send, its sound and its line never take focus or
   minimise an exclusive full-screen game; whether the two sounds are heard
-  and told apart over a game; Ctrl+Alt keys on layouts with AltGr; keys
+  and told apart over a game; that typing @, € or ę with AltGr on a real
+  German or Polish layout sends nothing, in Party and in a browser, and
+  that Ctrl and the left Alt key still send; keys
   sent by Stream Deck, G Hub or AutoHotkey; Narrator, NVDA and TalkBack on
   the list and the settings; the button beside a real phone keyboard; and,
   against a live server, that a neutralised ping notifies nobody, that a
@@ -2582,6 +2654,14 @@ game. They need a check before anyone relies on them:
   carried over (a standard channel you turned off, lowered, silenced or
   gave another sound keeps DMs or mentions there), Do Not Disturb and
   vibration, and mentions recognised in real notification text.
+- Two accounts in one channel on an Android phone: a notification for each
+  with the account's name, a reply and **Mark as read** from each, and
+  notifications left by an earlier version going away once read.
+- A reply from an Android or iOS notification without a connection: the
+  notice with your text, what the lock screen shows of it, and a tap on it
+  opening the right channel and account, also with Party closed.
+- Removing a second account on an Android phone: its notifications and
+  conversation shortcuts going, and those of the other account staying.
 - Quick switcher announcements and row labels with NVDA and Narrator.
 - **Hear who joined or left** on Windows 10 and 11: whether the Windows
   voice speaks at all, which installed voice it picks and how it reads names

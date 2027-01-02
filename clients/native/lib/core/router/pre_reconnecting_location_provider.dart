@@ -67,8 +67,13 @@ class PreReconnectingLocation extends _$PreReconnectingLocation {
     );
     // A cached launch opens before READY, so a target the cache doesn't know
     // yet (a new DM, a just-joined channel) stays pending for the READY flush.
+    // An invite, gift, profile or settings link is never a place to restore:
+    // it stays pending for the router to open once the shell is up.
     if (preferred != null &&
-        (location == preferred || ref.read(gatewayReadyProvider))) {
+        (location == preferred ||
+            (isNavigableAppLocation(preferred) &&
+                ref.read(gatewayReadyProvider))) &&
+        ref.read(pendingPushNotificationPathProvider)?.path == preferred) {
       ref.read(pendingPushNotificationPathProvider.notifier).clear();
     }
     await pendingLocation.mark(location);

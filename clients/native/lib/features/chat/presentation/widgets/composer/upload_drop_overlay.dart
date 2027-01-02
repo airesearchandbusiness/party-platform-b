@@ -93,6 +93,7 @@ class _UploadDropOverlayState extends ConsumerState<UploadDropOverlay> {
         if (details.files.isEmpty) {
           return;
         }
+        final String channelId = widget.channelId;
         final List<XFile> files = <XFile>[
           for (final DropItem d in details.files) d,
         ];
@@ -100,7 +101,7 @@ class _UploadDropOverlayState extends ConsumerState<UploadDropOverlay> {
             .read(
               cloudUploadControllerProvider(
                 readAccountUserId(ref),
-                widget.channelId,
+                channelId,
               ).notifier,
             )
             .addFiles(composerUploadFiles(files));
@@ -115,7 +116,8 @@ class _UploadDropOverlayState extends ConsumerState<UploadDropOverlay> {
         if (directSend &&
             result.isValid &&
             files.isNotEmpty &&
-            context.mounted) {
+            context.mounted &&
+            ref.read(chatViewModelProvider).channelId == channelId) {
           await ref.read(chatViewModelProvider.notifier).sendMessage();
         }
       },

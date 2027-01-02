@@ -14,14 +14,24 @@ import 'package:fluxer_app/features/members/domain/guild_members_search_models.d
 import 'package:fluxer_app/features/members/presentation/widgets/guild_members_desktop_table.dart';
 import 'package:fluxer_app/features/members/providers/guild_members_search_provider.dart';
 import 'package:fluxer_app/features/members/providers/guild_roles_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/party/theme/contrast.dart';
+import 'package:fluxer_dart/export.dart' show JoinSourceType;
 
 import '../../../../helpers/core_test_provider_overrides.dart';
 import '../../../../helpers/open_test_database.dart';
 import '../../../../helpers/test_l10n.dart';
 
 class _Search extends GuildMembersSearch {
+  _Search([this.onJoinMethodFilter]);
+
+  final void Function(GuildMembersJoinMethodFilter filter)? onJoinMethodFilter;
+
+  @override
+  void setJoinMethodFilter(GuildMembersJoinMethodFilter filter) =>
+      onJoinMethodFilter?.call(filter);
+
   @override
   GuildMembersSearchState build(String guildId) =>
       GuildMembersSearchState.initial().copyWith(
@@ -39,8 +49,8 @@ class _Search extends GuildMembersSearch {
             roleIds: const <String>['r1'],
             joinedAt: DateTime(2026),
             isBot: false,
-            joinSourceType: null,
-            sourceInviteCode: null,
+            joinSourceType: JoinSourceType.instantInvite,
+            sourceInviteCode: 'sEcReT42',
             inviterId: null,
             userCreatedAt: null,
             communicationDisabledUntil: null,
@@ -58,6 +68,8 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     const int navy = 0xFF1F2A6B;
+    final List<GuildMembersJoinMethodFilter> filters =
+        <GuildMembersJoinMethodFilter>[];
     final FluxerColorTheme coal = buildCoalColorTheme();
     expect(
       contrastRatio(const Color(navy), coal.chatBackground),
@@ -68,7 +80,9 @@ void main() {
       ProviderScope(
         overrides: mergeProviderOverrides([
           fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
-          guildMembersSearchProvider('g1').overrideWith(_Search.new),
+          guildMembersSearchProvider(
+            'g1',
+          ).overrideWith(() => _Search(filters.add)),
           guildByIdProvider('g1').overrideWith(
             (Ref ref) =>
                 Future<Guild?>.value(const Guild(id: 'g1', name: 'Guild')),
@@ -110,5 +124,28 @@ void main() {
       contrastRatio(name.style!.color!, coal.chatBackground),
       greaterThanOrEqualTo(4.5),
     );
+
+    // Streamer mode hides the invite the member joined with.
+    final String joinedWith = testL10n.guildMembersJoinSourceInviteCode(
+      'sEcReT42',
+    );
+    expect(find.text(joinedWith), findsOneWidget);
+    await ProviderScope.containerOf(
+      tester.element(find.byType(GuildMembersDesktopTable)),
+    ).read(streamerModeProvider.notifier).setManualEnabled(value: true);
+    await tester.pump();
+    expect(find.text(joinedWith), findsNothing);
+    expect(find.text(testL10n.guildMembersJoinSourceInvite), findsOneWidget);
+
+    // The join method menu lists the same invites and still filters by them.
+    await tester.tap(
+      find.bySemanticsLabel(testL10n.guildMembersFilterJoinMethod),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(testL10n.guildMembersFilterAll), findsOneWidget);
+    expect(find.textContaining('sEcReT42'), findsNothing);
+    await tester.tap(find.text(testL10n.inviteLinkHidden));
+    await tester.pumpAndSettle();
+    expect(filters.single.inviteCodes, <String>['sEcReT42']);
   });
 }

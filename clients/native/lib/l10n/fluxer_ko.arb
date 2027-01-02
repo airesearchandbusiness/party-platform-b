@@ -1489,7 +1489,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{맞춤 이모티콘 1개} other{맞춤 이모티콘 {count}개}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{맞춤 이모티콘 {count}개} other{맞춤 이모티콘 {count}개}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -1498,7 +1498,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{커뮤니티 1개} other{커뮤니티 {count}개}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{커뮤니티 {count}개} other{커뮤니티 {count}개}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -2497,7 +2497,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{1년 전} other{{count}년 전}}",
+    "relativeTimeYears": "{count, plural, =1{{count}년 전} other{{count}년 전}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -2506,7 +2506,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{1개월 전} other{{count}개월 전}}",
+    "relativeTimeMonths": "{count, plural, =1{{count}개월 전} other{{count}개월 전}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -2515,7 +2515,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{1일 전} other{{count}일 전}}",
+    "relativeTimeDays": "{count, plural, =1{{count}일 전} other{{count}일 전}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -2524,7 +2524,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{1시간 전} other{{count}시간 전}}",
+    "relativeTimeHours": "{count, plural, =1{{count}시간 전} other{{count}시간 전}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -2533,7 +2533,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{1분 전} other{{count}분 전}}",
+    "relativeTimeMinutes": "{count, plural, =1{{count}분 전} other{{count}분 전}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3402,7 +3402,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1분} other{{count}분}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count}분} other{{count}분}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -3411,7 +3411,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1시간} other{{count}시간}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count}시간} other{{count}시간}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -3420,7 +3420,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1일} other{{count}일}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count}일} other{{count}일}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -3429,7 +3429,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1개월} other{{count}개월}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count}개월} other{{count}개월}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -3438,7 +3438,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1년} other{{count}년}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count}년} other{{count}년}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -3487,7 +3487,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{기기 1개 로그아웃} other{기기 {count}개 로그아웃}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{기기 {count}개 로그아웃} other{기기 {count}개 로그아웃}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -3496,7 +3496,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{기기 1개 로그아웃} other{기기 {count}개 로그아웃}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{기기 {count}개 로그아웃} other{기기 {count}개 로그아웃}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -3903,7 +3903,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "{count, plural, =1{파일 1개} other{{count}개의 파일}} 업로드 중",
+    "chatUploadingAttachmentsSummary": "{count, plural, =1{파일 {count}개} other{{count}개의 파일}} 업로드 중",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -4296,7 +4296,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1개의 커뮤니티가 플럭스 커패시터 오작동으로 인해 일시적으로 사용할 수 없습니다.} other{{count}개의 커뮤니티가 플럭스 커패시터 오작동으로 인해 일시적으로 사용할 수 없습니다.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count}개의 커뮤니티가 플럭스 커패시터 오작동으로 인해 일시적으로 사용할 수 없습니다.} other{{count}개의 커뮤니티가 플럭스 커패시터 오작동으로 인해 일시적으로 사용할 수 없습니다.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -4834,7 +4834,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{이미 다른 기기 1대에서 이 음성 채널에 연결되어 있습니다. 어떻게 하시겠습니까?} other{이미 다른 기기 {count}대에서 이 음성 채널에 연결되어 있습니다. 어떻게 하시겠습니까?}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{이미 다른 기기 {count}대에서 이 음성 채널에 연결되어 있습니다. 어떻게 하시겠습니까?} other{이미 다른 기기 {count}대에서 이 음성 채널에 연결되어 있습니다. 어떻게 하시겠습니까?}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -4928,7 +4928,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{참가자 1명} other{참가자 {count}명}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{참가자 {count}명} other{참가자 {count}명}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -4981,7 +4981,7 @@
     "@voiceTextChatShow": {
         "description": "Accessibility label for opening voice channel text chat."
     },
-    "voiceTextChatShowUnread": "{count, plural, =1{읽지 않은 메시지 1개} other{읽지 않은 메시지 {count}개}}",
+    "voiceTextChatShowUnread": "{count, plural, =1{읽지 않은 메시지 {count}개} other{읽지 않은 메시지 {count}개}}",
     "@voiceTextChatShowUnread": {
         "description": "Accessibility label when voice channel text chat has unread messages.",
         "placeholders": {
@@ -6423,7 +6423,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{멤버 1명} other{멤버 {count}명}}",
+    "discoveryMemberCount": "{count, plural, one{멤버 {count}명} other{멤버 {count}명}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -7926,7 +7926,7 @@
             }
         }
     },
-    "auditLogOptionDeletedMessages": "{count, plural, =1{메시지 1개를 삭제했습니다.} other{메시지 {count}개를 삭제했습니다.}}",
+    "auditLogOptionDeletedMessages": "{count, plural, =1{메시지 {count}개를 삭제했습니다.} other{메시지 {count}개를 삭제했습니다.}}",
     "@auditLogOptionDeletedMessages": {
         "description": "Audit log option detail sentence.",
         "placeholders": {
@@ -7935,7 +7935,7 @@
             }
         }
     },
-    "auditLogOptionRemovedMembers": "{count, plural, =1{멤버 1명을 추방했습니다.} other{멤버 {count}명을 추방했습니다.}}",
+    "auditLogOptionRemovedMembers": "{count, plural, =1{멤버 {count}명을 추방했습니다.} other{멤버 {count}명을 추방했습니다.}}",
     "@auditLogOptionRemovedMembers": {
         "description": "Audit log option detail sentence.",
         "placeholders": {
@@ -8928,7 +8928,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1시간} other{{hours}시간}} {minutes, plural, =1{1분} other{{minutes}분}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours}시간} other{{hours}시간}} {minutes, plural, =1{{minutes}분} other{{minutes}분}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -8975,7 +8975,7 @@
             }
         }
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {연결 1개} other {{count}개의 연결}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {연결 {count}개} other {{count}개의 연결}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -9634,7 +9634,7 @@
         "description": "Error title when revoking an invite fails."
     },
     "guildSettingsInvitesTableExpires": "만료",
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1시간} other{{hours}시간}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours}시간} other{{hours}시간}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -9643,7 +9643,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1분} other{{minutes}분}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes}분} other{{minutes}분}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -10246,7 +10246,7 @@
     "@channelDetailsPinsDmEndHint": {
         "description": "Footer hint at the end of the pins list in DM channels."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{결과 1개} other{결과 {count}개}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{결과 {count}개} other{결과 {count}개}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -10952,7 +10952,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{스팸 의심 메시지 1개} other{{count}개의 스팸 의심 메시지}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{스팸 의심 메시지 {count}개} other{{count}개의 스팸 의심 메시지}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -10965,7 +10965,7 @@
     "@chatReplyHiddenBlockedAuthor": {
         "description": "Reply preview placeholder when the referenced author is blocked."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{차단된 메시지 1개} other{차단된 메시지 {count}개}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{차단된 메시지 {count}개} other{차단된 메시지 {count}개}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -11363,7 +11363,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {무제한} =1 {참가자 1명} other {참가자 {count}명}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {무제한} =1 {참가자 {count}명} other {참가자 {count}명}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{{productName} 1일} other{{productName} {count}일}}",
+    "embedGiftDurationDays": "{count, plural, =1{{productName} {count}일} other{{productName} {count}일}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{{productName} 1주} other{{productName} {count}주}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{productName} {count}주} other{{productName} {count}주}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{{productName} 1개월} other{{productName} {count}개월}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{productName} {count}개월} other{{productName} {count}개월}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{{productName} 1년} other{{productName} {count}년}}",
+    "embedGiftDurationYears": "{count, plural, =1{{productName} {count}년} other{{productName} {count}년}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {
@@ -11995,7 +11995,7 @@
     "@networkErrorMessage": {
         "description": "Generic message shown when a network request fails."
     },
-    "relativeTimeWeeks": "{count, plural, =1{1주 전} other{{count}주 전}}",
+    "relativeTimeWeeks": "{count, plural, =1{{count}주 전} other{{count}주 전}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -12004,7 +12004,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{1분 후} other{{count}분 후}}",
+    "relativeTimeInMinutes": "{count, plural, =1{{count}분 후} other{{count}분 후}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -12013,7 +12013,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{1시간 후} other{{count}시간 후}}",
+    "relativeTimeInHours": "{count, plural, =1{{count}시간 후} other{{count}시간 후}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -12031,7 +12031,7 @@
             }
         }
     },
-    "relativeTimeInWeeks": "{count, plural, =1{1주 후} other{{count}주 후}}",
+    "relativeTimeInWeeks": "{count, plural, =1{{count}주 후} other{{count}주 후}}",
     "@relativeTimeInWeeks": {
         "description": "Relative time in future weeks.",
         "placeholders": {
@@ -12040,7 +12040,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "{count, plural, =1{1개월 후} other{{count}개월 후}}",
+    "relativeTimeInMonths": "{count, plural, =1{{count}개월 후} other{{count}개월 후}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -12049,7 +12049,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{1년 후} other{{count}년 후}}",
+    "relativeTimeInYears": "{count, plural, =1{{count}년 후} other{{count}년 후}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -14807,7 +14807,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{라이선스 1개} other{라이선스 {count}개}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{라이선스 {count}개} other{라이선스 {count}개}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -14852,7 +14852,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{멘션 1개} other{{count}개의 멘션}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{멘션 {count}개} other{{count}개의 멘션}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -15429,7 +15429,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {1분 전} other {{count}분 전}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {{count}분 전} other {{count}분 전}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -15438,7 +15438,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {1시간 전} other {{count}시간 전}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {{count}시간 전} other {{count}시간 전}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -16135,7 +16135,7 @@
     "channelSettingsAnnouncementChannel": "공지 채널",
     "channelSettingsAnnouncementChannelDescription": "다른 커뮤니티에서 이 채널을 팔로우하고 게시하는 내용의 복사본을 받을 수 있습니다.",
     "channelSettingsStopAnnouncementTitle": "공지 채널 사용을 중지하시겠어요?",
-    "channelSettingsStopAnnouncementBody": "{count, plural, =1{1개의 채널이 이 채널을 팔로우하고 있습니다. 이 채널을 텍스트 채널로 전환하면 팔로우가 제거됩니다.} other{{count}개의 채널이 이 채널을 팔로우하고 있습니다. 이 채널을 텍스트 채널로 전환하면 팔로우가 제거됩니다.}}",
+    "channelSettingsStopAnnouncementBody": "{count, plural, =1{{count}개의 채널이 이 채널을 팔로우하고 있습니다. 이 채널을 텍스트 채널로 전환하면 팔로우가 제거됩니다.} other{{count}개의 채널이 이 채널을 팔로우하고 있습니다. 이 채널을 텍스트 채널로 전환하면 팔로우가 제거됩니다.}}",
     "@channelSettingsStopAnnouncementBody": {
         "placeholders": {
             "count": {
@@ -16277,7 +16277,7 @@
             }
         }
     },
-    "durationMinutes": "{count, plural, =1{1분} other{{count}분}}",
+    "durationMinutes": "{count, plural, =1{{count}분} other{{count}분}}",
     "@durationMinutes": {
         "placeholders": {
             "count": {
@@ -16285,7 +16285,7 @@
             }
         }
     },
-    "durationSeconds": "{count, plural, =1{1초} other{{count}초}}",
+    "durationSeconds": "{count, plural, =1{{count}초} other{{count}초}}",
     "@durationSeconds": {
         "placeholders": {
             "count": {
@@ -18454,7 +18454,7 @@
     "@forumSaveTags": {
         "description": "Forum and media channel UI."
     },
-    "forumTagsLimitHint": "{count, plural, =1{태그를 최대 1개까지 선택하세요.} other{태그를 최대 {count}개까지 선택하세요.}}",
+    "forumTagsLimitHint": "{count, plural, =1{태그를 최대 {count}개까지 선택하세요.} other{태그를 최대 {count}개까지 선택하세요.}}",
     "@forumTagsLimitHint": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18600,7 +18600,7 @@
     "@forumTagModeratedBadge": {
         "description": "Forum and media channel UI."
     },
-    "forumPostCooldown": "{seconds, plural, =1{1초 후에 다시 게시할 수 있습니다.} other{{seconds}초 후에 다시 게시할 수 있습니다.}}",
+    "forumPostCooldown": "{seconds, plural, =1{{seconds}초 후에 다시 게시할 수 있습니다.} other{{seconds}초 후에 다시 게시할 수 있습니다.}}",
     "@forumPostCooldown": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18976,7 +18976,7 @@
             }
         }
     },
-    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{스티커 1개} other{스티커 {count}개}}",
+    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{스티커 {count}개} other{스티커 {count}개}}",
     "@stickerPlutoniumUpsellStickerCount": {
         "description": "Sticker count label in the sticker picker upsell banner.",
         "placeholders": {

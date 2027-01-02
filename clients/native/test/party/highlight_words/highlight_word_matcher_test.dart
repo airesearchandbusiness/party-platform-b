@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/party/highlight_words/highlight_word_matcher.dart';
 
@@ -235,6 +237,78 @@ void main() {
       );
       expect(stripUnmatchableSpans('see https://x.y/z now'), 'see   now');
       expect(stripUnmatchableSpans('__a_b__ _c_'), ' a_b   c ');
+    });
+  });
+
+  group('long unbroken messages', () {
+    for (final String unit in <String>[
+      'a',
+      'ab.',
+      '<@',
+      '<:a',
+      '<t:',
+      '](',
+      '1://',
+      'a:/',
+      'www.',
+      '`',
+      '|',
+      '_',
+      '```',
+    ]) {
+      test('"$unit" takes time in proportion to its length', () {
+        int best(int length) {
+          final String text = (unit * (length ~/ unit.length + 1)).substring(
+            0,
+            length,
+          );
+          int micros = 1 << 30;
+          for (int i = 0; i < 12; i++) {
+            final Stopwatch watch = Stopwatch()..start();
+            stripUnmatchableSpans(text);
+            watch.stop();
+            if (watch.elapsedMicroseconds < micros) {
+              micros = watch.elapsedMicroseconds;
+            }
+          }
+          return micros;
+        }
+
+        best(1000);
+        // Quadratic work is 16 times as long; 200 us hides timer noise.
+        expect(best(16000), lessThan(200 + best(4000) * 8));
+      });
+    }
+
+    // The patterns these spans were cut with before, one by one.
+    final RegExp link = RegExp(r'(?<=\])\([^)\s]*\)');
+    final RegExp url = RegExp(
+      r'(?:[a-z][a-z0-9+.\-]*://|www\.)\S+',
+      caseSensitive: false,
+    );
+
+    test('links and URLs are cut exactly as the plain patterns say', () {
+      const List<String> parts = <String>[
+        'a', '1', '.', '-', '://', 'www.', 'WWW.', ' ', '\n', '/', ':', //
+        'http://', '](', ')', '(', ']', 'É', '\u00a0', 'x.y',
+      ];
+      final Random random = Random(7);
+      for (int i = 0; i < 20000; i++) {
+        final String text = <String>[
+          for (int n = random.nextInt(9); n >= 0; n--)
+            parts[random.nextInt(parts.length)],
+        ].join();
+        expect(
+          stripUnmatchableSpans(text),
+          text.replaceAll(link, ' ').replaceAll(url, ' '),
+          reason: text,
+        );
+      }
+    });
+
+    test('a URL may follow a digit, and keep its brackets', () {
+      expect(stripUnmatchableSpans('1http://x.y tank'), '1  tank');
+      expect(stripUnmatchableSpans('[a](http://x/b_(c)) tank'), '[a] ) tank');
     });
   });
 }

@@ -1,4 +1,5 @@
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/utils/attachments/attachment_filename_utils.dart';
 import 'package:fluxer_app/features/chat/utils/embeds/embed_media_viewer_utils.dart';
 import 'package:fluxer_app/features/chat/utils/embeds/embed_youtube_utils.dart';
 
@@ -184,11 +185,11 @@ String embedAudioAttachmentFilename({
   );
   final String? title = embed.title?.trim();
   if (title != null && title.isNotEmpty) {
-    final int dotIndex = urlFilename.lastIndexOf('.');
-    if (dotIndex > 0 && !title.contains('.')) {
-      return '$title${urlFilename.substring(dotIndex)}';
-    }
-    return title;
+    return withMediaExtension(
+      title,
+      url: embedMediaEffectiveUrl(audio),
+      contentType: audio.contentType,
+    );
   }
   return urlFilename;
 }

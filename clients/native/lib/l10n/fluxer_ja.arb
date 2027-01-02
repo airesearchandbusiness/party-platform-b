@@ -1489,7 +1489,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{カスタム絵文字1個} other{カスタム絵文字{count}個}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{カスタム絵文字{count}個} other{カスタム絵文字{count}個}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -1498,7 +1498,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{コミュニティ1個} other{コミュニティ{count}個}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{コミュニティ{count}個} other{コミュニティ{count}個}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -2305,7 +2305,7 @@
     "@securityPasskeysNone": {
         "description": "Shown when no passkeys are registered."
     },
-    "securityPasskeysCount": "{count, plural, =1{パスキー1件} other{パスキー{count}件}}登録済み (最大10件)",
+    "securityPasskeysCount": "{count, plural, =1{パスキー{count}件} other{パスキー{count}件}}登録済み (最大10件)",
     "@securityPasskeysCount": {
         "description": "Shows passkey count.",
         "placeholders": {
@@ -2497,7 +2497,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{1年前} other{{count}年前}}",
+    "relativeTimeYears": "{count, plural, =1{{count}年前} other{{count}年前}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -2506,7 +2506,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{1か月前} other{{count}か月前}}",
+    "relativeTimeMonths": "{count, plural, =1{{count}か月前} other{{count}か月前}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -2515,7 +2515,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{1日前} other{{count}日前}}",
+    "relativeTimeDays": "{count, plural, =1{{count}日前} other{{count}日前}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -2524,7 +2524,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{1時間前} other{{count}時間前}}",
+    "relativeTimeHours": "{count, plural, =1{{count}時間前} other{{count}時間前}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -2533,7 +2533,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{1分前} other{{count}分前}}",
+    "relativeTimeMinutes": "{count, plural, =1{{count}分前} other{{count}分前}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3402,7 +3402,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1分} other{{count}分}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count}分} other{{count}分}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -3411,7 +3411,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1時間} other{{count}時間}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count}時間} other{{count}時間}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -3420,7 +3420,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1日} other{{count}日}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count}日} other{{count}日}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -3429,7 +3429,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1ヶ月} other{{count}ヶ月}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count}ヶ月} other{{count}ヶ月}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -3438,7 +3438,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1年} other{{count}年}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count}年} other{{count}年}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -3487,7 +3487,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{デバイス1件からサインアウト} other{デバイス{count}件からサインアウト}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{デバイス{count}件からサインアウト} other{デバイス{count}件からサインアウト}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -3496,7 +3496,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{デバイス1件からサインアウト} other{デバイス{count}件からサインアウト}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{デバイス{count}件からサインアウト} other{デバイス{count}件からサインアウト}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -3903,7 +3903,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "{count, plural, =1{ファイルを1件アップロード中} other{{count}件のファイルをアップロード中}}",
+    "chatUploadingAttachmentsSummary": "{count, plural, =1{ファイルを{count}件アップロード中} other{{count}件のファイルをアップロード中}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -4296,7 +4296,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1つのコミュニティは、フラックスキャパシタの誤作動により一時的に利用できません。}other{{count}のコミュニティは、フラックスキャパシタの誤作動により一時的に利用できません。}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count}つのコミュニティは、フラックスキャパシタの誤作動により一時的に利用できません。}other{{count}のコミュニティは、フラックスキャパシタの誤作動により一時的に利用できません。}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -4834,7 +4834,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{このボイスチャンネルにはすでに1台の他のデバイスから接続されています。どうしますか？} other{このボイスチャンネルにはすでに{count}台の他のデバイスから接続されています。どうしますか？}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{このボイスチャンネルにはすでに{count}台の他のデバイスから接続されています。どうしますか？} other{このボイスチャンネルにはすでに{count}台の他のデバイスから接続されています。どうしますか？}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -4928,7 +4928,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{参加者1名} other{参加者{count}名}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{参加者{count}名} other{参加者{count}名}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -6423,7 +6423,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{メンバー 1 人} other{メンバー {count} 人}}",
+    "discoveryMemberCount": "{count, plural, one{メンバー {count} 人} other{メンバー {count} 人}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -8733,7 +8733,7 @@
     "@systemPermissionSettingsTitle": {
         "description": "Title for the system permission settings prompt modal."
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1時間} other{{hours}時間}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours}時間} other{{hours}時間}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -8742,7 +8742,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1分} other{{minutes}分}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes}分} other{{minutes}分}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -10045,7 +10045,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 時間} other{{hours} 時間}} {minutes, plural, =1{1 分} other{{minutes} 分}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} 時間} other{{hours} 時間}} {minutes, plural, =1{{minutes} 分} other{{minutes} 分}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -10153,7 +10153,7 @@
     "@channelSettingsVoiceQualityDescription": {
         "description": "Helper text for the voice quality slider in channel settings."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1接続} other {{count}接続}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count}接続} other {{count}接続}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -10855,7 +10855,7 @@
     "@channelDetailsSearchFilterSort": {
         "description": "Sort filter chip label in channel message search."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1件の結果} other{{count}件の結果}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count}件の結果} other{{count}件の結果}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -10977,7 +10977,7 @@
     "@channelDetailsSearchContentFile": {
         "description": "Content filter label for uploaded files."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{ブロックされたメッセージ1件} other{ブロックされたメッセージ{count}件}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{ブロックされたメッセージ{count}件} other{ブロックされたメッセージ{count}件}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -11026,7 +11026,7 @@
     "@guildSettingsInvitesEnableConfirmDescription": {
         "description": "Confirmation body before enabling invites."
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{スパムメッセージの可能性が1件} other{{count}件のスパムメッセージの可能性}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{スパムメッセージの可能性が{count}件} other{{count}件のスパムメッセージの可能性}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -11452,7 +11452,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ 無制限} =1 {1 人の参加者} other {{count} 人の参加者}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ 無制限} =1 {{count} 人の参加者} other {{count} 人の参加者}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -11759,7 +11759,7 @@
             }
         }
     },
-    "embedGiftDurationDays": "{count, plural, =1{1日間 {productName}} other{{count}日間 {productName}}}",
+    "embedGiftDurationDays": "{count, plural, =1{{count}日間 {productName}} other{{count}日間 {productName}}}",
     "@embedGiftDurationDays": {
         "description": "Gift duration title in days.",
         "placeholders": {
@@ -11772,7 +11772,7 @@
             }
         }
     },
-    "embedGiftDurationWeeks": "{count, plural, =1{1週間 {productName}} other{{count}週間 {productName}}}",
+    "embedGiftDurationWeeks": "{count, plural, =1{{count}週間 {productName}} other{{count}週間 {productName}}}",
     "@embedGiftDurationWeeks": {
         "description": "Gift duration title in weeks.",
         "placeholders": {
@@ -11785,7 +11785,7 @@
             }
         }
     },
-    "embedGiftDurationMonths": "{count, plural, =1{1か月間 {productName}} other{{count}か月間 {productName}}}",
+    "embedGiftDurationMonths": "{count, plural, =1{{count}か月間 {productName}} other{{count}か月間 {productName}}}",
     "@embedGiftDurationMonths": {
         "description": "Gift duration title in months.",
         "placeholders": {
@@ -11798,7 +11798,7 @@
             }
         }
     },
-    "embedGiftDurationYears": "{count, plural, =1{1年間の{productName}} other{{count}年間の{productName}}}",
+    "embedGiftDurationYears": "{count, plural, =1{{count}年間の{productName}} other{{count}年間の{productName}}}",
     "@embedGiftDurationYears": {
         "description": "Gift duration title in years.",
         "placeholders": {
@@ -11995,7 +11995,7 @@
     "@networkErrorMessage": {
         "description": "Generic message shown when a network request fails."
     },
-    "relativeTimeWeeks": "{count, plural, =1{1週間前} other{{count}週間前}}",
+    "relativeTimeWeeks": "{count, plural, =1{{count}週間前} other{{count}週間前}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -12004,7 +12004,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{1分後} other{{count}分後}}",
+    "relativeTimeInMinutes": "{count, plural, =1{{count}分後} other{{count}分後}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -12013,7 +12013,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{1時間後} other{{count}時間後}}",
+    "relativeTimeInHours": "{count, plural, =1{{count}時間後} other{{count}時間後}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -12022,7 +12022,7 @@
             }
         }
     },
-    "relativeTimeInDays": "{count, plural, =1{1日後} other{ {count}日後}}",
+    "relativeTimeInDays": "{count, plural, =1{{count}日後} other{ {count}日後}}",
     "@relativeTimeInDays": {
         "description": "Relative time in future days.",
         "placeholders": {
@@ -12031,7 +12031,7 @@
             }
         }
     },
-    "relativeTimeInWeeks": "{count, plural, =1{1週間後} other{ {count} 週間後}}",
+    "relativeTimeInWeeks": "{count, plural, =1{{count}週間後} other{ {count} 週間後}}",
     "@relativeTimeInWeeks": {
         "description": "Relative time in future weeks.",
         "placeholders": {
@@ -12040,7 +12040,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "{count, plural, =1{1か月後} other{{count}か月後}}",
+    "relativeTimeInMonths": "{count, plural, =1{{count}か月後} other{{count}か月後}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -12049,7 +12049,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{1年後} other{ {count}年後}}",
+    "relativeTimeInYears": "{count, plural, =1{{count}年後} other{ {count}年後}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -14807,7 +14807,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1ライセンス} other{{count}ライセンス}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count}ライセンス} other{{count}ライセンス}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -14852,7 +14852,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{メンション1件} other{{count}件のメンション}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{メンション{count}件} other{{count}件のメンション}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -15429,7 +15429,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {1分前} other {{count}分前}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {{count}分前} other {{count}分前}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -15438,7 +15438,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {1時間前} other {{count}時間前}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {{count}時間前} other {{count}時間前}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -16135,7 +16135,7 @@
     "channelSettingsAnnouncementChannel": "お知らせチャンネル",
     "channelSettingsAnnouncementChannelDescription": "他のコミュニティがこのチャンネルをフォローし、あなたが公開したメッセージのコピーを受け取れるようにします。",
     "channelSettingsStopAnnouncementTitle": "お知らせチャンネルを停止しますか？",
-    "channelSettingsStopAnnouncementBody": "{count, plural, =1{1つのチャンネルがこのチャンネルをフォローしています。テキストチャンネルに変換すると、そのフォローは解除されます。} other{{count}個のチャンネルがこのチャンネルをフォローしています。テキストチャンネルに変換すると、それらのフォローは解除されます。}}",
+    "channelSettingsStopAnnouncementBody": "{count, plural, =1{{count}つのチャンネルがこのチャンネルをフォローしています。テキストチャンネルに変換すると、そのフォローは解除されます。} other{{count}個のチャンネルがこのチャンネルをフォローしています。テキストチャンネルに変換すると、それらのフォローは解除されます。}}",
     "@channelSettingsStopAnnouncementBody": {
         "placeholders": {
             "count": {
@@ -16277,7 +16277,7 @@
             }
         }
     },
-    "durationMinutes": "{count, plural, =1{1分} other{{count}分}}",
+    "durationMinutes": "{count, plural, =1{{count}分} other{{count}分}}",
     "@durationMinutes": {
         "placeholders": {
             "count": {
@@ -16285,7 +16285,7 @@
             }
         }
     },
-    "durationSeconds": "{count, plural, =1{1秒} other{{count}秒}}",
+    "durationSeconds": "{count, plural, =1{{count}秒} other{{count}秒}}",
     "@durationSeconds": {
         "placeholders": {
             "count": {
@@ -18454,7 +18454,7 @@
     "@forumSaveTags": {
         "description": "Forum and media channel UI."
     },
-    "forumTagsLimitHint": "{count, plural, =1{タグは1個まで選択できます。} other{タグは{count}個まで選択できます。}}",
+    "forumTagsLimitHint": "{count, plural, =1{タグは{count}個まで選択できます。} other{タグは{count}個まで選択できます。}}",
     "@forumTagsLimitHint": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18600,7 +18600,7 @@
     "@forumTagModeratedBadge": {
         "description": "Forum and media channel UI."
     },
-    "forumPostCooldown": "{seconds, plural, =1{1秒後に再び投稿できます。} other{{seconds}秒後に再び投稿できます。}}",
+    "forumPostCooldown": "{seconds, plural, =1{{seconds}秒後に再び投稿できます。} other{{seconds}秒後に再び投稿できます。}}",
     "@forumPostCooldown": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18976,7 +18976,7 @@
             }
         }
     },
-    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{スタンプ1個} other{スタンプ{count}個}}",
+    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{スタンプ{count}個} other{スタンプ{count}個}}",
     "@stickerPlutoniumUpsellStickerCount": {
         "description": "Sticker count label in the sticker picker upsell banner.",
         "placeholders": {

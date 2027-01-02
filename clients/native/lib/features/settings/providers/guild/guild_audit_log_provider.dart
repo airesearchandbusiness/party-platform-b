@@ -1,3 +1,4 @@
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart' show Channel;
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/members/providers/member_providers.dart';
@@ -19,32 +20,88 @@ const int _kAuditLogFilterMemberLimit = 200;
 class GuildAuditLog extends _$GuildAuditLog {
   String? _selectedUserId;
   AuditLogActionType? _selectedActionType;
+  int _filterGeneration = 0;
 
   @override
   Future<GuildAuditLogState> build(String guildId) {
     return _loadState();
   }
 
-  Future<void> setUserFilter(String? userId) async {
+  Future<void> setUserFilter(String? userId) {
     _selectedUserId = (userId == null || userId.isEmpty) ? null : userId;
-    state = const AsyncLoading<GuildAuditLogState>();
-    state = AsyncData<GuildAuditLogState>(await _loadState());
+    return _loadFiltered();
   }
 
-  Future<void> setActionFilter(AuditLogActionType? actionType) async {
+  Future<void> setActionFilter(AuditLogActionType? actionType) {
     _selectedActionType = actionType;
+    return _loadFiltered();
+  }
+
+  Future<void> _loadFiltered() async {
+    final int generation = ++_filterGeneration;
+    final GuildAuditLogState? shown = state.value;
     state = const AsyncLoading<GuildAuditLogState>();
-    state = AsyncData<GuildAuditLogState>(await _loadState());
+    try {
+      final GuildAuditLogState loaded = await _loadState();
+      if (!ref.mounted || generation != _filterGeneration) {
+        return;
+      }
+      state = AsyncData<GuildAuditLogState>(loaded);
+    } on Object catch (error, stackTrace) {
+      if (!ref.mounted || generation != _filterGeneration) {
+        return;
+      }
+      talker.warning('[GuildAuditLog] filter failed: $error');
+      if (shown == null) {
+        state = AsyncError<GuildAuditLogState>(error, stackTrace);
+        return;
+      }
+      _selectedUserId = shown.selectedUserId;
+      _selectedActionType = shown.selectedActionType;
+      state = AsyncData<GuildAuditLogState>(
+        shown.copyWith(isLoadingMore: false, filterFailed: true),
+      );
+    }
   }
 
   Future<void> loadMore() async {
     final GuildAuditLogState? current = state.value;
-    if (current == null || !current.hasMore || current.isLoadingMore) {
+    if (state.isLoading ||
+        current == null ||
+        !current.hasMore ||
+        current.isLoadingMore) {
       return;
     }
+    final int generation = _filterGeneration;
     state = AsyncData<GuildAuditLogState>(
-      current.copyWith(isLoadingMore: true),
+      current.copyWith(
+        isLoadingMore: true,
+        filterFailed: false,
+        loadMoreFailed: false,
+      ),
     );
+    try {
+      final GuildAuditLogState loaded = await _loadOlder(current);
+      if (!ref.mounted || generation != _filterGeneration) {
+        return;
+      }
+      state = AsyncData<GuildAuditLogState>(loaded);
+    } on Object catch (error) {
+      if (!ref.mounted || generation != _filterGeneration) {
+        return;
+      }
+      talker.warning('[GuildAuditLog] older entries failed: $error');
+      state = AsyncData<GuildAuditLogState>(
+        current.copyWith(
+          isLoadingMore: false,
+          filterFailed: false,
+          loadMoreFailed: true,
+        ),
+      );
+    }
+  }
+
+  Future<GuildAuditLogState> _loadOlder(GuildAuditLogState current) async {
     final String? before = current.entries.isEmpty
         ? null
         : current.entries.last.id;
@@ -58,19 +115,19 @@ class GuildAuditLog extends _$GuildAuditLog {
             userIds: newUserIds,
             auditLogUsers: page.users.values,
           );
-    state = AsyncData<GuildAuditLogState>(
-      current.copyWith(
-        entries: <GuildAuditLogEntry>[...current.entries, ...page.entries],
-        users: <String, GuildAuditLogUser>{...current.users, ...page.users},
-        threads: <String, Channel>{...current.threads, ...page.threads},
-        userDisplays: <String, GuildUserDisplay>{
-          ...current.userDisplays,
-          ...newDisplays,
-        },
-        hasMore: page.entries.length >= _kAuditLogPageSize,
-        isLoadingMore: false,
-        hasResolvedProfiles: true,
-      ),
+    return current.copyWith(
+      entries: <GuildAuditLogEntry>[...current.entries, ...page.entries],
+      users: <String, GuildAuditLogUser>{...current.users, ...page.users},
+      threads: <String, Channel>{...current.threads, ...page.threads},
+      userDisplays: <String, GuildUserDisplay>{
+        ...current.userDisplays,
+        ...newDisplays,
+      },
+      hasMore: page.entries.length >= _kAuditLogPageSize,
+      isLoadingMore: false,
+      filterFailed: false,
+      loadMoreFailed: false,
+      hasResolvedProfiles: true,
     );
   }
 

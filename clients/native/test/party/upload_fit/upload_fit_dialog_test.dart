@@ -168,7 +168,7 @@ void main() {
     expect(find.text('400 × 200, 31 MB → 3000 × 1500, 6.0 MB'), findsOneWidget);
     expect(find.byType(FluxerLoadingSpinner), findsNothing);
     expect(_enabled(tester, attachOne), isTrue);
-    expect(d.announced, <String>[testL10n.partyUploadFitAnnounceReady(1)]);
+    expect(d.announced, <String>[testL10n.partyUploadFitAnnounceReadyOne]);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await _settle(tester);
@@ -207,7 +207,7 @@ void main() {
     expect(find.text(testL10n.partyUploadFitReasonCannotFit), findsOneWidget);
     expect(d.announced, isEmpty, reason: 'one is still being made');
     await d.finish(tester, null, 1);
-    expect(d.announced, <String>[testL10n.partyUploadFitAnnounceReady(1)]);
+    expect(d.announced, <String>[testL10n.partyUploadFitAnnounceReadyOne]);
     await tester.tap(_button(testL10n.partyUploadFitAttachMany(3)));
     await _settle(tester);
     expect(d.result, isTrue);
@@ -407,7 +407,7 @@ void main() {
       findsOneWidget,
     );
     final Finder live = find.bySemanticsLabel(
-      testL10n.partyUploadFitAnnounceReady(1),
+      testL10n.partyUploadFitAnnounceReadyOne,
     );
     expect(live, findsNothing);
     await d.finish(tester);

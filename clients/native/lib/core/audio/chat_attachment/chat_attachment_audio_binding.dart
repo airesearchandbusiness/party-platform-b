@@ -22,8 +22,6 @@ class ChatAttachmentAudioBinding {
   final ChatAttachmentAudioSession _session;
   late final ChatAttachmentAudioHostCallbacks _callbacks;
 
-  bool get isAvailable => _session.isAvailable;
-
   bool get isActive => _session.isActiveHost(hostId);
 
   Future<void> claim({
@@ -34,9 +32,6 @@ class ChatAttachmentAudioBinding {
     required double speed,
     bool loading = false,
   }) {
-    if (!isAvailable) {
-      return Future<void>.value();
-    }
     return _session.claim(
       hostId: hostId,
       mediaItem: mediaItem,
@@ -57,9 +52,6 @@ class ChatAttachmentAudioBinding {
     required double speed,
     bool loading = false,
   }) {
-    if (!isAvailable) {
-      return;
-    }
     _session.update(
       hostId: hostId,
       mediaItem: mediaItem,
@@ -77,9 +69,6 @@ class ChatAttachmentAudioBinding {
     required Duration bufferedPosition,
     required double speed,
   }) {
-    if (!isAvailable) {
-      return;
-    }
     _session.updatePosition(
       hostId: hostId,
       playing: playing,
@@ -90,9 +79,6 @@ class ChatAttachmentAudioBinding {
   }
 
   void release() {
-    if (!isAvailable) {
-      return;
-    }
     _session.release(hostId);
   }
 }
