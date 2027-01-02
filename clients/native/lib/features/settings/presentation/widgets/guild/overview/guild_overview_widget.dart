@@ -73,13 +73,45 @@ class _GuildOverviewWidgetState extends ConsumerState<GuildOverviewWidget> {
     if (oldWidget.details == widget.details) {
       return;
     }
-    final bool hadOnlyImageChanges =
-        _hasPendingImageChanges && !_hasNonImageChanges;
-    if (!_isDirty || hadOnlyImageChanges) {
-      setState(() {
-        _applyDetails(widget.details);
-        _nameController.text = widget.details.guild.name;
-      });
+    setState(() => _takeOverDetails(oldWidget.details, widget.details));
+  }
+
+  /// Takes over what changed on the server and keeps only the user's own
+  /// edits, so a later save cannot send an old value of anything else.
+  void _takeOverDetails(GuildSettingsDetails from, GuildSettingsDetails to) {
+    if (_nameController.text.trim() == from.guild.name) {
+      _nameController.text = to.guild.name;
+    }
+    if (_afkChannelId == from.afkChannelId) {
+      _afkChannelId = to.afkChannelId;
+    }
+    if (_afkTimeout == from.afkTimeout) {
+      _afkTimeout = to.afkTimeout;
+    }
+    if (_systemChannelId == from.systemChannelId) {
+      _systemChannelId = to.systemChannelId;
+    }
+    if (_hideJoinMessages == from.hideJoinMessages) {
+      _hideJoinMessages = to.hideJoinMessages;
+    }
+    if (_defaultNotifications == from.defaultMessageNotifications) {
+      _defaultNotifications = to.defaultMessageNotifications;
+    }
+    if (_splashCardAlignment == from.splashCardAlignment) {
+      _splashCardAlignment = to.splashCardAlignment;
+    }
+    _features = _resolveFeatures(to);
+    if (_detachedBanner == from.hasDetachedBanner) {
+      _detachedBanner = to.hasDetachedBanner;
+    }
+    if (_flexibleNames == from.hasTextChannelFlexibleNames) {
+      _flexibleNames = to.hasTextChannelFlexibleNames;
+    }
+    if (_hideOwnerCrown == from.hasHideOwnerCrown) {
+      _hideOwnerCrown = to.hasHideOwnerCrown;
+    }
+    if (!_hasNonImageChanges) {
+      _clearPendingImageChanges();
     }
   }
 
@@ -973,35 +1005,44 @@ class _GuildOverviewWidgetState extends ConsumerState<GuildOverviewWidget> {
     setState(() => _isSaving = true);
     try {
       final GuildSettingsDetails details = widget.details;
-      int systemFlags = details.systemChannelFlags;
-      if (_hideJoinMessages) {
-        systemFlags |= 1;
-      } else {
-        systemFlags &= ~1;
-      }
       final List<String> originalFeatures = _resolveFeatures(details);
       final List<String> updatedFeatures = _buildFeatureList();
       final List<String>? featuresUpdate = buildGuildFeaturesUpdate(
         original: originalFeatures,
         updated: updatedFeatures,
       );
+      final String name = _nameController.text.trim();
+      // Only what differs is sent. The server applies every field it gets, so
+      // the rest would undo what another moderator changed meanwhile.
       await ref
           .read(guildSettingsOverviewActionsProvider(widget.guildId).notifier)
           .updateGuild(
             GuildUpdateRequest(
-              name: _nameController.text.trim(),
-              afkChannelId: JsonNullable.of(_afkChannelId),
-              afkTimeout: _afkTimeout,
-              systemChannelId: JsonNullable.of(_systemChannelId),
-              systemChannelFlags: systemFlags,
+              name: name != details.guild.name ? name : null,
+              afkChannelId: _afkChannelId != details.afkChannelId
+                  ? JsonNullable.of(_afkChannelId)
+                  : const JsonNullable.undefined(),
+              afkTimeout: _afkTimeout != details.afkTimeout
+                  ? _afkTimeout
+                  : null,
+              systemChannelId: _systemChannelId != details.systemChannelId
+                  ? JsonNullable.of(_systemChannelId)
+                  : const JsonNullable.undefined(),
+              systemChannelFlags: _hideJoinMessages != details.hideJoinMessages
+                  ? details.systemChannelFlags ^ 1
+                  : null,
               defaultMessageNotifications:
-                  DefaultMessageNotificationsInput.fromJson(
-                    _defaultNotifications,
-                  ),
+                  _defaultNotifications != details.defaultMessageNotifications
+                  ? DefaultMessageNotificationsInput.fromJson(
+                      _defaultNotifications,
+                    )
+                  : null,
               splashCardAlignment:
-                  GuildUpdateRequestSplashCardAlignmentSplashCardAlignment.fromJson(
-                    _splashCardAlignment,
-                  ),
+                  _splashCardAlignment != details.splashCardAlignment
+                  ? GuildUpdateRequestSplashCardAlignmentSplashCardAlignment.fromJson(
+                      _splashCardAlignment,
+                    )
+                  : null,
               icon: _guildImagePatch(
                 pendingDataUri: _pendingIconUri,
                 cleared: _iconCleared,

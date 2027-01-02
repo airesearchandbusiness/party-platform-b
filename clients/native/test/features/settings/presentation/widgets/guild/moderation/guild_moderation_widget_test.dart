@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
@@ -67,11 +68,71 @@ GuildSettingsDetails _details({required int verificationLevel}) {
   );
 }
 
+GuildSettingsDetails _warned({
+  required int verificationLevel,
+  required String text,
+}) {
+  return GuildSettingsDetails(
+    guild: _details(verificationLevel: verificationLevel).guild,
+    contentWarningLevel: 1,
+    contentWarningText: text,
+  );
+}
+
+class _EditedModeration {
+  _EditedModeration(this.tester);
+
+  final WidgetTester tester;
+  final List<GuildUpdateRequest> requests = <GuildUpdateRequest>[];
+
+  ValueNotifier<GuildSettingsDetails>? _details;
+
+  Future<void> show(GuildSettingsDetails details) async {
+    final ValueNotifier<GuildSettingsDetails>? shown = _details;
+    if (shown != null) {
+      shown.value = details;
+      await pumpFluxerFramesQuick(tester);
+      return;
+    }
+    final ValueNotifier<GuildSettingsDetails> first =
+        ValueNotifier<GuildSettingsDetails>(details);
+    addTearDown(first.dispose);
+    _details = first;
+    await _pumpDetails(tester, details: first, requests: requests);
+  }
+
+  FluxerSaveBar get saveBar =>
+      tester.widget<FluxerSaveBar>(find.byType(FluxerSaveBar));
+
+  Future<void> save() async {
+    saveBar.onSave();
+    await pumpFluxerFramesQuick(tester);
+  }
+
+  Map<String, Object?> get sentFields =>
+      jsonDecode(jsonEncode(requests.single)) as Map<String, Object?>;
+}
+
 Future<List<GuildUpdateRequest>> _pump(
   WidgetTester tester, {
   required int verificationLevel,
 }) async {
   final List<GuildUpdateRequest> requests = <GuildUpdateRequest>[];
+  await _pumpDetails(
+    tester,
+    details: AlwaysStoppedAnimation<GuildSettingsDetails>(
+      _details(verificationLevel: verificationLevel),
+    ),
+    requests: requests,
+  );
+  return requests;
+}
+
+Future<void> _pumpDetails(
+  WidgetTester tester, {
+  required ValueListenable<GuildSettingsDetails> details,
+  required List<GuildUpdateRequest> requests,
+}) async {
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -96,16 +157,16 @@ Future<List<GuildUpdateRequest>> _pump(
           layoutTheme: FluxerLayoutTheme.scaled(),
         ),
         home: Scaffold(
-          body: GuildModerationWidget(
-            guildId: _guildId,
-            details: _details(verificationLevel: verificationLevel),
+          body: ValueListenableBuilder<GuildSettingsDetails>(
+            valueListenable: details,
+            builder: (_, GuildSettingsDetails value, _) =>
+                GuildModerationWidget(guildId: _guildId, details: value),
           ),
         ),
       ),
     ),
   );
   await pumpFluxerFramesQuick(tester);
-  return requests;
 }
 
 FluxerRadioGroup<int> _verificationGroup(WidgetTester tester) {
@@ -174,5 +235,72 @@ void main() {
     expect(requests.single.verificationLevel, GuildVerificationLevelInput.high);
     final Object? wire = jsonDecode(jsonEncode(requests.single));
     expect((wire! as Map<String, Object?>)['verification_level'], 3);
+  });
+
+  testWidgets('saving the warning text sends nothing else', (
+    WidgetTester tester,
+  ) async {
+    final _EditedModeration page = _EditedModeration(tester);
+    await page.show(_warned(verificationLevel: 1, text: 'Old'));
+    await tester.enterText(find.byType(EditableText), 'New');
+    await pumpFluxerFramesQuick(tester);
+    await page.save();
+
+    expect(page.sentFields, <String, Object?>{
+      'content_warning_level': 1,
+      'content_warning_text': 'New',
+    });
+  });
+
+  testWidgets('a level another moderator raised is taken over after saving', (
+    WidgetTester tester,
+  ) async {
+    final _EditedModeration page = _EditedModeration(tester);
+    await page.show(_warned(verificationLevel: 1, text: 'Old'));
+    await tester.enterText(find.byType(EditableText), 'New');
+    await pumpFluxerFramesQuick(tester);
+    await page.show(_warned(verificationLevel: 3, text: 'New'));
+
+    expect(_verificationGroup(tester).value, 3);
+    expect(page.saveBar.visible, isFalse);
+  });
+
+  testWidgets('new details leave an edit that is not saved yet alone', (
+    WidgetTester tester,
+  ) async {
+    final _EditedModeration page = _EditedModeration(tester);
+    await page.show(_warned(verificationLevel: 1, text: 'Old'));
+    await tester.enterText(find.byType(EditableText), 'New');
+    await pumpFluxerFramesQuick(tester);
+    await page.show(_warned(verificationLevel: 3, text: 'Theirs'));
+
+    expect(find.text('New'), findsOneWidget);
+    expect(_verificationGroup(tester).value, 3);
+    await page.save();
+    expect(page.sentFields.containsKey('verification_level'), isFalse);
+  });
+
+  testWidgets('turning the warning off leaves nothing to save afterwards', (
+    WidgetTester tester,
+  ) async {
+    final _EditedModeration page = _EditedModeration(tester);
+    await page.show(_warned(verificationLevel: 1, text: 'Old'));
+    await tester.enterText(find.byType(EditableText), 'New');
+    await pumpFluxerFramesQuick(tester);
+    await tester.tap(
+      find.widgetWithText(
+        FluxerSettingsSwitchItem,
+        testL10n.guildSettingsContentWarningToggle,
+      ),
+    );
+    await pumpFluxerFramesQuick(tester);
+    await page.save();
+    expect(page.sentFields, <String, Object?>{
+      'content_warning_level': 0,
+      'content_warning_text': '',
+    });
+
+    await page.show(_details(verificationLevel: 1));
+    expect(page.saveBar.visible, isFalse);
   });
 }

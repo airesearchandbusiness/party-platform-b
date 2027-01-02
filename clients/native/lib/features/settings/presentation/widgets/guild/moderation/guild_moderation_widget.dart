@@ -58,11 +58,41 @@ class _GuildModerationWidgetState extends ConsumerState<GuildModerationWidget> {
   @override
   void didUpdateWidget(covariant GuildModerationWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.details != widget.details && !_isDirty) {
-      _applyDetails(widget.details);
-      _warningTextController.text = widget.details.contentWarningText ?? '';
+    if (oldWidget.details != widget.details) {
+      _takeOverDetails(oldWidget.details, widget.details);
     }
   }
+
+  /// Takes over what changed on the server and keeps only the user's own
+  /// edits, so a later save cannot send an old value of anything else.
+  void _takeOverDetails(GuildSettingsDetails from, GuildSettingsDetails to) {
+    if (_verificationLevel ==
+        supportedGuildVerificationLevel(from.guild.verificationLevel)) {
+      _verificationLevel = supportedGuildVerificationLevel(
+        to.guild.verificationLevel,
+      );
+    }
+    if (_explicitContentFilter == from.explicitContentFilter) {
+      _explicitContentFilter = to.explicitContentFilter;
+    }
+    if (_mfaLevel == from.mfaLevel) {
+      _mfaLevel = to.mfaLevel;
+    }
+    if (_nsfw == from.guild.nsfw) {
+      _nsfw = to.guild.nsfw;
+    }
+    if (!_isWarningEdited(from)) {
+      _showContentWarning = to.showContentWarning;
+      _warningTextController.text = to.contentWarningText ?? '';
+    }
+  }
+
+  // The text is hidden, and saved as empty, while the warning is off.
+  bool _isWarningEdited(GuildSettingsDetails details) =>
+      _showContentWarning != details.showContentWarning ||
+      (_showContentWarning &&
+          _warningTextController.text.trim() !=
+              (details.contentWarningText ?? ''));
 
   void _applyDetails(GuildSettingsDetails details) {
     _verificationLevel = supportedGuildVerificationLevel(
@@ -87,9 +117,7 @@ class _GuildModerationWidgetState extends ConsumerState<GuildModerationWidget> {
         _explicitContentFilter != details.explicitContentFilter ||
         _mfaLevel != details.mfaLevel ||
         _nsfw != details.guild.nsfw ||
-        _showContentWarning != details.showContentWarning ||
-        _warningTextController.text.trim() !=
-            (details.contentWarningText ?? '');
+        _isWarningEdited(details);
   }
 
   @override
@@ -267,25 +295,31 @@ class _GuildModerationWidgetState extends ConsumerState<GuildModerationWidget> {
   Future<void> _save() async {
     setState(() => _isSaving = true);
     try {
+      final GuildSettingsDetails details = widget.details;
       final String? currentUserId = ref.read(currentUserIdProvider);
       final bool isGuildOwner =
-          currentUserId != null &&
-          currentUserId == widget.details.guild.ownerId;
+          currentUserId != null && currentUserId == details.guild.ownerId;
+      final bool isWarningEdited = _isWarningEdited(details);
+      // Only what differs is sent. The server applies every field it gets, so
+      // the rest would undo what another moderator changed meanwhile.
       final GuildUpdateRequest request = GuildUpdateRequest(
-        verificationLevel: GuildVerificationLevelInput.fromJson(
-          _verificationLevel,
-        ),
-        explicitContentFilter: GuildExplicitContentFilterInput.fromJson(
-          _explicitContentFilter,
-        ),
-        nsfw: _nsfw,
-        contentWarningLevel: ContentWarningLevelInput.fromJson(
-          _showContentWarning ? 1 : 0,
-        ),
-        contentWarningText: JsonNullable.of(
-          _showContentWarning ? _warningTextController.text.trim() : '',
-        ),
-        mfaLevel: isGuildOwner && _mfaLevel != widget.details.mfaLevel
+        verificationLevel: _verificationLevel != details.guild.verificationLevel
+            ? GuildVerificationLevelInput.fromJson(_verificationLevel)
+            : null,
+        explicitContentFilter:
+            _explicitContentFilter != details.explicitContentFilter
+            ? GuildExplicitContentFilterInput.fromJson(_explicitContentFilter)
+            : null,
+        nsfw: _nsfw != details.guild.nsfw ? _nsfw : null,
+        contentWarningLevel: isWarningEdited
+            ? ContentWarningLevelInput.fromJson(_showContentWarning ? 1 : 0)
+            : null,
+        contentWarningText: isWarningEdited
+            ? JsonNullable.of(
+                _showContentWarning ? _warningTextController.text.trim() : '',
+              )
+            : const JsonNullable.undefined(),
+        mfaLevel: isGuildOwner && _mfaLevel != details.mfaLevel
             ? GuildMfaLevelInput.fromJson(_mfaLevel)
             : null,
       );
