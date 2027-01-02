@@ -442,7 +442,7 @@ class LoginViewModel extends _$LoginViewModel {
           );
           return;
         case RegistrationSuccess(:final session, :final joinedGuildId):
-          if (inviteCode != null && joinedGuildId != null) {
+          if (joinedGuildId != null) {
             // Joining can use the invite up, so its page would say it is gone.
             ref.read(pendingInviteCodeProvider.notifier).clear();
             ref

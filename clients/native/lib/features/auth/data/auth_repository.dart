@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/instance/instance_config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_endpoint_normalizer.dart';
 import 'package:fluxer_app/core/instance/instance_legacy_endpoint_migrator.dart';
 import 'package:fluxer_app/core/instance/instance_runtime_config.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_mode.dart';
 import 'package:fluxer_app/features/auth/data/auth_token_storage.dart';
 import 'package:fluxer_app/features/auth/domain/account_recovery_result.dart';
@@ -21,6 +22,7 @@ import 'package:fluxer_app/features/auth/domain/login_result.dart';
 import 'package:fluxer_app/features/auth/domain/mfa_challenge.dart';
 import 'package:fluxer_app/features/auth/domain/registration_result.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
+import 'package:fluxer_app/features/guilds/utils/invites/invite_code.dart';
 import 'package:fluxer_dart/export.dart';
 
 class AuthRepository {
@@ -167,6 +169,10 @@ class AuthRepository {
     String? inviteCode,
     String? registrationUrlCode,
   }) async {
+    // Asked first: registering can use the invite up.
+    final String? invitedGuildId = inviteCode == null
+        ? null
+        : await _guildOfInvite(inviteCode);
     try {
       final response = await _client.auth.registerAccount(
         body: RegisterRequest(
@@ -199,14 +205,33 @@ class AuthRepository {
       );
       await _saveSession(session);
       final GuildEntryResult? entry = tokenResponse.entry;
+      // A server with one community for everyone names that one when the
+      // invite joined none.
+      final bool joinedByInvite =
+          entry?.mode == GuildEntryResultModeMode.member &&
+          entry?.guildId == invitedGuildId;
       return RegistrationSuccess(
         session,
-        joinedGuildId: entry?.mode == GuildEntryResultModeMode.member
-            ? entry?.guildId
-            : null,
+        joinedGuildId: joinedByInvite ? invitedGuildId : null,
       );
     } on DioException catch (error) {
       throw _failureFromDio(error);
+    }
+  }
+
+  /// The community [inviteCode] leads to. Null for a group invite, and for one
+  /// that is gone or cannot be looked up, which must not stop a registration.
+  Future<String?> _guildOfInvite(String inviteCode) async {
+    try {
+      final InviteResponseSchema invite = await _client.invites.getInvite(
+        inviteCode: inviteCode,
+      );
+      return inviteResponseIsGuild(invite)
+          ? invite.toGuildInviteResponse().guild.id
+          : null;
+    } on Object catch (error) {
+      talker.warning('[AuthRepository] Invite lookup failed: $error');
+      return null;
     }
   }
 
