@@ -56,6 +56,7 @@ class NotificationReplyBridge(
                 channelId = channelId,
                 messageId = messageId,
                 userId = userId,
+                tapPayload = call.argument<String>("payload"),
                 title = title,
                 hint = hint,
                 replyMention = call.argument<Boolean>("replyMention") ?: true,
@@ -135,6 +136,7 @@ class NotificationReplyBridge(
                 data = Uri.parse("fluxer://notification-reply/${action.id}")
                 putTarget(action)
                 putExtra(EXTRA_REPLY_MENTION, action.replyMention)
+                putExtra(EXTRA_TAP_PAYLOAD, action.tapPayload)
                 putExtra(EXTRA_FAILURE_BODY, action.failureBody)
             }
             var flags = PendingIntent.FLAG_UPDATE_CURRENT
@@ -194,6 +196,7 @@ private data class NotificationReplyAction(
     val channelId: String,
     val messageId: String,
     val userId: String,
+    val tapPayload: String?,
     val title: String,
     val hint: String,
     val replyMention: Boolean,

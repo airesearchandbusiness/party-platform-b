@@ -2,6 +2,7 @@ package com.fluxer
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -155,6 +156,28 @@ class NotificationReplyTest {
     }
 
     @Test
+    fun failureKeepsTheTextAndItsTarget() {
+        val ui = RecordingReplyUi()
+        val input = sampleInput().copy(tapPayload = "{}")
+        dispatcher(
+            account = NotificationReplyAccount("token", "https://api.example/v1"),
+            posted = false,
+            ui = ui,
+        ).dispatch(input)
+
+        assertEquals(input, ui.failedInput)
+    }
+
+    @Test
+    fun eachConversationHasItsOwnFailureNotice() {
+        val input = sampleInput()
+
+        assertEquals("fluxer_reply_failed:channel:c:user:user-b", failedReplyTag(input))
+        assertNotEquals(failedReplyTag(input), failedReplyTag(input.copy(channelId = "d")))
+        assertNotEquals(failedReplyTag(input), failedReplyTag(input.copy(userId = "user-a")))
+    }
+
+    @Test
     fun blankReplyClearsSendingWithoutAFailure() {
         val ui = RecordingReplyUi()
         val outcome = dispatcher(
@@ -199,6 +222,7 @@ private class RecordingReplyUi : NotificationReplyUi {
     var cancelledTag: String? = null
     var clearedSending: Boolean = false
     var failed: Boolean = false
+    var failedInput: NotificationReplyInput? = null
 
     override fun cancel(id: Int, tag: String?) {
         cancelledId = id
@@ -209,7 +233,8 @@ private class RecordingReplyUi : NotificationReplyUi {
         clearedSending = true
     }
 
-    override fun showFailure() {
+    override fun showFailure(input: NotificationReplyInput) {
         failed = true
+        failedInput = input
     }
 }

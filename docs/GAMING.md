@@ -962,6 +962,9 @@ same sounds the desktop app plays.
   notification for a channel, with the account's name on it. A reply or
   **Mark as read** there uses that account, and reading the channel on one
   account leaves the other's notification in place.
+- A reply you type in a notification that cannot be sent is not lost: the
+  "Couldn't send reply" notice shows your text, and tapping it opens the
+  channel.
 
 Where: **Settings > Gaming > Phone notification sounds > Party sounds for
 DMs and mentions**. Default on. Android only.
@@ -2645,6 +2648,9 @@ game. They need a check before anyone relies on them:
 - Two accounts in one channel on an Android phone: a notification for each
   with the account's name, a reply and **Mark as read** from each, and
   notifications left by an earlier version going away once read.
+- A reply from an Android or iOS notification without a connection: the
+  notice with your text, what the lock screen shows of it, and a tap on it
+  opening the right channel and account, also with Party closed.
 - Quick switcher announcements and row labels with NVDA and Narrator.
 - **Hear who joined or left** on Windows 10 and 11: whether the Windows
   voice speaks at all, which installed voice it picks and how it reads names

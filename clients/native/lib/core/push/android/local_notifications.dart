@@ -38,7 +38,6 @@ import 'package:fluxer_app/party/push_sounds/party_push_cue_policy.dart';
 export 'package:fluxer_app/core/push/android/channels.dart'
     show androidPushChannelId;
 
-const int _kReplyFailedNotificationId = 900001;
 const String _kReplyFailedNotificationTag = 'fluxer_reply_failed';
 const int _kMarkReadFailedNotificationId = 900002;
 const String _kMarkReadFailedNotificationTag = 'fluxer_mark_read_failed';
@@ -268,6 +267,7 @@ final class LocalPushNotifications {
       channelId: target.channelId,
       messageId: target.messageId,
       userId: target.userId,
+      payload: jsonEncode(payload),
       title: pushReplyActionTitle(),
       hint: pushReplyHint(),
       failureTitle: pushNotificationLocalizations().notificationChannelMessages,
@@ -278,10 +278,18 @@ final class LocalPushNotifications {
     );
   }
 
-  Future<void> showReplyFailed() => _showActionFailed(
-    id: _kReplyFailedNotificationId,
+  /// Shows the [text] that could not be sent, so it is not lost, and opens
+  /// the channel of [payload] when tapped. Each text has its own notice.
+  Future<void> showReplyFailed({
+    required Map<String, String> payload,
+    required String text,
+  }) => _showActionFailed(
+    id: pushMessageNotificationId(
+      'reply_failed:${resolvePushConversationTag(payload)}:$text',
+    ),
     tag: _kReplyFailedNotificationTag,
-    body: pushReplyFailedBody(),
+    body: '${pushReplyFailedBody()}\n$text',
+    payload: payload,
   );
 
   Future<void> showMarkReadFailed() => _showActionFailed(
@@ -294,6 +302,7 @@ final class LocalPushNotifications {
     required int id,
     required String tag,
     required String body,
+    Map<String, String>? payload,
   }) async {
     if (!_initialized) {
       final bool ready = await ensureInitialized();
@@ -307,6 +316,7 @@ final class LocalPushNotifications {
         id: id,
         title: l10n.notificationChannelMessages,
         body: body,
+        payload: payload == null ? null : jsonEncode(payload),
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             kAndroidPushMessageChannelId,
