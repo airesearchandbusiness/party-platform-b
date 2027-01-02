@@ -11,6 +11,7 @@ import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/api/retry_after.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
+import 'package:fluxer_app/core/database/daos/message_dao.dart' show MessageDao;
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/permissions/channel_effective_permissions.dart';
 import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
@@ -20,6 +21,7 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/app_ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_performance_providers.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_session_recovery_provider.dart';
 import 'package:fluxer_app/core/providers/instance/instance_runtime_config_provider.dart';
@@ -38,6 +40,8 @@ import 'package:fluxer_app/features/channels/providers/ack_batcher_provider.dart
 import 'package:fluxer_app/features/channels/providers/read_state_repository_provider.dart';
 import 'package:fluxer_app/features/channels/providers/read_state_write_batcher_provider.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
+import 'package:fluxer_app/features/chat/data/reaction_delta_utils.dart';
+import 'package:fluxer_app/features/chat/data/reaction_write_batcher.dart';
 import 'package:fluxer_app/features/chat/domain/api_attachment_metadata.dart';
 import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/inline_message_edit.dart';
@@ -8600,15 +8604,12 @@ class ChatViewModel extends _$ChatViewModel {
     state = state.copyWith(
       write: (messages: updatedMessages, origin: MessagesOrigin.localMutation),
     );
-    unawaited(
-      ref
-          .read(fluxerDatabaseProvider)
-          .messageDao
-          .updateReactions(
-            msg.channelId,
-            messageId,
-            jsonEncode(updatedReactions.map((r) => r.toJson()).toList()),
-          ),
+    final String? userId = ref.read(currentUserIdProvider);
+    final ReactionWriteBatcher batcher = ref.read(reactionWriteBatcherProvider);
+    final ReactionEmoji changedEmoji = ReactionEmoji(
+      name: emoji,
+      id: emojiId,
+      animated: animated,
     );
 
     final reaction = Reaction(
@@ -8635,7 +8636,34 @@ class ChatViewModel extends _$ChatViewModel {
       }
     } on Exception catch (e) {
       talker.error('[ChatViewModel] Reaction failed', e);
-      _restoreMessageReactions(messageId, previousReactions);
+      if (!ref.mounted || ref.read(currentUserIdProvider) != userId) {
+        return;
+      }
+      // Only this change goes back: others may have reacted meanwhile.
+      _correctReactions(
+        channelId: msg.channelId,
+        messageId: messageId,
+        change: (List<Reaction> reactions) {
+          final List<Map<String, dynamic>> next = <Map<String, dynamic>>[
+            for (final Reaction reaction in reactions) reaction.toJson(),
+          ];
+          final bool changed = applyMessageReactionDelta(
+            next,
+            changedEmoji,
+            isAdd: hasReacted,
+            isCurrentUser: true,
+          );
+          return changed ? next.map(Reaction.fromJson).toList() : null;
+        },
+      );
+      batcher.enqueue(
+        messageId: messageId,
+        channelId: msg.channelId,
+        emoji: changedEmoji,
+        isAdd: hasReacted,
+        isCurrentUser: true,
+      );
+      unawaited(batcher.flush(msg.channelId, messageId));
       unawaited(
         showApiErrorFromRoot(
           hasReacted
@@ -8647,43 +8675,65 @@ class ChatViewModel extends _$ChatViewModel {
     }
   }
 
-  void _restoreMessageReactions(String messageId, List<Reaction> reactions) {
-    final int rollbackIndex = state.messages.indexWhere(
-      (Message m) => m.id == messageId,
-    );
-    if (rollbackIndex == -1) {
+  /// Puts right the reactions of a message after the server refused a change,
+  /// in the open window or the parked one of a channel left since. [change]
+  /// returns null to leave them.
+  void _correctReactions({
+    required String channelId,
+    required String messageId,
+    required List<Reaction>? Function(List<Reaction> reactions) change,
+  }) {
+    List<Message>? correct(List<Message> messages) {
+      final int index = messages.indexWhere((Message m) => m.id == messageId);
+      final List<Reaction>? reactions = index == -1
+          ? null
+          : change(messages[index].reactions);
+      return reactions == null
+          ? null
+          : _replaceById(
+              messages,
+              messages[index].copyWith(reactions: reactions),
+            );
+    }
+
+    if (correct(state.messages) case final List<Message> messages) {
+      state = state.copyWith(
+        write: (messages: messages, origin: MessagesOrigin.localMutation),
+      );
+    }
+    final _ParkedChannelWindow? parked = _parkedWindows[channelId];
+    if (parked == null) {
       return;
     }
-    final List<Message> rollback = List<Message>.from(state.messages);
-    final String channelId = rollback[rollbackIndex].channelId;
-    rollback[rollbackIndex] = rollback[rollbackIndex].copyWith(
-      reactions: reactions,
-    );
-    state = state.copyWith(
-      write: (messages: rollback, origin: MessagesOrigin.localMutation),
-    );
-    unawaited(
-      ref
-          .read(fluxerDatabaseProvider)
-          .messageDao
-          .updateReactions(
-            channelId,
-            messageId,
-            jsonEncode(reactions.map((Reaction r) => r.toJson()).toList()),
-          ),
-    );
+    if (correct(parked.messages) case final List<Message> messages) {
+      _parkedWindows[channelId] = _ParkedChannelWindow(
+        messages: List<Message>.unmodifiable(messages),
+        hasMoreMessages: parked.hasMoreMessages,
+        hasMoreNewerMessages: parked.hasMoreNewerMessages,
+        scrollAnchor: parked.scrollAnchor,
+        verifiedAt: parked.verifiedAt,
+      );
+    }
   }
 
   Future<void> removeAllReactionsOnMessage(String messageId) async {
     final msgIndex = state.messages.indexWhere((m) => m.id == messageId);
     if (msgIndex == -1) {
+    batcher.enqueue(
+      messageId: messageId,
+      channelId: msg.channelId,
+      emoji: changedEmoji,
+      isAdd: !hasReacted,
+      isCurrentUser: true,
+      notify: false,
+    );
+    unawaited(batcher.flush(msg.channelId, messageId));
       return;
     }
     final msg = state.messages[msgIndex];
     if (msg.reactions.isEmpty) {
       return;
     }
-    final previousReactions = msg.reactions;
     final updatedMessages = List<Message>.from(state.messages);
     updatedMessages[msgIndex] = msg.copyWith(reactions: const <Reaction>[]);
     state = state.copyWith(
@@ -8695,15 +8745,15 @@ class ChatViewModel extends _$ChatViewModel {
           .removeAllReactions(channelId: state.channelId, messageId: messageId);
     } on Exception catch (e, st) {
       talker.error('[ChatViewModel] removeAllReactions failed', e, st);
-      final rollbackIndex = state.messages.indexWhere((m) => m.id == messageId);
-      if (rollbackIndex != -1) {
-        final rollback = List<Message>.from(state.messages);
-        rollback[rollbackIndex] = rollback[rollbackIndex].copyWith(
-          reactions: previousReactions,
-        );
-        state = state.copyWith(
-          write: (messages: rollback, origin: MessagesOrigin.localMutation),
-        );
+      // The stored reactions were never emptied, and they include what was
+      // added meanwhile.
+      await batcher.flush(msg.channelId, messageId);
+      final String? stored = await messageDao.getReactionsJson(
+        msg.channelId,
+        messageId,
+      );
+      if (!ref.mounted || ref.read(currentUserIdProvider) != userId) {
+        return;
       }
     }
   }
@@ -8752,6 +8802,9 @@ class ChatViewModel extends _$ChatViewModel {
   }
 
   List<Message> _replaceOptimisticWithDelivered({
+    final String? userId = ref.read(currentUserIdProvider);
+    final ReactionWriteBatcher batcher = ref.read(reactionWriteBatcherProvider);
+    final MessageDao messageDao = ref.read(fluxerDatabaseProvider).messageDao;
     required List<Message> messages,
     required String? optimisticId,
     required Message delivered,
@@ -8773,6 +8826,13 @@ class ChatViewModel extends _$ChatViewModel {
       );
       return updated;
     }
+      _correctReactions(
+        channelId: msg.channelId,
+        messageId: messageId,
+        change: (_) => stored == null
+            ? previousReactions
+            : Message.reactionsFromStorageJson(stored),
+      );
     final Message? previous = optimisticIndex == -1
         ? null
         : updated[optimisticIndex];
