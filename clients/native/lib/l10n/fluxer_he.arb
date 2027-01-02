@@ -4204,7 +4204,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{יום 1} other{{count} ימים}}",
+    "relativeTimeShortDays": "{count, plural, =1{יום {count}} other{{count} ימים}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -4271,7 +4271,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{התנתק ממכשיר 1} other{התנתק מ- {count} מכשירים}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{התנתק ממכשיר {count}} other{התנתק מ- {count} מכשירים}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -4280,7 +4280,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{התנתק ממכשיר 1} other{התנתק מ- {count} מכשירים}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{התנתק ממכשיר {count}} other{התנתק מ- {count} מכשירים}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1872,7 +1873,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count προσαρμοσμένα emoji',
-      one: '1 προσαρμοσμένο emoji',
+      one: '$count προσαρμοσμένο emoji',
     );
     return '$_temp0';
   }
@@ -1883,7 +1884,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count κοινότητες',
-      one: '1 κοινότητα',
+      one: '$count κοινότητα',
     );
     return '$_temp0';
   }
@@ -1928,7 +1929,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count αυτοκόλλητα',
-      one: '1 αυτοκόλλητο',
+      one: '$count αυτοκόλλητο',
     );
     return '$_temp0';
   }
@@ -2904,7 +2905,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'πριν από $count χρόνια',
-      one: 'πριν από 1 χρόνο',
+      one: 'πριν από $count χρόνο',
     );
     return '$_temp0';
   }
@@ -2915,7 +2916,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'πριν από $count μήνες',
-      one: 'πριν από 1 μήνα',
+      one: 'πριν από $count μήνα',
     );
     return '$_temp0';
   }
@@ -2926,7 +2927,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'πριν από $count ημέρες',
-      one: 'πριν από 1 ημέρα',
+      one: 'πριν από $count ημέρα',
     );
     return '$_temp0';
   }
@@ -2937,7 +2938,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'πριν από $count ώρες',
-      one: 'πριν από 1 ώρα',
+      one: 'πριν από $count ώρα',
     );
     return '$_temp0';
   }
@@ -2948,7 +2949,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'πριν από $count λεπτά',
-      one: 'πριν από 1 λεπτό',
+      one: 'πριν από $count λεπτό',
     );
     return '$_temp0';
   }
@@ -2959,7 +2960,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'πριν από $count εβδομάδες',
-      one: 'πριν από 1 εβδομάδα',
+      one: 'πριν από $count εβδομάδα',
     );
     return '$_temp0';
   }
@@ -2970,7 +2971,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'σε $count λεπτά',
-      one: 'σε 1 λεπτό',
+      one: 'σε $count λεπτό',
     );
     return '$_temp0';
   }
@@ -2981,7 +2982,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'σε $count ώρες',
-      one: 'σε 1 ώρα',
+      one: 'σε $count ώρα',
     );
     return '$_temp0';
   }
@@ -2992,7 +2993,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'σε $count ημέρες',
-      one: 'σε 1 ημέρα',
+      one: 'σε $count ημέρα',
     );
     return '$_temp0';
   }
@@ -3003,7 +3004,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'σε $count εβδομάδες',
-      one: 'σε 1 εβδομάδα',
+      one: 'σε $count εβδομάδα',
     );
     return '$_temp0';
   }
@@ -3014,7 +3015,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'σε $count μήνες',
-      one: 'σε 1 μήνα',
+      one: 'σε $count μήνα',
     );
     return '$_temp0';
   }
@@ -3025,7 +3026,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'σε $count χρόνια',
-      one: 'σε 1 χρόνο',
+      one: 'σε $count χρόνο',
     );
     return '$_temp0';
   }
@@ -3661,13 +3662,13 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       hours,
       locale: localeName,
       other: '$hours ώρες',
-      one: '1 ώρα',
+      one: '$hours ώρα',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
       other: '$minutes λεπτά',
-      one: '1 λεπτό',
+      one: '$minutes λεπτό',
     );
     return '$_temp0 $_temp1';
   }
@@ -3678,7 +3679,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       hours,
       locale: localeName,
       other: '$hours ώρες',
-      one: '1 ώρα',
+      one: '$hours ώρα',
     );
     return '$_temp0';
   }
@@ -3689,7 +3690,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       minutes,
       locale: localeName,
       other: '$minutes λεπτά',
-      one: '1 λεπτό',
+      one: '$minutes λεπτό',
     );
     return '$_temp0';
   }
@@ -4046,7 +4047,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countλ',
-      one: '1λ',
+      one: '$countλ',
     );
     return '$_temp0';
   }
@@ -4057,7 +4058,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countω',
-      one: '1ω',
+      one: '$countω',
     );
     return '$_temp0';
   }
@@ -4068,7 +4069,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countη',
-      one: '1η',
+      one: '$countη',
     );
     return '$_temp0';
   }
@@ -4079,7 +4080,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countμ',
-      one: '1μ',
+      one: '$countμ',
     );
     return '$_temp0';
   }
@@ -4090,7 +4091,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countχ',
-      one: '1χ',
+      one: '$countχ',
     );
     return '$_temp0';
   }
@@ -4133,7 +4134,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Αποσύνδεση $count συσκευών',
-      one: 'Αποσύνδεση 1 συσκευής',
+      one: 'Αποσύνδεση $count συσκευής',
     );
     return '$_temp0';
   }
@@ -4144,7 +4145,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Αποσύνδεση $count συσκευών',
-      one: 'Αποσύνδεση 1 συσκευής',
+      one: 'Αποσύνδεση $count συσκευής',
     );
     return '$_temp0';
   }
@@ -4734,7 +4735,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count αρχείων',
-      one: '1 αρχείου',
+      one: '$count αρχείου',
     );
     return 'Μεταφόρτωση $_temp0';
   }
@@ -5313,7 +5314,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       other:
           '$count κοινότητες είναι προσωρινά μη διαθέσιμες λόγω δυσλειτουργίας πυκνωτή ροής.',
       one:
-          '1 κοινότητα είναι προσωρινά μη διαθέσιμη λόγω δυσλειτουργίας πυκνωτή ροής.',
+          '$count κοινότητα είναι προσωρινά μη διαθέσιμη λόγω δυσλειτουργίας πυκνωτή ροής.',
     );
     return '$_temp0';
   }
@@ -6274,7 +6275,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       other:
           'Είστε ήδη συνδεδεμένοι σε αυτό το φωνητικό κανάλι από $count άλλες συσκευές. Τι θέλετε να κάνετε;',
       one:
-          'Είστε ήδη συνδεδεμένοι σε αυτό το φωνητικό κανάλι από 1 άλλη συσκευή. Τι θέλετε να κάνετε;',
+          'Είστε ήδη συνδεδεμένοι σε αυτό το φωνητικό κανάλι από $count άλλη συσκευή. Τι θέλετε να κάνετε;',
     );
     return '$_temp0';
   }
@@ -6368,7 +6369,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count συμμετέχοντες',
-      one: '1 συμμετέχων',
+      one: '$count συμμετέχων',
     );
     return '$_temp0';
   }
@@ -6455,7 +6456,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Show $count more devices',
-      one: 'Show 1 more device',
+      one: 'Show $count more device',
     );
     return '$_temp0';
   }
@@ -6496,7 +6497,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count people joined',
-      one: '1 person joined',
+      one: '$count person joined',
     );
     return '$_temp0';
   }
@@ -6507,7 +6508,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count people left',
-      one: '1 person left',
+      one: '$count person left',
     );
     return '$_temp0';
   }
@@ -8149,7 +8150,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count αποκλεισμένα μηνύματα',
-      one: '1 αποκλεισμένο μήνυμα',
+      one: '$count αποκλεισμένο μήνυμα',
     );
     return '$_temp0';
   }
@@ -8160,7 +8161,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count πιθανά μηνύματα spammer',
-      one: '1 πιθανό μήνυμα spammer',
+      one: '$count πιθανό μήνυμα spammer',
     );
     return '$_temp0';
   }
@@ -8888,7 +8889,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count συμμετέχοντες',
-      one: '1 συμμετέχων',
+      one: '$count συμμετέχων',
       zero: '∞ Κανένα όριο',
     );
     return '$_temp0';
@@ -8907,7 +8908,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count συνδέσεις',
-      one: '1 σύνδεση',
+      one: '$count σύνδεση',
     );
     return '$_temp0';
   }
@@ -9594,7 +9595,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countString αποτελέσματα',
-      one: '1 αποτέλεσμα',
+      one: '$countString αποτέλεσμα',
     );
     return '$_temp0';
   }
@@ -12327,7 +12328,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count άδειες',
-      one: '1 άδεια',
+      one: '$count άδεια',
     );
     return '$_temp0';
   }
@@ -12774,7 +12775,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countString μέλη',
-      one: '1 μέλος',
+      one: '$countString μέλος',
     );
     return '$_temp0';
   }
@@ -12860,7 +12861,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count αναφορές',
-      one: '1 αναφορά',
+      one: '$count αναφορά',
     );
     return '$_temp0';
   }
@@ -14039,7 +14040,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       seconds,
       locale: localeName,
       other: 'Μπορείτε να ξεκινήσετε άλλο νήμα σε $seconds δευτερόλεπτα.',
-      one: 'Μπορείτε να ξεκινήσετε άλλο νήμα σε 1 δευτερόλεπτο.',
+      one: 'Μπορείτε να ξεκινήσετε άλλο νήμα σε $seconds δευτερόλεπτο.',
     );
     return '$_temp0';
   }
@@ -14104,7 +14105,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count μηνύματα',
-      one: '1 μήνυμα',
+      one: '$count μήνυμα',
     );
     return '$_temp0';
   }
@@ -14122,7 +14123,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count μέλη',
-      one: '1 μέλος',
+      one: '$count μέλος',
     );
     return '$_temp0';
   }
@@ -15352,7 +15353,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count λεπτά πριν',
-      one: '1 λεπτό πριν',
+      one: '$count λεπτό πριν',
     );
     return '$_temp0';
   }
@@ -15363,7 +15364,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'πριν από $count ώρες',
-      one: 'πριν από 1 ώρα',
+      one: 'πριν από $count ώρα',
     );
     return '$_temp0';
   }
@@ -16534,7 +16535,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       other:
           '$count κανάλια παρακολουθούν αυτό το κανάλι. Η μετατροπή του σε κανάλι κειμένου καταργεί αυτές τις παρακολουθήσεις.',
       one:
-          '1 κανάλι παρακολουθεί αυτό το κανάλι. Η μετατροπή του σε κανάλι κειμένου καταργεί αυτήν την παρακολούθηση.',
+          '$count κανάλι παρακολουθεί αυτό το κανάλι. Η μετατροπή του σε κανάλι κειμένου καταργεί αυτήν την παρακολούθηση.',
     );
     return '$_temp0';
   }
@@ -16764,7 +16765,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count λεπτά',
-      one: '1 λεπτό',
+      one: '$count λεπτό',
     );
     return '$_temp0';
   }
@@ -16775,7 +16776,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count δευτερόλεπτα',
-      one: '1 δευτερόλεπτο',
+      one: '$count δευτερόλεπτο',
     );
     return '$_temp0';
   }
@@ -16890,7 +16891,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count new',
-      one: '1 new',
+      one: '$count new',
     );
     return '$_temp0';
   }
@@ -16919,7 +16920,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Επιλέξτε έως $count ετικέτες.',
-      one: 'Επιλέξτε έως 1 ετικέτα.',
+      one: 'Επιλέξτε έως $count ετικέτα.',
     );
     return '$_temp0';
   }
@@ -17120,7 +17121,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       seconds,
       locale: localeName,
       other: 'Μπορείτε να αναρτήσετε ξανά σε $seconds δευτερόλεπτα.',
-      one: 'Μπορείτε να αναρτήσετε ξανά σε 1 δευτερόλεπτο.',
+      one: 'Μπορείτε να αναρτήσετε ξανά σε $seconds δευτερόλεπτο.',
     );
     return '$_temp0';
   }
@@ -18710,7 +18711,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count uses',
-      one: '1 use',
+      one: '$count use',
     );
     return '$_temp0';
   }
@@ -18906,7 +18907,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count others',
-      one: '1 other',
+      one: '$count other',
     );
     return '$_temp0';
   }
@@ -19031,7 +19032,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       importedCount,
       locale: localeName,
       other: 'Import complete. Added $importedCount GIFs.',
-      one: 'Import complete. Added 1 GIF.',
+      one: 'Import complete. Added $importedCount GIF.',
     );
     return '$_temp0';
   }
@@ -19406,7 +19407,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'And $count other calls',
-      one: 'And 1 other call',
+      one: 'And $count other call',
     );
     return '$_temp0';
   }
@@ -19448,7 +19449,7 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count members',
-      one: '1 member',
+      one: '$count member',
     );
     return '$_temp0';
   }

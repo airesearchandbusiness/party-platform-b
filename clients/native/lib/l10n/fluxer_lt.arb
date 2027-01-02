@@ -1489,7 +1489,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 pasirinktinis jaustukas} other{{count} pasirinktiniai jaustukai}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} pasirinktinis jaustukas} other{{count} pasirinktiniai jaustukai}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -1498,7 +1498,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 bendruomenė} other{{count} bendruomenės}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} bendruomenė} other{{count} bendruomenės}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -2497,7 +2497,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{prieš 1 metus} other{prieš {count} metus}}",
+    "relativeTimeYears": "{count, plural, =1{prieš {count} metus} other{prieš {count} metus}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -2506,7 +2506,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{prieš 1 mėnesį} other{prieš {count} mėnesius}}",
+    "relativeTimeMonths": "{count, plural, =1{prieš {count} mėnesį} other{prieš {count} mėnesius}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -2515,7 +2515,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{prieš 1 dieną} other{prieš {count} dienas}}",
+    "relativeTimeDays": "{count, plural, =1{prieš {count} dieną} other{prieš {count} dienas}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -2524,7 +2524,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{prieš 1 valandą} other{prieš {count} valandas}}",
+    "relativeTimeHours": "{count, plural, =1{prieš {count} valandą} other{prieš {count} valandas}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -2533,7 +2533,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{prieš 1 minutę} other{prieš {count} minutes}}",
+    "relativeTimeMinutes": "{count, plural, =1{prieš {count} minutę} other{prieš {count} minutes}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3402,7 +3402,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1 min.} other{{count} min.}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count} min.} other{{count} min.}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -3411,7 +3411,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1 val.} other{{count} val.}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count} val.} other{{count} val.}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -3420,7 +3420,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1 d.} other{{count} d.}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count} d.} other{{count} d.}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -3429,7 +3429,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1 mėn.} other{{count} mėn.}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count} mėn.} other{{count} mėn.}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -3438,7 +3438,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1m} other{{count}m}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count}m} other{{count}m}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -3487,7 +3487,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{Atsijungti nuo 1 įrenginio} other{Atsijungti nuo {count} įrenginių}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{Atsijungti nuo {count} įrenginio} other{Atsijungti nuo {count} įrenginių}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -3496,7 +3496,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Atsijungti nuo 1 įrenginio} other{Atsijungti nuo {count} įrenginių}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Atsijungti nuo {count} įrenginio} other{Atsijungti nuo {count} įrenginių}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -3903,7 +3903,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "Įkeliama {count, plural, =1{1 failas} other{{count} failai}}",
+    "chatUploadingAttachmentsSummary": "Įkeliama {count, plural, =1{{count} failas} other{{count} failai}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -4296,7 +4296,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1 bendruomenė laikinai nepasiekiama dėl srauto kondensatoriaus gedimo.} other{{count} bendruomenės laikinai nepasiekiamos dėl srauto kondensatoriaus gedimo.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count} bendruomenė laikinai nepasiekiama dėl srauto kondensatoriaus gedimo.} other{{count} bendruomenės laikinai nepasiekiamos dėl srauto kondensatoriaus gedimo.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -4834,7 +4834,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{Jūs jau esate prisijungę prie šio balso kanalo iš 1 kito įrenginio. Ką norėtumėte daryti?} other{Jūs jau esate prisijungę prie šio balso kanalo iš {count} kitų įrenginių. Ką norėtumėte daryti?}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{Jūs jau esate prisijungę prie šio balso kanalo iš {count} kito įrenginio. Ką norėtumėte daryti?} other{Jūs jau esate prisijungę prie šio balso kanalo iš {count} kitų įrenginių. Ką norėtumėte daryti?}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -4928,7 +4928,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 dalyvis} other{{count} dalyviai}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{{count} dalyvis} other{{count} dalyviai}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -6423,7 +6423,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{1 narys} other{{count} narių}}",
+    "discoveryMemberCount": "{count, plural, one{{count} narys} other{{count} narių}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -8481,7 +8481,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 valanda} other{{hours} valandos}} {minutes, plural, =1{1 minutė} other{{minutes} minutės}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} valanda} other{{hours} valandos}} {minutes, plural, =1{{minutes} minutė} other{{minutes} minutės}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -8493,7 +8493,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 valanda} other{{hours} valandų}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours} valanda} other{{hours} valandų}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -9027,7 +9027,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Joks apribojimas} =1 {1 dalyvis} other {{count} dalyviai}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Joks apribojimas} =1 {{count} dalyvis} other {{count} dalyviai}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -10815,7 +10815,7 @@
     "@nagbarPushNotification": {
         "description": "Push notification permission nagbar body."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 užblokuota žinutė} other{{count} užblokuotos žinutės}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{{count} užblokuota žinutė} other{{count} užblokuotos žinutės}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -10923,7 +10923,7 @@
     "@channelDetailsSearchFilterByUser": {
         "description": "Title for the author filter sheet in channel message search."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 rezultatas} other{{count} rezultatai}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count} rezultatas} other{{count} rezultatai}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -11017,7 +11017,7 @@
     "@channelDetailsSearchContentLinkDescription": {
         "description": "Description for the link content filter."
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 galimas šlamštininko pranešimas} other{{count} galimi šlamštininko pranešimai}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{{count} galimas šlamštininko pranešimas} other{{count} galimi šlamštininko pranešimai}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -11460,7 +11460,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 ryšys} other {{count} ryšių}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count} ryšys} other {{count} ryšių}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -11995,7 +11995,7 @@
     "@networkErrorMessage": {
         "description": "Generic message shown when a network request fails."
     },
-    "relativeTimeWeeks": "{count, plural, =1{prieš 1 savaitę} other{prieš {count} savaites}}",
+    "relativeTimeWeeks": "{count, plural, =1{prieš {count} savaitę} other{prieš {count} savaites}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -12004,7 +12004,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{po 1 minutės} other{po {count} minučių}}",
+    "relativeTimeInMinutes": "{count, plural, =1{po {count} minutės} other{po {count} minučių}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -12013,7 +12013,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{po 1 valandos} other{po {count} valandų}}",
+    "relativeTimeInHours": "{count, plural, =1{po {count} valandos} other{po {count} valandų}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -12022,7 +12022,7 @@
             }
         }
     },
-    "relativeTimeInDays": "{count, plural, =1{po 1 dienos} other{po {count} dienų}}",
+    "relativeTimeInDays": "{count, plural, =1{po {count} dienos} other{po {count} dienų}}",
     "@relativeTimeInDays": {
         "description": "Relative time in future days.",
         "placeholders": {
@@ -12040,7 +12040,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "{count, plural, =1{po 1 mėnesio} other{po {count} mėnesių}}",
+    "relativeTimeInMonths": "{count, plural, =1{po {count} mėnesio} other{po {count} mėnesių}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -12049,7 +12049,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{po 1 metų} other{po {count} metų}}",
+    "relativeTimeInYears": "{count, plural, =1{po {count} metų} other{po {count} metų}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -14807,7 +14807,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 licencija} other{{count} licencijų}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count} licencija} other{{count} licencijų}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -14852,7 +14852,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 paminėjimas} other{{count} paminėjimų}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{{count} paminėjimas} other{{count} paminėjimų}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -15429,7 +15429,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {prieš 1 minutę} other {prieš {count} minučių}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {prieš {count} minutę} other {prieš {count} minučių}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -15438,7 +15438,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {prieš 1 valandą} other {prieš {count} valandų}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {prieš {count} valandą} other {prieš {count} valandų}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {

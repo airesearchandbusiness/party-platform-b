@@ -1489,7 +1489,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 özel emoji} other{{count} özel emoji}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} özel emoji} other{{count} özel emoji}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -1498,7 +1498,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 topluluk} other{{count} topluluk}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} topluluk} other{{count} topluluk}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -2497,7 +2497,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{1 yıl önce} other{{count} yıl önce}}",
+    "relativeTimeYears": "{count, plural, =1{{count} yıl önce} other{{count} yıl önce}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -2506,7 +2506,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{1 ay önce} other{{count} ay önce}}",
+    "relativeTimeMonths": "{count, plural, =1{{count} ay önce} other{{count} ay önce}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -2515,7 +2515,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{1 gün önce} other{{count} gün önce}}",
+    "relativeTimeDays": "{count, plural, =1{{count} gün önce} other{{count} gün önce}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -2524,7 +2524,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{1 saat önce} other{{count} saat önce}}",
+    "relativeTimeHours": "{count, plural, =1{{count} saat önce} other{{count} saat önce}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -2533,7 +2533,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{1 dakika önce} other{{count} dakika önce}}",
+    "relativeTimeMinutes": "{count, plural, =1{{count} dakika önce} other{{count} dakika önce}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3402,7 +3402,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1d} other{{count}d}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count}d} other{{count}d}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -3411,7 +3411,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1s} other{{count}s}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count}s} other{{count}s}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -3420,7 +3420,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1g} other{{count}g}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count}g} other{{count}g}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -3429,7 +3429,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1a} other{{count}a}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count}a} other{{count}a}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -3438,7 +3438,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1y} other{{count}y}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count}y} other{{count}y}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -3487,7 +3487,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{1 cihazdan çıkış yap} other{{count} cihazdan çıkış yap}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{{count} cihazdan çıkış yap} other{{count} cihazdan çıkış yap}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -3496,7 +3496,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{1 cihazdan çıkış yap} other{{count} cihazdan çıkış yap}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{{count} cihazdan çıkış yap} other{{count} cihazdan çıkış yap}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -3903,7 +3903,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "{count, plural, =1{1 dosya yükleniyor} other{{count} dosya yükleniyor}}",
+    "chatUploadingAttachmentsSummary": "{count, plural, =1{{count} dosya yükleniyor} other{{count} dosya yükleniyor}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -4296,7 +4296,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1 topluluk, akı kapasitörü arızası nedeniyle geçici olarak kullanılamıyor.} other{{count} topluluk, akı kapasitörü arızası nedeniyle geçici olarak kullanılamıyor.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count} topluluk, akı kapasitörü arızası nedeniyle geçici olarak kullanılamıyor.} other{{count} topluluk, akı kapasitörü arızası nedeniyle geçici olarak kullanılamıyor.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -4834,7 +4834,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{Bu sesli kanala zaten 1 başka cihazdan bağlısınız. Ne yapmak istersiniz?} other{Bu sesli kanala zaten {count} başka cihazdan bağlısınız. Ne yapmak istersiniz?}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{Bu sesli kanala zaten {count} başka cihazdan bağlısınız. Ne yapmak istersiniz?} other{Bu sesli kanala zaten {count} başka cihazdan bağlısınız. Ne yapmak istersiniz?}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -4928,7 +4928,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 katılımcı} other{{count} katılımcı}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{{count} katılımcı} other{{count} katılımcı}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -6423,7 +6423,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{1 üye} other{{count} üye}}",
+    "discoveryMemberCount": "{count, plural, one{{count} üye} other{{count} üye}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -8481,7 +8481,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 saat} other{{hours} saat}} {minutes, plural, =1{1 dakika} other{{minutes} dakika}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} saat} other{{hours} saat}} {minutes, plural, =1{{minutes} dakika} other{{minutes} dakika}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -8493,7 +8493,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 saat} other{{hours} saat}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours} saat} other{{hours} saat}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -8502,7 +8502,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1 dakika} other{{minutes} dakika}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes} dakika} other{{minutes} dakika}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -8738,7 +8738,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Sınır yok} =1 {1 katılımcı} other {{count} katılımcı}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Sınır yok} =1 {{count} katılımcı} other {{count} katılımcı}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -9476,7 +9476,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 bağlantı} other {{count} bağlantı}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count} bağlantı} other {{count} bağlantı}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -10671,7 +10671,7 @@
     "@channelDetailsSearchFilterSort": {
         "description": "Sort filter chip label in channel message search."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 Sonuç} other{{count} Sonuç}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count} Sonuç} other{{count} Sonuç}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -11343,7 +11343,7 @@
     "@audioAndVideoNoiseSuppressionNoneLabel": {
         "description": "No noise suppression option."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 engellenen ileti} other{{count} engellenen ileti}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{{count} engellenen ileti} other{{count} engellenen ileti}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -11352,7 +11352,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 potansiyel spam mesajı} other{{count} potansiyel spam mesajı}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{{count} potansiyel spam mesajı} other{{count} potansiyel spam mesajı}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -11995,7 +11995,7 @@
     "@networkErrorMessage": {
         "description": "Generic message shown when a network request fails."
     },
-    "relativeTimeWeeks": "{count, plural, =1{1 hafta önce} other{{count} hafta önce}}",
+    "relativeTimeWeeks": "{count, plural, =1{{count} hafta önce} other{{count} hafta önce}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -12004,7 +12004,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{1 dakika içinde} other{{count} dakika içinde}}",
+    "relativeTimeInMinutes": "{count, plural, =1{{count} dakika içinde} other{{count} dakika içinde}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -12013,7 +12013,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{1 saat içinde} other{{count} saat içinde}}",
+    "relativeTimeInHours": "{count, plural, =1{{count} saat içinde} other{{count} saat içinde}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -12022,7 +12022,7 @@
             }
         }
     },
-    "relativeTimeInDays": "{count, plural, =1{1 gün içinde} other{{count} gün içinde}}",
+    "relativeTimeInDays": "{count, plural, =1{{count} gün içinde} other{{count} gün içinde}}",
     "@relativeTimeInDays": {
         "description": "Relative time in future days.",
         "placeholders": {
@@ -12031,7 +12031,7 @@
             }
         }
     },
-    "relativeTimeInWeeks": "{count, plural, =1{1 hafta sonra} other{{count} hafta sonra}}",
+    "relativeTimeInWeeks": "{count, plural, =1{{count} hafta sonra} other{{count} hafta sonra}}",
     "@relativeTimeInWeeks": {
         "description": "Relative time in future weeks.",
         "placeholders": {
@@ -12040,7 +12040,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "{count, plural, =1{1 ay sonra} other{{count} ay sonra}}",
+    "relativeTimeInMonths": "{count, plural, =1{{count} ay sonra} other{{count} ay sonra}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -12049,7 +12049,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{1 yıl sonra} other{{count} yıl sonra}}",
+    "relativeTimeInYears": "{count, plural, =1{{count} yıl sonra} other{{count} yıl sonra}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -14807,7 +14807,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 lisans} other{{count} lisans}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count} lisans} other{{count} lisans}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -14852,7 +14852,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 anma} other{{count} anma}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{{count} anma} other{{count} anma}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -15429,7 +15429,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {1 dakika önce} other {{count} dakika önce}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {{count} dakika önce} other {{count} dakika önce}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -15438,7 +15438,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {1 saat önce} other {{count} saat önce}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {{count} saat önce} other {{count} saat önce}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -16135,7 +16135,7 @@
     "channelSettingsAnnouncementChannel": "Duyuru kanalı",
     "channelSettingsAnnouncementChannelDescription": "Diğer toplulukların bu kanalı takip etmesini ve yayınladıklarınızın kopyalarını almasını sağlar.",
     "channelSettingsStopAnnouncementTitle": "Duyuru kanalı olmaktan çıkılsın mı?",
-    "channelSettingsStopAnnouncementBody": "{count, plural, =1{1 kanal bu kanalı takip ediyor. Bu kanalı bir metin kanalına dönüştürmek, bu takibi kaldırır.} other{{count} kanal bu kanalı takip ediyor. Bu kanalı bir metin kanalına dönüştürmek, bu takipleri kaldırır.}}",
+    "channelSettingsStopAnnouncementBody": "{count, plural, =1{{count} kanal bu kanalı takip ediyor. Bu kanalı bir metin kanalına dönüştürmek, bu takibi kaldırır.} other{{count} kanal bu kanalı takip ediyor. Bu kanalı bir metin kanalına dönüştürmek, bu takipleri kaldırır.}}",
     "@channelSettingsStopAnnouncementBody": {
         "placeholders": {
             "count": {
@@ -16277,7 +16277,7 @@
             }
         }
     },
-    "durationMinutes": "{count, plural, =1{1 dakika} other{{count} dakika}}",
+    "durationMinutes": "{count, plural, =1{{count} dakika} other{{count} dakika}}",
     "@durationMinutes": {
         "placeholders": {
             "count": {
@@ -16285,7 +16285,7 @@
             }
         }
     },
-    "durationSeconds": "{count, plural, =1{1 saniye} other{{count} saniye}}",
+    "durationSeconds": "{count, plural, =1{{count} saniye} other{{count} saniye}}",
     "@durationSeconds": {
         "placeholders": {
             "count": {
@@ -18169,7 +18169,7 @@
     "@threadStarterMessage": {
         "description": "Label of the optional first message input in the new thread form."
     },
-    "threadCreateCooldown": "{seconds, plural, =1{1 saniye sonra yeni bir alt başlık başlatabilirsiniz.} other{{seconds} saniye sonra yeni bir alt başlık başlatabilirsiniz.}}",
+    "threadCreateCooldown": "{seconds, plural, =1{{seconds} saniye sonra yeni bir alt başlık başlatabilirsiniz.} other{{seconds} saniye sonra yeni bir alt başlık başlatabilirsiniz.}}",
     "@threadCreateCooldown": {
         "description": "Cooldown notice in the new thread form when the parent channel has slowmode.",
         "placeholders": {
@@ -18194,7 +18194,7 @@
     "@threadBrowserArchivedEmpty": {
         "description": "Empty state of the closed threads list."
     },
-    "threadMessageCount": "{count, plural, =1{1 mesaj} other{{count} mesaj}}",
+    "threadMessageCount": "{count, plural, =1{{count} mesaj} other{{count} mesaj}}",
     "@threadMessageCount": {
         "description": "Message count on a thread chip and in the thread browser.",
         "placeholders": {
@@ -18207,7 +18207,7 @@
     "@threadFailedToMentionSomeRoles": {
         "description": "Note under a thread message when some mentioned roles had too many members to add to the thread."
     },
-    "threadMembersCount": "{count, plural, =1{1 üye} other{{count} üye}}",
+    "threadMembersCount": "{count, plural, =1{{count} üye} other{{count} üye}}",
     "@threadMembersCount": {
         "description": "Header above the thread member list.",
         "placeholders": {
@@ -18454,7 +18454,7 @@
     "@forumSaveTags": {
         "description": "Forum and media channel UI."
     },
-    "forumTagsLimitHint": "{count, plural, =1{En fazla 1 etiket seçin.} other{En fazla {count} etiket seçin.}}",
+    "forumTagsLimitHint": "{count, plural, =1{En fazla {count} etiket seçin.} other{En fazla {count} etiket seçin.}}",
     "@forumTagsLimitHint": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18604,7 +18604,7 @@
     "@forumTagModeratedBadge": {
         "description": "Forum and media channel UI."
     },
-    "forumPostCooldown": "{seconds, plural, =1{1 saniye sonra tekrar gönderi paylaşabilirsiniz.} other{{seconds} saniye sonra tekrar gönderi paylaşabilirsiniz.}}",
+    "forumPostCooldown": "{seconds, plural, =1{{seconds} saniye sonra tekrar gönderi paylaşabilirsiniz.} other{{seconds} saniye sonra tekrar gönderi paylaşabilirsiniz.}}",
     "@forumPostCooldown": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18976,7 +18976,7 @@
             }
         }
     },
-    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{1 çıkartma} other{{count} çıkartma}}",
+    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{{count} çıkartma} other{{count} çıkartma}}",
     "@stickerPlutoniumUpsellStickerCount": {
         "description": "Sticker count label in the sticker picker upsell banner.",
         "placeholders": {

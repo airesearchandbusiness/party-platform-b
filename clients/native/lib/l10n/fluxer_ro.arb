@@ -2011,7 +2011,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 emoji personalizat} other{{count} emoji personalizate}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} emoji personalizat} other{{count} emoji personalizate}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -2020,7 +2020,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 comunitate} other{{count} comunități}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} comunitate} other{{count} comunități}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -3029,7 +3029,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{acum 1 an} other{acum {count} ani}}",
+    "relativeTimeYears": "{count, plural, =1{acum {count} an} other{acum {count} ani}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -3038,7 +3038,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{acum 1 lună} other{acum {count} luni}}",
+    "relativeTimeMonths": "{count, plural, =1{acum {count} lună} other{acum {count} luni}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -3047,7 +3047,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{acum 1 zi} other{acum {count} zile}}",
+    "relativeTimeDays": "{count, plural, =1{acum {count} zi} other{acum {count} zile}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -3056,7 +3056,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{acum 1 oră} other{acum {count} ore}}",
+    "relativeTimeHours": "{count, plural, =1{acum {count} oră} other{acum {count} ore}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -3065,7 +3065,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{acum 1 minut} other{acum {count} minute}}",
+    "relativeTimeMinutes": "{count, plural, =1{acum {count} minut} other{acum {count} minute}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3074,7 +3074,7 @@
             }
         }
     },
-    "relativeTimeWeeks": "{count, plural, =1{acum 1 săptămână} other{acum {count} săptămâni}}",
+    "relativeTimeWeeks": "{count, plural, =1{acum {count} săptămână} other{acum {count} săptămâni}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -3083,7 +3083,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{peste 1 minut} other{peste {count} minute}}",
+    "relativeTimeInMinutes": "{count, plural, =1{peste {count} minut} other{peste {count} minute}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -3128,7 +3128,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{peste 1 an} other{peste {count} ani}}",
+    "relativeTimeInYears": "{count, plural, =1{peste {count} an} other{peste {count} ani}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -3614,7 +3614,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 oră} other{{hours} ore}} {minutes, plural, =1{1 minut} other{{minutes} minute}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} oră} other{{hours} ore}} {minutes, plural, =1{{minutes} minut} other{{minutes} minute}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -3626,7 +3626,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 oră} other{{hours} ore}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours} oră} other{{hours} ore}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -3635,7 +3635,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1 minut} other{{minutes} minute}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes} minut} other{{minutes} minute}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -4186,7 +4186,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1 min} other{{count} min}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count} min} other{{count} min}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -4195,7 +4195,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1h} other{{count}h}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count}h} other{{count}h}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -4204,7 +4204,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1 zi} other{{count}z}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count} zi} other{{count}z}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -4213,7 +4213,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1 lună} other{{count} luni}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count} lună} other{{count} luni}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -4222,7 +4222,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1 an} other{{count} ani}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count} an} other{{count} ani}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -4271,7 +4271,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{Deconectează 1 dispozitiv} other{Deconectează {count} dispozitive}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{Deconectează {count} dispozitiv} other{Deconectează {count} dispozitive}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -4280,7 +4280,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Deconectează 1 dispozitiv} other{Deconectează {count} dispozitive}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Deconectează {count} dispozitiv} other{Deconectează {count} dispozitive}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -4859,7 +4859,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "Se încarcă {count, plural, =1{1 fișier} other{{count} fișiere}}",
+    "chatUploadingAttachmentsSummary": "Se încarcă {count, plural, =1{{count} fișier} other{{count} fișiere}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -5337,7 +5337,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1 comunitate este temporar indisponibilă din cauza unei defecțiuni a condensatorului de flux.} other{{count} comunități sunt temporar indisponibile din cauza unei defecțiuni a condensatorului de flux.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count} comunitate este temporar indisponibilă din cauza unei defecțiuni a condensatorului de flux.} other{{count} comunități sunt temporar indisponibile din cauza unei defecțiuni a condensatorului de flux.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -6480,7 +6480,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{Te-ai conectat deja la acest canal vocal de pe 1 alt dispozitiv. Ce dorești să faci?} other{Te-ai conectat deja la acest canal vocal de pe {count} alte dispozitive. Ce dorești să faci?}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{Te-ai conectat deja la acest canal vocal de pe {count} alt dispozitiv. Ce dorești să faci?} other{Te-ai conectat deja la acest canal vocal de pe {count} alte dispozitive. Ce dorești să faci?}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -6586,7 +6586,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 participant} other{{count} participanți}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{{count} participant} other{{count} participanți}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -8178,7 +8178,7 @@
     "@chatReplyAttachedMedia": {
         "description": "Label in the channel and chat reply preview."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 mesaj blocat} other{{count} mesaje blocate}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{{count} mesaj blocat} other{{count} mesaje blocate}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -8187,7 +8187,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 mesaj potențial de spammer} other{{count} mesaje potențiale de spammer}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{{count} mesaj potențial de spammer} other{{count} mesaje potențiale de spammer}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -9068,7 +9068,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Fără limită} =1 {1 participant} other {{count} participanți}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Fără limită} =1 {{count} participant} other {{count} participanți}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -9085,7 +9085,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 conexiune} other {{count} conexiuni}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count} conexiune} other {{count} conexiuni}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -9801,7 +9801,7 @@
     "@channelHeaderSearchFilterDescOrder": {
         "description": "Description for the order: search filter."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 rezultat} other{{count} rezultate}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count} rezultat} other{{count} rezultate}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -11683,7 +11683,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 licență} other{{count} licențe}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count} licență} other{{count} licențe}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -12092,7 +12092,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{1 membru} other{{count} membri}}",
+    "discoveryMemberCount": "{count, plural, one{{count} membru} other{{count} membri}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -12191,7 +12191,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 mențiune} other{{count} mențiuni}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{{count} mențiune} other{{count} mențiuni}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -14773,7 +14773,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {acum 1 minut} other {acum {count} minute}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {acum {count} minut} other {acum {count} minute}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -14782,7 +14782,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {Acum 1 oră} other {Acum {count} ore}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {Acum {count} oră} other {Acum {count} ore}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -18203,7 +18203,7 @@
     "@threadBrowserArchivedEmpty": {
         "description": "Empty state of the closed threads list."
     },
-    "threadMessageCount": "{count, plural, =1{1 mesaj} few{{count} mesaje} other{{count} de mesaje}}",
+    "threadMessageCount": "{count, plural, =1{{count} mesaj} few{{count} mesaje} other{{count} de mesaje}}",
     "@threadMessageCount": {
         "description": "Message count on a thread chip and in the thread browser.",
         "placeholders": {
@@ -18216,7 +18216,7 @@
     "@threadFailedToMentionSomeRoles": {
         "description": "Note under a thread message when some mentioned roles had too many members to add to the thread."
     },
-    "threadMembersCount": "{count, plural, =1{1 membru} few{{count} membri} other{{count} de membri}}",
+    "threadMembersCount": "{count, plural, =1{{count} membru} few{{count} membri} other{{count} de membri}}",
     "@threadMembersCount": {
         "description": "Header above the thread member list.",
         "placeholders": {
@@ -18993,7 +18993,7 @@
             }
         }
     },
-    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{1 sticker} few{{count} stickere} other{{count} de stickere}}",
+    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{{count} sticker} few{{count} stickere} other{{count} de stickere}}",
     "@stickerPlutoniumUpsellStickerCount": {
         "description": "Sticker count label in the sticker picker upsell banner.",
         "placeholders": {

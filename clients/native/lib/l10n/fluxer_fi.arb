@@ -1489,7 +1489,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 mukautettu emoji} other{{count} mukautettua emojia}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} mukautettu emoji} other{{count} mukautettua emojia}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -1498,7 +1498,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 yhteisö} other{{count} yhteisöä}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} yhteisö} other{{count} yhteisöä}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -2497,7 +2497,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{1 vuosi sitten} other{{count} vuotta sitten}}",
+    "relativeTimeYears": "{count, plural, =1{{count} vuosi sitten} other{{count} vuotta sitten}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -2506,7 +2506,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{1 kuukausi sitten} other{{count} kuukautta sitten}}",
+    "relativeTimeMonths": "{count, plural, =1{{count} kuukausi sitten} other{{count} kuukautta sitten}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -2515,7 +2515,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{1 päivä sitten} other{{count} päivää sitten}}",
+    "relativeTimeDays": "{count, plural, =1{{count} päivä sitten} other{{count} päivää sitten}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -2524,7 +2524,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{1 tunti sitten} other{{count} tuntia sitten}}",
+    "relativeTimeHours": "{count, plural, =1{{count} tunti sitten} other{{count} tuntia sitten}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -2533,7 +2533,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{1 minuutti sitten} other{{count} minuuttia sitten}}",
+    "relativeTimeMinutes": "{count, plural, =1{{count} minuutti sitten} other{{count} minuuttia sitten}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3402,7 +3402,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1 min} other{{count} min}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count} min} other{{count} min}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -3411,7 +3411,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1 t} other{{count} t}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count} t} other{{count} t}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -3420,7 +3420,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1 pv} other{{count} pv}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count} pv} other{{count} pv}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -3429,7 +3429,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1 kk} other{{count} kk}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count} kk} other{{count} kk}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -3438,7 +3438,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1 v} other{{count} v}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count} v} other{{count} v}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -3487,7 +3487,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{Kirjaa ulos 1 laite} other{Kirjaa ulos {count} laitetta}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{Kirjaa ulos {count} laite} other{Kirjaa ulos {count} laitetta}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -3496,7 +3496,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Kirjaa ulos 1 laite} other{Kirjaa ulos {count} laitetta}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Kirjaa ulos {count} laite} other{Kirjaa ulos {count} laitetta}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -3903,7 +3903,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "Ladataan {count, plural, =1{1 tiedosto} other{{count} tiedostoa}}",
+    "chatUploadingAttachmentsSummary": "Ladataan {count, plural, =1{{count} tiedosto} other{{count} tiedostoa}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -4296,7 +4296,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1 yhteisö ei ole väliaikaisesti käytettävissä flux capacitor -vian vuoksi.} other{{count} yhteisöä ei ole väliaikaisesti käytettävissä flux capacitor -vian vuoksi.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count} yhteisö ei ole väliaikaisesti käytettävissä flux capacitor -vian vuoksi.} other{{count} yhteisöä ei ole väliaikaisesti käytettävissä flux capacitor -vian vuoksi.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -4834,7 +4834,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{Olet jo yhdistetty tähän äänikanavaan 1 muusta laitteesta. Mitä haluat tehdä?} other{Olet jo yhdistetty tähän äänikanavaan {count} muusta laitteesta. Mitä haluat tehdä?}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{Olet jo yhdistetty tähän äänikanavaan {count} muusta laitteesta. Mitä haluat tehdä?} other{Olet jo yhdistetty tähän äänikanavaan {count} muusta laitteesta. Mitä haluat tehdä?}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -4928,7 +4928,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 osallistuja} other{{count} osallistujaa}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{{count} osallistuja} other{{count} osallistujaa}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -6423,7 +6423,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{1 jäsen} other{{count} jäsentä}}",
+    "discoveryMemberCount": "{count, plural, one{{count} jäsen} other{{count} jäsentä}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -9987,7 +9987,7 @@
     "@profileLocalTimePrivacyCommunityMembersDesc": {
         "description": "Profile timezone privacy option description for Community members."
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 tunti} other{{hours} tuntia}} {minutes, plural, =1{1 minuutti} other{{minutes} minuuttia}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} tunti} other{{hours} tuntia}} {minutes, plural, =1{{minutes} minuutti} other{{minutes} minuuttia}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -9999,7 +9999,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 tunti} other{{hours} tuntia}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours} tunti} other{{hours} tuntia}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -10008,7 +10008,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1 minuutti} other{{minutes} minuuttia}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes} minuutti} other{{minutes} minuuttia}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -10166,7 +10166,7 @@
             }
         }
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Ei rajaa} =1 {1 osallistuja} other {{count} osallistujaa}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Ei rajaa} =1 {{count} osallistuja} other {{count} osallistujaa}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -10729,7 +10729,7 @@
     "@channelDetailsSearchFilterSort": {
         "description": "Sort filter chip label in channel message search."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 tulos} other{{count} tulosta}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count} tulos} other{{count} tulosta}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -10972,7 +10972,7 @@
     "@groupDmWelcomeEditGroup": {
         "description": "Secondary action on the group DM welcome hero."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 estetty viesti} other{{count} estettyä viestiä}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{{count} estetty viesti} other{{count} estettyä viestiä}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -10981,7 +10981,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 potentiaalinen roskapostiviesti} other{{count} potentiaalista roskapostiviestiä}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{{count} potentiaalinen roskapostiviesti} other{{count} potentiaalista roskapostiviestiä}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -11545,7 +11545,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 yhteys} other {{count} yhteyttä}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count} yhteys} other {{count} yhteyttä}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -11995,7 +11995,7 @@
     "@networkErrorMessage": {
         "description": "Generic message shown when a network request fails."
     },
-    "relativeTimeWeeks": "{count, plural, =1{1 viikko sitten} other{{count} viikkoa sitten}}",
+    "relativeTimeWeeks": "{count, plural, =1{{count} viikko sitten} other{{count} viikkoa sitten}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -14807,7 +14807,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 lisenssi} other{{count} lisenssiä}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count} lisenssi} other{{count} lisenssiä}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -14852,7 +14852,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 maininta} other{{count} mainintaa}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{{count} maininta} other{{count} mainintaa}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -15429,7 +15429,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {1 minuutti sitten} other {{count} minuuttia sitten}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {{count} minuutti sitten} other {{count} minuuttia sitten}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -15438,7 +15438,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {1 tunti sitten} other {{count} tuntia sitten}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {{count} tunti sitten} other {{count} tuntia sitten}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -16135,7 +16135,7 @@
     "channelSettingsAnnouncementChannel": "Ilmoituskanava",
     "channelSettingsAnnouncementChannelDescription": "Sallii muiden yhteisöjen seurata tätä kanavaa ja saada kopioita julkaisemistasi viesteistä.",
     "channelSettingsStopAnnouncementTitle": "Lopetetaanko ilmoituskanavana toimiminen?",
-    "channelSettingsStopAnnouncementBody": "{count, plural, =1{1 kanava seuraa tätä kanavaa. Jos muunnat sen tekstikanavaksi, seuranta poistuu.} other{{count} kanavaa seuraa tätä kanavaa. Jos muunnat sen tekstikanavaksi, seurannat poistuvat.}}",
+    "channelSettingsStopAnnouncementBody": "{count, plural, =1{{count} kanava seuraa tätä kanavaa. Jos muunnat sen tekstikanavaksi, seuranta poistuu.} other{{count} kanavaa seuraa tätä kanavaa. Jos muunnat sen tekstikanavaksi, seurannat poistuvat.}}",
     "@channelSettingsStopAnnouncementBody": {
         "placeholders": {
             "count": {
@@ -16277,7 +16277,7 @@
             }
         }
     },
-    "durationMinutes": "{count, plural, =1{1 minuutti} other{{count} minuuttia}}",
+    "durationMinutes": "{count, plural, =1{{count} minuutti} other{{count} minuuttia}}",
     "@durationMinutes": {
         "placeholders": {
             "count": {
@@ -16285,7 +16285,7 @@
             }
         }
     },
-    "durationSeconds": "{count, plural, =1{1 sekunti} other{{count} sekuntia}}",
+    "durationSeconds": "{count, plural, =1{{count} sekunti} other{{count} sekuntia}}",
     "@durationSeconds": {
         "placeholders": {
             "count": {
@@ -18169,7 +18169,7 @@
     "@threadStarterMessage": {
         "description": "Label of the optional first message input in the new thread form."
     },
-    "threadCreateCooldown": "{seconds, plural, =1{Voit aloittaa uuden ketjun 1 sekunnin kuluttua.} other{Voit aloittaa uuden ketjun {seconds} sekunnin kuluttua.}}",
+    "threadCreateCooldown": "{seconds, plural, =1{Voit aloittaa uuden ketjun {seconds} sekunnin kuluttua.} other{Voit aloittaa uuden ketjun {seconds} sekunnin kuluttua.}}",
     "@threadCreateCooldown": {
         "description": "Cooldown notice in the new thread form when the parent channel has slowmode.",
         "placeholders": {
@@ -18194,7 +18194,7 @@
     "@threadBrowserArchivedEmpty": {
         "description": "Empty state of the closed threads list."
     },
-    "threadMessageCount": "{count, plural, =1{1 viesti} other{{count} viestiä}}",
+    "threadMessageCount": "{count, plural, =1{{count} viesti} other{{count} viestiä}}",
     "@threadMessageCount": {
         "description": "Message count on a thread chip and in the thread browser.",
         "placeholders": {
@@ -18207,7 +18207,7 @@
     "@threadFailedToMentionSomeRoles": {
         "description": "Note under a thread message when some mentioned roles had too many members to add to the thread."
     },
-    "threadMembersCount": "{count, plural, =1{1 jäsen} other{{count} jäsentä}}",
+    "threadMembersCount": "{count, plural, =1{{count} jäsen} other{{count} jäsentä}}",
     "@threadMembersCount": {
         "description": "Header above the thread member list.",
         "placeholders": {
@@ -18454,7 +18454,7 @@
     "@forumSaveTags": {
         "description": "Forum and media channel UI."
     },
-    "forumTagsLimitHint": "{count, plural, =1{Valitse enintään 1 tunniste.} other{Valitse enintään {count} tunnistetta.}}",
+    "forumTagsLimitHint": "{count, plural, =1{Valitse enintään {count} tunniste.} other{Valitse enintään {count} tunnistetta.}}",
     "@forumTagsLimitHint": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18604,7 +18604,7 @@
     "@forumTagModeratedBadge": {
         "description": "Forum and media channel UI."
     },
-    "forumPostCooldown": "{seconds, plural, =1{Voit julkaista uudelleen 1 sekunnin kuluttua.} other{Voit julkaista uudelleen {seconds} sekunnin kuluttua.}}",
+    "forumPostCooldown": "{seconds, plural, =1{Voit julkaista uudelleen {seconds} sekunnin kuluttua.} other{Voit julkaista uudelleen {seconds} sekunnin kuluttua.}}",
     "@forumPostCooldown": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18976,7 +18976,7 @@
             }
         }
     },
-    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{1 tarra} other{{count} tarraa}}",
+    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{{count} tarra} other{{count} tarraa}}",
     "@stickerPlutoniumUpsellStickerCount": {
         "description": "Sticker count label in the sticker picker upsell banner.",
         "placeholders": {

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -12840,7 +12841,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       other: '$countString удзельніка',
       many: '$countString удзельнікаў',
       few: '$countString удзельнікі',
-      one: '# удзельнік',
+      one: '$countString удзельнік',
     );
     return '$_temp0';
   }
@@ -15397,7 +15398,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       other: '$count хвіліны таму',
       many: '$count хвілін таму',
       few: '$count хвіліны таму',
-      one: '# хвіліну таму',
+      one: '$count хвіліну таму',
     );
     return '$_temp0';
   }
@@ -15410,7 +15411,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       other: '$count гадзіны таму',
       many: '$count гадзін таму',
       few: '$count гадзіны таму',
-      one: '# гадзіну таму',
+      one: '$count гадзіну таму',
     );
     return '$_temp0';
   }
@@ -18740,7 +18741,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count uses',
-      one: '1 use',
+      one: '$count use',
     );
     return '$_temp0';
   }
@@ -18936,7 +18937,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count others',
-      one: '1 other',
+      one: '$count other',
     );
     return '$_temp0';
   }
@@ -19061,7 +19062,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       importedCount,
       locale: localeName,
       other: 'Import complete. Added $importedCount GIFs.',
-      one: 'Import complete. Added 1 GIF.',
+      one: 'Import complete. Added $importedCount GIF.',
     );
     return '$_temp0';
   }
@@ -19436,7 +19437,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'And $count other calls',
-      one: 'And 1 other call',
+      one: 'And $count other call',
     );
     return '$_temp0';
   }
@@ -19478,7 +19479,7 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count members',
-      one: '1 member',
+      one: '$count member',
     );
     return '$_temp0';
   }

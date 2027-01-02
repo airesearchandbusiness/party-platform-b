@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1865,7 +1866,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count emoji personalizzate',
-      one: '1 emoji personalizzata',
+      one: '$count emoji personalizzata',
     );
     return '$_temp0';
   }
@@ -1876,7 +1877,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count community',
-      one: '1 community',
+      one: '$count community',
     );
     return '$_temp0';
   }
@@ -1919,7 +1920,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count sticker',
-      one: '1 sticker',
+      one: '$count sticker',
     );
     return '$_temp0';
   }
@@ -2884,7 +2885,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count anni fa',
-      one: '1 anno fa',
+      one: '$count anno fa',
     );
     return '$_temp0';
   }
@@ -2895,7 +2896,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count mesi fa',
-      one: '1 mese fa',
+      one: '$count mese fa',
     );
     return '$_temp0';
   }
@@ -2906,7 +2907,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count giorni fa',
-      one: '1 giorno fa',
+      one: '$count giorno fa',
     );
     return '$_temp0';
   }
@@ -2917,7 +2918,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count ore fa',
-      one: '1 ora fa',
+      one: '$count ora fa',
     );
     return '$_temp0';
   }
@@ -2928,7 +2929,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count minuti fa',
-      one: '1 minuto fa',
+      one: '$count minuto fa',
     );
     return '$_temp0';
   }
@@ -2939,7 +2940,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count settimane fa',
-      one: '1 settimana fa',
+      one: '$count settimana fa',
     );
     return '$_temp0';
   }
@@ -2950,7 +2951,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'tra $count minuti',
-      one: 'tra 1 minuto',
+      one: 'tra $count minuto',
     );
     return '$_temp0';
   }
@@ -2961,7 +2962,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'tra $count ore',
-      one: 'tra 1 ora',
+      one: 'tra $count ora',
     );
     return '$_temp0';
   }
@@ -2972,7 +2973,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'tra $count giorni',
-      one: 'tra 1 giorno',
+      one: 'tra $count giorno',
     );
     return '$_temp0';
   }
@@ -2983,7 +2984,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'tra $count settimane',
-      one: 'tra 1 settimana',
+      one: 'tra $count settimana',
     );
     return '$_temp0';
   }
@@ -2994,7 +2995,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'tra $count mesi',
-      one: 'tra 1 mese',
+      one: 'tra $count mese',
     );
     return '$_temp0';
   }
@@ -3005,7 +3006,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'tra $count anni',
-      one: 'tra 1 anno',
+      one: 'tra $count anno',
     );
     return '$_temp0';
   }
@@ -3638,13 +3639,13 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       hours,
       locale: localeName,
       other: '$hours ore',
-      one: '1 ora',
+      one: '$hours ora',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
       other: '$minutes minuti',
-      one: '1 minuto',
+      one: '$minutes minuto',
     );
     return '$_temp0 $_temp1';
   }
@@ -3655,7 +3656,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       hours,
       locale: localeName,
       other: '$hours ore',
-      one: '1 ora',
+      one: '$hours ora',
     );
     return '$_temp0';
   }
@@ -3666,7 +3667,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       minutes,
       locale: localeName,
       other: '$minutes minuti',
-      one: '1 minuto',
+      one: '$minutes minuto',
     );
     return '$_temp0';
   }
@@ -4021,7 +4022,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count min',
-      one: '1 min',
+      one: '$count min',
     );
     return '$_temp0';
   }
@@ -4032,7 +4033,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count h',
-      one: '1 h',
+      one: '$count h',
     );
     return '$_temp0';
   }
@@ -4043,7 +4044,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '${count}g',
-      one: '1g',
+      one: '${count}g',
     );
     return '$_temp0';
   }
@@ -4054,7 +4055,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '${count}m',
-      one: '1m',
+      one: '${count}m',
     );
     return '$_temp0';
   }
@@ -4065,7 +4066,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '${count}a',
-      one: '1a',
+      one: '${count}a',
     );
     return '$_temp0';
   }
@@ -4107,7 +4108,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Disconnetti $count dispositivi',
-      one: 'Disconnetti 1 dispositivo',
+      one: 'Disconnetti $count dispositivo',
     );
     return '$_temp0';
   }
@@ -4118,7 +4119,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Disconnetti $count dispositivi',
-      one: 'Disconnetti 1 dispositivo',
+      one: 'Disconnetti $count dispositivo',
     );
     return '$_temp0';
   }
@@ -4708,7 +4709,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count file',
-      one: '1 file',
+      one: '$count file',
     );
     return 'Caricamento di $_temp0';
   }
@@ -5280,7 +5281,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       other:
           '$count community non sono temporaneamente disponibili a causa di un malfunzionamento del condensatore di flusso.',
       one:
-          '1 community non è temporaneamente disponibile a causa di un malfunzionamento del condensatore di flusso.',
+          '$count community non è temporaneamente disponibile a causa di un malfunzionamento del condensatore di flusso.',
     );
     return '$_temp0';
   }
@@ -6235,7 +6236,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       other:
           'Sei già connesso a questo canale vocale da $count altri dispositivi. Cosa desideri fare?',
       one:
-          'Sei già connesso a questo canale vocale da 1 altro dispositivo. Cosa desideri fare?',
+          'Sei già connesso a questo canale vocale da $count altro dispositivo. Cosa desideri fare?',
     );
     return '$_temp0';
   }
@@ -6329,7 +6330,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count partecipanti',
-      one: '1 partecipante',
+      one: '$count partecipante',
     );
     return '$_temp0';
   }
@@ -6415,7 +6416,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Show $count more devices',
-      one: 'Show 1 more device',
+      one: 'Show $count more device',
     );
     return '$_temp0';
   }
@@ -6456,7 +6457,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count people joined',
-      one: '1 person joined',
+      one: '$count person joined',
     );
     return '$_temp0';
   }
@@ -6467,7 +6468,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count people left',
-      one: '1 person left',
+      one: '$count person left',
     );
     return '$_temp0';
   }
@@ -6698,7 +6699,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count messaggi non letti',
-      one: '1 messaggio non letto',
+      one: '$count messaggio non letto',
     );
     return 'Mostra chat con $_temp0';
   }
@@ -8104,7 +8105,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count messaggi bloccati',
-      one: '1 messaggio bloccato',
+      one: '$count messaggio bloccato',
     );
     return '$_temp0';
   }
@@ -8115,7 +8116,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count potenziali messaggi spam',
-      one: '1 potenziale messaggio spam',
+      one: '$count potenziale messaggio spam',
     );
     return '$_temp0';
   }
@@ -8842,7 +8843,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count partecipanti',
-      one: '1 partecipante',
+      one: '$count partecipante',
       zero: 'Nessun limite',
     );
     return '$_temp0';
@@ -8861,7 +8862,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count connessioni',
-      one: '1 connessione',
+      one: '$count connessione',
     );
     return '$_temp0';
   }
@@ -9540,7 +9541,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countString risultati',
-      one: '1 risultato',
+      one: '$countString risultato',
     );
     return '$_temp0';
   }
@@ -12256,7 +12257,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count licenze',
-      one: '1 licenza',
+      one: '$count licenza',
     );
     return '$_temp0';
   }
@@ -12697,7 +12698,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countString membri',
-      one: '1 membro',
+      one: '$countString membro',
     );
     return '$_temp0';
   }
@@ -12783,7 +12784,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count menzioni',
-      one: '1 menzione',
+      one: '$count menzione',
     );
     return '$_temp0';
   }
@@ -13951,7 +13952,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       seconds,
       locale: localeName,
       other: 'Potrai avviare un altro thread tra $seconds secondi.',
-      one: 'Potrai avviare un altro thread tra 1 secondo.',
+      one: 'Potrai avviare un altro thread tra $seconds secondo.',
     );
     return '$_temp0';
   }
@@ -14016,7 +14017,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count messaggi',
-      one: '1 messaggio',
+      one: '$count messaggio',
     );
     return '$_temp0';
   }
@@ -14034,7 +14035,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count membri',
-      one: '1 membro',
+      one: '$count membro',
     );
     return '$_temp0';
   }
@@ -15257,7 +15258,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count minuti fa',
-      one: '1 minuto fa',
+      one: '$count minuto fa',
     );
     return '$_temp0';
   }
@@ -15268,7 +15269,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count ore fa',
-      one: '1 ora fa',
+      one: '$count ora fa',
     );
     return '$_temp0';
   }
@@ -16427,7 +16428,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       other:
           '$count canali seguono questo canale. Se lo converti in un canale testuale, quei canali smetteranno di seguirlo.',
       one:
-          '1 canale segue questo canale. Se lo converti in un canale testuale, quel canale smetterà di seguirlo.',
+          '$count canale segue questo canale. Se lo converti in un canale testuale, quel canale smetterà di seguirlo.',
     );
     return '$_temp0';
   }
@@ -16656,7 +16657,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count minuti',
-      one: '1 minuto',
+      one: '$count minuto',
     );
     return '$_temp0';
   }
@@ -16667,7 +16668,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count secondi',
-      one: '1 secondo',
+      one: '$count secondo',
     );
     return '$_temp0';
   }
@@ -16782,7 +16783,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count new',
-      one: '1 new',
+      one: '$count new',
     );
     return '$_temp0';
   }
@@ -16811,7 +16812,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Scegli fino a $count tag.',
-      one: 'Scegli fino a 1 tag.',
+      one: 'Scegli fino a $count tag.',
     );
     return '$_temp0';
   }
@@ -17010,7 +17011,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       seconds,
       locale: localeName,
       other: 'Potrai pubblicare di nuovo tra $seconds secondi.',
-      one: 'Potrai pubblicare di nuovo tra 1 secondo.',
+      one: 'Potrai pubblicare di nuovo tra $seconds secondo.',
     );
     return '$_temp0';
   }
@@ -18580,7 +18581,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count uses',
-      one: '1 use',
+      one: '$count use',
     );
     return '$_temp0';
   }
@@ -18776,7 +18777,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count others',
-      one: '1 other',
+      one: '$count other',
     );
     return '$_temp0';
   }
@@ -18901,7 +18902,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       importedCount,
       locale: localeName,
       other: 'Import complete. Added $importedCount GIFs.',
-      one: 'Import complete. Added 1 GIF.',
+      one: 'Import complete. Added $importedCount GIF.',
     );
     return '$_temp0';
   }
@@ -19276,7 +19277,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'And $count other calls',
-      one: 'And 1 other call',
+      one: 'And $count other call',
     );
     return '$_temp0';
   }
@@ -19318,7 +19319,7 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count members',
-      one: '1 member',
+      one: '$count member',
     );
     return '$_temp0';
   }

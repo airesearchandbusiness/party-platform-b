@@ -2011,7 +2011,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 prilagođeni emoji} other{{count} prilagođenih emojija}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} prilagođeni emoji} other{{count} prilagođenih emojija}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -2020,7 +2020,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 zajednica} other{{count} zajednica}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} zajednica} other{{count} zajednica}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -3029,7 +3029,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{prije 1 godine} other{prije {count} godine}}",
+    "relativeTimeYears": "{count, plural, =1{prije {count} godine} other{prije {count} godine}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -3038,7 +3038,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{prije 1 mjeseca} other{prije {count} mjeseci}}",
+    "relativeTimeMonths": "{count, plural, =1{prije {count} mjeseca} other{prije {count} mjeseci}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -3047,7 +3047,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{prije 1 dan} other{prije {count} dana}}",
+    "relativeTimeDays": "{count, plural, =1{prije {count} dan} other{prije {count} dana}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -3056,7 +3056,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{prije 1 sata} other{prije {count} sata}}",
+    "relativeTimeHours": "{count, plural, =1{prije {count} sata} other{prije {count} sata}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -3065,7 +3065,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{prije 1 minute} other{prije {count} minute}}",
+    "relativeTimeMinutes": "{count, plural, =1{prije {count} minute} other{prije {count} minute}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3083,7 +3083,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{za 1 minutu} other{za {count} minuta}}",
+    "relativeTimeInMinutes": "{count, plural, =1{za {count} minutu} other{za {count} minuta}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -3092,7 +3092,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{za 1 sat} other{za {count} sata}}",
+    "relativeTimeInHours": "{count, plural, =1{za {count} sat} other{za {count} sata}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -3101,7 +3101,7 @@
             }
         }
     },
-    "relativeTimeInDays": "{count, plural, =1{za 1 dan} other{za {count} dana}}",
+    "relativeTimeInDays": "{count, plural, =1{za {count} dan} other{za {count} dana}}",
     "@relativeTimeInDays": {
         "description": "Relative time in future days.",
         "placeholders": {
@@ -3110,7 +3110,7 @@
             }
         }
     },
-    "relativeTimeInWeeks": "{count, plural, =1{za 1 tjedan} other{za {count} tjedna}}",
+    "relativeTimeInWeeks": "{count, plural, =1{za {count} tjedan} other{za {count} tjedna}}",
     "@relativeTimeInWeeks": {
         "description": "Relative time in future weeks.",
         "placeholders": {
@@ -3119,7 +3119,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "{count, plural, =1{za 1 mjesec} other{za {count} mjeseci}}",
+    "relativeTimeInMonths": "{count, plural, =1{za {count} mjesec} other{za {count} mjeseci}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -3128,7 +3128,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{za 1 godinu} other{za {count} godina}}",
+    "relativeTimeInYears": "{count, plural, =1{za {count} godinu} other{za {count} godina}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -3614,7 +3614,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 sat} other{{hours} sata}} {minutes, plural, =1{1 minuta} other{{minutes} minute}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} sat} other{{hours} sata}} {minutes, plural, =1{{minutes} minuta} other{{minutes} minute}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -3626,7 +3626,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 sat} other{{hours} sata}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours} sat} other{{hours} sata}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -3635,7 +3635,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1 minutu} other{{minutes} minute}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes} minutu} other{{minutes} minute}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -4186,7 +4186,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1 min} other{{count} min}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count} min} other{{count} min}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -4195,7 +4195,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1 h} other{{count} h}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count} h} other{{count} h}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -4204,7 +4204,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1 d} other{{count} d}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count} d} other{{count} d}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -4213,7 +4213,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1 mj.} other{{count} mj.}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count} mj.} other{{count} mj.}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -4222,7 +4222,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1 g.} other{{count} g.}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count} g.} other{{count} g.}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -4271,7 +4271,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{Odjavi 1 uređaj} other{Odjavi {count} uređaja}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{Odjavi {count} uređaj} other{Odjavi {count} uređaja}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -4280,7 +4280,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "Odjava s {count, plural, =1{1 uređaja} other{{count} uređaja}}",
+    "linkedDevicesSignOutSheetTitle": "Odjava s {count, plural, =1{{count} uređaja} other{{count} uređaja}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -4859,7 +4859,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "Prenosi se {count, plural, =1{1 datoteka} other{{count} datoteka}}",
+    "chatUploadingAttachmentsSummary": "Prenosi se {count, plural, =1{{count} datoteka} other{{count} datoteka}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -5337,7 +5337,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1 zajednica je privremeno nedostupna zbog kvara fluks-kondenzatora.} other{{count} zajednica je privremeno nedostupno zbog kvara fluks-kondenzatora.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count} zajednica je privremeno nedostupna zbog kvara fluks-kondenzatora.} other{{count} zajednica je privremeno nedostupno zbog kvara fluks-kondenzatora.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -6480,7 +6480,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{Već ste povezani na ovaj glasovni kanal s 1 drugog uređaja. Što želite učiniti?} other{Već ste povezani na ovaj glasovni kanal s {count} drugih uređaja. Što želite učiniti?}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{Već ste povezani na ovaj glasovni kanal s {count} drugog uređaja. Što želite učiniti?} other{Već ste povezani na ovaj glasovni kanal s {count} drugih uređaja. Što želite učiniti?}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -6586,7 +6586,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 sudionik} other{{count} sudionika}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{{count} sudionik} other{{count} sudionika}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -8178,7 +8178,7 @@
     "@chatReplyAttachedMedia": {
         "description": "Label in the channel and chat reply preview."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 blokirana poruka} other{{count} blokiranih poruka}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{{count} blokirana poruka} other{{count} blokiranih poruka}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -8187,7 +8187,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 potencijalna poruka spamera} other{{count} potencijalnih poruka spamera}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{{count} potencijalna poruka spamera} other{{count} potencijalnih poruka spamera}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -9068,7 +9068,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Bez ograničenja} =1 {1 sudionik} other {{count} sudionika}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Bez ograničenja} =1 {{count} sudionik} other {{count} sudionika}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -9085,7 +9085,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 veza} other {{count} veza}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count} veza} other {{count} veza}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -9801,7 +9801,7 @@
     "@channelHeaderSearchFilterDescOrder": {
         "description": "Description for the order: search filter."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 rezultat} other{{count} rezultata}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count} rezultat} other{{count} rezultata}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -11683,7 +11683,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 licenca} other{{count} licenci}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count} licenca} other{{count} licenci}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -12092,7 +12092,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{1 član} other{{count} člana}}",
+    "discoveryMemberCount": "{count, plural, one{{count} član} other{{count} člana}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -12191,7 +12191,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 obavijest} other{{count} obavijesti}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{{count} obavijest} other{{count} obavijesti}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -14773,7 +14773,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {prije 1 minute} other {prije {count} minute}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {prije {count} minute} other {prije {count} minute}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -14782,7 +14782,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {prije 1 sat} other {prije {count} sata}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {prije {count} sat} other {prije {count} sata}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {

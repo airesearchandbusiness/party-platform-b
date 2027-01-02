@@ -1489,7 +1489,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 προσαρμοσμένο emoji} other{{count} προσαρμοσμένα emoji}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} προσαρμοσμένο emoji} other{{count} προσαρμοσμένα emoji}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -1498,7 +1498,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 κοινότητα} other{{count} κοινότητες}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} κοινότητα} other{{count} κοινότητες}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -2497,7 +2497,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{πριν από 1 χρόνο} other{πριν από {count} χρόνια}}",
+    "relativeTimeYears": "{count, plural, =1{πριν από {count} χρόνο} other{πριν από {count} χρόνια}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -2506,7 +2506,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{πριν από 1 μήνα} other{πριν από {count} μήνες}}",
+    "relativeTimeMonths": "{count, plural, =1{πριν από {count} μήνα} other{πριν από {count} μήνες}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -2515,7 +2515,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{πριν από 1 ημέρα} other{πριν από {count} ημέρες}}",
+    "relativeTimeDays": "{count, plural, =1{πριν από {count} ημέρα} other{πριν από {count} ημέρες}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -2524,7 +2524,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{πριν από 1 ώρα} other{πριν από {count} ώρες}}",
+    "relativeTimeHours": "{count, plural, =1{πριν από {count} ώρα} other{πριν από {count} ώρες}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -2533,7 +2533,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{πριν από 1 λεπτό} other{πριν από {count} λεπτά}}",
+    "relativeTimeMinutes": "{count, plural, =1{πριν από {count} λεπτό} other{πριν από {count} λεπτά}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3402,7 +3402,7 @@
     "@relativeTimeShortNow": {
         "description": "Short-form relative time for events less than a minute ago."
     },
-    "relativeTimeShortMinutes": "{count, plural, =1{1λ} other{{count}λ}}",
+    "relativeTimeShortMinutes": "{count, plural, =1{{count}λ} other{{count}λ}}",
     "@relativeTimeShortMinutes": {
         "description": "Short-form relative time in minutes (e.g. '5m').",
         "placeholders": {
@@ -3411,7 +3411,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1ω} other{{count}ω}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count}ω} other{{count}ω}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -3420,7 +3420,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1η} other{{count}η}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count}η} other{{count}η}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -3429,7 +3429,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1μ} other{{count}μ}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count}μ} other{{count}μ}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -3438,7 +3438,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1χ} other{{count}χ}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count}χ} other{{count}χ}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -3487,7 +3487,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{Αποσύνδεση 1 συσκευής} other{Αποσύνδεση {count} συσκευών}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{Αποσύνδεση {count} συσκευής} other{Αποσύνδεση {count} συσκευών}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -3496,7 +3496,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Αποσύνδεση 1 συσκευής} other{Αποσύνδεση {count} συσκευών}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Αποσύνδεση {count} συσκευής} other{Αποσύνδεση {count} συσκευών}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -3903,7 +3903,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "Μεταφόρτωση {count, plural, =1{1 αρχείου} other{{count} αρχείων}}",
+    "chatUploadingAttachmentsSummary": "Μεταφόρτωση {count, plural, =1{{count} αρχείου} other{{count} αρχείων}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -4296,7 +4296,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1 κοινότητα είναι προσωρινά μη διαθέσιμη λόγω δυσλειτουργίας πυκνωτή ροής.} other{{count} κοινότητες είναι προσωρινά μη διαθέσιμες λόγω δυσλειτουργίας πυκνωτή ροής.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count} κοινότητα είναι προσωρινά μη διαθέσιμη λόγω δυσλειτουργίας πυκνωτή ροής.} other{{count} κοινότητες είναι προσωρινά μη διαθέσιμες λόγω δυσλειτουργίας πυκνωτή ροής.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -4834,7 +4834,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{Είστε ήδη συνδεδεμένοι σε αυτό το φωνητικό κανάλι από 1 άλλη συσκευή. Τι θέλετε να κάνετε;} other{Είστε ήδη συνδεδεμένοι σε αυτό το φωνητικό κανάλι από {count} άλλες συσκευές. Τι θέλετε να κάνετε;}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{Είστε ήδη συνδεδεμένοι σε αυτό το φωνητικό κανάλι από {count} άλλη συσκευή. Τι θέλετε να κάνετε;} other{Είστε ήδη συνδεδεμένοι σε αυτό το φωνητικό κανάλι από {count} άλλες συσκευές. Τι θέλετε να κάνετε;}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -4928,7 +4928,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 συμμετέχων} other{{count} συμμετέχοντες}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{{count} συμμετέχων} other{{count} συμμετέχοντες}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -6423,7 +6423,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{1 μέλος} other{{count} μέλη}}",
+    "discoveryMemberCount": "{count, plural, one{{count} μέλος} other{{count} μέλη}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -8509,7 +8509,7 @@
             }
         }
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Κανένα όριο} =1 {1 συμμετέχων} other {{count} συμμετέχοντες}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Κανένα όριο} =1 {{count} συμμετέχων} other {{count} συμμετέχοντες}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -8526,7 +8526,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 σύνδεση} other {{count} συνδέσεις}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count} σύνδεση} other {{count} συνδέσεις}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -9764,7 +9764,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 ώρα} other{{hours} ώρες}} {minutes, plural, =1{1 λεπτό} other{{minutes} λεπτά}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} ώρα} other{{hours} ώρες}} {minutes, plural, =1{{minutes} λεπτό} other{{minutes} λεπτά}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -9776,7 +9776,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 ώρα} other{{hours} ώρες}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours} ώρα} other{{hours} ώρες}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -9797,7 +9797,7 @@
     "@dmListMessagesTitle": {
         "description": "Mobile header title for the DM list."
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1 λεπτό} other{{minutes} λεπτά}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes} λεπτό} other{{minutes} λεπτά}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -10694,7 +10694,7 @@
     "@channelDetailsSearchFilterSort": {
         "description": "Sort filter chip label in channel message search."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 αποτέλεσμα} other{{count} αποτελέσματα}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count} αποτέλεσμα} other{{count} αποτελέσματα}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -10809,7 +10809,7 @@
             }
         }
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 αποκλεισμένο μήνυμα} other{{count} αποκλεισμένα μηνύματα}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{{count} αποκλεισμένο μήνυμα} other{{count} αποκλεισμένα μηνύματα}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -10818,7 +10818,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 πιθανό μήνυμα spammer} other{{count} πιθανά μηνύματα spammer}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{{count} πιθανό μήνυμα spammer} other{{count} πιθανά μηνύματα spammer}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -11995,7 +11995,7 @@
     "@networkErrorMessage": {
         "description": "Generic message shown when a network request fails."
     },
-    "relativeTimeWeeks": "{count, plural, =1{πριν από 1 εβδομάδα} other{πριν από {count} εβδομάδες}}",
+    "relativeTimeWeeks": "{count, plural, =1{πριν από {count} εβδομάδα} other{πριν από {count} εβδομάδες}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -12004,7 +12004,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{σε 1 λεπτό} other{σε {count} λεπτά}}",
+    "relativeTimeInMinutes": "{count, plural, =1{σε {count} λεπτό} other{σε {count} λεπτά}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -12013,7 +12013,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{σε 1 ώρα} other{σε {count} ώρες}}",
+    "relativeTimeInHours": "{count, plural, =1{σε {count} ώρα} other{σε {count} ώρες}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -12022,7 +12022,7 @@
             }
         }
     },
-    "relativeTimeInDays": "{count, plural, =1{σε 1 ημέρα} other{σε {count} ημέρες}}",
+    "relativeTimeInDays": "{count, plural, =1{σε {count} ημέρα} other{σε {count} ημέρες}}",
     "@relativeTimeInDays": {
         "description": "Relative time in future days.",
         "placeholders": {
@@ -12031,7 +12031,7 @@
             }
         }
     },
-    "relativeTimeInWeeks": "{count, plural, =1{σε 1 εβδομάδα} other{σε {count} εβδομάδες}}",
+    "relativeTimeInWeeks": "{count, plural, =1{σε {count} εβδομάδα} other{σε {count} εβδομάδες}}",
     "@relativeTimeInWeeks": {
         "description": "Relative time in future weeks.",
         "placeholders": {
@@ -12040,7 +12040,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "{count, plural, =1{σε 1 μήνα} other{σε {count} μήνες}}",
+    "relativeTimeInMonths": "{count, plural, =1{σε {count} μήνα} other{σε {count} μήνες}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -12049,7 +12049,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{σε 1 χρόνο} other{σε {count} χρόνια}}",
+    "relativeTimeInYears": "{count, plural, =1{σε {count} χρόνο} other{σε {count} χρόνια}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -14807,7 +14807,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 άδεια} other{{count} άδειες}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count} άδεια} other{{count} άδειες}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -14852,7 +14852,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 αναφορά} other{{count} αναφορές}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{{count} αναφορά} other{{count} αναφορές}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -15429,7 +15429,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {1 λεπτό πριν} other {{count} λεπτά πριν}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {{count} λεπτό πριν} other {{count} λεπτά πριν}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -15438,7 +15438,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {πριν από 1 ώρα} other {πριν από {count} ώρες}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {πριν από {count} ώρα} other {πριν από {count} ώρες}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -16135,7 +16135,7 @@
     "channelSettingsAnnouncementChannel": "Κανάλι ανακοινώσεων",
     "channelSettingsAnnouncementChannelDescription": "Επιτρέπει σε άλλες κοινότητες να ακολουθούν αυτό το κανάλι και να λαμβάνουν αντίγραφα όσων δημοσιεύετε.",
     "channelSettingsStopAnnouncementTitle": "Να σταματήσει να είναι κανάλι ανακοινώσεων;",
-    "channelSettingsStopAnnouncementBody": "{count, plural, =1{1 κανάλι παρακολουθεί αυτό το κανάλι. Η μετατροπή του σε κανάλι κειμένου καταργεί αυτήν την παρακολούθηση.} other{{count} κανάλια παρακολουθούν αυτό το κανάλι. Η μετατροπή του σε κανάλι κειμένου καταργεί αυτές τις παρακολουθήσεις.}}",
+    "channelSettingsStopAnnouncementBody": "{count, plural, =1{{count} κανάλι παρακολουθεί αυτό το κανάλι. Η μετατροπή του σε κανάλι κειμένου καταργεί αυτήν την παρακολούθηση.} other{{count} κανάλια παρακολουθούν αυτό το κανάλι. Η μετατροπή του σε κανάλι κειμένου καταργεί αυτές τις παρακολουθήσεις.}}",
     "@channelSettingsStopAnnouncementBody": {
         "placeholders": {
             "count": {
@@ -16277,7 +16277,7 @@
             }
         }
     },
-    "durationMinutes": "{count, plural, =1{1 λεπτό} other{{count} λεπτά}}",
+    "durationMinutes": "{count, plural, =1{{count} λεπτό} other{{count} λεπτά}}",
     "@durationMinutes": {
         "placeholders": {
             "count": {
@@ -16285,7 +16285,7 @@
             }
         }
     },
-    "durationSeconds": "{count, plural, =1{1 δευτερόλεπτο} other{{count} δευτερόλεπτα}}",
+    "durationSeconds": "{count, plural, =1{{count} δευτερόλεπτο} other{{count} δευτερόλεπτα}}",
     "@durationSeconds": {
         "placeholders": {
             "count": {
@@ -18182,7 +18182,7 @@
     "@threadStarterMessage": {
         "description": "Label of the optional first message input in the new thread form."
     },
-    "threadCreateCooldown": "{seconds, plural, =1{Μπορείτε να ξεκινήσετε άλλο νήμα σε 1 δευτερόλεπτο.} other{Μπορείτε να ξεκινήσετε άλλο νήμα σε {seconds} δευτερόλεπτα.}}",
+    "threadCreateCooldown": "{seconds, plural, =1{Μπορείτε να ξεκινήσετε άλλο νήμα σε {seconds} δευτερόλεπτο.} other{Μπορείτε να ξεκινήσετε άλλο νήμα σε {seconds} δευτερόλεπτα.}}",
     "@threadCreateCooldown": {
         "description": "Cooldown notice in the new thread form when the parent channel has slowmode.",
         "placeholders": {
@@ -18207,7 +18207,7 @@
     "@threadBrowserArchivedEmpty": {
         "description": "Empty state of the closed threads list."
     },
-    "threadMessageCount": "{count, plural, =1{1 μήνυμα} other{{count} μηνύματα}}",
+    "threadMessageCount": "{count, plural, =1{{count} μήνυμα} other{{count} μηνύματα}}",
     "@threadMessageCount": {
         "description": "Message count on a thread chip and in the thread browser.",
         "placeholders": {
@@ -18220,7 +18220,7 @@
     "@threadFailedToMentionSomeRoles": {
         "description": "Note under a thread message when some mentioned roles had too many members to add to the thread."
     },
-    "threadMembersCount": "{count, plural, =1{1 μέλος} other{{count} μέλη}}",
+    "threadMembersCount": "{count, plural, =1{{count} μέλος} other{{count} μέλη}}",
     "@threadMembersCount": {
         "description": "Header above the thread member list.",
         "placeholders": {
@@ -18454,7 +18454,7 @@
     "@forumSaveTags": {
         "description": "Forum and media channel UI."
     },
-    "forumTagsLimitHint": "{count, plural, =1{Επιλέξτε έως 1 ετικέτα.} other{Επιλέξτε έως {count} ετικέτες.}}",
+    "forumTagsLimitHint": "{count, plural, =1{Επιλέξτε έως {count} ετικέτα.} other{Επιλέξτε έως {count} ετικέτες.}}",
     "@forumTagsLimitHint": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18604,7 +18604,7 @@
     "@forumTagModeratedBadge": {
         "description": "Forum and media channel UI."
     },
-    "forumPostCooldown": "{seconds, plural, =1{Μπορείτε να αναρτήσετε ξανά σε 1 δευτερόλεπτο.} other{Μπορείτε να αναρτήσετε ξανά σε {seconds} δευτερόλεπτα.}}",
+    "forumPostCooldown": "{seconds, plural, =1{Μπορείτε να αναρτήσετε ξανά σε {seconds} δευτερόλεπτο.} other{Μπορείτε να αναρτήσετε ξανά σε {seconds} δευτερόλεπτα.}}",
     "@forumPostCooldown": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18976,7 +18976,7 @@
             }
         }
     },
-    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{1 αυτοκόλλητο} other{{count} αυτοκόλλητα}}",
+    "stickerPlutoniumUpsellStickerCount": "{count, plural, =1{{count} αυτοκόλλητο} other{{count} αυτοκόλλητα}}",
     "@stickerPlutoniumUpsellStickerCount": {
         "description": "Sticker count label in the sticker picker upsell banner.",
         "placeholders": {

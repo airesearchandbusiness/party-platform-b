@@ -42,9 +42,9 @@ List<(String, Map<String, String>)> _plurals(String message) {
 }
 
 void main() {
-  // Party's English sentences are also shown in languages whose "one" form
-  // covers 21, 31 and 101 (Russian) or 2, 3 and 5 (Filipino).
-  test('no Party plural hides the number in its one form', () {
+  // The "one" form also covers 21, 31 and 101 in Russian, and 2, 3 and 5 in
+  // Filipino, and the English sentences are shown in those languages too.
+  test('no plural hides the number in its one form', () {
     int checked = 0;
     final List<String> wrong = <String>[];
     for (final FileSystemEntity file in Directory('lib/l10n').listSync()) {
@@ -56,7 +56,7 @@ void main() {
               as Map<String, Object?>;
       for (final MapEntry<String, Object?>(:String key, :Object? value)
           in arb.entries) {
-        if (!key.startsWith('party') || value is! String) {
+        if (value is! String) {
           continue;
         }
         for (final (String variable, Map<String, String> branches) in _plurals(
@@ -64,7 +64,9 @@ void main() {
         )) {
           checked++;
           final String number = '{$variable}';
-          final bool counts = branches['other']!.contains(number);
+          // Upstream languages with a word for exactly one may keep it.
+          final bool counts =
+              key.startsWith('party') && branches['other']!.contains(number);
           for (final String one in <String>['=1', 'one']) {
             final String? branch = branches[one];
             if (branch != null &&
@@ -98,6 +100,10 @@ void main() {
           l10n.partyConnectionHistoryDurationMinutes(count),
           l10n.partyMatchQuietSomeChats(count),
           l10n.partySpokenRosterJoinedPeople(count),
+          l10n.discoveryMemberCount(count),
+          l10n.relativeTimeMinutes(count),
+          l10n.guildMembersJoinedMinutesAgo(count),
+          l10n.guildMembersJoinedHoursAgo(count),
         ]) {
           expect(text, contains('$count'), reason: '$language $count');
         }

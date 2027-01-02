@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1861,7 +1862,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count egyéni emojit',
-      one: '1 egyéni emojit',
+      one: '$count egyéni emojit',
     );
     return '$_temp0';
   }
@@ -1872,7 +1873,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count közösséget',
-      one: '1 közösséget',
+      one: '$count közösséget',
     );
     return '$_temp0';
   }
@@ -1916,7 +1917,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count matrica',
-      one: '1 matrica',
+      one: '$count matrica',
     );
     return '$_temp0';
   }
@@ -2890,7 +2891,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count éve',
-      one: '1 éve',
+      one: '$count éve',
     );
     return '$_temp0';
   }
@@ -2901,7 +2902,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count hónapja',
-      one: '1 hónapja',
+      one: '$count hónapja',
     );
     return '$_temp0';
   }
@@ -2912,7 +2913,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count napja',
-      one: '1 napja',
+      one: '$count napja',
     );
     return '$_temp0';
   }
@@ -2923,7 +2924,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count órája',
-      one: '1 órája',
+      one: '$count órája',
     );
     return '$_temp0';
   }
@@ -2934,7 +2935,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count perce',
-      one: '1 perce',
+      one: '$count perce',
     );
     return '$_temp0';
   }
@@ -2945,7 +2946,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count hete',
-      one: '1 hete',
+      one: '$count hete',
     );
     return '$_temp0';
   }
@@ -2956,7 +2957,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count perc múlva',
-      one: '1 perc múlva',
+      one: '$count perc múlva',
     );
     return '$_temp0';
   }
@@ -2967,7 +2968,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count órán belül',
-      one: '1 órán belül',
+      one: '$count órán belül',
     );
     return '$_temp0';
   }
@@ -2978,7 +2979,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count nap múlva',
-      one: '1 nap múlva',
+      one: '$count nap múlva',
     );
     return '$_temp0';
   }
@@ -2989,7 +2990,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count hét múlva',
-      one: '1 hét múlva',
+      one: '$count hét múlva',
     );
     return '$_temp0';
   }
@@ -3000,7 +3001,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count hónap múlva',
-      one: '1 hónap múlva',
+      one: '$count hónap múlva',
     );
     return '$_temp0';
   }
@@ -3011,7 +3012,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count éven belül',
-      one: '1 éven belül',
+      one: '$count éven belül',
     );
     return '$_temp0';
   }
@@ -3641,13 +3642,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       hours,
       locale: localeName,
       other: '$hours óra',
-      one: '1 óra',
+      one: '$hours óra',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
       other: '$minutes perc',
-      one: '1 perc',
+      one: '$minutes perc',
     );
     return '$_temp0 $_temp1';
   }
@@ -3658,7 +3659,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       hours,
       locale: localeName,
       other: '$hours óra',
-      one: '1 óra',
+      one: '$hours óra',
     );
     return '$_temp0';
   }
@@ -3669,7 +3670,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       minutes,
       locale: localeName,
       other: '$minutes perc',
-      one: '1 perc',
+      one: '$minutes perc',
     );
     return '$_temp0';
   }
@@ -4023,7 +4024,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '${count}p',
-      one: '1p',
+      one: '${count}p',
     );
     return '$_temp0';
   }
@@ -4034,7 +4035,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countó',
-      one: '1ó',
+      one: '$countó',
     );
     return '$_temp0';
   }
@@ -4045,7 +4046,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '${count}n',
-      one: '1n',
+      one: '${count}n',
     );
     return '$_temp0';
   }
@@ -4056,7 +4057,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '${count}h',
-      one: '1h',
+      one: '${count}h',
     );
     return '$_temp0';
   }
@@ -4067,7 +4068,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$counté',
-      one: '1é',
+      one: '$counté',
     );
     return '$_temp0';
   }
@@ -4110,7 +4111,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Jelentkeztess ki $count eszközt',
-      one: 'Jelentkeztess ki 1 eszközt',
+      one: 'Jelentkeztess ki $count eszközt',
     );
     return '$_temp0';
   }
@@ -4121,7 +4122,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Jelentkeztess ki $count eszközt',
-      one: 'Jelentkeztess ki 1 eszközt',
+      one: 'Jelentkeztess ki $count eszközt',
     );
     return '$_temp0';
   }
@@ -4712,7 +4713,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count fájl',
-      one: '1 fájl',
+      one: '$count fájl',
     );
     return '$_temp0 feltöltése folyamatban';
   }
@@ -5285,7 +5286,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       other:
           '$count közösség átmenetileg nem elérhető egy fluxus kondenzátor meghibásodása miatt.',
       one:
-          '1 közösség átmenetileg nem elérhető egy fluxus kondenzátor meghibásodása miatt.',
+          '$count közösség átmenetileg nem elérhető egy fluxus kondenzátor meghibásodása miatt.',
     );
     return '$_temp0';
   }
@@ -6239,7 +6240,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       other:
           'Már $count másik eszközről csatlakoztál ehhez a hangcsatornához. Mit szeretnél tenni?',
       one:
-          'Már 1 másik eszközről csatlakoztál ehhez a hangcsatornához. Mit szeretnél tenni?',
+          'Már $count másik eszközről csatlakoztál ehhez a hangcsatornához. Mit szeretnél tenni?',
     );
     return '$_temp0';
   }
@@ -6331,7 +6332,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count résztvevő',
-      one: '1 résztvevő',
+      one: '$count résztvevő',
     );
     return '$_temp0';
   }
@@ -6417,7 +6418,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Show $count more devices',
-      one: 'Show 1 more device',
+      one: 'Show $count more device',
     );
     return '$_temp0';
   }
@@ -6458,7 +6459,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count people joined',
-      one: '1 person joined',
+      one: '$count person joined',
     );
     return '$_temp0';
   }
@@ -6469,7 +6470,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count people left',
-      one: '1 person left',
+      one: '$count person left',
     );
     return '$_temp0';
   }
@@ -8116,7 +8117,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count letiltott üzenet',
-      one: '1 letiltott üzenet',
+      one: '$count letiltott üzenet',
     );
     return '$_temp0';
   }
@@ -8127,7 +8128,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count potenciális spammelő üzenet',
-      one: '1 potenciális spammelő üzenet',
+      one: '$count potenciális spammelő üzenet',
     );
     return '$_temp0';
   }
@@ -8850,7 +8851,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count résztvevő',
-      one: '1 résztvevő',
+      one: '$count résztvevő',
       zero: '∞ Nincs korlátozás',
     );
     return '$_temp0';
@@ -8869,7 +8870,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count kapcsolat',
-      one: '1 kapcsolat',
+      one: '$count kapcsolat',
     );
     return '$_temp0';
   }
@@ -9548,7 +9549,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countString eredmény',
-      one: '1 eredmény',
+      one: '$countString eredmény',
     );
     return '$_temp0';
   }
@@ -12271,7 +12272,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count licenc',
-      one: '1 licenc',
+      one: '$count licenc',
     );
     return '$_temp0';
   }
@@ -12717,7 +12718,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countString tag',
-      one: '1 tag',
+      one: '$countString tag',
     );
     return '$_temp0';
   }
@@ -12803,7 +12804,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count említés',
-      one: '1 említés',
+      one: '$count említés',
     );
     return '$_temp0';
   }
@@ -13979,7 +13980,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       seconds,
       locale: localeName,
       other: '$seconds másodperc múlva indíthatsz újabb szálat.',
-      one: '1 másodperc múlva indíthatsz újabb szálat.',
+      one: '$seconds másodperc múlva indíthatsz újabb szálat.',
     );
     return '$_temp0';
   }
@@ -14044,7 +14045,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count üzenet',
-      one: '1 üzenet',
+      one: '$count üzenet',
     );
     return '$_temp0';
   }
@@ -14062,7 +14063,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count tag',
-      one: '1 tag',
+      one: '$count tag',
     );
     return '$_temp0';
   }
@@ -14918,7 +14919,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Törölve $count üzenet.',
-      one: 'Törölve 1 üzenet.',
+      one: 'Törölve $count üzenet.',
     );
     return '$_temp0';
   }
@@ -14929,7 +14930,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Eltávolítva $count tag.',
-      one: 'Eltávolítva 1 tag.',
+      one: 'Eltávolítva $count tag.',
     );
     return '$_temp0';
   }
@@ -15280,7 +15281,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count perce',
-      one: '1 perce',
+      one: '$count perce',
     );
     return '$_temp0';
   }
@@ -15291,7 +15292,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count órája',
-      one: '1 órája',
+      one: '$count órája',
     );
     return '$_temp0';
   }
@@ -16457,7 +16458,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       other:
           '$count csatorna követi ezt a csatornát. Szöveges csatornává alakítva megszűnnek ezek a követések.',
       one:
-          '1 csatorna követi ezt a csatornát. Szöveges csatornává alakítva megszűnik ez a követés.',
+          '$count csatorna követi ezt a csatornát. Szöveges csatornává alakítva megszűnik ez a követés.',
     );
     return '$_temp0';
   }
@@ -16684,7 +16685,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count perc',
-      one: '1 perc',
+      one: '$count perc',
     );
     return '$_temp0';
   }
@@ -16695,7 +16696,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count másodperc',
-      one: '1 másodperc',
+      one: '$count másodperc',
     );
     return '$_temp0';
   }
@@ -16810,7 +16811,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count new',
-      one: '1 new',
+      one: '$count new',
     );
     return '$_temp0';
   }
@@ -16839,7 +16840,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Legfeljebb $count címkét választhatsz.',
-      one: 'Legfeljebb 1 címkét választhatsz.',
+      one: 'Legfeljebb $count címkét választhatsz.',
     );
     return '$_temp0';
   }
@@ -17036,7 +17037,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       seconds,
       locale: localeName,
       other: '$seconds másodperc múlva tehetsz közzé újabb bejegyzést.',
-      one: '1 másodperc múlva tehetsz közzé újabb bejegyzést.',
+      one: '$seconds másodperc múlva tehetsz közzé újabb bejegyzést.',
     );
     return '$_temp0';
   }
@@ -18602,7 +18603,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count uses',
-      one: '1 use',
+      one: '$count use',
     );
     return '$_temp0';
   }
@@ -18798,7 +18799,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count others',
-      one: '1 other',
+      one: '$count other',
     );
     return '$_temp0';
   }
@@ -18923,7 +18924,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       importedCount,
       locale: localeName,
       other: 'Import complete. Added $importedCount GIFs.',
-      one: 'Import complete. Added 1 GIF.',
+      one: 'Import complete. Added $importedCount GIF.',
     );
     return '$_temp0';
   }
@@ -19298,7 +19299,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'And $count other calls',
-      one: 'And 1 other call',
+      one: 'And $count other call',
     );
     return '$_temp0';
   }
@@ -19340,7 +19341,7 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count members',
-      one: '1 member',
+      one: '$count member',
     );
     return '$_temp0';
   }

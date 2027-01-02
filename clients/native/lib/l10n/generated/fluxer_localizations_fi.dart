@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1860,7 +1861,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count mukautettua emojia',
-      one: '1 mukautettu emoji',
+      one: '$count mukautettu emoji',
     );
     return '$_temp0';
   }
@@ -1871,7 +1872,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count yhteisöä',
-      one: '1 yhteisö',
+      one: '$count yhteisö',
     );
     return '$_temp0';
   }
@@ -1914,7 +1915,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count tarraa',
-      one: '1 tarra',
+      one: '$count tarra',
     );
     return '$_temp0';
   }
@@ -2877,7 +2878,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count vuotta sitten',
-      one: '1 vuosi sitten',
+      one: '$count vuosi sitten',
     );
     return '$_temp0';
   }
@@ -2888,7 +2889,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count kuukautta sitten',
-      one: '1 kuukausi sitten',
+      one: '$count kuukausi sitten',
     );
     return '$_temp0';
   }
@@ -2899,7 +2900,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count päivää sitten',
-      one: '1 päivä sitten',
+      one: '$count päivä sitten',
     );
     return '$_temp0';
   }
@@ -2910,7 +2911,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count tuntia sitten',
-      one: '1 tunti sitten',
+      one: '$count tunti sitten',
     );
     return '$_temp0';
   }
@@ -2921,7 +2922,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count minuuttia sitten',
-      one: '1 minuutti sitten',
+      one: '$count minuutti sitten',
     );
     return '$_temp0';
   }
@@ -2932,7 +2933,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count viikkoa sitten',
-      one: '1 viikko sitten',
+      one: '$count viikko sitten',
     );
     return '$_temp0';
   }
@@ -3626,13 +3627,13 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       hours,
       locale: localeName,
       other: '$hours tuntia',
-      one: '1 tunti',
+      one: '$hours tunti',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
       other: '$minutes minuuttia',
-      one: '1 minuutti',
+      one: '$minutes minuutti',
     );
     return '$_temp0 $_temp1';
   }
@@ -3643,7 +3644,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       hours,
       locale: localeName,
       other: '$hours tuntia',
-      one: '1 tunti',
+      one: '$hours tunti',
     );
     return '$_temp0';
   }
@@ -3654,7 +3655,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       minutes,
       locale: localeName,
       other: '$minutes minuuttia',
-      one: '1 minuutti',
+      one: '$minutes minuutti',
     );
     return '$_temp0';
   }
@@ -4007,7 +4008,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count min',
-      one: '1 min',
+      one: '$count min',
     );
     return '$_temp0';
   }
@@ -4018,7 +4019,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count t',
-      one: '1 t',
+      one: '$count t',
     );
     return '$_temp0';
   }
@@ -4029,7 +4030,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count pv',
-      one: '1 pv',
+      one: '$count pv',
     );
     return '$_temp0';
   }
@@ -4040,7 +4041,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count kk',
-      one: '1 kk',
+      one: '$count kk',
     );
     return '$_temp0';
   }
@@ -4051,7 +4052,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count v',
-      one: '1 v',
+      one: '$count v',
     );
     return '$_temp0';
   }
@@ -4094,7 +4095,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Kirjaa ulos $count laitetta',
-      one: 'Kirjaa ulos 1 laite',
+      one: 'Kirjaa ulos $count laite',
     );
     return '$_temp0';
   }
@@ -4105,7 +4106,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Kirjaa ulos $count laitetta',
-      one: 'Kirjaa ulos 1 laite',
+      one: 'Kirjaa ulos $count laite',
     );
     return '$_temp0';
   }
@@ -4692,7 +4693,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count tiedostoa',
-      one: '1 tiedosto',
+      one: '$count tiedosto',
     );
     return 'Ladataan $_temp0';
   }
@@ -5260,7 +5261,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       other:
           '$count yhteisöä ei ole väliaikaisesti käytettävissä flux capacitor -vian vuoksi.',
       one:
-          '1 yhteisö ei ole väliaikaisesti käytettävissä flux capacitor -vian vuoksi.',
+          '$count yhteisö ei ole väliaikaisesti käytettävissä flux capacitor -vian vuoksi.',
     );
     return '$_temp0';
   }
@@ -6215,7 +6216,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       other:
           'Olet jo yhdistetty tähän äänikanavaan $count muusta laitteesta. Mitä haluat tehdä?',
       one:
-          'Olet jo yhdistetty tähän äänikanavaan 1 muusta laitteesta. Mitä haluat tehdä?',
+          'Olet jo yhdistetty tähän äänikanavaan $count muusta laitteesta. Mitä haluat tehdä?',
     );
     return '$_temp0';
   }
@@ -6307,7 +6308,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count osallistujaa',
-      one: '1 osallistuja',
+      one: '$count osallistuja',
     );
     return '$_temp0';
   }
@@ -6393,7 +6394,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Show $count more devices',
-      one: 'Show 1 more device',
+      one: 'Show $count more device',
     );
     return '$_temp0';
   }
@@ -6434,7 +6435,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count people joined',
-      one: '1 person joined',
+      one: '$count person joined',
     );
     return '$_temp0';
   }
@@ -6445,7 +6446,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count people left',
-      one: '1 person left',
+      one: '$count person left',
     );
     return '$_temp0';
   }
@@ -8074,7 +8075,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count estettyä viestiä',
-      one: '1 estetty viesti',
+      one: '$count estetty viesti',
     );
     return '$_temp0';
   }
@@ -8085,7 +8086,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count potentiaalista roskapostiviestiä',
-      one: '1 potentiaalinen roskapostiviesti',
+      one: '$count potentiaalinen roskapostiviesti',
     );
     return '$_temp0';
   }
@@ -8805,7 +8806,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count osallistujaa',
-      one: '1 osallistuja',
+      one: '$count osallistuja',
       zero: '∞ Ei rajaa',
     );
     return '$_temp0';
@@ -8824,7 +8825,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count yhteyttä',
-      one: '1 yhteys',
+      one: '$count yhteys',
     );
     return '$_temp0';
   }
@@ -9498,7 +9499,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countString tulosta',
-      one: '1 tulos',
+      one: '$countString tulos',
     );
     return '$_temp0';
   }
@@ -12183,7 +12184,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count lisenssiä',
-      one: '1 lisenssi',
+      one: '$count lisenssi',
     );
     return '$_temp0';
   }
@@ -12625,7 +12626,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countString jäsentä',
-      one: '1 jäsen',
+      one: '$countString jäsen',
     );
     return '$_temp0';
   }
@@ -12710,7 +12711,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count mainintaa',
-      one: '1 maininta',
+      one: '$count maininta',
     );
     return '$_temp0';
   }
@@ -13876,7 +13877,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       seconds,
       locale: localeName,
       other: 'Voit aloittaa uuden ketjun $seconds sekunnin kuluttua.',
-      one: 'Voit aloittaa uuden ketjun 1 sekunnin kuluttua.',
+      one: 'Voit aloittaa uuden ketjun $seconds sekunnin kuluttua.',
     );
     return '$_temp0';
   }
@@ -13941,7 +13942,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count viestiä',
-      one: '1 viesti',
+      one: '$count viesti',
     );
     return '$_temp0';
   }
@@ -13959,7 +13960,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count jäsentä',
-      one: '1 jäsen',
+      one: '$count jäsen',
     );
     return '$_temp0';
   }
@@ -15177,7 +15178,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count minuuttia sitten',
-      one: '1 minuutti sitten',
+      one: '$count minuutti sitten',
     );
     return '$_temp0';
   }
@@ -15188,7 +15189,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count tuntia sitten',
-      one: '1 tunti sitten',
+      one: '$count tunti sitten',
     );
     return '$_temp0';
   }
@@ -16342,7 +16343,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       other:
           '$count kanavaa seuraa tätä kanavaa. Jos muunnat sen tekstikanavaksi, seurannat poistuvat.',
       one:
-          '1 kanava seuraa tätä kanavaa. Jos muunnat sen tekstikanavaksi, seuranta poistuu.',
+          '$count kanava seuraa tätä kanavaa. Jos muunnat sen tekstikanavaksi, seuranta poistuu.',
     );
     return '$_temp0';
   }
@@ -16568,7 +16569,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count minuuttia',
-      one: '1 minuutti',
+      one: '$count minuutti',
     );
     return '$_temp0';
   }
@@ -16579,7 +16580,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count sekuntia',
-      one: '1 sekunti',
+      one: '$count sekunti',
     );
     return '$_temp0';
   }
@@ -16693,7 +16694,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count new',
-      one: '1 new',
+      one: '$count new',
     );
     return '$_temp0';
   }
@@ -16722,7 +16723,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Valitse enintään $count tunnistetta.',
-      one: 'Valitse enintään 1 tunniste.',
+      one: 'Valitse enintään $count tunniste.',
     );
     return '$_temp0';
   }
@@ -16918,7 +16919,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       seconds,
       locale: localeName,
       other: 'Voit julkaista uudelleen $seconds sekunnin kuluttua.',
-      one: 'Voit julkaista uudelleen 1 sekunnin kuluttua.',
+      one: 'Voit julkaista uudelleen $seconds sekunnin kuluttua.',
     );
     return '$_temp0';
   }
@@ -18477,7 +18478,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count uses',
-      one: '1 use',
+      one: '$count use',
     );
     return '$_temp0';
   }
@@ -18673,7 +18674,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count others',
-      one: '1 other',
+      one: '$count other',
     );
     return '$_temp0';
   }
@@ -18798,7 +18799,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       importedCount,
       locale: localeName,
       other: 'Import complete. Added $importedCount GIFs.',
-      one: 'Import complete. Added 1 GIF.',
+      one: 'Import complete. Added $importedCount GIF.',
     );
     return '$_temp0';
   }
@@ -19173,7 +19174,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'And $count other calls',
-      one: 'And 1 other call',
+      one: 'And $count other call',
     );
     return '$_temp0';
   }
@@ -19215,7 +19216,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count members',
-      one: '1 member',
+      one: '$count member',
     );
     return '$_temp0';
   }

@@ -2011,7 +2011,7 @@
     "@emojiPlutoniumUpsellDismiss": {
         "description": "Dismiss link on the Plutonium upsell banner."
     },
-    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{1 emoji kustom} other{{count} emoji kustom}}",
+    "emojiPlutoniumUpsellCustomEmoji": "{count, plural, =1{{count} emoji kustom} other{{count} emoji kustom}}",
     "@emojiPlutoniumUpsellCustomEmoji": {
         "description": "Emoji count label in upsell banner.",
         "placeholders": {
@@ -2020,7 +2020,7 @@
             }
         }
     },
-    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{1 komunitas} other{{count} komunitas}}",
+    "emojiPlutoniumUpsellCommunity": "{count, plural, =1{{count} komunitas} other{{count} komunitas}}",
     "@emojiPlutoniumUpsellCommunity": {
         "description": "Community count label in upsell banner.",
         "placeholders": {
@@ -3029,7 +3029,7 @@
     "@invalidCode": {
         "description": "Error message when a verification code is invalid."
     },
-    "relativeTimeYears": "{count, plural, =1{1 tahun lalu} other{{count} tahun lalu}}",
+    "relativeTimeYears": "{count, plural, =1{{count} tahun lalu} other{{count} tahun lalu}}",
     "@relativeTimeYears": {
         "description": "Relative time in years.",
         "placeholders": {
@@ -3038,7 +3038,7 @@
             }
         }
     },
-    "relativeTimeMonths": "{count, plural, =1{1 bulan lalu} other{{count} bulan lalu}}",
+    "relativeTimeMonths": "{count, plural, =1{{count} bulan lalu} other{{count} bulan lalu}}",
     "@relativeTimeMonths": {
         "description": "Relative time in months.",
         "placeholders": {
@@ -3047,7 +3047,7 @@
             }
         }
     },
-    "relativeTimeDays": "{count, plural, =1{1 hari yang lalu} other{{count} hari yang lalu}}",
+    "relativeTimeDays": "{count, plural, =1{{count} hari yang lalu} other{{count} hari yang lalu}}",
     "@relativeTimeDays": {
         "description": "Relative time in days.",
         "placeholders": {
@@ -3056,7 +3056,7 @@
             }
         }
     },
-    "relativeTimeHours": "{count, plural, =1{1 jam yang lalu} other{{count} jam yang lalu}}",
+    "relativeTimeHours": "{count, plural, =1{{count} jam yang lalu} other{{count} jam yang lalu}}",
     "@relativeTimeHours": {
         "description": "Relative time in hours.",
         "placeholders": {
@@ -3065,7 +3065,7 @@
             }
         }
     },
-    "relativeTimeMinutes": "{count, plural, =1{1 menit yang lalu} other{{count} menit yang lalu}}",
+    "relativeTimeMinutes": "{count, plural, =1{{count} menit yang lalu} other{{count} menit yang lalu}}",
     "@relativeTimeMinutes": {
         "description": "Relative time in minutes.",
         "placeholders": {
@@ -3074,7 +3074,7 @@
             }
         }
     },
-    "relativeTimeWeeks": "{count, plural, =1{1 minggu lalu} other{{count} minggu lalu}}",
+    "relativeTimeWeeks": "{count, plural, =1{{count} minggu lalu} other{{count} minggu lalu}}",
     "@relativeTimeWeeks": {
         "description": "Relative time in weeks.",
         "placeholders": {
@@ -3083,7 +3083,7 @@
             }
         }
     },
-    "relativeTimeInMinutes": "{count, plural, =1{dalam 1 menit} other{dalam {count} menit}}",
+    "relativeTimeInMinutes": "{count, plural, =1{dalam {count} menit} other{dalam {count} menit}}",
     "@relativeTimeInMinutes": {
         "description": "Relative time in future minutes.",
         "placeholders": {
@@ -3092,7 +3092,7 @@
             }
         }
     },
-    "relativeTimeInHours": "{count, plural, =1{dalam 1 jam} other{dalam {count} jam}}",
+    "relativeTimeInHours": "{count, plural, =1{dalam {count} jam} other{dalam {count} jam}}",
     "@relativeTimeInHours": {
         "description": "Relative time in future hours.",
         "placeholders": {
@@ -3101,7 +3101,7 @@
             }
         }
     },
-    "relativeTimeInDays": "{count, plural, =1{dalam 1 hari} other{dalam {count} hari}}",
+    "relativeTimeInDays": "{count, plural, =1{dalam {count} hari} other{dalam {count} hari}}",
     "@relativeTimeInDays": {
         "description": "Relative time in future days.",
         "placeholders": {
@@ -3110,7 +3110,7 @@
             }
         }
     },
-    "relativeTimeInWeeks": "{count, plural, =1{dalam 1 minggu} other{dalam {count} minggu}}",
+    "relativeTimeInWeeks": "{count, plural, =1{dalam {count} minggu} other{dalam {count} minggu}}",
     "@relativeTimeInWeeks": {
         "description": "Relative time in future weeks.",
         "placeholders": {
@@ -3119,7 +3119,7 @@
             }
         }
     },
-    "relativeTimeInMonths": "{count, plural, =1{dalam 1 bulan} other{dalam {count} bulan}}",
+    "relativeTimeInMonths": "{count, plural, =1{dalam {count} bulan} other{dalam {count} bulan}}",
     "@relativeTimeInMonths": {
         "description": "Relative time in future months.",
         "placeholders": {
@@ -3128,7 +3128,7 @@
             }
         }
     },
-    "relativeTimeInYears": "{count, plural, =1{dalam 1 tahun} other{dalam {count} tahun}}",
+    "relativeTimeInYears": "{count, plural, =1{dalam {count} tahun} other{dalam {count} tahun}}",
     "@relativeTimeInYears": {
         "description": "Relative time in future years.",
         "placeholders": {
@@ -3614,7 +3614,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{1 jam} other{{hours} jam}} {minutes, plural, =1{1 menit} other{{minutes} menit}}",
+    "userProfileTimezoneDurationHoursMinutes": "{hours, plural, =1{{hours} jam} other{{hours} jam}} {minutes, plural, =1{{minutes} menit} other{{minutes} menit}}",
     "@userProfileTimezoneDurationHoursMinutes": {
         "description": "Duration phrase in the profile timezone section.",
         "placeholders": {
@@ -3626,7 +3626,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationHours": "{hours, plural, =1{1 jam} other{{hours} jam}}",
+    "userProfileTimezoneDurationHours": "{hours, plural, =1{{hours} jam} other{{hours} jam}}",
     "@userProfileTimezoneDurationHours": {
         "description": "Hours-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -3635,7 +3635,7 @@
             }
         }
     },
-    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{1 menit} other{{minutes} menit}}",
+    "userProfileTimezoneDurationMinutes": "{minutes, plural, =1{{minutes} menit} other{{minutes} menit}}",
     "@userProfileTimezoneDurationMinutes": {
         "description": "Minutes-only duration phrase in the profile timezone section.",
         "placeholders": {
@@ -4195,7 +4195,7 @@
             }
         }
     },
-    "relativeTimeShortHours": "{count, plural, =1{1 jam} other{{count} jam}}",
+    "relativeTimeShortHours": "{count, plural, =1{{count} jam} other{{count} jam}}",
     "@relativeTimeShortHours": {
         "description": "Short-form relative time in hours (e.g. '2h').",
         "placeholders": {
@@ -4204,7 +4204,7 @@
             }
         }
     },
-    "relativeTimeShortDays": "{count, plural, =1{1h} other{{count}j}}",
+    "relativeTimeShortDays": "{count, plural, =1{{count}h} other{{count}j}}",
     "@relativeTimeShortDays": {
         "description": "Short-form relative time in days (e.g. '3d').",
         "placeholders": {
@@ -4213,7 +4213,7 @@
             }
         }
     },
-    "relativeTimeShortMonths": "{count, plural, =1{1 bln} other{{count} bln}}",
+    "relativeTimeShortMonths": "{count, plural, =1{{count} bln} other{{count} bln}}",
     "@relativeTimeShortMonths": {
         "description": "Short-form relative time in months (e.g. '2mo').",
         "placeholders": {
@@ -4222,7 +4222,7 @@
             }
         }
     },
-    "relativeTimeShortYears": "{count, plural, =1{1 thn} other{{count} thn}}",
+    "relativeTimeShortYears": "{count, plural, =1{{count} thn} other{{count} thn}}",
     "@relativeTimeShortYears": {
         "description": "Short-form relative time in years (e.g. '2y').",
         "placeholders": {
@@ -4271,7 +4271,7 @@
     "@linkedDevicesSignOutAll": {
         "description": "Label for the bulk action when no selection is active."
     },
-    "linkedDevicesSignOutN": "{count, plural, =1{Keluar dari 1 perangkat} other{Keluar dari {count} perangkat}}",
+    "linkedDevicesSignOutN": "{count, plural, =1{Keluar dari {count} perangkat} other{Keluar dari {count} perangkat}}",
     "@linkedDevicesSignOutN": {
         "description": "Label for the bulk action button when devices are selected.",
         "placeholders": {
@@ -4280,7 +4280,7 @@
             }
         }
     },
-    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Keluar dari 1 perangkat} other{Keluar dari {count} perangkat}}",
+    "linkedDevicesSignOutSheetTitle": "{count, plural, =1{Keluar dari {count} perangkat} other{Keluar dari {count} perangkat}}",
     "@linkedDevicesSignOutSheetTitle": {
         "description": "Title of the confirmation bottom sheet for selected devices (same wording as the button label but used as a heading).",
         "placeholders": {
@@ -4859,7 +4859,7 @@
     "@sensitiveContentSaveButton": {
         "description": "Save button for sensitive content settings."
     },
-    "chatUploadingAttachmentsSummary": "Mengunggah {count, plural, =1{1 file} other{{count} file}}",
+    "chatUploadingAttachmentsSummary": "Mengunggah {count, plural, =1{{count} file} other{{count} file}}",
     "@chatUploadingAttachmentsSummary": {
         "description": "Filename-like progress label for a temporary message attachment while multiple selected files are uploading.",
         "placeholders": {
@@ -5337,7 +5337,7 @@
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
-    "guildUnavailableOutageTooltip": "{count, plural, =1{1 komunitas tidak tersedia sementara karena malfungsi kapasitor fluks.} other{{count} komunitas tidak tersedia sementara karena malfungsi kapasitor fluks.}}",
+    "guildUnavailableOutageTooltip": "{count, plural, =1{{count} komunitas tidak tersedia sementara karena malfungsi kapasitor fluks.} other{{count} komunitas tidak tersedia sementara karena malfungsi kapasitor fluks.}}",
     "@guildUnavailableOutageTooltip": {
         "description": "Tooltip on the aggregate outage badge in the guild sidebar when one or more communities are unavailable.",
         "placeholders": {
@@ -6480,7 +6480,7 @@
     "@voiceConnectionConfirmTitle": {
         "description": "Title of the multi-device voice join confirmation dialog."
     },
-    "voiceConnectionConfirmDescription": "{count, plural, =1{Anda sudah terhubung ke saluran suara ini dari 1 perangkat lain. Apa yang ingin Anda lakukan?} other{Anda sudah terhubung ke saluran suara ini dari {count} perangkat lain. Apa yang ingin Anda lakukan?}}",
+    "voiceConnectionConfirmDescription": "{count, plural, =1{Anda sudah terhubung ke saluran suara ini dari {count} perangkat lain. Apa yang ingin Anda lakukan?} other{Anda sudah terhubung ke saluran suara ini dari {count} perangkat lain. Apa yang ingin Anda lakukan?}}",
     "@voiceConnectionConfirmDescription": {
         "description": "Body of the multi-device voice join confirmation; count is the number of other device connections.",
         "placeholders": {
@@ -6586,7 +6586,7 @@
             }
         }
     },
-    "voiceChannelParticipantCount": "{count, plural, =1{1 peserta} other{{count} peserta}}",
+    "voiceChannelParticipantCount": "{count, plural, =1{{count} peserta} other{{count} peserta}}",
     "@voiceChannelParticipantCount": {
         "description": "Participant count label in the guild voice channel in-call view.",
         "placeholders": {
@@ -8178,7 +8178,7 @@
     "@chatReplyAttachedMedia": {
         "description": "Label in the channel and chat reply preview."
     },
-    "chatBlockedMessagesCollapsed": "{count, plural, =1{1 pesan diblokir} other{{count} pesan diblokir}}",
+    "chatBlockedMessagesCollapsed": "{count, plural, =1{{count} pesan diblokir} other{{count} pesan diblokir}}",
     "@chatBlockedMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from blocked users.",
         "placeholders": {
@@ -8187,7 +8187,7 @@
             }
         }
     },
-    "chatSpammerMessagesCollapsed": "{count, plural, =1{1 pesan spam potensial} other{{count} pesan spam potensial}}",
+    "chatSpammerMessagesCollapsed": "{count, plural, =1{{count} pesan spam potensial} other{{count} pesan spam potensial}}",
     "@chatSpammerMessagesCollapsed": {
         "description": "Collapsed summary label for consecutive messages from spammer-flagged users.",
         "placeholders": {
@@ -9068,7 +9068,7 @@
     "@channelSettingsParticipantLimitDescription": {
         "description": "Helper text for the voice channel participant limit slider."
     },
-    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Tanpa batas} =1 {1 peserta} other {{count} peserta}}",
+    "channelSettingsParticipantLimitValue": "{count, plural, =0 {∞ Tanpa batas} =1 {{count} peserta} other {{count} peserta}}",
     "@channelSettingsParticipantLimitValue": {
         "description": "Displayed value for voice channel participant limit slider.",
         "placeholders": {
@@ -9085,7 +9085,7 @@
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
-    "channelSettingsConnectionLimitValue": "{count, plural, =1 {1 koneksi} other {{count} koneksi}}",
+    "channelSettingsConnectionLimitValue": "{count, plural, =1 {{count} koneksi} other {{count} koneksi}}",
     "@channelSettingsConnectionLimitValue": {
         "description": "Displayed value for voice channel connection limit slider.",
         "placeholders": {
@@ -9801,7 +9801,7 @@
     "@channelHeaderSearchFilterDescOrder": {
         "description": "Description for the order: search filter."
     },
-    "channelDetailsSearchResultCount": "{count, plural, =1{1 hasil} other{{count} hasil}}",
+    "channelDetailsSearchResultCount": "{count, plural, =1{{count} hasil} other{{count} hasil}}",
     "@channelDetailsSearchResultCount": {
         "description": "Result count label in channel message search.",
         "placeholders": {
@@ -11683,7 +11683,7 @@
     "@userSettingsAppLicensesLoadError": {
         "description": "Error message when the app licenses list fails to load."
     },
-    "userSettingsAppLicensesPackageCount": "{count, plural, =1{1 lisensi} other{{count} lisensi}}",
+    "userSettingsAppLicensesPackageCount": "{count, plural, =1{{count} lisensi} other{{count} lisensi}}",
     "@userSettingsAppLicensesPackageCount": {
         "description": "Subtitle on an app licenses list row showing how many license entries apply to a package.",
         "placeholders": {
@@ -12092,7 +12092,7 @@
             }
         }
     },
-    "discoveryMemberCount": "{count, plural, one{1 anggota} other{{count} anggota}}",
+    "discoveryMemberCount": "{count, plural, one{{count} anggota} other{{count} anggota}}",
     "@discoveryMemberCount": {
         "description": "Member count on a community card in Explore.",
         "placeholders": {
@@ -12191,7 +12191,7 @@
     "@guildNavbarGuildUnread": {
         "description": "Screen reader suffix when a guild navbar item has unread channels."
     },
-    "guildNavbarGuildMentions": "{count, plural, =1{1 sebutan} other{{count} sebutan}}",
+    "guildNavbarGuildMentions": "{count, plural, =1{{count} sebutan} other{{count} sebutan}}",
     "@guildNavbarGuildMentions": {
         "description": "Screen reader suffix when a guild navbar item has mention notifications.",
         "placeholders": {
@@ -14773,7 +14773,7 @@
     "@guildMembersJoinedJustNow": {
         "description": "Relative join time on the community members page."
     },
-    "guildMembersJoinedMinutesAgo": "{count, plural, one {1 menit yang lalu} other {{count} menit yang lalu}}",
+    "guildMembersJoinedMinutesAgo": "{count, plural, one {{count} menit yang lalu} other {{count} menit yang lalu}}",
     "@guildMembersJoinedMinutesAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -14782,7 +14782,7 @@
             }
         }
     },
-    "guildMembersJoinedHoursAgo": "{count, plural, one {1 jam yang lalu} other {{count} jam yang lalu}}",
+    "guildMembersJoinedHoursAgo": "{count, plural, one {{count} jam yang lalu} other {{count} jam yang lalu}}",
     "@guildMembersJoinedHoursAgo": {
         "description": "Relative join time on the community members page.",
         "placeholders": {
@@ -16152,7 +16152,7 @@
     "channelSettingsAnnouncementChannel": "Saluran pengumuman",
     "channelSettingsAnnouncementChannelDescription": "Izinkan komunitas lain mengikuti saluran ini dan mendapatkan salinan dari apa yang Anda publikasikan.",
     "channelSettingsStopAnnouncementTitle": "Berhenti menjadi saluran pengumuman?",
-    "channelSettingsStopAnnouncementBody": "{count, plural, =1{1 saluran mengikuti saluran ini. Mengubahnya menjadi saluran teks akan menghapus pengikut tersebut.} other{{count} saluran mengikuti saluran ini. Mengubahnya menjadi saluran teks akan menghapus pengikut tersebut.}}",
+    "channelSettingsStopAnnouncementBody": "{count, plural, =1{{count} saluran mengikuti saluran ini. Mengubahnya menjadi saluran teks akan menghapus pengikut tersebut.} other{{count} saluran mengikuti saluran ini. Mengubahnya menjadi saluran teks akan menghapus pengikut tersebut.}}",
     "@channelSettingsStopAnnouncementBody": {
         "placeholders": {
             "count": {
@@ -16294,7 +16294,7 @@
             }
         }
     },
-    "durationMinutes": "{count, plural, =1{1 menit} other{{count} menit}}",
+    "durationMinutes": "{count, plural, =1{{count} menit} other{{count} menit}}",
     "@durationMinutes": {
         "placeholders": {
             "count": {
@@ -16302,7 +16302,7 @@
             }
         }
     },
-    "durationSeconds": "{count, plural, =1{1 detik} other{{count} detik}}",
+    "durationSeconds": "{count, plural, =1{{count} detik} other{{count} detik}}",
     "@durationSeconds": {
         "placeholders": {
             "count": {
@@ -18178,7 +18178,7 @@
     "@threadStarterMessage": {
         "description": "Label of the optional first message input in the new thread form."
     },
-    "threadCreateCooldown": "{seconds, plural, =1{Kamu bisa memulai utas lain dalam 1 detik.} other{Kamu bisa memulai utas lain dalam {seconds} detik.}}",
+    "threadCreateCooldown": "{seconds, plural, =1{Kamu bisa memulai utas lain dalam {seconds} detik.} other{Kamu bisa memulai utas lain dalam {seconds} detik.}}",
     "@threadCreateCooldown": {
         "description": "Cooldown notice in the new thread form when the parent channel has slowmode.",
         "placeholders": {
@@ -18203,7 +18203,7 @@
     "@threadBrowserArchivedEmpty": {
         "description": "Empty state of the closed threads list."
     },
-    "threadMessageCount": "{count, plural, =1{1 pesan} other{{count} pesan}}",
+    "threadMessageCount": "{count, plural, =1{{count} pesan} other{{count} pesan}}",
     "@threadMessageCount": {
         "description": "Message count on a thread chip and in the thread browser.",
         "placeholders": {
@@ -18216,7 +18216,7 @@
     "@threadFailedToMentionSomeRoles": {
         "description": "Note under a thread message when some mentioned roles had too many members to add to the thread."
     },
-    "threadMembersCount": "{count, plural, =1{1 anggota} other{{count} anggota}}",
+    "threadMembersCount": "{count, plural, =1{{count} anggota} other{{count} anggota}}",
     "@threadMembersCount": {
         "description": "Header above the thread member list.",
         "placeholders": {
@@ -18467,7 +18467,7 @@
     "@forumSaveTags": {
         "description": "Forum and media channel UI."
     },
-    "forumTagsLimitHint": "{count, plural, =1{Pilih hingga 1 tag.} other{Pilih hingga {count} tag.}}",
+    "forumTagsLimitHint": "{count, plural, =1{Pilih hingga {count} tag.} other{Pilih hingga {count} tag.}}",
     "@forumTagsLimitHint": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -18621,7 +18621,7 @@
     "@forumTagModeratedBadge": {
         "description": "Forum and media channel UI."
     },
-    "forumPostCooldown": "{seconds, plural, =1{Kamu bisa memposting lagi dalam 1 detik.} other{Kamu bisa memposting lagi dalam {seconds} detik.}}",
+    "forumPostCooldown": "{seconds, plural, =1{Kamu bisa memposting lagi dalam {seconds} detik.} other{Kamu bisa memposting lagi dalam {seconds} detik.}}",
     "@forumPostCooldown": {
         "description": "Forum and media channel UI.",
         "placeholders": {

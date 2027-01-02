@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'fluxer_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1865,7 +1866,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count رموز تعبيرية مخصصة',
-      one: '1 رمز تعبيري مخصص',
+      one: '$count رمز تعبيري مخصص',
     );
     return '$_temp0';
   }
@@ -1876,7 +1877,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count مجتمعات',
-      one: '1 مجتمع',
+      one: '$count مجتمع',
     );
     return '$_temp0';
   }
@@ -4000,7 +4001,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countد',
-      one: '1د',
+      one: '$countد',
     );
     return '$_temp0';
   }
@@ -4011,7 +4012,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countس',
-      one: '1س',
+      one: '$countس',
     );
     return '$_temp0';
   }
@@ -4022,7 +4023,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countي',
-      one: '1ي',
+      one: '$countي',
     );
     return '$_temp0';
   }
@@ -4033,7 +4034,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countش',
-      one: '1ش',
+      one: '$countش',
     );
     return '$_temp0';
   }
@@ -4044,7 +4045,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$countس',
-      one: '1س',
+      one: '$countس',
     );
     return '$_temp0';
   }
@@ -6363,7 +6364,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'Show $count more devices',
-      one: 'Show 1 more device',
+      one: 'Show $count more device',
     );
     return '$_temp0';
   }
@@ -6404,7 +6405,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count people joined',
-      one: '1 person joined',
+      one: '$count person joined',
     );
     return '$_temp0';
   }
@@ -6415,7 +6416,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count people left',
-      one: '1 person left',
+      one: '$count person left',
     );
     return '$_temp0';
   }
@@ -16578,7 +16579,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count new',
-      one: '1 new',
+      one: '$count new',
     );
     return '$_temp0';
   }
@@ -18355,7 +18356,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count uses',
-      one: '1 use',
+      one: '$count use',
     );
     return '$_temp0';
   }
@@ -18551,7 +18552,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count others',
-      one: '1 other',
+      one: '$count other',
     );
     return '$_temp0';
   }
@@ -18676,7 +18677,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       importedCount,
       locale: localeName,
       other: 'Import complete. Added $importedCount GIFs.',
-      one: 'Import complete. Added 1 GIF.',
+      one: 'Import complete. Added $importedCount GIF.',
     );
     return '$_temp0';
   }
@@ -19051,7 +19052,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: 'And $count other calls',
-      one: 'And 1 other call',
+      one: 'And $count other call',
     );
     return '$_temp0';
   }
@@ -19093,7 +19094,7 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       count,
       locale: localeName,
       other: '$count members',
-      one: '1 member',
+      one: '$count member',
     );
     return '$_temp0';
   }
